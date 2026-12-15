@@ -1,0 +1,4546 @@
+key: googleapis_com_dialogflow
+name: googleapis.com:dialogflow
+version: "0.1.0"
+connectors:
+- name: googleapis_com_dialogflow
+  kind: rest
+  host: dialogflow.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: dialogflow_projects_locations_agents_test_cases_calculate_covera
+  name: dialogflow.projects.locations.agents.testCases.calculateCoverage
+  description: Calculates the test coverage for an agent.
+  params:
+  - name: agent
+    type: text
+    description: "Required. The agent to calculate coverage for. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: type
+    type: choice
+    values:
+    - COVERAGE_TYPE_UNSPECIFIED
+    - INTENT
+    - PAGE_TRANSITION
+    - TRANSITION_ROUTE_GROUP
+    optional: true
+    description: Required. The type of coverage requested.
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{agent}}/testCases:calculateCoverage
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      type: "{{type}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: dialogflow_projects_locations_agents_flows_versions_compare_vers
+  name: dialogflow.projects.locations.agents.flows.versions.compareVersions
+  description: Compares the specified base version with target version.
+  params:
+  - name: base_version
+    type: text
+    description: "Required. Name of the base flow version to compare with the target version. Use version ID `0` to indicate the draft version of the specified flow. Format: `projects//locations//agents/ /flows//versions/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: languageCode, targetVersion."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{base_version}}:compareVersions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_deploy_flow
+  name: dialogflow.projects.locations.agents.environments.deployFlow
+  description: "Deploys a flow to the specified Environment. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: DeployFlowMetadata - `response`: DeployFlowResponse"
+  params:
+  - name: environment
+    type: text
+    description: "Required. The environment to deploy the flow to. Format: `projects//locations//agents// environments/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: flowVersion."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{environment}}:deployFlow
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_run_continuous
+  name: dialogflow.projects.locations.agents.environments.runContinuousTest
+  description: "Kicks off a continuous test under the specified Environment. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: RunContinuousTestMetadata - `response`: RunContinuousTestResponse"
+  params:
+  - name: environment
+    type: text
+    description: "Required. Format: `projects//locations//agents//environments/`."
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{environment}}:runContinuousTest
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_operations_get
+  name: dialogflow.projects.operations.get
+  description: >-
+    Gets the latest state of a long-running operation. Clients can use this method
+    to poll the operation result at intervals as recommended by the API service.
+  params:
+  - name: name
+    type: text
+    description: The name of the operation resource.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: language_code
+    type: text
+    optional: true
+    description: "The language to retrieve the intent for. The following fields are language dependent: * `Intent.training_phrases.parts.text` If not specified, the agent's default language is used. [Many languages](https://cloud.google.com/dialogflow/cx/docs/reference/language) are supported. Note: languages must b…"
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      languageCode: "{{language_code}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: dialogflow_projects_locations_security_settings_patch
+  name: dialogflow.projects.locations.securitySettings.patch
+  description: Updates the specified SecuritySettings.
+  params:
+  - name: name
+    type: text
+    description: "Resource name of the settings. Required for the SecuritySettingsService.UpdateSecuritySettings method. SecuritySettingsService.CreateSecuritySettings populates the name automatically. Format: `projects//locations//securitySettings/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: audioExportSettings, deidentifyTemplate, displayName, insightsExportSettings, inspectTemplate, name, purgeDataTypes, redactionScope, redactionStrategy, retentionWindowDays."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v3beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_security_settings_delete
+  name: dialogflow.projects.locations.securitySettings.delete
+  description: Deletes the specified SecuritySettings.
+  params:
+  - name: name
+    type: text
+    description: "Required. The name of the SecuritySettings to delete. Format: `projects//locations//securitySettings/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "This field has no effect for webhook not being used. For webhooks that are used by pages/flows/transition route groups: * If `force` is set to false, an error will be returned with message indicating the referenced resources. * If `force` is set to true, Dialogflow will remove the webhook, as well…"
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      force: "{{force}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: dialogflow_projects_locations_list
+  name: dialogflow.projects.locations.list
+  description: Lists information about the supported locations for this service.
+  params:
+  - name: name
+    type: text
+    description: The resource that owns the locations collection, if applicable.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{name}}/locations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /locations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_operations_list
+  name: dialogflow.projects.operations.list
+  description: >-
+    Lists operations that match the specified filter in the request. If the server
+    doesn't support this method, it returns `UNIMPLEMENTED`.
+  params:
+  - name: name
+    type: text
+    description: The name of the operation's parent resource.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{name}}/operations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /operations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_operations_cancel
+  name: dialogflow.projects.operations.cancel
+  description: >-
+    Starts asynchronous cancellation on a long-running operation. The server makes
+    a best effort to cancel the operation, but success is not guaranteed. If the
+    server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.
+    Clients can use Operations.GetOperation or other methods to check whether the
+    cancellation succeeded or whether the operation completed despite cancellation. On
+    successful cancellation, the operation is not deleted; instead, it becomes an operation
+    with an Operat…
+  params:
+  - name: name
+    type: text
+    description: The name of the operation resource to be cancelled.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:cancel
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: dialogflow_projects_locations_agents_flows_export
+  name: dialogflow.projects.locations.agents.flows.export
+  description: "Exports the specified flow to a binary file. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: An empty [Struct message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct) - `response`: ExportFlowResponse Note that resources (e.g. intents, entities, webhooks) that the flow references will also be exported."
+  params:
+  - name: name
+    type: text
+    description: "Required. The name of the flow to export. Format: `projects//locations//agents//flows/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: flowUri, includeReferencedFlows."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:export
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_versions_load
+  name: dialogflow.projects.locations.agents.flows.versions.load
+  description: "Loads resources in the specified version to the draft flow. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: An empty [Struct message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct) - `response`: An [Empty message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)"
+  params:
+  - name: name
+    type: text
+    description: "Required. The Version to be loaded to draft flow. Format: `projects//locations//agents//flows//versions/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowOverrideAgentResources."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:load
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_lookup_environ
+  name: dialogflow.projects.locations.agents.environments.lookupEnvironmentHistory
+  description: Looks up the history of the specified Environment.
+  params:
+  - name: name
+    type: text
+    description: "Required. Resource name of the environment to look up the history for. Format: `projects//locations//agents//environments/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{name}}:lookupEnvironmentHistory
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /environments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_restore
+  name: dialogflow.projects.locations.agents.restore
+  description: "Restores the specified agent from a binary file. Replaces the current agent with a new one. Note that all existing resources in agent (e.g. intents, entity types, flows) will be removed. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: An empty [Struct message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)…"
+  params:
+  - name: name
+    type: text
+    description: "Required. The name of the agent to restore into. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentContent, agentUri, restoreOption."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:restore
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_run
+  name: dialogflow.projects.locations.agents.testCases.run
+  description: "Kicks off a test case run. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: RunTestCaseMetadata - `response`: RunTestCaseResponse"
+  params:
+  - name: name
+    type: text
+    description: "Required. Format of test case name to run: `projects//locations/ /agents//testCases/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environment."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:run
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_experiments_st
+  name: dialogflow.projects.locations.agents.environments.experiments.start
+  description: >-
+    Starts the specified Experiment. This rpc only changes the state of experiment
+    from PENDING to RUNNING.
+  params:
+  - name: name
+    type: text
+    description: "Required. Resource name of the experiment to start. Format: `projects//locations//agents//environments//experiments/`."
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:start
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_experiments__2
+  name: dialogflow.projects.locations.agents.environments.experiments.stop
+  description: >-
+    Stops the specified Experiment. This rpc only changes the state of experiment
+    from RUNNING to DONE.
+  params:
+  - name: name
+    type: text
+    description: "Required. Resource name of the experiment to stop. Format: `projects//locations//agents//environments//experiments/`."
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:stop
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_train
+  name: dialogflow.projects.locations.agents.flows.train
+  description: "Trains the specified flow. Note that only the flow in 'draft' environment is trained. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: An empty [Struct message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct) - `response`: An [Empty message](https://developers.google.com/protocol-buffers/docs/reference/googl…"
+  params:
+  - name: name
+    type: text
+    description: "Required. The flow to train. Format: `projects//locations//agents//flows/`."
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:train
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_validate
+  name: dialogflow.projects.locations.agents.flows.validate
+  description: >-
+    Validates the specified flow and creates or updates validation results. Please
+    call this API after the training is completed to get the complete validation
+    results.
+  params:
+  - name: name
+    type: text
+    description: "Required. The flow to validate. Format: `projects//locations//agents//flows/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: languageCode."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{name}}:validate
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_list
+  name: dialogflow.projects.locations.agents.list
+  description: Returns the list of all agents in the specified location.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The location to list all agents for. Format: `projects//locations/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/agents
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /agents
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_create
+  name: dialogflow.projects.locations.agents.create
+  description: "Creates an agent in the specified location. Note: You should always train a flow prior to sending it queries. See the [training documentation](https://cloud.google.com/dialogflow/cx/docs/concept/training)."
+  params:
+  - name: parent
+    type: text
+    description: "Required. The location to create a agent for. Format: `projects//locations/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: advancedSettings, avatarUri, defaultLanguageCode, description, displayName, enableSpellCorrection, enableStackdriverLogging, locked, name, securitySettings, speechToTextSettings, startFlow, supportedLanguageCodes, textToSpeechSettings, timeZone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/agents
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_changelogs_list
+  name: dialogflow.projects.locations.agents.changelogs.list
+  description: Returns the list of Changelogs.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent containing the changelogs. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/changelogs
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /changelogs
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_environments_continuous_tes
+  name: dialogflow.projects.locations.agents.environments.continuousTestResults.list
+  description: Fetches a list of continuous test results for a given environment.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The environment to list results for. Format: `projects//locations//agents// environments/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/continuousTestResults
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /continuousTestResults
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_environments_deployments_li
+  name: dialogflow.projects.locations.agents.environments.deployments.list
+  description: Returns the list of all deployments in the specified Environment.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Environment to list all environments for. Format: `projects//locations//agents//environments/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/deployments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /deployments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_sessions_entity_types_list
+  name: dialogflow.projects.locations.agents.sessions.entityTypes.list
+  description: Returns the list of all session entity types in the specified session.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The session to list all session entity types from. Format: `projects//locations//agents//sessions/` or `projects//locations//agents//environments//sessions/`. If `Environment ID` is not specified, we assume default 'draft' environment."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/entityTypes
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /sessionEntityTypes
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_sessions_entity_types_creat
+  name: dialogflow.projects.locations.agents.sessions.entityTypes.create
+  description: Creates a session entity type.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The session to create a session entity type for. Format: `projects//locations//agents//sessions/` or `projects//locations//agents//environments//sessions/`. If `Environment ID` is not specified, we assume default 'draft' environment."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: entities, entityOverrideMode, name."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/entityTypes
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_list
+  name: dialogflow.projects.locations.agents.environments.list
+  description: Returns the list of all environments in the specified Agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Agent to list all environments for. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/environments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /environments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_environments_create
+  name: dialogflow.projects.locations.agents.environments.create
+  description: "Creates an Environment in the specified Agent. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: An empty [Struct message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct) - `response`: Environment"
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Agent to create an Environment for. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, displayName, name, testCasesConfig, updateTime, versionConfigs, webhookConfig."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/environments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_environments_experiments_li
+  name: dialogflow.projects.locations.agents.environments.experiments.list
+  description: Returns the list of all experiments in the specified Environment.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Environment to list all environments for. Format: `projects//locations//agents//environments/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/experiments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /experiments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_environments_experiments_cr
+  name: dialogflow.projects.locations.agents.environments.experiments.create
+  description: Creates an Experiment in the specified Environment.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Agent to create an Environment for. Format: `projects//locations//agents//environments/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, definition, description, displayName, endTime, experimentLength, lastUpdateTime, name, result, rolloutConfig, rolloutFailureReason, rolloutState, startTime, state, variantsHistory."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/experiments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_list
+  name: dialogflow.projects.locations.agents.flows.list
+  description: Returns the list of all flows in the specified agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent containing the flows. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/flows
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /flows
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_flows_create
+  name: dialogflow.projects.locations.agents.flows.create
+  description: "Creates a flow in the specified agent. Note: You should always train a flow prior to sending it queries. See the [training documentation](https://cloud.google.com/dialogflow/cx/docs/concept/training)."
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to create a flow for. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, displayName, eventHandlers, name, nluSettings, transitionRouteGroups, transitionRoutes."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/flows
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_import
+  name: dialogflow.projects.locations.agents.flows.import
+  description: "Imports the specified flow to the specified agent from a binary file. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: An empty [Struct message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct) - `response`: ImportFlowResponse Note: You should always train a flow prior to sending it queries. See the [training…"
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to import the flow into. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: flowContent, flowUri, importOption."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/flows:import
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_intents_list
+  name: dialogflow.projects.locations.agents.intents.list
+  description: Returns the list of all intents in the specified agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to list all intents for. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/intents
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /intents
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_intents_create
+  name: dialogflow.projects.locations.agents.intents.create
+  description: "Creates an intent in the specified agent. Note: You should always train a flow prior to sending it queries. See the [training documentation](https://cloud.google.com/dialogflow/cx/docs/concept/training)."
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to create an intent for. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, displayName, isFallback, labels, name, parameters, priority, trainingPhrases."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/intents
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_pages_list
+  name: dialogflow.projects.locations.agents.flows.pages.list
+  description: Returns the list of all pages in the specified flow.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The flow to list all pages for. Format: `projects//locations//agents//flows/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/pages
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /pages
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_flows_pages_create
+  name: dialogflow.projects.locations.agents.flows.pages.create
+  description: Creates a page in the specified flow.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The flow to create a page for. Format: `projects//locations//agents//flows/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: displayName, entryFulfillment, eventHandlers, form, name, transitionRouteGroups, transitionRoutes."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/pages
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_results_list
+  name: dialogflow.projects.locations.agents.testCases.results.list
+  description: Fetches a list of results for a given test case.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The test case to list results for. Format: `projects//locations//agents// testCases/`. Specify a `-` as a wildcard for TestCase ID to list results across multiple test cases."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/results
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /testCaseResults
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_security_settings_list
+  name: dialogflow.projects.locations.securitySettings.list
+  description: Returns the list of all security settings in the specified location.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The location to list all security settings for. Format: `projects//locations/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/securitySettings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /securitySettings
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_security_settings_create
+  name: dialogflow.projects.locations.securitySettings.create
+  description: Create security settings in the specified location.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The location to create an SecuritySettings for. Format: `projects//locations/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: audioExportSettings, deidentifyTemplate, displayName, insightsExportSettings, inspectTemplate, name, purgeDataTypes, redactionScope, redactionStrategy, retentionWindowDays."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/securitySettings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_list
+  name: dialogflow.projects.locations.agents.testCases.list
+  description: Fetches a list of test cases for a given agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to list all pages for. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/testCases
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /testCases
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_test_cases_create
+  name: dialogflow.projects.locations.agents.testCases.create
+  description: Creates a test case for the given agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to create the test case for. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: creationTime, displayName, lastTestResult, name, notes, tags, testCaseConversationTurns, testConfig."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/testCases
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_batch_delete
+  name: dialogflow.projects.locations.agents.testCases.batchDelete
+  description: Batch deletes test cases.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to delete test cases from. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: names."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/testCases:batchDelete
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_batch_run
+  name: dialogflow.projects.locations.agents.testCases.batchRun
+  description: "Kicks off a batch run of test cases. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: BatchRunTestCasesMetadata - `response`: BatchRunTestCasesResponse"
+  params:
+  - name: parent
+    type: text
+    description: "Required. Agent name. Format: `projects//locations//agents/ `."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environment, testCases."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/testCases:batchRun
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_export
+  name: dialogflow.projects.locations.agents.testCases.export
+  description: "Exports the test cases under the agent to a Cloud Storage bucket or a local file. Filter can be applied to export a subset of test cases. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: ExportTestCasesMetadata - `response`: ExportTestCasesResponse"
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent where to export test cases from. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dataFormat, filter, gcsUri."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/testCases:export
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_test_cases_import
+  name: dialogflow.projects.locations.agents.testCases.import
+  description: "Imports the test cases from a Cloud Storage bucket or a local file. It always creates new test cases and won't overwrite any existing ones. The provided ID in the imported test case is neglected. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: ImportTestCasesMetadata - `response`: ImportTestCasesResponse"
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to import test cases to. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: content, gcsUri."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/testCases:import
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_transition_route_grou
+  name: dialogflow.projects.locations.agents.flows.transitionRouteGroups.list
+  description: Returns the list of all transition route groups in the specified flow.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The flow to list all transition route groups for. Format: `projects//locations//agents//flows/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/transitionRouteGroups
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /transitionRouteGroups
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_flows_transition_route_gr_2
+  name: dialogflow.projects.locations.agents.flows.transitionRouteGroups.create
+  description: "Creates an TransitionRouteGroup in the specified flow. Note: You should always train a flow prior to sending it queries. See the [training documentation](https://cloud.google.com/dialogflow/cx/docs/concept/training)."
+  params:
+  - name: parent
+    type: text
+    description: "Required. The flow to create an TransitionRouteGroup for. Format: `projects//locations//agents//flows/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: displayName, name, transitionRoutes."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/transitionRouteGroups
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_flows_versions_list
+  name: dialogflow.projects.locations.agents.flows.versions.list
+  description: Returns the list of all versions in the specified Flow.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Flow to list all versions for. Format: `projects//locations//agents//flows/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/versions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /versions
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_flows_versions_create
+  name: dialogflow.projects.locations.agents.flows.versions.create
+  description: "Creates a Version in the specified Flow. This method is a [long-running operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation). The returned `Operation` type has the following method-specific fields: - `metadata`: CreateVersionOperationMetadata - `response`: Version"
+  params:
+  - name: parent
+    type: text
+    description: "Required. The Flow to create an Version for. Format: `projects//locations//agents//flows/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, description, displayName, name, nluSettings, state."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/versions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_webhooks_list
+  name: dialogflow.projects.locations.agents.webhooks.list
+  description: Returns the list of all webhooks in the specified agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to list all webhooks for. Format: `projects//locations//agents/`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  request:
+    method: get
+    path: /v3beta1/{{parent}}/webhooks
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /webhooks
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: dialogflow_projects_locations_agents_webhooks_create
+  name: dialogflow.projects.locations.agents.webhooks.create
+  description: Creates a webhook in the specified agent.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The agent to create a webhook for. Format: `projects//locations//agents/`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: disabled, displayName, genericWebService, name, serviceDirectory, timeout."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{parent}}/webhooks
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_sessions_detect_intent
+  name: dialogflow.projects.locations.agents.sessions.detectIntent
+  description: "Processes a natural language query and returns structured, actionable data as a result. This method is not idempotent, because it may cause session entity types to be updated, which in turn might affect results of future queries. Note: Always use agent versions for production traffic. See [Versions and environments](https://cloud.google.com/dialogflow/cx/docs/concept/version)."
+  params:
+  - name: session
+    type: text
+    description: "Required. The name of the session this query is sent to. Format: `projects//locations//agents//sessions/` or `projects//locations//agents//environments//sessions/`. If `Environment ID` is not specified, we assume default 'draft' environment. It's up to the API caller to choose an appropriate `Sessi…"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: outputAudioConfig, queryInput, queryParams."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{session}}:detectIntent
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_sessions_fulfill_intent
+  name: dialogflow.projects.locations.agents.sessions.fulfillIntent
+  description: >-
+    Fulfills a matched intent returned by MatchIntent. Must be called after
+    MatchIntent, with input from MatchIntentResponse. Otherwise, the behavior is undefined.
+  params:
+  - name: session
+    type: text
+    description: "Required. The name of the session this query is sent to. Format: `projects//locations//agents//sessions/` or `projects//locations//agents//environments//sessions/`. If `Environment ID` is not specified, we assume default 'draft' environment. It's up to the API caller to choose an appropriate `Sessi…"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: match, matchIntentRequest, outputAudioConfig."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{session}}:fulfillIntent
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: dialogflow_projects_locations_agents_sessions_match_intent
+  name: dialogflow.projects.locations.agents.sessions.matchIntent
+  description: Returns preliminary intent match results, doesn't change the session status.
+  params:
+  - name: session
+    type: text
+    description: "Required. The name of the session this query is sent to. Format: `projects//locations//agents//sessions/` or `projects//locations//agents//environments//sessions/`. If `Environment ID` is not specified, we assume default 'draft' environment. It's up to the API caller to choose an appropriate `Sessi…"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: persistParameterChanges, queryInput, queryParams."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Dialogflow API/projects
+  connector: googleapis_com_dialogflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3beta1/{{session}}:matchIntent
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

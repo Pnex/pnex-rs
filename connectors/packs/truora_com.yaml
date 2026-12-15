@@ -1,0 +1,266 @@
+key: truora_com
+name: truora.com
+version: "0.1.0"
+connectors:
+- name: truora_com
+  kind: rest
+  host: api.truora.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Truora-API-Key
+queries:
+- key: list_checks
+  name: List Checks
+  description: Lists the existing checks in the account or in a specified report.
+  params:
+  - name: start_key
+    type: text
+    optional: true
+    description: Start key value for the pagination
+  - name: report_id
+    type: text
+    optional: true
+    description: Report id checks to be returned
+  folder: Checks API/checks
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/checks
+    query:
+      report_id: "{{report_id}}"
+      start_key: "{{start_key}}"
+  records: /checks
+- key: get_health_dashboard
+  name: Get Health Dashboard
+  description: Get the status of a database
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: Country in ISO 3166, uppercase
+  - name: unix_timestamp_seconds
+    type: text
+    optional: true
+    description: >-
+      Unix timestamp in seconds. Send a day timestamp to view the database hourly
+      status for that day or send the current time to know the current database status
+  - name: unixtimezone_offset_seconds
+    type: text
+    optional: true
+    description: >-
+      Offset between the local time and the UTC time in seconds. (e.g., Colombia is
+      at UTC -18000 seconds)
+  folder: Checks API/checks
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/checks/health
+    query:
+      country: "{{country}}"
+      unixTimestampSeconds: "{{unix_timestamp_seconds}}"
+      unixtimezoneOffsetSeconds: "{{unixtimezone_offset_seconds}}"
+- key: get_check
+  name: Get Background Check
+  description: >-
+    Returns the results of the check that matches the ID provided, complete with a
+    set of scores explained below.
+  params:
+  - name: check_id
+    type: text
+    description: Check ID
+  folder: Checks API/checks
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/checks/{{check_id}}
+- key: list_check_details
+  name: List Check Details
+  description: Lists all details associated with a Check. It can be paginated.
+  params:
+  - name: check_id
+    type: text
+    description: ID of the Check
+  - name: start_key
+    type: text
+    optional: true
+    description: Start key value for the pagination
+  - name: lang
+    type: text
+    optional: true
+    description: >-
+      This parameter is used to specify the language wanted for details, if not
+      specified details will come in their original language.
+  folder: Checks API/checks
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/checks/{{check_id}}/details
+    query:
+      lang: "{{lang}}"
+      start_key: "{{start_key}}"
+  records: /details
+- key: create_pdf
+  name: Create PDF
+  description: Creates a PDF containing the background check results.
+  params:
+  - name: check_id
+    type: text
+    description: ID of the check
+  folder: Checks API/pdf
+  connector: truora_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/checks/{{check_id}}/pdf
+- key: list_score_configs
+  name: List Score Configurations
+  description: Lists the custom score configurations of the associated account.
+  params:
+  - name: start_key
+    type: text
+    optional: true
+    description: The key to start the pagination
+  folder: Checks API/custom-type
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/config
+    query:
+      start_key: "{{start_key}}"
+  records: /score_configs
+- key: delete_custom_type
+  name: Delete Custom Type
+  description: >-
+    Allows deleting a custom type. Person, vehicle, and company types cannot be
+    deleted
+  params:
+  - name: type
+    type: text
+    description: Name of the custom type to be deleted
+  - name: country
+    type: choice
+    values:
+    - BR
+    - CL
+    - CO
+    - CR
+    - EC
+    - MX
+    - PE
+    - ALL
+    optional: true
+    description: Country where the custom type is valid
+  folder: Checks API/custom-type
+  connector: truora_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/config
+    query:
+      country: "{{country}}"
+      type: "{{type}}"
+- key: list_continuous_checks
+  name: ListContinuousChecks
+  description: Lists all continuous checks
+  folder: Checks API/continuous
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/continuous-checks
+  records: /continuous_checks
+- key: get_continuous_check
+  name: GetContinuousCheck
+  description: Lists history associated with a Check. It can be paginated
+  params:
+  - name: continuous_check_id
+    type: number
+    description: ID resulting from calling CreateContinuousCheck
+  folder: Checks API/continuous
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/continuous-checks/{{continuous_check_id}}
+- key: get_v1_continuous_checks_continuous_check_id_history
+  name: get_v1_continuous_checks_continuous_check_id_history
+  description: Lists background check logs. It can be paginated
+  params:
+  - name: continuous_check_id
+    type: text
+  folder: Checks API/continuous
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/continuous-checks/{{continuous_check_id}}/history
+  records: /history
+- key: list_hook
+  name: Lists all hooks
+  description: Lists all the configured hooks in your account.
+  folder: Checks API/hooks
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/hooks
+  records: /hooks
+- key: delet_hook
+  name: Deletes hook
+  description: Deletes hook configuration.
+  params:
+  - name: hook_id
+    type: text
+    description: Hook ID
+  folder: Checks API/hooks
+  connector: truora_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/hooks/{{hook_id}}
+- key: list_reports
+  name: List Reports
+  description: Lists all reports asociated with the client or user requesting.
+  params:
+  - name: start_key
+    type: text
+    optional: true
+    description: Start value for pagination.
+  - name: username
+    type: text
+    optional: true
+    description: filter reports created by the specified username
+  folder: Checks API/reports
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/reports
+    query:
+      start_key: "{{start_key}}"
+      username: "{{username}}"
+  records: /reports
+- key: get_report
+  name: Get Report
+  description: Returns a report with the given ID.
+  params:
+  - name: report_id
+    type: text
+    description: The ID of the Report
+  folder: Checks API/reports
+  connector: truora_com
+  kind: http
+  request:
+    method: get
+    path: /v1/reports/{{report_id}}

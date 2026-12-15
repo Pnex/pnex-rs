@@ -1,0 +1,998 @@
+key: amazonaws_com_nimble
+name: amazonaws.com:nimble
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_nimble
+  kind: rest
+  host: nimble.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_eulas
+  name: ListEulas
+  description: List EULAs.
+  params:
+  - name: eula_ids
+    type: text
+    optional: true
+    description: The list of EULA IDs that should be returned
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/eulas
+    query:
+      eulaIds: "{{eula_ids}}"
+      nextToken: "{{next_token}}"
+- key: get_eula
+  name: GetEula
+  description: Get EULA.
+  params:
+  - name: eula_id
+    type: text
+    description: The EULA ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/eulas/{{eula_id}}
+- key: list_studios
+  name: ListStudios
+  description: >-
+    List studios in your Amazon Web Services accounts in the requested Amazon Web
+    Services Region.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios
+    query:
+      nextToken: "{{next_token}}"
+- key: create_studio
+  name: CreateStudio
+  description: "<p>Create a new studio.</p> <p>When creating a studio, two IAM roles must be provided: the admin role and the user role. These roles are assumed by your users when they log in to the Nimble Studio portal.</p> <p>The user role must have the <code>AmazonNimbleStudio-StudioUser</code> managed policy attached for the portal to function properly.</p> <p>The admin role must have the <code>AmazonNimbleStudio-StudioAdmin</code> managed policy attached for the portal to function properly.</p> <p>You may…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: adminRoleArn, displayName, studioName, userRoleArn. Optional: studioEncryptionConfiguration, tags."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios
+    body: "{{body}}"
+- key: get_studio
+  name: GetStudio
+  description: Get a studio resource.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}
+- key: update_studio
+  name: UpdateStudio
+  description: >-
+    <p>Update a Studio resource.</p> <p>Currently, this operation only supports
+    updating the displayName of your studio.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: adminRoleArn, displayName, userRoleArn."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /2020-08-01/studios/{{studio_id}}
+    body: "{{body}}"
+- key: delete_studio
+  name: DeleteStudio
+  description: Delete a studio resource.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-08-01/studios/{{studio_id}}
+- key: list_eula_acceptances
+  name: ListEulaAcceptances
+  description: List EULA acceptances.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: eula_ids
+    type: text
+    optional: true
+    description: The list of EULA IDs that have been previously accepted.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/eula-acceptances
+    query:
+      eulaIds: "{{eula_ids}}"
+      nextToken: "{{next_token}}"
+- key: accept_eulas
+  name: AcceptEulas
+  description: Accept EULAs.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eulaIds."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/eula-acceptances
+    body: "{{body}}"
+- key: list_launch_profiles
+  name: ListLaunchProfiles
+  description: List all the launch profiles a studio.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The max number of results to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: principal_id
+    type: text
+    optional: true
+    description: The principal ID. This currently supports a IAM Identity Center UserId.
+  - name: states
+    type: text
+    optional: true
+    description: Filter this request to launch profiles in any of the given states.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/launch-profiles
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      principalId: "{{principal_id}}"
+      states: "{{states}}"
+- key: create_launch_profile
+  name: CreateLaunchProfile
+  description: Create a launch profile.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: ec2SubnetIds, launchProfileProtocolVersions, name, streamConfiguration, studioComponentIds. Optional: description, tags."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/launch-profiles
+    body: "{{body}}"
+- key: get_launch_profile
+  name: GetLaunchProfile
+  description: Get a launch profile.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}
+- key: update_launch_profile
+  name: UpdateLaunchProfile
+  description: Update a launch profile.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, launchProfileProtocolVersions, name, streamConfiguration, studioComponentIds."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}
+    body: "{{body}}"
+- key: delete_launch_profile
+  name: DeleteLaunchProfile
+  description: Permanently delete a launch profile.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}
+- key: get_launch_profile_details
+  name: GetLaunchProfileDetails
+  description: >-
+    Launch profile details include the launch profile resource and summary
+    information of resources that are used by, or available to, the launch profile. This
+    includes the name and description of all studio components used by the launch
+    profiles, and the name and description of streaming images that can be used with this
+    launch profile.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}/details
+- key: list_launch_profile_members
+  name: ListLaunchProfileMembers
+  description: Get all users in a given launch profile membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The max number of results to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: >-
+      /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}/membership
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: put_launch_profile_members
+  name: PutLaunchProfileMembers
+  description: Add/update users with given persona to launch profile membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  - name: identity_store_id
+    type: text
+    description: The ID of the identity store.
+  - name: members
+    type: json
+    description: A list of members.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}/membership
+    body:
+      identityStoreId: "{{identity_store_id}}"
+      members: "{{members}}"
+- key: get_launch_profile_member
+  name: GetLaunchProfileMember
+  description: Get a user persona in launch profile membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  - name: principal_id
+    type: text
+    description: The principal ID. This currently supports a IAM Identity Center UserId.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: >-
+      /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}/membership/{{principal_id}}
+- key: update_launch_profile_member
+  name: UpdateLaunchProfileMember
+  description: Update a user persona in launch profile membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  - name: principal_id
+    type: text
+    description: The principal ID. This currently supports a IAM Identity Center UserId.
+  - name: persona
+    type: choice
+    values:
+    - USER
+    description: The persona.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}/membership/{{principal_id}}
+    body:
+      persona: "{{persona}}"
+- key: delete_launch_profile_member
+  name: DeleteLaunchProfileMember
+  description: Delete a user from launch profile membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: launch_profile_id
+    type: text
+    description: The ID of the launch profile used to control access from the streaming session.
+  - name: principal_id
+    type: text
+    description: The principal ID. This currently supports a IAM Identity Center UserId.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /2020-08-01/studios/{{studio_id}}/launch-profiles/{{launch_profile_id}}/membership/{{principal_id}}
+- key: list_studio_members
+  name: ListStudioMembers
+  description: >-
+    <p>Get all users in a given studio membership.</p> <note> <p>
+    <code>ListStudioMembers</code> only returns admin members.</p> </note>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The max number of results to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/membership
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: put_studio_members
+  name: PutStudioMembers
+  description: Add/update users with given persona to studio membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: identity_store_id
+    type: text
+    description: The ID of the identity store.
+  - name: members
+    type: json
+    description: A list of members.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/membership
+    body:
+      identityStoreId: "{{identity_store_id}}"
+      members: "{{members}}"
+- key: get_studio_member
+  name: GetStudioMember
+  description: Get a user's membership in a studio.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: principal_id
+    type: text
+    description: The principal ID. This currently supports a IAM Identity Center UserId.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/membership/{{principal_id}}
+- key: delete_studio_member
+  name: DeleteStudioMember
+  description: Delete a user from studio membership.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: principal_id
+    type: text
+    description: The principal ID. This currently supports a IAM Identity Center UserId.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-08-01/studios/{{studio_id}}/membership/{{principal_id}}
+- key: start_studio_ssoconfiguration_repair
+  name: StartStudioSSOConfigurationRepair
+  description: >-
+    <p>Repairs the IAM Identity Center configuration for a given studio.</p> <p>If
+    the studio has a valid IAM Identity Center configuration currently associated
+    with it, this operation will fail with a validation error.</p> <p>If the studio does
+    not have a valid IAM Identity Center configuration currently associated with it,
+    then a new IAM Identity Center application is created for the studio and the
+    studio is changed to the <code>READY</code> state.</p> <p>After the IAM Identity
+    Center application…
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2020-08-01/studios/{{studio_id}}/sso-configuration
+- key: list_streaming_images
+  name: ListStreamingImages
+  description: >-
+    <p>List the streaming image resources available to this studio.</p> <p>This
+    list will contain both images provided by Amazon Web Services, as well as streaming
+    images that you have created in your studio.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: owner
+    type: text
+    optional: true
+    description: Filter this request to streaming images with the given owner
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/streaming-images
+    query:
+      nextToken: "{{next_token}}"
+      owner: "{{owner}}"
+- key: create_streaming_image
+  name: CreateStreamingImage
+  description: Creates a streaming image resource in a studio.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: ec2ImageId, name. Optional: description, tags."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/streaming-images
+    body: "{{body}}"
+- key: get_streaming_image
+  name: GetStreamingImage
+  description: Get streaming image.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: streaming_image_id
+    type: text
+    description: The streaming image ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/streaming-images/{{streaming_image_id}}
+- key: update_streaming_image
+  name: UpdateStreamingImage
+  description: Update streaming image.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: streaming_image_id
+    type: text
+    description: The streaming image ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /2020-08-01/studios/{{studio_id}}/streaming-images/{{streaming_image_id}}
+    body: "{{body}}"
+- key: delete_streaming_image
+  name: DeleteStreamingImage
+  description: Delete streaming image.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: streaming_image_id
+    type: text
+    description: The streaming image ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-08-01/studios/{{studio_id}}/streaming-images/{{streaming_image_id}}
+- key: list_streaming_session_backups
+  name: ListStreamingSessionBackups
+  description: Lists the backups of a streaming session in a studio.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: owned_by
+    type: text
+    optional: true
+    description: The user ID of the user that owns the streaming session.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/streaming-session-backups
+    query:
+      nextToken: "{{next_token}}"
+      ownedBy: "{{owned_by}}"
+- key: get_streaming_session_backup
+  name: GetStreamingSessionBackup
+  description: >-
+    <p>Gets <code>StreamingSessionBackup</code> resource.</p> <p>Invoke this
+    operation to poll for a streaming session backup while stopping a streaming session.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: backup_id
+    type: text
+    description: The ID of the backup.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/streaming-session-backups/{{backup_id}}
+- key: list_streaming_sessions
+  name: ListStreamingSessions
+  description: Lists the streaming sessions in a studio.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: created_by
+    type: text
+    optional: true
+    description: Filters the request to streaming sessions created by the given user.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: owned_by
+    type: text
+    optional: true
+    description: Filters the request to streaming session owned by the given user
+  - name: session_ids
+    type: text
+    optional: true
+    description: Filters the request to only the provided session IDs.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions
+    query:
+      createdBy: "{{created_by}}"
+      nextToken: "{{next_token}}"
+      ownedBy: "{{owned_by}}"
+      sessionIds: "{{session_ids}}"
+- key: create_streaming_session
+  name: CreateStreamingSession
+  description: >-
+    <p>Creates a streaming session in a studio.</p> <p>After invoking this
+    operation, you must poll GetStreamingSession until the streaming session is in the
+    <code>READY</code> state.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: launchProfileId. Optional: ec2InstanceType, ownedBy, streamingImageId, tags."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions
+    body: "{{body}}"
+- key: get_streaming_session
+  name: GetStreamingSession
+  description: >-
+    <p>Gets StreamingSession resource.</p> <p>Invoke this operation to poll for a
+    streaming session state while creating or deleting a session.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: session_id
+    type: text
+    description: The streaming session ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions/{{session_id}}
+- key: delete_streaming_session
+  name: DeleteStreamingSession
+  description: >-
+    <p>Deletes streaming session resource.</p> <p>After invoking this operation,
+    use GetStreamingSession to poll the resource until it transitions to a
+    <code>DELETED</code> state.</p> <p>A streaming session will count against your streaming
+    session quota until it is marked <code>DELETED</code>.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: session_id
+    type: text
+    description: The streaming session ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions/{{session_id}}
+- key: start_streaming_session
+  name: StartStreamingSession
+  description: >-
+    Transitions sessions from the <code>STOPPED</code> state into the
+    <code>READY</code> state. The <code>START_IN_PROGRESS</code> state is the intermediate state
+    between the <code>STOPPED</code> and <code>READY</code> states.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID for the StartStreamingSessionRequest.
+  - name: session_id
+    type: text
+    description: The streaming session ID for the <code>StartStreamingSessionRequest</code>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: backupId."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions/{{session_id}}/start
+    body: "{{body}}"
+- key: stop_streaming_session
+  name: StopStreamingSession
+  description: >-
+    Transitions sessions from the <code>READY</code> state into the
+    <code>STOPPED</code> state. The <code>STOP_IN_PROGRESS</code> state is the intermediate state
+    between the <code>READY</code> and <code>STOPPED</code> states.
+  params:
+  - name: studio_id
+    type: text
+    description: The studioId for the StopStreamingSessionRequest.
+  - name: session_id
+    type: text
+    description: The streaming session ID for the <code>StopStreamingSessionRequest</code>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: volumeRetentionMode."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions/{{session_id}}/stop
+    body: "{{body}}"
+- key: create_streaming_session_stream
+  name: CreateStreamingSessionStream
+  description: >-
+    <p>Creates a streaming session stream for a streaming session.</p> <p>After
+    invoking this API, invoke GetStreamingSessionStream with the returned streamId to
+    poll the resource until it is in the <code>READY</code> state.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: session_id
+    type: text
+    description: The streaming session ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: expirationInSeconds."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/streaming-sessions/{{session_id}}/streams
+    body: "{{body}}"
+- key: get_streaming_session_stream
+  name: GetStreamingSessionStream
+  description: >-
+    <p>Gets a StreamingSessionStream for a streaming session.</p> <p>Invoke this
+    operation to poll the resource after invoking
+    <code>CreateStreamingSessionStream</code>.</p> <p>After the <code>StreamingSessionStream</code> changes to the
+    <code>READY</code> state, the url property will contain a stream to be used with the DCV
+    streaming client.</p>
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: session_id
+    type: text
+    description: The streaming session ID.
+  - name: stream_id
+    type: text
+    description: The streaming session stream ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: >-
+      /2020-08-01/studios/{{studio_id}}/streaming-sessions/{{session_id}}/streams/{{stream_id}}
+- key: list_studio_components
+  name: ListStudioComponents
+  description: Lists the <code>StudioComponents</code> in a studio.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The max number of results to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: states
+    type: text
+    optional: true
+    description: Filters the request to studio components that are in one of the given states.
+  - name: types
+    type: text
+    optional: true
+    description: Filters the request to studio components that are of one of the given types.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/studio-components
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      states: "{{states}}"
+      types: "{{types}}"
+- key: create_studio_component
+  name: CreateStudioComponent
+  description: Creates a studio component resource.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, type. Optional: configuration, description, ec2SecurityGroupIds, initializationScripts, runtimeRoleArn, scriptParameters, secureInitializationRoleArn, subtype, tags."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/studios/{{studio_id}}/studio-components
+    body: "{{body}}"
+- key: get_studio_component
+  name: GetStudioComponent
+  description: Gets a studio component resource.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: studio_component_id
+    type: text
+    description: The studio component ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/studios/{{studio_id}}/studio-components/{{studio_component_id}}
+- key: update_studio_component
+  name: UpdateStudioComponent
+  description: Updates a studio component resource.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: studio_component_id
+    type: text
+    description: The studio component ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: configuration, description, ec2SecurityGroupIds, initializationScripts, name, runtimeRoleArn, scriptParameters, secureInitializationRoleArn, subtype, type."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /2020-08-01/studios/{{studio_id}}/studio-components/{{studio_component_id}}
+    body: "{{body}}"
+- key: delete_studio_component
+  name: DeleteStudioComponent
+  description: Deletes a studio component resource.
+  params:
+  - name: studio_id
+    type: text
+    description: The studio ID.
+  - name: studio_component_id
+    type: text
+    description: The studio component ID.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-08-01/studios/{{studio_id}}/studio-components/{{studio_component_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>Gets the tags for a resource, given its Amazon Resource Names (ARN).</p>
+    <p>This operation supports ARNs for all resource types in Nimble Studio that support
+    tags, including studio, studio component, launch profile, streaming image, and
+    streaming session. All resources that can be tagged will contain an ARN property,
+    so you do not have to create this ARN yourself.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource for which you want to list tags.
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  request:
+    method: get
+    path: /2020-08-01/tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Creates tags for a resource, given its ARN.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource you want to add tags to.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: AmazonNimbleStudio
+  connector: amazonaws_com_nimble
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2020-08-01/tags/{{resource_arn}}
+    body: "{{body}}"

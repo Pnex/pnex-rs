@@ -1,0 +1,127 @@
+key: azure_com_network_vmsspublicipaddress
+name: azure.com:network-vmssPublicIpAddress
+version: "0.1.0"
+connectors:
+- name: azure_com_network_vmsspublicipaddress
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: public_ipaddresses_list_virtual_machine_scale_set_public_ipaddre
+  name: PublicIPAddresses_ListVirtualMachineScaleSetPublicIPAddresses
+  description: >-
+    Gets information about all public IP addresses on a virtual machine scale set
+    level.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_vmsspublicipaddress
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/publicipaddresses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_ipaddresses_list_virtual_machine_scale_set_vmpublic_ipadd
+  name: PublicIPAddresses_ListVirtualMachineScaleSetVMPublicIPAddresses
+  description: >-
+    Gets information about all public IP addresses in a virtual machine IP
+    configuration in a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: network_interface_name
+    type: text
+    description: The network interface name.
+  - name: ip_configuration_name
+    type: text
+    description: The IP configuration name.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_vmsspublicipaddress
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces/{{network_interface_name}}/ipconfigurations/{{ip_configuration_name}}/publicipaddresses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_ipaddresses_get_virtual_machine_scale_set_public_ipaddres
+  name: PublicIPAddresses_GetVirtualMachineScaleSetPublicIPAddress
+  description: Get the specified public IP address in a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: ip_configuration_name
+    type: text
+    description: The name of the IP configuration.
+  - name: public_ip_address_name
+    type: text
+    description: The name of the public IP Address.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_vmsspublicipaddress
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces/{{network_interface_name}}/ipconfigurations/{{ip_configuration_name}}/publicipaddresses/{{public_ip_address_name}}
+    query:
+      api-version: "{{api_version}}"

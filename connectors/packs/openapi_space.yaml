@@ -1,0 +1,308 @@
+key: openapi_space
+name: openapi.space
+version: "0.1.0"
+connectors:
+- name: openapi_space
+  kind: rest
+  host: openapi.space
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: search_apis
+  name: Retrieves a list of currently defined APIs in API meta list format.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: free text query to match
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    optional: true
+    description: sort criteria or result set * NAME - * UPATED * CREATED * OWNER
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: sort order
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  request:
+    method: get
+    path: /apis
+    query:
+      order: "{{order}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_owner_apis
+  name: Retrieves an API meta listing of all APIs defined for this owner
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    optional: true
+    description: sort criteria or result set * NAME - * UPATED * CREATED * OWNER
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: sort order
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}
+    query:
+      order: "{{order}}"
+      sort: "{{sort}}"
+- key: get_api_versions
+  name: Retrieves an API meta listing for all API versions for this owner and API
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: api
+    type: text
+    description: API identifier
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}
+- key: save_definition
+  name: Saves the provided Swagger definition
+  description: >-
+    Saves the provided Swagger definition; the owner must match the token owner.
+    The version will be extracted from the Swagger definitions itself.
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: api
+    type: text
+    description: API identifier
+  - name: body
+    type: json
+    description: JSON body.
+  - name: private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines whether the API has to be private
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: force update
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}
+    query:
+      force: "{{force}}"
+      private: "{{private}}"
+    body: "{{body}}"
+- key: delete_api
+  name: Deletes the specified API
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: api
+    type: text
+    description: API identifier
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}
+- key: publish_api_version
+  name: Publish a particular version of the specified API
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: api
+    type: text
+    description: API identifier
+  - name: version
+    type: text
+    description: version identifier
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}
+- key: delete_api_version
+  name: Deletes a particular version of the specified API
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: api
+    type: text
+    description: API identifier
+  - name: version
+    type: text
+    description: version identifier
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}/{{version}}
+- key: get_json_definition
+  name: >-
+    Retrieves the Swagger definition for the specified API and version in JSON
+    format
+  params:
+  - name: owner
+    type: text
+    description: API owner identifier
+  - name: api
+    type: text
+    description: API identifier
+  - name: version
+    type: text
+    description: version identifier
+  folder: OpenAPI space/APIs
+  connector: openapi_space
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/swagger.json
+- key: login
+  name: Log in to OpenAPI space
+  params:
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: OpenAPI space/Auth
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/login
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: login_apinf
+  name: Log in to OpenAPI space using an APInf account
+  params:
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: OpenAPI space/Auth
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/login/apinf
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: login_apinf_token
+  name: Log in to OpenAPI space using an APInf authentication token
+  params:
+  - name: auth_token
+    type: text
+  - name: user_id
+    type: text
+  folder: OpenAPI space/Auth
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/login/apinf_token
+    body:
+      auth_token: "{{auth_token}}"
+      user_id: "{{user_id}}"
+- key: logout
+  name: Log out from OpenAPI space
+  folder: OpenAPI space/Auth
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/logout
+- key: ping
+  name: Check whether or not you are authenticated
+  folder: OpenAPI space/Auth
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/ping
+- key: register
+  name: Register to OpenAPI space
+  params:
+  - name: email
+    type: text
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: OpenAPI space/Auth
+  connector: openapi_space
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/register
+    body:
+      email: "{{email}}"
+      password: "{{password}}"
+      username: "{{username}}"

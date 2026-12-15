@@ -1,0 +1,46 @@
+key: azure_com_compute_swagger
+name: azure.com:compute-swagger
+version: "0.1.0"
+connectors:
+- name: azure_com_compute_swagger
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: virtual_machines_quick_create
+  name: VirtualMachines_QuickCreate
+  description: Create a named template deployment using a template.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ComputeManagementConvenienceClient/Deployments
+  connector: azure_com_compute_swagger
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

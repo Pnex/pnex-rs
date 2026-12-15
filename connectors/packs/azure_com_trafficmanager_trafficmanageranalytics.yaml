@@ -1,0 +1,122 @@
+key: azure_com_trafficmanager_trafficmanageranalytics
+name: azure.com:trafficmanager-trafficmanageranalytics
+version: "0.1.0"
+connectors:
+- name: azure_com_trafficmanager_trafficmanageranalytics
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: traffic_manager_user_metrics_keys_get
+  name: TrafficManagerUserMetricsKeys_Get
+  description: Get the subscription-level key used for Real User Metrics collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/RealUserMetrics
+  connector: azure_com_trafficmanager_trafficmanageranalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficManagerUserMetricsKeys
+    query:
+      api-version: "{{api_version}}"
+- key: traffic_manager_user_metrics_keys_create_or_update
+  name: TrafficManagerUserMetricsKeys_CreateOrUpdate
+  description: Create or update a subscription-level key used for Real User Metrics collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/RealUserMetrics
+  connector: azure_com_trafficmanager_trafficmanageranalytics
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficManagerUserMetricsKeys
+    query:
+      api-version: "{{api_version}}"
+- key: traffic_manager_user_metrics_keys_delete
+  name: TrafficManagerUserMetricsKeys_Delete
+  description: Delete a subscription-level key used for Real User Metrics collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/RealUserMetrics
+  connector: azure_com_trafficmanager_trafficmanageranalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficManagerUserMetricsKeys
+    query:
+      api-version: "{{api_version}}"
+- key: heat_map_get
+  name: HeatMap_Get
+  description: Gets latest heatmap for Traffic Manager profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Traffic Manager endpoint.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: heat_map_type
+    type: choice
+    values:
+    - default
+    description: The type of HeatMap for the Traffic Manager profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: top_left
+    type: text
+    optional: true
+    description: The top left latitude,longitude pair of the rectangular viewport to query for.
+  - name: bot_right
+    type: text
+    optional: true
+    description: >-
+      The bottom right latitude,longitude pair of the rectangular viewport to query
+      for.
+  folder: TrafficManagerManagementClient/HeatMaps
+  connector: azure_com_trafficmanager_trafficmanageranalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}/heatMaps/{{heat_map_type}}
+    query:
+      api-version: "{{api_version}}"
+      botRight: "{{bot_right}}"
+      topLeft: "{{top_left}}"

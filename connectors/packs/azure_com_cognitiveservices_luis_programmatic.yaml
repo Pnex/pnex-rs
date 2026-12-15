@@ -1,0 +1,1999 @@
+key: azure_com_cognitiveservices_luis_programmatic
+name: azure.com:cognitiveservices-LUIS-Programmatic
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_luis_programmatic
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /luis/api/v2.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: apps_list
+  name: Apps_List
+  description: Lists all of the user applications.
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: apps_add
+  name: Apps_Add
+  description: Creates a new LUIS app.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: culture, name. Optional: description, domain, initialVersionId, usageScenario."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/
+    body: "{{body}}"
+- key: apps_list_cortana_endpoints
+  name: Apps_ListCortanaEndpoints
+  description: Gets the endpoint URLs for the prebuilt Cortana applications.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/assistants
+  records: /endpointKeys
+- key: apps_list_supported_cultures
+  name: Apps_ListSupportedCultures
+  description: Gets the supported application cultures.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/cultures
+- key: apps_list_available_custom_prebuilt_domains
+  name: Apps_ListAvailableCustomPrebuiltDomains
+  description: Gets all the available custom prebuilt domains for all cultures.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/customprebuiltdomains
+- key: apps_add_custom_prebuilt_domain
+  name: Apps_AddCustomPrebuiltDomain
+  description: Adds a prebuilt domain along with its models as a new application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: culture, domainName."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/customprebuiltdomains
+    body: "{{body}}"
+- key: apps_list_available_custom_prebuilt_domains_for_culture
+  name: Apps_ListAvailableCustomPrebuiltDomainsForCulture
+  description: Gets all the available custom prebuilt domains for a specific culture.
+  params:
+  - name: culture
+    type: text
+    description: Culture.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/customprebuiltdomains/{{culture}}
+- key: apps_list_domains
+  name: Apps_ListDomains
+  description: Gets the available application domains.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/domains
+- key: apps_import
+  name: Apps_Import
+  description: >-
+    Imports an application to LUIS, the application's structure should be included
+    in in the request body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: bing_entities, closedLists, composites, culture, desc, entities, intents, model_features, name, regex_features, utterances, versionId."
+  - name: app_name
+    type: text
+    optional: true
+    description: >-
+      The application name to create. If not specified, the application name will be
+      read from the imported object.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/import
+    query:
+      appName: "{{app_name}}"
+    body: "{{body}}"
+- key: apps_list_usage_scenarios
+  name: Apps_ListUsageScenarios
+  description: Gets the application available usage scenarios.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/usagescenarios
+- key: apps_get
+  name: Apps_Get
+  description: Gets the application info.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}
+- key: apps_update
+  name: Apps_Update
+  description: Updates the name or description of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}
+    body: "{{body}}"
+- key: apps_delete
+  name: Apps_Delete
+  description: Deletes an application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}
+- key: apps_list_endpoints
+  name: Apps_ListEndpoints
+  description: Returns the available endpoint deployment regions and URLs.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/endpoints
+- key: permissions_list
+  name: Permissions_List
+  description: Gets the list of user emails that have permissions to access your application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/permissions
+  records: /emails
+- key: permissions_add
+  name: Permissions_Add
+  description: >-
+    Adds a user to the allowed list of users to access this LUIS application. Users
+    are added using their email address.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/permissions
+    body: "{{body}}"
+- key: permissions_update
+  name: Permissions_Update
+  description: >-
+    Replaces the current users access list with the one sent in the body. If an
+    empty list is sent, all access to other users will be removed.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: emails."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/permissions
+    body: "{{body}}"
+- key: permissions_delete
+  name: Permissions_Delete
+  description: >-
+    Removes a user from the allowed list of users to access this LUIS application.
+    Users are removed using their email address.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/permissions
+    body: "{{body}}"
+- key: apps_publish
+  name: Apps_Publish
+  description: Publishes a specific version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: isStaging, region, versionId."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/publish
+    body: "{{body}}"
+- key: apps_get_settings
+  name: Apps_GetSettings
+  description: Get the application settings.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/settings
+- key: apps_update_settings
+  name: Apps_UpdateSettings
+  description: Updates the application settings.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: public."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/settings
+    body: "{{body}}"
+- key: versions_list
+  name: Versions_List
+  description: Gets the application versions info.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: versions_import
+  name: Versions_Import
+  description: Imports a new version into a LUIS application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: bing_entities, closedLists, composites, culture, desc, entities, intents, model_features, name, regex_features, utterances, versionId."
+  - name: version_id
+    type: text
+    optional: true
+    description: >-
+      The new versionId to import. If not specified, the versionId will be read from
+      the imported object.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/import
+    query:
+      versionId: "{{version_id}}"
+    body: "{{body}}"
+- key: versions_get
+  name: Versions_Get
+  description: Gets the version info.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/
+- key: versions_update
+  name: Versions_Update
+  description: Updates the name or description of the application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/
+    body: "{{body}}"
+- key: versions_delete
+  name: Versions_Delete
+  description: Deletes an application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/
+- key: versions_clone
+  name: Versions_Clone
+  description: >-
+    Creates a new version using the current snapshot of the selected application
+    version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: version."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/clone
+    body: "{{body}}"
+- key: model_list_closed_lists
+  name: Model_ListClosedLists
+  description: Gets information about the closedlist models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_closed_list
+  name: Model_AddClosedList
+  description: Adds a closed list model to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, subLists."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists
+    body: "{{body}}"
+- key: model_get_closed_list
+  name: Model_GetClosedList
+  description: Gets information of a closed list model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list model ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+- key: model_update_closed_list
+  name: Model_UpdateClosedList
+  description: Updates the closed list model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, subLists."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+    body: "{{body}}"
+- key: model_patch_closed_list
+  name: Model_PatchClosedList
+  description: Adds a batch of sublists to an existing closedlist.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: subLists."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+    body: "{{body}}"
+- key: model_delete_closed_list
+  name: Model_DeleteClosedList
+  description: Deletes a closed list model from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list model ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+- key: model_add_sub_list
+  name: Model_AddSubList
+  description: Adds a list to an existing closed list.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: canonicalForm, list."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}/sublists
+    body: "{{body}}"
+- key: model_update_sub_list
+  name: Model_UpdateSubList
+  description: Updates one of the closed list's sublists.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list entity extractor ID.
+  - name: sub_list_id
+    type: integer
+    description: The sublist ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: canonicalForm, list."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}/sublists/{{sub_list_id}}
+    body: "{{body}}"
+- key: model_delete_sub_list
+  name: Model_DeleteSubList
+  description: Deletes a sublist of a specific closed list model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The closed list entity extractor ID.
+  - name: sub_list_id
+    type: integer
+    description: The sublist ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}/sublists/{{sub_list_id}}
+- key: model_list_composite_entities
+  name: Model_ListCompositeEntities
+  description: Gets information about the composite entity models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_composite_entity
+  name: Model_AddCompositeEntity
+  description: Adds a composite entity extractor to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities
+    body: "{{body}}"
+- key: model_get_composite_entity
+  name: Model_GetCompositeEntity
+  description: Gets information about the composite entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}
+- key: model_update_composite_entity
+  name: Model_UpdateCompositeEntity
+  description: Updates the composite entity extractor.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}
+    body: "{{body}}"
+- key: model_delete_composite_entity
+  name: Model_DeleteCompositeEntity
+  description: Deletes a composite entity extractor from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}
+- key: model_add_composite_entity_child
+  name: Model_AddCompositeEntityChild
+  description: Creates a single child in an existing composite entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/children
+    body: "{{body}}"
+- key: model_delete_composite_entity_child
+  name: Model_DeleteCompositeEntityChild
+  description: Deletes a composite entity extractor child from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: c_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/children/{{c_child_id}}
+- key: model_add_custom_prebuilt_domain
+  name: Model_AddCustomPrebuiltDomain
+  description: >-
+    Adds a customizable prebuilt domain along with all of its models to this
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainName."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltdomains
+    body: "{{body}}"
+- key: model_delete_custom_prebuilt_domain
+  name: Model_DeleteCustomPrebuiltDomain
+  description: Deletes a prebuilt domain's models from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: domain_name
+    type: text
+    description: Domain name.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltdomains/{{domain_name}}
+- key: model_list_custom_prebuilt_entities
+  name: Model_ListCustomPrebuiltEntities
+  description: Gets all custom prebuilt entities information of this application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities
+- key: model_add_custom_prebuilt_entity
+  name: Model_AddCustomPrebuiltEntity
+  description: Adds a custom prebuilt entity model to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainName, modelName."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities
+    body: "{{body}}"
+- key: model_list_custom_prebuilt_intents
+  name: Model_ListCustomPrebuiltIntents
+  description: Gets custom prebuilt intents information of this application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltintents
+- key: model_add_custom_prebuilt_intent
+  name: Model_AddCustomPrebuiltIntent
+  description: Adds a custom prebuilt intent model to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainName, modelName."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltintents
+    body: "{{body}}"
+- key: model_list_custom_prebuilt_models
+  name: Model_ListCustomPrebuiltModels
+  description: Gets all custom prebuilt models information of this application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltmodels
+- key: model_list_entities
+  name: Model_ListEntities
+  description: Gets information about the entity models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_entity
+  name: Model_AddEntity
+  description: Adds an entity extractor to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities
+    body: "{{body}}"
+- key: model_get_entity
+  name: Model_GetEntity
+  description: Gets information about the entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}
+- key: model_update_entity
+  name: Model_UpdateEntity
+  description: Updates the name of an entity extractor.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}
+    body: "{{body}}"
+- key: model_delete_entity
+  name: Model_DeleteEntity
+  description: Deletes an entity extractor from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}
+- key: model_get_entity_suggestions
+  name: Model_GetEntitySuggestions
+  description: Get suggestion examples that would improve the accuracy of the entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The target entity extractor model to enhance.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/suggest
+    query:
+      take: "{{take}}"
+- key: examples_add
+  name: Examples_Add
+  description: Adds a labeled example to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: entityLabels, intentName, text."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/example
+    body: "{{body}}"
+- key: examples_list
+  name: Examples_List
+  description: Returns examples to be reviewed.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/examples
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: examples_batch
+  name: Examples_Batch
+  description: Adds a batch of labeled examples to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/examples
+    body: "{{body}}"
+- key: examples_delete
+  name: Examples_Delete
+  description: Deletes the labeled example with the specified ID.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: example_id
+    type: integer
+    description: The example ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/examples/{{example_id}}
+- key: versions_export
+  name: Versions_Export
+  description: Exports a LUIS application to JSON format.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/export
+- key: features_list
+  name: Features_List
+  description: Gets all the extraction features for the specified application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/features
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_list_hierarchical_entities
+  name: Model_ListHierarchicalEntities
+  description: Gets information about the hierarchical entity models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_hierarchical_entity
+  name: Model_AddHierarchicalEntity
+  description: Adds a hierarchical entity extractor to the application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities
+    body: "{{body}}"
+- key: model_get_hierarchical_entity
+  name: Model_GetHierarchicalEntity
+  description: Gets information about the hierarchical entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}
+- key: model_update_hierarchical_entity
+  name: Model_UpdateHierarchicalEntity
+  description: Updates the name and children of a hierarchical entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}
+    body: "{{body}}"
+- key: model_delete_hierarchical_entity
+  name: Model_DeleteHierarchicalEntity
+  description: Deletes a hierarchical entity extractor from the application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}
+- key: model_add_hierarchical_entity_child
+  name: Model_AddHierarchicalEntityChild
+  description: Creates a single child in an existing hierarchical entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children
+    body: "{{body}}"
+- key: model_get_hierarchical_entity_child
+  name: Model_GetHierarchicalEntityChild
+  description: Gets information about the hierarchical entity child model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: h_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children/{{h_child_id}}
+- key: model_update_hierarchical_entity_child
+  name: Model_UpdateHierarchicalEntityChild
+  description: Renames a single child in an existing hierarchical entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: h_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children/{{h_child_id}}
+    body: "{{body}}"
+- key: model_delete_hierarchical_entity_child
+  name: Model_DeleteHierarchicalEntityChild
+  description: Deletes a hierarchical entity extractor child from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: h_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children/{{h_child_id}}
+- key: model_list_intents
+  name: Model_ListIntents
+  description: Gets information about the intent models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_intent
+  name: Model_AddIntent
+  description: Adds an intent classifier to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents
+    body: "{{body}}"
+- key: model_get_intent
+  name: Model_GetIntent
+  description: Gets information about the intent model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}
+- key: model_update_intent
+  name: Model_UpdateIntent
+  description: Updates the name of an intent classifier.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}
+    body: "{{body}}"
+- key: model_delete_intent
+  name: Model_DeleteIntent
+  description: Deletes an intent classifier from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: delete_utterances
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Also delete the intent's utterances (true). Or move the utterances to the None
+      intent (false - the default value).
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}
+    query:
+      deleteUtterances: "{{delete_utterances}}"
+- key: model_get_intent_suggestions
+  name: Model_GetIntentSuggestions
+  description: Suggests examples that would improve the accuracy of the intent model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/suggest
+    query:
+      take: "{{take}}"
+- key: model_list_prebuilt_entities
+  name: Model_ListPrebuiltEntities
+  description: Gets all the available prebuilt entity extractors for the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/listprebuilts
+- key: model_list_models
+  name: Model_ListModels
+  description: Gets information about the application version models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/models
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: features_get_application_version_pattern_features
+  name: Features_GetApplicationVersionPatternFeatures
+  description: "[DEPRECATED NOTICE: This operation will soon be removed] Gets all the pattern features."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/patterns
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: features_create_pattern_feature
+  name: Features_CreatePatternFeature
+  description: "[DEPRECATED NOTICE: This operation will soon be removed] Creates a new pattern feature."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, pattern."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/patterns
+    body: "{{body}}"
+- key: features_get_pattern_feature_info
+  name: Features_GetPatternFeatureInfo
+  description: "[DEPRECATED NOTICE: This operation will soon be removed] Gets the specified pattern feature's info."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: pattern_id
+    type: integer
+    description: The pattern feature ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/patterns/{{pattern_id}}
+- key: features_update_pattern_feature
+  name: Features_UpdatePatternFeature
+  description: "[DEPRECATED NOTICE: This operation will soon be removed] Updates the pattern, the name and the state of the pattern feature."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: pattern_id
+    type: integer
+    description: The pattern feature ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: isActive, name, pattern."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/patterns/{{pattern_id}}
+    body: "{{body}}"
+- key: features_delete_pattern_feature
+  name: Features_DeletePatternFeature
+  description: "[DEPRECATED NOTICE: This operation will soon be removed] Deletes a pattern feature."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: pattern_id
+    type: integer
+    description: The pattern feature ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/patterns/{{pattern_id}}
+- key: features_list_phrase_lists
+  name: Features_ListPhraseLists
+  description: Gets all the phraselist features.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: features_add_phrase_list
+  name: Features_AddPhraseList
+  description: Creates a new phraselist feature.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: isExchangeable, name, phrases."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists
+    body: "{{body}}"
+- key: features_get_phrase_list
+  name: Features_GetPhraseList
+  description: Gets phraselist feature info.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: phraselist_id
+    type: integer
+    description: The ID of the feature to be retrieved.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists/{{phraselist_id}}
+- key: features_update_phrase_list
+  name: Features_UpdatePhraseList
+  description: Updates the phrases, the state and the name of the phraselist feature.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: phraselist_id
+    type: integer
+    description: The ID of the feature to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: isActive, isExchangeable, name, phrases."
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists/{{phraselist_id}}
+    body: "{{body}}"
+- key: features_delete_phrase_list
+  name: Features_DeletePhraseList
+  description: Deletes a phraselist feature.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: phraselist_id
+    type: integer
+    description: The ID of the feature to be deleted.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists/{{phraselist_id}}
+- key: model_list_prebuilts
+  name: Model_ListPrebuilts
+  description: Gets information about the prebuilt entity models.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_prebuilt
+  name: Model_AddPrebuilt
+  description: Adds a list of prebuilt entity extractors to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts
+    body: "{{body}}"
+- key: model_get_prebuilt
+  name: Model_GetPrebuilt
+  description: Gets information about the prebuilt entity model.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: prebuilt_id
+    type: uuid
+    description: The prebuilt entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{prebuilt_id}}
+- key: model_delete_prebuilt
+  name: Model_DeletePrebuilt
+  description: Deletes a prebuilt entity extractor from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: prebuilt_id
+    type: uuid
+    description: The prebuilt entity extractor ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{prebuilt_id}}
+- key: versions_delete_unlabelled_utterance
+  name: Versions_DeleteUnlabelledUtterance
+  description: Deleted an unlabelled utterance.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/suggest
+    body: "{{body}}"
+- key: train_get_status
+  name: Train_GetStatus
+  description: >-
+    Gets the training status of all models (intents and entities) for the specified
+    LUIS app. You must call the train API to train the LUIS app before you call this
+    API to get training status. "appID" specifies the LUIS app ID. "versionId"
+    specifies the version number of the LUIS app. For example, "0.1".
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/train
+- key: train_train_version
+  name: Train_TrainVersion
+  description: "Sends a training request for a version of a specified LUIS app. This POST request initiates a request asynchronously. To determine whether the training request is successful, submit a GET request to get training status. Note: The application version is not fully trained unless all the models (intents and entities) are trained successfully or are up to date. To verify training success, get the training status at least once after training is complete."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Programmatic
+  connector: azure_com_cognitiveservices_luis_programmatic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/train

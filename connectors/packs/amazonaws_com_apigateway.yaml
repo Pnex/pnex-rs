@@ -1,0 +1,2604 @@
+key: amazonaws_com_apigateway
+name: amazonaws.com:apigateway
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_apigateway
+  kind: rest
+  host: apigateway.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_account
+  name: GetAccount
+  description: Gets information about the current Account resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: update_account
+  name: UpdateAccount
+  description: Changes information about the current Account resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account
+    body: "{{body}}"
+- key: get_api_keys
+  name: GetApiKeys
+  description: Gets information about the current ApiKeys resource.
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  - name: name
+    type: text
+    optional: true
+    description: The name of queried API keys.
+  - name: customer_id
+    type: text
+    optional: true
+    description: >-
+      The identifier of a customer in AWS Marketplace or an external system, such as
+      a developer portal.
+  - name: include_values
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean flag to specify whether (<code>true</code>) or not
+      (<code>false</code>) the result contains key values.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /apikeys
+    query:
+      customerId: "{{customer_id}}"
+      includeValues: "{{include_values}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      position: "{{position}}"
+- key: create_api_key
+  name: CreateApiKey
+  description: Create an ApiKey resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: customerId, description, enabled, generateDistinctId, name, stageKeys, tags, value."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apikeys
+    body: "{{body}}"
+- key: get_api_key
+  name: GetApiKey
+  description: Gets information about the current ApiKey resource.
+  params:
+  - name: api_key
+    type: text
+    description: The identifier of the ApiKey resource.
+  - name: include_value
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean flag to specify whether (<code>true</code>) or not
+      (<code>false</code>) the result contains the key value.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /apikeys/{{api_key}}
+    query:
+      includeValue: "{{include_value}}"
+- key: update_api_key
+  name: UpdateApiKey
+  description: Changes information about an ApiKey resource.
+  params:
+  - name: api_key
+    type: text
+    description: The identifier of the ApiKey resource to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apikeys/{{api_key}}
+    body: "{{body}}"
+- key: delete_api_key
+  name: DeleteApiKey
+  description: Deletes the ApiKey resource.
+  params:
+  - name: api_key
+    type: text
+    description: The identifier of the ApiKey resource to be deleted.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apikeys/{{api_key}}
+- key: get_client_certificates
+  name: GetClientCertificates
+  description: Gets a collection of ClientCertificate resources.
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /clientcertificates
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: generate_client_certificate
+  name: GenerateClientCertificate
+  description: Generates a ClientCertificate resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, tags."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clientcertificates
+    body: "{{body}}"
+- key: get_client_certificate
+  name: GetClientCertificate
+  description: Gets information about the current ClientCertificate resource.
+  params:
+  - name: clientcertificate_id
+    type: text
+    description: The identifier of the ClientCertificate resource to be described.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /clientcertificates/{{clientcertificate_id}}
+- key: update_client_certificate
+  name: UpdateClientCertificate
+  description: Changes information about an ClientCertificate resource.
+  params:
+  - name: clientcertificate_id
+    type: text
+    description: The identifier of the ClientCertificate resource to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /clientcertificates/{{clientcertificate_id}}
+    body: "{{body}}"
+- key: delete_client_certificate
+  name: DeleteClientCertificate
+  description: Deletes the ClientCertificate resource.
+  params:
+  - name: clientcertificate_id
+    type: text
+    description: The identifier of the ClientCertificate resource to be deleted.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /clientcertificates/{{clientcertificate_id}}
+- key: get_domain_names
+  name: GetDomainNames
+  description: Represents a collection of DomainName resources.
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /domainnames
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_domain_name
+  name: CreateDomainName
+  description: Creates a new domain name.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domainName. Optional: certificateArn, certificateBody, certificateChain, certificateName, certificatePrivateKey, endpointConfiguration, mutualTlsAuthentication, ownershipVerificationCertificateArn, regionalCertificateArn, regionalCertificateName, securityPolicy, tags."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domainnames
+    body: "{{body}}"
+- key: get_domain_name
+  name: GetDomainName
+  description: >-
+    Represents a domain name that is contained in a simpler, more intuitive URL
+    that can be called.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the DomainName resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /domainnames/{{domain_name}}
+- key: update_domain_name
+  name: UpdateDomainName
+  description: Changes information about the DomainName resource.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the DomainName resource to be changed.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /domainnames/{{domain_name}}
+    body: "{{body}}"
+- key: delete_domain_name
+  name: DeleteDomainName
+  description: Deletes the DomainName resource.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the DomainName resource to be deleted.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domainnames/{{domain_name}}
+- key: get_base_path_mappings
+  name: GetBasePathMappings
+  description: Represents a collection of BasePathMapping resources.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name of a BasePathMapping resource.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /domainnames/{{domain_name}}/basepathmappings
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_base_path_mapping
+  name: CreateBasePathMapping
+  description: Creates a new BasePathMapping resource.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name of the BasePathMapping resource to create.
+  - name: body
+    type: json
+    description: "JSON body. Required: restApiId. Optional: basePath, stage."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domainnames/{{domain_name}}/basepathmappings
+    body: "{{body}}"
+- key: get_base_path_mapping
+  name: GetBasePathMapping
+  description: Describe a BasePathMapping resource.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name of the BasePathMapping resource to be described.
+  - name: base_path
+    type: text
+    description: >-
+      The base path name that callers of the API must provide as part of the URL
+      after the domain name. This value must be unique for all of the mappings across a
+      single API. Specify '(none)' if you do not want callers to specify any base path
+      name after the domain name.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /domainnames/{{domain_name}}/basepathmappings/{{base_path}}
+- key: update_base_path_mapping
+  name: UpdateBasePathMapping
+  description: Changes information about the BasePathMapping resource.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name of the BasePathMapping resource to change.
+  - name: base_path
+    type: text
+    description: >-
+      <p>The base path of the BasePathMapping resource to change.</p> <p>To specify
+      an empty base path, set this parameter to <code>'(none)'</code>.</p>
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /domainnames/{{domain_name}}/basepathmappings/{{base_path}}
+    body: "{{body}}"
+- key: delete_base_path_mapping
+  name: DeleteBasePathMapping
+  description: Deletes the BasePathMapping resource.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name of the BasePathMapping resource to delete.
+  - name: base_path
+    type: text
+    description: >-
+      <p>The base path name of the BasePathMapping resource to delete.</p> <p>To
+      specify an empty base path, set this parameter to <code>'(none)'</code>.</p>
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domainnames/{{domain_name}}/basepathmappings/{{base_path}}
+- key: get_rest_apis
+  name: GetRestApis
+  description: Lists the RestApis resources for your collection.
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_rest_api
+  name: CreateRestApi
+  description: Creates a new RestApi resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: apiKeySource, binaryMediaTypes, cloneFrom, description, disableExecuteApiEndpoint, endpointConfiguration, minimumCompressionSize, policy, tags, version."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis
+    body: "{{body}}"
+- key: get_rest_api
+  name: GetRestApi
+  description: Lists the RestApi resource in the collection.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}
+- key: put_rest_api
+  name: PutRestApi
+  description: >-
+    A feature of the API Gateway control service for updating an existing API with
+    an input of external API definitions. The update can take the form of merging the
+    supplied definition into the existing API or overwriting the existing API.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: text
+    description: >-
+      The PUT request body containing external API definitions. Currently, only
+      OpenAPI definition JSON/YAML files are supported. The maximum size of the API
+      definition file is 6MB.
+  - name: mode
+    type: choice
+    values:
+    - merge
+    - overwrite
+    optional: true
+    description: >-
+      The <code>mode</code> query parameter to specify the update mode. Valid values
+      are "merge" and "overwrite". By default, the update mode is "merge".
+  - name: failonwarnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A query parameter to indicate whether to rollback the API update
+      (<code>true</code>) or not (<code>false</code>) when a warning is encountered. The default
+      value is <code>false</code>.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restapis/{{restapi_id}}
+    query:
+      failonwarnings: "{{failonwarnings}}"
+      mode: "{{mode}}"
+    body:
+      body: "{{body}}"
+- key: update_rest_api
+  name: UpdateRestApi
+  description: Changes information about the specified API.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}
+    body: "{{body}}"
+- key: delete_rest_api
+  name: DeleteRestApi
+  description: Deletes the specified API.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}
+- key: get_authorizers
+  name: GetAuthorizers
+  description: Describe an existing Authorizers resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/authorizers
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_authorizer
+  name: CreateAuthorizer
+  description: Adds a new Authorizer resource to an existing RestApi resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, type. Optional: authType, authorizerCredentials, authorizerResultTtlInSeconds, authorizerUri, identitySource, identityValidationExpression, providerARNs."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/authorizers
+    body: "{{body}}"
+- key: get_authorizer
+  name: GetAuthorizer
+  description: Describe an existing Authorizer resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: authorizer_id
+    type: text
+    description: The identifier of the Authorizer resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/authorizers/{{authorizer_id}}
+- key: test_invoke_authorizer
+  name: TestInvokeAuthorizer
+  description: >-
+    Simulate the execution of an Authorizer in your RestApi with headers,
+    parameters, and an incoming request body.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: authorizer_id
+    type: text
+    description: Specifies a test invoke authorizer request's Authorizer ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalContext, body, headers, multiValueHeaders, pathWithQueryString, stageVariables."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/authorizers/{{authorizer_id}}
+    body: "{{body}}"
+- key: update_authorizer
+  name: UpdateAuthorizer
+  description: Updates an existing Authorizer resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: authorizer_id
+    type: text
+    description: The identifier of the Authorizer resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/authorizers/{{authorizer_id}}
+    body: "{{body}}"
+- key: delete_authorizer
+  name: DeleteAuthorizer
+  description: Deletes an existing Authorizer resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: authorizer_id
+    type: text
+    description: The identifier of the Authorizer resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/authorizers/{{authorizer_id}}
+- key: get_deployments
+  name: GetDeployments
+  description: Gets information about a Deployments collection.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/deployments
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_deployment
+  name: CreateDeployment
+  description: >-
+    Creates a Deployment resource, which makes a specified RestApi callable over
+    the internet.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: json
+    description: "JSON body. Optional: cacheClusterEnabled, cacheClusterSize, canarySettings, description, stageDescription, stageName, tracingEnabled, variables."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/deployments
+    body: "{{body}}"
+- key: get_deployment
+  name: GetDeployment
+  description: Gets information about a Deployment resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: deployment_id
+    type: text
+    description: The identifier of the Deployment resource to get information about.
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      A query parameter to retrieve the specified embedded resources of the returned
+      Deployment resource in the response. In a REST API call, this <code>embed</code>
+      parameter value is a list of comma-separated strings, as in <code>GET
+      /restapis/{restapi_id}/deployments/{deployment_id}?embed=var1,var2</c…
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/deployments/{{deployment_id}}
+    query:
+      embed: "{{embed}}"
+- key: update_deployment
+  name: UpdateDeployment
+  description: Changes information about a Deployment resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: deployment_id
+    type: text
+    description: >-
+      The replacement identifier for the Deployment resource to change information
+      about.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/deployments/{{deployment_id}}
+    body: "{{body}}"
+- key: delete_deployment
+  name: DeleteDeployment
+  description: >-
+    Deletes a Deployment resource. Deleting a deployment will only succeed if there
+    are no Stage resources associated with it.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: deployment_id
+    type: text
+    description: The identifier of the Deployment resource to delete.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/deployments/{{deployment_id}}
+- key: get_documentation_parts
+  name: GetDocumentationParts
+  description: Gets documentation parts.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: type
+    type: choice
+    values:
+    - API
+    - AUTHORIZER
+    - MODEL
+    - RESOURCE
+    - METHOD
+    - PATH_PARAMETER
+    - QUERY_PARAMETER
+    - REQUEST_HEADER
+    - REQUEST_BODY
+    - RESPONSE
+    - RESPONSE_HEADER
+    - RESPONSE_BODY
+    optional: true
+    description: The type of API entities of the to-be-retrieved documentation parts.
+  - name: name
+    type: text
+    optional: true
+    description: The name of API entities of the to-be-retrieved documentation parts.
+  - name: path
+    type: text
+    optional: true
+    description: The path of API entities of the to-be-retrieved documentation parts.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  - name: location_status
+    type: choice
+    values:
+    - DOCUMENTED
+    - UNDOCUMENTED
+    optional: true
+    description: >-
+      The status of the API documentation parts to retrieve. Valid values are
+      <code>DOCUMENTED</code> for retrieving DocumentationPart resources with content and
+      <code>UNDOCUMENTED</code> for DocumentationPart resources without content.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/documentation/parts
+    query:
+      limit: "{{limit}}"
+      locationStatus: "{{location_status}}"
+      name: "{{name}}"
+      path: "{{path}}"
+      position: "{{position}}"
+      type: "{{type}}"
+- key: create_documentation_part
+  name: CreateDocumentationPart
+  description: Creates a documentation part.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: location
+    type: json
+    description: Specifies the target API entity to which the documentation applies.
+  - name: properties
+    type: text
+    description: >-
+      The new documentation content map of the targeted API entity. Enclosed
+      key-value pairs are API-specific, but only OpenAPI-compliant key-value pairs can be
+      exported and, hence, published.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/documentation/parts
+    body:
+      location: "{{location}}"
+      properties: "{{properties}}"
+- key: import_documentation_parts
+  name: ImportDocumentationParts
+  description: Imports documentation parts
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: text
+    description: >-
+      Raw byte array representing the to-be-imported documentation parts. To import
+      from an OpenAPI file, this is a JSON object.
+  - name: mode
+    type: choice
+    values:
+    - merge
+    - overwrite
+    optional: true
+    description: >-
+      A query parameter to indicate whether to overwrite (<code>OVERWRITE</code>) any
+      existing DocumentationParts definition or to merge (<code>MERGE</code>) the new
+      definition into the existing one. The default value is <code>MERGE</code>.
+  - name: failonwarnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A query parameter to specify whether to rollback the documentation importation
+      (<code>true</code>) or not (<code>false</code>) when a warning is encountered.
+      The default value is <code>false</code>.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restapis/{{restapi_id}}/documentation/parts
+    query:
+      failonwarnings: "{{failonwarnings}}"
+      mode: "{{mode}}"
+    body:
+      body: "{{body}}"
+- key: get_documentation_part
+  name: GetDocumentationPart
+  description: Gets a documentation part.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: part_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/documentation/parts/{{part_id}}
+- key: update_documentation_part
+  name: UpdateDocumentationPart
+  description: Updates a documentation part.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: part_id
+    type: text
+    description: The identifier of the to-be-updated documentation part.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/documentation/parts/{{part_id}}
+    body: "{{body}}"
+- key: delete_documentation_part
+  name: DeleteDocumentationPart
+  description: Deletes a documentation part
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: part_id
+    type: text
+    description: The identifier of the to-be-deleted documentation part.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/documentation/parts/{{part_id}}
+- key: get_documentation_versions
+  name: GetDocumentationVersions
+  description: Gets documentation versions.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/documentation/versions
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_documentation_version
+  name: CreateDocumentationVersion
+  description: Creates a documentation version
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: json
+    description: "JSON body. Required: documentationVersion. Optional: description, stageName."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/documentation/versions
+    body: "{{body}}"
+- key: get_documentation_version
+  name: GetDocumentationVersion
+  description: Gets a documentation version.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: doc_version
+    type: text
+    description: The version identifier of the to-be-retrieved documentation snapshot.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/documentation/versions/{{doc_version}}
+- key: update_documentation_version
+  name: UpdateDocumentationVersion
+  description: Updates a documentation version.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi..
+  - name: doc_version
+    type: text
+    description: The version identifier of the to-be-updated documentation version.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/documentation/versions/{{doc_version}}
+    body: "{{body}}"
+- key: delete_documentation_version
+  name: DeleteDocumentationVersion
+  description: Deletes a documentation version.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: doc_version
+    type: text
+    description: The version identifier of a to-be-deleted documentation snapshot.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/documentation/versions/{{doc_version}}
+- key: get_gateway_responses
+  name: GetGatewayResponses
+  description: >-
+    Gets the GatewayResponses collection on the given RestApi. If an API developer
+    has not added any definitions for gateway responses, the result will be the API
+    Gateway-generated default GatewayResponses collection for the supported response
+    types.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: >-
+      The current pagination position in the paged result set. The GatewayResponse
+      collection does not support pagination and the position does not apply here.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500. The GatewayResponses collection does not support
+      pagination and the limit does not apply here.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/gatewayresponses
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: get_gateway_response
+  name: GetGatewayResponse
+  description: Gets a GatewayResponse of a specified response type on the given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: response_type
+    type: choice
+    values:
+    - DEFAULT_4XX
+    - DEFAULT_5XX
+    - RESOURCE_NOT_FOUND
+    - UNAUTHORIZED
+    - INVALID_API_KEY
+    - ACCESS_DENIED
+    - AUTHORIZER_FAILURE
+    - AUTHORIZER_CONFIGURATION_ERROR
+    - INVALID_SIGNATURE
+    - EXPIRED_TOKEN
+    - MISSING_AUTHENTICATION_TOKEN
+    - INTEGRATION_FAILURE
+    - INTEGRATION_TIMEOUT
+    - API_CONFIGURATION_ERROR
+    - UNSUPPORTED_MEDIA_TYPE
+    - BAD_REQUEST_PARAMETERS
+    - BAD_REQUEST_BODY
+    - REQUEST_TOO_LARGE
+    - THROTTLED
+    - QUOTA_EXCEEDED
+    - WAF_FILTERED
+    description: The response type of the associated GatewayResponse.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/gatewayresponses/{{response_type}}
+- key: put_gateway_response
+  name: PutGatewayResponse
+  description: >-
+    Creates a customization of a GatewayResponse of a specified response type and
+    status code on the given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: response_type
+    type: choice
+    values:
+    - DEFAULT_4XX
+    - DEFAULT_5XX
+    - RESOURCE_NOT_FOUND
+    - UNAUTHORIZED
+    - INVALID_API_KEY
+    - ACCESS_DENIED
+    - AUTHORIZER_FAILURE
+    - AUTHORIZER_CONFIGURATION_ERROR
+    - INVALID_SIGNATURE
+    - EXPIRED_TOKEN
+    - MISSING_AUTHENTICATION_TOKEN
+    - INTEGRATION_FAILURE
+    - INTEGRATION_TIMEOUT
+    - API_CONFIGURATION_ERROR
+    - UNSUPPORTED_MEDIA_TYPE
+    - BAD_REQUEST_PARAMETERS
+    - BAD_REQUEST_BODY
+    - REQUEST_TOO_LARGE
+    - THROTTLED
+    - QUOTA_EXCEEDED
+    - WAF_FILTERED
+    description: The response type of the associated GatewayResponse
+  - name: body
+    type: json
+    description: "JSON body. Optional: responseParameters, responseTemplates, statusCode."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restapis/{{restapi_id}}/gatewayresponses/{{response_type}}
+    body: "{{body}}"
+- key: update_gateway_response
+  name: UpdateGatewayResponse
+  description: Updates a GatewayResponse of a specified response type on the given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: response_type
+    type: choice
+    values:
+    - DEFAULT_4XX
+    - DEFAULT_5XX
+    - RESOURCE_NOT_FOUND
+    - UNAUTHORIZED
+    - INVALID_API_KEY
+    - ACCESS_DENIED
+    - AUTHORIZER_FAILURE
+    - AUTHORIZER_CONFIGURATION_ERROR
+    - INVALID_SIGNATURE
+    - EXPIRED_TOKEN
+    - MISSING_AUTHENTICATION_TOKEN
+    - INTEGRATION_FAILURE
+    - INTEGRATION_TIMEOUT
+    - API_CONFIGURATION_ERROR
+    - UNSUPPORTED_MEDIA_TYPE
+    - BAD_REQUEST_PARAMETERS
+    - BAD_REQUEST_BODY
+    - REQUEST_TOO_LARGE
+    - THROTTLED
+    - QUOTA_EXCEEDED
+    - WAF_FILTERED
+    description: The response type of the associated GatewayResponse.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/gatewayresponses/{{response_type}}
+    body: "{{body}}"
+- key: delete_gateway_response
+  name: DeleteGatewayResponse
+  description: >-
+    Clears any customization of a GatewayResponse of a specified response type on
+    the given RestApi and resets it with the default settings.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: response_type
+    type: choice
+    values:
+    - DEFAULT_4XX
+    - DEFAULT_5XX
+    - RESOURCE_NOT_FOUND
+    - UNAUTHORIZED
+    - INVALID_API_KEY
+    - ACCESS_DENIED
+    - AUTHORIZER_FAILURE
+    - AUTHORIZER_CONFIGURATION_ERROR
+    - INVALID_SIGNATURE
+    - EXPIRED_TOKEN
+    - MISSING_AUTHENTICATION_TOKEN
+    - INTEGRATION_FAILURE
+    - INTEGRATION_TIMEOUT
+    - API_CONFIGURATION_ERROR
+    - UNSUPPORTED_MEDIA_TYPE
+    - BAD_REQUEST_PARAMETERS
+    - BAD_REQUEST_BODY
+    - REQUEST_TOO_LARGE
+    - THROTTLED
+    - QUOTA_EXCEEDED
+    - WAF_FILTERED
+    description: The response type of the associated GatewayResponse.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/gatewayresponses/{{response_type}}
+- key: get_models
+  name: GetModels
+  description: Describes existing Models defined for a RestApi resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/models
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_model
+  name: CreateModel
+  description: Adds a new Model resource to an existing RestApi resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The RestApi identifier under which the Model will be created.
+  - name: body
+    type: json
+    description: "JSON body. Required: contentType, name. Optional: description, schema."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/models
+    body: "{{body}}"
+- key: get_model
+  name: GetModel
+  description: Describes an existing model defined for a RestApi resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The RestApi identifier under which the Model exists.
+  - name: model_name
+    type: text
+    description: The name of the model as an identifier.
+  - name: flatten
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A query parameter of a Boolean value to resolve (<code>true</code>) all
+      external model references and returns a flattened model schema or not
+      (<code>false</code>) The default is <code>false</code>.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/models/{{model_name}}
+    query:
+      flatten: "{{flatten}}"
+- key: update_model
+  name: UpdateModel
+  description: Changes information about a model.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: model_name
+    type: text
+    description: The name of the model to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/models/{{model_name}}
+    body: "{{body}}"
+- key: delete_model
+  name: DeleteModel
+  description: Deletes a model.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: model_name
+    type: text
+    description: The name of the model to delete.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/models/{{model_name}}
+- key: get_model_template
+  name: GetModelTemplate
+  description: >-
+    Generates a sample mapping template that can be used to transform a payload
+    into the structure of a model.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: model_name
+    type: text
+    description: The name of the model for which to generate a template.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/models/{{model_name}}/default_template
+- key: get_request_validators
+  name: GetRequestValidators
+  description: Gets the RequestValidators collection of a given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/requestvalidators
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_request_validator
+  name: CreateRequestValidator
+  description: Creates a RequestValidator of a given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, validateRequestBody, validateRequestParameters."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/requestvalidators
+    body: "{{body}}"
+- key: get_request_validator
+  name: GetRequestValidator
+  description: Gets a RequestValidator of a given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: requestvalidator_id
+    type: text
+    description: The identifier of the RequestValidator to be retrieved.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/requestvalidators/{{requestvalidator_id}}
+- key: update_request_validator
+  name: UpdateRequestValidator
+  description: Updates a RequestValidator of a given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: requestvalidator_id
+    type: text
+    description: The identifier of RequestValidator to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/requestvalidators/{{requestvalidator_id}}
+    body: "{{body}}"
+- key: delete_request_validator
+  name: DeleteRequestValidator
+  description: Deletes a RequestValidator of a given RestApi.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: requestvalidator_id
+    type: text
+    description: The identifier of the RequestValidator to be deleted.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/requestvalidators/{{requestvalidator_id}}
+- key: get_resources
+  name: GetResources
+  description: Lists information about a collection of Resource resources.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      A query parameter used to retrieve the specified resources embedded in the
+      returned Resources resource in the response. This <code>embed</code> parameter value
+      is a list of comma-separated strings. Currently, the request supports only
+      retrieval of the embedded Method resources this way. The query p…
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/resources
+    query:
+      embed: "{{embed}}"
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_resource
+  name: CreateResource
+  description: Creates a Resource resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: parent_id
+    type: text
+    description: The parent resource's identifier.
+  - name: path_part
+    type: text
+    description: The last path segment for this resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/resources/{{parent_id}}
+    body:
+      pathPart: "{{path_part}}"
+- key: get_resource
+  name: GetResource
+  description: Lists information about a resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The identifier for the Resource resource.
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      A query parameter to retrieve the specified resources embedded in the returned
+      Resource representation in the response. This <code>embed</code> parameter value
+      is a list of comma-separated strings. Currently, the request supports only
+      retrieval of the embedded Method resources this way. The query p…
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}
+    query:
+      embed: "{{embed}}"
+- key: update_resource
+  name: UpdateResource
+  description: Changes information about a Resource resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The identifier of the Resource resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}
+    body: "{{body}}"
+- key: delete_resource
+  name: DeleteResource
+  description: Deletes a Resource resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The identifier of the Resource resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}
+- key: get_method
+  name: GetMethod
+  description: Describe an existing Method resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the Method resource.
+  - name: http_method
+    type: text
+    description: Specifies the method request's HTTP method type.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}
+- key: test_invoke_method
+  name: TestInvokeMethod
+  description: >-
+    Simulate the invocation of a Method in your RestApi with headers, parameters,
+    and an incoming request body.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a test invoke method request's resource ID.
+  - name: http_method
+    type: text
+    description: Specifies a test invoke method request's HTTP method.
+  - name: body
+    type: json
+    description: "JSON body. Optional: body, clientCertificateId, headers, multiValueHeaders, pathWithQueryString, stageVariables."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}
+    body: "{{body}}"
+- key: put_method
+  name: PutMethod
+  description: Add a method to an existing Resource resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the new Method resource.
+  - name: http_method
+    type: text
+    description: Specifies the method request's HTTP method type.
+  - name: body
+    type: json
+    description: "JSON body. Required: authorizationType. Optional: apiKeyRequired, authorizationScopes, authorizerId, operationName, requestModels, requestParameters, requestValidatorId."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}
+    body: "{{body}}"
+- key: update_method
+  name: UpdateMethod
+  description: Updates an existing Method resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the Method resource.
+  - name: http_method
+    type: text
+    description: The HTTP verb of the Method resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}
+    body: "{{body}}"
+- key: delete_method
+  name: DeleteMethod
+  description: Deletes an existing Method resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the Method resource.
+  - name: http_method
+    type: text
+    description: The HTTP verb of the Method resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}
+- key: get_integration
+  name: GetIntegration
+  description: Get the integration settings.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a get integration request's resource identifier
+  - name: http_method
+    type: text
+    description: Specifies a get integration request's HTTP method.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration
+- key: put_integration
+  name: PutIntegration
+  description: Sets up a method's integration.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a put integration request's resource ID.
+  - name: http_method
+    type: text
+    description: Specifies the HTTP method for the integration.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: cacheKeyParameters, cacheNamespace, connectionId, connectionType, contentHandling, credentials, httpMethod, passthroughBehavior, requestParameters, requestTemplates, timeoutInMillis, tlsConfig, uri."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration
+    body: "{{body}}"
+- key: update_integration
+  name: UpdateIntegration
+  description: Represents an update integration.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Represents an update integration request's resource identifier.
+  - name: http_method
+    type: text
+    description: Represents an update integration request's HTTP method.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration
+    body: "{{body}}"
+- key: delete_integration
+  name: DeleteIntegration
+  description: Represents a delete integration.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a delete integration request's resource identifier.
+  - name: http_method
+    type: text
+    description: Specifies a delete integration request's HTTP method.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration
+- key: get_integration_response
+  name: GetIntegrationResponse
+  description: Represents a get integration response.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a get integration response request's resource identifier.
+  - name: http_method
+    type: text
+    description: Specifies a get integration response request's HTTP method.
+  - name: status_code
+    type: text
+    description: Specifies a get integration response request's status code.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration/responses/{{status_code}}
+- key: put_integration_response
+  name: PutIntegrationResponse
+  description: Represents a put integration.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a put integration response request's resource identifier.
+  - name: http_method
+    type: text
+    description: Specifies a put integration response request's HTTP method.
+  - name: status_code
+    type: text
+    description: >-
+      Specifies the status code that is used to map the integration response to an
+      existing MethodResponse.
+  - name: body
+    type: json
+    description: "JSON body. Optional: contentHandling, responseParameters, responseTemplates, selectionPattern."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration/responses/{{status_code}}
+    body: "{{body}}"
+- key: update_integration_response
+  name: UpdateIntegrationResponse
+  description: Represents an update integration response.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies an update integration response request's resource identifier.
+  - name: http_method
+    type: text
+    description: Specifies an update integration response request's HTTP method.
+  - name: status_code
+    type: text
+    description: Specifies an update integration response request's status code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration/responses/{{status_code}}
+    body: "{{body}}"
+- key: delete_integration_response
+  name: DeleteIntegrationResponse
+  description: Represents a delete integration response.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: Specifies a delete integration response request's resource identifier.
+  - name: http_method
+    type: text
+    description: Specifies a delete integration response request's HTTP method.
+  - name: status_code
+    type: text
+    description: Specifies a delete integration response request's status code.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/integration/responses/{{status_code}}
+- key: get_method_response
+  name: GetMethodResponse
+  description: Describes a MethodResponse resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the MethodResponse resource.
+  - name: http_method
+    type: text
+    description: The HTTP verb of the Method resource.
+  - name: status_code
+    type: text
+    description: The status code for the MethodResponse resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/responses/{{status_code}}
+- key: put_method_response
+  name: PutMethodResponse
+  description: Adds a MethodResponse to an existing Method resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the Method resource.
+  - name: http_method
+    type: text
+    description: The HTTP verb of the Method resource.
+  - name: status_code
+    type: text
+    description: The method response's status code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: responseModels, responseParameters."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/responses/{{status_code}}
+    body: "{{body}}"
+- key: update_method_response
+  name: UpdateMethodResponse
+  description: Updates an existing MethodResponse resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the MethodResponse resource.
+  - name: http_method
+    type: text
+    description: The HTTP verb of the Method resource.
+  - name: status_code
+    type: text
+    description: The status code for the MethodResponse resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/responses/{{status_code}}
+    body: "{{body}}"
+- key: delete_method_response
+  name: DeleteMethodResponse
+  description: Deletes an existing MethodResponse resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: resource_id
+    type: text
+    description: The Resource identifier for the MethodResponse resource.
+  - name: http_method
+    type: text
+    description: The HTTP verb of the Method resource.
+  - name: status_code
+    type: text
+    description: The status code identifier for the MethodResponse resource.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /restapis/{{restapi_id}}/resources/{{resource_id}}/methods/{{http_method}}/responses/{{status_code}}
+- key: get_stages
+  name: GetStages
+  description: Gets information about one or more Stage resources.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: deployment_id
+    type: text
+    optional: true
+    description: The stages' deployment identifiers.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/stages
+    query:
+      deploymentId: "{{deployment_id}}"
+- key: create_stage
+  name: CreateStage
+  description: >-
+    Creates a new Stage resource that references a pre-existing Deployment for the
+    API.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: body
+    type: json
+    description: "JSON body. Required: deploymentId, stageName. Optional: cacheClusterEnabled, cacheClusterSize, canarySettings, description, documentationVersion, tags, tracingEnabled, variables."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restapis/{{restapi_id}}/stages
+    body: "{{body}}"
+- key: get_stage
+  name: GetStage
+  description: Gets information about a Stage resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the Stage resource to get information about.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}
+- key: update_stage
+  name: UpdateStage
+  description: Changes information about a Stage resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the Stage resource to change information about.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}
+    body: "{{body}}"
+- key: delete_stage
+  name: DeleteStage
+  description: Deletes a Stage resource.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the Stage resource to delete.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}
+- key: flush_stage_authorizers_cache
+  name: FlushStageAuthorizersCache
+  description: Flushes all authorizer cache entries on a stage.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the stage to flush.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}/cache/authorizers
+- key: flush_stage_cache
+  name: FlushStageCache
+  description: Flushes a stage's cache.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the stage to flush its cache.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}/cache/data
+- key: get_export
+  name: GetExport
+  description: Exports a deployed version of a RestApi in a specified format.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the Stage that will be exported.
+  - name: export_type
+    type: text
+    description: >-
+      The type of export. Acceptable values are 'oas30' for OpenAPI 3.0.x and
+      'swagger' for Swagger/OpenAPI 2.0.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}/exports/{{export_type}}
+- key: get_sdk
+  name: GetSdk
+  description: Generates a client SDK for a RestApi and Stage.
+  params:
+  - name: restapi_id
+    type: text
+    description: The string identifier of the associated RestApi.
+  - name: stage_name
+    type: text
+    description: The name of the Stage that the SDK will use.
+  - name: sdk_type
+    type: text
+    description: >-
+      The language for the generated SDK. Currently <code>java</code>,
+      <code>javascript</code>, <code>android</code>, <code>objectivec</code> (for iOS),
+      <code>swift</code> (for iOS), and <code>ruby</code> are supported.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /restapis/{{restapi_id}}/stages/{{stage_name}}/sdks/{{sdk_type}}
+- key: get_sdk_types
+  name: GetSdkTypes
+  description: Gets SDK types
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /sdktypes
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: get_sdk_type
+  name: GetSdkType
+  description: Gets an SDK type.
+  params:
+  - name: sdktype_id
+    type: text
+    description: The identifier of the queried SdkType instance.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /sdktypes/{{sdktype_id}}
+- key: get_tags
+  name: GetTags
+  description: Gets the Tags collection for a given resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of a resource that can be tagged.
+  - name: position
+    type: text
+    optional: true
+    description: >-
+      (Not currently supported) The current pagination position in the paged result
+      set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      (Not currently supported) The maximum number of returned results per page. The
+      default value is 25 and the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: tag_resource
+  name: TagResource
+  description: Adds or updates a tag on a given resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of a resource that can be tagged.
+  - name: tags
+    type: json
+    description: >-
+      The key-value map of strings. The valid character set is [a-zA-Z+-=._:/]. The
+      tag key can be up to 128 characters and must not start with <code>aws:</code>. The
+      tag value can be up to 256 characters.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: get_usage_plans
+  name: GetUsagePlans
+  description: Gets all the usage plans of the caller's account.
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: key_id
+    type: text
+    optional: true
+    description: The identifier of the API key associated with the usage plans.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /usageplans
+    query:
+      keyId: "{{key_id}}"
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_usage_plan
+  name: CreateUsagePlan
+  description: >-
+    Creates a usage plan with the throttle and quota limits, as well as the
+    associated API stages, specified in the payload.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: apiStages, description, quota, tags, throttle."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /usageplans
+    body: "{{body}}"
+- key: get_usage_plan
+  name: GetUsagePlan
+  description: Gets a usage plan of a given plan identifier.
+  params:
+  - name: usageplan_id
+    type: text
+    description: The identifier of the UsagePlan resource to be retrieved.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /usageplans/{{usageplan_id}}
+- key: update_usage_plan
+  name: UpdateUsagePlan
+  description: Updates a usage plan of a given plan Id.
+  params:
+  - name: usageplan_id
+    type: text
+    description: The Id of the to-be-updated usage plan.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /usageplans/{{usageplan_id}}
+    body: "{{body}}"
+- key: delete_usage_plan
+  name: DeleteUsagePlan
+  description: Deletes a usage plan of a given plan Id.
+  params:
+  - name: usageplan_id
+    type: text
+    description: The Id of the to-be-deleted usage plan.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /usageplans/{{usageplan_id}}
+- key: get_usage_plan_keys
+  name: GetUsagePlanKeys
+  description: >-
+    Gets all the usage plan keys representing the API keys added to a specified
+    usage plan.
+  params:
+  - name: usageplan_id
+    type: text
+    description: >-
+      The Id of the UsagePlan resource representing the usage plan containing the
+      to-be-retrieved UsagePlanKey resource representing a plan customer.
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  - name: name
+    type: text
+    optional: true
+    description: A query parameter specifying the name of the to-be-returned usage plan keys.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /usageplans/{{usageplan_id}}/keys
+    query:
+      limit: "{{limit}}"
+      name: "{{name}}"
+      position: "{{position}}"
+- key: create_usage_plan_key
+  name: CreateUsagePlanKey
+  description: Creates a usage plan key for adding an existing API key to a usage plan.
+  params:
+  - name: usageplan_id
+    type: text
+    description: >-
+      The Id of the UsagePlan resource representing the usage plan containing the
+      to-be-created UsagePlanKey resource representing a plan customer.
+  - name: key_id
+    type: text
+    description: The identifier of a UsagePlanKey resource for a plan customer.
+  - name: key_type
+    type: text
+    description: The type of a UsagePlanKey resource for a plan customer.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /usageplans/{{usageplan_id}}/keys
+    body:
+      keyId: "{{key_id}}"
+      keyType: "{{key_type}}"
+- key: get_usage_plan_key
+  name: GetUsagePlanKey
+  description: Gets a usage plan key of a given key identifier.
+  params:
+  - name: usageplan_id
+    type: text
+    description: >-
+      The Id of the UsagePlan resource representing the usage plan containing the
+      to-be-retrieved UsagePlanKey resource representing a plan customer.
+  - name: key_id
+    type: text
+    description: >-
+      The key Id of the to-be-retrieved UsagePlanKey resource representing a plan
+      customer.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /usageplans/{{usageplan_id}}/keys/{{key_id}}
+- key: delete_usage_plan_key
+  name: DeleteUsagePlanKey
+  description: >-
+    Deletes a usage plan key and remove the underlying API key from the associated
+    usage plan.
+  params:
+  - name: usageplan_id
+    type: text
+    description: >-
+      The Id of the UsagePlan resource representing the usage plan containing the
+      to-be-deleted UsagePlanKey resource representing a plan customer.
+  - name: key_id
+    type: text
+    description: The Id of the UsagePlanKey resource to be deleted.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /usageplans/{{usageplan_id}}/keys/{{key_id}}
+- key: update_usage
+  name: UpdateUsage
+  description: >-
+    Grants a temporary extension to the remaining quota of a usage plan associated
+    with a specified API key.
+  params:
+  - name: usageplan_id
+    type: text
+    description: The Id of the usage plan associated with the usage data.
+  - name: key_id
+    type: text
+    description: >-
+      The identifier of the API key associated with the usage plan in which a
+      temporary extension is granted to the remaining quota.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /usageplans/{{usageplan_id}}/keys/{{key_id}}/usage
+    body: "{{body}}"
+- key: get_vpc_links
+  name: GetVpcLinks
+  description: Gets the VpcLinks collection under the caller's account in a selected region.
+  params:
+  - name: position
+    type: text
+    optional: true
+    description: The current pagination position in the paged result set.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of returned results per page. The default value is 25 and
+      the maximum value is 500.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /vpclinks
+    query:
+      limit: "{{limit}}"
+      position: "{{position}}"
+- key: create_vpc_link
+  name: CreateVpcLink
+  description: >-
+    Creates a VPC link, under the caller's account in a selected region, in an
+    asynchronous operation that typically takes 2-4 minutes to complete and become
+    operational. The caller must have permissions to create and update VPC Endpoint
+    services.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, targetArns. Optional: description, tags."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vpclinks
+    body: "{{body}}"
+- key: get_vpc_link
+  name: GetVpcLink
+  description: Gets a specified VPC link under the caller's account in a region.
+  params:
+  - name: vpclink_id
+    type: text
+    description: >-
+      The identifier of the VpcLink. It is used in an Integration to reference this
+      VpcLink.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  request:
+    method: get
+    path: /vpclinks/{{vpclink_id}}
+- key: update_vpc_link
+  name: UpdateVpcLink
+  description: Updates an existing VpcLink of a specified identifier.
+  params:
+  - name: vpclink_id
+    type: text
+    description: >-
+      The identifier of the VpcLink. It is used in an Integration to reference this
+      VpcLink.
+  - name: body
+    type: json
+    description: "JSON body. Optional: patchOperations."
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /vpclinks/{{vpclink_id}}
+    body: "{{body}}"
+- key: delete_vpc_link
+  name: DeleteVpcLink
+  description: Deletes an existing VpcLink of a specified identifier.
+  params:
+  - name: vpclink_id
+    type: text
+    description: >-
+      The identifier of the VpcLink. It is used in an Integration to reference this
+      VpcLink.
+  folder: Amazon API Gateway
+  connector: amazonaws_com_apigateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /vpclinks/{{vpclink_id}}

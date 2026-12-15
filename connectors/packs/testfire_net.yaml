@@ -1,0 +1,206 @@
+key: testfire_net
+name: testfire.net
+version: "0.1.0"
+connectors:
+- name: testfire_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_account
+  name: getAccount
+  description: Returns a list of all the accounts owned by the user
+  folder: AltoroJ REST API/2. Account
+  connector: testfire_net
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: get_account_balance
+  name: getAccountBalance
+  description: Returns details about a specific account
+  params:
+  - name: account_no
+    type: text
+    description: Account id
+  folder: AltoroJ REST API/2. Account
+  connector: testfire_net
+  kind: http
+  request:
+    method: get
+    path: /account/{{account_no}}
+- key: show_last_ten_transactions
+  name: showLastTenTransactions
+  description: Returns the last 10 transactions attached to an account
+  params:
+  - name: account_no
+    type: text
+    description: Account id
+  folder: AltoroJ REST API/2. Account
+  connector: testfire_net
+  kind: http
+  request:
+    method: get
+    path: /account/{{account_no}}/transactions
+- key: get_transactions
+  name: getTransactions
+  description: Return transactions between 2 specific dates
+  params:
+  - name: account_no
+    type: text
+    description: Account id
+  - name: end_date
+    type: date
+  - name: start_date
+    type: date
+  folder: AltoroJ REST API/2. Account
+  connector: testfire_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/{{account_no}}/transactions
+    body:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: add_user
+  name: addUser
+  description: Add new user
+  params:
+  - name: firstname
+    type: text
+  - name: lastname
+    type: text
+  - name: password1
+    type: text
+  - name: password2
+    type: text
+  - name: username
+    type: text
+  folder: AltoroJ REST API/5. Admin
+  connector: testfire_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/addUser
+    body:
+      firstname: "{{firstname}}"
+      lastname: "{{lastname}}"
+      password1: "{{password1}}"
+      password2: "{{password2}}"
+      username: "{{username}}"
+- key: change_password
+  name: changePassword
+  description: Change user password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: password2, username. Optional: password1."
+  folder: AltoroJ REST API/5. Admin
+  connector: testfire_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/changePassword
+    body: "{{body}}"
+- key: send_feedback
+  name: sendFeedback
+  description: Submit feedback for the bank
+  params:
+  - name: email
+    type: text
+  - name: message
+    type: text
+  - name: name
+    type: text
+  - name: subject
+    type: text
+  folder: AltoroJ REST API/4. Feedback
+  connector: testfire_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feedback/submit
+    body:
+      email: "{{email}}"
+      message: "{{message}}"
+      name: "{{name}}"
+      subject: "{{subject}}"
+- key: get_feedback
+  name: getFeedback
+  description: Retrieve feedback
+  params:
+  - name: feedback_id
+    type: text
+  folder: AltoroJ REST API/4. Feedback
+  connector: testfire_net
+  kind: http
+  request:
+    method: get
+    path: /feedback/{{feedback_id}}
+- key: check_login
+  name: Check if any user is logged in
+  description: If a user is loggedin the username will be returned
+  folder: AltoroJ REST API/1. Login
+  connector: testfire_net
+  kind: http
+  request:
+    method: get
+    path: /login
+- key: login
+  name: Login method
+  description: >-
+    After a successful login a token is returned. This is a Bearer token. To
+    authenticate with it use the Authorization header and set value to Bearer empty space
+    and the token value.
+  params:
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: AltoroJ REST API/1. Login
+  connector: testfire_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /login
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: do_log_out
+  name: doLogOut
+  description: Logout from the bank
+  folder: AltoroJ REST API/6. Logout
+  connector: testfire_net
+  kind: http
+  request:
+    method: get
+    path: /logout
+- key: trasnfer
+  name: trasnfer
+  description: Transfer money between two accounts
+  params:
+  - name: from_account
+    type: text
+  - name: to_account
+    type: text
+  - name: transfer_amount
+    type: text
+  folder: AltoroJ REST API/3. Transfer
+  connector: testfire_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer
+    body:
+      fromAccount: "{{from_account}}"
+      toAccount: "{{to_account}}"
+      transferAmount: "{{transfer_amount}}"

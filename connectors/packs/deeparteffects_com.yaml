@@ -1,0 +1,51 @@
+key: deeparteffects_com
+name: deeparteffects.com
+version: "0.1.0"
+connectors:
+- name: deeparteffects_com
+  kind: rest
+  host: api.deeparteffects.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_noauth_result
+  name: get_noauth_result
+  params:
+  - name: submission_id
+    type: text
+    optional: true
+  folder: Deep Art Effects
+  connector: deeparteffects_com
+  kind: http
+  request:
+    method: get
+    path: /noauth/result
+    query:
+      submissionId: "{{submission_id}}"
+- key: get_noauth_styles
+  name: get_noauth_styles
+  folder: Deep Art Effects
+  connector: deeparteffects_com
+  kind: http
+  request:
+    method: get
+    path: /noauth/styles
+  records: /styles
+- key: post_noauth_upload
+  name: post_noauth_upload
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: imageBase64Encoded, imageSize, optimizeForPrint, partnerId, styleId, useOriginalColors."
+  folder: Deep Art Effects
+  connector: deeparteffects_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /noauth/upload
+    body: "{{body}}"

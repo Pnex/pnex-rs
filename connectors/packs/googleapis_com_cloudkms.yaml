@@ -1,0 +1,2438 @@
+key: googleapis_com_cloudkms
+name: googleapis.com:cloudkms
+version: "0.1.0"
+connectors:
+- name: googleapis_com_cloudkms
+  kind: rest
+  host: cloudkms.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: cloudkms_projects_locations_generate_random_bytes
+  name: cloudkms.projects.locations.generateRandomBytes
+  description: >-
+    Generate random bytes using the Cloud KMS randomness source in the provided
+    location.
+  params:
+  - name: location
+    type: text
+    description: >-
+      The project-specific location in which to generate random bytes. For example,
+      "projects/my-project/locations/us-central1".
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: lengthBytes, protectionLevel."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{location}}:generateRandomBytes
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_import_jobs_get
+  name: cloudkms.projects.locations.keyRings.importJobs.get
+  description: Returns metadata for a given ImportJob.
+  params:
+  - name: name
+    type: text
+    description: Required. The name of the ImportJob to get.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_ver
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.patch
+  description: >-
+    Update a CryptoKeyVersion's metadata. state may be changed between ENABLED and
+    DISABLED using this method. See DestroyCryptoKeyVersion and
+    RestoreCryptoKeyVersion to move between other states.
+  params:
+  - name: name
+    type: text
+    description: >-
+      Output only. The resource name for this CryptoKeyVersion in the format
+      `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: algorithm, attestation, createTime, destroyEventTime, destroyTime, externalDestructionFailureReason, externalProtectionLevelOptions, generateTime, generationFailureReason, importFailureReason, importJob, importTime, name, protectionLevel, reimportEligible, state."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_list
+  name: cloudkms.projects.locations.list
+  description: Lists information about the supported locations for this service.
+  params:
+  - name: name
+    type: text
+    description: The resource that owns the locations collection, if applicable.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{name}}/locations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /locations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_2
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.getPublicKey
+  description: >-
+    Returns the public key for the given CryptoKeyVersion. The CryptoKey.purpose
+    must be ASYMMETRIC_SIGN or ASYMMETRIC_DECRYPT.
+  params:
+  - name: name
+    type: text
+    description: Required. The name of the CryptoKeyVersion public key to get.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{name}}/publicKey
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_3
+  name: >-
+    cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.asymmetricDecrypt
+  description: >-
+    Decrypts data that was encrypted with a public key retrieved from GetPublicKey
+    corresponding to a CryptoKeyVersion with CryptoKey.purpose ASYMMETRIC_DECRYPT.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKeyVersion to use for decryption.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ciphertext, ciphertextCrc32c."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:asymmetricDecrypt
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_4
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.asymmetricSign
+  description: >-
+    Signs data using a CryptoKeyVersion with CryptoKey.purpose ASYMMETRIC_SIGN,
+    producing a signature that can be verified with the public key retrieved from
+    GetPublicKey.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKeyVersion to use for signing.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: data, dataCrc32c, digest, digestCrc32c."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:asymmetricSign
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_decrypt
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.decrypt
+  description: >-
+    Decrypts data that was protected by Encrypt. The CryptoKey.purpose must be
+    ENCRYPT_DECRYPT.
+  params:
+  - name: name
+    type: text
+    description: >-
+      Required. The resource name of the CryptoKey to use for decryption. The server
+      will choose the appropriate version.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: additionalAuthenticatedData, additionalAuthenticatedDataCrc32c, ciphertext, ciphertextCrc32c."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:decrypt
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_5
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.destroy
+  description: >-
+    Schedule a CryptoKeyVersion for destruction. Upon calling this method,
+    CryptoKeyVersion.state will be set to DESTROY_SCHEDULED, and destroy_time will be set to
+    the time destroy_scheduled_duration in the future. At that time, the state will
+    automatically change to DESTROYED, and the key material will be irrevocably
+    destroyed. Before the destroy_time is reached, RestoreCryptoKeyVersion may be called to
+    reverse the process.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKeyVersion to destroy.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:destroy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_encrypt
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.encrypt
+  description: >-
+    Encrypts data, so that it can only be recovered by a call to Decrypt. The
+    CryptoKey.purpose must be ENCRYPT_DECRYPT.
+  params:
+  - name: name
+    type: text
+    description: >-
+      Required. The resource name of the CryptoKey or CryptoKeyVersion to use for
+      encryption. If a CryptoKey is specified, the server will use its primary version.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: additionalAuthenticatedData, additionalAuthenticatedDataCrc32c, plaintext, plaintextCrc32c."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:encrypt
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_6
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.macSign
+  description: >-
+    Signs data using a CryptoKeyVersion with CryptoKey.purpose MAC, producing a tag
+    that can be verified by another source with the same key.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKeyVersion to use for signing.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: data, dataCrc32c."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:macSign
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_7
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.macVerify
+  description: >-
+    Verifies MAC tag using a CryptoKeyVersion with CryptoKey.purpose MAC, and
+    returns a response that indicates whether or not the verification was successful.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKeyVersion to use for verification.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: data, dataCrc32c, mac, macCrc32c."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:macVerify
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_8
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.restore
+  description: >-
+    Restore a CryptoKeyVersion in the DESTROY_SCHEDULED state. Upon restoration of
+    the CryptoKeyVersion, state will be set to DISABLED, and destroy_time will be
+    cleared.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKeyVersion to restore.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:restore
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_update_primary
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.updatePrimaryVersion
+  description: >-
+    Update the version of a CryptoKey that will be used in Encrypt. Returns an
+    error if called on a key whose purpose is not ENCRYPT_DECRYPT.
+  params:
+  - name: name
+    type: text
+    description: Required. The resource name of the CryptoKey to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cryptoKeyVersionId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:updatePrimaryVersion
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_ekm_connections_verify_connectivity
+  name: cloudkms.projects.locations.ekmConnections.verifyConnectivity
+  description: >-
+    Verifies that Cloud KMS can successfully connect to the external key manager
+    specified by an EkmConnection. If there is an error connecting to the EKM, this
+    method returns a FAILED_PRECONDITION status containing structured information as
+    described at https://cloud.google.com/kms/docs/reference/ekm_errors.
+  params:
+  - name: name
+    type: text
+    description: Required. The name of the EkmConnection to verify.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{name}}:verifyConnectivity
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key_v_9
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.list
+  description: Lists CryptoKeyVersions.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the CryptoKey to list, in the format
+      `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/cryptoKeyVersions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /cryptoKeyVersions
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key__10
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.create
+  description: >-
+    Create a new CryptoKeyVersion in a CryptoKey. The server will assign the next
+    sequential id. If unset, state will be set to ENABLED.
+  params:
+  - name: parent
+    type: text
+    description: Required. The name of the CryptoKey associated with the CryptoKeyVersions.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: algorithm, attestation, createTime, destroyEventTime, destroyTime, externalDestructionFailureReason, externalProtectionLevelOptions, generateTime, generationFailureReason, importFailureReason, importJob, importTime, name, protectionLevel, reimportEligible, state."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/cryptoKeyVersions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_crypto_key__11
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.cryptoKeyVersions.import
+  description: >-
+    Import wrapped key material into a CryptoKeyVersion. All requests must specify
+    a CryptoKey. If a CryptoKeyVersion is additionally specified in the request, key
+    material will be reimported into that version. Otherwise, a new version will be
+    created, and will be assigned the next sequential id within the CryptoKey.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The name of the CryptoKey to be imported into. The create permission
+      is only required on this key when creating a new CryptoKeyVersion.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: algorithm, cryptoKeyVersion, importJob, rsaAesWrappedKey, wrappedKey."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/cryptoKeyVersions:import
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_list
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.list
+  description: Lists CryptoKeys.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the KeyRing to list, in the format
+      `projects/*/locations/*/keyRings/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/cryptoKeys
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /cryptoKeys
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudkms_projects_locations_key_rings_crypto_keys_create
+  name: cloudkms.projects.locations.keyRings.cryptoKeys.create
+  description: >-
+    Create a new CryptoKey within a KeyRing. CryptoKey.purpose and
+    CryptoKey.version_template.algorithm are required.
+  params:
+  - name: parent
+    type: text
+    description: Required. The name of the KeyRing associated with the CryptoKeys.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, cryptoKeyBackend, destroyScheduledDuration, importOnly, labels, name, nextRotationTime, primary, purpose, rotationPeriod, versionTemplate."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/cryptoKeys
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_ekm_connections_list
+  name: cloudkms.projects.locations.ekmConnections.list
+  description: Lists EkmConnections.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the location associated with the EkmConnections
+      to list, in the format `projects/*/locations/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/ekmConnections
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /ekmConnections
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudkms_projects_locations_ekm_connections_create
+  name: cloudkms.projects.locations.ekmConnections.create
+  description: Creates a new EkmConnection in a given Project and Location.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the location associated with the EkmConnection,
+      in the format `projects/*/locations/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, cryptoSpacePath, etag, keyManagementMode, name, serviceResolvers."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/ekmConnections
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_import_jobs_list
+  name: cloudkms.projects.locations.keyRings.importJobs.list
+  description: Lists ImportJobs.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the KeyRing to list, in the format
+      `projects/*/locations/*/keyRings/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/importJobs
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /importJobs
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudkms_projects_locations_key_rings_import_jobs_create
+  name: cloudkms.projects.locations.keyRings.importJobs.create
+  description: Create a new ImportJob within a KeyRing. ImportJob.import_method is required.
+  params:
+  - name: parent
+    type: text
+    description: Required. The name of the KeyRing associated with the ImportJobs.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attestation, createTime, expireEventTime, expireTime, generateTime, importMethod, name, protectionLevel, publicKey, state."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/importJobs
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_list
+  name: cloudkms.projects.locations.keyRings.list
+  description: Lists KeyRings.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the location associated with the KeyRings, in
+      the format `projects/*/locations/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/keyRings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /keyRings
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudkms_projects_locations_key_rings_create
+  name: cloudkms.projects.locations.keyRings.create
+  description: Create a new KeyRing in a given Project and Location.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The resource name of the location associated with the KeyRings, in
+      the format `projects/*/locations/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, name."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/keyRings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_import_jobs_get_iam_policy
+  name: cloudkms.projects.locations.keyRings.importJobs.getIamPolicy
+  description: >-
+    Gets the access control policy for a resource. Returns an empty policy if the
+    resource exists and does not have a policy set.
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: options_requested_policy_version
+    type: integer
+    optional: true
+    description: >-
+      Optional. The maximum policy version that will be used to format the policy.
+      Valid values are 0, 1, and 3. Requests specifying an invalid value will be
+      rejected. Requests for policies with any conditional role bindings must specify version
+      3. Policies with no conditional role bindings may specify a…
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  request:
+    method: get
+    path: /v1/{{resource}}:getIamPolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      options.requestedPolicyVersion: "{{options_requested_policy_version}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudkms_projects_locations_key_rings_import_jobs_set_iam_policy
+  name: cloudkms.projects.locations.keyRings.importJobs.setIamPolicy
+  description: >-
+    Sets the access control policy on the specified resource. Replaces any existing
+    policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED`
+    errors.
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: policy, updateMask."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{resource}}:setIamPolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudkms_projects_locations_key_rings_import_jobs_test_iam_permi
+  name: cloudkms.projects.locations.keyRings.importJobs.testIamPermissions
+  description: "Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may \"fail open\" without warning."
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: permissions."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Key Management Service (KMS) API/projects
+  connector: googleapis_com_cloudkms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{resource}}:testIamPermissions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

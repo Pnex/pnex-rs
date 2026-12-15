@@ -1,0 +1,32 @@
+key: interzoid_com_getcompanymatch
+name: interzoid.com:getcompanymatch
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getcompanymatch
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getcompanymatch
+  name: Gets a similarity key for matching purposes for company name data
+  description: Gets a similarity key for matching purposes for company name data
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: company
+    type: text
+    description: Company name from which to generate similarity key
+  folder: Interzoid Get Company Name Match Similarity Key API/Company Name Similarity Key
+  connector: interzoid_com_getcompanymatch
+  kind: http
+  request:
+    method: get
+    path: /getcompanymatch
+    query:
+      company: "{{company}}"
+      license: "{{license}}"

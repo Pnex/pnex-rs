@@ -1,0 +1,312 @@
+key: parliament_uk_writtenquestions
+name: parliament.uk:writtenquestions
+version: "0.1.0"
+connectors:
+- name: parliament_uk_writtenquestions
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_dailyreports_dailyreports
+  name: Returns a list of daily reports
+  params:
+  - name: date_from
+    type: timestamp
+    optional: true
+    description: >-
+      Daily report with report date on or after the date specified. Date format
+      yyyy-mm-dd
+  - name: date_to
+    type: timestamp
+    optional: true
+    description: >-
+      Daily report with report date on or before the date specified. Date format
+      yyyy-mm-dd
+  - name: house
+    type: choice
+    values:
+    - Bicameral
+    - Commons
+    - Lords
+    optional: true
+    description: Daily report relating to the House specified. Defaults to Bicameral
+  - name: skip
+    type: integer
+    optional: true
+    description: Number of records to skip, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: Number of records to take, default is 20
+  folder: Written Questions Service API/DailyReports
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/dailyreports/dailyreports
+    query:
+      dateFrom: "{{date_from}}"
+      dateTo: "{{date_to}}"
+      house: "{{house}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+  records: /results
+- key: get_api_writtenquestions_questions
+  name: Returns a list of written questions
+  params:
+  - name: asking_member_id
+    type: integer
+    optional: true
+    description: Written questions asked by member with member ID specified
+  - name: answering_member_id
+    type: integer
+    optional: true
+    description: Written questions answered by member with member ID specified
+  - name: tabled_when_from
+    type: timestamp
+    optional: true
+    description: Written questions tabled on or after the date specified. Date format yyyy-mm-dd
+  - name: tabled_when_to
+    type: timestamp
+    optional: true
+    description: Written questions tabled on or before the date specified. Date format yyyy-mm-dd
+  - name: answered
+    type: choice
+    values:
+    - Any
+    - Answered
+    - Unanswered
+    optional: true
+    description: Written questions that have been answered, unanswered or either.
+  - name: answered_when_from
+    type: timestamp
+    optional: true
+    description: >-
+      Written questions answered on or after the date specified. Date format
+      yyyy-mm-dd
+  - name: answered_when_to
+    type: timestamp
+    optional: true
+    description: >-
+      Written questions answered on or before the date specified. Date format
+      yyyy-mm-dd
+  - name: question_status
+    type: choice
+    values:
+    - NotAnswered
+    - AnsweredOnly
+    - AllQuestions
+    optional: true
+    description: Written questions with the status specified
+  - name: include_withdrawn
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include written questions that have been withdrawn
+  - name: expand_member
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Expand the details of Members in the results
+  - name: corrected_when_from
+    type: timestamp
+    optional: true
+    description: >-
+      Written questions corrected on or after the date specified. Date format
+      yyyy-mm-dd
+  - name: corrected_when_to
+    type: timestamp
+    optional: true
+    description: >-
+      Written questions corrected on or before the date specified. Date format
+      yyyy-mm-dd
+  folder: Written Questions Service API/WrittenQuestions
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/writtenquestions/questions
+    query:
+      answered: "{{answered}}"
+      answeredWhenFrom: "{{answered_when_from}}"
+      answeredWhenTo: "{{answered_when_to}}"
+      answeringMemberId: "{{answering_member_id}}"
+      askingMemberId: "{{asking_member_id}}"
+      correctedWhenFrom: "{{corrected_when_from}}"
+      correctedWhenTo: "{{corrected_when_to}}"
+      expandMember: "{{expand_member}}"
+      includeWithdrawn: "{{include_withdrawn}}"
+      questionStatus: "{{question_status}}"
+      tabledWhenFrom: "{{tabled_when_from}}"
+      tabledWhenTo: "{{tabled_when_to}}"
+  records: /results
+- key: get_api_writtenquestions_questions_date_uin
+  name: Returns a written question
+  params:
+  - name: date
+    type: timestamp
+    description: Written question on date specified
+  - name: uin
+    type: text
+    description: Written question with uid specified
+  - name: expand_member
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Expand the details of Members in the results
+  folder: Written Questions Service API/WrittenQuestions
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/writtenquestions/questions/{{date}}/{{uin}}
+    query:
+      expandMember: "{{expand_member}}"
+- key: get_api_writtenquestions_questions_id
+  name: Returns a written question (get_api_writtenquestions_questions_id)
+  params:
+  - name: id
+    type: integer
+    description: written question with ID specified
+  - name: expand_member
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Expand the details of Members in the result
+  folder: Written Questions Service API/WrittenQuestions
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/writtenquestions/questions/{{id}}
+    query:
+      expandMember: "{{expand_member}}"
+- key: get_api_writtenstatements_statements
+  name: Returns a list of written statements
+  params:
+  - name: made_when_from
+    type: timestamp
+    optional: true
+    description: Written statements made on or after the date specified. Date format yyyy-mm-dd
+  - name: made_when_to
+    type: timestamp
+    optional: true
+    description: Written statements made on or before the date specified. Date format yyyy-mm-dd
+  - name: search_term
+    type: text
+    optional: true
+    description: >-
+      Written questions / statements containing the search term specified, searches
+      item content
+  - name: u_in
+    type: text
+    optional: true
+    description: Written questions / statements with the uin specified
+  - name: answering_bodies
+    type: text
+    optional: true
+    description: >-
+      Written questions / statements relating to the answering bodies with the IDs
+      specified
+  - name: members
+    type: text
+    optional: true
+    description: Written questions / statements relating to the members with the IDs specified
+  - name: house
+    type: choice
+    values:
+    - Bicameral
+    - Commons
+    - Lords
+    optional: true
+    description: Written questions / statements relating to the House specified
+  - name: skip
+    type: integer
+    optional: true
+    description: Number of records to skip, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: Number of records to take, default is 20
+  - name: expand_member
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Expand the details of Members in the results
+  folder: Written Questions Service API/WrittenStatements
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/writtenstatements/statements
+    query:
+      answeringBodies: "{{answering_bodies}}"
+      expandMember: "{{expand_member}}"
+      house: "{{house}}"
+      madeWhenFrom: "{{made_when_from}}"
+      madeWhenTo: "{{made_when_to}}"
+      members: "{{members}}"
+      searchTerm: "{{search_term}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+      uIN: "{{u_in}}"
+  records: /results
+- key: get_api_writtenstatements_statements_date_uin
+  name: Returns a written statemnet
+  params:
+  - name: date
+    type: timestamp
+    description: Written statement on date specified
+  - name: uin
+    type: text
+    description: Written statement with uid specified
+  - name: expand_member
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Expand the details of Members in the results
+  folder: Written Questions Service API/WrittenStatements
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/writtenstatements/statements/{{date}}/{{uin}}
+    query:
+      expandMember: "{{expand_member}}"
+- key: get_api_writtenstatements_statements_id
+  name: Returns a written statement
+  params:
+  - name: id
+    type: integer
+    description: Written statement with ID specified
+  - name: expand_member
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Expand the details of Members in the results
+  folder: Written Questions Service API/WrittenStatements
+  connector: parliament_uk_writtenquestions
+  kind: http
+  request:
+    method: get
+    path: /api/writtenstatements/statements/{{id}}
+    query:
+      expandMember: "{{expand_member}}"
+  records: /results

@@ -1,0 +1,39 @@
+key: ote_godaddy_com_aftermarket
+name: ote-godaddy.com:aftermarket
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_aftermarket
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: delete_listings
+  name: Remove listings from GoDaddy Auction
+  params:
+  - name: domains
+    type: text
+    description: A comma separated list of domain names
+  connector: ote_godaddy_com_aftermarket
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/aftermarket/listings
+    query:
+      domains: "{{domains}}"
+- key: add_expiry_listings
+  name: Add expiry listings into GoDaddy Auction
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  connector: ote_godaddy_com_aftermarket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/aftermarket/listings/expiry
+    body: "{{body}}"

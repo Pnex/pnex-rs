@@ -1,0 +1,126 @@
+key: apisetu_gov_in_newindia
+name: apisetu.gov.in:newindia
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_newindia
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /newindia/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cripc
+  name: Insurance Policy - Car
+  description: API to verify Insurance Policy - Car.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cripc/certificate
+    body: "{{body}}"
+- key: cvipc
+  name: Insurance Policy - Commercial Vehicle
+  description: API to verify Insurance Policy - Commercial Vehicle.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cvipc/certificate
+    body: "{{body}}"
+- key: egipc
+  name: Insurance Policy - Engineering
+  description: API to verify Insurance Policy - Engineering.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /egipc/certificate
+    body: "{{body}}"
+- key: hlipc
+  name: Insurance Policy - Health
+  description: API to verify Insurance Policy - Health.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hlipc/certificate
+    body: "{{body}}"
+- key: miipc
+  name: Insurance Policy - Miscellaneous
+  description: API to verify Insurance Policy - Miscellaneous.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /miipc/certificate
+    body: "{{body}}"
+- key: tripc
+  name: Insurance Policy - Travel
+  description: API to verify Insurance Policy - Travel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tripc/certificate
+    body: "{{body}}"
+- key: twipc
+  name: Insurance Policy - Two Wheeler
+  description: API to verify Insurance Policy - Two Wheeler.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: New India Assurance Co. Ltd./APIs
+  connector: apisetu_gov_in_newindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /twipc/certificate
+    body: "{{body}}"

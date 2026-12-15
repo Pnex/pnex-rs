@@ -1,0 +1,828 @@
+key: azure_com_datamigration
+name: azure.com:datamigration
+version: "0.1.0"
+connectors:
+- name: azure_com_datamigration
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Get available resource provider actions (operations)
+  description: >-
+    Lists all available actions exposed by the Data Migration Service resource
+    provider.
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Standard operation
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataMigration/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_check_name_availability
+  name: Check name validity and availability
+  description: >-
+    This method checks whether a proposed top-level resource name is valid and
+    available.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: location
+    type: text
+    description: The Azure region of the operation
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Standard operation
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataMigration/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: usages_list
+  name: Get resource quotas and usage information
+  description: >-
+    This method returns region-specific quotas and resource usage information for
+    the Data Migration Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: location
+    type: text
+    description: The Azure region of the operation
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Standard operation
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataMigration/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list
+  name: Get services in subscription
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. This method returns a list of service resources in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DataMigration/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_skus_list_skus
+  name: Get supported SKUs
+  description: The skus action returns the list of SKUs that DMS supports.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Standard operation
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DataMigration/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_by_resource_group
+  name: Get services in resource group
+  description: >-
+    The Services resource is the top-level resource that represents the Data
+    Migration Service. This method returns a list of service resources in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_get
+  name: Get DMS Service Instance
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. The GET method retrieves information about a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_create_or_update
+  name: Create or update DMS Instance
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. The PUT method creates a new service or updates an existing one.
+    When a service is updated, existing child resources (i.e. tasks) are unaffected.
+    Services currently support a single kind, "vm", which refers to a VM-based service,
+    although other kinds may be added in the future. This method can change the kind,
+    SKU, and network of the service, but if tasks are currently running (i.e. the
+    service is busy),…
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, kind, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_update
+  name: Create or update DMS Service Instance
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. The PATCH method updates an existing service. This method can change
+    the kind, SKU, and network of the service, but if tasks are currently running
+    (i.e. the service is busy), this will fail with 400 Bad Request ("ServiceIsBusy").
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, kind, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: Delete DMS Service Instance
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. The DELETE method deletes a service. Any running tasks will be
+    canceled.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  - name: delete_running_tasks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete the resource even if it contains running tasks
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+      deleteRunningTasks: "{{delete_running_tasks}}"
+- key: services_check_children_name_availability
+  name: Check nested resource name validity and availability
+  description: >-
+    This method checks whether a proposed nested resource name is valid and
+    available.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Custom operation
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_check_status
+  name: Check service health status
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. This action performs a health check and returns the status of the
+    service and virtual machine size.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/checkStatus
+    query:
+      api-version: "{{api_version}}"
+- key: projects_list
+  name: Get projects in a service
+  description: >-
+    The project resource is a nested resource representing a stored migration
+    project. This method returns a list of projects owned by a service resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Project resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: projects_get
+  name: Get project information
+  description: >-
+    The project resource is a nested resource representing a stored migration
+    project. The GET method retrieves information about a project.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Project resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: projects_create_or_update
+  name: Create or update project
+  description: >-
+    The project resource is a nested resource representing a stored migration
+    project. The PUT method creates a new project or updates an existing one.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Project resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: projects_update
+  name: Update project
+  description: >-
+    The project resource is a nested resource representing a stored migration
+    project. The PATCH method updates an existing project.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Project resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: projects_delete
+  name: Delete project
+  description: >-
+    The project resource is a nested resource representing a stored migration
+    project. The DELETE method deletes a project.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: api_version
+    type: text
+    description: Version of the API
+  - name: delete_running_tasks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete the resource even if it contains running tasks
+  folder: Azure Data Migration Service Resource Provider/Project resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+      deleteRunningTasks: "{{delete_running_tasks}}"
+- key: tasks_list
+  name: Get tasks in a service
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. This method returns a list of tasks owned by a service resource.
+    Some tasks may have a status of Unknown, which indicates that an error occurred
+    while querying the status of that task.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: api_version
+    type: text
+    description: Version of the API
+  - name: task_type
+    type: text
+    optional: true
+    description: Filter tasks by task type
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}/tasks
+    query:
+      api-version: "{{api_version}}"
+      taskType: "{{task_type}}"
+  records: /value
+- key: tasks_get
+  name: Get task information
+  description: >-
+    The tasks resource is a nested, proxy-only resource representing work performed
+    by a DMS instance. The GET method retrieves information about a task.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: task_name
+    type: text
+    description: Name of the Task
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Task resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_create_or_update
+  name: Create or update task
+  description: >-
+    The tasks resource is a nested, proxy-only resource representing work performed
+    by a DMS instance. The PUT method creates a new task or updates an existing one,
+    although since tasks have no mutable custom properties, there is little reason
+    to update an exising one.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: task_name
+    type: text
+    description: Name of the Task
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Task resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: tasks_update
+  name: Create or update task (tasks_update)
+  description: >-
+    The tasks resource is a nested, proxy-only resource representing work performed
+    by a DMS instance. The PATCH method updates an existing task, but since tasks
+    have no mutable custom properties, there is little reason to do so.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: task_name
+    type: text
+    description: Name of the Task
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Task resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: tasks_delete
+  name: Delete task
+  description: >-
+    The tasks resource is a nested, proxy-only resource representing work performed
+    by a DMS instance. The DELETE method deletes a task, canceling it first if it's
+    running.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: task_name
+    type: text
+    description: Name of the Task
+  - name: api_version
+    type: text
+    description: Version of the API
+  - name: delete_running_tasks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete the resource even if it contains running tasks
+  folder: Azure Data Migration Service Resource Provider/Task resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+      deleteRunningTasks: "{{delete_running_tasks}}"
+- key: tasks_cancel
+  name: Cancel a task
+  description: >-
+    The tasks resource is a nested, proxy-only resource representing work performed
+    by a DMS instance. This method cancels a task if it's currently queued or
+    running.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: project_name
+    type: text
+    description: Name of the project
+  - name: task_name
+    type: text
+    description: Name of the Task
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Task resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/projects/{{project_name}}/tasks/{{task_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: services_list_skus
+  name: Get compatible SKUs
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. The skus action returns the list of SKUs that a service resource can
+    be updated to.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_start
+  name: Start service
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. This action starts the service and the service can be used for data
+    migration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: services_stop
+  name: Stop service
+  description: >-
+    The services resource is the top-level resource that represents the Data
+    Migration Service. This action stops the service and the service cannot be used for
+    data migration. The service owner won't be billed when the service is stopped.
+  params:
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription
+  - name: group_name
+    type: text
+    description: Name of the resource group
+  - name: service_name
+    type: text
+    description: Name of the service
+  - name: api_version
+    type: text
+    description: Version of the API
+  folder: Azure Data Migration Service Resource Provider/Service resource
+  connector: azure_com_datamigration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{group_name}}/providers/Microsoft.DataMigration/services/{{service_name}}/stop
+    query:
+      api-version: "{{api_version}}"

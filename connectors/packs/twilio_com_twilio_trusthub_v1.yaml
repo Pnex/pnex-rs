@@ -1,0 +1,973 @@
+key: twilio_com_twilio_trusthub_v1
+name: twilio.com:twilio_trusthub_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_trusthub_v1
+  kind: rest
+  host: trusthub.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_customer_profile
+  name: ListCustomerProfile
+  description: Retrieve a list of all Customer-Profiles for an account.
+  params:
+  - name: status
+    type: choice
+    values:
+    - draft
+    - pending-review
+    - in-review
+    - twilio-rejected
+    - twilio-approved
+    optional: true
+    description: The verification status of the Customer-Profile resource.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The string that you assigned to describe the resource.
+  - name: policy_sid
+    type: text
+    optional: true
+    description: >-
+      The unique string of a policy that is associated to the Customer-Profile
+      resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      PolicySid: "{{policy_sid}}"
+      Status: "{{status}}"
+  records: /results
+- key: create_customer_profile
+  name: CreateCustomerProfile
+  description: Create a new Customer-Profile.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CustomerProfiles
+- key: list_customer_profile_channel_endpoint_assignment
+  name: ListCustomerProfileChannelEndpointAssignment
+  description: Retrieve a list of all Assigned Items for an account.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: channel_endpoint_sid
+    type: text
+    optional: true
+    description: The SID of an channel endpoint
+  - name: channel_endpoint_sids
+    type: text
+    optional: true
+    description: comma separated list of channel endpoint sids
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/ChannelEndpointAssignments
+    query:
+      ChannelEndpointSid: "{{channel_endpoint_sid}}"
+      ChannelEndpointSids: "{{channel_endpoint_sids}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_customer_profile_channel_endpoint_assignment
+  name: CreateCustomerProfileChannelEndpointAssignment
+  description: Create a new Assigned Item.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/ChannelEndpointAssignments
+- key: fetch_customer_profile_channel_endpoint_assignment
+  name: FetchCustomerProfileChannelEndpointAssignment
+  description: Fetch specific Assigned Item Instance.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/ChannelEndpointAssignments/{{sid}}
+- key: delete_customer_profile_channel_endpoint_assignment
+  name: DeleteCustomerProfileChannelEndpointAssignment
+  description: Remove an Assignment Item Instance.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/ChannelEndpointAssignments/{{sid}}
+- key: list_customer_profile_entity_assignment
+  name: ListCustomerProfileEntityAssignment
+  description: Retrieve a list of all Assigned Items for an account.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/EntityAssignments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_customer_profile_entity_assignment
+  name: CreateCustomerProfileEntityAssignment
+  description: Create a new Assigned Item.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/EntityAssignments
+- key: fetch_customer_profile_entity_assignment
+  name: FetchCustomerProfileEntityAssignment
+  description: Fetch specific Assigned Item Instance.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Identity resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/EntityAssignments/{{sid}}
+- key: delete_customer_profile_entity_assignment
+  name: DeleteCustomerProfileEntityAssignment
+  description: Remove an Assignment Item Instance.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Identity resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/EntityAssignments/{{sid}}
+- key: list_customer_profile_evaluation
+  name: ListCustomerProfileEvaluation
+  description: Retrieve a list of Evaluations associated to the customer_profile resource.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/Evaluations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_customer_profile_evaluation
+  name: CreateCustomerProfileEvaluation
+  description: Create a new Evaluation
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/Evaluations
+- key: fetch_customer_profile_evaluation
+  name: FetchCustomerProfileEvaluation
+  description: Fetch specific Evaluation Instance.
+  params:
+  - name: customer_profile_sid
+    type: text
+    description: The unique string that we created to identify the customer_profile resource.
+  - name: sid
+    type: text
+    description: The unique string that identifies the Evaluation resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{customer_profile_sid}}/Evaluations/{{sid}}
+  records: /results
+- key: fetch_customer_profile
+  name: FetchCustomerProfile
+  description: Fetch a specific Customer-Profile instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Customer-Profile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CustomerProfiles/{{sid}}
+- key: update_customer_profile
+  name: UpdateCustomerProfile
+  description: Updates a Customer-Profile in an account.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Customer-Profile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CustomerProfiles/{{sid}}
+- key: delete_customer_profile
+  name: DeleteCustomerProfile
+  description: Delete a specific Customer-Profile.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Customer-Profile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/CustomerProfiles/{{sid}}
+- key: list_end_user_type
+  name: ListEndUserType
+  description: Retrieve a list of all End-User Types.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/EndUserTypes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /end_user_types
+- key: fetch_end_user_type
+  name: FetchEndUserType
+  description: Fetch a specific End-User Type Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that identifies the End-User Type resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/EndUserTypes/{{sid}}
+- key: list_end_user
+  name: ListEndUser
+  description: Retrieve a list of all End User for an account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/EndUsers
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_end_user
+  name: CreateEndUser
+  description: Create a new End User.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/EndUsers
+- key: fetch_end_user
+  name: FetchEndUser
+  description: Fetch specific End User Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify the End User resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/EndUsers/{{sid}}
+- key: update_end_user
+  name: UpdateEndUser
+  description: Update an existing End User.
+  params:
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify the End User resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/EndUsers/{{sid}}
+- key: delete_end_user
+  name: DeleteEndUser
+  description: Delete a specific End User.
+  params:
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify the End User resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/EndUsers/{{sid}}
+- key: list_policies
+  name: ListPolicies
+  description: Retrieve a list of all Policys.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Policies
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: fetch_policies
+  name: FetchPolicies
+  description: Fetch specific Policy Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that identifies the Policy resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Policies/{{sid}}
+- key: list_supporting_document_type
+  name: ListSupportingDocumentType
+  description: Retrieve a list of all Supporting Document Types.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SupportingDocumentTypes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /supporting_document_types
+- key: fetch_supporting_document_type
+  name: FetchSupportingDocumentType
+  description: Fetch a specific Supporting Document Type Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that identifies the Supporting Document Type resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SupportingDocumentTypes/{{sid}}
+- key: list_supporting_document
+  name: ListSupportingDocument
+  description: Retrieve a list of all Supporting Document for an account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SupportingDocuments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_supporting_document
+  name: CreateSupportingDocument
+  description: Create a new Supporting Document.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SupportingDocuments
+- key: fetch_supporting_document
+  name: FetchSupportingDocument
+  description: Fetch specific Supporting Document Instance.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify the Supporting Document
+      resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SupportingDocuments/{{sid}}
+- key: update_supporting_document
+  name: UpdateSupportingDocument
+  description: Update an existing Supporting Document.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify the Supporting Document
+      resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SupportingDocuments/{{sid}}
+- key: delete_supporting_document
+  name: DeleteSupportingDocument
+  description: Delete a specific Supporting Document.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify the Supporting Document
+      resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/SupportingDocuments/{{sid}}
+- key: list_trust_product
+  name: ListTrustProduct
+  description: Retrieve a list of all Customer-Profiles for an account.
+  params:
+  - name: status
+    type: choice
+    values:
+    - draft
+    - pending-review
+    - in-review
+    - twilio-rejected
+    - twilio-approved
+    optional: true
+    description: The verification status of the Customer-Profile resource.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The string that you assigned to describe the resource.
+  - name: policy_sid
+    type: text
+    optional: true
+    description: >-
+      The unique string of a policy that is associated to the Customer-Profile
+      resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      PolicySid: "{{policy_sid}}"
+      Status: "{{status}}"
+  records: /results
+- key: create_trust_product
+  name: CreateTrustProduct
+  description: Create a new Customer-Profile.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/TrustProducts
+- key: fetch_trust_product
+  name: FetchTrustProduct
+  description: Fetch a specific Customer-Profile instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Customer-Profile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{sid}}
+- key: update_trust_product
+  name: UpdateTrustProduct
+  description: Updates a Customer-Profile in an account.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Customer-Profile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/TrustProducts/{{sid}}
+- key: delete_trust_product
+  name: DeleteTrustProduct
+  description: Delete a specific Customer-Profile.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Customer-Profile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/TrustProducts/{{sid}}
+- key: list_trust_product_channel_endpoint_assignment
+  name: ListTrustProductChannelEndpointAssignment
+  description: Retrieve a list of all Assigned Items for an account.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: channel_endpoint_sid
+    type: text
+    optional: true
+    description: The SID of an channel endpoint
+  - name: channel_endpoint_sids
+    type: text
+    optional: true
+    description: comma separated list of channel endpoint sids
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{trust_product_sid}}/ChannelEndpointAssignments
+    query:
+      ChannelEndpointSid: "{{channel_endpoint_sid}}"
+      ChannelEndpointSids: "{{channel_endpoint_sids}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_trust_product_channel_endpoint_assignment
+  name: CreateTrustProductChannelEndpointAssignment
+  description: Create a new Assigned Item.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/TrustProducts/{{trust_product_sid}}/ChannelEndpointAssignments
+- key: fetch_trust_product_channel_endpoint_assignment
+  name: FetchTrustProductChannelEndpointAssignment
+  description: Fetch specific Assigned Item Instance.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{trust_product_sid}}/ChannelEndpointAssignments/{{sid}}
+- key: delete_trust_product_channel_endpoint_assignment
+  name: DeleteTrustProductChannelEndpointAssignment
+  description: Remove an Assignment Item Instance.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the CustomerProfile resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/TrustProducts/{{trust_product_sid}}/ChannelEndpointAssignments/{{sid}}
+- key: list_trust_product_entity_assignment
+  name: ListTrustProductEntityAssignment
+  description: Retrieve a list of all Assigned Items for an account.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the TrustProduct resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{trust_product_sid}}/EntityAssignments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_trust_product_entity_assignment
+  name: CreateTrustProductEntityAssignment
+  description: Create a new Assigned Item.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the TrustProduct resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/TrustProducts/{{trust_product_sid}}/EntityAssignments
+- key: fetch_trust_product_entity_assignment
+  name: FetchTrustProductEntityAssignment
+  description: Fetch specific Assigned Item Instance.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the TrustProduct resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Identity resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{trust_product_sid}}/EntityAssignments/{{sid}}
+- key: delete_trust_product_entity_assignment
+  name: DeleteTrustProductEntityAssignment
+  description: Remove an Assignment Item Instance.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the TrustProduct resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Identity resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/TrustProducts/{{trust_product_sid}}/EntityAssignments/{{sid}}
+- key: list_trust_product_evaluation
+  name: ListTrustProductEvaluation
+  description: Retrieve a list of Evaluations associated to the trust_product resource.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the trust_product resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{trust_product_sid}}/Evaluations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_trust_product_evaluation
+  name: CreateTrustProductEvaluation
+  description: Create a new Evaluation
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the trust_product resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/TrustProducts/{{trust_product_sid}}/Evaluations
+- key: fetch_trust_product_evaluation
+  name: FetchTrustProductEvaluation
+  description: Fetch specific Evaluation Instance.
+  params:
+  - name: trust_product_sid
+    type: text
+    description: The unique string that we created to identify the trust_product resource.
+  - name: sid
+    type: text
+    description: The unique string that identifies the Evaluation resource.
+  folder: Twilio - Trusthub
+  connector: twilio_com_twilio_trusthub_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/TrustProducts/{{trust_product_sid}}/Evaluations/{{sid}}
+  records: /results

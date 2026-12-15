@@ -1,0 +1,296 @@
+key: azure_com_machinelearningcompute_machinelearningcompute
+name: azure.com:machinelearningcompute-machineLearningCompute
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningcompute_machinelearningcompute
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: machine_learning_compute_list_available_operations
+  name: MachineLearningCompute_ListAvailableOperations
+  description: Gets all available operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/MachineLearningComputeOperations
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.MachineLearningCompute/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operationalization_clusters_list_by_subscription_id
+  name: OperationalizationClusters_ListBySubscriptionId
+  description: Gets the operationalization clusters in the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operationalization_clusters_list_by_resource_group
+  name: OperationalizationClusters_ListByResourceGroup
+  description: Gets the clusters in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operationalization_clusters_get
+  name: OperationalizationClusters_Get
+  description: >-
+    Gets the operationalization cluster resource view. Note that the credentials
+    are not returned by this call. Call ListKeys to get them.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: operationalization_clusters_create_or_update
+  name: OperationalizationClusters_CreateOrUpdate
+  description: Create or update an operationalization cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: operationalization_clusters_update
+  name: OperationalizationClusters_Update
+  description: >-
+    The PATCH operation can be used to update only the tags for a cluster. Use PUT
+    operation to update other properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: operationalization_clusters_delete
+  name: OperationalizationClusters_Delete
+  description: Deletes the specified cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  - name: delete_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, deletes all resources associated with this cluster.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+      deleteAll: "{{delete_all}}"
+- key: operationalization_clusters_check_system_services_updates_availa
+  name: OperationalizationClusters_CheckSystemServicesUpdatesAvailable
+  description: Checks if updates are available for system services in the cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}/checkSystemServicesUpdatesAvailable
+    query:
+      api-version: "{{api_version}}"
+- key: operationalization_clusters_list_keys
+  name: OperationalizationClusters_ListKeys
+  description: >-
+    Gets the credentials for the specified cluster such as Storage, ACR and ACS
+    credentials. This is a long running operation because it fetches keys from
+    dependencies.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: operationalization_clusters_update_system_services
+  name: OperationalizationClusters_UpdateSystemServices
+  description: Updates system services in a cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the cluster is located.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: >-
+      The version of the Microsoft.MachineLearningCompute resource provider API to
+      use.
+  folder: Machine Learning Compute Management Client/OperationalizationClusters
+  connector: azure_com_machinelearningcompute_machinelearningcompute
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningCompute/operationalizationClusters/{{cluster_name}}/updateSystemServices
+    query:
+      api-version: "{{api_version}}"

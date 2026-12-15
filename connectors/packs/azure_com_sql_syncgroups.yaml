@@ -1,0 +1,402 @@
+key: azure_com_sql_syncgroups
+name: azure.com:sql-syncGroups
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_syncgroups
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: sync_groups_list_sync_database_ids
+  name: SyncGroups_ListSyncDatabaseIds
+  description: Gets a collection of sync database ids.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: location_name
+    type: text
+    description: The name of the region where the resource is located.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Sql/locations/{{location_name}}/syncDatabaseIds
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sync_groups_list_by_database
+  name: SyncGroups_ListByDatabase
+  description: Lists sync groups under a hub database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sync_groups_get
+  name: SyncGroups_Get
+  description: Gets a sync group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sync_groups_create_or_update
+  name: SyncGroups_CreateOrUpdate
+  description: Creates or updates a sync group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sync_groups_update
+  name: SyncGroups_Update
+  description: Updates a sync group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sync_groups_delete
+  name: SyncGroups_Delete
+  description: Deletes a sync group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sync_groups_cancel_sync
+  name: SyncGroups_CancelSync
+  description: Cancels a sync group synchronization.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}/cancelSync
+    query:
+      api-version: "{{api_version}}"
+- key: sync_groups_list_hub_schemas
+  name: SyncGroups_ListHubSchemas
+  description: Gets a collection of hub database schemas.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}/hubSchemas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sync_groups_list_logs
+  name: SyncGroups_ListLogs
+  description: Gets a collection of sync group logs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: start_time
+    type: text
+    description: Get logs generated after this time.
+  - name: end_time
+    type: text
+    description: Get logs generated before this time.
+  - name: type
+    type: choice
+    values:
+    - All
+    - Error
+    - Warning
+    - Success
+    description: The types of logs to retrieve.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: continuation_token
+    type: text
+    optional: true
+    description: The continuation token for this operation.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}/logs
+    query:
+      api-version: "{{api_version}}"
+      continuationToken: "{{continuation_token}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      type: "{{type}}"
+  records: /value
+- key: sync_groups_refresh_hub_schema
+  name: SyncGroups_RefreshHubSchema
+  description: Refreshes a hub database schema.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}/refreshHubSchema
+    query:
+      api-version: "{{api_version}}"
+- key: sync_groups_trigger_sync
+  name: SyncGroups_TriggerSync
+  description: Triggers a sync group synchronization.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database on which the sync group is hosted.
+  - name: sync_group_name
+    type: text
+    description: The name of the sync group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncGroups
+  connector: azure_com_sql_syncgroups
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/syncGroups/{{sync_group_name}}/triggerSync
+    query:
+      api-version: "{{api_version}}"

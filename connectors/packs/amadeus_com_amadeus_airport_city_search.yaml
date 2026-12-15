@@ -1,0 +1,76 @@
+key: amadeus_com_amadeus_airport_city_search
+name: amadeus.com:amadeus-airport-&-city-search
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_airport_city_search
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_airport_city_search
+  name: Returns a list of airports and cities matching a given keyword.
+  params:
+  - name: sub_type
+    type: text
+    description: sub type of the location (AIRPORT and/or CITY)
+  - name: keyword
+    type: text
+    description: "keyword that should represent the start of a word in a city or airport name or code. Supported charaters are: A-Za-z0-9./:-'()\""
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      Country code of the location using [ISO 3166-1
+      alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code format (e.g. US).
+  - name: page_limit
+    type: integer
+    optional: true
+    description: maximum items in one page
+  - name: page_offset
+    type: integer
+    optional: true
+    description: start index of the requested page
+  - name: sort
+    type: choice
+    values:
+    - analytics.travelers.score
+    optional: true
+    description: "defines on which attribute the sorting will be done: * analytics.travelers.score - sort by the number of travelers by airport or city, the airports and cities with the highest traffic are on top of the results"
+  - name: view
+    type: choice
+    values:
+    - LIGHT
+    - FULL
+    optional: true
+    description: "select the level of information of the reply: * LIGHT - Gives only the IATACode, name, detailedName, cityName and countryName * FULL - Adds on top of the LIGHT information the timeZoneOffset, geocode, detailed address and travelers.score default option is FULL"
+  folder: Airport & City Search/location
+  connector: amadeus_com_amadeus_airport_city_search
+  kind: http
+  request:
+    method: get
+    path: /reference-data/locations
+    query:
+      countryCode: "{{country_code}}"
+      keyword: "{{keyword}}"
+      "page[limit]": "{{page_limit}}"
+      "page[offset]": "{{page_offset}}"
+      sort: "{{sort}}"
+      subType: "{{sub_type}}"
+      view: "{{view}}"
+  records: /data
+- key: get_airport_city
+  name: Returns a specific airports or cities based on its id.
+  params:
+  - name: location_id
+    type: text
+    description: identifier of the location
+  folder: Airport & City Search/location
+  connector: amadeus_com_amadeus_airport_city_search
+  kind: http
+  request:
+    method: get
+    path: /reference-data/locations/{{location_id}}

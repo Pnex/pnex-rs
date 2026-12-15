@@ -1,0 +1,110 @@
+key: apisetu_gov_in_edistrictodisha
+name: apisetu.gov.in:edistrictodisha
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_edistrictodisha
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /edistrictodisha/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: ctcer
+  name: Caste Certificate
+  description: API to verify Caste Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Odisha, Odisha/APIs
+  connector: apisetu_gov_in_edistrictodisha
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ctcer/certificate
+    body: "{{body}}"
+- key: ewcer
+  name: Economically Weaker Section Certificate
+  description: API to verify Economically Weaker Section Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Odisha, Odisha/APIs
+  connector: apisetu_gov_in_edistrictodisha
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ewcer/certificate
+    body: "{{body}}"
+- key: lhcer
+  name: Legal Heir Certificate
+  description: API to verify Legal Heir Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Odisha, Odisha/APIs
+  connector: apisetu_gov_in_edistrictodisha
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lhcer/certificate
+    body: "{{body}}"
+- key: obcer
+  name: OBC Certificate
+  description: API to verify OBC Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Odisha, Odisha/APIs
+  connector: apisetu_gov_in_edistrictodisha
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /obcer/certificate
+    body: "{{body}}"
+- key: ror1b
+  name: Records of Rights
+  description: API to verify Records of Rights.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Odisha, Odisha/APIs
+  connector: apisetu_gov_in_edistrictodisha
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ror1b/certificate
+    body: "{{body}}"
+- key: slcer
+  name: Solvency Certificate
+  description: API to verify Solvency Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Odisha, Odisha/APIs
+  connector: apisetu_gov_in_edistrictodisha
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /slcer/certificate
+    body: "{{body}}"

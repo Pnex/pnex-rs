@@ -1,0 +1,804 @@
+key: ideaconsult_net_nanoreg
+name: ideaconsult.net:nanoreg
+version: "0.1.0"
+connectors:
+- name: ideaconsult_net_nanoreg
+  kind: rest
+  host: api.ideaconsult.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /nanoreg1
+    auth: none
+queries:
+- key: get_investigation_results
+  name: Details of multiple studies
+  description: Multiple studies in tabular form
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: type
+    type: choice
+    values:
+    - byinvestigation
+    - byassay
+    - bysubstance
+    - byprovider
+    - bycitation
+    - bystudytype
+    - bystructure_inchikey
+    - bystructure_smiles
+    - bystructure_name
+    - bysubstance_name
+    - bysubstance_type
+    description: query type
+  - name: search
+    type: text
+    description: Search parameter, UUID of the investigation or a substance
+  - name: inchikey
+    type: text
+    optional: true
+    description: Search parameter, InChI key(s) of the substance component(s), comma delimited
+  - name: id
+    type: text
+    optional: true
+    description: Search parameter, chemical structure or substance identifier(s), comma delimited
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Studies
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/investigation
+    query:
+      id: "{{id}}"
+      inchikey: "{{inchikey}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      search: "{{search}}"
+      type: "{{type}}"
+- key: search_by_identifier
+  name: Exact chemical structure search
+  description: Returns compounds found
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: term
+    type: choice
+    values:
+    - search
+    - url
+    - inchikey
+    description: search term type
+  - name: representation
+    type: choice
+    values:
+    - all
+    - smiles
+    - reach
+    - stdinchi
+    - stdinchikey
+    - names
+    - iupac_name
+    - synonym
+    - cas
+    - einecs
+  - name: search
+    type: text
+    optional: true
+    description: Compound identifier (SMILES, InChI, name, registry identifiers)
+  - name: b64search
+    type: text
+    optional: true
+    description: >-
+      Base64 encoded mol file; if included, will be used instead of the 'search'
+      parameter
+  - name: casesens
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Case sensitive search if yes
+  - name: bundle_uri
+    type: text
+    optional: true
+    description: Bundle URI
+  - name: sameas
+    type: text
+    optional: true
+    description: Ontology URI to define groups of columns
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Structures
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/query/compound/{{term}}/{{representation}}
+    query:
+      b64search: "{{b64search}}"
+      bundle_uri: "{{bundle_uri}}"
+      casesens: "{{casesens}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      sameas: "{{sameas}}"
+      search: "{{search}}"
+- key: search_by_similarity
+  name: Exact similarity search
+  description: Returns similar compounds
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: search
+    type: text
+    optional: true
+    description: Compound identifier (SMILES, InChI, name, registry identifiers)
+  - name: b64search
+    type: text
+    optional: true
+    description: >-
+      Base64 encoded mol file; if included, will be used instead of the 'search'
+      parameter
+  - name: type
+    type: choice
+    values:
+    - smiles
+    - mol
+    - url
+    optional: true
+    description: Defines the expected content of the search parameter
+  - name: threshold
+    type: number
+    optional: true
+    description: Similarity threshold
+  - name: dataset_uri
+    type: text
+    optional: true
+    description: Restrict the search within the AMBIT dataset specified with the URI
+  - name: filter_by_substance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict the search within the set of structures with assigned substances
+  - name: bundle_uri
+    type: text
+    optional: true
+    description: >-
+      If the structure is used in the specified bundle URI, the selection tag will be
+      returned
+  - name: sameas
+    type: text
+    optional: true
+    description: Ontology URI to define groups of columns
+  - name: mol
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only for application/json; to include mol as JSON field
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Structures
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/query/similarity
+    query:
+      b64search: "{{b64search}}"
+      bundle_uri: "{{bundle_uri}}"
+      dataset_uri: "{{dataset_uri}}"
+      filterBySubstance: "{{filter_by_substance}}"
+      mol: "{{mol}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      sameas: "{{sameas}}"
+      search: "{{search}}"
+      threshold: "{{threshold}}"
+      type: "{{type}}"
+- key: search_by_smarts
+  name: Substructure search
+  description: Returns compounds with the specified substructure
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: search
+    type: text
+    optional: true
+    description: Compound identifier (SMILES, InChI, name, registry identifiers)
+  - name: b64search
+    type: text
+    optional: true
+    description: >-
+      Base64 encoded mol file; if included, will be used instead of the 'search'
+      parameter
+  - name: type
+    type: choice
+    values:
+    - smiles
+    - mol
+    - url
+    optional: true
+    description: Defines the expected content of the search parameter
+  - name: dataset_uri
+    type: text
+    optional: true
+    description: Restrict the search within the AMBIT dataset specified with the URI
+  - name: filter_by_substance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict the search within the set of structures with assigned substances
+  - name: bundle_uri
+    type: text
+    optional: true
+    description: >-
+      If the structure is used in the specified bundle URI, the selection tag will be
+      returned
+  - name: sameas
+    type: text
+    optional: true
+    description: Ontology URI to define groups of columns
+  - name: mol
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only for application/json; to include mol as JSON field
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Structures
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/query/smarts
+    query:
+      b64search: "{{b64search}}"
+      bundle_uri: "{{bundle_uri}}"
+      dataset_uri: "{{dataset_uri}}"
+      filterBySubstance: "{{filter_by_substance}}"
+      mol: "{{mol}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      sameas: "{{sameas}}"
+      search: "{{search}}"
+      type: "{{type}}"
+- key: get_endpoint_summary
+  name: Search endpoint summary
+  description: Returns endpoint summary
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: top
+    type: choice
+    values:
+    - P-CHEM
+    - ECOTOX
+    - ENV FATE
+    - TOX
+    - EXPOSURE
+    optional: true
+    description: Top endpoint category
+  - name: category
+    type: text
+    optional: true
+    description: Endpoint category (The value in the protocol.category.code field)
+  folder: eNanoMapper database/Studies
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/query/study
+    query:
+      category: "{{category}}"
+      top: "{{top}}"
+- key: get_substances
+  name: List substances
+  description: Returns a list of substances, according to the search criteria
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: search
+    type: text
+    optional: true
+    description: Search parameter
+  - name: type
+    type: choice
+    values:
+    - substancetype
+    - name
+    - like
+    - regexp
+    - uuif
+    - CompTox
+    - DOI
+    - reliability
+    - purposeFlag
+    - studyResultType
+    - isRobustStudy
+    - citation
+    - citationowner
+    - topcategory
+    - endpointcategory
+    - params
+    - owner_name
+    - owner_uuid
+    - related
+    - reference
+    - facet
+    optional: true
+  - name: compound_uri
+    type: text
+    optional: true
+    description: >-
+      If type=related finds all substances containing this compound; if typ
+      =reference - finds all substances with this compound as reference structure
+  - name: bundle_uri
+    type: text
+    optional: true
+    description: Retrieves if selected in this bundle
+  - name: add_dummy_substance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Adds a compound record as substance in JSON; only if type=related
+  - name: studysummary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true retrieves study summary for each substance
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Substances
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/substance
+    query:
+      addDummySubstance: "{{add_dummy_substance}}"
+      bundle_uri: "{{bundle_uri}}"
+      compound_uri: "{{compound_uri}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      search: "{{search}}"
+      studysummary: "{{studysummary}}"
+      type: "{{type}}"
+- key: get_substance_by_uuid
+  name: Get a substance
+  description: Returns substance representation
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: uuid
+    type: text
+    description: Substance UUID
+  - name: property_uris
+    type: text
+    optional: true
+    description: Property URIs
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Substances
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/substance/{{uuid}}
+    query:
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      "property_uris[]": "{{property_uris}}"
+- key: get_substance_composition
+  name: Substance composition
+  description: Returns substance composition
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: uuid
+    type: text
+    description: Substance UUID
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: true (Show all compositions) false (do not show hidden compositions)
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Structures
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/substance/{{uuid}}/composition
+    query:
+      all: "{{all}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+- key: get_substance_structures
+  name: Get substance composition as a dataset
+  description: Returns substance composition
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: uuid
+    type: text
+    description: Substance UUID
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Structures
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/substance/{{uuid}}/structures
+    query:
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+- key: get_substance_study
+  name: get substance study
+  description: Returns substance study representation
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: uuid
+    type: text
+    description: Substance UUID
+  - name: top
+    type: choice
+    values:
+    - P-CHEM
+    - ECOTOX
+    - ENV FATE
+    - TOX
+    - EXPOSURE
+    optional: true
+    description: Top endpoint category
+  - name: category
+    type: text
+    optional: true
+    description: Endpoint category (The value in the protocol.category.code field)
+  - name: property_uri
+    type: text
+    optional: true
+    description: Property URI https://data.enanomapper.net/property/{UUID} , see Property service
+  - name: property
+    type: text
+    optional: true
+    description: Property UUID
+  - name: investigation_uuid
+    type: text
+    optional: true
+    description: Investigation UUID, a code to link different studies
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Studies
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/substance/{{uuid}}/study
+    query:
+      category: "{{category}}"
+      investigation_uuid: "{{investigation_uuid}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      property: "{{property}}"
+      property_uri: "{{property_uri}}"
+      top: "{{top}}"
+- key: get_substance_study_summary
+  name: Get study summary for the substance
+  description: Study summary
+  params:
+  - name: db
+    type: choice
+    values:
+    - calibrate
+    - enanomapper
+    - enpra
+    - marina
+    - nanogenotox
+    - nanoinformatix
+    - nanoreg1
+    - nanoreg2
+    - nanotest
+    description: Database ID
+  - name: uuid
+    type: text
+    description: Substance UUID
+  - name: top
+    type: choice
+    values:
+    - P-CHEM
+    - ECOTOX
+    - ENV FATE
+    - TOX
+    - EXPOSURE
+    optional: true
+    description: Top endpoint category
+  - name: category
+    type: text
+    optional: true
+    description: Endpoint category (The value in the protocol.category.code field)
+  - name: property_uri
+    type: text
+    optional: true
+    description: Property URI https://data.enanomapper.net/property/{UUID} , see Property service
+  - name: property
+    type: text
+    optional: true
+    description: Property UUID, see Property service
+  - name: result
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true will group by topcategory,endpointcategory,interpretation result
+  - name: page
+    type: integer
+    optional: true
+    description: Starting page
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Page size
+  folder: eNanoMapper database/Studies
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /enm/{{db}}/substance/{{uuid}}/studySummary
+    query:
+      category: "{{category}}"
+      page: "{{page}}"
+      pagesize: "{{pagesize}}"
+      property: "{{property}}"
+      property_uri: "{{property_uri}}"
+      result: "{{result}}"
+      top: "{{top}}"
+- key: solrquery_get
+  name: Apache Solr powered search
+  description: >-
+    GET is simpler to use, but imposes restrictions on the complexity and the
+    lenght of the parameters.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The query
+  - name: wt
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Response format
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: eNanoMapper database/Search
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  request:
+    method: get
+    path: /select
+    query:
+      q: "{{q}}"
+      wt: "{{wt}}"
+  records: /response/docs
+  paging:
+    paging: offset
+    page_param: start
+    size_param: rows
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: solrquery_post
+  name: Apache Solr powered search (solrquery_post)
+  description: >-
+    POST is more complex to use, but also allows for much for complex and lengthy
+    queries.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facet, params."
+  - name: wt
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Response format
+  folder: eNanoMapper database/Search
+  connector: ideaconsult_net_nanoreg
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /select
+    query:
+      wt: "{{wt}}"
+    body: "{{body}}"

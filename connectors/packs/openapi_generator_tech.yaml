@@ -1,0 +1,88 @@
+key: openapi_generator_tech
+name: openapi-generator.tech
+version: "0.1.0"
+connectors:
+- name: openapi_generator_tech
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: client_options
+  name: Gets languages supported by the client generator
+  folder: OpenAPI Generator Online/clients
+  connector: openapi_generator_tech
+  kind: http
+  request:
+    method: get
+    path: /api/gen/clients
+- key: get_client_options
+  name: Returns options for a client library
+  params:
+  - name: language
+    type: text
+    description: The target language for the client library
+  folder: OpenAPI Generator Online/clients
+  connector: openapi_generator_tech
+  kind: http
+  request:
+    method: get
+    path: /api/gen/clients/{{language}}
+- key: generate_client
+  name: Generates a client library
+  description: Accepts a `GeneratorInput` options map for spec location and generation options
+  params:
+  - name: language
+    type: text
+    description: The target language for the client library
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizationValue, openAPIUrl, options, spec."
+  folder: OpenAPI Generator Online/clients
+  connector: openapi_generator_tech
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/gen/clients/{{language}}
+    body: "{{body}}"
+- key: server_options
+  name: Gets languages supported by the server generator
+  folder: OpenAPI Generator Online/servers
+  connector: openapi_generator_tech
+  kind: http
+  request:
+    method: get
+    path: /api/gen/servers
+- key: get_server_options
+  name: Returns options for a server framework
+  params:
+  - name: framework
+    type: text
+    description: The target language for the server framework
+  folder: OpenAPI Generator Online/servers
+  connector: openapi_generator_tech
+  kind: http
+  request:
+    method: get
+    path: /api/gen/servers/{{framework}}
+- key: generate_server_for_language
+  name: Generates a server library
+  description: Accepts a `GeneratorInput` options map for spec location and generation options.
+  params:
+  - name: framework
+    type: text
+    description: framework
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizationValue, openAPIUrl, options, spec."
+  folder: OpenAPI Generator Online/servers
+  connector: openapi_generator_tech
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/gen/servers/{{framework}}
+    body: "{{body}}"

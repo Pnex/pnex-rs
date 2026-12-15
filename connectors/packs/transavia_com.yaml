@@ -1,0 +1,114 @@
+key: transavia_com
+name: transavia.com
+version: "0.1.0"
+connectors:
+- name: transavia_com
+  kind: rest
+  host: api.transavia.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2/airports
+    auth: header
+    header_name: apikey
+queries:
+- key: p_58d8bcb7a9e6240e200cff24
+  name: All airports
+  description: Retrieve all airports.
+  folder: Airports API v2
+  connector: transavia_com
+  kind: http
+  request:
+    method: get
+    path: /
+- key: p_58d8bcb8a9e6240e200cff26
+  name: Airport(s) by country code.
+  description: Retrieve airports by country code.
+  params:
+  - name: country_code
+    type: text
+    description: >-
+      Comma-separated list of country codes (2-character ISO 3166-1). More than 3
+      country codes is not allowed.
+  folder: Airports API v2
+  connector: transavia_com
+  kind: http
+  request:
+    method: get
+    path: /countrycode/{{country_code}}
+- key: p_58d8bcb8a9e6240e200cff27
+  name: Nearest airport(s) by geo coordinates.
+  description: Retrieve nearest airports by geo coordinates (latitude/longitude).
+  params:
+  - name: latitude
+    type: text
+    optional: true
+    description: Latitude in decimals, lower than -90.0 and higher than 90.0 is not allowed.
+  - name: longitude
+    type: text
+    optional: true
+    description: Longitude in decimals, lower than -180.0 and higher than 180.0 is not allowed.
+  - name: max_distance_in_km
+    type: text
+    optional: true
+    description: >-
+      Maximum distance in kilometers, lower than 1 and higher than 500 is not
+      allowed. If not set, max value is applied.
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Limits the result, lower than 0 is not allowed. If not set, the result is not
+      limited.
+  folder: Airports API v2
+  connector: transavia_com
+  kind: http
+  request:
+    method: get
+    path: /nearest
+    query:
+      latitude: "{{latitude}}"
+      limit: "{{limit}}"
+      longitude: "{{longitude}}"
+      maxDistanceInKm: "{{max_distance_in_km}}"
+- key: p_58d8bcb8a9e6240e200cff28
+  name: Nearest airport(s) by airport id.
+  description: Retrieve nearest airports by station id.
+  params:
+  - name: id
+    type: text
+    description: Airport (IATA code) to search nearest airports for.
+  - name: max_distance_in_km
+    type: text
+    optional: true
+    description: >-
+      Maximum distance in kilometers, lower than 1 and higher than 500 is not
+      allowed. If not set, max value is applied.
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Limits the result, lower than 0 is not allowed. If not set, the result is not
+      limited.
+  folder: Airports API v2
+  connector: transavia_com
+  kind: http
+  request:
+    method: get
+    path: /nearest/{{id}}
+    query:
+      limit: "{{limit}}"
+      maxDistanceInKm: "{{max_distance_in_km}}"
+- key: p_58d8bcb7a9e6240e200cff25
+  name: Airport by id.
+  description: Retrieve airport by id.
+  params:
+  - name: id
+    type: text
+    description: Airport code (3-character IATA code).
+  folder: Airports API v2
+  connector: transavia_com
+  kind: http
+  request:
+    method: get
+    path: /{{id}}

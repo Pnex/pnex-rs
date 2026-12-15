@@ -1,0 +1,5000 @@
+key: googleapis_com_classroom
+name: googleapis.com:classroom
+version: "0.1.0"
+connectors:
+- name: googleapis_com_classroom
+  kind: rest
+  host: classroom.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: classroom_courses_list
+  name: classroom.courses.list
+  description: "Returns a list of courses that the requesting user is permitted to view, restricted to those that match the request. Returned courses are ordered by creation time, with the most recently created coming first. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the query argument is malformed. * `NOT_FOUND` if any users specified in the query arguments do not exist."
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /courses
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_create
+  name: classroom.courses.create
+  description: "Creates a course. The user specified in `ownerId` is the owner of the created course and added as a teacher. A non-admin requesting user can only create a course with themselves as the owner. Domain admins can create courses owned by any user within their domain. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create courses or for access errors. * `NOT_FOUND` if the primary teacher is not a valid user. * `FAILED_PRECONDITION` if t…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, calendarId, courseGroupEmail, courseMaterialSets, courseState, creationTime, description, descriptionHeading, enrollmentCode, gradebookSettings, guardiansEnabled, id, name, ownerId, room, section, teacherFolder, teacherGroupEmail, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_aliases_list
+  name: classroom.courses.aliases.list
+  description: "Returns a list of aliases for a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the course or for access errors. * `NOT_FOUND` if the course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      The identifier of the course. This identifier can be either the
+      Classroom-assigned identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/aliases
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /aliases
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_aliases_create
+  name: classroom.courses.aliases.create
+  description: "Creates an alias for a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create the alias or for access errors. * `NOT_FOUND` if the course does not exist. * `ALREADY_EXISTS` if the alias already exists. * `FAILED_PRECONDITION` if the alias requested does not make sense for the requesting user or course (for example, if a user not in a domain attempts to access a domain-scoped alias)."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course to alias. This identifier can be either the
+      Classroom-assigned identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alias."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/aliases
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_aliases_delete
+  name: classroom.courses.aliases.delete
+  description: "Deletes an alias of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to remove the alias or for access errors. * `NOT_FOUND` if the alias does not exist. * `FAILED_PRECONDITION` if the alias requested does not make sense for the requesting user or course (for example, if a user not in a domain attempts to delete a domain-scoped alias)."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course whose alias should be deleted. This identifier can be
+      either the Classroom-assigned identifier or an alias.
+  - name: alias
+    type: text
+    description: Alias to delete. This may not be the Classroom-assigned identifier.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/aliases/{{alias}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_announcements_list
+  name: classroom.courses.announcements.list
+  description: "Returns a list of announcements that the requester is permitted to view. Course students may only view `PUBLISHED` announcements. Course teachers and domain administrators may view all announcements. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/announcements
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /announcements
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_announcements_create
+  name: classroom.courses.announcements.create
+  description: "Creates an announcement. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course, create announcements in the requested course, share a Drive attachment, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist. * `FAILED_PRECONDITION` for the following request error: * AttachmentNotVisible"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assigneeMode, courseId, creationTime, creatorUserId, id, individualStudentsOptions, materials, scheduledTime, state, text, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/announcements
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_announcements_get
+  name: classroom.courses.announcements.get
+  description: "Returns an announcement. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or announcement, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or announcement does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the announcement.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/announcements/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_announcements_patch
+  name: classroom.courses.announcements.patch
+  description: "Updates one or more fields of an announcement. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding announcement or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `FAILED_PRECONDITION` if the requested announcement has already been deleted. * `NOT_FOUND` if the requested course or announcement does not exist"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the announcement.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assigneeMode, courseId, creationTime, creatorUserId, id, individualStudentsOptions, materials, scheduledTime, state, text, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/courses/{{course_id}}/announcements/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_announcements_delete
+  name: classroom.courses.announcements.delete
+  description: "Deletes an announcement. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding announcement item. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding announcement, if the requesting user is not permitted to delete the requested course or for access errors. * `FAILED_PRECONDITION` if the requested ann…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: >-
+      Identifier of the announcement to delete. This identifier is a
+      Classroom-assigned identifier.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/announcements/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_announcements_modify_assignees
+  name: classroom.courses.announcements.modifyAssignees
+  description: "Modifies assignee mode and options of an announcement. Only a teacher of the course that contains the announcement may call this method. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or course work or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or course work does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the announcement.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: assigneeMode, modifyIndividualStudentsOptions."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/announcements/{{id}}:modifyAssignees
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_list
+  name: classroom.courses.courseWork.list
+  description: "Returns a list of course work that the requester is permitted to view. Course students may only view `PUBLISHED` course work. Course teachers and domain administrators may view all course work. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/courseWork
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /courseWork
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_course_work_create
+  name: classroom.courses.courseWork.create
+  description: "Creates course work. The resulting course work (and corresponding student submissions) are associated with the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to make the request. Classroom API requests to modify course work and student submissions must be made with an OAuth client ID from the associated Developer Console project. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assigneeMode, assignment, associatedWithDeveloper, courseId, creationTime, creatorUserId, description, dueDate, dueTime, gradeCategory, id, individualStudentsOptions, materials, maxPoints, multipleChoiceQuestion, scheduledTime, state, submissionModificationMode, title, topicId, updateTime, workType."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/courseWork
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_student_submissions_list
+  name: classroom.courses.courseWork.studentSubmissions.list
+  description: "Returns a list of student submissions that the requester is permitted to view, factoring in the OAuth scopes of the request. `-` may be specified as the `course_work_id` to include student submissions for multiple course work items. Course students may only view their own work. Course teachers and domain administrators may view all student submissions. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or c…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: >-
+      Identifier of the student work to request. This may be set to the string
+      literal `"-"` to request student work for all course work in the specified course.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+  records: /studentSubmissions
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_course_work_student_submissions_get
+  name: classroom.courses.courseWork.studentSubmissions.get
+  description: >-
+    Returns a student submission. * `PERMISSION_DENIED` if the requesting user is
+    not permitted to access the requested course, course work, or student submission
+    or for access errors. * `INVALID_ARGUMENT` if the request is malformed. *
+    `NOT_FOUND` if the requested course, course work, or student submission does not exist.
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: Identifier of the course work.
+  - name: id
+    type: text
+    description: Identifier of the student submission.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_course_work_student_submissions_patch
+  name: classroom.courses.courseWork.studentSubmissions.patch
+  description: "Updates one or more fields of a student submission. See google.classroom.v1.StudentSubmission for details of which fields may be updated and who may change them. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding course work item. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding course work, if…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: Identifier of the course work.
+  - name: id
+    type: text
+    description: Identifier of the student submission.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assignedGrade, assignmentSubmission, associatedWithDeveloper, courseId, courseWorkId, courseWorkType, creationTime, draftGrade, id, late, multipleChoiceSubmission, shortAnswerSubmission, state, submissionHistory, updateTime, userId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_student_submissions_modify_attachm
+  name: classroom.courses.courseWork.studentSubmissions.modifyAttachments
+  description: "Modifies attachments of student submission. Attachments may only be added to student submissions belonging to course work objects with a `workType` of `ASSIGNMENT`. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding course work item. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or course…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: Identifier of the course work.
+  - name: id
+    type: text
+    description: Identifier of the student submission.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: addAttachments."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions/{{id}}:modifyAttachments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_student_submissions_reclaim
+  name: classroom.courses.courseWork.studentSubmissions.reclaim
+  description: >-
+    Reclaims a student submission on behalf of the student that owns it. Reclaiming
+    a student submission transfers ownership of attached Drive files to the student
+    and updates the submission state. Only the student that owns the requested
+    student submission may call this method, and only for a student submission that has
+    been turned in. This request must be made by the Developer Console project of the
+    [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create
+    the correspondin…
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: Identifier of the course work.
+  - name: id
+    type: text
+    description: Identifier of the student submission.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions/{{id}}:reclaim
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_student_submissions_return
+  name: classroom.courses.courseWork.studentSubmissions.return
+  description: >-
+    Returns a student submission. Returning a student submission transfers
+    ownership of attached Drive files to the student and may also update the submission
+    state. Unlike the Classroom application, returning a student submission does not set
+    assignedGrade to the draftGrade value. Only a teacher of the course that contains
+    the requested student submission may call this method. This request must be made
+    by the Developer Console project of the [OAuth client
+    ID](https://support.google.com/cloud/answe…
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: Identifier of the course work.
+  - name: id
+    type: text
+    description: Identifier of the student submission.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions/{{id}}:return
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_student_submissions_turn_in
+  name: classroom.courses.courseWork.studentSubmissions.turnIn
+  description: "Turns in a student submission. Turning in a student submission transfers ownership of attached Drive files to the teacher and may also update the submission state. This may only be called by the student that owns the specified student submission. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding course work item. This method returns the following error codes: * `PERMISSION_DENIED`…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: course_work_id
+    type: text
+    description: Identifier of the course work.
+  - name: id
+    type: text
+    description: Identifier of the student submission.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/courses/{{course_id}}/courseWork/{{course_work_id}}/studentSubmissions/{{id}}:turnIn
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_get
+  name: classroom.courses.courseWork.get
+  description: "Returns course work. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or course work, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or course work does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the course work.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/courseWork/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_course_work_patch
+  name: classroom.courses.courseWork.patch
+  description: "Updates one or more fields of a course work. See google.classroom.v1.CourseWork for details of which fields may be updated and who may change them. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding course work item. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding course work, if the user is n…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the course work.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assigneeMode, assignment, associatedWithDeveloper, courseId, creationTime, creatorUserId, description, dueDate, dueTime, gradeCategory, id, individualStudentsOptions, materials, maxPoints, multipleChoiceQuestion, scheduledTime, state, submissionModificationMode, title, topicId, updateTime, workType."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/courses/{{course_id}}/courseWork/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_delete
+  name: classroom.courses.courseWork.delete
+  description: "Deletes a course work. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding course work item. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding course work, if the requesting user is not permitted to delete the requested course or for access errors. * `FAILED_PRECONDITION` if the requested course…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: >-
+      Identifier of the course work to delete. This identifier is a
+      Classroom-assigned identifier.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/courseWork/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_course_work_modify_assignees
+  name: classroom.courses.courseWork.modifyAssignees
+  description: "Modifies assignee mode and options of a coursework. Only a teacher of the course that contains the coursework may call this method. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or course work or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or course work does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the coursework.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: assigneeMode, modifyIndividualStudentsOptions."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/courseWork/{{id}}:modifyAssignees
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_materials_list
+  name: classroom.courses.courseWorkMaterials.list
+  description: "Returns a list of course work material that the requester is permitted to view. Course students may only view `PUBLISHED` course work material. Course teachers and domain administrators may view all course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/courseWorkMaterials
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /courseWorkMaterial
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_course_work_materials_create
+  name: classroom.courses.courseWorkMaterials.create
+  description: "Creates a course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course, create course work material in the requested course, share a Drive attachment, or for access errors. * `INVALID_ARGUMENT` if the request is malformed or if more than 20 * materials are provided. * `NOT_FOUND` if the requested course does not exist. * `FAILED_PRECONDITION` for the following request error: * AttachmentNotVisib…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assigneeMode, courseId, creationTime, creatorUserId, description, id, individualStudentsOptions, materials, scheduledTime, state, title, topicId, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/courseWorkMaterials
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_materials_get
+  name: classroom.courses.courseWorkMaterials.get
+  description: "Returns a course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or course work material, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or course work material does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the course work material.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/courseWorkMaterials/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_course_work_materials_patch
+  name: classroom.courses.courseWorkMaterials.patch
+  description: "Updates one or more fields of a course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `FAILED_PRECONDITION` if the requested course work material has already been deleted. * `NOT_FOUND` if the requested course or course work material does not exist"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the course work material.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, assigneeMode, courseId, creationTime, creatorUserId, description, id, individualStudentsOptions, materials, scheduledTime, state, title, topicId, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/courses/{{course_id}}/courseWorkMaterials/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_course_work_materials_delete
+  name: classroom.courses.courseWorkMaterials.delete
+  description: "Deletes a course work material. This request must be made by the Developer Console project of the [OAuth client ID](https://support.google.com/cloud/answer/6158849) used to create the corresponding course work material item. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding course work material, if the requesting user is not permitted to delete the requested course or for access errors. * `FAILED_PRECONDITIO…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: >-
+      Identifier of the course work material to delete. This identifier is a
+      Classroom-assigned identifier.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/courseWorkMaterials/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_students_list
+  name: classroom.courses.students.list
+  description: "Returns a list of students of this course that the requester is permitted to view. This method returns the following error codes: * `NOT_FOUND` if the course does not exist. * `PERMISSION_DENIED` for access errors."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/students
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /students
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_students_create
+  name: classroom.courses.students.create
+  description: "Adds a user as a student of a course. Domain administrators are permitted to [directly add](https://developers.google.com/classroom/guides/manage-users) users within their domain as students to courses within their domain. Students are permitted to add themselves to a course using an enrollment code. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create students in this course or for access errors. * `NOT_FOUND` if the requested c…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course to create the student in. This identifier can be
+      either the Classroom-assigned identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: courseId, profile, studentWorkFolder, userId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/students
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_students_get
+  name: classroom.courses.students.get
+  description: "Returns a student of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view students of this course or for access errors. * `NOT_FOUND` if no student of this course has the requested ID or if the course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: user_id
+    type: text
+    description: "Identifier of the student to return. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/students/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_students_delete
+  name: classroom.courses.students.delete
+  description: "Deletes a student of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete students of this course or for access errors. * `NOT_FOUND` if no student of this course has the requested ID or if the course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: user_id
+    type: text
+    description: "Identifier of the student to delete. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/students/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_teachers_list
+  name: classroom.courses.teachers.list
+  description: "Returns a list of teachers of this course that the requester is permitted to view. This method returns the following error codes: * `NOT_FOUND` if the course does not exist. * `PERMISSION_DENIED` for access errors."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/teachers
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /teachers
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_teachers_create
+  name: classroom.courses.teachers.create
+  description: "Creates a teacher of a course. Domain administrators are permitted to [directly add](https://developers.google.com/classroom/guides/manage-users) users within their domain as teachers to courses within their domain. Non-admin users should send an Invitation instead. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create teachers in this course or for access errors. * `NOT_FOUND` if the requested course ID does not exist. * `FAILED_…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: courseId, profile, userId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/teachers
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_teachers_get
+  name: classroom.courses.teachers.get
+  description: "Returns a teacher of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view teachers of this course or for access errors. * `NOT_FOUND` if no teacher of this course has the requested ID or if the course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: user_id
+    type: text
+    description: "Identifier of the teacher to return. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/teachers/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_teachers_delete
+  name: classroom.courses.teachers.delete
+  description: "Removes the specified teacher from the specified course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete teachers of this course or for access errors. * `NOT_FOUND` if no teacher of this course has the requested ID or if the course does not exist. * `FAILED_PRECONDITION` if the requested ID belongs to the primary teacher of this course. * `FAILED_PRECONDITION` if the requested ID belongs to the owner of the course Drive fold…"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: user_id
+    type: text
+    description: "Identifier of the teacher to delete. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/teachers/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_topics_list
+  name: classroom.courses.topics.list
+  description: "Returns the list of topics that the requester is permitted to view. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/topics
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /topic
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_courses_topics_create
+  name: classroom.courses.topics.create
+  description: "Creates a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course, create a topic in the requested course, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: courseId, name, topicId, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/courses/{{course_id}}/topics
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_topics_get
+  name: classroom.courses.topics.get
+  description: "Returns a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or topic, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or topic does not exist."
+  params:
+  - name: course_id
+    type: text
+    description: Identifier of the course.
+  - name: id
+    type: text
+    description: Identifier of the topic.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{course_id}}/topics/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_topics_patch
+  name: classroom.courses.topics.patch
+  description: "Updates one or more fields of a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding topic or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or topic does not exist"
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the topic.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: courseId, name, topicId, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/courses/{{course_id}}/topics/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_topics_delete
+  name: classroom.courses.topics.delete
+  description: "Deletes a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not allowed to delete the requested topic or for access errors. * `FAILED_PRECONDITION` if the requested topic has already been deleted. * `NOT_FOUND` if no course or topic exists with the requested ID."
+  params:
+  - name: course_id
+    type: text
+    description: >-
+      Identifier of the course. This identifier can be either the Classroom-assigned
+      identifier or an alias.
+  - name: id
+    type: text
+    description: Identifier of the topic to delete.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{course_id}}/topics/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_get
+  name: classroom.courses.get
+  description: "Returns a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID."
+  params:
+  - name: id
+    type: text
+    description: >-
+      Identifier of the course to return. This identifier can be either the
+      Classroom-assigned identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/courses/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_courses_update
+  name: classroom.courses.update
+  description: "Updates a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to modify the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID. * `FAILED_PRECONDITION` for the following request errors: * CourseNotModifiable"
+  params:
+  - name: id
+    type: text
+    description: >-
+      Identifier of the course to update. This identifier can be either the
+      Classroom-assigned identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, calendarId, courseGroupEmail, courseMaterialSets, courseState, creationTime, description, descriptionHeading, enrollmentCode, gradebookSettings, guardiansEnabled, id, name, ownerId, room, section, teacherFolder, teacherGroupEmail, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/courses/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_patch
+  name: classroom.courses.patch
+  description: "Updates one or more fields in a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to modify the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID. * `INVALID_ARGUMENT` if invalid fields are specified in the update mask or if no update mask is supplied. * `FAILED_PRECONDITION` for the following request errors: * CourseNotModifiable * InactiveCourseOwner * IneligibleOwner"
+  params:
+  - name: id
+    type: text
+    description: >-
+      Identifier of the course to update. This identifier can be either the
+      Classroom-assigned identifier or an alias.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateLink, calendarId, courseGroupEmail, courseMaterialSets, courseState, creationTime, description, descriptionHeading, enrollmentCode, gradebookSettings, guardiansEnabled, id, name, ownerId, room, section, teacherFolder, teacherGroupEmail, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/courses/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_courses_delete
+  name: classroom.courses.delete
+  description: "Deletes a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID."
+  params:
+  - name: id
+    type: text
+    description: >-
+      Identifier of the course to delete. This identifier can be either the
+      Classroom-assigned identifier or an alias.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/courses
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/courses/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_invitations_list
+  name: classroom.invitations.list
+  description: "Returns a list of invitations that the requesting user is permitted to view, restricted to those that match the list request. *Note:* At least one of `user_id` or `course_id` must be supplied. Both fields can be supplied. This method returns the following error codes: * `PERMISSION_DENIED` for access errors."
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/invitations
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/invitations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /invitations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_invitations_create
+  name: classroom.invitations.create
+  description: "Creates an invitation. Only one invitation for a user and course may exist at a time. Delete and re-create an invitation to make changes. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create invitations for this course or for access errors. * `NOT_FOUND` if the course or the user does not exist. * `FAILED_PRECONDITION`: * if the requested user's account is disabled. * if the user already has this role or a role with greater permi…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: courseId, id, role, userId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/invitations
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/invitations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_invitations_get
+  name: classroom.invitations.get
+  description: "Returns an invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view the requested invitation or for access errors. * `NOT_FOUND` if no invitation exists with the requested ID."
+  params:
+  - name: id
+    type: text
+    description: Identifier of the invitation to return.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/invitations
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/invitations/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_invitations_delete
+  name: classroom.invitations.delete
+  description: "Deletes an invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete the requested invitation or for access errors. * `NOT_FOUND` if no invitation exists with the requested ID."
+  params:
+  - name: id
+    type: text
+    description: Identifier of the invitation to delete.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/invitations
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/invitations/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_invitations_accept
+  name: classroom.invitations.accept
+  description: "Accepts an invitation, removing it and adding the invited user to the teachers or students (as appropriate) of the specified course. Only the invited user may accept an invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to accept the requested invitation or for access errors. * `FAILED_PRECONDITION` for the following request errors: * CourseMemberLimitReached * CourseNotModifiable * CourseTeacherLimitReached * UserGroupsMembe…"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the invitation to accept.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/invitations
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/invitations/{{id}}:accept
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_registrations_create
+  name: classroom.registrations.create
+  description: >-
+    Creates a `Registration`, causing Classroom to start sending notifications from
+    the provided `feed` to the destination provided in `cloudPubSubTopic`. Returns
+    the created `Registration`. Currently, this will be the same as the argument, but
+    with server-assigned fields such as `expiry_time` and `id` filled in. Note that
+    any value specified for the `expiry_time` or `id` fields will be ignored. While
+    Classroom may validate the `cloudPubSubTopic` and return errors on a best effort
+    basis, it is the…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cloudPubsubTopic, expiryTime, feed, registrationId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/registrations
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registrations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_registrations_delete
+  name: classroom.registrations.delete
+  description: >-
+    Deletes a `Registration`, causing Classroom to stop sending notifications for
+    that `Registration`.
+  params:
+  - name: registration_id
+    type: text
+    description: The `registration_id` of the `Registration` to be deleted.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/registrations
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/registrations/{{registration_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_user_profiles_guardian_invitations_list
+  name: classroom.userProfiles.guardianInvitations.list
+  description: "Returns a list of guardian invitations that the requesting user is permitted to view, filtered by the parameters provided. This method returns the following error codes: * `PERMISSION_DENIED` if a `student_id` is specified, and the requesting user is not permitted to view guardian invitations for that student, if `\"-\"` is specified as the `student_id` and the user is not a domain administrator, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUM…"
+  params:
+  - name: student_id
+    type: text
+    description: "The ID of the student whose guardian invitations are to be returned. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user * the string literal `\"-\"`, indicating that results shou…"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/userProfiles/{{student_id}}/guardianInvitations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /guardianInvitations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_user_profiles_guardian_invitations_create
+  name: classroom.userProfiles.guardianInvitations.create
+  description: >-
+    Creates a guardian invitation, and sends an email to the guardian asking them
+    to confirm that they are the student's guardian. Once the guardian accepts the
+    invitation, their `state` will change to `COMPLETED` and they will start receiving
+    guardian notifications. A `Guardian` resource will also be created to represent
+    the active guardian. The request object must have the `student_id` and
+    `invited_email_address` fields set. Failing to set these fields, or setting any other fields
+    in the request,…
+  params:
+  - name: student_id
+    type: text
+    description: ID of the student (in standard format)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: creationTime, invitationId, invitedEmailAddress, state, studentId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/userProfiles/{{student_id}}/guardianInvitations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_user_profiles_guardian_invitations_get
+  name: classroom.userProfiles.guardianInvitations.get
+  description: "Returns a specific guardian invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view guardian invitations for the student identified by the `student_id`, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email address, nor a `student_id` from the API, nor the literal string `me`). * `NOT_…"
+  params:
+  - name: student_id
+    type: text
+    description: The ID of the student whose guardian invitation is being requested.
+  - name: invitation_id
+    type: text
+    description: The `id` field of the `GuardianInvitation` being requested.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/userProfiles/{{student_id}}/guardianInvitations/{{invitation_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_user_profiles_guardian_invitations_patch
+  name: classroom.userProfiles.guardianInvitations.patch
+  description: "Modifies a guardian invitation. Currently, the only valid modification is to change the `state` from `PENDING` to `COMPLETE`. This has the effect of withdrawing the invitation. This method returns the following error codes: * `PERMISSION_DENIED` if the current user does not have permission to manage guardians, if guardians are not enabled for the domain in question or for other access errors. * `FAILED_PRECONDITION` if the guardian link is not in the `PENDING` state. * `INVALID_ARGUMENT` if the…"
+  params:
+  - name: student_id
+    type: text
+    description: The ID of the student whose guardian invitation is to be modified.
+  - name: invitation_id
+    type: text
+    description: The `id` field of the `GuardianInvitation` to be modified.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: creationTime, invitationId, invitedEmailAddress, state, studentId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/userProfiles/{{student_id}}/guardianInvitations/{{invitation_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: classroom_user_profiles_guardians_list
+  name: classroom.userProfiles.guardians.list
+  description: "Returns a list of guardians that the requesting user is permitted to view, restricted to those that match the request. To list guardians for any student that the requesting user may view guardians for, use the literal character `-` for the student ID. This method returns the following error codes: * `PERMISSION_DENIED` if a `student_id` is specified, and the requesting user is not permitted to view guardian information for that student, if `\"-\"` is specified as the `student_id` and the user is…"
+  params:
+  - name: student_id
+    type: text
+    description: "Filter results by the student who the guardian is linked to. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user * the string literal `\"-\"`, indicating that results should be re…"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/userProfiles/{{student_id}}/guardians
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /guardians
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: classroom_user_profiles_guardians_get
+  name: classroom.userProfiles.guardians.get
+  description: "Returns a specific guardian. This method returns the following error codes: * `PERMISSION_DENIED` if no user that matches the provided `student_id` is visible to the requesting user, if the requesting user is not permitted to view guardian information for the student identified by the `student_id`, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARGUMENT` if a `student_id` is specified, but its format cannot be recognized (it is not an email addre…"
+  params:
+  - name: student_id
+    type: text
+    description: "The student whose guardian is being requested. One of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: guardian_id
+    type: text
+    description: The `id` field from a `Guardian`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/userProfiles/{{student_id}}/guardians/{{guardian_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_user_profiles_guardians_delete
+  name: classroom.userProfiles.guardians.delete
+  description: "Deletes a guardian. The guardian will no longer receive guardian notifications and the guardian will no longer be accessible via the API. This method returns the following error codes: * `PERMISSION_DENIED` if no user that matches the provided `student_id` is visible to the requesting user, if the requesting user is not permitted to manage guardians for the student identified by the `student_id`, if guardians are not enabled for the domain in question, or for other access errors. * `INVALID_ARG…"
+  params:
+  - name: student_id
+    type: text
+    description: "The student whose guardian is to be deleted. One of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: guardian_id
+    type: text
+    description: The `id` field from a `Guardian`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/userProfiles/{{student_id}}/guardians/{{guardian_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: classroom_user_profiles_get
+  name: classroom.userProfiles.get
+  description: "Returns a user profile. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access this user profile, if no profile exists with the requested ID, or for access errors."
+  params:
+  - name: user_id
+    type: text
+    description: "Identifier of the profile to return. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `\"me\"`, indicating the requesting user"
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Classroom API/userProfiles
+  connector: googleapis_com_classroom
+  kind: http
+  request:
+    method: get
+    path: /v1/userProfiles/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"

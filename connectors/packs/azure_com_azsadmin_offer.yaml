@@ -1,0 +1,69 @@
+key: azure_com_azsadmin_offer
+name: azure.com:azsadmin-Offer
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_offer
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: delegated_provider_offers_list
+  name: DelegatedProviderOffers_List
+  description: Get the list of offers for the specified delegated provider.
+  params:
+  - name: delegated_provider_id
+    type: text
+    description: Id of the delegated provider.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SubscriptionClient/DelegatedProviderOffers
+  connector: azure_com_azsadmin_offer
+  kind: http
+  request:
+    method: get
+    path: /delegatedProviders/{{delegated_provider_id}}/offers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: delegated_provider_offers_get
+  name: DelegatedProviderOffers_Get
+  description: Get the specified offer for the delegated provider.
+  params:
+  - name: delegated_provider_id
+    type: text
+    description: Id of the delegated provider.
+  - name: offer_name
+    type: text
+    description: Name of the offer.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SubscriptionClient/DelegatedProviderOffers
+  connector: azure_com_azsadmin_offer
+  kind: http
+  request:
+    method: get
+    path: /delegatedProviders/{{delegated_provider_id}}/offers/{{offer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: offers_list
+  name: Offers_List
+  description: Get the list of public offers for the root provider.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SubscriptionClient/Offers
+  connector: azure_com_azsadmin_offer
+  kind: http
+  request:
+    method: get
+    path: /offers
+    query:
+      api-version: "{{api_version}}"
+  records: /value

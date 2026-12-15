@@ -1,0 +1,2739 @@
+key: weaviate
+name: Weaviate
+version: "0.1.0"
+connectors:
+- name: weaviate
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: weaviate_root
+  name: List available endpoints
+  description: Get links to other endpoints to help discover the REST API.
+  folder: Weaviate REST API
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /
+  records: /links
+- key: weaviate_wellknown_liveness
+  name: Check application liveness
+  description: >-
+    Indicates if the Weaviate instance is running and responsive to basic HTTP
+    requests. Primarily used for health checks, such as Kubernetes liveness probes.
+  folder: Weaviate REST API
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /.well-known/live
+- key: get_well_known_openid_configuration
+  name: Get OIDC configuration
+  description: >-
+    Provides OpenID Connect (OIDC) discovery information if OIDC authentication is
+    configured for Weaviate. Returns details like the token issuer URL, client ID,
+    and required scopes.
+  folder: Weaviate REST API/well-known
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /.well-known/openid-configuration
+  records: /scopes
+- key: weaviate_wellknown_readiness
+  name: Check application readiness
+  description: >-
+    Indicates if the Weaviate instance has completed its startup routines and is
+    prepared to accept user traffic (data import, queries, etc.). Used for readiness
+    checks, such as Kubernetes readiness probes.
+  folder: Weaviate REST API
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /.well-known/ready
+- key: aggregate
+  name: Aggregate over a collection
+  description: "Aggregates over the objects of a collection. Phase 1 supports counts: the number of matching objects, either in total (flat `count` response) or per group of a `groupBy` property (`groups` response). A `where` filter limits the objects that are aggregated; an empty body returns the collection's total object count."
+  params:
+  - name: collection
+    type: text
+    description: >-
+      The name (or alias) of the collection to aggregate over. A lowercase first
+      letter is normalized to the canonical uppercase form.
+  - name: body
+    type: json
+    description: "JSON body. Optional: groupBy, limit, objectLimit, over, returnMetrics, tenant, where."
+  folder: Weaviate REST API/aggregate
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /aggregate/{{collection}}
+    body: "{{body}}"
+- key: aliases_get
+  name: List aliases
+  description: >-
+    Retrieve a list of all aliases in the system. Results can be filtered by
+    specifying a collection (class) name to get aliases for a specific collection only.
+  params:
+  - name: class
+    type: text
+    optional: true
+    description: >-
+      Optional filter to retrieve aliases for a specific collection (class) only. If
+      not provided, returns all aliases.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /aliases
+    query:
+      class: "{{class}}"
+  records: /aliases
+- key: aliases_create
+  name: Create a new alias
+  description: >-
+    Create a new alias mapping between an alias name and a collection (class). The
+    alias acts as an alternative name for accessing the collection.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: alias, class."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /aliases
+    body: "{{body}}"
+- key: aliases_get_alias
+  name: Get an alias
+  description: >-
+    Retrieve details about a specific alias by its name, including which collection
+    (class) it points to.
+  params:
+  - name: alias_name
+    type: text
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /aliases/{{alias_name}}
+- key: aliases_update
+  name: Update an alias
+  description: >-
+    Update an existing alias to point to a different collection (class). This
+    allows you to redirect an alias from one collection to another without changing the
+    alias name.
+  params:
+  - name: alias_name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: class."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /aliases/{{alias_name}}
+    body: "{{body}}"
+- key: aliases_delete
+  name: Delete an alias
+  description: >-
+    Remove an existing alias from the system. This will delete the alias mapping
+    but will not affect the underlying collection (class).
+  params:
+  - name: alias_name
+    type: text
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /aliases/{{alias_name}}
+- key: get_groups
+  name: List all groups of a specific type
+  description: >-
+    Retrieves a list of all available group names for a specified group type
+    (`oidc` or `db`).
+  params:
+  - name: group_type
+    type: choice
+    values:
+    - oidc
+    description: The type of group to retrieve.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/groups/{{group_type}}
+- key: assign_role_to_group
+  name: Assign a role to a group
+  description: Assign roles to the specified group.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The name of the group. Must not contain ',', '"' or control characters, and
+      must be at most 256 bytes.
+  - name: body
+    type: json
+    description: "JSON body. Optional: groupType, roles."
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/groups/{{id}}/assign
+    body: "{{body}}"
+- key: revoke_role_from_group
+  name: Revoke a role from a group
+  description: Revoke roles from the specified group.
+  params:
+  - name: id
+    type: text
+    description: The name of the group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: groupType, roles."
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/groups/{{id}}/revoke
+    body: "{{body}}"
+- key: get_roles_for_group
+  name: Get roles assigned to a specific group
+  description: >-
+    Retrieves a list of all roles assigned to a specific group. The group must be
+    identified by both its name (`id`) and its type (`db` or `oidc`).
+  params:
+  - name: id
+    type: text
+    description: The unique name of the group.
+  - name: group_type
+    type: choice
+    values:
+    - oidc
+    description: The type of the group.
+  - name: include_full_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the response will include the full role definitions with all
+      associated permissions. If false, only role names are returned.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/groups/{{id}}/roles/{{group_type}}
+    query:
+      includeFullRoles: "{{include_full_roles}}"
+- key: get_roles
+  name: Get all roles
+  description: Get all roles and their assigned permissions.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/roles
+- key: create_role
+  name: Create new role
+  description: Create a new role with the specified permissions.
+  params:
+  - name: name
+    type: text
+    description: The name (ID) of the role.
+  - name: permissions
+    type: json
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/roles
+    body:
+      name: "{{name}}"
+      permissions: "{{permissions}}"
+- key: get_role
+  name: Get a role
+  description: Fetch a role by its name.
+  params:
+  - name: id
+    type: text
+    description: The name of the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/roles/{{id}}
+- key: delete_role
+  name: Delete a role
+  description: >-
+    Deleting a role will remove it from the system, and revoke the associated
+    permissions from all users who had this role.
+  params:
+  - name: id
+    type: text
+    description: The name of the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /authz/roles/{{id}}
+- key: add_permissions
+  name: Add permissions to a role
+  description: Add new permissions to an existing role without affecting current permissions.
+  params:
+  - name: id
+    type: text
+    description: The name (ID) of the role being modified.
+  - name: permissions
+    type: json
+    description: Permissions to be added to the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/roles/{{id}}/add-permissions
+    body:
+      permissions: "{{permissions}}"
+- key: get_groups_for_role
+  name: Get groups that have a specific role assigned
+  description: >-
+    Retrieves a list of all groups that have been assigned a specific role,
+    identified by its name.
+  params:
+  - name: id
+    type: text
+    description: The unique name of the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/roles/{{id}}/group-assignments
+- key: has_permission
+  name: Check whether a role possesses a permission
+  description: Check whether a role has the specified permissions.
+  params:
+  - name: id
+    type: text
+    description: The name of the role.
+  - name: body
+    type: json
+    description: "JSON body. Required: action. Optional: aliases, backups, collections, data, groups, namespaces, nodes, replicate, roles, tenants, users."
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/roles/{{id}}/has-permission
+    body: "{{body}}"
+- key: remove_permissions
+  name: Remove permissions from a role
+  description: >-
+    Permissions can be revoked from a specified role. Removing all permissions from
+    a role will delete the role itself.
+  params:
+  - name: id
+    type: text
+    description: The name of the role being modified.
+  - name: permissions
+    type: json
+    description: Permissions to remove from the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/roles/{{id}}/remove-permissions
+    body:
+      permissions: "{{permissions}}"
+- key: get_users_for_role
+  name: Get users assigned to a role
+  description: Fetch a list of users which have the specified role.
+  params:
+  - name: id
+    type: text
+    description: The name (ID) of the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/roles/{{id}}/user-assignments
+- key: get_users_for_role_deprecated
+  name: Get users assigned to a role (get_users_for_role_deprecated)
+  description: >-
+    Get all the users (`db` + `oidc`) who have been assigned a specific role.
+    Deprecated, will be removed when v1.29 is not supported anymore.
+  params:
+  - name: id
+    type: text
+    description: The name of the role.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/roles/{{id}}/users
+- key: assign_role_to_user
+  name: Assign a role to a user
+  description: Assign one or more roles to a user. Users can have multiple roles.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The name of the user. Must not contain ',', '"' or control characters, and must
+      be at most 256 bytes.
+  - name: body
+    type: json
+    description: "JSON body. Optional: roles, userType."
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/users/{{id}}/assign
+    body: "{{body}}"
+- key: revoke_role_from_user
+  name: Revoke a role from a user
+  description: Remove one or more roles from a user.
+  params:
+  - name: id
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: roles, userType."
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authz/users/{{id}}/revoke
+    body: "{{body}}"
+- key: get_roles_for_user_deprecated
+  name: Get roles assigned to a user
+  description: >-
+    Retrieve the roles assigned to a specific user (`db` + `oidc`). Deprecated,
+    will be removed when 1.29 is not supported anymore
+  params:
+  - name: id
+    type: text
+    description: The name of the user.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/users/{{id}}/roles
+- key: get_roles_for_user
+  name: Get roles assigned to a user (get_roles_for_user)
+  description: Get all the roles for a specific user (`db` or `oidc`).
+  params:
+  - name: id
+    type: text
+    description: The name of the user.
+  - name: user_type
+    type: choice
+    values:
+    - oidc
+    - db
+    description: The type of the user.
+  - name: include_full_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include detailed role information like its assigned permissions.
+  folder: Weaviate REST API/authz
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /authz/users/{{id}}/roles/{{user_type}}
+    query:
+      includeFullRoles: "{{include_full_roles}}"
+- key: backups_list
+  name: List all created backups
+  description: List all created backups IDs, Status
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system to list backups from (e.g., `filesystem`,
+      `gcs`, `s3`, `azure`).
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Order of returned list of backups based on creation time. (asc or desc)
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /backups/{{backend}}
+    query:
+      order: "{{order}}"
+- key: backups_create
+  name: Create a backup
+  description: >-
+    Initiates the creation of a backup for specified collections on a designated
+    backend storage.<br/><br/>Notes:<br/>- Backups are compressed using gzip by
+    default.<br/>- Weaviate remains operational during the backup process.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system where the backup will be stored (e.g.,
+      `filesystem`, `gcs`, `s3`, `azure`).
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, exclude, id, include, includeRoles, includeUsers, incremental_base_backup_id."
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backups/{{backend}}
+    body: "{{body}}"
+- key: backups_create_status
+  name: Get backup creation status
+  description: >-
+    Checks the status of a specific backup creation process identified by its ID on
+    the specified backend.<br/><br/>Client libraries often provide a 'wait for
+    completion' feature that polls this endpoint automatically. Use this endpoint for
+    manual status checks or if 'wait for completion' is disabled.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system where the backup resides (e.g.,
+      `filesystem`, `gcs`, `s3`, `azure`).
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the backup. Must be URL-safe and compatible with
+      filesystem paths (only lowercase, numbers, underscore, minus characters allowed).
+  - name: bucket
+    type: text
+    optional: true
+    description: "Optional: Specifies the bucket, container, or volume name if required by the backend."
+  - name: path
+    type: text
+    optional: true
+    description: "Optional: Specifies the path within the bucket/container/volume if the backup is not at the root."
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /backups/{{backend}}/{{id}}
+    query:
+      bucket: "{{bucket}}"
+      path: "{{path}}"
+- key: backups_cancel
+  name: Cancel a backup
+  description: Cancels an ongoing backup operation identified by its ID.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system where the backup resides (e.g.,
+      `filesystem`, `gcs`, `s3`, `azure`).
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the backup to cancel. Must be URL-safe and compatible
+      with filesystem paths (only lowercase, numbers, underscore, minus characters
+      allowed).
+  - name: bucket
+    type: text
+    optional: true
+    description: "Optional: Specifies the bucket, container, or volume name if required by the backend."
+  - name: path
+    type: text
+    optional: true
+    description: "Optional: Specifies the path within the bucket/container/volume if the backup is not at the root."
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /backups/{{backend}}/{{id}}
+    query:
+      bucket: "{{bucket}}"
+      path: "{{path}}"
+- key: backups_restore_status
+  name: Get backup restoration status
+  description: >-
+    Checks the status of a specific backup restoration process identified by the
+    backup ID on the specified backend.<br/><br/>Client libraries often provide a 'wait
+    for completion' feature that polls this endpoint automatically. Use this
+    endpoint for manual status checks or if 'wait for completion' is disabled.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system where the backup resides (e.g.,
+      `filesystem`, `gcs`, `s3`, `azure`).
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the backup being restored. Must be URL-safe and
+      compatible with filesystem paths (only lowercase, numbers, underscore, minus characters
+      allowed).
+  - name: bucket
+    type: text
+    optional: true
+    description: "Optional: Specifies the bucket, container, or volume name if required by the backend."
+  - name: path
+    type: text
+    optional: true
+    description: "Optional: Specifies the path within the bucket."
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /backups/{{backend}}/{{id}}/restore
+    query:
+      bucket: "{{bucket}}"
+      path: "{{path}}"
+- key: backups_restore
+  name: Restore from a backup
+  description: >-
+    Initiates the restoration of collections from a specified backup located on a
+    designated backend.<br/><br/>Requirements:<br/>- Target cluster must have the same
+    number of nodes as the source cluster where the backup was created.<br/>-
+    Collections included in the restore must not already exist on the target cluster.<br/>-
+    Node names must match between the backup and the target cluster.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system where the backup resides (e.g.,
+      `filesystem`, `gcs`, `s3`, `azure`).
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the backup to restore from. Must be URL-safe and
+      compatible with filesystem paths (only lowercase, numbers, underscore, minus
+      characters allowed).
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, exclude, include, node_mapping, overwriteAlias."
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backups/{{backend}}/{{id}}/restore
+    body: "{{body}}"
+- key: backups_restore_cancel
+  name: Cancel a backup restoration
+  description: >-
+    Cancels an ongoing backup restoration process identified by its ID on the
+    specified backend storage.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      Specifies the backend storage system where the backup resides (e.g.,
+      `filesystem`, `gcs`, `s3`, `azure`).
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the backup restoration to cancel. Must be URL-safe and
+      compatible with filesystem paths (only lowercase, numbers, underscore, minus
+      characters allowed).
+  - name: bucket
+    type: text
+    optional: true
+    description: "Optional: Specifies the bucket, container, or volume name if required by the backend."
+  - name: path
+    type: text
+    optional: true
+    description: "Optional: Specifies the path within the bucket/container/volume if the backup is not at the root."
+  folder: Weaviate REST API/backups
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /backups/{{backend}}/{{id}}/restore
+    query:
+      bucket: "{{bucket}}"
+      path: "{{path}}"
+- key: batch_objects_create
+  name: Create objects in batch
+  description: >-
+    Registers multiple data objects in a single request for efficiency. Metadata
+    and schema values for each object are validated.<br/><br/>**Note
+    (idempotence)**:<br/>This operation is idempotent based on the object UUIDs provided. If an object
+    with a given UUID already exists, it will be overwritten (similar to a PUT
+    operation for that specific object within the batch).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, objects."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/batch
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch/objects
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: batch_objects_delete
+  name: Delete objects in batch
+  description: >-
+    Removes multiple data objects based on a filter specified in the request
+    body.<br/><br/>Deletion occurs based on the filter criteria provided in the `where`
+    clause. There is a configurable limit (default 10,000, set via
+    `QUERY_MAXIMUM_RESULTS`) on how many objects can be deleted in a single batch request to prevent
+    excessive resource usage. Objects are deleted in the order they match the filter. To
+    delete more objects than the limit allows, repeat the request until no more
+    matching objects are…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: deletionTimeUnixMilli, dryRun, match, output."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/batch
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /batch/objects
+    query:
+      consistency_level: "{{consistency_level}}"
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: batch_references_create
+  name: Create cross-references in bulk
+  description: Batch create cross-references between collection items in bulk.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/batch
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch/references
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: classifications_post
+  name: Start a classification
+  description: >-
+    Initiates a background classification task based on the provided parameters.
+    Use the GET /classifications/{id} endpoint to monitor the status and retrieve
+    results.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: basedOnProperties, class, classifyProperties, error, filters, id, meta, settings, status, type."
+  folder: Weaviate REST API/classifications
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classifications/
+    body: "{{body}}"
+- key: classifications_get
+  name: Get classification status
+  description: >-
+    Retrieves the status, metadata, and results (if completed) of a classification
+    task identified by its unique ID.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier (UUID) of the classification task.
+  folder: Weaviate REST API/classifications
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /classifications/{{id}}
+- key: cluster_get_statistics
+  name: Get cluster statistics
+  description: >-
+    Provides statistics about the internal Raft consensus protocol state for the
+    Weaviate cluster.
+  folder: Weaviate REST API/cluster
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /cluster/statistics
+  records: /statistics
+- key: export_users
+  name: Export all database-user credentials
+  description: "Experimental: this endpoint may change or be removed without notice. Export every database (`db` user type) user's API-key credential for migration to another cluster. Strong-key users carry their argon2id key hash; imported/weak and revoked users are reported with a null hash and a status naming why they cannot be migrated. Root users only."
+  folder: Weaviate REST API/experimental
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /experimental/export-db-users
+- key: import_users
+  name: Import database-user credentials
+  description: "Experimental: this endpoint may change or be removed without notice. Recreate exported database (`db` user type) user credentials on this cluster under a target namespace. Each user is created with its original key hash so the source key keeps working. Returns a per-user result. Only strong-key records are importable. Root users only."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: users. Optional: namespace."
+  folder: Weaviate REST API/experimental
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /experimental/import-db-users
+    body: "{{body}}"
+- key: export_create
+  name: Start a new export
+  description: >-
+    Initiates an export operation on the specified backend storage (S3, GCS, Azure,
+    or filesystem). The output format is controlled by the required 'file_format'
+    field in the request body (currently only 'parquet' is supported). Each collection
+    is exported to a separate file.
+  params:
+  - name: backend
+    type: text
+    description: >-
+      The backend storage system to use for the export (e.g., `filesystem`, `gcs`,
+      `s3`, `azure`).
+  - name: body
+    type: json
+    description: "JSON body. Required: file_format, id. Optional: exclude, include."
+  folder: Weaviate REST API/export
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /export/{{backend}}
+    body: "{{body}}"
+- key: export_status
+  name: Get export status
+  description: >-
+    Retrieves the current status of an export operation, including progress for
+    each collection being exported.
+  params:
+  - name: backend
+    type: text
+    description: The backend storage system where the export is stored.
+  - name: id
+    type: text
+    description: The unique identifier of the export.
+  folder: Weaviate REST API/export
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /export/{{backend}}/{{id}}
+- key: export_cancel
+  name: Cancel an export
+  description: Cancels an ongoing export operation identified by its ID.
+  params:
+  - name: backend
+    type: text
+    description: The backend storage system where the export is stored.
+  - name: id
+    type: text
+    description: The unique identifier of the export to cancel.
+  folder: Weaviate REST API/export
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /export/{{backend}}/{{id}}
+- key: graphql_post
+  name: Perform a GraphQL query
+  description: >-
+    Executes a single GraphQL query provided in the request body. Use this endpoint
+    for all Weaviate data queries and exploration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: operationName, query, variables."
+  folder: Weaviate REST API/graphql
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /graphql
+    body: "{{body}}"
+- key: graphql_batch
+  name: Perform batched GraphQL queries
+  description: >-
+    Executes multiple GraphQL queries provided in the request body as an array.
+    Allows performing several queries in a single network request for efficiency.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Weaviate REST API/graphql
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /graphql/batch
+    body: "{{body}}"
+- key: mcp_post
+  name: mcp.post
+  description: >-
+    MCP Streamable HTTP endpoint. Handles JSON-RPC requests for tool discovery and
+    invocation. Every request is authenticated on its own; no Mcp-Session-Id is
+    issued or required.
+  folder: Weaviate REST API/mcp
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mcp
+- key: mcp_delete
+  name: mcp.delete
+  description: >-
+    Accepted so clients that end their session explicitly keep working. The server
+    keeps no session state, so there is nothing to terminate.
+  folder: Weaviate REST API/mcp
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mcp
+- key: meta_get
+  name: Get instance metadata
+  description: >-
+    Provides meta-information about the running Weaviate instance, including its
+    version, loaded modules, and network hostname. This information can be useful for
+    monitoring, compatibility checks, or inter-instance communication.
+  folder: Weaviate REST API/meta
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /meta
+- key: list_namespaces
+  name: List namespaces
+  description: >-
+    Retrieve the list of all namespaces the caller has permission to see. Callers
+    without any applicable `manage_namespaces` permission receive an empty list rather
+    than 403.
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /namespaces
+- key: get_namespace
+  name: Get a namespace
+  description: Retrieve details about a specific namespace by its name.
+  params:
+  - name: namespace_id
+    type: text
+    description: The name of the namespace.
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /namespaces/{{namespace_id}}
+- key: create_namespace
+  name: Create a new namespace
+  description: >-
+    Create a new cluster-level namespace with the given name. Names must contain
+    only lowercase letters, digits, and hyphens, must start and end with a letter or
+    digit, must be 3-36 characters long, and must not be a reserved name.
+  params:
+  - name: namespace_id
+    type: text
+    description: >-
+      The name of the namespace. Must start with a lowercase letter, contain only
+      lowercase letters and digits, length 3-36, and not be a reserved name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: home_node, home_nodes."
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /namespaces/{{namespace_id}}
+    body: "{{body}}"
+- key: update_namespace
+  name: Update a namespace
+  description: >-
+    Update a namespace's `home_nodes`. The new list replaces the namespace's list
+    and applies to future placement decisions only (new collection create, new tenant
+    create, offloaded-tenant reactivation, replication scale plan). Existing live
+    shards are not moved.
+  params:
+  - name: namespace_id
+    type: text
+    description: The name of the namespace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: home_node, home_nodes."
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /namespaces/{{namespace_id}}
+    body: "{{body}}"
+- key: delete_namespace
+  name: Delete a namespace
+  description: "Mark a namespace for deletion. The endpoint is asynchronous: the namespace is flipped to the \"deleting\" state, which stops its dynamic users from authenticating; their rows, along with classes and aliases, are reclaimed by the leader on a periodic cleanup tick. Repeated calls while the namespace is still in the \"deleting\" state are idempotent and return 202."
+  params:
+  - name: namespace_id
+    type: text
+    description: The name of the namespace.
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /namespaces/{{namespace_id}}
+- key: resume_namespace
+  name: Resume a namespace
+  description: >-
+    Return a suspended namespace to the "active" state, so its dynamic users
+    authenticate again and its resources accept writes. Repeated calls against an
+    already-active namespace are idempotent and return 202.
+  params:
+  - name: namespace_id
+    type: text
+    description: The name of the namespace.
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /namespaces/{{namespace_id}}/resume
+- key: suspend_namespace
+  name: Suspend a namespace
+  description: >-
+    Move a namespace to the "suspended" state. Suspending stops the namespace's
+    users from authenticating and blocks the creation of new classes, aliases, users,
+    roles, and role assignments, but retains the namespace and everything it owns.
+    Repeated calls against an already-suspended namespace are idempotent and return 202.
+    Use the resume endpoint to return it to "active".
+  params:
+  - name: namespace_id
+    type: text
+    description: The name of the namespace.
+  folder: Weaviate REST API/namespaces
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /namespaces/{{namespace_id}}/suspend
+- key: nodes_get
+  name: Get node status
+  description: >-
+    Retrieves status information about all nodes in the cluster. Use the `output`
+    query parameter to control the level of detail.
+  params:
+  - name: output
+    type: text
+    optional: true
+    description: "Controls the verbosity of the output, possible values are: `minimal`, `verbose`. Defaults to `minimal`."
+  folder: Weaviate REST API/nodes
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /nodes
+    query:
+      output: "{{output}}"
+  records: /nodes
+- key: nodes_get_class
+  name: Get node status by collection
+  description: >-
+    Retrieves status information only for the nodes that host shards for the
+    specified collection (`className`). Use the `output` query parameter to control the
+    level of detail.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) for which to retrieve node status.
+  - name: shard_name
+    type: text
+    optional: true
+  - name: output
+    type: text
+    optional: true
+    description: "Controls the verbosity of the output, possible values are: `minimal`, `verbose`. Defaults to `minimal`."
+  folder: Weaviate REST API/nodes
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{class_name}}
+    query:
+      output: "{{output}}"
+      shardName: "{{shard_name}}"
+- key: objects_list
+  name: List objects
+  description: "Retrieves a list of data objects from the collection named in the `class` parameter. By default, objects are returned in reverse order of creation. <br/><br/>**Note**: Calling this endpoint without `class` is deprecated and will be removed in a future version. Without `class`, it lists objects across all collections. Some cluster configurations do not support a request without `class`."
+  params:
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      A threshold UUID of the objects to retrieve after, using an UUID-based
+      ordering. This object is not part of the set. <br/><br/>Must be used with collection name
+      (`class`), typically in conjunction with `limit`. <br/><br/>Note `after` cannot
+      be used with `offset` or `sort`. <br/><br/>For a null valu…
+  - name: include
+    type: text
+    optional: true
+    description: "Include additional information, such as classification information. Allowed values include: `classification`, `vector` and `interpretation`."
+  - name: sort
+    type: text
+    optional: true
+    description: Name(s) of the property to sort by - e.g. `city`, or `country,city`.
+  - name: order
+    type: text
+    optional: true
+    description: "Order parameter to tell how to order (asc or desc) data within given field. Should be used in conjunction with `sort` parameter. If providing multiple `sort` values, provide multiple `order` values in corresponding order, e.g.: `sort=author_name,title&order=desc,asc`."
+  - name: class
+    type: text
+    optional: true
+    description: "The collection from which to list objects. <br/><br/>**Note**: Omitting `class` is deprecated and will be removed in a future version. Without `class`, the endpoint lists objects across all collections and does not support the `after` cursor. Some cluster configurations do not support a request wit…"
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /objects
+    query:
+      after: "{{after}}"
+      class: "{{class}}"
+      include: "{{include}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      tenant: "{{tenant}}"
+  records: /objects
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: objects_create
+  name: Create an object
+  description: >-
+    Creates a new data object. The object's metadata and schema values are
+    validated before creation.<br/><br/>**Note (batch import)**:<br/>If you plan on importing
+    a large number of objects, using the `/batch/objects` endpoint is significantly
+    more efficient than sending multiple single requests.<br/><br/>**Note
+    (idempotence)**:<br/>This operation (POST) fails if an object with the provided ID already
+    exists. To update an existing object, use the PUT or PATCH methods.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: additional, class, creationTimeUnix, id, lastUpdateTimeUnix, properties, tenant, vector, vectorWeights, vectors."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /objects
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: objects_validate
+  name: Validate an object
+  description: >-
+    Checks if a data object's structure conforms to the specified collection schema
+    and metadata rules without actually storing the object.<br/><br/>A successful
+    validation returns a 200 OK status code with no body. If validation fails, an error
+    response with details is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: additional, class, creationTimeUnix, id, lastUpdateTimeUnix, properties, tenant, vector, vectorWeights, vectors."
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /objects/validate
+    body: "{{body}}"
+- key: objects_class_get
+  name: Get an object
+  description: Get a data object based on its collection name (`className`) and UUID (`id`).
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be retrieved.
+  - name: include
+    type: text
+    optional: true
+    description: "Include additional information, such as classification information. Allowed values include: `classification`, `vector` and `interpretation`."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: node_name
+    type: text
+    optional: true
+    description: The target node which should fulfill the request.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /objects/{{class_name}}/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+      include: "{{include}}"
+      node_name: "{{node_name}}"
+      tenant: "{{tenant}}"
+- key: objects_class_put
+  name: Replace an object
+  description: >-
+    Replaces properties of an existing data object. The object is identified by its
+    collection name (`className`) and UUID (`id`). The request body must contain the
+    complete object definition with the new property values.
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be replaced.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additional, class, creationTimeUnix, id, lastUpdateTimeUnix, properties, tenant, vector, vectorWeights, vectors."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /objects/{{class_name}}/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: objects_class_patch
+  name: Patch an object
+  description: >-
+    Updates specific properties of an existing data object using JSON merge patch
+    semantics (RFC 7396). The object is identified by its collection name
+    (`className`) and UUID (`id`). Only the fields provided in the request body are modified.
+    Metadata and schema values are validated, and the object's `lastUpdateTimeUnix` is
+    updated.
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be patched.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: additional, class, creationTimeUnix, id, lastUpdateTimeUnix, properties, tenant, vector, vectorWeights, vectors."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /objects/{{class_name}}/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: objects_class_delete
+  name: Delete an object
+  description: >-
+    Removes a data object from a specific collection, identified by its collection
+    name (`className`) and UUID (`id`).<br/><br/>**Note on deleting references
+    (legacy format):**<br/>For backward compatibility with older beacon formats (lacking a
+    collection name), deleting a reference requires the beacon in the request to
+    exactly match the stored format. Beacons always use `localhost` as the host,
+    indicating the target is within the same Weaviate instance.
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be deleted.
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /objects/{{class_name}}/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+      tenant: "{{tenant}}"
+- key: objects_class_references_create
+  name: Add an object reference
+  description: >-
+    Adds a new reference to a reference property (`propertyName`) on a source data
+    object. The source object is identified by its collection name (`className`) and
+    UUID (`id`). The reference to add is specified in the request body.
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the source object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the source object.
+  - name: property_name
+    type: text
+    description: Unique name of the reference property of the source object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: beacon, class, classification, href, schema."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /objects/{{class_name}}/{{id}}/references/{{property_name}}
+    query:
+      consistency_level: "{{consistency_level}}"
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: objects_class_references_put
+  name: Replace object references
+  description: >-
+    Replaces all existing references for a specific reference property
+    (`propertyName`) on a source data object. The source object is identified by its collection
+    name (`className`) and UUID (`id`). The new set of references is provided in the
+    request body.
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the source object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the source object.
+  - name: property_name
+    type: text
+    description: Unique name of the reference property of the source object.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /objects/{{class_name}}/{{id}}/references/{{property_name}}
+    query:
+      consistency_level: "{{consistency_level}}"
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: objects_class_references_delete
+  name: Delete an object reference
+  description: >-
+    Removes a specific reference from a reference property (`propertyName`) of a
+    source data object. The source object is identified by its collection name
+    (`className`) and UUID (`id`). The reference to remove is specified in the request body.
+  params:
+  - name: class_name
+    type: text
+    description: Name of the collection (class) the source object belongs to.
+  - name: id
+    type: uuid
+    description: Unique UUID of the source object.
+  - name: property_name
+    type: text
+    description: Unique name of the reference property of the source object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: beacon, class, classification, href, schema."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /objects/{{class_name}}/{{id}}/references/{{property_name}}
+    query:
+      consistency_level: "{{consistency_level}}"
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: objects_get
+  name: Get an object (objects_get)
+  description: "Get a specific object based on its UUID. Also available as Websocket bus. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be retrieved.
+  - name: include
+    type: text
+    optional: true
+    description: "Include additional information, such as classification information. Allowed values include: `classification`, `vector` and `interpretation`."
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /objects/{{id}}
+    query:
+      include: "{{include}}"
+- key: objects_update
+  name: Update an object
+  description: "Updates an object based on its UUID. Given meta-data and schema values are validated. `lastUpdateTimeUnix` is set to the time this function is called. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be replaced.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additional, class, creationTimeUnix, id, lastUpdateTimeUnix, properties, tenant, vector, vectorWeights, vectors."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /objects/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: objects_patch
+  name: Patch an object (objects_patch)
+  description: "Update an object based on its UUID (using patch semantics). This method supports json-merge style patch semantics (RFC 7396). Provided meta-data and schema values are validated. `lastUpdateTimeUnix` is set to the time this function is called. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be patched.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: additional, class, creationTimeUnix, id, lastUpdateTimeUnix, properties, tenant, vector, vectorWeights, vectors."
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /objects/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+    body: "{{body}}"
+- key: objects_delete
+  name: Delete an object (objects_delete)
+  description: "Deletes an object from the database based on its UUID. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the object to be deleted.
+  - name: consistency_level
+    type: text
+    optional: true
+    description: >-
+      Determines how many replicas must acknowledge a request before it is considered
+      successful.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /objects/{{id}}
+    query:
+      consistency_level: "{{consistency_level}}"
+      tenant: "{{tenant}}"
+- key: objects_references_create
+  name: Add an object reference (objects_references_create)
+  description: "Add a reference to a specific property of a data object. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}/references/{propertyName}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the source object.
+  - name: property_name
+    type: text
+    description: Unique name of the reference property of the source object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: beacon, class, classification, href, schema."
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /objects/{{id}}/references/{{property_name}}
+    query:
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: objects_references_update
+  name: Replace object references (objects_references_update)
+  description: "Replace all references in cross-reference property of an object. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}/references/{propertyName}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the source object.
+  - name: property_name
+    type: text
+    description: Unique name of the reference property of the source object.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /objects/{{id}}/references/{{property_name}}
+    query:
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: objects_references_delete
+  name: Delete an object reference (objects_references_delete)
+  description: "Delete the single reference that is given in the body from the list of references that this property has. <br/><br/>**Note**: This endpoint is deprecated and will be removed in a future version. Use the `/objects/{className}/{id}/references/{propertyName}` endpoint instead."
+  params:
+  - name: id
+    type: uuid
+    description: Unique UUID of the source object.
+  - name: property_name
+    type: text
+    description: Unique name of the reference property of the source object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: beacon, class, classification, href, schema."
+  - name: tenant
+    type: text
+    optional: true
+    description: Specifies the tenant in a request targeting a multi-tenant collection (class).
+  folder: Weaviate REST API/objects
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /objects/{{id}}/references/{{property_name}}
+    query:
+      tenant: "{{tenant}}"
+    body: "{{body}}"
+- key: get_rebalance_plan
+  name: Get the rebalance plan
+  description: >-
+    Returns the cluster's rebalance plan, including the node measurements and
+    baseline balance taken by its planning run.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /replication/rebalance
+- key: create_rebalance_plan
+  name: Create a rebalance plan
+  description: >-
+    Creates the cluster's rebalance plan in the `PLANNING` state and starts an
+    asynchronous planning run. The run measures the listed source and target nodes and
+    decides whether their shard replicas need rebalancing. GET /replication/rebalance
+    reports the plan and its outcome. A new plan replaces a finished one; an
+    unfinished plan blocks it.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: collections, sourceNodes, targetNodes."
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/rebalance
+    body: "{{body}}"
+- key: delete_rebalance_plan
+  name: Delete the rebalance plan
+  description: >-
+    Removes the cluster's rebalance plan. Only a `PROPOSED` plan or a plan in an
+    end state can be deleted; stop a `PLANNING` plan first. Succeeds when no plan
+    exists.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /replication/rebalance
+- key: approve_rebalance_plan
+  name: Approve the rebalance plan
+  description: >-
+    Approves a `PROPOSED` rebalance plan for execution. Approval is not implemented
+    yet and always answers 501.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/rebalance/approve
+- key: stop_rebalance_plan
+  name: Stop the rebalance plan
+  description: >-
+    Stops the cluster's rebalance plan while it is `PLANNING`. The plan ends
+    `STOPPED` and the result of its planning run is discarded.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/rebalance/stop
+- key: replicate
+  name: Initiate a replica movement
+  description: >-
+    Begins an asynchronous operation to move or copy a specific shard replica from
+    its current node to a designated target node. The operation involves copying
+    data, synchronizing, and potentially decommissioning the source replica.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: collection, shard, sourceNode, targetNode. Optional: type."
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/replicate
+    body: "{{body}}"
+- key: delete_all_replications
+  name: Delete all replication operations
+  description: >-
+    Schedules all replication operations for deletion across all collections,
+    shards, and nodes.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /replication/replicate
+- key: force_delete_replications
+  name: Force delete replication operations
+  description: >-
+    USE AT OWN RISK! Synchronously force delete operations from the FSM. This will
+    not perform any checks on which state the operation is in so may lead to data
+    corruption or loss. It is recommended to first scale the number of replication
+    engine workers to 0 before calling this endpoint to ensure no operations are in-flight.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: collection, dryRun, id, node, shard."
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/replicate/force-delete
+    body: "{{body}}"
+- key: list_replication
+  name: List replication operations
+  description: >-
+    Retrieves a list of currently registered replication operations, optionally
+    filtered by collection, shard, or node ID.
+  params:
+  - name: target_node
+    type: text
+    optional: true
+    description: The name of the target node to get details for.
+  - name: collection
+    type: text
+    optional: true
+    description: The name of the collection to get details for.
+  - name: shard
+    type: text
+    optional: true
+    description: The shard to get details for.
+  - name: include_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include the history of the replication operation.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /replication/replicate/list
+    query:
+      collection: "{{collection}}"
+      includeHistory: "{{include_history}}"
+      shard: "{{shard}}"
+      targetNode: "{{target_node}}"
+- key: replication_details
+  name: Retrieve a replication operation
+  description: >-
+    Fetches the current status and detailed information for a specific replication
+    operation, identified by its unique ID. Optionally includes historical data of
+    the operation's progress if requested.
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the replication operation to get details for.
+  - name: include_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include the history of the replication operation.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /replication/replicate/{{id}}
+    query:
+      includeHistory: "{{include_history}}"
+- key: delete_replication
+  name: Delete a replication operation
+  description: >-
+    Removes a specific replication operation. If the operation is currently active,
+    it will be cancelled and its resources cleaned up before the operation is
+    deleted.
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the replication operation to delete.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /replication/replicate/{{id}}
+- key: cancel_replication
+  name: Cancel a replication operation
+  description: >-
+    Requests the cancellation of an active replication operation identified by its
+    ID. The operation will be stopped, but its record will remain in the `CANCELLED`
+    state (can't be resumed) and will not be automatically deleted.
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the replication operation to cancel.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/replicate/{{id}}/cancel
+- key: get_replication_scale_plan
+  name: Get replication scale plan
+  description: >-
+    Computes and returns a replication scale plan for a given collection and
+    desired replication factor. The plan includes, for each shard, a list of nodes to be
+    added and a list of nodes to be removed. For a collection in a namespace, a higher
+    factor adds replicas only on the namespace's `home_nodes` that are live storage
+    nodes, the one with the most free disk first. A lower factor removes replicas on
+    other nodes before replicas on those `home_nodes`. A factor above the number of
+    `home_nodes` is a…
+  params:
+  - name: collection
+    type: text
+    description: The collection name to get the scaling plan for.
+  - name: replication_factor
+    type: integer
+    description: >-
+      The desired replication factor to scale to. Must be a positive integer greater
+      than zero.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /replication/scale
+    query:
+      collection: "{{collection}}"
+      replicationFactor: "{{replication_factor}}"
+- key: apply_replication_scale_plan
+  name: Apply replication scaling plan
+  description: >-
+    Apply a replication scaling plan that specifies nodes to add or remove per
+    shard for a given collection.
+  params:
+  - name: collection
+    type: text
+    description: The name of the collection to which this replication scaling plan applies.
+  - name: plan_id
+    type: uuid
+    description: >-
+      A unique identifier for this replication scaling plan, useful for tracking and
+      auditing purposes.
+  - name: shard_scale_actions
+    type: json
+    description: >-
+      A mapping of shard names to their corresponding scaling actions. Each key
+      corresponds to a shard name, and its value defines which nodes should be removed and
+      which should be added for that shard. If a source node listed for an addition is
+      also in 'removeNodes' for the same shard, that addition is…
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replication/scale
+    body:
+      collection: "{{collection}}"
+      planId: "{{plan_id}}"
+      shardScaleActions: "{{shard_scale_actions}}"
+- key: get_collection_sharding_state
+  name: Get sharding state
+  description: >-
+    Fetches the current sharding state, including replica locations and statuses,
+    for all collections or a specified collection. If a shard name is provided along
+    with a collection, the state for that specific shard is returned.
+  params:
+  - name: collection
+    type: text
+    optional: true
+    description: The collection name to get the sharding state for.
+  - name: shard
+    type: text
+    optional: true
+    description: The shard to get the sharding state for.
+  folder: Weaviate REST API/replication
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /replication/sharding-state
+    query:
+      collection: "{{collection}}"
+      shard: "{{shard}}"
+- key: schema_dump
+  name: Get all collection definitions
+  description: >-
+    Retrieves the definitions of all collections (classes) currently in the
+    database schema.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /schema
+  records: /classes
+- key: schema_objects_create
+  name: Create a new collection
+  description: >-
+    Defines and creates a new collection (class).<br/><br/>If
+    [`AutoSchema`](https://docs.weaviate.io/weaviate/config-refs/collections#auto-schema) is enabled (not
+    recommended for production), Weaviate might attempt to infer schema from data
+    during import. Manual definition via this endpoint provides explicit control.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: class, description, invertedIndexConfig, moduleConfig, multiTenancyConfig, objectTtlConfig, properties, replicationConfig, shardingConfig, vectorConfig, vectorIndexConfig, vectorIndexType, vectorizer."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema
+    body: "{{body}}"
+- key: schema_objects_get
+  name: Get a single collection
+  description: >-
+    Retrieve the definition of a specific collection (`className`), including its
+    properties, configuration, and vectorizer settings.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) to retrieve.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /schema/{{class_name}}
+- key: schema_objects_update
+  name: Update collection definition
+  description: "Updates the configuration settings of an existing collection (`className`) based on the provided definition. Note: This operation modifies mutable settings specified in the request body. It does not add properties (use `POST /schema/{className}/properties` for that) or change the collection name."
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: class, description, invertedIndexConfig, moduleConfig, multiTenancyConfig, objectTtlConfig, properties, replicationConfig, shardingConfig, vectorConfig, vectorIndexConfig, vectorIndexType, vectorizer."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /schema/{{class_name}}
+    body: "{{body}}"
+- key: schema_objects_delete
+  name: Delete a collection (and all associated data)
+  description: "Removes a collection definition from the schema. WARNING: This action permanently deletes all data objects stored within the collection."
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) to delete.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /schema/{{class_name}}
+- key: schema_objects_indexes_get
+  name: Get index status for all properties of a collection
+  description: >-
+    Returns per-property index state including active reindex progress. This powers
+    the UI to show live migration status. The response reflects the state of the
+    node that answered, which may briefly omit the entry for a just-submitted migration
+    or still report its pre-migration state.
+  params:
+  - name: class_name
+    type: text
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /schema/{{class_name}}/indexes
+  records: /properties
+- key: schema_objects_properties_add
+  name: Add a property to a collection
+  description: >-
+    Adds a new property definition to an existing collection (`className`)
+    definition.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) to add the property to.
+  - name: body
+    type: json
+    description: "JSON body. Optional: bucketGeneration, dataType, description, disableDuplicatedReferences, indexFilterable, indexInverted, indexRangeFilters, indexSearchable, moduleConfig, name, nestedProperties, searchableBlockmax, textAnalyzer, tokenization."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema/{{class_name}}/properties
+    body: "{{body}}"
+- key: schema_objects_index_upsert
+  name: Declaratively create or migrate a property's inverted index
+  description: "Upserts the inverted index of a property, identified by `indexName`. The body describes the desired index configuration; the server diffs it against the current state and either creates the index, migrates its configuration, or does nothing. Index-mutating work is asynchronous: a `202` with a task ID is returned when a reindex task is submitted, and `200` with `{\"status\":\"NO_OP\"}` is returned when the desired configuration is already in place. `indexName` accepts `rangeable` as an alias for `ra…"
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the property.
+  - name: property_name
+    type: text
+    description: The name of the property whose inverted index should be upserted.
+  - name: index_name
+    type: choice
+    values:
+    - filterable
+    - searchable
+    - rangeFilters
+    - rangeable
+    description: >-
+      The inverted index type to upsert. `rangeable` is accepted as a write-path
+      alias for `rangeFilters`.
+  - name: body
+    type: json
+    description: "JSON body. Optional: algorithm, tokenization."
+  - name: tenants
+    type: text
+    optional: true
+    description: "Tenant names to target. Never valid on PUT: every migration this endpoint can submit is semantic, and semantic migrations are always cluster-wide, so passing tenants is rejected with a `400`. Tenant scoping remains available on the `/rebuild` variant."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /schema/{{class_name}}/properties/{{property_name}}/index/{{index_name}}
+    query:
+      tenants: "{{tenants}}"
+    body: "{{body}}"
+- key: schema_objects_properties_delete
+  name: Delete a property's inverted index
+  description: >-
+    Deletes an inverted index of a specific property within a collection
+    (`className`). The index to delete is identified by `indexName` and must be one of
+    `filterable`, `searchable`, or `rangeFilters` (with `rangeable` accepted as an alias for
+    `rangeFilters`).
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the property.
+  - name: property_name
+    type: text
+    description: The name of the property whose inverted index should be deleted.
+  - name: index_name
+    type: choice
+    values:
+    - filterable
+    - searchable
+    - rangeFilters
+    - rangeable
+    description: >-
+      The name of the inverted index to delete from the property. `rangeable` is
+      accepted as a write-path alias for `rangeFilters`.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /schema/{{class_name}}/properties/{{property_name}}/index/{{index_name}}
+- key: schema_objects_index_cancel
+  name: Cancel the in-flight reindex task on a property's inverted index
+  description: "Cancels the in-flight reindex task targeting this property's index. No request body. Idempotent: succeeds whether or not a task was in flight (a `202` with `{\"status\":\"NO_OP\"}` is returned when there is nothing to cancel). A task that is in flight but no longer cancellable is refused with `409`. `indexName` accepts `rangeable` as an alias for `rangeFilters`."
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the property.
+  - name: property_name
+    type: text
+    description: The name of the property whose reindex task should be cancelled.
+  - name: index_name
+    type: choice
+    values:
+    - filterable
+    - searchable
+    - rangeFilters
+    - rangeable
+    description: >-
+      The inverted index type whose in-flight task should be cancelled. `rangeable`
+      is accepted as a write-path alias for `rangeFilters`.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema/{{class_name}}/properties/{{property_name}}/index/{{index_name}}/cancel
+- key: schema_objects_index_rebuild
+  name: Rebuild a property's inverted index with unchanged configuration
+  description: "Rebuilds the inverted index from the stored objects with its current configuration (repair / format refresh). No request body. Index-mutating work is asynchronous: a `202` with a task ID is returned. `indexName` accepts `rangeable` as an alias for `rangeFilters`."
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the property.
+  - name: property_name
+    type: text
+    description: The name of the property whose inverted index should be rebuilt.
+  - name: index_name
+    type: choice
+    values:
+    - filterable
+    - searchable
+    - rangeFilters
+    - rangeable
+    description: >-
+      The inverted index type to rebuild. `rangeable` is accepted as a write-path
+      alias for `rangeFilters`.
+  - name: tenants
+    type: text
+    optional: true
+    description: >-
+      Tenant names to target. Allowed for all index types on multi-tenant collections
+      (rebuilds are format-only). Omit to target all tenants.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema/{{class_name}}/properties/{{property_name}}/index/{{index_name}}/rebuild
+    query:
+      tenants: "{{tenants}}"
+- key: schema_objects_properties_tokenize
+  name: Tokenize text using a property's configuration
+  description: >-
+    Tokenizes the provided text using the tokenization method configured for the
+    specified property. This endpoint automatically applies the property's tokenization
+    setting and the collection's stopword configuration, making it useful for
+    understanding exactly how text will be processed for a given property during indexing
+    and querying.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the property.
+  - name: property_name
+    type: text
+    description: The name of the property whose tokenization configuration should be used.
+  - name: text
+    type: text
+    description: The text to tokenize using the property's configured tokenization.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema/{{class_name}}/properties/{{property_name}}/tokenize
+    body:
+      text: "{{text}}"
+- key: schema_objects_shards_get
+  name: Get the shards status of a collection
+  description: >-
+    Retrieves the status of all shards associated with the specified collection
+    (`className`). For multi-tenant collections, use the `tenant` query parameter to
+    retrieve status for a specific tenant's shards.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) whose shards to query.
+  - name: tenant
+    type: text
+    optional: true
+    description: >-
+      The name of the tenant for which to retrieve shard statuses (only applicable
+      for multi-tenant collections).
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /schema/{{class_name}}/shards
+    query:
+      tenant: "{{tenant}}"
+- key: schema_objects_shards_update
+  name: Update a shard status
+  description: >-
+    Updates the status of a specific shard within a collection (e.g., sets it to
+    `READY` or `READONLY`). This is typically used after resolving an underlying issue
+    (like disk space) that caused a shard to become non-operational. There is also a
+    convenience function in each client to set the status of all shards of a
+    collection.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the shard.
+  - name: shard_name
+    type: text
+    description: The name of the shard to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /schema/{{class_name}}/shards/{{shard_name}}
+    body: "{{body}}"
+- key: tenants_get
+  name: Get the list of tenants
+  description: >-
+    Retrieves a list of all tenants currently associated with the specified
+    collection.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) whose tenants to list.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /schema/{{class_name}}/tenants
+- key: tenants_create
+  name: Create a new tenant
+  description: >-
+    Creates one or more new tenants for a specified collection (`className`).
+    Multi-tenancy must be enabled for the collection via its definition.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the multi-tenant enabled collection (class).
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema/{{class_name}}/tenants
+    body: "{{body}}"
+- key: tenants_update
+  name: Update a tenant
+  description: >-
+    Updates the activity status (e.g., `ACTIVE`, `INACTIVE`, etc.) of one or more
+    specified tenants within a collection (`className`).
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the tenants.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /schema/{{class_name}}/tenants
+    body: "{{body}}"
+- key: tenants_delete
+  name: Delete tenants
+  description: "Deletes one or more specified tenants from a collection (`className`). WARNING: This action permanently deletes all data associated with the specified tenants."
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) from which to delete tenants.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /schema/{{class_name}}/tenants
+    body: "{{body}}"
+- key: tenants_get_one
+  name: Get a specific tenant
+  description: >-
+    Retrieves details about a specific tenant within the given collection
+    (`className`), such as its current activity status.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the tenant.
+  - name: tenant_name
+    type: text
+    description: The name of the tenant to retrieve.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /schema/{{class_name}}/tenants/{{tenant_name}}
+- key: schema_objects_vectors_delete
+  name: Delete a collection's vector index.
+  description: >-
+    Deletes a specific vector index within a collection (`className`). The vector
+    index to delete is identified by `vectorIndexName`.
+  params:
+  - name: class_name
+    type: text
+    description: The name of the collection (class) containing the property.
+  - name: vector_index_name
+    type: text
+    description: The name of the vector index.
+  folder: Weaviate REST API/schema
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /schema/{{class_name}}/vectors/{{vector_index_name}}/index
+- key: search_bm25
+  name: Search a collection with bm25
+  description: >-
+    Performs a keyword (BM25F) search over the objects of a collection. Objects are
+    scored against the query with the BM25F ranking function over the searchable
+    text properties (all of them, or the `queryProperties` subset) and the best-scoring
+    objects are returned, each as an envelope of its `id`, the selected `properties`,
+    the selected `references` and, when requested, its retrieval `metadata`.
+  params:
+  - name: collection
+    type: text
+    description: >-
+      The name (or alias) of the collection to search. A lowercase first letter is
+      normalized to the canonical uppercase form.
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: autoLimit, consistencyLevel, groupBy, groupedTask, limit, numberOfGroups, objectsPerGroup, offset, queryProperties, rerank, returnMetadata, returnProperties, returnReferences, singlePrompt, targetVectorIndexParams, tenant, vectorIndexParams, where."
+  folder: Weaviate REST API/search
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{collection}}/bm25
+    body: "{{body}}"
+- key: search_hybrid
+  name: Search a collection with hybrid
+  description: "Performs a hybrid search over the objects of a collection: the query is scored with the BM25F ranking function over the searchable text properties (all of them, or the `queryProperties` subset) and, in parallel, vectorized server-side and searched against the vector index; the two rankings are fused (per `fusionType`, weighted by `alpha`) and the best objects are returned, each as an envelope of its `id`, the selected `properties`, the selected `references` and, when requested, its retrieval `m…"
+  params:
+  - name: collection
+    type: text
+    description: >-
+      The name (or alias) of the collection to search. A lowercase first letter is
+      normalized to the canonical uppercase form.
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: alpha, autoLimit, consistencyLevel, fusionType, groupBy, groupedTask, limit, maxVectorDistance, numberOfGroups, objectsPerGroup, offset, queryProperties, rerank, returnMetadata, returnProperties, returnReferences, singlePrompt, targetCombination, targetVector, targetVectorIndexParams, targetVectors, tenant, vector, vectorIndexParams, where."
+  folder: Weaviate REST API/search
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{collection}}/hybrid
+    body: "{{body}}"
+- key: search_near_object
+  name: Search a collection with near-object
+  description: "Performs a similarity search over the objects of a collection, anchored at an existing object: the stored vector of the source object (referenced by `id`) is searched against the vector index and the closest objects are returned — the source object itself included — each as an envelope of its `id`, the selected `properties`, the selected `references` and, when requested, its retrieval `metadata`. No query is vectorized, so collections without a vectorizer module are fully searchable."
+  params:
+  - name: collection
+    type: text
+    description: >-
+      The name (or alias) of the collection to search. A lowercase first letter is
+      normalized to the canonical uppercase form.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: autoLimit, certainty, consistencyLevel, distance, groupBy, groupedTask, limit, numberOfGroups, objectsPerGroup, offset, rerank, returnMetadata, returnProperties, returnReferences, singlePrompt, targetCombination, targetVector, targetVectorIndexParams, targetVectors, tenant, vectorIndexParams, where."
+  folder: Weaviate REST API/search
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{collection}}/near-object
+    body: "{{body}}"
+- key: search_near_text
+  name: Search a collection with near-text
+  description: >-
+    Performs a semantic (near-text) search over the objects of a collection. The
+    query text is vectorized server-side by the collection's vectorizer module and the
+    closest objects are returned, each as an envelope of its `id`, the selected
+    `properties`, the selected `references` and, when requested, its retrieval `metadata`.
+  params:
+  - name: collection
+    type: text
+    description: >-
+      The name (or alias) of the collection to search. A lowercase first letter is
+      normalized to the canonical uppercase form.
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: autoLimit, certainty, consistencyLevel, distance, groupBy, groupedTask, limit, numberOfGroups, objectsPerGroup, offset, rerank, returnMetadata, returnProperties, returnReferences, singlePrompt, targetCombination, targetVector, targetVectorIndexParams, targetVectors, tenant, vectorIndexParams, where."
+  folder: Weaviate REST API/search
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{collection}}/near-text
+    body: "{{body}}"
+- key: search_near_vector
+  name: Search a collection with near-vector
+  description: "Performs a similarity search over the objects of a collection, anchored at a vector supplied by the caller: the query `vector` is searched against the vector index and the closest objects are returned, each as an envelope of its `id`, the selected `properties`, the selected `references` and, when requested, its retrieval `metadata`. No query is vectorized, so collections without a vectorizer module are fully searchable. The query vector must have the dimensionality of the vector space it is sea…"
+  params:
+  - name: collection
+    type: text
+    description: >-
+      The name (or alias) of the collection to search. A lowercase first letter is
+      normalized to the canonical uppercase form.
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoLimit, certainty, consistencyLevel, distance, groupBy, groupedTask, limit, numberOfGroups, objectsPerGroup, offset, rerank, returnMetadata, returnProperties, returnReferences, singlePrompt, targetCombination, targetVector, targetVectorIndexParams, targetVectors, tenant, vector, vectorIndexParams, vectorPerTarget, where."
+  folder: Weaviate REST API/search
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{collection}}/near-vector
+    body: "{{body}}"
+- key: distributed_tasks_get
+  name: Lists all distributed tasks in the cluster
+  folder: Weaviate REST API/distributedTasks
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /tasks
+- key: tokenize
+  name: Tokenize text
+  description: >-
+    Tokenizes the provided text using the specified tokenization method. This is a
+    stateless utility endpoint useful for debugging and understanding how text will
+    be processed during indexing and querying. The response includes both the indexed
+    tokens (as stored in the inverted index) and query tokens (after optional
+    stopword removal).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text, tokenization. Optional: analyzerConfig, stopwordPresets, stopwords."
+  folder: Weaviate REST API/tokenize
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tokenize
+    body: "{{body}}"
+- key: list_all_users
+  name: List all users
+  description: >-
+    Retrieves a list of all database (`db` user type) users with their roles and
+    status information.
+  params:
+  - name: include_last_used_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include the last time the users were utilized.
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /users/db
+    query:
+      includeLastUsedTime: "{{include_last_used_time}}"
+- key: get_user_info
+  name: Get user info
+  description: >-
+    Retrieve detailed information about a specific database user (`db` user type),
+    including their roles, status, and type.
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  - name: include_last_used_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include the last used time of the given user
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /users/db/{{user_id}}
+    query:
+      includeLastUsedTime: "{{include_last_used_time}}"
+- key: create_user
+  name: Create a new user
+  description: >-
+    Create a new database (`db` user type) user with the specified name. Returns an
+    API key for the newly created user.
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, expiresAt, import."
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/db/{{user_id}}
+    body: "{{body}}"
+- key: delete_user
+  name: Delete a user
+  description: Delete a database user. You can't delete your current user.
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/db/{{user_id}}
+- key: activate_user
+  name: Activate a user
+  description: Activate a deactivated database user (`db` user type).
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/db/{{user_id}}/activate
+- key: deactivate_user
+  name: Deactivate a user
+  description: Deactivate a database user (`db` user type).
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: revoke_key."
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/db/{{user_id}}/deactivate
+    body: "{{body}}"
+- key: set_user_expiration
+  name: Set a user's expiration
+  description: >-
+    Set or clear the time at which a database user's (`db` user type) API key stops
+    authenticating. The body sets exactly one of `expiresAt`, which must be in the
+    future, and `neverExpires`, which must be true and clears the expiry. Any other
+    body answers 422, and so do the caller's own user, root users and static users. A
+    node without a Weaviate license key answers 403, so an expired user can then only
+    be deleted and re-created.
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiresAt, neverExpires."
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/db/{{user_id}}/expiration
+    body: "{{body}}"
+- key: rotate_user_api_key
+  name: Rotate API key of a user
+  description: >-
+    Revoke the current API key for the specified database user (`db` user type) and
+    generate a new one.
+  params:
+  - name: user_id
+    type: text
+    description: The name of the user.
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/db/{{user_id}}/rotate-key
+- key: get_own_info
+  name: Get current user info
+  description: >-
+    Get information about the currently authenticated user, including username and
+    assigned roles.
+  folder: Weaviate REST API/users
+  connector: weaviate
+  kind: http
+  request:
+    method: get
+    path: /users/own-info

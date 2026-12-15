@@ -1,0 +1,41 @@
+key: azure_com_network_servicetags
+name: azure.com:network-serviceTags
+version: "0.1.0"
+connectors:
+- name: azure_com_network_servicetags
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: service_tags_list
+  name: ServiceTags_List
+  description: Gets a list of service tag information resources.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: >-
+      The location that will be used as a reference for version (not as a filter
+      based on location, you will get the list of service tags with prefix details across
+      all regions but limited to the cloud that your subscription belongs to).
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_servicetags
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/serviceTags
+    query:
+      api-version: "{{api_version}}"
+  records: /values

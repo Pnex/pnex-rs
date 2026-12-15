@@ -1,0 +1,1389 @@
+key: rumble_run
+name: rumble.run
+version: "0.1.0"
+connectors:
+- name: rumble_run
+  kind: rest
+  host: console.rumble.run
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1.0
+    auth: bearer
+queries:
+- key: get_account_agents
+  name: Get all agents across all organizations
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/agents
+    query:
+      search: "{{search}}"
+- key: get_account_credentials
+  name: Get all account credentials
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/credentials
+    query:
+      search: "{{search}}"
+- key: create_account_credential
+  name: Create a new credential
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acl, cidrs, global, name, secret, type."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/credentials
+    body: "{{body}}"
+- key: get_account_credential
+  name: Get credential details
+  params:
+  - name: credential_id
+    type: uuid
+    description: UUID of the credential to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/credentials/{{credential_id}}
+- key: remove_account_credential
+  name: Remove this credential
+  params:
+  - name: credential_id
+    type: uuid
+    description: UUID of the credential to delete
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/credentials/{{credential_id}}
+- key: export_events_json
+  name: System event log as JSON
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/events.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_events_jsonl
+  name: System event log as JSON line-delimited
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/events.jsonl
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: get_account_groups
+  name: Get all groups
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/groups
+- key: create_account_group
+  name: Create a new group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expires_at, name, org_default_role, org_roles."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/groups
+    body: "{{body}}"
+- key: update_account_group
+  name: Update an existing group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expires_at, id, name, org_default_role, org_roles."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/groups
+    body: "{{body}}"
+- key: get_account_group
+  name: Get group details
+  params:
+  - name: group_id
+    type: uuid
+    description: UUID of the group
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/groups/{{group_id}}
+- key: remove_account_group
+  name: Remove this group
+  params:
+  - name: group_id
+    type: uuid
+    description: UUID of the group
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/groups/{{group_id}}
+- key: get_account_keys
+  name: Get all active API keys
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/keys
+- key: create_account_key
+  name: Create a new key
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, organization_id."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/keys
+    body: "{{body}}"
+- key: get_account_key
+  name: Get key details
+  params:
+  - name: key_id
+    type: uuid
+    description: UUID of the key to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/keys/{{key_id}}
+- key: remove_account_key
+  name: Remove this key
+  params:
+  - name: key_id
+    type: uuid
+    description: UUID of the key to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/keys/{{key_id}}
+- key: rotate_account_key
+  name: Rotates the key secret
+  params:
+  - name: key_id
+    type: uuid
+    description: UUID of the key to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/keys/{{key_id}}/rotate
+- key: get_account_license
+  name: Get license details
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/license
+- key: get_account_organizations
+  name: Get all organization details
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/orgs
+    query:
+      search: "{{search}}"
+- key: create_account_organization
+  name: Create a new organization
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expiration_assets_offline, expiration_assets_stale, expiration_scans, export_token, name, parent_id, project."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/orgs
+    body: "{{body}}"
+- key: get_account_organization
+  name: Get organization details
+  params:
+  - name: org_id
+    type: uuid
+    description: UUID of the organization to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/orgs/{{org_id}}
+- key: update_account_organization
+  name: Update organization details
+  params:
+  - name: org_id
+    type: uuid
+    description: UUID of the organization to retrieve
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expiration_assets_offline, expiration_assets_stale, expiration_scans, export_token, name, parent_id, project."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/orgs/{{org_id}}
+    body: "{{body}}"
+- key: remove_account_organization
+  name: Remove this organization
+  params:
+  - name: org_id
+    type: uuid
+    description: UUID of the organization to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/orgs/{{org_id}}
+- key: delete_account_organization_export_token
+  name: Removes the export token from the specified organization
+  params:
+  - name: org_id
+    type: uuid
+    description: UUID of the organization to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/orgs/{{org_id}}/exportToken
+- key: rotate_account_organization_export_token
+  name: Rotates the organization export token and returns the updated organization
+  params:
+  - name: org_id
+    type: uuid
+    description: UUID of the organization to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/orgs/{{org_id}}/exportToken/rotate
+- key: get_account_sites
+  name: Get all sites details across all organizations
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/sites
+    query:
+      search: "{{search}}"
+- key: get_account_group_mappings
+  name: Get all SSO group mappings
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/sso/groups
+- key: create_account_group_mapping
+  name: Create a new SSO group mapping
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: group_id, id, sso_attribute, sso_value. Optional: created_at, created_by_email, description, group_name, updated_at."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/sso/groups
+    body: "{{body}}"
+- key: update_account_group_mapping
+  name: Update an existing SSO group mapping
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: group_id, id, sso_attribute, sso_value. Optional: created_at, created_by_email, description, group_name, updated_at."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/sso/groups
+    body: "{{body}}"
+- key: get_account_group_mapping
+  name: Get SSO group mapping details
+  params:
+  - name: group_mapping_id
+    type: uuid
+    description: UUID of the SSO group mapping
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/sso/groups/{{group_mapping_id}}
+- key: remove_account_group_mapping
+  name: Remove this SSO group mapping
+  params:
+  - name: group_mapping_id
+    type: uuid
+    description: UUID of the SSO group mapping
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/sso/groups/{{group_mapping_id}}
+- key: get_account_tasks
+  name: Get all task details across all organizations (up to 1000)
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/tasks
+    query:
+      search: "{{search}}"
+- key: get_account_scan_templates
+  name: Get all scan templates across all organizations (up to 1000)
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/tasks/templates
+    query:
+      search: "{{search}}"
+- key: create_account_scan_template
+  name: Create a new scan template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: acl, global, name. Optional: description, params."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/tasks/templates
+    body: "{{body}}"
+- key: update_account_scan_template
+  name: Update scan template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: acl, global, id. Optional: agent_id, client_id, created_at, created_by, created_by_user_id, cruncher_id, description, error, grace_period, hidden, hosted_zone_id, linked_task_count, name, organization_id, params, parent_id, recur, recur_frequency, recur_last, recur_last_task_id, recur_next, site_id, size_data, size_results, size_site, source_id, start_time, stats, status, template_id, type, updated_at."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/tasks/templates
+    body: "{{body}}"
+- key: get_account_scan_template
+  name: Get scan template details
+  params:
+  - name: scan_template_id
+    type: uuid
+    description: UUID of the scan template to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/tasks/templates/{{scan_template_id}}
+- key: remove_account_scan_template
+  name: Remove scan template
+  params:
+  - name: scan_template_id
+    type: uuid
+    description: UUID of the scan template to remove
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/tasks/templates/{{scan_template_id}}
+- key: get_account_users
+  name: Get all users
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/users
+- key: create_account_user
+  name: Create a new user account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_admin, email, first_name, last_name, org_default_role, org_roles."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/users
+    body: "{{body}}"
+- key: create_account_user_invite
+  name: Create a new user account and send an email invite
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_admin, email, first_name, last_name, message, org_default_role, org_roles, subject."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/users/invite
+    body: "{{body}}"
+- key: get_account_user
+  name: Get user details
+  params:
+  - name: user_id
+    type: uuid
+    description: UUID of the user to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /account/users/{{user_id}}
+- key: update_account_user
+  name: Update a user's details
+  params:
+  - name: user_id
+    type: uuid
+    description: UUID of the user to retrieve
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_admin, email, first_name, last_name, org_default_role, org_roles."
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/users/{{user_id}}
+    body: "{{body}}"
+- key: remove_account_user
+  name: Remove this user
+  params:
+  - name: user_id
+    type: uuid
+    description: UUID of the user to delete
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/users/{{user_id}}
+- key: reset_account_user_lockout
+  name: Resets the user's lockout status
+  params:
+  - name: user_id
+    type: uuid
+    description: UUID of the user to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/users/{{user_id}}/resetLockout
+- key: reset_account_user_mfa
+  name: Resets the user's MFA tokens
+  params:
+  - name: user_id
+    type: uuid
+    description: UUID of the user to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/users/{{user_id}}/resetMFA
+- key: reset_account_user_password
+  name: Sends the user a password reset email
+  params:
+  - name: user_id
+    type: uuid
+    description: UUID of the user to retrieve
+  folder: Rumble API (deprecated)/Account
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/users/{{user_id}}/resetPassword
+- key: export_assets_json
+  name: Exports the asset inventory
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/assets.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_assets_jsonl
+  name: Asset inventory as JSON line-delimited
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/assets.jsonl
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: snow_export_assets_json
+  name: Exports the asset inventory as JSON
+  folder: Rumble API (deprecated)/ServiceNow
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/assets.servicenow.json
+- key: splunk_asset_sync_created_json
+  name: >-
+    Exports the asset inventory in a sync-friendly manner using created_at as a
+    checkpoint. Requires the Splunk entitlement.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  - name: since
+    type: integer
+    optional: true
+    description: an optional unix timestamp to use as a checkpoint
+  folder: Rumble API (deprecated)/Splunk
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/assets/sync/created/assets.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+      since: "{{since}}"
+  records: /assets
+- key: splunk_asset_sync_updated_json
+  name: >-
+    Exports the asset inventory in a sync-friendly manner using updated_at as a
+    checkpoint. Requires the Splunk entitlement.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  - name: since
+    type: integer
+    optional: true
+    description: an optional unix timestamp to use as a checkpoint
+  folder: Rumble API (deprecated)/Splunk
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/assets/sync/updated/assets.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+      since: "{{since}}"
+  records: /assets
+- key: export_services_json
+  name: Service inventory as JSON
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/services.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_services_jsonl
+  name: Service inventory as JSON line-delimited
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/services.jsonl
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_sites_json
+  name: Export all sites
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/sites.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_sites_jsonl
+  name: Site list as JSON line-delimited
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/sites.jsonl
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_wireless_json
+  name: Wireless inventory as JSON
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/wireless.json
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: export_wireless_jsonl
+  name: Wireless inventory as JSON line-delimited
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  - name: fields
+    type: text
+    optional: true
+    description: an optional list of fields to export, comma-separated
+  folder: Rumble API (deprecated)/Export
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /export/org/wireless.jsonl
+    query:
+      fields: "{{fields}}"
+      search: "{{search}}"
+- key: get_organization
+  name: Get organization details (get_organization)
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org
+- key: update_organization
+  name: Update organization details (update_organization)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expiration_assets_offline, expiration_assets_stale, expiration_scans, export_token, name, parent_id, project."
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org
+    body: "{{body}}"
+- key: get_agents
+  name: Get all agents
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/agents
+- key: get_agent
+  name: Get details for a single agent
+  params:
+  - name: agent_id
+    type: uuid
+    description: UUID of the agent
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/agents/{{agent_id}}
+- key: update_agent_site
+  name: Update the site associated with agent
+  params:
+  - name: agent_id
+    type: uuid
+    description: UUID of the agent to update
+  - name: site_id
+    type: uuid
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/agents/{{agent_id}}
+    body:
+      site_id: "{{site_id}}"
+- key: remove_agent
+  name: Remove and uninstall an agent
+  params:
+  - name: agent_id
+    type: uuid
+    description: UUID of the agent to remove
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/agents/{{agent_id}}
+- key: upgrade_agent
+  name: Force an agent to update and restart
+  params:
+  - name: agent_id
+    type: uuid
+    description: UUID of the agent to update
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/agents/{{agent_id}}/update
+- key: get_assets
+  name: Get all assets
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/assets
+    query:
+      search: "{{search}}"
+- key: clear_bulk_asset_tags
+  name: Clear all tags across multiple assets based on a search query
+  params:
+  - name: search
+    type: text
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/assets/bulk/clearTags
+    body:
+      search: "{{search}}"
+- key: update_bulk_asset_tags
+  name: Update tags across multiple assets based on a search query
+  params:
+  - name: search
+    type: text
+  - name: tags
+    type: text
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/assets/bulk/tags
+    body:
+      search: "{{search}}"
+      tags: "{{tags}}"
+- key: get_asset
+  name: Get asset details
+  params:
+  - name: asset_id
+    type: uuid
+    description: UUID of the asset to retrieve
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/assets/{{asset_id}}
+- key: remove_asset
+  name: Remove an asset
+  params:
+  - name: asset_id
+    type: uuid
+    description: UUID of the asset to remove
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/assets/{{asset_id}}
+- key: update_asset_comments
+  name: Update asset comments
+  params:
+  - name: asset_id
+    type: uuid
+    description: UUID of the asset to update
+  - name: comments
+    type: text
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/assets/{{asset_id}}/comments
+    body:
+      comments: "{{comments}}"
+- key: update_asset_tags
+  name: Update asset tags
+  params:
+  - name: asset_id
+    type: uuid
+    description: UUID of the asset to update
+  - name: tags
+    type: text
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/assets/{{asset_id}}/tags
+    body:
+      tags: "{{tags}}"
+- key: get_key
+  name: Get API key details
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/key
+- key: remove_key
+  name: Remove the current API key
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/key
+- key: rotate_key
+  name: Rotate the API key secret and return the updated key
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/key/rotate
+- key: get_services
+  name: Get all services
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/services
+    query:
+      search: "{{search}}"
+- key: get_service
+  name: Get service details
+  params:
+  - name: service_id
+    type: uuid
+    description: UUID of the service to retrieve
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/services/{{service_id}}
+- key: remove_service
+  name: Remove a service
+  params:
+  - name: service_id
+    type: uuid
+    description: UUID of the service to remove
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/services/{{service_id}}
+- key: get_sites
+  name: Get all sites
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/sites
+- key: create_site
+  name: Create a new site
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, excludes, scope."
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/sites
+    body: "{{body}}"
+- key: get_site
+  name: Get site details
+  params:
+  - name: site_id
+    type: uuid
+    description: UUID or name of the site
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/sites/{{site_id}}
+- key: update_site
+  name: Update a site definition
+  params:
+  - name: site_id
+    type: uuid
+    description: UUID or name of the site to update
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, excludes, scope."
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/sites/{{site_id}}
+    body: "{{body}}"
+- key: remove_site
+  name: Remove a site and associated assets
+  params:
+  - name: site_id
+    type: uuid
+    description: UUID or name of the site to remove
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/sites/{{site_id}}
+- key: import_scan_data
+  name: Import a scan data file into a site
+  params:
+  - name: site_id
+    type: uuid
+    description: UUID or name of the site to import scan data into
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/sites/{{site_id}}/import
+- key: import_nessus_scan_data
+  name: Import a Nessus scan data file into a site
+  params:
+  - name: site_id
+    type: uuid
+    description: UUID or name of the site to import Nessus scan data into
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/sites/{{site_id}}/import/nessus
+- key: create_scan
+  name: Create a scan task for a given site
+  params:
+  - name: site_id
+    type: uuid
+    description: UUID or name of the site to scan
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: targets. Optional: agent, excludes, host-ping, max-attempts, max-group-size, max-host-rate, max-sockets, max-ttl, nameservers, passes, probes, rate, scan-description, scan-frequency, scan-grace-period, scan-name, scan-start, scan-tags, screenshots, subnet-ping, subnet-ping-net-size, subnet-ping-sample-rate, tcp-excludes, tcp-ports."
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/sites/{{site_id}}/scan
+    body: "{{body}}"
+- key: get_tasks
+  name: Get all tasks (last 1000)
+  params:
+  - name: status
+    type: text
+    optional: true
+    description: an optional status string for filtering results
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/tasks
+    query:
+      search: "{{search}}"
+      status: "{{status}}"
+- key: get_task
+  name: Get task details
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task to retrieve
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/tasks/{{task_id}}
+- key: update_task
+  name: Update task parameters
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task to update
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: agent_id, client_id, created_at, created_by, created_by_user_id, cruncher_id, description, error, hidden, name, organization_id, params, parent_id, recur, recur_frequency, recur_last, recur_last_task_id, recur_next, site_id, start_time, stats, status, template_id, type, updated_at."
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/tasks/{{task_id}}
+    body: "{{body}}"
+- key: get_task_change_report
+  name: Returns a temporary task change report data url
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/tasks/{{task_id}}/changes
+- key: get_task_scan_data
+  name: Returns a temporary task scan data url
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/tasks/{{task_id}}/data
+- key: hide_task
+  name: Signal that a completed task should be hidden
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task to hide
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/tasks/{{task_id}}/hide
+- key: get_task_log
+  name: Returns a temporary task log data url
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/tasks/{{task_id}}/log
+- key: stop_task
+  name: >-
+    Signal that a task should be stopped or canceledThis will also remove recurring
+    and scheduled tasks
+  params:
+  - name: task_id
+    type: uuid
+    description: UUID of the task to stop
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/tasks/{{task_id}}/stop
+- key: get_wireless_lans
+  name: Get all wireless LANs
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: an optional search string for filtering results
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/wireless
+    query:
+      search: "{{search}}"
+- key: get_wireless_lan
+  name: Get wireless LAN details
+  params:
+  - name: wireless_id
+    type: uuid
+    description: UUID of the wireless LAN to retrieve
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /org/wireless/{{wireless_id}}
+- key: remove_wireless_lan
+  name: Remove a wireless LAN
+  params:
+  - name: wireless_id
+    type: uuid
+    description: UUID of the wireless LAN to remove
+  folder: Rumble API (deprecated)/Organization
+  connector: rumble_run
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/wireless/{{wireless_id}}
+- key: get_latest_agent_version
+  name: Returns latest agent version
+  folder: Rumble API (deprecated)/Public
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /releases/agent/version
+- key: get_latest_platform_version
+  name: Returns latest platform version
+  folder: Rumble API (deprecated)/Public
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /releases/platform/version
+- key: get_latest_scanner_version
+  name: Returns latest scanner version
+  folder: Rumble API (deprecated)/Public
+  connector: rumble_run
+  kind: http
+  request:
+    method: get
+    path: /releases/scanner/version

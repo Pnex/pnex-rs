@@ -1,0 +1,1083 @@
+key: microsoft_com_cognitiveservices_training
+name: microsoft.com:cognitiveservices-Training
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_training
+  kind: rest
+  host: southcentralus.api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /customvision/v3.2/training
+    auth: header
+    header_name: Training-Key
+queries:
+- key: get_domains
+  name: Get a list of the available domains.
+  folder: Custom Vision Training Client/DomainsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /domains
+- key: get_domain
+  name: Get information about a specific domain.
+  params:
+  - name: domain_id
+    type: uuid
+    description: The id of the domain to get information about.
+  folder: Custom Vision Training Client/DomainsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain_id}}
+- key: get_projects
+  name: Get your projects.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects
+- key: create_project
+  name: Create a project.
+  params:
+  - name: name
+    type: text
+    description: Name of the project.
+  - name: description
+    type: text
+    optional: true
+    description: The description of the project.
+  - name: domain_id
+    type: uuid
+    optional: true
+    description: The id of the domain to use for this project. Defaults to General.
+  - name: classification_type
+    type: choice
+    values:
+    - Multiclass
+    - Multilabel
+    optional: true
+    description: The type of classifier to create for this project.
+  - name: target_export_platforms
+    type: text
+    optional: true
+    description: List of platforms the trained model is intending exporting to.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    query:
+      classificationType: "{{classification_type}}"
+      description: "{{description}}"
+      domainId: "{{domain_id}}"
+      name: "{{name}}"
+      targetExportPlatforms: "{{target_export_platforms}}"
+- key: import_project
+  name: Imports a project.
+  params:
+  - name: token
+    type: text
+    description: Token generated from the export project call.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/import
+    query:
+      token: "{{token}}"
+- key: get_project
+  name: Get a specific project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The id of the project to get.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}
+- key: update_project
+  name: Update a specific project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The id of the project to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name, settings. Optional: created, drModeEnabled, id, lastModified, status, thumbnailUri."
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}
+    body: "{{body}}"
+- key: delete_project
+  name: Delete a specific project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}
+- key: export_project
+  name: Exports a project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id of the project to export.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/export
+- key: delete_images
+  name: Delete images from the set of training images.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: image_ids
+    type: text
+    optional: true
+    description: Ids of the images to be deleted. Limited to 256 images per batch.
+  - name: all_images
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag to specify delete all images, specify this flag or a list of images. Using
+      this flag will return a 202 response to indicate the images are being deleted.
+  - name: all_iterations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes these images from all iterations, not just the current workspace. Using
+      this flag will return a 202 response to indicate the images are being deleted.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/images
+    query:
+      allImages: "{{all_images}}"
+      allIterations: "{{all_iterations}}"
+      imageIds: "{{image_ids}}"
+- key: create_images_from_files
+  name: Add the provided batch of images to the set of training images.
+  description: >-
+    This API accepts a batch of files, and optionally tags, to create images. There
+    is a limit of 64 images and 20 tags.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: images, tagIds."
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/files
+    body: "{{body}}"
+- key: get_images_by_ids
+  name: Get images by id for a given project iteration.
+  description: >-
+    This API will return a set of Images for the specified tags and optionally
+    iteration. If no iteration is specified the current workspace is used.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: image_ids
+    type: text
+    optional: true
+    description: The list of image ids to retrieve. Limited to 256.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: The iteration id. Defaults to workspace.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/images/id
+    query:
+      imageIds: "{{image_ids}}"
+      iterationId: "{{iteration_id}}"
+- key: create_images_from_predictions
+  name: Add the specified predicted images to the set of training images.
+  description: >-
+    This API creates a batch of images from predicted images specified. There is a
+    limit of 64 images and 20 tags.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: images, tagIds."
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/predictions
+    body: "{{body}}"
+- key: create_image_regions
+  name: Create a set of image regions.
+  description: >-
+    This API accepts a batch of image regions, and optionally tags, to update
+    existing images with region information. There is a limit of 64 entries in the batch.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: regions."
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/regions
+    body: "{{body}}"
+- key: delete_image_regions
+  name: Delete a set of image regions.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: region_ids
+    type: text
+    description: Regions to delete. Limited to 64.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/images/regions
+    query:
+      regionIds: "{{region_ids}}"
+- key: query_suggested_images
+  name: >-
+    Get untagged images whose suggested tags match given tags. Returns empty array
+    if no images are found.
+  description: >-
+    This API will fetch untagged images filtered by suggested tags Ids. It returns
+    an empty array if no images are found.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: continuation, maxCount, session, sortBy, tagIds, threshold."
+  - name: iteration_id
+    type: uuid
+    description: IterationId to use for the suggested tags and regions.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/suggested
+    query:
+      iterationId: "{{iteration_id}}"
+    body: "{{body}}"
+- key: query_suggested_image_count
+  name: >-
+    Get count of images whose suggested tags match given tags and their
+    probabilities are greater than or equal to the given threshold. Returns count as…
+  description: >-
+    This API takes in tagIds to get count of untagged images per suggested tags for
+    a given threshold.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tagIds, threshold."
+  - name: iteration_id
+    type: uuid
+    description: IterationId to use for the suggested tags and regions.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/suggested/count
+    query:
+      iterationId: "{{iteration_id}}"
+    body: "{{body}}"
+- key: get_tagged_images
+  name: Get tagged images for a given project iteration.
+  description: >-
+    This API supports batching and range selection. By default it will only return
+    first 50 images matching images. Use the {take} and {skip} parameters to control
+    how many images to return in a given batch. The filtering is on an and/or
+    relationship. For example, if the provided tag ids are for the "Dog" and "Cat" tags,
+    then only images tagged with Dog and/or Cat will be returned
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: The iteration id. Defaults to workspace.
+  - name: tag_ids
+    type: text
+    optional: true
+    description: >-
+      A list of tags ids to filter the images. Defaults to all tagged images when
+      null. Limited to 20.
+  - name: order_by
+    type: choice
+    values:
+    - Newest
+    - Oldest
+    optional: true
+    description: The ordering. Defaults to newest.
+  - name: take
+    type: integer
+    optional: true
+    description: Maximum number of images to return. Defaults to 50, limited to 256.
+  - name: skip
+    type: integer
+    optional: true
+    description: Number of images to skip before beginning the image batch. Defaults to 0.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/images/tagged
+    query:
+      iterationId: "{{iteration_id}}"
+      orderBy: "{{order_by}}"
+      skip: "{{skip}}"
+      tagIds: "{{tag_ids}}"
+      take: "{{take}}"
+- key: get_tagged_image_count
+  name: Gets the number of images tagged with the provided {tagIds}.
+  description: >-
+    The filtering is on an and/or relationship. For example, if the provided tag
+    ids are for the "Dog" and "Cat" tags, then only images tagged with Dog and/or Cat
+    will be returned
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: The iteration id. Defaults to workspace.
+  - name: tag_ids
+    type: text
+    optional: true
+    description: >-
+      A list of tags ids to filter the images to count. Defaults to all tags when
+      null.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/images/tagged/count
+    query:
+      iterationId: "{{iteration_id}}"
+      tagIds: "{{tag_ids}}"
+- key: create_image_tags
+  name: Associate a set of images with a set of tags.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/tags
+    body: "{{body}}"
+- key: delete_image_tags
+  name: Remove a set of tags from a set of images.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: image_ids
+    type: text
+    description: Image ids. Limited to 64 images.
+  - name: tag_ids
+    type: text
+    description: Tags to be deleted from the specified images. Limited to 20 tags.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/images/tags
+    query:
+      imageIds: "{{image_ids}}"
+      tagIds: "{{tag_ids}}"
+- key: get_untagged_images
+  name: Get untagged images for a given project iteration.
+  description: >-
+    This API supports batching and range selection. By default it will only return
+    first 50 images matching images. Use the {take} and {skip} parameters to control
+    how many images to return in a given batch.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: The iteration id. Defaults to workspace.
+  - name: order_by
+    type: choice
+    values:
+    - Newest
+    - Oldest
+    optional: true
+    description: The ordering. Defaults to newest.
+  - name: take
+    type: integer
+    optional: true
+    description: Maximum number of images to return. Defaults to 50, limited to 256.
+  - name: skip
+    type: integer
+    optional: true
+    description: Number of images to skip before beginning the image batch. Defaults to 0.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/images/untagged
+    query:
+      iterationId: "{{iteration_id}}"
+      orderBy: "{{order_by}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_untagged_image_count
+  name: Gets the number of untagged images.
+  description: >-
+    This API returns the images which have no tags for a given project and
+    optionally an iteration. If no iteration is specified the current workspace is used.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: The iteration id. Defaults to workspace.
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/images/untagged/count
+    query:
+      iterationId: "{{iteration_id}}"
+- key: create_images_from_urls
+  name: Add the provided images urls to the set of training images.
+  description: >-
+    This API accepts a batch of urls, and optionally tags, to create images. There
+    is a limit of 64 images and 20 tags.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: images, tagIds."
+  folder: Custom Vision Training Client/ImageApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/urls
+    body: "{{body}}"
+- key: get_image_region_proposals
+  name: >-
+    Get region proposals for an image. Returns empty array if no proposals are
+    found.
+  description: >-
+    This API will get region proposals for an image along with confidences for the
+    region. It returns an empty array if no proposals are found.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: image_id
+    type: uuid
+    description: The image id.
+  folder: Custom Vision Training Client/ImageRegionProposalApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/images/{{image_id}}/regionproposals
+- key: get_iterations
+  name: Get iterations for the project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/iterations
+- key: get_iteration
+  name: Get a specific iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The id of the project the iteration belongs to.
+  - name: iteration_id
+    type: uuid
+    description: The id of the iteration to get.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}
+- key: update_iteration
+  name: Update a specific iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: Project id.
+  - name: iteration_id
+    type: uuid
+    description: Iteration id.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: classificationType, created, domainId, exportable, exportableTo, id, lastModified, originalPublishResourceId, projectId, publishName, reservedBudgetInHours, status, trainedAt, trainingTimeInMinutes, trainingType."
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}
+    body: "{{body}}"
+- key: delete_iteration
+  name: Delete a specific iteration of a project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}
+- key: get_exports
+  name: Get the list of exports for a specific iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/export
+- key: export_iteration
+  name: Export a trained iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id.
+  - name: platform
+    type: choice
+    values:
+    - CoreML
+    - TensorFlow
+    - DockerFile
+    - ONNX
+    - VAIDK
+    description: The target platform.
+  - name: flavor
+    type: choice
+    values:
+    - Linux
+    - Windows
+    - ONNX10
+    - ONNX12
+    - ARM
+    - TensorFlowNormal
+    - TensorFlowLite
+    optional: true
+    description: The flavor of the target platform.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/export
+    query:
+      flavor: "{{flavor}}"
+      platform: "{{platform}}"
+- key: get_iteration_performance
+  name: Get detailed performance information about an iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The id of the project the iteration belongs to.
+  - name: iteration_id
+    type: uuid
+    description: The id of the iteration to get.
+  - name: threshold
+    type: number
+    optional: true
+    description: The threshold used to determine true predictions.
+  - name: overlap_threshold
+    type: number
+    optional: true
+    description: >-
+      If applicable, the bounding box overlap threshold used to determine true
+      predictions.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/performance
+    query:
+      overlapThreshold: "{{overlap_threshold}}"
+      threshold: "{{threshold}}"
+  records: /perTagPerformance
+- key: get_image_performances
+  name: Get image with its prediction for a given project iteration.
+  description: >-
+    This API supports batching and range selection. By default it will only return
+    first 50 images matching images. Use the {take} and {skip} parameters to control
+    how many images to return in a given batch. The filtering is on an and/or
+    relationship. For example, if the provided tag ids are for the "Dog" and "Cat" tags,
+    then only images tagged with Dog and/or Cat will be returned
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id. Defaults to workspace.
+  - name: tag_ids
+    type: text
+    optional: true
+    description: >-
+      A list of tags ids to filter the images. Defaults to all tagged images when
+      null. Limited to 20.
+  - name: order_by
+    type: choice
+    values:
+    - Newest
+    - Oldest
+    optional: true
+    description: The ordering. Defaults to newest.
+  - name: take
+    type: integer
+    optional: true
+    description: Maximum number of images to return. Defaults to 50, limited to 256.
+  - name: skip
+    type: integer
+    optional: true
+    description: Number of images to skip before beginning the image batch. Defaults to 0.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/performance/images
+    query:
+      orderBy: "{{order_by}}"
+      skip: "{{skip}}"
+      tagIds: "{{tag_ids}}"
+      take: "{{take}}"
+- key: get_image_performance_count
+  name: >-
+    Gets the number of images tagged with the provided {tagIds} that have
+    prediction results from training for the provided iteration {iterationId}.
+  description: >-
+    The filtering is on an and/or relationship. For example, if the provided tag
+    ids are for the "Dog" and "Cat" tags, then only images tagged with Dog and/or Cat
+    will be returned
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id. Defaults to workspace.
+  - name: tag_ids
+    type: text
+    optional: true
+    description: >-
+      A list of tags ids to filter the images to count. Defaults to all tags when
+      null.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/performance/images/count
+    query:
+      tagIds: "{{tag_ids}}"
+- key: publish_iteration
+  name: Publish a specific iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id.
+  - name: publish_name
+    type: text
+    description: The name to give the published iteration.
+  - name: prediction_id
+    type: text
+    description: The id of the prediction resource to publish to.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/publish
+    query:
+      predictionId: "{{prediction_id}}"
+      publishName: "{{publish_name}}"
+- key: unpublish_iteration
+  name: Unpublish a specific iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: The iteration id.
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/iterations/{{iteration_id}}/publish
+- key: delete_prediction
+  name: Delete a set of predicted images and their associated prediction results.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: ids
+    type: text
+    description: The prediction ids. Limited to 64.
+  folder: Custom Vision Training Client/PredictionsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/predictions
+    query:
+      ids: "{{ids}}"
+- key: query_predictions
+  name: Get images that were sent to your prediction endpoint.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: application, continuation, endTime, iterationId, maxCount, orderBy, session, startTime, tags."
+  folder: Custom Vision Training Client/PredictionsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/predictions/query
+    body: "{{body}}"
+- key: quick_test_image_url
+  name: Quick test an image url.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project to evaluate against.
+  - name: url
+    type: text
+    description: Url of the image.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: >-
+      Optional. Specifies the id of a particular iteration to evaluate against. The
+      default iteration for the project will be used when not specified.
+  - name: store
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Specifies whether or not to store the result of this prediction. The
+      default is true, to store.
+  folder: Custom Vision Training Client/PredictionsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/quicktest/url
+    query:
+      iterationId: "{{iteration_id}}"
+      store: "{{store}}"
+    body:
+      url: "{{url}}"
+- key: get_tags
+  name: Get the tags for a given project and iteration.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: The iteration id. Defaults to workspace.
+  folder: Custom Vision Training Client/TagsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/tags
+    query:
+      iterationId: "{{iteration_id}}"
+- key: create_tag
+  name: Create a tag for the project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: name
+    type: text
+    description: The tag name.
+  - name: description
+    type: text
+    optional: true
+    description: Optional description for the tag.
+  - name: type
+    type: choice
+    values:
+    - Regular
+    - Negative
+    optional: true
+    description: Optional type for the tag.
+  folder: Custom Vision Training Client/TagsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/tags
+    query:
+      description: "{{description}}"
+      name: "{{name}}"
+      type: "{{type}}"
+- key: get_tag
+  name: Get information about a specific tag.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project this tag belongs to.
+  - name: tag_id
+    type: uuid
+    description: The tag id.
+  - name: iteration_id
+    type: uuid
+    optional: true
+    description: >-
+      The iteration to retrieve this tag from. Optional, defaults to current training
+      set.
+  folder: Custom Vision Training Client/TagsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/tags/{{tag_id}}
+    query:
+      iterationId: "{{iteration_id}}"
+- key: update_tag
+  name: Update a tag.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: tag_id
+    type: uuid
+    description: The id of the target tag.
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name, type. Optional: id, imageCount."
+  folder: Custom Vision Training Client/TagsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}/tags/{{tag_id}}
+    body: "{{body}}"
+- key: delete_tag
+  name: Delete a tag from the project.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: tag_id
+    type: uuid
+    description: Id of the tag to be deleted.
+  folder: Custom Vision Training Client/TagsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/tags/{{tag_id}}
+- key: suggest_tags_and_regions
+  name: >-
+    Suggest tags and regions for an array/batch of untagged images. Returns empty
+    array if no tags are found.
+  description: >-
+    This API will get suggested tags and regions for an array/batch of untagged
+    images along with confidences for the tags. It returns an empty array if no tags are
+    found. There is a limit of 64 images in the batch.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: iteration_id
+    type: uuid
+    description: IterationId to use for tag and region suggestion.
+  - name: image_ids
+    type: text
+    description: >-
+      Array of image ids tag suggestion are needed for. Use GetUntaggedImages API to
+      get imageIds.
+  folder: Custom Vision Training Client/SuggestTagsAndRegionsApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/tagsandregions/suggestions
+    query:
+      imageIds: "{{image_ids}}"
+      iterationId: "{{iteration_id}}"
+- key: train_project
+  name: Queues project for training.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: selectedTags."
+  - name: training_type
+    type: choice
+    values:
+    - Regular
+    - Advanced
+    optional: true
+    description: "The type of training to use to train the project (default: Regular)."
+  - name: reserved_budget_in_hours
+    type: integer
+    optional: true
+    description: The number of hours reserved as budget for training (if applicable).
+  - name: force_train
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Whether to force train even if dataset and configuration does not change (default: false)."
+  - name: notification_email_address
+    type: text
+    optional: true
+    description: "The email address to send notification to when training finishes (default: null)."
+  folder: Custom Vision Training Client/ProjectApi
+  connector: microsoft_com_cognitiveservices_training
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/train
+    query:
+      forceTrain: "{{force_train}}"
+      notificationEmailAddress: "{{notification_email_address}}"
+      reservedBudgetInHours: "{{reserved_budget_in_hours}}"
+      trainingType: "{{training_type}}"
+    body: "{{body}}"

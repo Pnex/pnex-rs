@@ -1,0 +1,173 @@
+key: transitfeeds_com
+name: transitfeeds.com
+version: "0.1.0"
+connectors:
+- name: transitfeeds_com
+  kind: rest
+  host: api.transitfeeds.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_feed_versions
+  name: Retrieve a list of versions of specified (or all) feeds.
+  description: >-
+    This API call allows you to easily see every single feed update in the
+    TranstiFeeds.com system. Since this can be quite long, it's also possible to filter this
+    list by a single feed ID.
+  params:
+  - name: key
+    type: text
+    description: Your personal API key, used for authentication.
+  - name: feed
+    type: text
+    optional: true
+    description: >-
+      If you only want to retrieve feed versions for a particular feed, include its
+      ID here. You can use the `/getFeeds` call to discover feed IDs.
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      The page number of results to return. For example, if you specify a `page` of
+      `2` with a `limit` of 10, then results 11-20 are returned. The number of pages
+      available is included in the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of results to return..
+  - name: err
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      To include any errors detected when importing this feed in the response,
+      specify a valud of `1`.
+  - name: warn
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      To include any warnings detected when importing this feed in the response,
+      specify a valud of `1`.
+  folder: TransitFeeds API
+  connector: transitfeeds_com
+  kind: http
+  request:
+    method: get
+    path: /getFeedVersions
+    query:
+      err: "{{err}}"
+      feed: "{{feed}}"
+      key: "{{key}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      warn: "{{warn}}"
+- key: get_feeds
+  name: Retrieve a list of feeds.
+  description: >-
+    Used this API to retrieve a list of feeds in the system. Doing so can be
+    usedful to discover feed IDs that can be used in other API calls.
+  params:
+  - name: key
+    type: text
+    description: Your personal API key, used for authentication.
+  - name: location
+    type: integer
+    optional: true
+    description: >-
+      This is the unique ID of a location. If specified, feeds will only be returned
+      that belong to this location (and perhaps sub-locations too, depending on the
+      `descendants` value). You can use the `/getLocations` API endpoint to determine
+      location IDs.
+  - name: descendants
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      If a location is specified in `location`, this flag can be used to control if
+      returned feeds must be assigned directly to the location, or if feeds belonging to
+      sub-locations can also be returned. If `0`, then feeds must be assigned directly
+      to the specified location.
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      The page number of results to return. For example, if you specify a `page` of
+      `2` with a `limit` of 10, then results 11-20 are returned. The number of pages
+      available is included in the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of results to return..
+  - name: type
+    type: choice
+    values:
+    - gtfs
+    - gtfsrealtime
+    optional: true
+    description: The type of feeds to return. If unspecified, feeds of all types are returned.
+  folder: TransitFeeds API
+  connector: transitfeeds_com
+  kind: http
+  request:
+    method: get
+    path: /getFeeds
+    query:
+      descendants: "{{descendants}}"
+      key: "{{key}}"
+      limit: "{{limit}}"
+      location: "{{location}}"
+      page: "{{page}}"
+      type: "{{type}}"
+- key: get_latest_feed_version
+  name: Retrieve the download URL for the latest version of a feed.
+  description: >-
+    Once you have used `/getFeeds` to discover a feed's URL, you can use this
+    endpoint to download its latest version from TranstiFeeds. It will be unmodified in
+    the original format from the provider.
+  params:
+  - name: key
+    type: text
+    description: Your personal API key, used for authentication.
+  - name: feed
+    type: text
+    description: >-
+      The ID of the feed to retrieve the latest feed version for. You can use the
+      `/getFeeds` call to discover feed IDs.
+  folder: TransitFeeds API
+  connector: transitfeeds_com
+  kind: http
+  request:
+    method: get
+    path: /getLatestFeedVersion
+    query:
+      feed: "{{feed}}"
+      key: "{{key}}"
+- key: get_locations
+  name: Retrieve a list of locations.
+  description: >-
+    Retrieve a list of locations. Each location (except for the root) has a parent
+    location, and each location has zero or more child locations. This hierarchy is
+    generally structured so countries contain states, states contain cities (although
+    this typically depends on the country).
+  params:
+  - name: key
+    type: text
+    description: Your personal API key, used for authentication.
+  folder: TransitFeeds API
+  connector: transitfeeds_com
+  kind: http
+  request:
+    method: get
+    path: /getLocations
+    query:
+      key: "{{key}}"

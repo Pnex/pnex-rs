@@ -1,0 +1,293 @@
+key: azure_com_automation_job
+name: azure.com:automation-job
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_job
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: job_list_by_automation_account
+  name: Job_ListByAutomationAccount
+  description: Retrieve a list of jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_get
+  name: Job_Get
+  description: Retrieve the job identified by job name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_create
+  name: Job_Create
+  description: Create a job of the runbook.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: properties
+    type: json
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: job_resume
+  name: Job_Resume
+  description: Resume the job identified by jobName.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}/resume
+    query:
+      api-version: "{{api_version}}"
+- key: job_get_runbook_content
+  name: Job_GetRunbookContent
+  description: Retrieve the runbook content of the job identified by job name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}/runbookContent
+    query:
+      api-version: "{{api_version}}"
+- key: job_stop
+  name: Job_Stop
+  description: Stop the job identified by jobName.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: job_stream_list_by_job
+  name: JobStream_ListByJob
+  description: Retrieve a list of jobs streams identified by job name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/JobStream
+  connector: azure_com_automation_job
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}/streams
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_stream_get
+  name: JobStream_Get
+  description: Retrieve the job stream identified by job stream id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: job_stream_id
+    type: text
+    description: The job stream id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/JobStream
+  connector: azure_com_automation_job
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}/streams/{{job_stream_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_suspend
+  name: Job_Suspend
+  description: Suspend the job identified by job name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Job
+  connector: azure_com_automation_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/jobs/{{job_name}}/suspend
+    query:
+      api-version: "{{api_version}}"

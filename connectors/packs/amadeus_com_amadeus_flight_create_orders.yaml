@@ -1,0 +1,27 @@
+key: amadeus_com_amadeus_flight_create_orders
+name: amadeus.com:amadeus-flight-create-orders
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_create_orders
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: create_fligt_orders
+  name: Create Order associated to the Flight offers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: data."
+  folder: Flight Create Orders/Booking
+  connector: amadeus_com_amadeus_flight_create_orders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /booking/flight-orders
+    body: "{{body}}"

@@ -1,0 +1,141 @@
+key: qualtrics
+name: Qualtrics
+version: "0.1.0"
+connectors:
+- name: qualtrics
+  kind: rest
+  host: fra1.qualtrics.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /API/v3
+    auth: header
+    header_name: X-API-TOKEN
+queries:
+- key: create_contact_in_mailinglist
+  name: Create contact in mailing list
+  description: Creates a contact in a given mailing list
+  params:
+  - name: directory_id
+    type: text
+    description: ID of the qualtrics directory to create the contact to
+  - name: mailing_list_id
+    type: text
+    description: ID of the mailing list
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstName, lastName, unsubscribed."
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /directories/{{directory_id}}/mailinglists/{{mailing_list_id}}/contacts
+    body: "{{body}}"
+- key: get_distributions
+  name: Get distributions for survey
+  description: Gets all distributions for a given survey
+  params:
+  - name: survey_id
+    type: text
+    description: The survey for which to load the distributions
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  request:
+    method: get
+    path: /distributions
+    query:
+      surveyId: "{{survey_id}}"
+  records: /result/elements
+- key: generate_distribution_links
+  name: Generate distribution links
+  description: Geneates links for individual distribution
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: action, description, expirationDate, linkType, mailingListId, surveyId."
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /distributions
+    body: "{{body}}"
+- key: retrievedistributionlinks
+  name: Retrieve distribution links
+  description: Retrieves all the individual links for a given distribution
+  params:
+  - name: distribution_id
+    type: text
+    description: ID of the distribution list
+  - name: survey_id
+    type: text
+    description: "ID of the survey (eg: SV_123)"
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  request:
+    method: get
+    path: /distributions/{{distribution_id}}/links
+    query:
+      surveyId: "{{survey_id}}"
+  records: /result/elements
+- key: when_aresponse_is_received
+  name: Triggers when a response is submitted to a qualtrics survey
+  description: Subscribe to response event
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: publicationUrl, topics. Optional: encrypt."
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventsubscriptions/
+    body: "{{body}}"
+- key: webhook_delete
+  name: Remove subscription to response event
+  description: Remove event subscription
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: publicationUrl, topics. Optional: encrypt."
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /eventsubscriptions/
+    body: "{{body}}"
+- key: get_event_subscriptions
+  name: Get event subscriptions
+  description: Get event subscriptions
+  params:
+  - name: subscription_id
+    type: text
+    description: ID of event subscription - can be obtained from web hook response
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  request:
+    method: get
+    path: /eventsubscriptions/{{subscription_id}}
+- key: get_survey
+  name: Get survey
+  description: Gets a single Qualtrics survey speficied by its ID
+  params:
+  - name: survey_id
+    type: text
+    description: ID of survey (eg. SV_123)
+  folder: Qualtrics API
+  connector: qualtrics
+  kind: http
+  request:
+    method: get
+    path: /survey-definitions/{{survey_id}}

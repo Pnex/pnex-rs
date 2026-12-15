@@ -1,0 +1,59 @@
+key: azure_com_azsadmin_actionplan
+name: azure.com:azsadmin-ActionPlan
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_actionplan
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: action_plans_list
+  name: ActionPlans_List
+  description: Gets the list of action plans
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ActionPlans
+  connector: azure_com_azsadmin_actionplan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/actionPlans
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: action_plans_get
+  name: ActionPlans_Get
+  description: Gets the specified action plan
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: plan_id
+    type: text
+    description: Identifier of the action plan.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ActionPlans
+  connector: azure_com_azsadmin_actionplan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/actionPlans/{{plan_id}}
+    query:
+      api-version: "{{api_version}}"

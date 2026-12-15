@@ -1,0 +1,1122 @@
+key: azure_com_recoveryservicesbackup
+name: azure.com:recoveryservicesbackup
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservicesbackup
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: backup_engines_get
+  name: BackupEngines_Get
+  description: >-
+    The backup management servers registered to a Recovery Services vault. This
+    returns a pageable list of servers.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/BackupEngines
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupEngines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: protection_container_refresh_operation_results_get
+  name: ProtectionContainerRefreshOperationResults_Get
+  description: >-
+    Provides the result of the refresh operation triggered by the BeginRefresh
+    operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the container.
+  - name: operation_id
+    type: text
+    description: The operation ID used for this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionContainerRefreshOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_containers_get
+  name: ProtectionContainers_Get
+  description: >-
+    Gets details of the specific container registered to your Recovery Services
+    vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the container.
+  - name: container_name
+    type: text
+    description: The container name used for this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionContainers
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_container_operation_results_get
+  name: ProtectionContainerOperationResults_Get
+  description: Gets the result of any operation on the container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the container.
+  - name: container_name
+    type: text
+    description: The container name used for this GET operation.
+  - name: operation_id
+    type: text
+    description: The operation ID used for this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionContainerOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: protected_items_get
+  name: ProtectedItems_Get
+  description: >-
+    Provides the details of the backup item. This is an asynchronous operation. To
+    know the status of the operation, call the GetItemOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The backup item name used in this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectedItems
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: protected_items_create_or_update
+  name: ProtectedItems_CreateOrUpdate
+  description: >-
+    This operation enables an item to be backed up, or modifies the existing backup
+    policy information for an item that has been backed up. This is an asynchronous
+    operation. To learn the status of the operation, call the GetItemOperationResult
+    API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The name of the backup item.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectedItems
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: protected_items_delete
+  name: ProtectedItems_Delete
+  description: >-
+    Used to disable the backup job for an item within a container. This is an
+    asynchronous operation. To learn the status of the request, call the
+    GetItemOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The backup item to be deleted.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectedItems
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backups_trigger
+  name: Backups_Trigger
+  description: >-
+    Triggers the backup job for the specified backup item. This is an asynchronous
+    operation. To know the status of the operation, call
+    GetProtectedItemOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The name of backup item used in this POST operation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/Backups
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/backup
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: protected_item_operation_results_get
+  name: ProtectedItemOperationResults_Get
+  description: Gets the result of any operation on the backup item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The name of backup item used in this GET operation.
+  - name: operation_id
+    type: text
+    description: The OperationID used in this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectedItemOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: protected_item_operation_statuses_get
+  name: ProtectedItemOperationStatuses_Get
+  description: "Gets the status of an operation such as triggering a backup or restore. The status can be: In progress, Completed, or Failed. You can refer to the OperationStatus enum for all the possible states of the operation. Some operations create jobs. This method returns the list of jobs associated with the operation."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The name of backup item used in this GET operation.
+  - name: operation_id
+    type: text
+    description: The OperationID used in this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectedItemOperationStatuses
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/operationsStatus/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: recovery_points_list
+  name: RecoveryPoints_List
+  description: Lists the recovery points, or backup copies, for the specified backup item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup item.
+  - name: protected_item_name
+    type: text
+    description: The name of backup item used in this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/RecoveryPoints
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/recoveryPoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: recovery_points_get
+  name: RecoveryPoints_Get
+  description: >-
+    Provides the backup data for the RecoveryPointID. This is an asynchronous
+    operation. To learn the status of the operation, call the
+    GetProtectedItemOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with backup item.
+  - name: container_name
+    type: text
+    description: The container name associated with backup item.
+  - name: protected_item_name
+    type: text
+    description: The name of the backup item used in this GET operation.
+  - name: recovery_point_id
+    type: text
+    description: The RecoveryPointID associated with this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/RecoveryPoints
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/recoveryPoints/{{recovery_point_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: item_level_recovery_connections_provision
+  name: ItemLevelRecoveryConnections_Provision
+  description: >-
+    Provisions a script which invokes an iSCSI connection to the backup data.
+    Executing this script opens File Explorer which displays the recoverable files and
+    folders. This is an asynchronous operation. To get the provisioning status, call
+    GetProtectedItemOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup items.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup items.
+  - name: protected_item_name
+    type: text
+    description: The name of the backup item whose files or folders are to be restored.
+  - name: recovery_point_id
+    type: text
+    description: >-
+      The recovery point ID for backup data. The iSCSI connection will be provisioned
+      for this backup data.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ItemLevelRecoveryConnections
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/recoveryPoints/{{recovery_point_id}}/provisionInstantItemRecovery
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: restores_trigger
+  name: Restores_Trigger
+  description: >-
+    Restores the specified backup data. This is an asynchronous operation. To know
+    the status of this API call, use GetProtectedItemOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup items.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup items.
+  - name: protected_item_name
+    type: text
+    description: The backup item to be restored.
+  - name: recovery_point_id
+    type: text
+    description: The recovery point ID for the backup data to be restored.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/Restores
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/recoveryPoints/{{recovery_point_id}}/restore
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: item_level_recovery_connections_revoke
+  name: ItemLevelRecoveryConnections_Revoke
+  description: >-
+    Revokes an iSCSI connection which can be used to download a script. Executing
+    this script opens a file explorer displaying all recoverable files and folders.
+    This is an asynchronous operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the backup items. The value allowed is Azure.
+  - name: container_name
+    type: text
+    description: The container name associated with the backup items.
+  - name: protected_item_name
+    type: text
+    description: The name of the backup items whose files or folders will be restored.
+  - name: recovery_point_id
+    type: text
+    description: >-
+      The string that identifies the recovery point. The iSCSI connection will be
+      revoked for this protected data.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ItemLevelRecoveryConnections
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/protectionContainers/{{container_name}}/protectedItems/{{protected_item_name}}/recoveryPoints/{{recovery_point_id}}/revokeInstantItemRecovery
+    query:
+      api-version: "{{api_version}}"
+- key: protection_containers_refresh
+  name: ProtectionContainers_Refresh
+  description: >-
+    Discovers the containers in the subscription that can be protected in a
+    Recovery Services vault. This is an asynchronous operation. To learn the status of the
+    operation, use the GetRefreshOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name associated with the container.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionContainers
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/refreshContainers
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list
+  name: Jobs_List
+  description: Provides a pageable list of jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/Jobs
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupJobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: export_jobs_operation_results_get
+  name: ExportJobsOperationResults_Get
+  description: Gets the result of the operation triggered by the ExportJob API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: operation_id
+    type: text
+    description: The ID associated with the export job.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ExportJobsOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupJobs/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_details_get
+  name: JobDetails_Get
+  description: Gets extended information associated with the job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: job_name
+    type: text
+    description: Name of the job associated with this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/JobDetails
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupJobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_cancellations_trigger
+  name: JobCancellations_Trigger
+  description: >-
+    Cancels the job. This is an asynchronous operation. To know the status of the
+    cancellation, call the GetCancelOperationResult API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: job_name
+    type: text
+    description: Name of the job to cancel.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/JobCancellations
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupJobs/{{job_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: job_operation_results_get
+  name: JobOperationResults_Get
+  description: Gets the result of the operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: job_name
+    type: text
+    description: Job name associated with this GET operation.
+  - name: operation_id
+    type: text
+    description: OperationID associated with this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/JobOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupJobs/{{job_name}}/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_export
+  name: Jobs_Export
+  description: >-
+    Exports all jobs for a given Shared Access Signatures (SAS) URL. The SAS URL
+    expires within 15 minutes of its creation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/Jobs
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupJobsExport
+    query:
+      api-version: "{{api_version}}"
+- key: backup_operation_results_get
+  name: BackupOperationResults_Get
+  description: >-
+    Provides the status of the delete operations, for example, deleting a backup
+    item. Once the operation starts, the response status code is Accepted. The response
+    status code remains in this state until the operation reaches completion. On
+    successful completion, the status code changes to OK. This method expects
+    OperationID as an argument. OperationID is part of the Location header of the operation
+    response.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: operation_id
+    type: text
+    description: The ID of the operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/BackupOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupOperationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_operation_statuses_get
+  name: BackupOperationStatuses_Get
+  description: >-
+    Gets the status of an operation such as triggering a backup or restore. The
+    status can be In progress, Completed or Failed. You can refer to the OperationStatus
+    enum for all the possible states of an operation. Some operations create jobs.
+    This method returns the list of jobs when the operation is complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: operation_id
+    type: text
+    description: The ID of the operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/BackupOperationStatuses
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupOperations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_policies_list
+  name: ProtectionPolicies_List
+  description: >-
+    Lists the backup policies associated with the Recovery Services vault. The API
+    provides parameters to Get scoped results.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionPolicies
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: protection_policies_get
+  name: ProtectionPolicies_Get
+  description: >-
+    Gets the details of the backup policy associated with the Recovery Services
+    vault. This is an asynchronous operation. Use the GetPolicyOperationResult API to
+    Get the operation status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: policy_name
+    type: text
+    description: The backup policy name used in this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionPolicies
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_policies_create_or_update
+  name: ProtectionPolicies_CreateOrUpdate
+  description: >-
+    Creates or modifies a backup policy. This is an asynchronous operation. Use the
+    GetPolicyOperationResult API to Get the operation status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: policy_name
+    type: text
+    description: The backup policy to be created.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionPolicies
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: protection_policies_delete
+  name: ProtectionPolicies_Delete
+  description: >-
+    Deletes the specified backup policy from your Recovery Services vault. This is
+    an asynchronous operation. Use the GetPolicyOperationResult API to Get the
+    operation status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: policy_name
+    type: text
+    description: The name of the backup policy to be deleted.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionPolicies
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_policy_operation_results_get
+  name: ProtectionPolicyOperationResults_Get
+  description: Provides the result of an operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: policy_name
+    type: text
+    description: The backup policy name used in this GET operation.
+  - name: operation_id
+    type: text
+    description: The ID associated with this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionPolicyOperationResults
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupPolicies/{{policy_name}}/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_policy_operation_statuses_get
+  name: ProtectionPolicyOperationStatuses_Get
+  description: "Provides the status of the asynchronous operations like backup or restore. The status can be: in progress, completed, or failed. You can refer to the Operation Status enumeration for the possible states of an operation. Some operations create jobs. This method returns the list of jobs associated with the operation."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: policy_name
+    type: text
+    description: The backup policy name used in this GET operation.
+  - name: operation_id
+    type: text
+    description: The ID associated with this GET operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionPolicyOperationStatuses
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupPolicies/{{policy_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: protectable_items_list
+  name: ProtectableItems_List
+  description: >-
+    Based on the query filter and the pagination parameters, this operation
+    provides a pageable list of objects within the subscription that can be protected.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectableItems
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupProtectableItems
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: protected_items_list
+  name: ProtectedItems_List
+  description: Provides a pageable list of all items in a subscription, that can be protected.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectedItems
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupProtectedItems
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: protection_containers_list
+  name: ProtectionContainers_List
+  description: Lists the containers registered to the Recovery Services vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionContainers
+  connector: azure_com_recoveryservicesbackup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupProtectionContainers
+    query:
+      api-version: "{{api_version}}"
+  records: /value

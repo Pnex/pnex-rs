@@ -1,0 +1,1977 @@
+key: googleapis_com_contactcenterinsights
+name: googleapis.com:contactcenterinsights
+version: "0.1.0"
+connectors:
+- name: googleapis_com_contactcenterinsights
+  kind: rest
+  host: contactcenterinsights.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: contactcenterinsights_projects_locations_issue_models_calculate_
+  name: contactcenterinsights.projects.locations.issueModels.calculateIssueModelStats
+  description: Gets an issue model's statistics.
+  params:
+  - name: issue_model
+    type: text
+    description: Required. The resource name of the issue model to query against.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{issue_model}}:calculateIssueModelStats
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: contactcenterinsights_projects_locations_conversations_calculate
+  name: contactcenterinsights.projects.locations.conversations.calculateStats
+  description: Gets conversation statistics.
+  params:
+  - name: location
+    type: text
+    description: Required. The location of the conversations.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      A filter to reduce results to a specific subset. This field is useful for
+      getting statistics about conversations with specific properties.
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location}}/conversations:calculateStats
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: contactcenterinsights_projects_locations_views_get
+  name: contactcenterinsights.projects.locations.views.get
+  description: Gets a view.
+  params:
+  - name: name
+    type: text
+    description: Required. The name of the view to get.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: view
+    type: choice
+    values:
+    - CONVERSATION_VIEW_UNSPECIFIED
+    - FULL
+    - BASIC
+    optional: true
+    description: The level of details of the conversation. Default is `FULL`.
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+      view: "{{view}}"
+- key: contactcenterinsights_projects_locations_views_patch
+  name: contactcenterinsights.projects.locations.views.patch
+  description: Updates a view.
+  params:
+  - name: name
+    type: text
+    description: "Immutable. The resource name of the view. Format: projects/{project}/locations/{location}/views/{view}"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, displayName, name, updateTime, value."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_views_delete
+  name: contactcenterinsights.projects.locations.views.delete
+  description: Deletes a view.
+  params:
+  - name: name
+    type: text
+    description: Required. The name of the view to delete.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, all of this conversation's analyses will also be deleted.
+      Otherwise, the request will only succeed if the conversation has no analyses.
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      force: "{{force}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: contactcenterinsights_projects_locations_operations_list
+  name: contactcenterinsights.projects.locations.operations.list
+  description: >-
+    Lists operations that match the specified filter in the request. If the server
+    doesn't support this method, it returns `UNIMPLEMENTED`.
+  params:
+  - name: name
+    type: text
+    description: The name of the operation's parent resource.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{name}}/operations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /operations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: contactcenterinsights_projects_locations_operations_cancel
+  name: contactcenterinsights.projects.locations.operations.cancel
+  description: >-
+    Starts asynchronous cancellation on a long-running operation. The server makes
+    a best effort to cancel the operation, but success is not guaranteed. If the
+    server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.
+    Clients can use Operations.GetOperation or other methods to check whether the
+    cancellation succeeded or whether the operation completed despite cancellation. On
+    successful cancellation, the operation is not deleted; instead, it becomes an operation
+    with an Operat…
+  params:
+  - name: name
+    type: text
+    description: The name of the operation resource to be cancelled.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:cancel
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: contactcenterinsights_projects_locations_issue_models_deploy
+  name: contactcenterinsights.projects.locations.issueModels.deploy
+  description: >-
+    Deploys an issue model. Returns an error if a model is already deployed. An
+    issue model can only be used in analysis after it has been deployed.
+  params:
+  - name: name
+    type: text
+    description: Required. The issue model to deploy.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:deploy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_issue_models_undeploy
+  name: contactcenterinsights.projects.locations.issueModels.undeploy
+  description: >-
+    Undeploys an issue model. An issue model can not be used in analysis after it
+    has been undeployed.
+  params:
+  - name: name
+    type: text
+    description: Required. The issue model to undeploy.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{name}}:undeploy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_conversations_analyses_
+  name: contactcenterinsights.projects.locations.conversations.analyses.list
+  description: Lists analyses.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the analyses.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/analyses
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /analyses
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: contactcenterinsights_projects_locations_conversations_analyse_2
+  name: contactcenterinsights.projects.locations.conversations.analyses.create
+  description: >-
+    Creates an analysis. The long running operation is done when the analysis has
+    completed.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the analysis.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: analysisResult, annotatorSelector, createTime, name, requestTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/analyses
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_conversations_list
+  name: contactcenterinsights.projects.locations.conversations.list
+  description: Lists conversations.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the conversation.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/conversations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /conversations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: contactcenterinsights_projects_locations_conversations_create
+  name: contactcenterinsights.projects.locations.conversations.create
+  description: Creates a conversation.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the conversation.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentId, callMetadata, createTime, dataSource, dialogflowIntents, duration, expireTime, labels, languageCode, latestAnalysis, medium, name, obfuscatedUserId, runtimeAnnotations, startTime, transcript, ttl, turnCount, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/conversations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_conversations_bulk_anal
+  name: contactcenterinsights.projects.locations.conversations.bulkAnalyze
+  description: Analyzes multiple conversations in a single request.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource to create analyses in.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: analysisPercentage, annotatorSelector, filter, parent."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/conversations:bulkAnalyze
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_conversations_ingest
+  name: contactcenterinsights.projects.locations.conversations.ingest
+  description: Imports conversations and processes them according to the user's configuration.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource for new conversations.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conversationConfig, gcsSource, parent, transcriptObjectConfig."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/conversations:ingest
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_conversations_upload
+  name: contactcenterinsights.projects.locations.conversations.upload
+  description: >-
+    Create a longrunning conversation upload operation. This method differs from
+    CreateConversation by allowing audio transcription and optional DLP redaction.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the conversation.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conversation, conversationId, parent, redactionConfig."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/conversations:upload
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_insightsdata_export
+  name: contactcenterinsights.projects.locations.insightsdata.export
+  description: Export insights data to a destination defined in the request body.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource to export data from.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bigQueryDestination, filter, kmsKey, parent, writeDisposition."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/insightsdata:export
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_issue_models_list
+  name: contactcenterinsights.projects.locations.issueModels.list
+  description: Lists issue models.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the issue model.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/issueModels
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /issueModels
+- key: contactcenterinsights_projects_locations_issue_models_create
+  name: contactcenterinsights.projects.locations.issueModels.create
+  description: Creates an issue model.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the issue model.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, displayName, inputDataConfig, issueCount, name, state, trainingStats, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/issueModels
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_issue_models_issues_lis
+  name: contactcenterinsights.projects.locations.issueModels.issues.list
+  description: Lists issues.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the issue.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/issues
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /issues
+- key: contactcenterinsights_projects_locations_phrase_matchers_list
+  name: contactcenterinsights.projects.locations.phraseMatchers.list
+  description: Lists phrase matchers.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the phrase matcher.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/phraseMatchers
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /phraseMatchers
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: contactcenterinsights_projects_locations_phrase_matchers_create
+  name: contactcenterinsights.projects.locations.phraseMatchers.create
+  description: Creates a phrase matcher.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The parent resource of the phrase matcher. Required. The location to create a phrase matcher for. Format: `projects//locations/` or `projects//locations/`"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: activationUpdateTime, active, displayName, name, phraseMatchRuleGroups, revisionCreateTime, revisionId, roleMatch, type, updateTime, versionTag."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/phraseMatchers
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: contactcenterinsights_projects_locations_views_list
+  name: contactcenterinsights.projects.locations.views.list
+  description: Lists views.
+  params:
+  - name: parent
+    type: text
+    description: Required. The parent resource of the views.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  request:
+    method: get
+    path: /v1/{{parent}}/views
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /views
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: contactcenterinsights_projects_locations_views_create
+  name: contactcenterinsights.projects.locations.views.create
+  description: Creates a view.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The parent resource of the view. Required. The location to create a view for. Format: `projects//locations/` or `projects//locations/`"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, displayName, name, updateTime, value."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Contact Center AI Insights API/projects
+  connector: googleapis_com_contactcenterinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{parent}}/views
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

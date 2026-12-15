@@ -1,0 +1,283 @@
+key: link_fish
+name: link.fish
+version: "0.1.0"
+connectors:
+- name: link_fish
+  kind: rest
+  host: api.link.fish
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get_urls_apps
+  name: Get mobile apps
+  description: >-
+    Visits the URL and checks if there are mobile apps on them and returns the
+    found ones.
+  params:
+  - name: url
+    type: text
+    description: The URL of the website to query
+  - name: return_urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns app URLs instead of the identifiers
+  - name: browser_render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the page should be fully rendered with a browser to extract data. The
+      request will then cost 5 credits instead of 1!
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/apps
+    query:
+      browser_render: "{{browser_render}}"
+      return_urls: "{{return_urls}}"
+      url: "{{url}}"
+- key: get_urls_browser_data
+  name: Extract data (browser)
+  description: >-
+    Visits the URL with a full browser and extracts the data. This request costs 5
+    credits.
+  params:
+  - name: url
+    type: text
+    description: The URL of the website to query
+  - name: item_format
+    type: choice
+    values:
+    - normal
+    - flat
+    optional: true
+    description: >-
+      If the items should be return "normal" with multiple levels or "flat" with just
+      one level and linked instead.
+  - name: simplify_special_types
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Some types like "PropertyValue" do save key and value in separate properties
+      which makes the data harder to process. If this option gets set it converts them
+      automatically into the regular key -> value format.
+  - name: include_raw_html
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns additionally also the raw HTML as property "rawHtml".
+  - name: screenshot
+    type: choice
+    values:
+    - none
+    - normal
+    - full
+    optional: true
+    description: >-
+      If and what kind of screenshot should be returned. Do only request screenshot
+      generation when really needed because it will increase the response time
+      significantly.
+  - name: screenshot_width
+    type: integer
+    optional: true
+    description: The widh of the screenshot in pixel.
+  - name: screenshot_file_format
+    type: choice
+    values:
+    - png
+    - jpg
+    optional: true
+    description: The file format of the screenshot
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/browser-data
+    query:
+      include_raw_html: "{{include_raw_html}}"
+      item_format: "{{item_format}}"
+      screenshot: "{{screenshot}}"
+      screenshot_file_format: "{{screenshot_file_format}}"
+      screenshot_width: "{{screenshot_width}}"
+      simplify_special_types: "{{simplify_special_types}}"
+      url: "{{url}}"
+  records: /items
+- key: get_urls_data
+  name: Extract data
+  description: Visits the URL and extracts the data.
+  params:
+  - name: url
+    type: text
+    description: The URL of the website to query
+  - name: item_format
+    type: choice
+    values:
+    - normal
+    - flat
+    optional: true
+    description: >-
+      If the items should be return "normal" with multiple levels or "flat" with just
+      one level and linked instead.
+  - name: simplify_special_types
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Some types like "PropertyValue" do save key and value in separate properties
+      which makes the data harder to process. If this option gets set it converts them
+      automatically into the regular key -> value format.
+  - name: include_raw_html
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns additionally also the raw HTML as property "rawHtml".
+  - name: browser_render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the page should be fully rendered with a browser to extract data. The
+      request will then cost 5 credits instead of 1!
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/data
+    query:
+      browser_render: "{{browser_render}}"
+      include_raw_html: "{{include_raw_html}}"
+      item_format: "{{item_format}}"
+      simplify_special_types: "{{simplify_special_types}}"
+      url: "{{url}}"
+  records: /items
+- key: get_urls_data_raw
+  name: Return data of JSON/XML
+  description: Visits the URL and extracts the data.
+  params:
+  - name: url
+    type: text
+    description: The URL to get the data of
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/data-raw
+    query:
+      url: "{{url}}"
+- key: get_urls_data_tabular
+  name: Return tabular data
+  description: Visits the URL and extracts tabular data.
+  params:
+  - name: url
+    type: text
+    description: The URL to get the data of
+  - name: selector
+    type: text
+    optional: true
+    description: CSS selector to define tabular data which should get returned
+  - name: browser_render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the page should be fully rendered with a browser to extract data. The
+      request will then cost 5 credits instead of 1!
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/data-tabular
+    query:
+      browser_render: "{{browser_render}}"
+      selector: "{{selector}}"
+      url: "{{url}}"
+  records: /data/data
+- key: get_urls_geo_coordinates
+  name: Get geo coordinates
+  description: >-
+    Visits the URL and checks if there are Geo Coordinates on them and returns the
+    found ones.
+  params:
+  - name: url
+    type: text
+    description: The URL of the website to query
+  - name: browser_render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the page should be fully rendered with a browser to extract data. The
+      request will then cost 5 credits instead of 1!
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/geo-coordinates
+    query:
+      browser_render: "{{browser_render}}"
+      url: "{{url}}"
+- key: get_urls_social_media
+  name: Get social media accounts
+  description: >-
+    Visits the URL and checks if there are any social media accounts and returns
+    the found ones.
+  params:
+  - name: url
+    type: text
+    description: The URL of the website to query
+  - name: return_urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns profile URLs instead of the profile names/ids
+  - name: browser_render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the page should be fully rendered with a browser to extract data. The
+      request will then cost 5 credits instead of 1!
+  folder: link.fish API/REST-Endpoints
+  connector: link_fish
+  kind: http
+  request:
+    method: get
+    path: /Urls/social-media
+    query:
+      browser_render: "{{browser_render}}"
+      return_urls: "{{return_urls}}"
+      url: "{{url}}"

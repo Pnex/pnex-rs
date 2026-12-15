@@ -1,0 +1,1191 @@
+key: azure_com_appplatform
+name: azure.com:appplatform
+version: "0.1.0"
+connectors:
+- name: azure_com_appplatform
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: >-
+    Lists all of the available REST API operations of the Microsoft.AppPlatform
+    provider.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AppPlatform/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_by_subscription
+  name: Services_ListBySubscription
+  description: Handles requests to list all resources in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.AppPlatform/Spring
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_check_name_availability
+  name: Services_CheckNameAvailability
+  description: Checks that the resource name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: the region
+  - name: name
+    type: text
+    description: Name to be checked
+  - name: type
+    type: text
+    description: Type of the resource to check name availability
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AppPlatform/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: services_list
+  name: Services_List
+  description: Handles requests to list all resources in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_get
+  name: Services_Get
+  description: Get a Service and its properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_create_or_update
+  name: Services_CreateOrUpdate
+  description: Create a new Service or update an exiting Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_update
+  name: Services_Update
+  description: Operation to update an exiting Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: Services_Delete
+  description: Operation to delete a Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: apps_list
+  name: Apps_List
+  description: Handles requests to list all resources in a Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: apps_get
+  name: Apps_Get
+  description: Get an App and its properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  - name: sync_status
+    type: text
+    optional: true
+    description: Indicates whether sync status
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+      syncStatus: "{{sync_status}}"
+- key: apps_create_or_update
+  name: Apps_CreateOrUpdate
+  description: Create a new App or update an exiting App.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: apps_update
+  name: Apps_Update
+  description: Operation to update an exiting App.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: apps_delete
+  name: Apps_Delete
+  description: Operation to delete an App.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bindings_list
+  name: Bindings_List
+  description: Handles requests to list all resources in an App.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/bindings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bindings_get
+  name: Bindings_Get
+  description: Get a Binding and its properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: binding_name
+    type: text
+    description: The name of the Binding resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/bindings/{{binding_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bindings_create_or_update
+  name: Bindings_CreateOrUpdate
+  description: Create a new Binding or update an exiting Binding.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: binding_name
+    type: text
+    description: The name of the Binding resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/bindings/{{binding_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bindings_update
+  name: Bindings_Update
+  description: Operation to update an exiting Binding.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: binding_name
+    type: text
+    description: The name of the Binding resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/bindings/{{binding_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bindings_delete
+  name: Bindings_Delete
+  description: Operation to delete a Binding.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: binding_name
+    type: text
+    description: The name of the Binding resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/bindings/{{binding_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_list
+  name: Deployments_List
+  description: Handles requests to list all resources in an App.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  - name: version
+    type: text
+    optional: true
+    description: Version of the deployments to be listed
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments
+    query:
+      api-version: "{{api_version}}"
+      version: "{{version}}"
+  records: /value
+- key: deployments_get
+  name: Deployments_Get
+  description: Get a Deployment and its properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_create_or_update
+  name: Deployments_CreateOrUpdate
+  description: Create a new Deployment or update an exiting Deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_update
+  name: Deployments_Update
+  description: Operation to update an exiting Deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_delete
+  name: Deployments_Delete
+  description: Operation to delete a Deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_get_log_file_url
+  name: Deployments_GetLogFileUrl
+  description: Get deployment log file URL
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}/getLogFileUrl
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_restart
+  name: Deployments_Restart
+  description: Restart the deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}/restart
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_start
+  name: Deployments_Start
+  description: Start the deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_stop
+  name: Deployments_Stop
+  description: Stop the deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: deployment_name
+    type: text
+    description: The name of the Deployment resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/deployments/{{deployment_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: apps_get_resource_upload_url
+  name: Apps_GetResourceUploadUrl
+  description: Get an resource upload URL for an App, which may be artifacts or source archive.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: app_name
+    type: text
+    description: The name of the App resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/apps/{{app_name}}/getResourceUploadUrl
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_list_cluster_all_deployments
+  name: Deployments_ListClusterAllDeployments
+  description: List deployments for a certain service
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  - name: version
+    type: text
+    optional: true
+    description: Version of the deployments to be listed
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/deployments
+    query:
+      api-version: "{{api_version}}"
+      version: "{{version}}"
+  records: /value
+- key: services_disable_test_endpoint
+  name: Services_DisableTestEndpoint
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/disableTestEndpoint
+    query:
+      api-version: "{{api_version}}"
+- key: services_enable_test_endpoint
+  name: Services_EnableTestEndpoint
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/enableTestEndpoint
+    query:
+      api-version: "{{api_version}}"
+- key: services_list_test_keys
+  name: Services_ListTestKeys
+  description: List test keys for a Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/listTestKeys
+    query:
+      api-version: "{{api_version}}"
+- key: services_regenerate_test_key
+  name: Services_RegenerateTestKey
+  description: Regenerate a test key for a Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription ID which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: service_name
+    type: text
+    description: The name of the Service resource.
+  - name: key_type
+    type: choice
+    values:
+    - Primary
+    - Secondary
+    description: Type of the test key
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-01-preview
+    description: Client Api Version.
+  folder: AppPlatformManagementClient/AppPlatform
+  connector: azure_com_appplatform
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppPlatform/Spring/{{service_name}}/regenerateTestKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyType: "{{key_type}}"

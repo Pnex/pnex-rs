@@ -1,0 +1,110 @@
+key: apisetu_gov_in_edistrictup
+name: apisetu.gov.in:edistrictup
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_edistrictup
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /edistrictup/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: btcer
+  name: Birth Certificate
+  description: API to verify Birth Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Uttar Pradesh, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_edistrictup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /btcer/certificate
+    body: "{{body}}"
+- key: ctcer
+  name: Caste Certificate
+  description: API to verify Caste Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Uttar Pradesh, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_edistrictup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ctcer/certificate
+    body: "{{body}}"
+- key: dmcer
+  name: Domicile Certificate
+  description: API to verify Domicile Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Uttar Pradesh, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_edistrictup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dmcer/certificate
+    body: "{{body}}"
+- key: dpicr
+  name: Disabled Person Identity Card/ Certificate
+  description: API to verify Disabled Person Identity Card/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Uttar Pradesh, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_edistrictup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpicr/certificate
+    body: "{{body}}"
+- key: dtcer
+  name: Death Certificate
+  description: API to verify Death Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Uttar Pradesh, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_edistrictup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dtcer/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Uttar Pradesh, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_edistrictup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"

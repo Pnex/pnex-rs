@@ -1,0 +1,2413 @@
+key: googleapis_com_cloudresourcemanager
+name: googleapis.com:cloudresourcemanager
+version: "0.1.0"
+connectors:
+- name: googleapis_com_cloudresourcemanager
+  kind: rest
+  host: cloudresourcemanager.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: cloudresourcemanager_effective_tags_list
+  name: cloudresourcemanager.effectiveTags.list
+  description: >-
+    Return a list of effective tags for the given Google Cloud resource, as
+    specified in `parent`.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/effectiveTags
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/effectiveTags
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /effectiveTags
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_folders_list
+  name: cloudresourcemanager.folders.list
+  description: >-
+    Lists the folders that are direct descendants of supplied parent resource.
+    `list()` provides a strongly consistent view of the folders underneath the specified
+    parent resource. `list()` returns folders sorted based upon the (ascending)
+    lexical ordering of their display_name. The caller must have
+    `resourcemanager.folders.list` permission on the identified parent.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/folders
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/folders
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /folders
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_folders_create
+  name: cloudresourcemanager.folders.create
+  description: >-
+    Creates a folder in the resource hierarchy. Returns an `Operation` which can be
+    used to track the progress of the folder creation workflow. Upon success, the
+    `Operation.response` field will be populated with the created Folder. In order to
+    succeed, the addition of this new folder must not violate the folder naming,
+    height, or fanout constraints. + The folder's `display_name` must be distinct from all
+    other folders that share its parent. + The addition of the folder must not cause
+    the active fol…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, deleteTime, displayName, etag, name, parent, state, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/folders
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/folders
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_folders_search
+  name: cloudresourcemanager.folders.search
+  description: >-
+    Search for folders that match specific filter criteria. `search()` provides an
+    eventually consistent view of the folders a user has access to which meet the
+    specified filter criteria. This will only return folders on which the caller has the
+    permission `resourcemanager.folders.get`.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/folders
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/folders:search
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /folders
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_liens_list
+  name: cloudresourcemanager.liens.list
+  description: >-
+    List all Liens applied to the `parent` resource. Callers of this method will
+    require permission on the `parent` resource. For example, a Lien with a `parent` of
+    `projects/1234` requires permission `resourcemanager.projects.get`.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/liens
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/liens
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /liens
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_liens_create
+  name: cloudresourcemanager.liens.create
+  description: "Create a Lien which applies to the resource denoted by the `parent` field. Callers of this method will require permission on the `parent` resource. For example, applying to `projects/1234` requires permission `resourcemanager.projects.updateLiens`. NOTE: Some resources may limit the number of Liens which may be applied."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, name, origin, parent, reason, restrictions."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/liens
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/liens
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_organizations_search
+  name: cloudresourcemanager.organizations.search
+  description: >-
+    Searches organization resources that are visible to the user and satisfy the
+    specified filter. This method returns organizations in an unspecified order. New
+    organizations do not necessarily appear at the end of the results, and may take a
+    small amount of time to appear. Search will only return organizations on which the
+    user has the permission `resourcemanager.organizations.get`
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/organizations
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/organizations:search
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /organizations
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_projects_list
+  name: cloudresourcemanager.projects.list
+  description: >-
+    Lists projects that are direct children of the specified folder or organization
+    resource. `list()` provides a strongly consistent view of the projects
+    underneath the specified parent resource. `list()` returns projects sorted based upon the
+    (ascending) lexical ordering of their `display_name`. The caller must have
+    `resourcemanager.projects.list` permission on the identified parent.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/projects
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/projects
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /projects
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_projects_create
+  name: cloudresourcemanager.projects.create
+  description: >-
+    Request that a new project be created. The result is an `Operation` which can
+    be used to track the creation process. This process usually takes a few seconds,
+    but can sometimes take much longer. The tracking `Operation` is automatically
+    deleted after a few hours, so there is no need to call `DeleteOperation`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, deleteTime, displayName, etag, labels, name, parent, projectId, state, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/projects
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/projects
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_projects_search
+  name: cloudresourcemanager.projects.search
+  description: >-
+    Search for projects that the caller has both `resourcemanager.projects.get`
+    permission on, and also satisfy the specified query. This method returns projects in
+    an unspecified order. This method is eventually consistent with project
+    mutations; this means that a newly created project may not appear in the results or
+    recent updates to an existing project may not be reflected in the results. To retrieve
+    the latest state of a project, use the GetProject method.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/projects
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/projects:search
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /projects
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_tag_bindings_list
+  name: cloudresourcemanager.tagBindings.list
+  description: "Lists the TagBindings for the given Google Cloud resource, as specified with `parent`. NOTE: The `parent` field is expected to be a full resource name: https://cloud.google.com/apis/design/resource_names#full_resource_name"
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/tagBindings
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/tagBindings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /tagBindings
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_tag_bindings_create
+  name: cloudresourcemanager.tagBindings.create
+  description: Creates a TagBinding between a TagValue and a Google Cloud resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, parent, tagValue, tagValueNamespacedName."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: validate_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Set to true to perform the validations necessary for creating the
+      resource, but not actually perform the action.
+  folder: Cloud Resource Manager API/tagBindings
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/tagBindings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+      validateOnly: "{{validate_only}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_keys_list
+  name: cloudresourcemanager.tagKeys.list
+  description: Lists all TagKeys for a parent resource.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/tagKeys
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/tagKeys
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /tagKeys
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_tag_keys_create
+  name: cloudresourcemanager.tagKeys.create
+  description: >-
+    Creates a new TagKey. If another request with the same parameters is sent while
+    the original request is in process, the second request will receive an error. A
+    maximum of 1000 TagKeys can exist under a parent at any given time.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, description, etag, name, namespacedName, parent, purpose, purposeData, shortName, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: validate_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Set to true to perform validations necessary for creating the
+      resource, but not actually perform the action.
+  folder: Cloud Resource Manager API/tagKeys
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/tagKeys
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+      validateOnly: "{{validate_only}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_keys_get_namespaced
+  name: cloudresourcemanager.tagKeys.getNamespaced
+  description: >-
+    Retrieves a TagKey by its namespaced name. This method will return
+    `PERMISSION_DENIED` if the key does not exist or the user does not have permission to view it.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Required. A namespaced tag key name in the format `{parentId}/{tagKeyShort}`,
+      such as `42/foo` for a key with short name "foo" under the organization with ID 42
+      or `r2-d2/bar` for a key with short name "bar" under the project `r2-d2`.
+  folder: Cloud Resource Manager API/tagKeys
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/tagKeys/namespaced
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      name: "{{name}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudresourcemanager_tag_values_list
+  name: cloudresourcemanager.tagValues.list
+  description: Lists all TagValues for a specific TagKey.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/tagValues
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /tagValues
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_tag_values_create
+  name: cloudresourcemanager.tagValues.create
+  description: >-
+    Creates a TagValue as a child of the specified TagKey. If a another request
+    with the same parameters is sent while the original request is in process the second
+    request will receive an error. A maximum of 1000 TagValues can exist under a
+    TagKey at any given time.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, description, etag, name, namespacedName, parent, shortName, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: validate_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Set as true to perform the validations necessary for creating the
+      resource, but not actually perform the action.
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/tagValues
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+      validateOnly: "{{validate_only}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_values_get_namespaced
+  name: cloudresourcemanager.tagValues.getNamespaced
+  description: >-
+    Retrieves a TagValue by its namespaced name. This method will return
+    `PERMISSION_DENIED` if the value does not exist or the user does not have permission to
+    view it.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: name
+    type: text
+    optional: true
+    description: "Required. A namespaced tag value name in the following format: `{parentId}/{tagKeyShort}/{tagValueShort}` Examples: - `42/foo/abc` for a value with short name \"abc\" under the key with short name \"foo\" under the organization with ID 42 - `r2-d2/bar/xyz` for a value with short name \"xyz\" under the ke…"
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/tagValues/namespaced
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      name: "{{name}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudresourcemanager_tag_values_get
+  name: cloudresourcemanager.tagValues.get
+  description: >-
+    Retrieves a TagValue. This method will return `PERMISSION_DENIED` if the value
+    does not exist or the user does not have permission to view it.
+  params:
+  - name: name
+    type: text
+    description: >-
+      Required. Resource name for TagValue to be fetched in the format
+      `tagValues/456`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudresourcemanager_tag_values_patch
+  name: cloudresourcemanager.tagValues.patch
+  description: Updates the attributes of the TagValue resource.
+  params:
+  - name: name
+    type: text
+    description: Immutable. Resource name for TagValue in the format `tagValues/456`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, description, etag, name, namespacedName, parent, shortName, updateTime."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v3/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_values_tag_holds_delete
+  name: cloudresourcemanager.tagValues.tagHolds.delete
+  description: Deletes a TagHold.
+  params:
+  - name: name
+    type: text
+    description: "Required. The resource name of the TagHold to delete. Must be of the form: `tagValues/{tag-value-id}/tagHolds/{tag-hold-id}`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: validate_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Set to true to perform the validations necessary for deleting the
+      resource, but not actually perform the action.
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+      validateOnly: "{{validate_only}}"
+- key: cloudresourcemanager_projects_move
+  name: cloudresourcemanager.projects.move
+  description: >-
+    Move a project to another place in your resource hierarchy, under a new
+    resource parent. Returns an operation which can be used to track the process of the
+    project move workflow. Upon success, the `Operation.response` field will be populated
+    with the moved project. The caller must have `resourcemanager.projects.move`
+    permission on the project, on the project's current and proposed new parent. If
+    project has no current parent, or it currently does not have an associated
+    organization resource, yo…
+  params:
+  - name: name
+    type: text
+    description: Required. The name of the project to move.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: destinationParent."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/projects
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/{{name}}:move
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_projects_undelete
+  name: cloudresourcemanager.projects.undelete
+  description: >-
+    Restores the project identified by the specified `name` (for example,
+    `projects/415104041262`). You can only use this method for a project that has a lifecycle
+    state of DELETE_REQUESTED. After deletion starts, the project cannot be restored.
+    The caller must have `resourcemanager.projects.undelete` permission for this
+    project.
+  params:
+  - name: name
+    type: text
+    description: >-
+      Required. The name of the project (for example, `projects/415104041262`).
+      Required.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/projects
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/{{name}}:undelete
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_values_tag_holds_list
+  name: cloudresourcemanager.tagValues.tagHolds.list
+  description: Lists TagHolds under a TagValue.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The resource name of the parent TagValue. Must be of the form: `tagValues/{tag-value-id}`."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  request:
+    method: get
+    path: /v3/{{parent}}/tagHolds
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /tagHolds
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: cloudresourcemanager_tag_values_tag_holds_create
+  name: cloudresourcemanager.tagValues.tagHolds.create
+  description: >-
+    Creates a TagHold. Returns ALREADY_EXISTS if a TagHold with the same resource
+    and origin exists under the same TagValue.
+  params:
+  - name: parent
+    type: text
+    description: "Required. The resource name of the TagHold's parent TagValue. Must be of the form: `tagValues/{tag-value-id}`."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: createTime, helpLink, holder, name, origin."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/{{parent}}/tagHolds
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_values_get_iam_policy
+  name: cloudresourcemanager.tagValues.getIamPolicy
+  description: "Gets the access control policy for a TagValue. The returned policy may be empty if no such policy or resource exists. The `resource` field should be the TagValue's resource name. For example: `tagValues/1234`. The caller must have the `cloudresourcemanager.googleapis.com/tagValues.getIamPolicy` permission on the identified TagValue to get the access control policy."
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: options."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/{{resource}}:getIamPolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_values_set_iam_policy
+  name: cloudresourcemanager.tagValues.setIamPolicy
+  description: "Sets the access control policy on a TagValue, replacing any existing policy. The `resource` field should be the TagValue's resource name. For example: `tagValues/1234`. The caller must have `resourcemanager.tagValues.setIamPolicy` permission on the identified tagValue."
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: policy, updateMask."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/{{resource}}:setIamPolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: cloudresourcemanager_tag_values_test_iam_permissions
+  name: cloudresourcemanager.tagValues.testIamPermissions
+  description: "Returns permissions that a caller has on the specified TagValue. The `resource` field should be the TagValue's resource name. For example: `tagValues/1234`. There are no permissions required for making this API call."
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: permissions."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Resource Manager API/tagValues
+  connector: googleapis_com_cloudresourcemanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/{{resource}}:testIamPermissions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

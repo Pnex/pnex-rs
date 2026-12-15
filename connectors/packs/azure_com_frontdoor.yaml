@@ -1,0 +1,408 @@
+key: azure_com_frontdoor
+name: azure.com:frontdoor
+version: "0.1.0"
+connectors:
+- name: azure_com_frontdoor
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: check_front_door_name_availability
+  name: CheckFrontDoorNameAvailability
+  description: Check the availability of a Front Door resource name.
+  params:
+  - name: name
+    type: text
+    description: The resource name to validate.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Network/frontDoors
+    - Microsoft.Network/frontDoors/frontendEndpoints
+    description: Type of Front Door resource used in CheckNameAvailability.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/CheckFrontDoorNameAvailability
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Network/checkFrontDoorNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: check_front_door_name_availability_with_subscription
+  name: CheckFrontDoorNameAvailabilityWithSubscription
+  description: Check the availability of a Front Door subdomain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: name
+    type: text
+    description: The resource name to validate.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Network/frontDoors
+    - Microsoft.Network/frontDoors/frontendEndpoints
+    description: Type of Front Door resource used in CheckNameAvailability.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/CheckFrontDoorNameAvailabilityWithSubscription
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/checkFrontDoorNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: front_doors_list
+  name: FrontDoors_List
+  description: Lists all of the Front Doors within an Azure subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/frontDoors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: front_doors_list_by_resource_group
+  name: FrontDoors_ListByResourceGroup
+  description: Lists all of the Front Doors within a resource group under a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: front_doors_get
+  name: FrontDoors_Get
+  description: >-
+    Gets a Front Door with the specified Front Door name under the specified
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: front_doors_create_or_update
+  name: FrontDoors_CreateOrUpdate
+  description: >-
+    Creates a new Front Door with a Front Door name under the specified
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: front_doors_delete
+  name: FrontDoors_Delete
+  description: Deletes an existing Front Door with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: frontend_endpoints_list_by_front_door
+  name: FrontendEndpoints_ListByFrontDoor
+  description: Lists all of the frontend endpoints within a Front Door.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}/frontendEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: frontend_endpoints_get
+  name: FrontendEndpoints_Get
+  description: >-
+    Gets a Frontend endpoint with the specified name within the specified Front
+    Door.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: frontend_endpoint_name
+    type: text
+    description: Name of the Frontend endpoint which is unique within the Front Door.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}/frontendEndpoints/{{frontend_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: frontend_endpoints_disable_https
+  name: FrontendEndpoints_DisableHttps
+  description: Disables a frontendEndpoint for HTTPS traffic
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: frontend_endpoint_name
+    type: text
+    description: Name of the Frontend endpoint which is unique within the Front Door.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}/frontendEndpoints/{{frontend_endpoint_name}}/disableHttps
+    query:
+      api-version: "{{api_version}}"
+- key: frontend_endpoints_enable_https
+  name: FrontendEndpoints_EnableHttps
+  description: Enables a frontendEndpoint for HTTPS traffic
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: frontend_endpoint_name
+    type: text
+    description: Name of the Frontend endpoint which is unique within the Front Door.
+  - name: body
+    type: json
+    description: "JSON body. Required: certificateSource, minimumTlsVersion, protocolType. Optional: frontDoorCertificateSourceParameters, keyVaultCertificateSourceParameters."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}/frontendEndpoints/{{frontend_endpoint_name}}/enableHttps
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_purge_content
+  name: Endpoints_PurgeContent
+  description: Removes a content from Front Door.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: content_paths
+    type: json
+    description: >-
+      The path to the content to be purged. Can describe a file path or a wild card
+      directory.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}/purge
+    query:
+      api-version: "{{api_version}}"
+    body:
+      contentPaths: "{{content_paths}}"
+- key: front_doors_validate_custom_domain
+  name: FrontDoors_ValidateCustomDomain
+  description: >-
+    Validates the custom domain mapping to ensure it maps to the correct Front Door
+    endpoint in DNS.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: front_door_name
+    type: text
+    description: Name of the Front Door which is globally unique.
+  - name: host_name
+    type: text
+    description: The host name of the custom domain. Must be a domain name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: FrontDoorManagementClient/FrontDoors
+  connector: azure_com_frontdoor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/frontDoors/{{front_door_name}}/validateCustomDomain
+    query:
+      api-version: "{{api_version}}"
+    body:
+      hostName: "{{host_name}}"

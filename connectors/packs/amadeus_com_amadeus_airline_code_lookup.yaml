@@ -1,0 +1,32 @@
+key: amadeus_com_amadeus_airline_code_lookup
+name: amadeus.com:amadeus-airline-code-lookup
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_airline_code_lookup
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: getairlines
+  name: Return airlines information.
+  params:
+  - name: airline_codes
+    type: text
+    optional: true
+    description: >-
+      Code of the airline following IATA standard([IATA table
+      codes](http://www.iata.org/publications/Pages/code-search.aspx)) or ICAO standard ([ICAO airlines table
+      codes](https://en.wikipedia.org/wiki/List_of_airline_codes))
+  folder: Airline Code Lookup API/airlines
+  connector: amadeus_com_amadeus_airline_code_lookup
+  kind: http
+  request:
+    method: get
+    path: /reference-data/airlines
+    query:
+      airlineCodes: "{{airline_codes}}"
+  records: /data

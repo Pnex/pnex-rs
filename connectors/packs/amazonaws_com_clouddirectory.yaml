@@ -1,0 +1,298 @@
+key: amazonaws_com_clouddirectory
+name: amazonaws.com:clouddirectory
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_clouddirectory
+  kind: rest
+  host: clouddirectory.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_directories
+  name: ListDirectories
+  description: Lists directories created within an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, state."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/directory/list
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_applied_schema_arns
+  name: ListAppliedSchemaArns
+  description: >-
+    Lists schema major versions applied to a directory. If <code>SchemaArn</code>
+    is provided, lists the minor version.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DirectoryArn. Optional: MaxResults, NextToken, SchemaArn."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/schema/applied
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_schema
+  name: CreateSchema
+  description: >-
+    <p>Creates a new schema in a development state. A schema can exist in three
+    phases:</p> <ul> <li> <p> <i>Development:</i> This is a mutable phase of the schema.
+    All new schemas are in the development phase. Once the schema is finalized, it
+    can be published.</p> </li> <li> <p> <i>Published:</i> Published schemas are
+    immutable and have a version associated with them.</p> </li> <li> <p> <i>Applied:</i>
+    Applied schemas are mutable in a way that allows you to add new schema facets.
+    You can also add…
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name that is associated with the schema. This is unique to each account and
+      in each region.
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /amazonclouddirectory/2017-01-11/schema/create
+    body:
+      Name: "{{name}}"
+- key: list_development_schema_arns
+  name: ListDevelopmentSchemaArns
+  description: Retrieves each Amazon Resource Name (ARN) of schemas in the development state.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/schema/development
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_applied_schema_version
+  name: GetAppliedSchemaVersion
+  description: Returns current applied schema version ARN, including the minor version in use.
+  params:
+  - name: schema_arn
+    type: text
+    description: The ARN of the applied schema.
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/schema/getappliedschema
+    body:
+      SchemaArn: "{{schema_arn}}"
+- key: list_managed_schema_arns
+  name: ListManagedSchemaArns
+  description: >-
+    Lists the major version families of each managed schema. If a major version ARN
+    is provided as SchemaArn, the minor version revisions in that family are listed
+    instead.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, SchemaArn."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/schema/managed
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_published_schema_arns
+  name: ListPublishedSchemaArns
+  description: >-
+    Lists the major version families of each published schema. If a major version
+    ARN is provided as <code>SchemaArn</code>, the minor version revisions in that
+    family are listed instead.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, SchemaArn."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/schema/published
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: upgrade_applied_schema
+  name: UpgradeAppliedSchema
+  description: "Upgrades a single directory in-place using the <code>PublishedSchemaArn</code> with schema updates found in <code>MinorVersion</code>. Backwards-compatible minor version upgrades are instantaneously available for readers on all objects in the directory. Note: This is a synchronous API call and upgrades only one schema on a given directory per call. To upgrade multiple directories from one schema, you would need to call this API on each directory."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DirectoryArn, PublishedSchemaArn. Optional: DryRun."
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /amazonclouddirectory/2017-01-11/schema/upgradeapplied
+    body: "{{body}}"
+- key: upgrade_published_schema
+  name: UpgradePublishedSchema
+  description: >-
+    Upgrades a published schema under a new minor version revision using the
+    current contents of <code>DevelopmentSchemaArn</code>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DevelopmentSchemaArn, MinorVersion, PublishedSchemaArn. Optional: DryRun."
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /amazonclouddirectory/2017-01-11/schema/upgradepublished
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Returns tags for a resource. Tagging is currently supported only for
+    directories with a limit of 50 tags per directory. All 50 tags are returned for a given
+    directory with this API call.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ResourceArn. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /amazonclouddirectory/2017-01-11/tags
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: tag_resource
+  name: TagResource
+  description: An API operation for adding tags to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource. Tagging is only supported for
+      directories.
+  - name: tags
+    type: json
+    description: A list of tag key-value pairs.
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /amazonclouddirectory/2017-01-11/tags/add
+    body:
+      ResourceArn: "{{resource_arn}}"
+      Tags: "{{tags}}"
+- key: untag_resource
+  name: UntagResource
+  description: An API operation for removing tags from a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource. Tagging is only supported for
+      directories.
+  - name: tag_keys
+    type: json
+    description: Keys of the tag that need to be removed from the resource.
+  folder: Amazon CloudDirectory
+  connector: amazonaws_com_clouddirectory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /amazonclouddirectory/2017-01-11/tags/remove
+    body:
+      ResourceArn: "{{resource_arn}}"
+      TagKeys: "{{tag_keys}}"

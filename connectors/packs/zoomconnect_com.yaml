@@ -1,0 +1,1071 @@
+key: zoomconnect_com
+name: zoomconnect.com
+version: "0.1.0"
+connectors:
+- name: zoomconnect_com
+  kind: rest
+  host: www.zoomconnect.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /app
+    auth: header
+    header_name: email
+queries:
+- key: get_balance
+  name: balance
+  description: Returns your account's credit balance
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/account/balance
+  records: /links
+- key: get_statistics
+  name: statistics
+  description: >-
+    Returns data from the statistics report. Note that by default the statistics
+    shown are based on the number of messages, use the calculateCreditValue should you
+    wish to calculate the statistics based on credit value.
+  params:
+  - name: from
+    type: timestamp
+    optional: true
+    description: "date format: dd-MM-yyyy"
+  - name: to
+    type: timestamp
+    optional: true
+    description: "date format: dd-MM-yyyy"
+  - name: user_email_address
+    type: text
+    optional: true
+    description: >-
+      optional email address of user to return statistics for a single user, default
+      is to return statistics for all users if administrator, or statistics for your
+      own account if not an administrator
+  - name: campaign
+    type: text
+    optional: true
+    description: optional campaign name
+  - name: include_refunded_and_optout
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: optionally include refunded and optout counts, default is false
+  - name: calculate_credit_value
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      optionally calculate using credit value rather than message count, default is
+      false
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/account/statistics
+    query:
+      calculateCreditValue: "{{calculate_credit_value}}"
+      campaign: "{{campaign}}"
+      from: "{{from}}"
+      includeRefundedAndOptout: "{{include_refunded_and_optout}}"
+      to: "{{to}}"
+      userEmailAddress: "{{user_email_address}}"
+  records: /users
+- key: transfer
+  name: transfer
+  description: >-
+    Transfers credits between two users in the same team. The <i>account email
+    address</i> fields as well as the <i>number of credits to transfer</i> are required.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: numberOfCreditsToTransfer, transferFromEmailAddress, transferToEmailAddress."
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/account/transfer
+    body: "{{body}}"
+- key: search
+  name: search
+  description: Find a user for a particular email address
+  params:
+  - name: search_email
+    type: text
+    description: search by email address
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/account/user
+    query:
+      searchEmail: "{{search_email}}"
+  records: /webServiceUserList
+- key: put_api_rest_v1_account_user
+  name: create
+  description: >-
+    Creates a new sub-account in your team. The following fields are required
+    <i>firstname, lastname, email address, contact number</i> and <i>password.</i>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: company, contactNumber, creditBalance, emailAddress, firstName, lastName, password, userId."
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/rest/v1/account/user
+    body: "{{body}}"
+- key: get_user
+  name: getUser
+  description: Gets a user from a given user id
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/account/user/{{user_id}}
+- key: post_api_rest_v1_account_user_user_id
+  name: update
+  description: >-
+    Updates a sub-account in your team. The following fields can be updated
+    <i>firstname, lastname, contact number</i> and <i>password.</i>
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: company, contactNumber, creditBalance, emailAddress, firstName, lastName, password, userId."
+  folder: www.zoomconnect.com/account
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/account/user/{{user_id}}
+    body: "{{body}}"
+- key: get_api_rest_v1_contacts_all
+  name: all
+  description: Returns all contacts
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/contacts/all
+- key: post_api_rest_v1_contacts_create
+  name: create (post_api_rest_v1_contacts_create)
+  description: Creates a contact
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contactId, contactNumber, firstName, lastName, links, title."
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/contacts/create
+    body: "{{body}}"
+- key: get_api_rest_v1_contacts_contact_id
+  name: get
+  description: Returns details for a single contact
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/contacts/{{contact_id}}
+- key: post_api_rest_v1_contacts_contact_id
+  name: update (post_api_rest_v1_contacts_contact_id)
+  description: Updates a contact
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contactId, contactNumber, firstName, lastName, links, title."
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/contacts/{{contact_id}}
+    body: "{{body}}"
+- key: delete_api_rest_v1_contacts_contact_id
+  name: delete
+  description: Deletes a contact
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/contacts/{{contact_id}}
+- key: get_api_rest_v1_contacts_contact_id_add_from_group_group_id
+  name: removeFromGroup
+  description: Remove a contact from a group
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  - name: group_id
+    type: text
+    description: groupId
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/contacts/{{contact_id}}/addFromGroup/{{group_id}}
+- key: post_api_rest_v1_contacts_contact_id_add_from_group_group_id
+  name: removeFromGroup (post_api_rest_v1_contacts_contact_id_add_from_group_group_id)
+  description: Remove a contact from a group
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  - name: group_id
+    type: text
+    description: groupId
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/contacts/{{contact_id}}/addFromGroup/{{group_id}}
+- key: get_api_rest_v1_contacts_contact_id_add_to_group_group_id
+  name: addToGroup
+  description: Add a contact to a group
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  - name: group_id
+    type: text
+    description: groupId
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/contacts/{{contact_id}}/addToGroup/{{group_id}}
+- key: post_api_rest_v1_contacts_contact_id_add_to_group_group_id
+  name: addToGroup (post_api_rest_v1_contacts_contact_id_add_to_group_group_id)
+  description: Add a contact to a group
+  params:
+  - name: contact_id
+    type: text
+    description: contactId
+  - name: group_id
+    type: text
+    description: groupId
+  folder: www.zoomconnect.com/contacts
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/contacts/{{contact_id}}/addToGroup/{{group_id}}
+- key: get_api_rest_v1_groups_all
+  name: all (get_api_rest_v1_groups_all)
+  description: Returns all groups
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/groups/all
+- key: post_api_rest_v1_groups_create
+  name: create (post_api_rest_v1_groups_create)
+  description: Create a group
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: groupId, links, name."
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/groups/create
+    body: "{{body}}"
+- key: get_api_rest_v1_groups_group_id
+  name: get (get_api_rest_v1_groups_group_id)
+  description: Returns details for a single group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/groups/{{group_id}}
+- key: post_api_rest_v1_groups_group_id
+  name: update (post_api_rest_v1_groups_group_id)
+  description: Update a group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: groupId, links, name."
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/groups/{{group_id}}
+    body: "{{body}}"
+- key: delete_api_rest_v1_groups_group_id
+  name: delete (delete_api_rest_v1_groups_group_id)
+  description: Deletes a group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/groups/{{group_id}}
+- key: get_api_rest_v1_groups_group_id_add_contact_contact_id
+  name: addContact
+  description: Add a contact to a group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  - name: contact_id
+    type: text
+    description: contactId
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/groups/{{group_id}}/addContact/{{contact_id}}
+- key: post_api_rest_v1_groups_group_id_add_contact_contact_id
+  name: addContact (post_api_rest_v1_groups_group_id_add_contact_contact_id)
+  description: Add a contact to a group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  - name: contact_id
+    type: text
+    description: contactId
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/groups/{{group_id}}/addContact/{{contact_id}}
+- key: get_api_rest_v1_groups_group_id_remove_contact_contact_id
+  name: removeContact
+  description: Remove a contact from a group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  - name: contact_id
+    type: text
+    description: contactId
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/groups/{{group_id}}/removeContact/{{contact_id}}
+- key: post_api_rest_v1_groups_group_id_remove_contact_contact_id
+  name: removeContact (post_api_rest_v1_groups_group_id_remove_contact_contact_id)
+  description: Remove a contact from a group
+  params:
+  - name: group_id
+    type: text
+    description: groupId
+  - name: contact_id
+    type: text
+    description: contactId
+  folder: www.zoomconnect.com/groups
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/groups/{{group_id}}/removeContact/{{contact_id}}
+- key: get_api_rest_v1_messages_all
+  name: all (get_api_rest_v1_messages_all)
+  description: Returns all messages
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: number of elements to return at a time
+  - name: page
+    type: integer
+    optional: true
+    description: page number
+  - name: type
+    type: choice
+    values:
+    - OUTBOUND
+    - INBOUND
+    optional: true
+    description: filter by message type
+  - name: status
+    type: choice
+    values:
+    - SCHEDULED
+    - UNKNOWN
+    - SENT
+    - FAILED
+    - FAILED_REFUNDED
+    - FAILED_OPTOUT
+    - DELIVERED
+    optional: true
+    description: filter by message status
+  - name: from_date_time_sent
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMdd"
+  - name: to_date_time_sent
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMdd"
+  - name: from_date_time_received
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMdd"
+  - name: to_date_time_received
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMdd"
+  - name: from_number
+    type: text
+    optional: true
+    description: phone number the message was sent from
+  - name: to_number
+    type: text
+    optional: true
+    description: phone number the message was sent to
+  - name: message
+    type: text
+    optional: true
+    description: search matching message text
+  - name: campaign
+    type: text
+    optional: true
+    description: search by campaign
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/messages/all
+    query:
+      campaign: "{{campaign}}"
+      fromDateTimeReceived: "{{from_date_time_received}}"
+      fromDateTimeSent: "{{from_date_time_sent}}"
+      fromNumber: "{{from_number}}"
+      message: "{{message}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      status: "{{status}}"
+      toDateTimeReceived: "{{to_date_time_received}}"
+      toDateTimeSent: "{{to_date_time_sent}}"
+      toNumber: "{{to_number}}"
+      type: "{{type}}"
+- key: analyse_full
+  name: analyse-full
+  description: Returns full analysis of message
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipientNumber."
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/analyse/full
+    body: "{{body}}"
+- key: analyse_message_credit_cost
+  name: analyse-message-credit-cost
+  description: >-
+    Returns the number of credit which would be required to send the request
+    message to the requested recipient number
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipientNumber."
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/analyse/message-credit-cost
+    body: "{{body}}"
+- key: analyse_message_encoding
+  name: analyse-message-encoding
+  description: >-
+    Returns the message encoding that would be required to send the requested
+    message
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipientNumber."
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/analyse/message-encoding
+    body: "{{body}}"
+- key: analyse_message_length
+  name: analyse-message-length
+  description: Returns the number of characters the requested message consists of
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipientNumber."
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/analyse/message-length
+    body: "{{body}}"
+- key: analyse
+  name: analyse-
+  description: Returns details for a single message
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipientNumber."
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/analyse/message-length-within-max-allowed
+    body: "{{body}}"
+- key: analyse_number_of_messages
+  name: analyse-number-of-messages
+  description: >-
+    Returns the number of SMS parts which would be sent when sending the requested
+    message
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipientNumber."
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/analyse/number-of-messages
+    body: "{{body}}"
+- key: get_api_rest_v1_messages_message_id
+  name: get (get_api_rest_v1_messages_message_id)
+  description: Returns details for a single message
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/messages/{{message_id}}
+- key: delete_api_rest_v1_messages_message_id
+  name: delete (delete_api_rest_v1_messages_message_id)
+  description: Deletes a message
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/messages/{{message_id}}
+- key: post_api_rest_v1_messages_message_id_mark_read
+  name: markRead
+  description: Marks a message as read
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/{{message_id}}/markRead
+- key: put_api_rest_v1_messages_message_id_mark_read
+  name: markRead (put_api_rest_v1_messages_message_id_mark_read)
+  description: Marks a message as read
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/rest/v1/messages/{{message_id}}/markRead
+- key: post_api_rest_v1_messages_message_id_mark_unread
+  name: markUnread
+  description: Marks a message as unread
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/messages/{{message_id}}/markUnread
+- key: put_api_rest_v1_messages_message_id_mark_unread
+  name: markUnread (put_api_rest_v1_messages_message_id_mark_unread)
+  description: Marks a message as unread
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/messages
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/rest/v1/messages/{{message_id}}/markUnread
+- key: get_api_rest_v1_sms_send
+  name: send
+  description: Returns an example of the data to POST to send a single message.
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/sms/send
+- key: post_api_rest_v1_sms_send
+  name: send (post_api_rest_v1_sms_send)
+  description: >-
+    Sends a single message. The <i>recipientNumber</i> and <i>message</i> fields
+    are required. All other fields are optional.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: campaign, dataField, dateToSend, message, recipientNumber."
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/sms/send
+    body: "{{body}}"
+- key: get_api_rest_v1_sms_send_bulk
+  name: send-bulk
+  description: >-
+    Returns an example of the data to POST to send multiple messages in one
+    transaction.
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/sms/send-bulk
+  records: /sendSmsRequests
+- key: post_api_rest_v1_sms_send_bulk
+  name: send-bulk (post_api_rest_v1_sms_send_bulk)
+  description: Send multiple messages in one transaction.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: defaultDateToSend, messagesPerMinute, sendSmsRequests."
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/sms/send-bulk
+    body: "{{body}}"
+- key: get_api_rest_v1_sms_send_url_parameters
+  name: send-url-parameters
+  description: >-
+    Send a single message using URL parameters.The <i>recipientNumber</i> and
+    <i>message</i> parameters are required. All other parameters are optional.
+  params:
+  - name: recipient_number
+    type: text
+    description: the phone number of the recipient to send to
+  - name: message
+    type: text
+    description: the message to send
+  - name: date_to_send
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMddHHmm"
+  - name: campaign
+    type: text
+    optional: true
+    description: optional campaign name
+  - name: data_field
+    type: text
+    optional: true
+    description: optional extra data
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/sms/send-url-parameters
+    query:
+      campaign: "{{campaign}}"
+      dataField: "{{data_field}}"
+      dateToSend: "{{date_to_send}}"
+      message: "{{message}}"
+      recipientNumber: "{{recipient_number}}"
+- key: post_api_rest_v1_sms_send_url_parameters
+  name: send-url-parameters (post_api_rest_v1_sms_send_url_parameters)
+  description: >-
+    Send a single message using URL parameters.The <i>recipientNumber</i> and
+    <i>message</i> parameters are required. All other parameters are optional.
+  params:
+  - name: recipient_number
+    type: text
+    description: the phone number of the recipient to send to
+  - name: message
+    type: text
+    description: the message to send
+  - name: date_to_send
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMddHHmm"
+  - name: campaign
+    type: text
+    optional: true
+    description: optional campaign name
+  - name: data_field
+    type: text
+    optional: true
+    description: optional extra data
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/sms/send-url-parameters
+    query:
+      campaign: "{{campaign}}"
+      dataField: "{{data_field}}"
+      dateToSend: "{{date_to_send}}"
+      message: "{{message}}"
+      recipientNumber: "{{recipient_number}}"
+- key: get_api_rest_v1_sms_send_url_token
+  name: send-url
+  description: >-
+    Send a single message using your unique URL without having to authenticate
+    using your email address or REST API token. The token required is the URL Sending
+    token available on the developer setting page. The <i>recipientNumber</i> and
+    <i>message</i> parameters are required. All other parameters are optional. Not that the
+    token required here is
+  params:
+  - name: token
+    type: text
+    description: token
+  - name: recipient_number
+    type: text
+    description: the phone number of the recipient to send to
+  - name: message
+    type: text
+    description: the message to send
+  - name: date_to_send
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMddHHmm"
+  - name: campaign
+    type: text
+    optional: true
+    description: optional campaign name
+  - name: data_field
+    type: text
+    optional: true
+    description: optional extra data
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/sms/send-url/{{token}}
+    query:
+      campaign: "{{campaign}}"
+      dataField: "{{data_field}}"
+      dateToSend: "{{date_to_send}}"
+      message: "{{message}}"
+      recipientNumber: "{{recipient_number}}"
+- key: post_api_rest_v1_sms_send_url_token
+  name: send-url (post_api_rest_v1_sms_send_url_token)
+  description: >-
+    Send a single message using your unique URL without having to authenticate
+    using your email address or REST API token. The token required is the URL Sending
+    token available on the developer setting page. The <i>recipientNumber</i> and
+    <i>message</i> parameters are required. All other parameters are optional. Not that the
+    token required here is
+  params:
+  - name: token
+    type: text
+    description: token
+  - name: recipient_number
+    type: text
+    description: the phone number of the recipient to send to
+  - name: message
+    type: text
+    description: the message to send
+  - name: date_to_send
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMddHHmm"
+  - name: campaign
+    type: text
+    optional: true
+    description: optional campaign name
+  - name: data_field
+    type: text
+    optional: true
+    description: optional extra data
+  folder: www.zoomconnect.com/sms
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/sms/send-url/{{token}}
+    query:
+      campaign: "{{campaign}}"
+      dataField: "{{data_field}}"
+      dateToSend: "{{date_to_send}}"
+      message: "{{message}}"
+      recipientNumber: "{{recipient_number}}"
+- key: get_api_rest_v1_templates_all
+  name: all (get_api_rest_v1_templates_all)
+  description: Returns all templates
+  folder: www.zoomconnect.com/templates
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/templates/all
+- key: get_api_rest_v1_templates_template_id
+  name: get (get_api_rest_v1_templates_template_id)
+  description: Returns details for a single template
+  params:
+  - name: template_id
+    type: integer
+    description: templateId
+  folder: www.zoomconnect.com/templates
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/templates/{{template_id}}
+- key: delete_api_rest_v1_templates_template_id
+  name: delete (delete_api_rest_v1_templates_template_id)
+  description: Deletes a template
+  params:
+  - name: template_id
+    type: integer
+    description: templateId
+  folder: www.zoomconnect.com/templates
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/templates/{{template_id}}
+- key: get_api_rest_v1_voice_all
+  name: all (get_api_rest_v1_voice_all)
+  description: Returns all voice messages
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: number of elements to return at a time
+  - name: page
+    type: integer
+    optional: true
+    description: page number
+  - name: status
+    type: choice
+    values:
+    - SCHEDULED
+    - UNKNOWN
+    - SENT
+    - FAILED
+    - FAILED_REFUNDED
+    - FAILED_OPTOUT
+    - DELIVERED
+    optional: true
+    description: filter by message status
+  - name: from_date_time_sent
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMdd"
+  - name: to_date_time_sent
+    type: timestamp
+    optional: true
+    description: "date format: yyyyMMdd"
+  - name: to_number
+    type: text
+    optional: true
+    description: phone number the message was sent to
+  - name: message
+    type: text
+    optional: true
+    description: search matching message text
+  - name: campaign
+    type: text
+    optional: true
+    description: search by campaign
+  - name: data_field
+    type: text
+    optional: true
+    description: search by data field
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: return only deleted / not deleted messages
+  folder: www.zoomconnect.com/voice
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/voice/all
+    query:
+      campaign: "{{campaign}}"
+      dataField: "{{data_field}}"
+      deleted: "{{deleted}}"
+      fromDateTimeSent: "{{from_date_time_sent}}"
+      message: "{{message}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      status: "{{status}}"
+      toDateTimeSent: "{{to_date_time_sent}}"
+      toNumber: "{{to_number}}"
+- key: single_text
+  name: single-text
+  description: Send a single text voice message to one recipient
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: campaign, dataField, language, message, recipientNumber, retryCount, retryMaximumInterval, retryMinimumInterval."
+  folder: www.zoomconnect.com/voice
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/voice/single-text
+    body: "{{body}}"
+- key: get_api_rest_v1_voice_message_id
+  name: get (get_api_rest_v1_voice_message_id)
+  description: Returns details for a single message
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/voice
+  connector: zoomconnect_com
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/voice/{{message_id}}
+- key: delete_api_rest_v1_voice_message_id
+  name: delete (delete_api_rest_v1_voice_message_id)
+  description: Deletes a message
+  params:
+  - name: message_id
+    type: text
+    description: messageId
+  folder: www.zoomconnect.com/voice
+  connector: zoomconnect_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/voice/{{message_id}}

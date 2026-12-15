@@ -1,0 +1,1202 @@
+key: apigee_local
+name: apigee.local
+version: "0.1.0"
+connectors:
+- name: apigee_local
+  kind: rest
+  host: apigee.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: registry_list_apis
+  name: Registry_ListApis
+  description: ListApis returns matching APIs.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      An expression that can be used to filter the list. Filters use the Common
+      Expression Language and can refer to all message fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{project}}/locations/{{location}}/apis
+    query:
+      filter: "{{filter}}"
+  records: /apis
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_create_api
+  name: Registry_CreateApi
+  description: CreateApi creates a specified API.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, availability, createTime, description, displayName, labels, name, recommendedDeployment, recommendedVersion, updateTime."
+  - name: api_id
+    type: text
+    optional: true
+    description: >-
+      Required. The ID to use for the api, which will become the final component of
+      the api's resource name. This value should be 4-63 characters, and valid
+      characters are /[a-z][0-9]-/. Following AIP-162, IDs must not have the form of a UUID.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/projects/{{project}}/locations/{{location}}/apis
+    query:
+      apiId: "{{api_id}}"
+    body: "{{body}}"
+- key: registry_get_api
+  name: Registry_GetApi
+  description: GetApi returns a specified API.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}
+- key: registry_update_api
+  name: Registry_UpdateApi
+  description: UpdateApi can be used to modify a specified API.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, availability, createTime, description, displayName, labels, name, recommendedDeployment, recommendedVersion, updateTime."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The list of fields to be updated. If omitted, all fields are updated that are
+      set in the request message (fields set to default values are ignored). If a "*" is
+      specified, all fields are updated, including fields that are unspecified/default
+      in the request.
+  - name: allow_missing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, and the api is not found, a new api_versions will be created.
+      In this situation, `update_mask` is ignored.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}
+    query:
+      allowMissing: "{{allow_missing}}"
+      updateMask: "{{update_mask}}"
+    body: "{{body}}"
+- key: registry_delete_api
+  name: Registry_DeleteApi
+  description: DeleteApi removes a specified API and all of the resources that it owns.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, any child resources will also be deleted. (Otherwise, the
+      request will only work if there are no child resources.)
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}
+    query:
+      force: "{{force}}"
+- key: registry_list_api_deployments
+  name: Registry_ListApiDeployments
+  description: ListApiDeployments returns matching deployments.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      An expression that can be used to filter the list. Filters use the Common
+      Expression Language and can refer to all message fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments
+    query:
+      filter: "{{filter}}"
+  records: /apiDeployments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_create_api_deployment
+  name: Registry_CreateApiDeployment
+  description: CreateApiDeployment creates a specified deployment.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessGuidance, annotations, apiSpecRevision, createTime, description, displayName, endpointUri, externalChannelUri, intendedAudience, labels, name, revisionCreateTime, revisionId, revisionUpdateTime."
+  - name: api_deployment_id
+    type: text
+    optional: true
+    description: >-
+      Required. The ID to use for the deployment, which will become the final
+      component of the deployment's resource name. This value should be 4-63 characters, and
+      valid characters are /[a-z][0-9]-/. Following AIP-162, IDs must not have the form
+      of a UUID.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments
+    query:
+      apiDeploymentId: "{{api_deployment_id}}"
+    body: "{{body}}"
+- key: registry_get_api_deployment
+  name: Registry_GetApiDeployment
+  description: GetApiDeployment returns a specified deployment.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}
+- key: registry_update_api_deployment
+  name: Registry_UpdateApiDeployment
+  description: UpdateApiDeployment can be used to modify a specified deployment.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessGuidance, annotations, apiSpecRevision, createTime, description, displayName, endpointUri, externalChannelUri, intendedAudience, labels, name, revisionCreateTime, revisionId, revisionUpdateTime."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The list of fields to be updated. If omitted, all fields are updated that are
+      set in the request message (fields set to default values are ignored). If a "*" is
+      specified, all fields are updated, including fields that are unspecified/default
+      in the request.
+  - name: allow_missing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, and the deployment is not found, a new deployment will be
+      created. In this situation, `update_mask` is ignored.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}
+    query:
+      allowMissing: "{{allow_missing}}"
+      updateMask: "{{update_mask}}"
+    body: "{{body}}"
+- key: registry_delete_api_deployment
+  name: Registry_DeleteApiDeployment
+  description: >-
+    DeleteApiDeployment removes a specified deployment, all revisions, and all
+    child resources (e.g. artifacts).
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, any child resources will also be deleted. (Otherwise, the
+      request will only work if there are no child resources.)
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}
+    query:
+      force: "{{force}}"
+- key: registry_delete_api_deployment_revision
+  name: Registry_DeleteApiDeploymentRevision
+  description: DeleteApiDeploymentRevision deletes a revision of a deployment.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}:deleteRevision
+- key: registry_list_api_deployment_revisions
+  name: Registry_ListApiDeploymentRevisions
+  description: >-
+    ListApiDeploymentRevisions lists all revisions of a deployment. Revisions are
+    returned in descending order of revision creation time.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}:listRevisions
+  records: /apiDeployments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_rollback_api_deployment
+  name: Registry_RollbackApiDeployment
+  description: >-
+    RollbackApiDeployment sets the current revision to a specified prior revision.
+    Note that this creates a new revision with a new revision ID.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  - name: name
+    type: text
+    description: Required. The deployment being rolled back.
+  - name: revision_id
+    type: text
+    description: "Required. The revision ID to roll back to. It must be a revision of the same deployment. Example: c7cfa2a8"
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}:rollback
+    body:
+      name: "{{name}}"
+      revisionId: "{{revision_id}}"
+- key: registry_tag_api_deployment_revision
+  name: Registry_TagApiDeploymentRevision
+  description: TagApiDeploymentRevision adds a tag to a specified revision of a deployment.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: deployment
+    type: text
+    description: The deployment id.
+  - name: name
+    type: text
+    description: Required. The name of the deployment to be tagged, including the revision ID.
+  - name: tag
+    type: text
+    description: >-
+      Required. The tag to apply. The tag should be at most 40 characters, and match
+      `[a-z][a-z0-9-]{3,39}`.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/deployments/{{deployment}}:tagRevision
+    body:
+      name: "{{name}}"
+      tag: "{{tag}}"
+- key: registry_list_api_versions
+  name: Registry_ListApiVersions
+  description: ListApiVersions returns matching versions.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      An expression that can be used to filter the list. Filters use the Common
+      Expression Language and can refer to all message fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions
+    query:
+      filter: "{{filter}}"
+  records: /apiVersions
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_create_api_version
+  name: Registry_CreateApiVersion
+  description: CreateApiVersion creates a specified version.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, createTime, description, displayName, labels, name, state, updateTime."
+  - name: api_version_id
+    type: text
+    optional: true
+    description: >-
+      Required. The ID to use for the version, which will become the final component
+      of the version's resource name. This value should be 4-63 characters, and valid
+      characters are /[a-z][0-9]-/. Following AIP-162, IDs must not have the form of a
+      UUID.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions
+    query:
+      apiVersionId: "{{api_version_id}}"
+    body: "{{body}}"
+- key: registry_get_api_version
+  name: Registry_GetApiVersion
+  description: GetApiVersion returns a specified version.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}
+- key: registry_update_api_version
+  name: Registry_UpdateApiVersion
+  description: UpdateApiVersion can be used to modify a specified version.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, createTime, description, displayName, labels, name, state, updateTime."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The list of fields to be updated. If omitted, all fields are updated that are
+      set in the request message (fields set to default values are ignored). If a "*" is
+      specified, all fields are updated, including fields that are unspecified/default
+      in the request.
+  - name: allow_missing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, and the version is not found, a new version will be created. In
+      this situation, `update_mask` is ignored.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}
+    query:
+      allowMissing: "{{allow_missing}}"
+      updateMask: "{{update_mask}}"
+    body: "{{body}}"
+- key: registry_delete_api_version
+  name: Registry_DeleteApiVersion
+  description: >-
+    DeleteApiVersion removes a specified version and all of the resources that it
+    owns.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, any child resources will also be deleted. (Otherwise, the
+      request will only work if there are no child resources.)
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}
+    query:
+      force: "{{force}}"
+- key: registry_list_api_specs
+  name: Registry_ListApiSpecs
+  description: ListApiSpecs returns matching specs.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      An expression that can be used to filter the list. Filters use the Common
+      Expression Language and can refer to all message fields except contents.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs
+    query:
+      filter: "{{filter}}"
+  records: /apiSpecs
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_create_api_spec
+  name: Registry_CreateApiSpec
+  description: CreateApiSpec creates a specified spec.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, contents, createTime, description, filename, hash, labels, mimeType, name, revisionCreateTime, revisionId, revisionUpdateTime, sizeBytes, sourceUri."
+  - name: api_spec_id
+    type: text
+    optional: true
+    description: >-
+      Required. The ID to use for the spec, which will become the final component of
+      the spec's resource name. This value should be 4-63 characters, and valid
+      characters are /[a-z][0-9]-/. Following AIP-162, IDs must not have the form of a UUID.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs
+    query:
+      apiSpecId: "{{api_spec_id}}"
+    body: "{{body}}"
+- key: registry_get_api_spec
+  name: Registry_GetApiSpec
+  description: GetApiSpec returns a specified spec.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}
+- key: registry_update_api_spec
+  name: Registry_UpdateApiSpec
+  description: UpdateApiSpec can be used to modify a specified spec.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, contents, createTime, description, filename, hash, labels, mimeType, name, revisionCreateTime, revisionId, revisionUpdateTime, sizeBytes, sourceUri."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The list of fields to be updated. If omitted, all fields are updated that are
+      set in the request message (fields set to default values are ignored). If a "*" is
+      specified, all fields are updated, including fields that are unspecified/default
+      in the request.
+  - name: allow_missing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, and the spec is not found, a new spec will be created. In this
+      situation, `update_mask` is ignored.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}
+    query:
+      allowMissing: "{{allow_missing}}"
+      updateMask: "{{update_mask}}"
+    body: "{{body}}"
+- key: registry_delete_api_spec
+  name: Registry_DeleteApiSpec
+  description: >-
+    DeleteApiSpec removes a specified spec, all revisions, and all child resources
+    (e.g. artifacts).
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, any child resources will also be deleted. (Otherwise, the
+      request will only work if there are no child resources.)
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}
+    query:
+      force: "{{force}}"
+- key: registry_delete_api_spec_revision
+  name: Registry_DeleteApiSpecRevision
+  description: DeleteApiSpecRevision deletes a revision of a spec.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}:deleteRevision
+- key: registry_get_api_spec_contents
+  name: Registry_GetApiSpecContents
+  description: >-
+    GetApiSpecContents returns the contents of a specified spec. If specs are
+    stored with GZip compression, the default behavior is to return the spec uncompressed
+    (the mime_type response field indicates the exact format returned).
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}:getContents
+- key: registry_list_api_spec_revisions
+  name: Registry_ListApiSpecRevisions
+  description: >-
+    ListApiSpecRevisions lists all revisions of a spec. Revisions are returned in
+    descending order of revision creation time.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}:listRevisions
+  records: /apiSpecs
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_rollback_api_spec
+  name: Registry_RollbackApiSpec
+  description: >-
+    RollbackApiSpec sets the current revision to a specified prior revision. Note
+    that this creates a new revision with a new revision ID.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  - name: name
+    type: text
+    description: Required. The spec being rolled back.
+  - name: revision_id
+    type: text
+    description: "Required. The revision ID to roll back to. It must be a revision of the same spec. Example: c7cfa2a8"
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}:rollback
+    body:
+      name: "{{name}}"
+      revisionId: "{{revision_id}}"
+- key: registry_tag_api_spec_revision
+  name: Registry_TagApiSpecRevision
+  description: TagApiSpecRevision adds a tag to a specified revision of a spec.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: api
+    type: text
+    description: The api id.
+  - name: version
+    type: text
+    description: The version id.
+  - name: spec
+    type: text
+    description: The spec id.
+  - name: name
+    type: text
+    description: Required. The name of the spec to be tagged, including the revision ID.
+  - name: tag
+    type: text
+    description: >-
+      Required. The tag to apply. The tag should be at most 40 characters, and match
+      `[a-z][a-z0-9-]{3,39}`.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/apis/{{api}}/versions/{{version}}/specs/{{spec}}:tagRevision
+    body:
+      name: "{{name}}"
+      tag: "{{tag}}"
+- key: registry_list_artifacts
+  name: Registry_ListArtifacts
+  description: ListArtifacts returns matching artifacts.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      An expression that can be used to filter the list. Filters use the Common
+      Expression Language and can refer to all message fields except contents.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{project}}/locations/{{location}}/artifacts
+    query:
+      filter: "{{filter}}"
+  records: /artifacts
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: registry_create_artifact
+  name: Registry_CreateArtifact
+  description: CreateArtifact creates a specified artifact.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: contents, createTime, hash, mimeType, name, sizeBytes, updateTime."
+  - name: artifact_id
+    type: text
+    optional: true
+    description: >-
+      Required. The ID to use for the artifact, which will become the final component
+      of the artifact's resource name. This value should be 4-63 characters, and valid
+      characters are /[a-z][0-9]-/. Following AIP-162, IDs must not have the form of a
+      UUID.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/projects/{{project}}/locations/{{location}}/artifacts
+    query:
+      artifactId: "{{artifact_id}}"
+    body: "{{body}}"
+- key: registry_get_artifact
+  name: Registry_GetArtifact
+  description: GetArtifact returns a specified artifact.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: artifact
+    type: text
+    description: The artifact id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{project}}/locations/{{location}}/artifacts/{{artifact}}
+- key: registry_replace_artifact
+  name: Registry_ReplaceArtifact
+  description: ReplaceArtifact can be used to replace a specified artifact.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: artifact
+    type: text
+    description: The artifact id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: contents, createTime, hash, mimeType, name, sizeBytes, updateTime."
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/projects/{{project}}/locations/{{location}}/artifacts/{{artifact}}
+    body: "{{body}}"
+- key: registry_delete_artifact
+  name: Registry_DeleteArtifact
+  description: DeleteArtifact removes a specified artifact.
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: artifact
+    type: text
+    description: The artifact id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/projects/{{project}}/locations/{{location}}/artifacts/{{artifact}}
+- key: registry_get_artifact_contents
+  name: Registry_GetArtifactContents
+  description: >-
+    GetArtifactContents returns the contents of a specified artifact. If artifacts
+    are stored with GZip compression, the default behavior is to return the artifact
+    uncompressed (the mime_type response field indicates the exact format returned).
+  params:
+  - name: project
+    type: text
+    description: The project id.
+  - name: location
+    type: text
+    description: The location id.
+  - name: artifact
+    type: text
+    description: The artifact id.
+  folder: Registry API/Registry
+  connector: apigee_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/projects/{{project}}/locations/{{location}}/artifacts/{{artifact}}:getContents

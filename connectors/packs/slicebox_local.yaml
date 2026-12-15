@@ -1,0 +1,2098 @@
+key: slicebox_local
+name: slicebox.local
+version: "0.1.0"
+connectors:
+- name: slicebox_local
+  kind: rest
+  host: slicebox.local
+  port: 80
+  tls: false
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: post_anonymization_anonymize
+  name: post_anonymization_anonymize
+  description: >-
+    anonymize the images corresponding to the supplied list of image IDs (each
+    paired with a list of DICOM tag translation). This route corresponds to repeated use
+    of the route /images/{id}/anonymize.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /anonymization/anonymize
+    body: "{{body}}"
+- key: get_anonymization_keys
+  name: get_anonymization_keys
+  description: >-
+    get a list of anonymization keys, each specifying how vital DICOM attributes
+    have been anonymized for a particular image
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of anonymization keys
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of anonymization keys
+  - name: orderby
+    type: text
+    optional: true
+    description: property to order results by
+  - name: orderascending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: order result ascendingly if true, descendingly otherwise
+  - name: filter
+    type: text
+    optional: true
+    description: filter the results by matching substrings of properties against this value
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /anonymization/keys
+    query:
+      count: "{{count}}"
+      filter: "{{filter}}"
+      orderascending: "{{orderascending}}"
+      orderby: "{{orderby}}"
+      startindex: "{{startindex}}"
+- key: get_anonymization_keys_export_csv
+  name: get_anonymization_keys_export_csv
+  description: export all anonymization keys as a csv file
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /anonymization/keys/export/csv
+- key: post_anonymization_keys_query
+  name: post_anonymization_keys_query
+  description: submit a query for anonymization keys
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, queryProperties, startIndex. Optional: order."
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /anonymization/keys/query
+    body: "{{body}}"
+- key: get_anonymization_keys_id
+  name: get_anonymization_keys_id
+  description: get the anonymization key with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of anonymization key
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /anonymization/keys/{{id}}
+- key: delete_anonymization_keys_id
+  name: delete_anonymization_keys_id
+  description: delete an anonymization key that is no longer of interest
+  params:
+  - name: id
+    type: integer
+    description: ID of anonymization key
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /anonymization/keys/{{id}}
+- key: get_anonymization_keys_id_keyvalues
+  name: get_anonymization_keys_id_keyvalues
+  description: >-
+    get pointers to the images corresponding to the anonymization key with the
+    supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of anonymization key
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /anonymization/keys/{{id}}/keyvalues
+- key: get_anonymization_options
+  name: get_anonymization_options
+  description: list all supported anonymization options defining an anonymization profile
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /anonymization/options
+- key: get_boxes
+  name: get_boxes
+  description: get a list of box connections
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of boxes
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of boxes
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /boxes
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_boxes_connect
+  name: post_boxes_connect
+  description: connect to another box using a received URL. Used to connect to a public box.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: baseUrl, defaultProfile, name."
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /boxes/connect
+    body: "{{body}}"
+- key: post_boxes_createconnection
+  name: post_boxes_createconnection
+  description: >-
+    create a new box connection where the supplied entity holds the remote box
+    name. Used by publicly available boxes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultProfile, name."
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /boxes/createconnection
+    body: "{{body}}"
+- key: get_boxes_incoming
+  name: get_boxes_incoming
+  description: get incoming transactions (finished, currently receiving, waiting or failed)
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of transactions
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of transactions
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /boxes/incoming
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: delete_boxes_incoming_id
+  name: delete_boxes_incoming_id
+  description: >-
+    delete an incoming transaction. If a currently active transaction is deleted, a
+    new transaction with the remainder of the images is created when receiving the
+    next incoming image.
+  params:
+  - name: id
+    type: integer
+    description: ID of incoming transaction
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /boxes/incoming/{{id}}
+- key: get_boxes_incoming_id_images
+  name: get_boxes_incoming_id_images
+  description: >-
+    get the received images corresponding to the incoming transaction with the
+    supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of incoming transaction
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /boxes/incoming/{{id}}/images
+- key: get_boxes_outgoing
+  name: get_boxes_outgoing
+  description: get outgoing transactions (finished, currently sending, waiting or failed)
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of transactions
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of transactions
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /boxes/outgoing
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: delete_boxes_outgoing_id
+  name: delete_boxes_outgoing_id
+  description: delete an outgoing transaction. This will stop ongoing transactions.
+  params:
+  - name: id
+    type: integer
+    description: ID of outgoing transaction
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /boxes/outgoing/{{id}}
+- key: get_boxes_outgoing_id_images
+  name: get_boxes_outgoing_id_images
+  description: >-
+    get the sent images corresponding to the outgoing transaction with the supplied
+    ID
+  params:
+  - name: id
+    type: integer
+    description: ID of outgoing transaction
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /boxes/outgoing/{{id}}/images
+- key: delete_boxes_id
+  name: delete_boxes_id
+  description: Delete the remote box with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of box to remove
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /boxes/{{id}}
+- key: post_boxes_id_send
+  name: post_boxes_id_send
+  description: >-
+    send images corresponding to the supplied image ids to the remote box with the
+    supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of box to send images to
+  - name: body
+    type: json
+    description: "JSON body. Optional: imageTagValuesSet, profile."
+  folder: Slicebox API/Boxes
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /boxes/{{id}}/send
+    body: "{{body}}"
+- key: get_destinations
+  name: get_destinations
+  description: >-
+    Returns a list of currently available destinations. Possible destinations are
+    box - sending data to a remote box, and scu - sending data a receiving SCP.
+  folder: Slicebox API/General
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /destinations
+- key: get_directorywatches
+  name: get_directorywatches
+  description: >-
+    get a list of watch directories. Each watch directory and its sub-directories
+    are watched for incoming DICOM files, which are read and imported into slicebox.
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of watched directories
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of watched directories
+  folder: Slicebox API/Directories
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /directorywatches
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_directorywatches
+  name: post_directorywatches
+  description: add a new directory to watch for incoming DICOM files
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, path."
+  folder: Slicebox API/Directories
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /directorywatches
+    body: "{{body}}"
+- key: delete_directorywatches_id
+  name: delete_directorywatches_id
+  description: stop watching and remove the directory corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of directory to stop watching
+  folder: Slicebox API/Directories
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /directorywatches/{{id}}
+- key: get_filtering_associations
+  name: get_filtering_associations
+  description: Get a list of source to filter associations.
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of source <-> filter associations
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of source <-> filter associations
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /filtering/associations
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_filtering_associations
+  name: post_filtering_associations
+  description: >-
+    Inserts or updates a source <-> filter associations. If the specified Source
+    already has an association this is updated, otherwise a new is inserted.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, sourceId, sourceType, tagFilterId."
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /filtering/associations
+    body: "{{body}}"
+- key: delete_filtering_associations_id
+  name: delete_filtering_associations_id
+  description: remove the source <-> filter association corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of source <-> filter association to remove
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /filtering/associations/{{id}}
+- key: get_filtering_filters
+  name: get_filtering_filters
+  description: List defined filters
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of filters
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of filters
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /filtering/filters
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_filtering_filters
+  name: post_filtering_filters
+  description: >-
+    Inserts or updates a filter. If a filter with same name as supplied filter
+    exists this filter is updated, otherwise a new filter is inserted.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, tagFilterType, tags."
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /filtering/filters
+    body: "{{body}}"
+- key: delete_filtering_filters_id
+  name: delete_filtering_filters_id
+  description: remove the filter corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of filter to remove
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /filtering/filters/{{id}}
+- key: get_filtering_filters_id_tagpaths
+  name: get_filtering_filters_id_tagpaths
+  description: List tagpaths for the selected filter
+  params:
+  - name: id
+    type: integer
+    description: id of filter
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /filtering/filters/{{id}}/tagpaths
+- key: post_filtering_filters_id_tagpaths
+  name: post_filtering_filters_id_tagpaths
+  description: add a tagpath to a filter
+  params:
+  - name: id
+    type: integer
+    description: id of filter to remove
+  - name: body
+    type: json
+    description: "JSON body. Optional: previous, tag."
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /filtering/filters/{{id}}/tagpaths
+    body: "{{body}}"
+- key: delete_filtering_filters_id_tagpaths_tagpathid
+  name: delete_filtering_filters_id_tagpaths_tagpathid
+  description: remove the tagpath corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of filter
+  - name: tagpathid
+    type: integer
+    description: id of TagPath to remove
+  folder: Slicebox API/Filtering
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /filtering/filters/{{id}}/tagpaths/{{tagpathid}}
+- key: delete_forwarding_rule_id
+  name: delete_forwarding_rule_id
+  description: remove the forwarding rule corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of forwarding rule to remove
+  folder: Slicebox API/Forwarding
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /forwarding/rule/{{id}}
+- key: get_forwarding_rules
+  name: get_forwarding_rules
+  description: >-
+    get a list of all forwarding rules. A forwarding rule specifies the automatic
+    forwarding of images from a source (SCP, BOX, etc.) to a destimation (BOX, SCU,
+    etc.)
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of rules
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of rules
+  folder: Slicebox API/Forwarding
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /forwarding/rules
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_forwarding_rules
+  name: post_forwarding_rules
+  description: add a new forwarding rule
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: destination, id, keepImages, source."
+  folder: Slicebox API/Forwarding
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forwarding/rules
+    body: "{{body}}"
+- key: post_images_delete
+  name: post_images_delete
+  description: >-
+    bulk delete a sequence of images according to the supplied image IDs. This is
+    the same as a sequence of DELETE requests to /images/{id}
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/delete
+    body: "{{body}}"
+- key: post_images_export
+  name: post_images_export
+  description: >-
+    create an export set, a group of image IDs of images to export. The export set
+    will contain the selected images. The export set is available for download 12
+    hours before it is automatically deleted.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/export
+    body: "{{body}}"
+- key: post_images_jpeg
+  name: post_images_jpeg
+  description: >-
+    add a JPEG image to slicebox. The image data will be wrapped in a DICOM file
+    and added as a new series belonging to the study with the supplied ID
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: studyid
+    type: integer
+    description: ID of study to add new series to
+  - name: description
+    type: text
+    optional: true
+    description: DICOM series description of the resulting secondary capture series
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/jpeg
+    query:
+      description: "{{description}}"
+      studyid: "{{studyid}}"
+    body: "{{body}}"
+- key: delete_images_id
+  name: delete_images_id
+  description: Delete the image with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of image
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/{{id}}
+- key: put_images_id_anonymize
+  name: put_images_id_anonymize
+  description: delete the selected image and replace it with an anonymized version
+  params:
+  - name: id
+    type: integer
+    description: ID of image to anonymize
+  - name: body
+    type: json
+    description: "JSON body. Optional: profile, tagValues."
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /images/{{id}}/anonymize
+    body: "{{body}}"
+- key: post_images_id_anonymized
+  name: post_images_id_anonymized
+  description: get an anonymized version of the image with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of image for which to get anonymized dataset
+  - name: body
+    type: json
+    description: "JSON body. Optional: profile, tagValues."
+  folder: Slicebox API/Anonymization
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/{{id}}/anonymized
+    body: "{{body}}"
+- key: get_images_id_attributes
+  name: get_images_id_attributes
+  description: list all DICOM attributes of the dataset corresponding to the supplied image ID
+  params:
+  - name: id
+    type: integer
+    description: ID of image
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}/attributes
+- key: get_images_id_imageinformation
+  name: get_images_id_imageinformation
+  description: get basic information about the pixel data of an image
+  params:
+  - name: id
+    type: integer
+    description: ID of image
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}/imageinformation
+- key: put_images_id_modify
+  name: put_images_id_modify
+  description: >-
+    modify and/or insert image attributes according to the input tagpath-value
+    mappings
+  params:
+  - name: id
+    type: integer
+    description: ID of image to modify
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Slicebox API/Images
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /images/{{id}}/modify
+    body: "{{body}}"
+- key: get_import_sessions
+  name: get_import_sessions
+  description: Returns a list of available import sessions.
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of import sessions
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of import sessions
+  folder: Slicebox API/Import
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /import/sessions
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_import_sessions
+  name: post_import_sessions
+  description: create a new import sessions
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, filesAdded, filesImported, filesRejected, id, lastUpdated, name, user, userId."
+  folder: Slicebox API/Import
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /import/sessions
+    body: "{{body}}"
+- key: get_import_sessions_id
+  name: get_import_sessions_id
+  description: Returns the import sessions with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of session
+  folder: Slicebox API/Import
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /import/sessions/{{id}}
+- key: delete_import_sessions_id
+  name: delete_import_sessions_id
+  description: deletes the import session with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of import session to delete
+  folder: Slicebox API/Import
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /import/sessions/{{id}}
+- key: get_import_sessions_id_images
+  name: get_import_sessions_id_images
+  description: get the imported images corresponding to the import session with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of import session
+  folder: Slicebox API/Import
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /import/sessions/{{id}}/images
+- key: get_log
+  name: get_log
+  description: get a list of slicebox log messages
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of log messages
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of log messages
+  - name: subject
+    type: text
+    optional: true
+    description: log subject to filter results by
+  - name: type
+    type: text
+    optional: true
+    description: log type (DEFAULT, INFO, WARN, ERROR) to filter results by
+  folder: Slicebox API/Logs
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /log
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+      subject: "{{subject}}"
+      type: "{{type}}"
+- key: delete_log
+  name: delete_log
+  description: delete all log messages
+  folder: Slicebox API/Logs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /log
+- key: delete_log_id
+  name: delete_log_id
+  description: Delete the log entry with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of log entry
+  folder: Slicebox API/Logs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /log/{{id}}
+- key: get_metadata_flatseries
+  name: get_metadata_flatseries
+  description: Returns a list of flattened metadata on the patient, study and series levels
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of flat series
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of flat series
+  - name: orderby
+    type: text
+    optional: true
+    description: flat series property to order results by
+  - name: orderascending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: order result ascendingly if true, descendingly otherwise
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching substrings of flat series properties against
+      this value
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series sources. Examples of
+      sources are user, box, directory or scp. The list of sources to filter results by must
+      have the form TYPE1:ID1,TYPE2:ID2,...,TYPEN:IDN. For instance, the argument
+      sources=box:1,user:5 shows results either sent from (slice)box…
+  - name: seriestypes
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series types. The supplied list
+      of series types must be a comma separated list of series type ids. For instance,
+      the argument seriestypes=3,7,22 shows series assigned to either of the series
+      types with ids 3, 7 and 22.
+  - name: seriestags
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series tags. The supplied list of
+      series tags must be a comma separated list of series tag ids. For instance, the
+      argument seriestags=6,2,11 shows series with either of the series tags with ids
+      6, 2 and 11.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/flatseries
+    query:
+      count: "{{count}}"
+      filter: "{{filter}}"
+      orderascending: "{{orderascending}}"
+      orderby: "{{orderby}}"
+      seriestags: "{{seriestags}}"
+      seriestypes: "{{seriestypes}}"
+      sources: "{{sources}}"
+      startindex: "{{startindex}}"
+- key: post_metadata_flatseries_query
+  name: post_metadata_flatseries_query
+  description: submit a query for flat series
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, queryProperties, startIndex. Optional: filters, order."
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/flatseries/query
+    body: "{{body}}"
+- key: get_metadata_flatseries_id
+  name: get_metadata_flatseries_id
+  description: Return the flat series with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of flat series
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/flatseries/{{id}}
+- key: get_metadata_images
+  name: get_metadata_images
+  description: Returns a list of metadata on the image level of the DICOM hierarchy
+  params:
+  - name: seriesid
+    type: integer
+    description: reference to series to list images for
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of images
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of images
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/images
+    query:
+      count: "{{count}}"
+      seriesid: "{{seriesid}}"
+      startindex: "{{startindex}}"
+- key: post_metadata_images_query
+  name: post_metadata_images_query
+  description: submit a query for images
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, queryProperties, startIndex. Optional: filters, order."
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/images/query
+    body: "{{body}}"
+- key: get_metadata_images_id
+  name: get_metadata_images_id
+  description: Return the image with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of image
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/images/{{id}}
+- key: get_metadata_patients
+  name: get_metadata_patients
+  description: Returns a list of metadata on the patient level of the DICOM hierarchy
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of patients
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of patients
+  - name: orderby
+    type: text
+    optional: true
+    description: patient property to order results by
+  - name: orderascending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: order result ascendingly if true, descendingly otherwise
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching substrings of patient properties against this
+      value
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more underlying series sources.
+      Examples of sources are user, box, directory or scp. The list of sources to filter
+      results by must have the form TYPE1:ID1,TYPE2:ID2,...,TYPEN:IDN. For instance, the
+      argument sources=box:1,user:5 shows results either sent from…
+  - name: seriestypes
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more underlying series types. The
+      supplied list of series types must be a comma separated list of series type ids. For
+      instance, the argument seriestypes=3,7,22 shows results including series assigned
+      to either of the series types with ids 3, 7 and 22.
+  - name: seriestags
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more underlying series tags. The
+      supplied list of series tags must be a comma separated list of series tag ids. For
+      instance, the argument seriestags=6,2,11 shows results including series with either
+      of the series tags with ids 6, 2 and 11.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/patients
+    query:
+      count: "{{count}}"
+      filter: "{{filter}}"
+      orderascending: "{{orderascending}}"
+      orderby: "{{orderby}}"
+      seriestags: "{{seriestags}}"
+      seriestypes: "{{seriestypes}}"
+      sources: "{{sources}}"
+      startindex: "{{startindex}}"
+- key: post_metadata_patients_query
+  name: post_metadata_patients_query
+  description: submit a query for patients
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, queryProperties, startIndex. Optional: filters, order."
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/patients/query
+    body: "{{body}}"
+- key: get_metadata_patients_id
+  name: get_metadata_patients_id
+  description: Return the patient with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of patient
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/patients/{{id}}
+- key: get_metadata_patients_id_images
+  name: get_metadata_patients_id_images
+  description: Returns all images for the patient with the supplied patient ID
+  params:
+  - name: id
+    type: integer
+    description: ID of patient
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series sources. Examples of
+      sources are user, box, directory or scp. The list of sources to filter results by must
+      have the form TYPE1:ID1,TYPE2:ID2,...,TYPEN:IDN. For instance, the argument
+      sources=box:1,user:5 shows results either sent from (slice)box…
+  - name: seriestypes
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series types. The supplied list
+      of series types must be a comma separated list of series type ids. For instance,
+      the argument seriestypes=3,7,22 shows series assigned to either of the series
+      types with ids 3, 7 and 22.
+  - name: seriestags
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series tags. The supplied list of
+      series tags must be a comma separated list of series tag ids. For instance, the
+      argument seriestags=6,2,11 shows series with either of the series tags with ids
+      6, 2 and 11.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/patients/{{id}}/images
+    query:
+      seriestags: "{{seriestags}}"
+      seriestypes: "{{seriestypes}}"
+      sources: "{{sources}}"
+- key: get_metadata_series
+  name: get_metadata_series
+  description: Returns a list of metadata on the series level of the DICOM hierarchy
+  params:
+  - name: studyid
+    type: integer
+    description: reference to study to list series for
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of series
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of series
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series sources. Examples of
+      sources are user, box, directory or scp. The list of sources to filter results by must
+      have the form TYPE1:ID1,TYPE2:ID2,...,TYPEN:IDN. For instance, the argument
+      sources=box:1,user:5 shows results either sent from (slice)box…
+  - name: seriestypes
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series types. The supplied list
+      of series types must be a comma separated list of series type ids. For instance,
+      the argument seriestypes=3,7,22 shows series assigned to either of the series
+      types with ids 3, 7 and 22.
+  - name: seriestags
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series tags. The supplied list of
+      series tags must be a comma separated list of series tag ids. For instance, the
+      argument seriestags=6,2,11 shows series with either of the series tags with ids
+      6, 2 and 11.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/series
+    query:
+      count: "{{count}}"
+      seriestags: "{{seriestags}}"
+      seriestypes: "{{seriestypes}}"
+      sources: "{{sources}}"
+      startindex: "{{startindex}}"
+      studyid: "{{studyid}}"
+- key: post_metadata_series_query
+  name: post_metadata_series_query
+  description: submit a query for series
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, queryProperties, startIndex. Optional: filters, order."
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/series/query
+    body: "{{body}}"
+- key: get_metadata_series_id
+  name: get_metadata_series_id
+  description: Return the series with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of series
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/series/{{id}}
+- key: get_metadata_series_id_seriestags
+  name: get_metadata_series_id_seriestags
+  description: get the list of series tags for the series with the supplied ID.
+  params:
+  - name: id
+    type: integer
+    description: ID of series
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/series/{{id}}/seriestags
+- key: post_metadata_series_id_seriestags
+  name: post_metadata_series_id_seriestags
+  description: add a series tag to the series with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of series
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name."
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/series/{{id}}/seriestags
+    body: "{{body}}"
+- key: get_metadata_series_id_seriestypes
+  name: get_metadata_series_id_seriestypes
+  description: get the list of series types for the series with the supplied ID.
+  params:
+  - name: id
+    type: integer
+    description: ID of series
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/series/{{id}}/seriestypes
+- key: delete_metadata_series_id_seriestypes
+  name: delete_metadata_series_id_seriestypes
+  description: Delete all series types for the series with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of series
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/series/{{id}}/seriestypes
+- key: get_metadata_series_id_source
+  name: get_metadata_series_id_source
+  description: Return the source of the series with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of series
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/series/{{id}}/source
+- key: delete_metadata_series_series_id_seriestags_series_tag_id
+  name: delete_metadata_series_series_id_seriestags_series_tag_id
+  description: >-
+    Delete the series tag with the supplied series tag ID from the series with the
+    supplied series ID
+  params:
+  - name: series_id
+    type: integer
+    description: ID of series
+  - name: series_tag_id
+    type: integer
+    description: ID of series tag to remove
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/series/{{series_id}}/seriestags/{{series_tag_id}}
+- key: put_metadata_series_series_id_seriestypes_series_type_id
+  name: put_metadata_series_series_id_seriestypes_series_type_id
+  description: >-
+    Add the series type with the supplied series type ID to the series with the
+    supplied series ID
+  params:
+  - name: series_id
+    type: integer
+    description: ID of series
+  - name: series_type_id
+    type: integer
+    description: ID of series type to add
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /metadata/series/{{series_id}}/seriestypes/{{series_type_id}}
+- key: delete_metadata_series_series_id_seriestypes_series_type_id
+  name: delete_metadata_series_series_id_seriestypes_series_type_id
+  description: >-
+    Delete the series type with the supplied series type ID from the series with
+    the supplied series ID
+  params:
+  - name: series_id
+    type: integer
+    description: ID of series
+  - name: series_type_id
+    type: integer
+    description: ID of series type to remove
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/series/{{series_id}}/seriestypes/{{series_type_id}}
+- key: get_metadata_seriestags
+  name: get_metadata_seriestags
+  description: Returns a list of series tags currently currently in use.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/seriestags
+- key: get_metadata_studies
+  name: get_metadata_studies
+  description: Returns a list of metadata on the study level of the DICOM hierarchy
+  params:
+  - name: patientid
+    type: integer
+    description: reference to patient to list studies for
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of studies
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of studies
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more underlying series sources.
+      Examples of sources are user, box, directory or scp. The list of sources to filter
+      results by must have the form TYPE1:ID1,TYPE2:ID2,...,TYPEN:IDN. For instance, the
+      argument sources=box:1,user:5 shows results either sent from…
+  - name: seriestypes
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more underlying series types. The
+      supplied list of series types must be a comma separated list of series type ids. For
+      instance, the argument seriestypes=3,7,22 shows results including series assigned
+      to either of the series types with ids 3, 7 and 22.
+  - name: seriestags
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more underlying series tags. The
+      supplied list of series tags must be a comma separated list of series tag ids. For
+      instance, the argument seriestags=6,2,11 shows results including series with either
+      of the series tags with ids 6, 2 and 11.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/studies
+    query:
+      count: "{{count}}"
+      patientid: "{{patientid}}"
+      seriestags: "{{seriestags}}"
+      seriestypes: "{{seriestypes}}"
+      sources: "{{sources}}"
+      startindex: "{{startindex}}"
+- key: post_metadata_studies_query
+  name: post_metadata_studies_query
+  description: submit a query for studies
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, queryProperties, startIndex. Optional: filters, order."
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/studies/query
+    body: "{{body}}"
+- key: get_metadata_studies_id
+  name: get_metadata_studies_id
+  description: Return the study with the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: ID of study
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/studies/{{id}}
+- key: get_metadata_studies_id_images
+  name: get_metadata_studies_id_images
+  description: Returns all images for the study with the supplied study ID
+  params:
+  - name: id
+    type: integer
+    description: ID of study
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series sources. Examples of
+      sources are user, box, directory or scp. The list of sources to filter results by must
+      have the form TYPE1:ID1,TYPE2:ID2,...,TYPEN:IDN. For instance, the argument
+      sources=box:1,user:5 shows results either sent from (slice)box…
+  - name: seriestypes
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series types. The supplied list
+      of series types must be a comma separated list of series type ids. For instance,
+      the argument seriestypes=3,7,22 shows series assigned to either of the series
+      types with ids 3, 7 and 22.
+  - name: seriestags
+    type: text
+    optional: true
+    description: >-
+      filter the results by matching on one or more series tags. The supplied list of
+      series tags must be a comma separated list of series tag ids. For instance, the
+      argument seriestags=6,2,11 shows series with either of the series tags with ids
+      6, 2 and 11.
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /metadata/studies/{{id}}/images
+    query:
+      seriestags: "{{seriestags}}"
+      seriestypes: "{{seriestypes}}"
+      sources: "{{sources}}"
+- key: get_scps
+  name: get_scps
+  description: >-
+    get a list of DICOM SCPs. Each SCP is a server for receiving DICOM images from
+    e.g. a PACS system.
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of SCPs
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of SCPs
+  folder: Slicebox API/SCPs
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /scps
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_scps
+  name: post_scps
+  description: add a new SCP for receiving DICOM images
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: aeTitle, id, name, port."
+  folder: Slicebox API/SCPs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scps
+    body: "{{body}}"
+- key: delete_scps_id
+  name: delete_scps_id
+  description: shut down and remove the SCP corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of SCP to remove
+  folder: Slicebox API/SCPs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scps/{{id}}
+- key: get_scus
+  name: get_scus
+  description: >-
+    get a list of DICOM SCUs. Each SCU is a client for sending DICOM images to an
+    SCP, e.g. a PACS system.
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of SCUs
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of SCUs
+  folder: Slicebox API/SCUs
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /scus
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_scus
+  name: post_scus
+  description: add a new SCU for sending DICOM images
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: aeTitle, host, id, name, port."
+  folder: Slicebox API/SCUs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scus
+    body: "{{body}}"
+- key: delete_scus_id
+  name: delete_scus_id
+  description: remove the SCU corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of SCU to remove
+  folder: Slicebox API/SCUs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scus/{{id}}
+- key: post_scus_id_send
+  name: post_scus_id_send
+  description: >-
+    send the images with the supplied image IDs to a DICOM SCP using the the SCU
+    with the supplied scu ID
+  params:
+  - name: id
+    type: integer
+    description: id of SCU to use for sending
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Slicebox API/SCUs
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scus/{{id}}/send
+    body: "{{body}}"
+- key: get_seriestypes
+  name: get_seriestypes
+  description: >-
+    get a list of all added series types. By filtering search results for certain
+    series types, it is easier for applications to ensure that they read images of
+    applicable types.
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of series types
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of series types
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /seriestypes
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_seriestypes
+  name: post_seriestypes
+  description: add a new series type
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name."
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seriestypes
+    body: "{{body}}"
+- key: get_seriestypes_rules
+  name: get_seriestypes_rules
+  description: >-
+    get a list of rules for assigning series types to series. A rule connects to a
+    series of attributes with values and a resulting series type. If a series has the
+    required values of the listed attributes, it is assigned to the series type of
+    the rule.
+  params:
+  - name: seriestypeid
+    type: integer
+    description: ID of series type to list rules for
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /seriestypes/rules
+    query:
+      seriestypeid: "{{seriestypeid}}"
+- key: post_seriestypes_rules
+  name: post_seriestypes_rules
+  description: add a new series type rule
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, seriesTypeId."
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seriestypes/rules
+    body: "{{body}}"
+- key: get_seriestypes_rules_updatestatus
+  name: get_seriestypes_rules_updatestatus
+  description: >-
+    get the status of the internal process of updating series types for series
+    following a change of series types, rules or attributes.
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /seriestypes/rules/updatestatus
+- key: delete_seriestypes_rules_id
+  name: delete_seriestypes_rules_id
+  description: remove the series type rule corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of series type rule to remove
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /seriestypes/rules/{{id}}
+- key: get_seriestypes_rules_id_attributes
+  name: get_seriestypes_rules_id_attributes
+  description: get the list of attributes for the series type rule with the supplied ID.
+  params:
+  - name: id
+    type: integer
+    description: index of series type rule to list rule attributes for
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /seriestypes/rules/{{id}}/attributes
+- key: post_seriestypes_rules_id_attributes
+  name: post_seriestypes_rules_id_attributes
+  description: add a new series type rule attribute
+  params:
+  - name: id
+    type: integer
+    description: ID of rule
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: element, group, id, seriesTypeRuleId, value. Optional: path."
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seriestypes/rules/{{id}}/attributes
+    body: "{{body}}"
+- key: delete_seriestypes_rules_rule_id_attributes_attribute_id
+  name: delete_seriestypes_rules_rule_id_attributes_attribute_id
+  description: >-
+    remove the series type rule attribute corresponding to the supplied series type
+    and attribute IDs
+  params:
+  - name: rule_id
+    type: integer
+    description: id of series type rule for which to remove an attribute
+  - name: attribute_id
+    type: integer
+    description: id of attribute to remove
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /seriestypes/rules/{{rule_id}}/attributes/{{attribute_id}}
+- key: post_seriestypes_series_query
+  name: post_seriestypes_series_query
+  description: submit a query for seriestypes for a list of series
+  params:
+  - name: ids
+    type: json
+  folder: Slicebox API/Meta Data
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seriestypes/series/query
+    body:
+      ids: "{{ids}}"
+- key: put_seriestypes_id
+  name: put_seriestypes_id
+  description: >-
+    request an asynchronous update of all series, labelling appropriate series with
+    the series type corresponding to the supplied ID.
+  params:
+  - name: id
+    type: integer
+    description: id of series type to update series labels for
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seriestypes/{{id}}
+- key: delete_seriestypes_id
+  name: delete_seriestypes_id
+  description: remove the series type corresponding to the supplied ID
+  params:
+  - name: id
+    type: integer
+    description: id of series type to remove
+  folder: Slicebox API/Series Types
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /seriestypes/{{id}}
+- key: get_sources
+  name: get_sources
+  description: >-
+    Returns a list of currently available data sources. Possible source types are
+    user - data imported by an API call by a user, box - data received from a remote
+    box, directory - data imported via a watched directory, import - data imported
+    into slicebox using import sessions, or scp - data received from a PACS.
+  folder: Slicebox API/General
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /sources
+- key: get_system_health
+  name: get_system_health
+  description: No-op route for checking whether the service is alive or not
+  folder: Slicebox API/General
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /system/health
+- key: post_system_stop
+  name: post_system_stop
+  description: stop and shut down slicebox
+  folder: Slicebox API/General
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/stop
+- key: post_transactions_token_image
+  name: post_transactions_token_image
+  description: >-
+    add an image (dataset) as part of a transaction. This method is used when
+    sending images using the push method to a public slicebox.
+  params:
+  - name: token
+    type: text
+    description: authentication token identifying the current box-to-box connection
+  - name: body
+    type: json
+    description: JSON body.
+  - name: transactionid
+    type: integer
+    description: the ID of the client's outgoing transaction
+  - name: sequencenumber
+    type: integer
+    description: the index of this image in the transaction
+  - name: totalimagecount
+    type: integer
+    description: the total number of images in this transaction
+  folder: Slicebox API/Transactions
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{token}}/image
+    query:
+      sequencenumber: "{{sequencenumber}}"
+      totalimagecount: "{{totalimagecount}}"
+      transactionid: "{{transactionid}}"
+    body: "{{body}}"
+- key: post_transactions_token_outgoing_done
+  name: post_transactions_token_outgoing_done
+  description: >-
+    signal that the supplied outgoing transaction and image was successfully
+    received and can be marked as sent. This method is used when sending images using the
+    poll method from a public slicebox.
+  params:
+  - name: token
+    type: text
+    description: authentication token identifying the current box-to-box connection
+  - name: body
+    type: json
+    description: "JSON body. Optional: image, transaction."
+  folder: Slicebox API/Transactions
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{token}}/outgoing/done
+    body: "{{body}}"
+- key: post_transactions_token_outgoing_failed
+  name: post_transactions_token_outgoing_failed
+  description: >-
+    signal that the image corresponding to the supplied outgoing transaction and
+    image could not be read or stored properly on the receiving side, and that the
+    transaction should be marked as failed.
+  params:
+  - name: token
+    type: text
+    description: authentication token identifying the current box-to-box connection
+  - name: body
+    type: json
+    description: "JSON body. Optional: message, transactionImage."
+  folder: Slicebox API/Transactions
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{token}}/outgoing/failed
+    body: "{{body}}"
+- key: get_transactions_token_outgoing_poll
+  name: get_transactions_token_outgoing_poll
+  description: >-
+    get next outgoing transaction and image (information on the next image that the
+    connected box wishes to send to you), if any. This method is used when sending
+    images using the poll method from a public slicebox.
+  params:
+  - name: token
+    type: text
+    description: authentication token identifying the current box-to-box connection
+  folder: Slicebox API/Transactions
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{token}}/outgoing/poll
+- key: get_transactions_token_status
+  name: get_transactions_token_status
+  description: >-
+    get the status of the remote incoming transaction with the supplied transaction
+    ID
+  params:
+  - name: token
+    type: text
+    description: authentication token identifying the current box-to-box connection
+  - name: transactionid
+    type: integer
+    description: the ID of the client's outgoing transaction
+  folder: Slicebox API/Transactions
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{token}}/status
+    query:
+      transactionid: "{{transactionid}}"
+- key: put_transactions_token_status
+  name: put_transactions_token_status
+  description: update the status of the transaction with the supplied ID
+  params:
+  - name: token
+    type: text
+    description: authentication token identifying the current box-to-box connection
+  - name: body
+    type: json
+    description: JSON body.
+  - name: transactionid
+    type: integer
+    description: the ID of the client's outgoing transaction
+  folder: Slicebox API/Transactions
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transactions/{{token}}/status
+    query:
+      transactionid: "{{transactionid}}"
+    body: "{{body}}"
+- key: get_users
+  name: get_users
+  description: Returns all users of slicebox
+  params:
+  - name: startindex
+    type: integer
+    optional: true
+    description: start index of returned slice of users
+  - name: count
+    type: integer
+    optional: true
+    description: size of returned slice of users
+  folder: Slicebox API/Users
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      count: "{{count}}"
+      startindex: "{{startindex}}"
+- key: post_users
+  name: post_users
+  description: Creates a new user. Dupicates are accepted but not added.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password, role, user."
+  folder: Slicebox API/Users
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_users_current
+  name: get_users_current
+  description: >-
+    obtain information on the currently logged in user as specified by the supplied
+    session cookie, IP address and user agent.
+  folder: Slicebox API/Users
+  connector: slicebox_local
+  kind: http
+  request:
+    method: get
+    path: /users/current
+- key: post_users_login
+  name: post_users_login
+  description: >-
+    Obtain a session cookie that can be used to authenticate future API calls from
+    the present IP address and with the present user agent.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: pass, user."
+  folder: Slicebox API/Users
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/login
+    body: "{{body}}"
+- key: post_users_logout
+  name: post_users_logout
+  description: >-
+    Logout the current user by responding with a delete cookie header removing the
+    session cookie for this user.
+  folder: Slicebox API/Users
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/logout
+- key: delete_users_id
+  name: delete_users_id
+  description: deletes a single user based on the ID supplied
+  params:
+  - name: id
+    type: integer
+    description: ID of user to delete
+  folder: Slicebox API/Users
+  connector: slicebox_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}

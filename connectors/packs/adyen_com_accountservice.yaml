@@ -1,0 +1,424 @@
+key: adyen_com_accountservice
+name: adyen.com:AccountService
+version: "0.1.0"
+connectors:
+- name: adyen_com_accountservice
+  kind: rest
+  host: cal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /cal/services/Account/v6
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_check_account_holder
+  name: Trigger verification
+  description: >-
+    Triggers the verification of an account holder even if the checks are not yet
+    required for the volume that they are currently processing.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder to verify.
+  - name: account_state_type
+    type: choice
+    values:
+    - LimitedPayout
+    - LimitedProcessing
+    - LimitlessPayout
+    - LimitlessProcessing
+    - Payout
+    - Processing
+    description: "The state required for the account holder. > Permitted values: `Processing`, `Payout`."
+  - name: tier
+    type: integer
+    description: The tier required for the account holder.
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checkAccountHolder
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      accountStateType: "{{account_state_type}}"
+      tier: "{{tier}}"
+- key: post_close_account
+  name: Close an account
+  description: >-
+    Closes an account. If an account is closed, you cannot process transactions,
+    pay out its funds, or reopen it. If payments are made to a closed account, the
+    payments are sent to your liable account.
+  params:
+  - name: account_code
+    type: text
+    description: The code of account to be closed.
+  folder: Account API/Accounts
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /closeAccount
+    body:
+      accountCode: "{{account_code}}"
+- key: post_close_account_holder
+  name: Close an account holder
+  description: >-
+    Changes the [status of an account
+    holder](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#account-holder-statuses) to
+    **Closed**. This state is final. If an account holder is closed, you can't process
+    transactions, pay out funds, or reopen it. If payments are made to an account of
+    an account holder with a **Closed**
+    [`status`](https://docs.adyen.com/api-explorer/#/Account/latest/post/getAccountHolder__resParam_verification-accountHolder-checks-status), the…
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the Account Holder to be closed.
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /closeAccountHolder
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+- key: post_close_stores
+  name: Close stores
+  description: Closes stores associated with an account holder.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder.
+  - name: stores
+    type: json
+    description: List of stores to be closed.
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /closeStores
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      stores: "{{stores}}"
+- key: post_create_account
+  name: Create an account
+  description: >-
+    Creates an account under an account holder. An account holder can have
+    [multiple
+    accounts](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#create-additional-accounts).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode. Optional: bankAccountUUID, description, metadata, payoutMethodCode, payoutSchedule, payoutScheduleReason, payoutSpeed."
+  folder: Account API/Accounts
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createAccount
+    body: "{{body}}"
+- key: post_create_account_holder
+  name: Create an account holder
+  description: >-
+    Creates an account holder that [represents the sub-merchant's
+    entity](https://docs.adyen.com/marketplaces-and-platforms/classic/account-structure#your-platform)
+    in your platform. The details that you need to provide in the request depend on
+    the sub-merchant's legal entity type. For more information, refer to [Account
+    holder and
+    accounts](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#legal-entity-types).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode, accountHolderDetails, legalEntity. Optional: createDefaultAccount, description, primaryCurrency, processingTier, verificationProfile."
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createAccountHolder
+    body: "{{body}}"
+- key: post_delete_bank_accounts
+  name: Delete bank accounts
+  description: Deletes bank accounts associated with an account holder.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the Account Holder from which to delete the Bank Account(s).
+  - name: bank_account_uuids
+    type: json
+    description: The code(s) of the Bank Accounts to be deleted.
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteBankAccounts
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      bankAccountUUIDs: "{{bank_account_uuids}}"
+- key: post_delete_legal_arrangements
+  name: Delete legal arrangements
+  description: >-
+    Deletes legal arrangements and/or legal arrangement entities associated with an
+    account holder.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder.
+  - name: legal_arrangements
+    type: json
+    description: List of legal arrangements.
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteLegalArrangements
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      legalArrangements: "{{legal_arrangements}}"
+- key: post_delete_payout_methods
+  name: Delete payout methods
+  description: Deletes payout methods associated with an account holder.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder, from which to delete the payout methods.
+  - name: payout_method_codes
+    type: json
+    description: The codes of the payout methods to be deleted.
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletePayoutMethods
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      payoutMethodCodes: "{{payout_method_codes}}"
+- key: post_delete_shareholders
+  name: Delete shareholders
+  description: Deletes shareholders associated with an account holder.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the Account Holder from which to delete the Shareholders.
+  - name: shareholder_codes
+    type: json
+    description: The code(s) of the Shareholders to be deleted.
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteShareholders
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      shareholderCodes: "{{shareholder_codes}}"
+- key: post_delete_signatories
+  name: Delete signatories
+  description: Deletes signatories associated with an account holder.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder from which to delete the signatories.
+  - name: signatory_codes
+    type: json
+    description: Array of codes of the signatories to be deleted.
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteSignatories
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      signatoryCodes: "{{signatory_codes}}"
+- key: post_get_account_holder
+  name: Get an account holder
+  description: Returns the details of an account holder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountCode, accountHolderCode, showDetails."
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getAccountHolder
+    body: "{{body}}"
+- key: post_get_tax_form
+  name: Get a tax form
+  description: >-
+    Generates a tax form for account holders operating in the US. For more
+    information, refer to [Providing tax
+    forms](https://docs.adyen.com/marketplaces-and-platforms/classic/tax-forms).
+  params:
+  - name: account_holder_code
+    type: text
+    description: The account holder code you provided when you created the account holder.
+  - name: form_type
+    type: text
+    description: Type of the requested tax form. For example, 1099-K.
+  - name: year
+    type: integer
+    description: Applicable tax year in the YYYY format.
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getTaxForm
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+      formType: "{{form_type}}"
+      year: "{{year}}"
+- key: post_get_uploaded_documents
+  name: Get documents
+  description: >-
+    Returns documents that were previously uploaded for an account holder. Adyen
+    uses the documents during the [verification
+    process](https://docs.adyen.com/marketplaces-and-platforms/classic/verification-process).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode. Optional: bankAccountUUID, shareholderCode."
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getUploadedDocuments
+    body: "{{body}}"
+- key: post_suspend_account_holder
+  name: Suspend an account holder
+  description: >-
+    Changes the [status of an account
+    holder](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#account-holder-statuses) to
+    **Suspended**.
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder to be suspended.
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suspendAccountHolder
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+- key: post_un_suspend_account_holder
+  name: Unsuspend an account holder
+  description: >-
+    Changes the [status of an account
+    holder](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#account-holder-statuses) from
+    **Suspended** to **Inactive**. Account holders can have a **Suspended**
+    [`status`](https://docs.adyen.com/api-explorer/#/Account/latest/post/getAccountHolder__resParam_verification-accountHolder-checks-status) if you suspend them through the [`/suspendAccountHolder`](https://docs.adyen.com/api-explorer/#/Account/v5/post/suspendAccountHold…
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the account holder to be reinstated.
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unSuspendAccountHolder
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+- key: post_update_account
+  name: Update an account
+  description: Updates the description or payout schedule of an account.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountCode. Optional: bankAccountUUID, description, metadata, payoutMethodCode, payoutSchedule, payoutSpeed."
+  folder: Account API/Accounts
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateAccount
+    body: "{{body}}"
+- key: post_update_account_holder
+  name: Update an account holder
+  description: >-
+    Updates the `accountHolderDetails` and `processingTier` of an account holder,
+    and adds bank accounts and shareholders.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode. Optional: accountHolderDetails, description, legalEntity, primaryCurrency, processingTier, verificationProfile."
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateAccountHolder
+    body: "{{body}}"
+- key: post_update_account_holder_state
+  name: Update payout or processing state
+  description: Disables or enables the processing or payout state of an account holder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode, disable, stateType. Optional: reason."
+  folder: Account API/Account holders
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateAccountHolderState
+    body: "{{body}}"
+- key: post_upload_document
+  name: Upload a document
+  description: >-
+    Uploads a document for an account holder. Adyen uses the documents during the
+    [verification
+    process](https://docs.adyen.com/marketplaces-and-platforms/classic/verification-process).
+  params:
+  - name: document_content
+    type: text
+    description: The content of the document, in Base64-encoded string format.
+  - name: document_detail
+    type: json
+  folder: Account API/Verification
+  connector: adyen_com_accountservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploadDocument
+    body:
+      documentContent: "{{document_content}}"
+      documentDetail: "{{document_detail}}"

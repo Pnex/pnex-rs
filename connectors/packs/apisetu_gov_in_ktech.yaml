@@ -1,0 +1,46 @@
+key: apisetu_gov_in_ktech
+name: apisetu.gov.in:ktech
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_ktech
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /ktech/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cocer
+  name: Company Related Certificate
+  description: API to verify Company Related Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of IT and BT, Karnataka/APIs
+  connector: apisetu_gov_in_ktech
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cocer/certificate
+    body: "{{body}}"
+- key: rfcer
+  name: Registration Certificate of Firm/ Company
+  description: API to verify Registration Certificate of Firm/ Company.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of IT and BT, Karnataka/APIs
+  connector: apisetu_gov_in_ktech
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rfcer/certificate
+    body: "{{body}}"

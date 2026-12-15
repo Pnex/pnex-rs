@@ -1,0 +1,270 @@
+key: azure_com_network_virtualrouter
+name: azure.com:network-virtualRouter
+version: "0.1.0"
+connectors:
+- name: azure_com_network_virtualrouter
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: virtual_routers_list
+  name: VirtualRouters_List
+  description: Gets all the Virtual Routers in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouters
+  connector: azure_com_network_virtualrouter
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/virtualRouters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_routers_list_by_resource_group
+  name: VirtualRouters_ListByResourceGroup
+  description: Lists all Virtual Routers in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouters
+  connector: azure_com_network_virtualrouter
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_routers_get
+  name: VirtualRouters_Get
+  description: Gets the specified Virtual Router.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouters
+  connector: azure_com_network_virtualrouter
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_routers_create_or_update
+  name: VirtualRouters_CreateOrUpdate
+  description: Creates or updates the specified Virtual Router.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouters
+  connector: azure_com_network_virtualrouter
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_routers_delete
+  name: VirtualRouters_Delete
+  description: Deletes the specified Virtual Router.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouters
+  connector: azure_com_network_virtualrouter
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_router_peerings_list
+  name: VirtualRouterPeerings_List
+  description: Lists all Virtual Router Peerings in a Virtual Router resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouterPeerings
+  connector: azure_com_network_virtualrouter
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}/peerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_router_peerings_get
+  name: VirtualRouterPeerings_Get
+  description: Gets the specified Virtual Router Peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: peering_name
+    type: text
+    description: The name of the Virtual Router Peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouterPeerings
+  connector: azure_com_network_virtualrouter
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_router_peerings_create_or_update
+  name: VirtualRouterPeerings_CreateOrUpdate
+  description: Creates or updates the specified Virtual Router Peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: peering_name
+    type: text
+    description: The name of the Virtual Router Peering.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouterPeerings
+  connector: azure_com_network_virtualrouter
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_router_peerings_delete
+  name: VirtualRouterPeerings_Delete
+  description: Deletes the specified peering from a Virtual Router.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_router_name
+    type: text
+    description: The name of the Virtual Router.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualRouterPeerings
+  connector: azure_com_network_virtualrouter
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualRouters/{{virtual_router_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"

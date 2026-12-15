@@ -1,0 +1,72 @@
+key: azure_com_sql_serverautomatictuning
+name: azure.com:sql-serverAutomaticTuning
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_serverautomatictuning
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: server_automatic_tuning_get
+  name: ServerAutomaticTuning_Get
+  description: Retrieves server automatic tuning options.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerAutomaticTuning
+  connector: azure_com_sql_serverautomatictuning
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/automaticTuning/current
+    query:
+      api-version: "{{api_version}}"
+- key: server_automatic_tuning_update
+  name: ServerAutomaticTuning_Update
+  description: Update automatic tuning options on server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerAutomaticTuning
+  connector: azure_com_sql_serverautomatictuning
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/automaticTuning/current
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

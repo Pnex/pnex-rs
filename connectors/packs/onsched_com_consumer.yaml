@@ -1,0 +1,1186 @@
+key: onsched_com_consumer
+name: onsched.com:consumer
+version: "0.1.0"
+connectors:
+- name: onsched_com_consumer
+  kind: rest
+  host: sandbox-api.onsched.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://sandbox-identity.onsched.com/connect/token
+queries:
+- key: get_consumer_v1_appointments
+  name: Get Appointments
+  description: "<p>Use this endpoint to return a <b>List of Appointments</b>. Use the offset and limit parameters to control the page start and number of results. Default offset is 0, limit is 20, max is 100. Use the query parameters to filter the results further. For more information: <a href=\"https://onsched.readme.io/docs/appointments-overview\">Appointments Overview</a></p>"
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email address
+  - name: lastname
+    type: text
+    optional: true
+    description: Filter by lastname or part of it
+  - name: phone
+    type: text
+    optional: true
+    description: Filter by phone number or part of it
+  - name: service_id
+    type: text
+    optional: true
+    description: Filter by service
+  - name: calendar_id
+    type: text
+    optional: true
+    description: Filter by calendar
+  - name: resource_id
+    type: text
+    optional: true
+    description: Filter by resource
+  - name: customer_id
+    type: text
+    optional: true
+    description: Filter by customer
+  - name: service_allocation_id
+    type: text
+    optional: true
+    description: Filter by service allocation
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Format YYYY-MM-DD. Filter by on/after startDate
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/appointments
+    query:
+      calendarId: "{{calendar_id}}"
+      customerId: "{{customer_id}}"
+      email: "{{email}}"
+      lastname: "{{lastname}}"
+      locationId: "{{location_id}}"
+      phone: "{{phone}}"
+      resourceId: "{{resource_id}}"
+      serviceAllocationId: "{{service_allocation_id}}"
+      serviceId: "{{service_id}}"
+      startDate: "{{start_date}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_consumer_v1_appointments
+  name: Create Appointment
+  description: >-
+    <p>Use this endpoint to <b>Create</b> a new appointment. The appointment will
+    be created with an "IN", Initial status. Posting an appointment with "IN" status
+    requires minimal information and requires a "PUT book" call to complete the
+    booking transaction, <i>PUT ​/consumer​/v1​/appointments​/{id}​/book</i>.
+    Alternatively, you can post an appointment using the <b>completeBooking</b> option which
+    completes the booking in one transaction, but it will require more data. The method
+    you choose depend…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: appointmentBookingFields, bookedBy, bookingWindowId, calendarId, customFields, customerBookingFields, customerId, customerMessage, email, endDateTime, groupSize, location, locationId, name, notes, phone, phoneType, resourceGroupId, resourceId, resourceIds, serviceAllocationId, serviceId, startDateTime, timezoneName, travelAppointmentId, travelTimeMins."
+  - name: complete_booking
+    type: text
+    optional: true
+    description: Options are "BK", "RS" or "IN"
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /consumer/v1/appointments
+    query:
+      completeBooking: "{{complete_booking}}"
+    body: "{{body}}"
+- key: get_consumer_v1_appointments_bookingfields
+  name: Get Custom Fields Labels
+  description: >-
+    <p>Use this endpoint to return a locations <b>Appointment Booking Fields</b>.
+    Appointment booking fields are stored with each Appointment record. They are used
+    when you need additional information collected during your booking process. It is
+    tied to an appointment/visit and will be stored in the appointment record. Use
+    the field name, type, and length to determine how to update these field values
+    when posting an appointment.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/appointments/bookingfields
+    query:
+      locationId: "{{location_id}}"
+  records: /bookingFields
+- key: get_consumer_v1_appointments_customfields
+  name: Get Custom Fields List
+  description: >-
+    <p>Use this endpoint to return a locations <b>Appointment Custom Field</b>
+    definitions. Appointment custom fields are stored with each appointment. They are
+    used when the information collected during the booking is specific to a particular
+    appointment/visit. The response will list the custom fields used (customField1 -
+    10), the field type (string, number, date, boolean) and the length of each one.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/appointments/customfields
+    query:
+      locationId: "{{location_id}}"
+  records: /customFields
+- key: get_consumer_v1_appointments_id
+  name: Get Appointment
+  description: "<p>Use this endpoint to return an <b>Appointment</b> object. A valid <b>appointment id</b> is required. For more information: <a href=\"https://onsched.readme.io/docs/appointments-overview\">Appointments Overview</a></p>"
+  params:
+  - name: id
+    type: text
+    description: id of appointment requested
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/appointments/{{id}}
+- key: delete_consumer_v1_appointments_id
+  name: Delete Appointment
+  description: "<p>Use this endpoint to permanently <b>Delete</b> an appointment. Only appointments with a of \"IN\" status, initial, can be deleted. Past dated appointments cannot be deleted. A valid <b>appointment id</b> is required. Use the appointment id returned from the initial <i>POST /consumer/v1/appointments</i> endpoint.</p> <p>For more information: <a href=\"https://onsched.readme.io/docs/appointments-overview\">Appointment Overview</a></p>"
+  params:
+  - name: id
+    type: text
+    description: appointment id to delete
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /consumer/v1/appointments/{{id}}
+- key: put_consumer_v1_appointments_id_book
+  name: Book Appointment
+  description: "<p>Use this endpoint to <b>Book</b> an appointment. Only appointments with an \"IN\" status, Initial, can be booked. A valid <b>appointment id</b> is required. Use the appointment id returned from the initial <i>POST /consumer/v1/appointments</i> endpoint. Other pertinent fields can also be updated at the time of booking by including them in the post body. <b>Note: If no name or email address was provided in the initial Post Appointment, it will be required in the post body.</b></p> <p>For more i…"
+  params:
+  - name: id
+    type: text
+    description: appointment id to book
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: appointmentBookingFields, customFields, customerBookingFields, customerMessage, email, groupSize, name, notes, phone, phoneExt, phoneType."
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/appointments/{{id}}/book
+    body: "{{body}}"
+- key: put_consumer_v1_appointments_id_cancel
+  name: Cancel Appointment
+  description: "<p>Use this endpoint to <b>Cancel</b> an appointment booking or reservation. Only appointments with a \"BK\", booked or \"RS\", reserved status can be cancelled. Past dated appointments cannot be cancelled. A valid <b>appointment id</b> is required. For more information: <a href=\"https://onsched.readme.io/docs/appointments-overview\">Appointment Overview</a></p>"
+  params:
+  - name: id
+    type: text
+    description: appointment id to cancel
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/appointments/{{id}}/cancel
+- key: put_consumer_v1_appointments_id_confirm
+  name: Confirm Appointment
+  description: "<p>Use this endpoint to <b>Confirm</b> an appointment. This updates the boolean confirmed field to TRUE. <b>NOTE:</b> If the appointment status is set to \"RS\", Reserved, it also updates the status of the appointment to \"BK\", Booked. </p> <p>For more information: <a href=\"https://onsched.readme.io/docs/appointments-overview\">Appointment Overview</a></p>"
+  params:
+  - name: id
+    type: integer
+    description: appointment id to confirm
+  - name: undo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Use this parameter to undo the confirmed status
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/appointments/{{id}}/confirm
+    query:
+      undo: "{{undo}}"
+- key: put_consumer_v1_appointments_id_noshow
+  name: Set NoShow Status
+  description: "<p>Use this endpoint to change the status of an appointment from \"BK\", Booked to <b>\"NS\", NoShow</b>. This gives API consumers a way to internally track No Show appointments. It provides no added functionality in OnSched.</p> <p>For more information: <a href=\"https://onsched.readme.io/docs/appointments-overview\">Appointment Overview</a></p>"
+  params:
+  - name: id
+    type: integer
+    description: appointment id to mark as NoShow
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/appointments/{{id}}/noshow
+    body: "{{body}}"
+- key: put_consumer_v1_appointments_id_reschedule
+  name: Reschedule Appointment
+  description: >-
+    <p>Use this endpoint to <b>Reschedule</b> an appointment booking. Only
+    appointments in "BK", booked status, can be Rescheduled. Past dated appointments cannot
+    be rescheduled. A valid <b>appointment id</b> is required.</p> <p>The
+    <b>StartDateTime</b> and <b>EndDateTime</b> are required. Use the ISO 8601 format for
+    DateTime Timezone, e.g., <b>2016-10-30T09:00:00-5:00</b>.</p> <p>The serviceId is
+    optional. If changing the <b>serviceId</b>, the new service id's duration must match
+    the original serv…
+  params:
+  - name: id
+    type: text
+    description: appointment id to reschedule
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: endDateTime, resourceId, resourceIds, serviceId, startDateTime, travelAppointmentId, travelTimeMins."
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/appointments/{{id}}/reschedule
+    body: "{{body}}"
+- key: put_consumer_v1_appointments_id_reserve
+  name: Reserve Appointment
+  description: "<p>Use this endpoint to <b>Reserve</b> an appointment. Only appointments with an \"IN\" status, Initial, can be reserved. A valid <b>appointment id</b> is required. Use the appointment id returned from the initial <i>POST /consumer/v1/appointments</i> endpoint.</p> <p> <b>NOTE: Reservations are different from Bookings as reservations are a two-step booking process that must be managed by the API consumer.</b> An appointment that is reserved is not completely booked until other business conditions…"
+  params:
+  - name: id
+    type: text
+    description: appointment id to reserve
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: appointmentBookingFields, customFields, customerBookingFields, customerMessage, email, name, notes, phone, phoneExt, phoneType."
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: OnSched Consumer API/Appointments
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/appointments/{{id}}/reserve
+    query:
+      sendNotifications: "{{send_notifications}}"
+    body: "{{body}}"
+- key: get_consumer_v1_availability_service_id_start_date_end_date
+  name: Get Available Times
+  description: "<p> <b>Choose your search criteria carefully. Availability is an expensive call.</b> If you search availability for all resources, you should only do so for a single date. If you search availability for multiple dates, you should only do so for a specific resource by specifying the optional resourceId parameter.</p> <p>A <b>serviceId</b> is required. The <b>startDate</b> and <b>endDate</b> are required and are formatted as: <b>YYYY-MM-DD</b></p> <p>A <b>resourceId</b> is optional, it is recomme…"
+  params:
+  - name: service_id
+    type: text
+    description: Service Id for availability search
+  - name: start_date
+    type: timestamp
+    description: "Format YYYY-MM-DD: Start Date for availability search"
+  - name: end_date
+    type: timestamp
+    description: "Format YYYY-MM-DD: End Date for availability search"
+  - name: start_time
+    type: integer
+    optional: true
+    description: >-
+      Format Military Time Start Time for availability search. Defaults to Business
+      Hours Start
+  - name: end_time
+    type: integer
+    optional: true
+    description: >-
+      Format Military Time. End Time for availability search. Defaults to Business
+      Hours End
+  - name: location_id
+    type: text
+    optional: true
+    description: Id of business location, defaults to primary business location
+  - name: resource_id
+    type: text
+    optional: true
+    description: Resource Id for availability search
+  - name: resource_group_id
+    type: text
+    optional: true
+    description: Resource Group Id for availability search
+  - name: resource_ids
+    type: text
+    optional: true
+    description: Comma separated Resource Id's for availability search
+  - name: round_robin
+    type: text
+    optional: true
+    description: Round robin choice 0=none, 1=random, 2=balanced
+  - name: duration
+    type: integer
+    optional: true
+    description: Duration of the service if different from default
+  - name: interval
+    type: integer
+    optional: true
+    description: Booking Interval if different than the default
+  folder: OnSched Consumer API/Availability
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/availability/{{service_id}}/{{start_date}}/{{end_date}}
+    query:
+      duration: "{{duration}}"
+      endTime: "{{end_time}}"
+      interval: "{{interval}}"
+      locationId: "{{location_id}}"
+      resourceGroupId: "{{resource_group_id}}"
+      resourceId: "{{resource_id}}"
+      resourceIds: "{{resource_ids}}"
+      roundRobin: "{{round_robin}}"
+      startTime: "{{start_time}}"
+- key: get_consumer_v1_availability_service_id_start_date_end_date_days
+  name: Get Available Days
+  description: >-
+    <p>This endpoint will return <b>Day Level Availability</b> for the range of
+    dates requested. For example, if the business is closed, or there is a public
+    holiday this endpoint will return that the "Day is unavailable".</p> <p>Day
+    Availability is a high-level check for Holidays and Open/Available hours of a location,
+    service and/or resource and should be used to restrict your choices of days available
+    in your application to improve usability and performance.</p> <p>A
+    <b>serviceId</b> is required…
+  params:
+  - name: service_id
+    type: text
+    description: Service Id for day availability search
+  - name: start_date
+    type: timestamp
+    description: "Format YYYY-MM-DD: Start Date for availability search"
+  - name: end_date
+    type: timestamp
+    description: "Format YYYY-MM-DD: End Date for availability search"
+  - name: location_id
+    type: text
+    optional: true
+    description: Id of business location, defaults to primary business location
+  - name: resource_id
+    type: text
+    optional: true
+    description: Resource Id to filter on
+  - name: tz_offset
+    type: integer
+    optional: true
+    description: Timezone offset to view availability for
+  folder: OnSched Consumer API/Availability
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/availability/{{service_id}}/{{start_date}}/{{end_date}}/days
+    query:
+      locationId: "{{location_id}}"
+      resourceId: "{{resource_id}}"
+      tzOffset: "{{tz_offset}}"
+- key: get_consumer_v1_availability_service_id_start_date_end_date_unav
+  name: Get Unavailable Times
+  description: "<p>This endpoint is used to show <b>Unavailable</b> times and provides valuable information as to why a time slot is unavailable. If you question your availability results, populate the same parameters to this endpoint to find out why.</p> <p>A <b>serviceId</b> is required. The <b>startDate</b> and <b>endDate</b> are required and are formatted as: <b>YYYY-MM-DD</b></p> <p>Location hours, holidays, services, resources, blocks, allocations, and appointments are just some of variables that may cau…"
+  params:
+  - name: service_id
+    type: text
+    description: Service Id for availability search
+  - name: start_date
+    type: timestamp
+    description: "Format YYYY-MM-DD: Start Date for unavailable time search"
+  - name: end_date
+    type: timestamp
+    description: "Format YYYY-MM-DD: End Date for unavailable time search"
+  - name: location_id
+    type: text
+    optional: true
+    description: Id of business location, defaults to primary business location
+  - name: resource_id
+    type: text
+    optional: true
+    description: Resource Id to filter on
+  - name: duration
+    type: integer
+    optional: true
+    description: Duration of the service if different from default
+  - name: tz_offset
+    type: integer
+    optional: true
+    description: Request timezone offset to view unavailable times
+  - name: skip_time_past_unavailability
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set as true to remove Time Past (TP) blocks in the response
+  folder: OnSched Consumer API/Availability
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/availability/{{service_id}}/{{start_date}}/{{end_date}}/unavailable
+    query:
+      duration: "{{duration}}"
+      locationId: "{{location_id}}"
+      resourceId: "{{resource_id}}"
+      skipTimePastUnavailability: "{{skip_time_past_unavailability}}"
+      tzOffset: "{{tz_offset}}"
+  records: /unavailableTimes
+- key: get_consumer_v1_customers
+  name: List Customers
+  description: >-
+    <p>Use this endpoint to return a <b>List of Customers</b>. The results are
+    returned in pages. Use the offset and limit parameters to control the page start and
+    number of results. Default offset is 0, limit is 20, max is 100. Use the query
+    parameters to filter the results further.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: group_id
+    type: text
+    optional: true
+    description: Filter by groupId
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email address
+  - name: lastname
+    type: text
+    optional: true
+    description: Filter by lastname
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by deleted status
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/customers
+    query:
+      deleted: "{{deleted}}"
+      email: "{{email}}"
+      groupId: "{{group_id}}"
+      lastname: "{{lastname}}"
+      locationId: "{{location_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_consumer_v1_customers
+  name: Create Customer
+  description: "<p>Use this endpoint to <b>Create</b> a new Customer. A customer object is automatically created with the first appointment booking if it doesn't already exist. If not specified, the business location id defaults to the primary business location.</p> <p>Required Fields: <b>Email</b> and <b>Name</b> or <b>First and Lastname</b> depending on customer type. Type 0 = Person, Type 1 = Business. For type 0, the firstname and lastname fields are used. For type 1, the Name field is used, and the name f…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, contact, customFields, email, firstname, lastname, locationId, name, notificationType, sendLeadNotification, stripeCustomerId, type."
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /consumer/v1/customers
+    body: "{{body}}"
+- key: get_consumer_v1_customers_bookingfields
+  name: Get Customer Booking Fields
+  description: >-
+    <p>Use this endpoint to return <b>Customer Booking Fields</b>. Customer booking
+    fields are stored with each customer object. They are used when the information
+    collected during the booking is for a particular customer. Customer Booking
+    Fields include any custom customer fields you define and want to capture with the
+    Booking.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/customers/bookingfields
+    query:
+      locationId: "{{location_id}}"
+  records: /bookingFields
+- key: get_consumer_v1_customers_countries
+  name: List Country Codes
+  description: >-
+    <p>Use this endpoint to return a <b>List of Countries with their associated
+    Country Code</b>. Country codes are based on the 2-character ANSI standard. If your
+    countries of operation are not currently listed, contact us at
+    <i><b>support@onsched.com</b></i>.</p>
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/customers/countries
+- key: get_consumer_v1_customers_customfields
+  name: Get Customer Custom Fields
+  description: >-
+    <p>Use this endpoint to return <b>Customer Custom Fields</b>. Customer custom
+    fields are stored with the customer object. They are used when the information
+    collected during the booking is specific to a particular customer.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: lead_questions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: A true/false indicator to filter on custom fields used for lead questions
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/customers/customfields
+    query:
+      leadQuestions: "{{lead_questions}}"
+      locationId: "{{location_id}}"
+  records: /customFields
+- key: get_consumer_v1_customers_states
+  name: List Country States
+  description: >-
+    <p>Use this endpoint to return a <b>List of Countries with their associated
+    State Codes</b>. Supply a country code to filter results further. If states for your
+    countries of operation are not currently listed, contact us at
+    <i><b>support@onsched.com</b></i>.</p>
+  params:
+  - name: country
+    type: text
+    optional: true
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/customers/states
+    query:
+      country: "{{country}}"
+- key: get_consumer_v1_customers_id
+  name: Get Customer
+  description: >-
+    <p>Use this endpoint to return a <b>Customer</b> object. A valid <b>customer
+    id</b> is required. Find customer id's by using the <i>GET
+    /consumer/v1/customers</i> endpoint.</p>
+  params:
+  - name: id
+    type: text
+    description: id of customer object
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/customers/{{id}}
+- key: put_consumer_v1_customers_id
+  name: Update Customer
+  description: "<p>Use this endpoint to <b>Update</b> a Customer object. A valid <b>customer id</b> is required. Note: Blank fields are not changed.</p>"
+  params:
+  - name: id
+    type: text
+    description: id of customer object
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, contact, customFields, email, firstname, lastname, locationId, name, notificationType, stripeCustomerId, type."
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumer/v1/customers/{{id}}
+    body: "{{body}}"
+- key: delete_consumer_v1_customers_id
+  name: Delete Customer
+  description: >-
+    <p>Use this endpoint to permanently <b>Delete</b> a Customer object. A valid
+    <b>customer id</b> is required.</p>
+  params:
+  - name: id
+    type: text
+    description: id of customer object
+  folder: OnSched Consumer API/Customers
+  connector: onsched_com_consumer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /consumer/v1/customers/{{id}}
+- key: get_consumer_v1_locations
+  name: List Locations
+  description: "<p>Use this endpoint to return a <b>List of Business Locations</b>. The results are returned in pages. Use the offset and limit parameters to control the page start and size. Default offset is 0, and limit is 20 and maximum is 100. Use the other query parameters to filter the results further. </p> <p> <b>IMPORTANT DEPRECATION NOTICE</b>: The following online settings parameters were intended for internal use in our Portal application only. They will be deprecated on <b>OCTOBER 15, 2022</b>. The…"
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Location name (full or partial)
+  - name: nearest_to
+    type: text
+    optional: true
+    description: Search by distance nearest Geocoords, City, Postal/Zip Code
+  - name: proximity
+    type: integer
+    optional: true
+    description: Maximum distance to display
+  - name: units
+    type: text
+    optional: true
+    description: Distance either imperial(miles), metric(kilometers)
+  - name: service_id
+    type: text
+    optional: true
+    description: Locations that offer this service
+  - name: friendly_id
+    type: text
+    optional: true
+    description: Frienldy Id of location
+  - name: region_id
+    type: text
+    optional: true
+    description: Locations within a specific region
+  - name: ignore_primary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Don't include the Primary Location
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Locations
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/locations
+    query:
+      friendlyId: "{{friendly_id}}"
+      ignorePrimary: "{{ignore_primary}}"
+      name: "{{name}}"
+      nearestTo: "{{nearest_to}}"
+      proximity: "{{proximity}}"
+      regionId: "{{region_id}}"
+      serviceId: "{{service_id}}"
+      units: "{{units}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_locations_id
+  name: Get Location
+  description: "<p>Use this endpoint to return a <b>Location</b> object. A valid business <b>location id</b> is required. Find all location id's by using the <i>GET /consumer/v1/locations</i> endpoint.</p> <p> <b>IMPORTANT DEPRECATION NOTICE</b>: The following online settings parameters were intended for internal use in our Portal application only. They will be deprecated on <b>OCTOBER 15, 2022</b>. These fields are currently part of the <b>SETTINGS</b> object in all location endpoints: <b>businessId, enabled,…"
+  params:
+  - name: id
+    type: text
+    description: id of business location
+  folder: OnSched Consumer API/Locations
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/locations/{{id}}
+- key: get_consumer_v1_resourcegroups
+  name: List Resource Groups
+  description: >-
+    <p>Use this endpoint to return a list of <b>Resource Groups</b> for the
+    requested location. If not specified, the business location defaults to the primary
+    business location.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter results by deleted status
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/ResourceGroups
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/resourcegroups
+    query:
+      deleted: "{{deleted}}"
+      locationId: "{{location_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_resourcegroups_id
+  name: Get Resource Group
+  description: >-
+    <p>Use this endpoint to return a <b>Resource Group</b> object. A valid
+    <b>resourceGroup id</b> is required. Find resourceGroup id's by using the <i>GET
+    /consumer/v1/resourceGroups</i> endpoint.</p>
+  params:
+  - name: id
+    type: text
+    description: id of the resourceGroup object
+  folder: OnSched Consumer API/ResourceGroups
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/resourcegroups/{{id}}
+- key: get_consumer_v1_resources
+  name: List Resources
+  description: >-
+    <p>Use this endpoint to return a <b>List of Resources</b> associated with a
+    business location. If not specified, the business location defaults to the primary
+    business location. The results are returned in pages. Use the offset and limit
+    parameters to control the page start and number of results. Default offset is 0,
+    limit is 20, max is 100. Use the query parameters to filter the results further.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: resource_group_id
+    type: integer
+    optional: true
+    description: Filter by groupId
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email address
+  - name: name
+    type: text
+    optional: true
+    description: Search by name, supports Partial name search
+  - name: sort_order
+    type: text
+    optional: true
+    description: Specify sort order of response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Resources
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/resources
+    query:
+      email: "{{email}}"
+      locationId: "{{location_id}}"
+      name: "{{name}}"
+      resourceGroupId: "{{resource_group_id}}"
+      sortOrder: "{{sort_order}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_resources_id
+  name: Get Resource
+  description: >-
+    <p>Use this endpoint to return a <b>Resource</b> object. A valid <b>resource
+    id</b> is required. Find resource id's by using the <i>GET
+    consumer/v1/resources</i> endpoint. </p>
+  params:
+  - name: id
+    type: integer
+    description: id of resource object
+  folder: OnSched Consumer API/Resources
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/resources/{{id}}
+- key: get_consumer_v1_resources_id_services
+  name: Get Resource Linked Services
+  description: >-
+    <p>Use this endpoint to get a <b>List of Linked Services</b> associated with
+    the resource requested. The results are returned in pages. Use the offset and limit
+    parameters to control the page start and size. Default offset is 0, limit is 20,
+    the maximum limit is 100. Use the other query parameters to filter the results
+    further.</p> <p>Resource linked services are used to explicitly define the
+    services that can be booked for a specified resource. By default, all services are
+    bookable for any res…
+  params:
+  - name: id
+    type: integer
+    description: id of resource object
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Resources
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/resources/{{id}}/services
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_servicegroups
+  name: List Service Groups
+  description: >-
+    <p>Use this endpoint to return a list of <b>Service Groups</b> for the
+    requested location. If not specified, the business location defaults to the primary
+    business location. Use the offset and limit parameters to control the page start and
+    size. Default offset is 0, limit is 20, maximum is 100. Use the other query
+    parameters to filter the results further.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/ServiceGroups
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/servicegroups
+    query:
+      locationId: "{{location_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_servicegroups_id
+  name: Get Service Group
+  description: >-
+    <p>Use this endpoint to return a <b>Service Group</b> object. A valid
+    <b>serviceGroup id</b> is required. Find serviceGroup id's by using the <i>GET
+    /consumer/v1/serviceGroups</i> endpoint.</p>
+  params:
+  - name: id
+    type: integer
+    description: id of the serviceGroup object
+  folder: OnSched Consumer API/ServiceGroups
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/servicegroups/{{id}}
+- key: get_consumer_v1_services
+  name: List Services
+  description: >-
+    <p>Use this endpoint to <b>List Services</b> available at your business
+    location and/or company. If not specified, the business location defaults to the primary
+    business location. Use the offset and limit parameters to control the page start
+    and number of results. Default offset is 0, limit is 20, max is 100. Use the
+    query parameters to filter the results further.</p>
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: service_group_id
+    type: integer
+    optional: true
+    description: Filter by groupId
+  - name: default_service
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by default service, default is false
+  - name: all_locations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Search All Locations, default is false
+  - name: scope
+    type: choice
+    values:
+    - company
+    - location
+    - all
+    optional: true
+    description: Filter by scope, Company, Location or All, default is All
+  - name: name
+    type: text
+    optional: true
+    description: Filter by Name, supports Partial name search
+  - name: service_id
+    type: text
+    optional: true
+    description: Filter by ServiceId, using this parameter would ignore all other parameters
+  - name: sort_order
+    type: choice
+    values:
+    - natural
+    - name
+    optional: true
+    description: >-
+      Sort results using Natural Sort or Sorted alphabetically by Service Names,
+      default is natural
+  - name: sort_descending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Sort results in Descending Order, default true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Services
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/services
+    query:
+      allLocations: "{{all_locations}}"
+      defaultService: "{{default_service}}"
+      locationId: "{{location_id}}"
+      name: "{{name}}"
+      scope: "{{scope}}"
+      serviceGroupId: "{{service_group_id}}"
+      serviceId: "{{service_id}}"
+      sortDescending: "{{sort_descending}}"
+      sortOrder: "{{sort_order}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_services_allocations_id
+  name: Get Service Allocation
+  description: >-
+    <p>Use this endpoint to return a <b>Service Allocation</b> object. A valid
+    <b>serviceAllocation id</b> is required. Find service allocation id's by using the
+    <i>GET/consumer​/v1​/services​/{id}​/allocations</i> endpoint.</p>
+  params:
+  - name: id
+    type: text
+    description: id of serviceAllocation object
+  folder: OnSched Consumer API/Services
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/services/allocations/{{id}}
+- key: get_consumer_v1_services_id
+  name: Get Service
+  description: >-
+    <p>Use this endpoint to return a <b>Service</b> object. A valid <b>service
+    id</b> is required. Find service id's by using the <i>GET /consumer/v1/services</i>
+    endpoint.</p>
+  params:
+  - name: id
+    type: integer
+    description: id of service object
+  folder: OnSched Consumer API/Services
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/services/{{id}}
+- key: get_consumer_v1_services_id_allocations
+  name: List Service Allocations
+  description: >-
+    <p>Use this endpoint to return a <b>List of Service Allocations</b> associated
+    with the requested service. A valid <b>service id</b> is required. Allocations
+    are used for Event type services/bookings. Retrieve all allocations for a location
+    by passing in zero as the service id. Otherwise, to get allocations for a
+    specific service supply the service id. Use the offset and limit parameters to control
+    the page start and number of results. Default offset is 0, limit is 20, max is
+    100. Use the query…
+  params:
+  - name: id
+    type: text
+    description: id of service to list allocations for, 0 for all
+  - name: location_id
+    type: text
+    optional: true
+    description: id of the location, defaults to the primary location
+  - name: resource_id
+    type: text
+    optional: true
+    description: id of the resource to filter on
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: "Format YYYY-MM-DD: Filter allocations on/after startDate"
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Format YYYY-MM-DD. Filter allocations on/before endDate
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Services
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/services/{{id}}/allocations
+    query:
+      endDate: "{{end_date}}"
+      locationId: "{{location_id}}"
+      resourceId: "{{resource_id}}"
+      startDate: "{{start_date}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_consumer_v1_services_id_resources
+  name: List Resources for Service
+  description: >-
+    <p>Use this endpoint to return a list of <b>Resources that provide the Service
+    requested</b>. A valid <b>service id</b> is required. The results are returned in
+    pages. Use the offset and limit parameters to control the page start and number
+    of results. Default offset is 0, limit is 20, max is 100. Use the query
+    parameters to filter the results further.</p>
+  params:
+  - name: id
+    type: text
+    description: id of service object
+  - name: location_id
+    type: text
+    optional: true
+    description: id of business location, defaults to primary business location
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OnSched Consumer API/Services
+  connector: onsched_com_consumer
+  kind: http
+  request:
+    method: get
+    path: /consumer/v1/services/{{id}}/resources
+    query:
+      locationId: "{{location_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

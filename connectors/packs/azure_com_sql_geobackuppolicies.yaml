@@ -1,0 +1,119 @@
+key: azure_com_sql_geobackuppolicies
+name: azure.com:sql-geoBackupPolicies
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_geobackuppolicies
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: geo_backup_policies_list_by_database
+  name: GeoBackupPolicies_ListByDatabase
+  description: Returns a list of geo backup policies.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/GeoBackupPolicies
+  connector: azure_com_sql_geobackuppolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/geoBackupPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: geo_backup_policies_get
+  name: GeoBackupPolicies_Get
+  description: Gets a geo backup policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: geo_backup_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the geo backup policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/GeoBackupPolicies
+  connector: azure_com_sql_geobackuppolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/geoBackupPolicies/{{geo_backup_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: geo_backup_policies_create_or_update
+  name: GeoBackupPolicies_CreateOrUpdate
+  description: Updates a database geo backup policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: geo_backup_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the geo backup policy.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, location, name, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/GeoBackupPolicies
+  connector: azure_com_sql_geobackuppolicies
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/geoBackupPolicies/{{geo_backup_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,477 @@
+key: lufthansa_com_public
+name: lufthansa.com:public
+version: "0.1.0"
+connectors:
+- name: lufthansa_com_public
+  kind: rest
+  host: api.lufthansa.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: cargo_get_route_from_date_product_code_by_origin_and_destination
+  name: Retrieve all flights
+  description: >-
+    Retrieve a list of all possible flights (both direct and connecting) between
+    two airports on a given date. Routes are available for today and up to days in the
+    future.
+  params:
+  - name: origin
+    type: text
+    description: "Departure Airport : 3-letter IATA airport code, e.g. FRA."
+  - name: destination
+    type: text
+    description: "Arrival airport : 3-letter IATA airport code, e.g. HKG."
+  - name: from_date
+    type: text
+    description: "Departure date in the local time of the departure airport. Based on LAT (Latest Acceptance Time). format : yyyy-MM-dd eg : 2017-07-15"
+  - name: product_code
+    type: choice
+    values:
+    - FAN
+    - FCO
+    - FCP
+    - FDG
+    - FTF
+    - FUN
+    - FWN
+    - YCO
+    - YCP
+    - YDG
+    - YNB
+    - YNZ
+    - YTF
+    - YUN
+    - ZXB
+    - ZXF
+    - ZXR
+    description: "Product code for requested service and specials : 3-letter eg: YNZ"
+  folder: LH Public API/Cargo
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /cargo/getRoute/{{origin}}-{{destination}}/{{from_date}}/{{product_code}}
+- key: cargo_shipment_tracking_by_awbprefix_and_awbnumber_get
+  name: Shipment Tracking
+  description: >-
+    With this tracking service you can easily retrieve your shipment or flight
+    status information.
+  params:
+  - name: a_wbprefix
+    type: text
+    description: "aWBPrefix : Represents the airline that is the owner of this AWB, i.e. \"020\" = Lufthansa Cargo, format : [0-9]{3} e.g. 020"
+  - name: a_wbnumber
+    type: text
+    description: "aWBNumber : The Air Waybill Number , format : [0-9]{8} e.g. 08002050"
+  folder: LH Public API/Cargo
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /cargo/shipmentTracking/{{a_wbprefix}}-{{a_wbnumber}}
+- key: offers_lounges_by_location_get
+  name: Lounges
+  description: Lounge information
+  params:
+  - name: location
+    type: text
+    description: 3-leter IATA airport or city code (e.g. 'ZRH')
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Cabin class: 'M', 'E', 'C', 'F' (Acceptable values are: \"\", \"M\", \"E\", \"C\", \"F\")"
+  - name: tier_code
+    type: text
+    optional: true
+    description: "Frequent flyer level ('FTL', 'SGC', 'SEN', 'HON') (Acceptable values are: \"\", \"FTL\", \"SGC\", \"SEN\", \"HON\")"
+  - name: lang
+    type: text
+    optional: true
+    description: Language code.
+  folder: LH Public API/Offers
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /offers/lounges/{{location}}
+    query:
+      cabinClass: "{{cabin_class}}"
+      lang: "{{lang}}"
+      tierCode: "{{tier_code}}"
+- key: offers_seatmaps_destination_date_cabin_class_by_flight_number_an
+  name: Seat Maps
+  description: Cabin layout and seat characteristics.
+  params:
+  - name: flight_number
+    type: text
+    description: Flight number including carrier code and any suffix (e.g. 'LH2037')
+  - name: origin
+    type: text
+    description: Departure airport. 3-letter IATA airport code (e.g. 'TXL')
+  - name: destination
+    type: text
+    description: Destination airport. 3-letter IATA airport code (e.g. 'MUC')
+  - name: date
+    type: text
+    description: Departure date (YYYY-MM-DD)
+  - name: cabin_class
+    type: text
+    description: "Cabin class: 'M', 'E', 'C', 'F'. Some flights have fewer classes (Acceptable values are: \"M\", \"E\", \"C\", \"F\")"
+  folder: LH Public API/Offers
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: >-
+      /offers/seatmaps/{{flight_number}}/{{origin}}/{{destination}}/{{date}}/{{cabin_class}}
+- key: operations_flightstatus_arrivals_by_airport_code_and_from_date_t
+  name: Flight Status at Arrival Airport
+  description: >-
+    Status of all arrivals at a given airport up to 4 hours from the provided date
+    time.
+  params:
+  - name: airport_code
+    type: text
+    description: 3-letter IATA aiport code (e.g. 'ZRH')
+  - name: from_date_time
+    type: text
+    description: Start of time range in local time of arrival airport (YYYY-MM-DDTHH:mm)
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Operations
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /operations/flightstatus/arrivals/{{airport_code}}/{{from_date_time}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: operations_flightstatus_departures_by_airport_code_and_from_date
+  name: Flight Status at Departure Airport
+  description: >-
+    Status of all departures from a given airport up to 4 hours from the provided
+    date time.
+  params:
+  - name: airport_code
+    type: text
+    description: Departure airport. 3-letter IATA airport code (e.g. 'HAM')
+  - name: from_date_time
+    type: text
+    description: Start of time range in local time of departure airport (YYYY-MM-DDTHH:mm)
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Operations
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /operations/flightstatus/departures/{{airport_code}}/{{from_date_time}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: operations_flightstatus_route_date_by_origin_and_destination_get
+  name: Flight Status by Route
+  description: Status of flights between a given origin and destination on a given date.
+  params:
+  - name: origin
+    type: text
+    description: 3-letter IATA airport (e.g. 'FRA')
+  - name: destination
+    type: text
+    description: 3-letter IATA airport code (e.g. 'JFK')
+  - name: date
+    type: text
+    description: Departure date (YYYY-MM-DD) in local time of departure airport
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Operations
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /operations/flightstatus/route/{{origin}}/{{destination}}/{{date}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: operations_flightstatus_by_flight_number_and_date_get
+  name: Flight Status
+  description: Status of a particular flight (boarding, delayed, etc.).
+  params:
+  - name: flight_number
+    type: text
+    description: Flight number including carrier code and any suffix (e.g. 'LH400')
+  - name: date
+    type: text
+    description: The departure date (YYYY-MM-DD) in the local time of the departure airport
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Operations
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /operations/flightstatus/{{flight_number}}/{{date}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: operations_schedules_from_date_time_by_origin_and_destination_ge
+  name: Flight Schedules
+  description: Scheduled flights between given airports on a given date.
+  params:
+  - name: origin
+    type: text
+    description: Departure airport. 3-letter IATA airport code (e.g. 'ZRH')
+  - name: destination
+    type: text
+    description: Destination airport. 3-letter IATA airport code (e.g. 'FRA')
+  - name: from_date_time
+    type: text
+    description: >-
+      Local departure date and optionally departure time (YYYY-MM-DD or
+      YYYY-MM-DDTHH:mm). When not provided, time is assumed to be 00:01
+  - name: direct_flights
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only direct flights (false=0, true=1). Default is false
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Operations
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /operations/schedules/{{origin}}/{{destination}}/{{from_date_time}}
+    query:
+      directFlights: "{{direct_flights}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: references_aircraft_by_aircraft_code_get
+  name: Aircraft
+  description: List all aircraft types or one specific aircraft type.
+  params:
+  - name: aircraft_code
+    type: text
+    description: 3-character IATA aircraft code
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Reference Data
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /references/aircraft/{{aircraft_code}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: references_airlines_by_airline_code_get
+  name: Airlines
+  description: List all airlines or one specific airline.
+  params:
+  - name: airline_code
+    type: text
+    description: 2-character IATA airline/carrier code
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Reference Data
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /references/airlines/{{airline_code}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: references_airports_nearest_by_latitude_and_longitude_get
+  name: Nearest Airports
+  description: >-
+    List the 5 closest airports to the given latitude and longitude, irrespective
+    of the radius of the reference point.
+  params:
+  - name: latitude
+    type: integer
+    description: Latitude in decimal format to at most 3 decimal places
+  - name: longitude
+    type: integer
+    description: Longitude in decimal format to at most 3 decimal places
+  - name: lang
+    type: text
+    optional: true
+    description: 2 letter ISO 3166-1 language code
+  folder: LH Public API/Reference Data
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /references/airports/nearest/{{latitude}},{{longitude}}
+    query:
+      lang: "{{lang}}"
+- key: references_airports_by_airport_code_get
+  name: Airports
+  description: >-
+    List all airports or one specific airport. All airports response is very large.
+    It is possible to request the response in a specific language.
+  params:
+  - name: airport_code
+    type: text
+    description: 3-letter IATA airport code
+  - name: lang
+    type: text
+    optional: true
+    description: 2-letter ISO 3166-1 language code
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  - name: lhoperated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict the results to locations with flights operated by LH (false=0, true=1)
+  folder: LH Public API/Reference Data
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /references/airports/{{airport_code}}
+    query:
+      LHoperated: "{{lhoperated}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: references_cities_by_city_code_get
+  name: Cities
+  description: >-
+    List all cities or one specific city. It is possible to request the response in
+    a specific language.
+  params:
+  - name: city_code
+    type: text
+    description: 3-letter IATA city code
+  - name: lang
+    type: text
+    optional: true
+    description: 2 letter ISO 3166-1 language code
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Reference Data
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /references/cities/{{city_code}}
+    query:
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: references_countries_by_country_code_get
+  name: Countries
+  description: >-
+    List all countries or one specific country. It is possible to request the
+    response in a specific language.
+  params:
+  - name: country_code
+    type: text
+    description: 2-letter ISO 3166-1 country code
+  - name: lang
+    type: text
+    optional: true
+    description: 2 letter ISO 3166-1 language code
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Public API/Reference Data
+  connector: lufthansa_com_public
+  kind: http
+  request:
+    method: get
+    path: /references/countries/{{country_code}}
+    query:
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"

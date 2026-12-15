@@ -1,0 +1,60 @@
+key: azure_com_azsadmin_commerceadmin
+name: azure.com:azsadmin-CommerceAdmin
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_commerceadmin
+  kind: rest
+  host: management.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: subscriber_usage_aggregates_list
+  name: SubscriberUsageAggregates_List
+  description: >-
+    Gets a collection of SubscriberUsageAggregates, which are UsageAggregates from
+    direct tenants.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: reported_start_time
+    type: timestamp
+    description: The reported start time (inclusive).
+  - name: reported_end_time
+    type: timestamp
+    description: The reported end time (exclusive).
+  - name: aggregation_granularity
+    type: text
+    optional: true
+    description: The aggregation granularity.
+  - name: subscriber_id
+    type: text
+    optional: true
+    description: The tenant subscription identifier.
+  - name: continuation_token
+    type: text
+    optional: true
+    description: The continuation token.
+  folder: CommerceManagementClient/Commerce
+  connector: azure_com_azsadmin_commerceadmin
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Commerce/subscriberUsageAggregates
+    query:
+      aggregationGranularity: "{{aggregation_granularity}}"
+      api-version: "{{api_version}}"
+      continuationToken: "{{continuation_token}}"
+      reportedEndTime: "{{reported_end_time}}"
+      reportedStartTime: "{{reported_start_time}}"
+      subscriberId: "{{subscriber_id}}"
+  records: /value

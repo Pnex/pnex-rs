@@ -1,0 +1,52 @@
+key: adyen_com_hopservice
+name: adyen.com:HopService
+version: "0.1.0"
+connectors:
+- name: adyen_com_hopservice
+  kind: rest
+  host: cal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /cal/services/Hop/v6
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_get_onboarding_url
+  name: Get a link to a Adyen-hosted onboarding page
+  description: >-
+    Returns a link to an Adyen-hosted onboarding page (HOP) that you can send to
+    your account holder. For more information on how to use HOP, refer to [Hosted
+    onboarding](https://docs.adyen.com/marketplaces-and-platforms/classic/collect-verification-details/hosted-onboarding-page).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode. Optional: collectInformation, editMode, mobileOAuthCallbackUrl, platformName, returnUrl, shopperLocale, showPages."
+  folder: Hosted onboarding API/Hosted Onboarding Page
+  connector: adyen_com_hopservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getOnboardingUrl
+    body: "{{body}}"
+- key: post_get_pci_questionnaire_url
+  name: Get a link to a PCI compliance questionnaire
+  description: >-
+    Returns a link to a PCI compliance questionnaire that you can send to your
+    account holder. > You should only use this endpoint if you have a [partner platform
+    setup](https://docs.adyen.com/marketplaces-and-platforms/classic/platforms-for-partners).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode. Optional: returnUrl."
+  folder: Hosted onboarding API/PCI Compliance Questionnaire Page
+  connector: adyen_com_hopservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getPciQuestionnaireUrl
+    body: "{{body}}"

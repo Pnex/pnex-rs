@@ -1,0 +1,243 @@
+key: azure_com_sql_manageddatabases
+name: azure.com:sql-managedDatabases
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_manageddatabases
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: managed_databases_list_by_instance
+  name: ManagedDatabases_ListByInstance
+  description: Gets a list of managed databases.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabases
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_databases_get
+  name: ManagedDatabases_Get
+  description: Gets a managed database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabases
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_databases_create_or_update
+  name: ManagedDatabases_CreateOrUpdate
+  description: Creates a new database or updates an existing database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabases
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_databases_update
+  name: ManagedDatabases_Update
+  description: Updates an existing database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabases
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_databases_delete
+  name: ManagedDatabases_Delete
+  description: Deletes a managed database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabases
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_databases_complete_restore
+  name: ManagedDatabases_CompleteRestore
+  description: Completes the restore operation on a managed database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: last_backup_name
+    type: text
+    description: The last backup name to apply
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabases
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}/completeRestore
+    query:
+      api-version: "{{api_version}}"
+    body:
+      lastBackupName: "{{last_backup_name}}"
+- key: managed_database_restore_details_get
+  name: ManagedDatabaseRestoreDetails_Get
+  description: Gets managed database restore details.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: restore_details_name
+    type: choice
+    values:
+    - Default
+    description: The name of the restore details to retrieve.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedDatabaseRestoreDetails
+  connector: azure_com_sql_manageddatabases
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}/restoreDetails/{{restore_details_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,68 @@
+key: azure_com_security_advancedthreatprotectionsettings
+name: azure.com:security-advancedThreatProtectionSettings
+version: "0.1.0"
+connectors:
+- name: azure_com_security_advancedthreatprotectionsettings
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: advanced_threat_protection_get
+  name: AdvancedThreatProtection_Get
+  description: Gets the Advanced Threat Protection settings for the specified resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: setting_name
+    type: choice
+    values:
+    - current
+    description: Advanced Threat Protection setting name.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AdvancedThreatProtection
+  connector: azure_com_security_advancedthreatprotectionsettings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/advancedThreatProtectionSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: advanced_threat_protection_create
+  name: AdvancedThreatProtection_Create
+  description: >-
+    Creates or updates the Advanced Threat Protection settings on a specified
+    resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: setting_name
+    type: choice
+    values:
+    - current
+    description: Advanced Threat Protection setting name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AdvancedThreatProtection
+  connector: azure_com_security_advancedthreatprotectionsettings
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/advancedThreatProtectionSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

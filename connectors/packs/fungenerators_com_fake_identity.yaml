@@ -1,0 +1,204 @@
+key: fungenerators_com_fake_identity
+name: fungenerators.com:fake-identity
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_fake_identity
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_identity_company
+  name: get_identity_company
+  description: Generate full company identity
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/company
+- key: get_identity_company_address
+  name: get_identity_company_address
+  description: Generate postal addresses
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of addresses to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/company/address
+    query:
+      limit: "{{limit}}"
+- key: get_identity_company_name
+  name: get_identity_company_name
+  description: Generate company name(s)
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of names to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/company/name
+    query:
+      limit: "{{limit}}"
+- key: get_identity_company_phonenumber
+  name: get_identity_company_phonenumber
+  description: Generate random company phone number(s)
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of phone numbers to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/company/phonenumber
+    query:
+      limit: "{{limit}}"
+- key: get_identity_person
+  name: get_identity_person
+  description: Generate full identity name, phone, email, address, credit card etc.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person
+- key: get_identity_person_address
+  name: get_identity_person_address
+  description: Generate postal addresses
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of addresses to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/address
+    query:
+      limit: "{{limit}}"
+- key: get_identity_person_creditcard
+  name: get_identity_person_creditcard
+  description: >-
+    Generate credit card details (number, type, expiration date, name on the card
+    etc).
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of credit card details to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/creditcard
+    query:
+      limit: "{{limit}}"
+- key: get_identity_person_email
+  name: get_identity_person_email
+  description: Generate random email ids
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of email ids to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/email
+    query:
+      limit: "{{limit}}"
+- key: get_identity_person_name
+  name: get_identity_person_name
+  description: Generate full name(s)
+  params:
+  - name: gender
+    type: text
+    optional: true
+    description: Gender of the names. If not specified both gender names will be returned.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of names to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/name
+    query:
+      gender: "{{gender}}"
+      limit: "{{limit}}"
+- key: get_identity_person_name_first
+  name: get_identity_person_name_first
+  description: Generate first name (in a given gender)
+  params:
+  - name: gender
+    type: text
+    optional: true
+    description: Gender of the names. If not specified both gender names will be returned.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of names to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/name/first
+    query:
+      gender: "{{gender}}"
+      limit: "{{limit}}"
+- key: get_identity_person_name_last
+  name: get_identity_person_name_last
+  description: Generate last name(s)
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of names to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/name/last
+    query:
+      limit: "{{limit}}"
+- key: get_identity_person_phonenumber
+  name: get_identity_person_phonenumber
+  description: Generate random phone number(s)
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of phone numbers to return. Defaults to 1.
+  folder: Fake identity generation API/Fake Identity
+  connector: fungenerators_com_fake_identity
+  kind: http
+  request:
+    method: get
+    path: /identity/person/phonenumber
+    query:
+      limit: "{{limit}}"

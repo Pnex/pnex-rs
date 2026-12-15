@@ -1,0 +1,978 @@
+key: azure_com_mysql
+name: azure.com:mysql
+version: "0.1.0"
+connectors:
+- name: azure_com_mysql
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Operations
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DBforMySQL/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: check_name_availability_execute
+  name: CheckNameAvailability_Execute
+  description: Check the availability of name for resource
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/CheckNameAvailability
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DBforMySQL/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: location_based_performance_tier_list
+  name: LocationBasedPerformanceTier_List
+  description: List all the performance tiers at specified location in a given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: location_name
+    type: text
+    description: The name of the location.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/LocationBasedPerformanceTier
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DBforMySQL/locations/{{location_name}}/performanceTiers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_list
+  name: Servers_List
+  description: List all the servers in a given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Servers
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DBforMySQL/servers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_list_by_resource_group
+  name: Servers_ListByResourceGroup
+  description: List all the servers in a given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Servers
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_get
+  name: Servers_Get
+  description: Gets information about a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Servers
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: servers_create
+  name: Servers_Create
+  description: >-
+    Creates a new server or updates an existing server. The update action will
+    overwrite the existing server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: sku, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Servers
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: servers_update
+  name: Servers_Update
+  description: >-
+    Updates an existing server. The request body can contain one to many of the
+    properties present in the normal server definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, sku, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Servers
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: servers_delete
+  name: Servers_Delete
+  description: Deletes a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Servers
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_administrators_get
+  name: ServerAdministrators_Get
+  description: Gets information about a AAD server administrator.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerAdministrators
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/Administrators/activeDirectory
+    query:
+      api-version: "{{api_version}}"
+- key: server_administrators_create_or_update
+  name: ServerAdministrators_CreateOrUpdate
+  description: >-
+    Creates or update active directory administrator on an existing server. The
+    update action will overwrite the existing administrator.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerAdministrators
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/Administrators/activeDirectory
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: server_administrators_delete
+  name: ServerAdministrators_Delete
+  description: Deletes AAD Administrator.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerAdministrators
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/Administrators/activeDirectory
+    query:
+      api-version: "{{api_version}}"
+- key: server_administrators_list_by_server
+  name: ServerAdministrators_ListByServer
+  description: Returns a list of server Administrators.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerAdministrators
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/administrators
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configurations_list_by_server
+  name: Configurations_ListByServer
+  description: List all the configurations in a given server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Configurations
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/configurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configurations_get
+  name: Configurations_Get
+  description: Gets information about a configuration of server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: configuration_name
+    type: text
+    description: The name of the server configuration.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Configurations
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/configurations/{{configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: configurations_create_or_update
+  name: Configurations_CreateOrUpdate
+  description: Updates a configuration of a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: configuration_name
+    type: text
+    description: The name of the server configuration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Configurations
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/configurations/{{configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: databases_list_by_server
+  name: Databases_ListByServer
+  description: List all the databases in a given server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Databases
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/databases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: databases_get
+  name: Databases_Get
+  description: Gets information about a database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Databases
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: databases_create_or_update
+  name: Databases_CreateOrUpdate
+  description: Creates a new database or updates an existing database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Databases
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: databases_delete
+  name: Databases_Delete
+  description: Deletes a database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Databases
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_rules_list_by_server
+  name: FirewallRules_ListByServer
+  description: List all the firewall rules in a given server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/FirewallRules
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/firewallRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_rules_get
+  name: FirewallRules_Get
+  description: Gets information about a server firewall rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the server firewall rule.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/FirewallRules
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_rules_create_or_update
+  name: FirewallRules_CreateOrUpdate
+  description: Creates a new firewall rule or updates an existing firewall rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the server firewall rule.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/FirewallRules
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: firewall_rules_delete
+  name: FirewallRules_Delete
+  description: Deletes a server firewall rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the server firewall rule.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/FirewallRules
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: log_files_list_by_server
+  name: LogFiles_ListByServer
+  description: List all the log files in a given server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/LogFiles
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/logFiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replicas_list_by_server
+  name: Replicas_ListByServer
+  description: List all the replicas for a given server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/Replicas
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/replicas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_restart
+  name: Servers_Restart
+  description: Restarts a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerRestart
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/restart
+    query:
+      api-version: "{{api_version}}"
+- key: server_security_alert_policies_get
+  name: ServerSecurityAlertPolicies_Get
+  description: Get a server's security alert policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: security_alert_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the security alert policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerSecurityAlertPolicies
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/securityAlertPolicies/{{security_alert_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_security_alert_policies_create_or_update
+  name: ServerSecurityAlertPolicies_CreateOrUpdate
+  description: Creates or updates a threat detection policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: security_alert_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the threat detection policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/ServerSecurityAlertPolicies
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/securityAlertPolicies/{{security_alert_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_rules_list_by_server
+  name: VirtualNetworkRules_ListByServer
+  description: Gets a list of virtual network rules in a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/VirtualNetworkRules
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/virtualNetworkRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_rules_get
+  name: VirtualNetworkRules_Get
+  description: Gets a virtual network rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/VirtualNetworkRules
+  connector: azure_com_mysql
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_rules_create_or_update
+  name: VirtualNetworkRules_CreateOrUpdate
+  description: Creates or updates an existing virtual network rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/VirtualNetworkRules
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_rules_delete
+  name: VirtualNetworkRules_Delete
+  description: Deletes the virtual network rule with the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MySQLManagementClient/VirtualNetworkRules
+  connector: azure_com_mysql
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"

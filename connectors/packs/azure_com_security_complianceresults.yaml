@@ -1,0 +1,57 @@
+key: azure_com_security_complianceresults
+name: azure.com:security-complianceResults
+version: "0.1.0"
+connectors:
+- name: azure_com_security_complianceresults
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: compliance_results_get
+  name: ComplianceResults_Get
+  description: Security Compliance Result
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: compliance_result_name
+    type: text
+    description: name of the desired assessment compliance result
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Compliance Results
+  connector: azure_com_security_complianceresults
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/complianceResults/{{compliance_result_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: compliance_results_list
+  name: ComplianceResults_List
+  description: Security compliance results in the subscription
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Compliance Results
+  connector: azure_com_security_complianceresults
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/complianceResults
+    query:
+      api-version: "{{api_version}}"
+  records: /value

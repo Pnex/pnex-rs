@@ -1,0 +1,32 @@
+key: interzoid_com_getcitymatch
+name: interzoid.com:getcitymatch
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getcitymatch
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getcitymatch
+  name: Gets a similarity key for matching purposes for city name data
+  description: Gets a similarity key for matching purposes for city name data.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: city
+    type: text
+    description: City name from which to generate similarity key
+  folder: Interzoid Get City Match Similarity Key API/City Name Similarity Key
+  connector: interzoid_com_getcitymatch
+  kind: http
+  request:
+    method: get
+    path: /getcitymatch
+    query:
+      city: "{{city}}"
+      license: "{{license}}"

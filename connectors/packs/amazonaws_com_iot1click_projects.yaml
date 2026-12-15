@@ -1,0 +1,321 @@
+key: amazonaws_com_iot1click_projects
+name: amazonaws.com:iot1click-projects
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iot1click_projects
+  kind: rest
+  host: projects.iot1click.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_projects
+  name: ListProjects
+  description: >-
+    Lists the AWS IoT 1-Click project(s) associated with your AWS account and
+    region.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per request. If not set, a default
+      value of 100 is used.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_project
+  name: CreateProject
+  description: >-
+    Creates an empty project with a placement template. A project contains zero or
+    more placements that adhere to the placement template defined in the project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: projectName. Optional: description, placementTemplate, tags."
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: describe_project
+  name: DescribeProject
+  description: Returns an object describing a project.
+  params:
+  - name: project_name
+    type: text
+    description: The name of the project to be described.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_name}}
+- key: update_project
+  name: UpdateProject
+  description: >-
+    Updates a project associated with your AWS account and region. With the
+    exception of device template names, you can pass just the values that need to be updated
+    because the update request will change only the values that are provided. To
+    clear a value, pass the empty string (i.e., <code>""</code>).
+  params:
+  - name: project_name
+    type: text
+    description: The name of the project to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, placementTemplate."
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_name}}
+    body: "{{body}}"
+- key: delete_project
+  name: DeleteProject
+  description: >-
+    <p>Deletes a project. To delete a project, it must not have any placements
+    associated with it.</p> <note> <p>When you delete a project, all associated data
+    becomes irretrievable.</p> </note>
+  params:
+  - name: project_name
+    type: text
+    description: The name of the empty project to delete.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_name}}
+- key: list_placements
+  name: ListPlacements
+  description: Lists the placement(s) of a project.
+  params:
+  - name: project_name
+    type: text
+    description: The project containing the placements to be listed.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per request. If not set, a default
+      value of 100 is used.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_name}}/placements
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_placement
+  name: CreatePlacement
+  description: Creates an empty placement.
+  params:
+  - name: project_name
+    type: text
+    description: The name of the project in which to create the placement.
+  - name: body
+    type: json
+    description: "JSON body. Required: placementName. Optional: attributes."
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_name}}/placements
+    body: "{{body}}"
+- key: describe_placement
+  name: DescribePlacement
+  description: Describes a placement in a project.
+  params:
+  - name: project_name
+    type: text
+    description: The project containing the placement to be described.
+  - name: placement_name
+    type: text
+    description: The name of the placement within a project.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_name}}/placements/{{placement_name}}
+- key: update_placement
+  name: UpdatePlacement
+  description: >-
+    Updates a placement with the given attributes. To clear an attribute, pass an
+    empty value (i.e., "").
+  params:
+  - name: project_name
+    type: text
+    description: The name of the project containing the placement to be updated.
+  - name: placement_name
+    type: text
+    description: The name of the placement to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes."
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_name}}/placements/{{placement_name}}
+    body: "{{body}}"
+- key: delete_placement
+  name: DeletePlacement
+  description: >-
+    <p>Deletes a placement. To delete a placement, it must not have any devices
+    associated with it.</p> <note> <p>When you delete a placement, all associated data
+    becomes irretrievable.</p> </note>
+  params:
+  - name: project_name
+    type: text
+    description: The project containing the empty placement to delete.
+  - name: placement_name
+    type: text
+    description: The name of the empty placement to delete.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_name}}/placements/{{placement_name}}
+- key: get_devices_in_placement
+  name: GetDevicesInPlacement
+  description: Returns an object enumerating the devices in a placement.
+  params:
+  - name: project_name
+    type: text
+    description: The name of the project containing the placement.
+  - name: placement_name
+    type: text
+    description: The name of the placement to get the devices from.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_name}}/placements/{{placement_name}}/devices
+- key: associate_device_with_placement
+  name: AssociateDeviceWithPlacement
+  description: Associates a physical device with a placement.
+  params:
+  - name: project_name
+    type: text
+    description: >-
+      The name of the project containing the placement in which to associate the
+      device.
+  - name: placement_name
+    type: text
+    description: The name of the placement in which to associate the device.
+  - name: device_template_name
+    type: text
+    description: The device template name to associate with the device ID.
+  - name: device_id
+    type: text
+    description: >-
+      The ID of the physical device to be associated with the given placement in the
+      project. Note that a mandatory 4 character prefix is required for all
+      <code>deviceId</code> values.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /projects/{{project_name}}/placements/{{placement_name}}/devices/{{device_template_name}}
+    body:
+      deviceId: "{{device_id}}"
+- key: disassociate_device_from_placement
+  name: DisassociateDeviceFromPlacement
+  description: Removes a physical device from a placement.
+  params:
+  - name: project_name
+    type: text
+    description: The name of the project that contains the placement.
+  - name: placement_name
+    type: text
+    description: The name of the placement that the device should be removed from.
+  - name: device_template_name
+    type: text
+    description: The device ID that should be removed from the placement.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /projects/{{project_name}}/placements/{{placement_name}}/devices/{{device_template_name}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Lists the tags (metadata key/value pairs) which you have assigned to the
+    resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource whose tags you want to list.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Creates or modifies tags for a resource. Tags are key/value pairs (metadata)
+    that can be used to manage a resource. For more information, see <a
+    href="https://aws.amazon.com/answers/account-management/aws-tagging-strategies/">AWS Tagging
+    Strategies</a>.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resouce for which tag(s) should be added or modified.
+  - name: tags
+    type: json
+    description: >-
+      The new or modifying tag(s) for the resource. See <a
+      href="https://docs.aws.amazon.com/iot-1-click/latest/developerguide/1click-appendix.html#1click-limits">AWS
+      IoT 1-Click Service Limits</a> for the maximum number of tags allowed per
+      resource.
+  folder: AWS IoT 1-Click Projects Service
+  connector: amazonaws_com_iot1click_projects
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

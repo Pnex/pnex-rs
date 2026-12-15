@@ -1,0 +1,268 @@
+key: azure_com_streamanalytics_functions
+name: azure.com:streamanalytics-functions
+version: "0.1.0"
+connectors:
+- name: azure_com_streamanalytics_functions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: functions_list_by_streaming_job
+  name: Functions_ListByStreamingJob
+  description: Lists all of the functions under the specified streaming job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: functions_get
+  name: Functions_Get
+  description: Gets details about the specified function.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: function_name
+    type: text
+    description: The name of the function.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions/{{function_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: functions_create_or_replace
+  name: Functions_CreateOrReplace
+  description: >-
+    Creates a function or replaces an already existing function under an existing
+    streaming job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: function_name
+    type: text
+    description: The name of the function.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions/{{function_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: functions_update
+  name: Functions_Update
+  description: >-
+    Updates an existing function under an existing streaming job. This can be used
+    to partially update (ie. update one or two properties) a function without
+    affecting the rest the job or function definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: function_name
+    type: text
+    description: The name of the function.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions/{{function_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: functions_delete
+  name: Functions_Delete
+  description: Deletes a function from the streaming job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: function_name
+    type: text
+    description: The name of the function.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions/{{function_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: functions_retrieve_default_definition
+  name: Functions_RetrieveDefaultDefinition
+  description: >-
+    Retrieves the default definition of a function based on the parameters
+    specified.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: function_name
+    type: text
+    description: The name of the function.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bindingType."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions/{{function_name}}/RetrieveDefaultDefinition
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: functions_test
+  name: Functions_Test
+  description: >-
+    Tests if the information provided for a function is valid. This can range from
+    testing the connection to the underlying web service behind the function or
+    making sure the function code provided is syntactically correct.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: function_name
+    type: text
+    description: The name of the function.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Functions
+  connector: azure_com_streamanalytics_functions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/functions/{{function_name}}/test
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

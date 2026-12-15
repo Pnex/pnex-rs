@@ -1,0 +1,458 @@
+key: azure_com_web_domains
+name: azure.com:web-Domains
+version: "0.1.0"
+connectors:
+- name: azure_com_web_domains
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: domains_check_availability
+  name: Check if a domain is available for registration.
+  description: Check if a domain is available for registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/checkDomainAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_list
+  name: Get all domains in a subscription.
+  description: Get all domains in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/domains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_get_control_center_sso_request
+  name: Generate a single sign-on request for the domain management portal.
+  description: Generate a single sign-on request for the domain management portal.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/generateSsoRequest
+    query:
+      api-version: "{{api_version}}"
+- key: domains_list_recommendations
+  name: Get domain name recommendations based on keywords.
+  description: Get domain name recommendations based on keywords.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: body
+    type: json
+    description: "JSON body. Optional: keywords, maxDomainRecommendations."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/listDomainRecommendations
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_list_by_resource_group
+  name: Get all domains in a resource group.
+  description: Get all domains in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_get
+  name: Get a domain.
+  description: Get a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domains_create_or_update
+  name: Creates or updates a domain.
+  description: Creates or updates a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_update
+  name: Creates or updates a domain. (domains_update)
+  description: Creates or updates a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_delete
+  name: Delete a domain.
+  description: Delete a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: force_hard_delete_domain
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to delete the domain immediately. The default is
+      <code>false</code> which deletes the domain after 24 hours.
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+      forceHardDeleteDomain: "{{force_hard_delete_domain}}"
+- key: domains_list_ownership_identifiers
+  name: Lists domain ownership identifiers.
+  description: Lists domain ownership identifiers.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of domain.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}/domainOwnershipIdentifiers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_get_ownership_identifier
+  name: Get ownership identifier for domain
+  description: Get ownership identifier for domain
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of domain.
+  - name: name
+    type: text
+    description: Name of identifier.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}/domainOwnershipIdentifiers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domains_create_or_update_ownership_identifier
+  name: >-
+    Creates an ownership identifier for a domain or updates identifier details for
+    an existing identifer
+  description: >-
+    Creates an ownership identifier for a domain or updates identifier details for
+    an existing identifer
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of domain.
+  - name: name
+    type: text
+    description: Name of identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}/domainOwnershipIdentifiers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_update_ownership_identifier
+  name: >-
+    Creates an ownership identifier for a domain or updates identifier details for
+    an existing identifer (domains_update_ownership_identifier)
+  description: >-
+    Creates an ownership identifier for a domain or updates identifier details for
+    an existing identifer
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of domain.
+  - name: name
+    type: text
+    description: Name of identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}/domainOwnershipIdentifiers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_delete_ownership_identifier
+  name: Delete ownership identifier for domain
+  description: Delete ownership identifier for domain
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of domain.
+  - name: name
+    type: text
+    description: Name of identifier.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}/domainOwnershipIdentifiers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domains_renew
+  name: Renew a domain.
+  description: Renew a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Domains API Client/Domains
+  connector: azure_com_web_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DomainRegistration/domains/{{domain_name}}/renew
+    query:
+      api-version: "{{api_version}}"

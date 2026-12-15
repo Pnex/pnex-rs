@@ -1,0 +1,106 @@
+key: azure_com_azsadmin_backups
+name: azure.com:azsadmin-Backups
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_backups
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: backups_list
+  name: Backups_List
+  description: Returns a list of backups from a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Name of the backup location.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/Backups
+  connector: azure_com_azsadmin_backups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations/{{location}}/backups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backups_get
+  name: Backups_Get
+  description: Returns a backup from a location based on name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Name of the backup location.
+  - name: backup
+    type: text
+    description: Name of the backup.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/Backups
+  connector: azure_com_azsadmin_backups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations/{{location}}/backups/{{backup}}
+    query:
+      api-version: "{{api_version}}"
+- key: backups_restore
+  name: Backups_Restore
+  description: Restore a backup.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Name of the backup location.
+  - name: backup
+    type: text
+    description: Name of the backup.
+  - name: body
+    type: json
+    description: "JSON body. Optional: decryptionCertBase64, decryptionCertPassword, roleName."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/Backups
+  connector: azure_com_azsadmin_backups
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations/{{location}}/backups/{{backup}}/restore
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

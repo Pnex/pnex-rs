@@ -1,0 +1,44 @@
+key: azure_com_sql_capabilities
+name: azure.com:sql-capabilities
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_capabilities
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: capabilities_list_by_location
+  name: Capabilities_ListByLocation
+  description: Gets the subscription capabilities available for the specified location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: location_name
+    type: text
+    description: The location name whose capabilities are retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: include
+    type: choice
+    values:
+    - supportedEditions
+    - supportedElasticPoolEditions
+    - supportedManagedInstanceVersions
+    optional: true
+    description: If specified, restricts the response to only include the selected item.
+  folder: SqlManagementClient/LocationCapabilities
+  connector: azure_com_sql_capabilities
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Sql/locations/{{location_name}}/capabilities
+    query:
+      api-version: "{{api_version}}"
+      include: "{{include}}"

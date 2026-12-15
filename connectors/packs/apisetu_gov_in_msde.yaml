@@ -1,0 +1,30 @@
+key: apisetu_gov_in_msde
+name: apisetu.gov.in:msde
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_msde
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /msde/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: iticr
+  name: ITI Certificate
+  description: API to verify ITI Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Skill Development And Entrepreneurship/APIs
+  connector: apisetu_gov_in_msde
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /iticr/certificate
+    body: "{{body}}"

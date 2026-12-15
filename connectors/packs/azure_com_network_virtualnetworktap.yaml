@@ -1,0 +1,179 @@
+key: azure_com_network_virtualnetworktap
+name: azure.com:network-virtualNetworkTap
+version: "0.1.0"
+connectors:
+- name: azure_com_network_virtualnetworktap
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: virtual_network_taps_list_all
+  name: VirtualNetworkTaps_ListAll
+  description: Gets all the VirtualNetworkTaps in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkTaps
+  connector: azure_com_network_virtualnetworktap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/virtualNetworkTaps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_taps_list_by_resource_group
+  name: VirtualNetworkTaps_ListByResourceGroup
+  description: Gets all the VirtualNetworkTaps in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkTaps
+  connector: azure_com_network_virtualnetworktap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkTaps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_taps_get
+  name: VirtualNetworkTaps_Get
+  description: Gets information about the specified virtual network tap.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: tap_name
+    type: text
+    description: The name of virtual network tap.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkTap
+  connector: azure_com_network_virtualnetworktap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkTaps/{{tap_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_taps_create_or_update
+  name: VirtualNetworkTaps_CreateOrUpdate
+  description: Creates or updates a Virtual Network Tap.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: tap_name
+    type: text
+    description: The name of the virtual network tap.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkTap
+  connector: azure_com_network_virtualnetworktap
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkTaps/{{tap_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_taps_update_tags
+  name: VirtualNetworkTaps_UpdateTags
+  description: Updates an VirtualNetworkTap tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: tap_name
+    type: text
+    description: The name of the tap.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkTap
+  connector: azure_com_network_virtualnetworktap
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkTaps/{{tap_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_taps_delete
+  name: VirtualNetworkTaps_Delete
+  description: Deletes the specified virtual network tap.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: tap_name
+    type: text
+    description: The name of the virtual network tap.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkTap
+  connector: azure_com_network_virtualnetworktap
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkTaps/{{tap_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,67 @@
+key: randomlovecraft_com
+name: randomlovecraft.com
+version: "0.1.0"
+connectors:
+- name: randomlovecraft_com
+  kind: rest
+  host: randomlovecraft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_books
+  name: List all books
+  folder: Random Lovecraft/Books
+  connector: randomlovecraft_com
+  kind: http
+  request:
+    method: get
+    path: /books
+  records: /data
+- key: get_sentences_from_book
+  name: Random sentences from a specific book
+  params:
+  - name: id
+    type: text
+    description: Book ID
+  - name: limit
+    type: integer
+    optional: true
+  folder: Random Lovecraft/Sentences
+  connector: randomlovecraft_com
+  kind: http
+  request:
+    method: get
+    path: /books/{{id}}/sentences
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: get_sentences
+  name: A random sentence
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  folder: Random Lovecraft/Sentences
+  connector: randomlovecraft_com
+  kind: http
+  request:
+    method: get
+    path: /sentences
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: get_specific_sentence
+  name: A specific sentence
+  params:
+  - name: id
+    type: text
+    description: Sentence ID
+  folder: Random Lovecraft/Sentences
+  connector: randomlovecraft_com
+  kind: http
+  request:
+    method: get
+    path: /sentences/{{id}}

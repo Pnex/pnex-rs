@@ -1,0 +1,1644 @@
+key: signl4
+name: Signl4
+version: "0.1.0"
+connectors:
+- name: signl4
+  kind: rest
+  host: connect.signl4.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: post_alerts
+  name: Trigger Alert
+  description: >-
+    Triggers a new alert for your team. All team members on duty will receive alert
+    notifications.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attachments, category, externalId, flags, parameters, severity, text, title."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts
+    body: "{{body}}"
+- key: post_alerts_acknowledge_all
+  name: Confirms all visible alerts
+  description: >-
+    This method confirms all unhandled alerts your team currently has by a specific
+    user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: categoryIds, maxDate, minDate, scope, teamIds."
+  - name: user_id
+    type: text
+    optional: true
+    description: User ID of the user to be used to acknowledge the alarms.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/acknowledgeAll
+    query:
+      userId: "{{user_id}}"
+    body: "{{body}}"
+- key: post_alerts_acknowledge_multiple
+  name: Acknowlegde multiple alerts
+  description: This method confirms all alerts provided.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alertIds, description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/acknowledgeMultiple
+    body: "{{body}}"
+- key: post_alerts_close_all
+  name: Close all acknowledged alerts.
+  description: This method closes all acknowledged alerts your team currently has.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: categoryIds, maxDate, minDate, scope, teamIds."
+  - name: user_id
+    type: text
+    optional: true
+    description: User ID of the user to be used to close the alarms.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/closeAll
+    query:
+      userId: "{{user_id}}"
+    body: "{{body}}"
+- key: post_alerts_close_multiple
+  name: Close multiple alerts
+  description: This method closes all alerts provided.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alertIds, description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/closeMultiple
+    body: "{{body}}"
+- key: post_alerts_paged
+  name: Gets alerts paged
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alertIds, alertsAfterId, categoryIds, continuationToken, maxCreationDate, minCreationDate, modifiedSince, showPersonalHiddenCategories, statusCodes, teamId, textToSearch."
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Defines the limit of retrieved alert details per request. 1 to 100 are allowed
+      per request. Number of alerts could be less if filtered but at least 1.
+  - name: user_id
+    type: text
+    optional: true
+    description: User ID of the user you want to get alerts for.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/paged
+    query:
+      maxResults: "{{max_results}}"
+      userId: "{{user_id}}"
+    body: "{{body}}"
+- key: get_alerts_report
+  name: Get Alert Report
+  description: >-
+    Returns information about the occurred alert volume in different time periods
+    as well as information about the response behaviour (amount of confirmed and
+    unhandled alerts) of your team members.
+  params:
+  - name: user_id
+    type: text
+    optional: true
+    description: User ID of the user for whom you want a report.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/report
+    query:
+      userId: "{{user_id}}"
+- key: post_alerts_undo_acknowledge_multiple
+  name: Queue undo of multiple acknowledgments.
+  description: >-
+    This method tries to undo the acknowledgement of multiple alerts via a queue.
+    The operation is handled in the background.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alertIds, description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/undoAcknowledgeMultiple
+    body: "{{body}}"
+- key: post_alerts_undo_close_multiple
+  name: Withdraw closure of multiple alerts
+  description: >-
+    This method tries to undo multiple alert closes. The operation is handled in
+    the background.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alertIds, description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/undoCloseMultiple
+    body: "{{body}}"
+- key: get_alerts_alert_id
+  name: Get Alert
+  description: Gets an alert by id.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the requested Alert.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/{{alert_id}}
+- key: post_alerts_alert_id_acknowledge
+  name: Acknowledge an alert
+  params:
+  - name: alert_id
+    type: text
+    description: Id to acknowledge an alert.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/{{alert_id}}/acknowledge
+    body: "{{body}}"
+- key: post_alerts_alert_id_annotate
+  name: Annotate Alert
+  description: Annotates an alert by given Annotation Info.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the alert to annotate.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: annotationType, id, text, timestamp, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/{{alert_id}}/annotate
+    body: "{{body}}"
+- key: get_alerts_alert_id_annotations
+  name: Get annotations of an alert
+  description: Get annotations of an alert by id.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the requested Alert.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/{{alert_id}}/annotations
+- key: get_alerts_alert_id_attachments
+  name: Get attachments of an alert
+  description: Get attachments of an alert by id.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the requested Alert.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/{{alert_id}}/attachments
+- key: get_alerts_alert_id_attachments_attachment_id
+  name: Gets a specified attachment of a specified alert.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the alert that contains the wanted attachment.
+  - name: attachment_id
+    type: text
+    description: Id of the attachment, that you want to retrieve.
+  - name: width
+    type: integer
+    optional: true
+    description: Optional parameter defining the wanted width of the picture that is retrieved.
+  - name: height
+    type: integer
+    optional: true
+    description: Optional parameter defining the wanted height of the picture that is retrieved.
+  - name: scale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional parameter defining whether it's wanted to scale the retrieved image.
+      Default is set to true.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/{{alert_id}}/attachments/{{attachment_id}}
+    query:
+      height: "{{height}}"
+      scale: "{{scale}}"
+      width: "{{width}}"
+- key: post_alerts_alert_id_close
+  name: Close an alert
+  params:
+  - name: alert_id
+    type: text
+    description: Id to acknowledge an alert.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/{{alert_id}}/close
+    body: "{{body}}"
+- key: get_alerts_alert_id_notifications
+  name: Get alert notifications
+  description: Get notifications of all users by alert id.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the requested Alert.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/{{alert_id}}/notifications
+- key: get_alerts_alert_id_overview
+  name: Get an overview alert.
+  description: Get overview alert by id.
+  params:
+  - name: alert_id
+    type: text
+    description: Id of the requested Alert.
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /alerts/{{alert_id}}/overview
+- key: post_alerts_alert_id_undo_acknowledge
+  name: Undo the acknowledgement of an alert.
+  description: This method tries to undo an alert acknowledgement.
+  params:
+  - name: alert_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/{{alert_id}}/undoAcknowledge
+    body: "{{body}}"
+- key: post_alerts_alert_id_undo_close
+  name: Undo the closure of an alert.
+  description: This method tries to undo an alert close.
+  params:
+  - name: alert_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, userId."
+  folder: SIGNL4 API/Alerts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alerts/{{alert_id}}/undoClose
+    body: "{{body}}"
+- key: get_categories_images
+  name: >-
+    Gets the names of all alert category images. You can get the image by going to
+    account.signl4.com/images/alerts/categoryImageName.svg
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /categories/images
+- key: get_categories_team_id
+  name: Get all categories
+  description: "Sample Request: GET /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the categories belong to
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /categories/{{team_id}}
+- key: post_categories_team_id
+  name: Create a new category
+  description: "Sample Request: POST /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7 { \"name\": \"Water\", \"imageName\": \"water.svg\", \"color\": \"#0000cc\", \"keywordMatching\": \"Any\", \"keywords\": [ { \"value\": \"H2O\" }, { \"value\": \"Water\" } ] }"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: augmentations, color, id, imageName, isDefault, keywordMatching, keywords, lastMatch, name, options, order."
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories/{{team_id}}
+    body: "{{body}}"
+- key: get_categories_team_id_metrics
+  name: Get metrics for all categories
+  description: "Sample Request: GET /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/metrics"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the categories belongs to
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /categories/{{team_id}}/metrics
+- key: get_categories_team_id_category_id
+  name: Get a specific category
+  description: "Sample Request: GET /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/c0054336-cd89-4abf-882d-ba69b5adb25e"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: category_id
+    type: text
+    description: ID of the category to get
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /categories/{{team_id}}/{{category_id}}
+- key: put_categories_team_id_category_id
+  name: Update an existing category
+  description: "Sample Request: PUT /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/c0054336-cd89-4abf-882d-ba69b5adb25e { \"name\": \"Water-Updated\", \"imageName\": \"water.svg\", \"color\": \"#0000cc\", \"keywordMatching\": \"All\", \"keywords\": [ { \"value\": \"H2O\" }, { \"value\": \"Water\" }, { \"value\": \"Wet\" } ] }"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: category_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: augmentations, color, id, imageName, isDefault, keywordMatching, keywords, lastMatch, name, options, order."
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /categories/{{team_id}}/{{category_id}}
+    body: "{{body}}"
+- key: delete_categories_team_id_category_id
+  name: Delete an existing category
+  description: "Sample Request: DELETE /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/c0054336-cd89-4abf-882d-ba69b5adb25e"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: category_id
+    type: text
+    description: ID of the category to delete
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /categories/{{team_id}}/{{category_id}}
+- key: get_categories_team_id_category_id_metrics
+  name: Get metrics for a specific category
+  description: "Sample Request: GET /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/c0054336-cd89-4abf-882d-ba69b5adb25e/metrics"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: category_id
+    type: text
+    description: ID of the category to get
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /categories/{{team_id}}/{{category_id}}/metrics
+- key: get_categories_team_id_category_id_subscriptions
+  name: Get category subscriptions
+  description: "Sample Request: GET /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/c0054336-cd89-4abf-882d-ba69b5adb25e/subscriptions { }"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: category_id
+    type: text
+    description: Category to get subscriptions for
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /categories/{{team_id}}/{{category_id}}/subscriptions
+- key: post_categories_team_id_category_id_subscriptions
+  name: Set category subscriptions
+  description: "Sample Request: POST /categories/cbb70402-1359-477f-ac92-0171cf2b5ff7/c0054336-cd89-4abf-882d-ba69b5adb25e/subscriptions { }"
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the category belongs to
+  - name: category_id
+    type: text
+    description: Category to be updated
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: SIGNL4 API/Categories
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories/{{team_id}}/{{category_id}}/subscriptions
+    body: "{{body}}"
+- key: post_events_paged
+  name: Get overview event paged.
+  description: >-
+    Get overview event paged. If there are more results, you also get a
+    continuation token which you can add to the event filter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: continuationToken, eventStatusCode, maxCreationDate, minCreationDate, modifiedSince, teamId, textToSearch."
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Defines the limit of retrieved alert details per request. 1 to 100 are allowed
+      per request. Number of alerts could be less if filtered but at least 1.
+  folder: SIGNL4 API/Events
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/paged
+    query:
+      maxResults: "{{max_results}}"
+    body: "{{body}}"
+- key: get_events_event_id_overview
+  name: Get overview event
+  description: Get overview event by id.
+  params:
+  - name: event_id
+    type: text
+    description: Id of event to get.
+  folder: SIGNL4 API/Events
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/overview
+- key: get_events_event_id_parameters
+  name: Get event parameters
+  description: Get parameters of an event by id.
+  params:
+  - name: event_id
+    type: text
+    description: Event Id of the requested Alert.
+  folder: SIGNL4 API/Events
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/parameters
+- key: get_prepaid_balance
+  name: Get your subscription's current prepaid balance.
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /prepaid/balance
+- key: get_prepaid_settings
+  name: Get your subscription's current prepaid settings.
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /prepaid/settings
+- key: put_prepaid_settings
+  name: Update your subscription's current prepaid settings.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: topUpAmount, topUpEnabled, topUpLimit."
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prepaid/settings
+    body: "{{body}}"
+- key: get_prepaid_transactions
+  name: Get your subscription's prepaid transactions.
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /prepaid/transactions
+- key: get_scripts_instances
+  name: Returns all script instances of the SIGNL4 team
+  description: Returns all script instances in the subscription.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /scripts/instances
+    query:
+      teamId: "{{team_id}}"
+- key: post_scripts_instances
+  name: Creates a new script instance in the in the SIGNL4 team.
+  description: Creates a new script instance of the script specified in the request body.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config, customScriptDescription, customScriptName, enabled, eventPattern, instanceId, lastModified, runtimeInformation, scriptId, scriptName, subscriptionId, teamId."
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scripts/instances
+    body: "{{body}}"
+- key: get_scripts_instances_instance_id
+  name: >-
+    Returns all information about a given script instance which includes its
+    runtime status.
+  description: Gets the script instance specified by the passed instance id.
+  params:
+  - name: instance_id
+    type: text
+    description: Instance Id of script instance to be returned.
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /scripts/instances/{{instance_id}}
+- key: put_scripts_instances_instance_id
+  name: >-
+    Updates a given script instance, typically used for updating the configuration
+    of a script.
+  description: Updates the specified script instance.
+  params:
+  - name: instance_id
+    type: text
+    description: InstanceId of the script to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config, customScriptDescription, customScriptName, enabled, eventPattern, instanceId, lastModified, runtimeInformation, scriptId, scriptName, subscriptionId, teamId."
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scripts/instances/{{instance_id}}
+    body: "{{body}}"
+- key: delete_scripts_instances_instance_id
+  name: Deletes a script instance.
+  description: Gets the script instance specified by the passed instance id.
+  params:
+  - name: instance_id
+    type: text
+    description: Instance Id of script instance to be returned.
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scripts/instances/{{instance_id}}
+- key: put_scripts_instances_instance_id_data
+  name: Updates custom data of a given script instance which includes its display name.
+  description: Updates the specified script instance.
+  params:
+  - name: instance_id
+    type: text
+    description: InstanceId of the script to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: customScriptDescription, customScriptName, instanceId, scriptId."
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scripts/instances/{{instance_id}}/data
+    body: "{{body}}"
+- key: post_scripts_instances_instance_id_disable
+  name: Disables a given script instance.
+  params:
+  - name: instance_id
+    type: text
+    description: Id of the instance to be disabled.
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scripts/instances/{{instance_id}}/disable
+- key: post_scripts_instances_instance_id_enable
+  name: Enables a script instance.
+  params:
+  - name: instance_id
+    type: text
+    description: Id of the instance to be enabled.
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scripts/instances/{{instance_id}}/enable
+- key: get_scripts_inventory
+  name: >-
+    Returns all available inventory scripts which can be added to a SIGNL4
+    subscription.
+  description: >-
+    Returns all available inventory scripts which can be added to a SIGNL4
+    subscription.
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /scripts/inventory
+- key: get_scripts_inventory_parsed
+  name: Returns all inventory scripts.
+  params:
+  - name: language
+    type: text
+    optional: true
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /scripts/inventory/parsed
+    query:
+      language: "{{language}}"
+- key: get_scripts_inventory_parsed_script_id
+  name: Returns an inventory script by its id.
+  description: Gets the script specified by the passed script id.
+  params:
+  - name: script_id
+    type: text
+    description: The Id of the script to be returned.
+  - name: language
+    type: text
+    optional: true
+  folder: SIGNL4 API/Scripts
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /scripts/inventory/parsed/{{script_id}}
+    query:
+      language: "{{language}}"
+- key: get_subscriptions
+  name: Get infos of all available/managed subscriptions.
+  folder: SIGNL4 API/Subscriptions
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+- key: get_subscriptions_subscription_id
+  name: Get infos of a specific subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Id of the subscription that's to be retrieved.
+  folder: SIGNL4 API/Subscriptions
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}
+- key: get_subscriptions_subscription_id_channel_prices
+  name: Returns the subscription's channel price information.
+  params:
+  - name: subscription_id
+    type: text
+    description: Id of the subscription that needs to be retrieved.
+  folder: SIGNL4 API/Subscriptions
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/channelPrices
+- key: get_subscriptions_subscription_id_features
+  name: Returns the features of a specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Id of the subscription from which the features need to be retrieved.
+  folder: SIGNL4 API/Subscriptions
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/features
+- key: get_subscriptions_subscription_id_prepaid_balance
+  name: Get a subscription's current prepaid balance.
+  params:
+  - name: subscription_id
+    type: text
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/prepaidBalance
+- key: get_subscriptions_subscription_id_prepaid_settings
+  name: Get a subscription's current prepaid settings.
+  params:
+  - name: subscription_id
+    type: text
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/prepaidSettings
+- key: put_subscriptions_subscription_id_prepaid_settings
+  name: Update a subscription's current prepaid settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: ID of the subscription
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: topUpAmount, topUpEnabled, topUpLimit."
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}/prepaidSettings
+    body: "{{body}}"
+- key: get_subscriptions_subscription_id_prepaid_transactions
+  name: Get a subscription's prepaid transactions.
+  params:
+  - name: subscription_id
+    type: text
+    description: ID of the subscription to get transactions for
+  folder: SIGNL4 API/Prepaid
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/prepaidTransactions
+- key: put_subscriptions_subscription_id_profile
+  name: Updates a subscriptions profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: ID of the subscription to be updated
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  folder: SIGNL4 API/Subscriptions
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}/profile
+    body: "{{body}}"
+- key: get_subscriptions_subscription_id_teams
+  name: Get infos for all teams of the subscription.
+  params:
+  - name: subscription_id
+    type: text
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/teams
+- key: get_subscriptions_subscription_id_user_licenses
+  name: Gets a subscription's user licenses.
+  params:
+  - name: subscription_id
+    type: text
+    description: ID of the subscription
+  folder: SIGNL4 API/Subscriptions
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/userLicenses
+- key: get_teams
+  name: Get infos of all teams.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams
+- key: get_teams_team_id
+  name: Gets infos of a specific team.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team that should be retrieved.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}
+- key: get_teams_team_id_alert_reports
+  name: Get information about downloadable alert reports
+  params:
+  - name: team_id
+    type: text
+    description: ID of team you want to download reports from.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/alertReports
+- key: get_teams_team_id_alert_reports_file_name
+  name: Returns Alert Report
+  params:
+  - name: team_id
+    type: text
+    description: ID of team you want to get the duty report file infos for.
+  - name: file_name
+    type: text
+    description: File name of file you want to download.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/alertReports/{{file_name}}
+- key: get_teams_team_id_alert_settings
+  name: Gets alert settings of a specific team.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the settings should be retrieved for.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/alertSettings
+- key: post_teams_team_id_alert_settings
+  name: Sets alert settings of a specific team.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the settings should be set for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filterAction, filterMode, optOutMode, persistentNotificicationMode, responseMode, responseTime."
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/alertSettings
+    body: "{{body}}"
+- key: get_teams_team_id_duty_reports
+  name: Get Information about downloadable reports
+  params:
+  - name: team_id
+    type: text
+    description: ID of team you want to get the duty report file infos for.
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/dutyReports
+- key: get_teams_team_id_duty_reports_file_name
+  name: Download duty report with a specific fileName
+  params:
+  - name: team_id
+    type: text
+    description: ID of team you want to download the duty report for.
+  - name: file_name
+    type: text
+    description: Filename of the csv to download.
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/dutyReports/{{file_name}}
+- key: get_teams_team_id_dutysummary
+  name: Get duty assistant info for a team
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the duty belongs to.
+  - name: last_two_duties
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/dutysummary
+    query:
+      lastTwoDuties: "{{last_two_duties}}"
+  records: /dutySummaries
+- key: get_teams_team_id_event_sources
+  name: Gets event sources of a specific team.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the sources should be retrieved for.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/eventSources
+- key: get_teams_team_id_memberships
+  name: Get all invites of a team.
+  params:
+  - name: team_id
+    type: text
+    description: Team ID of team you want to request.
+  folder: SIGNL4 API/TeamsMemberships
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/memberships
+- key: post_teams_team_id_memberships
+  name: Invite users to a team
+  params:
+  - name: team_id
+    type: text
+    description: Id of team the user should be invited to.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inviterId, invites."
+  folder: SIGNL4 API/TeamsMemberships
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/memberships
+    body: "{{body}}"
+- key: post_teams_team_id_memberships_resend_invite_mail
+  name: Sends invite email again if an invite exists
+  params:
+  - name: team_id
+    type: text
+    description: Team ID of team with invited user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inviterId, userMail."
+  folder: SIGNL4 API/TeamsMemberships
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/memberships/resendInviteMail
+    body: "{{body}}"
+- key: put_teams_team_id_memberships_user_id
+  name: Update user's team membership.
+  description: >-
+    Updates the user's team membership. You can move the user to another team
+    within the subscription and/or change the user's role.
+  params:
+  - name: team_id
+    type: text
+    description: Team the user you want to update belongs to at the moment.
+  - name: user_id
+    type: text
+    description: User ID of user you want to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: isValid, roleId, teamId."
+  - name: requester_user_id
+    type: text
+    optional: true
+    description: >-
+      User ID of user which you want to change role with. This must be provided when
+      using an api key. This user must have role administrator (for setting
+      administrator role) or team administrator (for setting rights.
+  folder: SIGNL4 API/TeamsMemberships
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}/memberships/{{user_id}}
+    query:
+      requesterUserId: "{{requester_user_id}}"
+    body: "{{body}}"
+- key: delete_teams_team_id_memberships_user_id
+  name: >-
+    Removes a user or invitation from a team, and may delete the user if he is not
+    in any team.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the user should be deleted from
+  - name: user_id
+    type: text
+    description: ID of the user that should be deleted
+  - name: requester_user_id
+    type: text
+    optional: true
+    description: User ID of user which will remove the other user.
+  folder: SIGNL4 API/TeamsMemberships
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}/memberships/{{user_id}}
+    query:
+      requesterUserId: "{{requester_user_id}}"
+- key: put_teams_team_id_profile
+  name: Updates team profile of a team
+  params:
+  - name: team_id
+    type: text
+    description: Team ID of team which should be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}/profile
+    body: "{{body}}"
+- key: get_teams_team_id_schedules
+  name: Returns information about all duties that belong to the team.
+  params:
+  - name: team_id
+    type: text
+    description: Id of the team the schedules user belongs to
+  - name: user_id
+    type: text
+    optional: true
+  - name: min_date
+    type: timestamp
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/schedules
+    query:
+      Limit: "{{limit}}"
+      MinDate: "{{min_date}}"
+      UserId: "{{user_id}}"
+- key: post_teams_team_id_schedules
+  name: Create/Update given duty schedule.
+  params:
+  - name: team_id
+    type: text
+    description: Id of the team the duty is to be assigned to.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: end, id, options, start, userId."
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/schedules
+    body: "{{body}}"
+- key: post_teams_team_id_schedules_delete_range
+  name: Delete duty schedules in range
+  params:
+  - name: team_id
+    type: text
+    description: Team ID you want to delete
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: from, to."
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/schedules/deleteRange
+    body: "{{body}}"
+- key: post_teams_team_id_schedules_multiple
+  name: >-
+    Save multiple schedules. It is possible to override existing schedules if you
+    wish
+  params:
+  - name: team_id
+    type: text
+    description: Team ID to set
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: override_existing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Override or cut existing schedules if set to true.
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/schedules/multiple
+    query:
+      overrideExisting: "{{override_existing}}"
+    body: "{{body}}"
+- key: delete_teams_team_id_schedules_duty_id
+  name: Delete a specific duty.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the duty belongs to.
+  - name: duty_id
+    type: text
+    description: ID of the duty to be deleted.
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}/schedules/{{duty_id}}
+- key: get_teams_team_id_schedules_schedule_id
+  name: Returns information of the duty schedule with the specified Id.
+  params:
+  - name: team_id
+    type: text
+    description: Id of the team the duty belongs to
+  - name: schedule_id
+    type: text
+    description: Id of the requested duty schedule.
+  folder: SIGNL4 API/Duties
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/schedules/{{schedule_id}}
+- key: get_teams_team_id_setup_progress
+  name: Gets setup progress of a specific team.
+  params:
+  - name: team_id
+    type: text
+    description: ID of the team the progress should be retrieved for.
+  folder: SIGNL4 API/Teams
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/setupProgress
+  records: /completedSteps
+- key: get_users
+  name: Get all Users
+  description: >-
+    Returns a list of user objects with details such as their email address and
+    duty information. Only users who are part of your team will be returned.
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: get_users_user_id
+  name: Get User by Id
+  description: >-
+    Returns a user object with details such as his email address and duty
+    information.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Identifier of the user to get. Use 'Me' to get information about the currently
+      logged in user. This is not possible with an api key. Can also be an email
+      address of a user in the team or the unique id of an according user object.”
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: put_users_user_id_change_password
+  name: Updates the password of a user
+  params:
+  - name: user_id
+    type: text
+    description: User ID of user whose password should be changed.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: currentPassword, newPassword."
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/changePassword
+    body: "{{body}}"
+- key: post_users_user_id_check_permissions
+  name: Checks if a user has the provided permission.
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user to check permissions for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: items."
+  - name: team_id
+    type: text
+    optional: true
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/checkPermissions
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_users_user_id_duty_status
+  name: Get duty status by user Id
+  description: Returns a object with duty information.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Identifier of the user to get. Use 'Me' to get information about the currently
+      logged in user. This is not possible with an api key. Can also be an email
+      address of a user in the team or the unique id of an according user object.”
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/dutyStatus
+- key: get_users_user_id_image
+  name: get_users_user_id_image
+  params:
+  - name: user_id
+    type: text
+  - name: height
+    type: integer
+    optional: true
+  - name: width
+    type: integer
+    optional: true
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/image
+    query:
+      height: "{{height}}"
+      width: "{{width}}"
+- key: post_users_user_id_image
+  name: Uploaded a profile image for a specified user.
+  params:
+  - name: user_id
+    type: text
+    description: Id of the user.
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/image
+- key: put_users_user_id_profile
+  name: Updates user profile of an user
+  params:
+  - name: user_id
+    type: text
+    description: ID of user to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/profile
+    body: "{{body}}"
+- key: post_users_user_id_punch_in
+  name: Punch User in
+  description: The specified user will be punched in to duty.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Identifier of the user to punch in. Use 'Me' to get information about the
+      currently logged in user. This is not possible with an api key. Can also be an email
+      address of a user in the team or the unique id of an according user object.”
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/punchIn
+- key: post_users_user_id_punch_in_as_manager
+  name: Punch User in as Manager
+  description: The specified user will be punched in to duty as a manager.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Identifier of the user to punch in. Use 'Me' to get information about the
+      currently logged in user. This is not possible with an api key. Can also be an email
+      address of a user in the team or the unique id of an according user object.”
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/punchInAsManager
+- key: post_users_user_id_punch_out
+  name: Punch User out
+  description: The specified user will be punched out from duty.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Identifier of the user to punch out. Use 'Me' to get information about the
+      currently logged in user. This is not possible with an api key. Can also be an email
+      address of a user in the team or the unique id of an according user object.”
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/punchOut
+- key: get_users_user_id_setup_progress
+  name: Gets setup progress of a specific user.
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user the progress should be retrieved for.
+  folder: SIGNL4 API/Users
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/setupProgress
+  records: /completedSteps
+- key: get_webhooks
+  name: Get Webhooks
+  description: Returns a collection of defined outbound webhooks in the system.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+    query:
+      teamId: "{{team_id}}"
+- key: post_webhooks
+  name: Create Webhook
+  description: Creates a new outbound webhook that will be notified when certain events occur.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: externalAddress, name, teamId."
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    body: "{{body}}"
+- key: get_webhook_by_id
+  name: Get Webhook by Id
+  description: Returns information of the webhook specified by the passed id.
+  params:
+  - name: webhook_id
+    type: text
+    description: Id of the outbound webhook to be retrieved.
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{webhook_id}}
+- key: put_webhooks_webhook_id
+  name: Update Webhook by Id
+  description: Updates the specified webhook.
+  params:
+  - name: webhook_id
+    type: text
+    description: Id of the outbound webhook to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: externalAddress, name, teamId."
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: delete_webhooks_webhook_id
+  name: Delete Webhook by Id
+  description: Deletes the specified webhook so that it will no longer be notified.
+  params:
+  - name: webhook_id
+    type: text
+    description: Id of the outbound webhook that will be deleted.
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{webhook_id}}
+- key: post_webhooks_webhook_id_disable
+  name: Ability to enable a webHook.
+  params:
+  - name: webhook_id
+    type: text
+    description: Webhook ID for webhook which should be disabled.
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{webhook_id}}/disable
+- key: post_webhooks_webhook_id_enable
+  name: Ability to disable a webHook.
+  params:
+  - name: webhook_id
+    type: text
+    description: Webhook ID for webhook which should be enabled.
+  folder: SIGNL4 API/Webhooks
+  connector: signl4
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{webhook_id}}/enable

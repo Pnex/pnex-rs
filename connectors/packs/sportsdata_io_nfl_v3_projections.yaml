@@ -1,0 +1,389 @@
+key: sportsdata_io_nfl_v3_projections
+name: sportsdata.io:nfl-v3-projections
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nfl_v3_projections
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/nfl/projections
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: dfs_slate_ownership_projections_by_slateid
+  name: DFS Slate Ownership Projections by SlateID
+  description: >-
+    Slate Ownership Projections for a specific slate. Projections are for GPP
+    format ownership. Will return an empty list if the slate is not yet projected or not a
+    slate we have projections for.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: slate_id
+    type: text
+    description: >-
+      SlateID of the DFS Slate you wish to get ownership projections for. Will have
+      an empty SlateOwnershipProjections if this slate was not projected
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlateOwnershipProjectionsBySlateID/{{slate_id}}
+- key: dfs_slates_by_date
+  name: DFS Slates by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the slates. <br>Examples: <code>2017-SEP-25</code>, <code>2017-10-31</code>."
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByDate/{{date}}
+- key: dfs_slates_by_week
+  name: DFS Slates by Week
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>"
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByWeek/{{season}}/{{week}}
+- key: projected_fantasy_defense_game_stats_wdfs_salaries
+  name: Projected Fantasy Defense Game Stats (w/ DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/FantasyDefenseProjectionsByGame/{{season}}/{{week}}
+- key: projected_fantasy_defense_season_stats_wadp
+  name: Projected Fantasy Defense Season Stats (w/ ADP)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/FantasyDefenseProjectionsBySeason/{{season}}
+- key: idp_projected_player_game_stats_by_player_winjuries_lineups_dfs_
+  name: IDP Projected Player Game Stats by Player (w/ Injuries, Lineups, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  - name: playerid
+    type: text
+    description: >-
+      Each NFL player has a unique ID assigned by FantasyData. Player IDs can be
+      determined by pulling player related data. Example:<code>14257</code>.
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{format}}/IdpPlayerGameProjectionStatsByPlayerID/{{season}}/{{week}}/{{playerid}}
+- key: idp_projected_player_game_stats_by_team_winjuries_lineups_dfs_sa
+  name: IDP Projected Player Game Stats by Team (w/ Injuries, Lineups, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  - name: team
+    type: text
+    description: "Abbreviation of the team. Example: <code>WAS</code>."
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/IdpPlayerGameProjectionStatsByTeam/{{season}}/{{week}}/{{team}}
+- key: idp_projected_player_game_stats_by_week_winjuries_lineups_dfs_sa
+  name: IDP Projected Player Game Stats by Week (w/ Injuries, Lineups, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/IdpPlayerGameProjectionStatsByWeek/{{season}}/{{week}}
+- key: injured_players
+  name: Injured Players
+  description: >-
+    This endpoint provides all currently injured NFL players, along with injury
+    details.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuredPlayers
+- key: projected_player_game_stats_by_player_winjuries_lineups_dfs_sala
+  name: Projected Player Game Stats by Player (w/ Injuries, Lineups, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  - name: playerid
+    type: text
+    description: >-
+      Each NFL player has a unique ID assigned by FantasyData. Player IDs can be
+      determined by pulling player related data. Example:<code>14257</code>.
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByPlayerID/{{season}}/{{week}}/{{playerid}}
+- key: projected_player_game_stats_by_team_winjuries_lineups_dfs_salari
+  name: Projected Player Game Stats by Team (w/ Injuries, Lineups, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  - name: team
+    type: text
+    description: "Abbreviation of the team. Example: <code>WAS</code>."
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByTeam/{{season}}/{{week}}/{{team}}
+- key: projected_player_game_stats_by_week_winjuries_lineups_dfs_salari
+  name: Projected Player Game Stats by Week (w/ Injuries, Lineups, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByWeek/{{season}}/{{week}}
+- key: projected_player_season_stats_wadp
+  name: Projected Player Season Stats (w/ ADP)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonProjectionStats/{{season}}
+- key: projected_player_season_stats_by_player_wadp
+  name: Projected Player Season Stats by Player (w/ ADP)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: playerid
+    type: text
+    description: >-
+      Each NFL player has a unique ID assigned by FantasyData. Player IDs can be
+      determined by pulling player related data. Example:<code>14257</code>.
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonProjectionStatsByPlayerID/{{season}}/{{playerid}}
+- key: projected_player_season_stats_by_team_wadp
+  name: Projected Player Season Stats by Team (w/ ADP)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: team
+    type: text
+    description: "Abbreviation of the team. Example: <code>WAS</code>."
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonProjectionStatsByTeam/{{season}}/{{team}}
+- key: upcoming_dfs_slate_ownership_projections
+  name: Upcoming DFS Slate Ownership Projections
+  description: >-
+    Grabs DFS Slates which have not yet started for which we have DFS Ownership
+    projections.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Projections
+  connector: sportsdata_io_nfl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/UpcomingDfsSlateOwnershipProjections

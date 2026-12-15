@@ -1,0 +1,1362 @@
+key: gov_bc_ca_geocoder
+name: gov.bc.ca:geocoder
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_geocoder
+  kind: rest
+  host: geocoder.api.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: apikey
+queries:
+- key: get_addresses_output_format
+  name: Geocode an address
+  description: >-
+    Represents the set of geocoded and standardized sites and intersections whose
+    address best matches a given query address.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: address_string
+    type: text
+    optional: true
+    description: >-
+      Civic or intersection address as a single string. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#addressString
+      target="_blank">addressString</a>
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: interpolation
+    type: choice
+    values:
+    - adaptive
+    - linear
+    - none
+    optional: true
+    description: >-
+      accessPoint interpolation method. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#interpolation target="_blank">interpolation</a>
+  - name: echo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, include unmatched address details such as site name in results.
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: auto_complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, addressString is expected to contain a partial address that requires
+      completion. Not supported for shp, csv, gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: min_score
+    type: integer
+    optional: true
+    description: >-
+      The minimum score required for a match to be returned. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#minScore
+      target="_blank">minScore</a>
+  - name: match_precision
+    type: text
+    optional: true
+    description: "Example: street,locality. A comma separated list of individual match precision levels to include in results. See <a href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#matchPrecision target=\"_blank\">matchPrecision</a>"
+  folder: Geocoder REST API/sites
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /addresses.{{output_format}}
+    query:
+      addressString: "{{address_string}}"
+      autoComplete: "{{auto_complete}}"
+      brief: "{{brief}}"
+      echo: "{{echo}}"
+      interpolation: "{{interpolation}}"
+      locationDescriptor: "{{location_descriptor}}"
+      matchPrecision: "{{match_precision}}"
+      maxResults: "{{max_results}}"
+      minScore: "{{min_score}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"
+- key: get_intersections_near_output_format
+  name: Find intersections near to a geographic point
+  description: Represents intersections near a given point
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: point
+    type: text
+    description: >-
+      The point (x,y) from which the nearest site will be identified. The coordinates
+      must be specified in the same SRS as given by the 'outputSRS' parameter.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: max_distance
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance (in metres) to search from the given point. If not
+      specified, the search distance is unlimited.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: min_degree
+    type: integer
+    optional: true
+    description: >-
+      The minimum degree an intersection can have to be included in results. A
+      dead-end has a degree of 1.
+  - name: max_degree
+    type: integer
+    optional: true
+    description: >-
+      The maximum degree an interesection can have to be included in results. A
+      four-way stop has a degree of 4.
+  folder: Geocoder REST API/intersections
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /intersections/near.{{output_format}}
+    query:
+      maxDegree: "{{max_degree}}"
+      maxDistance: "{{max_distance}}"
+      maxResults: "{{max_results}}"
+      minDegree: "{{min_degree}}"
+      outputSRS: "{{output_srs}}"
+      point: "{{point}}"
+- key: get_intersections_nearest_output_format
+  name: Find nearest intersection to a geographic point
+  description: Represents the closest intersection to a given point
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: point
+    type: text
+    description: "Example: -122.377,50.121 The point (x,y) from which the nearest site will be identified. The coordinates must be specified in the same SRS as given by the 'outputSRS' parameter."
+  - name: max_distance
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance (in metres) to search from the given point. If not
+      specified, the search distance is unlimited.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: min_degree
+    type: integer
+    optional: true
+    description: >-
+      The minimum degree an intersection can have to be included in results. A
+      dead-end has a degree of 1.
+  - name: max_degree
+    type: integer
+    optional: true
+    description: >-
+      The maximum degree an interesection can have to be included in results. A
+      four-way stop has a degree of 4.
+  folder: Geocoder REST API/intersections
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /intersections/nearest.{{output_format}}
+    query:
+      maxDegree: "{{max_degree}}"
+      maxDistance: "{{max_distance}}"
+      minDegree: "{{min_degree}}"
+      outputSRS: "{{output_srs}}"
+      point: "{{point}}"
+- key: get_intersections_within_output_format
+  name: Find intersections in a geographic area
+  description: Represents all intersections within a given area
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: bbox
+    type: text
+    description: >-
+      A bounding box (xmin,ymin,xmax,ymax) used to limit the search area. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#bbox
+      target="_blank">bbox</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results
+  - name: min_degree
+    type: integer
+    optional: true
+    description: >-
+      The minimum degree an intersection can have to be included in results. A
+      dead-end has a degree of 1.
+  - name: max_degree
+    type: integer
+    optional: true
+    description: >-
+      The maximum degree an interesection can have to be included in results. A
+      four-way stop has a degree of 4.
+  folder: Geocoder REST API/intersections
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /intersections/within.{{output_format}}
+    query:
+      bbox: "{{bbox}}"
+      maxDegree: "{{max_degree}}"
+      maxResults: "{{max_results}}"
+      minDegree: "{{min_degree}}"
+      outputSRS: "{{output_srs}}"
+- key: get_intersections_intersection_id_output_format
+  name: Get an intersection by its unique ID
+  description: Represents a individual intersection
+  params:
+  - name: intersection_id
+    type: text
+    description: A unique intersection identifier
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  folder: Geocoder REST API/intersections
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /intersections/{{intersection_id}}.{{output_format}}
+    query:
+      outputSRS: "{{output_srs}}"
+- key: get_occupants_addresses_output_format
+  name: Geocode an address and identify site occupants
+  description: >-
+    Represents the set of occupants whose addresses best match a given query
+    address. Every occupant has an associated site which has a standardized address and a
+    coordinate location on the Earth.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: address_string
+    type: text
+    optional: true
+    description: Occupant name OR Occupant name ** address
+  - name: tags
+    type: text
+    optional: true
+    description: "Example: schools;courts;employment<br>A list of tags separated by semicolons."
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: interpolation
+    type: choice
+    values:
+    - adaptive
+    - linear
+    - none
+    optional: true
+    description: >-
+      accessPoint interpolation method. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#interpolation target="_blank">interpolation</a>
+  - name: echo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, include unmatched address details such as site name in results.
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: auto_complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, addressString is expected to contain a partial address that requires
+      completion. Not supported for shp, csv, gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: min_score
+    type: integer
+    optional: true
+    description: >-
+      The minimum score required for a match to be returned. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#minScore
+      target="_blank">minScore</a>
+  folder: Geocoder REST API/occupants
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /occupants/addresses.{{output_format}}
+    query:
+      addressString: "{{address_string}}"
+      autoComplete: "{{auto_complete}}"
+      brief: "{{brief}}"
+      echo: "{{echo}}"
+      interpolation: "{{interpolation}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxResults: "{{max_results}}"
+      minScore: "{{min_score}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"
+      tags: "{{tags}}"
+- key: get_occupants_near_output_format
+  name: Find occupants of sites near to a geographic point
+  description: Represents occupants near a given point in order of closest to farthest
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: point
+    type: text
+    description: >-
+      The point (x,y) from which the nearest site will be identified. The coordinates
+      must be specified in the same SRS as given by the 'outputSRS' parameter.
+  - name: tags
+    type: text
+    optional: true
+    description: "Example: schools;courts;employment<br>A list of tags separated by semicolons."
+  - name: max_distance
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance (in metres) to search from the given point. If not
+      specified, the search distance is unlimited.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  folder: Geocoder REST API/occupants
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /occupants/near.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxDistance: "{{max_distance}}"
+      maxResults: "{{max_results}}"
+      outputSRS: "{{output_srs}}"
+      point: "{{point}}"
+      setBack: "{{set_back}}"
+      tags: "{{tags}}"
+- key: get_occupants_nearest_output_format
+  name: Find occupants of the site nearest to a geographic point
+  description: Represents the closest occupant to a given point
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: point
+    type: text
+    description: >-
+      The point (x,y) from which the nearest site will be identified. The coordinates
+      must be specified in the same SRS as given by the 'outputSRS' parameter.
+  - name: max_distance
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance (in metres) to search from the given point. If not
+      specified, the search distance is unlimited.
+  - name: tags
+    type: text
+    optional: true
+    description: "Example: schools;courts;employment<br>A list of tags separated by semicolons."
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  folder: Geocoder REST API/occupants
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /occupants/nearest.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxDistance: "{{max_distance}}"
+      outputSRS: "{{output_srs}}"
+      point: "{{point}}"
+      setBack: "{{set_back}}"
+      tags: "{{tags}}"
+- key: get_occupants_within_output_format
+  name: Find occupants of sites in a geographic area
+  description: Represents all occupants within a given area
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: bbox
+    type: text
+    description: >-
+      A bounding box (xmin,ymin,xmax,ymax) used to limit the search area. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#bbox
+      target="_blank">bbox</a>
+  - name: tags
+    type: text
+    optional: true
+    description: "Example: schools;courts;employment<br>A list of tags separated by semicolons."
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  folder: Geocoder REST API/occupants
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /occupants/within.{{output_format}}
+    query:
+      bbox: "{{bbox}}"
+      brief: "{{brief}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxResults: "{{max_results}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"
+      tags: "{{tags}}"
+- key: get_occupants_occupant_id_output_format
+  name: Get an occupant (of a site) by its unique ID
+  description: Represents an individual occupant
+  params:
+  - name: occupant_id
+    type: text
+    description: Occupant identifier
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  folder: Geocoder REST API/occupants
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /occupants/{{occupant_id}}.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      locationDescriptor: "{{location_descriptor}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"
+- key: get_parcels_pids_site_id_output_format
+  name: Get a comma-separated string of all pids for a given site
+  description: Represents all parcel identifiers associated with an individual site
+  params:
+  - name: site_id
+    type: text
+    description: A unique, but not immutable, site identifier.
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  folder: Geocoder REST API/parcels
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /parcels/pids/{{site_id}}.{{output_format}}
+- key: get_sites_near_output_format
+  name: Find sites near to a geographic point
+  description: Represents sites near a given point in the order of closest to farthest
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: point
+    type: text
+    description: >-
+      The point (x,y) from which the nearby sites will be identified. The coordinates
+      must be specified in the same SRS as given by the 'outputSRS' parameter.
+  - name: max_distance
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance (in metres) to search from the given point. If not
+      specified, the search distance is unlimited.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: exclude_units
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, excludes sites that are units of a parent site
+  - name: only_civic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, excludes sites without a civic address
+  folder: Geocoder REST API/sites
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /sites/near.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      excludeUnits: "{{exclude_units}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxDistance: "{{max_distance}}"
+      maxResults: "{{max_results}}"
+      onlyCivic: "{{only_civic}}"
+      outputSRS: "{{output_srs}}"
+      point: "{{point}}"
+      setBack: "{{set_back}}"
+- key: get_sites_nearest_output_format
+  name: Find the site nearest to a geographic point
+  description: Represents the site nearest a given point
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: point
+    type: text
+    description: >-
+      Centre point of search. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#point target="_blank">point</a>
+  - name: max_distance
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance (in metres) to search from the given point. If not
+      specified, the search distance is unlimited.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: exclude_units
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, excludes sites that are units of a parent site
+  - name: only_civic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, excludes sites without a civic address
+  folder: Geocoder REST API/sites
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /sites/nearest.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      excludeUnits: "{{exclude_units}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxDistance: "{{max_distance}}"
+      onlyCivic: "{{only_civic}}"
+      outputSRS: "{{output_srs}}"
+      point: "{{point}}"
+      setBack: "{{set_back}}"
+- key: get_sites_within_output_format
+  name: Find sites in a geographic area
+  description: Represents sites within a given area
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: bbox
+    type: text
+    description: >-
+      A bounding box (xmin,ymin,xmax,ymax) used to limit the search area. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#bbox
+      target="_blank">bbox</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of search results to return.
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: exclude_units
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, excludes sites that are units of a parent site
+  - name: only_civic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, excludes sites without a civic address
+  folder: Geocoder REST API/sites
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /sites/within.{{output_format}}
+    query:
+      bbox: "{{bbox}}"
+      brief: "{{brief}}"
+      excludeUnits: "{{exclude_units}}"
+      locationDescriptor: "{{location_descriptor}}"
+      maxResults: "{{max_results}}"
+      onlyCivic: "{{only_civic}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"
+- key: get_sites_site_id_output_format
+  name: Get a site by its unique ID
+  description: Represents an individual site
+  params:
+  - name: site_id
+    type: text
+    description: A unique, but not immutable, site identifier.
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  folder: Geocoder REST API/sites
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      locationDescriptor: "{{location_descriptor}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"
+- key: get_sites_site_id_subsites_output_format
+  name: Represents all subsites of a given site
+  description: Represents all subsites of a given site
+  params:
+  - name: site_id
+    type: text
+    description: A unique, but not immutable, site identifier.
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - geojson
+    - xhtml
+    - kml
+    - gml
+    - csv
+    - shpz
+    description: >-
+      Results format. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputFormat target="_blank">outputFormat</a>.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: location_descriptor
+    type: choice
+    values:
+    - any
+    - accessPoint
+    - frontDoorPoint
+    - parcelPoint
+    - rooftopPoint
+    - routingPoint
+    optional: true
+    description: >-
+      Describes the nature of the address location. See <a
+      href=https://github.com/bcgov/ols-geocoder/blob/gh-pages/glossary.md#locationDescriptor
+      target="_blank">locationDescriptor</a>
+  - name: brief
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, include only basic match and address details in results. Not supported
+      for shp, csv, and gml formats.
+  - name: set_back
+    type: integer
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  folder: Geocoder REST API/sites
+  connector: gov_bc_ca_geocoder
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/subsites.{{output_format}}
+    query:
+      brief: "{{brief}}"
+      locationDescriptor: "{{location_descriptor}}"
+      outputSRS: "{{output_srs}}"
+      setBack: "{{set_back}}"

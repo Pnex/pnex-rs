@@ -1,0 +1,439 @@
+key: twilio_com_twilio_events_v1
+name: twilio.com:twilio_events_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_events_v1
+  kind: rest
+  host: events.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_schema
+  name: FetchSchema
+  description: Fetch a specific schema with its nested versions.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the schema. Each schema can have multiple versions,
+      that share the same id.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Schemas/{{id}}
+- key: list_schema_version
+  name: ListSchemaVersion
+  description: Retrieve a paginated list of versions of the schema.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the schema. Each schema can have multiple versions,
+      that share the same id.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Schemas/{{id}}/Versions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /schema_versions
+- key: fetch_schema_version
+  name: FetchSchemaVersion
+  description: Fetch a specific schema and version.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The unique identifier of the schema. Each schema can have multiple versions,
+      that share the same id.
+  - name: schema_version
+    type: integer
+    description: The version of the schema
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Schemas/{{id}}/Versions/{{schema_version}}
+- key: list_sink
+  name: ListSink
+  description: >-
+    Retrieve a paginated list of Sinks belonging to the account used to make the
+    request.
+  params:
+  - name: in_use
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean query parameter filtering the results to return sinks used/not used
+      by a subscription.
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      A String query parameter filtering the results by status `initialized`,
+      `validating`, `active` or `failed`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sinks
+    query:
+      InUse: "{{in_use}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /sinks
+- key: create_sink
+  name: CreateSink
+  description: Create a new Sink
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sinks
+- key: fetch_sink
+  name: FetchSink
+  description: Fetch a specific Sink.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Sink.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sinks/{{sid}}
+- key: update_sink
+  name: UpdateSink
+  description: Update a specific Sink
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Sink.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sinks/{{sid}}
+- key: delete_sink
+  name: DeleteSink
+  description: Delete a specific Sink.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Sink.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Sinks/{{sid}}
+- key: create_sink_test
+  name: CreateSinkTest
+  description: Create a new Sink Test Event for the given Sink.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies the Sink to be Tested.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sinks/{{sid}}/Test
+- key: create_sink_validate
+  name: CreateSinkValidate
+  description: Validate that a test event for a Sink was received.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies the Sink being validated.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sinks/{{sid}}/Validate
+- key: list_subscription
+  name: ListSubscription
+  description: >-
+    Retrieve a paginated list of Subscriptions belonging to the account used to
+    make the request.
+  params:
+  - name: sink_sid
+    type: text
+    optional: true
+    description: The SID of the sink that the list of Subscriptions should be filtered by.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Subscriptions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SinkSid: "{{sink_sid}}"
+  records: /subscriptions
+- key: create_subscription
+  name: CreateSubscription
+  description: Create a new Subscription.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Subscriptions
+- key: fetch_subscription
+  name: FetchSubscription
+  description: Fetch a specific Subscription.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Subscription.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Subscriptions/{{sid}}
+- key: update_subscription
+  name: UpdateSubscription
+  description: Update a Subscription.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Subscription.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Subscriptions/{{sid}}
+- key: delete_subscription
+  name: DeleteSubscription
+  description: Delete a specific Subscription.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Subscription.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Subscriptions/{{sid}}
+- key: list_subscribed_event
+  name: ListSubscribedEvent
+  description: Retrieve a list of all Subscribed Event types for a Subscription.
+  params:
+  - name: subscription_sid
+    type: text
+    description: The unique SID identifier of the Subscription.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Subscriptions/{{subscription_sid}}/SubscribedEvents
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /types
+- key: create_subscribed_event
+  name: CreateSubscribedEvent
+  description: Create a new Subscribed Event type for the subscription
+  params:
+  - name: subscription_sid
+    type: text
+    description: The unique SID identifier of the Subscription.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Subscriptions/{{subscription_sid}}/SubscribedEvents
+- key: fetch_subscribed_event
+  name: FetchSubscribedEvent
+  description: Read an Event for a Subscription.
+  params:
+  - name: subscription_sid
+    type: text
+    description: The unique SID identifier of the Subscription.
+  - name: type
+    type: text
+    description: Type of event being subscribed to.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Subscriptions/{{subscription_sid}}/SubscribedEvents/{{type}}
+- key: update_subscribed_event
+  name: UpdateSubscribedEvent
+  description: Update an Event for a Subscription.
+  params:
+  - name: subscription_sid
+    type: text
+    description: The unique SID identifier of the Subscription.
+  - name: type
+    type: text
+    description: Type of event being subscribed to.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Subscriptions/{{subscription_sid}}/SubscribedEvents/{{type}}
+- key: delete_subscribed_event
+  name: DeleteSubscribedEvent
+  description: Remove an event type from a subscription.
+  params:
+  - name: subscription_sid
+    type: text
+    description: The unique SID identifier of the Subscription.
+  - name: type
+    type: text
+    description: Type of event being subscribed to.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Subscriptions/{{subscription_sid}}/SubscribedEvents/{{type}}
+- key: list_event_type
+  name: ListEventType
+  description: Retrieve a paginated list of all the available Event Types.
+  params:
+  - name: schema_id
+    type: text
+    optional: true
+    description: >-
+      A string parameter filtering the results to return only the Event Types using a
+      given schema.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Types
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SchemaId: "{{schema_id}}"
+  records: /types
+- key: fetch_event_type
+  name: FetchEventType
+  description: Fetch a specific Event Type.
+  params:
+  - name: type
+    type: text
+    description: A string that uniquely identifies this Event Type.
+  folder: Twilio - Events
+  connector: twilio_com_twilio_events_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Types/{{type}}

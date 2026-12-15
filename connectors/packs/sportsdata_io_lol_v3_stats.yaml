@@ -1,0 +1,425 @@
+key: sportsdata_io_lol_v3_stats
+name: sportsdata.io:lol-v3-stats
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_lol_v3_stats
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/lol/stats
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: memberships_active
+  name: Memberships (Active)
+  description: Memberships (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/ActiveMemberships
+- key: areas_countries
+  name: Areas (Countries)
+  description: Areas (Countries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Areas
+- key: box_score
+  name: Box Score
+  description: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: gameid
+    type: text
+    description: Unique FantasyData Game ID. Example:<code>100002649</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScore/{{gameid}}
+- key: box_scores_by_date
+  name: Box Scores by Date
+  description: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2019-01-20</code>"
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScores/{{date}}
+- key: champions
+  name: Champions
+  description: Areas (Countries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Champions
+- key: competition_fixtures_league_details
+  name: Competition Fixtures (League Details)
+  description: Competition Fixtures (League Details)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competitionid
+    type: text
+    description: "A LoL competition/league unique CompetitionId. Possible values include: <code>100000019</code>, etc."
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CompetitionDetails/{{competitionid}}
+- key: competitions_leagues
+  name: Competitions (Leagues)
+  description: Competitions (Leagues)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Competitions
+- key: games_by_date
+  name: Games by Date
+  description: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2019-01-20</code>"
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByDate/{{date}}
+- key: memberships_historical
+  name: Memberships (Historical)
+  description: Memberships (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMemberships
+- key: memberships_by_team_historical
+  name: Memberships by Team (Historical)
+  description: Memberships by Team (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>100000165</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMembershipsByTeam/{{teamid}}
+- key: items
+  name: Items
+  description: Competitions (Leagues)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Items
+- key: memberships_by_team_active
+  name: Memberships by Team (Active)
+  description: Memberships by Team (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>100000165</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/MembershipsByTeam/{{teamid}}
+- key: player
+  name: Player
+  description: Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>100001500</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: players
+  name: Players
+  description: Players
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: players_by_team
+  name: Players by Team
+  description: Players by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>100000165</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayersByTeam/{{teamid}}
+- key: schedule
+  name: Schedule
+  description: Schedule
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competitions and Competition Details endpoints. Example: <code>100000278</code>, etc"
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Schedule/{{roundid}}
+- key: season_teams
+  name: Season Teams
+  description: Season Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: seasonid
+    type: text
+    description: "Unique FantasyData Season ID. SeasonIDs can be found in the Competitions and Competition Details endpoints. Examples: <code>100000057</code>, etc"
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/SeasonTeams/{{seasonid}}
+- key: spells
+  name: Spells
+  description: Areas (Countries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Spells
+- key: standings
+  name: Standings
+  description: Standings
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competitions and Competition Details endpoints. Example: <code>100000278</code>, etc"
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Standings/{{roundid}}
+- key: teams
+  name: Teams
+  description: Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Teams
+- key: venues
+  name: Venues
+  description: Venues
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: LoL v3 Stats
+  connector: sportsdata_io_lol_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Venues

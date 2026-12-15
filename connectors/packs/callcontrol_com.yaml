@@ -1,0 +1,108 @@
+key: callcontrol_com
+name: callcontrol.com
+version: "0.1.0"
+connectors:
+- name: callcontrol_com
+  kind: rest
+  host: api.callcontrol.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: apiKey
+queries:
+- key: complaints_complaints
+  name: "Complaints: Free service (with registration), providing community and government complaint lookup by phone number for up to 2,000 queries per month.…"
+  description: >-
+    This is the main funciton to get data out of the call control reporting
+    system<br /> Try with api_key 'demo' and phone numbers 18008472911, 13157244022,
+    17275567300, 18008276655, and 12061231234 (last one not spam)
+  params:
+  - name: phone_number
+    type: text
+    description: phone number to search
+  folder: Call Control API/Complaints
+  connector: callcontrol_com
+  kind: http
+  request:
+    method: get
+    path: /api/2015-11-01/Complaints/{{phone_number}}
+- key: enterprise_api_get_user
+  name: "Enterprise GET: GetUser Returns the current information from the user; try 12066194123 as demo"
+  params:
+  - name: phone_number
+    type: text
+  folder: Call Control API/EnterpriseApi
+  connector: callcontrol_com
+  kind: http
+  request:
+    method: get
+    path: /api/2015-11-01/Enterprise/GetUser/{{phone_number}}
+- key: enterprise_api_should_block
+  name: "Enterprise GET: ShouldBlock Simple Enteprise which returns a call block proceed decision."
+  description: >-
+    This returns information required to perform basic call blocking behaviors Try
+    with api_key 'demo' and phone numbers 18008472911, 13157244022, 17275567300,
+    18008276655, and 12061231234 (last one not spam)
+  params:
+  - name: phone_number
+    type: text
+    description: phone number to search
+  - name: user_phone_number
+    type: text
+    description: (OPTIONAL) phone number of user to look up block rules
+  folder: Call Control API/EnterpriseApi
+  connector: callcontrol_com
+  kind: http
+  request:
+    method: get
+    path: /api/2015-11-01/Enterprise/ShouldBlock/{{phone_number}}/{{user_phone_number}}
+- key: enterprise_api_upsert_user
+  name: "UpsertUser: insert or update all properties from a user PhoneNumber WhiteList (list of phone numbers to whitelist) BlackList (list of phone numbers t…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Age, BlackList, BlockBehavior, BreakThroughQhWithMultipleCalls, Email, FirstName, Gender, LastName, MiddleName, PhoneNumbeRegion, PhoneNumber, QuietHourList, Salutation, Suffix, UseCommunityBlacklist, WhiteList, WhiteListBreaksQh."
+  folder: Call Control API/EnterpriseApi
+  connector: callcontrol_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/2015-11-01/Enterprise/UpsertUser
+    body: "{{body}}"
+- key: reputation_report
+  name: "Report: report spam calls received to better tune our algorithms based upon spam calls you receive"
+  description: >-
+    This returns information required to perform basic call blocking behaviors<br
+    /> Try with api_key 'demo' and phone numbers 18008472911, 13157244022,
+    17275567300, 18008276655, and 12061231234 (last one not spam)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CallTime, CallerType, Comment, IpAddress, Latitude, Longitude, PhoneNumber, ReportedCallerId, ReportedCallerName, Reporter, UnwantedCall."
+  folder: Call Control API/Reputation
+  connector: callcontrol_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/2015-11-01/Report
+    body: "{{body}}"
+- key: reputation_reputation
+  name: "Reputation: Premium service which returns a reputation informaiton of a phone number via API."
+  description: >-
+    This returns information required to perform basic call blocking behaviors<br
+    /> Try with api_key 'demo' and phone numbers 18008472911, 13157244022,
+    17275567300, 18008276655, and 12061231234 (last one not spam)
+  params:
+  - name: phone_number
+    type: text
+    description: phone number to search
+  folder: Call Control API/Reputation
+  connector: callcontrol_com
+  kind: http
+  request:
+    method: get
+    path: /api/2015-11-01/Reputation/{{phone_number}}

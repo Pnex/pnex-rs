@@ -1,0 +1,159 @@
+key: vtex_local_orders_api_pii_version
+name: vtex.local:Orders-API-(PII-version)
+version: "0.1.0"
+connectors:
+- name: vtex_local_orders_api_pii_version
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: VtexIdclientAutCookie
+queries:
+- key: list_orders2
+  name: List orders
+  description: >-
+    Retrieves a list of orders according to the filters described below. > This
+    endpoint returns masked order data. > This should **not** be used for integrations.
+    Use the [orders Feed or
+    hook](https://developers.vtex.com/vtex-rest-api/docs/feed-v3-1) for this purpose. This endpoint returns only orders that already have been
+    indexed, which takes aproximately four minutes. Because of this, the data
+    retrieved may present inconsistencies. To get live up to date information and [build
+    order integration…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: f_creationDate, page, per_page. Optional: q."
+  - name: f_has_input_invoice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filters list to return only orders with non `null` values for the
+      `invoiceInput` field.
+  folder: Orders API (PII version)/Orders
+  connector: vtex_local_orders_api_pii_version
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/orders/extendsearch/orders
+    query:
+      f_hasInputInvoice: "{{f_has_input_invoice}}"
+    body: "{{body}}"
+- key: get_order2
+  name: Get order
+  description: >-
+    Retrieves order details by searching a specific order ID. >If you wish to
+    retrieve unmasked data, use the `reason` parameter. > The `View order` resource is
+    needed to use this API request. This is included in `OMS - Full access` and
+    `IntegrationProfile - Fulfillment Oms`, among other default roles available in the Admin.
+    Learn more about the [License manager roles and
+    resources](https://help.vtex.com/en/tutorial/roles--7HKK5Uau2H6wxE1rH5oRbc#). > Check the new [Orders onboarding
+    guide](https://…
+  params:
+  - name: order_id
+    type: text
+    description: ID of the order.
+  - name: reason
+    type: text
+    optional: true
+    description: Reason for requesting unmasked data.
+  folder: Orders API (PII version)/Orders
+  connector: vtex_local_orders_api_pii_version
+  kind: http
+  request:
+    method: get
+    path: /api/orders/pvt/document/{{order_id}}
+    query:
+      reason: "{{reason}}"
+  records: /items
+- key: start_handling2
+  name: Start handling order
+  description: >-
+    Change the status of an order to indicate that is is in `handling`. > Expect a
+    `status 204` response with no content in case of a successful request. > The
+    `Change order workflow status` resource is needed to use this API request. This is
+    included in `OMS - Full access` and `IntegrationProfile - Fulfillment Oms`, among
+    other default roles available in the Admin. Learn more about the [License manager
+    roles and
+    resources](https://help.vtex.com/en/tutorial/roles--7HKK5Uau2H6wxE1rH5oRbc#).
+  params:
+  - name: order_id
+    type: text
+    description: ID of the order.
+  folder: Orders API (PII version)/Orders
+  connector: vtex_local_orders_api_pii_version
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/orders/pvt/document/{{order_id}}/actions/start-handling
+- key: cancel_order2
+  name: Cancel order
+  description: You should use this endpoint to cancel an order by its `orderId`.
+  params:
+  - name: order_id
+    type: text
+    description: ID of the order.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: reason."
+  folder: Orders API (PII version)/Orders
+  connector: vtex_local_orders_api_pii_version
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/orders/pvt/document/{{order_id}}/cancel
+    body: "{{body}}"
+- key: invoice_notification2
+  name: Order invoice notification
+  description: >-
+    Once the order is invoiced, the seller should use this request to send the
+    invoice information to the marketplace.
+  params:
+  - name: order_id
+    type: text
+    description: ID of the order.
+  - name: body
+    type: json
+    description: "JSON body. Required: invoiceNumber, invoiceValue, issuedDate, items, type. Optional: cfop, courier, extraValue, invoiceKey, invoiceUrl, trackingNumber, trackingUrl, volumes."
+  folder: Orders API (PII version)/Invoice
+  connector: vtex_local_orders_api_pii_version
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/orders/pvt/document/{{order_id}}/invoices
+    body: "{{body}}"
+- key: send_payment_notification2
+  name: Send payment notification
+  description: >-
+    Send a payment notification of a given order, by order ID and payment ID. > The
+    `Notify payment` resource is needed to use this API request. This is included in
+    `OMS - Full access` and `IntegrationProfile - Fulfillment Oms`, among other
+    default roles available in the Admin. Learn more about the [License manager roles and
+    resources](https://help.vtex.com/en/tutorial/roles--7HKK5Uau2H6wxE1rH5oRbc#). >
+    Learn more about [Transaction
+    Details](https://help.vtex.com/en/tutorial/how-to-view-the-orders-…
+  params:
+  - name: order_id
+    type: text
+    description: ID of the order.
+  - name: payment_id
+    type: text
+    description: ID of the payment.
+  folder: Orders API (PII version)/Payment
+  connector: vtex_local_orders_api_pii_version
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/orders/pvt/document/{{order_id}}/payment/{{payment_id}}/notify-payment

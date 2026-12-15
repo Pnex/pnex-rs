@@ -1,0 +1,5084 @@
+key: pygeoapi_ogc_api
+name: pygeoapi (OGC API)
+version: "0.1.0"
+connectors:
+- name: pygeoapi_ogc_api
+  kind: rest
+  host: demo.pygeoapi.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /master
+    auth: none
+queries:
+- key: get_landing_page
+  name: Landing page
+  description: Landing page
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/server
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_collections
+  name: Collections
+  description: Collections
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/server
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: describe_dutch_metadata_collection
+  name: Get Sample metadata records from Dutch Nationaal georegister metadata
+  description: Sample metadata records from Dutch Nationaal georegister
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch-metadata
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch-metadata
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_metadata_features
+  name: Get Sample metadata records from Dutch Nationaal georegister items
+  description: Sample metadata records from Dutch Nationaal georegister
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: created
+    type: text
+    optional: true
+  - name: updated
+    type: timestamp
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch-metadata
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch-metadata/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      created: "{{created}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+      type: "{{type}}"
+      updated: "{{updated}}"
+- key: get_cql2_dutch_metadata_features
+  name: Get Sample metadata records from Dutch Nationaal georegister items with CQL2
+  description: Sample metadata records from Dutch Nationaal georegister
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch-metadata
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/dutch-metadata/items
+    body: "{{body}}"
+- key: get_dutch_metadata_feature
+  name: Get Sample metadata records from Dutch Nationaal georegister item by id
+  description: Sample metadata records from Dutch Nationaal georegister
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch-metadata
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch-metadata/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_metadata_queryables
+  name: Get Sample metadata records from Dutch Nationaal georegister queryables
+  description: Sample metadata records from Dutch Nationaal georegister
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch-metadata
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch-metadata/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_dutch_metadata_schema
+  name: Get Sample metadata records from Dutch Nationaal georegister schema
+  description: Sample metadata records from Dutch Nationaal georegister
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch-metadata
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch-metadata/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_dutch_castles_collection
+  name: Get Castles within The Netherlands metadata
+  description: >-
+    Locations of castles within the Netherlands from Rijksdienst voor het Cultureel
+    Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_castles
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_castles
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_castles_features
+  name: Get Castles within The Netherlands items
+  description: >-
+    Locations of castles within the Netherlands from Rijksdienst voor het Cultureel
+    Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: gml_id
+    type: text
+    optional: true
+  - name: gid
+    type: integer
+    optional: true
+  - name: cchin
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_castles
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_castles/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      cchin: "{{cchin}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      gid: "{{gid}}"
+      gml_id: "{{gml_id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_dutch_castles_features
+  name: Get Castles within The Netherlands items with CQL2
+  description: >-
+    Locations of castles within the Netherlands from Rijksdienst voor het Cultureel
+    Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_castles
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/dutch_castles/items
+    body: "{{body}}"
+- key: get_dutch_castles_feature
+  name: Get Castles within The Netherlands item by id
+  description: >-
+    Locations of castles within the Netherlands from Rijksdienst voor het Cultureel
+    Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_castles
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_castles/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_castles_queryables
+  name: Get Castles within The Netherlands queryables
+  description: >-
+    Locations of castles within the Netherlands from Rijksdienst voor het Cultureel
+    Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_castles
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_castles/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_dutch_castles_schema
+  name: Get Castles within The Netherlands schema
+  description: >-
+    Locations of castles within the Netherlands from Rijksdienst voor het Cultureel
+    Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_castles
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_castles/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_dutch_georef_stations_collection
+  name: Get Dutch Georef Stations via OGR WFS metadata
+  description: >-
+    Locations of RD/GNSS-reference stations from Dutch Kadaster PDOK a.k.a RDInfo.
+    Uses MapServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_georef_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_georef_stations
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_georef_stations_features
+  name: Get Dutch Georef Stations via OGR WFS items
+  description: >-
+    Locations of RD/GNSS-reference stations from Dutch Kadaster PDOK a.k.a RDInfo.
+    Uses MapServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: gml_id
+    type: text
+    optional: true
+  - name: gid
+    type: integer
+    optional: true
+  - name: blad
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_georef_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_georef_stations/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      blad: "{{blad}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      gid: "{{gid}}"
+      gml_id: "{{gml_id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_dutch_georef_stations_features
+  name: Get Dutch Georef Stations via OGR WFS items with CQL2
+  description: >-
+    Locations of RD/GNSS-reference stations from Dutch Kadaster PDOK a.k.a RDInfo.
+    Uses MapServer WFS v2 backend via OGRProvider.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_georef_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/dutch_georef_stations/items
+    body: "{{body}}"
+- key: get_dutch_georef_stations_feature
+  name: Get Dutch Georef Stations via OGR WFS item by id
+  description: >-
+    Locations of RD/GNSS-reference stations from Dutch Kadaster PDOK a.k.a RDInfo.
+    Uses MapServer WFS v2 backend via OGRProvider.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_georef_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_georef_stations/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_georef_stations_queryables
+  name: Get Dutch Georef Stations via OGR WFS queryables
+  description: >-
+    Locations of RD/GNSS-reference stations from Dutch Kadaster PDOK a.k.a RDInfo.
+    Uses MapServer WFS v2 backend via OGRProvider.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_georef_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_georef_stations/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_dutch_georef_stations_schema
+  name: Get Dutch Georef Stations via OGR WFS schema
+  description: >-
+    Locations of RD/GNSS-reference stations from Dutch Kadaster PDOK a.k.a RDInfo.
+    Uses MapServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_georef_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_georef_stations/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_dutch_windmills_collection
+  name: Get Windmills within The Netherlands metadata
+  description: >-
+    Locations of windmills within the Netherlands from Rijksdienst voor het
+    Cultureel Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_windmills
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_windmills
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_windmills_features
+  name: Get Windmills within The Netherlands items
+  description: >-
+    Locations of windmills within the Netherlands from Rijksdienst voor het
+    Cultureel Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: gml_id
+    type: text
+    optional: true
+  - name: gid
+    type: integer
+    optional: true
+  - name: naam
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_windmills
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_windmills/items
+    query:
+      NAAM: "{{naam}}"
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      gid: "{{gid}}"
+      gml_id: "{{gml_id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_dutch_windmills_features
+  name: Get Windmills within The Netherlands items with CQL2
+  description: >-
+    Locations of windmills within the Netherlands from Rijksdienst voor het
+    Cultureel Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_windmills
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/dutch_windmills/items
+    body: "{{body}}"
+- key: get_dutch_windmills_feature
+  name: Get Windmills within The Netherlands item by id
+  description: >-
+    Locations of windmills within the Netherlands from Rijksdienst voor het
+    Cultureel Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_windmills
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_windmills/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_dutch_windmills_queryables
+  name: Get Windmills within The Netherlands queryables
+  description: >-
+    Locations of windmills within the Netherlands from Rijksdienst voor het
+    Cultureel Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_windmills
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_windmills/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_dutch_windmills_schema
+  name: Get Windmills within The Netherlands schema
+  description: >-
+    Locations of windmills within the Netherlands from Rijksdienst voor het
+    Cultureel Erfgoed (RCE) INSPIRE WFS. Uses GeoServer WFS v2 backend via OGRProvider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/dutch_windmills
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/dutch_windmills/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_gdps_temperature_collection
+  name: Get Global Deterministic Prediction System sample metadata
+  description: Global Deterministic Prediction System sample
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/gdps-temperature
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/gdps-temperature
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_gdps_temperature_coverage
+  name: Get Global Deterministic Prediction System sample coverage
+  description: Global Deterministic Prediction System sample
+  params:
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  folder: pygeoapi Demo instance - running latest GitHub version/gdps-temperature
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/gdps-temperature/coverage
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+      properties: "{{properties}}"
+- key: describe_icoads_sst_collection
+  name: Get International Comprehensive Ocean-Atmosphere Data Set (ICOADS) metadata
+  description: International Comprehensive Ocean-Atmosphere Data Set (ICOADS)
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/icoads-sst
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/icoads-sst
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: query_cube_icoads_sst
+  name: query International Comprehensive Ocean-Atmosphere Data Set (ICOADS) by cube
+  description: International Comprehensive Ocean-Atmosphere Data Set (ICOADS)
+  params:
+  - name: bbox
+    type: text
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/icoads-sst
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/icoads-sst/cube
+    query:
+      bbox: "{{bbox}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+- key: query_position_icoads_sst
+  name: query International Comprehensive Ocean-Atmosphere Data Set (ICOADS) by position
+  description: International Comprehensive Ocean-Atmosphere Data Set (ICOADS)
+  params:
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/icoads-sst
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/icoads-sst/position
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+- key: describe_lakes_collection
+  name: Get Large Lakes metadata
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/lakes
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_lakes_features
+  name: Get Large Lakes items
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: integer
+    optional: true
+  - name: scalerank
+    type: integer
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/lakes/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      scalerank: "{{scalerank}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_lakes_features
+  name: Get Large Lakes items with CQL2
+  description: lakes of the world, public domain
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/lakes/items
+    body: "{{body}}"
+- key: get_lakes_feature
+  name: Get Large Lakes item by id
+  description: lakes of the world, public domain
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/lakes/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_lakes_queryables
+  name: Get Large Lakes queryables
+  description: lakes of the world, public domain
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/lakes/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_lakes_schema
+  name: Get Large Lakes schema
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/lakes/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_lakes_collection_vector_get_tile_sets_list
+  name: Fetch a Large Lakes tiles description
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/lakes/tiles
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: describe_mapserver_world_map_collection
+  name: Get MapServer demo WMS world map metadata
+  description: MapServer demo WMS world map
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/mapserver_world_map
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/mapserver_world_map
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_map
+  name: Get map
+  description: MapServer demo WMS world map map
+  params:
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: width
+    type: integer
+    optional: true
+    description: Response image width
+  - name: height
+    type: integer
+    optional: true
+    description: Response image height
+  - name: transparent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Background transparency of map (default=true).
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the EPSG for the given bbox coordinates.
+  - name: f
+    type: choice
+    values:
+    - png
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/mapserver_world_map
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/mapserver_world_map/map
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      f: "{{f}}"
+      height: "{{height}}"
+      transparent: "{{transparent}}"
+      width: "{{width}}"
+- key: describe_obs_collection
+  name: Get Observations metadata
+  description: Observations
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/obs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/obs
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_obs_features
+  name: Get Observations items
+  description: Observations
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: text
+    optional: true
+  - name: stn_id
+    type: integer
+    optional: true
+  - name: datetime
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/obs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/obs/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      datetime: "{{datetime}}"
+      f: "{{f}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+      stn_id: "{{stn_id}}"
+- key: get_cql2_obs_features
+  name: Get Observations items with CQL2
+  description: Observations
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/obs
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/obs/items
+    body: "{{body}}"
+- key: get_obs_feature
+  name: Get Observations item by id
+  description: Observations
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/obs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/obs/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_obs_queryables
+  name: Get Observations queryables
+  description: Observations
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/obs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/obs/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_obs_schema
+  name: Get Observations schema
+  description: Observations
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/obs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/obs/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_ogr_addresses_gpkg_collection
+  name: Get Dutch addresses (subset Otterlo). OGR GeoPackage Driver metadata
+  description: Dutch addresses subset.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_gpkg
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_gpkg
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_addresses_gpkg_features
+  name: Get Dutch addresses (subset Otterlo). OGR GeoPackage Driver items
+  description: Dutch addresses subset.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: text
+    optional: true
+  - name: straatnaam
+    type: text
+    optional: true
+  - name: huisnummer
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_gpkg
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_gpkg/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      huisnummer: "{{huisnummer}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+      straatnaam: "{{straatnaam}}"
+- key: get_cql2_ogr_addresses_gpkg_features
+  name: Get Dutch addresses (subset Otterlo). OGR GeoPackage Driver items with CQL2
+  description: Dutch addresses subset.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_gpkg
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/ogr_addresses_gpkg/items
+    body: "{{body}}"
+- key: get_ogr_addresses_gpkg_feature
+  name: Get Dutch addresses (subset Otterlo). OGR GeoPackage Driver item by id
+  description: Dutch addresses subset.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_gpkg
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_gpkg/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_addresses_gpkg_queryables
+  name: Get Dutch addresses (subset Otterlo). OGR GeoPackage Driver queryables
+  description: Dutch addresses subset.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_gpkg
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_gpkg/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_ogr_addresses_gpkg_schema
+  name: Get Dutch addresses (subset Otterlo). OGR GeoPackage Driver schema
+  description: Dutch addresses subset.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_gpkg
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_gpkg/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_ogr_addresses_sqlite_collection
+  name: Get Dutch addresses (subset Otterlo). OGR SQLite Driver metadata
+  description: Dutch addresses subset.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_sqlite
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_sqlite
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_addresses_sqlite_features
+  name: Get Dutch addresses (subset Otterlo). OGR SQLite Driver items
+  description: Dutch addresses subset.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: text
+    optional: true
+  - name: straatnaam
+    type: text
+    optional: true
+  - name: huisnummer
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_sqlite
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_sqlite/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      huisnummer: "{{huisnummer}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+      straatnaam: "{{straatnaam}}"
+- key: get_cql2_ogr_addresses_sqlite_features
+  name: Get Dutch addresses (subset Otterlo). OGR SQLite Driver items with CQL2
+  description: Dutch addresses subset.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_sqlite
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/ogr_addresses_sqlite/items
+    body: "{{body}}"
+- key: get_ogr_addresses_sqlite_feature
+  name: Get Dutch addresses (subset Otterlo). OGR SQLite Driver item by id
+  description: Dutch addresses subset.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_sqlite
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_sqlite/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_addresses_sqlite_queryables
+  name: Get Dutch addresses (subset Otterlo). OGR SQLite Driver queryables
+  description: Dutch addresses subset.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_sqlite
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_sqlite/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_ogr_addresses_sqlite_schema
+  name: Get Dutch addresses (subset Otterlo). OGR SQLite Driver schema
+  description: Dutch addresses subset.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_addresses_sqlite
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_addresses_sqlite/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_ogr_geojson_lakes_collection
+  name: Get Large Lakes OGR GeoJSON Driver metadata
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_geojson_lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_geojson_lakes
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_geojson_lakes_features
+  name: Get Large Lakes OGR GeoJSON Driver items
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: integer
+    optional: true
+  - name: scalerank
+    type: integer
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_geojson_lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_geojson_lakes/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      scalerank: "{{scalerank}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_ogr_geojson_lakes_features
+  name: Get Large Lakes OGR GeoJSON Driver items with CQL2
+  description: lakes of the world, public domain
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_geojson_lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/ogr_geojson_lakes/items
+    body: "{{body}}"
+- key: get_ogr_geojson_lakes_feature
+  name: Get Large Lakes OGR GeoJSON Driver item by id
+  description: lakes of the world, public domain
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_geojson_lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_geojson_lakes/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_geojson_lakes_queryables
+  name: Get Large Lakes OGR GeoJSON Driver queryables
+  description: lakes of the world, public domain
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_geojson_lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_geojson_lakes/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_ogr_geojson_lakes_schema
+  name: Get Large Lakes OGR GeoJSON Driver schema
+  description: lakes of the world, public domain
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_geojson_lakes
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_geojson_lakes/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_ogr_gpkg_poi_collection
+  name: Get Portuguese Points of Interest via OGR GPKG metadata
+  description: >-
+    Portuguese Points of Interest obtained from OpenStreetMap. Dataset includes
+    Madeira and Azores islands. Uses GeoPackage backend via OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_poi
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_poi
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_gpkg_poi_features
+  name: Get Portuguese Points of Interest via OGR GPKG items
+  description: >-
+    Portuguese Points of Interest obtained from OpenStreetMap. Dataset includes
+    Madeira and Azores islands. Uses GeoPackage backend via OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: gid
+    type: integer
+    optional: true
+  - name: osm_id
+    type: integer
+    optional: true
+  - name: fclass
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_poi
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_poi/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      fclass: "{{fclass}}"
+      gid: "{{gid}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      osm_id: "{{osm_id}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_ogr_gpkg_poi_features
+  name: Get Portuguese Points of Interest via OGR GPKG items with CQL2
+  description: >-
+    Portuguese Points of Interest obtained from OpenStreetMap. Dataset includes
+    Madeira and Azores islands. Uses GeoPackage backend via OGR provider.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_poi
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/ogr_gpkg_poi/items
+    body: "{{body}}"
+- key: get_ogr_gpkg_poi_feature
+  name: Get Portuguese Points of Interest via OGR GPKG item by id
+  description: >-
+    Portuguese Points of Interest obtained from OpenStreetMap. Dataset includes
+    Madeira and Azores islands. Uses GeoPackage backend via OGR provider.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_poi
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_poi/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_gpkg_poi_queryables
+  name: Get Portuguese Points of Interest via OGR GPKG queryables
+  description: >-
+    Portuguese Points of Interest obtained from OpenStreetMap. Dataset includes
+    Madeira and Azores islands. Uses GeoPackage backend via OGR provider.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_poi
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_poi/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_ogr_gpkg_poi_schema
+  name: Get Portuguese Points of Interest via OGR GPKG schema
+  description: >-
+    Portuguese Points of Interest obtained from OpenStreetMap. Dataset includes
+    Madeira and Azores islands. Uses GeoPackage backend via OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_poi
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_poi/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_ogr_gpkg_wales_railway_lines_collection
+  name: Get Railway lines in Wales (UK) via OGR GPKG metadata
+  description: >-
+    Railway lines in Wales (UK) from Ordnance Survey. Uses GeoPackage backend via
+    OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/ogr_gpkg_wales_railway_lines
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_railway_lines
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_gpkg_wales_railway_lines_features
+  name: Get Railway lines in Wales (UK) via OGR GPKG items
+  description: >-
+    Railway lines in Wales (UK) from Ordnance Survey. Uses GeoPackage backend via
+    OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/ogr_gpkg_wales_railway_lines
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_railway_lines/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+      type: "{{type}}"
+- key: get_cql2_ogr_gpkg_wales_railway_lines_features
+  name: Get Railway lines in Wales (UK) via OGR GPKG items with CQL2
+  description: >-
+    Railway lines in Wales (UK) from Ordnance Survey. Uses GeoPackage backend via
+    OGR provider.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/ogr_gpkg_wales_railway_lines
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/ogr_gpkg_wales_railway_lines/items
+    body: "{{body}}"
+- key: get_ogr_gpkg_wales_railway_lines_feature
+  name: Get Railway lines in Wales (UK) via OGR GPKG item by id
+  description: >-
+    Railway lines in Wales (UK) from Ordnance Survey. Uses GeoPackage backend via
+    OGR provider.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/ogr_gpkg_wales_railway_lines
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_railway_lines/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_gpkg_wales_railway_lines_queryables
+  name: Get Railway lines in Wales (UK) via OGR GPKG queryables
+  description: >-
+    Railway lines in Wales (UK) from Ordnance Survey. Uses GeoPackage backend via
+    OGR provider.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/ogr_gpkg_wales_railway_lines
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_railway_lines/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_ogr_gpkg_wales_railway_lines_schema
+  name: Get Railway lines in Wales (UK) via OGR GPKG schema
+  description: >-
+    Railway lines in Wales (UK) from Ordnance Survey. Uses GeoPackage backend via
+    OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/ogr_gpkg_wales_railway_lines
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_railway_lines/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_ogr_gpkg_wales_stations_collection
+  name: Get Railway stations in Wales (UK) via OGR GPKG metadata
+  description: >-
+    Railway stations in Wales (UK) from Ordnance Survey. Uses GeoPackage backend
+    via OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_wales_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_stations
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_gpkg_wales_stations_features
+  name: Get Railway stations in Wales (UK) via OGR GPKG items
+  description: >-
+    Railway stations in Wales (UK) from Ordnance Survey. Uses GeoPackage backend
+    via OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: id
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_wales_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_stations/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+      type: "{{type}}"
+- key: get_cql2_ogr_gpkg_wales_stations_features
+  name: Get Railway stations in Wales (UK) via OGR GPKG items with CQL2
+  description: >-
+    Railway stations in Wales (UK) from Ordnance Survey. Uses GeoPackage backend
+    via OGR provider.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_wales_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/ogr_gpkg_wales_stations/items
+    body: "{{body}}"
+- key: get_ogr_gpkg_wales_stations_feature
+  name: Get Railway stations in Wales (UK) via OGR GPKG item by id
+  description: >-
+    Railway stations in Wales (UK) from Ordnance Survey. Uses GeoPackage backend
+    via OGR provider.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_wales_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_stations/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_ogr_gpkg_wales_stations_queryables
+  name: Get Railway stations in Wales (UK) via OGR GPKG queryables
+  description: >-
+    Railway stations in Wales (UK) from Ordnance Survey. Uses GeoPackage backend
+    via OGR provider.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_wales_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_stations/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_ogr_gpkg_wales_stations_schema
+  name: Get Railway stations in Wales (UK) via OGR GPKG schema
+  description: >-
+    Railway stations in Wales (UK) from Ordnance Survey. Uses GeoPackage backend
+    via OGR provider.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/ogr_gpkg_wales_stations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/ogr_gpkg_wales_stations/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_unesco_pois_italy_collection
+  name: Get Unesco POIs in Italy via OGR WFS metadata
+  description: >-
+    Unesco Points of Interest in Italy. Using GeoSolutions GeoServer WFS
+    demo-server as backend WFS.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/unesco_pois_italy
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/unesco_pois_italy
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_unesco_pois_italy_features
+  name: Get Unesco POIs in Italy via OGR WFS items
+  description: >-
+    Unesco Points of Interest in Italy. Using GeoSolutions GeoServer WFS
+    demo-server as backend WFS.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: gml_id
+    type: text
+    optional: true
+  - name: cod_unesco
+    type: text
+    optional: true
+  - name: sito
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/unesco_pois_italy
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/unesco_pois_italy/items
+    query:
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      cod_unesco: "{{cod_unesco}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      gml_id: "{{gml_id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      sito: "{{sito}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_unesco_pois_italy_features
+  name: Get Unesco POIs in Italy via OGR WFS items with CQL2
+  description: >-
+    Unesco Points of Interest in Italy. Using GeoSolutions GeoServer WFS
+    demo-server as backend WFS.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/unesco_pois_italy
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/unesco_pois_italy/items
+    body: "{{body}}"
+- key: get_unesco_pois_italy_feature
+  name: Get Unesco POIs in Italy via OGR WFS item by id
+  description: >-
+    Unesco Points of Interest in Italy. Using GeoSolutions GeoServer WFS
+    demo-server as backend WFS.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/unesco_pois_italy
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/unesco_pois_italy/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_unesco_pois_italy_queryables
+  name: Get Unesco POIs in Italy via OGR WFS queryables
+  description: >-
+    Unesco Points of Interest in Italy. Using GeoSolutions GeoServer WFS
+    demo-server as backend WFS.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/unesco_pois_italy
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/unesco_pois_italy/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_unesco_pois_italy_schema
+  name: Get Unesco POIs in Italy via OGR WFS schema
+  description: >-
+    Unesco Points of Interest in Italy. Using GeoSolutions GeoServer WFS
+    demo-server as backend WFS.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/unesco_pois_italy
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/unesco_pois_italy/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: describe_utah_city_locations_collection
+  name: Get Cities in Utah via OGR WFS metadata
+  description: >-
+    Data from the state of Utah. Standard demo dataset from the deegree WFS server
+    that is used as backend WFS.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/utah_city_locations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/utah_city_locations
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_utah_city_locations_features
+  name: Get Cities in Utah via OGR WFS items
+  description: >-
+    Data from the state of Utah. Standard demo dataset from the deegree WFS server
+    that is used as backend WFS.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    - csv
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only features that have a geometry that intersects the bounding box are
+      selected.The bounding box is provided as four or six numbers, depending on whether the
+      coordinate reference system includes a vertical axis (height or depth).
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The optional limit parameter limits the number of items that are presented in
+      the response document (maximum=10, default=10).
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: bbox_crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the given bbox coordinates.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: skip_geometry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: This option can be used to skip response geometries for each feature.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The optional offset parameter indicates the index within the result set from
+      which the server shall begin presenting results in the response document. The first
+      element has an index of 0 (default).
+  - name: gml_id
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: co_seat
+    type: text
+    optional: true
+  folder: pygeoapi Demo instance - running latest GitHub version/utah_city_locations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/utah_city_locations/items
+    query:
+      CO_SEAT: "{{co_seat}}"
+      NAME: "{{name}}"
+      bbox: "{{bbox}}"
+      bbox-crs: "{{bbox_crs}}"
+      crs: "{{crs}}"
+      f: "{{f}}"
+      gml_id: "{{gml_id}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      properties: "{{properties}}"
+      skipGeometry: "{{skip_geometry}}"
+- key: get_cql2_utah_city_locations_features
+  name: Get Cities in Utah via OGR WFS items with CQL2
+  description: >-
+    Data from the state of Utah. Standard demo dataset from the deegree WFS server
+    that is used as backend WFS.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/utah_city_locations
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/utah_city_locations/items
+    body: "{{body}}"
+- key: get_utah_city_locations_feature
+  name: Get Cities in Utah via OGR WFS item by id
+  description: >-
+    Data from the state of Utah. Standard demo dataset from the deegree WFS server
+    that is used as backend WFS.
+  params:
+  - name: feature_id
+    type: text
+  - name: crs
+    type: text
+    optional: true
+    description: Indicates the coordinate reference system for the results.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/utah_city_locations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/utah_city_locations/items/{{feature_id}}
+    query:
+      crs: "{{crs}}"
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_utah_city_locations_queryables
+  name: Get Cities in Utah via OGR WFS queryables
+  description: >-
+    Data from the state of Utah. Standard demo dataset from the deegree WFS server
+    that is used as backend WFS.
+  params:
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      The properties that should be included. The parameter value is a
+      comma-separated list of property names.
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: profile
+    type: choice
+    values:
+    - actual-domain
+    - valid-domain
+    optional: true
+    description: The profile to be applied to a given request
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/utah_city_locations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/utah_city_locations/queryables
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      properties: "{{properties}}"
+  records: /queryables
+- key: get_utah_city_locations_schema
+  name: Get Cities in Utah via OGR WFS schema
+  description: >-
+    Data from the state of Utah. Standard demo dataset from the deegree WFS server
+    that is used as backend WFS.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/utah_city_locations
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /collections/utah_city_locations/schema
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+  records: /queryables
+- key: get_conformance_declaration
+  name: API conformance definition
+  description: API conformance definition
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  folder: pygeoapi Demo instance - running latest GitHub version/server
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /conformance
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+- key: get_jobs
+  name: Retrieve jobs list
+  description: Retrieve a list of jobs
+  folder: pygeoapi Demo instance - running latest GitHub version/jobs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /jobs
+- key: get_job
+  name: Retrieve job details
+  description: Retrieve job details
+  params:
+  - name: job_id
+    type: text
+    description: job identifier
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/jobs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}
+    query:
+      f: "{{f}}"
+- key: delete_job
+  name: Cancel / delete job
+  description: Cancel / delete job
+  params:
+  - name: job_id
+    type: text
+    description: job identifier
+  folder: pygeoapi Demo instance - running latest GitHub version/jobs
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /jobs/{{job_id}}
+- key: get_job_results
+  name: Retrieve job results
+  description: Retrieve job results
+  params:
+  - name: job_id
+    type: text
+    description: job identifier
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/jobs
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}/results
+    query:
+      f: "{{f}}"
+- key: get_openapi
+  name: This document
+  description: This document
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  - name: lang
+    type: choice
+    values:
+    - en-US
+    - fr-CA
+    - ar-SA
+    - de-DE
+    - es-ES
+    - bs-Latn-BA
+    - sr-Cyrl-RS
+    optional: true
+    description: >-
+      The optional lang parameter instructs the server return a response in a certain
+      language, if supported. If the language is not among the available values, the
+      Accept-Language header language will be used if it is supported. If the header is
+      missing, the default server language is used. Note that pr…
+  - name: ui
+    type: choice
+    values:
+    - swagger
+    - redoc
+    optional: true
+    description: UI to render the OpenAPI document
+  folder: pygeoapi Demo instance - running latest GitHub version/server
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /openapi
+    query:
+      f: "{{f}}"
+      lang: "{{lang}}"
+      ui: "{{ui}}"
+- key: get_processes
+  name: Processes
+  description: Processes
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/server
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes
+    query:
+      f: "{{f}}"
+- key: describe_hello_world_process
+  name: Get process metadata
+  description: >-
+    An example process that takes a name as input, and echoes it back as output.
+    Intended to demonstrate a simple process with a single literal input.
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/hello-world
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes/hello-world
+    query:
+      f: "{{f}}"
+- key: execute_hello_world_job
+  name: Process Hello World execution
+  description: >-
+    An example process that takes a name as input, and echoes it back as output.
+    Intended to demonstrate a simple process with a single literal input.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/hello-world
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processes/hello-world/execution
+    body: "{{body}}"
+- key: describe_pygeometa_metadata_generate_process
+  name: Get process metadata (describe_pygeometa_metadata_generate_process)
+  description: Generate metadata from a pygeometa metadata control file (MCF)
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-generate
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes/pygeometa-metadata-generate
+    query:
+      f: "{{f}}"
+- key: execute_pygeometa_metadata_generate_job
+  name: Process pygeometa metadata generation execution
+  description: Generate metadata from a pygeometa metadata control file (MCF)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-generate
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processes/pygeometa-metadata-generate/execution
+    body: "{{body}}"
+- key: describe_pygeometa_metadata_import_process
+  name: Get process metadata (describe_pygeometa_metadata_import_process)
+  description: Import metadata into MCF
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: pygeoapi Demo instance - running latest GitHub version/pygeometa-metadata-import
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes/pygeometa-metadata-import
+    query:
+      f: "{{f}}"
+- key: execute_pygeometa_metadata_import_job
+  name: Process pygeometa metadata import execution
+  description: Import metadata into MCF
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: pygeoapi Demo instance - running latest GitHub version/pygeometa-metadata-import
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processes/pygeometa-metadata-import/execution
+    body: "{{body}}"
+- key: describe_pygeometa_metadata_schemas_process
+  name: Get process metadata (describe_pygeometa_metadata_schemas_process)
+  description: List supported schemas
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-schemas
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes/pygeometa-metadata-schemas
+    query:
+      f: "{{f}}"
+- key: execute_pygeometa_metadata_schemas_job
+  name: Process pygeometa metadata schemas execution
+  description: List supported schemas
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-schemas
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processes/pygeometa-metadata-schemas/execution
+    body: "{{body}}"
+- key: describe_pygeometa_metadata_transform_process
+  name: Get process metadata (describe_pygeometa_metadata_transform_process)
+  description: Transform metadata
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-transform
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes/pygeometa-metadata-transform
+    query:
+      f: "{{f}}"
+- key: execute_pygeometa_metadata_transform_job
+  name: Process pygeometa metadata transformation execution
+  description: Transform metadata
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-transform
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processes/pygeometa-metadata-transform/execution
+    body: "{{body}}"
+- key: describe_pygeometa_metadata_validate_process
+  name: Get process metadata (describe_pygeometa_metadata_validate_process)
+  description: Validate metadata from a pygeometa metadata control file (MCF)
+  params:
+  - name: f
+    type: choice
+    values:
+    - json
+    - html
+    - jsonld
+    optional: true
+    description: >-
+      The optional f parameter indicates the output format which the server shall
+      provide as part of the response document. The default format is GeoJSON.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-validate
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /processes/pygeometa-metadata-validate
+    query:
+      f: "{{f}}"
+- key: execute_pygeometa_metadata_validate_job
+  name: Process pygeometa metadata control file (MCF) validation execution
+  description: Validate metadata from a pygeometa metadata control file (MCF)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: >-
+    pygeoapi Demo instance - running latest GitHub
+    version/pygeometa-metadata-validate
+  connector: pygeoapi_ogc_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processes/pygeometa-metadata-validate/execution
+    body: "{{body}}"
+- key: get_stac_catalog
+  name: SpatioTemporal Asset Catalog
+  description: SpatioTemporal Asset Catalog
+  folder: pygeoapi Demo instance - running latest GitHub version/stac
+  connector: pygeoapi_ogc_api
+  kind: http
+  request:
+    method: get
+    path: /stac/catalog

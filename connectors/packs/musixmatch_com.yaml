@@ -1,0 +1,569 @@
+key: musixmatch_com
+name: musixmatch.com
+version: "0.1.0"
+connectors:
+- name: musixmatch_com
+  kind: rest
+  host: api.musixmatch.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /ws/1.1
+    auth: none
+queries:
+- key: get_album_get
+  name: get_album_get
+  params:
+  - name: album_id
+    type: text
+    description: The musiXmatch album id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  folder: Musixmatch API/Album
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /album.get
+    query:
+      album_id: "{{album_id}}"
+      callback: "{{callback}}"
+      format: "{{format}}"
+- key: get_album_tracks_get
+  name: get_album_tracks_get
+  params:
+  - name: album_id
+    type: text
+    description: The musiXmatch album id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: f_has_lyrics
+    type: text
+    optional: true
+    description: When set, filter only contents with lyrics
+  - name: page
+    type: number
+    optional: true
+    description: Define the page number for paginated results
+  - name: page_size
+    type: number
+    optional: true
+    description: Define the page size for paginated results.Range is 1 to 100.
+  folder: Musixmatch API/Track
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /album.tracks.get
+    query:
+      album_id: "{{album_id}}"
+      callback: "{{callback}}"
+      f_has_lyrics: "{{f_has_lyrics}}"
+      format: "{{format}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_artist_albums_get
+  name: get_artist_albums_get
+  params:
+  - name: artist_id
+    type: text
+    description: The musiXmatch artist id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: s_release_date
+    type: text
+    optional: true
+    description: Sort by release date (asc|desc)
+  - name: g_album_name
+    type: text
+    optional: true
+    description: Group by Album Name
+  - name: page_size
+    type: number
+    optional: true
+    description: Define the page size for paginated results.Range is 1 to 100.
+  - name: page
+    type: number
+    optional: true
+    description: Define the page number for paginated results
+  folder: Musixmatch API/Album
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /artist.albums.get
+    query:
+      artist_id: "{{artist_id}}"
+      callback: "{{callback}}"
+      format: "{{format}}"
+      g_album_name: "{{g_album_name}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      s_release_date: "{{s_release_date}}"
+- key: get_artist_get
+  name: get_artist_get
+  params:
+  - name: artist_id
+    type: text
+    description: The musiXmatch artist id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  folder: Musixmatch API/Artist
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /artist.get
+    query:
+      artist_id: "{{artist_id}}"
+      callback: "{{callback}}"
+      format: "{{format}}"
+- key: get_artist_related_get
+  name: get_artist_related_get
+  params:
+  - name: artist_id
+    type: text
+    description: The musiXmatch artist id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: page_size
+    type: number
+    optional: true
+    description: Define the page size for paginated results.Range is 1 to 100.
+  - name: page
+    type: number
+    optional: true
+    description: Define the page number for paginated results
+  folder: Musixmatch API/Artist
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /artist.related.get
+    query:
+      artist_id: "{{artist_id}}"
+      callback: "{{callback}}"
+      format: "{{format}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_artist_search
+  name: get_artist_search
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: q_artist
+    type: text
+    optional: true
+    description: The song artist
+  - name: f_artist_id
+    type: number
+    optional: true
+    description: When set, filter by this artist id
+  - name: page
+    type: number
+    optional: true
+    description: Define the page number for paginated results
+  - name: page_size
+    type: number
+    optional: true
+    description: Define the page size for paginated results.Range is 1 to 100.
+  folder: Musixmatch API/Artist
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /artist.search
+    query:
+      callback: "{{callback}}"
+      f_artist_id: "{{f_artist_id}}"
+      format: "{{format}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q_artist: "{{q_artist}}"
+- key: get_chart_artists_get
+  name: get_chart_artists_get
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: page
+    type: number
+    optional: true
+    description: Define the page number for paginated results
+  - name: page_size
+    type: number
+    optional: true
+    description: Define the page size for paginated results.Range is 1 to 100.
+  - name: country
+    type: text
+    optional: true
+    description: A valid ISO 3166 country code
+  folder: Musixmatch API/Artist
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /chart.artists.get
+    query:
+      callback: "{{callback}}"
+      country: "{{country}}"
+      format: "{{format}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_chart_tracks_get
+  name: get_chart_tracks_get
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: page
+    type: number
+    optional: true
+    description: Define the page number for paginated results
+  - name: page_size
+    type: number
+    optional: true
+    description: Define the page size for paginated results.Range is 1 to 100.
+  - name: country
+    type: text
+    optional: true
+    description: A valid ISO 3166 country code
+  - name: f_has_lyrics
+    type: text
+    optional: true
+    description: When set, filter only contents with lyrics
+  folder: Musixmatch API/Track
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /chart.tracks.get
+    query:
+      callback: "{{callback}}"
+      country: "{{country}}"
+      f_has_lyrics: "{{f_has_lyrics}}"
+      format: "{{format}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_matcher_lyrics_get
+  name: get_matcher_lyrics_get
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: q_track
+    type: text
+    optional: true
+    description: The song title
+  - name: q_artist
+    type: text
+    optional: true
+    description: The song artist
+  folder: Musixmatch API/Lyrics
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /matcher.lyrics.get
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      q_artist: "{{q_artist}}"
+      q_track: "{{q_track}}"
+- key: get_matcher_subtitle_get
+  name: get_matcher_subtitle_get
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: q_track
+    type: text
+    optional: true
+    description: The song title
+  - name: q_artist
+    type: text
+    optional: true
+    description: The song artist
+  - name: f_subtitle_length
+    type: number
+    optional: true
+    description: Filter by subtitle length in seconds
+  - name: f_subtitle_length_max_deviation
+    type: number
+    optional: true
+    description: Max deviation for a subtitle length in seconds
+  folder: Musixmatch API/Subtitle
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /matcher.subtitle.get
+    query:
+      callback: "{{callback}}"
+      f_subtitle_length: "{{f_subtitle_length}}"
+      f_subtitle_length_max_deviation: "{{f_subtitle_length_max_deviation}}"
+      format: "{{format}}"
+      q_artist: "{{q_artist}}"
+      q_track: "{{q_track}}"
+- key: get_matcher_track_get
+  name: get_matcher_track_get
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: q_artist
+    type: text
+    optional: true
+    description: The song artist
+  - name: q_track
+    type: text
+    optional: true
+    description: The song title
+  - name: f_has_lyrics
+    type: number
+    optional: true
+    description: When set, filter only contents with lyrics
+  - name: f_has_subtitle
+    type: number
+    optional: true
+    description: When set, filter only contents with subtitles
+  folder: Musixmatch API/Track
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /matcher.track.get
+    query:
+      callback: "{{callback}}"
+      f_has_lyrics: "{{f_has_lyrics}}"
+      f_has_subtitle: "{{f_has_subtitle}}"
+      format: "{{format}}"
+      q_artist: "{{q_artist}}"
+      q_track: "{{q_track}}"
+- key: get_track_get
+  name: get_track_get
+  params:
+  - name: track_id
+    type: text
+    description: The musiXmatch track id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  folder: Musixmatch API/Track
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /track.get
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      track_id: "{{track_id}}"
+- key: get_track_lyrics_get
+  name: get_track_lyrics_get
+  params:
+  - name: track_id
+    type: text
+    description: The musiXmatch track id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  folder: Musixmatch API/Lyrics
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /track.lyrics.get
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      track_id: "{{track_id}}"
+- key: get_track_search
+  name: get_track_search
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  - name: q_track
+    type: text
+    optional: true
+    description: The song title
+  - name: q_artist
+    type: text
+    optional: true
+    description: The song artist
+  - name: q_lyrics
+    type: text
+    optional: true
+    description: Any word in the lyrics
+  - name: f_artist_id
+    type: number
+    optional: true
+    description: When set, filter by this artist id
+  - name: f_music_genre_id
+    type: number
+    optional: true
+    description: When set, filter by this music category id
+  - name: f_lyrics_language
+    type: number
+    optional: true
+    description: Filter by the lyrics language (en,it,..)
+  - name: f_has_lyrics
+    type: number
+    optional: true
+    description: When set, filter only contents with lyrics
+  - name: s_artist_rating
+    type: text
+    optional: true
+    description: Sort by our popularity index for artists (asc|desc)
+  - name: s_track_rating
+    type: text
+    optional: true
+    description: Sort by our popularity index for tracks (asc|desc)
+  - name: quorum_factor
+    type: number
+    optional: true
+    description: Search only a part of the given query string.Allowed range is (0.1 – 0.9)
+  folder: Musixmatch API/Track
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /track.search
+    query:
+      callback: "{{callback}}"
+      f_artist_id: "{{f_artist_id}}"
+      f_has_lyrics: "{{f_has_lyrics}}"
+      f_lyrics_language: "{{f_lyrics_language}}"
+      f_music_genre_id: "{{f_music_genre_id}}"
+      format: "{{format}}"
+      q_artist: "{{q_artist}}"
+      q_lyrics: "{{q_lyrics}}"
+      q_track: "{{q_track}}"
+      quorum_factor: "{{quorum_factor}}"
+      s_artist_rating: "{{s_artist_rating}}"
+      s_track_rating: "{{s_track_rating}}"
+- key: get_track_snippet_get
+  name: get_track_snippet_get
+  params:
+  - name: track_id
+    type: text
+    description: The musiXmatch track id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  folder: Musixmatch API/Snippet
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /track.snippet.get
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      track_id: "{{track_id}}"
+- key: get_track_subtitle_get
+  name: get_track_subtitle_get
+  params:
+  - name: track_id
+    type: text
+    description: The musiXmatch track id
+  - name: format
+    type: text
+    optional: true
+    description: "output format: json, jsonp, xml."
+  - name: callback
+    type: text
+    optional: true
+    description: jsonp callback
+  folder: Musixmatch API/Subtitle
+  connector: musixmatch_com
+  kind: http
+  request:
+    method: get
+    path: /track.subtitle.get
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      track_id: "{{track_id}}"

@@ -1,0 +1,7820 @@
+key: vimeo
+name: Vimeo
+version: "0.1.0"
+connectors:
+- name: vimeo
+  kind: rest
+  host: api.vimeo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_endpoints
+  name: Get an API specification
+  params:
+  - name: openapi
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return an OpenAPI specification.
+  folder: Vimeo/API Information
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      openapi: "{{openapi}}"
+  records: /methods
+- key: get_categories
+  name: Get all categories
+  description: This method gets all existing categories.
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - last_video_featured_time
+    - name
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Categories\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_category
+  name: Get a specific category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Categories\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}
+- key: get_category_channels
+  name: Get all the channels in a category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - followers
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Categories\Channels
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/channels
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_category_groups
+  name: Get all the groups in a category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - members
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Categories\Groups
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/groups
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_category_videos
+  name: Get all the videos in a category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - conditional_featured
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - featured
+    - likes
+    - plays
+    - relevant
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Categories\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/videos
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_category_for_video
+  name: Check for a video in a category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Categories\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/videos/{{video_id}}
+- key: get_channels
+  name: Get all channels
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - featured
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - followers
+    - relevant
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_channel
+  name: Create a channel
+  description: This method creates a new channel.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, privacy. Optional: description, link."
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels
+    body: "{{body}}"
+- key: get_channel
+  name: Get a specific channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}
+- key: edit_channel
+  name: Edit a channel
+  description: This method edits the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, link, name, privacy."
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /channels/{{channel_id}}
+    body: "{{body}}"
+- key: delete_channel
+  name: Delete a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}
+- key: get_channel_categories
+  name: Get all the categories in a channel
+  description: This method gets all the categories in the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Categories
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/categories
+- key: add_channel_categories
+  name: Add a list of categories to a channel
+  description: This method adds multiple categories to the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: channels
+    type: json
+    description: The array of category URIs to add.
+  folder: Vimeo/Channels\Categories
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/categories
+    body:
+      channels: "{{channels}}"
+- key: categorize_channel
+  name: Categorize a channel
+  description: This method adds a channel to a category.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Channels\Categories
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/categories/{{category}}
+- key: delete_channel_category
+  name: Remove a category from a channel
+  description: This method removes a single category from the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Channels\Categories
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/categories/{{category}}
+- key: get_channel_moderators
+  name: Get all the moderators in a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/moderators
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_channel_moderators
+  name: Add a list of channel moderators
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_uri
+    type: text
+    description: The URI of a user to add as a moderator.
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/moderators
+    body:
+      user_uri: "{{user_uri}}"
+- key: replace_channel_moderators
+  name: Replace the moderators of a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_uri
+    type: text
+    description: The URI of the user to add as a moderator.
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /channels/{{channel_id}}/moderators
+    body:
+      user_uri: "{{user_uri}}"
+- key: remove_channel_moderators
+  name: Remove a list of channel moderators
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_uri
+    type: text
+    description: The URI of a user to remove as a moderator.
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/moderators
+    body:
+      user_uri: "{{user_uri}}"
+- key: get_channel_moderator
+  name: Get a specific channel moderator
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/moderators/{{user_id}}
+- key: add_channel_moderator
+  name: Add a specific channel moderator
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/moderators/{{user_id}}
+- key: remove_channel_moderator
+  name: Remove a specific channel moderator
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Channels\Moderators
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/moderators/{{user_id}}
+- key: get_channel_privacy_users
+  name: Get all the users who can view a private channel
+  description: This method gets all the users who have access to the specified private channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Private channel members
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/privacy/users
+    query:
+      direction: "{{direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: set_channel_privacy_users
+  name: Permit a list of users to view a private channel
+  description: This method gives multiple users access to the specified private channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: users
+    type: json
+    description: >-
+      The array of either the user URIs or the user IDs to permit to view the private
+      channel.
+  folder: Vimeo/Channels\Private channel members
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/privacy/users
+    body:
+      users: "{{users}}"
+- key: set_channel_privacy_user
+  name: Permit a specific user to view a private channel
+  description: This method gives a single user access to the specified private channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Channels\Private channel members
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/privacy/users/{{user_id}}
+- key: delete_channel_privacy_user
+  name: Restrict a user from viewing a private channel
+  description: >-
+    This method prevents a single user from being able to access the specified
+    private channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Channels\Private channel members
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/privacy/users/{{user_id}}
+- key: get_channel_tags
+  name: Get all the tags that have been added to a channel
+  description: This method gets all the tags that have been added to the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Tags
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/tags
+- key: add_tags_to_channel
+  name: Add a list of tags to a channel
+  description: This method adds multiple tags to the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: tag
+    type: json
+    description: An array of tags to assign.
+  folder: Vimeo/Channels\Tags
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/tags
+    body:
+      tag: "{{tag}}"
+- key: check_if_channel_has_tag
+  name: Check if a tag has been added to a channel
+  description: >-
+    This method determines whether a specific tag has been added to the channel in
+    question.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: word
+    type: text
+    description: The word to use as the tag.
+  folder: Vimeo/Channels\Tags
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/tags/{{word}}
+- key: add_channel_tag
+  name: Add a specific tag to a channel
+  description: This method adds a single tag to the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: word
+    type: text
+    description: The word to use as the tag.
+  folder: Vimeo/Channels\Tags
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/tags/{{word}}
+- key: delete_tag_from_channel
+  name: Remove a tag from a channel
+  description: This method removes a single tag from the specified channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: word
+    type: text
+    description: The word to use as the tag.
+  folder: Vimeo/Channels\Tags
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/tags/{{word}}
+- key: get_channel_subscribers
+  name: Get all the followers of a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: filter
+    type: choice
+    values:
+    - moderators
+    description: The attribute by which to filter the results.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/users
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_channel_videos
+  name: Get all the videos in a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: containing_uri
+    type: text
+    optional: true
+    description: The page that contains the video URI.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - added
+    - alphabetical
+    - comments
+    - date
+    - default
+    - duration
+    - likes
+    - manual
+    - modified_time
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_videos_to_channel
+  name: Add a list of videos to a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_uri
+    type: text
+    description: The URI of a video to add.
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/videos
+    body:
+      video_uri: "{{video_uri}}"
+- key: remove_videos_from_channel
+  name: Remove a list of videos from a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_uri
+    type: text
+    description: The URI of a video to remove.
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/videos
+    body:
+      video_uri: "{{video_uri}}"
+- key: get_channel_video
+  name: Get a specific video in a channel
+  description: >-
+    This method returns a specific video in a channel. You can use it to determine
+    whether the video is in the channel.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}
+- key: add_video_to_channel
+  name: Add a specific video to a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/videos/{{video_id}}
+- key: delete_video_from_channel
+  name: Remove a specific video from a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}/videos/{{video_id}}
+- key: get_comments_alt1
+  name: Get all the comments on a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}/comments
+    query:
+      direction: "{{direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_comment_alt1
+  name: Add a comment to a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: text
+    type: text
+    description: The text of the comment.
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{channel_id}}/videos/{{video_id}}/comments
+    body:
+      text: "{{text}}"
+- key: get_video_credits_alt1
+  name: Get all the credited users in a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}/credits
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_credit_alt1
+  name: Credit a user in a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: email
+    type: text
+    description: The email address of the credited person.
+  - name: name
+    type: text
+    description: The name of the credited person.
+  - name: role
+    type: text
+    description: The role of the credited person.
+  - name: user_uri
+    type: text
+    description: The URI of the Vimeo user who should be given credit in this video.
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{channel_id}}/videos/{{video_id}}/credits
+    body:
+      email: "{{email}}"
+      name: "{{name}}"
+      role: "{{role}}"
+      user_uri: "{{user_uri}}"
+- key: get_video_likes_alt1
+  name: Get all the users who have liked a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}/likes
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video_thumbnails_alt1
+  name: Get all the thumbnails of a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}/pictures
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_video_thumbnail_alt1
+  name: Add a video thumbnail
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active, time."
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{channel_id}}/videos/{{video_id}}/pictures
+    body: "{{body}}"
+- key: get_video_privacy_users_alt1
+  name: Get all the users who can view a user's private videos by default
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Viewing Privacy
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}/privacy/users
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_privacy_users_alt1
+  name: Permit a list of users to view a private video
+  description: >-
+    The body of this request should follow our [batch request
+    format](https://developer.vimeo.com/api/common-formats#batch-requests). Each object must contain a
+    single `URI` field, and the value of this field must be the URI of the user who can
+    view this video.
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Viewing Privacy
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_id}}/videos/{{video_id}}/privacy/users
+- key: get_text_tracks_alt1
+  name: Get all the text tracks of a video
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/videos/{{video_id}}/texttracks
+- key: create_text_track_alt1
+  name: Add a text track to a video
+  description: >-
+    For additional information, see our [text track upload
+    guide](https://developer.vimeo.com/api/upload/texttracks).
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    description: "JSON body. Required: language, name, type. Optional: active."
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{channel_id}}/videos/{{video_id}}/texttracks
+    body: "{{body}}"
+- key: get_content_ratings
+  name: Get all content ratings
+  folder: Vimeo/Videos\Content Ratings
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /contentratings
+- key: get_cc_licenses
+  name: Get all Creative Commons licenses
+  folder: Vimeo/Videos\Creative Commons
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /creativecommons
+- key: get_groups
+  name: Get all groups
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - featured
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - followers
+    - relevant
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Groups\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_group
+  name: Create a group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description."
+  folder: Vimeo/Groups\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    body: "{{body}}"
+- key: get_group
+  name: Get a specific group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}
+- key: delete_group
+  name: Delete a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}
+- key: get_group_members
+  name: Get all the members of a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - moderators
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Groups\Users
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/users
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_group_videos
+  name: Get all the videos in a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Groups\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/videos
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_group_video
+  name: Get a specific video in a group
+  description: Check if a group has a video.
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Groups\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/videos/{{video_id}}
+- key: add_video_to_group
+  name: Add a video to a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Groups\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/videos/{{video_id}}
+- key: delete_video_from_group
+  name: Remove a video from a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Groups\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/videos/{{video_id}}
+- key: get_languages
+  name: Get all languages
+  params:
+  - name: filter
+    type: choice
+    values:
+    - texttracks
+    optional: true
+    description: The attribute by which to filter the results.
+  folder: Vimeo/Videos\Languages
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /languages
+    query:
+      filter: "{{filter}}"
+- key: get_user_alt1
+  name: Get a user
+  folder: Vimeo/Users\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: edit_user_alt1
+  name: Edit a user
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bio, content_filter, link, location, name, password, videos."
+  folder: Vimeo/Users\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /me
+    body: "{{body}}"
+- key: get_albums_alt1
+  name: Get all the albums that belong to a user
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - duration
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/albums
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_album_alt1
+  name: Create an album
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: brand_color, description, hide_nav, layout, password, privacy, review_mode, sort, theme."
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/albums
+    body: "{{body}}"
+- key: get_album_alt1
+  name: Get a specific album
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/albums/{{album_id}}
+- key: edit_album_alt1
+  name: Edit an album
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: brand_color, description, domain, hide_nav, layout, name, password, privacy, review_mode, sort, theme, url, use_custom_domain."
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /me/albums/{{album_id}}
+    body: "{{body}}"
+- key: delete_album_alt1
+  name: Delete an album
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/albums/{{album_id}}
+- key: get_album_videos_alt1
+  name: Get all the videos in an album
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: containing_uri
+    type: text
+    optional: true
+    description: The page containing the video URI.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: password
+    type: text
+    optional: true
+    description: The password of the album.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - default
+    - duration
+    - likes
+    - manual
+    - modified_time
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: weak_search
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include private videos in the search. Please note that a separate
+      search service provides this functionality. The service performs a partial text
+      search on the video's name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/albums/{{album_id}}/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      password: "{{password}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      weak_search: "{{weak_search}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: replace_videos_in_album_alt1
+  name: Replace all the videos in an album
+  description: >-
+    This method replaces all the existing videos in an album with one or more
+    videos.
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: videos
+    type: text
+    description: A comma-separated list of video URIs.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/albums/{{album_id}}/videos
+    body:
+      videos: "{{videos}}"
+- key: get_album_video_alt1
+  name: Get a specific video in an album
+  description: >-
+    This method gets a single video from an album. You can use this method to
+    determine whether the album contains the specified video.
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: password
+    type: text
+    optional: true
+    description: The password of the album.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/albums/{{album_id}}/videos/{{video_id}}
+    query:
+      password: "{{password}}"
+- key: add_video_to_album_alt1
+  name: Add a specific video to an album
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/albums/{{album_id}}/videos/{{video_id}}
+- key: remove_video_from_album_alt1
+  name: Remove a video from an album
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/albums/{{album_id}}/videos/{{video_id}}
+- key: set_video_as_album_thumbnail_alt1
+  name: Set a video as the album thumbnail
+  params:
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: time_code."
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/albums/{{album_id}}/videos/{{video_id}}/set_album_thumbnail
+    body: "{{body}}"
+- key: get_appearances_alt1
+  name: Get all the videos in which a user appears
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/appearances
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_category_subscriptions_alt1
+  name: Get all the categories that a user follows
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - name
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/categories
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_subscribed_to_category_alt1
+  name: Check if a user follows a category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/categories/{{category}}
+- key: subscribe_to_category_alt1
+  name: Subscribe a user to a single category
+  params:
+  - name: category
+    type: number
+    description: The name of the category.
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/categories/{{category}}
+- key: unsubscribe_from_category_alt1
+  name: Unsubscribe a user from a category
+  params:
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/categories/{{category}}
+- key: get_channel_subscriptions_alt1
+  name: Get all the channels to which a user subscribes
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - moderated
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - followers
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/channels
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_subscribed_to_channel_alt1
+  name: Check if a user follows a channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/channels/{{channel_id}}
+- key: subscribe_to_channel_alt1
+  name: Subscribe a user to a specific channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/channels/{{channel_id}}
+- key: unsubscribe_from_channel_alt1
+  name: Unsubscribe a user from a specific channel
+  params:
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/channels/{{channel_id}}
+- key: get_custom_logos_alt1
+  name: Get all the custom logos that belong to a user
+  folder: Vimeo/Embed Presets\Custom Logos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/customlogos
+- key: create_custom_logo_alt1
+  name: Add a custom logo
+  folder: Vimeo/Embed Presets\Custom Logos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/customlogos
+- key: get_custom_logo_alt1
+  name: Get a specific custom logo
+  params:
+  - name: logo_id
+    type: number
+    description: The ID of the custom logo.
+  folder: Vimeo/Embed Presets\Custom Logos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/customlogos/{{logo_id}}
+- key: get_feed_alt1
+  name: Get all videos in a user's feed
+  params:
+  - name: offset
+    type: text
+    optional: true
+    description: >-
+      Necessary for proper pagination. You shouldn't provide this value yourself, and
+      instead use the pagination links in the feed response. Please see our
+      [pagination
+      documentation](https://developer.vimeo.com/api/common-formats#using-the-pagination-parameter) for more information.
+  - name: type
+    type: choice
+    values:
+    - appears
+    - category_featured
+    - channel
+    - facebook_feed
+    - following
+    - group
+    - likes
+    - ondemand_publish
+    - share
+    - tagged_with
+    - twitter_timeline
+    - uploads
+    optional: true
+    description: The feed type.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Feed
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/feed
+    query:
+      offset: "{{offset}}"
+      type: "{{type}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_followers_alt1
+  name: Get all the followers of a user
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/followers
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_following_alt1
+  name: Get all the users that a user is following
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - online
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/following
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: follow_users_alt1
+  name: Follow a list of users
+  params:
+  - name: users
+    type: json
+    description: An array of user URIs for the list of users to follow.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/following
+    body:
+      users: "{{users}}"
+- key: check_if_user_is_following_alt1
+  name: Check if a user is following another user
+  params:
+  - name: follow_user_id
+    type: number
+    description: The ID of the following user.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/following/{{follow_user_id}}
+- key: follow_user_alt1
+  name: Follow a specific user
+  params:
+  - name: follow_user_id
+    type: number
+    description: The ID of the following user.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/following/{{follow_user_id}}
+- key: unfollow_user_alt1
+  name: Unfollow a user
+  params:
+  - name: follow_user_id
+    type: number
+    description: The ID of the following user.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/following/{{follow_user_id}}
+- key: get_user_groups_alt1
+  name: Get all the groups that a user has joined
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - moderated
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - members
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Groups\Users
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/groups
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_joined_group_alt1
+  name: Check if a user has joined a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Users
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/groups/{{group_id}}
+- key: join_group_alt1
+  name: Add a user to a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Subscription
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/groups/{{group_id}}
+- key: leave_group_alt1
+  name: Remove a user from a group
+  params:
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Subscription
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/groups/{{group_id}}
+- key: get_likes_alt1
+  name: Get all the videos that a user has liked
+  params:
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/likes
+    query:
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_liked_video_alt1
+  name: Check if a user has liked a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/likes/{{video_id}}
+- key: like_video_alt1
+  name: Cause a user to like a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/likes/{{video_id}}
+- key: unlike_video_alt1
+  name: Cause a user to unlike a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/likes/{{video_id}}
+- key: get_user_vods_alt1
+  name: Get all the On Demand pages of a user
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - film
+    - series
+    optional: true
+    description: The type of On Demand pages to return.
+  - name: sort
+    type: choice
+    values:
+    - added
+    - alphabetical
+    - date
+    - modified_time
+    - name
+    - publish.time
+    - rating
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/ondemand/pages
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_vod_alt1
+  name: Create an On Demand page
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content_rating, description, name, type. Optional: accepted_currencies, buy, domain_link, episodes, link, rent, subscription."
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/ondemand/pages
+    body: "{{body}}"
+- key: get_vod_purchases
+  name: Get all the On Demand purchases and rentals that a user has made
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - all
+    - expiring_soon
+    - film
+    - important
+    - purchased
+    - rented
+    - series
+    - subscription
+    - unwatched
+    - watched
+    optional: true
+    description: The type of On Demand videos to show.
+  - name: sort
+    type: choice
+    values:
+    - added
+    - alphabetical
+    - date
+    - name
+    - purchase_time
+    - rating
+    - release_date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Purchases and Rentals
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/ondemand/purchases
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_vod_was_purchased_alt1
+  name: Check if a user has made a purchase or rental from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Purchases and Rentals
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/ondemand/purchases/{{ondemand_id}}
+- key: get_pictures_alt1
+  name: Get all the pictures that belong to a user
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/pictures
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_picture_alt1
+  name: Add a user picture
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/pictures
+- key: get_picture_alt1
+  name: Get a specific user picture
+  params:
+  - name: portraitset_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/pictures/{{portraitset_id}}
+- key: edit_picture_alt1
+  name: Edit a user picture
+  params:
+  - name: portraitset_id
+    type: number
+    description: The ID of the picture.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /me/pictures/{{portraitset_id}}
+    body: "{{body}}"
+- key: delete_picture_alt1
+  name: Delete a user picture
+  params:
+  - name: portraitset_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/pictures/{{portraitset_id}}
+- key: get_portfolios_alt1
+  name: Get all the portfolios that belong to a user
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Portfolios\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/portfolios
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_portfolio_alt1
+  name: Get a specific portfolio
+  params:
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  folder: Vimeo/Portfolios\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/portfolios/{{portfolio_id}}
+- key: get_portfolio_videos_alt1
+  name: Get all the videos in a portfolio
+  params:
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: containing_uri
+    type: text
+    optional: true
+    description: The page that contains the video URI.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - default
+    - likes
+    - manual
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/portfolios/{{portfolio_id}}/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_portfolio_video_alt1
+  name: Get a specific video in a portfolio
+  params:
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/portfolios/{{portfolio_id}}/videos/{{video_id}}
+- key: add_video_to_portfolio_alt1
+  name: Add a video to a portfolio
+  params:
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/portfolios/{{portfolio_id}}/videos/{{video_id}}
+- key: delete_video_from_portfolio_alt1
+  name: Remove a video from a portfolio
+  params:
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/portfolios/{{portfolio_id}}/videos/{{video_id}}
+- key: get_embed_presets_alt1
+  name: Get all the embed presets that a user has created
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Embed Presets\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/presets
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_embed_preset_alt1
+  name: Get a specific embed preset
+  params:
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  folder: Vimeo/Embed Presets\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/presets/{{preset_id}}
+- key: edit_embed_preset_alt1
+  name: Edit an embed preset
+  params:
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: outro."
+  folder: Vimeo/Embed Presets\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /me/presets/{{preset_id}}
+    body: "{{body}}"
+- key: get_embed_preset_videos_alt1
+  name: Get all the videos that have been added to an embed preset
+  params:
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/presets/{{preset_id}}/videos
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_projects_alt1
+  name: Get all the projects that belong to a user
+  description: This method gets all the projects that belong to the specified user.
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - default
+    - modified_time
+    - name
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/projects
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_project_alt1
+  name: Create a project
+  description: This method creates a new project for the specified user.
+  params:
+  - name: name
+    type: text
+    description: The name of the project.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/projects
+    body:
+      name: "{{name}}"
+- key: get_project_alt1
+  name: Get a specific project
+  description: This method gets a single project that belongs to the specified user.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/projects/{{project_id}}
+- key: edit_project_alt1
+  name: Edit a project
+  description: This method edits an existing project.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: name
+    type: text
+    description: The name of the project.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /me/projects/{{project_id}}
+    body:
+      name: "{{name}}"
+- key: delete_project_alt1
+  name: Delete a project
+  description: This method deletes a project and optionally also the videos that it contains.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: should_delete_clips
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to delete all the videos in the project along with the project itself.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/projects/{{project_id}}
+    query:
+      should_delete_clips: "{{should_delete_clips}}"
+- key: get_project_videos_alt1
+  name: Get all the videos in a project
+  description: This method gets all the videos that belong to the specified project.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - default
+    - duration
+    - last_user_action_event_date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/projects/{{project_id}}/videos
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_videos_to_project_alt1
+  name: Add a list of videos to a project
+  description: This method adds multiple videos to the specified project.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: uris
+    type: text
+    description: A comma-separated list of video URIs to add.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/projects/{{project_id}}/videos
+    query:
+      uris: "{{uris}}"
+- key: remove_videos_from_project_alt1
+  name: Remove a list of videos from a project
+  description: This method removed multiple videos from the specified project.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: uris
+    type: text
+    description: A comma-separated list of the video URIs to remove.
+  - name: should_delete_clips
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to delete the videos when removing them from the project.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/projects/{{project_id}}/videos
+    query:
+      should_delete_clips: "{{should_delete_clips}}"
+      uris: "{{uris}}"
+- key: add_video_to_project_alt1
+  name: Add a specific video to a project
+  description: This method adds a single video to the specified project.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/projects/{{project_id}}/videos/{{video_id}}
+- key: remove_video_from_project_alt1
+  name: Remove a specific video from a project
+  description: This method removes a single video from the specified project.
+  params:
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/projects/{{project_id}}/videos/{{video_id}}
+- key: get_videos_alt1
+  name: Get all the videos that a user has uploaded
+  params:
+  - name: containing_uri
+    type: text
+    optional: true
+    description: >-
+      The page that contains the video URI. Only available when not paired with
+      `query`.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - app_only
+    - embeddable
+    - featured
+    - playable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: filter_playable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to filter by all playable videos or by all videos that are not playable.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - default
+    - duration
+    - last_user_action_event_date
+    - likes
+    - modified_time
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      filter_playable: "{{filter_playable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: upload_video_alt1
+  name: Upload a video
+  description: >-
+    Begin the video upload process. For more information, see our [upload
+    documentation](https://developer.vimeo.com/api/upload/videos).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: upload. Optional: content_rating, description, embed, license, locale, name, password, privacy, ratings, review_page, spatial."
+  folder: Vimeo/Videos\Upload
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/videos
+    body: "{{body}}"
+- key: check_if_user_owns_video_alt1
+  name: Check if a user owns a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/videos/{{video_id}}
+- key: get_watch_history
+  name: Get all the videos that a user has watched
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Watch History
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/watched/videos
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_watch_history
+  name: Delete a user's watch history
+  folder: Vimeo/Users\Watch History
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/watched/videos
+- key: delete_from_watch_history
+  name: Delete a specific video from a user's watch history
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Users\Watch History
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/watched/videos/{{video_id}}
+- key: get_watch_later_queue_alt1
+  name: Get all the videos in a user's Watch Later queue
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/watchlater
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_watch_later_queue_alt1
+  name: Check if a user has added a specific video to their Watch Later queue
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /me/watchlater/{{video_id}}
+- key: add_video_to_watch_later_alt1
+  name: Add a video to a user's Watch Later queue
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/watchlater/{{video_id}}
+- key: delete_video_from_watch_later_alt1
+  name: Remove a video from a user's Watch Later queue
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/watchlater/{{video_id}}
+- key: exchange_auth_code
+  name: Exchange an authorization code for an access token
+  params:
+  - name: code
+    type: text
+    description: The authorization code received from the authorization server.
+  - name: grant_type
+    type: choice
+    values:
+    - authorization_code
+    description: The grant type. Must be set to `authorization_code`.
+  - name: redirect_uri
+    type: text
+    description: The redirect URI. Must match the URI from `/oauth/authorize`.
+  folder: Vimeo/Authentication Extras\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/access_token
+    body:
+      code: "{{code}}"
+      grant_type: "{{grant_type}}"
+      redirect_uri: "{{redirect_uri}}"
+- key: client_auth
+  name: Authorize a client with OAuth
+  description: >-
+    For information on utilizing OAuth client authorization, see our
+    [authentication](/api/authentication#generate-unauthenticated-tokens) documentation or the
+    [Client Credentials
+    Grant](https://tools.ietf.org/html/draft-ietf-oauth-v2-31#section-4.4) section of the [OAuth
+    spec](https://tools.ietf.org/html/draft-ietf-oauth-v2-31.
+  params:
+  - name: grant_type
+    type: choice
+    values:
+    - client_credentials
+    description: The grant type. Must be set to `client_credentials`.
+  - name: scope
+    type: text
+    description: >-
+      A space-separated list of the authentication
+      [scopes](https://developer.vimeo.com/api/authentication#supported-scopes) that you want to access. The default is
+      `public`.
+  folder: Vimeo/Authentication Extras\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/authorize/client
+    body:
+      grant_type: "{{grant_type}}"
+      scope: "{{scope}}"
+- key: convert_access_token
+  name: Convert OAuth 1 access tokens to OAuth 2 access tokens
+  params:
+  - name: grant_type
+    type: choice
+    values:
+    - vimeo_oauth1
+    description: The grant type. Must be set to `vimeo_oauth1`.
+  - name: token
+    type: text
+    description: The OAuth 1 token.
+  - name: token_secret
+    type: text
+    description: The OAuth 1 token secret.
+  folder: Vimeo/Authentication Extras\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/authorize/vimeo_oauth1
+    body:
+      grant_type: "{{grant_type}}"
+      token: "{{token}}"
+      token_secret: "{{token_secret}}"
+- key: verify_token
+  name: Verify an OAuth 2 token
+  folder: Vimeo/Authentication Extras\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /oauth/verify
+- key: get_vod_genres
+  name: Get all On Demand genres
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/genres
+- key: get_vod_genre
+  name: Get a specific On Demand genre
+  params:
+  - name: genre_id
+    type: text
+    description: The ID of the genre.
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/genres/{{genre_id}}
+- key: get_genre_vods
+  name: Get all the On Demand pages in a genre
+  params:
+  - name: genre_id
+    type: text
+    description: The ID of the genre.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - country
+    - my_region
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - name
+    - publish.time
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/genres/{{genre_id}}/pages
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_genre_vod
+  name: Get a specific On Demand page in a genre
+  description: Check whether a genre contains an On Demand page.
+  params:
+  - name: genre_id
+    type: text
+    description: The ID of the genre.
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/genres/{{genre_id}}/pages/{{ondemand_id}}
+- key: get_vod
+  name: Get a specific On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}
+- key: edit_vod
+  name: Edit an On Demand page
+  description: Enable preorders or publish the page.
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: link, preorder, publish, publish_when_ready."
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ondemand/pages/{{ondemand_id}}
+    body: "{{body}}"
+- key: delete_vod_draft
+  name: Delete a draft of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}
+- key: get_vod_backgrounds
+  name: Get all the backgrounds of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Backgrounds
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/backgrounds
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_vod_background
+  name: Add a background to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Backgrounds
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ondemand/pages/{{ondemand_id}}/backgrounds
+- key: get_vod_background
+  name: Get a specific background of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: background_id
+    type: number
+    description: The ID of the background.
+  folder: Vimeo/On Demand\Backgrounds
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/backgrounds/{{background_id}}
+- key: edit_vod_background
+  name: Edit a background of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: background_id
+    type: number
+    description: The ID of the background.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/On Demand\Backgrounds
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ondemand/pages/{{ondemand_id}}/backgrounds/{{background_id}}
+    body: "{{body}}"
+- key: delete_vod_background
+  name: Remove a background from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: background_id
+    type: number
+    description: The ID of the background.
+  folder: Vimeo/On Demand\Backgrounds
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}/backgrounds/{{background_id}}
+- key: get_vod_genres_by_ondemand_id
+  name: Get all the genres of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/genres
+- key: get_vod_genre_by_ondemand_id
+  name: Check whether an On Demand page belongs to a genre
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: genre_id
+    type: text
+    description: The ID of the genre.
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/genres/{{genre_id}}
+- key: add_vod_genre
+  name: Add a genre to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: genre_id
+    type: text
+    description: The ID of the genre.
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ondemand/pages/{{ondemand_id}}/genres/{{genre_id}}
+- key: delete_vod_genre
+  name: Remove a genre from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: genre_id
+    type: text
+    description: The ID of the genre.
+  folder: Vimeo/On Demand\Genres
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}/genres/{{genre_id}}
+- key: get_vod_likes
+  name: Get all the users who have liked a video on an On Demand page
+  description: >-
+    This method gets all the users who have liked a particular video on an On
+    Demand page.
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand page.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - extra
+    - main
+    - trailer
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/likes
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_vod_posters
+  name: Get all the posters of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Posters
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/pictures
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_vod_poster
+  name: Add a poster to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Posters
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ondemand/pages/{{ondemand_id}}/pictures
+- key: get_vod_poster
+  name: Get a specific poster of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: poster_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/On Demand\Posters
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/pictures/{{poster_id}}
+- key: edit_vod_poster
+  name: Edit a poster of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: poster_id
+    type: number
+    description: The ID of the picture.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/On Demand\Posters
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ondemand/pages/{{ondemand_id}}/pictures/{{poster_id}}
+    body: "{{body}}"
+- key: get_vod_promotions
+  name: Get all the promotions on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: filter
+    type: choice
+    values:
+    - batch
+    - default
+    - single
+    - vip
+    description: The filter to apply to the results.
+  - name: page
+    type: number
+    optional: true
+    description: The page number of the results to show.
+  - name: per_page
+    type: number
+    optional: true
+    description: The number of items to show on each page of results, up to a maximum of 100.
+  folder: Vimeo/On Demand\Promotions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/promotions
+    query:
+      filter: "{{filter}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+- key: create_vod_promotion
+  name: Add a promotion to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: body
+    type: json
+    description: "JSON body. Required: download, stream_period, total, type. Optional: access_type, code, discount_type, end_time, label, percent_off, product_type, start_time."
+  folder: Vimeo/On Demand\Promotions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ondemand/pages/{{ondemand_id}}/promotions
+    body: "{{body}}"
+- key: get_vod_promotion
+  name: Get a specific promotion on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: promotion_id
+    type: number
+    description: The ID of the promotion.
+  folder: Vimeo/On Demand\Promotions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/promotions/{{promotion_id}}
+- key: delete_vod_promotion
+  name: Remove a promotion from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: promotion_id
+    type: number
+    description: The ID of the promotion.
+  folder: Vimeo/On Demand\Promotions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}/promotions/{{promotion_id}}
+- key: get_vod_promotion_codes
+  name: Get all the codes of a promotion on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: promotion_id
+    type: number
+    description: The ID of the promotion.
+  - name: page
+    type: number
+    optional: true
+    description: The page number of the results to show.
+  - name: per_page
+    type: number
+    optional: true
+    description: The number of items to show on each page of results, up to a maximum of 100.
+  folder: Vimeo/On Demand\Promotions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/promotions/{{promotion_id}}/codes
+    query:
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+- key: get_vod_regions
+  name: Get all the regions of an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/regions
+- key: set_vod_regions
+  name: Add a list of regions to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: countries
+    type: json
+    description: An array of country codes.
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ondemand/pages/{{ondemand_id}}/regions
+    body:
+      countries: "{{countries}}"
+- key: delete_vod_regions
+  name: Remove a list of regions from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: countries."
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}/regions
+    body: "{{body}}"
+- key: get_vod_region
+  name: Get a specific region of an On Demand page
+  description: Checks whether an On Demand page belongs to a region.
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: country
+    type: text
+    description: The country code.
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/regions/{{country}}
+- key: add_vod_region
+  name: Add a specific region to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: country
+    type: text
+    description: The country code.
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ondemand/pages/{{ondemand_id}}/regions/{{country}}
+- key: delete_vod_region
+  name: Remove a specific region from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: country
+    type: text
+    description: The country code.
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}/regions/{{country}}
+- key: get_vod_seasons
+  name: Get all the seasons on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - viewable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - manual
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Seasons
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/seasons
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_vod_season
+  name: Get a specific season on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: season_id
+    type: number
+    description: The ID of the season.
+  folder: Vimeo/On Demand\Seasons
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/seasons/{{season_id}}
+- key: get_vod_season_videos
+  name: Get all the videos in a season on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: season_id
+    type: number
+    description: The ID of the season.
+  - name: filter
+    type: choice
+    values:
+    - viewable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - default
+    - manual
+    - name
+    - purchase_time
+    - release_date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Seasons
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/seasons/{{season_id}}/videos
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_vod_videos
+  name: Get all the videos on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - all
+    - buy
+    - expiring_soon
+    - extra
+    - main
+    - main.viewable
+    - rent
+    - trailer
+    - unwatched
+    - viewable
+    - watched
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - default
+    - episode
+    - manual
+    - name
+    - purchase_time
+    - release_date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/videos
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_vod_video
+  name: Get a specific video on an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/On Demand\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/pages/{{ondemand_id}}/videos/{{video_id}}
+- key: add_video_to_vod
+  name: Add a video to an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: buy, position, release_year, rent."
+  folder: Vimeo/On Demand\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ondemand/pages/{{ondemand_id}}/videos/{{video_id}}
+    body: "{{body}}"
+- key: delete_video_from_vod
+  name: Remove a video from an On Demand page
+  params:
+  - name: ondemand_id
+    type: number
+    description: The ID of the On Demand.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/On Demand\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ondemand/pages/{{ondemand_id}}/videos/{{video_id}}
+- key: get_regions
+  name: Get all the On Demand regions
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/regions
+- key: get_region
+  name: Get a specific On Demand region
+  params:
+  - name: country
+    type: text
+    description: The country code.
+  folder: Vimeo/On Demand\Regions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /ondemand/regions/{{country}}
+- key: get_tag
+  name: Get a specific tag
+  params:
+  - name: word
+    type: text
+    description: The tag to return.
+  folder: Vimeo/Tags\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /tags/{{word}}
+- key: get_videos_with_tag
+  name: Get all the videos with a specific tag
+  params:
+  - name: word
+    type: text
+    description: The tag word.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - created_time
+    - duration
+    - name
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Tags
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /tags/{{word}}/videos
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_token
+  name: Revoke the current access token
+  description: >-
+    This method enables an app to notify the API that it is done with a token and
+    that the token can be discarded.
+  folder: Vimeo/Authentication Extras\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tokens
+- key: search_users
+  name: Search for users
+  params:
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - followers
+    - relevant
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Internal
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user
+  name: Get a user (get_user)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Users\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: edit_user
+  name: Edit a user (edit_user)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bio, content_filter, link, location, name, password, videos."
+  folder: Vimeo/Users\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: get_albums
+  name: Get all the albums that belong to a user (get_albums)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - duration
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_album
+  name: Create an album (create_album)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: brand_color, description, hide_nav, layout, password, privacy, review_mode, sort, theme."
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/albums
+    body: "{{body}}"
+- key: get_album
+  name: Get a specific album (get_album)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}
+- key: edit_album
+  name: Edit an album (edit_album)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: brand_color, description, domain, hide_nav, layout, name, password, privacy, review_mode, sort, theme, url, use_custom_domain."
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/albums/{{album_id}}
+    body: "{{body}}"
+- key: delete_album
+  name: Delete an album (delete_album)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  folder: Vimeo/Albums\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/albums/{{album_id}}
+- key: get_album_custom_thumbs
+  name: Get all the custom upload thumbnails of an album
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Albums\Custom album thumbnails
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}/custom_thumbnails
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_album_custom_thumb
+  name: Add a custom uploaded thumbnail
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  folder: Vimeo/Albums\Custom album thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/albums/{{album_id}}/custom_thumbnails
+- key: get_album_custom_thumbnail
+  name: Get a specific custom uploaded album thumbnail
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: thumbnail_id
+    type: number
+    description: The ID of the custom thumbnail.
+  folder: Vimeo/Albums\Custom album thumbnails
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}/custom_thumbnails/{{thumbnail_id}}
+- key: replace_album_custom_thumb
+  name: Replace a custom uploaded album thumbnail
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: thumbnail_id
+    type: number
+    description: The ID of the custom thumbnail.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/Albums\Custom album thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/albums/{{album_id}}/custom_thumbnails/{{thumbnail_id}}
+    body: "{{body}}"
+- key: delete_album_custom_thumbnail
+  name: Remove a custom uploaded album thumbnail
+  description: This method removes a custom uploaded thumbnail from the specified album.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: thumbnail_id
+    type: number
+    description: The ID of the custom thumbnail.
+  folder: Vimeo/Albums\Custom album thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/albums/{{album_id}}/custom_thumbnails/{{thumbnail_id}}
+- key: get_album_logos
+  name: Get all the custom logos of an album
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Albums\Custom album logos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}/logos
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_album_logo
+  name: Add a custom album logo
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  folder: Vimeo/Albums\Custom album logos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/albums/{{album_id}}/logos
+- key: get_album_logo
+  name: Get a specific custom album logo
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: logo_id
+    type: number
+    description: The ID of the custom logo.
+  folder: Vimeo/Albums\Custom album logos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}/logos/{{logo_id}}
+- key: replace_album_logo
+  name: Replace a custom album logo
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: logo_id
+    type: number
+    description: The ID of the custom logo.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/Albums\Custom album logos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/albums/{{album_id}}/logos/{{logo_id}}
+    body: "{{body}}"
+- key: delete_album_logo
+  name: Remove a custom album logo
+  description: This method removes a custom logo from the specified album.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: logo_id
+    type: number
+    description: The ID of the custom logo.
+  folder: Vimeo/Albums\Custom album logos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/albums/{{album_id}}/logos/{{logo_id}}
+- key: get_album_videos
+  name: Get all the videos in an album (get_album_videos)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: containing_uri
+    type: text
+    optional: true
+    description: The page containing the video URI.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: password
+    type: text
+    optional: true
+    description: The password of the album.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - default
+    - duration
+    - likes
+    - manual
+    - modified_time
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: weak_search
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include private videos in the search. Please note that a separate
+      search service provides this functionality. The service performs a partial text
+      search on the video's name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      password: "{{password}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      weak_search: "{{weak_search}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: replace_videos_in_album
+  name: Replace all the videos in an album (replace_videos_in_album)
+  description: >-
+    This method replaces all the existing videos in an album with one or more
+    videos.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: videos
+    type: text
+    description: A comma-separated list of video URIs.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/albums/{{album_id}}/videos
+    body:
+      videos: "{{videos}}"
+- key: get_album_video
+  name: Get a specific video in an album (get_album_video)
+  description: >-
+    This method gets a single video from an album. You can use this method to
+    determine whether the album contains the specified video.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: password
+    type: text
+    optional: true
+    description: The password of the album.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/albums/{{album_id}}/videos/{{video_id}}
+    query:
+      password: "{{password}}"
+- key: add_video_to_album
+  name: Add a specific video to an album (add_video_to_album)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/albums/{{album_id}}/videos/{{video_id}}
+- key: remove_video_from_album
+  name: Remove a video from an album (remove_video_from_album)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/albums/{{album_id}}/videos/{{video_id}}
+- key: set_video_as_album_thumbnail
+  name: Set a video as the album thumbnail (set_video_as_album_thumbnail)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: album_id
+    type: number
+    description: The ID of the album.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: time_code."
+  folder: Vimeo/Albums\Album videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/albums/{{album_id}}/videos/{{video_id}}/set_album_thumbnail
+    body: "{{body}}"
+- key: get_appearances
+  name: Get all the videos in which a user appears (get_appearances)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/appearances
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_category_subscriptions
+  name: Get all the categories that a user follows (get_category_subscriptions)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - name
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/categories
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_subscribed_to_category
+  name: Check if a user follows a category (check_if_user_subscribed_to_category)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/categories/{{category}}
+- key: subscribe_to_category
+  name: Subscribe a user to a single category (subscribe_to_category)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: category
+    type: number
+    description: The name of the category.
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/categories/{{category}}
+- key: unsubscribe_from_category
+  name: Unsubscribe a user from a category (unsubscribe_from_category)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: category
+    type: text
+    description: The name of the category.
+  folder: Vimeo/Categories\Subscriptions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/categories/{{category}}
+- key: get_channel_subscriptions
+  name: Get all the channels to which a user subscribes (get_channel_subscriptions)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - moderated
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - followers
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Channels\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/channels
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_subscribed_to_channel
+  name: Check if a user follows a channel (check_if_user_subscribed_to_channel)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/channels/{{channel_id}}
+- key: subscribe_to_channel
+  name: Subscribe a user to a specific channel (subscribe_to_channel)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/channels/{{channel_id}}
+- key: unsubscribe_from_channel
+  name: Unsubscribe a user from a specific channel (unsubscribe_from_channel)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: channel_id
+    type: number
+    description: The ID of the channel.
+  folder: Vimeo/Channels\Subscriptions and subscribers
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/channels/{{channel_id}}
+- key: get_custom_logos
+  name: Get all the custom logos that belong to a user (get_custom_logos)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Embed Presets\Custom Logos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/customlogos
+- key: create_custom_logo
+  name: Add a custom logo (create_custom_logo)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Embed Presets\Custom Logos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/customlogos
+- key: get_custom_logo
+  name: Get a specific custom logo (get_custom_logo)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: logo_id
+    type: number
+    description: The ID of the custom logo.
+  folder: Vimeo/Embed Presets\Custom Logos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/customlogos/{{logo_id}}
+- key: get_feed
+  name: Get all videos in a user's feed (get_feed)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: offset
+    type: text
+    optional: true
+    description: >-
+      Necessary for proper pagination. You shouldn't provide this value yourself, and
+      instead use the pagination links in the feed response. Please see our
+      [pagination
+      documentation](https://developer.vimeo.com/api/common-formats#using-the-pagination-parameter) for more information.
+  - name: type
+    type: choice
+    values:
+    - appears
+    - category_featured
+    - channel
+    - facebook_feed
+    - following
+    - group
+    - likes
+    - ondemand_publish
+    - share
+    - tagged_with
+    - twitter_timeline
+    - uploads
+    optional: true
+    description: The feed type.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Feed
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/feed
+    query:
+      offset: "{{offset}}"
+      type: "{{type}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_followers
+  name: Get all the followers of a user (get_followers)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/followers
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_following
+  name: Get all the users that a user is following (get_user_following)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - online
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/following
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: follow_users
+  name: Follow a list of users (follow_users)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: users
+    type: json
+    description: An array of user URIs for the list of users to follow.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/following
+    body:
+      users: "{{users}}"
+- key: check_if_user_is_following
+  name: Check if a user is following another user (check_if_user_is_following)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: follow_user_id
+    type: number
+    description: The ID of the following user.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/following/{{follow_user_id}}
+- key: follow_user
+  name: Follow a specific user (follow_user)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: follow_user_id
+    type: number
+    description: The ID of the following user.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/following/{{follow_user_id}}
+- key: unfollow_user
+  name: Unfollow a user (unfollow_user)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: follow_user_id
+    type: number
+    description: The ID of the following user.
+  folder: Vimeo/Users\Follows
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/following/{{follow_user_id}}
+- key: get_user_groups
+  name: Get all the groups that a user has joined (get_user_groups)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - moderated
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - members
+    - videos
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Groups\Users
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/groups
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_joined_group
+  name: Check if a user has joined a group (check_if_user_joined_group)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Users
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/groups/{{group_id}}
+- key: join_group
+  name: Add a user to a group (join_group)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Subscription
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/groups/{{group_id}}
+- key: leave_group
+  name: Remove a user from a group (leave_group)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: group_id
+    type: number
+    description: The ID of the group.
+  folder: Vimeo/Groups\Subscription
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/groups/{{group_id}}
+- key: get_likes
+  name: Get all the videos that a user has liked (get_likes)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/likes
+    query:
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_if_user_liked_video
+  name: Check if a user has liked a video (check_if_user_liked_video)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/likes/{{video_id}}
+- key: like_video
+  name: Cause a user to like a video (like_video)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/likes/{{video_id}}
+- key: unlike_video
+  name: Cause a user to unlike a video (unlike_video)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/likes/{{video_id}}
+- key: get_user_vods
+  name: Get all the On Demand pages of a user (get_user_vods)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - film
+    - series
+    optional: true
+    description: The type of On Demand pages to return.
+  - name: sort
+    type: choice
+    values:
+    - added
+    - alphabetical
+    - date
+    - modified_time
+    - name
+    - publish.time
+    - rating
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/ondemand/pages
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_vod
+  name: Create an On Demand page (create_vod)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: body
+    type: json
+    description: "JSON body. Required: content_rating, description, name, type. Optional: accepted_currencies, buy, domain_link, episodes, link, rent, subscription."
+  folder: Vimeo/On Demand\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/ondemand/pages
+    body: "{{body}}"
+- key: check_if_vod_was_purchased
+  name: >-
+    Check if a user has made a purchase or rental from an On Demand page
+    (check_if_vod_was_purchased)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/On Demand\Purchases and Rentals
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/ondemand/purchases
+- key: get_pictures
+  name: Get all the pictures that belong to a user (get_pictures)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/pictures
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_picture
+  name: Add a user picture (create_picture)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/pictures
+- key: get_picture
+  name: Get a specific user picture (get_picture)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portraitset_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/pictures/{{portraitset_id}}
+- key: edit_picture
+  name: Edit a user picture (edit_picture)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portraitset_id
+    type: number
+    description: The ID of the picture.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/pictures/{{portraitset_id}}
+    body: "{{body}}"
+- key: delete_picture
+  name: Delete a user picture (delete_picture)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portraitset_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Users\Pictures
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/pictures/{{portraitset_id}}
+- key: get_portfolios
+  name: Get all the portfolios that belong to a user (get_portfolios)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Portfolios\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/portfolios
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_portfolio
+  name: Get a specific portfolio (get_portfolio)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  folder: Vimeo/Portfolios\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/portfolios/{{portfolio_id}}
+- key: get_portfolio_videos
+  name: Get all the videos in a portfolio (get_portfolio_videos)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: containing_uri
+    type: text
+    optional: true
+    description: The page that contains the video URI.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - default
+    - likes
+    - manual
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/portfolios/{{portfolio_id}}/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_portfolio_video
+  name: Get a specific video in a portfolio (get_portfolio_video)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/portfolios/{{portfolio_id}}/videos/{{video_id}}
+- key: add_video_to_portfolio
+  name: Add a video to a portfolio (add_video_to_portfolio)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/portfolios/{{portfolio_id}}/videos/{{video_id}}
+- key: delete_video_from_portfolio
+  name: Remove a video from a portfolio (delete_video_from_portfolio)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: portfolio_id
+    type: number
+    description: The ID of the portfolio.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Portfolios\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/portfolios/{{portfolio_id}}/videos/{{video_id}}
+- key: get_embed_presets
+  name: Get all the embed presets that a user has created (get_embed_presets)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Embed Presets\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/presets
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_embed_preset
+  name: Get a specific embed preset (get_embed_preset)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  folder: Vimeo/Embed Presets\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/presets/{{preset_id}}
+- key: edit_embed_preset
+  name: Edit an embed preset (edit_embed_preset)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: outro."
+  folder: Vimeo/Embed Presets\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/presets/{{preset_id}}
+    body: "{{body}}"
+- key: get_embed_preset_videos
+  name: >-
+    Get all the videos that have been added to an embed preset
+    (get_embed_preset_videos)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/presets/{{preset_id}}/videos
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_projects
+  name: Get all the projects that belong to a user (get_projects)
+  description: This method gets all the projects that belong to the specified user.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - default
+    - modified_time
+    - name
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/projects
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_project
+  name: Create a project (create_project)
+  description: This method creates a new project for the specified user.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: name
+    type: text
+    description: The name of the project.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/projects
+    body:
+      name: "{{name}}"
+- key: get_project
+  name: Get a specific project (get_project)
+  description: This method gets a single project that belongs to the specified user.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/projects/{{project_id}}
+- key: edit_project
+  name: Edit a project (edit_project)
+  description: This method edits an existing project.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: name
+    type: text
+    description: The name of the project.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/projects/{{project_id}}
+    body:
+      name: "{{name}}"
+- key: delete_project
+  name: Delete a project (delete_project)
+  description: This method deletes a project and optionally also the videos that it contains.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: should_delete_clips
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to delete all the videos in the project along with the project itself.
+  folder: Vimeo/Projects\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/projects/{{project_id}}
+    query:
+      should_delete_clips: "{{should_delete_clips}}"
+- key: get_project_videos
+  name: Get all the videos in a project (get_project_videos)
+  description: This method gets all the videos that belong to the specified project.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    - default
+    - duration
+    - last_user_action_event_date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/projects/{{project_id}}/videos
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_videos_to_project
+  name: Add a list of videos to a project (add_videos_to_project)
+  description: This method adds multiple videos to the specified project.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: uris
+    type: text
+    description: A comma-separated list of video URIs to add.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/projects/{{project_id}}/videos
+    query:
+      uris: "{{uris}}"
+- key: remove_videos_from_project
+  name: Remove a list of videos from a project (remove_videos_from_project)
+  description: This method removed multiple videos from the specified project.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: uris
+    type: text
+    description: A comma-separated list of the video URIs to remove.
+  - name: should_delete_clips
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to delete the videos when removing them from the project.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/projects/{{project_id}}/videos
+    query:
+      should_delete_clips: "{{should_delete_clips}}"
+      uris: "{{uris}}"
+- key: add_video_to_project
+  name: Add a specific video to a project (add_video_to_project)
+  description: This method adds a single video to the specified project.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/projects/{{project_id}}/videos/{{video_id}}
+- key: remove_video_from_project
+  name: Remove a specific video from a project (remove_video_from_project)
+  description: This method removes a single video from the specified project.
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: project_id
+    type: number
+    description: The ID of the project.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Projects\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/projects/{{project_id}}/videos/{{video_id}}
+- key: get_upload_attempt
+  name: Get a user's upload attempt
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: upload
+    type: number
+    description: The ID of the upload attempt.
+  folder: Vimeo/Videos\Upload
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/uploads/{{upload}}
+- key: complete_streaming_upload
+  name: Complete a user's streaming upload
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: upload
+    type: number
+    description: The ID of the upload attempt.
+  - name: signature
+    type: text
+    description: The crypto signature of the completed upload.
+  - name: video_file_id
+    type: number
+    description: The ID of the uploaded file.
+  folder: Vimeo/Videos\Upload
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/uploads/{{upload}}
+    query:
+      signature: "{{signature}}"
+      video_file_id: "{{video_file_id}}"
+- key: get_videos
+  name: Get all the videos that a user has uploaded (get_videos)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: containing_uri
+    type: text
+    optional: true
+    description: >-
+      The page that contains the video URI. Only available when not paired with
+      `query`.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - app_only
+    - embeddable
+    - featured
+    - playable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: filter_playable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to filter by all playable videos or by all videos that are not playable.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - default
+    - duration
+    - last_user_action_event_date
+    - likes
+    - modified_time
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/videos
+    query:
+      containing_uri: "{{containing_uri}}"
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      filter_playable: "{{filter_playable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: upload_video
+  name: Upload a video (upload_video)
+  description: >-
+    Begin the video upload process. For more information, see our [upload
+    documentation](https://developer.vimeo.com/api/upload/videos).
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: body
+    type: json
+    description: "JSON body. Required: upload. Optional: content_rating, description, embed, license, locale, name, password, privacy, ratings, review_page, spatial."
+  folder: Vimeo/Videos\Upload
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/videos
+    body: "{{body}}"
+- key: check_if_user_owns_video
+  name: Check if a user owns a video (check_if_user_owns_video)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/videos/{{video_id}}
+- key: get_watch_later_queue
+  name: Get all the videos in a user's Watch Later queue (get_watch_later_queue)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - embeddable
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: filter_embeddable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to filter the results by embeddable videos (`true`) or non-embeddable
+      videos (`false`). Required only if **filter** is `embeddable`.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/watchlater
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      filter_embeddable: "{{filter_embeddable}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: check_watch_later_queue
+  name: >-
+    Check if a user has added a specific video to their Watch Later queue
+    (check_watch_later_queue)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/watchlater/{{video_id}}
+- key: add_video_to_watch_later
+  name: Add a video to a user's Watch Later queue (add_video_to_watch_later)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/watchlater/{{video_id}}
+- key: delete_video_from_watch_later
+  name: Remove a video from a user's Watch Later queue (delete_video_from_watch_later)
+  params:
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Watch Later Queue\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/watchlater/{{video_id}}
+- key: search_videos
+  name: Search for videos
+  params:
+  - name: query
+    type: text
+    description: Search query.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: filter
+    type: choice
+    values:
+    - CC
+    - CC-BY
+    - CC-BY-NC
+    - CC-BY-NC-ND
+    - CC-BY-NC-SA
+    - CC-BY-ND
+    - CC-BY-SA
+    - CC0
+    - categories
+    - duration
+    - in-progress
+    - minimum_likes
+    - trending
+    - upload_date
+    optional: true
+    description: >-
+      The attribute by which to filter the results. `CC` and related filters target
+      videos with the corresponding Creative Commons licenses. For more information, see
+      our [Creative Commons](https://vimeo.com/creativecommons) page.
+  - name: links
+    type: text
+    optional: true
+    description: A comma-separated list of video URLs to find.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - comments
+    - date
+    - duration
+    - likes
+    - plays
+    - relevant
+    optional: true
+    description: The way to sort the results.
+  - name: uris
+    type: text
+    optional: true
+    description: The comma-separated list of videos to find.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos
+    query:
+      direction: "{{direction}}"
+      filter: "{{filter}}"
+      links: "{{links}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      uris: "{{uris}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video
+  name: Get a specific video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}
+- key: edit_video
+  name: Edit a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    description: "JSON body. Optional: content_rating, description, embed, license, locale, name, password, privacy, ratings, review_page, spatial."
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /videos/{{video_id}}
+    body: "{{body}}"
+- key: delete_video
+  name: Delete a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Essentials
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}
+- key: get_available_video_channels
+  name: Get all the channels to which a user can add or remove a specific video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Channels\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/available_channels
+- key: get_video_categories
+  name: Get all the categories to which a video belongs
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Categories\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/categories
+- key: suggest_video_category
+  name: Suggest categories for a video
+  description: >-
+    With this method, you can suggest up to two categories and one subcategory for
+    a video. Vimeo makes the final determination about whether the video belongs in
+    these categories.
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: category
+    type: json
+    description: The array of the names of the categories that you're suggesting.
+  folder: Vimeo/Categories\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/categories
+    body:
+      category: "{{category}}"
+- key: get_comments
+  name: Get all the comments on a video (get_comments)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/comments
+    query:
+      direction: "{{direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_comment
+  name: Add a comment to a video (create_comment)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: text
+    type: text
+    description: The text of the comment.
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/comments
+    body:
+      text: "{{text}}"
+- key: get_comment
+  name: Get a specific video comment
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: comment_id
+    type: number
+    description: The ID of the comment.
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/comments/{{comment_id}}
+- key: edit_comment
+  name: Edit a video comment
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: comment_id
+    type: number
+    description: The ID of the comment.
+  - name: text
+    type: text
+    description: The next text of the comment.
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /videos/{{video_id}}/comments/{{comment_id}}
+    body:
+      text: "{{text}}"
+- key: delete_comment
+  name: Delete a video comment
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: comment_id
+    type: number
+    description: The ID of the comment.
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/comments/{{comment_id}}
+- key: get_comment_replies
+  name: Get all the replies to a video comment
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: comment_id
+    type: number
+    description: The ID of the comment.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/comments/{{comment_id}}/replies
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_comment_reply
+  name: Add a reply to a video comment
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: comment_id
+    type: number
+    description: The ID of the comment.
+  - name: text
+    type: text
+    description: The reply to the comment.
+  folder: Vimeo/Videos\Comments
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/comments/{{comment_id}}/replies
+    body:
+      text: "{{text}}"
+- key: get_video_credits
+  name: Get all the credited users in a video (get_video_credits)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: query
+    type: text
+    optional: true
+    description: The search query to use to filter the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/credits
+    query:
+      direction: "{{direction}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_credit
+  name: Credit a user in a video (add_video_credit)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: email
+    type: text
+    description: The email address of the credited person.
+  - name: name
+    type: text
+    description: The name of the credited person.
+  - name: role
+    type: text
+    description: The role of the credited person.
+  - name: user_uri
+    type: text
+    description: The URI of the Vimeo user who should be given credit in this video.
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/credits
+    body:
+      email: "{{email}}"
+      name: "{{name}}"
+      role: "{{role}}"
+      user_uri: "{{user_uri}}"
+- key: get_video_credit
+  name: Get a specific credited user in a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: credit_id
+    type: number
+    description: The ID of the credit.
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/credits/{{credit_id}}
+- key: edit_video_credit
+  name: Edit a credit for a user in a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: credit_id
+    type: number
+    description: The ID of the credit.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, role."
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /videos/{{video_id}}/credits/{{credit_id}}
+    body: "{{body}}"
+- key: delete_video_credit
+  name: Delete a credit for a user in a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: credit_id
+    type: number
+    description: The ID of the credit.
+  folder: Vimeo/Videos\Credits
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/credits/{{credit_id}}
+- key: get_video_likes
+  name: Get all the users who have liked a video (get_video_likes)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sort direction of the results.
+  - name: sort
+    type: choice
+    values:
+    - alphabetical
+    - date
+    optional: true
+    description: The way to sort the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Likes\Essentials
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/likes
+    query:
+      direction: "{{direction}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video_thumbnails
+  name: Get all the thumbnails of a video (get_video_thumbnails)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/pictures
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_video_thumbnail
+  name: Add a video thumbnail (create_video_thumbnail)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active, time."
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/pictures
+    body: "{{body}}"
+- key: get_video_thumbnail
+  name: Get a video thumbnail
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: picture_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/pictures/{{picture_id}}
+- key: edit_video_thumbnail
+  name: Edit a video thumbnail
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: picture_id
+    type: number
+    description: The ID of the picture.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active."
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /videos/{{video_id}}/pictures/{{picture_id}}
+    body: "{{body}}"
+- key: delete_video_thumbnail
+  name: Delete a video thumbnail
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: picture_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Videos\Thumbnails
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/pictures/{{picture_id}}
+- key: get_video_embed_preset
+  name: Check if an embed preset has been added to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/presets/{{preset_id}}
+- key: add_video_embed_preset
+  name: Add an embed preset to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/presets/{{preset_id}}
+- key: delete_video_embed_preset
+  name: Remove an embed preset from a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: preset_id
+    type: number
+    description: The ID of the preset.
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/presets/{{preset_id}}
+- key: get_video_privacy_domains
+  name: Get all the domains on which a video can be embedded
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Embed Privacy
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/privacy/domains
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_privacy_domain
+  name: Permit a video to be embedded on a domain
+  description: >-
+    If domain privacy is enabled for this video, this method permits the video to
+    be embedded on the specified domain.
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: domain
+    type: text
+    description: The domain name.
+  folder: Vimeo/Videos\Embed Privacy
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/privacy/domains/{{domain}}
+- key: delete_video_privacy_domain
+  name: Restrict a video from being embedded on a domain
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: domain
+    type: text
+    description: The domain name.
+  folder: Vimeo/Videos\Embed Privacy
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/privacy/domains/{{domain}}
+- key: get_video_privacy_users
+  name: >-
+    Get all the users who can view a user's private videos by default
+    (get_video_privacy_users)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Viewing Privacy
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/privacy/users
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_privacy_users
+  name: Permit a list of users to view a private video (add_video_privacy_users)
+  description: >-
+    The body of this request should follow our [batch request
+    format](https://developer.vimeo.com/api/common-formats#batch-requests). Each object must contain a
+    single `URI` field, and the value of this field must be the URI of the user who can
+    view this video.
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Viewing Privacy
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/privacy/users
+- key: add_video_privacy_user
+  name: Permit a specific user to view a private video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Videos\Viewing Privacy
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/privacy/users/{{user_id}}
+- key: delete_video_privacy_user
+  name: Restrict a user from viewing a private video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: user_id
+    type: number
+    description: The ID of the user.
+  folder: Vimeo/Videos\Viewing Privacy
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/privacy/users/{{user_id}}
+- key: get_video_tags
+  name: Get all the tags of a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Tags
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/tags
+- key: add_video_tags
+  name: Add a list of tags to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: page, per_page."
+  folder: Vimeo/Videos\Tags
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/tags
+    body: "{{body}}"
+- key: check_video_for_tag
+  name: Check if a tag has been added to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: word
+    type: text
+    description: The tag word.
+  folder: Vimeo/Videos\Tags
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/tags/{{word}}
+- key: add_video_tag
+  name: Add a specific tag to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: word
+    type: text
+    description: The tag word.
+  folder: Vimeo/Videos\Tags
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /videos/{{video_id}}/tags/{{word}}
+- key: delete_video_tag
+  name: Remove a tag from a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: word
+    type: text
+    description: The tag word.
+  folder: Vimeo/Videos\Tags
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/tags/{{word}}
+- key: get_text_tracks
+  name: Get all the text tracks of a video (get_text_tracks)
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/texttracks
+- key: create_text_track
+  name: Add a text track to a video (create_text_track)
+  description: >-
+    For additional information, see our [text track upload
+    guide](https://developer.vimeo.com/api/upload/texttracks).
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: body
+    type: json
+    description: "JSON body. Required: language, name, type. Optional: active."
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/texttracks
+    body: "{{body}}"
+- key: get_text_track
+  name: Get a specific text track
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: texttrack_id
+    type: number
+    description: The ID of the text track.
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/texttracks/{{texttrack_id}}
+- key: edit_text_track
+  name: Edit a text track
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: texttrack_id
+    type: number
+    description: The ID of the text track.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active, language, name, type."
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /videos/{{video_id}}/texttracks/{{texttrack_id}}
+    body: "{{body}}"
+- key: delete_text_track
+  name: Delete a text track
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: texttrack_id
+    type: number
+    description: The ID of the text track.
+  folder: Vimeo/Videos\Text Tracks
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /videos/{{video_id}}/texttracks/{{texttrack_id}}
+- key: create_video_custom_logo
+  name: Add a new custom logo to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/timelinethumbnails
+- key: get_video_custom_logo
+  name: Get a custom video logo
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: thumbnail_id
+    type: number
+    description: The ID of the picture.
+  folder: Vimeo/Embed Presets\Videos
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/timelinethumbnails/{{thumbnail_id}}
+- key: create_video_version
+  name: Add a version to a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: file_name
+    type: text
+    description: The name of the version
+  - name: upload
+    type: json
+  folder: Vimeo/Videos\Versions
+  connector: vimeo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /videos/{{video_id}}/versions
+    body:
+      file_name: "{{file_name}}"
+      upload: "{{upload}}"
+- key: get_related_videos
+  name: Get all the related videos of a video
+  params:
+  - name: video_id
+    type: number
+    description: The ID of the video.
+  - name: filter
+    type: choice
+    values:
+    - related
+    optional: true
+    description: The attribute by which to filter the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vimeo/Videos\Recommendations
+  connector: vimeo
+  kind: http
+  request:
+    method: get
+    path: /videos/{{video_id}}/videos
+    query:
+      filter: "{{filter}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

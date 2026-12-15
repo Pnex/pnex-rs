@@ -1,0 +1,2062 @@
+key: azure_com_keyvault
+name: azure.com:keyvault
+version: "0.1.0"
+connectors:
+- name: azure_com_keyvault
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_certificates
+  name: List certificates in a specified key vault
+  description: >-
+    The GetCertificates operation returns the set of certificates resources in the
+    specified key vault. This operation requires the certificates/list permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  - name: include_pending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether to include certificates which are not completely provisioned.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates
+    query:
+      api-version: "{{api_version}}"
+      includePending: "{{include_pending}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_certificate_contacts
+  name: Lists the certificate contacts for a specified key vault.
+  description: >-
+    The GetCertificateContacts operation returns the set of certificate contact
+    resources in the specified key vault. This operation requires the
+    certificates/managecontacts permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/contacts
+    query:
+      api-version: "{{api_version}}"
+  records: /contacts
+- key: set_certificate_contacts
+  name: Sets the certificate contacts for the specified key vault.
+  description: >-
+    Sets the certificate contacts for the specified key vault. This operation
+    requires the certificates/managecontacts permission.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: contacts, id."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /certificates/contacts
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: delete_certificate_contacts
+  name: Deletes the certificate contacts for a specified key vault.
+  description: >-
+    Deletes the certificate contacts for a specified key vault certificate. This
+    operation requires the certificates/managecontacts permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/contacts
+    query:
+      api-version: "{{api_version}}"
+- key: get_certificate_issuers
+  name: List certificate issuers for a specified key vault.
+  description: >-
+    The GetCertificateIssuers operation returns the set of certificate issuer
+    resources in the specified key vault. This operation requires the
+    certificates/manageissuers/getissuers permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/issuers
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_certificate_issuer
+  name: Lists the specified certificate issuer.
+  description: >-
+    The GetCertificateIssuer operation returns the specified certificate issuer
+    resources in the specified key vault. This operation requires the
+    certificates/manageissuers/getissuers permission.
+  params:
+  - name: issuer_name
+    type: text
+    description: The name of the issuer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/issuers/{{issuer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: set_certificate_issuer
+  name: Sets the specified certificate issuer.
+  description: >-
+    The SetCertificateIssuer operation adds or updates the specified certificate
+    issuer. This operation requires the certificates/setissuers permission.
+  params:
+  - name: issuer_name
+    type: text
+    description: The name of the issuer.
+  - name: body
+    type: json
+    description: "JSON body. Required: provider. Optional: attributes, credentials, org_details."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /certificates/issuers/{{issuer_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: update_certificate_issuer
+  name: Updates the specified certificate issuer.
+  description: >-
+    The UpdateCertificateIssuer operation performs an update on the specified
+    certificate issuer entity. This operation requires the certificates/setissuers
+    permission.
+  params:
+  - name: issuer_name
+    type: text
+    description: The name of the issuer.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, credentials, org_details, provider."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /certificates/issuers/{{issuer_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: delete_certificate_issuer
+  name: Deletes the specified certificate issuer.
+  description: >-
+    The DeleteCertificateIssuer operation permanently removes the specified
+    certificate issuer from the vault. This operation requires the
+    certificates/manageissuers/deleteissuers permission.
+  params:
+  - name: issuer_name
+    type: text
+    description: The name of the issuer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/issuers/{{issuer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: restore_certificate
+  name: Restores a backed up certificate to a vault.
+  description: >-
+    Restores a backed up certificate, and all its versions, to a vault. This
+    operation requires the certificates/restore permission.
+  params:
+  - name: value
+    type: text
+    description: The backup blob associated with a certificate bundle.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/restore
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: delete_certificate
+  name: Deletes a certificate from a specified key vault.
+  description: >-
+    Deletes all versions of a certificate object along with its associated policy.
+    Delete certificate cannot be used to remove individual versions of a certificate
+    object. This operation requires the certificates/delete permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_certificate
+  name: Backs up the specified certificate.
+  description: >-
+    Requests that a backup of the specified certificate be downloaded to the
+    client. All versions of the certificate will be downloaded. This operation requires the
+    certificates/backup permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/{{certificate_name}}/backup
+    query:
+      api-version: "{{api_version}}"
+- key: create_certificate
+  name: Creates a new certificate.
+  description: >-
+    If this is the first version, the certificate resource is created. This
+    operation requires the certificates/create permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, policy, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/{{certificate_name}}/create
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: import_certificate
+  name: Imports a certificate into a specified key vault.
+  description: >-
+    Imports an existing valid certificate, containing a private key, into Azure Key
+    Vault. The certificate to be imported can be in either PFX or PEM format. If the
+    certificate is in PEM format the PEM file must contain the key as well as x509
+    certificates. This operation requires the certificates/import permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Required: value. Optional: attributes, policy, pwd, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/{{certificate_name}}/import
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_certificate_operation
+  name: Gets the creation operation of a certificate.
+  description: >-
+    Gets the creation operation associated with a specified certificate. This
+    operation requires the certificates/get permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{certificate_name}}/pending
+    query:
+      api-version: "{{api_version}}"
+- key: update_certificate_operation
+  name: Updates a certificate operation.
+  description: >-
+    Updates a certificate creation operation that is already in progress. This
+    operation requires the certificates/update permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: cancellation_requested
+    type: json
+    description: Indicates if cancellation was requested on the certificate operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /certificates/{{certificate_name}}/pending
+    query:
+      api-version: "{{api_version}}"
+    body:
+      cancellation_requested: "{{cancellation_requested}}"
+- key: delete_certificate_operation
+  name: Deletes the creation operation for a specific certificate.
+  description: >-
+    Deletes the creation operation for a specified certificate that is in the
+    process of being created. The certificate is no longer created. This operation
+    requires the certificates/update permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/{{certificate_name}}/pending
+    query:
+      api-version: "{{api_version}}"
+- key: merge_certificate
+  name: >-
+    Merges a certificate or a certificate chain with a key pair existing on the
+    server.
+  description: >-
+    The MergeCertificate operation performs the merging of a certificate or
+    certificate chain with a key pair currently available in the service. This operation
+    requires the certificates/create permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Required: x5c. Optional: attributes, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/{{certificate_name}}/pending/merge
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_certificate_policy
+  name: Lists the policy for a certificate.
+  description: >-
+    The GetCertificatePolicy operation returns the specified certificate policy
+    resources in the specified key vault. This operation requires the certificates/get
+    permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate in a given key vault.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{certificate_name}}/policy
+    query:
+      api-version: "{{api_version}}"
+  records: /lifetime_actions
+- key: update_certificate_policy
+  name: Updates the policy for a certificate.
+  description: >-
+    Set specified members in the certificate policy. Leave others as null. This
+    operation requires the certificates/update permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate in the given vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, id, issuer, key_props, lifetime_actions, secret_props, x509_props."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /certificates/{{certificate_name}}/policy
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_certificate_versions
+  name: List the versions of a certificate.
+  description: >-
+    The GetCertificateVersions operation returns the versions of a certificate in
+    the specified key vault. This operation requires the certificates/list permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{certificate_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_certificate
+  name: Gets information about a certificate.
+  description: >-
+    Gets information about a specific certificate. This operation requires the
+    certificates/get permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate in the given vault.
+  - name: certificate_version
+    type: text
+    description: The version of the certificate.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{certificate_name}}/{{certificate_version}}
+    query:
+      api-version: "{{api_version}}"
+- key: update_certificate
+  name: Updates the specified attributes associated with the given certificate.
+  description: >-
+    The UpdateCertificate operation applies the specified update on the given
+    certificate; the only elements updated are the certificate's attributes. This
+    operation requires the certificates/update permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate in the given key vault.
+  - name: certificate_version
+    type: text
+    description: The version of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, policy, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Certificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /certificates/{{certificate_name}}/{{certificate_version}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_deleted_certificates
+  name: >-
+    Lists the deleted certificates in the specified vault currently available for
+    recovery.
+  description: >-
+    The GetDeletedCertificates operation retrieves the certificates in the current
+    vault which are in a deleted state and ready for recovery or purging. This
+    operation includes deletion-specific information. This operation requires the
+    certificates/get/list permission. This operation can only be enabled on soft-delete
+    enabled vaults.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  - name: include_pending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether to include certificates which are not completely provisioned.
+  folder: KeyVaultClient/DeletedCertificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedcertificates
+    query:
+      api-version: "{{api_version}}"
+      includePending: "{{include_pending}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_deleted_certificate
+  name: Retrieves information about the specified deleted certificate.
+  description: >-
+    The GetDeletedCertificate operation retrieves the deleted certificate
+    information plus its attributes, such as retention interval, scheduled permanent deletion
+    and the current deletion recovery level. This operation requires the
+    certificates/get permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedCertificates
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedcertificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: purge_deleted_certificate
+  name: Permanently deletes the specified deleted certificate.
+  description: >-
+    The PurgeDeletedCertificate operation performs an irreversible deletion of the
+    specified certificate, without possibility for recovery. The operation is not
+    available if the recovery level does not specify 'Purgeable'. This operation
+    requires the certificate/purge permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the certificate
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedCertificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /deletedcertificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: recover_deleted_certificate
+  name: >-
+    Recovers the deleted certificate back to its current version under
+    /certificates.
+  description: >-
+    The RecoverDeletedCertificate operation performs the reversal of the Delete
+    operation. The operation is applicable in vaults enabled for soft-delete, and must
+    be issued during the retention interval (available in the deleted certificate's
+    attributes). This operation requires the certificates/recover permission.
+  params:
+  - name: certificate_name
+    type: text
+    description: The name of the deleted certificate
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedCertificates
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletedcertificates/{{certificate_name}}/recover
+    query:
+      api-version: "{{api_version}}"
+- key: get_deleted_keys
+  name: Lists the deleted keys in the specified vault.
+  description: >-
+    Retrieves a list of the keys in the Key Vault as JSON Web Key structures that
+    contain the public part of a deleted key. This operation includes
+    deletion-specific information. The Get Deleted Keys operation is applicable for vaults enabled
+    for soft-delete. While the operation can be invoked on any vault, it will return an
+    error if invoked on a non soft-delete enabled vault. This operation requires the
+    keys/list permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/DeletedKeys
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedkeys
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_deleted_key
+  name: Gets the public part of a deleted key.
+  description: >-
+    The Get Deleted Key operation is applicable for soft-delete enabled vaults.
+    While the operation can be invoked on any vault, it will return an error if invoked
+    on a non soft-delete enabled vault. This operation requires the keys/get
+    permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedKeys
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedkeys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: purge_deleted_key
+  name: Permanently deletes the specified key.
+  description: >-
+    The Purge Deleted Key operation is applicable for soft-delete enabled vaults.
+    While the operation can be invoked on any vault, it will return an error if
+    invoked on a non soft-delete enabled vault. This operation requires the keys/purge
+    permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedKeys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /deletedkeys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: recover_deleted_key
+  name: Recovers the deleted key to its latest version.
+  description: >-
+    The Recover Deleted Key operation is applicable for deleted keys in soft-delete
+    enabled vaults. It recovers the deleted key back to its latest version under
+    /keys. An attempt to recover an non-deleted key will return an error. Consider this
+    the inverse of the delete operation on soft-delete enabled vaults. This operation
+    requires the keys/recover permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the deleted key.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedKeys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletedkeys/{{key_name}}/recover
+    query:
+      api-version: "{{api_version}}"
+- key: get_deleted_secrets
+  name: Lists deleted secrets for the specified vault.
+  description: >-
+    The Get Deleted Secrets operation returns the secrets that have been deleted
+    for a vault enabled for soft-delete. This operation requires the secrets/list
+    permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/DeletedSecrets
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedsecrets
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_deleted_secret
+  name: Gets the specified deleted secret.
+  description: >-
+    The Get Deleted Secret operation returns the specified deleted secret along
+    with its attributes. This operation requires the secrets/get permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedSecrets
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedsecrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: purge_deleted_secret
+  name: Permanently deletes the specified secret.
+  description: >-
+    The purge deleted secret operation removes the secret permanently, without the
+    possibility of recovery. This operation can only be enabled on a soft-delete
+    enabled vault. This operation requires the secrets/purge permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedSecrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /deletedsecrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: recover_deleted_secret
+  name: Recovers the deleted secret to the latest version.
+  description: >-
+    Recovers the deleted secret in the specified vault. This operation can only be
+    performed on a soft-delete enabled vault. This operation requires the
+    secrets/recover permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the deleted secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedSecrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletedsecrets/{{secret_name}}/recover
+    query:
+      api-version: "{{api_version}}"
+- key: get_deleted_storage_accounts
+  name: Lists deleted storage accounts for the specified vault.
+  description: >-
+    The Get Deleted Storage Accounts operation returns the storage accounts that
+    have been deleted for a vault enabled for soft-delete. This operation requires the
+    storage/list permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedstorage
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_deleted_storage_account
+  name: Gets the specified deleted storage account.
+  description: >-
+    The Get Deleted Storage Account operation returns the specified deleted storage
+    account along with its attributes. This operation requires the storage/get
+    permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedstorage/{{storage_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: purge_deleted_storage_account
+  name: Permanently deletes the specified storage account.
+  description: >-
+    The purge deleted storage account operation removes the secret permanently,
+    without the possibility of recovery. This operation can only be performed on a
+    soft-delete enabled vault. This operation requires the storage/purge permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /deletedstorage/{{storage_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: recover_deleted_storage_account
+  name: Recovers the deleted storage account.
+  description: >-
+    Recovers the deleted storage account in the specified vault. This operation can
+    only be performed on a soft-delete enabled vault. This operation requires the
+    storage/recover permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletedstorage/{{storage_account_name}}/recover
+    query:
+      api-version: "{{api_version}}"
+- key: get_deleted_sas_definitions
+  name: Lists deleted SAS definitions for the specified vault and storage account.
+  description: >-
+    The Get Deleted Sas Definitions operation returns the SAS definitions that have
+    been deleted for a vault enabled for soft-delete. This operation requires the
+    storage/listsas permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedstorage/{{storage_account_name}}/sas
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_deleted_sas_definition
+  name: Gets the specified deleted sas definition.
+  description: >-
+    The Get Deleted SAS Definition operation returns the specified deleted SAS
+    definition along with its attributes. This operation requires the storage/getsas
+    permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: sas_definition_name
+    type: text
+    description: The name of the SAS definition.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /deletedstorage/{{storage_account_name}}/sas/{{sas_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: recover_deleted_sas_definition
+  name: Recovers the deleted SAS definition.
+  description: >-
+    Recovers the deleted SAS definition for the specified storage account. This
+    operation can only be performed on a soft-delete enabled vault. This operation
+    requires the storage/recover permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: sas_definition_name
+    type: text
+    description: The name of the SAS definition.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/DeletedStorage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletedstorage/{{storage_account_name}}/sas/{{sas_definition_name}}/recover
+    query:
+      api-version: "{{api_version}}"
+- key: get_keys
+  name: List keys in the specified vault.
+  description: >-
+    Retrieves a list of the keys in the Key Vault as JSON Web Key structures that
+    contain the public part of a stored key. The LIST operation is applicable to all
+    key types, however only the base key identifier, attributes, and tags are provided
+    in the response. Individual versions of a key are not listed in the response.
+    This operation requires the keys/list permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /keys
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: restore_key
+  name: Restores a backed up key to a vault.
+  description: >-
+    Imports a previously backed up key into Azure Key Vault, restoring the key, its
+    key identifier, attributes and access control policies. The RESTORE operation
+    may be used to import a previously backed up key. Individual versions of a key
+    cannot be restored. The key is restored in its entirety with the same key name as it
+    had when it was backed up. If the key name is not available in the target Key
+    Vault, the RESTORE operation will be rejected. While the key name is retained during
+    restore, the f…
+  params:
+  - name: value
+    type: text
+    description: The backup blob associated with a key bundle.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/restore
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: import_key
+  name: >-
+    Imports an externally created key, stores it, and returns key parameters and
+    attributes to the client.
+  description: >-
+    The import key operation may be used to import any key type into an Azure Key
+    Vault. If the named key already exists, Azure Key Vault creates a new version of
+    the key. This operation requires the keys/import permission.
+  params:
+  - name: key_name
+    type: text
+    description: Name for the imported key.
+  - name: body
+    type: json
+    description: "JSON body. Required: key. Optional: Hsm, attributes, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /keys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: delete_key
+  name: Deletes a key of any type from storage in Azure Key Vault.
+  description: >-
+    The delete key operation cannot be used to remove individual versions of a key.
+    This operation removes the cryptographic material associated with the key, which
+    means the key is not usable for Sign/Verify, Wrap/Unwrap or Encrypt/Decrypt
+    operations. This operation requires the keys/delete permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key to delete.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /keys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_key
+  name: Requests that a backup of the specified key be downloaded to the client.
+  description: >-
+    The Key Backup operation exports a key from Azure Key Vault in a protected
+    form. Note that this operation does NOT return key material in a form that can be
+    used outside the Azure Key Vault system, the returned key material is either
+    protected to a Azure Key Vault HSM or to Azure Key Vault itself. The intent of this
+    operation is to allow a client to GENERATE a key in one Azure Key Vault instance,
+    BACKUP the key, and then RESTORE it into another Azure Key Vault instance. The
+    BACKUP operation may…
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/backup
+    query:
+      api-version: "{{api_version}}"
+- key: create_key
+  name: >-
+    Creates a new key, stores it, then returns key parameters and attributes to the
+    client.
+  description: >-
+    The create key operation can be used to create any key type in Azure Key Vault.
+    If the named key already exists, Azure Key Vault creates a new version of the
+    key. It requires the keys/create permission.
+  params:
+  - name: key_name
+    type: text
+    description: >-
+      The name for the new key. The system will generate the version name for the new
+      key.
+  - name: body
+    type: json
+    description: "JSON body. Required: kty. Optional: attributes, crv, key_ops, key_size, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/create
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_key_versions
+  name: Retrieves a list of individual key versions with the same key name.
+  description: >-
+    The full key identifier, attributes, and tags are provided in the response.
+    This operation requires the keys/list permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_key
+  name: Gets the public part of a stored key.
+  description: >-
+    The get key operation is applicable to all key types. If the requested key is
+    symmetric, then no key material is released in the response. This operation
+    requires the keys/get permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key to get.
+  - name: key_version
+    type: text
+    description: Adding the version parameter retrieves a specific version of a key.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key_name}}/{{key_version}}
+    query:
+      api-version: "{{api_version}}"
+- key: update_key
+  name: >-
+    The update key operation changes specified attributes of a stored key and can
+    be applied to any key type and key version stored in Azure Key Vault.
+  description: "In order to perform this operation, the key must already exist in the Key Vault. Note: The cryptographic material of a key itself cannot be changed. This operation requires the keys/update permission."
+  params:
+  - name: key_name
+    type: text
+    description: The name of key to update.
+  - name: key_version
+    type: text
+    description: The version of the key to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, key_ops, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /keys/{{key_name}}/{{key_version}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: decrypt
+  name: Decrypts a single block of encrypted data.
+  description: >-
+    The DECRYPT operation decrypts a well-formed block of ciphertext using the
+    target encryption key and specified algorithm. This operation is the reverse of the
+    ENCRYPT operation; only a single block of data may be decrypted, the size of this
+    block is dependent on the target key and the algorithm to be used. The DECRYPT
+    operation applies to asymmetric and symmetric keys stored in Azure Key Vault since
+    it uses the private portion of the key. This operation requires the keys/decrypt
+    permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: key_version
+    type: text
+    description: The version of the key.
+  - name: alg
+    type: choice
+    values:
+    - RSA-OAEP
+    - RSA-OAEP-256
+    - RSA1_5
+    description: algorithm identifier
+  - name: value
+    type: text
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/{{key_version}}/decrypt
+    query:
+      api-version: "{{api_version}}"
+    body:
+      alg: "{{alg}}"
+      value: "{{value}}"
+- key: encrypt
+  name: >-
+    Encrypts an arbitrary sequence of bytes using an encryption key that is stored
+    in a key vault.
+  description: >-
+    The ENCRYPT operation encrypts an arbitrary sequence of bytes using an
+    encryption key that is stored in Azure Key Vault. Note that the ENCRYPT operation only
+    supports a single block of data, the size of which is dependent on the target key
+    and the encryption algorithm to be used. The ENCRYPT operation is only strictly
+    necessary for symmetric keys stored in Azure Key Vault since protection with an
+    asymmetric key can be performed using public portion of the key. This operation is
+    supported for as…
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: key_version
+    type: text
+    description: The version of the key.
+  - name: alg
+    type: choice
+    values:
+    - RSA-OAEP
+    - RSA-OAEP-256
+    - RSA1_5
+    description: algorithm identifier
+  - name: value
+    type: text
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/{{key_version}}/encrypt
+    query:
+      api-version: "{{api_version}}"
+    body:
+      alg: "{{alg}}"
+      value: "{{value}}"
+- key: sign
+  name: Creates a signature from a digest using the specified key.
+  description: >-
+    The SIGN operation is applicable to asymmetric and symmetric keys stored in
+    Azure Key Vault since this operation uses the private portion of the key. This
+    operation requires the keys/sign permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: key_version
+    type: text
+    description: The version of the key.
+  - name: alg
+    type: choice
+    values:
+    - PS256
+    - PS384
+    - PS512
+    - RS256
+    - RS384
+    - RS512
+    - RSNULL
+    - ES256
+    - ES384
+    - ES512
+    - ES256K
+    description: >-
+      The signing/verification algorithm identifier. For more information on possible
+      algorithm types, see JsonWebKeySignatureAlgorithm.
+  - name: value
+    type: text
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/{{key_version}}/sign
+    query:
+      api-version: "{{api_version}}"
+    body:
+      alg: "{{alg}}"
+      value: "{{value}}"
+- key: unwrap_key
+  name: >-
+    Unwraps a symmetric key using the specified key that was initially used for
+    wrapping that key.
+  description: >-
+    The UNWRAP operation supports decryption of a symmetric key using the target
+    key encryption key. This operation is the reverse of the WRAP operation. The UNWRAP
+    operation applies to asymmetric and symmetric keys stored in Azure Key Vault
+    since it uses the private portion of the key. This operation requires the
+    keys/unwrapKey permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: key_version
+    type: text
+    description: The version of the key.
+  - name: alg
+    type: choice
+    values:
+    - RSA-OAEP
+    - RSA-OAEP-256
+    - RSA1_5
+    description: algorithm identifier
+  - name: value
+    type: text
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/{{key_version}}/unwrapkey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      alg: "{{alg}}"
+      value: "{{value}}"
+- key: verify
+  name: Verifies a signature using a specified key.
+  description: >-
+    The VERIFY operation is applicable to symmetric keys stored in Azure Key Vault.
+    VERIFY is not strictly necessary for asymmetric keys stored in Azure Key Vault
+    since signature verification can be performed using the public portion of the key
+    but this operation is supported as a convenience for callers that only have a
+    key-reference and not the public portion of the key. This operation requires the
+    keys/verify permission.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: key_version
+    type: text
+    description: The version of the key.
+  - name: alg
+    type: choice
+    values:
+    - PS256
+    - PS384
+    - PS512
+    - RS256
+    - RS384
+    - RS512
+    - RSNULL
+    - ES256
+    - ES384
+    - ES512
+    - ES256K
+    description: >-
+      The signing/verification algorithm. For more information on possible algorithm
+      types, see JsonWebKeySignatureAlgorithm.
+  - name: digest
+    type: text
+    description: The digest used for signing.
+  - name: value
+    type: text
+    description: The signature to be verified.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/{{key_version}}/verify
+    query:
+      api-version: "{{api_version}}"
+    body:
+      alg: "{{alg}}"
+      digest: "{{digest}}"
+      value: "{{value}}"
+- key: wrap_key
+  name: Wraps a symmetric key using a specified key.
+  description: >-
+    The WRAP operation supports encryption of a symmetric key using a key
+    encryption key that has previously been stored in an Azure Key Vault. The WRAP operation
+    is only strictly necessary for symmetric keys stored in Azure Key Vault since
+    protection with an asymmetric key can be performed using the public portion of the
+    key. This operation is supported for asymmetric keys as a convenience for callers
+    that have a key-reference but do not have access to the public key material. This
+    operation requi…
+  params:
+  - name: key_name
+    type: text
+    description: The name of the key.
+  - name: key_version
+    type: text
+    description: The version of the key.
+  - name: alg
+    type: choice
+    values:
+    - RSA-OAEP
+    - RSA-OAEP-256
+    - RSA1_5
+    description: algorithm identifier
+  - name: value
+    type: text
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Keys
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/{{key_version}}/wrapkey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      alg: "{{alg}}"
+      value: "{{value}}"
+- key: get_secrets
+  name: List secrets in a specified key vault.
+  description: >-
+    The Get Secrets operation is applicable to the entire vault. However, only the
+    base secret identifier and its attributes are provided in the response.
+    Individual secret versions are not listed in the response. This operation requires the
+    secrets/list permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified, the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /secrets
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: restore_secret
+  name: Restores a backed up secret to a vault.
+  description: >-
+    Restores a backed up secret, and all its versions, to a vault. This operation
+    requires the secrets/restore permission.
+  params:
+  - name: value
+    type: text
+    description: The backup blob associated with a secret bundle.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets/restore
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: set_secret
+  name: Sets a secret in a specified key vault.
+  description: >-
+    The SET operation adds a secret to the Azure Key Vault. If the named secret
+    already exists, Azure Key Vault creates a new version of that secret. This operation
+    requires the secrets/set permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: body
+    type: json
+    description: "JSON body. Required: value. Optional: attributes, contentType, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /secrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: delete_secret
+  name: Deletes a secret from a specified key vault.
+  description: >-
+    The DELETE operation applies to any secret stored in Azure Key Vault. DELETE
+    cannot be applied to an individual version of a secret. This operation requires the
+    secrets/delete permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /secrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_secret
+  name: Backs up the specified secret.
+  description: >-
+    Requests that a backup of the specified secret be downloaded to the client. All
+    versions of the secret will be downloaded. This operation requires the
+    secrets/backup permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets/{{secret_name}}/backup
+    query:
+      api-version: "{{api_version}}"
+- key: get_secret_versions
+  name: List all versions of the specified secret.
+  description: >-
+    The full secret identifier and attributes are provided in the response. No
+    values are returned for the secrets. This operations requires the secrets/list
+    permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified, the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /secrets/{{secret_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_secret
+  name: Get a specified secret from a given key vault.
+  description: >-
+    The GET operation is applicable to any secret stored in Azure Key Vault. This
+    operation requires the secrets/get permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: secret_version
+    type: text
+    description: The version of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /secrets/{{secret_name}}/{{secret_version}}
+    query:
+      api-version: "{{api_version}}"
+- key: update_secret
+  name: Updates the attributes associated with a specified secret in a given key vault.
+  description: >-
+    The UPDATE operation changes specified attributes of an existing stored secret.
+    Attributes that are not specified in the request are left unchanged. The value
+    of a secret itself cannot be changed. This operation requires the secrets/set
+    permission.
+  params:
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: secret_version
+    type: text
+    description: The version of the secret.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, contentType, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Secrets
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /secrets/{{secret_name}}/{{secret_version}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_storage_accounts
+  name: GetStorageAccounts
+  description: >-
+    List storage accounts managed by the specified key vault. This operation
+    requires the storage/list permission.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /storage
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: restore_storage_account
+  name: Restores a backed up storage account to a vault.
+  description: >-
+    Restores a backed up storage account to a vault. This operation requires the
+    storage/restore permission.
+  params:
+  - name: value
+    type: text
+    description: The backup blob associated with a storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storage/restore
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: get_storage_account
+  name: GetStorageAccount
+  description: >-
+    Gets information about a specified storage account. This operation requires the
+    storage/get permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /storage/{{storage_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: set_storage_account
+  name: SetStorageAccount
+  description: >-
+    Creates or updates a new storage account. This operation requires the
+    storage/set permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: body
+    type: json
+    description: "JSON body. Required: activeKeyName, autoRegenerateKey, resourceId. Optional: attributes, regenerationPeriod, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /storage/{{storage_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: update_storage_account
+  name: UpdateStorageAccount
+  description: >-
+    Updates the specified attributes associated with the given storage account.
+    This operation requires the storage/set/update permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeKeyName, attributes, autoRegenerateKey, regenerationPeriod, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /storage/{{storage_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: delete_storage_account
+  name: DeleteStorageAccount
+  description: >-
+    Deletes a storage account. This operation requires the storage/delete
+    permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /storage/{{storage_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_storage_account
+  name: Backs up the specified storage account.
+  description: >-
+    Requests that a backup of the specified storage account be downloaded to the
+    client. This operation requires the storage/backup permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storage/{{storage_account_name}}/backup
+    query:
+      api-version: "{{api_version}}"
+- key: regenerate_storage_account_key
+  name: RegenerateStorageAccountKey
+  description: >-
+    Regenerates the specified key value for the given storage account. This
+    operation requires the storage/regeneratekey permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: key_name
+    type: text
+    description: The storage account key name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storage/{{storage_account_name}}/regeneratekey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: get_sas_definitions
+  name: GetSasDefinitions
+  description: >-
+    List storage SAS definitions for the given storage account. This operation
+    requires the storage/listsas permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return in a page. If not specified the service
+      will return up to 25 results.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /storage/{{storage_account_name}}/sas
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: get_sas_definition
+  name: GetSasDefinition
+  description: >-
+    Gets information about a SAS definition for the specified storage account. This
+    operation requires the storage/getsas permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: sas_definition_name
+    type: text
+    description: The name of the SAS definition.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  request:
+    method: get
+    path: /storage/{{storage_account_name}}/sas/{{sas_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: set_sas_definition
+  name: SetSasDefinition
+  description: >-
+    Creates or updates a new SAS definition for the specified storage account. This
+    operation requires the storage/setsas permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: sas_definition_name
+    type: text
+    description: The name of the SAS definition.
+  - name: body
+    type: json
+    description: "JSON body. Required: sasType, templateUri, validityPeriod. Optional: attributes, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /storage/{{storage_account_name}}/sas/{{sas_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: update_sas_definition
+  name: UpdateSasDefinition
+  description: >-
+    Updates the specified attributes associated with the given SAS definition. This
+    operation requires the storage/setsas permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: sas_definition_name
+    type: text
+    description: The name of the SAS definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, sasType, tags, templateUri, validityPeriod."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /storage/{{storage_account_name}}/sas/{{sas_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: delete_sas_definition
+  name: DeleteSasDefinition
+  description: >-
+    Deletes a SAS definition from a specified storage account. This operation
+    requires the storage/deletesas permission.
+  params:
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account.
+  - name: sas_definition_name
+    type: text
+    description: The name of the SAS definition.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: KeyVaultClient/Storage
+  connector: azure_com_keyvault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /storage/{{storage_account_name}}/sas/{{sas_definition_name}}
+    query:
+      api-version: "{{api_version}}"

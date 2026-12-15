@@ -1,0 +1,217 @@
+key: azure_com_cognitiveservices_formrecognizer
+name: azure.com:cognitiveservices-FormRecognizer
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_formrecognizer
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: get_custom_models
+  name: List Custom Models
+  description: Get information about all custom models
+  params:
+  - name: op
+    type: choice
+    values:
+    - full
+    - summary
+    optional: true
+    description: Specify whether to return summary or full list of models.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  request:
+    method: get
+    path: /custom/models
+    query:
+      op: "{{op}}"
+  records: /modelList
+- key: train_custom_model_async
+  name: Train Custom Model
+  description: >-
+    Create and train a custom model. The request must include a source parameter
+    that is either an externally accessible Azure storage blob container Uri
+    (preferably a Shared Access Signature Uri) or valid path to a data folder in a locally
+    mounted drive. When local paths are specified, they must follow the Linux/Unix path
+    format and be an absolute path rooted to the input mount configuration setting
+    value e.g., if '{Mounts:Input}' configuration setting value is '/input' then a valid
+    source path wo…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: source. Optional: sourceFilter, useLabelFile."
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom/models
+    body: "{{body}}"
+- key: get_custom_model
+  name: Get Custom Model
+  description: Get detailed information about a custom model.
+  params:
+  - name: model_id
+    type: uuid
+    description: Model identifier.
+  - name: include_keys
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include list of extracted keys in model information.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  request:
+    method: get
+    path: /custom/models/{{model_id}}
+    query:
+      includeKeys: "{{include_keys}}"
+- key: delete_custom_model
+  name: Delete Custom Model
+  description: >-
+    Mark model for deletion. Model artifacts will be permanently removed within a
+    predetermined period.
+  params:
+  - name: model_id
+    type: uuid
+    description: Model identifier.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custom/models/{{model_id}}
+- key: analyze_with_custom_model
+  name: Analyze Form
+  description: >-
+    Extract key-value pairs, tables, and semantic values from a given document. The
+    input document must be of one of the supported content types -
+    'application/pdf', 'image/jpeg', 'image/png' or 'image/tiff'. Alternatively, use
+    'application/json' type to specify the location (Uri or local path) of the document to be analyzed.
+  params:
+  - name: model_id
+    type: uuid
+    description: Model identifier.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: include_text_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include text lines and element references in the result.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom/models/{{model_id}}/analyze
+    query:
+      includeTextDetails: "{{include_text_details}}"
+    body: "{{body}}"
+- key: get_analyze_form_result
+  name: Get Analyze Form Result
+  description: Obtain current status and the result of the analyze form operation.
+  params:
+  - name: model_id
+    type: uuid
+    description: Model identifier.
+  - name: result_id
+    type: uuid
+    description: Analyze operation result identifier.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  request:
+    method: get
+    path: /custom/models/{{model_id}}/analyzeResults/{{result_id}}
+- key: analyze_layout_async
+  name: Analyze Layout
+  description: >-
+    Extract text and layout information from a given document. The input document
+    must be of one of the supported content types - 'application/pdf', 'image/jpeg',
+    'image/png' or 'image/tiff'. Alternatively, use 'application/json' type to specify
+    the location (Uri or local path) of the document to be analyzed.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /layout/analyze
+    body: "{{body}}"
+- key: get_analyze_layout_result
+  name: Get Analyze Layout Result
+  description: Track the progress and obtain the result of the analyze layout operation
+  params:
+  - name: result_id
+    type: uuid
+    description: Analyze operation result identifier.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  request:
+    method: get
+    path: /layout/analyzeResults/{{result_id}}
+- key: analyze_receipt_async
+  name: Analyze Receipt
+  description: >-
+    Extract field text and semantic values from a given receipt document. The input
+    document must be of one of the supported content types - 'application/pdf',
+    'image/jpeg', 'image/png' or 'image/tiff'. Alternatively, use 'application/json' type
+    to specify the location (Uri or local path) of the document to be analyzed.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: include_text_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include text lines and element references in the result.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prebuilt/receipt/analyze
+    query:
+      includeTextDetails: "{{include_text_details}}"
+    body: "{{body}}"
+- key: get_analyze_receipt_result
+  name: Get Analyze Receipt Result
+  description: Track the progress and obtain the result of the analyze receipt operation.
+  params:
+  - name: result_id
+    type: uuid
+    description: Analyze operation result identifier.
+  folder: Form Recognizer Client
+  connector: azure_com_cognitiveservices_formrecognizer
+  kind: http
+  request:
+    method: get
+    path: /prebuilt/receipt/analyzeResults/{{result_id}}

@@ -1,0 +1,636 @@
+key: azure_com_apimanagement_apimproducts
+name: azure.com:apimanagement-apimproducts
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimproducts
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: product_list_by_service
+  name: Product_ListByService
+  description: Lists a collection of products in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: expand_groups
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true, the response contains an array of groups that have visibility
+      to the product. The default is false.
+  - name: tags
+    type: text
+    optional: true
+    description: Products which are part of a specific tag.
+  folder: ApiManagementClient/Product
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products
+    query:
+      api-version: "{{api_version}}"
+      expandGroups: "{{expand_groups}}"
+      tags: "{{tags}}"
+  records: /value
+- key: product_get
+  name: Product_Get
+  description: Gets the details of the product specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Product
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: product_create_or_update
+  name: Product_CreateOrUpdate
+  description: Creates or Updates a product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Product
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: product_api_list_by_product
+  name: ProductApi_ListByProduct
+  description: Lists a collection of the APIs associated with a product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductApi
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/apis
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: product_api_create_or_update
+  name: ProductApi_CreateOrUpdate
+  description: Adds an API to the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_id
+    type: text
+    description: >-
+      API revision identifier. Must be unique in the current API Management service
+      instance. Non-current revision has ;rev=n as a suffix where n is the revision
+      number.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductApi
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/apis/{{api_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: product_api_delete
+  name: ProductApi_Delete
+  description: Deletes the specified API from the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_id
+    type: text
+    description: >-
+      API revision identifier. Must be unique in the current API Management service
+      instance. Non-current revision has ;rev=n as a suffix where n is the revision
+      number.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductApi
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/apis/{{api_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: product_group_list_by_product
+  name: ProductGroup_ListByProduct
+  description: Lists the collection of developer groups associated with the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductGroup
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/groups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: product_group_create_or_update
+  name: ProductGroup_CreateOrUpdate
+  description: >-
+    Adds the association between the specified developer group with the specified
+    product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: group_id
+    type: text
+    description: Group identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductGroup
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/groups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: product_group_delete
+  name: ProductGroup_Delete
+  description: Deletes the association between the specified group and product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: group_id
+    type: text
+    description: Group identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductGroup
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/groups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: product_policy_list_by_product
+  name: ProductPolicy_ListByProduct
+  description: Get the policy configuration at the Product level.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductPolicy
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/policies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: product_policy_get
+  name: ProductPolicy_Get
+  description: Get the policy configuration at the Product level.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: policy_id
+    type: choice
+    values:
+    - policy
+    description: The identifier of the Policy.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: format
+    type: choice
+    values:
+    - xml
+    - rawxml
+    optional: true
+    description: Policy Export Format.
+  folder: ApiManagementClient/ProductPolicy
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/policies/{{policy_id}}
+    query:
+      api-version: "{{api_version}}"
+      format: "{{format}}"
+- key: product_policy_create_or_update
+  name: ProductPolicy_CreateOrUpdate
+  description: Creates or updates policy configuration for the Product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: policy_id
+    type: choice
+    values:
+    - policy
+    description: The identifier of the Policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductPolicy
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/policies/{{policy_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: product_subscriptions_list
+  name: ProductSubscriptions_List
+  description: Lists the collection of subscriptions to the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductSubscription
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/subscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tag_list_by_product
+  name: Tag_ListByProduct
+  description: Lists all Tags associated with the Product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductTag
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/tags
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tag_get_by_product
+  name: Tag_GetByProduct
+  description: Get tag associated with the Product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: tag_id
+    type: text
+    description: Tag identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductTag
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/tags/{{tag_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: tag_assign_to_product
+  name: Tag_AssignToProduct
+  description: Assign tag to the Product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: tag_id
+    type: text
+    description: Tag identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductTag
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/tags/{{tag_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: tag_detach_from_product
+  name: Tag_DetachFromProduct
+  description: Detach the tag from the Product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: product_id
+    type: text
+    description: >-
+      Product identifier. Must be unique in the current API Management service
+      instance.
+  - name: tag_id
+    type: text
+    description: Tag identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/ProductTag
+  connector: azure_com_apimanagement_apimproducts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/products/{{product_id}}/tags/{{tag_id}}
+    query:
+      api-version: "{{api_version}}"

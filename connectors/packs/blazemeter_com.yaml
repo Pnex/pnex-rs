@@ -1,0 +1,210 @@
+key: blazemeter_com
+name: blazemeter.com
+version: "0.1.0"
+connectors:
+- name: blazemeter_com
+  kind: rest
+  host: a.blazemeter.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v4
+    auth: none
+queries:
+- key: active_sessions
+  name: "&nbsp; <i class=\"fa fa-lg fa-unlock-alt\"></i>"
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/active/sessions
+- key: panic_terminate
+  name: "&nbsp; <i class=\"fa fa-lg fa-unlock-alt\"></i> (panic_terminate)"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/active/terminate
+    body: "{{body}}"
+- key: retrieve_collections
+  name: List organization multi-tests&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  params:
+  - name: skip
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/collections
+    query:
+      limit: "{{limit}}"
+      skip: "{{skip}}"
+- key: retrieve_invites
+  name: "&nbsp; <i class=\"fa fa-lg fa-unlock-alt\"></i> (retrieve_invites)"
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/invites
+- key: retrieve_locations
+  name: Get user available locations&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/locations
+- key: retrieve_masters
+  name: List user private masters&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  params:
+  - name: skip
+    type: integer
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/masters
+    query:
+      limit: "{{limit}}"
+      skip: "{{skip}}"
+- key: post_user_password
+  name: Update user name&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/password
+    body: "{{body}}"
+- key: put_user_password
+  name: >-
+    Update user name&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+    (put_user_password)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/password
+    body: "{{body}}"
+- key: patch_user_password
+  name: >-
+    Update user name&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+    (patch_user_password)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /user/password
+    body: "{{body}}"
+- key: retrieve_projects
+  name: Get user projects&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/projects
+- key: register_retrieve
+  name: Registration&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  params:
+  - name: email
+    type: text
+    description: Email address
+  - name: password
+    type: text
+    description: Password
+  - name: first_name
+    type: text
+    optional: true
+    description: First name
+  - name: last_name
+    type: text
+    optional: true
+    description: Last name
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/register
+    query:
+      email: "{{email}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      password: "{{password}}"
+- key: register
+  name: Registration&nbsp; <i class="fa fa-lg fa-unlock-alt"></i> (register)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/register
+    body: "{{body}}"
+- key: retrieve_tests
+  name: List user private tests&nbsp; <i class="fa fa-lg fa-unlock-alt"></i>
+  params:
+  - name: skip
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/tests
+    query:
+      limit: "{{limit}}"
+      skip: "{{skip}}"
+- key: top
+  name: "&nbsp; <i class=\"fa fa-lg fa-unlock-alt\"></i> (top)"
+  folder: Blazemeter API Explorer/user
+  connector: blazemeter_com
+  kind: http
+  request:
+    method: get
+    path: /user/top

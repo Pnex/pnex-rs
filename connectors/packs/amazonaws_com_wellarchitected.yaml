@@ -1,0 +1,980 @@
+key: amazonaws_com_wellarchitected
+name: amazonaws.com:wellarchitected
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_wellarchitected
+  kind: rest
+  host: wellarchitected.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: update_global_settings
+  name: UpdateGlobalSettings
+  description: >-
+    Updates whether the Amazon Web Services account is opted into organization
+    sharing features.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: OrganizationSharingStatus."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /global-settings
+    body: "{{body}}"
+- key: import_lens
+  name: ImportLens
+  description: >-
+    <p>Import a new custom lens or update an existing custom lens.</p> <p>To update
+    an existing custom lens, specify its ARN as the <code>LensAlias</code>. If no
+    ARN is specified, a new custom lens is created.</p> <p>The new or updated lens will
+    have a status of <code>DRAFT</code>. The lens cannot be applied to workloads or
+    shared with other Amazon Web Services accounts until it's published with
+    <a>CreateLensVersion</a>.</p> <p>Lenses are defined in JSON. For more information, see <a
+    href="https://…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientRequestToken, JSONString. Optional: LensAlias, Tags."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /importLens
+    body: "{{body}}"
+- key: list_lenses
+  name: ListLenses
+  description: List the available lenses.
+  params:
+  - name: lens_type
+    type: choice
+    values:
+    - AWS_OFFICIAL
+    - CUSTOM_SHARED
+    - CUSTOM_SELF
+    optional: true
+    description: The type of lenses to be returned.
+  - name: lens_status
+    type: choice
+    values:
+    - ALL
+    - DRAFT
+    - PUBLISHED
+    optional: true
+    description: The status of lenses to be returned.
+  - name: lens_name
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /lenses
+    query:
+      LensName: "{{lens_name}}"
+      LensStatus: "{{lens_status}}"
+      LensType: "{{lens_type}}"
+  records: /LensSummaries
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: get_lens
+  name: GetLens
+  description: Get an existing lens.
+  params:
+  - name: lens_alias
+    type: text
+  - name: lens_version
+    type: text
+    optional: true
+    description: The lens version to be retrieved.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /lenses/{{lens_alias}}
+    query:
+      LensVersion: "{{lens_version}}"
+- key: export_lens
+  name: ExportLens
+  description: >-
+    <p>Export an existing lens.</p> <p>Only the owner of a lens can export it.
+    Lenses provided by Amazon Web Services (Amazon Web Services Official Content) cannot
+    be exported.</p> <p>Lenses are defined in JSON. For more information, see <a
+    href="https://docs.aws.amazon.com/wellarchitected/latest/userguide/lenses-format-specification.html">JSON format specification</a> in the <i>Well-Architected Tool User Guide</i>.</p> <note> <p> <b>Disclaimer</b> </p> <p>Do not include or gather personal identifi…
+  params:
+  - name: lens_alias
+    type: text
+  - name: lens_version
+    type: text
+    optional: true
+    description: The lens version to be exported.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /lenses/{{lens_alias}}/export
+    query:
+      LensVersion: "{{lens_version}}"
+- key: list_lens_shares
+  name: ListLensShares
+  description: List the lens shares associated with the lens.
+  params:
+  - name: lens_alias
+    type: text
+  - name: shared_with_prefix
+    type: text
+    optional: true
+    description: >-
+      The Amazon Web Services account ID, IAM role, organization ID, or
+      organizational unit (OU) ID with which the lens is shared.
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return for this request.
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - REJECTED
+    - PENDING
+    - REVOKED
+    - EXPIRED
+    - ASSOCIATING
+    - ASSOCIATED
+    - FAILED
+    optional: true
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /lenses/{{lens_alias}}/shares
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      SharedWithPrefix: "{{shared_with_prefix}}"
+      Status: "{{status}}"
+- key: create_lens_share
+  name: CreateLensShare
+  description: >-
+    <p>Create a lens share.</p> <p>The owner of a lens can share it with other
+    Amazon Web Services accounts, users, an organization, and organizational units (OUs)
+    in the same Amazon Web Services Region. Lenses provided by Amazon Web Services
+    (Amazon Web Services Official Content) cannot be shared.</p> <p> Shared access to a
+    lens is not removed until the lens invitation is deleted.</p> <p>If you share a
+    lens with an organization or OU, all accounts in the organization or OU are
+    granted access to th…
+  params:
+  - name: lens_alias
+    type: text
+  - name: client_request_token
+    type: text
+    description: >-
+      <p>A unique case-sensitive string used to ensure that this request is
+      idempotent (executes only once).</p> <p>You should not reuse the same token for other
+      requests. If you retry a request with the same client request token and the same
+      parameters after the original request has completed successful…
+  - name: shared_with
+    type: text
+    description: >-
+      The Amazon Web Services account ID, IAM role, organization ID, or
+      organizational unit (OU) ID with which the workload is shared.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lenses/{{lens_alias}}/shares
+    body:
+      ClientRequestToken: "{{client_request_token}}"
+      SharedWith: "{{shared_with}}"
+- key: get_lens_version_difference
+  name: GetLensVersionDifference
+  description: Get lens version differences.
+  params:
+  - name: lens_alias
+    type: text
+  - name: base_lens_version
+    type: text
+    optional: true
+    description: The base version of the lens.
+  - name: target_lens_version
+    type: text
+    optional: true
+    description: The lens version to target a difference for.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /lenses/{{lens_alias}}/versionDifference
+    query:
+      BaseLensVersion: "{{base_lens_version}}"
+      TargetLensVersion: "{{target_lens_version}}"
+- key: create_lens_version
+  name: CreateLensVersion
+  description: >-
+    <p>Create a new lens version.</p> <p>A lens can have up to 100 versions.</p>
+    <p>Use this operation to publish a new lens version after you have imported a lens.
+    The <code>LensAlias</code> is used to identify the lens to be published. The
+    owner of a lens can share the lens with other Amazon Web Services accounts and users
+    in the same Amazon Web Services Region. Only the owner of a lens can delete it.
+    </p>
+  params:
+  - name: lens_alias
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientRequestToken, LensVersion. Optional: IsMajorVersion."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lenses/{{lens_alias}}/versions
+    body: "{{body}}"
+- key: list_notifications
+  name: ListNotifications
+  description: List lens notifications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, WorkloadId."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_share_invitations
+  name: ListShareInvitations
+  description: List the workload invitations.
+  params:
+  - name: workload_name_prefix
+    type: text
+    optional: true
+  - name: lens_name_prefix
+    type: text
+    optional: true
+    description: >-
+      An optional string added to the beginning of each lens name returned in the
+      results.
+  - name: share_resource_type
+    type: choice
+    values:
+    - WORKLOAD
+    - LENS
+    optional: true
+    description: The type of share invitations to be returned.
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return for this request.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /shareInvitations
+    query:
+      LensNamePrefix: "{{lens_name_prefix}}"
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      ShareResourceType: "{{share_resource_type}}"
+      WorkloadNamePrefix: "{{workload_name_prefix}}"
+- key: update_share_invitation
+  name: UpdateShareInvitation
+  description: >-
+    <p>Update a workload or custom lens share invitation.</p> <note> <p>This API
+    operation can be called independently of any resource. Previous documentation
+    implied that a workload ARN must be specified.</p> </note>
+  params:
+  - name: share_invitation_id
+    type: text
+    description: The ID assigned to the share invitation.
+  - name: share_invitation_action
+    type: choice
+    values:
+    - ACCEPT
+    - REJECT
+    description: Share invitation action taken by contributor.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /shareInvitations/{{share_invitation_id}}
+    body:
+      ShareInvitationAction: "{{share_invitation_action}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>List the tags for a resource.</p> <note> <p>The WorkloadArn parameter can be
+    either a workload ARN or a custom lens ARN.</p> </note>
+  params:
+  - name: workload_arn
+    type: text
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /tags/{{workload_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds one or more tags to the specified resource.</p> <note> <p>The
+    WorkloadArn parameter can be either a workload ARN or a custom lens ARN.</p> </note>
+  params:
+  - name: workload_arn
+    type: text
+  - name: tags
+    type: json
+    description: The tags for the resource.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{workload_arn}}
+    body:
+      Tags: "{{tags}}"
+- key: create_workload
+  name: CreateWorkload
+  description: >-
+    <p>Create a new workload.</p> <p>The owner of a workload can share the workload
+    with other Amazon Web Services accounts, users, an organization, and
+    organizational units (OUs) in the same Amazon Web Services Region. Only the owner of a
+    workload can delete it.</p> <p>For more information, see <a
+    href="https://docs.aws.amazon.com/wellarchitected/latest/userguide/define-workload.html">Defining a
+    Workload</a> in the <i>Well-Architected Tool User Guide</i>.</p> <important> <p>Either
+    <code>AwsRegions…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientRequestToken, Description, Environment, Lenses, WorkloadName. Optional: AccountIds, Applications, ArchitecturalDesign, AwsRegions, DiscoveryConfig, Industry, IndustryType, NonAwsRegions, Notes, PillarPriorities, ReviewOwner, Tags."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloads
+    body: "{{body}}"
+- key: get_workload
+  name: GetWorkload
+  description: Get an existing workload.
+  params:
+  - name: workload_id
+    type: text
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}
+- key: update_workload
+  name: UpdateWorkload
+  description: Update an existing workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccountIds, Applications, ArchitecturalDesign, AwsRegions, Description, DiscoveryConfig, Environment, ImprovementStatus, Industry, IndustryType, IsReviewOwnerUpdateAcknowledged, NonAwsRegions, Notes, PillarPriorities, ReviewOwner, WorkloadName."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workloads/{{workload_id}}
+    body: "{{body}}"
+- key: associate_lenses
+  name: AssociateLenses
+  description: >-
+    <p>Associate a lens to a workload.</p> <p>Up to 10 lenses can be associated
+    with a workload in a single API operation. A maximum of 20 lenses can be associated
+    with a workload.</p> <note> <p> <b>Disclaimer</b> </p> <p>By accessing and/or
+    applying custom lenses created by another Amazon Web Services user or account, you
+    acknowledge that custom lenses created by other users and shared with you are
+    Third Party Content as defined in the Amazon Web Services Customer Agreement. </p>
+    </note>
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_aliases
+    type: json
+    description: >-
+      <p>List of lens aliases to associate or disassociate with a workload. Up to 10
+      lenses can be specified.</p> <p>Identify a lens using its
+      <a>LensSummary$LensAlias</a>.</p>
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workloads/{{workload_id}}/associateLenses
+    body:
+      LensAliases: "{{lens_aliases}}"
+- key: list_check_summaries
+  name: ListCheckSummaries
+  description: >-
+    List of Trusted Advisor checks summarized for all accounts related to the
+    workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: ChoiceId, LensArn, PillarId, QuestionId. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloads/{{workload_id}}/checkSummaries
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_check_details
+  name: ListCheckDetails
+  description: List of Trusted Advisor check details by account related to the workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: ChoiceId, LensArn, PillarId, QuestionId. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloads/{{workload_id}}/checks
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: disassociate_lenses
+  name: DisassociateLenses
+  description: >-
+    <p>Disassociate a lens from a workload.</p> <p>Up to 10 lenses can be
+    disassociated from a workload in a single API operation.</p> <note> <p>The Amazon Web
+    Services Well-Architected Framework lens (<code>wellarchitected</code>) cannot be
+    removed from a workload.</p> </note>
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_aliases
+    type: json
+    description: >-
+      <p>List of lens aliases to associate or disassociate with a workload. Up to 10
+      lenses can be specified.</p> <p>Identify a lens using its
+      <a>LensSummary$LensAlias</a>.</p>
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workloads/{{workload_id}}/disassociateLenses
+    body:
+      LensAliases: "{{lens_aliases}}"
+- key: list_lens_reviews
+  name: ListLensReviews
+  description: List lens reviews for a particular workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: milestone_number
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/lensReviews
+    query:
+      MilestoneNumber: "{{milestone_number}}"
+  records: /LensReviewSummaries
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: get_lens_review
+  name: GetLensReview
+  description: Get lens review.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: milestone_number
+    type: integer
+    optional: true
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}
+    query:
+      MilestoneNumber: "{{milestone_number}}"
+- key: update_lens_review
+  name: UpdateLensReview
+  description: Update lens review for a particular workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: LensNotes, PillarNotes."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}
+    body: "{{body}}"
+- key: list_answers
+  name: ListAnswers
+  description: List of answers for a particular workload and lens.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: pillar_id
+    type: text
+    optional: true
+  - name: milestone_number
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}/answers
+    query:
+      MilestoneNumber: "{{milestone_number}}"
+      PillarId: "{{pillar_id}}"
+  records: /AnswerSummaries
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: get_answer
+  name: GetAnswer
+  description: Get the answer to a specific question in a workload review.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: question_id
+    type: text
+  - name: milestone_number
+    type: integer
+    optional: true
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}/answers/{{question_id}}
+    query:
+      MilestoneNumber: "{{milestone_number}}"
+- key: update_answer
+  name: UpdateAnswer
+  description: Update the answer to a specific question in a workload review.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: question_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: ChoiceUpdates, IsApplicable, Notes, Reason, SelectedChoices."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}/answers/{{question_id}}
+    body: "{{body}}"
+- key: list_lens_review_improvements
+  name: ListLensReviewImprovements
+  description: List lens review improvements.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: pillar_id
+    type: text
+    optional: true
+  - name: milestone_number
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}/improvements
+    query:
+      MilestoneNumber: "{{milestone_number}}"
+      PillarId: "{{pillar_id}}"
+  records: /ImprovementSummaries
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: get_lens_review_report
+  name: GetLensReviewReport
+  description: Get lens review report.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: milestone_number
+    type: integer
+    optional: true
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}/report
+    query:
+      MilestoneNumber: "{{milestone_number}}"
+- key: upgrade_lens_review
+  name: UpgradeLensReview
+  description: Upgrade lens review for a particular workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: lens_alias
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: MilestoneName. Optional: ClientRequestToken."
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workloads/{{workload_id}}/lensReviews/{{lens_alias}}/upgrade
+    body: "{{body}}"
+- key: create_milestone
+  name: CreateMilestone
+  description: Create a milestone for an existing workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: client_request_token
+    type: text
+    description: >-
+      <p>A unique case-sensitive string used to ensure that this request is
+      idempotent (executes only once).</p> <p>You should not reuse the same token for other
+      requests. If you retry a request with the same client request token and the same
+      parameters after the original request has completed successful…
+  - name: milestone_name
+    type: text
+    description: >-
+      <p>The name of the milestone in a workload.</p> <p>Milestone names must be
+      unique within a workload.</p>
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloads/{{workload_id}}/milestones
+    body:
+      ClientRequestToken: "{{client_request_token}}"
+      MilestoneName: "{{milestone_name}}"
+- key: get_milestone
+  name: GetMilestone
+  description: Get a milestone for an existing workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: milestone_number
+    type: integer
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/milestones/{{milestone_number}}
+- key: list_milestones
+  name: ListMilestones
+  description: List all milestones for an existing workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloads/{{workload_id}}/milestonesSummaries
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_workload_shares
+  name: ListWorkloadShares
+  description: List the workload shares associated with the workload.
+  params:
+  - name: workload_id
+    type: text
+  - name: shared_with_prefix
+    type: text
+    optional: true
+    description: >-
+      The Amazon Web Services account ID, IAM role, organization ID, or
+      organizational unit (OU) ID with which the workload is shared.
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - REJECTED
+    - PENDING
+    - REVOKED
+    - EXPIRED
+    - ASSOCIATING
+    - ASSOCIATED
+    - FAILED
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  request:
+    method: get
+    path: /workloads/{{workload_id}}/shares
+    query:
+      SharedWithPrefix: "{{shared_with_prefix}}"
+      Status: "{{status}}"
+  records: /WorkloadShareSummaries
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: create_workload_share
+  name: CreateWorkloadShare
+  description: >-
+    <p>Create a workload share.</p> <p>The owner of a workload can share it with
+    other Amazon Web Services accounts and users in the same Amazon Web Services
+    Region. Shared access to a workload is not removed until the workload invitation is
+    deleted.</p> <p>If you share a workload with an organization or OU, all accounts in
+    the organization or OU are granted access to the workload.</p> <p>For more
+    information, see <a
+    href="https://docs.aws.amazon.com/wellarchitected/latest/userguide/workloads-shari…
+  params:
+  - name: workload_id
+    type: text
+  - name: client_request_token
+    type: text
+    description: >-
+      <p>A unique case-sensitive string used to ensure that this request is
+      idempotent (executes only once).</p> <p>You should not reuse the same token for other
+      requests. If you retry a request with the same client request token and the same
+      parameters after the original request has completed successful…
+  - name: permission_type
+    type: choice
+    values:
+    - READONLY
+    - CONTRIBUTOR
+    description: Permission granted on a workload share.
+  - name: shared_with
+    type: text
+    description: >-
+      The Amazon Web Services account ID, IAM role, organization ID, or
+      organizational unit (OU) ID with which the workload is shared.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloads/{{workload_id}}/shares
+    body:
+      ClientRequestToken: "{{client_request_token}}"
+      PermissionType: "{{permission_type}}"
+      SharedWith: "{{shared_with}}"
+- key: update_workload_share
+  name: UpdateWorkloadShare
+  description: Update a workload share.
+  params:
+  - name: workload_id
+    type: text
+  - name: share_id
+    type: text
+  - name: permission_type
+    type: choice
+    values:
+    - READONLY
+    - CONTRIBUTOR
+    description: Permission granted on a workload share.
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workloads/{{workload_id}}/shares/{{share_id}}
+    body:
+      PermissionType: "{{permission_type}}"
+- key: list_workloads
+  name: ListWorkloads
+  description: Paginated list of workloads.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, WorkloadNamePrefix."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Well-Architected Tool
+  connector: amazonaws_com_wellarchitected
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workloadsSummaries
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"

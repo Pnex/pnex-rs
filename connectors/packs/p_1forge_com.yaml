@@ -1,0 +1,31 @@
+key: p_1forge_com
+name: 1forge.com
+version: "0.1.0"
+connectors:
+- name: p_1forge_com
+  kind: rest
+  host: 1forge.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /forex-quotes
+    auth: none
+queries:
+- key: get_quotes
+  name: Get quotes for all symbols
+  description: Get quotes
+  folder: 1Forge Finance APIs/forex
+  connector: p_1forge_com
+  kind: http
+  request:
+    method: get
+    path: /quotes
+- key: get_symbols
+  name: Get a list of symbols for which we provide real-time quotes
+  description: Symbol List
+  folder: 1Forge Finance APIs/forex
+  connector: p_1forge_com
+  kind: http
+  request:
+    method: get
+    path: /symbols

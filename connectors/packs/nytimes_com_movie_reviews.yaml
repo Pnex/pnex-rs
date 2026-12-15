@@ -1,0 +1,107 @@
+key: nytimes_com_movie_reviews
+name: nytimes.com:movie_reviews
+version: "0.1.0"
+connectors:
+- name: nytimes_com_movie_reviews
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/movies/v2
+    auth: none
+queries:
+- key: get_critics_resource_type_json
+  name: get_critics_resource_type_json
+  params:
+  - name: resource_type
+    type: text
+    description: all | full-time | part-time | [reviewer-name]
+  folder: Movie Reviews API
+  connector: nytimes_com_movie_reviews
+  kind: http
+  request:
+    method: get
+    path: /critics/{{resource_type}}.json
+  records: /results
+- key: get_reviews_search_json
+  name: get_reviews_search_json
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search keywords; matches movie title and indexed terms
+  - name: critics_pick
+    type: text
+    optional: true
+    description: >-
+      Set this parameter to Y to limit the results to NYT Critics' Picks. To get only
+      those movies that have not been highlighted by Times critics, specify
+      critics-pick=N. (To get all reviews regardless of critics-pick status, simply omit this
+      parameter.)
+  - name: reviewer
+    type: text
+    optional: true
+    description: "Include this parameter to limit your results to reviews by a specific critic. Reviewer names should be formatted like this: Manohla Dargis."
+  - name: publication_date
+    type: text
+    optional: true
+    description: "Single date: YYYY-MM-DD"
+  - name: opening_date
+    type: text
+    optional: true
+    description: "Single date: YYYY-MM-DD"
+  - name: offset
+    type: integer
+    optional: true
+    description: Positive integer, multiple of 20
+  - name: order
+    type: text
+    optional: true
+    description: Sets the sort order of the results.
+  folder: Movie Reviews API
+  connector: nytimes_com_movie_reviews
+  kind: http
+  request:
+    method: get
+    path: /reviews/search.json
+    query:
+      critics-pick: "{{critics_pick}}"
+      offset: "{{offset}}"
+      opening-date: "{{opening_date}}"
+      order: "{{order}}"
+      publication-date: "{{publication_date}}"
+      query: "{{query}}"
+      reviewer: "{{reviewer}}"
+  records: /results
+- key: get_reviews_resource_type_json
+  name: get_reviews_resource_type_json
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - all
+    - picks
+    description: Specify all to retrieve all reviews, including NYT Critics' Picks.
+  - name: offset
+    type: integer
+    optional: true
+    description: Positive integer, multiple of 20
+  - name: order
+    type: choice
+    values:
+    - by-title
+    - by-publication-date
+    - by-opening-date
+    optional: true
+    description: Sets the sort order of the results.
+  folder: Movie Reviews API
+  connector: nytimes_com_movie_reviews
+  kind: http
+  request:
+    method: get
+    path: /reviews/{{resource_type}}.json
+    query:
+      offset: "{{offset}}"
+      order: "{{order}}"
+  records: /results

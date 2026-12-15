@@ -1,0 +1,30 @@
+key: import_io_extraction
+name: import.io:extraction
+version: "0.1.0"
+connectors:
+- name: import_io_extraction
+  kind: rest
+  host: extraction.import.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_extractor_extractor_id
+  name: Query by extractor endpoint, adhoc runs only.
+  params:
+  - name: extractor_id
+    type: text
+    description: extractorId
+  - name: url
+    type: text
+    description: url
+  folder: import.io/extraction.import.io
+  connector: import_io_extraction
+  kind: http
+  request:
+    method: get
+    path: /extractor/{{extractor_id}}
+    query:
+      url: "{{url}}"

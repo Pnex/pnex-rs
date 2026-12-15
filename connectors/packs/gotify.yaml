@@ -1,0 +1,562 @@
+key: gotify
+name: Gotify
+version: "0.1.0"
+connectors:
+- name: gotify
+  kind: rest
+  host: localhost
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_apps
+  name: Return all applications.
+  folder: Gotify REST-API./application
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /application
+- key: create_app
+  name: Create an application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: defaultPriority, description, sortKey."
+  folder: Gotify REST-API./application
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /application
+    body: "{{body}}"
+- key: update_application
+  name: Update an application.
+  params:
+  - name: id
+    type: integer
+    description: the application id
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: defaultPriority, description, sortKey."
+  folder: Gotify REST-API./application
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /application/{{id}}
+    body: "{{body}}"
+- key: delete_app
+  name: Delete an application.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the application id
+  folder: Gotify REST-API./application
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /application/{{id}}
+- key: remove_app_image
+  name: Deletes an image of an application.
+  params:
+  - name: id
+    type: integer
+    description: the application id
+  folder: Gotify REST-API./application
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /application/{{id}}/image
+- key: get_app_messages
+  name: Return all messages from a specific application.
+  params:
+  - name: id
+    type: integer
+    description: the application id
+  - name: limit
+    type: integer
+    optional: true
+    description: the maximal amount of messages to return
+  - name: since
+    type: integer
+    optional: true
+    description: return all messages with an ID less than this value
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /application/{{id}}/message
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+  records: /messages
+- key: delete_app_messages
+  name: Delete all messages from a specific application.
+  params:
+  - name: id
+    type: integer
+    description: the application id
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /application/{{id}}/message
+- key: update_app_security
+  name: Perform security updates on an application.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the application id
+  - name: body
+    type: json
+    description: "JSON body. Optional: regenerateToken."
+  folder: Gotify REST-API./application
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /application/{{id}}/security
+    body: "{{body}}"
+- key: logout
+  name: End the current session.
+  description: Clears the session cookie and deletes the associated client.
+  folder: Gotify REST-API./auth
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/logout
+- key: oidc_callback
+  name: Handle the OIDC provider callback (browser).
+  description: >-
+    Exchanges the authorization code for tokens, resolves the user, creates a
+    gotify client, sets a session cookie, and redirects to the UI.
+  params:
+  - name: code
+    type: text
+    description: the authorization code from the OIDC provider
+  - name: state
+    type: text
+    description: the state parameter for CSRF protection
+  folder: Gotify REST-API./oidc
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /auth/oidc/callback
+    query:
+      code: "{{code}}"
+      state: "{{state}}"
+- key: external_authorize
+  name: Initiate the OIDC authorization flow for a native app.
+  description: >-
+    The app generates a PKCE code_verifier and code_challenge, then calls this
+    endpoint. The server forwards the code_challenge to the OIDC provider and returns the
+    authorization URL for the app to open in a browser.
+  params:
+  - name: code_challenge
+    type: text
+    description: The PKCE code challenge (S256).
+  - name: name
+    type: text
+    description: The client name to display in gotify.
+  - name: redirect_uri
+    type: text
+    description: The app's redirect URI.
+  folder: Gotify REST-API./oidc
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/oidc/external/authorize
+    body:
+      code_challenge: "{{code_challenge}}"
+      name: "{{name}}"
+      redirect_uri: "{{redirect_uri}}"
+- key: external_token
+  name: Exchange an authorization code for a gotify client token.
+  description: >-
+    After the user authenticates with the OIDC provider and the app receives the
+    authorization code via redirect, the app calls this endpoint with the code and PKCE
+    code_verifier. The server exchanges the code with the OIDC provider and returns
+    a gotify client token.
+  params:
+  - name: code
+    type: text
+    description: The authorization code from the OIDC provider.
+  - name: code_verifier
+    type: text
+    description: The PKCE code verifier.
+  - name: state
+    type: text
+    description: The state from the authorize response.
+  folder: Gotify REST-API./oidc
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/oidc/external/token
+    body:
+      code: "{{code}}"
+      code_verifier: "{{code_verifier}}"
+      state: "{{state}}"
+- key: oidc_login
+  name: Start the OIDC login flow (browser).
+  description: >-
+    Redirects the user to the OIDC provider's authorization endpoint. After
+    authentication, the provider redirects back to the callback endpoint.
+  params:
+  - name: name
+    type: text
+    description: the client name to create after login
+  folder: Gotify REST-API./oidc
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /auth/oidc/login
+    query:
+      name: "{{name}}"
+- key: get_clients
+  name: Return all clients.
+  folder: Gotify REST-API./client
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /client
+- key: create_client
+  name: Create a client.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: expiresAfterInactivitySeconds."
+  folder: Gotify REST-API./client
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client
+    body: "{{body}}"
+- key: update_client
+  name: Update a client.
+  params:
+  - name: id
+    type: integer
+    description: the client id
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: expiresAfterInactivitySeconds."
+  folder: Gotify REST-API./client
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /client/{{id}}
+    body: "{{body}}"
+- key: delete_client
+  name: Delete a client.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the client id
+  folder: Gotify REST-API./client
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /client/{{id}}
+- key: elevate_client
+  name: Elevate a client session.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the client id
+  - name: duration_seconds
+    type: integer
+    description: How long the elevation should last, in seconds.
+  folder: Gotify REST-API./client
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client/{{id}}/elevate
+    body:
+      durationSeconds: "{{duration_seconds}}"
+- key: current_user
+  name: Return the current user.
+  description: Requires elevated authentication.
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /current/user
+- key: update_current_user
+  name: Update the password of the current user.
+  description: Requires elevated authentication.
+  params:
+  - name: pass
+    type: text
+    description: The user password. For login.
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /current/user/password
+    body:
+      pass: "{{pass}}"
+- key: get_info
+  name: Get gotify information.
+  folder: Gotify REST-API./info
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /gotifyinfo
+- key: get_health
+  name: Get health information.
+  folder: Gotify REST-API./info
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: get_messages
+  name: Return all messages.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: the maximal amount of messages to return
+  - name: since
+    type: integer
+    optional: true
+    description: return all messages with an ID less than this value
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /message
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+  records: /messages
+- key: create_message
+  name: Create a message.
+  description: "__NOTE__: When authenticating with a client token or basic auth, the request body must include \"appid\" referencing an application owned by the authenticated user. When authenticating with an application token, the application is derived from the token and any \"appid\" in the body is ignored."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: message. Optional: appid, extras, priority, title."
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message
+    body: "{{body}}"
+- key: delete_messages
+  name: Delete all messages.
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /message
+- key: delete_message
+  name: Deletes a message with an id.
+  params:
+  - name: id
+    type: integer
+    description: the message id
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /message/{{id}}
+- key: get_plugins
+  name: Return all plugins.
+  folder: Gotify REST-API./plugin
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /plugin
+- key: update_plugin_config
+  name: Update YAML configuration for Configurer plugin.
+  params:
+  - name: id
+    type: integer
+    description: the plugin id
+  folder: Gotify REST-API./plugin
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugin/{{id}}/config
+- key: disable_plugin
+  name: Disable a plugin.
+  params:
+  - name: id
+    type: integer
+    description: the plugin id
+  folder: Gotify REST-API./plugin
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugin/{{id}}/disable
+- key: get_plugin_display
+  name: Get display info for a Displayer plugin.
+  params:
+  - name: id
+    type: integer
+    description: the plugin id
+  folder: Gotify REST-API./plugin
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /plugin/{{id}}/display
+- key: enable_plugin
+  name: Enable a plugin.
+  params:
+  - name: id
+    type: integer
+    description: the plugin id
+  folder: Gotify REST-API./plugin
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugin/{{id}}/enable
+- key: stream_messages
+  name: Websocket, return newly created messages.
+  folder: Gotify REST-API./message
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /stream
+- key: get_users
+  name: Return all users.
+  description: Requires elevated authentication.
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: create_user
+  name: Create a user.
+  description: "With enabled registration: non admin users can be created without authentication. With disabled registrations: users can only be created by admin users with an elevated session."
+  params:
+  - name: admin
+    type: json
+    description: If the user is an administrator.
+  - name: name
+    type: text
+    description: The user name. For login.
+  - name: pass
+    type: text
+    description: The user password. For login.
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user
+    body:
+      admin: "{{admin}}"
+      name: "{{name}}"
+      pass: "{{pass}}"
+- key: get_user
+  name: Get a user.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the user id
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /user/{{id}}
+- key: update_user
+  name: Update a user.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the user id
+  - name: body
+    type: json
+    description: "JSON body. Required: admin, name. Optional: pass."
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/{{id}}
+    body: "{{body}}"
+- key: delete_user
+  name: Deletes a user.
+  description: Requires elevated authentication.
+  params:
+  - name: id
+    type: integer
+    description: the user id
+  folder: Gotify REST-API./user
+  connector: gotify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/{{id}}
+- key: get_version
+  name: Get version information.
+  folder: Gotify REST-API./info
+  connector: gotify
+  kind: http
+  request:
+    method: get
+    path: /version

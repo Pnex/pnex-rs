@@ -1,0 +1,2494 @@
+key: googleapis_com_adexchangebuyer
+name: googleapis.com:adexchangebuyer
+version: "0.1.0"
+connectors:
+- name: googleapis_com_adexchangebuyer
+  kind: rest
+  host: www.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /adexchangebuyer/v1.4
+    auth: none
+queries:
+- key: adexchangebuyer_accounts_list
+  name: adexchangebuyer.accounts.list
+  description: Retrieves the authenticated user's list of accounts.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/accounts
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adexchangebuyer_accounts_get
+  name: adexchangebuyer.accounts.get
+  description: Gets one account by ID.
+  params:
+  - name: id
+    type: integer
+    description: The account id
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/accounts
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_accounts_update
+  name: adexchangebuyer.accounts.update
+  description: Updates an existing account.
+  params:
+  - name: id
+    type: integer
+    description: The account id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: applyPretargetingToNonGuaranteedDeals, bidderLocation, cookieMatchingNid, cookieMatchingUrl, id, kind, maximumActiveCreatives, maximumTotalQps, numberActiveCreatives."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: confirm_unsafe_account_change
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Confirmation for erasing bidder and cookie matching urls.
+  folder: Ad Exchange Buyer API/accounts
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{id}}
+    query:
+      alt: "{{alt}}"
+      confirmUnsafeAccountChange: "{{confirm_unsafe_account_change}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_accounts_patch
+  name: adexchangebuyer.accounts.patch
+  description: Updates an existing account. This method supports patch semantics.
+  params:
+  - name: id
+    type: integer
+    description: The account id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: applyPretargetingToNonGuaranteedDeals, bidderLocation, cookieMatchingNid, cookieMatchingUrl, id, kind, maximumActiveCreatives, maximumTotalQps, numberActiveCreatives."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: confirm_unsafe_account_change
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Confirmation for erasing bidder and cookie matching urls.
+  folder: Ad Exchange Buyer API/accounts
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accounts/{{id}}
+    query:
+      alt: "{{alt}}"
+      confirmUnsafeAccountChange: "{{confirm_unsafe_account_change}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_billing_info_list
+  name: adexchangebuyer.billingInfo.list
+  description: >-
+    Retrieves a list of billing information for all accounts of the authenticated
+    user.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/billingInfo
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /billinginfo
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adexchangebuyer_billing_info_get
+  name: adexchangebuyer.billingInfo.get
+  description: Returns the billing information for one account specified by account ID.
+  params:
+  - name: account_id
+    type: integer
+    description: The account id.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/billingInfo
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /billinginfo/{{account_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_budget_get
+  name: adexchangebuyer.budget.get
+  description: >-
+    Returns the budget information for the adgroup specified by the accountId and
+    billingId.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to get the budget information for.
+  - name: billing_id
+    type: text
+    description: The billing id to get the budget information for.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/budget
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /billinginfo/{{account_id}}/{{billing_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_budget_update
+  name: adexchangebuyer.budget.update
+  description: >-
+    Updates the budget amount for the budget of the adgroup specified by the
+    accountId and billingId, with the budget amount in the request.
+  params:
+  - name: account_id
+    type: text
+    description: The account id associated with the budget being updated.
+  - name: billing_id
+    type: text
+    description: The billing id associated with the budget being updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountId, billingId, budgetAmount, currencyCode, id, kind."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/budget
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /billinginfo/{{account_id}}/{{billing_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_budget_patch
+  name: adexchangebuyer.budget.patch
+  description: >-
+    Updates the budget amount for the budget of the adgroup specified by the
+    accountId and billingId, with the budget amount in the request. This method supports
+    patch semantics.
+  params:
+  - name: account_id
+    type: text
+    description: The account id associated with the budget being updated.
+  - name: billing_id
+    type: text
+    description: The billing id associated with the budget being updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountId, billingId, budgetAmount, currencyCode, id, kind."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/budget
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /billinginfo/{{account_id}}/{{billing_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_creatives_list
+  name: adexchangebuyer.creatives.list
+  description: >-
+    Retrieves a list of the authenticated user's active creatives. A creative will
+    be available 30-40 minutes after submission.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: account_id
+    type: text
+    optional: true
+    description: When specified, only creatives for the given account ids are returned.
+  - name: buyer_creative_id
+    type: text
+    optional: true
+    description: When specified, only creatives for the given buyer creative ids are returned.
+  - name: deals_status_filter
+    type: choice
+    values:
+    - approved
+    - conditionally_approved
+    - disapproved
+    - not_checked
+    optional: true
+    description: When specified, only creatives having the given deals status are returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Ad Exchange Buyer API/creatives
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /creatives
+    query:
+      accountId: "{{account_id}}"
+      alt: "{{alt}}"
+      buyerCreativeId: "{{buyer_creative_id}}"
+      dealsStatusFilter: "{{deals_status_filter}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adexchangebuyer_creatives_insert
+  name: adexchangebuyer.creatives.insert
+  description: Submit a new creative.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: HTMLSnippet, accountId, adChoicesDestinationUrl, adTechnologyProviders, advertiserId, advertiserName, agencyId, apiUploadTimestamp, attribute, buyerCreativeId, clickThroughUrl, corrections, creativeStatusIdentityType, dealsStatus, detectedDomains, filteringReasons, height, impressionTrackingUrl, kind, languages, nativeAd, openAuctionStatus, productCategories, restrictedCategories, sensitiveCategories, servingRestrictions, vendorType, version, videoURL, videoVastXML, width."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/creatives
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /creatives
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_creatives_get
+  name: adexchangebuyer.creatives.get
+  description: >-
+    Gets the status for a single creative. A creative will be available 30-40
+    minutes after submission.
+  params:
+  - name: account_id
+    type: integer
+    description: The id for the account that will serve this creative.
+  - name: buyer_creative_id
+    type: text
+    description: The buyer-specific id for this creative.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/creatives
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /creatives/{{account_id}}/{{buyer_creative_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_creatives_add_deal
+  name: adexchangebuyer.creatives.addDeal
+  description: Add a deal id association for the creative.
+  params:
+  - name: account_id
+    type: integer
+    description: The id for the account that will serve this creative.
+  - name: buyer_creative_id
+    type: text
+    description: The buyer-specific id for this creative.
+  - name: deal_id
+    type: text
+    description: The id of the deal id to associate with this creative.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/creatives
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /creatives/{{account_id}}/{{buyer_creative_id}}/addDeal/{{deal_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_creatives_list_deals
+  name: adexchangebuyer.creatives.listDeals
+  description: Lists the external deal ids associated with the creative.
+  params:
+  - name: account_id
+    type: integer
+    description: The id for the account that will serve this creative.
+  - name: buyer_creative_id
+    type: text
+    description: The buyer-specific id for this creative.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/creatives
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /creatives/{{account_id}}/{{buyer_creative_id}}/listDeals
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /dealStatuses
+- key: adexchangebuyer_creatives_remove_deal
+  name: adexchangebuyer.creatives.removeDeal
+  description: Remove a deal id associated with the creative.
+  params:
+  - name: account_id
+    type: integer
+    description: The id for the account that will serve this creative.
+  - name: buyer_creative_id
+    type: text
+    description: The buyer-specific id for this creative.
+  - name: deal_id
+    type: text
+    description: The id of the deal id to disassociate with this creative.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/creatives
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /creatives/{{account_id}}/{{buyer_creative_id}}/removeDeal/{{deal_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_performance_report_list
+  name: adexchangebuyer.performanceReport.list
+  description: Retrieves the authenticated user's list of performance metrics.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to get the reports.
+  - name: end_date_time
+    type: text
+    description: The end time of the report in ISO 8601 timestamp format using UTC.
+  - name: start_date_time
+    type: text
+    description: The start time of the report in ISO 8601 timestamp format using UTC.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of entries returned on one result page. If not set, the default
+      is 100. Optional.
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      A continuation token, used to page through performance reports. To retrieve the
+      next page, set this parameter to the value of "nextPageToken" from the previous
+      response. Optional.
+  folder: Ad Exchange Buyer API/performanceReport
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /performancereport
+    query:
+      accountId: "{{account_id}}"
+      alt: "{{alt}}"
+      endDateTime: "{{end_date_time}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      startDateTime: "{{start_date_time}}"
+      userIp: "{{user_ip}}"
+  records: /performanceReport
+- key: adexchangebuyer_pretargeting_config_list
+  name: adexchangebuyer.pretargetingConfig.list
+  description: Retrieves a list of the authenticated user's pretargeting configurations.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to get the pretargeting configs for.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pretargetingConfig
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /pretargetingconfigs/{{account_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adexchangebuyer_pretargeting_config_insert
+  name: adexchangebuyer.pretargetingConfig.insert
+  description: Inserts a new pretargeting configuration.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to insert the pretargeting config for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billingId, configId, configName, creativeType, dimensions, excludedContentLabels, excludedGeoCriteriaIds, excludedPlacements, excludedUserLists, excludedVerticals, geoCriteriaIds, isActive, kind, languages, maximumQps, minimumViewabilityDecile, mobileCarriers, mobileDevices, mobileOperatingSystemVersions, placements, platforms, supportedCreativeAttributes, userIdentifierDataRequired, userLists, vendorTypes, verticals, videoPlayerSizes."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pretargetingConfig
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pretargetingconfigs/{{account_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_pretargeting_config_get
+  name: adexchangebuyer.pretargetingConfig.get
+  description: Gets a specific pretargeting configuration
+  params:
+  - name: account_id
+    type: text
+    description: The account id to get the pretargeting config for.
+  - name: config_id
+    type: text
+    description: The specific id of the configuration to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pretargetingConfig
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /pretargetingconfigs/{{account_id}}/{{config_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_pretargeting_config_update
+  name: adexchangebuyer.pretargetingConfig.update
+  description: Updates an existing pretargeting config.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to update the pretargeting config for.
+  - name: config_id
+    type: text
+    description: The specific id of the configuration to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billingId, configId, configName, creativeType, dimensions, excludedContentLabels, excludedGeoCriteriaIds, excludedPlacements, excludedUserLists, excludedVerticals, geoCriteriaIds, isActive, kind, languages, maximumQps, minimumViewabilityDecile, mobileCarriers, mobileDevices, mobileOperatingSystemVersions, placements, platforms, supportedCreativeAttributes, userIdentifierDataRequired, userLists, vendorTypes, verticals, videoPlayerSizes."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pretargetingConfig
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /pretargetingconfigs/{{account_id}}/{{config_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_pretargeting_config_patch
+  name: adexchangebuyer.pretargetingConfig.patch
+  description: Updates an existing pretargeting config. This method supports patch semantics.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to update the pretargeting config for.
+  - name: config_id
+    type: text
+    description: The specific id of the configuration to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billingId, configId, configName, creativeType, dimensions, excludedContentLabels, excludedGeoCriteriaIds, excludedPlacements, excludedUserLists, excludedVerticals, geoCriteriaIds, isActive, kind, languages, maximumQps, minimumViewabilityDecile, mobileCarriers, mobileDevices, mobileOperatingSystemVersions, placements, platforms, supportedCreativeAttributes, userIdentifierDataRequired, userLists, vendorTypes, verticals, videoPlayerSizes."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pretargetingConfig
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /pretargetingconfigs/{{account_id}}/{{config_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_pretargeting_config_delete
+  name: adexchangebuyer.pretargetingConfig.delete
+  description: Deletes an existing pretargeting config.
+  params:
+  - name: account_id
+    type: text
+    description: The account id to delete the pretargeting config for.
+  - name: config_id
+    type: text
+    description: The specific id of the configuration to delete.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pretargetingConfig
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /pretargetingconfigs/{{account_id}}/{{config_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_marketplaceprivateauction_updateproposal
+  name: adexchangebuyer.marketplaceprivateauction.updateproposal
+  description: Update a given private auction proposal
+  params:
+  - name: private_auction_id
+    type: text
+    description: The private auction id to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: externalDealId, note, proposalRevisionNumber, updateAction."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/marketplaceprivateauction
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /privateauction/{{private_auction_id}}/updateproposal
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_products_search
+  name: adexchangebuyer.products.search
+  description: Gets the requested product.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: pql_query
+    type: text
+    optional: true
+    description: The pql query used to query for products.
+  folder: Ad Exchange Buyer API/products
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /products/search
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      pqlQuery: "{{pql_query}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /products
+- key: adexchangebuyer_products_get
+  name: adexchangebuyer.products.get
+  description: Gets the requested product by id.
+  params:
+  - name: product_id
+    type: text
+    description: The id for the product to get the head revision for.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/products
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /products/{{product_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_proposals_insert
+  name: adexchangebuyer.proposals.insert
+  description: Create the given list of proposals
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: proposals, webPropertyCode."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/proposals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proposals/insert
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_proposals_search
+  name: adexchangebuyer.proposals.search
+  description: Search for proposals using pql query
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: pql_query
+    type: text
+    optional: true
+    description: Query string to retrieve specific proposals.
+  folder: Ad Exchange Buyer API/proposals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /proposals/search
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      pqlQuery: "{{pql_query}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /proposals
+- key: adexchangebuyer_proposals_get
+  name: adexchangebuyer.proposals.get
+  description: Get a proposal given its id
+  params:
+  - name: proposal_id
+    type: text
+    description: Id of the proposal to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/proposals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /proposals/{{proposal_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_marketplacedeals_list
+  name: adexchangebuyer.marketplacedeals.list
+  description: List all the deals for a given proposal
+  params:
+  - name: proposal_id
+    type: text
+    description: >-
+      The proposalId to get deals for. To search across all proposals specify
+      order_id = '-' as part of the URL.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: pql_query
+    type: text
+    optional: true
+    description: Query string to retrieve specific deals.
+  folder: Ad Exchange Buyer API/marketplacedeals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /proposals/{{proposal_id}}/deals
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      pqlQuery: "{{pql_query}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /deals
+- key: adexchangebuyer_marketplacedeals_delete
+  name: adexchangebuyer.marketplacedeals.delete
+  description: Delete the specified deals from the proposal
+  params:
+  - name: proposal_id
+    type: text
+    description: The proposalId to delete deals from.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dealIds, proposalRevisionNumber, updateAction."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/marketplacedeals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proposals/{{proposal_id}}/deals/delete
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_marketplacedeals_insert
+  name: adexchangebuyer.marketplacedeals.insert
+  description: Add new deals for the specified proposal
+  params:
+  - name: proposal_id
+    type: text
+    description: proposalId for which deals need to be added.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deals, proposalRevisionNumber, updateAction."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/marketplacedeals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proposals/{{proposal_id}}/deals/insert
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_marketplacedeals_update
+  name: adexchangebuyer.marketplacedeals.update
+  description: Replaces all the deals in the proposal with the passed in deals
+  params:
+  - name: proposal_id
+    type: text
+    description: The proposalId to edit deals on.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deals, proposal, proposalRevisionNumber, updateAction."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/marketplacedeals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proposals/{{proposal_id}}/deals/update
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_marketplacenotes_list
+  name: adexchangebuyer.marketplacenotes.list
+  description: Get all the notes associated with a proposal
+  params:
+  - name: proposal_id
+    type: text
+    description: >-
+      The proposalId to get notes for. To search across all proposals specify
+      order_id = '-' as part of the URL.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: pql_query
+    type: text
+    optional: true
+    description: >-
+      Query string to retrieve specific notes. To search the text contents of notes,
+      please use syntax like "WHERE note.note = "foo" or "WHERE note.note LIKE "%bar%"
+  folder: Ad Exchange Buyer API/marketplacenotes
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /proposals/{{proposal_id}}/notes
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      pqlQuery: "{{pql_query}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /notes
+- key: adexchangebuyer_marketplacenotes_insert
+  name: adexchangebuyer.marketplacenotes.insert
+  description: Add notes to the proposal
+  params:
+  - name: proposal_id
+    type: text
+    description: The proposalId to add notes for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: notes."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/marketplacenotes
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proposals/{{proposal_id}}/notes/insert
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_proposals_setupcomplete
+  name: adexchangebuyer.proposals.setupcomplete
+  description: Update the given proposal to indicate that setup has been completed.
+  params:
+  - name: proposal_id
+    type: text
+    description: The proposal id for which the setup is complete
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/proposals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proposals/{{proposal_id}}/setupcomplete
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adexchangebuyer_proposals_update
+  name: adexchangebuyer.proposals.update
+  description: Update the given proposal
+  params:
+  - name: proposal_id
+    type: text
+    description: The proposal id to update.
+  - name: revision_number
+    type: text
+    description: >-
+      The last known revision number to update. If the head revision in the
+      marketplace database has since changed, an error will be thrown. The caller should then
+      fetch the latest proposal at head revision and retry the update at that revision.
+  - name: update_action
+    type: choice
+    values:
+    - accept
+    - cancel
+    - propose
+    - proposeAndAccept
+    - unknownAction
+    - updateNonTerms
+    description: >-
+      The proposed action to take on the proposal. This field is required and it must
+      be set when updating a proposal.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billedBuyer, buyer, buyerContacts, buyerPrivateData, dbmAdvertiserIds, hasBuyerSignedOff, hasSellerSignedOff, inventorySource, isRenegotiating, isSetupComplete, kind, labels, lastUpdaterOrCommentorRole, name, negotiationId, originatorRole, privateAuctionId, proposalId, proposalState, revisionNumber, revisionTimeMs, seller, sellerContacts."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/proposals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /proposals/{{proposal_id}}/{{revision_number}}/{{update_action}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_proposals_patch
+  name: adexchangebuyer.proposals.patch
+  description: Update the given proposal. This method supports patch semantics.
+  params:
+  - name: proposal_id
+    type: text
+    description: The proposal id to update.
+  - name: revision_number
+    type: text
+    description: >-
+      The last known revision number to update. If the head revision in the
+      marketplace database has since changed, an error will be thrown. The caller should then
+      fetch the latest proposal at head revision and retry the update at that revision.
+  - name: update_action
+    type: choice
+    values:
+    - accept
+    - cancel
+    - propose
+    - proposeAndAccept
+    - unknownAction
+    - updateNonTerms
+    description: >-
+      The proposed action to take on the proposal. This field is required and it must
+      be set when updating a proposal.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billedBuyer, buyer, buyerContacts, buyerPrivateData, dbmAdvertiserIds, hasBuyerSignedOff, hasSellerSignedOff, inventorySource, isRenegotiating, isSetupComplete, kind, labels, lastUpdaterOrCommentorRole, name, negotiationId, originatorRole, privateAuctionId, proposalId, proposalState, revisionNumber, revisionTimeMs, seller, sellerContacts."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/proposals
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /proposals/{{proposal_id}}/{{revision_number}}/{{update_action}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: adexchangebuyer_pubprofiles_list
+  name: adexchangebuyer.pubprofiles.list
+  description: Gets the requested publisher profile(s) by publisher accountId.
+  params:
+  - name: account_id
+    type: integer
+    description: The accountId of the publisher to get profiles for.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Ad Exchange Buyer API/pubprofiles
+  connector: googleapis_com_adexchangebuyer
+  kind: http
+  request:
+    method: get
+    path: /publisher/{{account_id}}/profiles
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /profiles

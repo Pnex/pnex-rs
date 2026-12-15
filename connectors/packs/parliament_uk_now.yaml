@@ -1,0 +1,45 @@
+key: parliament_uk_now
+name: parliament.uk:now
+version: "0.1.0"
+connectors:
+- name: parliament_uk_now
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_message_message_annunciator_current
+  name: Return the current message by annunciator type
+  params:
+  - name: annunciator
+    type: choice
+    values:
+    - CommonsMain
+    - LordsMain
+    description: Current message by annunciator
+  folder: Annunciator content API/Message
+  connector: parliament_uk_now
+  kind: http
+  request:
+    method: get
+    path: /api/Message/message/{{annunciator}}/current
+- key: get_api_message_message_annunciator_date
+  name: Return the most recent message by annunciator after date time specified
+  params:
+  - name: annunciator
+    type: choice
+    values:
+    - CommonsMain
+    - LordsMain
+    description: Message by annunciator type
+  - name: date
+    type: timestamp
+    description: First message after date time specified
+  folder: Annunciator content API/Message
+  connector: parliament_uk_now
+  kind: http
+  request:
+    method: get
+    path: /api/Message/message/{{annunciator}}/{{date}}

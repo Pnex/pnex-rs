@@ -1,0 +1,1418 @@
+key: twinehealth_com
+name: twinehealth.com
+version: "0.1.0"
+connectors:
+- name: twinehealth_com
+  kind: rest
+  host: api.twinehealth.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pub
+    auth: none
+queries:
+- key: create_action
+  name: Create action
+  description: Create a plan action
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/action
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /action
+    body:
+      data: "{{data}}"
+- key: fetch_action
+  name: Get an action
+  description: Get a health action from a patient's plan.
+  params:
+  - name: id
+    type: text
+    description: Action identifier
+  folder: Fitbit Plus API/action
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /action/{{id}}
+- key: update_action
+  name: Update an action
+  description: Update a health action from a patient's plan.
+  params:
+  - name: id
+    type: text
+    description: Action identifier
+  - name: data
+    type: json
+  folder: Fitbit Plus API/action
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /action/{{id}}
+    body:
+      data: "{{data}}"
+- key: create_bundle
+  name: Create bundle
+  description: Create a bundle in a patient's plan
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/bundle
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bundle
+    body:
+      data: "{{data}}"
+- key: fetch_bundle
+  name: Get a bundle
+  description: Get a bundle from a patient's plan.
+  params:
+  - name: id
+    type: text
+    description: Bundle identifier
+  folder: Fitbit Plus API/bundle
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /bundle/{{id}}
+- key: update_bundle
+  name: Update a bundle
+  description: Updte a bundle from a patient's plan.
+  params:
+  - name: id
+    type: text
+    description: Bundle identifier
+  - name: data
+    type: json
+  folder: Fitbit Plus API/bundle
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /bundle/{{id}}
+    body:
+      data: "{{data}}"
+- key: fetch_calendar_events
+  name: List calendar events
+  description: Get a list of calendar events
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient id to fetch calendar event. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, `filter[organization]`, or `filter[attendees]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, `filter[organization]`, or `filter[attendees]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, `filter[organization]`, or `filter[attendees]`."
+  - name: filter_attendees
+    type: text
+    optional: true
+    description: "Comma-separated list of coach or patient ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, `filter[organization]`, or `filter[attendees]`."
+  - name: filter_type
+    type: choice
+    values:
+    - plan-check-in
+    - reminder
+    - telephone-call
+    - office-visit
+    - video-call
+    optional: true
+    description: Calendar event type
+  - name: filter_completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If not specified, return all calendar events. If set to `true` return only
+      events marked as completed, if set to `false`, return only events not marked as
+      completed yet.
+  - name: filter_start_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for events starting in November 2017 (America/New_York): `filter[start_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: filter_end_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for events ending in November 2017 (America/New_York): `filter[end_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: filter_completed_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for events completed in November 2017 (America/New_York): `filter[completed_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: filter_created_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for events created in November 2017 (America/New_York): `filter[created_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fitbit Plus API/calendar event
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /calendar_event
+    query:
+      "filter[attendees]": "{{filter_attendees}}"
+      "filter[completed]": "{{filter_completed}}"
+      "filter[completed_at]": "{{filter_completed_at}}"
+      "filter[created_at]": "{{filter_created_at}}"
+      "filter[end_at]": "{{filter_end_at}}"
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      "filter[start_at]": "{{filter_start_at}}"
+      "filter[type]": "{{filter_type}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_calendar_event
+  name: Create calendar event
+  description: >-
+    Create a calendar event for a patient. Attribute `all_day` must be set to
+    `true` and `end_at` cannot be set for `plan-check-in` event type.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/calendar event
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendar_event
+    body:
+      data: "{{data}}"
+- key: fetch_calendar_event
+  name: Get a calendar event
+  description: Get a calendar event by id
+  params:
+  - name: id
+    type: text
+    description: Calendar event identifier
+  folder: Fitbit Plus API/calendar event
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /calendar_event/{{id}}
+- key: update_calendar_event
+  name: Update a calendar event
+  description: >-
+    Update a calendar event for a patient. Attribute `all_day` must be true and
+    `end_at` cannot be specified for `plan-check-in` event type. To mark a calendar
+    event as 'completed', set `completed_at` and `completed_by` to desired values. To
+    mark a completed calendar event as 'not completed', set `completed_at` and
+    `completed_by` to `null`. Attendees can be added or removed, but response status cannot be
+    updated. Use the calendar event response api for response status updates instead.
+  params:
+  - name: id
+    type: text
+    description: Calendar event identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: data."
+  folder: Fitbit Plus API/calendar event
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /calendar_event/{{id}}
+    body: "{{body}}"
+- key: delete_calendar_event
+  name: Delete a calendar event
+  description: Delete a calendar event by id
+  params:
+  - name: id
+    type: text
+    description: Calendar event identifier
+  folder: Fitbit Plus API/calendar event
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /calendar_event/{{id}}
+- key: create_calendar_event_response
+  name: Create calendar event response
+  description: >-
+    Create a calendar event response for an attendee of a calendar event, the
+    attendee can be a coach or patient. Calendar event responses cannot be fetched,
+    updated nor deleted. Use calendar event api to fetch the response status for attendees.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/calendar event response
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendar_event_response
+    body:
+      data: "{{data}}"
+- key: fetch_coaches
+  name: List coaches
+  description: Get a list of coaches matching the specified filters.
+  params:
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[groups]`, `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[groups]`, `filter[organization]`."
+  folder: Fitbit Plus API/coach
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /coach
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+  records: /data
+- key: fetch_coach
+  name: Get a coach
+  description: Get a coach record by id.
+  params:
+  - name: id
+    type: text
+    description: Coach identifier
+  folder: Fitbit Plus API/coach
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /coach/{{id}}
+- key: fetch_email_histories
+  name: List email histories
+  description: Get a list of email histories
+  params:
+  - name: filter_receiver
+    type: text
+    optional: true
+    description: >-
+      Fitbit Plus user id of email recipient. Required if filter[sender] is not
+      defined.
+  - name: filter_sender
+    type: text
+    optional: true
+    description: >-
+      Fitbit Plus user id of email sender. Required if filter[receiver] is not
+      defined.
+  - name: filter_email_type
+    type: text
+    optional: true
+    description: Type of email
+  - name: sort
+    type: choice
+    values:
+    - send_time
+    - -send_time
+    optional: true
+    description: "valid sorts: * send_time - ascending by send_time * -send_time - descending by send_time"
+  folder: Fitbit Plus API/email history
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /email_history
+    query:
+      "filter[emailType]": "{{filter_email_type}}"
+      "filter[receiver]": "{{filter_receiver}}"
+      "filter[sender]": "{{filter_sender}}"
+      sort: "{{sort}}"
+  records: /data
+- key: fetch_email_history
+  name: Get an email history
+  description: Get an email history by id
+  params:
+  - name: id
+    type: text
+    description: Email history identifier
+  folder: Fitbit Plus API/email history
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /email_history/{{id}}
+- key: fetch_groups
+  name: List groups
+  description: Get a list of groups matching the specified filters.
+  params:
+  - name: filter_organization
+    type: text
+    description: Organization identifier
+  - name: filter_name
+    type: text
+    optional: true
+    description: Group name
+  folder: Fitbit Plus API/group
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /group
+    query:
+      "filter[name]": "{{filter_name}}"
+      "filter[organization]": "{{filter_organization}}"
+  records: /data
+- key: create_group
+  name: Create a group
+  description: Create a group record.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/group
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group
+    body:
+      data: "{{data}}"
+- key: fetch_group
+  name: Get a group
+  description: Get a group record by id.
+  params:
+  - name: id
+    type: text
+    description: Group identifier
+  folder: Fitbit Plus API/group
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /group/{{id}}
+- key: fetch_health_profiles
+  name: List health profiles
+  description: Get a list of health profiles
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient id to fetch health profile. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: page_limit
+    type: integer
+    optional: true
+    description: Page limit
+  - name: page_cursor
+    type: text
+    optional: true
+    description: Page cursor
+  - name: include
+    type: choice
+    values:
+    - patient
+    - questions
+    optional: true
+    description: List of related resources to include in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fitbit Plus API/health profile
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_profile
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      include: "{{include}}"
+      "page[cursor]": "{{page_cursor}}"
+      "page[limit]": "{{page_limit}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: fetch_health_profile
+  name: Get a health profile
+  description: Get a health profile by id
+  params:
+  - name: id
+    type: text
+    description: Health profile identifier
+  - name: include
+    type: choice
+    values:
+    - patient
+    - questions
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/health profile
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_profile/{{id}}
+    query:
+      include: "{{include}}"
+- key: fetch_health_profile_answers
+  name: List health profile answers
+  description: Get a list of health profile answers
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient id to fetch healt profile answers. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: page_limit
+    type: integer
+    optional: true
+    description: Page limit
+  - name: page_cursor
+    type: text
+    optional: true
+    description: Page cursor
+  - name: include
+    type: choice
+    values:
+    - patient
+    optional: true
+    description: List of related resources to include in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fitbit Plus API/health profile answer
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_profile_answer
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      include: "{{include}}"
+      "page[cursor]": "{{page_cursor}}"
+      "page[limit]": "{{page_limit}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: fetch_health_profile_answer
+  name: Get a health profile answer
+  description: Get a health profile answer by id
+  params:
+  - name: id
+    type: text
+    description: Health profile answer identifier
+  - name: include
+    type: choice
+    values:
+    - patient
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/health profile answer
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_profile_answer/{{id}}
+    query:
+      include: "{{include}}"
+- key: fetch_health_profile_questions
+  name: List health profile questions
+  description: Get a list of health profile questions
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient id to fetch healt profile questions. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[group]`, or `filter[organization]`."
+  - name: include
+    type: choice
+    values:
+    - question_definition
+    - answer
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/health profile question
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_profile_question
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      include: "{{include}}"
+  records: /data
+- key: fetch_health_profile_question
+  name: Get a health profile question
+  description: Get a health profile by id
+  params:
+  - name: id
+    type: text
+    description: Health profile question identifier
+  - name: include
+    type: choice
+    values:
+    - question_definition
+    - answer
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/health profile question
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_profile_question/{{id}}
+    query:
+      include: "{{include}}"
+- key: fetch_health_question_definitions
+  name: List health question definitions
+  description: Get a list of all health question definitions
+  folder: Fitbit Plus API/health question definition
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_question_definition
+  records: /data
+- key: fetch_health_question_definition
+  name: Get a health question definition
+  description: Get a health question definition by id
+  params:
+  - name: id
+    type: text
+    description: Health question definition identifier
+  folder: Fitbit Plus API/health question definition
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /health_question_definition/{{id}}
+- key: create_token
+  name: Create an oauth token
+  description: >-
+    Create an OAuth 2.0 Bearer token. A valid bearer token is required for all
+    other API requests.
+  params:
+  - name: data
+    type: json
+  - name: include
+    type: choice
+    values:
+    - groups
+    - organization
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/oauth
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/token
+    query:
+      include: "{{include}}"
+    body:
+      data: "{{data}}"
+- key: fetch_token_groups
+  name: Get the groups for a token
+  description: Get the list of groups a token can be used to access.
+  params:
+  - name: id
+    type: text
+    description: Token identifier
+  folder: Fitbit Plus API/oauth
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/token/{{id}}/groups
+  records: /data
+- key: fetch_token_organization
+  name: Get the organization for a token
+  description: Get the organization a token can be used to access.
+  params:
+  - name: id
+    type: text
+    description: Token identifier
+  folder: Fitbit Plus API/oauth
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/token/{{id}}/organization
+- key: fetch_organization
+  name: Get an organization
+  description: Get an organization record by id.
+  params:
+  - name: id
+    type: text
+    description: Organization identifier
+  folder: Fitbit Plus API/organization
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /organization/{{id}}
+- key: fetch_patients
+  name: List patients
+  description: Get a list of patients.
+  params:
+  - name: filter_groups
+    type: text
+    optional: true
+    description: >-
+      Comma-separated list of group ids. Note that either `filter[group]` or
+      `filter[organization]` must be specified.
+  - name: filter_organization
+    type: text
+    optional: true
+    description: >-
+      Fitbit Plus organization id. Note that either `filter[group]` or
+      `filter[organization]` must be specified.
+  - name: filter_identifier_system
+    type: text
+    optional: true
+    description: "Identifier system (example: \"MyEHR\") - requires a \"filter[identifier][value]\" parameter"
+  - name: filter_identifier_value
+    type: text
+    optional: true
+    description: "Identifier value (example: \"12345\") - requires a \"filter[identifier][system]\" parameter"
+  - name: filter_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If not specified, return all patients. If set to 'true' return only archived
+      patients, if set to 'false', return only patients who are not archived.
+  - name: filter_created_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for patients created in November 2017 (America/New_York): `filter[created_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: filter_updated_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for patients updated in November 2017 (America/New_York): `filter[updated_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: page_limit
+    type: integer
+    optional: true
+    description: Page limit
+  - name: page_cursor
+    type: text
+    optional: true
+    description: Page cursor
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient
+    query:
+      "filter[archived]": "{{filter_archived}}"
+      "filter[created_at]": "{{filter_created_at}}"
+      "filter[groups]": "{{filter_groups}}"
+      "filter[identifier][system]": "{{filter_identifier_system}}"
+      "filter[identifier][value]": "{{filter_identifier_value}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[updated_at]": "{{filter_updated_at}}"
+      "page[cursor]": "{{page_cursor}}"
+      "page[limit]": "{{page_limit}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_patient
+  name: Create a patient
+  description: Create a patient record.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: meta."
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patient
+    body: "{{body}}"
+- key: upsert_patient
+  name: Upsert patient
+  description: Create a new patient or update an existing patient
+  params:
+  - name: data
+    type: json
+  - name: meta
+    type: json
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /patient
+    body:
+      data: "{{data}}"
+      meta: "{{meta}}"
+- key: fetch_patient
+  name: Get a patient
+  description: Gets a patient record by id.
+  params:
+  - name: id
+    type: text
+    description: Patient identifier
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient/{{id}}
+- key: update_patient
+  name: Update a patient
+  description: Update a patient record.
+  params:
+  - name: id
+    type: text
+    description: Patient identifier
+  - name: data
+    type: json
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /patient/{{id}}
+    body:
+      data: "{{data}}"
+- key: fetch_patient_coaches
+  name: List coaches for a patient
+  description: Get the list of coaches for a patient.
+  params:
+  - name: id
+    type: text
+    description: Patient identifier
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient/{{id}}/coaches
+  records: /data
+- key: fetch_patient_groups
+  name: List groups for a patient
+  description: Get the list of groups for a patient.
+  params:
+  - name: id
+    type: text
+    description: Patient identifier
+  folder: Fitbit Plus API/patient
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient/{{id}}/groups
+  records: /data
+- key: fetch_patient_health_metrics
+  name: List patient health metrics
+  description: Get a list of patient health metrics.
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Filter the patient health metrics for a specified patient. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: page_limit
+    type: integer
+    optional: true
+    description: Page limit
+  - name: page_cursor
+    type: text
+    optional: true
+    description: Page cursor
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fitbit Plus API/metric
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient_health_metric
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      "page[cursor]": "{{page_cursor}}"
+      "page[limit]": "{{page_limit}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_patient_health_metric
+  name: Create patient health metrics
+  description: Create one or more patient health metrics.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: meta."
+  folder: Fitbit Plus API/metric
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patient_health_metric
+    body: "{{body}}"
+- key: fetch_patient_health_metric
+  name: Get a patient health metric
+  description: Get the plan summary for a patient.
+  params:
+  - name: id
+    type: text
+    description: Patient health metric identifier
+  folder: Fitbit Plus API/metric
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient_health_metric/{{id}}
+  records: /data
+- key: fetch_patient_plan_summaries
+  name: List patient plan summaries
+  description: Get a list of patient plan summaries
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient id to fetch plan summary for. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: include
+    type: choice
+    values:
+    - actions
+    - bundles
+    - patient
+    - current_results
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/plan
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient_plan_summary
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      include: "{{include}}"
+  records: /data
+- key: fetch_patient_plan_summary
+  name: Get the plan summary for a patient
+  description: Get the plan summary for a patient.
+  params:
+  - name: id
+    type: text
+    description: Plan summary identifier
+  - name: include
+    type: choice
+    values:
+    - actions
+    - bundles
+    - patient
+    - current_results
+    optional: true
+    description: List of related resources to include in the response
+  folder: Fitbit Plus API/plan
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /patient_plan_summary/{{id}}
+    query:
+      include: "{{include}}"
+- key: update_patient_plan_summary
+  name: Update a plan summary
+  description: Update a plan summary record for a patient.
+  params:
+  - name: id
+    type: text
+    description: Plan summary identifier
+  - name: data
+    type: json
+  folder: Fitbit Plus API/plan
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /patient_plan_summary/{{id}}
+    body:
+      data: "{{data}}"
+- key: fetch_patient_health_results
+  name: List patient health results
+  description: Get a list of patient health results.
+  params:
+  - name: filter_patient
+    type: text
+    description: Filter the patient health results for a specified patient
+  - name: filter_actions
+    type: text
+    optional: true
+    description: A comma-separated list of action identifiers
+  - name: filter_start_at
+    type: text
+    optional: true
+    description: Filter results that occurred after the passed ISO date and time string
+  - name: filter_end_at
+    type: text
+    optional: true
+    description: Filter results that occurred before the passed ISO date and time string
+  - name: filter_threads
+    type: text
+    optional: true
+    description: A comma-separated list of thread identifiers
+  - name: filter_created_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for results created in November 2017 (America/New_York): `filter[created_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: filter_updated_at
+    type: text
+    optional: true
+    description: "The start (inclusive) and end (exclusive) dates are ISO date and time strings separated by `..`. Example for results updated in November 2017 (America/New_York): `filter[updated_at]=2017-11-01T00:00:00-04:00..2017-12-01T00:00:00-05:00`"
+  - name: page_limit
+    type: integer
+    optional: true
+    description: Page limit
+  - name: page_after
+    type: text
+    optional: true
+    description: Page cursor
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fitbit Plus API/result
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /result
+    query:
+      "filter[actions]": "{{filter_actions}}"
+      "filter[created_at]": "{{filter_created_at}}"
+      "filter[end_at]": "{{filter_end_at}}"
+      "filter[patient]": "{{filter_patient}}"
+      "filter[start_at]": "{{filter_start_at}}"
+      "filter[threads]": "{{filter_threads}}"
+      "filter[updated_at]": "{{filter_updated_at}}"
+      "page[after]": "{{page_after}}"
+      "page[limit]": "{{page_limit}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: fetch_patient_health_result
+  name: Get a patient health result
+  description: Get patient health result by id.
+  params:
+  - name: id
+    type: text
+    description: Patient health result identifier
+  folder: Fitbit Plus API/result
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /result/{{id}}
+  records: /data
+- key: fetch_rewards
+  name: List rewards
+  description: Get a list of rewards matching the specified filters.
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient identifier. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_reward_program_activation
+    type: text
+    optional: true
+    description: Reward program activation identifier
+  - name: filter_thread
+    type: text
+    optional: true
+    description: Thread identifier
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  folder: Fitbit Plus API/reward
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+      "filter[reward_program_activation]": "{{filter_reward_program_activation}}"
+      "filter[thread]": "{{filter_thread}}"
+  records: /data
+- key: create_reward
+  name: Create a reward
+  description: Create a reward for a patient.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/reward
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reward
+    body:
+      data: "{{data}}"
+- key: fetch_reward
+  name: Get a reward
+  description: Get a reward record by id.
+  params:
+  - name: id
+    type: text
+    description: Reward identifier
+  folder: Fitbit Plus API/reward
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward/{{id}}
+- key: fetch_reward_earnings
+  name: List reward earnings
+  description: Get a list of reward earnings matching the specified filters.
+  params:
+  - name: filter_groups
+    type: text
+    description: Group identifiers
+  - name: filter_patient
+    type: text
+    description: Patient identifier
+  - name: filter_ready_for_fulfillment
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, only returns those reward earnings for which ready_for_fulfillment is
+      true and fulfilled_at is null. If false, only returns those reward earnings for
+      which ready_for_fulfillment is false and fulfilled_at is null.
+  folder: Fitbit Plus API/reward earning
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_earning
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[patient]": "{{filter_patient}}"
+      "filter[ready_for_fulfillment]": "{{filter_ready_for_fulfillment}}"
+  records: /data
+- key: create_reward_earning
+  name: Create a reward earning
+  description: >-
+    Create a reward earning for a reward. There can only be one earning for a
+    reward. It is possilble to create multiple reward earnings simultaneously by providing
+    and array of reward earnings in the data property.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/reward earning
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reward_earning
+    body:
+      data: "{{data}}"
+- key: fetch_reward_earning
+  name: Get a reward earning
+  description: Get a reward earning record by id.
+  params:
+  - name: id
+    type: text
+    description: Reward earning identifier
+  folder: Fitbit Plus API/reward earning
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_earning/{{id}}
+- key: fetch_reward_earning_fulfillments
+  name: List reward earning fulfillments
+  description: Get a list of reward earning fulfillments matching the specified filters.
+  params:
+  - name: filter_patient
+    type: text
+    description: Patient identifier
+  folder: Fitbit Plus API/reward earning fulfillment
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_earning_fulfillment
+    query:
+      "filter[patient]": "{{filter_patient}}"
+  records: /data
+- key: create_reward_earning_fulfillment
+  name: Create a reward earning fulfillment
+  description: >-
+    Create a reward earning fulfillment for a reward earning. There can only be one
+    fulfillment for each earning.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/reward earning fulfillment
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reward_earning_fulfillment
+    body:
+      data: "{{data}}"
+- key: fetch_reward_earning_fulfillment
+  name: Get a reward earning fulfillment
+  description: Get a reward earning fulfillment record by id.
+  params:
+  - name: id
+    type: text
+    description: Reward earning fulfillment identifier
+  folder: Fitbit Plus API/reward earning fulfillment
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_earning_fulfillment/{{id}}
+- key: fetch_reward_programs
+  name: List reward programs
+  description: Get a list of reward programs matching the specified filters.
+  params:
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group identifiers. Note that one of the following filters must be specified: `filter[groups]`, `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[groups]`, `filter[organization]`."
+  folder: Fitbit Plus API/reward program
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_program
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+  records: /data
+- key: create_reward_program
+  name: Create a reward program
+  description: Create a reward program for a group.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/reward program
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reward_program
+    body:
+      data: "{{data}}"
+- key: fetch_reward_program
+  name: Get a reward program
+  description: Get a reward program record by id.
+  params:
+  - name: id
+    type: text
+    description: Reward program identifier
+  folder: Fitbit Plus API/reward program
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_program/{{id}}
+- key: fetch_reward_program_group
+  name: Get group for a reward program
+  description: Get the group related to a reward program.
+  params:
+  - name: id
+    type: text
+    description: Reward program identifier
+  folder: Fitbit Plus API/reward program
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_program/{{id}}/group
+  records: /data
+- key: fetch_reward_program_activations
+  name: List reward program activations
+  description: Get a list of reward program activations matching the specified filters.
+  params:
+  - name: filter_patient
+    type: text
+    optional: true
+    description: "Patient identifier. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_groups
+    type: text
+    optional: true
+    description: "Comma-separated list of group ids. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  - name: filter_organization
+    type: text
+    optional: true
+    description: "Fitbit Plus organization id. Note that one of the following filters must be specified: `filter[patient]`, `filter[groups]`, `filter[organization]`."
+  folder: Fitbit Plus API/reward program activation
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_program_activation
+    query:
+      "filter[groups]": "{{filter_groups}}"
+      "filter[organization]": "{{filter_organization}}"
+      "filter[patient]": "{{filter_patient}}"
+  records: /data
+- key: create_reward_program_activation
+  name: Create a reward program activation
+  description: >-
+    Create a reward program activation for a patient. There can only be one
+    activation for a patient for a given reward program.
+  params:
+  - name: data
+    type: json
+  folder: Fitbit Plus API/reward program activation
+  connector: twinehealth_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reward_program_activation
+    body:
+      data: "{{data}}"
+- key: fetch_reward_program_activation
+  name: Get a reward program activation
+  description: Get a reward program activationrecord by id.
+  params:
+  - name: id
+    type: text
+    description: Reward program activation identifier
+  folder: Fitbit Plus API/reward program activation
+  connector: twinehealth_com
+  kind: http
+  request:
+    method: get
+    path: /reward_program_activation/{{id}}

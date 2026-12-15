@@ -1,0 +1,73 @@
+key: bigdatacloud_net
+name: bigdatacloud.net
+version: "0.1.0"
+connectors:
+- name: bigdatacloud_net
+  kind: rest
+  host: api.bigdatacloud.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: ip_geolocation_with_confidence_area_and_hazard_report_api
+  name: IP Geolocation with Confidence Area and Hazard Report API
+  description: >-
+    This API returns additional security hazard report in addition to confidence
+    area and locality information.
+  params:
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      IPv4 IP address in a string or numeric format. If omitted, the caller’s IP
+      address is assumed
+  - name: locality_language
+    type: text
+    optional: true
+    description: "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. Please note: 147 common world languages are supported, full list here, but not all languages are available for every location. If requested language is not available for a requested location i…"
+  - name: key
+    type: text
+    optional: true
+    description: Your API key
+  folder: IP Geolocation API
+  connector: bigdatacloud_net
+  kind: http
+  request:
+    method: get
+    path: /data/ip-geolocation-full
+    query:
+      ip: "{{ip}}"
+      key: "{{key}}"
+      localityLanguage: "{{locality_language}}"
+- key: ip_geolocation_with_confidence_area_api
+  name: IP Geolocation with Confidence Area API
+  description: >-
+    Returns list of geocoordinates which represents estimated geolocation
+    confidence area.
+  params:
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      IPv4 IP address in a string or numeric format. If omitted, the caller’s IP
+      address is assumed
+  - name: locality_language
+    type: text
+    optional: true
+    description: "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. Please note: 147 common world languages are supported, full list here, but not all languages are available for every location. If requested language is not available for a requested location i…"
+  - name: key
+    type: text
+    optional: true
+    description: Your API key
+  folder: IP Geolocation API
+  connector: bigdatacloud_net
+  kind: http
+  request:
+    method: get
+    path: /data/ip-geolocation-with-confidence
+    query:
+      ip: "{{ip}}"
+      key: "{{key}}"
+      localityLanguage: "{{locality_language}}"

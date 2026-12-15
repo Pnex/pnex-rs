@@ -1,0 +1,410 @@
+key: amazonaws_com_elastictranscoder
+name: amazonaws.com:elastictranscoder
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_elastictranscoder
+  kind: rest
+  host: elastictranscoder.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_job
+  name: CreateJob
+  description: >-
+    <p>When you create a job, Elastic Transcoder returns JSON data that includes
+    the values that you specified plus information about the job that is created.</p>
+    <p>If you have specified more than one output for your jobs (for example, one
+    output for the Kindle Fire and another output for the Apple iPhone 4s), you currently
+    must use the Elastic Transcoder API to list the jobs (as opposed to the AWS
+    Console).</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PipelineId. Optional: Input, Inputs, Output, OutputKeyPrefix, Outputs, Playlists, UserMetadata."
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2012-09-25/jobs
+    body: "{{body}}"
+- key: read_job
+  name: ReadJob
+  description: The ReadJob operation returns detailed information about a job.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the job for which you want to get detailed information.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/jobs/{{id}}
+- key: cancel_job
+  name: CancelJob
+  description: >-
+    <p>The CancelJob operation cancels an unfinished job.</p> <note> <p>You can
+    only cancel a job that has a status of <code>Submitted</code>. To prevent a pipeline
+    from starting to process a job while you're getting the job identifier, use
+    <a>UpdatePipelineStatus</a> to temporarily pause the pipeline.</p> </note>
+  params:
+  - name: id
+    type: text
+    description: >-
+      <p>The identifier of the job that you want to cancel.</p> <p>To get a list of
+      the jobs (including their <code>jobId</code>) that have a status of
+      <code>Submitted</code>, use the <a>ListJobsByStatus</a> API action.</p>
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2012-09-25/jobs/{{id}}
+- key: list_jobs_by_pipeline
+  name: ListJobsByPipeline
+  description: >-
+    <p>The ListJobsByPipeline operation gets a list of the jobs currently in a
+    pipeline.</p> <p>Elastic Transcoder returns all of the jobs currently in the
+    specified pipeline. The response body contains one element for each job that satisfies
+    the search criteria.</p>
+  params:
+  - name: pipeline_id
+    type: text
+    description: The ID of the pipeline for which you want to get job information.
+  - name: ascending
+    type: text
+    optional: true
+    description: >-
+      To list jobs in chronological order by the date and time that they were
+      submitted, enter <code>true</code>. To list jobs in reverse chronological order, enter
+      <code>false</code>.
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      When Elastic Transcoder returns more than one page of results, use
+      <code>pageToken</code> in subsequent <code>GET</code> requests to get each successive page of
+      results.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/jobsByPipeline/{{pipeline_id}}
+    query:
+      Ascending: "{{ascending}}"
+      PageToken: "{{page_token}}"
+- key: list_jobs_by_status
+  name: ListJobsByStatus
+  description: >-
+    The ListJobsByStatus operation gets a list of jobs that have a specified
+    status. The response body contains one element for each job that satisfies the search
+    criteria.
+  params:
+  - name: status
+    type: text
+    description: "To get information about all of the jobs associated with the current AWS account that have a given status, specify the following status: <code>Submitted</code>, <code>Progressing</code>, <code>Complete</code>, <code>Canceled</code>, or <code>Error</code>."
+  - name: ascending
+    type: text
+    optional: true
+    description: >-
+      To list jobs in chronological order by the date and time that they were
+      submitted, enter <code>true</code>. To list jobs in reverse chronological order, enter
+      <code>false</code>.
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      When Elastic Transcoder returns more than one page of results, use
+      <code>pageToken</code> in subsequent <code>GET</code> requests to get each successive page of
+      results.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/jobsByStatus/{{status}}
+    query:
+      Ascending: "{{ascending}}"
+      PageToken: "{{page_token}}"
+- key: list_pipelines
+  name: ListPipelines
+  description: >-
+    The ListPipelines operation gets a list of the pipelines associated with the
+    current AWS account.
+  params:
+  - name: ascending
+    type: text
+    optional: true
+    description: >-
+      To list pipelines in chronological order by the date and time that they were
+      created, enter <code>true</code>. To list pipelines in reverse chronological order,
+      enter <code>false</code>.
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      When Elastic Transcoder returns more than one page of results, use
+      <code>pageToken</code> in subsequent <code>GET</code> requests to get each successive page of
+      results.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/pipelines
+    query:
+      Ascending: "{{ascending}}"
+      PageToken: "{{page_token}}"
+- key: create_pipeline
+  name: CreatePipeline
+  description: The CreatePipeline operation creates a pipeline with settings that you specify.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InputBucket, Name, Role. Optional: AwsKmsKeyArn, ContentConfig, Notifications, OutputBucket, ThumbnailConfig."
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2012-09-25/pipelines
+    body: "{{body}}"
+- key: read_pipeline
+  name: ReadPipeline
+  description: The ReadPipeline operation gets detailed information about a pipeline.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the pipeline to read.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/pipelines/{{id}}
+- key: update_pipeline
+  name: UpdatePipeline
+  description: >-
+    <p> Use the <code>UpdatePipeline</code> operation to update settings for a
+    pipeline.</p> <important> <p>When you change pipeline settings, your changes take
+    effect immediately. Jobs that you have already submitted and that Elastic Transcoder
+    has not started to process are affected in addition to jobs that you submit
+    after you change settings. </p> </important>
+  params:
+  - name: id
+    type: text
+    description: The ID of the pipeline that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AwsKmsKeyArn, ContentConfig, InputBucket, Name, Notifications, Role, ThumbnailConfig."
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2012-09-25/pipelines/{{id}}
+    body: "{{body}}"
+- key: delete_pipeline
+  name: DeletePipeline
+  description: >-
+    <p>The DeletePipeline operation removes a pipeline.</p> <p> You can only delete
+    a pipeline that has never been used or that is not currently in use (doesn't
+    contain any active jobs). If the pipeline is currently in use,
+    <code>DeletePipeline</code> returns an error. </p>
+  params:
+  - name: id
+    type: text
+    description: The identifier of the pipeline that you want to delete.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2012-09-25/pipelines/{{id}}
+- key: update_pipeline_notifications
+  name: UpdatePipelineNotifications
+  description: >-
+    <p>With the UpdatePipelineNotifications operation, you can update Amazon Simple
+    Notification Service (Amazon SNS) notifications for a pipeline.</p> <p>When you
+    update notifications for a pipeline, Elastic Transcoder returns the values that
+    you specified in the request.</p>
+  params:
+  - name: id
+    type: text
+    description: >-
+      The identifier of the pipeline for which you want to change notification
+      settings.
+  - name: notifications
+    type: json
+    description: >-
+      <p>The Amazon Simple Notification Service (Amazon SNS) topic or topics to
+      notify in order to report job status.</p> <important> <p>To receive notifications, you
+      must also subscribe to the new topic in the Amazon SNS console.</p> </important>
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2012-09-25/pipelines/{{id}}/notifications
+    body:
+      Notifications: "{{notifications}}"
+- key: update_pipeline_status
+  name: UpdatePipelineStatus
+  description: >-
+    <p>The UpdatePipelineStatus operation pauses or reactivates a pipeline, so that
+    the pipeline stops or restarts the processing of jobs.</p> <p>Changing the
+    pipeline status is useful if you want to cancel one or more jobs. You can't cancel
+    jobs after Elastic Transcoder has started processing them; if you pause the pipeline
+    to which you submitted the jobs, you have more time to get the job IDs for the
+    jobs that you want to cancel, and to send a <a>CancelJob</a> request. </p>
+  params:
+  - name: id
+    type: text
+    description: The identifier of the pipeline to update.
+  - name: status
+    type: text
+    description: "<p>The desired status of the pipeline:</p> <ul> <li> <p> <code>Active</code>: The pipeline is processing jobs.</p> </li> <li> <p> <code>Paused</code>: The pipeline is not currently processing jobs.</p> </li> </ul>"
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2012-09-25/pipelines/{{id}}/status
+    body:
+      Status: "{{status}}"
+- key: list_presets
+  name: ListPresets
+  description: >-
+    The ListPresets operation gets a list of the default presets included with
+    Elastic Transcoder and the presets that you've added in an AWS region.
+  params:
+  - name: ascending
+    type: text
+    optional: true
+    description: >-
+      To list presets in chronological order by the date and time that they were
+      created, enter <code>true</code>. To list presets in reverse chronological order,
+      enter <code>false</code>.
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      When Elastic Transcoder returns more than one page of results, use
+      <code>pageToken</code> in subsequent <code>GET</code> requests to get each successive page of
+      results.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/presets
+    query:
+      Ascending: "{{ascending}}"
+      PageToken: "{{page_token}}"
+- key: create_preset
+  name: CreatePreset
+  description: >-
+    <p>The CreatePreset operation creates a preset with settings that you
+    specify.</p> <important> <p>Elastic Transcoder checks the CreatePreset settings to ensure
+    that they meet Elastic Transcoder requirements and to determine whether they
+    comply with H.264 standards. If your settings are not valid for Elastic Transcoder,
+    Elastic Transcoder returns an HTTP 400 response (<code>ValidationException</code>)
+    and does not create the preset. If the settings are valid for Elastic Transcoder
+    but aren't str…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Container, Name. Optional: Audio, Description, Thumbnails, Video."
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2012-09-25/presets
+    body: "{{body}}"
+- key: read_preset
+  name: ReadPreset
+  description: The ReadPreset operation gets detailed information about a preset.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the preset for which you want to get detailed information.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  request:
+    method: get
+    path: /2012-09-25/presets/{{id}}
+- key: delete_preset
+  name: DeletePreset
+  description: >-
+    <p>The DeletePreset operation removes a preset that you've added in an AWS
+    region.</p> <note> <p>You can't delete the default presets that are included with
+    Elastic Transcoder.</p> </note>
+  params:
+  - name: id
+    type: text
+    description: The identifier of the preset for which you want to get detailed information.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2012-09-25/presets/{{id}}
+- key: test_role
+  name: TestRole
+  description: >-
+    <p>The TestRole operation tests the IAM role used to create the pipeline.</p>
+    <p>The <code>TestRole</code> action lets you determine whether the IAM role you
+    are using has sufficient permissions to let Elastic Transcoder perform tasks
+    associated with the transcoding process. The action attempts to assume the specified
+    IAM role, checks read access to the input and output buckets, and tries to send a
+    test notification to Amazon SNS topics that you specify.</p>
+  params:
+  - name: input_bucket
+    type: text
+    description: >-
+      The Amazon S3 bucket that contains media files to be transcoded. The action
+      attempts to read from this bucket.
+  - name: output_bucket
+    type: text
+    description: >-
+      The Amazon S3 bucket that Elastic Transcoder writes transcoded media files to.
+      The action attempts to read from this bucket.
+  - name: role
+    type: text
+    description: >-
+      The IAM Amazon Resource Name (ARN) for the role that you want Elastic
+      Transcoder to test.
+  - name: topics
+    type: json
+    description: >-
+      The ARNs of one or more Amazon Simple Notification Service (Amazon SNS) topics
+      that you want the action to send a test notification to.
+  folder: Amazon Elastic Transcoder
+  connector: amazonaws_com_elastictranscoder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2012-09-25/roleTests
+    body:
+      InputBucket: "{{input_bucket}}"
+      OutputBucket: "{{output_bucket}}"
+      Role: "{{role}}"
+      Topics: "{{topics}}"

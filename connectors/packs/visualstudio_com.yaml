@@ -1,0 +1,2729 @@
+key: visualstudio_com
+name: visualstudio.com
+version: "0.1.0"
+connectors:
+- name: visualstudio_com
+  kind: rest
+  host: online.visualstudio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: post_api_v1_agent_telemetry
+  name: post_api_v1_agent_telemetry
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: VSOnline/AgentTelemetry
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/AgentTelemetry
+    body: "{{body}}"
+- key: post_api_v1_agent_telemetry_standalone
+  name: post_api_v1_agent_telemetry_standalone
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: VSOnline/AgentTelemetry
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/AgentTelemetry/standalone
+    body: "{{body}}"
+- key: get_api_v1_agents_family
+  name: get_api_v1_agents_family
+  params:
+  - name: family
+    type: text
+  folder: VSOnline/Agents
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Agents/{{family}}
+- key: get_api_v1_environments
+  name: get_api_v1_environments
+  params:
+  - name: name
+    type: text
+    optional: true
+  - name: plan_id
+    type: text
+    optional: true
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Environments
+    query:
+      deleted: "{{deleted}}"
+      name: "{{name}}"
+      planId: "{{plan_id}}"
+- key: post_api_v1_environments
+  name: post_api_v1_environments
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: friendlyName, type. Optional: analyticsTrackingId, autoShutdownDelayMinutes, billableOwner, connection, containerImage, createAsPrebuild, devContainerJson, devContainerPath, experimentalFeatures, features, gitHubApiUrl, gitHubAppUrl, gitHubPfsAuthEndpoint, githubEnvironmentEndpoint, hasDevcontainerJson, identity, label, location, netmonCorrelationData, personalization, planId, platform, runtimeConstraints, secrets, seed, skuName, testAccount, userTier, workingDirectory."
+  - name: access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments
+    query:
+      access: "{{access}}"
+    body: "{{body}}"
+- key: get_environment_route
+  name: GetEnvironmentRoute
+  params:
+  - name: environment_id
+    type: uuid
+  - name: connect
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: pf_connect
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Environments/{{environment_id}}
+    query:
+      connect: "{{connect}}"
+      deleted: "{{deleted}}"
+      pfConnect: "{{pf_connect}}"
+- key: patch_api_v1_environments_environment_id
+  name: patch_api_v1_environments_environment_id
+  params:
+  - name: environment_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoShutdownDelayMinutes, failoverDetails, friendlyName, planAccessToken, planId, skuName."
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/Environments/{{environment_id}}
+    body: "{{body}}"
+- key: delete_api_v1_environments_environment_id
+  name: delete_api_v1_environments_environment_id
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/Environments/{{environment_id}}
+- key: update_environment_route
+  name: UpdateEnvironmentRoute
+  params:
+  - name: environment_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: type. Optional: payload."
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments/{{environment_id}}/_callback
+    body: "{{body}}"
+- key: get_api_v1_environments_environment_id_archive
+  name: get_api_v1_environments_environment_id_archive
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Environments/{{environment_id}}/archive
+- key: post_api_v1_environments_environment_id_archive
+  name: post_api_v1_environments_environment_id_archive
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments/{{environment_id}}/archive
+- key: post_api_v1_environments_environment_id_export
+  name: post_api_v1_environments_environment_id_export
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments/{{environment_id}}/export
+- key: patch_api_v1_environments_environment_id_folder
+  name: patch_api_v1_environments_environment_id_folder
+  params:
+  - name: environment_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: recentFolderPaths."
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/Environments/{{environment_id}}/folder
+    body: "{{body}}"
+- key: get_api_v1_environments_environment_id_heartbeattoken
+  name: get_api_v1_environments_environment_id_heartbeattoken
+  params:
+  - name: environment_id
+    type: text
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Environments/{{environment_id}}/heartbeattoken
+- key: post_api_v1_environments_environment_id_notify
+  name: post_api_v1_environments_environment_id_notify
+  params:
+  - name: environment_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: details, displayMode, message, modal."
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments/{{environment_id}}/notify
+    body: "{{body}}"
+- key: put_api_v1_environments_environment_id_ports_port
+  name: put_api_v1_environments_environment_id_ports_port
+  params:
+  - name: environment_id
+    type: text
+  - name: port
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: privacy, tunnelType."
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/Environments/{{environment_id}}/ports/{{port}}
+    body: "{{body}}"
+- key: delete_api_v1_environments_environment_id_ports_port
+  name: delete_api_v1_environments_environment_id_ports_port
+  params:
+  - name: environment_id
+    type: text
+  - name: port
+    type: integer
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/Environments/{{environment_id}}/ports/{{port}}
+- key: patch_api_v1_environments_environment_id_restore
+  name: patch_api_v1_environments_environment_id_restore
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/Environments/{{environment_id}}/restore
+- key: put_api_v1_environments_environment_id_secrets
+  name: put_api_v1_environments_environment_id_secrets
+  params:
+  - name: environment_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: secrets."
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/Environments/{{environment_id}}/secrets
+    body: "{{body}}"
+- key: post_api_v1_environments_environment_id_shutdown
+  name: post_api_v1_environments_environment_id_shutdown
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments/{{environment_id}}/shutdown
+- key: post_api_v1_environments_environment_id_start
+  name: post_api_v1_environments_environment_id_start
+  params:
+  - name: environment_id
+    type: uuid
+  - name: access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Environments/{{environment_id}}/start
+    query:
+      access: "{{access}}"
+- key: get_api_v1_environments_environment_id_state
+  name: get_api_v1_environments_environment_id_state
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Environments/{{environment_id}}/state
+- key: get_api_v1_environments_environment_id_updates
+  name: get_api_v1_environments_environment_id_updates
+  params:
+  - name: environment_id
+    type: text
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Environments/{{environment_id}}/updates
+- key: post_api_v1_geneva_actions_billing_resend
+  name: post_api_v1_geneva_actions_billing_resend
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: endTime, startTime."
+  folder: VSOnline/Billing
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Billing/resend
+    body: "{{body}}"
+- key: get_api_v1_geneva_actions_billing_environment_id
+  name: get_api_v1_geneva_actions_billing_environment_id
+  params:
+  - name: environment_id
+    type: uuid
+  - name: start_time
+    type: text
+    optional: true
+  - name: end_time
+    type: text
+    optional: true
+  folder: VSOnline/Billing
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/GenevaActions/Billing/{{environment_id}}
+    query:
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: get_api_v1_geneva_actions_billing_environment_id_state_changes
+  name: get_api_v1_geneva_actions_billing_environment_id_state_changes
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Billing
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/GenevaActions/Billing/{{environment_id}}/state-changes
+- key: post_api_v1_geneva_actions_billing_environment_id_state_changes
+  name: post_api_v1_geneva_actions_billing_environment_id_state_changes
+  params:
+  - name: environment_id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: newValue, oldValue, time."
+  folder: VSOnline/Billing
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Billing/{{environment_id}}/state-changes
+    body: "{{body}}"
+- key: post_api_v1_geneva_actions_configuration_target
+  name: post_api_v1_geneva_actions_configuration_target
+  params:
+  - name: target
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, key, value."
+  folder: VSOnline/Configuration
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Configuration/{{target}}
+    body: "{{body}}"
+- key: get_api_v1_geneva_actions_configuration_target_key
+  name: get_api_v1_geneva_actions_configuration_target_key
+  params:
+  - name: target
+    type: text
+  - name: key
+    type: text
+  folder: VSOnline/Configuration
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/GenevaActions/Configuration/{{target}}/{{key}}
+- key: delete_api_v1_geneva_actions_configuration_target_key
+  name: delete_api_v1_geneva_actions_configuration_target_key
+  params:
+  - name: target
+    type: text
+  - name: key
+    type: text
+  folder: VSOnline/Configuration
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/GenevaActions/Configuration/{{target}}/{{key}}
+- key: get_api_v1_geneva_actions_environments_environment_id
+  name: get_api_v1_geneva_actions_environments_environment_id
+  params:
+  - name: environment_id
+    type: text
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/GenevaActions/Environments/{{environment_id}}
+- key: delete_api_v1_geneva_actions_environments_environment_id
+  name: delete_api_v1_geneva_actions_environments_environment_id
+  params:
+  - name: environment_id
+    type: uuid
+  - name: deletion_type
+    type: text
+    optional: true
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/GenevaActions/Environments/{{environment_id}}
+    query:
+      deletionType: "{{deletion_type}}"
+- key: put_api_v1_geneva_actions_environments_environment_id_archive
+  name: put_api_v1_geneva_actions_environments_environment_id_archive
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/GenevaActions/Environments/{{environment_id}}/archive
+- key: get_api_v1_geneva_actions_environments_environment_id_archived_s
+  name: get_api_v1_geneva_actions_environments_environment_id_archived_s
+  params:
+  - name: environment_id
+    type: text
+  - name: target_blob
+    type: text
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v1/GenevaActions/Environments/{{environment_id}}/archived_storage_sas/{{target_blob}}
+- key: put_api_v1_geneva_actions_environments_environment_id_shutdown
+  name: put_api_v1_geneva_actions_environments_environment_id_shutdown
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/GenevaActions/Environments/{{environment_id}}/shutdown
+- key: post_api_v1_geneva_actions_environments_environment_id_upload_ru
+  name: post_api_v1_geneva_actions_environments_environment_id_upload_ru
+  params:
+  - name: environment_id
+    type: text
+  folder: VSOnline/Environments
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Environments/{{environment_id}}/upload/running/vm/logs
+- key: post_api_v1_geneva_actions_pools_change_resource_deletion_settin
+  name: post_api_v1_geneva_actions_pools_change_resource_deletion_settin
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, enabled, poolCode, poolType, region."
+  folder: VSOnline/Pools
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Pools/change-resource-deletion-setting
+    body: "{{body}}"
+- key: post_api_v1_geneva_actions_pools_pool_code_rotate_pool
+  name: post_api_v1_geneva_actions_pools_pool_code_rotate_pool
+  params:
+  - name: pool_code
+    type: text
+  folder: VSOnline/Pools
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Pools/{{pool_code}}/rotate-pool
+- key: post_api_v1_geneva_actions_pools_target
+  name: post_api_v1_geneva_actions_pools_target
+  params:
+  - name: target
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, maxTargetCount, minTargetCount, poolCode, poolType, region, targetCount."
+  folder: VSOnline/Pools
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Pools/{{target}}
+    body: "{{body}}"
+- key: post_api_v1_geneva_actions_prebuilds_pools_createorupdatesetting
+  name: post_api_v1_geneva_actions_prebuilds_pools_createorupdatesetting
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: branchName, devContainerPath, pools, repoId, storageType."
+  folder: VSOnline/Prebuilds
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Prebuilds/pools/createorupdatesettings
+    body: "{{body}}"
+- key: post_api_v1_geneva_actions_prebuilds_pools_delete
+  name: post_api_v1_geneva_actions_prebuilds_pools_delete
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: branchName, devContainerPath, pools, repoId, storageType."
+  folder: VSOnline/Prebuilds
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Prebuilds/pools/delete
+    body: "{{body}}"
+- key: post_api_v1_geneva_actions_privacy_refresh_profile_telemetry_pro
+  name: post_api_v1_geneva_actions_privacy_refresh_profile_telemetry_pro
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: partner, tenantId, userIds."
+  folder: VSOnline/Privacy
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Privacy/refresh-profile-telemetry-properties
+    body: "{{body}}"
+- key: post_api_v1_geneva_actions_resources_resource_id_under_investiga
+  name: post_api_v1_geneva_actions_resources_resource_id_under_investiga
+  params:
+  - name: resource_id
+    type: text
+  folder: VSOnline/Resources
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/Resources/{{resource_id}}/under-investigation
+- key: post_api_v1_geneva_actions_vnet_pool_definitions
+  name: post_api_v1_geneva_actions_vnet_pool_definitions
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: dimensions, isEnabled, location, subtype, targetCount, type. Optional: logicalSkus."
+  folder: VSOnline/VnetPoolDefinitions
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/GenevaActions/VnetPoolDefinitions
+    body: "{{body}}"
+- key: delete_api_v1_geneva_actions_vnet_pool_definitions
+  name: delete_api_v1_geneva_actions_vnet_pool_definitions
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: dimensions, isEnabled, location, subtype, targetCount, type. Optional: logicalSkus."
+  folder: VSOnline/VnetPoolDefinitions
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/GenevaActions/VnetPoolDefinitions
+    body: "{{body}}"
+- key: post_api_v1_heart_beat
+  name: post_api_v1_heart_beat
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentVersion, collectedDataList, environmentId, resourceId, timeStamp."
+  folder: VSOnline/HeartBeat
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/HeartBeat
+    body: "{{body}}"
+- key: get_api_v1_locations
+  name: get_api_v1_locations
+  folder: VSOnline/Locations
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Locations
+  records: /available
+- key: get_api_v1_locations_location
+  name: get_api_v1_locations_location
+  params:
+  - name: location
+    type: text
+  - name: plan_id
+    type: text
+    optional: true
+  folder: VSOnline/Locations
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Locations/{{location}}
+    query:
+      planId: "{{plan_id}}"
+- key: post_api_v1_prebuilds_pools_pool_id_instances
+  name: post_api_v1_prebuilds_pools_pool_id_instances
+  params:
+  - name: pool_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environmentOptions, secrets."
+  folder: VSOnline/Prebuilds
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Prebuilds/pools/{{pool_id}}/instances
+    body: "{{body}}"
+- key: put_api_v1_prebuilds_pools_pool_id_instances
+  name: put_api_v1_prebuilds_pools_pool_id_instances
+  params:
+  - name: pool_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environmentOptions, secrets."
+  folder: VSOnline/Prebuilds
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/Prebuilds/pools/{{pool_id}}/instances
+    body: "{{body}}"
+- key: get_template_info_route
+  name: GetTemplateInfoRoute
+  params:
+  - name: environment_id
+    type: uuid
+  folder: VSOnline/Prebuilds
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Prebuilds/template/{{environment_id}}
+- key: get_prebuild_readiness_route
+  name: GetPrebuildReadinessRoute
+  params:
+  - name: repo_id
+    type: text
+  - name: branch_name
+    type: text
+  - name: prebuild_hash
+    type: text
+  - name: location
+    type: text
+  - name: storage_type
+    type: choice
+    values:
+    - 0 (V1)
+    - 1 (V2)
+    optional: true
+  folder: VSOnline/Prebuilds
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v1/Prebuilds/templates/repo/{{repo_id}}/branch/{{branch_name}}/hash/{{prebuild_hash}}/location/{{location}}/skus
+    query:
+      storageType: "{{storage_type}}"
+- key: get_api_v1_sas
+  name: get_api_v1_sas
+  folder: VSOnline/Sas
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Sas
+- key: get_api_v1_secrets
+  name: get_api_v1_secrets
+  params:
+  - name: plan_id
+    type: text
+    optional: true
+  folder: VSOnline/Secrets
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Secrets
+    query:
+      planId: "{{plan_id}}"
+- key: post_api_v1_secrets
+  name: post_api_v1_secrets
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters, notes, scope, secretName, type, value."
+  - name: plan_id
+    type: text
+    optional: true
+  folder: VSOnline/Secrets
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Secrets
+    query:
+      planId: "{{plan_id}}"
+    body: "{{body}}"
+- key: put_api_v1_secrets_secret_id
+  name: put_api_v1_secrets_secret_id
+  params:
+  - name: secret_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters, notes, scope, secretName, value."
+  - name: plan_id
+    type: text
+    optional: true
+  folder: VSOnline/Secrets
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/Secrets/{{secret_id}}
+    query:
+      planId: "{{plan_id}}"
+    body: "{{body}}"
+- key: delete_api_v1_secrets_secret_id
+  name: delete_api_v1_secrets_secret_id
+  params:
+  - name: secret_id
+    type: uuid
+  - name: plan_id
+    type: text
+    optional: true
+  - name: scope
+    type: choice
+    values:
+    - 1 (Plan)
+    - 2 (User)
+    optional: true
+  folder: VSOnline/Secrets
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/Secrets/{{secret_id}}
+    query:
+      planId: "{{plan_id}}"
+      scope: "{{scope}}"
+- key: get_api_v1_tenant_tenant_id
+  name: get_api_v1_tenant_tenant_id
+  params:
+  - name: tenant_id
+    type: uuid
+  folder: VSOnline/Tenant
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Tenant/{{tenant_id}}
+- key: put_api_v1_tenant_tenant_id
+  name: put_api_v1_tenant_tenant_id
+  params:
+  - name: tenant_id
+    type: uuid
+  folder: VSOnline/Tenant
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/Tenant/{{tenant_id}}
+- key: delete_api_v1_tenant_tenant_id
+  name: delete_api_v1_tenant_tenant_id
+  params:
+  - name: tenant_id
+    type: uuid
+  folder: VSOnline/Tenant
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/Tenant/{{tenant_id}}
+- key: post_api_v1_tokens_plans_plan_name_delete_all_codespaces
+  name: post_api_v1_tokens_plans_plan_name_delete_all_codespaces
+  params:
+  - name: plan_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Tokens/plans/{{plan_name}}/deleteAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_plans_plan_name_read_all_codespaces
+  name: post_api_v1_tokens_plans_plan_name_read_all_codespaces
+  params:
+  - name: plan_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Tokens/plans/{{plan_name}}/readAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_plans_plan_name_write_codespaces
+  name: post_api_v1_tokens_plans_plan_name_write_codespaces
+  params:
+  - name: plan_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Tokens/plans/{{plan_name}}/writeCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_plans_plan_name_write_delegates
+  name: post_api_v1_tokens_plans_plan_name_write_delegates
+  params:
+  - name: plan_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environmentIds, expiration, identity, portNumbers, scope."
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/Tokens/plans/{{plan_name}}/writeDelegates
+    body: "{{body}}"
+- key: put_api_v1_tokens_subscriptions_subscription_id_resource_groups_
+  name: put_api_v1_tokens_subscriptions_subscription_id_resource_groups_
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}
+    body: "{{body}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_groups
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_groups
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/deleteAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_2
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_2
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/deleteAllEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_3
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_3
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/readAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_4
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_4
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/readAllEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_5
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_5
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/writeCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_6
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_6
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environmentIds, expiration, identity, portNumbers, scope."
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/writeDelegates
+    body: "{{body}}"
+- key: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_7
+  name: post_api_v1_tokens_subscriptions_subscription_id_resource_grou_7
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: provider_namespace
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Tokens
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/Tokens/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/{{provider_namespace}}/plans/{{resource_name}}/writeEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: get_api_v1_tunnel_environment_id_port_info
+  name: get_api_v1_tunnel_environment_id_port_info
+  params:
+  - name: environment_id
+    type: uuid
+  - name: port_number
+    type: integer
+    optional: true
+  folder: VSOnline/Tunnel
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Tunnel/{{environment_id}}/portInfo
+    query:
+      portNumber: "{{port_number}}"
+- key: post_api_v1_user_subscriptions
+  name: post_api_v1_user_subscriptions
+  params:
+  - name: email
+    type: text
+    optional: true
+  folder: VSOnline/UserSubscriptions
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/UserSubscriptions
+    query:
+      email: "{{email}}"
+- key: delete_api_v1_user_subscriptions
+  name: delete_api_v1_user_subscriptions
+  params:
+  - name: email
+    type: text
+    optional: true
+  folder: VSOnline/UserSubscriptions
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/UserSubscriptions
+    query:
+      email: "{{email}}"
+- key: get_api_v1_pools_default
+  name: get_api_v1_pools_default
+  params:
+  - name: sku_name
+    type: text
+    optional: true
+  folder: VSOnline/Pools
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/pools/default
+    query:
+      skuName: "{{sku_name}}"
+- key: put_api_v1_subscriptions_subscription_id_providers_git_hub_netwo
+  name: put_api_v1_subscriptions_subscription_id_providers_git_hub_netwo
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_type
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, registrationDate, state."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/providers/GitHub.Network/{{resource_type}}/SubscriptionLifeCycleNotification
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_providers_git_hub_netw
+  name: post_api_v1_subscriptions_subscription_id_providers_git_hub_netw
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_type
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/providers/GitHub.Network/{{resource_type}}/resourceReadBegin
+    body: "{{body}}"
+- key: put_api_v1_subscriptions_subscription_id_providers_microsoft_cod
+  name: put_api_v1_subscriptions_subscription_id_providers_microsoft_cod
+  params:
+  - name: subscription_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, registrationDate, state."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/providers/Microsoft.Codespaces/plans/SubscriptionLifeCycleNotification
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_providers_microsoft_co
+  name: post_api_v1_subscriptions_subscription_id_providers_microsoft_co
+  params:
+  - name: subscription_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/providers/Microsoft.Codespaces/plans/resourceReadBegin
+    body: "{{body}}"
+- key: put_api_v1_subscriptions_subscription_id_providers_microsoft_vso
+  name: put_api_v1_subscriptions_subscription_id_providers_microsoft_vso
+  params:
+  - name: subscription_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, registrationDate, state."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/providers/Microsoft.VSOnline/plans/SubscriptionLifeCycleNotification
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_providers_microsoft_vs
+  name: post_api_v1_subscriptions_subscription_id_providers_microsoft_vs
+  params:
+  - name: subscription_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/providers/Microsoft.VSOnline/plans/resourceReadBegin
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_resour
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_resour
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/resourceReadBegin
+    body: "{{body}}"
+- key: put_api_v1_subscriptions_subscription_id_resource_groups_resourc
+  name: put_api_v1_subscriptions_subscription_id_resource_groups_resourc
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}
+    body: "{{body}}"
+- key: patch_api_v1_subscriptions_subscription_id_resource_groups_resou
+  name: patch_api_v1_subscriptions_subscription_id_resource_groups_resou
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}
+    body: "{{body}}"
+- key: delete_api_v1_subscriptions_subscription_id_resource_groups_reso
+  name: delete_api_v1_subscriptions_subscription_id_resource_groups_reso
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_2
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_2
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourceCreationCompleted
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_3
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_3
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourceCreationValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_4
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_4
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourceDeletionCompleted
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_5
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_5
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourceDeletionValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_6
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_6
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourcePatchCompleted
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_7
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_7
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourcePatchValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_8
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_8
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_type
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/NetworkSettings
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/GitHub.Network/{{resource_type}}/{{resource_name}}/resourceReadBegin
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_reso_9
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_reso_9
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/resourceReadBegin
+    body: "{{body}}"
+- key: put_api_v1_subscriptions_subscription_id_resource_groups_resou_2
+  name: put_api_v1_subscriptions_subscription_id_resource_groups_resou_2
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_10
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_10
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/deleteAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_11
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_11
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/deleteAllEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_12
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_12
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/readAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_13
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_13
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/readAllEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_14
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_14
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/readDelegates
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_15
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_15
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/resourceCreationCompleted
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_16
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_16
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/resourceCreationValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_17
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_17
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/resourceDeletionValidate
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_18
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_18
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: identity, properties."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/resourcePatchCompleted
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_19
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_19
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: identity, properties."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/resourcePatchValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_20
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_20
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/resourceReadBegin
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_21
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_21
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/writeCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_22
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_22
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environmentIds, expiration, identity, portNumbers, scope."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/writeDelegates
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_23
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_23
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/writeEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_24
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_24
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/resourceReadBegin
+    body: "{{body}}"
+- key: put_api_v1_subscriptions_subscription_id_resource_groups_resou_3
+  name: put_api_v1_subscriptions_subscription_id_resource_groups_resou_3
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_25
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_25
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/deleteAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_26
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_26
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/deleteAllEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_27
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_27
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/readAllCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_28
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_28
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/readAllEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_29
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_29
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/readDelegates
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_30
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_30
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/resourceCreationCompleted
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_31
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_31
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/resourceCreationValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_32
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_32
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/resourceDeletionValidate
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_33
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_33
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: identity, properties."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/resourcePatchCompleted
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_34
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_34
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: identity, properties."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/resourcePatchValidate
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_35
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_35
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, identity, location, name, properties, provisioningState, tags, type."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/resourceReadBegin
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_36
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_36
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/writeCodespaces
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_37
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_37
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environmentIds, expiration, identity, portNumbers, scope."
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/writeDelegates
+    body: "{{body}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_groups_res_38
+  name: post_api_v1_subscriptions_subscription_id_resource_groups_res_38
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  - name: expiration
+    type: timestamp
+    optional: true
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/writeEnvironments
+    query:
+      expiration: "{{expiration}}"
+- key: post_api_v1_subscriptions_subscription_id_resource_group_provide
+  name: post_api_v1_subscriptions_subscription_id_resource_group_provide
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/{{resource_group}}/providers/Microsoft.Codespaces/plans/{{resource_name}}/deleteDelegates
+- key: post_api_v1_subscriptions_subscription_id_resource_group_provi_2
+  name: post_api_v1_subscriptions_subscription_id_resource_group_provi_2
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group
+    type: text
+  - name: resource_name
+    type: text
+  folder: VSOnline/Plans
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/subscriptions/{{subscription_id}}/{{resource_group}}/providers/Microsoft.VSOnline/plans/{{resource_name}}/deleteDelegates
+- key: get_api_v1_tenant_tenant_id_pool_pool_name
+  name: get_api_v1_tenant_tenant_id_pool_pool_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  folder: VSOnline/Pool
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tenant/{{tenant_id}}/Pool/{{pool_name}}
+- key: put_api_v1_tenant_tenant_id_pool_pool_name
+  name: put_api_v1_tenant_tenant_id_pool_pool_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: poolGroupName, vmSpecs. Optional: domainUserCredentials, hotPoolSettings, tags, userGroupName."
+  folder: VSOnline/Pool
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/tenant/{{tenant_id}}/Pool/{{pool_name}}
+    body: "{{body}}"
+- key: patch_api_v1_tenant_tenant_id_pool_pool_name
+  name: patch_api_v1_tenant_tenant_id_pool_pool_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: poolGroupName, vmSpecs. Optional: domainUserCredentials, hotPoolSettings, tags, userGroupName."
+  folder: VSOnline/Pool
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/tenant/{{tenant_id}}/Pool/{{pool_name}}
+    body: "{{body}}"
+- key: delete_api_v1_tenant_tenant_id_pool_pool_name
+  name: delete_api_v1_tenant_tenant_id_pool_pool_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  folder: VSOnline/Pool
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/tenant/{{tenant_id}}/Pool/{{pool_name}}
+- key: get_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  name: get_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_group_name
+    type: text
+  folder: VSOnline/PoolGroup
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tenant/{{tenant_id}}/PoolGroup/{{pool_group_name}}
+- key: put_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  name: put_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_group_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: displayName, region. Optional: tags."
+  folder: VSOnline/PoolGroup
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/tenant/{{tenant_id}}/PoolGroup/{{pool_group_name}}
+    body: "{{body}}"
+- key: patch_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  name: patch_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_group_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: displayName. Optional: tags."
+  folder: VSOnline/PoolGroup
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/tenant/{{tenant_id}}/PoolGroup/{{pool_group_name}}
+    body: "{{body}}"
+- key: delete_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  name: delete_api_v1_tenant_tenant_id_pool_group_pool_group_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_group_name
+    type: text
+  folder: VSOnline/PoolGroup
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/tenant/{{tenant_id}}/PoolGroup/{{pool_group_name}}
+- key: get_api_v1_tenant_tenant_id_pool_pool_name_vm
+  name: get_api_v1_tenant_tenant_id_pool_pool_name_vm
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  folder: VSOnline/Vm
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tenant/{{tenant_id}}/pool/{{pool_name}}/Vm
+- key: get_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name
+  name: get_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: vm_name
+    type: text
+  folder: VSOnline/Vm
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tenant/{{tenant_id}}/pool/{{pool_name}}/Vm/{{vm_name}}
+- key: put_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name
+  name: put_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: vm_name
+    type: text
+  - name: user
+    type: json
+  folder: VSOnline/Vm
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/tenant/{{tenant_id}}/pool/{{pool_name}}/Vm/{{vm_name}}
+    body:
+      user: "{{user}}"
+- key: delete_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name
+  name: delete_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: vm_name
+    type: text
+  folder: VSOnline/Vm
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/tenant/{{tenant_id}}/pool/{{pool_name}}/Vm/{{vm_name}}
+- key: post_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name_start
+  name: post_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name_start
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: vm_name
+    type: text
+  folder: VSOnline/Vm
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/tenant/{{tenant_id}}/pool/{{pool_name}}/Vm/{{vm_name}}/start
+- key: post_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name_stop
+  name: post_api_v1_tenant_tenant_id_pool_pool_name_vm_vm_name_stop
+  params:
+  - name: tenant_id
+    type: uuid
+  - name: pool_name
+    type: text
+  - name: vm_name
+    type: text
+  folder: VSOnline/Vm
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/tenant/{{tenant_id}}/pool/{{pool_name}}/Vm/{{vm_name}}/stop
+- key: post_api_v2_prebuilds_delete
+  name: post_api_v2_prebuilds_delete
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: branchName, repoId. Optional: devContainerPath, prebuildConfigurationId."
+  folder: VSOnline/PrebuildsV
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/prebuilds/delete
+    body: "{{body}}"
+- key: delete_api_v2_prebuilds_repository_repo_id_branch_branch_name
+  name: delete_api_v2_prebuilds_repository_repo_id_branch_branch_name
+  params:
+  - name: repo_id
+    type: integer
+  - name: branch_name
+    type: text
+  folder: VSOnline/PrebuildsV
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/prebuilds/repository/{{repo_id}}/branch/{{branch_name}}
+- key: post_api_v2_prebuilds_templates
+  name: post_api_v2_prebuilds_templates
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: friendlyName. Optional: devContainerPath, experimentalFeatures, features, planId, seed, storageType, templateInfo."
+  folder: VSOnline/PrebuildsV
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/prebuilds/templates
+    body: "{{body}}"
+- key: get_prebuild_readiness_skus_route
+  name: GetPrebuildReadinessSkusRoute
+  params:
+  - name: repo_id
+    type: text
+  - name: branch_name
+    type: text
+  - name: prebuild_hash
+    type: text
+  - name: location
+    type: text
+  - name: dev_container_path
+    type: text
+  - name: storage_type
+    type: choice
+    values:
+    - 0 (V1)
+    - 1 (V2)
+    optional: true
+  - name: fast_path_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VSOnline/PrebuildsV
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/prebuilds/templates/skus/repo/{{repo_id}}/branch/{{branch_name}}/hash/{{prebuild_hash}}/location/{{location}}/devcontainerpath/{{dev_container_path}}
+    query:
+      fastPathEnabled: "{{fast_path_enabled}}"
+      storageType: "{{storage_type}}"
+- key: post_api_v2_prebuilds_templates_updatemaxversions
+  name: post_api_v2_prebuilds_templates_updatemaxversions
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: branchName, maxPrebuildTemplateVersions, repoId. Optional: devContainerPath."
+  folder: VSOnline/PrebuildsV
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/prebuilds/templates/updatemaxversions
+    body: "{{body}}"
+- key: post_api_v2_prebuilds_templates_template_id_updatestatus
+  name: post_api_v2_prebuilds_templates_template_id_updatestatus
+  params:
+  - name: template_id
+    type: uuid
+  - name: is_success
+    type: json
+  folder: VSOnline/PrebuildsV
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/prebuilds/templates/{{template_id}}/updatestatus
+    body:
+      isSuccess: "{{is_success}}"
+- key: get_health
+  name: get_health
+  folder: VSOnline/Health
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: get_internal_netmon_correlation
+  name: get_internal_netmon_correlation
+  params:
+  - name: mac_address
+    type: text
+    optional: true
+  folder: VSOnline/Netmon
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /internal/Netmon/correlation
+    query:
+      macAddress: "{{mac_address}}"
+- key: get_tunnelauth
+  name: get_tunnelauth
+  params:
+  - name: id
+    type: text
+    optional: true
+  - name: cluster
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: port
+    type: integer
+    optional: true
+  - name: pb
+    type: text
+    optional: true
+  folder: VSOnline/Authentication
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /tunnelauth
+    query:
+      cluster: "{{cluster}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      pb: "{{pb}}"
+      port: "{{port}}"
+- key: post_tunnelauth
+  name: post_tunnelauth
+  params:
+  - name: op
+    type: text
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: cluster
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: port
+    type: integer
+    optional: true
+  folder: VSOnline/Authentication
+  connector: visualstudio_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tunnelauth
+    query:
+      cluster: "{{cluster}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      op: "{{op}}"
+      port: "{{port}}"
+- key: get_warmup
+  name: get_warmup
+  folder: VSOnline/Warmup
+  connector: visualstudio_com
+  kind: http
+  request:
+    method: get
+    path: /warmup

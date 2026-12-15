@@ -1,0 +1,81 @@
+key: azure_com_security_pricings
+name: azure.com:security-pricings
+version: "0.1.0"
+connectors:
+- name: azure_com_security_pricings
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: pricings_list
+  name: Pricings_List
+  description: Lists Security Center pricing configurations in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security_pricings
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/pricings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pricings_get
+  name: Pricings_Get
+  description: Gets a provided Security Center pricing configuration in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: pricing_name
+    type: text
+    description: name of the pricing configuration
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security_pricings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/pricings/{{pricing_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pricings_update
+  name: Pricings_Update
+  description: Updates a provided Security Center pricing configuration in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: pricing_name
+    type: text
+    description: name of the pricing configuration
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security_pricings
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/pricings/{{pricing_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

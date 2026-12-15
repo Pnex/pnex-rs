@@ -1,0 +1,871 @@
+key: opendatasoft_explore
+name: Opendatasoft Explore
+version: "0.1.0"
+connectors:
+- name: opendatasoft_explore
+  kind: rest
+  host: data.opendatasoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/explore/v2.1
+    auth: none
+queries:
+- key: get_datasets
+  name: Query catalog datasets
+  description: Retrieve available datasets.
+  params:
+  - name: select
+    type: text
+    optional: true
+    description: "Examples: - `select=size` - Example of select, which only return the \"size\" field. - `select=size * 2 as bigger_size` - Example of a complex expression with a label, which returns a new field named \"bigger_size\" and containing the double of size field value. - `select=dataset_id, fields` - Example…"
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      A `where` filter is a text expression performing a simple full-text search that
+      can also include logical operations (NOT, AND, OR...) and lots of other
+      functions to perform complex and precise search operations.
+  - name: order_by
+    type: text
+    optional: true
+    description: "Example: `order_by=sum(age) desc, name asc`"
+  - name: refine
+    type: text
+    optional: true
+    description: "Example: `refine=modified:2020` - Return only the value `2020` from the `modified` facet."
+  - name: exclude
+    type: text
+    optional: true
+    description: "Examples: - `exclude=city:Paris` - Exclude the value `Paris` from the `city` facet. Facets enumeration will display `Paris` as `excluded` without any count information. - `exclude=modified:2019/12` - Exclude the value `2019/12` from the `modified` facet. Facets enumeration will display `2020` as `e…"
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  - name: group_by
+    type: text
+    optional: true
+    description: "Example: `group_by=city_field as city`"
+  - name: include_links
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to `true`, this parameter will add HATEOAS links in the response.
+  - name: include_app_metas
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to `true`, this parameter will add application metadata to the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets
+    query:
+      exclude: "{{exclude}}"
+      group_by: "{{group_by}}"
+      include_app_metas: "{{include_app_metas}}"
+      include_links: "{{include_links}}"
+      lang: "{{lang}}"
+      order_by: "{{order_by}}"
+      refine: "{{refine}}"
+      select: "{{select}}"
+      timezone: "{{timezone}}"
+      where: "{{where}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dataset
+  name: Show dataset information
+  description: >-
+    Returns a list of available endpoints for the specified dataset, with metadata
+    and endpoints.
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: select
+    type: text
+    optional: true
+    description: "Examples: - `select=size` - Example of select, which only return the \"size\" field. - `select=size * 2 as bigger_size` - Example of a complex expression with a label, which returns a new field named \"bigger_size\" and containing the double of size field value. - `select=dataset_id, fields` - Example…"
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  - name: include_links
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to `true`, this parameter will add HATEOAS links in the response.
+  - name: include_app_metas
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to `true`, this parameter will add application metadata to the response.
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}
+    query:
+      include_app_metas: "{{include_app_metas}}"
+      include_links: "{{include_links}}"
+      lang: "{{lang}}"
+      select: "{{select}}"
+      timezone: "{{timezone}}"
+  records: /features
+- key: get_dataset_attachments
+  name: List dataset attachments
+  description: Returns a list of all available attachments for a dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/attachments
+  records: /attachments
+- key: list_dataset_export_formats
+  name: List export formats
+  description: List available export formats
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/exports
+  records: /links
+- key: export_records_csv
+  name: Export a dataset in CSV
+  description: >-
+    Export a dataset in CSV (Comma Separated Values). Specific parameters are
+    described here
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: delimiter
+    type: choice
+    values:
+    - ;
+    - ","
+    - "|"
+    optional: true
+    description: Sets the field delimiter of the CSV export
+  - name: list_separator
+    type: text
+    optional: true
+    description: Sets the separator character used for multivalued strings
+  - name: quote_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set it to true to force quoting all strings, i.e. surrounding all strings with
+      quote characters
+  - name: with_bom
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set it to true to force the first characters of the CSV file to be a Unicode
+      Byte Order Mask (0xFEFF). It usually makes Excel correctly open the output CSV file
+      without warning. **Warning:** the default value of this parameter is `false` in
+      v2.0 and `true` starting with v2.1
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/exports/csv
+    query:
+      delimiter: "{{delimiter}}"
+      list_separator: "{{list_separator}}"
+      quote_all: "{{quote_all}}"
+      with_bom: "{{with_bom}}"
+- key: export_records_gpx
+  name: Export a dataset in GPX
+  description: Export a dataset in GPX. Specific parameters are described here
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: name_field
+    type: text
+    optional: true
+    description: Sets the field that is used as the 'name' attribute in the GPX output
+  - name: description_field_list
+    type: text
+    optional: true
+    description: Sets the fields to use in the 'description' attribute of the GPX output
+  - name: use_extension
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set it to true to use the `<extension>` tag for attributes (as GDAL does). Set
+      it to false to use the `<desc>` tag for attributes. **Warning:** the default
+      value of this parameter is `false` in v2.0 and `true` starting with v2.1
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/exports/gpx
+    query:
+      description_field_list: "{{description_field_list}}"
+      name_field: "{{name_field}}"
+      use_extension: "{{use_extension}}"
+- key: export_records_parquet
+  name: Export a dataset in Parquet
+  description: Export a dataset in Parquet. Specific parameters are described here
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: parquet_compression
+    type: choice
+    values:
+    - snappy
+    - zstd
+    optional: true
+    description: Sets the compression parameter for the Parquet export file
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/exports/parquet
+    query:
+      parquet_compression: "{{parquet_compression}}"
+- key: export_records
+  name: Export a dataset
+  description: >-
+    Export a dataset in the desired format. **Note:** The `group_by` parameter is
+    only available on exports starting with the v2.1
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: format
+    type: choice
+    values:
+    - csv
+    - fgb
+    - geojson
+    - gpx
+    - json
+    - jsonl
+    - jsonld
+    - kml
+    - n3
+    - ov2
+    - parquet
+    - rdfxml
+    - shp
+    - turtle
+    - xlsx
+  - name: select
+    type: text
+    optional: true
+    description: "Examples: - `select=size` - Example of select, which only return the \"size\" field. - `select=size * 2 as bigger_size` - Example of a complex expression with a label, which returns a new field named \"bigger_size\" and containing the double of size field value. - `select=dataset_id, fields` - Example…"
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      A `where` filter is a text expression performing a simple full-text search that
+      can also include logical operations (NOT, AND, OR...) and lots of other
+      functions to perform complex and precise search operations.
+  - name: order_by
+    type: text
+    optional: true
+    description: "Example: `order_by=sum(age) desc, name asc`"
+  - name: group_by
+    type: text
+    optional: true
+    description: "Example: `group_by=city_field as city`"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of items to return in export.
+  - name: refine
+    type: text
+    optional: true
+    description: "Example: `refine=modified:2020` - Return only the value `2020` from the `modified` facet."
+  - name: exclude
+    type: text
+    optional: true
+    description: "Examples: - `exclude=city:Paris` - Exclude the value `Paris` from the `city` facet. Facets enumeration will display `Paris` as `excluded` without any count information. - `exclude=modified:2019/12` - Exclude the value `2019/12` from the `modified` facet. Facets enumeration will display `2020` as `e…"
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  - name: use_labels
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, this parameter will make exports output the label of each
+      field rather than its name.
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/exports/{{format}}
+    query:
+      exclude: "{{exclude}}"
+      group_by: "{{group_by}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      order_by: "{{order_by}}"
+      refine: "{{refine}}"
+      select: "{{select}}"
+      timezone: "{{timezone}}"
+      use_labels: "{{use_labels}}"
+      where: "{{where}}"
+- key: get_records_facets
+  name: List dataset facets
+  description: >-
+    Enumerates facet values for records and returns a list of values for each
+    facet. Can be used to implement guided navigation in large result sets.
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      A `where` filter is a text expression performing a simple full-text search that
+      can also include logical operations (NOT, AND, OR...) and lots of other
+      functions to perform complex and precise search operations.
+  - name: refine
+    type: text
+    optional: true
+    description: "Example: `refine=modified:2020` - Return only the value `2020` from the `modified` facet."
+  - name: exclude
+    type: text
+    optional: true
+    description: "Examples: - `exclude=city:Paris` - Exclude the value `Paris` from the `city` facet. Facets enumeration will display `Paris` as `excluded` without any count information. - `exclude=modified:2019/12` - Exclude the value `2019/12` from the `modified` facet. Facets enumeration will display `2020` as `e…"
+  - name: facet
+    type: text
+    optional: true
+    description: >-
+      A facet is a field used for simple filtering (through the `refine` and
+      `exclude` parameters) or exploration (with the `/facets` endpoint).
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/facets
+    query:
+      exclude: "{{exclude}}"
+      facet: "{{facet}}"
+      lang: "{{lang}}"
+      refine: "{{refine}}"
+      timezone: "{{timezone}}"
+      where: "{{where}}"
+  records: /facets
+- key: get_records
+  name: Query dataset records
+  description: Perform a query on dataset records.
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: select
+    type: text
+    optional: true
+    description: "Examples: - `select=size` - Example of select, which only return the \"size\" field. - `select=size * 2 as bigger_size` - Example of a complex expression with a label, which returns a new field named \"bigger_size\" and containing the double of size field value. - `select=dataset_id, fields` - Example…"
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      A `where` filter is a text expression performing a simple full-text search that
+      can also include logical operations (NOT, AND, OR...) and lots of other
+      functions to perform complex and precise search operations.
+  - name: group_by
+    type: text
+    optional: true
+    description: "Example: `group_by=city_field as city`"
+  - name: order_by
+    type: text
+    optional: true
+    description: "Example: `order_by=sum(age) desc, name asc`"
+  - name: refine
+    type: text
+    optional: true
+    description: "Example: `refine=modified:2020` - Return only the value `2020` from the `modified` facet."
+  - name: exclude
+    type: text
+    optional: true
+    description: "Examples: - `exclude=city:Paris` - Exclude the value `Paris` from the `city` facet. Facets enumeration will display `Paris` as `excluded` without any count information. - `exclude=modified:2019/12` - Exclude the value `2019/12` from the `modified` facet. Facets enumeration will display `2020` as `e…"
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  - name: include_links
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to `true`, this parameter will add HATEOAS links in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/records
+    query:
+      exclude: "{{exclude}}"
+      group_by: "{{group_by}}"
+      include_links: "{{include_links}}"
+      lang: "{{lang}}"
+      order_by: "{{order_by}}"
+      refine: "{{refine}}"
+      select: "{{select}}"
+      timezone: "{{timezone}}"
+      where: "{{where}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_record
+  name: Read a dataset record
+  description: Reads a single dataset record based on its identifier.
+  params:
+  - name: dataset_id
+    type: text
+    description: The identifier of the dataset to be queried.
+  - name: record_id
+    type: text
+    description: Record identifier
+  - name: select
+    type: text
+    optional: true
+    description: "Examples: - `select=size` - Example of select, which only return the \"size\" field. - `select=size * 2 as bigger_size` - Example of a complex expression with a label, which returns a new field named \"bigger_size\" and containing the double of size field value. - `select=dataset_id, fields` - Example…"
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  folder: Explore API/Dataset
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/datasets/{{dataset_id}}/records/{{record_id}}
+    query:
+      lang: "{{lang}}"
+      select: "{{select}}"
+      timezone: "{{timezone}}"
+- key: list_export_formats
+  name: List export formats (list_export_formats)
+  description: List available export formats
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/exports
+  records: /links
+- key: export_catalog_csv
+  name: Export a catalog in CSV
+  description: >-
+    Export a catalog in CSV (Comma Separated Values). Specific parameters are
+    described here
+  params:
+  - name: delimiter
+    type: choice
+    values:
+    - ;
+    - ","
+    - "|"
+    optional: true
+    description: Sets the field delimiter of the CSV export
+  - name: list_separator
+    type: text
+    optional: true
+    description: Sets the separator character used for multivalued strings
+  - name: quote_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set it to true to force quoting all strings, i.e. surrounding all strings with
+      quote characters
+  - name: with_bom
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set it to true to force the first characters of the CSV file to be a Unicode
+      Byte Order Mask (0xFEFF). It usually makes Excel correctly open the output CSV file
+      without warning. **Warning:** the default value of this parameter is `false` in
+      v2.0 and `true` starting with v2.1
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/exports/csv
+    query:
+      delimiter: "{{delimiter}}"
+      list_separator: "{{list_separator}}"
+      quote_all: "{{quote_all}}"
+      with_bom: "{{with_bom}}"
+- key: export_catalog_dcat
+  name: Export a catalog in RDF/XML (DCAT)
+  description: >-
+    Export a catalog in RDF/XML described with DCAT (Data Catalog Vocabulary).
+    Specific parameters are described here
+  params:
+  - name: dcat_ap_format
+    type: choice
+    values:
+    - _ap_ch
+    - _ap_de
+    - _ap_se
+    - _ap_sp
+    - _ap_it
+    - _ap_vl
+    - _ap_benap
+    - _ap_be
+    description: >-
+      DCAT format specifier for the catalog export. `dcat_ap_*` formats are only
+      available upon activation.
+  - name: include_exports
+    type: choice
+    values:
+    - csv
+    - fgb
+    - geojson
+    - gpx
+    - json
+    - jsonl
+    - jsonld
+    - kml
+    - n3
+    - ov2
+    - parquet
+    - rdfxml
+    - shp
+    - turtle
+    - xlsx
+    optional: true
+    description: >-
+      Sets the datasets exports exposed in the DCAT export. By default, all exports
+      are exposed.
+  - name: use_labels_in_exports
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, this parameter will make distributions output the label of
+      each field rather than its name. This parameter only applies on distributions that
+      contain a list of the fields in their output (e.g., CSV, XLSX).
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/exports/dcat{{dcat_ap_format}}
+    query:
+      include_exports: "{{include_exports}}"
+      use_labels_in_exports: "{{use_labels_in_exports}}"
+- key: export_datasets
+  name: Export a catalog
+  description: Export a catalog in the desired format.
+  params:
+  - name: format
+    type: choice
+    values:
+    - csv
+    - data.json
+    - dcat
+    - dcat_ap_ch
+    - dcat_ap_de
+    - dcat_ap_se
+    - dcat_ap_sp
+    - dcat_ap_it
+    - dcat_ap_vl
+    - dcat_ap_benap
+    - dcat_ap_be
+    - dublin_core
+    - json
+    - rdf
+    - rss
+    - ttl
+    - xlsx
+    description: >-
+      Format specifier for the catalog export. `dcat_ap_*` formats are only available
+      upon activation. See [here](#tag/Catalog/operation/listExportFormats) to get the
+      list of available export formats
+  - name: select
+    type: text
+    optional: true
+    description: "Examples: - `select=size` - Example of select, which only return the \"size\" field. - `select=size * 2 as bigger_size` - Example of a complex expression with a label, which returns a new field named \"bigger_size\" and containing the double of size field value. - `select=dataset_id, fields` - Example…"
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      A `where` filter is a text expression performing a simple full-text search that
+      can also include logical operations (NOT, AND, OR...) and lots of other
+      functions to perform complex and precise search operations.
+  - name: order_by
+    type: text
+    optional: true
+    description: "Example: `order_by=sum(age) desc, name asc`"
+  - name: group_by
+    type: text
+    optional: true
+    description: "Example: `group_by=city_field as city`"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of items to return in export.
+  - name: offset
+    type: integer
+    optional: true
+    description: Index of the first item to return (starting at 0).
+  - name: refine
+    type: text
+    optional: true
+    description: "Example: `refine=modified:2020` - Return only the value `2020` from the `modified` facet."
+  - name: exclude
+    type: text
+    optional: true
+    description: "Examples: - `exclude=city:Paris` - Exclude the value `Paris` from the `city` facet. Facets enumeration will display `Paris` as `excluded` without any count information. - `exclude=modified:2019/12` - Exclude the value `2019/12` from the `modified` facet. Facets enumeration will display `2020` as `e…"
+  - name: lang
+    type: choice
+    values:
+    - en
+    - fr
+    - nl
+    - pt
+    - it
+    - ar
+    - de
+    - es
+    - ca
+    - eu
+    - sv
+    optional: true
+    description: A language value.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/exports/{{format}}
+    query:
+      exclude: "{{exclude}}"
+      group_by: "{{group_by}}"
+      lang: "{{lang}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order_by: "{{order_by}}"
+      refine: "{{refine}}"
+      select: "{{select}}"
+      timezone: "{{timezone}}"
+      where: "{{where}}"
+- key: get_datasets_facets
+  name: List facet values
+  description: >-
+    Enumerate facet values for datasets and returns a list of values for each
+    facet. Can be used to implement guided navigation in large result sets.
+  params:
+  - name: facet
+    type: text
+    optional: true
+    description: >-
+      A facet is a field used for simple filtering (through the `refine` and
+      `exclude` parameters) or exploration (with the `/facets` endpoint).
+  - name: refine
+    type: text
+    optional: true
+    description: "Example: `refine=modified:2020` - Return only the value `2020` from the `modified` facet."
+  - name: exclude
+    type: text
+    optional: true
+    description: "Examples: - `exclude=city:Paris` - Exclude the value `Paris` from the `city` facet. Facets enumeration will display `Paris` as `excluded` without any count information. - `exclude=modified:2019/12` - Exclude the value `2019/12` from the `modified` facet. Facets enumeration will display `2020` as `e…"
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      A `where` filter is a text expression performing a simple full-text search that
+      can also include logical operations (NOT, AND, OR...) and lots of other
+      functions to perform complex and precise search operations.
+  - name: timezone
+    type: text
+    optional: true
+    description: Set the timezone for datetime fields.
+  folder: Explore API/Catalog
+  connector: opendatasoft_explore
+  kind: http
+  request:
+    method: get
+    path: /catalog/facets
+    query:
+      exclude: "{{exclude}}"
+      facet: "{{facet}}"
+      refine: "{{refine}}"
+      timezone: "{{timezone}}"
+      where: "{{where}}"
+  records: /facets

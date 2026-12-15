@@ -1,0 +1,59 @@
+key: amadeus_com_amadeus_airport_nearest_relevant
+name: amadeus.com:amadeus-airport-nearest-relevant
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_airport_nearest_relevant
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_nearest_relevant_airports
+  name: Returns a list of relevant airports near to a given point.
+  params:
+  - name: latitude
+    type: number
+    description: latitude location to be at the center of the search circle
+  - name: longitude
+    type: number
+    description: longitude location to be at the center of the search circle
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      radius of the search in Kilometer. Can be from 0 to 500, default value is 500
+      Km.
+  - name: page_limit
+    type: integer
+    optional: true
+    description: maximum items in one page
+  - name: page_offset
+    type: integer
+    optional: true
+    description: start index of the requested page
+  - name: sort
+    type: choice
+    values:
+    - relevance
+    - distance
+    - analytics.flights.score
+    - analytics.travelers.score
+    optional: true
+    description: "defines on which attribute the sorting will be done from the best option to the worst one: * **relevance** - Score value calculated based on distance and traffic analytics * **distance** - Distance from the location to the geo-code given in API request parameters * **analytics.flights.score** - App…"
+  folder: Airport Nearest Relevant/location
+  connector: amadeus_com_amadeus_airport_nearest_relevant
+  kind: http
+  request:
+    method: get
+    path: /reference-data/locations/airports
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      "page[limit]": "{{page_limit}}"
+      "page[offset]": "{{page_offset}}"
+      radius: "{{radius}}"
+      sort: "{{sort}}"
+  records: /data

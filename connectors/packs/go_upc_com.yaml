@@ -1,0 +1,24 @@
+key: go_upc_com
+name: go-upc.com
+version: "0.1.0"
+connectors:
+- name: go_upc_com
+  kind: rest
+  host: go-upc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_product_info
+  name: Retrieve product info for a particular barcode number (UPC, EAN, or ISBN).
+  params:
+  - name: code
+    type: text
+  folder: Go-UPC Barcode-Lookup API/Product
+  connector: go_upc_com
+  kind: http
+  request:
+    method: get
+    path: /code/{{code}}

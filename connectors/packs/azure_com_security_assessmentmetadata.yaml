@@ -1,0 +1,141 @@
+key: azure_com_security_assessmentmetadata
+name: azure.com:security-assessmentMetadata
+version: "0.1.0"
+connectors:
+- name: azure_com_security_assessmentmetadata
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: assessments_metadata_list
+  name: AssessmentsMetadata_List
+  description: Get metadata information on all assessment types
+  params:
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments Metadata
+  connector: azure_com_security_assessmentmetadata
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Security/assessmentMetadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assessments_metadata_get
+  name: AssessmentsMetadata_Get
+  description: Get metadata information on an assessment type
+  params:
+  - name: assessment_metadata_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments Metadata
+  connector: azure_com_security_assessmentmetadata
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Security/assessmentMetadata/{{assessment_metadata_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_metadata_subscription_list
+  name: AssessmentsMetadataSubscription_List
+  description: Get metadata information on all assessment types in a specific subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments Metadata
+  connector: azure_com_security_assessmentmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/assessmentMetadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assessments_metadata_subscription_get
+  name: AssessmentsMetadataSubscription_Get
+  description: Get metadata information on an assessment type in a specific subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: assessment_metadata_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments Metadata
+  connector: azure_com_security_assessmentmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/assessmentMetadata/{{assessment_metadata_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_metadata_subscription_create
+  name: AssessmentsMetadataSubscription_Create
+  description: Create metadata information on an assessment type in a specific subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: assessment_metadata_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments Metadata
+  connector: azure_com_security_assessmentmetadata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/assessmentMetadata/{{assessment_metadata_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assessments_metadata_subscription_delete
+  name: AssessmentsMetadataSubscription_Delete
+  description: >-
+    Delete metadata information on an assessment type in a specific subscription,
+    will cause the deletion of all the assessments of that type in that subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: assessment_metadata_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments Metadata
+  connector: azure_com_security_assessmentmetadata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/assessmentMetadata/{{assessment_metadata_name}}
+    query:
+      api-version: "{{api_version}}"

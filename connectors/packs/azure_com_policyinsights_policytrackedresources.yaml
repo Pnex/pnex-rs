@@ -1,0 +1,131 @@
+key: azure_com_policyinsights_policytrackedresources
+name: azure.com:policyinsights-policyTrackedResources
+version: "0.1.0"
+connectors:
+- name: azure_com_policyinsights_policytrackedresources
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: policy_tracked_resources_list_query_results_for_management_group
+  name: PolicyTrackedResources_ListQueryResultsForManagementGroup
+  description: Queries policy tracked resources under the management group.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_name
+    type: text
+    description: Management group name.
+  - name: policy_tracked_resources_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyTrackedResources resource type;
+      only "default" is allowed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyTrackedResourcesClient
+  connector: azure_com_policyinsights_policytrackedresources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_name}}/providers/Microsoft.PolicyInsights/policyTrackedResources/{{policy_tracked_resources_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_tracked_resources_list_query_results_for_subscription
+  name: PolicyTrackedResources_ListQueryResultsForSubscription
+  description: Queries policy tracked resources under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: policy_tracked_resources_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyTrackedResources resource type;
+      only "default" is allowed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyTrackedResourcesClient
+  connector: azure_com_policyinsights_policytrackedresources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/policyTrackedResources/{{policy_tracked_resources_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_tracked_resources_list_query_results_for_resource_group
+  name: PolicyTrackedResources_ListQueryResultsForResourceGroup
+  description: Queries policy tracked resources under the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: policy_tracked_resources_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyTrackedResources resource type;
+      only "default" is allowed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyTrackedResourcesClient
+  connector: azure_com_policyinsights_policytrackedresources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/policyTrackedResources/{{policy_tracked_resources_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_tracked_resources_list_query_results_for_resource
+  name: PolicyTrackedResources_ListQueryResultsForResource
+  description: Queries policy tracked resources under the resource.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: policy_tracked_resources_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyTrackedResources resource type;
+      only "default" is allowed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyTrackedResourcesClient
+  connector: azure_com_policyinsights_policytrackedresources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/policyTrackedResources/{{policy_tracked_resources_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,109 @@
+key: apis_guru
+name: apis.guru
+version: "0.1.0"
+connectors:
+- name: apis_guru
+  kind: rest
+  host: api.apis.guru
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: list_apis
+  name: List all APIs
+  description: >-
+    List all APIs in the directory. Returns links to the OpenAPI definitions for
+    each API in the directory. If API exist in multiple versions `preferred` one is
+    explicitly marked. Some basic info from the OpenAPI definition is cached inside each
+    object. This allows you to generate some simple views without needing to fetch
+    the OpenAPI definition for each API.
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /list.json
+- key: get_metrics
+  name: Get basic metrics
+  description: >-
+    Some basic metrics for the entire directory. Just stunning numbers to put on a
+    front page and are intended purely for WoW effect :)
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /metrics.json
+- key: get_providers
+  name: List all providers
+  description: List all the providers in the directory
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /providers.json
+  records: /data
+- key: get_api
+  name: Retrieve one version of a particular API
+  description: >-
+    Returns the API entry for one specific version of an API where there is no
+    serviceName.
+  params:
+  - name: provider
+    type: text
+  - name: api
+    type: text
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /specs/{{provider}}/{{api}}.json
+- key: get_service_api
+  name: Retrieve one version of a particular API with a serviceName.
+  description: >-
+    Returns the API entry for one specific version of an API where there is a
+    serviceName.
+  params:
+  - name: provider
+    type: text
+  - name: service
+    type: text
+  - name: api
+    type: text
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /specs/{{provider}}/{{service}}/{{api}}.json
+- key: get_provider
+  name: List all APIs for a particular provider
+  description: >-
+    List all APIs in the directory for a particular providerName Returns links to
+    the individual API entry for each API.
+  params:
+  - name: provider
+    type: text
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /{{provider}}.json
+- key: get_services
+  name: List all serviceNames for a particular provider
+  description: List all serviceNames in the directory for a particular providerName
+  params:
+  - name: provider
+    type: text
+  folder: APIs.guru/APIs
+  connector: apis_guru
+  kind: http
+  request:
+    method: get
+    path: /{{provider}}/services.json
+  records: /data

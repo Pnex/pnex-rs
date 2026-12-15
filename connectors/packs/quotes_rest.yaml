@@ -1,0 +1,1133 @@
+key: quotes_rest
+name: quotes.rest
+version: "0.1.0"
+connectors:
+- name: quotes_rest
+  kind: rest
+  host: quotes.rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-TheySaidSo-Api-Secret
+queries:
+- key: get_qod
+  name: get_qod
+  description: >-
+    Gets `Quote of the Day`. Optional `category` param determines the category of
+    returned quote of the day
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: QOD Category
+  - name: language
+    type: text
+    optional: true
+    description: Language of the QOD. The language must be supported in our QOD system.
+  folder: They Said So Quotes API/Quote of the day
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /qod
+    query:
+      category: "{{category}}"
+      language: "{{language}}"
+- key: get_qod_categories
+  name: get_qod_categories
+  description: Gets a list of `Quote of the Day` Categories.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: Language of the QOD category. The language must be supported in our QOD system.
+  - name: detailed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return detailed information of the categories. Note the data format changes
+      between the two values of this switch.
+  folder: They Said So Quotes API/Quote of the day
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /qod/categories
+    query:
+      detailed: "{{detailed}}"
+      language: "{{language}}"
+- key: get_qod_languages
+  name: get_qod_languages
+  description: Gets a list of supported languages for `Quote of the Day`.
+  folder: They Said So Quotes API/Quote of the day
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /qod/languages
+- key: get_qshow
+  name: get_qshow
+  description: Gets a details about a qshow.
+  params:
+  - name: id
+    type: text
+    description: Qshow ID
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /qshow
+    query:
+      id: "{{id}}"
+- key: put_qshow
+  name: put_qshow
+  description: Create and add a new qshow to your private collection.
+  params:
+  - name: title
+    type: text
+    description: Qshow title
+  - name: description
+    type: text
+    optional: true
+    description: Qshow description
+  - name: tags
+    type: text
+    optional: true
+    description: Tags for the qshow
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /qshow
+    query:
+      description: "{{description}}"
+      tags: "{{tags}}"
+      title: "{{title}}"
+- key: patch_qshow
+  name: patch_qshow
+  description: Update an existing qshow.
+  params:
+  - name: id
+    type: text
+    description: Qshow ID
+  - name: title
+    type: text
+    optional: true
+    description: Qshow title
+  - name: description
+    type: text
+    optional: true
+    description: Qshow description
+  - name: tags
+    type: text
+    optional: true
+    description: Tags for the qshow
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /qshow
+    query:
+      description: "{{description}}"
+      id: "{{id}}"
+      tags: "{{tags}}"
+      title: "{{title}}"
+- key: delete_qshow
+  name: delete_qshow
+  description: Delete a qshow.
+  params:
+  - name: id
+    type: text
+    description: Qshow ID
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /qshow
+    query:
+      id: "{{id}}"
+- key: get_qshow_list
+  name: get_qshow_list
+  description: Get the list of Qshows in They Said So platform.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  - name: public
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should include public qshows or not in the list
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /qshow/list
+    query:
+      public: "{{public}}"
+      start: "{{start}}"
+- key: get_qshow_quotes
+  name: get_qshow_quotes
+  description: Get the quotes in a given Qshow.
+  params:
+  - name: id
+    type: text
+    description: Qshow ID
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /qshow/quotes
+    query:
+      id: "{{id}}"
+- key: post_qshow_quotes_add
+  name: post_qshow_quotes_add
+  description: Add a quote to a given Qshow.
+  params:
+  - name: id
+    type: text
+    description: Qshow ID
+  - name: quoteid
+    type: text
+    description: Quote ID to add the qshow collection
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qshow/quotes/add
+    query:
+      id: "{{id}}"
+      quoteid: "{{quoteid}}"
+- key: post_qshow_quotes_remove
+  name: post_qshow_quotes_remove
+  description: Remove a quote to a given Qshow.
+  params:
+  - name: id
+    type: text
+    description: Qshow ID
+  - name: quoteid
+    type: text
+    description: Quote ID to remove from the qshow collection
+  folder: They Said So Quotes API/Qshow
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qshow/quotes/remove
+    query:
+      id: "{{id}}"
+      quoteid: "{{quoteid}}"
+- key: get_quote
+  name: get_quote
+  description: Gets a `Quote` with a given `id`.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote
+    query:
+      id: "{{id}}"
+- key: post_quote
+  name: post_quote
+  description: >-
+    Add a new quote to your private collection. Same as 'PUT' but added since some
+    clients don't handle PUT well.
+  params:
+  - name: quote
+    type: text
+    description: Quote
+  - name: author
+    type: text
+    optional: true
+    description: Quote Author
+  - name: tags
+    type: text
+    optional: true
+    description: Comma Separated tags
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language. If not supplied an auto detection mechanism will be used to detect a
+      language.
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote
+    query:
+      author: "{{author}}"
+      language: "{{language}}"
+      quote: "{{quote}}"
+      tags: "{{tags}}"
+- key: put_quote
+  name: put_quote
+  description: Add a new quote to your private collection.
+  params:
+  - name: quote
+    type: text
+    description: Quote
+  - name: author
+    type: text
+    optional: true
+    description: Quote Author
+  - name: tags
+    type: text
+    optional: true
+    description: Comma Separated tags
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language. If not supplied an auto detection mechanism will be used to detect a
+      language.
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quote
+    query:
+      author: "{{author}}"
+      language: "{{language}}"
+      quote: "{{quote}}"
+      tags: "{{tags}}"
+- key: patch_quote
+  name: patch_quote
+  description: Update a quote
+  params:
+  - name: id
+    type: text
+    description: Quote ID
+  - name: quote
+    type: text
+    optional: true
+    description: Quote
+  - name: author
+    type: text
+    optional: true
+    description: Quote Author
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language. If not supplied an auto detection mechanism will be used to detect a
+      language.
+  - name: tags
+    type: text
+    optional: true
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /quote
+    query:
+      author: "{{author}}"
+      id: "{{id}}"
+      language: "{{language}}"
+      quote: "{{quote}}"
+      tags: "{{tags}}"
+- key: delete_quote
+  name: delete_quote
+  description: >-
+    Delete a quote. The user needs to be the owner of the quote to be able to
+    delete it.
+  params:
+  - name: id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quote
+    query:
+      id: "{{id}}"
+- key: get_quote_authors_popular
+  name: get_quote_authors_popular
+  description: Gets a list of popular author names in the system.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language. A same author may have quotes in two or more different languages. So
+      for example 'Mahatma Gandhi' may be returned for language "en"(English), and
+      "மஹாத்மா காந்தி" may be returned when the language is "ta" (Tamil).
+  - name: detailed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should return detailed author information such as `birthday`, `death date`,
+      `occupation`, `description` etc. Only available at certain subscription levels.
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Response is paged. This parameter controls how many is returned in the result.
+      The maximum depends on the subscription level.
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/authors/popular
+    query:
+      detailed: "{{detailed}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      start: "{{start}}"
+- key: get_quote_authors_search
+  name: get_quote_authors_search
+  description: Gets a list of author names in the system.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Text string to search for in author names
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language. A same author may have quotes in two or more different languages. So
+      for example 'Mahatma Gandhi' may be returned for language "en"(English), and
+      "மஹாத்மா காந்தி" may be returned when the language is "ta" (Tamil).
+  - name: detailed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should return detailed author information such as `birthday`, `death date`,
+      `occupation`, `description` etc. Only available at certain subscription levels.
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Response is paged. This parameter controls how many is returned in the result.
+      The maximum depends on the subscription level.
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/authors/search
+    query:
+      detailed: "{{detailed}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      query: "{{query}}"
+      start: "{{start}}"
+- key: get_quote_categories_popular
+  name: get_quote_categories_popular
+  description: Gets a list of popular `Quote` Categories.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Response is paged. This parameter controls how many is returned in the result.
+      The maximum depends on the subscription level.
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/categories/popular
+    query:
+      limit: "{{limit}}"
+      start: "{{start}}"
+- key: get_quote_categories_search
+  name: get_quote_categories_search
+  description: Gets a list of `Quote` Categories matching the query string.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Text string to search for in the categories
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Response is paged. This parameter controls how many is returned in the result.
+      The maximum depends on the subscription level.
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/categories/search
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+      start: "{{start}}"
+- key: post_quote_dislike
+  name: post_quote_dislike
+  description: >-
+    Dislike the given Quote as a user of the API Key. Same as `put` but a
+    convenient alias for those clients that don't support `put` cleanly.
+  params:
+  - name: quote_id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/dislike
+    query:
+      quote_id: "{{quote_id}}"
+- key: put_quote_dislike
+  name: put_quote_dislike
+  description: >-
+    Dislike the given Quote as a user of the API Key. Some clients don't cleanly
+    support `PUT`, in such scenarios use the `POST` version of this.
+  params:
+  - name: quote_id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quote/dislike
+    query:
+      quote_id: "{{quote_id}}"
+- key: delete_quote_dislike
+  name: delete_quote_dislike
+  description: Remove the disLike for the given Quote as a user of the API Key.
+  params:
+  - name: quote_id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quote/dislike
+    query:
+      quote_id: "{{quote_id}}"
+- key: get_quote_image
+  name: get_quote_image
+  description: >-
+    Gets a Quote image for a given id. Response can be an image file as a binary or
+    a base64 encoded contents wrapped in json. `TODO`
+  params:
+  - name: id
+    type: text
+    description: Quote Image id
+  - name: binary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should the response be a direct file download of the image or a base64 encoded
+      image file wrapped in json?
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/image
+    query:
+      binary: "{{binary}}"
+      id: "{{id}}"
+- key: put_quote_image
+  name: put_quote_image
+  description: >-
+    Create a new quote image for a given quote. Choose background colors/images ,
+    choose different font styles and generate a beautiful quote image. Did you just
+    had a feeling of being a god or what?!
+  params:
+  - name: quote_id
+    type: text
+    description: Quote id
+  - name: bgimage_id
+    type: text
+    optional: true
+    description: Background Image id ( Will override bgcolor if supplied)
+  - name: bg_color
+    type: text
+    optional: true
+    description: Background Color(if background image id is not supplied)
+  - name: font_id
+    type: text
+    optional: true
+    description: Font id
+  - name: text_color
+    type: text
+    optional: true
+    description: Text Color
+  - name: text_size
+    type: text
+    optional: true
+    description: Text/font size
+  - name: halign
+    type: text
+    optional: true
+    description: Horizontal text Alignment Value
+  - name: valign
+    type: text
+    optional: true
+    description: Vertical text Alignment Value
+  - name: width
+    type: integer
+    optional: true
+    description: Image Width(By default this takes the width of the background image)
+  - name: height
+    type: integer
+    optional: true
+    description: Image Height(By default this takes the height of the background image)
+  - name: branding
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Disable They Said So branding (Only available in certain subscription levels.
+      Ignored in other levels)
+  - name: include_transparent_layer
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should include a transparent layer between the text and the background image?
+      This helps when the background image is bright and obscures the text.
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quote/image
+    query:
+      bg_color: "{{bg_color}}"
+      bgimage_id: "{{bgimage_id}}"
+      branding: "{{branding}}"
+      font_id: "{{font_id}}"
+      halign: "{{halign}}"
+      height: "{{height}}"
+      include_transparent_layer: "{{include_transparent_layer}}"
+      quote_id: "{{quote_id}}"
+      text_color: "{{text_color}}"
+      text_size: "{{text_size}}"
+      valign: "{{valign}}"
+      width: "{{width}}"
+- key: delete_quote_image
+  name: delete_quote_image
+  description: >-
+    Delete a quote image. The user needs to be the owner of the quote image to be
+    able to delete it.
+  params:
+  - name: id
+    type: text
+    description: Quote Image ID
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quote/image
+    query:
+      id: "{{id}}"
+- key: post_quote_image_background
+  name: post_quote_image_background
+  description: Add an image for use later as a quote background image.
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/image/background
+- key: delete_quote_image_background
+  name: delete_quote_image_background
+  description: >-
+    Delete a background image file. The user needs to be the owner of the
+    background image to be able to delete it.
+  params:
+  - name: id
+    type: text
+    description: Font ID
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quote/image/background
+    query:
+      id: "{{id}}"
+- key: get_quote_image_background_list
+  name: get_quote_image_background_list
+  description: Lists background images in your private collection.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter determines where the response should start.
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/image/background/list
+    query:
+      start: "{{start}}"
+- key: get_quote_image_background_search
+  name: get_quote_image_background_search
+  description: Searches for a background image with a given tag.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Tag string
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/image/background/search
+    query:
+      query: "{{query}}"
+- key: post_quote_image_background_tags_add
+  name: post_quote_image_background_tags_add
+  description: Add a tag to a given Image.
+  params:
+  - name: id
+    type: text
+    description: Image ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/image/background/tags/add
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"
+- key: post_quote_image_background_tags_remove
+  name: post_quote_image_background_tags_remove
+  description: Remove a tag from a given Image.
+  params:
+  - name: id
+    type: text
+    description: Image ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/image/background/tags/remove
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"
+- key: post_quote_image_font
+  name: post_quote_image_font
+  description: >-
+    Add a font file for use later in creating a quote image. This is essentially a
+    `PUT` but not many clients handle PUT with binary stream i.e. a file, gracefully.
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/image/font
+- key: delete_quote_image_font
+  name: delete_quote_image_font
+  description: >-
+    Delete a font file. The user needs to be the owner of the font to be able to
+    delete it.
+  params:
+  - name: id
+    type: text
+    description: Font ID
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quote/image/font
+    query:
+      id: "{{id}}"
+- key: get_quote_image_font_list
+  name: get_quote_image_font_list
+  description: Lists background images in your private collection.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter determines where the response should start.
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/image/font/list
+    query:
+      start: "{{start}}"
+- key: get_quote_image_font_search
+  name: get_quote_image_font_search
+  description: Searches for a font with a given tag.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Tag string
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/image/font/search
+    query:
+      query: "{{query}}"
+- key: post_quote_image_font_tags_add
+  name: post_quote_image_font_tags_add
+  description: Add a tag to a given font.
+  params:
+  - name: id
+    type: text
+    description: Font ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/image/font/tags/add
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"
+- key: post_quote_image_font_tags_remove
+  name: post_quote_image_font_tags_remove
+  description: Remove a tag from a given Font.
+  params:
+  - name: id
+    type: text
+    description: Font ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/image/font/tags/remove
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"
+- key: get_quote_image_search
+  name: get_quote_image_search
+  description: >-
+    Gets a Random Quote image. Optional `category` param determines the category of
+    quote used in the image. Optional `author` param gets the quote image of a given
+    author.
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: Quote Category
+  - name: author
+    type: text
+    optional: true
+    description: Quote Author
+  - name: private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should search private collection. Default searches public image collection.
+  folder: They Said So Quotes API/Quote Images
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/image/search
+    query:
+      author: "{{author}}"
+      category: "{{category}}"
+      private: "{{private}}"
+- key: post_quote_like
+  name: post_quote_like
+  description: >-
+    Like the given Quote as a user of the API Key. Same as `PUT` but a convenient
+    alias for those clients that don't support `PUT` cleanly.
+  params:
+  - name: quote_id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/like
+    query:
+      quote_id: "{{quote_id}}"
+- key: put_quote_like
+  name: put_quote_like
+  description: >-
+    Like the given Quote as a user of the API Key. Some clients don't cleanly
+    support `PUT`, in such scenarios use the `POST` version of this.
+  params:
+  - name: quote_id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quote/like
+    query:
+      quote_id: "{{quote_id}}"
+- key: delete_quote_like
+  name: delete_quote_like
+  description: Remove the Like for the given Quote as a user of the API Key.
+  params:
+  - name: quote_id
+    type: text
+    description: Quote ID
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quote/like
+    query:
+      quote_id: "{{quote_id}}"
+- key: get_quote_list
+  name: get_quote_list
+  description: Get the list of quotes in your private collection.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  - name: limit
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls how many is returned in the result.
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/list
+    query:
+      limit: "{{limit}}"
+      start: "{{start}}"
+- key: get_quote_random
+  name: get_quote_random
+  description: >-
+    Gets a `Random Quote`. When you are in a hurry this is what you call to get a
+    random famous quote.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: Language of the Quote. The language must be supported in our system.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of quotes to return. The max limit depends on the subscription level.
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/random
+    query:
+      language: "{{language}}"
+      limit: "{{limit}}"
+- key: get_quote_search
+  name: get_quote_search
+  description: >-
+    Search for a `Quote` in They Said So platform. Optional `category` , `author`,
+    `minlength`, `maxlength` params determines the filters applied while searching
+    for the quote.
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: Quote Category
+  - name: author
+    type: text
+    optional: true
+    description: Quote Author
+  - name: minlength
+    type: integer
+    optional: true
+    description: Quote minimum Length
+  - name: maxlength
+    type: integer
+    optional: true
+    description: Quote maximum Length
+  - name: query
+    type: text
+    optional: true
+    description: keyword to search for in the quote
+  - name: private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should search private collection? Default searches public collection.
+  - name: language
+    type: text
+    optional: true
+    description: Language of the Quote. The language must be supported in our system.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of quotes to return. The max limit depends on the subscription level.
+  - name: sfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should search only SFW (Safe For Work) quotes?
+  folder: They Said So Quotes API/Quote
+  connector: quotes_rest
+  kind: http
+  request:
+    method: get
+    path: /quote/search
+    query:
+      author: "{{author}}"
+      category: "{{category}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      maxlength: "{{maxlength}}"
+      minlength: "{{minlength}}"
+      private: "{{private}}"
+      query: "{{query}}"
+      sfw: "{{sfw}}"
+- key: post_quote_tags_add
+  name: post_quote_tags_add
+  description: Add a tag to a given Quote.
+  params:
+  - name: id
+    type: text
+    description: Quote ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/tags/add
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"
+- key: post_quote_tags_remove
+  name: post_quote_tags_remove
+  description: Remove a tag from a given quote.
+  params:
+  - name: id
+    type: text
+    description: Quote ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: They Said So Quotes API/Private Quotes
+  connector: quotes_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quote/tags/remove
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"

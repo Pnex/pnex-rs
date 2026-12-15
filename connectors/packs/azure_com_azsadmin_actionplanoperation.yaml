@@ -1,0 +1,65 @@
+key: azure_com_azsadmin_actionplanoperation
+name: azure.com:azsadmin-ActionPlanOperation
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_actionplanoperation
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: action_plan_operations_list
+  name: ActionPlanOperations_List
+  description: Lists the action plan operations
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: plan_id
+    type: text
+    description: Identifier of the action plan.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ActionPlanOperations
+  connector: azure_com_azsadmin_actionplanoperation
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/actionPlans/{{plan_id}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: action_plan_operations_get
+  name: ActionPlanOperations_Get
+  description: Gets the specified action plan operation
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: plan_id
+    type: text
+    description: Identifier of the action plan.
+  - name: operation_id
+    type: text
+    description: Identifier of the action plan operation.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ActionPlanOperations
+  connector: azure_com_azsadmin_actionplanoperation
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/actionPlans/{{plan_id}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"

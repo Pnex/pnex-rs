@@ -1,0 +1,47 @@
+key: azure_com_automation_dscnodecounts
+name: azure.com:automation-dscNodeCounts
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_dscnodecounts
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: node_count_information_get
+  name: NodeCountInformation_Get
+  description: Retrieve counts for Dsc Nodes.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: count_type
+    type: choice
+    values:
+    - status
+    - nodeconfiguration
+    description: The type of counts to retrieve
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/NodeCountInformation
+  connector: azure_com_automation_dscnodecounts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodecounts/{{count_type}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value

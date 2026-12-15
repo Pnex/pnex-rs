@@ -1,0 +1,60 @@
+key: azure_com_security_locations
+name: azure.com:security-locations
+version: "0.1.0"
+connectors:
+- name: azure_com_security_locations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: locations_list
+  name: Locations_List
+  description: >-
+    The location of the responsible ASC of the specific subscription (home region).
+    For each subscription there is only one responsible location. The location in
+    the response should be used to read or write other resources in ASC according to
+    their ID.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Locations
+  connector: azure_com_security_locations
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: locations_get
+  name: Locations_Get
+  description: Details of a specific location
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Locations
+  connector: azure_com_security_locations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}
+    query:
+      api-version: "{{api_version}}"

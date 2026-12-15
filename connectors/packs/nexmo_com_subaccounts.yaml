@@ -1,0 +1,205 @@
+key: nexmo_com_subaccounts
+name: nexmo.com:subaccounts
+version: "0.1.0"
+connectors:
+- name: nexmo_com_subaccounts
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /accounts
+    auth: basic
+queries:
+- key: retrieve_balance_transfers
+  name: Retrieve list of balance transfers
+  description: >-
+    Retrieve a list of balance transfers that have taken place for a primary
+    account within a specified time period.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account.
+  - name: start_date
+    type: text
+    description: Start of the retrieval period.
+  - name: end_date
+    type: text
+    optional: true
+    description: End of the retrieval period. If absent then all transfers until now is returned.
+  - name: subaccount
+    type: text
+    optional: true
+    description: >-
+      Subaccount to filter by. You may send this multiple times to filter on multiple
+      subaccounts
+  folder: Subaccounts API/Transfers
+  connector: nexmo_com_subaccounts
+  kind: http
+  request:
+    method: get
+    path: /{{api_key}}/balance-transfers
+    query:
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+      subaccount: "{{subaccount}}"
+  records: /_embedded/balance_transfers
+- key: transfer_balance
+  name: Transfer balance
+  description: >-
+    Transfer balance between a primary account and one of its subaccounts. Note
+    that balance_available_for_transfer = |account_balance - credit_limit| of the source
+    account.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, from, to. Optional: reference."
+  folder: Subaccounts API/Transfers
+  connector: nexmo_com_subaccounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{api_key}}/balance-transfers
+    body: "{{body}}"
+- key: retrieve_credit_transfers
+  name: Retrieve list of credit transfers
+  description: >-
+    Retrieve a list of credit transfers that have taken place for a primary account
+    within a specified time period.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account.
+  - name: start_date
+    type: text
+    description: Start of the retrieval period.
+  - name: end_date
+    type: text
+    optional: true
+    description: End of the retrieval period. If absent then all transfers until now is returned.
+  - name: subaccount
+    type: text
+    optional: true
+    description: >-
+      Subaccount to filter by. You may send this multiple times to filter on multiple
+      subaccounts
+  folder: Subaccounts API/Transfers
+  connector: nexmo_com_subaccounts
+  kind: http
+  request:
+    method: get
+    path: /{{api_key}}/credit-transfers
+    query:
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+      subaccount: "{{subaccount}}"
+  records: /_embedded/credit-transfers
+- key: transfer_credit
+  name: Transfer credit
+  description: Transfer credit limit between a primary account and one of its subaccounts.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, from, to. Optional: reference."
+  folder: Subaccounts API/Transfers
+  connector: nexmo_com_subaccounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{api_key}}/credit-transfers
+    body: "{{body}}"
+- key: retrieve_subaccounts_list
+  name: Retrieve list of subaccounts
+  description: Get the information of all the subaccounts owned by the primary account.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account
+  folder: Subaccounts API/Subaccount Management
+  connector: nexmo_com_subaccounts
+  kind: http
+  request:
+    method: get
+    path: /{{api_key}}/subaccounts
+  records: /_embedded/subaccounts
+- key: create_sub_account
+  name: Create subaccount
+  description: Create a subaccount for a given primary account.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: secret, use_primary_account_balance."
+  folder: Subaccounts API/Subaccount Management
+  connector: nexmo_com_subaccounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{api_key}}/subaccounts
+    body: "{{body}}"
+- key: retrieve_subaccount
+  name: Retrieve a subaccount
+  description: Get the information of a subaccount specified with its API key.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account
+  - name: subaccount_key
+    type: text
+    description: ID of the subaccount
+  folder: Subaccounts API/Subaccount Management
+  connector: nexmo_com_subaccounts
+  kind: http
+  request:
+    method: get
+    path: /{{api_key}}/subaccounts/{{subaccount_key}}
+- key: modify_subaccount
+  name: Modify a subaccount
+  description: Change one or more properties of a subaccount.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account
+  - name: subaccount_key
+    type: text
+    description: ID of the subaccount
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, suspended, use_primary_account_balance."
+  folder: Subaccounts API/Subaccount Management
+  connector: nexmo_com_subaccounts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{api_key}}/subaccounts/{{subaccount_key}}
+    body: "{{body}}"
+- key: transfer_number
+  name: Transfer number
+  description: Transfer number from one account to another.
+  params:
+  - name: api_key
+    type: text
+    description: ID of the primary account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: country, from, number, to."
+  folder: Subaccounts API/Transfers
+  connector: nexmo_com_subaccounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{api_key}}/transfer-number
+    body: "{{body}}"

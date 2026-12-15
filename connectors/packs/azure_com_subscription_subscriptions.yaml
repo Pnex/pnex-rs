@@ -1,0 +1,80 @@
+key: azure_com_subscription_subscriptions
+name: azure.com:subscription-subscriptions
+version: "0.1.0"
+connectors:
+- name: azure_com_subscription_subscriptions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: subscriptions_cancel
+  name: Subscriptions_Cancel
+  description: The operation to cancel a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2019-03-01-preview
+  folder: SubscriptionClient
+  connector: azure_com_subscription_subscriptions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Subscription/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: subscriptions_enable
+  name: Subscriptions_Enable
+  description: The operation to enable a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2019-03-01-preview
+  folder: SubscriptionClient
+  connector: azure_com_subscription_subscriptions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Subscription/enable
+    query:
+      api-version: "{{api_version}}"
+- key: subscriptions_rename
+  name: Subscriptions_Rename
+  description: The operation to rename a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: subscriptionName."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2019-03-01-preview
+  folder: SubscriptionClient
+  connector: azure_com_subscription_subscriptions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Subscription/rename
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

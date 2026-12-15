@@ -1,0 +1,47 @@
+key: amadeus_com_amadeus_flight_offers_price
+name: amadeus.com:amadeus-flight-offers-price
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_offers_price
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: quote_air_offers
+  name: Confirm pricing of given flightOffers.
+  params:
+  - name: data
+    type: json
+    description: input parameter to price flight offers element
+  - name: include
+    type: text
+    optional: true
+    description: "Sub-resources to be included: * **credit-card-fees** to get the credit card fee applied on the booking * **bags** to get extra bag options * **other-services** to get services options * **detailed-fare-rules** to get detailed fare rules options"
+  - name: force_class
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      parameter to force the usage of booking class for pricing - **true**, to for
+      pricing with the specified booking class - **false**, to get the best available
+      price
+  folder: Flight Offers Price/Shopping
+  connector: amadeus_com_amadeus_flight_offers_price
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shopping/flight-offers/pricing
+    query:
+      forceClass: "{{force_class}}"
+      include: "{{include}}"
+    headers:
+      X-HTTP-Method-Override: GET
+    body:
+      data: "{{data}}"

@@ -1,0 +1,127 @@
+key: fungenerators_com_trivia
+name: fungenerators.com:trivia
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_trivia
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_trivia
+  name: get_trivia
+  description: >-
+    Get a Trivia entry for a given id. Retrieves a trivia question and answer based
+    on the id.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: ID of the trivia to fetch
+  folder: Fun Generators API/Trivia
+  connector: fungenerators_com_trivia
+  kind: http
+  request:
+    method: get
+    path: /trivia
+    query:
+      id: "{{id}}"
+- key: put_trivia
+  name: put_trivia
+  description: Create a random Trivia entry.
+  params:
+  - name: question
+    type: text
+    description: Trivia Question
+  - name: category
+    type: text
+    description: Category of the trivia
+  - name: answer
+    type: text
+    description: Answer(s) to the trivia question
+  folder: Fun Generators API/Trivia
+  connector: fungenerators_com_trivia
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /trivia
+    query:
+      answer: "{{answer}}"
+      category: "{{category}}"
+      question: "{{question}}"
+- key: delete_trivia
+  name: delete_trivia
+  description: Create a random Trivia entry.
+  params:
+  - name: id
+    type: text
+    description: Trivia ID
+  folder: Fun Generators API/Trivia
+  connector: fungenerators_com_trivia
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /trivia
+    query:
+      id: "{{id}}"
+- key: get_trivia_categories
+  name: get_trivia_categories
+  description: Get a random Trivia.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: start
+  folder: Fun Generators API/Trivia
+  connector: fungenerators_com_trivia
+  kind: http
+  request:
+    method: get
+    path: /trivia/categories
+    query:
+      start: "{{start}}"
+- key: get_trivia_random
+  name: get_trivia_random
+  description: Get a random trivia for a given category(optional)
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: Category to get the trivia from
+  folder: Fun Generators API/Trivia
+  connector: fungenerators_com_trivia
+  kind: http
+  request:
+    method: get
+    path: /trivia/random
+    query:
+      category: "{{category}}"
+- key: get_trivia_search
+  name: get_trivia_search
+  description: >-
+    Search for random trivia which has the text in the query, for a given
+    category(optional).
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Text to search for in the trivia
+  - name: category
+    type: text
+    optional: true
+    description: Category to get the trivia from
+  folder: Fun Generators API/Trivia
+  connector: fungenerators_com_trivia
+  kind: http
+  request:
+    method: get
+    path: /trivia/search
+    query:
+      category: "{{category}}"
+      query: "{{query}}"

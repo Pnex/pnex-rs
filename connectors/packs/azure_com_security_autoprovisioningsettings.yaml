@@ -1,0 +1,82 @@
+key: azure_com_security_autoprovisioningsettings
+name: azure.com:security-autoProvisioningSettings
+version: "0.1.0"
+connectors:
+- name: azure_com_security_autoprovisioningsettings
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: auto_provisioning_settings_list
+  name: AutoProvisioningSettings_List
+  description: Exposes the auto provisioning settings of the subscriptions
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AutoProvisioningSettings
+  connector: azure_com_security_autoprovisioningsettings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/autoProvisioningSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: auto_provisioning_settings_get
+  name: AutoProvisioningSettings_Get
+  description: Details of a specific setting
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: setting_name
+    type: text
+    description: Auto provisioning setting key
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AutoProvisioningSettings
+  connector: azure_com_security_autoprovisioningsettings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/autoProvisioningSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: auto_provisioning_settings_create
+  name: AutoProvisioningSettings_Create
+  description: Details of a specific setting
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: setting_name
+    type: text
+    description: Auto provisioning setting key
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AutoProvisioningSettings
+  connector: azure_com_security_autoprovisioningsettings
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/autoProvisioningSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

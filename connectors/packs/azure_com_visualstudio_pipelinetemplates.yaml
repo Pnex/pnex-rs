@@ -1,0 +1,31 @@
+key: azure_com_visualstudio_pipelinetemplates
+name: azure.com:visualstudio-PipelineTemplates
+version: "0.1.0"
+connectors:
+- name: azure_com_visualstudio_pipelinetemplates
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: pipeline_templates_list
+  name: PipelineTemplates_List
+  description: >-
+    Gets all pipeline templates which can be used to configure a CI/CD pipeline in
+    a new or an existing Team Services project.
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Projects Resource Provider Client/PipelineTemplates
+  connector: azure_com_visualstudio_pipelinetemplates
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.visualstudio/pipelineTemplates
+    query:
+      api-version: "{{api_version}}"
+  records: /value

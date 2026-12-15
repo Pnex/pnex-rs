@@ -1,0 +1,143 @@
+key: azure_com_sql_encryptionprotectors
+name: azure.com:sql-encryptionProtectors
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_encryptionprotectors
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: encryption_protectors_list_by_server
+  name: EncryptionProtectors_ListByServer
+  description: Gets a list of server encryption protectors
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/EncryptionProtectors
+  connector: azure_com_sql_encryptionprotectors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/encryptionProtector
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: encryption_protectors_get
+  name: EncryptionProtectors_Get
+  description: Gets a server encryption protector.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: encryption_protector_name
+    type: choice
+    values:
+    - current
+    description: The name of the encryption protector to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/EncryptionProtectors
+  connector: azure_com_sql_encryptionprotectors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/encryptionProtector/{{encryption_protector_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: encryption_protectors_create_or_update
+  name: EncryptionProtectors_CreateOrUpdate
+  description: Updates an existing encryption protector.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: encryption_protector_name
+    type: choice
+    values:
+    - current
+    description: The name of the encryption protector to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/EncryptionProtectors
+  connector: azure_com_sql_encryptionprotectors
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/encryptionProtector/{{encryption_protector_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: encryption_protectors_revalidate
+  name: EncryptionProtectors_Revalidate
+  description: Revalidates an existing encryption protector.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: encryption_protector_name
+    type: choice
+    values:
+    - current
+    description: The name of the encryption protector to be updated.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/EncryptionProtectors
+  connector: azure_com_sql_encryptionprotectors
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/encryptionProtector/{{encryption_protector_name}}/revalidate
+    query:
+      api-version: "{{api_version}}"

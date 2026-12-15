@@ -1,0 +1,776 @@
+key: ideal_postcodes_co_uk
+name: ideal-postcodes.co.uk
+version: "0.1.0"
+connectors:
+- name: ideal_postcodes_co_uk
+  kind: rest
+  host: api.ideal-postcodes.co.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: addresses
+  name: Extract Addresses
+  description: >-
+    Extract a list of complete addresses that match the query ordered by relevance
+    score. This query accepts an optional limit and page query (defaults to 10 and 0
+    respectively).
+  params:
+  - name: api_key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: query
+    type: text
+    optional: true
+    description: Specifies the address you wish to query. Query can be shortened to `q=`
+  - name: limit
+    type: integer
+    optional: true
+    description: Specifies the maximum number of suggestions to retrieve.
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      0 indexed indicator of the page of results to receive. Virtually all postcode
+      results are returned on page 0.
+  - name: filter
+    type: text
+    optional: true
+    description: Comma separated whitelist of address elements to return.
+  - name: lon
+    type: number
+    optional: true
+    description: Longitude query for reverse geocoding.
+  - name: lat
+    type: number
+    optional: true
+    description: Latitude query for reverse geocoding.
+  - name: postcode_outward
+    type: text
+    optional: true
+    description: Filter by outward code.
+  - name: postcode
+    type: text
+    optional: true
+    description: >-
+      Filter by postcode. Can be combined with query to perform a postcode + building
+      number/name search.
+  - name: postcode_area
+    type: text
+    optional: true
+    description: >-
+      Filter by postcode. Can be combined with query to perform a postcode + building
+      number/name search.
+  - name: postcode_sector
+    type: text
+    optional: true
+    description: >-
+      Filter by postcode sector, the outward code plus first numeric of the inward
+      code.
+  - name: post_town
+    type: text
+    optional: true
+    description: Filter by town.
+  folder: API Reference - Ideal Postcodes/UK
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /addresses
+    query:
+      api_key: "{{api_key}}"
+      filter: "{{filter}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      page: "{{page}}"
+      post_town: "{{post_town}}"
+      postcode: "{{postcode}}"
+      postcode_area: "{{postcode_area}}"
+      postcode_outward: "{{postcode_outward}}"
+      postcode_sector: "{{postcode_sector}}"
+      query: "{{query}}"
+  records: /result/hits
+- key: address_autocomplete
+  name: Find Address
+  description: >-
+    The address autocomplete API returns a list of address suggestions that match
+    the query ordered by relevance.
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  - name: query
+    type: text
+    optional: true
+    description: Specifies the address you wish to query. Query can be shortened to `q=`
+  - name: context
+    type: text
+    optional: true
+    description: Limits search results within a geographical boundary or country.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Limits number of address suggestions unless a postcode is detected. In this
+      instance entire list of addreses for that postcode is returned.
+  - name: postcode_outward
+    type: text
+    optional: true
+    description: Filter by outward code.
+  - name: postcode
+    type: text
+    optional: true
+    description: >-
+      Filter by postcode. Can be combined with query to perform a postcode + building
+      number/name search.
+  - name: postcode_area
+    type: text
+    optional: true
+    description: >-
+      Filter by postcode. Can be combined with query to perform a postcode + building
+      number/name search.
+  - name: postcode_sector
+    type: text
+    optional: true
+    description: >-
+      Filter by postcode sector, the outward code plus first numeric of the inward
+      code.
+  - name: post_town
+    type: text
+    optional: true
+    description: Filter by town.
+  - name: uprn
+    type: integer
+    optional: true
+    description: >-
+      Filters by UPRN. Does not accept comma separated terms. Only a single term is
+      permitted
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Filter by country. Possible values are England, Scotland, Wales, Northern
+      Ireland, Jersey, Guernsey and Isle of Man.
+  - name: postcode_type
+    type: text
+    optional: true
+    description: >-
+      Filter by Postcode Type. Useful for separating organisational and residential
+      addresses
+  folder: API Reference - Ideal Postcodes/Address Search
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /autocomplete/addresses
+    query:
+      api_key: "{{api_key}}"
+      context: "{{context}}"
+      country: "{{country}}"
+      limit: "{{limit}}"
+      post_town: "{{post_town}}"
+      postcode: "{{postcode}}"
+      postcode_area: "{{postcode_area}}"
+      postcode_outward: "{{postcode_outward}}"
+      postcode_sector: "{{postcode_sector}}"
+      postcode_type: "{{postcode_type}}"
+      query: "{{query}}"
+      uprn: "{{uprn}}"
+  records: /result/hits
+- key: resolve
+  name: Resolve Address (GBR)
+  description: Resolves an address autocompletion by its address ID.
+  params:
+  - name: address
+    type: text
+    description: ID of address suggestion
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  folder: API Reference - Ideal Postcodes/Address Search
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /autocomplete/addresses/{{address}}/gbr
+    query:
+      api_key: "{{api_key}}"
+- key: resolve_usa
+  name: Resolve Address (USA)
+  description: Resolves an address autocompletion by its address ID.
+  params:
+  - name: address
+    type: text
+    description: ID of address suggestion
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  folder: API Reference - Ideal Postcodes/Address Search
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /autocomplete/addresses/{{address}}/usa
+    query:
+      api_key: "{{api_key}}"
+- key: address_cleanse
+  name: Cleanse
+  description: >-
+    The address cleanse API attempts to return the closest matching address for any
+    given address inputs. We also return a number of Match Level indicators that
+    describe the degree to which the suggested address matches the input address. The
+    more impaired the input address, the harder it is to cleanse.
+  params:
+  - name: query
+    type: text
+    description: Freeform address input to cleanse
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  folder: API Reference - Ideal Postcodes/UK
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cleanse/addresses
+    query:
+      api_key: "{{api_key}}"
+    body:
+      query: "{{query}}"
+- key: email_validation
+  name: Email Validation
+  description: Query for and validate email addresses.
+  params:
+  - name: api_key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: query
+    type: text
+    description: Specifies the email address to validate
+  folder: API Reference - Ideal Postcodes/Emails
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /emails
+    query:
+      api_key: "{{api_key}}"
+      query: "{{query}}"
+- key: key_availability
+  name: Availability
+  description: >-
+    Returns public information on key. Currently only returns whether the key is
+    currently useable via the `available` property. Use this to discover if the key is
+    useable before making further requests.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  folder: API Reference - Ideal Postcodes/Keys
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}
+- key: list_configs
+  name: List
+  description: Lists configurations associated with a key
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Configs
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}/configs
+    query:
+      user_token: "{{user_token}}"
+  records: /result/configs
+- key: create_config
+  name: Create
+  description: Create a config
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: name
+    type: text
+    description: A unique name to identify the configuration payload
+  - name: payload
+    type: text
+    description: A serialised payload of up to `4096` characters
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Configs
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key}}/configs
+    query:
+      user_token: "{{user_token}}"
+    body:
+      name: "{{name}}"
+      payload: "{{payload}}"
+- key: retrieve_config
+  name: Retrieve
+  description: Retrieve config object by name
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: config
+    type: text
+    description: User provided configuration object name
+  folder: API Reference - Ideal Postcodes/Configs
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}/configs/{{config}}
+- key: update_config
+  name: Update
+  description: Updates configuration object
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: config
+    type: text
+    description: User provided configuration object name
+  - name: body
+    type: json
+    description: "JSON body. Optional: payload."
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Configs
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key}}/configs/{{config}}
+    query:
+      user_token: "{{user_token}}"
+    body: "{{body}}"
+- key: delete_config
+  name: Delete
+  description: Permanently deletes a configuration object.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: config
+    type: text
+    description: User provided configuration object name
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Configs
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /keys/{{key}}/configs/{{config}}
+    query:
+      user_token: "{{user_token}}"
+- key: key_details
+  name: Details
+  description: >-
+    Returns private data on the key including remaining lookups, available datasets
+    and usage limits.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Keys
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}/details
+    query:
+      user_token: "{{user_token}}"
+- key: list_licensees
+  name: List (list_licensees)
+  description: Returns a list of licensees for a key.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: starting_after
+    type: integer
+    optional: true
+    description: Specify ID of the licensee after which you would like to list results
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Specify the maximum number of results to return per page. Default and maximum
+      is `100`.
+  - name: query
+    type: text
+    optional: true
+    description: Filter result by licensee name. Query can be shortened to `q=`
+  folder: API Reference - Ideal Postcodes/Licensees
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}/licensees
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+      starting_after: "{{starting_after}}"
+      user_token: "{{user_token}}"
+  records: /result/licensees
+- key: create_licensee
+  name: Create (create_licensee)
+  description: Create a licensee for the specified API Key.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, daily, name, postcode, whitelist."
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Licensees
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key}}/licensees
+    query:
+      user_token: "{{user_token}}"
+    body: "{{body}}"
+- key: retrieve_licensee
+  name: Retrieve (retrieve_licensee)
+  description: Returns licensee information as identified by the licensee key.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: licensee
+    type: text
+    description: Uniquely identifies a licensee
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Licensees
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}/licensees/{{licensee}}
+    query:
+      user_token: "{{user_token}}"
+- key: update_licensee
+  name: Update (update_licensee)
+  description: Update Licensee
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: licensee
+    type: text
+    description: Uniquely identifies a licensee
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, daily, name, postcode, whitelist."
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Licensees
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /keys/{{key}}/licensees/{{licensee}}
+    query:
+      user_token: "{{user_token}}"
+    body: "{{body}}"
+- key: delete_licensee
+  name: Cancel
+  description: >-
+    Cancels a licensee key. This renders a licensee unusable. This action can be
+    reversed if you get in contact with us.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: licensee
+    type: text
+    description: Uniquely identifies a licensee
+  - name: user_token
+    type: text
+    optional: true
+    description: A secret key used for sensitive operations on your account and API Keys.
+  folder: API Reference - Ideal Postcodes/Licensees
+  connector: ideal_postcodes_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /keys/{{key}}/licensees/{{licensee}}
+    query:
+      user_token: "{{user_token}}"
+- key: key_usage
+  name: Usage Stats
+  description: Reports the number of lookups consumed on a key for a range of days.
+  params:
+  - name: key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: start
+    type: integer
+    optional: true
+    description: >-
+      A start date/time in the form of a UNIX Timestamp in milliseconds, e.g.
+      `1418556452651`. If no start time is provided, the start time will be assigned to a time
+      21 days prior to the end time.
+  - name: end
+    type: integer
+    optional: true
+    description: >-
+      An end date/time in the form of a UNIX Timestamp in milliseconds, e.g.
+      `1418556452651`. If no end time is provided, the current time will be used.
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags to query over.
+  - name: licensee
+    type: text
+    optional: true
+    description: >-
+      Sublicensed keys only. This will restrict the analysed dataset to a specific
+      licensee.
+  folder: API Reference - Ideal Postcodes/Keys
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /keys/{{key}}/usage
+    query:
+      end: "{{end}}"
+      licensee: "{{licensee}}"
+      start: "{{start}}"
+      tags: "{{tags}}"
+  records: /result/dailyCount
+- key: phone_number_validation
+  name: Phone Number Validation
+  description: Query for and validate phone numbers.
+  params:
+  - name: api_key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: query
+    type: text
+    description: >-
+      Specifies the phone number to validate. Phone number must include a country
+      code in acceptable format. For instance, UK phone numbers should be suffixed `+44`,
+      `44` or `0044`.
+  folder: API Reference - Ideal Postcodes/Phone Numbers
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /phone_numbers
+    query:
+      api_key: "{{api_key}}"
+      query: "{{query}}"
+- key: find_place
+  name: Find Place
+  description: >-
+    Query for geographical places across countries. Each query will return a list
+    of place suggestions, which consists of a place name, descriptive name and id.
+  params:
+  - name: api_key
+    type: text
+    description: Your API Key. Typically beings `ak_`.
+  - name: query
+    type: text
+    optional: true
+    description: Specifies the place you wish to query. Query can be shortened to `q=`
+  - name: country_iso
+    type: text
+    optional: true
+    description: >-
+      Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
+      Filter by multiple countries with a comma separated list. E.g. `GBR,IRL`
+  - name: bias_country_iso
+    type: text
+    optional: true
+    description: >-
+      Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
+      Bias by multiple countries with a comma separated list. E.g. `GBR,IRL`
+  - name: bias_lonlat
+    type: text
+    optional: true
+    description: >-
+      Bias search to a geospatial circle determined by an origin and radius in
+      meters. Max radius is `50000`. Uses the format
+      bias_lonlat=[longitude],[latitude],[radius in metres] Only one geospatial bias may be provided
+  - name: bias_ip
+    type: choice
+    values:
+    - "true"
+    optional: true
+    description: >-
+      Biases search based on approximate geolocation of IP address. Set
+      `bias_ip=true` to enable.
+  folder: API Reference - Ideal Postcodes/Place Search
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /places
+    query:
+      api_key: "{{api_key}}"
+      bias_country_iso: "{{bias_country_iso}}"
+      bias_ip: "{{bias_ip}}"
+      bias_lonlat: "{{bias_lonlat}}"
+      country_iso: "{{country_iso}}"
+      query: "{{query}}"
+  records: /result/hits
+- key: resolve_place
+  name: Resolve Place
+  description: Resolves a place autocompletion by its place ID.
+  params:
+  - name: place
+    type: text
+    description: ID of place suggestion
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  folder: API Reference - Ideal Postcodes/Place Search
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /places/${{place}}
+    query:
+      api_key: "{{api_key}}"
+- key: postcodes
+  name: Lookup Postcode
+  description: >-
+    Returns the complete list of addresses for a postcode. Postcode searches are
+    space and case insensitive.
+  params:
+  - name: postcode
+    type: text
+    description: Postcode to retrieve
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  - name: filter
+    type: text
+    optional: true
+    description: Comma separated whitelist of address elements to return.
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      0 indexed indicator of the page of results to receive. Virtually all postcode
+      results are returned on page 0.
+  folder: API Reference - Ideal Postcodes/UK
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /postcodes/{{postcode}}
+    query:
+      api_key: "{{api_key}}"
+      filter: "{{filter}}"
+      page: "{{page}}"
+  records: /result
+- key: udprn
+  name: Retrieve by UDPRN
+  description: >-
+    Returns an address as identified by its Unique Delivery Point Reference Number
+    (UDPRN).
+  params:
+  - name: udprn
+    type: text
+    description: UDPRN to be retrieved
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  - name: filter
+    type: text
+    optional: true
+    description: Comma separated whitelist of address elements to return.
+  folder: API Reference - Ideal Postcodes/UK
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /udprn/{{udprn}}
+    query:
+      api_key: "{{api_key}}"
+      filter: "{{filter}}"
+- key: umprn
+  name: Retrieve by UMPRN
+  description: >-
+    Returns a multiple occupancy address identifited via its UMPRN (Multiple
+    Residence Unique ID).
+  params:
+  - name: umprn
+    type: text
+    description: UMPRN to be retrieved
+  - name: api_key
+    type: text
+    optional: true
+    description: Your API Key. Typically beings `ak_`.
+  - name: filter
+    type: text
+    optional: true
+    description: Comma separated whitelist of address elements to return.
+  folder: API Reference - Ideal Postcodes/UK
+  connector: ideal_postcodes_co_uk
+  kind: http
+  request:
+    method: get
+    path: /umprn/{{umprn}}
+    query:
+      api_key: "{{api_key}}"
+      filter: "{{filter}}"

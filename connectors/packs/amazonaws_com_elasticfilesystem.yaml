@@ -1,0 +1,784 @@
+key: amazonaws_com_elasticfilesystem
+name: amazonaws.com:elasticfilesystem
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_elasticfilesystem
+  kind: rest
+  host: elasticfilesystem.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: describe_access_points
+  name: DescribeAccessPoints
+  description: >-
+    <p>Returns the description of a specific Amazon EFS access point if the
+    <code>AccessPointId</code> is provided. If you provide an EFS <code>FileSystemId</code>,
+    it returns descriptions of all access points for that file system. You can
+    provide either an <code>AccessPointId</code> or a <code>FileSystemId</code> in the
+    request, but not both. </p> <p>This operation requires permissions for the
+    <code>elasticfilesystem:DescribeAccessPoints</code> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      (Optional) When retrieving all access points for a file system, you can
+      optionally specify the <code>MaxItems</code> parameter to limit the number of objects
+      returned in a response. The default value is 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <code>NextToken</code> is present if the response is paginated. You can use
+      <code>NextMarker</code> in the subsequent request to fetch the next page of access
+      point descriptions.
+  - name: access_point_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) Specifies an EFS access point to describe in the response; mutually
+      exclusive with <code>FileSystemId</code>.
+  - name: file_system_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) If you provide a <code>FileSystemId</code>, EFS returns all access
+      points for that file system; mutually exclusive with <code>AccessPointId</code>.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/access-points
+    query:
+      AccessPointId: "{{access_point_id}}"
+      FileSystemId: "{{file_system_id}}"
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_access_point
+  name: CreateAccessPoint
+  description: >-
+    <p>Creates an EFS access point. An access point is an application-specific view
+    into an EFS file system that applies an operating system user and group, and a
+    file system path, to any file system request made through the access point. The
+    operating system user and group override any identity information provided by the
+    NFS client. The file system path is exposed as the access point's root directory.
+    Applications using the access point can only access data in the application's own
+    directory and…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientToken, FileSystemId. Optional: PosixUser, RootDirectory, Tags."
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/access-points
+    body: "{{body}}"
+- key: delete_access_point
+  name: DeleteAccessPoint
+  description: >-
+    <p>Deletes the specified access point. After deletion is complete, new clients
+    can no longer connect to the access points. Clients connected to the access point
+    at the time of deletion will continue to function until they terminate their
+    connection.</p> <p>This operation requires permissions for the
+    <code>elasticfilesystem:DeleteAccessPoint</code> action.</p>
+  params:
+  - name: access_point_id
+    type: text
+    description: The ID of the access point that you want to delete.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-02-01/access-points/{{access_point_id}}
+- key: put_account_preferences
+  name: PutAccountPreferences
+  description: >-
+    <p>Use this operation to set the account preference in the current Amazon Web
+    Services Region to use long 17 character (63 bit) or short 8 character (32 bit)
+    resource IDs for new EFS file system and mount target resources. All existing
+    resource IDs are not affected by any changes you make. You can set the ID preference
+    during the opt-in period as EFS transitions to long resource IDs. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/efs/latest/ug/manage-efs-resource-ids.html">Manag…
+  params:
+  - name: resource_id_type
+    type: choice
+    values:
+    - LONG_ID
+    - SHORT_ID
+    description: >-
+      A preference indicating a choice to use 63bit/32bit IDs for all applicable
+      resources.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-02-01/account-preferences
+    body:
+      ResourceIdType: "{{resource_id_type}}"
+- key: create_tags
+  name: CreateTags
+  description: >-
+    <note> <p>DEPRECATED - <code>CreateTags</code> is deprecated and not
+    maintained. To create tags for EFS resources, use the API action.</p> </note> <p>Creates or
+    overwrites tags associated with a file system. Each tag is a key-value pair. If
+    a tag key specified in the request already exists on the file system, this
+    operation overwrites its value with the value provided in the request. If you add the
+    <code>Name</code> tag to your file system, Amazon EFS returns it in the response
+    to the <a>Descri…
+  params:
+  - name: file_system_id
+    type: text
+    description: >-
+      The ID of the file system whose tags you want to modify (String). This
+      operation modifies the tags only, not the file system.
+  - name: tags
+    type: json
+    description: >-
+      An array of <code>Tag</code> objects to add. Each <code>Tag</code> object is a
+      key-value pair.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/create-tags/{{file_system_id}}
+    body:
+      Tags: "{{tags}}"
+- key: delete_tags
+  name: DeleteTags
+  description: >-
+    <note> <p>DEPRECATED - <code>DeleteTags</code> is deprecated and not
+    maintained. To remove tags from EFS resources, use the API action.</p> </note> <p>Deletes
+    the specified tags from a file system. If the <code>DeleteTags</code> request
+    includes a tag key that doesn't exist, Amazon EFS ignores it and doesn't cause an
+    error. For more information about tags and related restrictions, see <a
+    href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html">Tag
+    restrictions</a…
+  params:
+  - name: file_system_id
+    type: text
+    description: The ID of the file system whose tags you want to delete (String).
+  - name: tag_keys
+    type: json
+    description: A list of tag keys to delete.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/delete-tags/{{file_system_id}}
+    body:
+      TagKeys: "{{tag_keys}}"
+- key: describe_file_systems
+  name: DescribeFileSystems
+  description: >-
+    <p>Returns the description of a specific Amazon EFS file system if either the
+    file system <code>CreationToken</code> or the <code>FileSystemId</code> is
+    provided. Otherwise, it returns descriptions of all file systems owned by the caller's
+    Amazon Web Services account in the Amazon Web Services Region of the endpoint that
+    you're calling.</p> <p>When retrieving all file system descriptions, you can
+    optionally specify the <code>MaxItems</code> parameter to limit the number of
+    descriptions in a res…
+  params:
+  - name: max_items
+    type: integer
+    optional: true
+    description: >-
+      (Optional) Specifies the maximum number of file systems to return in the
+      response (integer). This number is automatically set to 100. The response is paginated
+      at 100 per page if you have more than 100 file systems.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      (Optional) Opaque pagination token returned from a previous
+      <code>DescribeFileSystems</code> operation (String). If present, specifies to continue the list from
+      where the returning call had left off.
+  - name: creation_token
+    type: text
+    optional: true
+    description: >-
+      (Optional) Restricts the list to the file system with this creation token
+      (String). You specify a creation token when you create an Amazon EFS file system.
+  - name: file_system_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) ID of the file system whose description you want to retrieve
+      (String).
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/file-systems
+    query:
+      CreationToken: "{{creation_token}}"
+      FileSystemId: "{{file_system_id}}"
+      Marker: "{{marker}}"
+      MaxItems: "{{max_items}}"
+- key: create_file_system
+  name: CreateFileSystem
+  description: >-
+    <p>Creates a new, empty file system. The operation requires a creation token in
+    the request that Amazon EFS uses to ensure idempotent creation (calling the
+    operation with same creation token has no effect). If a file system does not
+    currently exist that is owned by the caller's Amazon Web Services account with the
+    specified creation token, this operation does the following:</p> <ul> <li> <p>Creates a
+    new, empty file system. The file system will have an Amazon EFS assigned ID, and
+    an initial lif…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CreationToken. Optional: AvailabilityZoneName, Backup, Encrypted, KmsKeyId, PerformanceMode, ProvisionedThroughputInMibps, Tags, ThroughputMode."
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/file-systems
+    body: "{{body}}"
+- key: describe_replication_configurations
+  name: DescribeReplicationConfigurations
+  description: >-
+    Retrieves the replication configuration for a specific file system. If a file
+    system is not specified, all of the replication configurations for the Amazon Web
+    Services account in an Amazon Web Services Region are retrieved.
+  params:
+  - name: file_system_id
+    type: text
+    optional: true
+    description: >-
+      You can retrieve the replication configuration for a specific file system by
+      providing its file system ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <code>NextToken</code> is present if the response is paginated. You can use
+      <code>NextToken</code> in a subsequent request to fetch the next page of output.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      (Optional) To limit the number of objects returned in a response, you can
+      specify the <code>MaxItems</code> parameter. The default value is 100.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/file-systems/replication-configurations
+    query:
+      FileSystemId: "{{file_system_id}}"
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: update_file_system
+  name: UpdateFileSystem
+  description: >-
+    Updates the throughput mode or the amount of provisioned throughput of an
+    existing file system.
+  params:
+  - name: file_system_id
+    type: text
+    description: The ID of the file system that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ProvisionedThroughputInMibps, ThroughputMode."
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-02-01/file-systems/{{file_system_id}}
+    body: "{{body}}"
+- key: delete_file_system
+  name: DeleteFileSystem
+  description: >-
+    <p>Deletes a file system, permanently severing access to its contents. Upon
+    return, the file system no longer exists and you can't access any contents of the
+    deleted file system.</p> <p>You need to manually delete mount targets attached to a
+    file system before you can delete an EFS file system. This step is performed for
+    you when you use the Amazon Web Services console to delete a file system.</p>
+    <note> <p>You cannot delete a file system that is part of an EFS Replication
+    configuration. You ne…
+  params:
+  - name: file_system_id
+    type: text
+    description: The ID of the file system you want to delete.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-02-01/file-systems/{{file_system_id}}
+- key: describe_backup_policy
+  name: DescribeBackupPolicy
+  description: Returns the backup policy for the specified EFS file system.
+  params:
+  - name: file_system_id
+    type: text
+    description: Specifies which EFS file system to retrieve the <code>BackupPolicy</code> for.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/file-systems/{{file_system_id}}/backup-policy
+- key: put_backup_policy
+  name: PutBackupPolicy
+  description: >-
+    Updates the file system's backup policy. Use this action to start or stop
+    automatic backups of the file system.
+  params:
+  - name: file_system_id
+    type: text
+    description: Specifies which EFS file system to update the backup policy for.
+  - name: backup_policy
+    type: json
+    description: >-
+      The backup policy for the file system used to create automatic daily backups.
+      If status has a value of <code>ENABLED</code>, the file system is being
+      automatically backed up. For more information, see <a
+      href="https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html#automatic-backups">Automatic bac…
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-02-01/file-systems/{{file_system_id}}/backup-policy
+    body:
+      BackupPolicy: "{{backup_policy}}"
+- key: describe_lifecycle_configuration
+  name: DescribeLifecycleConfiguration
+  description: >-
+    <p>Returns the current <code>LifecycleConfiguration</code> object for the
+    specified Amazon EFS file system. EFS lifecycle management uses the
+    <code>LifecycleConfiguration</code> object to identify which files to move to the EFS Infrequent
+    Access (IA) storage class. For a file system without a
+    <code>LifecycleConfiguration</code> object, the call returns an empty array in the response.</p> <p>When EFS
+    Intelligent-Tiering is enabled, <code>TransitionToPrimaryStorageClass</code> has
+    a value of <cod…
+  params:
+  - name: file_system_id
+    type: text
+    description: >-
+      The ID of the file system whose <code>LifecycleConfiguration</code> object you
+      want to retrieve (String).
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/file-systems/{{file_system_id}}/lifecycle-configuration
+- key: put_lifecycle_configuration
+  name: PutLifecycleConfiguration
+  description: >-
+    <p>Use this action to manage EFS lifecycle management and EFS
+    Intelligent-Tiering. A <code>LifecycleConfiguration</code> consists of one or more
+    <code>LifecyclePolicy</code> objects that define the following:</p> <ul> <li> <p> <b>EFS
+    Lifecycle management</b> - When Amazon EFS automatically transitions files in a file
+    system into the lower-cost EFS Infrequent Access (IA) storage class.</p> <p>To
+    enable EFS Lifecycle management, set the value of <code>TransitionToIA</code> to one
+    of the available…
+  params:
+  - name: file_system_id
+    type: text
+    description: >-
+      The ID of the file system for which you are creating the
+      <code>LifecycleConfiguration</code> object (String).
+  - name: lifecycle_policies
+    type: json
+    description: >-
+      <p>An array of <code>LifecyclePolicy</code> objects that define the file
+      system's <code>LifecycleConfiguration</code> object. A
+      <code>LifecycleConfiguration</code> object informs EFS lifecycle management and EFS Intelligent-Tiering of the
+      following:</p> <ul> <li> <p>When to move files in the file s…
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-02-01/file-systems/{{file_system_id}}/lifecycle-configuration
+    body:
+      LifecyclePolicies: "{{lifecycle_policies}}"
+- key: describe_file_system_policy
+  name: DescribeFileSystemPolicy
+  description: >-
+    <p>Returns the <code>FileSystemPolicy</code> for the specified EFS file
+    system.</p> <p>This operation requires permissions for the
+    <code>elasticfilesystem:DescribeFileSystemPolicy</code> action.</p>
+  params:
+  - name: file_system_id
+    type: text
+    description: >-
+      Specifies which EFS file system to retrieve the <code>FileSystemPolicy</code>
+      for.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/file-systems/{{file_system_id}}/policy
+- key: put_file_system_policy
+  name: PutFileSystemPolicy
+  description: >-
+    <p>Applies an Amazon EFS <code>FileSystemPolicy</code> to an Amazon EFS file
+    system. A file system policy is an IAM resource-based policy and can contain
+    multiple policy statements. A file system always has exactly one file system policy,
+    which can be the default policy or an explicit policy set or updated using this API
+    operation. EFS file system policies have a 20,000 character limit. When an
+    explicit policy is set, it overrides the default policy. For more information about
+    the default file…
+  params:
+  - name: file_system_id
+    type: text
+    description: >-
+      The ID of the EFS file system that you want to create or update the
+      <code>FileSystemPolicy</code> for.
+  - name: body
+    type: json
+    description: "JSON body. Required: Policy. Optional: BypassPolicyLockoutSafetyCheck."
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-02-01/file-systems/{{file_system_id}}/policy
+    body: "{{body}}"
+- key: delete_file_system_policy
+  name: DeleteFileSystemPolicy
+  description: >-
+    <p>Deletes the <code>FileSystemPolicy</code> for the specified file system. The
+    default <code>FileSystemPolicy</code> goes into effect once the existing policy
+    is deleted. For more information about the default file system policy, see <a
+    href="https://docs.aws.amazon.com/efs/latest/ug/res-based-policies-efs.html">Using
+    Resource-based Policies with EFS</a>.</p> <p>This operation requires permissions
+    for the <code>elasticfilesystem:DeleteFileSystemPolicy</code> action.</p>
+  params:
+  - name: file_system_id
+    type: text
+    description: >-
+      Specifies the EFS file system for which to delete the
+      <code>FileSystemPolicy</code>.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-02-01/file-systems/{{file_system_id}}/policy
+- key: create_replication_configuration
+  name: CreateReplicationConfiguration
+  description: >-
+    <p>Creates a replication configuration that replicates an existing EFS file
+    system to a new, read-only file system. For more information, see <a
+    href="https://docs.aws.amazon.com/efs/latest/ug/efs-replication.html">Amazon EFS replication</a>
+    in the <i>Amazon EFS User Guide</i>. The replication configuration specifies the
+    following:</p> <ul> <li> <p> <b>Source file system</b> - An existing EFS file
+    system that you want replicated. The source file system cannot be a destination
+    file system in an…
+  params:
+  - name: source_file_system_id
+    type: text
+    description: >-
+      Specifies the Amazon EFS file system that you want to replicate. This file
+      system cannot already be a source or destination file system in another replication
+      configuration.
+  - name: destinations
+    type: json
+    description: >-
+      An array of destination configuration objects. Only one destination
+      configuration object is supported.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/file-systems/{{source_file_system_id}}/replication-configuration
+    body:
+      Destinations: "{{destinations}}"
+- key: delete_replication_configuration
+  name: DeleteReplicationConfiguration
+  description: >-
+    Deletes an existing replication configuration. To delete a replication
+    configuration, you must make the request from the Amazon Web Services Region in which the
+    destination file system is located. Deleting a replication configuration ends
+    the replication process. After a replication configuration is deleted, the
+    destination file system is no longer read-only. You can write to the destination file
+    system after its status becomes <code>Writeable</code>.
+  params:
+  - name: source_file_system_id
+    type: text
+    description: The ID of the source file system in the replication configuration.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-02-01/file-systems/{{source_file_system_id}}/replication-configuration
+- key: describe_mount_targets
+  name: DescribeMountTargets
+  description: >-
+    <p>Returns the descriptions of all the current mount targets, or a specific
+    mount target, for a file system. When requesting all of the current mount targets,
+    the order of mount targets returned in the response is unspecified.</p> <p>This
+    operation requires permissions for the
+    <code>elasticfilesystem:DescribeMountTargets</code> action, on either the file system ID that you specify in
+    <code>FileSystemId</code>, or on the file system of the mount target that you specify in
+    <code>MountTargetId</co…
+  params:
+  - name: max_items
+    type: integer
+    optional: true
+    description: >-
+      (Optional) Maximum number of mount targets to return in the response.
+      Currently, this number is automatically set to 10, and other values are ignored. The
+      response is paginated at 100 per page if you have more than 100 mount targets.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      (Optional) Opaque pagination token returned from a previous
+      <code>DescribeMountTargets</code> operation (String). If present, it specifies to continue the list
+      from where the previous returning call left off.
+  - name: file_system_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) ID of the file system whose mount targets you want to list (String).
+      It must be included in your request if an <code>AccessPointId</code> or
+      <code>MountTargetId</code> is not included. Accepts either a file system ID or ARN as
+      input.
+  - name: mount_target_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) ID of the mount target that you want to have described (String). It
+      must be included in your request if <code>FileSystemId</code> is not included.
+      Accepts either a mount target ID or ARN as input.
+  - name: access_point_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) The ID of the access point whose mount targets that you want to
+      list. It must be included in your request if a <code>FileSystemId</code> or
+      <code>MountTargetId</code> is not included in your request. Accepts either an access point
+      ID or ARN as input.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/mount-targets
+    query:
+      AccessPointId: "{{access_point_id}}"
+      FileSystemId: "{{file_system_id}}"
+      Marker: "{{marker}}"
+      MaxItems: "{{max_items}}"
+      MountTargetId: "{{mount_target_id}}"
+- key: create_mount_target
+  name: CreateMountTarget
+  description: >-
+    <p>Creates a mount target for a file system. You can then mount the file system
+    on EC2 instances by using the mount target.</p> <p>You can create one mount
+    target in each Availability Zone in your VPC. All EC2 instances in a VPC within a
+    given Availability Zone share a single mount target for a given file system. If you
+    have multiple subnets in an Availability Zone, you create a mount target in one
+    of the subnets. EC2 instances do not need to be in the same subnet as the mount
+    target in order t…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FileSystemId, SubnetId. Optional: IpAddress, SecurityGroups."
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/mount-targets
+    body: "{{body}}"
+- key: delete_mount_target
+  name: DeleteMountTarget
+  description: >-
+    <p>Deletes the specified mount target.</p> <p>This operation forcibly breaks
+    any mounts of the file system by using the mount target that is being deleted,
+    which might disrupt instances or applications using those mounts. To avoid
+    applications getting cut off abruptly, you might consider unmounting any mounts of the
+    mount target, if feasible. The operation also deletes the associated network
+    interface. Uncommitted writes might be lost, but breaking a mount target using this
+    operation does not c…
+  params:
+  - name: mount_target_id
+    type: text
+    description: The ID of the mount target to delete (String).
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-02-01/mount-targets/{{mount_target_id}}
+- key: describe_mount_target_security_groups
+  name: DescribeMountTargetSecurityGroups
+  description: >-
+    <p>Returns the security groups currently in effect for a mount target. This
+    operation requires that the network interface of the mount target has been created
+    and the lifecycle state of the mount target is not <code>deleted</code>.</p>
+    <p>This operation requires permissions for the following actions:</p> <ul> <li> <p>
+    <code>elasticfilesystem:DescribeMountTargetSecurityGroups</code> action on the
+    mount target's file system. </p> </li> <li> <p>
+    <code>ec2:DescribeNetworkInterfaceAttribute</code> a…
+  params:
+  - name: mount_target_id
+    type: text
+    description: The ID of the mount target whose security groups you want to retrieve.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/mount-targets/{{mount_target_id}}/security-groups
+- key: modify_mount_target_security_groups
+  name: ModifyMountTargetSecurityGroups
+  description: >-
+    <p>Modifies the set of security groups in effect for a mount target.</p>
+    <p>When you create a mount target, Amazon EFS also creates a new network interface. For
+    more information, see <a>CreateMountTarget</a>. This operation replaces the
+    security groups in effect for the network interface associated with a mount target,
+    with the <code>SecurityGroups</code> provided in the request. This operation
+    requires that the network interface of the mount target has been created and the
+    lifecycle state of t…
+  params:
+  - name: mount_target_id
+    type: text
+    description: The ID of the mount target whose security groups you want to modify.
+  - name: body
+    type: json
+    description: "JSON body. Optional: SecurityGroups."
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-02-01/mount-targets/{{mount_target_id}}/security-groups
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>Lists all tags for a top-level EFS resource. You must provide the ID of the
+    resource that you want to retrieve the tags for.</p> <p>This operation requires
+    permissions for the <code>elasticfilesystem:DescribeAccessPoints</code> action.</p>
+  params:
+  - name: resource_id
+    type: text
+    description: >-
+      Specifies the EFS resource you want to retrieve tags for. You can retrieve tags
+      for EFS file systems and access points using this API endpoint.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      (Optional) Specifies the maximum number of tag objects to return in the
+      response. The default value is 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      (Optional) You can use <code>NextToken</code> in a subsequent request to fetch
+      the next page of access point descriptions if the response payload was paginated.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/resource-tags/{{resource_id}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Creates a tag for an EFS resource. You can create tags for EFS file systems
+    and access points using this API operation.</p> <p>This operation requires
+    permissions for the <code>elasticfilesystem:TagResource</code> action.</p>
+  params:
+  - name: resource_id
+    type: text
+    description: The ID specifying the EFS resource that you want to create a tag for.
+  - name: tags
+    type: json
+    description: >-
+      An array of <code>Tag</code> objects to add. Each <code>Tag</code> object is a
+      key-value pair.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-02-01/resource-tags/{{resource_id}}
+    body:
+      Tags: "{{tags}}"
+- key: describe_tags
+  name: DescribeTags
+  description: >-
+    <note> <p>DEPRECATED - The <code>DescribeTags</code> action is deprecated and
+    not maintained. To view tags associated with EFS resources, use the
+    <code>ListTagsForResource</code> API action.</p> </note> <p>Returns the tags associated with a
+    file system. The order of tags returned in the response of one
+    <code>DescribeTags</code> call and the order of tags returned across the responses of a
+    multiple-call iteration (when using pagination) is unspecified. </p> <p> This operation
+    requires permission…
+  params:
+  - name: file_system_id
+    type: text
+    description: The ID of the file system whose tag set you want to retrieve.
+  - name: max_items
+    type: integer
+    optional: true
+    description: >-
+      (Optional) The maximum number of file system tags to return in the response.
+      Currently, this number is automatically set to 100, and other values are ignored.
+      The response is paginated at 100 per page if you have more than 100 tags.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      (Optional) An opaque pagination token returned from a previous
+      <code>DescribeTags</code> operation (String). If present, it specifies to continue the list from
+      where the previous call left off.
+  folder: Amazon Elastic File System
+  connector: amazonaws_com_elasticfilesystem
+  kind: http
+  request:
+    method: get
+    path: /2015-02-01/tags/{{file_system_id}}/
+    query:
+      Marker: "{{marker}}"
+      MaxItems: "{{max_items}}"

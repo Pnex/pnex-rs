@@ -1,0 +1,227 @@
+key: roaring_io
+name: roaring.io
+version: "0.1.0"
+connectors:
+- name: roaring_io
+  kind: rest
+  host: api.roaring.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /company/1.0
+    auth: none
+queries:
+- key: get_company_board_members
+  name: get_company_board_members
+  params:
+  - name: country_code
+    type: text
+    description: Country code for the company
+  - name: company_id
+    type: text
+    description: Company identification for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  request:
+    method: get
+    path: /company-board-members
+    query:
+      companyId: "{{company_id}}"
+      countryCode: "{{country_code}}"
+  records: /boardMembers
+- key: post_company_board_members
+  name: post_company_board_members
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: companyIds."
+  - name: country_code
+    type: text
+    description: Country code for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /company-board-members
+    query:
+      countryCode: "{{country_code}}"
+    body: "{{body}}"
+- key: get_company_credit_decision
+  name: get_company_credit_decision
+  params:
+  - name: country_code
+    type: text
+    description: Country code for the company
+  - name: company_id
+    type: text
+    description: Company identification for the company
+  - name: template
+    type: text
+    description: Template for credit decision
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  request:
+    method: get
+    path: /company-credit-decision
+    query:
+      companyId: "{{company_id}}"
+      countryCode: "{{country_code}}"
+      template: "{{template}}"
+- key: get_company_economy_overview
+  name: get_company_economy_overview
+  params:
+  - name: country_code
+    type: text
+    description: Country code for the company
+  - name: company_id
+    type: text
+    description: Company identification for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  request:
+    method: get
+    path: /company-economy-overview
+    query:
+      companyId: "{{company_id}}"
+      countryCode: "{{country_code}}"
+- key: post_company_economy_overview
+  name: post_company_economy_overview
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: companyIds."
+  - name: country_code
+    type: text
+    description: Country code for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /company-economy-overview
+    query:
+      countryCode: "{{country_code}}"
+    body: "{{body}}"
+- key: post_company_event
+  name: post_company_event
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: requests."
+  - name: country_code
+    type: text
+    description: Country code for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /company-event
+    query:
+      countryCode: "{{country_code}}"
+    body: "{{body}}"
+- key: get_company_overview
+  name: get_company_overview
+  params:
+  - name: country_code
+    type: text
+    description: Country code for the company
+  - name: company_id
+    type: text
+    description: Company identification for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  request:
+    method: get
+    path: /company-overview
+    query:
+      companyId: "{{company_id}}"
+      countryCode: "{{country_code}}"
+- key: post_company_overview
+  name: post_company_overview
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: companyIds."
+  - name: country_code
+    type: text
+    description: Country code for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /company-overview
+    query:
+      countryCode: "{{country_code}}"
+    body: "{{body}}"
+- key: get_company_signatory
+  name: get_company_signatory
+  params:
+  - name: country_code
+    type: text
+    description: Country code for the company
+  - name: company_id
+    type: text
+    description: Company identification for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  request:
+    method: get
+    path: /company-signatory
+    query:
+      companyId: "{{company_id}}"
+      countryCode: "{{country_code}}"
+- key: post_company_signatory
+  name: post_company_signatory
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: companyIds."
+  - name: country_code
+    type: text
+    description: Country code for the company
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /company-signatory
+    query:
+      countryCode: "{{country_code}}"
+    body: "{{body}}"
+- key: get_company_simple_search
+  name: get_company_simple_search
+  params:
+  - name: country_code
+    type: text
+    description: Country code for the company
+  - name: company_name
+    type: text
+    optional: true
+    description: Company name
+  - name: town
+    type: text
+    optional: true
+    description: Town
+  folder: CompanyAPI
+  connector: roaring_io
+  kind: http
+  request:
+    method: get
+    path: /company-simple-search
+    query:
+      companyName: "{{company_name}}"
+      countryCode: "{{country_code}}"
+      town: "{{town}}"

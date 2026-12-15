@@ -1,0 +1,49 @@
+key: api_ebay_com_sell_compliance
+name: api.ebay.com:sell-compliance
+version: "0.1.0"
+connectors:
+- name: api_ebay_com_sell_compliance
+  kind: rest
+  host: api.ebay.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /sell/compliance/v1
+    auth: none
+queries:
+- key: get_listing_violations_summary
+  name: getListingViolationsSummary
+  description: "This call returns listing violation counts for a seller. A user can pass in one or more compliance types through the compliance_type query parameter. See ComplianceTypeEnum for more information on the supported listing compliance types. Listing violations are returned for multiple marketplaces if the seller sells on multiple eBay marketplaces. Note: Only a canned response, with counts for all listing compliance types, is returned in the Sandbox environment. Due to this limitation, the complianc…"
+  params:
+  - name: compliance_type
+    type: text
+    optional: true
+    description: >-
+      A user passes in one or more compliance type values through this query
+      parameter. See ComplianceTypeEnum for more information on the supported compliance types
+      that can be passed in here. If more than one compliance type value is used,
+      delimit these values with a comma. If no compliance type values…
+  folder: Compliance API/listing_violation_summary
+  connector: api_ebay_com_sell_compliance
+  kind: http
+  request:
+    method: get
+    path: /listing_violation_summary
+    query:
+      compliance_type: "{{compliance_type}}"
+  records: /violationSummaries
+- key: suppress_violation
+  name: suppressViolation
+  description: "This call suppresses a listing violation for a specific listing. Only listing violations in the AT_RISK state (returned in the violations.complianceState field of the getListingViolations call) can be suppressed. Note: At this time, the suppressViolation call only supports the suppressing of ASPECTS_ADOPTION listing violations in the AT_RISK state. In the future, it is possible that this method can be used to suppress other listing violation types. A successful call returns a http status code o…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: complianceType, listingId."
+  folder: Compliance API/listing_violation
+  connector: api_ebay_com_sell_compliance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suppress_listing_violation
+    body: "{{body}}"

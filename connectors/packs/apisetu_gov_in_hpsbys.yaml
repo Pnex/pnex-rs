@@ -1,0 +1,30 @@
+key: apisetu_gov_in_hpsbys
+name: apisetu.gov.in:hpsbys
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hpsbys
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hpsbys/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: rsbyc
+  name: Health Card/ Certificate
+  description: API to verify Health Card/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: HP Swasthya Bima Yojna Society, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_hpsbys
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rsbyc/certificate
+    body: "{{body}}"

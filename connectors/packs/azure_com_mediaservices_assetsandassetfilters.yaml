@@ -1,0 +1,422 @@
+key: azure_com_mediaservices_assetsandassetfilters
+name: azure.com:mediaservices-AssetsAndAssetFilters
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_assetsandassetfilters
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: assets_list
+  name: List Assets
+  description: List Assets in the Media Services account with optional filtering and ordering
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assets_get
+  name: Get an Asset
+  description: Get the details of an Asset in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assets_create_or_update
+  name: Create or update an Asset
+  description: Creates or updates an Asset in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assets_update
+  name: Update an Asset
+  description: Updates an existing Asset in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assets_delete
+  name: Delete an Asset.
+  description: Deletes an Asset in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: asset_filters_list
+  name: List Asset Filters
+  description: List Asset Filters associated with the specified Asset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/assetFilters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: asset_filters_get
+  name: Get an Asset Filter.
+  description: Get the details of an Asset Filter associated with the specified Asset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: filter_name
+    type: text
+    description: The Asset Filter name
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/assetFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: asset_filters_create_or_update
+  name: Create or update an Asset Filter
+  description: Creates or updates an Asset Filter associated with the specified Asset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: filter_name
+    type: text
+    description: The Asset Filter name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/assetFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: asset_filters_update
+  name: Update an Asset Filter
+  description: Updates an existing Asset Filter associated with the specified Asset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: filter_name
+    type: text
+    description: The Asset Filter name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/assetFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: asset_filters_delete
+  name: Delete an Asset Filter.
+  description: Deletes an Asset Filter associated with the specified Asset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: filter_name
+    type: text
+    description: The Asset Filter name
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/assetFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assets_get_encryption_key
+  name: Gets the Asset storage key
+  description: >-
+    Gets the Asset storage encryption keys used to decrypt content created by
+    version 2 of the Media Services API
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/getEncryptionKey
+    query:
+      api-version: "{{api_version}}"
+- key: assets_list_container_sas
+  name: List the Asset URLs
+  description: >-
+    Lists storage container URLs with shared access signatures (SAS) for uploading
+    and downloading Asset content. The signatures are derived from the storage
+    account keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiryTime, permissions."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/listContainerSas
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assets_list_streaming_locators
+  name: List Streaming Locators
+  description: Lists Streaming Locators which are associated with this asset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: asset_name
+    type: text
+    description: The Asset name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_assetsandassetfilters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/assets/{{asset_name}}/listStreamingLocators
+    query:
+      api-version: "{{api_version}}"

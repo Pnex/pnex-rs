@@ -1,0 +1,125 @@
+key: azure_com_azsadmin_backuplocations
+name: azure.com:azsadmin-BackupLocations
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_backuplocations
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: backup_locations_list
+  name: BackupLocations_List
+  description: Returns the list of backup locations.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/BackupLocations
+  connector: azure_com_azsadmin_backuplocations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backup_locations_get
+  name: BackupLocations_Get
+  description: Returns a specific backup location based on name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Name of the backup location.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/BackupLocations
+  connector: azure_com_azsadmin_backuplocations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations/{{location}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_locations_update
+  name: BackupLocations_Update
+  description: Update a backup location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Name of the backup location.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/BackupLocations
+  connector: azure_com_azsadmin_backuplocations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations/{{location}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: backup_locations_create_backup
+  name: BackupLocations_CreateBackup
+  description: Back up a specific location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Name of the backup location.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: BackupManagementClient/BackupLocations
+  connector: azure_com_azsadmin_backuplocations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Backup.Admin/backupLocations/{{location}}/createBackup
+    query:
+      api-version: "{{api_version}}"

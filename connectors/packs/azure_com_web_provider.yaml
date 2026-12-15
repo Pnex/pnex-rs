@@ -1,0 +1,90 @@
+key: azure_com_web_provider
+name: azure.com:web-Provider
+version: "0.1.0"
+connectors:
+- name: azure_com_web_provider
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: provider_get_available_stacks
+  name: Get available application frameworks and their versions
+  description: Get available application frameworks and their versions
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  - name: os_type_selected
+    type: choice
+    values:
+    - Windows
+    - Linux
+    - WindowsFunctions
+    - LinuxFunctions
+    optional: true
+  folder: Provider API Client/Provider
+  connector: azure_com_web_provider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Web/availableStacks
+    query:
+      api-version: "{{api_version}}"
+      osTypeSelected: "{{os_type_selected}}"
+  records: /value
+- key: provider_list_operations
+  name: >-
+    Gets all available operations for the Microsoft.Web resource provider. Also
+    exposes resource metric definitions
+  description: >-
+    Gets all available operations for the Microsoft.Web resource provider. Also
+    exposes resource metric definitions
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Provider API Client/Provider
+  connector: azure_com_web_provider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Web/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: provider_get_available_stacks_on_prem
+  name: >-
+    Get available application frameworks and their versions
+    (provider_get_available_stacks_on_prem)
+  description: Get available application frameworks and their versions
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  - name: os_type_selected
+    type: choice
+    values:
+    - Windows
+    - Linux
+    - WindowsFunctions
+    - LinuxFunctions
+    optional: true
+  folder: Provider API Client/Provider
+  connector: azure_com_web_provider
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/availableStacks
+    query:
+      api-version: "{{api_version}}"
+      osTypeSelected: "{{os_type_selected}}"
+  records: /value

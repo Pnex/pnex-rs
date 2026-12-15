@@ -1,0 +1,176 @@
+key: vtex_local_reviews_and_ratings_api
+name: vtex.local:Reviews-and-Ratings-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_reviews_and_ratings_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_product_rating
+  name: Get Product Rating
+  description: Retrieves the rating of a specific product.
+  params:
+  - name: product_id
+    type: text
+    description: Product ID.
+  folder: Reviews and Ratings API/Rating
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  request:
+    method: get
+    path: /rating/{{product_id}}
+- key: save_review
+  name: Create a Review
+  description: Creates a single review
+  params:
+  - name: product_id
+    type: text
+    description: Product ID.
+  - name: rating
+    type: integer
+    description: Customer rating.
+  - name: reviewer_name
+    type: text
+    description: Reviewer name.
+  - name: text
+    type: text
+    description: Review's text.
+  - name: title
+    type: text
+    description: Review's title.
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /review
+    body:
+      productId: "{{product_id}}"
+      rating: "{{rating}}"
+      reviewerName: "{{reviewer_name}}"
+      text: "{{text}}"
+      title: "{{title}}"
+- key: get_reviewby_review_id
+  name: Get Review by Review ID
+  description: Retrieves information of a product review by its ID.
+  params:
+  - name: review_id
+    type: text
+    description: Review ID.
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  request:
+    method: get
+    path: /review/{{review_id}}
+- key: edit_review
+  name: Update a Review
+  description: Updates the information of a review.
+  params:
+  - name: review_id
+    type: text
+    description: Review ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: productId, rating, reviewerName, text, title. Optional: locale, shopperId, verifiedPurchaser."
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /review/{{review_id}}
+    body: "{{body}}"
+- key: delete_review
+  name: Delete Review
+  description: Deletes an existing review.
+  params:
+  - name: review_id
+    type: text
+    description: Review ID.
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /review/{{review_id}}
+- key: getalistof_reviews
+  name: Get a list of Reviews
+  description: Retrieves a list of reviews.
+  params:
+  - name: search_term
+    type: text
+    description: >-
+      Returns Reviews that contain the search term in `productId`, `sku`,
+      `shopperId`, or `reviewerName`.
+  - name: from
+    type: text
+    description: Zero base starting record number, `0` is the default value.
+  - name: to
+    type: text
+    description: Zero base ending record number, `3` is the default value.
+  - name: order_by
+    type: text
+    description: Case-sensitive fieldName to order records (optionally add `:asc` or `:desc`).
+  - name: status
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Status of the review, approved (`true`) or not (`false`).
+  - name: product_id
+    type: text
+    description: Filter the reviews by product ID.
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  request:
+    method: get
+    path: /reviews
+    query:
+      from: "{{from}}"
+      order_by: "{{order_by}}"
+      product_id: "{{product_id}}"
+      search_term: "{{search_term}}"
+      status: "{{status}}"
+      to: "{{to}}"
+  records: /data
+- key: save_multiple_reviews
+  name: Create Multiple Reviews
+  description: Creates multiple reviews.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reviews
+    body: "{{body}}"
+- key: delete_multiple_reviews
+  name: Delete Multiple Reviews
+  description: Deletes multiple reviews at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Reviews and Ratings API/Review
+  connector: vtex_local_reviews_and_ratings_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reviews
+    body: "{{body}}"

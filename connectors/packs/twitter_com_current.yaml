@@ -1,0 +1,2970 @@
+key: twitter_com_current
+name: twitter.com:current
+version: "0.1.0"
+connectors:
+- name: twitter_com_current
+  kind: rest
+  host: api.twitter.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: list_batch_compliance_jobs
+  name: List Compliance Jobs
+  description: Returns recent Compliance Jobs for a given job type and optional job status
+  params:
+  - name: type
+    type: choice
+    values:
+    - tweets
+    - users
+    description: Type of Compliance Job to list.
+  - name: status
+    type: choice
+    values:
+    - created
+    - in_progress
+    - failed
+    - complete
+    optional: true
+    description: Status of Compliance Job to list.
+  - name: compliance_job_fields
+    type: text
+    optional: true
+    description: A comma separated list of ComplianceJob fields to display.
+  folder: Twitter API v2/Compliance
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/compliance/jobs
+    query:
+      compliance_job.fields: "{{compliance_job_fields}}"
+      status: "{{status}}"
+      type: "{{type}}"
+  records: /data
+- key: create_batch_compliance_job
+  name: Create compliance job
+  description: Creates a compliance for the given job type
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: name, resumable."
+  folder: Twitter API v2/Compliance
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/compliance/jobs
+    body: "{{body}}"
+- key: get_batch_compliance_job
+  name: Get Compliance Job
+  description: Returns a single Compliance Job by ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the Compliance Job to retrieve.
+  - name: compliance_job_fields
+    type: text
+    optional: true
+    description: A comma separated list of ComplianceJob fields to display.
+  folder: Twitter API v2/Compliance
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/compliance/jobs/{{id}}
+    query:
+      compliance_job.fields: "{{compliance_job_fields}}"
+- key: dm_conversation_id_create
+  name: Create a new DM Conversation
+  description: Creates a new DM Conversation.
+  params:
+  - name: conversation_type
+    type: choice
+    values:
+    - Group
+    description: The conversation type that is being created.
+  - name: message
+    type: json
+  - name: participant_ids
+    type: json
+    description: Participants for the DM Conversation.
+  folder: Twitter API v2/Direct Messages
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/dm_conversations
+    body:
+      conversation_type: "{{conversation_type}}"
+      message: "{{message}}"
+      participant_ids: "{{participant_ids}}"
+- key: get_dm_conversations_with_participant_id_dm_events
+  name: Get DM Events for a DM Conversation
+  description: Returns DM Events for a DM Conversation
+  params:
+  - name: participant_id
+    type: text
+    description: The ID of the participant user for the One to One DM conversation.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: event_types
+    type: text
+    optional: true
+    description: The set of event_types to include in the results.
+  - name: dm_event_fields
+    type: text
+    optional: true
+    description: A comma separated list of DmEvent fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Direct Messages
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/dm_conversations/with/{{participant_id}}/dm_events
+    query:
+      dm_event.fields: "{{dm_event_fields}}"
+      event_types: "{{event_types}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: dm_conversation_with_user_event_id_create
+  name: Send a new message to a user
+  description: Creates a new message for a DM Conversation with a participant user by ID
+  params:
+  - name: participant_id
+    type: text
+    description: The ID of the recipient user that will receive the DM.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Twitter API v2/Direct Messages
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/dm_conversations/with/{{participant_id}}/messages
+    body: "{{body}}"
+- key: dm_conversation_by_id_event_id_create
+  name: Send a new message to a DM Conversation
+  description: Creates a new message for a DM Conversation specified by DM Conversation ID
+  params:
+  - name: dm_conversation_id
+    type: text
+    description: The DM Conversation ID.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Twitter API v2/Direct Messages
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/dm_conversations/{{dm_conversation_id}}/messages
+    body: "{{body}}"
+- key: get_dm_conversations_id_dm_events
+  name: Get DM Events for a DM Conversation (get_dm_conversations_id_dm_events)
+  description: Returns DM Events for a DM Conversation
+  params:
+  - name: id
+    type: text
+    description: The DM Conversation ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: event_types
+    type: text
+    optional: true
+    description: The set of event_types to include in the results.
+  - name: dm_event_fields
+    type: text
+    optional: true
+    description: A comma separated list of DmEvent fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Direct Messages
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/dm_conversations/{{id}}/dm_events
+    query:
+      dm_event.fields: "{{dm_event_fields}}"
+      event_types: "{{event_types}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: get_dm_events
+  name: Get recent DM Events
+  description: Returns recent DM Events across DM conversations
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: event_types
+    type: text
+    optional: true
+    description: The set of event_types to include in the results.
+  - name: dm_event_fields
+    type: text
+    optional: true
+    description: A comma separated list of DmEvent fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Direct Messages
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/dm_events
+    query:
+      dm_event.fields: "{{dm_event_fields}}"
+      event_types: "{{event_types}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: list_id_create
+  name: Create List
+  description: Creates a new List.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, private."
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/lists
+    body: "{{body}}"
+- key: list_id_get
+  name: List lookup by List ID.
+  description: Returns a List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List.
+  - name: list_fields
+    type: text
+    optional: true
+    description: A comma separated list of List fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/lists/{{id}}
+    query:
+      expansions: "{{expansions}}"
+      list.fields: "{{list_fields}}"
+      user.fields: "{{user_fields}}"
+- key: list_id_update
+  name: Update List.
+  description: Update a List that you own.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List to modify.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name, private."
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2/lists/{{id}}
+    body: "{{body}}"
+- key: list_id_delete
+  name: Delete List
+  description: Delete a List that you own.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List to delete.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/lists/{{id}}
+- key: list_get_followers
+  name: Returns User objects that follow a List by the provided List ID
+  description: Returns a list of Users that follow a List by the provided List ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the List.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/lists/{{id}}/followers
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: list_get_members
+  name: Returns User objects that are members of a List by the provided List ID.
+  description: Returns a list of Users that are members of a List by the provided List ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/lists/{{id}}/members
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: list_add_member
+  name: Add a List member
+  description: Causes a User to become a member of a List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List for which to add a member.
+  - name: user_id
+    type: text
+    description: >-
+      Unique identifier of this User. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/lists/{{id}}/members
+    body:
+      user_id: "{{user_id}}"
+- key: list_remove_member
+  name: Remove a List member
+  description: Causes a User to be removed from the members of a List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List to remove a member.
+  - name: user_id
+    type: text
+    description: The ID of User that will be removed from the List.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/lists/{{id}}/members/{{user_id}}
+- key: lists_id_tweets
+  name: List Tweets timeline by List ID.
+  description: Returns a list of Tweets associated with the provided List ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the List.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/lists/{{id}}/tweets
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: get_open_api_spec
+  name: Returns the OpenAPI Specification document.
+  description: >-
+    Full OpenAPI Specification in JSON format. (See
+    https://github.com/OAI/OpenAPI-Specification/blob/master/README.md)
+  folder: Twitter API v2/General
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/openapi.json
+- key: find_spaces_by_ids
+  name: Space lookup up Space IDs
+  description: Returns a variety of information about the Spaces specified by the requested IDs
+  params:
+  - name: ids
+    type: text
+    description: The list of Space IDs to return.
+  - name: space_fields
+    type: text
+    optional: true
+    description: A comma separated list of Space fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: topic_fields
+    type: text
+    optional: true
+    description: A comma separated list of Topic fields to display.
+  folder: Twitter API v2/Spaces
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/spaces
+    query:
+      expansions: "{{expansions}}"
+      ids: "{{ids}}"
+      space.fields: "{{space_fields}}"
+      topic.fields: "{{topic_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: find_spaces_by_creator_ids
+  name: Space lookup by their creators
+  description: >-
+    Returns a variety of information about the Spaces created by the provided User
+    IDs
+  params:
+  - name: user_ids
+    type: text
+    description: The IDs of Users to search through.
+  - name: space_fields
+    type: text
+    optional: true
+    description: A comma separated list of Space fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: topic_fields
+    type: text
+    optional: true
+    description: A comma separated list of Topic fields to display.
+  folder: Twitter API v2/Spaces
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/spaces/by/creator_ids
+    query:
+      expansions: "{{expansions}}"
+      space.fields: "{{space_fields}}"
+      topic.fields: "{{topic_fields}}"
+      user.fields: "{{user_fields}}"
+      user_ids: "{{user_ids}}"
+  records: /data
+- key: search_spaces
+  name: Search for Spaces
+  description: Returns Spaces that match the provided query.
+  params:
+  - name: query
+    type: text
+    description: The search query.
+  - name: state
+    type: choice
+    values:
+    - live
+    - scheduled
+    - all
+    optional: true
+    description: The state of Spaces to search for.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The number of results to return.
+  - name: space_fields
+    type: text
+    optional: true
+    description: A comma separated list of Space fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: topic_fields
+    type: text
+    optional: true
+    description: A comma separated list of Topic fields to display.
+  folder: Twitter API v2/Spaces
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/spaces/search
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      query: "{{query}}"
+      space.fields: "{{space_fields}}"
+      state: "{{state}}"
+      topic.fields: "{{topic_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: find_space_by_id
+  name: Space lookup by Space ID
+  description: Returns a variety of information about the Space specified by the requested ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the Space to be retrieved.
+  - name: space_fields
+    type: text
+    optional: true
+    description: A comma separated list of Space fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: topic_fields
+    type: text
+    optional: true
+    description: A comma separated list of Topic fields to display.
+  folder: Twitter API v2/Spaces
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/spaces/{{id}}
+    query:
+      expansions: "{{expansions}}"
+      space.fields: "{{space_fields}}"
+      topic.fields: "{{topic_fields}}"
+      user.fields: "{{user_fields}}"
+- key: space_buyers
+  name: Retrieve the list of Users who purchased a ticket to the given space
+  description: Retrieves the list of Users who purchased a ticket to the given space
+  params:
+  - name: id
+    type: text
+    description: The ID of the Space to be retrieved.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Spaces
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/spaces/{{id}}/buyers
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: space_tweets
+  name: Retrieve Tweets from a Space.
+  description: Retrieves Tweets shared in the specified Space.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Space to be retrieved.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The number of Tweets to fetch from the provided space. If not provided, the
+      value will default to the maximum of 100.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Spaces
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/spaces/{{id}}/tweets
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: find_tweets_by_id
+  name: Tweet lookup by Tweet IDs
+  description: Returns a variety of information about the Tweet specified by the requested ID.
+  params:
+  - name: ids
+    type: text
+    description: A comma separated list of Tweet IDs. Up to 100 are allowed in a single request.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets
+    query:
+      expansions: "{{expansions}}"
+      ids: "{{ids}}"
+      media.fields: "{{media_fields}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: create_tweet
+  name: Creation of a Tweet
+  description: Causes the User to create a Tweet under the authorized account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: card_uri, direct_message_deep_link, for_super_followers_only, geo, media, nullcast, poll, quote_tweet_id, reply, reply_settings, text."
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/tweets
+    body: "{{body}}"
+- key: get_tweets_compliance_stream
+  name: Tweets Compliance stream
+  description: Streams 100% of compliance data for Tweets
+  params:
+  - name: partition
+    type: integer
+    description: The partition number.
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the Tweet
+      Compliance events will be provided.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweet Compliance
+      events will be provided.
+  folder: Twitter API v2/Compliance
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/compliance/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      end_time: "{{end_time}}"
+      partition: "{{partition}}"
+      start_time: "{{start_time}}"
+- key: tweet_counts_full_archive_search
+  name: Full archive search counts
+  description: Returns Tweet Counts that match a search query.
+  params:
+  - name: query
+    type: text
+    description: >-
+      One query/rule/filter for matching Tweets. Refer to https://t.co/rulelength to
+      identify the max query length.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The oldest UTC timestamp (from most recent 7 days) from
+      which the Tweets will be provided. Timestamp is in second granularity and is
+      inclusive (i.e. 12:00:01 includes the first second of the minute).
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The newest, most recent UTC timestamp to which the Tweets
+      will be provided. Timestamp is in second granularity and is exclusive (i.e.
+      12:00:01 excludes the first second of the minute).
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID greater than (that is, more recent than) the
+      specified ID.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID less than (that is, older than) the specified
+      ID.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: >-
+      This parameter is used to get the next 'page' of results. The value used with
+      the parameter is pulled directly from the response provided by the API, and should
+      not be modified.
+  - name: granularity
+    type: choice
+    values:
+    - minute
+    - hour
+    - day
+    optional: true
+    description: The granularity for the search counts results.
+  - name: search_count_fields
+    type: text
+    optional: true
+    description: A comma separated list of SearchCount fields to display.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/counts/all
+    query:
+      end_time: "{{end_time}}"
+      granularity: "{{granularity}}"
+      pagination_token: "{{pagination_token}}"
+      query: "{{query}}"
+      search_count.fields: "{{search_count_fields}}"
+      since_id: "{{since_id}}"
+      start_time: "{{start_time}}"
+      until_id: "{{until_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    cursor_pointer: /meta/next_token
+    cursor_param: next_token
+    max_pages: "{{pages}}"
+- key: tweet_counts_recent_search
+  name: Recent search counts
+  description: Returns Tweet Counts from the last 7 days that match a search query.
+  params:
+  - name: query
+    type: text
+    description: >-
+      One query/rule/filter for matching Tweets. Refer to https://t.co/rulelength to
+      identify the max query length.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The oldest UTC timestamp (from most recent 7 days) from
+      which the Tweets will be provided. Timestamp is in second granularity and is
+      inclusive (i.e. 12:00:01 includes the first second of the minute).
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The newest, most recent UTC timestamp to which the Tweets
+      will be provided. Timestamp is in second granularity and is exclusive (i.e.
+      12:00:01 excludes the first second of the minute).
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID greater than (that is, more recent than) the
+      specified ID.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID less than (that is, older than) the specified
+      ID.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: >-
+      This parameter is used to get the next 'page' of results. The value used with
+      the parameter is pulled directly from the response provided by the API, and should
+      not be modified.
+  - name: granularity
+    type: choice
+    values:
+    - minute
+    - hour
+    - day
+    optional: true
+    description: The granularity for the search counts results.
+  - name: search_count_fields
+    type: text
+    optional: true
+    description: A comma separated list of SearchCount fields to display.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/counts/recent
+    query:
+      end_time: "{{end_time}}"
+      granularity: "{{granularity}}"
+      pagination_token: "{{pagination_token}}"
+      query: "{{query}}"
+      search_count.fields: "{{search_count_fields}}"
+      since_id: "{{since_id}}"
+      start_time: "{{start_time}}"
+      until_id: "{{until_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    cursor_pointer: /meta/next_token
+    cursor_param: next_token
+    max_pages: "{{pages}}"
+- key: get_tweets_firehose_stream
+  name: Firehose stream
+  description: Streams 100% of public Tweets.
+  params:
+  - name: partition
+    type: integer
+    description: The partition number.
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp to which the Tweets will be
+      provided.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweets will be
+      provided.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/firehose/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      end_time: "{{end_time}}"
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      partition: "{{partition}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /errors
+- key: get_tweets_label_stream
+  name: Tweets Label stream
+  description: Streams 100% of labeling events applied to Tweets
+  params:
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the Tweet labels
+      will be provided.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp from which the Tweet labels will
+      be provided.
+  folder: Twitter API v2/Compliance
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/label/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+- key: sample_stream
+  name: Sample stream
+  description: Streams a deterministic 1% of public Tweets.
+  params:
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/sample/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /errors
+- key: get_tweets_sample10_stream
+  name: Sample 10% stream
+  description: Streams a deterministic 10% of public Tweets.
+  params:
+  - name: partition
+    type: integer
+    description: The partition number.
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp to which the Tweets will be
+      provided.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweets will be
+      provided.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/sample10/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      end_time: "{{end_time}}"
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      partition: "{{partition}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /errors
+- key: tweets_fullarchive_search
+  name: Full-archive search
+  description: Returns Tweets that match a search query.
+  params:
+  - name: query
+    type: text
+    description: >-
+      One query/rule/filter for matching Tweets. Refer to https://t.co/rulelength to
+      identify the max query length.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The oldest UTC timestamp from which the Tweets will be
+      provided. Timestamp is in second granularity and is inclusive (i.e. 12:00:01
+      includes the first second of the minute).
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The newest, most recent UTC timestamp to which the Tweets
+      will be provided. Timestamp is in second granularity and is exclusive (i.e.
+      12:00:01 excludes the first second of the minute).
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID greater than (that is, more recent than) the
+      specified ID.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID less than (that is, older than) the specified
+      ID.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: >-
+      This parameter is used to get the next 'page' of results. The value used with
+      the parameter is pulled directly from the response provided by the API, and should
+      not be modified.
+  - name: sort_order
+    type: choice
+    values:
+    - recency
+    - relevancy
+    optional: true
+    description: This order in which to return results.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/search/all
+    query:
+      end_time: "{{end_time}}"
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      query: "{{query}}"
+      since_id: "{{since_id}}"
+      sort_order: "{{sort_order}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      until_id: "{{until_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: max_results
+    page_size: "{{size}}"
+    cursor_pointer: /meta/next_token
+    cursor_param: next_token
+    max_pages: "{{pages}}"
+- key: tweets_recent_search
+  name: Recent search
+  description: Returns Tweets from the last 7 days that match a search query.
+  params:
+  - name: query
+    type: text
+    description: >-
+      One query/rule/filter for matching Tweets. Refer to https://t.co/rulelength to
+      identify the max query length.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The oldest UTC timestamp from which the Tweets will be
+      provided. Timestamp is in second granularity and is inclusive (i.e. 12:00:01
+      includes the first second of the minute).
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The newest, most recent UTC timestamp to which the Tweets
+      will be provided. Timestamp is in second granularity and is exclusive (i.e.
+      12:00:01 excludes the first second of the minute).
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID greater than (that is, more recent than) the
+      specified ID.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      Returns results with a Tweet ID less than (that is, older than) the specified
+      ID.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: >-
+      This parameter is used to get the next 'page' of results. The value used with
+      the parameter is pulled directly from the response provided by the API, and should
+      not be modified.
+  - name: sort_order
+    type: choice
+    values:
+    - recency
+    - relevancy
+    optional: true
+    description: This order in which to return results.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/search/recent
+    query:
+      end_time: "{{end_time}}"
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      query: "{{query}}"
+      since_id: "{{since_id}}"
+      sort_order: "{{sort_order}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      until_id: "{{until_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: max_results
+    page_size: "{{size}}"
+    cursor_pointer: /meta/next_token
+    cursor_param: next_token
+    max_pages: "{{pages}}"
+- key: search_stream
+  name: Filtered stream
+  description: Streams Tweets matching the stream's active rule set.
+  params:
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the Tweets will be
+      provided.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweets will be
+      provided.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/search/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      end_time: "{{end_time}}"
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+- key: get_rules
+  name: Rules lookup
+  description: >-
+    Returns rules from a User's active rule set. Users can fetch all of their rules
+    or a subset, specified by the provided rule ids.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: A comma-separated list of Rule IDs.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: >-
+      This value is populated by passing the 'next_token' returned in a request to
+      paginate through results.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/search/stream/rules
+    query:
+      ids: "{{ids}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+  records: /data
+- key: add_or_delete_rules
+  name: Add/Delete rules
+  description: >-
+    Add or delete rules from a User's active rule set. Users can provide unique,
+    optionally tagged rules to add. Users can delete their entire rule set or a subset
+    specified by rule ids or values.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: dry_run
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Dry Run can be used with both the add and delete action, with the expected
+      result given, but without actually taking any action in the system (meaning the end
+      state will always be as it was when the request was submitted). This is
+      particularly useful to validate rule changes.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/tweets/search/stream/rules
+    query:
+      dry_run: "{{dry_run}}"
+    body: "{{body}}"
+- key: find_tweet_by_id
+  name: Tweet lookup by Tweet ID
+  description: Returns a variety of information about the Tweet specified by the requested ID.
+  params:
+  - name: id
+    type: text
+    description: A single Tweet ID.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/{{id}}
+    query:
+      expansions: "{{expansions}}"
+      media.fields: "{{media_fields}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+- key: delete_tweet_by_id
+  name: Tweet delete by Tweet ID
+  description: Delete specified Tweet (in the path) by ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Tweet to be deleted.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/tweets/{{id}}
+- key: tweets_id_liking_users
+  name: Returns User objects that have liked the provided Tweet ID
+  description: Returns a list of Users that have liked the provided Tweet ID
+  params:
+  - name: id
+    type: text
+    description: A single Tweet ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/{{id}}/liking_users
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: find_tweets_that_quote_atweet
+  name: Retrieve Tweets that quote a Tweet.
+  description: >-
+    Returns a variety of information about each Tweet that quotes the Tweet
+    specified by the requested ID.
+  params:
+  - name: id
+    type: text
+    description: A single Tweet ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: exclude
+    type: text
+    optional: true
+    description: The set of entities to exclude (e.g. 'replies' or 'retweets').
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/{{id}}/quote_tweets
+    query:
+      exclude: "{{exclude}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: tweets_id_retweeting_users
+  name: Returns User objects that have retweeted the provided Tweet ID
+  description: Returns a list of Users that have retweeted the provided Tweet ID
+  params:
+  - name: id
+    type: text
+    description: A single Tweet ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/tweets/{{id}}/retweeted_by
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: hide_reply_by_id
+  name: Hide replies
+  description: Hides or unhides a reply to an owned conversation.
+  params:
+  - name: tweet_id
+    type: text
+    description: The ID of the reply that you want to hide or unhide.
+  - name: hidden
+    type: json
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2/tweets/{{tweet_id}}/hidden
+    body:
+      hidden: "{{hidden}}"
+- key: find_users_by_id
+  name: User lookup by IDs
+  description: This endpoint returns information about Users. Specify Users by their ID.
+  params:
+  - name: ids
+    type: text
+    description: A list of User IDs, comma-separated. You can specify up to 100 IDs.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users
+    query:
+      expansions: "{{expansions}}"
+      ids: "{{ids}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: find_users_by_username
+  name: User lookup by usernames
+  description: This endpoint returns information about Users. Specify Users by their username.
+  params:
+  - name: usernames
+    type: text
+    description: A list of usernames, comma-separated.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/by
+    query:
+      expansions: "{{expansions}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+      usernames: "{{usernames}}"
+  records: /data
+- key: find_user_by_username
+  name: User lookup by username
+  description: This endpoint returns information about a User. Specify User by username.
+  params:
+  - name: username
+    type: text
+    description: A username.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/by/username/{{username}}
+    query:
+      expansions: "{{expansions}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+- key: get_users_compliance_stream
+  name: Users Compliance stream
+  description: Streams 100% of compliance data for Users
+  params:
+  - name: partition
+    type: integer
+    description: The partition number.
+  - name: backfill_minutes
+    type: integer
+    optional: true
+    description: The number of minutes of backfill requested.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the User Compliance
+      events will be provided.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp from which the User Compliance
+      events will be provided.
+  folder: Twitter API v2/Compliance
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/compliance/stream
+    query:
+      backfill_minutes: "{{backfill_minutes}}"
+      end_time: "{{end_time}}"
+      partition: "{{partition}}"
+      start_time: "{{start_time}}"
+- key: find_my_user
+  name: User lookup me
+  description: This endpoint returns information about the requesting User.
+  params:
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/me
+    query:
+      expansions: "{{expansions}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /errors
+- key: find_user_by_id
+  name: User lookup by ID
+  description: This endpoint returns information about a User. Specify User by ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}
+    query:
+      expansions: "{{expansions}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+- key: users_id_blocking
+  name: Returns User objects that are blocked by provided User ID
+  description: Returns a list of Users that are blocked by the provided User ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User for whom to return results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/blocking
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_block
+  name: Block User by User ID
+  description: >-
+    Causes the User (in the path) to block the target User. The User (in the path)
+    must match the User context authorizing the request
+  params:
+  - name: id
+    type: text
+    description: >-
+      The ID of the authenticated source User that is requesting to block the target
+      User.
+  - name: target_user_id
+    type: text
+    description: >-
+      Unique identifier of this User. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/blocking
+    body:
+      target_user_id: "{{target_user_id}}"
+- key: get_users_id_bookmarks
+  name: Bookmarks by User
+  description: Returns Tweet objects that have been bookmarked by the requesting User
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User for whom to return results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Bookmarks
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/bookmarks
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: post_users_id_bookmarks
+  name: Add Tweet to Bookmarks
+  description: Adds a Tweet (ID in the body) to the requesting User's (in the path) bookmarks
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User for whom to add bookmarks.
+  - name: tweet_id
+    type: text
+    description: >-
+      Unique identifier of this Tweet. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Bookmarks
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/bookmarks
+    body:
+      tweet_id: "{{tweet_id}}"
+- key: users_id_bookmarks_delete
+  name: Remove a bookmarked Tweet
+  description: Removes a Tweet from the requesting User's bookmarked Tweets.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User whose bookmark is to be removed.
+  - name: tweet_id
+    type: text
+    description: The ID of the Tweet that the source User is removing from bookmarks.
+  folder: Twitter API v2/Bookmarks
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{id}}/bookmarks/{{tweet_id}}
+- key: user_followed_lists
+  name: Get User's Followed Lists
+  description: Returns a User's followed Lists.
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: list_fields
+    type: text
+    optional: true
+    description: A comma separated list of List fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/followed_lists
+    query:
+      expansions: "{{expansions}}"
+      list.fields: "{{list_fields}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: list_user_follow
+  name: Follow a List
+  description: Causes a User to follow a List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that will follow the List.
+  - name: list_id
+    type: text
+    description: The unique identifier of this List.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/followed_lists
+    body:
+      list_id: "{{list_id}}"
+- key: list_user_unfollow
+  name: Unfollow a List
+  description: Causes a User to unfollow a List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that will unfollow the List.
+  - name: list_id
+    type: text
+    description: The ID of the List to unfollow.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{id}}/followed_lists/{{list_id}}
+- key: users_id_followers
+  name: Followers by User ID
+  description: Returns a list of Users who are followers of the specified User ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/followers
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_following
+  name: Following by User ID
+  description: Returns a list of Users that are being followed by the provided User ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/following
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_follow
+  name: Follow User
+  description: >-
+    Causes the User(in the path) to follow, or “request to follow” for protected
+    Users, the target User. The User(in the path) must match the User context
+    authorizing the request
+  params:
+  - name: id
+    type: text
+    description: >-
+      The ID of the authenticated source User that is requesting to follow the target
+      User.
+  - name: target_user_id
+    type: text
+    description: >-
+      Unique identifier of this User. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/following
+    body:
+      target_user_id: "{{target_user_id}}"
+- key: users_id_liked_tweets
+  name: Returns Tweet objects liked by the provided User ID
+  description: Returns a list of Tweets liked by the provided User ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: place_fields
+    type: text
+    optional: true
+    description: A comma separated list of Place fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/liked_tweets
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      place.fields: "{{place_fields}}"
+      poll.fields: "{{poll_fields}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_like
+  name: Causes the User (in the path) to like the specified Tweet
+  description: >-
+    Causes the User (in the path) to like the specified Tweet. The User in the path
+    must match the User context authorizing the request.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that is requesting to like the Tweet.
+  - name: tweet_id
+    type: text
+    description: >-
+      Unique identifier of this Tweet. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/likes
+    body:
+      tweet_id: "{{tweet_id}}"
+- key: users_id_unlike
+  name: Causes the User (in the path) to unlike the specified Tweet
+  description: >-
+    Causes the User (in the path) to unlike the specified Tweet. The User must
+    match the User context authorizing the request
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that is requesting to unlike the Tweet.
+  - name: tweet_id
+    type: text
+    description: The ID of the Tweet that the User is requesting to unlike.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{id}}/likes/{{tweet_id}}
+- key: get_user_list_memberships
+  name: Get a User's List Memberships
+  description: Get a User's List Memberships.
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: list_fields
+    type: text
+    optional: true
+    description: A comma separated list of List fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/list_memberships
+    query:
+      expansions: "{{expansions}}"
+      list.fields: "{{list_fields}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_mentions
+  name: User mention timeline by User ID
+  description: Returns Tweet objects that mention username associated to the provided User ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      The minimum Tweet ID to be included in the result set. This parameter takes
+      precedence over start_time if both are specified.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      The maximum Tweet ID to be included in the result set. This parameter takes
+      precedence over end_time if both are specified.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the Tweets will be
+      provided. The since_id parameter takes precedence if it is also specified.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweets will be
+      provided. The until_id parameter takes precedence if it is also specified.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/mentions
+    query:
+      end_time: "{{end_time}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      poll.fields: "{{poll_fields}}"
+      since_id: "{{since_id}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      until_id: "{{until_id}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_muting
+  name: Returns User objects that are muted by the provided User ID
+  description: Returns a list of Users that are muted by the provided User ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User for whom to return results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/muting
+    query:
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      tweet.fields: "{{tweet_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: users_id_mute
+  name: Mute User by User ID.
+  description: >-
+    Causes the User (in the path) to mute the target User. The User (in the path)
+    must match the User context authorizing the request.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The ID of the authenticated source User that is requesting to mute the target
+      User.
+  - name: target_user_id
+    type: text
+    description: >-
+      Unique identifier of this User. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/muting
+    body:
+      target_user_id: "{{target_user_id}}"
+- key: list_user_owned_lists
+  name: Get a User's Owned Lists.
+  description: Get a User's Owned Lists.
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get a specified 'page' of results.
+  - name: list_fields
+    type: text
+    optional: true
+    description: A comma separated list of List fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/owned_lists
+    query:
+      expansions: "{{expansions}}"
+      list.fields: "{{list_fields}}"
+      max_results: "{{max_results}}"
+      pagination_token: "{{pagination_token}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: list_user_pinned_lists
+  name: Get a User's Pinned Lists
+  description: Get a User's Pinned Lists.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User for whom to return results.
+  - name: list_fields
+    type: text
+    optional: true
+    description: A comma separated list of List fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: user_fields
+    type: text
+    optional: true
+    description: A comma separated list of User fields to display.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/pinned_lists
+    query:
+      expansions: "{{expansions}}"
+      list.fields: "{{list_fields}}"
+      user.fields: "{{user_fields}}"
+  records: /data
+- key: list_user_pin
+  name: Pin a List
+  description: Causes a User to pin a List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that will pin the List.
+  - name: list_id
+    type: text
+    description: The unique identifier of this List.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/pinned_lists
+    body:
+      list_id: "{{list_id}}"
+- key: list_user_unpin
+  name: Unpin a List
+  description: Causes a User to remove a pinned List.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User for whom to return results.
+  - name: list_id
+    type: text
+    description: The ID of the List to unpin.
+  folder: Twitter API v2/Lists
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{id}}/pinned_lists/{{list_id}}
+- key: users_id_retweets
+  name: Causes the User (in the path) to retweet the specified Tweet.
+  description: >-
+    Causes the User (in the path) to retweet the specified Tweet. The User in the
+    path must match the User context authorizing the request.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that is requesting to retweet the Tweet.
+  - name: tweet_id
+    type: text
+    description: >-
+      Unique identifier of this Tweet. This is returned as a string in order to avoid
+      complications with languages and tools that cannot handle large integers.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2/users/{{id}}/retweets
+    body:
+      tweet_id: "{{tweet_id}}"
+- key: users_id_unretweets
+  name: Causes the User (in the path) to unretweet the specified Tweet
+  description: >-
+    Causes the User (in the path) to unretweet the specified Tweet. The User must
+    match the User context authorizing the request
+  params:
+  - name: id
+    type: text
+    description: The ID of the authenticated source User that is requesting to retweet the Tweet.
+  - name: source_tweet_id
+    type: text
+    description: The ID of the Tweet that the User is requesting to unretweet.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{id}}/retweets/{{source_tweet_id}}
+- key: users_id_timeline
+  name: User home timeline by User ID
+  description: Returns Tweet objects that appears in the provided User ID's home timeline
+  params:
+  - name: id
+    type: text
+    description: >-
+      The ID of the authenticated source User to list Reverse Chronological Timeline
+      Tweets of.
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      The minimum Tweet ID to be included in the result set. This parameter takes
+      precedence over start_time if both are specified.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      The maximum Tweet ID to be included in the result set. This parameter takes
+      precedence over end_time if both are specified.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: exclude
+    type: text
+    optional: true
+    description: The set of entities to exclude (e.g. 'replies' or 'retweets').
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the Tweets will be
+      provided. The since_id parameter takes precedence if it is also specified.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweets will be
+      provided. The until_id parameter takes precedence if it is also specified.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/timelines/reverse_chronological
+    query:
+      end_time: "{{end_time}}"
+      exclude: "{{exclude}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      poll.fields: "{{poll_fields}}"
+      since_id: "{{since_id}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      until_id: "{{until_id}}"
+  records: /data
+- key: users_id_tweets
+  name: User Tweets timeline by User ID
+  description: Returns a list of Tweets authored by the provided User ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the User to lookup.
+  - name: since_id
+    type: text
+    optional: true
+    description: >-
+      The minimum Tweet ID to be included in the result set. This parameter takes
+      precedence over start_time if both are specified.
+  - name: until_id
+    type: text
+    optional: true
+    description: >-
+      The maximum Tweet ID to be included in the result set. This parameter takes
+      precedence over end_time if both are specified.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results.
+  - name: pagination_token
+    type: text
+    optional: true
+    description: This parameter is used to get the next 'page' of results.
+  - name: exclude
+    type: text
+    optional: true
+    description: The set of entities to exclude (e.g. 'replies' or 'retweets').
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The earliest UTC timestamp from which the Tweets will be
+      provided. The since_id parameter takes precedence if it is also specified.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      YYYY-MM-DDTHH:mm:ssZ. The latest UTC timestamp to which the Tweets will be
+      provided. The until_id parameter takes precedence if it is also specified.
+  - name: tweet_fields
+    type: text
+    optional: true
+    description: A comma separated list of Tweet fields to display.
+  - name: expansions
+    type: text
+    optional: true
+    description: A comma separated list of fields to expand.
+  - name: media_fields
+    type: text
+    optional: true
+    description: A comma separated list of Media fields to display.
+  - name: poll_fields
+    type: text
+    optional: true
+    description: A comma separated list of Poll fields to display.
+  folder: Twitter API v2/Tweets
+  connector: twitter_com_current
+  kind: http
+  request:
+    method: get
+    path: /2/users/{{id}}/tweets
+    query:
+      end_time: "{{end_time}}"
+      exclude: "{{exclude}}"
+      expansions: "{{expansions}}"
+      max_results: "{{max_results}}"
+      media.fields: "{{media_fields}}"
+      pagination_token: "{{pagination_token}}"
+      poll.fields: "{{poll_fields}}"
+      since_id: "{{since_id}}"
+      start_time: "{{start_time}}"
+      tweet.fields: "{{tweet_fields}}"
+      until_id: "{{until_id}}"
+  records: /data
+- key: users_id_unblock
+  name: Unblock User by User ID
+  description: >-
+    Causes the source User to unblock the target User. The source User must match
+    the User context authorizing the request
+  params:
+  - name: source_user_id
+    type: text
+    description: >-
+      The ID of the authenticated source User that is requesting to unblock the
+      target User.
+  - name: target_user_id
+    type: text
+    description: The ID of the User that the source User is requesting to unblock.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{source_user_id}}/blocking/{{target_user_id}}
+- key: users_id_unfollow
+  name: Unfollow User
+  description: >-
+    Causes the source User to unfollow the target User. The source User must match
+    the User context authorizing the request
+  params:
+  - name: source_user_id
+    type: text
+    description: >-
+      The ID of the authenticated source User that is requesting to unfollow the
+      target User.
+  - name: target_user_id
+    type: text
+    description: The ID of the User that the source User is requesting to unfollow.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{source_user_id}}/following/{{target_user_id}}
+- key: users_id_unmute
+  name: Unmute User by User ID
+  description: >-
+    Causes the source User to unmute the target User. The source User must match
+    the User context authorizing the request
+  params:
+  - name: source_user_id
+    type: text
+    description: >-
+      The ID of the authenticated source User that is requesting to unmute the target
+      User.
+  - name: target_user_id
+    type: text
+    description: The ID of the User that the source User is requesting to unmute.
+  folder: Twitter API v2/Users
+  connector: twitter_com_current
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2/users/{{source_user_id}}/muting/{{target_user_id}}

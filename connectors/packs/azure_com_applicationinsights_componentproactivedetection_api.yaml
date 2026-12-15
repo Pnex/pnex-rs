@@ -1,0 +1,105 @@
+key: azure_com_applicationinsights_componentproactivedetection_api
+name: azure.com:applicationinsights-componentProactiveDetection_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_componentproactivedetection_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: proactive_detection_configurations_list
+  name: ProactiveDetectionConfigurations_List
+  description: >-
+    Gets a list of ProactiveDetection configurations of an Application Insights
+    component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentproactivedetection_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/ProactiveDetectionConfigs
+    query:
+      api-version: "{{api_version}}"
+- key: proactive_detection_configurations_get
+  name: ProactiveDetectionConfigurations_Get
+  description: Get the ProactiveDetection configuration for this configuration id.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: configuration_id
+    type: text
+    description: >-
+      The ProactiveDetection configuration ID. This is unique within a Application
+      Insights component.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentproactivedetection_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/ProactiveDetectionConfigs/{{configuration_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: proactive_detection_configurations_update
+  name: ProactiveDetectionConfigurations_Update
+  description: Update the ProactiveDetection configuration for this configuration id.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: configuration_id
+    type: text
+    description: >-
+      The ProactiveDetection configuration ID. This is unique within a Application
+      Insights component.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentproactivedetection_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/ProactiveDetectionConfigs/{{configuration_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

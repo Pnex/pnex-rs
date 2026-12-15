@@ -1,0 +1,88 @@
+key: groundhog_day_com
+name: groundhog-day.com
+version: "0.1.0"
+connectors:
+- name: groundhog_day_com
+  kind: rest
+  host: virtserver.swaggerhub.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pcraig3/groundhog-day-api/1.2.1
+    auth: none
+queries:
+- key: root
+  name: Root
+  description: Returns a welcome message.
+  folder: Groundhog Day API/info
+  connector: groundhog_day_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1
+- key: groundhogs
+  name: Get all groundhogs
+  description: Returns all prognosticating animals with their known predictions.
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: Filter groundhogs by country of origin (USA or Canada).
+  - name: is_groundhog
+    type: choice
+    values:
+    - "1"
+    - "0"
+    - "true"
+    - "false"
+    optional: true
+    description: Filter groundhogs by type (actual, alive groundhogs, or other prognosticators)
+  folder: Groundhog Day API/groundhogs
+  connector: groundhog_day_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/groundhogs
+    query:
+      country: "{{country}}"
+      isGroundhog: "{{is_groundhog}}"
+  records: /groundhogs
+- key: groundhog
+  name: Get a groundhog by slug
+  description: Returns a prognosticating animal and its known predictions.
+  params:
+  - name: slug
+    type: text
+    description: "Groundhog name in kebab-case: (eg, lucy-the-lobster)"
+  folder: Groundhog Day API/groundhogs
+  connector: groundhog_day_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/groundhogs/{{slug}}
+- key: predictions
+  name: Get predictions for a given year
+  description: Get all predictions for a given year.
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: A calendar year
+  folder: Groundhog Day API/predictions
+  connector: groundhog_day_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/predictions
+    query:
+      year: "{{year}}"
+  records: /predictions
+- key: spec
+  name: Get JSON schema
+  description: Gets the schema for the JSON API as a yaml file.
+  folder: Groundhog Day API/info
+  connector: groundhog_day_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/spec

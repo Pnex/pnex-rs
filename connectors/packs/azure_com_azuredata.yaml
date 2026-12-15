@@ -1,0 +1,317 @@
+key: azure_com_azuredata
+name: azure.com:azuredata
+version: "0.1.0"
+connectors:
+- name: azure_com_azuredata
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available SQL Server Registration API operations.
+  params:
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/Operations
+  connector: azure_com_azuredata
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AzureData/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_server_registrations_list
+  name: SqlServerRegistrations_List
+  description: Gets all SQL Server registrations in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServerRegistrations
+  connector: azure_com_azuredata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AzureData/sqlServerRegistrations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_server_registrations_list_by_resource_group
+  name: SqlServerRegistrations_ListByResourceGroup
+  description: Gets all SQL Server registrations in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServerRegistrations
+  connector: azure_com_azuredata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_server_registrations_get
+  name: SqlServerRegistrations_Get
+  description: Gets a SQL Server registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServerRegistrations
+  connector: azure_com_azuredata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_server_registrations_create_or_update
+  name: SqlServerRegistrations_CreateOrUpdate
+  description: Creates or updates a SQL Server registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServerRegistrations
+  connector: azure_com_azuredata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_server_registrations_update
+  name: SqlServerRegistrations_Update
+  description: Updates SQL Server Registration tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServerRegistrations
+  connector: azure_com_azuredata
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_server_registrations_delete
+  name: SqlServerRegistrations_Delete
+  description: Deletes a SQL Server registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServerRegistrations
+  connector: azure_com_azuredata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_servers_list_by_resource_group
+  name: SqlServers_ListByResourceGroup
+  description: Gets all SQL Servers in a SQL Server Registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServers
+  connector: azure_com_azuredata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}/sqlServers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_servers_get
+  name: SqlServers_Get
+  description: Gets a SQL Server.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: sql_server_name
+    type: text
+    description: Name of the SQL Server.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServers
+  connector: azure_com_azuredata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}/sqlServers/{{sql_server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_servers_create_or_update
+  name: SqlServers_CreateOrUpdate
+  description: Creates or updates a SQL Server.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: sql_server_name
+    type: text
+    description: Name of the SQL Server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServers
+  connector: azure_com_azuredata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}/sqlServers/{{sql_server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_servers_delete
+  name: SqlServers_Delete
+  description: Deletes a SQL Server.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_server_registration_name
+    type: text
+    description: Name of the SQL Server registration.
+  - name: sql_server_name
+    type: text
+    description: Name of the SQL Server.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: AzureDataManagementClient/SqlServers
+  connector: azure_com_azuredata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AzureData/sqlServerRegistrations/{{sql_server_registration_name}}/sqlServers/{{sql_server_name}}
+    query:
+      api-version: "{{api_version}}"

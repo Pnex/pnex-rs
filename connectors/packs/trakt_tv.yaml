@@ -1,0 +1,3211 @@
+key: trakt_tv
+name: trakt.tv
+version: "0.1.0"
+connectors:
+- name: trakt_tv
+  kind: rest
+  host: api.trakt.tv
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_calendars_all_dvd_start_date_days
+  name: Get DVD releases
+  description: "#### &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/all/dvd/{{start_date}}/{{days}}
+- key: get_calendars_all_movies_start_date_days
+  name: Get movies
+  description: "#### &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/all/movies/{{start_date}}/{{days}}
+- key: get_calendars_all_shows_new_start_date_days
+  name: Get new shows
+  description: "#### &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/all/shows/new/{{start_date}}/{{days}}
+- key: get_calendars_all_shows_premieres_start_date_days
+  name: Get season premieres
+  description: "#### &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/all/shows/premieres/{{start_date}}/{{days}}
+- key: get_calendars_all_shows_start_date_days
+  name: Get shows
+  description: "#### &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/all/shows/{{start_date}}/{{days}}
+- key: get_dvd_releases
+  name: Get DVD releases (get_dvd_releases)
+  description: "#### &#128274; OAuth Required &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/my/dvd/{{start_date}}/{{days}}
+- key: get_movies
+  name: Get movies (get_movies)
+  description: "#### &#128274; OAuth Required &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/my/movies/{{start_date}}/{{days}}
+- key: get_new_shows
+  name: Get new shows (get_new_shows)
+  description: "#### &#128274; OAuth Required &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/my/shows/new/{{start_date}}/{{days}}
+- key: get_season_premieres
+  name: Get season premieres (get_season_premieres)
+  description: "#### &#128274; OAuth Required &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/my/shows/premieres/{{start_date}}/{{days}}
+- key: get_shows
+  name: Get shows (get_shows)
+  description: "#### &#128274; OAuth Required &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: start_date
+    type: text
+    description: Start the calendar on this date.
+  - name: days
+    type: integer
+    description: Number of days to display.
+  folder: Trakt API/Calendars
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /calendars/my/shows/{{start_date}}/{{days}}
+- key: get_certifications
+  name: Get certifications
+  description: Get a list of all certifications, including names, slugs, and descriptions.
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Certifications
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /certifications/{{type}}
+- key: check_into_an_item
+  name: Check into an item
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: app_date, app_version, message, movie, sharing."
+  folder: Trakt API/Checkin
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checkin
+    body: "{{body}}"
+- key: delete_any_active_checkins
+  name: Delete any active checkins
+  description: "#### &#128274; OAuth Required"
+  folder: Trakt API/Checkin
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /checkin
+- key: post_a_comment
+  name: Post a comment
+  description: "#### &#128274; OAuth Required &#128513; Emojis"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: comment, movie, sharing, spoiler."
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /comments
+    body: "{{body}}"
+- key: get_recently_created_comments
+  name: Get recently created comments
+  description: "#### &#128196; Pagination &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: comment_type
+    type: choice
+    values:
+    - all
+    - reviews
+    - shouts
+  - name: type
+    type: choice
+    values:
+    - all
+    - movies
+    - shows
+    - seasons
+    - episodes
+    - lists
+  - name: include_replies
+    type: text
+    optional: true
+    description: include comment replies
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/recent/{{comment_type}}/{{type}}
+    query:
+      include_replies: "{{include_replies}}"
+- key: get_trending_comments
+  name: Get trending comments
+  description: "#### &#128196; Pagination &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: comment_type
+    type: choice
+    values:
+    - all
+    - reviews
+    - shouts
+  - name: type
+    type: choice
+    values:
+    - all
+    - movies
+    - shows
+    - seasons
+    - episodes
+    - lists
+  - name: include_replies
+    type: text
+    optional: true
+    description: include comment replies
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/trending/{{comment_type}}/{{type}}
+    query:
+      include_replies: "{{include_replies}}"
+- key: get_recently_updated_comments
+  name: Get recently updated comments
+  description: "#### &#128196; Pagination &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: comment_type
+    type: choice
+    values:
+    - all
+    - reviews
+    - shouts
+  - name: type
+    type: choice
+    values:
+    - all
+    - movies
+    - shows
+    - seasons
+    - episodes
+    - lists
+  - name: include_replies
+    type: text
+    optional: true
+    description: include comment replies
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/updates/{{comment_type}}/{{type}}
+    query:
+      include_replies: "{{include_replies}}"
+- key: get_a_comment_or_reply
+  name: Get a comment or reply
+  description: "#### &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: A specific comment ID.
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/{{id}}
+- key: update_a_comment_or_reply
+  name: Update a comment or reply
+  description: "#### &#128274; OAuth Required &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: comment, spoiler."
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /comments/{{id}}
+    body: "{{body}}"
+- key: delete_a_comment_or_reply
+  name: Delete a comment or reply
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /comments/{{id}}
+- key: get_the_attached_media_item
+  name: Get the attached media item
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: integer
+    description: A specific comment ID.
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/{{id}}/item
+- key: like_a_comment
+  name: Like a comment
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: A specific comment ID.
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /comments/{{id}}/like
+- key: remove_like_on_a_comment
+  name: Remove like on a comment
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /comments/{{id}}/like
+- key: get_all_users_who_liked_a_comment
+  name: Get all users who liked a comment
+  description: "#### &#128196; Pagination"
+  params:
+  - name: id
+    type: integer
+    description: A specific comment ID.
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/{{id}}/likes
+- key: get_replies_for_a_comment
+  name: Get replies for a comment
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: A specific comment ID.
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /comments/{{id}}/replies
+- key: post_a_reply_for_a_comment
+  name: Post a reply for a comment
+  description: "#### &#128274; OAuth Required &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: comment, spoiler."
+  folder: Trakt API/Comments
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /comments/{{id}}/replies
+    body: "{{body}}"
+- key: get_countries
+  name: Get countries
+  description: Get a list of all countries, including names and codes.
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Countries
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /countries/{{type}}
+- key: get_genres
+  name: Get genres
+  description: Get a list of all genres, including names and slugs.
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Genres
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /genres/{{type}}
+- key: get_languages
+  name: Get languages
+  description: Get a list of all langauges, including names and codes.
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Languages
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /languages/{{type}}
+- key: get_popular_lists
+  name: Get popular lists
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  folder: Trakt API/Lists
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /lists/popular
+- key: get_trending_lists
+  name: Get trending lists
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  folder: Trakt API/Lists
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /lists/trending
+- key: get_list
+  name: Get list
+  description: "#### &#128513; Emojis"
+  params:
+  - name: id
+    type: integer
+    description: Trakt ID
+  folder: Trakt API/Lists
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /lists/{{id}}
+- key: get_all_list_comments
+  name: Get all list comments
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: integer
+    description: Trakt ID
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    - likes
+    - replies
+    description: how to sort
+  folder: Trakt API/Lists
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /lists/{{id}}/comments/{{sort}}
+- key: get_items_on_a_list
+  name: Get items on a list
+  description: "#### &#128196; Pagination Optional &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID
+  - name: type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - person
+    description: Filter for a specific item type
+  folder: Trakt API/Lists
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /lists/{{id}}/items/{{type}}
+- key: get_all_users_who_liked_a_list
+  name: Get all users who liked a list
+  description: "#### &#128196; Pagination"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID
+  folder: Trakt API/Lists
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /lists/{{id}}/likes
+- key: get_the_most_anticipated_movies
+  name: Get the most anticipated movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/anticipated
+- key: get_the_weekend_box_office
+  name: Get the weekend box office
+  description: "#### &#10024; Extended Info"
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/boxoffice
+- key: get_the_most_collected_movies
+  name: Get the most Collected movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/collected/{{period}}
+- key: get_the_most_played_movies
+  name: Get the most played movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/played/{{period}}
+- key: get_popular_movies
+  name: Get popular movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/popular
+- key: get_the_most_recommended_movies
+  name: Get the most recommended movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/recommended/{{period}}
+- key: get_trending_movies
+  name: Get trending movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/trending
+- key: get_recently_updated_movie_trakt_ids
+  name: Get recently updated movie Trakt IDs
+  description: "#### &#128196; Pagination"
+  params:
+  - name: start_date
+    type: text
+    description: Updated since this date and time.
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/updates/id/{{start_date}}
+- key: get_recently_updated_movies
+  name: Get recently updated movies
+  description: "#### &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: start_date
+    type: text
+    description: Updated since this date and time.
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/updates/{{start_date}}
+- key: get_the_most_watched_movies
+  name: Get the most watched movies
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/watched/{{period}}
+- key: get_a_movie
+  name: Get a movie
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}
+- key: get_all_movie_aliases
+  name: Get all movie aliases
+  description: Returns all title aliases for a movie. Includes country where name is different.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/aliases
+- key: get_all_movie_comments
+  name: Get all movie comments
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    - likes
+    - replies
+    - highest
+    - lowest
+    - plays
+    description: how to sort
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/comments/{{sort}}
+- key: get_lists_containing_this_movie
+  name: Get lists containing this movie
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: type
+    type: choice
+    values:
+    - all
+    - personal
+    - official
+    - watchlists
+    - recommendations
+    description: Filter for a specific list type
+  - name: sort
+    type: choice
+    values:
+    - popular
+    - likes
+    - comments
+    - items
+    - added
+    - updated
+    description: How to sort
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/lists/{{type}}/{{sort}}
+- key: get_all_people_for_a_movie
+  name: Get all people for a movie
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/people
+- key: get_movie_ratings
+  name: Get movie ratings
+  description: Returns rating (between 0 and 10) and distribution for a movie.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/ratings
+- key: get_related_movies
+  name: Get related movies
+  description: "#### &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/related
+- key: get_all_movie_releases
+  name: Get all movie releases
+  description: >-
+    Returns all releases for a movie including country, certification, release
+    date, release type, and note. The release type can be set to `unknown`, `premiere`,
+    `limited`, `theatrical`, `digital`, `physical`, or `tv`. The `note` might have
+    optional info such as the film festival name for a `premiere` release or Blu-ray
+    specs for a `physical` release. We pull this info from
+    [TMDB](https://developers.themoviedb.org/3/movies/get-movie-release-dates).
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: country
+    type: text
+    description: 2 character country code
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/releases/{{country}}
+- key: get_movie_stats
+  name: Get movie stats
+  description: Returns lots of movie stats.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/stats
+- key: get_movie_studios
+  name: Get movie studios
+  description: Returns all studios for a movie.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/studios
+- key: get_all_movie_translations
+  name: Get all movie translations
+  description: >-
+    Returns all translations for a movie, including language and translated values
+    for title, tagline and overview.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: language
+    type: text
+    description: 2 character language code
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/translations/{{language}}
+- key: get_users_watching_right_now
+  name: Get users watching right now
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Movies
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/watching
+- key: get_networks
+  name: Get networks
+  description: Get a list of all TV networks, including the name.
+  folder: Trakt API/Networks
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /networks
+- key: authorize_application
+  name: Authorize Application
+  description: >-
+    Construct then redirect to this URL. The Trakt website will request permissions
+    for your app, which the user needs to approve. If the user isn't signed into
+    Trakt, it will ask them to do so. Send `signup=true` if you prefer the account sign
+    up page to be the default.
+  params:
+  - name: response_type
+    type: text
+    description: Must be set to code.
+  - name: client_id
+    type: text
+    description: Get this from your app settings.
+  - name: redirect_uri
+    type: text
+    description: URI specified in your app settings.
+  - name: state
+    type: text
+    optional: true
+    description: State variable for CSRF purposes.
+  folder: Trakt API/Authentication - OAuth
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /oauth/authorize
+    query:
+      client_id: "{{client_id}}"
+      redirect_uri: "{{redirect_uri}}"
+      response_type: "{{response_type}}"
+      state: "{{state}}"
+- key: generate_new_device_codes
+  name: Generate new device codes
+  description: >-
+    Generate new codes to start the device authentication process. The
+    `device_code` and `interval` will be used later to poll for the `access_token`. The
+    `user_code` and `verification_url` should be presented to the user as mentioned in the
+    flow steps above.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_id."
+  folder: Trakt API/Authentication - Devices
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/device/code
+    body: "{{body}}"
+- key: poll_for_the_access_token
+  name: Poll for the access_token
+  description: >-
+    Use the `device_code` and poll at the `interval` (in seconds) to check if the
+    user has authorized you app. Use `expires_in` to stop polling after that many
+    seconds, and gracefully instruct the user to restart the process. **It is important
+    to poll at the correct interval and also stop polling when expired.**
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_id, client_secret, code."
+  folder: Trakt API/Authentication - Devices
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/device/token
+    body: "{{body}}"
+- key: revoke_an_access_token
+  name: Revoke an access_token
+  description: >-
+    An `access_token` can be revoked when a user signs out of their Trakt account
+    in your app. This is not required, but might improve the user experience so the
+    user doesn't have an unused app connection hanging around.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_id, client_secret, token."
+  folder: Trakt API/Authentication - OAuth
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/revoke
+    body: "{{body}}"
+- key: exchange_refresh_token_for_access_token
+  name: Exchange refresh_token for access_token
+  description: >-
+    Use the `refresh_token` to get a new `access_token` without asking the user to
+    re-authenticate. The `access_token` is valid for 3 months before it needs to be
+    refreshed again.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_id, client_secret, grant_type, redirect_uri, refresh_token."
+  folder: Trakt API/Authentication - OAuth
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/token
+    body: "{{body}}"
+- key: get_recently_updated_people_trakt_ids
+  name: Get recently updated people Trakt IDs
+  description: "#### &#128196; Pagination"
+  params:
+  - name: start_date
+    type: text
+    description: Updated since this date and time.
+  folder: Trakt API/People
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /people/updates/id/{{start_date}}
+- key: get_recently_updated_people
+  name: Get recently updated people
+  description: "#### &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: start_date
+    type: text
+    description: Updated since this date and time.
+  folder: Trakt API/People
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /people/updates/{{start_date}}
+- key: get_a_single_person
+  name: Get a single person
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/People
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}
+- key: get_lists_containing_this_person
+  name: Get lists containing this person
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: type
+    type: choice
+    values:
+    - all
+    - personal
+    - official
+    description: Filter for a specific list type
+  - name: sort
+    type: choice
+    values:
+    - popular
+    - likes
+    - comments
+    - items
+    - added
+    - updated
+    description: How to sort
+  folder: Trakt API/People
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}/lists/{{type}}/{{sort}}
+- key: get_movie_credits
+  name: Get movie credits
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/People
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}/movies
+- key: get_show_credits
+  name: Get show credits
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/People
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}/shows
+- key: get_movie_recommendations
+  name: Get movie recommendations
+  description: "#### &#128274; OAuth Required &#10024; Extended Info"
+  params:
+  - name: ignore_collected
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter out collected movies
+  - name: ignore_watchlisted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter out watchlisted movies
+  folder: Trakt API/Recommendations
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /recommendations/movies
+    query:
+      ignore_collected: "{{ignore_collected}}"
+      ignore_watchlisted: "{{ignore_watchlisted}}"
+- key: hide_a_movie_recommendation
+  name: Hide a movie recommendation
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Recommendations
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recommendations/movies/{{id}}
+- key: get_show_recommendations
+  name: Get show recommendations
+  description: "#### &#128274; OAuth Required &#10024; Extended Info"
+  params:
+  - name: ignore_collected
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter out collected shows
+  - name: ignore_watchlisted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter out watchlisted movies
+  folder: Trakt API/Recommendations
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /recommendations/shows
+    query:
+      ignore_collected: "{{ignore_collected}}"
+      ignore_watchlisted: "{{ignore_watchlisted}}"
+- key: hide_a_show_recommendation
+  name: Hide a show recommendation
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Recommendations
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recommendations/shows/{{id}}
+- key: pause_watching_in_a_media_center
+  name: Pause watching in a media center
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: app_date, app_version, movie, progress."
+  folder: Trakt API/Scrobble
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrobble/pause
+    body: "{{body}}"
+- key: start_watching_in_a_media_center
+  name: Start watching in a media center
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: app_date, app_version, movie, progress."
+  folder: Trakt API/Scrobble
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrobble/start
+    body: "{{body}}"
+- key: stop_or_finish_watching_in_a_media_center
+  name: Stop or finish watching in a media center
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: app_date, app_version, movie, progress."
+  folder: Trakt API/Scrobble
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrobble/stop
+    body: "{{body}}"
+- key: get_id_lookup_results
+  name: Get ID lookup results
+  description: "#### &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: id_type
+    type: choice
+    values:
+    - trakt
+    - imdb
+    - tmdb
+    - tvdb
+    description: Type of ID to lookup.
+  - name: id
+    type: text
+    description: ID that matches with the type.
+  - name: type
+    type: choice
+    values:
+    - movie
+    - show
+    - episode
+    - person
+    - list
+    optional: true
+    description: Search type.
+  folder: Trakt API/Search
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /search/{{id_type}}/{{id}}
+    query:
+      type: "{{type}}"
+- key: get_text_query_results
+  name: Get text query results
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movie
+    - show
+    - episode
+    - person
+    - list
+    description: Search type.
+  - name: query
+    type: text
+    description: Search all text based fields.
+  folder: Trakt API/Search
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /search/{{type}}
+    query:
+      query: "{{query}}"
+- key: get_the_most_anticipated_shows
+  name: Get the most anticipated shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/anticipated
+- key: get_the_most_collected_shows
+  name: Get the most collected shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/collected/{{period}}
+- key: get_the_most_played_shows
+  name: Get the most played shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/played/{{period}}
+- key: get_popular_shows
+  name: Get popular shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/popular
+- key: get_the_most_recommended_shows
+  name: Get the most recommended shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/recommended/{{period}}
+- key: get_trending_shows
+  name: Get trending shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/trending
+- key: get_recently_updated_show_trakt_ids
+  name: Get recently updated show Trakt IDs
+  description: "#### &#128196; Pagination"
+  params:
+  - name: start_date
+    type: text
+    description: Updated since this date and time.
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/updates/id/{{start_date}}
+- key: get_recently_updated_shows
+  name: Get recently updated shows
+  description: "#### &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: start_date
+    type: text
+    description: Updated since this date and time.
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/updates/{{start_date}}
+- key: get_the_most_watched_shows
+  name: Get the most watched shows
+  description: "#### &#128196; Pagination &#10024; Extended Info &#127898; Filters"
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - yearly
+    - all
+    description: Time period.
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/watched/{{period}}
+- key: get_a_single_show
+  name: Get a single show
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}
+- key: get_all_show_aliases
+  name: Get all show aliases
+  description: Returns all title aliases for a show. Includes country where name is different.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/aliases
+- key: get_all_show_certifications
+  name: Get all show certifications
+  description: Returns all content certifications for a show, including the country.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/certifications
+- key: get_all_show_comments
+  name: Get all show comments
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    - likes
+    - replies
+    - highest
+    - lowest
+    - plays
+    - watched
+    description: how to sort
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/comments/{{sort}}
+- key: get_last_episode
+  name: Get last episode
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/last_episode
+- key: get_lists_containing_this_show
+  name: Get lists containing this show
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: type
+    type: choice
+    values:
+    - all
+    - personal
+    - official
+    - watchlists
+    - recommendations
+    description: Filter for a specific list type
+  - name: sort
+    type: choice
+    values:
+    - popular
+    - likes
+    - comments
+    - items
+    - added
+    - updated
+    description: How to sort
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/lists/{{type}}/{{sort}}
+- key: get_next_episode
+  name: Get next episode
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/next_episode
+- key: get_all_people_for_a_show
+  name: Get all people for a show
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/people
+- key: reset_show_progress
+  name: Reset show progress
+  description: "#### &#128274; OAuth Required 🔥 VIP Only"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shows/{{id}}/progress/watched/reset
+- key: undo_reset_show_progress
+  name: Undo reset show progress
+  description: "#### &#128274; OAuth Required 🔥 VIP Only"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shows/{{id}}/progress/watched/reset
+- key: get_show_ratings
+  name: Get show ratings
+  description: Returns rating (between 0 and 10) and distribution for a show.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/ratings
+- key: get_related_shows
+  name: Get related shows
+  description: "#### &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/related
+- key: get_all_seasons_for_a_show
+  name: Get all seasons for a show
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons
+- key: get_single_season_for_a_show
+  name: Get single season for a show
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: translations
+    type: text
+    optional: true
+    description: include episode translations
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}
+    query:
+      translations: "{{translations}}"
+- key: get_all_season_comments
+  name: Get all season comments
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    - likes
+    - replies
+    - highest
+    - lowest
+    - plays
+    - watched
+    description: how to sort
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/comments/{{sort}}
+- key: get_a_single_episode_for_a_show
+  name: Get a single episode for a show
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}
+- key: get_all_episode_comments
+  name: Get all episode comments
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    - likes
+    - replies
+    - highest
+    - lowest
+    - plays
+    description: how to sort
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/comments/{{sort}}
+- key: get_lists_containing_this_episode
+  name: Get lists containing this episode
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  - name: type
+    type: choice
+    values:
+    - all
+    - personal
+    - official
+    - watchlists
+    description: Filter for a specific list type
+  - name: sort
+    type: choice
+    values:
+    - popular
+    - likes
+    - comments
+    - items
+    - added
+    - updated
+    description: How to sort
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/lists/{{type}}/{{sort}}
+- key: get_all_people_for_an_episode
+  name: Get all people for an episode
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/people
+- key: get_episode_ratings
+  name: Get episode ratings
+  description: Returns rating (between 0 and 10) and distribution for an episode.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/ratings
+- key: get_episode_stats
+  name: Get episode stats
+  description: Returns lots of episode stats.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/stats
+- key: get_all_episode_translations
+  name: Get all episode translations
+  description: >-
+    Returns all translations for an episode, including language and translated
+    values for title and overview.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  - name: language
+    type: text
+    description: 2 character language code
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/translations/{{language}}
+- key: get_shows_id_seasons_season_episodes_episode_watching
+  name: >-
+    Get users watching right now
+    (get_shows_id_seasons_season_episodes_episode_watching)
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: episode
+    type: integer
+    description: episode number
+  folder: Trakt API/Episodes
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/episodes/{{episode}}/watching
+- key: get_lists_containing_this_season
+  name: Get lists containing this season
+  description: "#### &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: type
+    type: choice
+    values:
+    - all
+    - personal
+    - official
+    - watchlists
+    description: Filter for a specific list type
+  - name: sort
+    type: choice
+    values:
+    - popular
+    - likes
+    - comments
+    - items
+    - added
+    - updated
+    description: How to sort
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/lists/{{type}}/{{sort}}
+- key: get_all_people_for_a_season
+  name: Get all people for a season
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/people
+- key: get_season_ratings
+  name: Get season ratings
+  description: Returns rating (between 0 and 10) and distribution for a season.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/ratings
+- key: get_season_stats
+  name: Get season stats
+  description: Returns lots of season stats.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/stats
+- key: get_all_season_translations
+  name: Get all season translations
+  description: >-
+    Returns all translations for an season, including language and translated
+    values for title and overview.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  - name: language
+    type: text
+    description: 2 character language code
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/translations/{{language}}
+- key: get_shows_id_seasons_season_watching
+  name: Get users watching right now (get_shows_id_seasons_season_watching)
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: season
+    type: integer
+    description: season number
+  folder: Trakt API/Seasons
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/seasons/{{season}}/watching
+- key: get_show_stats
+  name: Get show stats
+  description: Returns lots of show stats.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/stats
+- key: get_show_studios
+  name: Get show studios
+  description: Returns all studios for a show.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/studios
+- key: get_all_show_translations
+  name: Get all show translations
+  description: >-
+    Returns all translations for a show, including language and translated values
+    for title and overview.
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  - name: language
+    type: text
+    description: 2 character language code
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/translations/{{language}}
+- key: get_shows_id_watching
+  name: Get users watching right now (get_shows_id_watching)
+  description: "#### &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: Trakt ID, Trakt slug, or IMDB ID
+  folder: Trakt API/Shows
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/watching
+- key: add_items_to_collection
+  name: Add items to collection
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/collection
+    body: "{{body}}"
+- key: remove_items_from_collection
+  name: Remove items from collection
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/collection/remove
+    body: "{{body}}"
+- key: get_collection
+  name: Get collection
+  description: "#### &#128274; OAuth Required &#10024; Extended Info"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/collection/{{type}}
+- key: add_items_to_watched_history
+  name: Add items to watched history
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/history
+    body: "{{body}}"
+- key: remove_items_from_history
+  name: Remove items from history
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, ids, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/history/remove
+    body: "{{body}}"
+- key: get_watched_history
+  name: Get watched history
+  description: "#### &#128274; OAuth Required &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    - seasons
+    - episodes
+  - name: id
+    type: integer
+    description: Trakt ID for a specific item.
+  - name: start_at
+    type: text
+    optional: true
+    description: Starting date.
+  - name: end_at
+    type: text
+    optional: true
+    description: Ending date.
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/history/{{type}}/{{id}}
+    query:
+      end_at: "{{end_at}}"
+      start_at: "{{start_at}}"
+- key: get_last_activity
+  name: Get last activity
+  description: "#### &#128274; OAuth Required"
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/last_activities
+- key: remove_a_playback_item
+  name: Remove a playback item
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: integer
+    description: playback ID
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sync/playback/{{id}}
+- key: get_playback_progress
+  name: Get playback progress
+  description: "#### &#128274; OAuth Required &#128196; Pagination Optional"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - episodes
+  - name: start_at
+    type: text
+    optional: true
+    description: Starting date.
+  - name: end_at
+    type: text
+    optional: true
+    description: Ending date.
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/playback/{{type}}
+    query:
+      end_at: "{{end_at}}"
+      start_at: "{{start_at}}"
+- key: add_new_ratings
+  name: Add new ratings
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/ratings
+    body: "{{body}}"
+- key: remove_ratings
+  name: Remove ratings
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/ratings/remove
+    body: "{{body}}"
+- key: get_ratings
+  name: Get ratings
+  description: "#### &#128274; OAuth Required &#128196; Pagination Optional &#10024; Extended Info"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    - seasons
+    - episodes
+    - all
+  - name: rating
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "6"
+    - "7"
+    - "8"
+    - "9"
+    - "10"
+    description: Filter for a specific rating.
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/ratings/{{type}}/{{rating}}
+- key: add_items_to_personal_recommendations
+  name: Add items to personal recommendations
+  description: "#### &#128274; OAuth Required &#128513; Emojis"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: movies, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/recommendations
+    body: "{{body}}"
+- key: remove_items_from_personal_recommendations
+  name: Remove items from personal recommendations
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: movies, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/recommendations/remove
+    body: "{{body}}"
+- key: reorder_personally_recommended_items
+  name: Reorder personally recommended items
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rank."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/recommendations/reorder
+    body: "{{body}}"
+- key: get_personal_recommendations
+  name: Get personal recommendations
+  description: "#### &#128274; OAuth Required &#128196; Pagination Optional &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    description: Filter for a specific item type
+  - name: sort
+    type: choice
+    values:
+    - rank
+    - added
+    - released
+    - title
+    description: How to sort (only if type is also sent)
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/recommendations/{{type}}/{{sort}}
+- key: get_watched
+  name: Get watched
+  description: "#### &#128274; OAuth Required &#10024; Extended Info"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/watched/{{type}}
+- key: add_items_to_watchlist
+  name: Add items to watchlist
+  description: "#### &#128274; OAuth Required &#128513; Emojis 🔥 VIP Enhanced"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/watchlist
+    body: "{{body}}"
+- key: remove_items_from_watchlist
+  name: Remove items from watchlist
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, seasons, shows."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/watchlist/remove
+    body: "{{body}}"
+- key: reorder_watchlist_items
+  name: Reorder watchlist items
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rank."
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/watchlist/reorder
+    body: "{{body}}"
+- key: get_watchlist
+  name: Get watchlist
+  description: "#### &#128274; OAuth Required &#128196; Pagination Optional &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    - seasons
+    - episodes
+    description: Filter for a specific item type
+  - name: sort
+    type: choice
+    values:
+    - rank
+    - added
+    - released
+    - title
+    description: How to sort (only if type is also sent)
+  folder: Trakt API/Sync
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /sync/watchlist/{{type}}/{{sort}}
+- key: get_hidden_items
+  name: Get hidden items
+  description: "#### &#128274; OAuth Required &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: section
+    type: choice
+    values:
+    - calendar
+    - progress_watched
+    - progress_watched_reset
+    - progress_collected
+    - recommendations
+    - comments
+  - name: type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - user
+    optional: true
+    description: Narrow down by element type.
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/hidden/{{section}}
+    query:
+      type: "{{type}}"
+- key: add_hidden_items
+  name: Add hidden items
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: section
+    type: choice
+    values:
+    - calendar
+    - progress_watched
+    - progress_collected
+    - recommendations
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: movies, seasons, shows."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/hidden/{{section}}
+    body: "{{body}}"
+- key: remove_hidden_items
+  name: Remove hidden items
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: section
+    type: choice
+    values:
+    - calendar
+    - progress_watched
+    - progress_collected
+    - recommendations
+    - comments
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: movies, seasons, shows."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/hidden/{{section}}/remove
+    body: "{{body}}"
+- key: get_follow_requests
+  name: Get follow requests
+  description: "#### &#128274; OAuth Required &#10024; Extended Info"
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/requests
+- key: get_pending_following_requests
+  name: Get pending following requests
+  description: "#### &#128274; OAuth Required &#10024; Extended Info"
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/requests/following
+- key: approve_follow_request
+  name: Approve follow request
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: ID of the follower request.
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/requests/{{id}}
+- key: deny_follow_request
+  name: Deny follow request
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/requests/{{id}}
+- key: get_saved_filters
+  name: Get saved filters
+  description: "#### &#128274; OAuth Required &#128196; Pagination 🔥 VIP Only"
+  params:
+  - name: section
+    type: choice
+    values:
+    - movies
+    - shows
+    - calendars
+    - search
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/saved_filters/{{section}}
+- key: retrieve_settings
+  name: Retrieve settings
+  description: "#### &#128274; OAuth Required"
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/settings
+- key: get_user_profile
+  name: Get user profile
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: get_users_id_collection_type
+  name: Get collection (get_users_id_collection_type)
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/collection/{{type}}
+- key: get_comments
+  name: Get comments
+  description: "#### &#128275; OAuth Optional &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: comment_type
+    type: choice
+    values:
+    - all
+    - reviews
+    - shouts
+  - name: type
+    type: choice
+    values:
+    - all
+    - movies
+    - shows
+    - seasons
+    - episodes
+    - lists
+  - name: include_replies
+    type: choice
+    values:
+    - "true"
+    - "false"
+    - only
+    optional: true
+    description: include comment replies
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/comments/{{comment_type}}/{{type}}
+    query:
+      include_replies: "{{include_replies}}"
+- key: follow_this_user
+  name: Follow this user
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/follow
+- key: unfollow_this_user
+  name: Unfollow this user
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/follow
+- key: get_followers
+  name: Get followers
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/followers
+- key: get_following
+  name: Get following
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/following
+- key: get_friends
+  name: Get friends
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/friends
+- key: get_users_id_history_type_item_id
+  name: Get watched history (get_users_id_history_type_item_id)
+  description: "#### &#128275; OAuth Optional &#128196; Pagination &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    - seasons
+    - episodes
+  - name: item_id
+    type: integer
+    description: Trakt ID for a specific item.
+  - name: start_at
+    type: text
+    optional: true
+    description: Starting date.
+  - name: end_at
+    type: text
+    optional: true
+    description: Ending date.
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/history/{{type}}/{{item_id}}
+    query:
+      end_at: "{{end_at}}"
+      start_at: "{{start_at}}"
+- key: get_likes
+  name: Get likes
+  description: "#### &#128274; OAuth Optional &#128196; Pagination"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - comments
+    - lists
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/likes/{{type}}
+- key: get_a_user_s_personal_lists
+  name: Get a user's personal lists
+  description: "#### &#128275; OAuth Optional &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/lists
+- key: create_personal_list
+  name: Create personal list
+  description: "#### &#128274; OAuth Required 🔥 VIP Enhanced"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allow_comments, description, display_numbers, name, privacy, sort_by, sort_how."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/lists
+    body: "{{body}}"
+- key: get_all_lists_a_user_can_collaborate_on
+  name: Get all lists a user can collaborate on
+  description: "#### &#128275; OAuth Optional"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/lists/collaborations
+- key: reorder_a_user_s_lists
+  name: Reorder a user's lists
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rank."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/lists/reorder
+    body: "{{body}}"
+- key: get_personal_list
+  name: Get personal list
+  description: "#### &#128275; OAuth Optional &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/lists/{{list_id}}
+- key: update_personal_list
+  name: Update personal list
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: list_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: display_numbers, name, privacy, sort_by, sort_how."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/lists/{{list_id}}
+    body: "{{body}}"
+- key: delete_a_user_s_personal_list
+  name: Delete a user's personal list
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: list_id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/lists/{{list_id}}
+- key: get_users_id_lists_list_id_comments_sort
+  name: Get all list comments (get_users_id_lists_list_id_comments_sort)
+  description: "#### &#128275; OAuth Optional &#128196; Pagination &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    - likes
+    - replies
+    description: how to sort
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/lists/{{list_id}}/comments/{{sort}}
+- key: add_items_to_personal_list
+  name: Add items to personal list
+  description: "#### &#128274; OAuth Required &#128513; Emojis 🔥 VIP Enhanced"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, people, seasons, shows."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/lists/{{list_id}}/items
+    body: "{{body}}"
+- key: remove_items_from_personal_list
+  name: Remove items from personal list
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episodes, movies, people, seasons, shows."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/lists/{{list_id}}/items/remove
+    body: "{{body}}"
+- key: reorder_items_on_a_list
+  name: Reorder items on a list
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rank."
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/lists/{{list_id}}/items/reorder
+    body: "{{body}}"
+- key: get_items_on_a_personal_list
+  name: Get items on a personal list
+  description: "#### &#128275; OAuth Optional &#128196; Pagination Optional &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  - name: type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - person
+    description: Filter for a specific item type
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/lists/{{list_id}}/items/{{type}}
+- key: like_a_list
+  name: Like a list
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/lists/{{list_id}}/like
+- key: remove_like_on_a_list
+  name: Remove like on a list
+  description: "#### &#128274; OAuth Required"
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: list_id
+    type: text
+    description: Automatically added
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/lists/{{list_id}}/like
+- key: get_users_id_lists_list_id_likes
+  name: Get all users who liked a list (get_users_id_lists_list_id_likes)
+  description: "#### &#128275; OAuth Optional &#128196; Pagination"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: list_id
+    type: text
+    description: Trakt ID or Trakt slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/lists/{{list_id}}/likes
+- key: get_users_id_ratings_type_rating
+  name: Get ratings (get_users_id_ratings_type_rating)
+  description: "#### &#128275; OAuth Optional &#128196; Pagination Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    - seasons
+    - episodes
+    - all
+  - name: rating
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "6"
+    - "7"
+    - "8"
+    - "9"
+    - "10"
+    description: Filter for a specific rating.
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/ratings/{{type}}/{{rating}}
+- key: get_users_id_recommendations_type_sort
+  name: Get personal recommendations (get_users_id_recommendations_type_sort)
+  description: "#### &#128274; OAuth Required &#128196; Pagination Optional &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    description: Filter for a specific item type
+  - name: sort
+    type: choice
+    values:
+    - rank
+    - added
+    - released
+    - title
+    description: How to sort (only if type is also sent)
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/recommendations/{{type}}/{{sort}}
+- key: get_stats
+  name: Get stats
+  description: "#### &#128275; OAuth Optional"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/stats
+- key: get_users_id_watched_type
+  name: Get watched (get_users_id_watched_type)
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/watched/{{type}}
+- key: get_watching
+  name: Get watching
+  description: "#### &#128275; OAuth Optional &#10024; Extended Info"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/watching
+- key: get_users_id_watchlist_type_sort
+  name: Get watchlist (get_users_id_watchlist_type_sort)
+  description: "#### &#128275; OAuth Optional &#128196; Pagination Optional &#10024; Extended Info &#128513; Emojis"
+  params:
+  - name: id
+    type: text
+    description: User slug
+  - name: type
+    type: choice
+    values:
+    - movies
+    - shows
+    - seasons
+    - episodes
+    description: Filter for a specific item type
+  - name: sort
+    type: choice
+    values:
+    - rank
+    - added
+    - released
+    - title
+    description: How to sort (only if type is also sent)
+  folder: Trakt API/Users
+  connector: trakt_tv
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/watchlist/{{type}}/{{sort}}

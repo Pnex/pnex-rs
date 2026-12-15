@@ -1,0 +1,167 @@
+key: azure_com_monitor_guestdiagnosticsettings_api
+name: azure.com:monitor-guestDiagnosticSettings_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_guestdiagnosticsettings_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: guest_diagnostics_settings_list
+  name: guestDiagnosticsSettings_List
+  description: Get a list of all guest diagnostic settings in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings
+  connector: azure_com_monitor_guestdiagnosticsettings_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/guestDiagnosticSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_diagnostics_settings_list_by_resource_group
+  name: guestDiagnosticsSettings_ListByResourceGroup
+  description: Get a list of all guest diagnostic settings in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings
+  connector: azure_com_monitor_guestdiagnosticsettings_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/guestDiagnosticSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_diagnostics_settings_get
+  name: guestDiagnosticsSettings_Get
+  description: Gets guest diagnostics settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: diagnostic_settings_name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings/GuestDiagnosticsSettings
+  connector: azure_com_monitor_guestdiagnosticsettings_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/guestDiagnosticSettings/{{diagnostic_settings_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: guest_diagnostics_settings_create_or_update
+  name: guestDiagnosticsSettings_CreateOrUpdate
+  description: Creates or updates guest diagnostics settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: diagnostic_settings_name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings/GuestDiagnosticsSettings
+  connector: azure_com_monitor_guestdiagnosticsettings_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/guestDiagnosticSettings/{{diagnostic_settings_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: guest_diagnostics_settings_update
+  name: guestDiagnosticsSettings_Update
+  description: Updates guest diagnostics settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: diagnostic_settings_name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings
+  connector: azure_com_monitor_guestdiagnosticsettings_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/guestDiagnosticSettings/{{diagnostic_settings_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: guest_diagnostics_settings_delete
+  name: guestDiagnosticsSettings_Delete
+  description: Delete guest diagnostics settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: diagnostic_settings_name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings/GuestDiagnosticsSettings
+  connector: azure_com_monitor_guestdiagnosticsettings_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/guestDiagnosticSettings/{{diagnostic_settings_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,137 @@
+key: azure_com_automation_softwareupdateconfiguration
+name: azure.com:automation-softwareUpdateConfiguration
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_softwareupdateconfiguration
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: software_update_configurations_list
+  name: SoftwareUpdateConfigurations_List
+  description: Get all software update configurations for the account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Update Management/Software Update Configuration
+  connector: azure_com_automation_softwareupdateconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/softwareUpdateConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: software_update_configurations_get_by_name
+  name: SoftwareUpdateConfigurations_GetByName
+  description: Get a single software update configuration by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: software_update_configuration_name
+    type: text
+    description: The name of the software update configuration to be created.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Update Management/Software Update Configuration
+  connector: azure_com_automation_softwareupdateconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/softwareUpdateConfigurations/{{software_update_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: software_update_configurations_create
+  name: SoftwareUpdateConfigurations_Create
+  description: Create a new software update configuration with the name given in the URI.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: software_update_configuration_name
+    type: text
+    description: The name of the software update configuration to be created.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Update Management/Software Update Configuration
+  connector: azure_com_automation_softwareupdateconfiguration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/softwareUpdateConfigurations/{{software_update_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: software_update_configurations_delete
+  name: SoftwareUpdateConfigurations_Delete
+  description: delete a specific software update configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: software_update_configuration_name
+    type: text
+    description: The name of the software update configuration to be created.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Update Management/Software Update Configuration
+  connector: azure_com_automation_softwareupdateconfiguration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/softwareUpdateConfigurations/{{software_update_configuration_name}}
+    query:
+      api-version: "{{api_version}}"

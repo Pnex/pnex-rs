@@ -1,0 +1,45 @@
+key: faretrotter_com
+name: faretrotter.com
+version: "0.1.0"
+connectors:
+- name: faretrotter_com
+  kind: rest
+  host: api.faretrotter.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2.0/%7Bapikey%7D
+    auth: header
+    header_name: ApiKeyAuth
+queries:
+- key: get_places
+  name: Returns possible modes of transportation between two cities.
+  folder: Faretrotter Travel API
+  connector: faretrotter_com
+  kind: http
+  request:
+    method: get
+    path: /places
+- key: get_routes
+  name: GET_routes
+  params:
+  - name: origin_lat
+    type: number
+  - name: origin_lng
+    type: number
+  - name: destination_lat
+    type: number
+  - name: destination_lng
+    type: number
+  folder: Faretrotter Travel API
+  connector: faretrotter_com
+  kind: http
+  request:
+    method: get
+    path: /routes
+    query:
+      destination_lat: "{{destination_lat}}"
+      destination_lng: "{{destination_lng}}"
+      origin_lat: "{{origin_lat}}"
+      origin_lng: "{{origin_lng}}"
+  records: /data/routes

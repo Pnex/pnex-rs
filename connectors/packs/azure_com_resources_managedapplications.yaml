@@ -1,0 +1,371 @@
+key: azure_com_resources_managedapplications
+name: azure.com:resources-managedapplications
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_managedapplications
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: applications_list_by_subscription
+  name: Applications_ListBySubscription
+  description: Gets all the applications within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Solutions/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_definitions_list_by_resource_group
+  name: ApplicationDefinitions_ListByResourceGroup
+  description: Lists the managed application definitions in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/ApplicationDefinitions
+  connector: azure_com_resources_managedapplications
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applicationDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_definitions_get
+  name: ApplicationDefinitions_Get
+  description: Gets the managed application definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_definition_name
+    type: text
+    description: The name of the managed application definition.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/ApplicationDefinitions
+  connector: azure_com_resources_managedapplications
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applicationDefinitions/{{application_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_definitions_create_or_update
+  name: ApplicationDefinitions_CreateOrUpdate
+  description: Creates a new managed application definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_definition_name
+    type: text
+    description: The name of the managed application definition.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, identity, location, managedBy, name, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/ApplicationDefinitions
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applicationDefinitions/{{application_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_definitions_delete
+  name: ApplicationDefinitions_Delete
+  description: Deletes the managed application definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_definition_name
+    type: text
+    description: The name of the managed application definition to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/ApplicationDefinitions
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applicationDefinitions/{{application_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_list_by_resource_group
+  name: Applications_ListByResourceGroup
+  description: Gets all the applications within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: applications_get
+  name: Applications_Get
+  description: Gets the managed application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: The name of the managed application.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_create_or_update
+  name: Applications_CreateOrUpdate
+  description: Creates a new managed application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: The name of the managed application.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind, properties. Optional: id, identity, location, managedBy, name, plan, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_update
+  name: Applications_Update
+  description: >-
+    Updates an existing managed application. The only value that can be updated via
+    PATCH currently is the tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: The name of the managed application.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: kind, properties. Optional: id, identity, location, managedBy, name, plan, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_delete
+  name: Applications_Delete
+  description: Deletes the managed application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: The name of the managed application.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Solutions/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_get_by_id
+  name: Applications_GetById
+  description: Gets the managed application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The fully qualified ID of the managed application, including the managed
+      application name and the managed application resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/Microsoft.Solutions/applications/{application-name}
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  request:
+    method: get
+    path: /{{application_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_create_or_update_by_id
+  name: Applications_CreateOrUpdateById
+  description: Creates a new managed application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The fully qualified ID of the managed application, including the managed
+      application name and the managed application resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/Microsoft.Solutions/applications/{application-name}
+  - name: body
+    type: json
+    description: "JSON body. Required: kind, properties. Optional: id, identity, location, managedBy, name, plan, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{application_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_update_by_id
+  name: Applications_UpdateById
+  description: >-
+    Updates an existing managed application. The only value that can be updated via
+    PATCH currently is the tags.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The fully qualified ID of the managed application, including the managed
+      application name and the managed application resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/Microsoft.Solutions/applications/{application-name}
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: kind, properties. Optional: id, identity, location, managedBy, name, plan, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{application_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_delete_by_id
+  name: Applications_DeleteById
+  description: Deletes the managed application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The fully qualified ID of the managed application, including the managed
+      application name and the managed application resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/Microsoft.Solutions/applications/{application-name}
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationClient/Applications
+  connector: azure_com_resources_managedapplications
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{application_id}}
+    query:
+      api-version: "{{api_version}}"

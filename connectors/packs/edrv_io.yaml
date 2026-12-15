@@ -1,0 +1,1674 @@
+key: edrv_io
+name: edrv.io
+version: "0.1.0"
+connectors:
+- name: edrv_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_charge_stations
+  name: getChargeStations
+  description: List all Chargestations
+  params:
+  - name: organization
+    type: text
+    optional: true
+    description: Filter by Org. Id
+  - name: location
+    type: text
+    optional: true
+    description: Filter by Location Id
+  - name: online
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by Online Status
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Chargestations that have been activated/deactivated by the admin
+  - name: public
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Chargestations that are public
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate location
+  - name: include_evses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evses
+  folder: eDRV API/Charge Stations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/chargestations
+    query:
+      active: "{{active}}"
+      include_evses: "{{include_evses}}"
+      include_location: "{{include_location}}"
+      location: "{{location}}"
+      online: "{{online}}"
+      organization: "{{organization}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      public: "{{public}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: post_charge_stations
+  name: postChargeStations
+  description: Create a new charge station
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, manufacturer, model, protocol, public."
+  folder: eDRV API/Charge Stations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/chargestations
+    body: "{{body}}"
+- key: get_charge_station
+  name: getChargeStation
+  description: Get a single charge station's data
+  params:
+  - name: id
+    type: text
+    description: The charge station id that needs to be fetched
+  - name: include_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate location
+  - name: include_evses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evses
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Charge Stations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/chargestations/{{id}}
+    query:
+      include_evses: "{{include_evses}}"
+      include_location: "{{include_location}}"
+      include_organization: "{{include_organization}}"
+- key: patch_charge_station
+  name: patchChargeStation
+  description: Update a charge station's data
+  params:
+  - name: id
+    type: text
+    description: ID of charge station that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, manufacturer, model, protocol, public."
+  folder: eDRV API/Charge Stations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/chargestations/{{id}}
+    body: "{{body}}"
+- key: delete_charge_station
+  name: deleteChargeStation
+  description: Use to delete a charge station
+  params:
+  - name: id
+    type: text
+    description: The charge station id that needs to be deleted
+  folder: eDRV API/Charge Stations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/chargestations/{{id}}
+- key: get_charge_station_connectors
+  name: getChargeStationConnectors
+  description: List connectors for a chargestation
+  params:
+  - name: id
+    type: text
+    description: chargeStation id
+  - name: include_evse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evse
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Charge Stations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/chargestations/{{id}}/connectors
+    query:
+      include_evse: "{{include_evse}}"
+      include_organization: "{{include_organization}}"
+- key: get_commands
+  name: getCommands
+  description: Get Commands data
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_chargestation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate chargestation
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_transaction
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate transaction
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/commands
+    query:
+      include_chargestation: "{{include_chargestation}}"
+      include_driver: "{{include_driver}}"
+      include_organization: "{{include_organization}}"
+      include_transaction: "{{include_transaction}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: cancelreservation
+  name: cancelreservation
+  description: >-
+    Use to request a delete an existing reservation. The request will wait for the
+    charge station to process the command. It will timeout after 60 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: reservation."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/cancelreservation
+    body: "{{body}}"
+- key: setchargingschedule
+  name: setchargingschedule
+  description: Set one of charging power or current of a specific chargestation connector
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: connector, schedule."
+  folder: eDRV API/Smart Charging
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/chargingschedule
+    body: "{{body}}"
+- key: deletechargingschedule
+  name: deletechargingschedule
+  description: Delete a smart charging schedule
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: eDRV API/Smart Charging
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/commands/chargingschedule
+    body: "{{body}}"
+- key: remotestart
+  name: remotestart
+  description: >-
+    Use to request a remote start command. The request will wait for the charge
+    station to process the command. It will timeout after 60 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, connector, driver, token."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/remotestart
+    body: "{{body}}"
+- key: remotestop
+  name: remotestop
+  description: >-
+    Use to request a remote stop command. The request will wait for the charge
+    station to process the command. It will timeout after 60 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, driver, transaction."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/remotestop
+    body: "{{body}}"
+- key: reserve
+  name: reserve
+  description: >-
+    Use to request a reserve command. The request will wait for the charge station
+    to process the command. It will timeout after 60 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, connector, driver, endDate, token."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/reserve
+    body: "{{body}}"
+- key: reset
+  name: reset
+  description: >-
+    Use to request a reset command. The request will wait for the charge station to
+    process the command. It will timeout after 60 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, type."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/reset
+    body: "{{body}}"
+- key: unlockconnector
+  name: unlockconnector
+  description: >-
+    Use to request an unlock command for a connector. The request will wait for the
+    charge station to process the command. It will timeout after 60 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, connector."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/commands/unlockconnector
+    body: "{{body}}"
+- key: get_variables
+  name: getVariables
+  description: Get a charge station's config variables
+  params:
+  - name: id
+    type: text
+    description: The chargestation id
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/commands/{{id}}/variables
+- key: patch_charge_station_variable
+  name: patchChargeStationVariable
+  description: Update config variables for a chargestation
+  params:
+  - name: id
+    type: text
+    description: ID of charge station
+  - name: body
+    type: json
+    description: "JSON body. Optional: value, variable."
+  folder: eDRV API/Commands
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/commands/{{id}}/variables
+    body: "{{body}}"
+- key: get_configurations
+  name: getConfigurations
+  description: Get Configurations data
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  folder: eDRV API/Configurations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations
+    query:
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: post_configurations
+  name: postConfigurations
+  description: Create connector with parameters
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, value."
+  folder: eDRV API/Configurations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/configurations
+    body: "{{body}}"
+- key: get_configuration
+  name: getConfiguration
+  description: Get one Configuration data
+  params:
+  - name: id
+    type: text
+    description: ID of Configuration that needs to be fetched
+  folder: eDRV API/Configurations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{id}}
+- key: get_connectors
+  name: getConnectors
+  description: List connectors
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_evse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evse
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  - name: include_rate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate rate
+  folder: eDRV API/Connectors
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/connectors
+    query:
+      include_evse: "{{include_evse}}"
+      include_organization: "{{include_organization}}"
+      include_rate: "{{include_rate}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: post_connectors
+  name: postConnectors
+  description: Create a new connector
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, format, power, power_type, rate, type."
+  folder: eDRV API/Connectors
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/connectors
+    body: "{{body}}"
+- key: get_connector
+  name: getConnector
+  description: Get a connector
+  params:
+  - name: id
+    type: text
+    description: ID of connector that needs to be fetched
+  - name: include_evse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evse
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  - name: include_rate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate rate
+  folder: eDRV API/Connectors
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/connectors/{{id}}
+    query:
+      include_evse: "{{include_evse}}"
+      include_organization: "{{include_organization}}"
+      include_rate: "{{include_rate}}"
+- key: patch_connector
+  name: patchConnector
+  description: Update a connector's data
+  params:
+  - name: id
+    type: text
+    description: ID of connector that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: chargestation, format, power, power_type, rate, type."
+  folder: eDRV API/Connectors
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/connectors/{{id}}
+    body: "{{body}}"
+- key: delete_connector
+  name: deleteConnector
+  description: Delete a connector
+  params:
+  - name: id
+    type: text
+    description: The connector id that needs to be deleted
+  folder: eDRV API/Connectors
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/connectors/{{id}}
+- key: get_drivers
+  name: getDrivers
+  description: List all drivers
+  params:
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Get a list of active drivers
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_tokens
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate tokens
+  - name: include_group
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate group
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Drivers
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/drivers
+    query:
+      active: "{{active}}"
+      include_group: "{{include_group}}"
+      include_organization: "{{include_organization}}"
+      include_tokens: "{{include_tokens}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+  records: /result
+- key: post_drivers
+  name: postDrivers
+  description: Create a new driver
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: firstname, lastname, source. Optional: active, address, email, phone."
+  folder: eDRV API/Drivers
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/drivers
+    body: "{{body}}"
+- key: get_driver
+  name: getDriver
+  description: Get a driver's data
+  params:
+  - name: id
+    type: text
+    description: The driver id that needs to be fetched
+  - name: include_tokens
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate tokens
+  - name: include_group
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate group
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Drivers
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/drivers/{{id}}
+    query:
+      include_group: "{{include_group}}"
+      include_organization: "{{include_organization}}"
+      include_tokens: "{{include_tokens}}"
+- key: patch_driver
+  name: patchDriver
+  description: Update a driver's data
+  params:
+  - name: id
+    type: text
+    description: ID of driver that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, address, email, firstname, lastname, phone, source, tokens."
+  folder: eDRV API/Drivers
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/drivers/{{id}}
+    body: "{{body}}"
+- key: delete_driver
+  name: deleteDriver
+  description: Delete a driver
+  params:
+  - name: id
+    type: text
+    description: The driver id that needs to be deleted
+  folder: eDRV API/Drivers
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/drivers/{{id}}
+- key: get_location
+  name: getLocation
+  description: Get a location's data
+  params:
+  - name: id
+    type: text
+    description: The location id that needs to be fetched
+  - name: include_chargestations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate chargestations
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Locations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/location/{{id}}
+    query:
+      include_chargestations: "{{include_chargestations}}"
+      include_organization: "{{include_organization}}"
+- key: patch_location
+  name: patchLocation
+  description: Update a location's data
+  params:
+  - name: id
+    type: text
+    description: ID of location that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, address, chargestations, coordinates, openingHours, operatorName, timezone."
+  folder: eDRV API/Locations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/location/{{id}}
+    body: "{{body}}"
+- key: delete_location
+  name: deleteLocation
+  description: Delete a location
+  params:
+  - name: id
+    type: text
+    description: The location id that needs to be deleted
+  folder: eDRV API/Locations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/location/{{id}}
+- key: get_locations
+  name: getLocations
+  description: Get Locations data
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Locations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/locations
+    query:
+      include_organization: "{{include_organization}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: post_locations
+  name: postLocations
+  description: Create a new location
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, coordinates, operatorName. Optional: active, chargestations."
+  folder: eDRV API/Locations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/locations
+    body: "{{body}}"
+- key: get_organizations
+  name: getOrganizations
+  description: Get an array of all Organizations
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_locations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate locations
+  folder: eDRV API/Organizations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/organizations
+    query:
+      include_locations: "{{include_locations}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: get_organization
+  name: getOrganization
+  description: Get one organization's data by id
+  params:
+  - name: id
+    type: text
+    description: ID of organization that needs to be fetched
+  - name: include_locations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate locations
+  folder: eDRV API/Organizations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/organizations/{{id}}
+    query:
+      include_locations: "{{include_locations}}"
+- key: patch_organization
+  name: patchOrganization
+  description: Update an organization's data
+  params:
+  - name: id
+    type: text
+    description: ID of organization that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, address, channels, configurations, links, locations, logo, name, otp, stripe_connected_account_id, stripe_country, stripe_currency, stripe_reserve_amount, support, supportChat, theme."
+  folder: eDRV API/Organizations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/organizations/{{id}}
+    body: "{{body}}"
+- key: get_reservations
+  name: getReservations
+  description: Get Reservations data
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_chargestation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate chargestation
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Reservations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/reservations
+    query:
+      include_chargestation: "{{include_chargestation}}"
+      include_organization: "{{include_organization}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+- key: get_reservation
+  name: getReservation
+  description: Get one reservation data
+  params:
+  - name: id
+    type: text
+    description: ID of the reservation that needs to be fetched
+  - name: include_chargestation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate chargestation
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Reservations
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/reservations/{{id}}
+    query:
+      include_chargestation: "{{include_chargestation}}"
+      include_organization: "{{include_organization}}"
+- key: updatereservation
+  name: updatereservation
+  description: >-
+    Use to request a update an existing reservation. The request will wait for the
+    charge station to process the command. It will timeout after 60 seconds.
+  params:
+  - name: id
+    type: text
+    description: ID of the reservation that needs to be fetched
+  - name: body
+    type: json
+    description: "JSON body. Optional: connector, driver, endDate, evse."
+  folder: eDRV API/Reservations
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/reservations/{{id}}
+    body: "{{body}}"
+- key: get_tokens
+  name: getTokens
+  description: List tokens
+  params:
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Tokens
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/tokens
+    query:
+      include_driver: "{{include_driver}}"
+      include_organization: "{{include_organization}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+  records: /result
+- key: post_tokens
+  name: postTokens
+  description: Create a new token
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: active, channel, driver, physicalId. Optional: type."
+  folder: eDRV API/Tokens
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tokens
+    body: "{{body}}"
+- key: get_token
+  name: getToken
+  description: Get a single token's data
+  params:
+  - name: id
+    type: text
+    description: The token id that needs to be fetched
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Tokens
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/tokens/{{id}}
+    query:
+      include_driver: "{{include_driver}}"
+      include_organization: "{{include_organization}}"
+- key: patch_token
+  name: patchToken
+  description: Update a token
+  params:
+  - name: id
+    type: text
+    description: ID of token that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, channel, driver, physicalId, type."
+  folder: eDRV API/Tokens
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/tokens/{{id}}
+    body: "{{body}}"
+- key: delete_token
+  name: deleteToken
+  description: Use to delete a token
+  params:
+  - name: id
+    type: text
+    description: The token id that needs to be deleted
+  folder: eDRV API/Tokens
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tokens/{{id}}
+- key: get_transactions
+  name: getTransactions
+  description: Get a list of transactions
+  params:
+  - name: status
+    type: choice
+    values:
+    - Started
+    - Ended
+    optional: true
+    description: Started to get only active transactions
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_chargestation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate chargestation
+  - name: include_evse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evse
+  - name: include_connector
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate connector
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate token
+  - name: include_reservation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate reservation
+  folder: eDRV API/Transactions
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/transactions
+    query:
+      include_chargestation: "{{include_chargestation}}"
+      include_connector: "{{include_connector}}"
+      include_driver: "{{include_driver}}"
+      include_evse: "{{include_evse}}"
+      include_reservation: "{{include_reservation}}"
+      include_token: "{{include_token}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+      status: "{{status}}"
+  records: /result
+- key: get_transaction
+  name: getTransaction
+  description: Get a specific transaction
+  params:
+  - name: id
+    type: text
+    description: The transaction id that needs to be fetched
+  - name: include_chargestation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate chargestation
+  - name: include_evse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate evse
+  - name: include_connector
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate connector
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate token
+  - name: include_reservation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate reservation
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  - name: include_rate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate rate
+  folder: eDRV API/Transactions
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/transactions/{{id}}
+    query:
+      include_chargestation: "{{include_chargestation}}"
+      include_connector: "{{include_connector}}"
+      include_driver: "{{include_driver}}"
+      include_evse: "{{include_evse}}"
+      include_organization: "{{include_organization}}"
+      include_rate: "{{include_rate}}"
+      include_reservation: "{{include_reservation}}"
+      include_token: "{{include_token}}"
+- key: get_transaction_cost
+  name: getTransactionCost
+  description: Get a specific transaction's cost
+  params:
+  - name: id
+    type: text
+    description: The transaction id that needs to be fetched
+  folder: eDRV API/Transactions
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/transactions/{{id}}/cost
+- key: get_vehicles
+  name: getVehicles
+  description: List all vehicles
+  params:
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Get a list of active vehicles
+  - name: paginate_limit
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: paginate_page
+    type: text
+    optional: true
+    description: The queried page index
+  - name: paginate_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable pagination
+  - name: sort_by
+    type: text
+    optional: true
+    description: Sort data by this key
+  - name: sort_order
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: asc to sort ascending (default is desc - descending)
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate token
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/vehicles
+    query:
+      active: "{{active}}"
+      include_driver: "{{include_driver}}"
+      include_organization: "{{include_organization}}"
+      include_token: "{{include_token}}"
+      paginate_enabled: "{{paginate_enabled}}"
+      paginate_limit: "{{paginate_limit}}"
+      paginate_page: "{{paginate_page}}"
+      sort_by: "{{sort_by}}"
+      sort_order: "{{sort_order}}"
+  records: /result
+- key: get_vehicle
+  name: getVehicle
+  description: Get a vehicle's data
+  params:
+  - name: id
+    type: text
+    description: The vehicule id that needs to be fetched
+  - name: include_driver
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate driver
+  - name: include_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate token
+  - name: include_organization
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Populate organization
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/vehicles/{{id}}
+    query:
+      include_driver: "{{include_driver}}"
+      include_organization: "{{include_organization}}"
+      include_token: "{{include_token}}"
+- key: get_vehicle_battery
+  name: getVehicleBattery
+  description: Get a vehicle's battery
+  params:
+  - name: id
+    type: text
+    description: The vehicle id that needs to be fetched
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/vehicles/{{id}}/battery
+- key: get_vehicle_charge
+  name: getVehicleCharge
+  description: Get a vehicle's charge
+  params:
+  - name: id
+    type: text
+    description: The vehicle id that needs to be fetched
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/vehicles/{{id}}/charge
+- key: post_charge
+  name: postCharge
+  description: Change charge
+  params:
+  - name: id
+    type: text
+    description: The vehicle id that needs to be fetched
+  - name: action
+    type: choice
+    values:
+    - START
+    - STOP
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vehicles/{{id}}/charge
+    body:
+      action: "{{action}}"
+- key: get_vehicle_location
+  name: getVehicleLocation
+  description: Get a vehicle's location
+  params:
+  - name: id
+    type: text
+    description: The vehicle id that needs to be fetched
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/vehicles/{{id}}/location
+- key: get_vehicle_odometer
+  name: getVehicleOdometer
+  description: Get a vehicle's odometer
+  params:
+  - name: id
+    type: text
+    description: The vehicle id that needs to be fetched
+  folder: eDRV API/Vehicles
+  connector: edrv_io
+  kind: http
+  request:
+    method: get
+    path: /v1/vehicles/{{id}}/odometer

@@ -1,0 +1,654 @@
+key: epa_gov_case
+name: epa.gov:case
+version: "0.1.0"
+connectors:
+- name: epa_gov_case
+  kind: rest
+  host: echodata.epa.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /echo
+    auth: none
+queries:
+- key: get_case_rest_services_get_case_info
+  name: Enforcement Case Search (new version)
+  description: >-
+    The get_case_info service end point searches for civil enforcement and criminal
+    cases based on the provided selection criteria and returns either individual
+    cases or clusters of case facility locations.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: p_case_category
+    type: text
+    optional: true
+    description: >-
+      Case Category Filter. Enter one or more case category codes to filter results.
+      Provide multiple values as a comma-delimited list. - AFR = Administrative -
+      Formal - AIF = Administrative - Informal - JDC = Judicial
+  - name: p_case_status
+    type: text
+    optional: true
+    description: >-
+      Case Status Code Filter. Enter one or more case status codes to limit results.
+      Provide multiple values as a comma-delimited list.
+  - name: p_milestone
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Filter. Enter one or milestone values to
+      restrict results. Provide multiple values as a comma-delimited list.
+  - name: p_from_date
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Date Range Start Limiter. Enter a date
+      value in MM/DD/YYYY format to limit milestone results. Parameter p_to_date must also
+      be populated when using this parameter option.
+  - name: p_to_date
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Date Range End Limiter. Enter a date value
+      in MM/DD/YYYY format to limit milestone results. Parameter p_from_date must also
+      be populated when using this parameter option.
+  - name: p_milestone_fy
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Fiscal Year Limiter. Enter a single fiscal
+      year value to limit milestone searches to a given fiscal year.
+  - name: p_name
+    type: text
+    optional: true
+    description: >-
+      Case Name Filter. Enter one or more case names to restrict results. Provide
+      multiple values as a comma-delimited list. When using this parameter the p_name_type
+      parameter is required.
+  - name: p_name_type
+    type: text
+    optional: true
+    description: Case Name Filter Modifier.
+  - name: p_case_number
+    type: text
+    optional: true
+    description: >-
+      Case Number Filter. Enter one or more case numbers to restrict results. Provide
+      multiple values as a comma-delimited list.
+  - name: p_docket_number
+    type: text
+    optional: true
+    description: >-
+      DOJ Docket Number Filter. Enter a single docket number or partial docket number
+      to restrict results. Use "%" as a wildcard for more complex filtering.
+  - name: p_court_docket_number
+    type: text
+    optional: true
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_case_info
+    query:
+      output: "{{output}}"
+      p_case_category: "{{p_case_category}}"
+      p_case_number: "{{p_case_number}}"
+      p_case_status: "{{p_case_status}}"
+      p_court_docket_number: "{{p_court_docket_number}}"
+      p_docket_number: "{{p_docket_number}}"
+      p_from_date: "{{p_from_date}}"
+      p_milestone: "{{p_milestone}}"
+      p_milestone_fy: "{{p_milestone_fy}}"
+      p_name: "{{p_name}}"
+      p_name_type: "{{p_name_type}}"
+      p_to_date: "{{p_to_date}}"
+- key: get_case_rest_services_get_case_report
+  name: Enforcement Case Summary Report Search
+  description: >-
+    The get_case_report service endpoint returns a complex object of civil
+    enforcement case details based on the provided case id.
+  params:
+  - name: p_id
+    type: text
+    optional: true
+    description: Case Number. Enter the case number identifier to retrieve the case report.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_case_report
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+- key: get_case_rest_services_get_cases
+  name: Enforcement Case Search
+  description: >-
+    The get_cases service end point searches for civil enforcement and criminal
+    cases based on the provided selection criteria.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: p_case_category
+    type: text
+    optional: true
+    description: >-
+      Case Category Filter. Enter one or more case category codes to filter results.
+      Provide multiple values as a comma-delimited list. - AFR = Administrative -
+      Formal - AIF = Administrative - Informal - JDC = Judicial
+  - name: p_case_status
+    type: text
+    optional: true
+    description: >-
+      Case Status Code Filter. Enter one or more case status codes to limit results.
+      Provide multiple values as a comma-delimited list.
+  - name: p_violation
+    type: text
+    optional: true
+    description: >-
+      Violation Type Code Filter. Enter one or more violation type codes to limit
+      results. Provide multiple values as a comma-delimited list.
+  - name: p_milestone
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Filter. Enter one or milestone values to
+      restrict results. Provide multiple values as a comma-delimited list.
+  - name: p_from_date
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Date Range Start Limiter. Enter a date
+      value in MM/DD/YYYY format to limit milestone results. Parameter p_to_date must also
+      be populated when using this parameter option.
+  - name: p_to_date
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Date Range End Limiter. Enter a date value
+      in MM/DD/YYYY format to limit milestone results. Parameter p_from_date must also
+      be populated when using this parameter option.
+  - name: p_milestone_fy
+    type: text
+    optional: true
+    description: >-
+      Administrative or Judicial Milestone Fiscal Year Limiter. Enter a single fiscal
+      year value to limit milestone searches to a given fiscal year.
+  - name: p_name
+    type: text
+    optional: true
+    description: >-
+      Case Name Filter. Enter one or more case names to restrict results. Provide
+      multiple values as a comma-delimited list. When using this parameter the p_name_type
+      parameter is required.
+  - name: p_name_type
+    type: text
+    optional: true
+    description: Case Name Filter Modifier.
+  - name: p_case_number
+    type: text
+    optional: true
+    description: >-
+      Case Number Filter. Enter one or more case numbers to restrict results. Provide
+      multiple values as a comma-delimited list.
+  - name: p_docket_number
+    type: text
+    optional: true
+    description: >-
+      DOJ Docket Number Filter. Enter a single docket number or partial docket number
+      to restrict results. Use "%" as a wildcard for more complex filtering.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_cases
+    query:
+      output: "{{output}}"
+      p_case_category: "{{p_case_category}}"
+      p_case_number: "{{p_case_number}}"
+      p_case_status: "{{p_case_status}}"
+      p_docket_number: "{{p_docket_number}}"
+      p_from_date: "{{p_from_date}}"
+      p_milestone: "{{p_milestone}}"
+      p_milestone_fy: "{{p_milestone_fy}}"
+      p_name: "{{p_name}}"
+      p_name_type: "{{p_name_type}}"
+      p_to_date: "{{p_to_date}}"
+      p_violation: "{{p_violation}}"
+- key: get_case_rest_services_get_cases_from_facility
+  name: Placeholder
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_cases_from_facility
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+- key: post_case_rest_services_get_cases_from_facility
+  name: Placeholder (post_case_rest_services_get_cases_from_facility)
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /case_rest_services.get_cases_from_facility
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+- key: get_case_rest_services_get_crcase_report
+  name: Enforcement Criminal Case Summary Report Search
+  description: >-
+    The get_crcase_report service end point returns a complex object of criminal
+    case detials based on the provided criminal case id.
+  params:
+  - name: p_id
+    type: text
+    optional: true
+    description: >-
+      Prosecution Summary Identifier. Enter the numeric prosecution summary
+      identifier to retrieve the criminal case report.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: mapset
+    type: text
+    optional: true
+    description: >-
+      Identifies the maxium number of case facilities to return from the
+      case_rest_services.get_case_info query.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_crcase_report
+    query:
+      callback: "{{callback}}"
+      mapset: "{{mapset}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+- key: get_case_rest_services_get_download
+  name: Enforcement Case Download Data Service
+  description: >-
+    Based on the QID obtained from a get_cases query, return a comma separated
+    value (CSV) file of the cases found.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: text
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - CSV = Facility results formatted as comma delimited file download (default)."
+  - name: qcolumns
+    type: text
+    optional: true
+    description: >-
+      Used to customize service output. A list of comma-separated column IDs of
+      output objects that will be returned in the service query object or download. Use the
+      metadata service endpoint for a complete list of Ids and definitions.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_download
+    query:
+      output: "{{output}}"
+      qcolumns: "{{qcolumns}}"
+      qid: "{{qid}}"
+- key: get_case_rest_services_get_facilities_from_case
+  name: Placeholder (get_case_rest_services_get_facilities_from_case)
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_facilities_from_case
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+- key: post_case_rest_services_get_facilities_from_case
+  name: Placeholder (post_case_rest_services_get_facilities_from_case)
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /case_rest_services.get_facilities_from_case
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+- key: get_case_rest_services_get_map
+  name: Enforcement Case Map Service
+  description: >-
+    The purpose of the GET_MAP service is to display facility coordinates and
+    facility clusters related to a get_cases query. Currently, the maximum number of
+    coordinates returned is 500. GET_MAP performs automatic clustering at the state,
+    county, and zip code levels to maximize the number of coordinates returned.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: tablelist
+    type: text
+    optional: true
+    description: Table List Flag. Enter a Y to display the first page of facility results.
+  - name: c1_lat
+    type: number
+    optional: true
+    description: >-
+      Latitude of 1st corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  - name: c1_long
+    type: number
+    optional: true
+    description: >-
+      Longitude of 1st corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  - name: c2_lat
+    type: number
+    optional: true
+    description: >-
+      Latitude of 2nd corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  - name: c2_long
+    type: number
+    optional: true
+    description: >-
+      Longitude of 2nd corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_map
+    query:
+      c1_lat: "{{c1_lat}}"
+      c1_long: "{{c1_long}}"
+      c2_lat: "{{c2_lat}}"
+      c2_long: "{{c2_long}}"
+      callback: "{{callback}}"
+      output: "{{output}}"
+      qid: "{{qid}}"
+      tablelist: "{{tablelist}}"
+- key: get_case_rest_services_get_qid
+  name: Enforcement Case Paginated Results Service
+  description: >-
+    GET_QID is passed with a query ID corresponding to a previously run get_cases
+    query. It then returns a CASES object containing all matching cases. The main
+    purpose of GET_QID is for large querysets that contain multiple pages (responsesets)
+    of output. GET_QID allows for pagination and for the selection and sorting of
+    columns.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: pageno
+    type: number
+    optional: true
+    description: >-
+      Indicates the number of the page to display. It is used only when the results
+      are paginated.
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: newsort
+    type: number
+    optional: true
+    description: >-
+      Output Sort Column. Enter the number of the column on which the data will be
+      sorted. If unpopulated results will sort on the first column.
+  - name: descending
+    type: text
+    optional: true
+    description: >-
+      Output Sort Column Descending Flag. Enter Y to column identified in the newsort
+      parameter descending. Enter N to use ascending sort order. Used only when
+      newsort parameter is populated.
+  - name: qcolumns
+    type: text
+    optional: true
+    description: >-
+      Used to customize service output. A list of comma-separated column IDs of
+      output objects that will be returned in the service query object or download. Use the
+      metadata service endpoint for a complete list of Ids and definitions.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Case Enforcement
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.get_qid
+    query:
+      callback: "{{callback}}"
+      descending: "{{descending}}"
+      newsort: "{{newsort}}"
+      output: "{{output}}"
+      pageno: "{{pageno}}"
+      qcolumns: "{{qcolumns}}"
+      qid: "{{qid}}"
+- key: get_case_rest_services_metadata
+  name: Enforcement Case Metadata Service
+  description: >-
+    Returns the JSON Object Name and ColumnId for usage with the qcolumns parameter
+    for get_cases endpoint.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Metadata
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /case_rest_services.metadata
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+- key: get_rest_lookups_icis_law_sections
+  name: ECHO ICIS Law Sections Lookup Service
+  description: Returns the ICIS Law Section Descriptions.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: statute_code
+    type: text
+    optional: true
+  - name: status_flag
+    type: text
+    optional: true
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  - name: sort_order
+    type: number
+    optional: true
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_case
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.icis_law_sections
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+      sort_order: "{{sort_order}}"
+      status_flag: "{{status_flag}}"
+      statute_code: "{{statute_code}}"

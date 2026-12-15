@@ -1,0 +1,90 @@
+key: nytimes_com_article_search
+name: nytimes.com:article_search
+version: "0.1.0"
+connectors:
+- name: nytimes_com_article_search
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/search/v2
+    auth: none
+queries:
+- key: get_articlesearch_json
+  name: Article Search
+  description: "Article Search requests use the following URI structure:"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Search query term. Search is performed on the article body, headline and byline.
+  - name: fq
+    type: text
+    optional: true
+    description: "\"Filtered search query using standard Lucene syntax."
+  - name: begin_date
+    type: text
+    optional: true
+    description: "\"Format: YYYYMMDD"
+  - name: end_date
+    type: text
+    optional: true
+    description: "\"Format: YYYYMMDD"
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: "\"By default, search results are sorted by their relevance to the query term (q). Use the sort parameter to sort by pub_date.\""
+  - name: fl
+    type: text
+    optional: true
+    description: "\"Comma-delimited list of fields (no limit)"
+  - name: hl
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Enables highlighting in search results. When set to true, the query term (q) is
+      highlighted in the headline and lead_paragraph fields.
+  - name: page
+    type: integer
+    optional: true
+    description: "\"The value of page corresponds to a set of 10 results (it does not indicate the starting number of the result set). For example, page=0 corresponds to records 0-9. To return records 10-19, set page to 1, not 10.\""
+  - name: facet_field
+    type: text
+    optional: true
+    description: Comma-delimited list of facets
+  - name: facet_filter
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true, facet counts will respect any applied filters (fq, date
+      range, etc.) in addition to the main query term. To filter facet counts, specifying at
+      least one facet_field is required. To learn more about using facets, see Using
+      Facets.
+  folder: Article Search API/Stories
+  connector: nytimes_com_article_search
+  kind: http
+  request:
+    method: get
+    path: /articlesearch.json
+    query:
+      begin_date: "{{begin_date}}"
+      end_date: "{{end_date}}"
+      facet_field: "{{facet_field}}"
+      facet_filter: "{{facet_filter}}"
+      fl: "{{fl}}"
+      fq: "{{fq}}"
+      hl: "{{hl}}"
+      page: "{{page}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /response/docs

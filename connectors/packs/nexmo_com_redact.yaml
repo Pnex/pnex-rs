@@ -1,0 +1,46 @@
+key: nexmo_com_redact
+name: nexmo.com:redact
+version: "0.1.0"
+connectors:
+- name: nexmo_com_redact
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1/redact
+    auth: basic
+queries:
+- key: redact_message
+  name: Redact a specific message
+  params:
+  - name: id
+    type: text
+    description: The transaction ID to redact
+  - name: product
+    type: choice
+    values:
+    - sms
+    - voice
+    - number-insight
+    - verify
+    - verify-sdk
+    - messages
+    description: Product name that the ID provided relates to
+  - name: type
+    type: choice
+    values:
+    - inbound
+    - outbound
+    description: Required if redacting SMS data
+  folder: Redact API
+  connector: nexmo_com_redact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transaction
+    body:
+      id: "{{id}}"
+      product: "{{product}}"
+      type: "{{type}}"

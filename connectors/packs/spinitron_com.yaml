@@ -1,0 +1,307 @@
+key: spinitron_com
+name: spinitron.com
+version: "0.1.0"
+connectors:
+- name: spinitron_com
+  kind: rest
+  host: spinitron.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: bearer
+queries:
+- key: get_personas
+  name: Get Personas
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by Persona name
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spinitron v2 API/Persona
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /personas
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      name: "{{name}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_personas_id
+  name: Get Persona by id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  folder: Spinitron v2 API/Persona
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /personas/{{id}}
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+- key: get_playlists
+  name: Returns playlists optionally filtered by {start} and/or {end} datetimes
+  description: >-
+    Get Playlists optionally filtered by a datetime range. Only past Playlists will
+    be returned (with allowed tolerance equals 1 hour in future).
+  params:
+  - name: start
+    type: timestamp
+    optional: true
+    description: The datetime starting from items must be returned. Maximum 1 hour in future.
+  - name: end
+    type: timestamp
+    optional: true
+    description: The ending datetime. Maximum 1 hour in future.
+  - name: show_id
+    type: integer
+    optional: true
+    description: Filter by show
+  - name: persona_id
+    type: integer
+    optional: true
+    description: Filter by persona
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spinitron v2 API/Playlist
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /playlists
+    query:
+      end: "{{end}}"
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      persona_id: "{{persona_id}}"
+      show_id: "{{show_id}}"
+      start: "{{start}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_playlists_id
+  name: Get a Playlist by id
+  description: The response object represents the playlist specified by {id}.
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  folder: Spinitron v2 API/Playlist
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{id}}
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+- key: get_shows
+  name: Returns scheduled shows optionally filtered by {start} and/or {end} datetimes
+  description: "**Terminology**: Spinitron defines a *show* as a radio program. A show can have one or more *schedules*, each of which may specify either an *occurence* or a *repetition*, which represents a set of occurences. Thus scheduled shows have occurences that, for example, may be displayed in a calendar."
+  params:
+  - name: start
+    type: timestamp
+    optional: true
+    description: The datetime starting from items must be returned. Maximum 1 hour in past.
+  - name: end
+    type: timestamp
+    optional: true
+    description: The ending datetime. Maximum 1 hour in past.
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spinitron v2 API/Show
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /shows
+    query:
+      end: "{{end}}"
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      start: "{{start}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_shows_id
+  name: Get a Show by id
+  description: The response object represents the next occurence of the show specified by {id}.
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  folder: Spinitron v2 API/Show
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+- key: get_spins
+  name: Returns spins optionally filtered by {start} and/or {end} datetimes
+  description: >-
+    Get Spins optionally filtered by a datetime range. Only past Spins will be
+    returned.
+  params:
+  - name: start
+    type: timestamp
+    optional: true
+    description: The datetime starting from items must be returned.
+  - name: end
+    type: timestamp
+    optional: true
+    description: The ending datetime.
+  - name: playlist_id
+    type: integer
+    optional: true
+    description: Filter by playlist
+  - name: show_id
+    type: integer
+    optional: true
+    description: Filter by show
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spinitron v2 API/Spin
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /spins
+    query:
+      end: "{{end}}"
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      playlist_id: "{{playlist_id}}"
+      show_id: "{{show_id}}"
+      start: "{{start}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_spins
+  name: Log a Spin
+  description: An endpoint for automation systems to log spins into the spin table.
+  folder: Spinitron v2 API/Spin
+  connector: spinitron_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spins
+- key: get_spins_id
+  name: Get a Spin by id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: text
+    optional: true
+    description: Allows to select only needed fields
+  - name: expand
+    type: text
+    optional: true
+    description: Allows to select extra fields
+  folder: Spinitron v2 API/Spin
+  connector: spinitron_com
+  kind: http
+  request:
+    method: get
+    path: /spins/{{id}}
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"

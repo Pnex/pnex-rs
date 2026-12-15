@@ -1,0 +1,116 @@
+key: amentum_space_space_radiation
+name: amentum.space:space_radiation
+version: "0.1.0"
+connectors:
+- name: amentum_space_space_radiation
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_api_endpoints_gcr_calculate_dlr_flux
+  name: Calculate particle flux
+  description: for the given energy, atomic number, and date.
+  params:
+  - name: year
+    type: integer
+    description: <br>
+  - name: month
+    type: integer
+    description: <br>
+  - name: day
+    type: integer
+    description: <br>
+  - name: z
+    type: number
+    description: <br>Particle atomic number
+  - name: energy
+    type: number
+    description: "<br>Particle energy in MeV/n<br> Valid range: [0, 10<sup>6</sup>] MeV/n<br>"
+  folder: Space Radiation API/gcr
+  connector: amentum_space_space_radiation
+  kind: http
+  request:
+    method: get
+    path: /gcr/flux_dlr
+    query:
+      day: "{{day}}"
+      energy: "{{energy}}"
+      month: "{{month}}"
+      year: "{{year}}"
+      z: "{{z}}"
+- key: app_api_endpoints_trapped_radiation_calculate_flux_mean
+  name: Calculate mean particle flux
+  description: at given coordinates and date-time.
+  params:
+  - name: model
+    type: choice
+    values:
+    - AE9
+    - AP9
+    - SPME
+    - SPMH
+    - SPMHE
+    - SPMO
+    description: "<br>Which model to use: <br><br> - Energetic electrons (AE9) <br> - Energetic protons (AP9) <br> - Space plasma model for electrons (SPME) <br> - for hydrogen (SPMH) <br> - for helium (SPMHE) <br> - for oxygen (SPMO)"
+  - name: coord_sys
+    type: choice
+    values:
+    - GDZ
+    - GEO
+    - GEI
+    description: "<br>Coordinate system to use: <br><br> - Geodetic/WGS84 (GDZ) <br> - Geocentric Cartesian (GEO) <br> - Geocentric Earth Inertial (GEI) <br> See \"Bhavnani, K. H., & Vancour, R. P. (1991). Coordinate systems for space and geophysical applications\" for coord system definitions."
+  - name: coord_units
+    type: choice
+    values:
+    - KM
+    - RE
+    description: "<br>Coordinate units to use: km (KM) or Earth Radii (RE)"
+  - name: coord1
+    type: number
+    description: "<br>First coordinate value to specify position. <br><br> Ordering for GEI, GEO coords:X, Y, Z<br> Ordering for GDZ coords: Alt, Lat, Long<br> Valid ranges for latitude: -90, 90<br> Valid ranges for longitude: 0, 360<br>"
+  - name: coord2
+    type: number
+    description: <br>Second coordinate value.
+  - name: coord3
+    type: number
+    description: <br>Third coordinate value.
+  - name: year
+    type: integer
+    description: <br>
+  - name: month
+    type: integer
+    description: <br>
+  - name: day
+    type: integer
+    description: <br>
+  - name: hour
+    type: integer
+    description: <br>
+  - name: minute
+    type: integer
+    description: <br>
+  - name: second
+    type: integer
+    description: <br>
+  folder: Space Radiation API/trapped
+  connector: amentum_space_space_radiation
+  kind: http
+  request:
+    method: get
+    path: /trapped/flux_mean
+    query:
+      coord1: "{{coord1}}"
+      coord2: "{{coord2}}"
+      coord3: "{{coord3}}"
+      coord_sys: "{{coord_sys}}"
+      coord_units: "{{coord_units}}"
+      day: "{{day}}"
+      hour: "{{hour}}"
+      minute: "{{minute}}"
+      model: "{{model}}"
+      month: "{{month}}"
+      second: "{{second}}"
+      year: "{{year}}"

@@ -1,0 +1,71 @@
+key: mastercard_com_currencyconversioncalculator
+name: mastercard.com:CurrencyConversionCalculator
+version: "0.1.0"
+connectors:
+- name: mastercard_com_currencyconversioncalculator
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /mcapi/settlement/currencyrate
+    auth: none
+queries:
+- key: get_conversion_detail_using_get
+  name: Get the currency conversion rate details.
+  description: Get the currency conversion rate details.
+  params:
+  - name: fx_date
+    type: text
+    description: Date of the requested FX rates.
+  - name: trans_curr
+    type: text
+    description: Currency of the transaction.
+  - name: crdhld_bill_curr
+    type: text
+    description: Cardholder billing currency.
+  - name: trans_amt
+    type: number
+    description: Amount in the transaction currency.
+  - name: bank_fee
+    type: number
+    optional: true
+    description: Additional fees imposed by the bank.
+  folder: API for the Settlement Currency Rate converter/Conversion Rate
+  connector: mastercard_com_currencyconversioncalculator
+  kind: http
+  request:
+    method: get
+    path: /conversion-rate
+    query:
+      bankFee: "{{bank_fee}}"
+      crdhldBillCurr: "{{crdhld_bill_curr}}"
+      fxDate: "{{fx_date}}"
+      transAmt: "{{trans_amt}}"
+      transCurr: "{{trans_curr}}"
+- key: is_rate_issued_using_get
+  name: Determine if the settlement rate has been issued.
+  description: Determine if the settlement rate has been issued.
+  params:
+  - name: date
+    type: text
+    optional: true
+    description: The date by which the rate would have been issued.
+  folder: API for the Settlement Currency Rate converter/Rate Issued
+  connector: mastercard_com_currencyconversioncalculator
+  kind: http
+  request:
+    method: get
+    path: /conversion-rate-issued
+    query:
+      date: "{{date}}"
+- key: get_currency_rate_data_using_get
+  name: getCurrencyRateData
+  description: List of supported currencies.
+  folder: API for the Settlement Currency Rate converter/Currencies
+  connector: mastercard_com_currencyconversioncalculator
+  kind: http
+  request:
+    method: get
+    path: /settlement-currencies
+  records: /data/currencies

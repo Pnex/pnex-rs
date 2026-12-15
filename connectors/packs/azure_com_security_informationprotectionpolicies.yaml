@@ -1,0 +1,92 @@
+key: azure_com_security_informationprotectionpolicies
+name: azure.com:security-informationProtectionPolicies
+version: "0.1.0"
+connectors:
+- name: azure_com_security_informationprotectionpolicies
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: information_protection_policies_list
+  name: InformationProtectionPolicies_List
+  description: Information protection policies of a specific management group.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/InformationProtectionPolicies
+  connector: azure_com_security_informationprotectionpolicies
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/informationProtectionPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: information_protection_policies_get
+  name: InformationProtectionPolicies_Get
+  description: Details of the information protection policy.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: information_protection_policy_name
+    type: choice
+    values:
+    - effective
+    - custom
+    description: Name of the information protection policy.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/InformationProtectionPolicies
+  connector: azure_com_security_informationprotectionpolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Security/informationProtectionPolicies/{{information_protection_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: information_protection_policies_create_or_update
+  name: InformationProtectionPolicies_CreateOrUpdate
+  description: Details of the information protection policy.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: information_protection_policy_name
+    type: choice
+    values:
+    - effective
+    - custom
+    description: Name of the information protection policy.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/InformationProtectionPolicies
+  connector: azure_com_security_informationprotectionpolicies
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Security/informationProtectionPolicies/{{information_protection_policy_name}}
+    query:
+      api-version: "{{api_version}}"

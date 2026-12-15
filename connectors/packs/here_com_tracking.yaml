@@ -1,0 +1,5408 @@
+key: here_com_tracking
+name: here.com:tracking
+version: "0.1.0"
+connectors:
+- name: here_com_tracking
+  kind: rest
+  host: tracking.api.here.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_aliases_v2
+  name: Gets all aliases
+  description: Gets all aliases of a project.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: An alias type
+  - name: external_id
+    type: text
+    optional: true
+    description: Filter for aliases external IDs
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /aliases/v2
+    query:
+      after: "{{after}}"
+      count: "{{count}}"
+      externalId: "{{external_id}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+      type: "{{type}}"
+  records: /data
+- key: get_aliases_v2_health
+  name: Gets service health
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /aliases/v2/health
+- key: get_aliases_v2_tracking_id
+  name: Gets the tracking ID associated with an alias
+  description: Gets the `trackingId` associated with an alias.
+  params:
+  - name: type
+    type: text
+    description: An alias type
+  - name: external_id
+    type: text
+    description: An external ID. An externalId and type pair uniquely identifies an alias.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /aliases/v2/trackingId
+    query:
+      externalId: "{{external_id}}"
+      projectId: "{{project_id}}"
+      type: "{{type}}"
+- key: get_aliases_v2_version
+  name: Gets service version
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /aliases/v2/version
+- key: get_aliases_v2_tracking_id_2
+  name: Gets all aliases of a device
+  description: Gets all aliases of a device identified by the `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: type
+    type: text
+    optional: true
+    description: An alias type
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /aliases/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+      type: "{{type}}"
+- key: delete_aliases_v2_tracking_id
+  name: Deletes all aliases of a device
+  description: Deletes all aliases of a device identified by the `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /aliases/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+    headers:
+      x-confirm: "true"
+- key: put_aliases_v2_tracking_id_batch
+  name: Creates multiple aliases for a device
+  description: >-
+    Creates a set of aliases for a device identified by the `trackingId`. An alias
+    must be unique within a project.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: aliases
+    type: json
+    description: >-
+      A map of key-value pairs where the key is the type of the alias and the value
+      is an array of `externalId`s.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /aliases/v2/{{tracking_id}}/batch
+    query:
+      appId: "{{app_id}}"
+    body:
+      aliases: "{{aliases}}"
+- key: get_aliases_v2_tracking_id_type
+  name: Gets all aliases of a specified type for a device
+  description: >-
+    Gets all aliases of a specified type for a device identified by the
+    `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: type
+    type: text
+    description: An alias type
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /aliases/v2/{{tracking_id}}/{{type}}
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+- key: delete_aliases_v2_tracking_id_type
+  name: Deletes all aliases of a specified type for a device
+  description: >-
+    Deletes all aliases of a specified type for a device identified by the
+    `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: type
+    type: text
+    description: An alias type
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /aliases/v2/{{tracking_id}}/{{type}}
+    query:
+      appId: "{{app_id}}"
+    headers:
+      x-confirm: "true"
+- key: put_aliases_v2_tracking_id_type_external_id
+  name: Creates an alias
+  description: Creates an alias for the `trackingId`. An alias must be unique within a project.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: type
+    type: text
+    description: An alias type
+  - name: external_id
+    type: text
+    description: An external ID. An `externalId` and a `type` pair uniquely identifies an alias.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /aliases/v2/{{tracking_id}}/{{type}}/{{external_id}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_aliases_v2_tracking_id_type_external_id
+  name: Deletes an alias
+  description: Deletes the specified alias.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: type
+    type: text
+    description: An alias type
+  - name: external_id
+    type: text
+    description: An external ID. An `externalId` and a `type` pair uniquely identifies an alias.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Aliases
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /aliases/v2/{{tracking_id}}/{{type}}/{{external_id}}
+    query:
+      appId: "{{app_id}}"
+- key: put_associations_v3_devices_batch_update
+  name: Updates rules associations for devices
+  description: Updates rules associated with devices.
+  params:
+  - name: new_rules
+    type: json
+    description: Rules to be associated to the devices
+  - name: old_rules
+    type: json
+    description: Rules to be disassociated from the devices
+  - name: tracking_ids
+    type: json
+    description: Array of tracking IDs (external IDs are also permitted here)
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /associations/v3/devices/batchUpdate
+    query:
+      appId: "{{app_id}}"
+    body:
+      newRules: "{{new_rules}}"
+      oldRules: "{{old_rules}}"
+      trackingIds: "{{tracking_ids}}"
+- key: post_associations_v3_devices_tracking_id_batch_create
+  name: Associates rules with a device
+  description: Associates rules with the device `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: geofence_ids
+    type: json
+    description: Array of geofence IDs
+  - name: rule_ids
+    type: json
+    description: Array of rule IDs
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associations/v3/devices/{{tracking_id}}/batchCreate
+    query:
+      appId: "{{app_id}}"
+    body:
+      geofenceIds: "{{geofence_ids}}"
+      ruleIds: "{{rule_ids}}"
+- key: post_associations_v3_devices_tracking_id_batch_delete
+  name: Disassociates rules from a device
+  description: Disassociates rules from the device identified by `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: geofence_ids
+    type: json
+    description: Array of geofence IDs
+  - name: rule_ids
+    type: json
+    description: Array of rule IDs
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associations/v3/devices/{{tracking_id}}/batchDelete
+    query:
+      appId: "{{app_id}}"
+    body:
+      geofenceIds: "{{geofence_ids}}"
+      ruleIds: "{{rule_ids}}"
+- key: get_associations_v3_geofences_geofence_id
+  name: Gets all devices associated with a geofence
+  description: Gets all devices associated with the geofence `geofenceId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/geofences/{{geofence_id}}
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: get_associations_v3_health
+  name: Gets service health (get_associations_v3_health)
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/health
+- key: get_associations_v3_rules_rule_id
+  name: Gets all devices associated with a rule
+  description: Gets all devices associated with the rule `ruleId`.
+  params:
+  - name: rule_id
+    type: uuid
+    description: ID of the rule
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/rules/{{rule_id}}
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: get_associations_v3_sensors_sensor_rule_id
+  name: Gets all devices associated with a sensor rule
+  description: Gets all devices associated with the sensor rule `sensorRuleId`.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: ID of the sensor rule
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/sensors/{{sensor_rule_id}}
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: get_associations_v3_version
+  name: Gets service version (get_associations_v3_version)
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/version
+- key: get_associations_v3_tracking_id_geofences
+  name: Gets geofences associated with a device
+  description: Gets a list of geofences associated with the device `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: type
+    type: text
+    optional: true
+    description: Type of a geofence
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/{{tracking_id}}/geofences
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+      type: "{{type}}"
+  records: /data
+- key: put_associations_v3_tracking_id_geofences_geofence_id
+  name: Associates a device to a geofence
+  description: >-
+    Associates the device with `trackingId` to the geofence with `geofenceId`.
+    Whenever the device enters or exits the associated geofence, an event is generated.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /associations/v3/{{tracking_id}}/geofences/{{geofence_id}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_associations_v3_tracking_id_geofences_geofence_id
+  name: Disassociates a device and a geofence
+  description: >-
+    Deletes an association between the geofence `geofenceId` and the device
+    `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /associations/v3/{{tracking_id}}/geofences/{{geofence_id}}
+    query:
+      appId: "{{app_id}}"
+- key: get_associations_v3_tracking_id_rules
+  name: Gets rules associated with a device
+  description: Gets a list of rules associated with the device `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/{{tracking_id}}/rules
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: put_associations_v3_tracking_id_rules_rule_id
+  name: Associates a device to a rule
+  description: >-
+    Associates the device with `trackingId` to the rule with `ruleId`. Whenever the
+    device behaviour triggers the rule, an event is generated.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: rule_id
+    type: uuid
+    description: ID of the rule
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /associations/v3/{{tracking_id}}/rules/{{rule_id}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_associations_v3_tracking_id_rules_rule_id
+  name: Disassociates a device and a rule
+  description: Deletes an association between the rule `ruleId` and the device `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: rule_id
+    type: uuid
+    description: ID of the rule
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /associations/v3/{{tracking_id}}/rules/{{rule_id}}
+    query:
+      appId: "{{app_id}}"
+- key: get_associations_v3_tracking_id_sensors
+  name: Gets sensor rules associated with a device
+  description: Gets a list of sensor rules associated with the device `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /associations/v3/{{tracking_id}}/sensors
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: put_associations_v3_tracking_id_sensors_sensor_rule_id
+  name: Associates a device with a sensor rule
+  description: Associates the device with `trackingId` to the sensor rule with `sensorRuleId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: sensor_rule_id
+    type: uuid
+    description: ID of the sensor rule
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /associations/v3/{{tracking_id}}/sensors/{{sensor_rule_id}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_associations_v3_tracking_id_sensors_sensor_rule_id
+  name: Disassociates a device and a sensor rule
+  description: >-
+    Deletes the association between the sensor rule `sensorRuleId` and the device
+    `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: sensor_rule_id
+    type: uuid
+    description: ID of the sensor rule
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /associations/v3/{{tracking_id}}/sensors/{{sensor_rule_id}}
+    query:
+      appId: "{{app_id}}"
+- key: get_bulkjobs_v4_device_uploads
+  name: Gets the bulk upload job IDs for a project
+  description: >-
+    Gets the bulk upload job IDs for a project. The jobs and their results are
+    available for one week.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: type
+    type: choice
+    values:
+    - create
+    - delete
+    optional: true
+    description: Type of bulk job (either `create` or `delete`)
+  - name: status
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /bulkjobs/v4/deviceUploads
+    query:
+      projectId: "{{project_id}}"
+      status: "{{status}}"
+      type: "{{type}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_bulkjobs_v4_device_uploads
+  name: Starts bulk upload
+  description: Starts bulk upload process
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: file_name
+    type: text
+    optional: true
+    description: The name of the upload file.
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bulkjobs/v4/deviceUploads
+    query:
+      fileName: "{{file_name}}"
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: patch_bulkjobs_v4_device_uploads_job_id
+  name: Updates bulk upload job status
+  description: >-
+    Updates bulk upload status. In case current status is pending or ongoing, user
+    can perform action `cancel`, which cancels the bulk upload processes of the job
+    that are still in the pending state. In case current status is completed, failed
+    or cancelled, user can perform action `acknowledged` which can be used to mark the
+    job acknowledged.
+  params:
+  - name: job_id
+    type: text
+    description: Bulk upload job ID
+  - name: action
+    type: choice
+    values:
+    - cancel
+    - acknowledge
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /bulkjobs/v4/deviceUploads/{{job_id}}
+    query:
+      projectId: "{{project_id}}"
+    body:
+      action: "{{action}}"
+- key: get_bulkjobs_v4_device_uploads_job_id_results
+  name: Gets bulk upload results
+  description: Gets bulk upload results
+  params:
+  - name: job_id
+    type: text
+    description: Bulk upload job ID
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /bulkjobs/v4/deviceUploads/{{job_id}}/results
+    query:
+      projectId: "{{project_id}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: get_bulkjobs_v4_device_uploads_job_id_status
+  name: Gets bulk upload status
+  description: Gets bulk upload status and progress
+  params:
+  - name: job_id
+    type: text
+    description: Bulk upload job ID
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /bulkjobs/v4/deviceUploads/{{job_id}}/status
+    query:
+      projectId: "{{project_id}}"
+- key: get_bulkjobs_v4_health
+  name: Gets service health (get_bulkjobs_v4_health)
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /bulkjobs/v4/health
+- key: get_bulkjobs_v4_version
+  name: Gets service version (get_bulkjobs_v4_version)
+  folder: HERE Tracking/Bulk jobs
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /bulkjobs/v4/version
+- key: post_c2c_v4_callback
+  name: Receives external device update reports
+  description: >-
+    External clouds can call this endpoint through their callback mechanism to
+    report device updates. The format of the payload is driver specific.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: api_key
+    type: text
+    description: API Key
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /c2c/v4/callback
+    query:
+      apiKey: "{{api_key}}"
+    body: "{{body}}"
+- key: get_c2c_v4_connectors
+  name: Gets a list of connectors
+  description: Gets a list of cloud-to-cloud connectors for the project `projectId`.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/connectors
+    query:
+      projectId: "{{project_id}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_c2c_v4_connectors
+  name: Creates a connector
+  description: >-
+    Registers a cloud-to-cloud connector between the HERE Tracking project
+    `projectId` and an external cloud using the cloud-to-cloud driver `driverId` and the
+    external cloud access credentials.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: driverId, enabled, externalCloudInfo, name. Optional: description, refreshIntervalS."
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /c2c/v4/connectors
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: get_c2c_v4_connectors_ext_devices_external_device_id
+  name: Gets connector identifiers for an external device
+  description: Gets identifiers for connectors to which an external device belongs.
+  params:
+  - name: external_device_id
+    type: text
+    description: Identifier of the external device
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/connectors/ext-devices/{{external_device_id}}
+    query:
+      projectId: "{{project_id}}"
+  records: /items
+- key: get_c2c_v4_connectors_connector_id
+  name: Gets a connector info
+  description: Gets connector info for the connector `connectorId`.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/connectors/{{connector_id}}
+- key: put_c2c_v4_connectors_connector_id
+  name: Updates a connector info
+  description: Updates the connector `connectorId` info.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: driverId, enabled, externalCloudInfo, name. Optional: description, refreshIntervalS."
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /c2c/v4/connectors/{{connector_id}}
+    body: "{{body}}"
+- key: delete_c2c_v4_connectors_connector_id
+  name: Deletes a connector
+  description: Deletes the connector `connectorId`.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  - name: delete_devices
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Unclaim and unprovision devices
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /c2c/v4/connectors/{{connector_id}}
+    query:
+      deleteDevices: "{{delete_devices}}"
+- key: get_c2c_v4_connectors_connector_id_ext_devices
+  name: Gets all external devices under a connector
+  description: Gets all external devices under the connector `connectorId`.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/connectors/{{connector_id}}/ext-devices
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_c2c_v4_connectors_connector_id_ext_devices
+  name: Adds external devices to a connector
+  description: Adds external devices to the connector `connectorId`.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /c2c/v4/connectors/{{connector_id}}/ext-devices
+    body: "{{body}}"
+- key: delete_c2c_v4_connectors_connector_id_ext_devices_batch
+  name: Removes a batch of external devices from a connector
+  description: Removes a batch of external devices from the connector `connectorId`.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: externalDeviceIds."
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /c2c/v4/connectors/{{connector_id}}/ext-devices-batch
+    body: "{{body}}"
+- key: delete_c2c_v4_connectors_connector_id_ext_devices_external_devic
+  name: Removes an external device from a connector
+  description: Removes the external device `externalDeviceId` from the connector `connectorId`.
+  params:
+  - name: connector_id
+    type: text
+    description: Identifier of the connector
+  - name: external_device_id
+    type: text
+    description: Identifier of the external device
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /c2c/v4/connectors/{{connector_id}}/ext-devices/{{external_device_id}}
+- key: get_c2c_v4_drivers
+  name: Gets a list of drivers
+  description: Gets all cloud-to-cloud drivers that a user is authorized to use.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/drivers
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_c2c_v4_drivers_driver_id_verify
+  name: Validate and verify external cloud credentials for driver
+  description: >-
+    External cloud credentials to be validated for structure and fields provided.
+    Verify external cloud authentication status.
+  params:
+  - name: driver_id
+    type: text
+    description: Driver ID
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /c2c/v4/drivers/{{driver_id}}/verify
+    body: "{{body}}"
+- key: get_c2c_v4_health
+  name: Gets service health (get_c2c_v4_health)
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/health
+- key: get_c2c_v4_version
+  name: Gets service version (get_c2c_v4_version)
+  folder: HERE Tracking/C2C
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /c2c/v4/version
+- key: get_device_associations_v2_health
+  name: Gets service health (get_device_associations_v2_health)
+  folder: HERE Tracking/Device Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /device-associations/v2/health
+- key: get_device_associations_v2_version
+  name: Gets service version (get_device_associations_v2_version)
+  folder: HERE Tracking/Device Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /device-associations/v2/version
+- key: get_device_associations_v2_tracking_id_geofences
+  name: >-
+    Gets geofences associated with a device
+    (get_device_associations_v2_tracking_id_geofences)
+  description: Gets all geofences associated with the device with `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Device Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /device-associations/v2/{{tracking_id}}/geofences
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: get_events_v3
+  name: Gets event history
+  description: >-
+    Gets all events for all devices and shipments of the project. The results are
+    listed in descending order based on the timestamp.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: before
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 1 to the current time.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: event_source
+    type: text
+    optional: true
+  - name: event_type
+    type: text
+    optional: true
+  - name: rule_id
+    type: text
+    optional: true
+  - name: initial_state
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Events with the `initialState` property set as `true` are generated when the
+      rule is evaluated for the first time. It indicates the fact that this is the
+      initial evaluation state, which would serve as a starting point for the subsequent rule
+      evaluations. The rest of the rule events would represent…
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Events
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /events/v3
+    query:
+      after: "{{after}}"
+      appId: "{{app_id}}"
+      before: "{{before}}"
+      count: "{{count}}"
+      eventSource: "{{event_source}}"
+      eventType: "{{event_type}}"
+      initialState: "{{initial_state}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+      ruleId: "{{rule_id}}"
+  records: /data
+- key: get_events_v3_health
+  name: Gets service health (get_events_v3_health)
+  folder: HERE Tracking/Events
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /events/v3/health
+- key: get_events_v3_statuses
+  name: Gets the event statuses
+  description: >-
+    Gets all events statuses for all devices and shipments of the project. An event
+    status of a device is the most recent event of any rule or geofence the device
+    is associated with. The same applies for shipments.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: event_source
+    type: text
+    optional: true
+  - name: event_type
+    type: text
+    optional: true
+  - name: tracking_id
+    type: text
+    optional: true
+  - name: rule_id
+    type: text
+    optional: true
+  - name: geofence_id
+    type: text
+    optional: true
+  - name: shipments
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, the results will be limited to shipment event statuses only. If
+      `false`, the results will be limited to device event statuses only. If not specified,
+      the results will include both device and shipments event statuses.
+  - name: before
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 1 to the current time.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Events
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /events/v3/statuses
+    query:
+      after: "{{after}}"
+      appId: "{{app_id}}"
+      before: "{{before}}"
+      count: "{{count}}"
+      eventSource: "{{event_source}}"
+      eventType: "{{event_type}}"
+      geofenceId: "{{geofence_id}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+      ruleId: "{{rule_id}}"
+      shipments: "{{shipments}}"
+      trackingId: "{{tracking_id}}"
+  records: /data
+- key: get_events_v3_statuses_device_counts
+  name: Gets the number of devices and shipments in each event state
+  description: >-
+    This API call counts the number of devices and shipments that are currently in
+    the different event states per rule or per event source (that is per rule type).
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: group_by
+    type: choice
+    values:
+    - ruleId
+    - eventSource
+    optional: true
+    description: >-
+      Define whether the number of devices and shipments in each event state is
+      calculated per rule ID or per rule type.
+  - name: event_source
+    type: text
+    optional: true
+  - name: tracking_id
+    type: text
+    optional: true
+  - name: rule_id
+    type: text
+    optional: true
+  - name: geofence_id
+    type: text
+    optional: true
+  - name: shipments
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, the results will be limited to shipment event statuses only. If
+      `false`, the results will be limited to device event statuses only. If not specified,
+      the results will include both device and shipments event statuses.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Events
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /events/v3/statuses/deviceCounts
+    query:
+      appId: "{{app_id}}"
+      count: "{{count}}"
+      eventSource: "{{event_source}}"
+      geofenceId: "{{geofence_id}}"
+      groupBy: "{{group_by}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+      ruleId: "{{rule_id}}"
+      shipments: "{{shipments}}"
+      trackingId: "{{tracking_id}}"
+  records: /data
+- key: get_events_v3_version
+  name: Gets service version (get_events_v3_version)
+  folder: HERE Tracking/Events
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /events/v3/version
+- key: get_events_v3_tracking_id
+  name: Gets event history for a device or a shipment
+  description: >-
+    Gets all events for a device or a shipment. A device is identified by the
+    `trackingId`. For shipments, `shipmentId` can be used as a `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: before
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 1 to the current time.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: event_source
+    type: text
+    optional: true
+  - name: event_type
+    type: text
+    optional: true
+  - name: rule_id
+    type: text
+    optional: true
+  - name: initial_state
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Events with the `initialState` property set as `true` are generated when the
+      rule is evaluated for the first time. It indicates the fact that this is the
+      initial evaluation state, which would serve as a starting point for the subsequent rule
+      evaluations. The rest of the rule events would represent…
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Events
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /events/v3/{{tracking_id}}
+    query:
+      after: "{{after}}"
+      appId: "{{app_id}}"
+      before: "{{before}}"
+      count: "{{count}}"
+      eventSource: "{{event_source}}"
+      eventType: "{{event_type}}"
+      initialState: "{{initial_state}}"
+      pageToken: "{{page_token}}"
+      ruleId: "{{rule_id}}"
+  records: /data
+- key: get_geofence_associations_v2_health
+  name: Gets service health (get_geofence_associations_v2_health)
+  folder: HERE Tracking/Geofence Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofence-associations/v2/health
+- key: get_geofence_associations_v2_version
+  name: Gets service version (get_geofence_associations_v2_version)
+  folder: HERE Tracking/Geofence Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofence-associations/v2/version
+- key: get_geofence_associations_v2_geofence_id_devices
+  name: >-
+    Gets all devices associated with a geofence
+    (get_geofence_associations_v2_geofence_id_devices)
+  description: Returns all devices associated with the geofence `geofenceId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: Geofence ID
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Geofence Associations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofence-associations/v2/{{geofence_id}}/devices
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: put_geofence_associations_v2_geofence_id_tracking_id
+  name: Associates a device with a geofence
+  description: >-
+    Associates the device with `trackingId` to the geofence with `geofenceId`.
+    Whenever the device enters or exits the associated geofence, an event is generated.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: Geofence ID
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Geofence Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /geofence-associations/v2/{{geofence_id}}/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_geofence_associations_v2_geofence_id_tracking_id
+  name: >-
+    Disassociates a device and a geofence
+    (delete_geofence_associations_v2_geofence_id_tracking_id)
+  description: >-
+    Deletes an association between the geofence `geofenceId` and the device
+    `trackingId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: Geofence ID
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Geofence Associations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /geofence-associations/v2/{{geofence_id}}/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: get_geofences_v2
+  name: Gets all geofences
+  description: >-
+    Gets all geofences of a project. Results can be filtered by using the query
+    parameters. Indoor geofences with the `floor` properties may be filtered by
+    `floor[id]`, which specifies the ID of the venue associated with the geofence.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: floor
+    type: text
+    optional: true
+    description: The floor of the indoor geofence
+  - name: type
+    type: text
+    optional: true
+    description: Type of a geofence
+  - name: bbox
+    type: text
+    optional: true
+    description: Limit search to geofences intersecting the given bounding box.
+  - name: fields
+    type: text
+    optional: true
+    description: Field names to filter a result object.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofences/v2
+    query:
+      bbox: "{{bbox}}"
+      count: "{{count}}"
+      fields: "{{fields}}"
+      floor: "{{floor}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+      type: "{{type}}"
+  records: /data
+- key: post_geofences_v2
+  name: Creates a geofence
+  description: >-
+    One can specify a geofence as a circle, as a polygon or as POI (Point of
+    Interest). One can also assign a name and a description to each geofence to help
+    identify them.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofences/v2
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_geofences_v2
+  name: Deletes all geofences
+  description: Deletes all geofences of a project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /geofences/v2
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_geofences_v2_health
+  name: Gets service health (get_geofences_v2_health)
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofences/v2/health
+- key: post_geofences_v2_training_test
+  name: Checks if a POI geofence training is possible with the given parameters
+  description: Checks if a POI geofence training is possible with the given request parameters.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofences/v2/trainingTest
+    body: "{{body}}"
+- key: get_geofences_v2_version
+  name: Gets service version (get_geofences_v2_version)
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofences/v2/version
+- key: get_geofences_v2_geofence_id
+  name: Gets a single geofence
+  description: Gets details of a single geofence identified by the `geofenceId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  - name: fields
+    type: text
+    optional: true
+    description: Field names to filter a result object.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /geofences/v2/{{geofence_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_geofences_v2_geofence_id
+  name: Updates a single geofence
+  description: >-
+    Updates the geofence `type`, `name`, `description` or `definition` property.
+    The old geofence will be replaced by the new one, and hence the full set of the
+    geofence properties must be provided in the request body. `POI` geofence type cannot
+    be changed to `circle` or `polygon` and vice versa.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /geofences/v2/{{geofence_id}}
+    body: "{{body}}"
+- key: delete_geofences_v2_geofence_id
+  name: Deletes a geofence
+  description: Deletes a single geofence identified by the `geofenceId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /geofences/v2/{{geofence_id}}
+- key: post_geofences_v2_geofence_id_poi_training
+  name: Trains a POI geofence
+  description: >-
+    Trains the POI geofence `geofenceId` using a device telemetry. The POI geofence
+    boundary is defined using radio measurements. The geofence is trained using a
+    telemetry that the device with `trackingId` has ingested during the specified time
+    range, while being at this point of interest. Only telemetries that have been
+    ingested during the last 24 hours can be used in the training.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: ID of the geofence
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/Geofences
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofences/v2/{{geofence_id}}/poiTraining
+    body: "{{body}}"
+- key: get_labels_v4_health
+  name: Gets service health (get_labels_v4_health)
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /labels/v4/health
+- key: get_labels_v4_version
+  name: Gets service version (get_labels_v4_version)
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /labels/v4/version
+- key: get_labels_v4_resource_type
+  name: Gets all labels of a resource type
+  description: Gets all labels of the resource type `resourceType` within a project.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: fields
+    type: text
+    optional: true
+    description: Field names to filter a result object.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /labels/v4/{{resource_type}}
+    query:
+      fields: "{{fields}}"
+      projectId: "{{project_id}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: get_labels_v4_resource_type_keys
+  name: Gets all label keys of a resource type
+  description: Gets all label keys of the resource type `resourceType`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /labels/v4/{{resource_type}}/keys
+    query:
+      projectId: "{{project_id}}"
+  records: /keys
+- key: get_labels_v4_resource_type_keys_key_values
+  name: Gets all values of a label
+  description: Gets all values of the label `key` for the resource type `resourceType`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: key
+    type: text
+    description: The label key.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /labels/v4/{{resource_type}}/keys/{{key}}/values
+    query:
+      projectId: "{{project_id}}"
+  records: /values
+- key: get_labels_v4_resource_type_resource_id
+  name: Gets all labels of a resource
+  description: Gets all labels of the resource `resourceId`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: resource_id
+    type: text
+    description: The resource ID, for example `trackingId`, `externalId`, `geofenceId`, etc.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: fields
+    type: text
+    optional: true
+    description: Field names to filter a result object.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /labels/v4/{{resource_type}}/{{resource_id}}
+    query:
+      appId: "{{app_id}}"
+      fields: "{{fields}}"
+- key: delete_labels_v4_resource_type_resource_id
+  name: Deletes all labels of a resource
+  description: Deletes all labels of the resource `resourceId`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: resource_id
+    type: text
+    description: The resource ID, for example `trackingId`, `externalId`, `geofenceId`, etc.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /labels/v4/{{resource_type}}/{{resource_id}}
+    query:
+      appId: "{{app_id}}"
+- key: put_labels_v4_resource_type_resource_id_batch
+  name: Creates a set of labels for a resource
+  description: Creates a set of labels for the resource `resourceId`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: resource_id
+    type: text
+    description: The resource ID, for example `trackingId`, `externalId`, `geofenceId`, etc.
+  - name: labels
+    type: json
+    description: >-
+      A map of key-value pairs where the key is the label key and the value is an
+      array of label values.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /labels/v4/{{resource_type}}/{{resource_id}}/batch
+    query:
+      appId: "{{app_id}}"
+    body:
+      labels: "{{labels}}"
+- key: delete_labels_v4_resource_type_resource_id_key
+  name: Deletes all labels of a resource by a label key
+  description: Deletes all the labels that have the key `key` of the resource `resourceId`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: resource_id
+    type: text
+    description: The resource ID, for example `trackingId`, `externalId`, `geofenceId`, etc.
+  - name: key
+    type: text
+    description: The label key.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /labels/v4/{{resource_type}}/{{resource_id}}/{{key}}
+    query:
+      appId: "{{app_id}}"
+- key: put_labels_v4_resource_type_resource_id_key_value
+  name: Creates a label for a resource
+  description: Creates a label for the resource `resourceId`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: resource_id
+    type: text
+    description: The resource ID, for example `trackingId`, `externalId`, `geofenceId`, etc.
+  - name: key
+    type: text
+    description: The label key.
+  - name: value
+    type: text
+    description: The label value.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /labels/v4/{{resource_type}}/{{resource_id}}/{{key}}/{{value}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_labels_v4_resource_type_resource_id_key_value
+  name: Deletes a label of a resource
+  description: Deletes the label `key`-`value` of the resource `resourceId`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: resource_id
+    type: text
+    description: The resource ID, for example `trackingId`, `externalId`, `geofenceId`, etc.
+  - name: key
+    type: text
+    description: The label key.
+  - name: value
+    type: text
+    description: The label value.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Labels
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /labels/v4/{{resource_type}}/{{resource_id}}/{{key}}/{{value}}
+    query:
+      appId: "{{app_id}}"
+- key: post_largedata_v4
+  name: Creates a new data upload
+  description: >-
+    Creates a new multipart large data upload. Response contains `dataId`, which is
+    the created large data object identifier.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name."
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /largedata/v4
+    body: "{{body}}"
+- key: get_largedata_v4_devices_tracking_id_metadata
+  name: Gets metadata listing for all large data for a device
+  description: Gets metadata listing for all large data objects for a given device.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /largedata/v4/devices/{{tracking_id}}/metadata
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: get_largedata_v4_health
+  name: Gets service health (get_largedata_v4_health)
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /largedata/v4/health
+- key: get_largedata_v4_version
+  name: Gets service version (get_largedata_v4_version)
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /largedata/v4/version
+- key: post_largedata_v4_data_id
+  name: Completes data upload
+  description: After all parts have been uploaded, this operation completes the upload.
+  params:
+  - name: data_id
+    type: text
+    description: Large data object identifier
+  - name: abort
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag telling if the data upload should be aborted
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /largedata/v4/{{data_id}}
+    query:
+      abort: "{{abort}}"
+- key: delete_largedata_v4_data_id
+  name: Deletes large data
+  description: Deletes large data object.
+  params:
+  - name: data_id
+    type: text
+    description: Large data object identifier
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /largedata/v4/{{data_id}}
+- key: get_largedata_v4_data_id_metadata
+  name: Gets metadata for a large data object
+  description: Gets metadata for a large data object.
+  params:
+  - name: data_id
+    type: text
+    description: Large data object identifier
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /largedata/v4/{{data_id}}/metadata
+- key: get_largedata_v4_data_id_parts
+  name: Gets parts information listing for a large data object
+  description: Gets information about uploaded parts for a large data object.
+  params:
+  - name: data_id
+    type: text
+    description: Large data object identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /largedata/v4/{{data_id}}/parts
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: put_largedata_v4_data_id_parts_part_number
+  name: Uploads a part of a large data
+  description: >-
+    Uploads a part of large data. The part is identified with `dataId` and a part
+    number.
+  params:
+  - name: data_id
+    type: text
+    description: Large data object identifier
+  - name: part_number
+    type: integer
+    description: Part number for a large data object
+  - name: md5
+    type: text
+    optional: true
+    description: MD5 digest of the data (hexadecimal representation)
+  folder: HERE Tracking/Largedata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /largedata/v4/{{data_id}}/parts/{{part_number}}
+    query:
+      md5: "{{md5}}"
+- key: get_locations_v4
+  name: Gets all locations
+  description: Gets all locations of the project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: geofence_id
+    type: uuid
+    optional: true
+    description: Filter the results by `geofenceId`
+  - name: name
+    type: text
+    optional: true
+    description: "Filter locations by name. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: street
+    type: text
+    optional: true
+    description: "Filter locations by street address. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: city
+    type: text
+    optional: true
+    description: "Filter locations by city. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: postal_code
+    type: text
+    optional: true
+    description: "Filter locations by postal code. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: state
+    type: text
+    optional: true
+    description: "Filter locations by state. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: country
+    type: text
+    optional: true
+    description: "Filter locations by country. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: location_id
+    type: text
+    optional: true
+    description: "Filter locations by locationId wildcard. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: sort
+    type: text
+    optional: true
+    description: "A paramater to specify field to sort by and order. The following format can be used: 'name:asc' sort by name in ascending order, 'steet:desc' sort by street in descending order. Allowed fields to sort by: locationId, name, street, city, postalCode, state, country."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /locations/v4
+    query:
+      city: "{{city}}"
+      country: "{{country}}"
+      geofenceId: "{{geofence_id}}"
+      locationId: "{{location_id}}"
+      name: "{{name}}"
+      postalCode: "{{postal_code}}"
+      projectId: "{{project_id}}"
+      sort: "{{sort}}"
+      state: "{{state}}"
+      street: "{{street}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_locations_v4
+  name: Creates a location
+  description: >-
+    Creates a new location. A location consists of latitude/longitude coordinate
+    pair and/or geofenceId. A name, description, and address of the location may be
+    provided.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, description, externalLocationId, geofenceId, location, name."
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /locations/v4
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_locations_v4
+  name: Deletes all locations
+  description: Deletes all locations of the project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /locations/v4
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_locations_v4_health
+  name: Gets service health (get_locations_v4_health)
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /locations/v4/health
+- key: get_locations_v4_version
+  name: Gets service version (get_locations_v4_version)
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /locations/v4/version
+- key: get_locations_v4_location_id
+  name: Gets a location details
+  description: Gets details of the location `locationId`.
+  params:
+  - name: location_id
+    type: text
+    description: Location ID
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /locations/v4/{{location_id}}
+- key: put_locations_v4_location_id
+  name: Updates a location details
+  description: >-
+    Updates the location `locationId` details. A location consists of
+    latitude/longitude coordinate pair and/or geofenceId. A name, description, and address of the
+    location may be provided. The old location definition will be replaced, meaning
+    that full location body should be provided. After a successful update, the
+    response provides the updated location details.
+  params:
+  - name: location_id
+    type: text
+    description: Location ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, description, externalLocationId, geofenceId, location, name."
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /locations/v4/{{location_id}}
+    body: "{{body}}"
+- key: delete_locations_v4_location_id
+  name: Deletes a location
+  description: Deletes the location `locationId`.
+  params:
+  - name: location_id
+    type: text
+    description: Location ID
+  folder: HERE Tracking/Locations
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /locations/v4/{{location_id}}
+- key: post_metadata_v2_devices_batch
+  name: Gets a batch of metadata of multiple devices or shipments
+  description: >-
+    Gets a batch of metadata of multiple devices or shipments. The device or
+    shipment IDs are specified in the request body.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/v2/devices/batch
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+    body: "{{body}}"
+- key: get_metadata_v2_devices_tracking_id
+  name: Gets metadata of a device or a shipment
+  description: >-
+    Gets metadata of a device or a shipment identified by the `trackingId` or the
+    `shipmentId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /metadata/v2/devices/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: put_metadata_v2_devices_tracking_id
+  name: Creates or updates metadata of a device or a shipment
+  description: >-
+    Updates the metadata object of the device or a shipment identified by the
+    `trackingId` or the `shipmentId`. The metadata specified in the request body is merged
+    with the existing metadata object (or gets created if no metadata object
+    exists); new keys are added, and the values of the existing keys are updated with the
+    new data. Adding 'null' value for a key deletes it from the metadata object.
+    Successful response body contains the updated metadata object.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: body
+    type: json
+    description: JSON body.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /metadata/v2/devices/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+    body: "{{body}}"
+- key: delete_metadata_v2_devices_tracking_id
+  name: Deletes all metadata of a device or a shipment
+  description: >-
+    Deletes all the metadata of the device or a shipment identified by the
+    `trackingId` or the `shipmentId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/v2/devices/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: post_metadata_v2_geofences_batch
+  name: Gets a batch of metadata of multiple geofences
+  description: >-
+    Gets a batch of metadata of multiple geofences. The geofences IDs are specified
+    in the request body.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/v2/geofences/batch
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+    body: "{{body}}"
+- key: get_metadata_v2_geofences_geofence_id
+  name: Gets metadata of a geofence
+  description: Gets metadata of the geofence identified by the `geofenceId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: Geofence ID
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /metadata/v2/geofences/{{geofence_id}}
+- key: put_metadata_v2_geofences_geofence_id
+  name: Creates or updates metadata of a geofence
+  description: >-
+    Updates the metadata object of the geofence identified by the `geofenceId`. The
+    metadata specified in the request body is merged with the existing metadata
+    object (or gets created if no metadata object exists); new keys are added, and the
+    values of the existing keys are updated with the new data. Adding 'null' value for
+    a key deletes it from the metadata object. Successful response body contains the
+    updated metadata object.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: Geofence ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /metadata/v2/geofences/{{geofence_id}}
+    body: "{{body}}"
+- key: delete_metadata_v2_geofences_geofence_id
+  name: Deletes all metadata of a geofence
+  description: Deletes all the metadata of the geofence identified by the `geofenceId`.
+  params:
+  - name: geofence_id
+    type: uuid
+    description: Geofence ID
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/v2/geofences/{{geofence_id}}
+- key: get_metadata_v2_health
+  name: Gets service health (get_metadata_v2_health)
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /metadata/v2/health
+- key: post_metadata_v2_sensor_rules_batch
+  name: Gets a batch of metadata for multiple sensor rules
+  description: >-
+    Gets a batch of metadata of multiple sensor rules. The sensor rules IDs are
+    specified in the request body.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/v2/sensorRules/batch
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+    body: "{{body}}"
+- key: get_metadata_v2_sensor_rules_sensor_rule_id
+  name: Gets metadata of a sensor rule
+  description: Gets metadata of the sensor rule identified by the `sensorRuleId`.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: Sensor rule ID
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /metadata/v2/sensorRules/{{sensor_rule_id}}
+- key: put_metadata_v2_sensor_rules_sensor_rule_id
+  name: Creates or updates metadata of a sensor rule
+  description: >-
+    Updates the metadata object of the sensor rule identified by the
+    `sensorRuleId`. The metadata specified in the request body is merged with the existing metadata
+    object (or gets created if no metadata object exists); new keys are added, and
+    the values of the existing keys are updated with the new data. Adding 'null' value
+    for a key deletes it from the metadata object. Successful response body contains
+    the updated metadata object.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: Sensor rule ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /metadata/v2/sensorRules/{{sensor_rule_id}}
+    body: "{{body}}"
+- key: delete_metadata_v2_sensor_rules_sensor_rule_id
+  name: Deletes all metadata of a sensor rule
+  description: Delete all the metadata of the sensor rule identified by the `sensorRuleId`.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: Sensor rule ID
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/v2/sensorRules/{{sensor_rule_id}}
+- key: get_metadata_v2_version
+  name: Gets service version (get_metadata_v2_version)
+  folder: HERE Tracking/Metadata
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /metadata/v2/version
+- key: get_notifications_v3_health
+  name: Gets service health (get_notifications_v3_health)
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /notifications/v3/health
+- key: get_notifications_v3_registration_channel_id
+  name: Gets a single notification channel information
+  description: Gets details of the notification channel `channelId`.
+  params:
+  - name: channel_id
+    type: uuid
+    description: The notification channel ID.
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /notifications/v3/registration/{{channel_id}}
+- key: put_notifications_v3_registration_channel_id
+  name: Updates a notification channel
+  description: >-
+    Updates the `url`, `ruleId`, `eventSource`, `eventType` and `initialState`
+    parameters of the notification channel `channelId`. If a property is not provided in
+    the request body, its value will be updated to null. When updating a webhook
+    channel, the `url` parameter must be provided.
+  params:
+  - name: channel_id
+    type: uuid
+    description: The notification channel ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: channelType. Optional: eventSource, eventType, initialState, ruleId, url."
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/v3/registration/{{channel_id}}
+    body: "{{body}}"
+- key: delete_notifications_v3_registration_channel_id
+  name: Unregisters from notifications
+  description: Unregisters from notifications and deletes the notification channel `channelId`.
+  params:
+  - name: channel_id
+    type: uuid
+    description: The notification channel ID.
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/v3/registration/{{channel_id}}
+- key: get_notifications_v3_registrations
+  name: Gets all registered notification channels
+  description: Gets a list of all registered notification channels.
+  params:
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: channel_type
+    type: text
+    optional: true
+    description: Filter result by channelType.
+  - name: user_id
+    type: text
+    optional: true
+    description: >-
+      User ID. Can be used by the project admin to filter email and browser pull
+      notification channels by subscriber.
+  - name: email_bounce
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filters by `emailBounce` property. When set to `true`, returns the email
+      channels which are not active anymore due to email bounce. When set to `false`, returns
+      all the channels which are active (and not only email channels).
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /notifications/v3/registrations
+    query:
+      channelType: "{{channel_type}}"
+      count: "{{count}}"
+      emailBounce: "{{email_bounce}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+      userId: "{{user_id}}"
+  records: /data
+- key: post_notifications_v3_registrations
+  name: Registers for notifications
+  description: >-
+    User can subscribe to notifications of all events triggered by device telemetry
+    and rules and geofences.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelType. Optional: eventSource, eventType, initialState, ruleId, url."
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: user_id
+    type: text
+    optional: true
+    description: User Id.
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/v3/registrations
+    query:
+      projectId: "{{project_id}}"
+      userId: "{{user_id}}"
+    body: "{{body}}"
+- key: delete_notifications_v3_registrations
+  name: Unregisters from all notifications
+  description: >-
+    Deletes all the notification channels. This would result in unregistering from
+    all the notifications.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/v3/registrations
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_notifications_v3_version
+  name: Gets service version (get_notifications_v3_version)
+  folder: HERE Tracking/Notifications
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /notifications/v3/version
+- key: get_registry_v2_devices_device_or_external_id
+  name: Gets the trackingId for a device
+  description: Gets the `trackingId` for a claimed device by its `deviceId`.
+  params:
+  - name: device_or_external_id
+    type: text
+    description: >-
+      Device ID of a provisioned physical device or for virtual devices an
+      application specific external ID provided together with `appId` query parameter.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/devices/{{device_or_external_id}}
+    query:
+      appId: "{{app_id}}"
+- key: put_registry_v2_devices_device_or_external_id
+  name: Claims a device
+  description: >-
+    Claims a device, associating a device to a user account. The user who claimed a
+    device is the device owner, which is different from the device vendor.
+  params:
+  - name: device_or_external_id
+    type: text
+    description: >-
+      Device ID of a provisioned physical device or for virtual devices an
+      application specific external ID provided together with `appId` query parameter.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ownerAppId."
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /registry/v2/devices/{{device_or_external_id}}
+    query:
+      appId: "{{app_id}}"
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_registry_v2_devices_device_or_external_id
+  name: Deactivates a device.
+  description: >-
+    Deactivates a provisioned device. This operation will deactivate the device
+    license (`deviceId` and `deviceSecret`). Deactivated devices cannot be claimed
+    anymore.
+  params:
+  - name: device_or_external_id
+    type: text
+    description: >-
+      Device ID of a provisioned physical device or for virtual devices an
+      application specific external ID provided together with `appId` query parameter.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /registry/v2/devices/{{device_or_external_id}}
+    query:
+      appId: "{{app_id}}"
+- key: get_registry_v2_health
+  name: Gets service health (get_registry_v2_health)
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/health
+- key: get_registry_v2_licenses
+  name: Gets a list user projects along with the license information
+  description: >-
+    Gets a list of projects the user is a member of, along with the license
+    information details for each project.
+  params:
+  - name: start_index
+    type: integer
+    optional: true
+    description: Start of returned block from a list. Default 0.
+  - name: end_index
+    type: integer
+    optional: true
+    description: End of returned block from a list. Default 100.
+  - name: project_ids
+    type: text
+    optional: true
+  - name: project_types
+    type: text
+    optional: true
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/licenses
+    query:
+      endIndex: "{{end_index}}"
+      projectIds: "{{project_ids}}"
+      projectTypes: "{{project_types}}"
+      startIndex: "{{start_index}}"
+  records: /licenses
+- key: get_registry_v2_version
+  name: Gets service version (get_registry_v2_version)
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/version
+- key: get_registry_v2_app_id_devices
+  name: Lists all the devices provisioned by a user
+  description: Lists all the devices provisioned by a user project identified by the `appId`.
+  params:
+  - name: app_id
+    type: text
+    description: Project appId of the user's project
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/{{app_id}}/devices
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: post_registry_v2_app_id_devices
+  name: Creates licenses for multiple devices
+  description: >-
+    Starts a batch job to create licenses for either physical devices or virtual
+    devices. Virtual devices are meant for cloud-to-cloud use case.
+  params:
+  - name: app_id
+    type: text
+    description: Project appId of the user's project
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: autoclaim
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, the licenses are created and devices are immediately claimed
+      by the same user. Supported only with `deviceId` array in body, and not with the
+      `count` parameter.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registry/v2/{{app_id}}/devices
+    query:
+      autoclaim: "{{autoclaim}}"
+    body: "{{body}}"
+- key: get_registry_v2_app_id_license_count
+  name: Gets a number of device licenses provisioned by a user
+  description: >-
+    Gets a number of provisioned device licenses for a user project identified by
+    the `appId`.
+  params:
+  - name: app_id
+    type: text
+    description: Project appId of the user's project
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/{{app_id}}/licenseCount
+- key: post_registry_v2_app_id_one_device
+  name: Creates a license for a single physical device
+  description: >-
+    Device license is a `deviceId` and `deviceSecret` credential pair. The created
+    credentials will be returned in the response body.
+  params:
+  - name: app_id
+    type: text
+    description: Project appId of the user's project
+  - name: autoclaim
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, the device license is created and the device is immediately
+      claimed by the same user.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registry/v2/{{app_id}}/one-device
+    query:
+      autoclaim: "{{autoclaim}}"
+- key: get_registry_v2_job_id_results
+  name: Gets the multiple device license request job results
+  description: >-
+    Gets results of a previously created multiple device license request batch job
+    upon its successful completion.
+  params:
+  - name: job_id
+    type: uuid
+    description: An asynchronous job ID. UUID v.4.0.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/{{job_id}}/results
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: get_registry_v2_job_id_status
+  name: Gets the multiple device license request job status
+  description: >-
+    Checks the progress of a previously created multiple device license request
+    batch job.
+  params:
+  - name: job_id
+    type: uuid
+    description: An asynchronous job ID. UUID v.4.0.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/{{job_id}}/status
+- key: get_registry_v2_tracking_id
+  name: Gets the deviceId
+  description: Gets the `deviceId` of a claimed device by its `trackingId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /registry/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: delete_registry_v2_tracking_id
+  name: Unclaims a device
+  description: >-
+    Unclaims a device removing the ownership association between the user and the
+    device. The device data will no longer be accessible to the user. The device can
+    then be reclaimed by a different or the same user.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /registry/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: post_registry_v4_resources_resource_type_find
+  name: Gets all resources of a resource type
+  description: Gets all resources of the resource type `resourceType`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - device
+    - geofence
+    - location
+    - rule
+    - sensorRule
+    - shipment
+    description: The resource type, for example "device", "geofence".
+  - name: filters
+    type: json
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of items to return per page
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Registry
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registry/v4/resources/{{resource_type}}/find
+    query:
+      limit: "{{limit}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+    body:
+      filters: "{{filters}}"
+- key: post_reports_v4
+  name: Starts report creation
+  description: Starts a report creation.
+  params:
+  - name: end
+    type: timestamp
+    description: >-
+      End date of the report period. The end date should be greater than the start
+      date.
+  - name: rule_id
+    type: uuid
+    description: Rule ID of a dwelling or detention rule.
+  - name: start
+    type: timestamp
+    description: >-
+      Start date and time of the report period. When getting reports per interval,
+      this timestamp defines the start of the interval day, week or month.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Reports
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/v4
+    query:
+      projectId: "{{project_id}}"
+    body:
+      end: "{{end}}"
+      ruleId: "{{rule_id}}"
+      start: "{{start}}"
+- key: get_reports_v4_health
+  name: Gets service health (get_reports_v4_health)
+  folder: HERE Tracking/Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /reports/v4/health
+- key: get_reports_v4_version
+  name: Gets service version (get_reports_v4_version)
+  folder: HERE Tracking/Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /reports/v4/version
+- key: get_reports_v4_report_id
+  name: Gets reports
+  description: >-
+    Gets the report creation status and makes queries to fetch the actual reports.
+    Each report request can have a different set of query parameters.
+  params:
+  - name: report_id
+    type: text
+    description: Report ID
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: measure
+    type: choice
+    values:
+    - duration
+    - occurrence
+    - day
+    - asset
+    optional: true
+    description: >-
+      Defines the report metric to be calculated. The metrics are always calculated
+      over a time period, either over each interval specified by the `interval`
+      parameter (for example, over a week) or over the whole time period of the report.
+  - name: interval
+    type: choice
+    values:
+    - day
+    - week
+    - month
+    optional: true
+    description: >-
+      Defines an interval, which can be a day, a week or a month, that will be used
+      to group the report results.
+  - name: tracking_id
+    type: text
+    optional: true
+    description: Tracking ID. Provide a tracking ID to get a report on a specific asset.
+  - name: geofence_id
+    type: uuid
+    optional: true
+    description: ID of the geofence.
+  - name: group_by
+    type: choice
+    values:
+    - asset
+    - geofence
+    optional: true
+    description: >-
+      Defines whether the report metrics, such as cumulative or average, are
+      calculated per asset or per geofence.
+  - name: method
+    type: choice
+    values:
+    - average
+    - cumulative
+    - percentage
+    optional: true
+    description: >-
+      Defines the calculation method. The parameter `method` can only be provided
+      along with `interval`.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Defines how the items are sorted. * If `interval` is provided, the default is
+      `sort`=`timestamp:asc` * If `interval` is not provided, the default is
+      `sort`=`value:desc`
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /reports/v4/{{report_id}}
+    query:
+      geofenceId: "{{geofence_id}}"
+      groupBy: "{{group_by}}"
+      interval: "{{interval}}"
+      measure: "{{measure}}"
+      method: "{{method}}"
+      projectId: "{{project_id}}"
+      sort: "{{sort}}"
+      trackingId: "{{tracking_id}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: get_rules_v4
+  name: Gets all rules
+  description: Gets all rules definitions.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /rules/v4
+    query:
+      projectId: "{{project_id}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_rules_v4
+  name: Creates a rule
+  description: >-
+    Creates a rule of the specified rule `type` and with the defined `threshold`.
+    After the rule has been created, it needs to be associated to a device to get
+    activated.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/v4
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_rules_v4
+  name: Deletes all rules
+  description: Deletes all rules of the project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/v4
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_rules_v4_health
+  name: Gets service health (get_rules_v4_health)
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /rules/v4/health
+- key: get_rules_v4_version
+  name: Gets service version (get_rules_v4_version)
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /rules/v4/version
+- key: get_rules_v4_rule_id
+  name: Gets a single rule
+  description: Gets details of a single rule identified by the `ruleId`.
+  params:
+  - name: rule_id
+    type: uuid
+    description: ID of the rule
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /rules/v4/{{rule_id}}
+- key: put_rules_v4_rule_id
+  name: Updates a single rule
+  description: >-
+    Updates the name, description and threshold of the rule `ruleId`. The rule type
+    cannot be updated. If some of the these properties are not provided in the
+    request body, their values will be set to null.
+  params:
+  - name: rule_id
+    type: uuid
+    description: ID of the rule
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rules/v4/{{rule_id}}
+    body: "{{body}}"
+- key: delete_rules_v4_rule_id
+  name: Deletes a rule
+  description: Deletes a rule identified by the `ruleId`.
+  params:
+  - name: rule_id
+    type: uuid
+    description: ID of the rule
+  folder: HERE Tracking/Rules
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/v4/{{rule_id}}
+- key: get_sensors_v3
+  name: Gets all sensor rules
+  description: Gets all sensor rules definitions.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /sensors/v3
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+  records: /data
+- key: post_sensors_v3
+  name: Creates a sensor rule
+  description: >-
+    Creates a sensor rule of the specified rule type. After the sensor rule has
+    been created, it needs to be associated to a device to get activated.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sensors/v3
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_sensors_v3
+  name: Deletes all sensor rules
+  description: Deletes all sensor rules of a project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sensors/v3
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_sensors_v3_health
+  name: Gets service health (get_sensors_v3_health)
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /sensors/v3/health
+- key: get_sensors_v3_version
+  name: Gets service version (get_sensors_v3_version)
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /sensors/v3/version
+- key: get_sensors_v3_sensor_rule_id
+  name: Gets a single sensor rule
+  description: Gets details of a single sensor rule identified by the `sensorRuleId`.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: ID of the sensor rule
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /sensors/v3/{{sensor_rule_id}}
+- key: put_sensors_v3_sensor_rule_id
+  name: Updates a single sensor rule
+  description: >-
+    Updates the sensor rule `sensorRuleId` name, description and range or
+    threshold. The sensor rule type cannot be updated. If some of the these properties are not
+    provided in the request body, their values will be set to null. If the sensor
+    rule has been updated successfully, the response will contain the updated rule
+    details.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: ID of the sensor rule
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sensors/v3/{{sensor_rule_id}}
+    body: "{{body}}"
+- key: delete_sensors_v3_sensor_rule_id
+  name: Deletes a sensor rule
+  description: Deletes a sensor rule identified by the `sensorRuleId`.
+  params:
+  - name: sensor_rule_id
+    type: uuid
+    description: ID of the sensor rule
+  folder: HERE Tracking/Sensors
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sensors/v3/{{sensor_rule_id}}
+- key: post_shadows_v2_batch
+  name: Gets a batch of device shadows
+  description: >-
+    Gets device shadows for multiple devices. One can get shadows for a maximum of
+    100 devices per request.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shadows/v2/batch
+    query:
+      after: "{{after}}"
+      appId: "{{app_id}}"
+    body: "{{body}}"
+- key: get_shadows_v2_health
+  name: Gets service health (get_shadows_v2_health)
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shadows/v2/health
+- key: get_shadows_v2_version
+  name: Gets service version (get_shadows_v2_version)
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shadows/v2/version
+- key: get_shadows_v2_tracking_id
+  name: Gets a device shadow
+  description: >-
+    Gets the `trackingId` device shadow that contains both `reported` and `desired`
+    shadows.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shadows/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: put_shadows_v2_tracking_id
+  name: Updates a device shadow
+  description: Updates the `trackingId` device desired shadow.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: desired
+    type: json
+    description: The desired shadow of the device.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shadows/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+    body:
+      desired: "{{desired}}"
+- key: delete_shadows_v2_tracking_id
+  name: Clears a device shadow
+  description: Deletes the device shadow of the `trackingId` device.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: desired
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If `true`, all the values of the `desired` shadow will be cleared
+  - name: reported
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If `true`, all the values of the `reported` shadow will be cleared
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shadows/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+      desired: "{{desired}}"
+      reported: "{{reported}}"
+- key: get_shadows_v2_tracking_id_state
+  name: Gets reported or desired state object of a device
+  description: >-
+    Gets the `reported` or `desired` state object of the device `trackingId`, that
+    is the `reported` or `desired` device shadow.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: state
+    type: choice
+    values:
+    - desired
+    - reported
+    description: Desired or reported state object of a device to query.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shadows/v2/{{tracking_id}}/{{state}}
+    query:
+      appId: "{{app_id}}"
+- key: get_shadows_v2_tracking_id_state_selector
+  name: Gets a value of a shadow property
+  description: >-
+    Gets a value of a single property of either `desired` or `reported` state
+    objects of a device. One can use JSON selectors to specify the target property or
+    reference it by name. In case the property contains an object, the entire object will
+    be returned in the response.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: state
+    type: choice
+    values:
+    - desired
+    - reported
+    description: Desired or reported state object of a device to query.
+  - name: selector
+    type: text
+    description: A JSON selector that specifies the property.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shadows/v2/{{tracking_id}}/{{state}}/{{selector}}
+    query:
+      appId: "{{app_id}}"
+- key: get_shadows_v4
+  name: Gets all shadows
+  description: Gets all device shadows of a project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      If provided returns the shadows for which `reported.timestamp` is greater than
+      given `after` parameter.
+  - name: sort
+    type: text
+    optional: true
+    description: Defines how the items are sorted. The default sort is `sort=trackingId:asc`
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Limit search to shadows, whose position intersects the given bounding box. The
+      `bbox` array consist of latitude and longitude of Northwest and Southeast corners.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Shadows
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shadows/v4
+    query:
+      after: "{{after}}"
+      bbox: "{{bbox}}"
+      projectId: "{{project_id}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_shipment_reports_v4
+  name: Starts shipment report generation
+  description: >-
+    This endpoint starts the shipment report generation. One can specify which
+    shipments to include in the shipments report by using the filters in the request
+    body. The response contains the generated shipment report ID `shipmentReportId`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: endedAfter, endedBefore, shipmentPlanIds, startedAfter, startedBefore."
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Shipment Reports
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shipment-reports/v4
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: get_shipment_reports_v4_health
+  name: Gets service health (get_shipment_reports_v4_health)
+  folder: HERE Tracking/Shipment Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipment-reports/v4/health
+- key: get_shipment_reports_v4_version
+  name: Gets service version (get_shipment_reports_v4_version)
+  folder: HERE Tracking/Shipment Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipment-reports/v4/version
+- key: get_shipment_reports_v4_shipment_report_id_status
+  name: Gets status of generation of the shipment report
+  description: >-
+    Use the `shipmentReportId` as a path parameter for fetching the status of the
+    generation of the shipment report.
+  params:
+  - name: shipment_report_id
+    type: text
+    description: Shipment report ID
+  folder: HERE Tracking/Shipment Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipment-reports/v4/{{shipment_report_id}}/status
+- key: get_shipment_reports_v4_shipment_report_id_summary
+  name: Gets summary of the shipment report
+  description: >-
+    After the shipment report generation is completed, use the `shipmentReportId`
+    as a path parameter for fetching the summary of the shipment report.
+  params:
+  - name: shipment_report_id
+    type: text
+    description: Shipment report ID
+  folder: HERE Tracking/Shipment Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipment-reports/v4/{{shipment_report_id}}/summary
+- key: get_shipment_reports_v4_shipment_report_id_metric
+  name: Gets metrics of the shipment report
+  description: >-
+    Get the shipment report metric by using the `shipmentReportId` and a `metric`
+    parameters.
+  params:
+  - name: shipment_report_id
+    type: text
+    description: Shipment report ID
+  - name: metric
+    type: choice
+    values:
+    - shipmentPlanPunctualityAtOrigin
+    - shipmentPlanPunctualityAtDestination
+    - segmentPlanPunctualityAtOrigin
+    - segmentPlanPunctualityAtDestination
+    - shipmentPunctualityAtOrigin
+    - shipmentPunctualityAtDestination
+    - segmentPunctualityAtOrigin
+    - segmentPunctualityAtDestination
+    - locationDwelling
+    description: Metric for which results to include in the response.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      The response items can be sorted to ascending or descending order by their
+      statistics properties. E.g for `shipmentPlanPunctualityAtOrigin` it could be
+      `avg:desc`. Default is ascending sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Shipment Reports
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipment-reports/v4/{{shipment_report_id}}/{{metric}}
+    query:
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: get_shipments_v4
+  name: Gets all shipments
+  description: Gets all shipments of the project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: status
+    type: choice
+    values:
+    - pending
+    - ongoing
+    - completed
+    - cancelled
+    optional: true
+    description: Filter the results by shipment status
+  - name: started_before
+    type: timestamp
+    optional: true
+    description: Return only shipments that started before the specified timestamp
+  - name: started_after
+    type: timestamp
+    optional: true
+    description: Return only shipments that started after the specified timestamp
+  - name: ended_before
+    type: timestamp
+    optional: true
+    description: Return only shipments that ended before the specified timestamp
+  - name: ended_after
+    type: timestamp
+    optional: true
+    description: Return only shipments that ended after the specified timestamp
+  - name: name
+    type: text
+    optional: true
+    description: "Filter shipments by name. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: shipment_plan_id
+    type: text
+    optional: true
+    description: >-
+      Return only shipments that have been instantiated from the specified
+      `shipmentPlanId`
+  - name: shipment_id
+    type: text
+    optional: true
+    description: "Filter shipments by `shipmentId` Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: is_sub_shipment
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns only shipments marked as subShipments
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4
+    query:
+      endedAfter: "{{ended_after}}"
+      endedBefore: "{{ended_before}}"
+      isSubShipment: "{{is_sub_shipment}}"
+      name: "{{name}}"
+      projectId: "{{project_id}}"
+      shipmentId: "{{shipment_id}}"
+      shipmentPlanId: "{{shipment_plan_id}}"
+      startedAfter: "{{started_after}}"
+      startedBefore: "{{started_before}}"
+      status: "{{status}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_shipments_v4
+  name: Creates a shipment
+  description: >-
+    Creates a new shipment. A shipment consists of segments each representing a
+    part of the logistics journey. A segment spans from a location to another and each
+    segment may be assigned a different tracking device.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shipments/v4
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_shipments_v4
+  name: Deletes all shipments
+  description: Deletes all the shipments of the project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shipments/v4
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_shipments_v4_health
+  name: Gets service health (get_shipments_v4_health)
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/health
+- key: get_shipments_v4_plans
+  name: Lists all shipment plans
+  description: Gets all shipment plans of the project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: name
+    type: text
+    optional: true
+    description: "Filter shipments by name. Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: shipment_plan_id
+    type: text
+    optional: true
+    description: "Return only shipment plans that have been instantiated from the specified `shipmentPlanId` Matching is case-insensitive. The following wildcards can be used: '*' matches any number of any characters, '?' matches any single character."
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      Return only shipments that have been instantiated from the specified
+      `locationId`
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Return only shipments that have been created before specified timestamp
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Return only shipments that have been created after specified timestamp
+  - name: is_sub_shipment
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns only shipments marked as subShipments
+  - name: sort
+    type: text
+    optional: true
+    description: "A paramater to specify field to sort by and order. Allowed fields to sort by: shipmentPlanId, name, createdAt"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/plans
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      isSubShipment: "{{is_sub_shipment}}"
+      locationId: "{{location_id}}"
+      name: "{{name}}"
+      projectId: "{{project_id}}"
+      shipmentPlanId: "{{shipment_plan_id}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: post_shipments_v4_plans
+  name: Creates a shipment plan
+  description: >-
+    Creates a new shipment plan. A shipment plan is a structure that holds
+    information about a recurring shipment. Like a shipment, a shipment plan also consists of
+    segments each representing a part of the logistics journey. A segment spans from
+    a location to another and each segment may be assigned a different tracking
+    device. The segments of the shipment must form a continuous chain of locations, that
+    is the origin of a segment must match the destination of a previous segment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shipments/v4/plans
+    query:
+      projectId: "{{project_id}}"
+    body: "{{body}}"
+- key: delete_shipments_v4_plans
+  name: Deletes all shipment plans
+  description: >-
+    Deletes all shipment plans of the project. Any shipments instantiated from the
+    plans will persist, but the references to the parent plans will be removed.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shipments/v4/plans
+    query:
+      projectId: "{{project_id}}"
+    headers:
+      x-confirm: "true"
+- key: get_shipments_v4_plans_shipment_plan_id
+  name: Gets a shipment plan details
+  description: Gets details of a shipment plan identified by the `shipmentPlanId`.
+  params:
+  - name: shipment_plan_id
+    type: text
+    description: Shipment plan ID
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/plans/{{shipment_plan_id}}
+- key: patch_shipments_v4_plans_shipment_plan_id
+  name: Updates a shipment plan details
+  description: >-
+    Updates details of a shipment plan identified by the `shipmentPlanId`. This is
+    a partial update, meaning that only the provided fields will be updated. If
+    `ruleIds` field is specified, it will replace the existing rules currently associated
+    with the shipment plan.
+  params:
+  - name: shipment_plan_id
+    type: text
+    description: Shipment plan ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoStart, description, name, ruleIds, subShipment."
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /shipments/v4/plans/{{shipment_plan_id}}
+    body: "{{body}}"
+- key: delete_shipments_v4_plans_shipment_plan_id
+  name: Deletes a shipment plan
+  description: Deletes a shipment plan identified by the `shipmentPlanId`.
+  params:
+  - name: shipment_plan_id
+    type: text
+    description: Shipment plan ID
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shipments/v4/plans/{{shipment_plan_id}}
+- key: get_shipments_v4_plans_shipment_plan_id_segment_plan_id
+  name: Gets a segment plan details
+  description: Gets details of a segment plan identified by the `segmentPlanId`.
+  params:
+  - name: shipment_plan_id
+    type: text
+    description: Shipment plan ID
+  - name: segment_plan_id
+    type: text
+    description: Segment plan ID
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/plans/{{shipment_plan_id}}/{{segment_plan_id}}
+- key: patch_shipments_v4_plans_shipment_plan_id_segment_plan_id
+  name: Updates a segment plan details
+  description: Updates details of a segment plan identified by the `segmentPlanId`.
+  params:
+  - name: shipment_plan_id
+    type: text
+    description: Shipment plan ID
+  - name: segment_plan_id
+    type: text
+    description: Segment plan ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, durationS, name, trackingId, transportMode."
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /shipments/v4/plans/{{shipment_plan_id}}/{{segment_plan_id}}
+    body: "{{body}}"
+- key: get_shipments_v4_version
+  name: Gets service version (get_shipments_v4_version)
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/version
+- key: get_shipments_v4_shipment_id
+  name: Gets a shipment details
+  description: Gets details of a specific shipment identified by the `shipmentId`.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/{{shipment_id}}
+- key: patch_shipments_v4_shipment_id
+  name: Updates a shipment details
+  description: >-
+    Updates details of a shipment identified by the `shipmentId`. This is a partial
+    update, meaning that only the provided fields will be updated, except when
+    updating segments, the whole segments will be replaced fully.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoStart, description, name, providedEta, providedEtd, ruleIds, segments, status, subShipment."
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /shipments/v4/{{shipment_id}}
+    body: "{{body}}"
+- key: delete_shipments_v4_shipment_id
+  name: Deletes a shipment
+  description: >-
+    Deletes a shipment identified by the `shipmentId`. All the data related to the
+    shipment (such as events, associations) will be removed.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shipments/v4/{{shipment_id}}
+- key: get_shipments_v4_shipment_id_segment_id
+  name: Gets a segment details
+  description: Gets details of a segment identified by the `segmentId`.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: segment_id
+    type: text
+    description: Segment ID
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/{{shipment_id}}/{{segment_id}}
+- key: patch_shipments_v4_shipment_id_segment_id
+  name: Updates a segment details
+  description: Updates details of a segment identified by the `segmentId`.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: segment_id
+    type: text
+    description: Segment ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name, providedEta, providedEtd, status, trackingId, transportMode."
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /shipments/v4/{{shipment_id}}/{{segment_id}}
+    body: "{{body}}"
+- key: get_shipments_v4_tracking_id_segments
+  name: Gets segments assigned to a device
+  description: >-
+    Gets all segments that are assigned to the device with `trackingId` or
+    `shipmentId`.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: status
+    type: choice
+    values:
+    - pending
+    - ongoing
+    - completed
+    - cancelled
+    optional: true
+    description: Filter the results by segment status
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HERE Tracking/Shipments
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /shipments/v4/{{tracking_id}}/segments
+    query:
+      status: "{{status}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: get_traces_v2_health
+  name: Gets service health (get_traces_v2_health)
+  folder: HERE Tracking/Traces
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /traces/v2/health
+- key: get_traces_v2_version
+  name: Gets service version (get_traces_v2_version)
+  folder: HERE Tracking/Traces
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /traces/v2/version
+- key: get_traces_v2_tracking_id
+  name: Gets traces within a specified time range
+  description: >-
+    Gets all traces of the device `trackingId` that were recorded within the
+    specified time range. The range is defined with `before` and `after` parameters. The
+    returned traces are sorted in descending order based on their timestamps.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`. Alternatively, a valid `shipmentId`…
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: before
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 1 to the current time.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: outliers
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag specifying if only outliers (`true`) or only nonoutliers (`false`) are to
+      be returned. If the parameter is not present both nonoutlier and outlier traces
+      are returned.
+  - name: mode
+    type: choice
+    values:
+    - unknown
+    - normal
+    - flight
+    - transport
+    - sleep
+    optional: true
+    description: Tracker mode.
+  - name: smooth
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag telling if smoothed traces (true) or non-smoothed (false) traces should
+      get returned. By default the traces are not smoothed.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of records per page.
+  folder: HERE Tracking/Traces
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /traces/v2/{{tracking_id}}
+    query:
+      after: "{{after}}"
+      appId: "{{app_id}}"
+      before: "{{before}}"
+      count: "{{count}}"
+      mode: "{{mode}}"
+      outliers: "{{outliers}}"
+      pageToken: "{{page_token}}"
+      smooth: "{{smooth}}"
+  records: /data
+- key: delete_traces_v2_tracking_id
+  name: Deletes all the device traces and events
+  description: Deletes all the device `trackingId` traces.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  folder: HERE Tracking/Traces
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /traces/v2/{{tracking_id}}
+    query:
+      appId: "{{app_id}}"
+- key: get_transitions_v2_devices_tracking_id
+  name: Gets transitions for a device
+  description: >-
+    Gets all transitions that were recorded within a specific time range. Define
+    the range with `before` and `after` parameters. The returned transitions are listed
+    in descending order based on their timestamps.
+  params:
+  - name: tracking_id
+    type: text
+    description: >-
+      This is a unique ID associated with the device data in HERE Tracking. For
+      physical devices the `trackingId` gets assigned to a device when the device is claimed
+      by a user, and for virtual devices it is an external device ID along with the
+      device project `appId`.
+  - name: app_id
+    type: text
+    optional: true
+    description: >-
+      Application identifier. Used together with an external ID to identify a virtual
+      device.
+  - name: before
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 1 to the current time.
+  - name: after
+    type: number
+    optional: true
+    description: >-
+      Milliseconds elapsed since 1 January 1970 00:00:00 UTC. The accepted range is
+      from 0 to the current time.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Transitions
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /transitions/v2/devices/{{tracking_id}}
+    query:
+      after: "{{after}}"
+      appId: "{{app_id}}"
+      before: "{{before}}"
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+  records: /data
+- key: get_transitions_v2_health
+  name: Gets service health (get_transitions_v2_health)
+  folder: HERE Tracking/Transitions
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /transitions/v2/health
+- key: get_transitions_v2_version
+  name: Gets service version (get_transitions_v2_version)
+  folder: HERE Tracking/Transitions
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /transitions/v2/version
+- key: get_users_v2_devices
+  name: Gets all devices claimed by a project
+  description: Gets all devices claimed by a project.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Project ID. Any HERE Tracking user must be a member of a Tracking project. The
+      project ID can be implicitly resolved if the user calling the API is a member of
+      a single project. If the user is a member of multiple projects, the `projectId`
+      query parameter needs to be specified explicitly.
+  - name: page_token
+    type: text
+    optional: true
+    description: A token from the previously returned response to retrieve the specified page.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: HERE Tracking/Users
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /users/v2/devices
+    query:
+      count: "{{count}}"
+      pageToken: "{{page_token}}"
+      projectId: "{{project_id}}"
+  records: /data
+- key: get_users_v2_health
+  name: Gets service health (get_users_v2_health)
+  folder: HERE Tracking/Users
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /users/v2/health
+- key: post_users_v2_login
+  name: Gets a user access token
+  description: >-
+    Authenticates a user with an email and a password and gets a user access token
+    upon the successful authentication. The user email must be registered with a
+    valid [HERE Account](https://account.here.com). Optionally user can provide requested
+    realm ID.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, password. Optional: realm."
+  folder: HERE Tracking/Users
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/v2/login
+    body: "{{body}}"
+- key: post_users_v2_refresh
+  name: Gets a renewed user access token
+  description: >-
+    Gets a new valid user access token for a given previous access token and a
+    refresh token.
+  params:
+  - name: access_token
+    type: text
+    description: The access token obtained in a previous login
+  - name: refresh_token
+    type: text
+    description: The refresh token obtained in a previous login
+  folder: HERE Tracking/Users
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/v2/refresh
+    body:
+      accessToken: "{{access_token}}"
+      refreshToken: "{{refresh_token}}"
+- key: post_users_v2_token_exchange
+  name: Gets a project-scoped user access token
+  description: >-
+    Takes user access token, requested scope and returns project-scoped user access
+    token.
+  params:
+  - name: access_token
+    type: text
+    description: HERE Account user access token, obtained from login endpoint.
+  - name: scope
+    type: text
+    description: >-
+      Requested scope of the access token. Must be an HRN identifying a project that
+      the identified user has access to.
+  folder: HERE Tracking/Users
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/v2/tokenExchange
+    body:
+      accessToken: "{{access_token}}"
+      scope: "{{scope}}"
+- key: get_users_v2_version
+  name: Gets service version (get_users_v2_version)
+  folder: HERE Tracking/Users
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /users/v2/version
+- key: post_v2
+  name: Ingests data and receives a shadow
+  description: >-
+    Devices can use this end point to ingest data into HERE Tracking, in the same
+    way as via the `/v3` endpoint.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: async
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, ingests the device data and responds immediately with an
+      empty response body.
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/
+    query:
+      async: "{{async}}"
+    body: "{{body}}"
+- key: get_v2_health
+  name: Gets service health (get_v2_health)
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /v2/health
+- key: get_v2_timestamp
+  name: Gets the current timestamp
+  description: >-
+    Returns the current server time in seconds since the UNIX epoch. The server
+    time is used to check the validity of the OAuth 1.0 header of a device data
+    ingestion request. Devices must synchronise with the server time to avoid a clock skew.
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /v2/timestamp
+- key: post_v2_token
+  name: Requests a token for a registered device
+  description: Authenticates a device to HERE Tracking and requests a device access token.
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/token
+- key: get_v2_version
+  name: Gets service version (get_v2_version)
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /v2/version
+- key: post_v3
+  name: Ingests data for a device and receives a shadow
+  description: Devices can use this end point to ingest data into HERE Tracking.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: appId, id."
+  - name: async
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, ingests the device data and responds immediately with an
+      empty response body.
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/
+    query:
+      async: "{{async}}"
+    body: "{{body}}"
+- key: post_v3_batch
+  name: Ingests data for multiple devices
+  description: >-
+    Device owner use this endpoint to ingest data to HERE Tracking on behalf of
+    multiple devices.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: appId."
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/batch
+    body: "{{body}}"
+- key: get_v3_health
+  name: Gets service health (get_v3_health)
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /v3/health
+- key: get_v3_version
+  name: Gets service version (get_v3_version)
+  folder: HERE Tracking/Ingestion
+  connector: here_com_tracking
+  kind: http
+  request:
+    method: get
+    path: /v3/version

@@ -1,0 +1,51 @@
+key: azure_com_resourcegraph
+name: azure.com:resourcegraph
+version: "0.1.0"
+connectors:
+- name: azure_com_resourcegraph
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: API version.
+  folder: Azure Resource Graph/Operations
+  connector: azure_com_resourcegraph
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ResourceGraph/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resources
+  name: Resources
+  description: >-
+    Queries the resources managed by Azure Resource Manager for all subscriptions
+    specified in the request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: query, subscriptions. Optional: facets, options."
+  - name: api_version
+    type: text
+    description: API version.
+  folder: Azure Resource Graph/Resources
+  connector: azure_com_resourcegraph
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.ResourceGraph/resources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

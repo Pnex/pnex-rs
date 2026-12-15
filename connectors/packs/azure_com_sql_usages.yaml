@@ -1,0 +1,51 @@
+key: azure_com_sql_usages
+name: azure.com:sql-usages
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_usages
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: usages_list_by_instance_pool
+  name: Usages_ListByInstancePool
+  description: Gets all instance pool usage metrics
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: instance_pool_name
+    type: text
+    description: The name of the instance pool to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: expand_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional request parameter to include managed instance usages within the
+      instance pool.
+  folder: SqlManagementClient/Usages
+  connector: azure_com_sql_usages
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/instancePools/{{instance_pool_name}}/usages
+    query:
+      api-version: "{{api_version}}"
+      expandChildren: "{{expand_children}}"
+  records: /value

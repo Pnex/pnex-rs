@@ -1,0 +1,108 @@
+key: nytimes_com_semantic_api
+name: nytimes.com:semantic_api
+version: "0.1.0"
+connectors:
+- name: nytimes_com_semantic_api
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/semantic/v2/concept
+    auth: none
+queries:
+- key: get_name_concept_type_specific_concept_json
+  name: get_name_concept_type_specific_concept_json
+  params:
+  - name: concept_type
+    type: choice
+    values:
+    - nytd_geo
+    - nytd_per
+    - nytd_org
+    - nytd_des
+    description: >-
+      The type of the concept, used for Constructing a Semantic API Request by
+      Concept Type and Specific Concept Name. The parameter is defined as a name-value pair,
+      as in "concept_type=[nytd_geo|nytd_per|nytd_org|nytd_des]".
+  - name: specific_concept
+    type: text
+    description: >-
+      The name of the concept, used for Constructing a Semantic API Request by
+      Concept Type and Specific Concept Name. The parameter is defined in the URI path, as
+      the element immediately preceding ".json" like with "Baseball.json".
+  - name: query
+    type: text
+    description: >-
+      Precedes the search term string. Used in a Search Query. Except for
+      &lt;specific_concept_name&gt;, Search Query will take the required parameters listed above
+      (&lt;concept_type&gt;, &lt;concept_uri&gt;, &lt;article_uri&gt;) as an
+      optional_parameter in addition to the query=&lt;query_term&gt;.
+  - name: fields
+    type: choice
+    values:
+    - all
+    - pages
+    - ticker_symbol
+    - links
+    - taxonomy
+    - combinations
+    - geocodes
+    - article_list
+    - scope_notes
+    - search_api_query
+    optional: true
+    description: "\"all\" or comma-separated list of specific optional fields: pages, ticker_symbol, links, taxonomy, combinations, geocodes, article_list, scope_notes, search_api_query"
+  folder: Semantic API
+  connector: nytimes_com_semantic_api
+  kind: http
+  request:
+    method: get
+    path: /name/{{concept_type}}/{{specific_concept}}.json
+    query:
+      fields: "{{fields}}"
+      query: "{{query}}"
+  records: /results
+- key: get_search_json
+  name: get_search_json
+  params:
+  - name: query
+    type: text
+    description: >-
+      Precedes the search term string. Used in a Search Query. Except for
+      &lt;specific_concept_name&gt;, Search Query will take the required parameters listed above
+      (&lt;concept_type&gt;, &lt;concept_uri&gt;, &lt;article_uri&gt;) as an
+      optional_parameter in addition to the query=&lt;query_term&gt;.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Integer value for the index count from the first concept to the last concept,
+      sorted alphabetically. Used in a Search Query. A Search Query will return up to 10
+      concepts in its results.
+  - name: fields
+    type: choice
+    values:
+    - all
+    - pages
+    - ticker_symbol
+    - links
+    - taxonomy
+    - combinations
+    - geocodes
+    - article_list
+    - scope_notes
+    - search_api_query
+    optional: true
+    description: "\"all\" or comma-separated list of specific optional fields: pages, ticker_symbol, links, taxonomy, combinations, geocodes, article_list, scope_notes, search_api_query"
+  folder: Semantic API
+  connector: nytimes_com_semantic_api
+  kind: http
+  request:
+    method: get
+    path: /search.json
+    query:
+      fields: "{{fields}}"
+      offset: "{{offset}}"
+      query: "{{query}}"
+  records: /results

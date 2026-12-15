@@ -1,0 +1,759 @@
+key: azure_com_migrate
+name: azure.com:migrate
+version: "0.1.0"
+connectors:
+- name: azure_com_migrate
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Get list of operations supported in the API.
+  description: Get a list of REST API supported by Microsoft.Migrate provider.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Migrate/operations
+  records: /value
+- key: assessment_options_get
+  name: Get the assessment options.
+  description: Get the available options for the properties of an assessment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: location_name
+    type: text
+    description: Azure region in which the project is created.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Migrate/locations/{{location_name}}/assessmentOptions
+    query:
+      api-version: "{{api_version}}"
+- key: location_check_name_availability
+  name: Location_CheckNameAvailability
+  description: Checks whether the project name is available in the specified region.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: location_name
+    type: text
+    description: The desired region for the name check.
+  - name: name
+    type: text
+    description: The name to check for availability
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Migrate/projects
+    description: The resource type. Must be set to Microsoft.Migrate/projects
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Migrate/locations/{{location_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: projects_list_by_subscription
+  name: Get all projects.
+  description: Get all the projects in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Migrate/projects
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assessments_list_by_project
+  name: Get all assessments created in the project.
+  description: Get all assessments created in the project.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/assessments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: groups_list_by_project
+  name: Get all groups
+  description: >-
+    Get all groups created in the project. Returns a json array of objects of type
+    'group' as specified in the Models section.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: groups_get
+  name: Get a specific group.
+  description: >-
+    Get information related to a specific group in the project. Returns a json
+    object of type 'group' as specified in the models section.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: groups_create
+  name: >-
+    Create a new group with specified settings. If group with the name provided
+    already exists, then the existing group is updated.
+  description: >-
+    Create a new group by sending a json object of type 'group' as given in Models
+    section as part of the Request Body. The group name in a project is unique.
+    Labels can be applied on a group as part of creation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: properties. Optional: eTag, id, name, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: groups_delete
+  name: Delete the group
+  description: >-
+    Delete the group from the project. The machines remain in the project. Deleting
+    a non-existent group results in a no-operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_list_by_group
+  name: Get all assessments created for the specified group.
+  description: Get all assessments created for the specified group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assessments_get
+  name: Get an assessment.
+  description: >-
+    Get an existing assessment with the specified name. Returns a json object of
+    type 'assessment' as specified in Models section.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: assessment_name
+    type: text
+    description: Unique name of an assessment within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments/{{assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_create
+  name: Create or Update assessment.
+  description: >-
+    Create a new assessment with the given name and the specified settings. Since
+    name of an assessment in a project is a unique identifier, if an assessment with
+    the name provided already exists, then the existing assessment is updated.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: assessment_name
+    type: text
+    description: Unique name of an assessment within a project.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: properties. Optional: eTag, id, name, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments/{{assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assessments_delete
+  name: Deletes an assessment from the project.
+  description: >-
+    Delete an assessment from the project. The machines remain in the assessment.
+    Deleting a non-existent assessment results in a no-operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: assessment_name
+    type: text
+    description: Unique name of an assessment within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments/{{assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessed_machines_list_by_assessment
+  name: Get assessed machines for assessment.
+  description: >-
+    Get list of machines that assessed as part of the specified assessment. Returns
+    a json array of objects of type 'assessedMachine' as specified in the Models
+    section.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: assessment_name
+    type: text
+    description: Unique name of an assessment within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments/{{assessment_name}}/assessedMachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assessed_machines_get
+  name: Get an assessed machine.
+  description: >-
+    Get an assessed machine with its size & cost estimate that was evaluated in the
+    specified assessment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: assessment_name
+    type: text
+    description: Unique name of an assessment within a project.
+  - name: assessed_machine_name
+    type: text
+    description: Unique name of an assessed machine evaluated as part of an assessment.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments/{{assessment_name}}/assessedMachines/{{assessed_machine_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_get_report_download_url
+  name: Get download URL for the assessment report.
+  description: Get the URL for downloading the assessment in a report format.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: group_name
+    type: text
+    description: Unique name of a group within a project.
+  - name: assessment_name
+    type: text
+    description: Unique name of an assessment within a project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/groups/{{group_name}}/assessments/{{assessment_name}}/downloadUrl
+    query:
+      api-version: "{{api_version}}"
+- key: machines_list_by_project
+  name: Get all machines in the project
+  description: >-
+    Get data of all the machines available in the project. Returns a json array of
+    objects of type 'machine' defined in Models section.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/machines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: machines_get
+  name: Get a specific machine.
+  description: >-
+    Get the machine with the specified name. Returns a json object of type
+    'machine' defined in Models section.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: machine_name
+    type: text
+    description: Unique name of a machine in private datacenter.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/machines/{{machine_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: projects_list_by_resource_group
+  name: Get all projects. (projects_list_by_resource_group)
+  description: Get all the projects in the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: projects_get
+  name: Get the specified project.
+  description: Get the project with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: projects_create
+  name: Create or update project.
+  description: Create a project with specified name. If a project already exists, update it.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: projects_update
+  name: Update project.
+  description: >-
+    Update a project with specified name. Supports partial updates, for example
+    only tags can be provided.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: projects_delete
+  name: Delete the project
+  description: Delete the project. Deleting non-existent project is a no-operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: projects_get_keys
+  name: Get shared keys for the project.
+  description: Gets the Log Analytics Workspace ID and Primary Key for the specified project.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription Id in which project was created.
+  - name: resource_group_name
+    type: text
+    description: Name of the Azure Resource Group that project is part of.
+  - name: project_name
+    type: text
+    description: Name of the Azure Migrate project.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-02-02"
+    description: Standard request header. Used by service to identify API version used by client.
+  folder: Azure Migrate
+  connector: azure_com_migrate
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Migrate/projects/{{project_name}}/keys
+    query:
+      api-version: "{{api_version}}"

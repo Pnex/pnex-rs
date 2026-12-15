@@ -1,0 +1,147 @@
+key: parliament_uk_treaties
+name: parliament.uk:treaties
+version: "0.1.0"
+connectors:
+- name: parliament_uk_treaties
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_business_item_by_id
+  name: Returns business item by ID.
+  params:
+  - name: id
+    type: text
+    description: Business item with the ID specified
+  folder: Treaties API/BusinessItem
+  connector: parliament_uk_treaties
+  kind: http
+  request:
+    method: get
+    path: /api/BusinessItem/{{id}}
+- key: get_organisations
+  name: Returns all government organisations.
+  folder: Treaties API/GovernmentOrganisation
+  connector: parliament_uk_treaties
+  kind: http
+  request:
+    method: get
+    path: /api/GovernmentOrganisation
+  records: /items
+- key: get_series_memberships
+  name: Returns all series memberships.
+  folder: Treaties API/SeriesMembership
+  connector: parliament_uk_treaties
+  kind: http
+  request:
+    method: get
+    path: /api/SeriesMembership
+  records: /items
+- key: get_treaties
+  name: Returns a list of treaties.
+  params:
+  - name: search_text
+    type: text
+    optional: true
+    description: Treaties which contains the search text specified
+  - name: government_organisation_id
+    type: integer
+    optional: true
+    description: Treaties with the government organisation id specified
+  - name: series
+    type: choice
+    values:
+    - CountrySeriesMembership
+    - EuropeanUnionSeriesMembership
+    - MiscellaneousSeriesMembership
+    optional: true
+    description: Treaties with the series membership type specified
+  - name: parliamentary_process
+    type: choice
+    values:
+    - NotConcluded
+    - Concluded
+    optional: true
+    description: Treaties where the parliamentary process is concluded or notconcluded
+  - name: debate_scheduled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Treaties which contain a scheduled debate
+  - name: motion_to_not_ratify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Treaties which contain a motion to not ratify
+  - name: recommended_not_ratify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Treaties which are recommended to not ratify
+  - name: house
+    type: choice
+    values:
+    - Commons
+    - Lords
+    optional: true
+    description: Treaties which are laid in the specified house
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20
+  folder: Treaties API/Treaty
+  connector: parliament_uk_treaties
+  kind: http
+  request:
+    method: get
+    path: /api/Treaty
+    query:
+      DebateScheduled: "{{debate_scheduled}}"
+      GovernmentOrganisationId: "{{government_organisation_id}}"
+      House: "{{house}}"
+      MotionToNotRatify: "{{motion_to_not_ratify}}"
+      ParliamentaryProcess: "{{parliamentary_process}}"
+      RecommendedNotRatify: "{{recommended_not_ratify}}"
+      SearchText: "{{search_text}}"
+      Series: "{{series}}"
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_treaty_by_id
+  name: Returns a treaty by ID.
+  params:
+  - name: id
+    type: text
+    description: Treaty with ID specified
+  folder: Treaties API/Treaty
+  connector: parliament_uk_treaties
+  kind: http
+  request:
+    method: get
+    path: /api/Treaty/{{id}}
+- key: get_business_items_by_treaty_id
+  name: Returns business items belonging to the treaty with ID.
+  params:
+  - name: id
+    type: text
+    description: Business items belonging to treaty with the ID specified
+  folder: Treaties API/Treaty
+  connector: parliament_uk_treaties
+  kind: http
+  request:
+    method: get
+    path: /api/Treaty/{{id}}/BusinessItems
+  records: /items

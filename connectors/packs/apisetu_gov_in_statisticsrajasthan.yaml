@@ -1,0 +1,62 @@
+key: apisetu_gov_in_statisticsrajasthan
+name: apisetu.gov.in:statisticsrajasthan
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_statisticsrajasthan
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /statisticsrajasthan/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: btcer
+  name: Birth Certificate
+  description: API to verify Birth Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Economics and Statistics Cum Chief Registrar…/APIs
+  connector: apisetu_gov_in_statisticsrajasthan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /btcer/certificate
+    body: "{{body}}"
+- key: dtcer
+  name: Death Certificate
+  description: API to verify Death Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Economics and Statistics Cum Chief Registrar…/APIs
+  connector: apisetu_gov_in_statisticsrajasthan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dtcer/certificate
+    body: "{{body}}"
+- key: rmcer
+  name: Marriage Certificate
+  description: API to verify Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Economics and Statistics Cum Chief Registrar…/APIs
+  connector: apisetu_gov_in_statisticsrajasthan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmcer/certificate
+    body: "{{body}}"

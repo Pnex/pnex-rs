@@ -1,0 +1,440 @@
+key: azure_com_search
+name: azure.com:search
+version: "0.1.0"
+connectors:
+- name: azure_com_search
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available REST API operations of the Microsoft.Search provider.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Operations
+  connector: azure_com_search
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Search/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_check_name_availability
+  name: Services_CheckNameAvailability
+  description: >-
+    Checks whether or not the given Search service name is available for use.
+    Search service names must be globally unique since they are part of the service URI
+    (https://<name>.search.windows.net).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: name
+    type: text
+    description: >-
+      The Search service name to validate. Search service names must only contain
+      lowercase letters, digits or dashes, cannot use dash as the first two or last one
+      characters, cannot contain consecutive dashes, and must be between 2 and 60
+      characters in length.
+  - name: type
+    type: choice
+    values:
+    - searchServices
+    description: >-
+      The type of the resource whose name is to be validated. This value must always
+      be 'searchServices'.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Search/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: services_list_by_subscription
+  name: Services_ListBySubscription
+  description: Gets a list of all Search services in the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Search/searchServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_by_resource_group
+  name: Services_ListByResourceGroup
+  description: Gets a list of all Search services in the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_get
+  name: Services_Get
+  description: Gets the Search service with the given name in the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_create_or_update
+  name: Services_CreateOrUpdate
+  description: >-
+    Creates or updates a Search service in the given resource group. If the Search
+    service already exists, all properties will be updated with the given values.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service to create or update. Search service names
+      must only contain lowercase letters, digits or dashes, cannot use dash as the
+      first two or last one characters, cannot contain consecutive dashes, and must be
+      between 2 and 60 characters in length. Search service names m…
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_update
+  name: Services_Update
+  description: Updates an existing Search service in the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: The name of the Azure Search service to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: Services_Delete
+  description: >-
+    Deletes a Search service in the given resource group, along with its associated
+    resources.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/Services
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: query_keys_create
+  name: QueryKeys_Create
+  description: >-
+    Generates a new query key for the specified Search service. You can create up
+    to 50 query keys per service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: name
+    type: text
+    description: The name of the new query API key.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/QueryKeys
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}/createQueryKey/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: query_keys_delete
+  name: QueryKeys_Delete
+  description: >-
+    Deletes the specified query key. Unlike admin keys, query keys are not
+    regenerated. The process for regenerating a query key is to delete and then recreate it.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: key
+    type: text
+    description: The query key to be deleted. Query keys are identified by value, not by name.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/QueryKeys
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}/deleteQueryKey/{{key}}
+    query:
+      api-version: "{{api_version}}"
+- key: admin_keys_get
+  name: AdminKeys_Get
+  description: >-
+    Gets the primary and secondary admin API keys for the specified Azure Search
+    service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/AdminKeys
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}/listAdminKeys
+    query:
+      api-version: "{{api_version}}"
+- key: query_keys_list_by_search_service
+  name: QueryKeys_ListBySearchService
+  description: Returns the list of query API keys for the given Azure Search service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/QueryKeys
+  connector: azure_com_search
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}/listQueryKeys
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: admin_keys_regenerate
+  name: AdminKeys_Regenerate
+  description: >-
+    Regenerates either the primary or secondary admin API key. You can only
+    regenerate one key at a time.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The unique identifier for a Microsoft Azure subscription. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the current subscription. You can obtain
+      this value from the Azure Resource Manager API or the portal.
+  - name: search_service_name
+    type: text
+    description: >-
+      The name of the Azure Search service associated with the specified resource
+      group.
+  - name: key_kind
+    type: choice
+    values:
+    - primary
+    - secondary
+    description: >-
+      Specifies which key to regenerate. Valid values include 'primary' and
+      'secondary'.
+  - name: api_version
+    type: text
+    description: The API version to use for each request. The current version is 2015-08-19.
+  folder: SearchManagementClient/AdminKeys
+  connector: azure_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Search/searchServices/{{search_service_name}}/regenerateAdminKey/{{key_kind}}
+    query:
+      api-version: "{{api_version}}"

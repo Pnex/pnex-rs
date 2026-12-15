@@ -1,0 +1,1164 @@
+key: letmc_com_basic_tier
+name: letmc.com:basic-tier
+version: "0.1.0"
+connectors:
+- name: letmc_com_basic_tier
+  kind: rest
+  host: live-api.letmc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: ApiKey
+queries:
+- key: get_v2_tier2_short_name_area_areas
+  name: A collection of all the areas for a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/AreaController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/area/areas
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_area_areas_area_id
+  name: Get a specific area given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: area_id
+    type: text
+    description: The unique ID of the Area
+  folder: LetMC Api V2, Basic (Tier 2)/AreaController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/area/areas/{{area_id}}
+- key: get_v2_tier2_short_name_branch_branches
+  name: All branches defined for a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/BranchController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/branch/branches
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_branch_branches_branch_id
+  name: Get a specific branch given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  folder: LetMC Api V2, Basic (Tier 2)/BranchController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/branch/branches/{{branch_id}}
+- key: company_controller_get_company
+  name: Information about a specific company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  folder: LetMC Api V2, Basic (Tier 2)/CompanyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/company
+- key: get_v2_tier2_short_name_county_counties
+  name: A collection of all counties available for a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/CountyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/county/counties
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_county_counties_county_id
+  name: Get a specific county given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: county_id
+    type: text
+    description: The unique ID of the County
+  folder: LetMC Api V2, Basic (Tier 2)/CountyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/county/counties/{{county_id}}
+- key: county_controller_get_counties_branches
+  name: A collection of branches that manage a specific county
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: county_id
+    type: text
+    description: The unique ID of the County
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/CountyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/county/counties/{{county_id}}/branches
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_diary_allocations
+  name: A collection of all diary allocations
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/DiaryController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/diary/allocations
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_diary_allocations_diary_allocation_id
+  name: Get a specific diary allocation given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: diary_allocation_id
+    type: text
+    description: The unique ID of the DiaryAllocation
+  folder: LetMC Api V2, Basic (Tier 2)/DiaryController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/diary/allocations/{{diary_allocation_id}}
+- key: get_v2_tier2_short_name_diary_appointments
+  name: A collection of all diary appointments
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/DiaryController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/diary/appointments
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_diary_appointments_diary_appointment_id
+  name: Get a specific diary appointment given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: diary_appointment_id
+    type: text
+    description: The unique ID of the DiaryAppointment
+  folder: LetMC Api V2, Basic (Tier 2)/DiaryController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/diary/appointments/{{diary_appointment_id}}
+- key: get_v2_tier2_short_name_diary_appointmenttypes
+  name: A collection of all diary appointment types
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/DiaryController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/diary/appointmenttypes
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_diary_appointmenttypes_diary_appointment
+  name: Get a specific diary appointment type given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: diary_appointment_type_id
+    type: text
+    description: The unique ID of the DiaryAppointmentType
+  folder: LetMC Api V2, Basic (Tier 2)/DiaryController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/diary/appointmenttypes/{{diary_appointment_type_id}}
+- key: lettings_controller_get_advertised
+  name: Search all properties available for rent given a range of search criteria.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: area_id
+    type: text
+    optional: true
+    description: The unique ID of the Area
+  - name: rent_minimum
+    type: number
+    optional: true
+    description: The minimum advertised rent to search for
+  - name: rent_maximum
+    type: number
+    optional: true
+    description: The maximum advertised rent to search for
+  - name: maximum_tenants
+    type: integer
+    optional: true
+    description: The maximum number of tenants a property can accommodate
+  - name: want_shared_properties
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Search for shared properties?
+  - name: want_student_properties
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Search for student properties?
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/LettingsController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/lettings/advertised
+    query:
+      areaID: "{{area_id}}"
+      branchID: "{{branch_id}}"
+      maximumTenants: "{{maximum_tenants}}"
+      rentMaximum: "{{rent_maximum}}"
+      rentMinimum: "{{rent_minimum}}"
+      wantSharedProperties: "{{want_shared_properties}}"
+      wantStudentProperties: "{{want_student_properties}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: lettings_controller_get_advertised_between_dates
+  name: >-
+    Search all properties available for rent given a range of search criteria and
+    dates.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: range_start_date
+    type: timestamp
+    description: The date to search from
+  - name: range_end_date
+    type: timestamp
+    description: The date to search to
+  - name: area_id
+    type: text
+    optional: true
+    description: The unique ID of the Area
+  - name: rent_minimum
+    type: number
+    optional: true
+    description: The minimum advertised rent to search for
+  - name: rent_maximum
+    type: number
+    optional: true
+    description: The maximum advertised rent to search for
+  - name: maximum_tenants
+    type: integer
+    optional: true
+    description: The maximum number of tenants a property can accommodate
+  - name: want_shared_properties
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Search for shared properties?
+  - name: want_student_properties
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Search for student properties?
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/LettingsController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/lettings/advertisedbetweendates
+    query:
+      areaID: "{{area_id}}"
+      branchID: "{{branch_id}}"
+      maximumTenants: "{{maximum_tenants}}"
+      rangeEndDate: "{{range_end_date}}"
+      rangeStartDate: "{{range_start_date}}"
+      rentMaximum: "{{rent_maximum}}"
+      rentMinimum: "{{rent_minimum}}"
+      wantSharedProperties: "{{want_shared_properties}}"
+      wantStudentProperties: "{{want_student_properties}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_lettings_tenancies
+  name: A collection of all the company's tenancies
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/LettingsController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/lettings/tenancies
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_lettings_tenancies_tenancy_id
+  name: Get a specific tenancy given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: tenancy_id
+    type: text
+    description: The unique ID of the Tenancy
+  folder: LetMC Api V2, Basic (Tier 2)/LettingsController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/lettings/tenancies/{{tenancy_id}}
+- key: lettings_controller_get_tenancy_brochure
+  name: Downloads the brochure relating to the latest advertised rental of a property
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: tenancy_id
+    type: text
+    description: The unique ID of the tenancy
+  folder: LetMC Api V2, Basic (Tier 2)/LettingsController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/lettings/tenancies/{{tenancy_id}}/brochure
+- key: get_v2_tier2_short_name_photo_photos
+  name: A collection of all photos in the company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/PhotoController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/photo/photos
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_photo_photos_photo_id
+  name: Get a specific photo given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: photo_id
+    type: text
+    description: The unique ID of the Photo
+  folder: LetMC Api V2, Basic (Tier 2)/PhotoController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/photo/photos/{{photo_id}}
+- key: photo_controller_get_photo_download
+  name: Downloads the photo of a property given the property and photo ID.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: photo_id
+    type: text
+    description: The unique ID of the photo on the property
+  - name: width
+    type: integer
+    optional: true
+    description: An optional parameter specifying the image width
+  - name: height
+    type: integer
+    optional: true
+    description: An optional parameter specifying the image height
+  folder: LetMC Api V2, Basic (Tier 2)/PhotoController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/photos/photo/{{photo_id}}/download
+    query:
+      height: "{{height}}"
+      width: "{{width}}"
+- key: get_v2_tier2_short_name_property_properties
+  name: A collection of all properties within a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/property/properties
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_property_properties_property_id
+  name: Get a specific property given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_id
+    type: text
+    description: The unique ID of the Property
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/property/properties/{{property_id}}
+- key: property_controller_get_properties_facilities
+  name: A collection of facilities linked to a block, property or room
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_id
+    type: text
+    description: The unique ID of the Property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/property/properties/{{property_id}}/facilities
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: property_controller_get_properties_photos
+  name: A collection showing all the photos linked to a specific block, property or room
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_id
+    type: text
+    description: The unique ID of the Property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/property/properties/{{property_id}}/photos
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: property_controller_get_properties_rooms
+  name: A collection of the rooms that belong to this property or block
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_id
+    type: text
+    description: The unique ID of the Property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/property/properties/{{property_id}}/rooms
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: property_controller_get_properties_tenancies
+  name: A collection of all tenancies associated with this block, property or room
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_id
+    type: text
+    description: The unique ID of the Property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/property/properties/{{property_id}}/tenancies
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: property_controller_get_property_eerdownload
+  name: Downloads the energy efficiency report (EER) graph for a property
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_structure_id
+    type: text
+    description: The unique ID of the property structure
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/tier2/{{short_name}}/property/structures/{{property_structure_id}}/reports/eer
+- key: property_controller_get_property_eirdownload
+  name: Downloads the environmental impact report (EIR) graph for a property
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_structure_id
+    type: text
+    description: The unique ID of the property structure
+  folder: LetMC Api V2, Basic (Tier 2)/PropertyController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/tier2/{{short_name}}/property/structures/{{property_structure_id}}/reports/eir
+- key: sales_controller_get_advertised_sales
+  name: Search all sales properties available given a range of search criteria
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: only_developement
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Show only development properties?
+  - name: only_investements
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Show only investment properties?
+  - name: minimum_price
+    type: number
+    optional: true
+    description: The minimum price to search for
+  - name: maximum_price
+    type: number
+    optional: true
+    description: The maximum price to search for
+  - name: minimum_beds
+    type: integer
+    optional: true
+    description: The minimum beds to search for
+  - name: minimum_bathrooms
+    type: integer
+    optional: true
+    description: The minimum bathrooms to search for
+  - name: minimum_ensuites
+    type: integer
+    optional: true
+    description: The minimum ensuite bathrooms to search for
+  - name: minimum_toilets
+    type: integer
+    optional: true
+    description: The minimum toilets to search for
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/advertisedsales
+    query:
+      branchID: "{{branch_id}}"
+      maximumPrice: "{{maximum_price}}"
+      minimumBathrooms: "{{minimum_bathrooms}}"
+      minimumBeds: "{{minimum_beds}}"
+      minimumEnsuites: "{{minimum_ensuites}}"
+      minimumPrice: "{{minimum_price}}"
+      minimumToilets: "{{minimum_toilets}}"
+      onlyDevelopement: "{{only_developement}}"
+      onlyInvestements: "{{only_investements}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: sales_controller_get_eer
+  name: Downloads the energy efficiency report (EER) graph for a sales instruction
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/reports/eer/{{sales_instruction_id}}
+- key: sales_controller_get_eir
+  name: Downloads the energy efficiency report (EIR) graph for a sales instruction
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/reports/eir/{{sales_instruction_id}}
+- key: get_v2_tier2_short_name_sales_salesfeaturetypes
+  name: A collection of all sales feature types linked to a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/salesfeaturetypes
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_sales_salesfeaturetypes_sales_feature_ty
+  name: Get a specific sales feature type given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_feature_type_id
+    type: text
+    description: The unique ID of the SalesFeatureType
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/salesfeaturetypes/{{sales_feature_type_id}}
+- key: get_v2_tier2_short_name_sales_salesinstructions
+  name: A collection of all sales instructions linked to a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/salesinstructions
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_sales_salesinstructions_sales_instructio
+  name: Get a specific sales instruction given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/salesinstructions/{{sales_instruction_id}}
+- key: sales_controller_get_sales_instructions_features
+  name: A collection of all features linked to a sales instruction
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/tier2/{{short_name}}/sales/salesinstructions/{{sales_instruction_id}}/features
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: sales_controller_get_sales_instructions_floor_plans
+  name: A collection of floor plans linked to an instruction
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/tier2/{{short_name}}/sales/salesinstructions/{{sales_instruction_id}}/floorplans
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: sales_controller_get_sales_instructions_photos
+  name: A collection of photos linked to an instruction
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/salesinstructions/{{sales_instruction_id}}/photos
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: sales_controller_get_sales_instructions_rooms
+  name: A collection of rooms linked to an instruction
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: sales_instruction_id
+    type: text
+    description: The unique ID of the SalesInstruction
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/SalesController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/sales/salesinstructions/{{sales_instruction_id}}/rooms
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_staff_staff
+  name: A collection of all the staff members linked to a specific company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V2, Basic (Tier 2)/StaffController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/staff/staff
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tier2_short_name_staff_staff_application_staff_id
+  name: Get a specific application staff given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: application_staff_id
+    type: text
+    description: The unique ID of the ApplicationStaff
+  folder: LetMC Api V2, Basic (Tier 2)/StaffController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/staff/staff/{{application_staff_id}}
+- key: viewing_controller_get_bookings
+  name: Gets a list of available viewing slots for one or more properties
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: preferred_date
+    type: timestamp
+    description: The preferred date for a viewing
+  - name: property_ids_to_view
+    type: text
+    description: An array of unique IDs of properties to view
+  folder: LetMC Api V2, Basic (Tier 2)/ViewingController
+  connector: letmc_com_basic_tier
+  kind: http
+  request:
+    method: get
+    path: /v2/tier2/{{short_name}}/viewing/bookings
+    query:
+      preferredDate: "{{preferred_date}}"
+      propertyIDsToView: "{{property_ids_to_view}}"
+- key: viewing_controller_make_booking
+  name: Book an appointment for a viewing slot returned from the GET verb
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: end
+    type: timestamp
+    description: The end time of the booking
+  - name: staff_id
+    type: text
+    description: The unique ID of the staff member this booking is with
+  - name: staff_name
+    type: text
+    description: The name of the staff member this booking is with
+  - name: start
+    type: timestamp
+    description: The start time of the booking
+  - name: forename
+    type: text
+    description: The forename of the prospect
+  - name: surname
+    type: text
+    description: The surname of the prospect
+  - name: mobile_phone
+    type: text
+    description: The mobile phone number of the prospect
+  - name: email_address
+    type: text
+    description: The email address of the prospect
+  - name: property_ids_to_view
+    type: text
+    description: An array of unique IDs of properties to view
+  - name: want_room_in_shared_property
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the prospect wants a shared property
+  - name: alert_min_rent
+    type: number
+    optional: true
+    description: The minimum rent amount the prospect is looking for
+  folder: LetMC Api V2, Basic (Tier 2)/ViewingController
+  connector: letmc_com_basic_tier
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/tier2/{{short_name}}/viewing/bookings
+    query:
+      alertMinRent: "{{alert_min_rent}}"
+      emailAddress: "{{email_address}}"
+      forename: "{{forename}}"
+      mobilePhone: "{{mobile_phone}}"
+      propertyIDsToView: "{{property_ids_to_view}}"
+      surname: "{{surname}}"
+      wantRoomInSharedProperty: "{{want_room_in_shared_property}}"
+    body:
+      End: "{{end}}"
+      StaffID: "{{staff_id}}"
+      StaffName: "{{staff_name}}"
+      Start: "{{start}}"

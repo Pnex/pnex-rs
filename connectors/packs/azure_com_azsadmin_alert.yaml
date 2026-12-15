@@ -1,0 +1,141 @@
+key: azure_com_azsadmin_alert
+name: azure.com:azsadmin-Alert
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_alert
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: alerts_list
+  name: Alerts_List
+  description: Returns the list of all alerts in a given region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/Alerts
+  connector: azure_com_azsadmin_alert
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/alerts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alerts_get
+  name: Alerts_Get
+  description: Returns the requested an alert.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: alert_name
+    type: text
+    description: Name of the alert.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/Alerts
+  connector: azure_com_azsadmin_alert
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/alerts/{{alert_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_close
+  name: Alerts_Close
+  description: Closes the given alert.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: alert_name
+    type: text
+    description: Name of the alert.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  - name: user
+    type: text
+    description: The username used to perform the operation.
+  folder: InfrastructureInsightsManagementClient/Alerts
+  connector: azure_com_azsadmin_alert
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/alerts/{{alert_name}}
+    query:
+      api-version: "{{api_version}}"
+      user: "{{user}}"
+    body: "{{body}}"
+- key: alerts_repair
+  name: Alerts_Repair
+  description: Repairs an alert.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: alert_name
+    type: text
+    description: Name of the alert.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/Alerts
+  connector: azure_com_azsadmin_alert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/alerts/{{alert_name}}/repair
+    query:
+      api-version: "{{api_version}}"

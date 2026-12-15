@@ -1,0 +1,40 @@
+key: amazonaws_com_connect_contact_lens
+name: amazonaws.com:connect-contact-lens
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_connect_contact_lens
+  kind: rest
+  host: contact-lens.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_realtime_contact_analysis_segments
+  name: ListRealtimeContactAnalysisSegments
+  description: Provides a list of analysis segments for a real-time analysis session.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactId, InstanceId. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Contact Lens
+  connector: amazonaws_com_connect_contact_lens
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /realtime-contact-analysis/analysis-segments
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"

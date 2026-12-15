@@ -1,0 +1,4444 @@
+key: shutterstock
+name: Shutterstock
+version: "0.1.0"
+connectors:
+- name: shutterstock
+  kind: rest
+  host: api.shutterstock.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_custom_descriptors
+  name: List computer audio descriptors
+  description: >-
+    This endpoint lists the descriptors that you can use in the audio regions in an
+    audio render.
+  params:
+  - name: render_speed_over
+    type: number
+    optional: true
+    description: >-
+      Show descriptors with an average render speed that is greater than or equal to
+      the specified value
+  - name: band_id
+    type: text
+    optional: true
+    description: Show descriptors that contain the specified band (case-sentsitive)
+  - name: band_name
+    type: text
+    optional: true
+    description: Show descriptors with the specified band name (case-sensitive)
+  - name: id
+    type: text
+    optional: true
+    description: Show descriptors with the specified IDs (case-sensitive)
+  - name: instrument_name
+    type: text
+    optional: true
+    description: Show descriptors with the specified instrument name (case-sensitive)
+  - name: instrument_id
+    type: text
+    optional: true
+    description: Show descriptors with the specified instrument ID (case-sensitive)
+  - name: tempo
+    type: number
+    optional: true
+    description: >-
+      Show descriptors whose tempo range includes the specified tempo in beats per
+      minute
+  - name: tempo_to
+    type: number
+    optional: true
+    description: Show descriptors with a tempo that is less than or equal to the specified number
+  - name: tempo_from
+    type: number
+    optional: true
+    description: >-
+      Show descriptors that have a tempo range that includes the specified tempo in
+      beats per minute
+  - name: name
+    type: text
+    optional: true
+    description: Show descriptors with the specified name (case-sensitive)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/custom_music
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/ai/audio/descriptors
+    query:
+      band_id: "{{band_id}}"
+      band_name: "{{band_name}}"
+      id: "{{id}}"
+      instrument_id: "{{instrument_id}}"
+      instrument_name: "{{instrument_name}}"
+      name: "{{name}}"
+      render_speed_over: "{{render_speed_over}}"
+      tempo: "{{tempo}}"
+      tempo_from: "{{tempo_from}}"
+      tempo_to: "{{tempo_to}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_custom_instruments
+  name: List computer audio instruments
+  description: >-
+    This endpoint lists the instruments that you can include in computer audio. If
+    you specify more than one search parameter, the API uses an AND condition.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Show instruments with the specified ID
+  - name: name
+    type: text
+    optional: true
+    description: Show instruments with the specified name (case-sensitive)
+  - name: tag
+    type: text
+    optional: true
+    description: >-
+      Show instruments with the specified tag, such as Percussion or Strings
+      (case-sensitive)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/custom_music
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/ai/audio/instruments
+    query:
+      id: "{{id}}"
+      name: "{{name}}"
+      tag: "{{tag}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: fetch_renders
+  name: Get details about audio renders
+  description: >-
+    This endpoint shows the status of one or more audio renders, including download
+    links for completed audio.
+  params:
+  - name: id
+    type: text
+    description: One or more render IDs
+  folder: Shutterstock API Explorer/custom_music
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/ai/audio/renders
+    query:
+      id: "{{id}}"
+  records: /audio_renders
+- key: create_audio_renders
+  name: Create rendered audio
+  description: >-
+    This endpoint creates rendered audio from timeline data. It returns a render ID
+    that you can use to download the finished audio when it is ready. The render ID
+    is valid for up to 48 hours.
+  params:
+  - name: audio_renders
+    type: json
+    description: Parameters to create computer audio renders
+  folder: Shutterstock API Explorer/custom_music
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/ai/audio/renders
+    body:
+      audio_renders: "{{audio_renders}}"
+- key: get_track_list
+  name: List audio tracks
+  description: >-
+    This endpoint lists information about one or more audio tracks, including the
+    description and publication date.
+  params:
+  - name: id
+    type: text
+    description: One or more audio IDs
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio
+    query:
+      id: "{{id}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+  records: /data
+- key: get_track_collection_list
+  name: List audio collections
+  description: This endpoint lists your collections of audio tracks and their basic attributes.
+  params:
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/collections
+    query:
+      embed: "{{embed}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_track_collection
+  name: Create audio collections
+  description: >-
+    This endpoint creates one or more collections (soundboxes). To add tracks, use
+    `POST /v2/audio/collections/{id}/items`.
+  params:
+  - name: name
+    type: text
+    description: The name of the collection
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/audio/collections
+    body:
+      name: "{{name}}"
+- key: get_track_collection
+  name: Get the details of audio collections
+  description: >-
+    This endpoint gets more detailed information about a collection, including the
+    number of items in it and when it was last updated. To get the tracks in
+    collections, use `GET /v2/audio/collections/{id}/items`.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: share_code
+    type: text
+    optional: true
+    description: Code to retrieve a shared collection
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/collections/{{id}}
+    query:
+      embed: "{{embed}}"
+      share_code: "{{share_code}}"
+- key: rename_track_collection
+  name: Rename audio collections
+  description: This endpoint sets a new name for a collection.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: name
+    type: text
+    description: The new name of the collection
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/audio/collections/{{id}}
+    body:
+      name: "{{name}}"
+- key: delete_track_collection
+  name: Delete audio collections
+  description: This endpoint deletes a collection.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/audio/collections/{{id}}
+- key: get_track_collection_items
+  name: Get the contents of audio collections
+  description: >-
+    This endpoint lists the IDs of tracks in a collection and the date that each
+    was added.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: share_code
+    type: text
+    optional: true
+    description: Code to retrieve the contents of a shared collection
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/collections/{{id}}/items
+    query:
+      share_code: "{{share_code}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_track_collection_items
+  name: Add audio tracks to collections
+  description: This endpoint adds one or more tracks to a collection by track IDs.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: items
+    type: json
+    description: List of items
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/audio/collections/{{id}}/items
+    body:
+      items: "{{items}}"
+- key: delete_track_collection_items
+  name: Remove audio tracks from collections
+  description: This endpoint removes one or more tracks from a collection.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: item_id
+    type: text
+    optional: true
+    description: One or more item IDs to remove from the collection
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/audio/collections/{{id}}/items
+    query:
+      item_id: "{{item_id}}"
+- key: list_genres
+  name: List audio genres
+  description: This endpoint returns a list of all audio genres.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: Which language the genres will be returned
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/genres
+    query:
+      language: "{{language}}"
+  records: /data
+- key: list_instruments
+  name: List audio instruments
+  description: This endpoint returns a list of all audio instruments.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: Which language the instruments will be returned in
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/instruments
+    query:
+      language: "{{language}}"
+  records: /data
+- key: get_track_license_list
+  name: List audio licenses
+  description: >-
+    This endpoint lists existing licenses. You can filter the results according to
+    the track ID to see if you have an existing license for a specific track.
+  params:
+  - name: audio_id
+    type: text
+    optional: true
+    description: Show licenses for the specified track ID
+  - name: license
+    type: text
+    optional: true
+    description: >-
+      Restrict results by license. Prepending a `-` sign will exclude results by
+      license
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: username
+    type: text
+    optional: true
+    description: Filter licenses by username of licensee
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Show licenses created on or after the specified date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Show licenses created before the specified date
+  - name: download_availability
+    type: choice
+    values:
+    - all
+    - downloadable
+    - non_downloadable
+    optional: true
+    description: Filter licenses by download availability
+  - name: team_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to see license history for all members of your team.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/licenses
+    query:
+      audio_id: "{{audio_id}}"
+      download_availability: "{{download_availability}}"
+      end_date: "{{end_date}}"
+      license: "{{license}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      team_history: "{{team_history}}"
+      username: "{{username}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: license_track
+  name: License audio tracks
+  description: >-
+    This endpoint gets licenses for one or more tracks. The download links in the
+    response are valid for 8 hours.
+  params:
+  - name: audio
+    type: json
+    description: List of audio tracks to license
+  - name: license
+    type: choice
+    values:
+    - audio_platform
+    - premier_music_basic
+    - premier_music_extended
+    - premier_music_pro
+    - premier_music_comp
+    - asset_all_music
+    optional: true
+    description: License type
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that led to licensing this track
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/audio/licenses
+    query:
+      license: "{{license}}"
+      search_id: "{{search_id}}"
+    body:
+      audio: "{{audio}}"
+- key: download_tracks
+  name: Download audio tracks
+  description: >-
+    This endpoint redownloads tracks that you have already received a license for.
+    The download links in the response are valid for 8 hours.
+  params:
+  - name: id
+    type: text
+    description: License ID
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/audio/licenses/{{id}}/downloads
+- key: list_moods
+  name: List audio moods
+  description: This endpoint returns a list of all audio moods.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: Which language the moods will be returned in
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/moods
+    query:
+      language: "{{language}}"
+  records: /data
+- key: search_tracks
+  name: Search for tracks
+  description: >-
+    This endpoint searches for tracks. If you specify more than one search
+    parameter, the API uses an AND condition. Array parameters can be specified multiple
+    times; in this case, the API uses an AND or an OR condition with those values,
+    depending on the parameter.
+  params:
+  - name: artists
+    type: text
+    optional: true
+    description: Show tracks with one of the specified artist names or IDs
+  - name: bpm
+    type: integer
+    optional: true
+    description: >-
+      (Deprecated; use bpm_from and bpm_to instead) Show tracks with the specified
+      beats per minute
+  - name: bpm_from
+    type: integer
+    optional: true
+    description: Show tracks with the specified beats per minute or faster
+  - name: bpm_to
+    type: integer
+    optional: true
+    description: Show tracks with the specified beats per minute or slower
+  - name: duration
+    type: integer
+    optional: true
+    description: Show tracks with the specified duration in seconds
+  - name: duration_from
+    type: integer
+    optional: true
+    description: Show tracks with the specified duration or longer in seconds
+  - name: duration_to
+    type: integer
+    optional: true
+    description: Show tracks with the specified duration or shorter in seconds
+  - name: genre
+    type: text
+    optional: true
+    description: >-
+      Show tracks with each of the specified genres; to get the list of genres, use
+      `GET /v2/audio/genres`
+  - name: is_instrumental
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show instrumental music only
+  - name: instruments
+    type: text
+    optional: true
+    description: >-
+      Show tracks with each of the specified instruments; to get the list of
+      instruments, use `GET /v2/audio/instruments`
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/search
+    query:
+      artists: "{{artists}}"
+      bpm: "{{bpm}}"
+      bpm_from: "{{bpm_from}}"
+      bpm_to: "{{bpm_to}}"
+      duration: "{{duration}}"
+      duration_from: "{{duration_from}}"
+      duration_to: "{{duration_to}}"
+      genre: "{{genre}}"
+      instruments: "{{instruments}}"
+      is_instrumental: "{{is_instrumental}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_track
+  name: Get details about audio tracks
+  description: >-
+    This endpoint shows information about a track, including its genres,
+    instruments, and other attributes.
+  params:
+  - name: id
+    type: integer
+    description: Audio track ID
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/audio
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/audio/{{id}}
+    query:
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+- key: bulk_search_images
+  name: Run multiple image searches
+  description: >-
+    This endpoint runs up to 5 image searches in a single request and returns up to
+    20 results per search. You can provide global search parameters in the query
+    parameters and override them for each search in the body parameter. The query and
+    body parameters are the same as in the `GET /v2/images/search` endpoint.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: added_date
+    type: date
+    optional: true
+    description: Show images added on the specified date
+  - name: added_date_start
+    type: date
+    optional: true
+    description: Show images added on or after the specified date
+  - name: aspect_ratio_min
+    type: number
+    optional: true
+    description: >-
+      Show images with the specified aspect ratio or higher, using a positive decimal
+      of the width divided by the height, such as 1.7778 for a 16:9 image
+  - name: aspect_ratio_max
+    type: number
+    optional: true
+    description: >-
+      Show images with the specified aspect ratio or lower, using a positive decimal
+      of the width divided by the height, such as 1.7778 for a 16:9 image
+  - name: aspect_ratio
+    type: number
+    optional: true
+    description: >-
+      Show images with the specified aspect ratio, using a positive decimal of the
+      width divided by the height, such as 1.7778 for a 16:9 image
+  - name: added_date_end
+    type: date
+    optional: true
+    description: Show images added before the specified date
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Show images with the specified Shutterstock-defined category; specify a
+      category name or ID
+  - name: color
+    type: text
+    optional: true
+    description: >-
+      Specify either a hexadecimal color in the format '4F21EA' or 'grayscale'; the
+      API returns images that use similar colors
+  - name: contributor
+    type: text
+    optional: true
+    description: Show images with the specified contributor names or IDs, allows multiple
+  - name: contributor_country
+    type: text
+    optional: true
+    description: >-
+      Show images from contributors in one or more specified countries, or start with
+      NOT to exclude a country from the search
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields to display in the response; see the documentation for the fields
+      parameter in the overview section
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/bulk_search/images
+    query:
+      added_date: "{{added_date}}"
+      added_date_end: "{{added_date_end}}"
+      added_date_start: "{{added_date_start}}"
+      aspect_ratio: "{{aspect_ratio}}"
+      aspect_ratio_max: "{{aspect_ratio_max}}"
+      aspect_ratio_min: "{{aspect_ratio_min}}"
+      category: "{{category}}"
+      color: "{{color}}"
+      contributor: "{{contributor}}"
+      contributor_country: "{{contributor_country}}"
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_collections
+  name: List catalog collections
+  description: This endpoint returns a list of catalog collections.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: shared
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to true to omit collections that you own and return only collections that
+      are shared with you
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/catalog/collections
+    query:
+      shared: "{{shared}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_collection
+  name: Create catalog collections
+  description: >-
+    This endpoint creates a catalog collection and optionally adds assets. To add
+    assets to the collection later, use `PATCH
+    /v2/catalog/collections/{collection_id}/items`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: items, visibility."
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/collections
+    body: "{{body}}"
+- key: update_collection
+  name: Update collection metadata
+  description: This endpoint updates the metadata of a catalog collection.
+  params:
+  - name: collection_id
+    type: text
+    description: ID of collection that needs to be modified
+  - name: body
+    type: json
+    description: "JSON body. Optional: cover_asset, name, visibility."
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/catalog/collections/{{collection_id}}
+    body: "{{body}}"
+- key: delete_collection
+  name: Delete catalog collections
+  description: >-
+    This endpoint deletes a catalog collection. It does not remove the assets from
+    the user's account's catalog.
+  params:
+  - name: collection_id
+    type: text
+    description: The ID of the collection to delete
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/catalog/collections/{{collection_id}}
+- key: add_to_collection
+  name: Add items to catalog collections
+  description: >-
+    This endpoint adds assets to a catalog collection. It also automatically adds
+    the assets to the user's account's catalog.
+  params:
+  - name: collection_id
+    type: text
+    description: The ID of the collection to add assets to
+  - name: items
+    type: json
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/collections/{{collection_id}}/items
+    body:
+      items: "{{items}}"
+- key: delete_from_collection
+  name: Remove items from catalog collection
+  description: >-
+    This endpoint removes assets from a catalog collection. It does not remove the
+    assets from the user's account's catalog.
+  params:
+  - name: collection_id
+    type: text
+    description: The ID of the collection to remove assets from
+  - name: items
+    type: json
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/catalog/collections/{{collection_id}}/items
+    body:
+      items: "{{items}}"
+- key: search_catalog
+  name: Search catalogs for assets
+  description: >-
+    This endpoint searches for assets in the account's catalog. If you specify more
+    than one search parameter, the API uses an AND condition. Array parameters can
+    be specified multiple times; in this case, the API uses an AND or an OR condition
+    with those values, depending on the parameter. You can also filter search terms
+    out in the `query` parameter by prefixing the term with NOT.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: query
+    type: text
+    optional: true
+    description: One or more search terms separated by spaces
+  - name: collection_id
+    type: text
+    optional: true
+    description: Filter by collection id
+  - name: asset_type
+    type: text
+    optional: true
+    description: Filter by asset type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/catalog
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/catalog/search
+    query:
+      asset_type: "{{asset_type}}"
+      collection_id: "{{collection_id}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_contributor_list
+  name: Get details about multiple contributors
+  description: >-
+    This endpoint lists information about one or more contributors, including
+    contributor type, equipment they use and other attributes.
+  params:
+  - name: id
+    type: text
+    description: One or more contributor IDs
+  folder: Shutterstock API Explorer/contributors
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/contributors
+    query:
+      id: "{{id}}"
+  records: /data
+- key: get_contributor
+  name: Get details about a single contributor
+  description: >-
+    This endpoint shows information about a single contributor, including
+    contributor type, equipment they use, and other attributes.
+  params:
+  - name: contributor_id
+    type: text
+    description: Contributor ID
+  folder: Shutterstock API Explorer/contributors
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/contributors/{{contributor_id}}
+- key: get_contributor_collections_list
+  name: List contributors' collections
+  description: This endpoint lists collections based on contributor ID.
+  params:
+  - name: contributor_id
+    type: text
+    description: Contributor ID
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - last_updated
+    - item_count
+    optional: true
+    description: Sort order
+  folder: Shutterstock API Explorer/contributors
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/contributors/{{contributor_id}}/collections
+    query:
+      sort: "{{sort}}"
+  records: /data
+- key: get_contributor_collections
+  name: Get details about contributors' collections
+  description: >-
+    This endpoint gets more detailed information about a contributor's collection,
+    including its cover image, timestamps for its creation, and most recent update.
+    To get the items in collections, use GET
+    /v2/contributors/{contributor_id}/collections/{id}/items.
+  params:
+  - name: contributor_id
+    type: text
+    description: Contributor ID
+  - name: id
+    type: text
+    description: Collection ID that belongs to the contributor
+  folder: Shutterstock API Explorer/contributors
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/contributors/{{contributor_id}}/collections/{{id}}
+- key: get_contributor_collection_items
+  name: Get the items in contributors' collections
+  description: >-
+    This endpoint lists the IDs of items in a contributor's collection and the date
+    that each was added.
+  params:
+  - name: contributor_id
+    type: text
+    description: Contributor ID
+  - name: id
+    type: text
+    description: Collection ID that belongs to the contributor
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/contributors
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/contributors/{{contributor_id}}/collections/{{id}}/items
+    query:
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: upload_image
+  name: Upload images
+  description: >-
+    This endpoint uploads an image for reverse image or video search. Images must
+    be in JPEG or PNG format. To get the search results, pass the upload ID that this
+    endpoint returns to the GET /v2/cv/similar/images or GET /v2/cv/similar/videos
+    endpoints. Contact us for access to this endpoint.
+  params:
+  - name: base64_image
+    type: text
+    description: >-
+      A Base 64 encoded jpeg or png; images can be no larger than 10mb and can be no
+      larger than 10,000 pixels in width or height
+  folder: Shutterstock API Explorer/computer_vision
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/cv/images
+    body:
+      base64_image: "{{base64_image}}"
+- key: get_keywords
+  name: List suggested keywords
+  description: >-
+    This endpoint returns a list of suggested keywords for a media item that you
+    specify or upload.
+  params:
+  - name: asset_id
+    type: text
+    description: The asset ID or upload ID to suggest keywords for
+  folder: Shutterstock API Explorer/computer_vision
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/cv/keywords
+    query:
+      asset_id: "{{asset_id}}"
+  records: /data
+- key: get_similar_images
+  name: List similar images
+  description: >-
+    This endpoint returns images that are visually similar to an image that you
+    specify or upload.
+  params:
+  - name: asset_id
+    type: text
+    description: The asset ID or upload ID to find similar images for
+  - name: license
+    type: text
+    optional: true
+    description: Show only images with the specified license
+  - name: safe
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable or disable safe search
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/computer_vision
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/cv/similar/images
+    query:
+      asset_id: "{{asset_id}}"
+      language: "{{language}}"
+      license: "{{license}}"
+      safe: "{{safe}}"
+      view: "{{view}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_similar_videos
+  name: List similar videos
+  description: >-
+    This endpoint returns videos that are visually similar to an image that you
+    specify or upload.
+  params:
+  - name: asset_id
+    type: text
+    description: The asset ID or upload ID to find similar videos for
+  - name: license
+    type: text
+    optional: true
+    description: Show only videos with the specified license
+  - name: safe
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable or disable safe search
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/computer_vision
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/cv/similar/videos
+    query:
+      asset_id: "{{asset_id}}"
+      language: "{{language}}"
+      license: "{{license}}"
+      safe: "{{safe}}"
+      view: "{{view}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_editorial_categories
+  name: (Deprecated) List editorial categories
+  description: >-
+    Deprecated; use `GET /v2/editorial/images/categories` instead. This endpoint
+    lists the categories that editorial images can belong to, which are separate from
+    the categories that other types of assets can belong to.
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/categories
+  records: /data
+- key: list_editorial_image_categories
+  name: List editorial categories
+  description: >-
+    This endpoint lists the categories that editorial images can belong to, which
+    are separate from the categories that other types of assets can belong to.
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/categories
+  records: /data
+- key: get_editorial_image_license_list
+  name: List editorial image licenses
+  description: This endpoint lists existing editorial image licenses.
+  params:
+  - name: image_id
+    type: text
+    optional: true
+    description: Show licenses for the specified editorial image ID
+  - name: license
+    type: text
+    optional: true
+    description: Show editorial images that are available with the specified license name
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: username
+    type: text
+    optional: true
+    description: Filter licenses by username of licensee
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Show licenses created on or after the specified date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Show licenses created before the specified date
+  - name: download_availability
+    type: choice
+    values:
+    - all
+    - downloadable
+    - non_downloadable
+    optional: true
+    description: Filter licenses by download availability
+  - name: team_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to see license history for all members of your team.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/licenses
+    query:
+      download_availability: "{{download_availability}}"
+      end_date: "{{end_date}}"
+      image_id: "{{image_id}}"
+      license: "{{license}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      team_history: "{{team_history}}"
+      username: "{{username}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: license_editorial_images
+  name: License editorial content
+  description: >-
+    This endpoint gets licenses for one or more editorial images. You must specify
+    the country and one or more editorial images to license. The download links in
+    the response are valid for 8 hours.
+  params:
+  - name: country
+    type: json
+    description: A valid ISO 3166-1 Alpha-2 or ISO 3166-1 Alpha-3 code.
+  - name: editorial
+    type: json
+    description: Editorial content to license
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/editorial/images/licenses
+    body:
+      country: "{{country}}"
+      editorial: "{{editorial}}"
+- key: get_editorial_image_livefeed_list
+  name: Get editorial livefeed list
+  params:
+  - name: country
+    type: text
+    description: Returns only livefeeds that are available for distribution in a certain country
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/livefeeds
+    query:
+      country: "{{country}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_editorial_image_livefeed
+  name: Get editorial livefeed
+  params:
+  - name: id
+    type: text
+    description: Editorial livefeed ID; must be an URI encoded string
+  - name: country
+    type: text
+    description: Returns only if the livefeed is available for distribution in a certain country
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/livefeeds/{{id}}
+    query:
+      country: "{{country}}"
+- key: get_editorial_image_livefeed_items
+  name: Get editorial livefeed items
+  params:
+  - name: id
+    type: text
+    description: Editorial livefeed ID; must be an URI encoded string
+  - name: country
+    type: text
+    description: >-
+      Returns only if the livefeed items are available for distribution in a certain
+      country
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/livefeeds/{{id}}/items
+    query:
+      country: "{{country}}"
+  records: /data
+- key: search_editorial_images
+  name: Search editorial images
+  description: >-
+    This endpoint searches for editorial images. If you specify more than one
+    search parameter, the API uses an AND condition. For example, if you set the
+    `category` parameter to "Alone,Performing" and also specify a `query` parameter, the
+    results include only images that match the query and are in both the Alone and
+    Performing categories. You can also filter search terms out in the `query` parameter by
+    prefixing the term with NOT.
+  params:
+  - name: country
+    type: text
+    description: >-
+      Show only editorial content that is available for distribution in a certain
+      country
+  - name: query
+    type: text
+    optional: true
+    description: One or more search terms separated by spaces
+  - name: sort
+    type: choice
+    values:
+    - relevant
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Show editorial content with each of the specified editorial categories; specify
+      category names in a comma-separated list
+  - name: supplier_code
+    type: text
+    optional: true
+    description: Show only editorial content from certain suppliers
+  - name: date_start
+    type: date
+    optional: true
+    description: Show only editorial content generated on or after a specific date
+  - name: date_end
+    type: date
+    optional: true
+    description: Show only editorial content generated on or before a specific date
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The cursor of the page with which to start fetching results; this cursor is
+      returned from previous requests
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/search
+    query:
+      category: "{{category}}"
+      country: "{{country}}"
+      cursor: "{{cursor}}"
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      supplier_code: "{{supplier_code}}"
+  records: /data
+- key: get_updated_editorial_images
+  name: List updated content
+  description: >-
+    This endpoint lists editorial images that have been updated in the specified
+    time period to update content management systems (CMS) or digital asset management
+    (DAM) systems. In most cases, use the date_updated_start and date_updated_end
+    parameters to specify a range updates based on when the updates happened. You can
+    also use the date_taken_start and date_taken_end parameters to specify a range of
+    updates based on when the image was taken.
+  params:
+  - name: type
+    type: choice
+    values:
+    - edit
+    - addition
+    description: >-
+      Specify `addition` to return only images that were added or `edit` to return
+      only images that were edited or deleted
+  - name: date_updated_start
+    type: timestamp
+    description: >-
+      Show images images added, edited, or deleted after the specified date.
+      Acceptable range is 1970-01-01T00:00:01 to 2038-01-19T00:00:00.
+  - name: date_updated_end
+    type: timestamp
+    description: >-
+      Show images images added, edited, or deleted before the specified date.
+      Acceptable range is 1970-01-01T00:00:01 to 2038-01-19T00:00:00.
+  - name: country
+    type: text
+    description: >-
+      Show only editorial content that is available for distribution in a certain
+      country
+  - name: date_taken_start
+    type: date
+    optional: true
+    description: >-
+      Show images that were taken on or after the specified date; use this parameter
+      if you want recently created images from the collection instead of updated older
+      assets
+  - name: date_taken_end
+    type: date
+    optional: true
+    description: Show images that were taken before the specified date
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The cursor of the page with which to start fetching results; this cursor is
+      returned from previous requests
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: supplier_code
+    type: text
+    optional: true
+    description: Show only editorial content from certain suppliers
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results per page
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/updated
+    query:
+      country: "{{country}}"
+      cursor: "{{cursor}}"
+      date_taken_end: "{{date_taken_end}}"
+      date_taken_start: "{{date_taken_start}}"
+      date_updated_end: "{{date_updated_end}}"
+      date_updated_start: "{{date_updated_start}}"
+      per_page: "{{per_page}}"
+      sort: "{{sort}}"
+      supplier_code: "{{supplier_code}}"
+      type: "{{type}}"
+  records: /data
+- key: get_editorial_image
+  name: Get editorial content details
+  description: >-
+    This endpoint shows information about an editorial image, including a URL to a
+    preview image and the sizes that it is available in.
+  params:
+  - name: id
+    type: text
+    description: Editorial ID
+  - name: country
+    type: text
+    description: Returns only if the content is available for distribution in a certain country
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/images/{{id}}
+    query:
+      country: "{{country}}"
+- key: license_editorial_image
+  name: (Deprecated) License editorial content
+  description: >-
+    Deprecated; use `POST /v2/editorial/images/licenses` instead to get licenses
+    for one or more editorial images. You must specify the country and one or more
+    editorial images to license. The download links in the response are valid for 8 hours.
+  params:
+  - name: country
+    type: json
+    description: A valid ISO 3166-1 Alpha-2 or ISO 3166-1 Alpha-3 code.
+  - name: editorial
+    type: json
+    description: Editorial content to license
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/editorial/licenses
+    body:
+      country: "{{country}}"
+      editorial: "{{editorial}}"
+- key: get_editorial_livefeed_list
+  name: (Deprecated) Get editorial livefeed list
+  description: >-
+    Deprecated; use `GET /v2/editorial/images/livefeeds` instead to get a list of
+    editorial livefeeds.
+  params:
+  - name: country
+    type: text
+    description: Returns only livefeeds that are available for distribution in a certain country
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/livefeeds
+    query:
+      country: "{{country}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_editorial_livefeed
+  name: (Deprecated) Get editorial livefeed
+  description: "Deprecated: use `GET /v2/editorial/images/livefeeds/{id}` instead to get an editorial livefeed."
+  params:
+  - name: id
+    type: text
+    description: Editorial livefeed ID; must be an URI encoded string
+  - name: country
+    type: text
+    description: Returns only if the livefeed is available for distribution in a certain country
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/livefeeds/{{id}}
+    query:
+      country: "{{country}}"
+- key: get_editorial_livefeed_items
+  name: (Deprecated) Get editorial livefeed items
+  description: >-
+    Deprecated; use `GET /v2/editorial/images/livefeeds/{id}/items` instead to get
+    editorial livefeed items.
+  params:
+  - name: id
+    type: text
+    description: Editorial livefeed ID; must be an URI encoded string
+  - name: country
+    type: text
+    description: >-
+      Returns only if the livefeed items are available for distribution in a certain
+      country
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/livefeeds/{{id}}/items
+    query:
+      country: "{{country}}"
+  records: /data
+- key: search_editorial
+  name: (Deprecated) Search editorial content
+  description: >-
+    Deprecated; use `GET /v2/editorial/images/search` instead to search for
+    editorial images.
+  params:
+  - name: country
+    type: text
+    description: >-
+      Show only editorial content that is available for distribution in a certain
+      country
+  - name: query
+    type: text
+    optional: true
+    description: One or more search terms separated by spaces
+  - name: sort
+    type: choice
+    values:
+    - relevant
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Show editorial content within a certain editorial category; specify by category
+      name
+  - name: supplier_code
+    type: text
+    optional: true
+    description: Show only editorial content from certain suppliers
+  - name: date_start
+    type: date
+    optional: true
+    description: Show only editorial content generated on or after a specific date
+  - name: date_end
+    type: date
+    optional: true
+    description: Show only editorial content generated on or before a specific date
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The cursor of the page with which to start fetching results; this cursor is
+      returned from previous requests
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/search
+    query:
+      category: "{{category}}"
+      country: "{{country}}"
+      cursor: "{{cursor}}"
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      supplier_code: "{{supplier_code}}"
+  records: /data
+- key: get_updated_editorial_image
+  name: (Deprecated) List updated content
+  description: >-
+    Deprecated; use `GET /v2/editorial/images/updated` instead to get recently
+    updated items.
+  params:
+  - name: type
+    type: choice
+    values:
+    - edit
+    - addition
+    description: >-
+      Specify `addition` to return only images that were added or `edit` to return
+      only images that were edited or deleted
+  - name: date_updated_start
+    type: timestamp
+    description: >-
+      Show images images added, edited, or deleted after the specified date.
+      Acceptable range is 1970-01-01T00:00:01 to 2038-01-19T00:00:00.
+  - name: date_updated_end
+    type: timestamp
+    description: >-
+      Show images images added, edited, or deleted before the specified date.
+      Acceptable range is 1970-01-01T00:00:01 to 2038-01-19T00:00:00.
+  - name: country
+    type: text
+    description: >-
+      Show only editorial content that is available for distribution in a certain
+      country
+  - name: date_taken_start
+    type: date
+    optional: true
+    description: >-
+      Show images that were taken on or after the specified date; use this parameter
+      if you want recently created images from the collection instead of updated older
+      assets
+  - name: date_taken_end
+    type: date
+    optional: true
+    description: Show images that were taken before the specified date
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The cursor of the page with which to start fetching results; this cursor is
+      returned from previous requests
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: supplier_code
+    type: text
+    optional: true
+    description: Show only editorial content from certain suppliers
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results per page
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/updated
+    query:
+      country: "{{country}}"
+      cursor: "{{cursor}}"
+      date_taken_end: "{{date_taken_end}}"
+      date_taken_start: "{{date_taken_start}}"
+      date_updated_end: "{{date_updated_end}}"
+      date_updated_start: "{{date_updated_start}}"
+      per_page: "{{per_page}}"
+      sort: "{{sort}}"
+      supplier_code: "{{supplier_code}}"
+      type: "{{type}}"
+  records: /data
+- key: list_editorial_video_categories
+  name: List editorial video categories
+  description: >-
+    This endpoint lists the categories that editorial videos can belong to, which
+    are separate from the categories that other types of assets can belong to.
+  folder: Shutterstock API Explorer/editorial_video
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/videos/categories
+  records: /data
+- key: get_editorial_video_license_list
+  name: List editorial video licenses
+  description: This endpoint lists existing editorial video licenses.
+  params:
+  - name: video_id
+    type: text
+    optional: true
+    description: Show licenses for the specified editorial video ID
+  - name: license
+    type: text
+    optional: true
+    description: Show editorial videos that are available with the specified license name
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: username
+    type: text
+    optional: true
+    description: Filter licenses by username of licensee
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Show licenses created on or after the specified date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Show licenses created before the specified date
+  - name: download_availability
+    type: choice
+    values:
+    - all
+    - downloadable
+    - non_downloadable
+    optional: true
+    description: Filter licenses by download availability
+  - name: team_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to see license history for all members of your team.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/editorial_video
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/videos/licenses
+    query:
+      download_availability: "{{download_availability}}"
+      end_date: "{{end_date}}"
+      license: "{{license}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      team_history: "{{team_history}}"
+      username: "{{username}}"
+      video_id: "{{video_id}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: license_editorial_video
+  name: License editorial video content
+  description: >-
+    This endpoint gets licenses for one or more editorial videos. You must specify
+    the country and one or more editorial videos to license. The download links in
+    the response are valid for 8 hours.
+  params:
+  - name: country
+    type: json
+    description: A valid ISO 3166-1 Alpha-2 or ISO 3166-1 Alpha-3 code.
+  - name: editorial
+    type: json
+    description: Editorial content to license
+  folder: Shutterstock API Explorer/editorial_video
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/editorial/videos/licenses
+    body:
+      country: "{{country}}"
+      editorial: "{{editorial}}"
+- key: search_editorial_videos
+  name: Search editorial video content
+  description: >-
+    This endpoint searches for editorial videos. If you specify more than one
+    search parameter, the API uses an AND condition. For example, if you set the
+    `category` parameter to "Alone,Performing" and also specify a `query` parameter, the
+    results include only videos that match the query and are in both the Alone and
+    Performing categories. You can also filter search terms out in the `query` parameter by
+    prefixing the term with NOT.
+  params:
+  - name: country
+    type: text
+    description: >-
+      Show only editorial video content that is available for distribution in a
+      certain country
+  - name: query
+    type: text
+    optional: true
+    description: One or more search terms separated by spaces
+  - name: sort
+    type: choice
+    values:
+    - relevant
+    - newest
+    - oldest
+    optional: true
+    description: Sort by
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Show editorial content with each of the specified editorial categories; specify
+      category names in a comma-separated list
+  - name: supplier_code
+    type: text
+    optional: true
+    description: Show only editorial video content from certain suppliers
+  - name: date_start
+    type: date
+    optional: true
+    description: Show only editorial video content generated on or after a specific date
+  - name: date_end
+    type: date
+    optional: true
+    description: Show only editorial video content generated on or before a specific date
+  - name: resolution
+    type: choice
+    values:
+    - 4k
+    - high_definition
+    - standard_definition
+    optional: true
+    description: Show only editorial video content with specific resolution
+  - name: fps
+    type: number
+    optional: true
+    description: Show only editorial video content generated with specific frames per second
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results per page
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The cursor of the page with which to start fetching results; this cursor is
+      returned from previous requests
+  folder: Shutterstock API Explorer/editorial_video
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/videos/search
+    query:
+      category: "{{category}}"
+      country: "{{country}}"
+      cursor: "{{cursor}}"
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      fps: "{{fps}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+      resolution: "{{resolution}}"
+      sort: "{{sort}}"
+      supplier_code: "{{supplier_code}}"
+  records: /data
+- key: get_editorial_video
+  name: Get editorial video content details
+  description: >-
+    This endpoint shows information about an editorial image, including a URL to a
+    preview image and the sizes that it is available in.
+  params:
+  - name: id
+    type: text
+    description: Editorial ID
+  - name: country
+    type: text
+    description: Returns only if the content is available for distribution in a certain country
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/editorial_video
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/videos/{{id}}
+    query:
+      country: "{{country}}"
+      search_id: "{{search_id}}"
+- key: get_v2_editorial_id
+  name: (Deprecated) Get editorial content details
+  description: >-
+    Deprecated; use `GET /v2/editorial/images/{id}` instead to show information
+    about an editorial image, including a URL to a preview image and the sizes that it
+    is available in.
+  params:
+  - name: id
+    type: text
+    description: Editorial ID
+  - name: country
+    type: text
+    description: Returns only if the content is available for distribution in a certain country
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/editorial_images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/editorial/{{id}}
+    query:
+      country: "{{country}}"
+      search_id: "{{search_id}}"
+- key: get_image_list
+  name: List images
+  description: >-
+    This endpoint lists information about one or more images, including the
+    available sizes.
+  params:
+  - name: id
+    type: text
+    description: One or more image IDs
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images
+    query:
+      id: "{{id}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+  records: /data
+- key: upload_ephemeral_image
+  name: Upload ephemeral images
+  description: >-
+    Deprecated; use `POST /v2/cv/images` instead. This endpoint uploads an image
+    for reverse image search. The image must be in JPEG or PNG format. To get the
+    search results, pass the ID that this endpoint returns to the `GET
+    /v2/images/{id}/similar` endpoint.
+  params:
+  - name: base64_image
+    type: text
+    description: >-
+      A Base 64 encoded jpeg or png; images can be no larger than 10mb and can be no
+      larger than 10,000 pixels in width or height
+  folder: Shutterstock API Explorer/computer_vision
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images
+    body:
+      base64_image: "{{base64_image}}"
+- key: list_image_categories
+  name: List image categories
+  description: >-
+    This endpoint lists the categories (Shutterstock-assigned genres) that images
+    can belong to.
+  params:
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/categories
+    query:
+      language: "{{language}}"
+  records: /data
+- key: get_image_collection_list
+  name: List image collections
+  description: This endpoint lists your collections of images and their basic attributes.
+  params:
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/collections
+    query:
+      embed: "{{embed}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_image_collection
+  name: Create image collections
+  description: >-
+    This endpoint creates one or more image collections (lightboxes). To add images
+    to the collections, use `POST /v2/images/collections/{id}/items`.
+  params:
+  - name: name
+    type: text
+    description: The name of the collection
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/collections
+    body:
+      name: "{{name}}"
+- key: get_featured_image_collection_list
+  name: List featured image collections
+  description: >-
+    This endpoint lists featured collections of specific types and a name and cover
+    image for each collection.
+  params:
+  - name: embed
+    type: choice
+    values:
+    - share_url
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: type
+    type: text
+    optional: true
+    description: The types of collections to return
+  - name: asset_hint
+    type: choice
+    values:
+    - 1x
+    - 2x
+    optional: true
+    description: Cover image size
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/collections/featured
+    query:
+      asset_hint: "{{asset_hint}}"
+      embed: "{{embed}}"
+      type: "{{type}}"
+  records: /data
+- key: get_featured_image_collection
+  name: Get the details of featured image collections
+  description: >-
+    This endpoint gets more detailed information about a featured collection,
+    including its cover image and timestamps for its creation and most recent update. To
+    get the images, use `GET /v2/images/collections/featured/{id}/items`.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: embed
+    type: choice
+    values:
+    - share_url
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: asset_hint
+    type: choice
+    values:
+    - 1x
+    - 2x
+    optional: true
+    description: Cover image size
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/collections/featured/{{id}}
+    query:
+      asset_hint: "{{asset_hint}}"
+      embed: "{{embed}}"
+- key: get_featured_image_collection_items
+  name: Get the contents of featured image collections
+  description: >-
+    This endpoint lists the IDs of images in a featured collection and the date
+    that each was added.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/collections/featured/{{id}}/items
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_image_collection
+  name: Get the details of image collections
+  description: >-
+    This endpoint gets more detailed information about a collection, including its
+    cover image and timestamps for its creation and most recent update. To get the
+    images in collections, use `GET /v2/images/collections/{id}/items`.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: share_code
+    type: text
+    optional: true
+    description: Code to retrieve a shared collection
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/collections/{{id}}
+    query:
+      embed: "{{embed}}"
+      share_code: "{{share_code}}"
+- key: rename_image_collection
+  name: Rename image collections
+  description: This endpoint sets a new name for an image collection.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: name
+    type: text
+    description: The new name of the collection
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/collections/{{id}}
+    body:
+      name: "{{name}}"
+- key: delete_image_collection
+  name: Delete image collections
+  description: This endpoint deletes an image collection.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/images/collections/{{id}}
+- key: get_image_collection_items
+  name: Get the contents of image collections
+  description: >-
+    This endpoint lists the IDs of images in a collection and the date that each
+    was added.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: share_code
+    type: text
+    optional: true
+    description: Code to retrieve the contents of a shared collection
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/collections/{{id}}/items
+    query:
+      share_code: "{{share_code}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_image_collection_items
+  name: Add images to collections
+  description: This endpoint adds one or more images to a collection by image IDs.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: items
+    type: json
+    description: List of items
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/collections/{{id}}/items
+    body:
+      items: "{{items}}"
+- key: delete_image_collection_items
+  name: Remove images from collections
+  description: This endpoint removes one or more images from a collection.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: item_id
+    type: text
+    optional: true
+    description: One or more image IDs to remove from the collection
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/images/collections/{{id}}/items
+    query:
+      item_id: "{{item_id}}"
+- key: get_image_license_list
+  name: List image licenses
+  description: This endpoint lists existing licenses.
+  params:
+  - name: image_id
+    type: text
+    optional: true
+    description: Show licenses for the specified image ID
+  - name: license
+    type: text
+    optional: true
+    description: >-
+      Show images that are available with the specified license, such as `standard`
+      or `enhanced`; prepending a `-` sign excludes results from that license
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: username
+    type: text
+    optional: true
+    description: Filter licenses by username of licensee
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Show licenses created on or after the specified date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Show licenses created before the specified date
+  - name: download_availability
+    type: choice
+    values:
+    - all
+    - downloadable
+    - non_downloadable
+    optional: true
+    description: Filter licenses by download availability
+  - name: team_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to see license history for all members of your team.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/licenses
+    query:
+      download_availability: "{{download_availability}}"
+      end_date: "{{end_date}}"
+      image_id: "{{image_id}}"
+      license: "{{license}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      team_history: "{{team_history}}"
+      username: "{{username}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: license_images
+  name: License images
+  description: >-
+    This endpoint gets licenses for one or more images. You must specify the image
+    IDs in the body parameter and other details like the format, size, and
+    subscription ID either in the query parameter or with each image ID in the body parameter.
+    Values in the body parameter override values in the query parameters. The
+    download links in the response are valid for 8 hours.
+  params:
+  - name: images
+    type: json
+    description: Images to create licenses for
+  - name: subscription_id
+    type: text
+    optional: true
+    description: Subscription ID to use to license the image
+  - name: format
+    type: choice
+    values:
+    - eps
+    - jpg
+    optional: true
+    description: (Deprecated) Image format
+  - name: size
+    type: choice
+    values:
+    - small
+    - medium
+    - huge
+    - vector
+    - custom
+    optional: true
+    description: Image size
+  - name: search_id
+    type: text
+    optional: true
+    description: Search ID that was provided in the results of an image search
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/licenses
+    query:
+      format: "{{format}}"
+      search_id: "{{search_id}}"
+      size: "{{size}}"
+      subscription_id: "{{subscription_id}}"
+    body:
+      images: "{{images}}"
+- key: download_image
+  name: Download images
+  description: >-
+    This endpoint redownloads images that you have already received a license for.
+    The download links in the response are valid for 8 hours.
+  params:
+  - name: id
+    type: text
+    description: License ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: auth_cookie, show_modal, size, verification_code."
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/licenses/{{id}}/downloads
+    body: "{{body}}"
+- key: get_image_recommendations
+  name: List recommended images
+  description: >-
+    This endpoint returns images that customers put in the same collection as the
+    specified image IDs.
+  params:
+  - name: id
+    type: text
+    description: Image IDs
+  - name: max_items
+    type: integer
+    optional: true
+    description: Maximum number of results returned in the response
+  - name: safe
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results to safe images
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/recommendations
+    query:
+      id: "{{id}}"
+      max_items: "{{max_items}}"
+      safe: "{{safe}}"
+  records: /data
+- key: search_images
+  name: Search for images
+  description: >-
+    This endpoint searches for images. If you specify more than one search
+    parameter, the API uses an AND condition. Array parameters can be specified multiple
+    times; in this case, the API uses an AND or an OR condition with those values,
+    depending on the parameter. You can also filter search terms out in the `query`
+    parameter by prefixing the term with NOT. Free API accounts show results only from a
+    limited library of media, not the full Shutterstock media library. Also, the number
+    of search field…
+  params:
+  - name: added_date
+    type: date
+    optional: true
+    description: Show images added on the specified date
+  - name: added_date_start
+    type: date
+    optional: true
+    description: Show images added on or after the specified date
+  - name: aspect_ratio_min
+    type: number
+    optional: true
+    description: >-
+      Show images with the specified aspect ratio or higher, using a positive decimal
+      of the width divided by the height, such as 1.7778 for a 16:9 image
+  - name: aspect_ratio_max
+    type: number
+    optional: true
+    description: >-
+      Show images with the specified aspect ratio or lower, using a positive decimal
+      of the width divided by the height, such as 1.7778 for a 16:9 image
+  - name: aspect_ratio
+    type: number
+    optional: true
+    description: >-
+      Show images with the specified aspect ratio, using a positive decimal of the
+      width divided by the height, such as 1.7778 for a 16:9 image
+  - name: ai_search
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to true and specify the `ai_objective` and `ai_industry` parameters to use
+      AI-powered search; the API returns information about how well images meet the
+      objective for the industry
+  - name: ai_labels_limit
+    type: integer
+    optional: true
+    description: For AI-powered search, specify the maximum number of labels to return
+  - name: ai_industry
+    type: choice
+    values:
+    - automotive
+    - cpg
+    - finance
+    - healthcare
+    - retail
+    - technology
+    optional: true
+    description: >-
+      For AI-powered search, specify the industry to target; requires that the
+      `ai_search` parameter is set to true
+  - name: ai_objective
+    type: choice
+    values:
+    - awareness
+    - traffic
+    - conversions
+    optional: true
+    description: >-
+      For AI-powered search, specify the goal of the media; requires that the
+      `ai_search` parameter is set to true
+  - name: added_date_end
+    type: date
+    optional: true
+    description: Show images added before the specified date
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/search
+    query:
+      added_date: "{{added_date}}"
+      added_date_end: "{{added_date_end}}"
+      added_date_start: "{{added_date_start}}"
+      ai_industry: "{{ai_industry}}"
+      ai_labels_limit: "{{ai_labels_limit}}"
+      ai_objective: "{{ai_objective}}"
+      ai_search: "{{ai_search}}"
+      aspect_ratio: "{{aspect_ratio}}"
+      aspect_ratio_max: "{{aspect_ratio_max}}"
+      aspect_ratio_min: "{{aspect_ratio_min}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_image_suggestions
+  name: Get suggestions for a search term
+  description: This endpoint provides autocomplete suggestions for partial search terms.
+  params:
+  - name: query
+    type: text
+    description: Search term for which you want keyword suggestions
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of suggestions
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/search/suggestions
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+  records: /data
+- key: get_image_keyword_suggestions
+  name: Get keywords from text
+  description: This endpoint returns up to 10 important keywords from a block of plain text.
+  params:
+  - name: text
+    type: text
+    description: Plain text to extract keywords from
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/search/suggestions
+    body:
+      text: "{{text}}"
+- key: get_updated_images
+  name: List updated images
+  description: >-
+    This endpoint lists images that have been updated in the specified time period
+    to update content management systems (CMS) or digital asset management (DAM)
+    systems. In most cases, use the `interval` parameter to show images that were updated
+    recently, but you can also use the `start_date` and `end_date` parameters to
+    specify a range of no more than three days. Do not use the `interval` parameter with
+    either `start_date` or `end_date`.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: >-
+      Show images that were added, deleted, or edited; by default, the endpoint
+      returns images that were updated in any of these ways
+  - name: start_date
+    type: date
+    optional: true
+    description: Show images updated on or after the specified date
+  - name: end_date
+    type: date
+    optional: true
+    description: Show images updated before the specified date
+  - name: interval
+    type: text
+    optional: true
+    description: >-
+      Show images updated in the specified time period, where the time period is an
+      interval (like SQL INTERVAL) such as 1 DAY, 6 HOUR, or 30 MINUTE; the default is 1
+      HOUR, which shows images that were updated in the hour preceding the request
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/updated
+    query:
+      end_date: "{{end_date}}"
+      interval: "{{interval}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      type: "{{type}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_image
+  name: Get details about images
+  description: >-
+    This endpoint shows information about an image, including a URL to a preview
+    image and the sizes that it is available in.
+  params:
+  - name: id
+    type: text
+    description: Image ID
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/{{id}}
+    query:
+      language: "{{language}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+- key: list_similar_images
+  name: List similar images (list_similar_images)
+  description: >-
+    This endpoint returns images that are visually similar to an image that you
+    specify.
+  params:
+  - name: id
+    type: text
+    description: Image ID
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/images
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/images/{{id}}/similar
+    query:
+      language: "{{language}}"
+      view: "{{view}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_access_token
+  name: Get access tokens
+  description: >-
+    This endpoint returns an access token for the specified user and with the
+    specified scopes. The token does not expire until the user changes their password. The
+    body parameters must be encoded as form data.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: client_id, grant_type. Optional: client_secret, code, expires, realm, refresh_token."
+  folder: Shutterstock API Explorer/oauth
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/oauth/access_token
+    body: "{{body}}"
+- key: authorize
+  name: Authorize applications
+  description: >-
+    This endpoint returns a redirect URI (in the 'Location' header) that the
+    customer uses to authorize your application and, together with POST
+    /v2/oauth/access_token, generate an access token that represents that authorization.
+  params:
+  - name: client_id
+    type: text
+    description: Client ID (Consumer Key) of your application
+  - name: redirect_uri
+    type: text
+    description: >-
+      The callback URI to send the request to after authorization; must use a host
+      name that is registered with your application
+  - name: response_type
+    type: choice
+    values:
+    - code
+    description: >-
+      Type of temporary authorization code that will be used to generate an access
+      code; the only valid value is 'code'
+  - name: state
+    type: text
+    description: Unique value used by the calling app to verify the request
+  - name: realm
+    type: choice
+    values:
+    - customer
+    - contributor
+    optional: true
+    description: User type to be authorized (usually 'customer')
+  - name: scope
+    type: text
+    optional: true
+    description: Space-separated list of scopes to be authorized
+  folder: Shutterstock API Explorer/oauth
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/oauth/authorize
+    query:
+      client_id: "{{client_id}}"
+      realm: "{{realm}}"
+      redirect_uri: "{{redirect_uri}}"
+      response_type: "{{response_type}}"
+      scope: "{{scope}}"
+      state: "{{state}}"
+- key: get_sfx_list_details
+  name: List details about sound effects
+  description: This endpoint shows information about sound effects.
+  params:
+  - name: id
+    type: text
+    description: One or more sound effect IDs
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: library
+    type: choice
+    values:
+    - shutterstock
+    - premier
+    - premiumbeat
+    optional: true
+    description: Which library to fetch from
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/sound_effects
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/sfx
+    query:
+      id: "{{id}}"
+      language: "{{language}}"
+      library: "{{library}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+  records: /data
+- key: get_sfx_license_list
+  name: List sound effects licenses
+  description: This endpoint lists existing licenses.
+  params:
+  - name: sfx_id
+    type: text
+    optional: true
+    description: Show licenses for the specified sound effects ID
+  - name: license
+    type: text
+    optional: true
+    description: >-
+      Show sound effects that are available with the specified license, such as
+      `standard` or `enhanced`; prepending a `-` sign excludes results from that license
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: username
+    type: text
+    optional: true
+    description: Filter licenses by username of licensee
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Show licenses created on or after the specified date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Show licenses created before the specified date
+  - name: license_id
+    type: text
+    optional: true
+    description: Filter by the license ID
+  - name: download_availability
+    type: choice
+    values:
+    - all
+    - downloadable
+    - non_downloadable
+    optional: true
+    description: Filter licenses by download availability
+  - name: team_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to see license history for all members of your team.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/sound_effects
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/sfx/licenses
+    query:
+      download_availability: "{{download_availability}}"
+      end_date: "{{end_date}}"
+      license: "{{license}}"
+      license_id: "{{license_id}}"
+      sfx_id: "{{sfx_id}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      team_history: "{{team_history}}"
+      username: "{{username}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: licenses_sfx
+  name: License sound effects
+  description: This endpoint licenses sounds effect assets.
+  params:
+  - name: sound_effects
+    type: json
+    description: Sound effects to license for
+  folder: Shutterstock API Explorer/sound_effects
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/sfx/licenses
+    body:
+      sound_effects: "{{sound_effects}}"
+- key: download_sfx
+  name: Download sound effects
+  description: >-
+    This endpoint redownloads sound effects that you have already received a
+    license for. The download links in the response are valid for 8 hours.
+  params:
+  - name: id
+    type: text
+    description: License ID
+  folder: Shutterstock API Explorer/sound_effects
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/sfx/licenses/{{id}}/downloads
+- key: search_sfx
+  name: Search for sound effects
+  description: >-
+    This endpoint searches for sound effects. If you specify more than one search
+    parameter, the API uses an AND condition.
+  params:
+  - name: added_date
+    type: date
+    optional: true
+    description: Show sound effects added on the specified date
+  - name: added_date_start
+    type: date
+    optional: true
+    description: Show sound effects added on or after the specified date
+  - name: added_date_end
+    type: date
+    optional: true
+    description: Show sound effects added before the specified date
+  - name: duration
+    type: integer
+    optional: true
+    description: Show sound effects with the specified duration in seconds
+  - name: duration_from
+    type: integer
+    optional: true
+    description: Show sound effects with the specified duration or longer in seconds
+  - name: duration_to
+    type: integer
+    optional: true
+    description: Show sound effects with the specified duration or shorter in seconds
+  - name: query
+    type: text
+    optional: true
+    description: One or more search terms separated by spaces
+  - name: safe
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable or disable safe search
+  - name: sort
+    type: choice
+    values:
+    - popular
+    - newest
+    - relevance
+    - random
+    - oldest
+    optional: true
+    description: Sort by
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/sound_effects
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/sfx/search
+    query:
+      added_date: "{{added_date}}"
+      added_date_end: "{{added_date_end}}"
+      added_date_start: "{{added_date_start}}"
+      duration: "{{duration}}"
+      duration_from: "{{duration_from}}"
+      duration_to: "{{duration_to}}"
+      query: "{{query}}"
+      safe: "{{safe}}"
+      sort: "{{sort}}"
+      view: "{{view}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_sfx_details
+  name: Get details about sound effects
+  description: This endpoint shows information about a sound effect.
+  params:
+  - name: id
+    type: integer
+    description: Audio track ID
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: library
+    type: choice
+    values:
+    - shutterstock
+    - premier
+    - premiumbeat
+    optional: true
+    description: Which library to fetch from
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/sound_effects
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/sfx/{{id}}
+    query:
+      language: "{{language}}"
+      library: "{{library}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+- key: echo
+  name: Echo text
+  params:
+  - name: text
+    type: text
+    optional: true
+    description: Text to echo
+  folder: Shutterstock API Explorer/test
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/test
+    query:
+      text: "{{text}}"
+- key: validate
+  name: Validate input
+  params:
+  - name: id
+    type: integer
+    description: Integer ID
+  - name: tag
+    type: text
+    optional: true
+    description: List of tags
+  folder: Shutterstock API Explorer/test
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/test/validate
+    query:
+      id: "{{id}}"
+      tag: "{{tag}}"
+- key: get_user
+  name: Get user details
+  folder: Shutterstock API Explorer/users
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/user
+- key: get_access_token
+  name: Get access token details
+  folder: Shutterstock API Explorer/users
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/user/access_token
+- key: get_user_subscription_list
+  name: List user subscriptions
+  folder: Shutterstock API Explorer/users
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/user/subscriptions
+  records: /data
+- key: get_video_list
+  name: List videos
+  description: >-
+    This endpoint lists information about one or more videos, including the aspect
+    ratio and URLs to previews.
+  params:
+  - name: id
+    type: text
+    description: One or more video IDs
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos
+    query:
+      id: "{{id}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+  records: /data
+- key: list_video_categories
+  name: List video categories
+  description: >-
+    This endpoint lists the categories (Shutterstock-assigned genres) that videos
+    can belong to.
+  params:
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/categories
+    query:
+      language: "{{language}}"
+  records: /data
+- key: get_video_collection_list
+  name: List video collections
+  description: This endpoint lists your collections of videos and their basic attributes.
+  params:
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/collections
+    query:
+      embed: "{{embed}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_video_collection
+  name: Create video collections
+  description: >-
+    This endpoint creates one or more collections (clipboxes). To add videos to
+    collections, use `POST /v2/videos/collections/{id}/items`.
+  params:
+  - name: name
+    type: text
+    description: The name of the collection
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/videos/collections
+    body:
+      name: "{{name}}"
+- key: get_featured_video_collection_list
+  name: List featured video collections
+  description: >-
+    This endpoint lists featured video collections and a name and cover video for
+    each collection.
+  params:
+  - name: embed
+    type: choice
+    values:
+    - share_url
+    optional: true
+    description: What information to include in the response, such as a URL to the collection
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/collections/featured
+    query:
+      embed: "{{embed}}"
+  records: /data
+- key: get_featured_video_collection
+  name: Get the details of featured video collections
+  description: >-
+    This endpoint gets more detailed information about a featured video collection,
+    including its cover video and timestamps for its creation and most recent
+    update. To get the videos, use `GET /v2/videos/collections/featured/{id}/items`.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: embed
+    type: choice
+    values:
+    - share_url
+    optional: true
+    description: What information to include in the response, such as a URL to the collection
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/collections/featured/{{id}}
+    query:
+      embed: "{{embed}}"
+- key: get_featured_video_collection_items
+  name: Get the contents of featured video collections
+  description: >-
+    This endpoint lists the IDs of videos in a featured collection and the date
+    that each was added.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/collections/featured/{{id}}/items
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video_collection
+  name: Get the details of video collections
+  description: >-
+    This endpoint gets more detailed information about a collection, including the
+    timestamp for its creation and the number of videos in it. To get the videos in
+    collections, use GET /v2/videos/collections/{id}/items.
+  params:
+  - name: id
+    type: text
+    description: The ID of the collection to return
+  - name: embed
+    type: text
+    optional: true
+    description: >-
+      Which sharing information to include in the response, such as a URL to the
+      collection
+  - name: share_code
+    type: text
+    optional: true
+    description: Code to retrieve a shared collection
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/collections/{{id}}
+    query:
+      embed: "{{embed}}"
+      share_code: "{{share_code}}"
+- key: rename_video_collection
+  name: Rename video collections
+  description: This endpoint sets a new name for a collection.
+  params:
+  - name: id
+    type: text
+    description: The ID of the collection to rename
+  - name: name
+    type: text
+    description: The new name of the collection
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/videos/collections/{{id}}
+    body:
+      name: "{{name}}"
+- key: delete_video_collection
+  name: Delete video collections
+  description: This endpoint deletes a collection.
+  params:
+  - name: id
+    type: text
+    description: The ID of the collection to delete
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/videos/collections/{{id}}
+- key: get_video_collection_items
+  name: Get the contents of video collections
+  description: >-
+    This endpoint lists the IDs of videos in a collection and the date that each
+    was added.
+  params:
+  - name: id
+    type: text
+    description: Collection ID
+  - name: share_code
+    type: text
+    optional: true
+    description: Code to retrieve the contents of a shared collection
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort order
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/collections/{{id}}/items
+    query:
+      share_code: "{{share_code}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_collection_items
+  name: Add videos to collections
+  description: This endpoint adds one or more videos to a collection by video IDs.
+  params:
+  - name: id
+    type: text
+    description: The ID of the collection to which items should be added
+  - name: items
+    type: json
+    description: List of items
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/videos/collections/{{id}}/items
+    body:
+      items: "{{items}}"
+- key: delete_video_collection_items
+  name: Remove videos from collections
+  description: This endpoint removes one or more videos from a collection.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Collection from which items will be deleted
+  - name: item_id
+    type: text
+    optional: true
+    description: One or more video IDs to remove from the collection
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/videos/collections/{{id}}/items
+    query:
+      item_id: "{{item_id}}"
+- key: get_video_license_list
+  name: List video licenses
+  description: This endpoint lists existing licenses.
+  params:
+  - name: video_id
+    type: text
+    optional: true
+    description: Show licenses for the specified video ID
+  - name: license
+    type: text
+    optional: true
+    description: >-
+      Show videos that are available with the specified license, such as `standard`
+      or `enhanced`; prepending a `-` sign excludes results from that license
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort by oldest or newest videos first
+  - name: username
+    type: text
+    optional: true
+    description: Filter licenses by username of licensee
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Show licenses created on or after the specified date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Show licenses created before the specified date
+  - name: download_availability
+    type: choice
+    values:
+    - all
+    - downloadable
+    - non_downloadable
+    optional: true
+    description: Filter licenses by download availability
+  - name: team_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to see license history for all members of your team.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/licenses
+    query:
+      download_availability: "{{download_availability}}"
+      end_date: "{{end_date}}"
+      license: "{{license}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+      team_history: "{{team_history}}"
+      username: "{{username}}"
+      video_id: "{{video_id}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: license_videos
+  name: License videos
+  description: >-
+    This endpoint gets licenses for one or more videos. You must specify the video
+    IDs in the body parameter and the size and subscription ID either in the query
+    parameter or with each video ID in the body parameter. Values in the body parameter
+    override values in the query parameters. The download links in the response are
+    valid for 8 hours.
+  params:
+  - name: videos
+    type: json
+    description: Videos to license
+  - name: subscription_id
+    type: text
+    optional: true
+    description: The subscription ID to use for licensing
+  - name: size
+    type: choice
+    values:
+    - web
+    - sd
+    - hd
+    - 4k
+    optional: true
+    description: The size of the video to license
+  - name: search_id
+    type: text
+    optional: true
+    description: The Search ID that led to this licensing event
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/videos/licenses
+    query:
+      search_id: "{{search_id}}"
+      size: "{{size}}"
+      subscription_id: "{{subscription_id}}"
+    body:
+      videos: "{{videos}}"
+- key: download_videos
+  name: Download videos
+  description: This endpoint redownloads videos that you have already received a license for.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The license ID of the item to (re)download. The download links in the response
+      are valid for 8 hours.
+  - name: body
+    type: json
+    description: "JSON body. Optional: auth_cookie, show_modal, size, verification_code."
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/videos/licenses/{{id}}/downloads
+    body: "{{body}}"
+- key: search_videos
+  name: Search for videos
+  description: >-
+    This endpoint searches for videos. If you specify more than one search
+    parameter, the API uses an AND condition. Array parameters can be specified multiple
+    times; in this case, the API uses an AND or an OR condition with those values,
+    depending on the parameter. You can also filter search terms out in the `query`
+    parameter by prefixing the term with NOT.
+  params:
+  - name: added_date
+    type: date
+    optional: true
+    description: Show videos added on the specified date
+  - name: added_date_start
+    type: date
+    optional: true
+    description: Show videos added on or after the specified date
+  - name: added_date_end
+    type: date
+    optional: true
+    description: Show videos added before the specified date
+  - name: aspect_ratio
+    type: choice
+    values:
+    - "43"
+    - "169"
+    - nonstandard
+    optional: true
+    description: Show videos with the specified aspect ratio
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Show videos with the specified Shutterstock-defined category; specify a
+      category name or ID
+  - name: contributor
+    type: text
+    optional: true
+    description: Show videos with the specified artist names or IDs
+  - name: contributor_country
+    type: text
+    optional: true
+    description: Show videos from contributors in one or more specified countries
+  - name: duration
+    type: integer
+    optional: true
+    description: >-
+      (Deprecated; use duration_from and duration_to instead) Show videos with the
+      specified duration in seconds
+  - name: duration_from
+    type: integer
+    optional: true
+    description: Show videos with the specified duration or longer in seconds
+  - name: duration_to
+    type: integer
+    optional: true
+    description: Show videos with the specified duration or shorter in seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/search
+    query:
+      added_date: "{{added_date}}"
+      added_date_end: "{{added_date_end}}"
+      added_date_start: "{{added_date_start}}"
+      aspect_ratio: "{{aspect_ratio}}"
+      category: "{{category}}"
+      contributor: "{{contributor}}"
+      contributor_country: "{{contributor_country}}"
+      duration: "{{duration}}"
+      duration_from: "{{duration_from}}"
+      duration_to: "{{duration_to}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video_suggestions
+  name: Get suggestions for a search term (get_video_suggestions)
+  description: This endpoint provides autocomplete suggestions for partial search terms.
+  params:
+  - name: query
+    type: text
+    description: Search term for which you want keyword suggestions
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of the suggestions
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/search/suggestions
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+  records: /data
+- key: get_updated_videos
+  name: List updated videos
+  description: >-
+    This endpoint lists videos that have been updated in the specified time period
+    to update content management systems (CMS) or digital asset management (DAM)
+    systems. In most cases, use the `interval` parameter to show videos that were updated
+    recently, but you can also use the `start_date` and `end_date` parameters to
+    specify a range of no more than three days. Do not use the `interval` parameter with
+    either `start_date` or `end_date`.
+  params:
+  - name: start_date
+    type: date
+    optional: true
+    description: Show videos updated on or after the specified date
+  - name: end_date
+    type: date
+    optional: true
+    description: Show videos updated before the specified date
+  - name: interval
+    type: text
+    optional: true
+    description: >-
+      Show videos updated in the specified time period, where the time period is an
+      interval (like SQL INTERVAL) such as 1 DAY, 6 HOUR, or 30 MINUTE; the default is 1
+      HOUR, which shows videos that were updated in the hour preceding the request
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Sort by oldest or newest videos first
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/updated
+    query:
+      end_date: "{{end_date}}"
+      interval: "{{interval}}"
+      sort: "{{sort}}"
+      start_date: "{{start_date}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video
+  name: Get details about videos
+  description: >-
+    This endpoint shows information about a video, including URLs to previews and
+    the sizes that it is available in.
+  params:
+  - name: id
+    type: text
+    description: Video ID
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: search_id
+    type: text
+    optional: true
+    description: The ID of the search that is related to this request
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/{{id}}
+    query:
+      language: "{{language}}"
+      search_id: "{{search_id}}"
+      view: "{{view}}"
+- key: find_similar_videos
+  name: List similar videos (find_similar_videos)
+  description: This endpoint searches for videos that are similar to a video that you specify.
+  params:
+  - name: id
+    type: text
+    description: The ID of a video for which similar videos should be returned
+  - name: language
+    type: choice
+    values:
+    - ar
+    - bg
+    - bn
+    - cs
+    - da
+    - de
+    - el
+    - en
+    - es
+    - fi
+    - fr
+    - gu
+    - he
+    - hi
+    - hr
+    - hu
+    - id
+    - it
+    - ja
+    - kn
+    - ko
+    - ml
+    - mr
+    - nb
+    - nl
+    - or
+    - pl
+    - pt
+    - ro
+    - ru
+    - sk
+    - sl
+    - sv
+    - ta
+    - te
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    - zh
+    - zh-Hant
+    optional: true
+    description: Language for the keywords and categories in the response
+  - name: view
+    type: choice
+    values:
+    - minimal
+    - full
+    optional: true
+    description: Amount of detail to render in the response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Shutterstock API Explorer/videos
+  connector: shutterstock
+  kind: http
+  request:
+    method: get
+    path: /v2/videos/{{id}}/similar
+    query:
+      language: "{{language}}"
+      view: "{{view}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

@@ -1,0 +1,1029 @@
+key: getpostman_com
+name: getpostman.com
+version: "0.1.0"
+connectors:
+- name: getpostman_com
+  kind: rest
+  host: api.getpostman.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_all_ap_is
+  name: Get all APIs
+  description: This call fetches all the APIs present in the specified workspace
+  params:
+  - name: workspace
+    type: text
+    optional: true
+    description: Only return APIs that are inside the given workspace.
+  - name: since
+    type: text
+    optional: true
+    description: >-
+      Only return APIs that have been updated after this time. Time is represented
+      using the ISO 8601 date and time format.
+  - name: until
+    type: text
+    optional: true
+    description: >-
+      Only return APIs that have been updated before this time. Time is represented
+      using the ISO 8601 date and time format.
+  - name: created_by
+    type: text
+    optional: true
+    description: >-
+      Only return APIs that have been created by the user ID represented by the given
+      value.
+  - name: updated_by
+    type: text
+    optional: true
+    description: >-
+      Only return APIs that have been updated by the user ID represented by the given
+      value.
+  - name: is_public
+    type: text
+    optional: true
+    description: >-
+      Only return APIs with the corresponding privacy state. Public APIs have the
+      isPublic value true; private APIs have the isPublic value false.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Only return APIs whose name includes the given value. Matching is case
+      insensitive.
+  - name: summary
+    type: text
+    optional: true
+    description: >-
+      Only return APIs whose summary includes the given value. Matching is case
+      insensitive.
+  - name: description
+    type: text
+    optional: true
+    description: >-
+      Only return APIs whose description includes the given value. Matching is case
+      insensitive.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      The value of sort can be one of the names of the fields included in the
+      response.
+  - name: direction
+    type: text
+    optional: true
+    description: >-
+      The sorting direction, which can be ascending or descending. The value can be
+      asc to specify an ascending direction or desc to specify a descending direction.
+      If none is specified, the default sorting direction is descending for timestamp
+      and numeric fields and ascending otherwise. An ID is not con…
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis
+    query:
+      createdBy: "{{created_by}}"
+      description: "{{description}}"
+      direction: "{{direction}}"
+      isPublic: "{{is_public}}"
+      name: "{{name}}"
+      since: "{{since}}"
+      sort: "{{sort}}"
+      summary: "{{summary}}"
+      until: "{{until}}"
+      updatedBy: "{{updated_by}}"
+      workspace: "{{workspace}}"
+- key: create_api
+  name: Create API
+  description: This call creates a new API with a default API Version.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: api."
+  - name: workspace
+    type: text
+    optional: true
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis
+    query:
+      workspace: "{{workspace}}"
+    body: "{{body}}"
+- key: single_api
+  name: Single API
+  description: This call fetches a single API having the specified id.
+  params:
+  - name: api_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}
+- key: update_an_api
+  name: Update an API
+  description: This call updates an existing API .
+  params:
+  - name: api_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: api."
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{api_id}}
+    body: "{{body}}"
+- key: delete_an_api
+  name: Delete an API
+  description: This call deletes an existing API having the specified id.
+  params:
+  - name: api_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{api_id}}
+- key: get_all_api_versions
+  name: Get All API Versions
+  description: This call fetches details about the all the API Versions in the specified API.
+  params:
+  - name: api_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions
+  records: /versions
+- key: create_api_version
+  name: Create API Version
+  description: This call creates a new API version in the specified API.
+  params:
+  - name: api_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: version."
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{api_id}}/versions
+    body: "{{body}}"
+- key: get_an_api_version
+  name: Get an API Version
+  description: This call fetches details about the specified API Version.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}
+- key: update_an_api_version
+  name: Update an API Version
+  description: This call updates an existing API Version.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: version."
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{api_id}}/versions/{{api_version_id}}
+    body: "{{body}}"
+- key: delete_an_api_version
+  name: Delete an API Version
+  description: This call deletes an existing API Version having the specified id.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{api_id}}/versions/{{api_version_id}}
+- key: get_contract_test_relations
+  name: Get contract test relations
+  description: >-
+    This call fetches all the relations by type which are linked to the specified
+    API version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/contracttest
+  records: /contracttest
+- key: get_documentation_relations
+  name: Get documentation relations
+  description: >-
+    This call fetches all the relations by type which are linked to the specified
+    API version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/documentation
+  records: /documentation
+- key: get_environment_relations
+  name: Get environment relations
+  description: >-
+    This call fetches all the relations by type which are linked to the specified
+    API version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/environment
+  records: /environment
+- key: get_integration_test_relations
+  name: Get integration test relations
+  description: >-
+    This call fetches all the relations by type which are linked to the specified
+    API version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/integrationtest
+  records: /integrationtest
+- key: get_monitor_relations
+  name: Get monitor relations
+  description: >-
+    This call fetches all the relations by type which are linked to the specified
+    API version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/monitor
+  records: /monitor
+- key: get_linked_relations
+  name: Get linked relations
+  description: >-
+    This call fetches all the relations which are linked to the specified API
+    version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/relations
+- key: create_relations
+  name: Create relations
+  description: >-
+    This call allows you to add existing Postman entities as new relations to an
+    API. The request body should contain the relations to be created along with an
+    array of entity IDs.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contracttest, documentation, mock, testsuite."
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/relations
+    body: "{{body}}"
+- key: create_schema
+  name: Create Schema
+  description: This call creates a new schema.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: schema."
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/schemas
+    body: "{{body}}"
+- key: get_schema
+  name: Get Schema
+  description: This call fetches a single schema having the specified id.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  - name: schema_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/schemas/{{schema_id}}
+- key: update_schema
+  name: Update Schema
+  description: This call updates an existing schema.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  - name: schema_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: schema."
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/schemas/{{schema_id}}
+    body: "{{body}}"
+- key: create_collection_from_schema
+  name: Create collection from schema
+  description: >-
+    This call creates a collection and links it to an API as one or multiple
+    relations.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  - name: schema_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, relations."
+  - name: workspace
+    type: text
+    optional: true
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/schemas/{{schema_id}}/collections
+    query:
+      workspace: "{{workspace}}"
+    body: "{{body}}"
+- key: get_test_suite_relations
+  name: Get test suite relations
+  description: >-
+    This call fetches all the relations by type which are linked to the specified
+    API version along with their details.
+  params:
+  - name: api_id
+    type: text
+  - name: api_version_id
+    type: text
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{api_id}}/versions/{{api_version_id}}/testsuite
+  records: /testsuite
+- key: sync_relations_with_schema
+  name: Sync relations with schema
+  description: This call allows you to keep the relation in sync with the API schema.
+  params:
+  - name: api_id
+    type: text
+    description: Id of the API
+  - name: api_version_id
+    type: text
+    description: Id of the API version
+  - name: entity_type
+    type: text
+    description: >-
+      Relation type (e.g documentation, contracttest, integrationtest, testsuite,
+      mock, monitor)
+  - name: entity_id
+    type: text
+    description: Relation id
+  folder: Postman API/API
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apis/{{api_id}}/versions/{{api_version_id}}/{{entity_type}}/{{entity_id}}/syncWithSchema
+- key: all_collections
+  name: All Collections
+  description: >-
+    The `/collections` endpoint returns a list of all
+    [collections](https://www.getpostman.com/docs/collections) that are accessible by you. The list includes your
+    own collections and the collections that you have subscribed to.
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /collections
+  records: /collections
+- key: create_collection
+  name: Create Collection
+  description: >-
+    This endpoint allows you to create collections using the Postman Collection v2
+    format. For more information about the v2 schema, check the format
+    [here](https://schema.getpostman.com/json/collection/v2.0.0/docs/index.html).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: collection."
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections
+    body: "{{body}}"
+- key: create_afork
+  name: Create a Fork
+  description: This endpoint allows you to create a fork from an existing collection.
+  params:
+  - name: collection_uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  - name: workspace
+    type: text
+    optional: true
+    description: Workspace ID is required to create a fork
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/fork/{{collection_uid}}
+    query:
+      workspace: "{{workspace}}"
+    body: "{{body}}"
+- key: merge_afork
+  name: Merge a Fork
+  description: >-
+    This endpoint allows you to merge a forked collection back to its destination
+    collection.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: destination, source, strategy."
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/merge
+    body: "{{body}}"
+- key: single_collection
+  name: Single Collection
+  description: >-
+    Access the contents of a collection that is accessible to you using its unique
+    id (`uid`).
+  params:
+  - name: collection_uid
+    type: text
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_uid}}
+- key: update_collection
+  name: Update Collection
+  description: >-
+    This endpoint allows you to update an existing collection using the Postman
+    Collection v2 format. For more information about the v2 schema, check the format
+    [here](https://schema.getpostman.com/json/collection/v2.0.0/docs/index.html).
+  params:
+  - name: collection_uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: collection."
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_uid}}
+    body: "{{body}}"
+- key: delete_collection
+  name: Delete Collection
+  description: This endpoint allows you to delete an existing collection.
+  params:
+  - name: collection_uid
+    type: text
+  folder: Postman API/Collections
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_uid}}
+- key: all_environments
+  name: All Environments
+  description: >-
+    The `/environments` endpoint returns a list of all
+    [environments](https://www.getpostman.com/docs/environments) that belong to you..
+  folder: Postman API/Environments
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /environments
+  records: /environments
+- key: create_environment
+  name: Create Environment
+  description: "A sample body is added to the request that conforms to the following JSON schema:"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environment."
+  folder: Postman API/Environments
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /environments
+    body: "{{body}}"
+- key: single_environment
+  name: Single Environment
+  description: >-
+    Access the contents of an environment that is accessible to you using its
+    unique id (`uid`).
+  params:
+  - name: environment_uid
+    type: text
+  folder: Postman API/Environments
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /environments/{{environment_uid}}
+- key: update_environment
+  name: Update Environment
+  description: This endpoint replaces an existing environment.
+  params:
+  - name: environment_uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: environment."
+  folder: Postman API/Environments
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /environments/{{environment_uid}}
+    body: "{{body}}"
+- key: delete_environment
+  name: Delete Environment
+  description: >-
+    This endpoint allows you to delete a single environment based on an
+    environment's unique `uid`.
+  params:
+  - name: environment_uid
+    type: text
+  folder: Postman API/Environments
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /environments/{{environment_uid}}
+- key: import_exported_data
+  name: Import exported data
+  description: >-
+    This endpoint allows you to import your exported Postman data. For more
+    information about how you can export your data, refer <a
+    href="https://go.postman.co/me/export">Export your Postman data.</a>
+  folder: Postman API/Import
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /import/exported
+- key: import_external_api_specification
+  name: Import external API specification
+  description: This endpoint allows you to import external API specifications into Postman.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: input, type."
+  folder: Postman API/Import
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /import/openapi
+    body: "{{body}}"
+- key: api_key_owner
+  name: API Key Owner
+  description: >-
+    the `/me` Postman API endpoint lets you access information about the
+    authenticated user. You can retrieve the authenticated user's username, full name, e-mail
+    address, and any other available information.
+  folder: Postman API/User
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /me
+  records: /operations
+- key: all_mocks
+  name: All Mocks
+  description: This endpoint fetches all the mocks that you have created.
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /mocks
+  records: /mocks
+- key: create_mock
+  name: Create Mock
+  description: >-
+    This endpoint allows you to create a mock on a collection. You can also provide
+    an environment UID to resolve any environment variables in the collection.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: mock."
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mocks
+    body: "{{body}}"
+- key: single_mock
+  name: Single Mock
+  description: >-
+    This endpoint fetches you the basic information about a single mock using its
+    `uid`.
+  params:
+  - name: mock_uid
+    type: text
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /mocks/{{mock_uid}}
+- key: update_mock
+  name: Update Mock
+  description: >-
+    This endpoint allows you to update a mock you have created using its `uid`. The
+    endpoint allows you to edit fields, * name * environment * description * private
+    * versionTag
+  params:
+  - name: mock_uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: mock."
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mocks/{{mock_uid}}
+    body: "{{body}}"
+- key: delete_mock
+  name: Delete Mock
+  description: This endpoint allows you to delete an existing mock using its `uid`.
+  params:
+  - name: mock_uid
+    type: text
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mocks/{{mock_uid}}
+- key: publish_mock
+  name: Publish Mock
+  description: This endpoint publishes the mock you have created using its `uid`
+  params:
+  - name: mock_uid
+    type: text
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mocks/{{mock_uid}}/publish
+- key: unpublish_mock
+  name: Unpublish Mock
+  description: This endpoint unpublishes the mock you have created using its `uid`
+  params:
+  - name: mock_uid
+    type: text
+  folder: Postman API/Mocks
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mocks/{{mock_uid}}/unpublish
+- key: all_monitors
+  name: All Monitors
+  description: >-
+    The `/monitors` endpoint returns a list of all
+    [monitors](https://monitor.getpostman.com/) that are accessible by you.
+  folder: Postman API/Monitors
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /monitors
+  records: /monitors
+- key: create_monitor
+  name: Create Monitor
+  description: This endpoint allows you to create a monitor.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: monitor."
+  folder: Postman API/Monitors
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /monitors
+    body: "{{body}}"
+- key: single_monitor
+  name: Single Monitor
+  description: This endpoint fetches you basic information about the monitor using its `uid`.
+  params:
+  - name: monitor_uid
+    type: text
+  folder: Postman API/Monitors
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /monitors/{{monitor_uid}}
+- key: update_monitor
+  name: Update Monitor
+  description: >-
+    This endpoint allows you to update a monitor using its `uid`. Only the monitor
+    name and its schedule can be updated.
+  params:
+  - name: monitor_uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: monitor."
+  folder: Postman API/Monitors
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /monitors/{{monitor_uid}}
+    body: "{{body}}"
+- key: delete_monitor
+  name: Delete Monitor
+  description: This endpoint can be used to delete an existing monitor using its `uid`.
+  params:
+  - name: monitor_uid
+    type: text
+  folder: Postman API/Monitors
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /monitors/{{monitor_uid}}
+- key: run_amonitor
+  name: Run a Monitor
+  description: >-
+    This endpoint will run the monitor instantly and wait for the monitor to run
+    completely. It responds with the run results.
+  params:
+  - name: monitor_uid
+    type: text
+  folder: Postman API/Monitors
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /monitors/{{monitor_uid}}/run
+- key: create_webhook
+  name: Create Webhook
+  description: Create a webhook that triggers a collection with your custom payload.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: webhook."
+  - name: workspace
+    type: text
+    optional: true
+  folder: Postman API/Webhooks
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    query:
+      workspace: "{{workspace}}"
+    body: "{{body}}"
+- key: all_workspaces
+  name: All workspaces
+  description: >-
+    The `/workspaces` endpoint returns a list of all
+    [workspaces](https://www.getpostman.com/docs/v6/postman/workspaces/intro_to_workspaces) that is accessible by
+    you. The list includes your own workspaces and the workspaces that you have access
+    to.
+  folder: Postman API/Workspaces
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /workspaces
+  records: /workspaces
+- key: create_workspace
+  name: Create Workspace
+  description: >-
+    This endpoint allows you to create a workspace and populate it with entities
+    like `collections`, `environments`, `mocks` and `monitors` using their `uid`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: workspace."
+  folder: Postman API/Workspaces
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces
+    body: "{{body}}"
+- key: single_workspace
+  name: Single workspace
+  description: >-
+    Access the contents of a workspace that is accessible to you using its id
+    (`id`). Includes the collections, environments, mocks and monitors of that workspace.
+  params:
+  - name: workspace_id
+    type: text
+  folder: Postman API/Workspaces
+  connector: getpostman_com
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}
+- key: update_workspace
+  name: Update Workspace
+  description: >-
+    This endpoint allows you to update a workspace and update it's association to
+    entities like `collections`, `environments`, `mocks` and `monitors` using their
+    `uid`.
+  params:
+  - name: workspace_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: workspace."
+  folder: Postman API/Workspaces
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workspaces/{{workspace_id}}
+    body: "{{body}}"
+- key: delete_workspace
+  name: Delete Workspace
+  description: This endpoint allows you to delete an existing workspace.
+  params:
+  - name: workspace_id
+    type: text
+  folder: Postman API/Workspaces
+  connector: getpostman_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/{{workspace_id}}

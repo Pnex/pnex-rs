@@ -1,0 +1,626 @@
+key: googleapis_com_analyticsdata
+name: googleapis.com:analyticsdata
+version: "0.1.0"
+connectors:
+- name: googleapis_com_analyticsdata
+  kind: rest
+  host: analyticsdata.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: analyticsdata_properties_get_metadata
+  name: analyticsdata.properties.getMetadata
+  description: >-
+    Returns metadata for dimensions and metrics available in reporting methods.
+    Used to explore the dimensions and metrics. In this method, a Google Analytics GA4
+    Property Identifier is specified in the request, and the metadata response
+    includes Custom dimensions and metrics as well as Universal metadata. For example if a
+    custom metric with parameter name `levels_unlocked` is registered to a property,
+    the Metadata response will contain `customEvent:levels_unlocked`. Universal
+    metadata are dimensio…
+  params:
+  - name: name
+    type: text
+    description: >-
+      Required. The resource name of the metadata to retrieve. This name field is
+      specified in the URL path and not URL parameters. Property is a numeric Google
+      Analytics GA4 Property identifier. To learn more, see [where to find your Property
+      ID](https://developers.google.com/analytics/devguides/reporti…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  request:
+    method: get
+    path: /v1beta/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: analyticsdata_properties_batch_run_pivot_reports
+  name: analyticsdata.properties.batchRunPivotReports
+  description: >-
+    Returns multiple pivot reports in a batch. All reports must be for the same GA4
+    Property.
+  params:
+  - name: property
+    type: text
+    description: >-
+      A Google Analytics GA4 property identifier whose events are tracked. Specified
+      in the URL path and not the body. To learn more, see [where to find your Property
+      ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id). This property must be specified for the batch. The p…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: requests."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta/{{property}}:batchRunPivotReports
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: analyticsdata_properties_batch_run_reports
+  name: analyticsdata.properties.batchRunReports
+  description: >-
+    Returns multiple reports in a batch. All reports must be for the same GA4
+    Property.
+  params:
+  - name: property
+    type: text
+    description: >-
+      A Google Analytics GA4 property identifier whose events are tracked. Specified
+      in the URL path and not the body. To learn more, see [where to find your Property
+      ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id). This property must be specified for the batch. The p…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: requests."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta/{{property}}:batchRunReports
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: analyticsdata_properties_check_compatibility
+  name: analyticsdata.properties.checkCompatibility
+  description: >-
+    This compatibility method lists dimensions and metrics that can be added to a
+    report request and maintain compatibility. This method fails if the request's
+    dimensions and metrics are incompatible. In Google Analytics, reports fail if they
+    request incompatible dimensions and/or metrics; in that case, you will need to
+    remove dimensions and/or metrics from the incompatible report until the report is
+    compatible. The Realtime and Core reports have different compatibility rules. This
+    method checks co…
+  params:
+  - name: property
+    type: text
+    description: "A Google Analytics GA4 property identifier whose events are tracked. To learn more, see [where to find your Property ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id). `property` should be the same value as in your `runReport` request. Example: properties/1234"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: compatibilityFilter, dimensionFilter, dimensions, metricFilter, metrics."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta/{{property}}:checkCompatibility
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: analyticsdata_properties_run_pivot_report
+  name: analyticsdata.properties.runPivotReport
+  description: >-
+    Returns a customized pivot report of your Google Analytics event data. Pivot
+    reports are more advanced and expressive formats than regular reports. In a pivot
+    report, dimensions are only visible if they are included in a pivot. Multiple
+    pivots can be specified to further dissect your data.
+  params:
+  - name: property
+    type: text
+    description: >-
+      A Google Analytics GA4 property identifier whose events are tracked. Specified
+      in the URL path and not the body. To learn more, see [where to find your Property
+      ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id). Within a batch request, this property should either…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cohortSpec, currencyCode, dateRanges, dimensionFilter, dimensions, keepEmptyRows, metricFilter, metrics, pivots, property, returnPropertyQuota."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta/{{property}}:runPivotReport
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: analyticsdata_properties_run_realtime_report
+  name: analyticsdata.properties.runRealtimeReport
+  description: >-
+    Returns a customized report of realtime event data for your property. Events
+    appear in realtime reports seconds after they have been sent to the Google
+    Analytics. Realtime reports show events and usage data for the periods of time ranging
+    from the present moment to 30 minutes ago (up to 60 minutes for Google Analytics
+    360 properties). For a guide to constructing realtime requests & understanding
+    responses, see [Creating a Realtime
+    Report](https://developers.google.com/analytics/devguides/report…
+  params:
+  - name: property
+    type: text
+    description: "A Google Analytics GA4 property identifier whose events are tracked. Specified in the URL path and not the body. To learn more, see [where to find your Property ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id). Example: properties/1234"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dimensionFilter, dimensions, limit, metricAggregations, metricFilter, metrics, minuteRanges, orderBys, returnPropertyQuota."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta/{{property}}:runRealtimeReport
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: analyticsdata_properties_run_report
+  name: analyticsdata.properties.runReport
+  description: >-
+    Returns a customized report of your Google Analytics event data. Reports
+    contain statistics derived from data collected by the Google Analytics tracking code.
+    The data returned from the API is as a table with columns for the requested
+    dimensions and metrics. Metrics are individual measurements of user activity on your
+    property, such as active users or event count. Dimensions break down metrics across
+    some common criteria, such as country or event name. For a guide to constructing
+    requests & und…
+  params:
+  - name: property
+    type: text
+    description: >-
+      A Google Analytics GA4 property identifier whose events are tracked. Specified
+      in the URL path and not the body. To learn more, see [where to find your Property
+      ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id). Within a batch request, this property should either…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cohortSpec, currencyCode, dateRanges, dimensionFilter, dimensions, keepEmptyRows, limit, metricAggregations, metricFilter, metrics, offset, orderBys, property, returnPropertyQuota."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Analytics Data API/properties
+  connector: googleapis_com_analyticsdata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta/{{property}}:runReport
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

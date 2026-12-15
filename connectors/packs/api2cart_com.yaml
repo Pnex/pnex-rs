@@ -1,0 +1,5726 @@
+key: api2cart_com
+name: api2cart.com
+version: "0.1.0"
+connectors:
+- name: api2cart_com
+  kind: rest
+  host: api.api2cart.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1.1
+    auth: header
+    header_name: x-api-key
+queries:
+- key: account_cart_add
+  name: AccountCartAdd
+  description: Add store to the account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amazon_sp_aws_region, amazon_sp_aws_role_arn, amazon_sp_aws_user_key_id, amazon_sp_aws_user_secret, amazon_sp_client_id, amazon_sp_client_secret, amazon_sp_refresh_token, cart_id, etsy_client_id, etsy_refresh_token, store_url. Optional: 3dcart_access_token, 3dcart_private_key, 3dcartapi_api_key, amazon_access_key_id, amazon_access_token, amazon_marketplaces_ids, amazon_secret_key, amazon_seller_id, amazon_sp_api_environment, aspdotnetstorefront_api_pass, aspdotnetstorefront_api_user, bigcommerceapi_access_token, bigcommerceapi_admin_account, bigcommerceapi_api_key, bigcommerceapi_api_path, bigcommerceapi_client_id, bigcommerceapi_context, bridge_url, commercehq_api_key, commercehq_api_password, db_tables_prefix, demandware_api_password, demandware_client_id, demandware_user_name, demandware_user_password, ebay_access_token, ebay_client_id, ebay_client_secret, ebay_environment, ebay_refresh_token, ebay_runame, ebay_site_id, ecwid_acess_token, ecwid_store_id, etsy_a…"
+  folder: Swagger API2Cart/account
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account.cart.add.json
+    body: "{{body}}"
+- key: account_cart_list
+  name: AccountCartList
+  description: Get list of carts.
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: request_from_date
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: request_to_date
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: store_url
+    type: text
+    optional: true
+    description: A web address of a store
+  - name: store_key
+    type: text
+    optional: true
+    description: Find store by store key
+  folder: Swagger API2Cart/account
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /account.cart.list.json
+    query:
+      exclude: "{{exclude}}"
+      params: "{{params}}"
+      request_from_date: "{{request_from_date}}"
+      request_to_date: "{{request_to_date}}"
+      store_key: "{{store_key}}"
+      store_url: "{{store_url}}"
+  records: /result/carts
+- key: account_config_update
+  name: AccountConfigUpdate
+  description: Update configs in the API2Cart database.
+  params:
+  - name: new_store_key
+    type: text
+    optional: true
+    description: Update store key
+  - name: bridge_url
+    type: text
+    optional: true
+    description: >-
+      This parameter allows to set up store with custom bridge url (also you must use
+      store_root parameter if a bridge folder is not in the root folder of the store)
+  - name: store_root
+    type: text
+    optional: true
+    description: Absolute path to the store root directory (used with "bridge_url" parameter)
+  - name: db_tables_prefix
+    type: text
+    optional: true
+    description: DB tables prefix
+  - name: p_3dcart_private_key
+    type: text
+    optional: true
+    description: 3DCart Private Key
+  - name: p_3dcart_access_token
+    type: text
+    optional: true
+    description: 3DCart Token
+  - name: p_3dcartapi_api_key
+    type: text
+    optional: true
+    description: 3DCart API Key
+  - name: amazon_sp_client_id
+    type: text
+    optional: true
+    description: Amazon SP API app client id
+  - name: amazon_sp_client_secret
+    type: text
+    optional: true
+    description: Amazon SP API app client secret
+  - name: amazon_sp_aws_user_key_id
+    type: text
+    optional: true
+    description: Amazon AWS user access key ID
+  - name: amazon_sp_aws_user_secret
+    type: text
+    optional: true
+    description: Amazon AWS user secret access key
+  - name: amazon_sp_aws_region
+    type: text
+    optional: true
+    description: Amazon AWS Region
+  folder: Swagger API2Cart/account
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account.config.update.json
+    query:
+      3dcart_access_token: "{{p_3dcart_access_token}}"
+      3dcart_private_key: "{{p_3dcart_private_key}}"
+      3dcartapi_api_key: "{{p_3dcartapi_api_key}}"
+      amazon_sp_aws_region: "{{amazon_sp_aws_region}}"
+      amazon_sp_aws_user_key_id: "{{amazon_sp_aws_user_key_id}}"
+      amazon_sp_aws_user_secret: "{{amazon_sp_aws_user_secret}}"
+      amazon_sp_client_id: "{{amazon_sp_client_id}}"
+      amazon_sp_client_secret: "{{amazon_sp_client_secret}}"
+      bridge_url: "{{bridge_url}}"
+      db_tables_prefix: "{{db_tables_prefix}}"
+      new_store_key: "{{new_store_key}}"
+      store_root: "{{store_root}}"
+- key: account_failed_webhooks
+  name: AccountFailedWebhooks
+  description: List webhooks that was not delivered to the callback.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: List of сomma-separated webhook ids
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/account
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /account.failed_webhooks.json
+    query:
+      ids: "{{ids}}"
+  records: /result/webhook
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_supported_platforms
+  name: AccountSupportedPlatforms
+  description: Get list of supported platforms
+  folder: Swagger API2Cart/account
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /account.supported_platforms.json
+  records: /result/supported_platforms
+- key: attribute_add
+  name: AttributeAdd
+  description: Add new attribute
+  params:
+  - name: type
+    type: choice
+    values:
+    - text
+    - select
+    - textarea
+    - date
+    - price
+    - multiselect
+    - boolean
+    description: Defines attribute's type
+  - name: name
+    type: text
+    description: Defines attributes's name
+  - name: code
+    type: text
+    optional: true
+    description: Entity code
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set visibility status
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the option is required
+  - name: position
+    type: integer
+    optional: true
+    description: Attribute`s position
+  - name: attribute_group_id
+    type: text
+    optional: true
+    description: Filter by attribute_group_id
+  - name: is_global
+    type: text
+    optional: true
+    description: Attribute saving scope
+  - name: is_searchable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Use attribute in Quick Search
+  - name: is_filterable
+    type: text
+    optional: true
+    description: Use In Layered Navigation
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute.add.json
+    query:
+      attribute_group_id: "{{attribute_group_id}}"
+      code: "{{code}}"
+      is_filterable: "{{is_filterable}}"
+      is_global: "{{is_global}}"
+      is_searchable: "{{is_searchable}}"
+      lang_id: "{{lang_id}}"
+      name: "{{name}}"
+      position: "{{position}}"
+      required: "{{required}}"
+      store_id: "{{store_id}}"
+      type: "{{type}}"
+      visible: "{{visible}}"
+- key: attribute_assign_group
+  name: AttributeAssignGroup
+  description: Assign attribute to the group
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: group_id
+    type: text
+    description: Attribute group_id
+  - name: attribute_set_id
+    type: text
+    optional: true
+    description: Attribute set id
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute.assign.group.json
+    query:
+      attribute_set_id: "{{attribute_set_id}}"
+      group_id: "{{group_id}}"
+      id: "{{id}}"
+- key: attribute_assign_set
+  name: AttributeAssignSet
+  description: Assign attribute to the attribute set
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: attribute_set_id
+    type: text
+    description: Attribute set id
+  - name: group_id
+    type: text
+    optional: true
+    description: Attribute group_id
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute.assign.set.json
+    query:
+      attribute_set_id: "{{attribute_set_id}}"
+      group_id: "{{group_id}}"
+      id: "{{id}}"
+- key: attribute_attributeset_list
+  name: AttributeAttributesetList
+  description: Get attribute_set list
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /attribute.attributeset.list.json
+    query:
+      exclude: "{{exclude}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: attribute_count
+  name: AttributeCount
+  description: Get attributes count
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Defines attribute's type
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter items by visibility status
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the option is required
+  - name: system
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: True if attribute is system
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /attribute.count.json
+    query:
+      lang_id: "{{lang_id}}"
+      required: "{{required}}"
+      store_id: "{{store_id}}"
+      system: "{{system}}"
+      type: "{{type}}"
+      visible: "{{visible}}"
+- key: attribute_delete
+  name: AttributeDelete
+  description: Delete attribute from store
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attribute.delete.json
+    query:
+      id: "{{id}}"
+      store_id: "{{store_id}}"
+- key: attribute_group_list
+  name: AttributeGroupList
+  description: Get attribute group list
+  params:
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: attribute_set_id
+    type: text
+    optional: true
+    description: Attribute set id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /attribute.group.list.json
+    query:
+      attribute_set_id: "{{attribute_set_id}}"
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: attribute_info
+  name: AttributeInfo
+  description: Get attribute info
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /attribute.info.json
+    query:
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: attribute_list
+  name: AttributeList
+  description: Get attributes list
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Defines attribute's type
+  - name: attribute_ids
+    type: text
+    optional: true
+    description: Filter attributes by ids
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Retrieves attributes on specified language id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter items by visibility status
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the option is required
+  - name: system
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: True if attribute is system
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /attribute.list.json
+    query:
+      attribute_ids: "{{attribute_ids}}"
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      required: "{{required}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+      system: "{{system}}"
+      type: "{{type}}"
+      visible: "{{visible}}"
+  records: /result/attribute
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: attribute_type_list
+  name: AttributeTypeList
+  description: Get list of supported attributes types
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /attribute.type.list.json
+  records: /result/attribute_type
+- key: attribute_unassign_group
+  name: AttributeUnassignGroup
+  description: Unassign attribute from group
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: group_id
+    type: text
+    description: Customer group_id
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute.unassign.group.json
+    query:
+      group_id: "{{group_id}}"
+      id: "{{id}}"
+- key: attribute_unassign_set
+  name: AttributeUnassignSet
+  description: Unassign attribute from attribute set
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: attribute_set_id
+    type: text
+    description: Attribute set id
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute.unassign.set.json
+    query:
+      attribute_set_id: "{{attribute_set_id}}"
+      id: "{{id}}"
+- key: attribute_update
+  name: AttributeUpdate
+  description: Update attribute data
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: name
+    type: text
+    description: Defines new attributes's name
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  folder: Swagger API2Cart/attribute
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute.update.json
+    query:
+      id: "{{id}}"
+      lang_id: "{{lang_id}}"
+      name: "{{name}}"
+      store_id: "{{store_id}}"
+- key: basket_info
+  name: BasketInfo
+  description: Retrieve basket information.
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  folder: Swagger API2Cart/basket
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /basket.info.json
+    query:
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: basket_item_add
+  name: BasketItemAdd
+  description: Add item to basket
+  params:
+  - name: customer_id
+    type: text
+    description: Retrieves orders specified by customer id
+  - name: product_id
+    type: text
+    description: Defines id of the product which should be added to the basket
+  - name: variant_id
+    type: text
+    optional: true
+    description: Defines product's variants specified by variant id
+  - name: quantity
+    type: number
+    optional: true
+    description: Defines new items quantity
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/basket
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /basket.item.add.json
+    query:
+      customer_id: "{{customer_id}}"
+      product_id: "{{product_id}}"
+      quantity: "{{quantity}}"
+      store_id: "{{store_id}}"
+      variant_id: "{{variant_id}}"
+- key: basket_live_shipping_service_create
+  name: BasketLiveShippingServiceCreate
+  description: Create live shipping rate service. (Beta)
+  params:
+  - name: name
+    type: text
+    description: Shipping Service Name
+  - name: callback
+    type: text
+    description: >-
+      Callback url that returns shipping rates. It should be able to accept POST
+      requests with json data.
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/basket
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /basket.live_shipping_service.create.json
+    query:
+      callback: "{{callback}}"
+      name: "{{name}}"
+      store_id: "{{store_id}}"
+- key: basket_live_shipping_service_delete
+  name: BasketLiveShippingServiceDelete
+  description: Delete live shipping rate service. (Beta)
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  folder: Swagger API2Cart/basket
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /basket.live_shipping_service.delete.json
+    query:
+      id: "{{id}}"
+- key: basket_live_shipping_service_list
+  name: BasketLiveShippingServiceList
+  description: Retrieve a list of live shipping rate services. (Beta)
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/basket
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /basket.live_shipping_service.list.json
+    query:
+      store_id: "{{store_id}}"
+  records: /result/live_shipping_services
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: bridge_delete
+  name: BridgeDelete
+  description: Delete bridge from the store.
+  folder: Swagger API2Cart/bridge
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bridge.delete.json
+- key: bridge_update
+  name: BridgeUpdate
+  description: Update bridge in the store.
+  folder: Swagger API2Cart/bridge
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bridge.update.json
+- key: cart_bridge
+  name: CartBridge
+  description: Get bridge key and store key
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.bridge.json
+- key: cart_catalog_price_rules_count
+  name: CartCatalogPriceRulesCount
+  description: Get count of cart catalog price rules discounts.
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.catalog_price_rules.count.json
+- key: cart_catalog_price_rules_list
+  name: CartCatalogPriceRulesList
+  description: Get cart catalog price rules discounts.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: ids
+    type: text
+    optional: true
+    description: Retrieves catalog_price_rules by ids
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.catalog_price_rules.list.json
+    query:
+      exclude: "{{exclude}}"
+      ids: "{{ids}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+  records: /result/catalog_price_rules
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cart_clear_cache
+  name: CartClearCache
+  description: Clear cache on store.
+  params:
+  - name: cache_type
+    type: text
+    description: Defines which cache should be cleared.
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.clear_cache.json
+    query:
+      cache_type: "{{cache_type}}"
+- key: cart_config
+  name: CartConfig
+  description: Get list of cart configs
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.config.json
+    query:
+      exclude: "{{exclude}}"
+      params: "{{params}}"
+- key: cart_config_update
+  name: CartConfigUpdate
+  description: Use this API method to update custom data in client database.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_fields, db_tables_prefix, store_id."
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cart.config.update.json
+    body: "{{body}}"
+- key: cart_coupon_add
+  name: CartCouponAdd
+  description: Create new coupon
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: action_amount, action_apply_to, action_scope, action_type, code. Optional: action_condition_entity, action_condition_key, action_condition_operator, action_condition_value, codes, date_end, date_start, name, store_id, usage_limit, usage_limit_per_customer."
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.coupon.add.json
+    body: "{{body}}"
+- key: cart_coupon_condition_add
+  name: CartCouponConditionAdd
+  description: Create new coupon condition
+  params:
+  - name: coupon_id
+    type: text
+    description: Coupon Id
+  - name: entity
+    type: choice
+    values:
+    - order
+    - order_shipping_address
+    - product
+    - customer
+    description: Defines condition entity type
+  - name: key
+    type: choice
+    values:
+    - total
+    - subtotal
+    - shipping_total
+    - total_quantity
+    - total_weight
+    - country
+    - product_id
+    - variant_id
+    - category_id
+    - customer_id
+    - item_price
+    - item_total_price
+    - item_quantity
+    description: Defines condition entity attribute key
+  - name: operator
+    type: choice
+    values:
+    - ==
+    - <
+    - <=
+    - ">"
+    - ">="
+    - ONE_OF
+    description: Defines condition operator
+  - name: value
+    type: text
+    description: Defines condition value, can be comma separated according to the operator.
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: target
+    type: text
+    optional: true
+    description: Defines condition operator
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.coupon.condition.add.json
+    query:
+      coupon_id: "{{coupon_id}}"
+      entity: "{{entity}}"
+      key: "{{key}}"
+      operator: "{{operator}}"
+      store_id: "{{store_id}}"
+      target: "{{target}}"
+      value: "{{value}}"
+- key: cart_coupon_count
+  name: CartCouponCount
+  description: Get cart coupons count.
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: date_start_from
+    type: text
+    optional: true
+    description: Filter entity by date_start (greater or equal)
+  - name: date_start_to
+    type: text
+    optional: true
+    description: Filter entity by date_start (less or equal)
+  - name: date_end_from
+    type: text
+    optional: true
+    description: Filter entity by date_end (greater or equal)
+  - name: date_end_to
+    type: text
+    optional: true
+    description: Filter entity by date_end (less or equal)
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines category's visibility status
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.coupon.count.json
+    query:
+      avail: "{{avail}}"
+      date_end_from: "{{date_end_from}}"
+      date_end_to: "{{date_end_to}}"
+      date_start_from: "{{date_start_from}}"
+      date_start_to: "{{date_start_to}}"
+      store_id: "{{store_id}}"
+- key: cart_coupon_delete
+  name: CartCouponDelete
+  description: Delete coupon
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cart.coupon.delete.json
+    query:
+      id: "{{id}}"
+      store_id: "{{store_id}}"
+- key: cart_coupon_list
+  name: CartCouponList
+  description: Get cart coupon discounts.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: coupons_ids
+    type: text
+    optional: true
+    description: Filter coupons by ids
+  - name: store_id
+    type: text
+    optional: true
+    description: Filter coupons by store id
+  - name: date_start_from
+    type: text
+    optional: true
+    description: Filter entity by date_start (greater or equal)
+  - name: date_start_to
+    type: text
+    optional: true
+    description: Filter entity by date_start (less or equal)
+  - name: date_end_from
+    type: text
+    optional: true
+    description: Filter entity by date_end (greater or equal)
+  - name: date_end_to
+    type: text
+    optional: true
+    description: Filter entity by date_end (less or equal)
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter coupons by avail status
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.coupon.list.json
+    query:
+      avail: "{{avail}}"
+      coupons_ids: "{{coupons_ids}}"
+      date_end_from: "{{date_end_from}}"
+      date_end_to: "{{date_end_to}}"
+      date_start_from: "{{date_start_from}}"
+      date_start_to: "{{date_start_to}}"
+      lang_id: "{{lang_id}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      store_id: "{{store_id}}"
+  records: /result/coupon
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cart_create
+  name: CartCreate
+  description: Add store to the account
+  params:
+  - name: cart_id
+    type: choice
+    values:
+    - 3DCart
+    - 3DCartApi
+    - AceShop
+    - AmazonSP
+    - Amazon
+    - AspDotNetStorefront
+    - BigcommerceApi
+    - Creloaded
+    - CommerceHQ
+    - Cscart
+    - Cubecart
+    - Demandware
+    - EBay
+    - Ecwid
+    - Etsy
+    - EtsyAPIv3
+    - Gambio
+    - Interspire
+    - JooCart
+    - Magento1212
+    - Magento2Api
+    - MijoShop
+    - Neto
+    - Opencart14
+    - LightSpeed
+    - Oscmax2
+    - Oscommerce22ms2
+    - Oxid
+    - Pinnacle
+    - Prestashop
+    - PrestashopApi
+    - SSPremium
+    - Shopify
+    - Squarespace
+    - Shopware
+    - ShopwareApi
+    - Tomatocart
+    - Ubercart
+    - Virtuemart
+    - Volusion
+    - WPecommerce
+    - Walmart
+    - WebAsyst
+    - Woocommerce
+    - WoocommerceApi
+    - Wix
+    - Xcart
+    - Xtcommerce
+    - XtcommerceVeyton
+    - Zencart137
+    - Hybris
+    - MercadoLibre
+    - Zid
+    description: Store’s identifier which you can get from cart_list method
+  - name: store_url
+    type: text
+    description: A web address of a store that you would like to connect to API2Cart
+  - name: etsy_client_id
+    type: text
+    description: Etsy Client Id
+  - name: etsy_refresh_token
+    type: text
+    description: Etsy Refresh token
+  - name: store_id
+    type: text
+    description: Store Id
+  - name: bridge_url
+    type: text
+    optional: true
+    description: >-
+      This parameter allows to set up store with custom bridge url (also you must use
+      store_root parameter if a bridge folder is not in the root folder of the store)
+  - name: store_root
+    type: text
+    optional: true
+    description: Absolute path to the store root directory (used with "bridge_url" parameter)
+  - name: store_key
+    type: text
+    optional: true
+    description: Set this parameter if bridge is already uploaded to store
+  - name: shared_secret
+    type: text
+    optional: true
+    description: Shared secret
+  - name: validate_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specify if api2cart should validate cart version
+  - name: verify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enables or disables cart's verification
+  - name: db_tables_prefix
+    type: text
+    optional: true
+    description: DB tables prefix
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.create.json
+    query:
+      bridge_url: "{{bridge_url}}"
+      cart_id: "{{cart_id}}"
+      db_tables_prefix: "{{db_tables_prefix}}"
+      etsy_client_id: "{{etsy_client_id}}"
+      etsy_refresh_token: "{{etsy_refresh_token}}"
+      shared_secret: "{{shared_secret}}"
+      store_id: "{{store_id}}"
+      store_key: "{{store_key}}"
+      store_root: "{{store_root}}"
+      store_url: "{{store_url}}"
+      validate_version: "{{validate_version}}"
+      verify: "{{verify}}"
+- key: cart_delete
+  name: CartDelete
+  description: Remove store from API2Cart
+  params:
+  - name: delete_bridge
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Identifies if there is a necessity to delete bridge
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cart.delete.json
+    query:
+      delete_bridge: "{{delete_bridge}}"
+- key: cart_disconnect
+  name: CartDisconnect
+  description: Disconnect with the store and clear store session data.
+  params:
+  - name: delete_bridge
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Identifies if there is a necessity to delete bridge
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.disconnect.json
+    query:
+      delete_bridge: "{{delete_bridge}}"
+- key: cart_giftcard_add
+  name: CartGiftcardAdd
+  description: Create new gift card
+  params:
+  - name: amount
+    type: number
+    description: Defines the gift card amount value.
+  - name: code
+    type: text
+    optional: true
+    description: Gift card code
+  - name: owner_email
+    type: text
+    optional: true
+    description: Gift card owner email
+  - name: recipient_email
+    type: text
+    optional: true
+    description: Gift card recipient email
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.giftcard.add.json
+    query:
+      amount: "{{amount}}"
+      code: "{{code}}"
+      owner_email: "{{owner_email}}"
+      recipient_email: "{{recipient_email}}"
+- key: cart_giftcard_count
+  name: CartGiftcardCount
+  description: Get gift cards count.
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.giftcard.count.json
+    query:
+      store_id: "{{store_id}}"
+- key: cart_giftcard_list
+  name: CartGiftcardList
+  description: Get gift cards list.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.giftcard.list.json
+    query:
+      exclude: "{{exclude}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/gift_card
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cart_info
+  name: CartInfo
+  description: Get cart information
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.info.json
+    query:
+      exclude: "{{exclude}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: cart_list
+  name: CartList
+  description: Get list of supported carts
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.list.json
+  records: /result/supported_carts
+- key: cart_meta_data_list
+  name: CartMetaDataList
+  description: Get entity meta data
+  params:
+  - name: entity_id
+    type: text
+    description: Entity Id
+  - name: entity
+    type: text
+    optional: true
+    description: Entity
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: key
+    type: text
+    optional: true
+    description: Key
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      This parameter sets the entity amount that has to be retrieved. Max allowed
+      count=250
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.meta_data.list.json
+    query:
+      count: "{{count}}"
+      entity: "{{entity}}"
+      entity_id: "{{entity_id}}"
+      exclude: "{{exclude}}"
+      key: "{{key}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/items
+- key: cart_meta_data_set
+  name: CartMetaDataSet
+  description: Set meta data for a specific entity
+  params:
+  - name: entity_id
+    type: text
+    description: Entity Id
+  - name: key
+    type: text
+    description: Key
+  - name: value
+    type: text
+    description: Value
+  - name: namespace
+    type: text
+    description: Metafield namespace
+  - name: entity
+    type: text
+    optional: true
+    description: Entity
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.meta_data.set.json
+    query:
+      entity: "{{entity}}"
+      entity_id: "{{entity_id}}"
+      key: "{{key}}"
+      namespace: "{{namespace}}"
+      store_id: "{{store_id}}"
+      value: "{{value}}"
+- key: cart_meta_data_unset
+  name: CartMetaDataUnset
+  description: Unset meta data for a specific entity
+  params:
+  - name: entity_id
+    type: text
+    description: Entity Id
+  - name: key
+    type: text
+    description: Key
+  - name: id
+    type: text
+    description: Entity id
+  - name: entity
+    type: text
+    optional: true
+    description: Entity
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cart.meta_data.unset.json
+    query:
+      entity: "{{entity}}"
+      entity_id: "{{entity_id}}"
+      id: "{{id}}"
+      key: "{{key}}"
+      store_id: "{{store_id}}"
+- key: cart_methods
+  name: CartMethods
+  description: Get list of cart methods
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.methods.json
+  records: /result/method
+- key: cart_plugin_list
+  name: CartPluginList
+  description: Get list of installed plugins
+  params:
+  - name: store_key
+    type: text
+    optional: true
+    description: Set this parameter if bridge is already uploaded to store
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.plugin.list.json
+    query:
+      store_id: "{{store_id}}"
+      store_key: "{{store_key}}"
+  records: /result/plugins
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cart_script_add
+  name: CartScriptAdd
+  description: Add new script to the storefront
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: The user-friendly script name
+  - name: description
+    type: text
+    optional: true
+    description: The user-friendly description
+  - name: html
+    type: text
+    optional: true
+    description: An html string containing exactly one `script` tag.
+  - name: src
+    type: text
+    optional: true
+    description: The URL of the remote script
+  - name: load_method
+    type: text
+    optional: true
+    description: The load method to use for the script
+  - name: scope
+    type: text
+    optional: true
+    description: The page or pages on the online store where the script should be included
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cart.script.add.json
+    query:
+      description: "{{description}}"
+      html: "{{html}}"
+      load_method: "{{load_method}}"
+      name: "{{name}}"
+      scope: "{{scope}}"
+      src: "{{src}}"
+      store_id: "{{store_id}}"
+- key: cart_script_delete
+  name: CartScriptDelete
+  description: Remove script from the storefront
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cart.script.delete.json
+    query:
+      id: "{{id}}"
+      store_id: "{{store_id}}"
+- key: cart_script_list
+  name: CartScriptList
+  description: Get scripts installed to the storefront
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: script_ids
+    type: text
+    optional: true
+    description: Retrieves only scripts with specific ids
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.script.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      script_ids: "{{script_ids}}"
+      store_id: "{{store_id}}"
+  records: /result/scripts
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cart_shipping_zones_list
+  name: CartShippingZonesList
+  description: Get list of shipping zones
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.shipping_zones.list.json
+    query:
+      exclude: "{{exclude}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/country_iso2_codes
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cart_validate
+  name: CartValidate
+  description: >-
+    Check store availability, bridge connection for the downloadable carts,
+    identify DB prefix, validate API accesses for API carts.
+  params:
+  - name: validate_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specify if api2cart should validate cart version
+  folder: Swagger API2Cart/cart
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /cart.validate.json
+    query:
+      validate_version: "{{validate_version}}"
+- key: category_add
+  name: CategoryAdd
+  description: Add new category in store
+  params:
+  - name: name
+    type: text
+    description: Defines category's name that has to be added
+  - name: parent_id
+    type: text
+    optional: true
+    description: Adds categories specified by parent id
+  - name: stores_ids
+    type: text
+    optional: true
+    description: Create category in the stores that is specified by comma-separated stores' id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines category's visibility status
+  - name: sort_order
+    type: integer
+    optional: true
+    description: Sort number in the list
+  - name: created_time
+    type: text
+    optional: true
+    description: Entity's date creation
+  - name: modified_time
+    type: text
+    optional: true
+    description: Entity's date modification
+  - name: description
+    type: text
+    optional: true
+    description: Defines category's description
+  - name: meta_title
+    type: text
+    optional: true
+    description: Defines unique meta title for each entity
+  - name: meta_description
+    type: text
+    optional: true
+    description: Defines unique meta description of a entity
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /category.add.json
+    query:
+      avail: "{{avail}}"
+      created_time: "{{created_time}}"
+      description: "{{description}}"
+      lang_id: "{{lang_id}}"
+      meta_description: "{{meta_description}}"
+      meta_title: "{{meta_title}}"
+      modified_time: "{{modified_time}}"
+      name: "{{name}}"
+      parent_id: "{{parent_id}}"
+      sort_order: "{{sort_order}}"
+      store_id: "{{store_id}}"
+      stores_ids: "{{stores_ids}}"
+- key: category_assign
+  name: CategoryAssign
+  description: Assign category to product
+  params:
+  - name: product_id
+    type: text
+    description: Defines category assign to the product, specified by product id
+  - name: category_id
+    type: text
+    description: Defines category assign, specified by category id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /category.assign.json
+    query:
+      category_id: "{{category_id}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+- key: category_count
+  name: CategoryCount
+  description: Count categories in store.
+  params:
+  - name: parent_id
+    type: text
+    optional: true
+    description: Counts categories specified by parent id
+  - name: store_id
+    type: text
+    optional: true
+    description: Counts category specified by store id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Counts category specified by language id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines category's visibility status
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /category.count.json
+    query:
+      avail: "{{avail}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      lang_id: "{{lang_id}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      parent_id: "{{parent_id}}"
+      store_id: "{{store_id}}"
+- key: category_delete
+  name: CategoryDelete
+  description: Delete category in store
+  params:
+  - name: id
+    type: text
+    description: Defines category removal, specified by category id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /category.delete.json
+    query:
+      id: "{{id}}"
+- key: category_find
+  name: CategoryFind
+  description: Search category in store. "Laptop" is specified here by default.
+  params:
+  - name: find_value
+    type: text
+    description: Entity search that is specified by some value
+  - name: find_where
+    type: text
+    optional: true
+    description: Entity search that is specified by the comma-separated unique fields
+  - name: find_params
+    type: text
+    optional: true
+    description: Entity search that is specified by comma-separated parameters
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /category.find.json
+    query:
+      find_params: "{{find_params}}"
+      find_value: "{{find_value}}"
+      find_where: "{{find_where}}"
+      lang_id: "{{lang_id}}"
+      store_id: "{{store_id}}"
+  records: /result/category
+- key: category_image_add
+  name: CategoryImageAdd
+  description: Add image to category
+  params:
+  - name: category_id
+    type: text
+    description: Defines category id where the image should be added
+  - name: image_name
+    type: text
+    description: Defines image's name
+  - name: url
+    type: text
+    description: Defines URL of the image that has to be added
+  - name: type
+    type: choice
+    values:
+    - base
+    - thumbnail
+    description: Defines image's types that are specified by comma-separated list
+  - name: label
+    type: text
+    optional: true
+    description: Defines alternative text that has to be attached to the picture
+  - name: mime
+    type: text
+    optional: true
+    description: Mime type of image http://en.wikipedia.org/wiki/Internet_media_type.
+  - name: position
+    type: integer
+    optional: true
+    description: Defines image’s position in the list
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /category.image.add.json
+    query:
+      category_id: "{{category_id}}"
+      image_name: "{{image_name}}"
+      label: "{{label}}"
+      mime: "{{mime}}"
+      position: "{{position}}"
+      store_id: "{{store_id}}"
+      type: "{{type}}"
+      url: "{{url}}"
+- key: category_image_delete
+  name: CategoryImageDelete
+  description: Delete image
+  params:
+  - name: category_id
+    type: text
+    description: Defines category id where the image should be deleted
+  - name: image_id
+    type: text
+    description: Define image id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /category.image.delete.json
+    query:
+      category_id: "{{category_id}}"
+      image_id: "{{image_id}}"
+      store_id: "{{store_id}}"
+- key: category_info
+  name: CategoryInfo
+  description: Get category info about category ID*** or specify other category ID.
+  params:
+  - name: id
+    type: text
+    description: Retrieves category's info specified by category id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves category info specified by store id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Retrieves category info specified by language id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /category.info.json
+    query:
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: category_list
+  name: CategoryList
+  description: Get list of categories from store.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: parent_id
+    type: text
+    optional: true
+    description: Retrieves categories specified by parent id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves categories specified by store id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Retrieves categorys specified by language id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /category.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      modified_from: "{{modified_from}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      parent_id: "{{parent_id}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/category
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: category_unassign
+  name: CategoryUnassign
+  description: Unassign category to product
+  params:
+  - name: category_id
+    type: text
+    description: Defines category unassign, specified by category id
+  - name: product_id
+    type: text
+    description: Defines category unassign to the product, specified by product id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /category.unassign.json
+    query:
+      category_id: "{{category_id}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+- key: category_update
+  name: CategoryUpdate
+  description: Update category in store
+  params:
+  - name: id
+    type: text
+    description: Defines category update specified by category id
+  - name: name
+    type: text
+    optional: true
+    description: Defines new category’s name
+  - name: parent_id
+    type: text
+    optional: true
+    description: Defines new parent category id
+  - name: stores_ids
+    type: text
+    optional: true
+    description: Update category in the stores that is specified by comma-separated stores' id
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines category's visibility status
+  - name: sort_order
+    type: integer
+    optional: true
+    description: Sort number in the list
+  - name: modified_time
+    type: text
+    optional: true
+    description: Entity's date modification
+  - name: description
+    type: text
+    optional: true
+    description: Defines new category's description
+  - name: meta_title
+    type: text
+    optional: true
+    description: Defines unique meta title for each entity
+  - name: meta_description
+    type: text
+    optional: true
+    description: Defines unique meta description of a entity
+  - name: meta_keywords
+    type: text
+    optional: true
+    description: Defines unique meta keywords for each entity
+  - name: seo_url
+    type: text
+    optional: true
+    description: Defines unique category's URL for SEO
+  folder: Swagger API2Cart/category
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /category.update.json
+    query:
+      avail: "{{avail}}"
+      description: "{{description}}"
+      id: "{{id}}"
+      meta_description: "{{meta_description}}"
+      meta_keywords: "{{meta_keywords}}"
+      meta_title: "{{meta_title}}"
+      modified_time: "{{modified_time}}"
+      name: "{{name}}"
+      parent_id: "{{parent_id}}"
+      seo_url: "{{seo_url}}"
+      sort_order: "{{sort_order}}"
+      stores_ids: "{{stores_ids}}"
+- key: customer_add
+  name: CustomerAdd
+  description: Add customer into store.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, first_name, last_name. Optional: address, birth_day, company, created_time, fax, gender, group, last_login, login, modified_time, news_letter_subscription, password, phone, status, store_id, website."
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customer.add.json
+    body: "{{body}}"
+- key: customer_attribute_list
+  name: CustomerAttributeList
+  description: Get attributes for specific customer
+  params:
+  - name: customer_id
+    type: text
+    description: Retrieves orders specified by customer id
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      This parameter sets the entity amount that has to be retrieved. Max allowed
+      count=250
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /customer.attribute.list.json
+    query:
+      count: "{{count}}"
+      customer_id: "{{customer_id}}"
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/items
+- key: customer_count
+  name: CustomerCount
+  description: Get number of customers from store.
+  params:
+  - name: group_id
+    type: text
+    optional: true
+    description: Customer group_id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: store_id
+    type: text
+    optional: true
+    description: Counts customer specified by store id
+  - name: customer_list_id
+    type: text
+    optional: true
+    description: The numeric ID of the customer list in Demandware.
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines category's visibility status
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /customer.count.json
+    query:
+      avail: "{{avail}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      customer_list_id: "{{customer_list_id}}"
+      group_id: "{{group_id}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      store_id: "{{store_id}}"
+- key: customer_find
+  name: CustomerFind
+  description: Find customers in store.
+  params:
+  - name: find_value
+    type: text
+    description: Entity search that is specified by some value
+  - name: find_where
+    type: text
+    optional: true
+    description: Entity search that is specified by the comma-separated unique fields
+  - name: find_params
+    type: text
+    optional: true
+    description: Entity search that is specified by comma-separated parameters
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /customer.find.json
+    query:
+      find_params: "{{find_params}}"
+      find_value: "{{find_value}}"
+      find_where: "{{find_where}}"
+      store_id: "{{store_id}}"
+- key: customer_group_add
+  name: CustomerGroupAdd
+  description: Create customer group.
+  params:
+  - name: name
+    type: text
+    description: Customer group name
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: stores_ids
+    type: text
+    optional: true
+    description: >-
+      Assign customer group to the stores that is specified by comma-separated
+      stores' id
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customer.group.add.json
+    query:
+      name: "{{name}}"
+      store_id: "{{store_id}}"
+      stores_ids: "{{stores_ids}}"
+- key: customer_group_list
+  name: CustomerGroupList
+  description: Get list of customers groups.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: group_ids
+    type: text
+    optional: true
+    description: Groups that will be assigned to a customer
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /customer.group.list.json
+    query:
+      exclude: "{{exclude}}"
+      group_ids: "{{group_ids}}"
+      lang_id: "{{lang_id}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/group
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: customer_info
+  name: CustomerInfo
+  description: Get customers' details from store.
+  params:
+  - name: id
+    type: text
+    description: Retrieves customer's info specified by customer id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves customer info specified by store id
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /customer.info.json
+    query:
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: customer_list
+  name: CustomerList
+  description: Get list of customers from store.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: group_id
+    type: text
+    optional: true
+    description: Customer group_id
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves customers specified by store id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /customer.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      group_id: "{{group_id}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/customer
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: customer_update
+  name: CustomerUpdate
+  description: Update information of customer in store.
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: group_id
+    type: text
+    optional: true
+    description: Customer group_id
+  - name: group_ids
+    type: text
+    optional: true
+    description: Groups that will be assigned to a customer
+  - name: first_name
+    type: text
+    optional: true
+    description: Defines customer's first name
+  - name: last_name
+    type: text
+    optional: true
+    description: Defines customer's last name
+  - name: news_letter_subscription
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines whether the newsletter subscription is available for the user
+  - name: tags
+    type: text
+    optional: true
+    description: Customer tags
+  folder: Swagger API2Cart/customer
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customer.update.json
+    query:
+      first_name: "{{first_name}}"
+      group_id: "{{group_id}}"
+      group_ids: "{{group_ids}}"
+      id: "{{id}}"
+      last_name: "{{last_name}}"
+      news_letter_subscription: "{{news_letter_subscription}}"
+      tags: "{{tags}}"
+- key: order_abandoned_list
+  name: OrderAbandonedList
+  description: Get list of orders that were left by customers before completing the order.
+  params:
+  - name: customer_id
+    type: text
+    optional: true
+    description: Retrieves orders specified by customer id
+  - name: customer_email
+    type: text
+    optional: true
+    description: Retrieves orders specified by customer email
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: skip_empty_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter empty emails
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.abandoned.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      customer_email: "{{customer_email}}"
+      customer_id: "{{customer_id}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      skip_empty_email: "{{skip_empty_email}}"
+      store_id: "{{store_id}}"
+  records: /result/order
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: order_add
+  name: OrderAdd
+  description: Add a new order to the cart.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: bill_address_1, bill_city, bill_country, bill_first_name, bill_last_name, bill_postcode, bill_state, customer_email, order_item, order_status. Optional: admin_comment, admin_private_comment, bill_address_2, bill_company, bill_fax, bill_phone, channel_id, clear_cache, comment, coupon_discount, coupons, create_invoice, currency, customer_birthday, customer_fax, customer_first_name, customer_last_name, customer_phone, date, date_finished, date_modified, discount, external_source, financial_status, fulfillment_status, gift_certificate_discount, id, inventory_behaviour, note_attributes, order_id, order_payment_method, order_shipping_method, prices_inc_tax, send_admin_notifications, send_notifications, shipp_address_1, shipp_address_2, shipp_city, shipp_company, shipp_country, shipp_fax, shipp_first_name, shipp_last_name, shipp_phone, shipp_postcode, shipp_state, shipping_price, shipping_tax, store_id, subtotal_price, tags, tax_price, total_paid, total_price, total_weig…"
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order.add.json
+    body: "{{body}}"
+- key: order_count
+  name: OrderCount
+  description: Count orders in store
+  params:
+  - name: customer_id
+    type: text
+    optional: true
+    description: Counts orders quantity specified by customer id
+  - name: customer_email
+    type: text
+    optional: true
+    description: Counts orders quantity specified by customer email
+  - name: order_status
+    type: text
+    optional: true
+    description: Counts orders quantity specified by order status
+  - name: order_status_ids
+    type: text
+    optional: true
+    description: Retrieves orders specified by order statuses
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: store_id
+    type: text
+    optional: true
+    description: Counts orders quantity specified by store id
+  - name: ids
+    type: text
+    optional: true
+    description: Counts orders specified by ids
+  - name: order_ids
+    type: text
+    optional: true
+    description: Counts orders specified by order ids
+  - name: ebay_order_status
+    type: text
+    optional: true
+    description: Counts orders quantity specified by order status
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.count.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      customer_email: "{{customer_email}}"
+      customer_id: "{{customer_id}}"
+      ebay_order_status: "{{ebay_order_status}}"
+      ids: "{{ids}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      order_ids: "{{order_ids}}"
+      order_status: "{{order_status}}"
+      order_status_ids: "{{order_status_ids}}"
+      store_id: "{{store_id}}"
+- key: order_financial_status_list
+  name: OrderFinancialStatusList
+  description: Retrieve list of financial statuses
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.financial_status.list.json
+  records: /result/order_financial_statuses
+- key: order_find
+  name: OrderFind
+  description: >-
+    This method is deprecated and won't be supported in the future. Please use
+    "order.list" instead.
+  params:
+  - name: customer_id
+    type: text
+    optional: true
+    description: Retrieves orders specified by customer id
+  - name: customer_email
+    type: text
+    optional: true
+    description: Retrieves orders specified by customer email
+  - name: order_status
+    type: text
+    optional: true
+    description: Retrieves orders specified by order status
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: financial_status
+    type: text
+    optional: true
+    description: Retrieves orders specified by financial status
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.find.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      customer_email: "{{customer_email}}"
+      customer_id: "{{customer_id}}"
+      exclude: "{{exclude}}"
+      financial_status: "{{financial_status}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      order_status: "{{order_status}}"
+      params: "{{params}}"
+  records: /result/order
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: order_fulfillment_status_list
+  name: OrderFulfillmentStatusList
+  description: Retrieve list of fulfillment statuses
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.fulfillment_status.list.json
+  records: /result/order_fulfillment_statuses
+- key: order_info
+  name: OrderInfo
+  description: Info about a specific order by ID
+  params:
+  - name: order_id
+    type: text
+    optional: true
+    description: Retrieves order’s info specified by order id
+  - name: id
+    type: text
+    optional: true
+    description: Retrieves order info specified by id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Defines store id where the order should be found
+  - name: enable_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the value is 'true' and order exist in our cache, we will return order.info
+      response from cache
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.info.json
+    query:
+      enable_cache: "{{enable_cache}}"
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      order_id: "{{order_id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: order_list
+  name: OrderList
+  description: Get list of orders from store.
+  params:
+  - name: customer_id
+    type: text
+    optional: true
+    description: Retrieves orders specified by customer id
+  - name: customer_email
+    type: text
+    optional: true
+    description: Retrieves orders specified by customer email
+  - name: phone
+    type: text
+    optional: true
+    description: Filter orders by customer's phone number
+  - name: order_status
+    type: text
+    optional: true
+    description: Retrieves orders specified by order status
+  - name: order_status_ids
+    type: text
+    optional: true
+    description: Retrieves orders specified by order statuses
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve orders via cursor-based pagination (it can't be used with any
+      other filtering parameter)
+  - name: sort_by
+    type: text
+    optional: true
+    description: Set field to sort by
+  - name: sort_direction
+    type: text
+    optional: true
+    description: Set sorting direction
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.list.json
+    query:
+      customer_email: "{{customer_email}}"
+      customer_id: "{{customer_id}}"
+      order_status: "{{order_status}}"
+      order_status_ids: "{{order_status_ids}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      phone: "{{phone}}"
+      response_fields: "{{response_fields}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  records: /result/order
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: order_preestimate_shipping_list
+  name: OrderPreestimateShippingList
+  description: Retrieve list of order preestimated shipping methods
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: order_item, shipp_country. Optional: customer_email, customer_id, exclude, params, shipp_address_1, shipp_city, shipp_postcode, shipp_state, store_id, warehouse_id."
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order.preestimate_shipping.list.json
+    body: "{{body}}"
+- key: order_refund_add
+  name: OrderRefundAdd
+  description: Add a refund to the order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: date, fee_price, is_online, item_restock, items, message, order_id, send_notifications, shipping_price, total_price."
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order.refund.add.json
+    body: "{{body}}"
+- key: order_shipment_add
+  name: OrderShipmentAdd
+  description: Add a shipment to the order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: adjust_stock, enable_cache, is_shipped, items, order_id, send_notifications, shipment_provider, shipping_method, store_id, tracking_link, tracking_numbers, warehouse_id."
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order.shipment.add.json
+    body: "{{body}}"
+- key: order_shipment_delete
+  name: OrderShipmentDelete
+  description: Delete order's shipment.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment id indicates the number of delivery
+  - name: order_id
+    type: text
+    description: Defines the order for which the shipment will be deleted
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /order.shipment.delete.json
+    query:
+      order_id: "{{order_id}}"
+      shipment_id: "{{shipment_id}}"
+      store_id: "{{store_id}}"
+- key: order_shipment_info
+  name: OrderShipmentInfo
+  description: Get information of shipment.
+  params:
+  - name: id
+    type: text
+    description: Entity id
+  - name: order_id
+    type: text
+    description: Defines the order id
+  - name: start
+    type: integer
+    optional: true
+    description: This parameter sets the number from which you want to get entities
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.shipment.info.json
+    query:
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      order_id: "{{order_id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      start: "{{start}}"
+      store_id: "{{store_id}}"
+  records: /result/shipment
+- key: order_shipment_list
+  name: OrderShipmentList
+  description: Get list of shipments by orders.
+  params:
+  - name: order_id
+    type: text
+    description: Retrieves shipments specified by order id
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.shipment.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      order_id: "{{order_id}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/shipment
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: order_shipment_tracking_add
+  name: OrderShipmentTrackingAdd
+  description: Add order shipment's tracking info.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: shipment_id, tracking_number. Optional: carrier_id, order_id, send_notifications, store_id, tracking_link, tracking_provider."
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order.shipment.tracking.add.json
+    body: "{{body}}"
+- key: order_shipment_update
+  name: OrderShipmentUpdate
+  description: Update order's shipment information.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: shipment_id. Optional: is_shipped, order_id, replace, store_id, tracking_link, tracking_numbers."
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /order.shipment.update.json
+    body: "{{body}}"
+- key: order_status_list
+  name: OrderStatusList
+  description: Retrieve list of statuses
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.status.list.json
+    query:
+      store_id: "{{store_id}}"
+  records: /result/cart_order_statuses
+- key: order_transaction_list
+  name: OrderTransactionList
+  description: Retrieve list of order transaction
+  params:
+  - name: order_ids
+    type: text
+    description: Retrieves order transactions specified by order ids
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      This parameter sets the entity amount that has to be retrieved. Max allowed
+      count=250
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /order.transaction.list.json
+    query:
+      count: "{{count}}"
+      exclude: "{{exclude}}"
+      order_ids: "{{order_ids}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/transactions
+- key: order_update
+  name: OrderUpdate
+  description: Update existing order.
+  params:
+  - name: order_id
+    type: text
+    description: Defines the orders specified by order id
+  - name: store_id
+    type: text
+    optional: true
+    description: Defines store id where the order should be found
+  - name: order_status
+    type: text
+    optional: true
+    description: Defines new order's status
+  - name: comment
+    type: text
+    optional: true
+    description: Specifies order comment
+  - name: admin_comment
+    type: text
+    optional: true
+    description: Specifies admin's order comment
+  - name: admin_private_comment
+    type: text
+    optional: true
+    description: Specifies private admin's order comment
+  - name: date_modified
+    type: text
+    optional: true
+    description: Specifies order's modification date
+  - name: date_finished
+    type: text
+    optional: true
+    description: Specifies order's finished date
+  - name: financial_status
+    type: text
+    optional: true
+    description: Update order financial status to specified
+  - name: fulfillment_status
+    type: text
+    optional: true
+    description: Create order with fulfillment status
+  - name: order_payment_method
+    type: text
+    optional: true
+    description: >-
+      Defines order payment method.<br/>Setting order_payment_method on Shopify will
+      also change financial_status field value to 'paid'
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send notifications to customer after order was created
+  folder: Swagger API2Cart/order
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /order.update.json
+    query:
+      admin_comment: "{{admin_comment}}"
+      admin_private_comment: "{{admin_private_comment}}"
+      comment: "{{comment}}"
+      date_finished: "{{date_finished}}"
+      date_modified: "{{date_modified}}"
+      financial_status: "{{financial_status}}"
+      fulfillment_status: "{{fulfillment_status}}"
+      order_id: "{{order_id}}"
+      order_payment_method: "{{order_payment_method}}"
+      order_status: "{{order_status}}"
+      send_notifications: "{{send_notifications}}"
+      store_id: "{{store_id}}"
+- key: product_add
+  name: ProductAdd
+  description: Add new product to store.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: description, model, name, price. Optional: attribute_name, attribute_set_name, avail_from, available_for_sale, available_for_view, backorder_status, barcode, best_offer, brand_name, categories_ids, category_id, clear_cache, condition, cost_price, country_of_origin, created_at, downloadable, ean, files, group_prices, gtin, harmonized_system_code, height, image_name, image_url, isbn, lang_id, length, listing_duration, listing_type, manage_stock, manufacturer, marketplace_item_properties, meta_description, meta_keywords, meta_title, mpn, old_price, ordered_count, package_details, payment_methods, paypal_email, product_class, quantity, return_accepted, sales_tax, search_keywords, seller_profiles, seo_url, shipping_details, shipping_template_id, short_description, sku, special_price, specifics, sprice_create, sprice_expire, sprice_modified, status, store_id, stores_ids, tags, tax_class_id, taxable, tier_prices, type, upc, url, viewed_count, visible, warehouse_id, weigh…"
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.add.json
+    body: "{{body}}"
+- key: product_attribute_list
+  name: ProductAttributeList
+  description: Get list of attributes and values.
+  params:
+  - name: product_id
+    type: text
+    description: Retrieves attributes specified by product id
+  - name: attribute_id
+    type: text
+    optional: true
+    description: Retrieves info for specified attribute_id
+  - name: variant_id
+    type: text
+    optional: true
+    description: Defines product's variants specified by variant id
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: attribute_group_id
+    type: text
+    optional: true
+    description: Filter by attribute_group_id
+  - name: set_name
+    type: text
+    optional: true
+    description: Retrieves attributes specified by set_name in Magento
+  - name: lang_id
+    type: text
+    optional: true
+    description: Retrieves attributes specified by language id
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves attributes specified by store id
+  - name: sort_by
+    type: text
+    optional: true
+    description: Set field to sort by
+  - name: sort_direction
+    type: text
+    optional: true
+    description: Set sorting direction
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.attribute.list.json
+    query:
+      attribute_group_id: "{{attribute_group_id}}"
+      attribute_id: "{{attribute_id}}"
+      lang_id: "{{lang_id}}"
+      page_cursor: "{{page_cursor}}"
+      product_id: "{{product_id}}"
+      set_name: "{{set_name}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      store_id: "{{store_id}}"
+      variant_id: "{{variant_id}}"
+  records: /result/attribute
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_attribute_value_set
+  name: ProductAttributeValueSet
+  description: Set attribute value to product.
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the attribute should be added
+  - name: attribute_id
+    type: text
+    optional: true
+    description: Filter by attribute_id
+  - name: attribute_group_id
+    type: text
+    optional: true
+    description: Filter by attribute_group_id
+  - name: attribute_name
+    type: text
+    optional: true
+    description: Define attribute name
+  - name: value
+    type: text
+    optional: true
+    description: Define attribute value
+  - name: value_id
+    type: integer
+    optional: true
+    description: Define attribute value id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.attribute.value.set.json
+    query:
+      attribute_group_id: "{{attribute_group_id}}"
+      attribute_id: "{{attribute_id}}"
+      attribute_name: "{{attribute_name}}"
+      lang_id: "{{lang_id}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+      value: "{{value}}"
+      value_id: "{{value_id}}"
+- key: product_attribute_value_unset
+  name: ProductAttributeValueUnset
+  description: Removes attribute value for a product.
+  params:
+  - name: product_id
+    type: text
+    description: Product id
+  - name: attribute_id
+    type: text
+    description: Attribute Id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: include_default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Boolean, whether or not to unset default value of the attribute, if applicable
+  - name: reindex
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is reindex required
+  - name: clear_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is cache clear required
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.attribute.value.unset.json
+    query:
+      attribute_id: "{{attribute_id}}"
+      clear_cache: "{{clear_cache}}"
+      include_default: "{{include_default}}"
+      product_id: "{{product_id}}"
+      reindex: "{{reindex}}"
+      store_id: "{{store_id}}"
+- key: product_brand_list
+  name: ProductBrandList
+  description: Get list of brands from your store.
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: brand_ids
+    type: text
+    optional: true
+    description: Retrieves brands specified by brand ids
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.brand.list.json
+    query:
+      brand_ids: "{{brand_ids}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/product
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_child_item_find
+  name: ProductChildItemFind
+  description: >-
+    Search product child item (bundled item or configurable product variant) in
+    store catalog.
+  params:
+  - name: find_value
+    type: text
+    description: Entity search that is specified by some value
+  - name: find_where
+    type: text
+    optional: true
+    description: Entity search that is specified by the comma-separated unique fields
+  - name: find_params
+    type: text
+    optional: true
+    description: Entity search that is specified by comma-separated parameters
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.child_item.find.json
+    query:
+      find_params: "{{find_params}}"
+      find_value: "{{find_value}}"
+      find_where: "{{find_where}}"
+      store_id: "{{store_id}}"
+  records: /result/children
+- key: product_child_item_info
+  name: ProductChildItemInfo
+  description: Get child for specific product.
+  params:
+  - name: product_id
+    type: text
+    description: Filter by parent product id
+  - name: id
+    type: text
+    description: Entity id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: currency_id
+    type: text
+    optional: true
+    description: Currency Id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.child_item.info.json
+    query:
+      currency_id: "{{currency_id}}"
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      product_id: "{{product_id}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: product_child_item_list
+  name: ProductChildItemList
+  description: Get child items list of specific product(s).
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve products child items via cursor-based pagination (it can't be
+      used with any other filtering parameter)
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: product_id
+    type: text
+    optional: true
+    description: Filter by parent product id
+  - name: product_ids
+    type: text
+    optional: true
+    description: Filter by parent product ids
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.child_item.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      product_id: "{{product_id}}"
+      product_ids: "{{product_ids}}"
+      response_fields: "{{response_fields}}"
+  records: /result/children
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_count
+  name: ProductCount
+  description: Count products in store.
+  params:
+  - name: category_id
+    type: text
+    optional: true
+    description: Counts products specified by category id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: avail_view
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies the set of visible/invisible products
+  - name: avail_sale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies the set of available/not available products for sale
+  - name: store_id
+    type: text
+    optional: true
+    description: Counts products specified by store id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Counts products specified by language id
+  - name: product_ids
+    type: text
+    optional: true
+    description: Counts products specified by product ids
+  - name: report_request_id
+    type: text
+    optional: true
+    description: Report request id
+  - name: disable_report_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Disable report cache for current request
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.count.json
+    query:
+      avail_sale: "{{avail_sale}}"
+      avail_view: "{{avail_view}}"
+      category_id: "{{category_id}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      disable_report_cache: "{{disable_report_cache}}"
+      lang_id: "{{lang_id}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      product_ids: "{{product_ids}}"
+      report_request_id: "{{report_request_id}}"
+      store_id: "{{store_id}}"
+- key: product_currency_add
+  name: ProductCurrencyAdd
+  description: Add currency and/or set default in store
+  params:
+  - name: iso3
+    type: text
+    description: Specifies standardized currency code
+  - name: rate
+    type: number
+    description: Defines the numerical identifier against to the major currency
+  - name: name
+    type: text
+    optional: true
+    description: Defines currency's name
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether the currency is available
+  - name: symbol_left
+    type: text
+    optional: true
+    description: Defines the symbol that is located before the currency
+  - name: symbol_right
+    type: text
+    optional: true
+    description: Defines the symbol that is located after the currency
+  - name: default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies currency's default meaning
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.currency.add.json
+    query:
+      avail: "{{avail}}"
+      default: "{{default}}"
+      iso3: "{{iso3}}"
+      name: "{{name}}"
+      rate: "{{rate}}"
+      symbol_left: "{{symbol_left}}"
+      symbol_right: "{{symbol_right}}"
+- key: product_currency_list
+  name: ProductCurrencyList
+  description: Get list of currencies
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies the set of default/not default currencies
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies the set of available/not available currencies
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.currency.list.json
+    query:
+      avail: "{{avail}}"
+      default: "{{default}}"
+      exclude: "{{exclude}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+  records: /result/currency
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_delete
+  name: ProductDelete
+  description: Product delete
+  params:
+  - name: id
+    type: text
+    description: Product id that will be removed
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product.delete.json
+    query:
+      id: "{{id}}"
+- key: product_fields
+  name: ProductFields
+  description: Retrieve all available fields for product item in store.
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.fields.json
+- key: product_find
+  name: ProductFind
+  description: Search product in store catalog. "Apple" is specified here by default.
+  params:
+  - name: find_value
+    type: text
+    description: Entity search that is specified by some value
+  - name: find_where
+    type: text
+    optional: true
+    description: Entity search that is specified by the comma-separated unique fields
+  - name: find_params
+    type: text
+    optional: true
+    description: Entity search that is specified by comma-separated parameters
+  - name: find_what
+    type: text
+    optional: true
+    description: Parameter's value specifies the entity that has to be found
+  - name: lang_id
+    type: text
+    optional: true
+    description: Search products specified by language id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.find.json
+    query:
+      find_params: "{{find_params}}"
+      find_value: "{{find_value}}"
+      find_what: "{{find_what}}"
+      find_where: "{{find_where}}"
+      lang_id: "{{lang_id}}"
+      store_id: "{{store_id}}"
+  records: /result/product
+- key: product_image_add
+  name: ProductImageAdd
+  description: Add image to product
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_name, type. Optional: content, label, lang_id, mime, position, product_id, product_variant_id, store_id, url, variant_ids."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.image.add.json
+    body: "{{body}}"
+- key: product_image_delete
+  name: ProductImageDelete
+  description: Delete image
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the image should be deleted
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product.image.delete.json
+    query:
+      id: "{{id}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+- key: product_image_update
+  name: ProductImageUpdate
+  description: Update details of image
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the image should be updated
+  - name: id
+    type: text
+    description: Defines image update specified by image id
+  - name: image_name
+    type: text
+    optional: true
+    description: Defines image's name
+  - name: type
+    type: text
+    optional: true
+    description: Defines image's types that are specified by comma-separated list
+  - name: label
+    type: text
+    optional: true
+    description: Defines alternative text that has to be attached to the picture
+  - name: position
+    type: integer
+    optional: true
+    description: Defines image’s position in the list
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Define is hide image
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /product.image.update.json
+    query:
+      hidden: "{{hidden}}"
+      id: "{{id}}"
+      image_name: "{{image_name}}"
+      label: "{{label}}"
+      lang_id: "{{lang_id}}"
+      position: "{{position}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+      type: "{{type}}"
+- key: product_info
+  name: ProductInfo
+  description: Get product info about product ID *** or specify other product ID.
+  params:
+  - name: id
+    type: text
+    description: Retrieves product's info specified by product id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves product info specified by store id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Retrieves product info specified by language id
+  - name: currency_id
+    type: text
+    optional: true
+    description: Currency Id
+  - name: report_request_id
+    type: text
+    optional: true
+    description: Report request id
+  - name: disable_report_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Disable report cache for current request
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.info.json
+    query:
+      currency_id: "{{currency_id}}"
+      disable_report_cache: "{{disable_report_cache}}"
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      report_request_id: "{{report_request_id}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+- key: product_list
+  name: ProductList
+  description: Get list of products from your store. Returns 10 products by default.
+  params:
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve products via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: category_id
+    type: text
+    optional: true
+    description: Retrieves products specified by category id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: avail_view
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies the set of visible/invisible products
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.list.json
+    query:
+      avail_view: "{{avail_view}}"
+      category_id: "{{category_id}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+  records: /result/product
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_manufacturer_add
+  name: ProductManufacturerAdd
+  description: Add manufacturer to store and assign to product
+  params:
+  - name: product_id
+    type: text
+    description: Defines products specified by product id
+  - name: manufacturer
+    type: text
+    description: Defines product’s manufacturer's name
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.manufacturer.add.json
+    query:
+      manufacturer: "{{manufacturer}}"
+      product_id: "{{product_id}}"
+- key: product_option_add
+  name: ProductOptionAdd
+  description: Add product option from store.
+  params:
+  - name: name
+    type: text
+    description: Defines option's name
+  - name: type
+    type: choice
+    values:
+    - option_type_select
+    - option_type_text
+    - option_type_radio
+    - option_type_checkbox
+    - option_type_textarea
+    - option_type_readonly
+    - option_type_multiselect
+    - option_type_multicheckbox
+    - option_type_file
+    - option_type_date
+    - option_type_datetime
+    - option_type_time
+    description: Defines option's type that has to be added
+  - name: product_id
+    type: text
+    optional: true
+    description: Defines product id where the option should be added
+  - name: default_option_value
+    type: text
+    optional: true
+    description: Defines default option value that has to be added
+  - name: option_values
+    type: text
+    optional: true
+    description: Defines option values that has to be added
+  - name: description
+    type: text
+    optional: true
+    description: Defines option's description
+  - name: avail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines whether the option is available
+  - name: sort_order
+    type: integer
+    optional: true
+    description: Sort number in the list
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the option is required
+  - name: clear_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is cache clear required
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.option.add.json
+    query:
+      avail: "{{avail}}"
+      clear_cache: "{{clear_cache}}"
+      default_option_value: "{{default_option_value}}"
+      description: "{{description}}"
+      name: "{{name}}"
+      option_values: "{{option_values}}"
+      product_id: "{{product_id}}"
+      required: "{{required}}"
+      sort_order: "{{sort_order}}"
+      type: "{{type}}"
+- key: product_option_assign
+  name: ProductOptionAssign
+  description: Assign option from product.
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the option should be assigned
+  - name: option_id
+    type: text
+    description: Defines option id which has to be assigned
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the option is required
+  - name: sort_order
+    type: integer
+    optional: true
+    description: Sort number in the list
+  - name: option_values
+    type: text
+    optional: true
+    description: Defines option values that has to be assigned
+  - name: clear_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is cache clear required
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.option.assign.json
+    query:
+      clear_cache: "{{clear_cache}}"
+      option_id: "{{option_id}}"
+      option_values: "{{option_values}}"
+      product_id: "{{product_id}}"
+      required: "{{required}}"
+      sort_order: "{{sort_order}}"
+- key: product_option_list
+  name: ProductOptionList
+  description: Get list of options.
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: product_id
+    type: text
+    optional: true
+    description: Retrieves products' options specified by product id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.option.list.json
+    query:
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      product_id: "{{product_id}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+  records: /result/option
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_option_value_add
+  name: ProductOptionValueAdd
+  description: Add product option item from option.
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the option value should be added
+  - name: option_id
+    type: text
+    description: Defines option id where the value has to be added
+  - name: option_value
+    type: text
+    description: Defines option value that has to be added
+  - name: sort_order
+    type: integer
+    optional: true
+    description: Sort number in the list
+  - name: clear_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is cache clear required
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.option.value.add.json
+    query:
+      clear_cache: "{{clear_cache}}"
+      option_id: "{{option_id}}"
+      option_value: "{{option_value}}"
+      product_id: "{{product_id}}"
+      sort_order: "{{sort_order}}"
+- key: product_option_value_assign
+  name: ProductOptionValueAssign
+  description: Assign product option item from product.
+  params:
+  - name: product_option_id
+    type: integer
+    description: Defines product's option id where the value has to be assigned
+  - name: option_value_id
+    type: integer
+    description: Defines value id that has to be assigned
+  - name: clear_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is cache clear required
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.option.value.assign.json
+    query:
+      clear_cache: "{{clear_cache}}"
+      option_value_id: "{{option_value_id}}"
+      product_option_id: "{{product_option_id}}"
+- key: product_option_value_update
+  name: ProductOptionValueUpdate
+  description: Update product option item from option.
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the option value should be updated
+  - name: option_id
+    type: text
+    description: Defines option id where the value has to be updated
+  - name: option_value_id
+    type: integer
+    description: Defines value id that has to be assigned
+  - name: option_value
+    type: text
+    description: Defines option value that has to be added
+  - name: price
+    type: number
+    optional: true
+    description: Defines new product option price
+  - name: quantity
+    type: number
+    optional: true
+    description: Defines new products' options quantity
+  - name: clear_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is cache clear required
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /product.option.value.update.json
+    query:
+      clear_cache: "{{clear_cache}}"
+      option_id: "{{option_id}}"
+      option_value: "{{option_value}}"
+      option_value_id: "{{option_value_id}}"
+      price: "{{price}}"
+      product_id: "{{product_id}}"
+      quantity: "{{quantity}}"
+- key: product_price_add
+  name: ProductPriceAdd
+  description: Add some prices to the product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: group_prices, product_id."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.price.add.json
+    body: "{{body}}"
+- key: product_price_delete
+  name: ProductPriceDelete
+  description: Delete some prices of the product
+  params:
+  - name: product_id
+    type: text
+    description: Defines the product where the price has to be deleted
+  - name: group_prices
+    type: text
+    optional: true
+    description: Defines product's group prices
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product.price.delete.json
+    query:
+      group_prices: "{{group_prices}}"
+      product_id: "{{product_id}}"
+- key: product_price_update
+  name: ProductPriceUpdate
+  description: Update some prices of the product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: group_prices, product_id."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /product.price.update.json
+    body: "{{body}}"
+- key: product_review_list
+  name: ProductReviewList
+  description: Get reviews of a specific product.
+  params:
+  - name: product_id
+    type: text
+    description: Product id
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: ids
+    type: text
+    optional: true
+    description: Retrieves reviews specified by ids
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: status
+    type: text
+    optional: true
+    description: Defines status
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.review.list.json
+    query:
+      exclude: "{{exclude}}"
+      ids: "{{ids}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      product_id: "{{product_id}}"
+      response_fields: "{{response_fields}}"
+      status: "{{status}}"
+      store_id: "{{store_id}}"
+  records: /result/reviews
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_store_assign
+  name: ProductStoreAssign
+  description: Assign product to store
+  params:
+  - name: product_id
+    type: text
+    description: Defines id of the product which should be assigned to a store
+  - name: store_id
+    type: text
+    description: Defines id of the store product should be assigned to
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.store.assign.json
+    query:
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+- key: product_tax_add
+  name: ProductTaxAdd
+  description: Add tax class and tax rate to store and assign to product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, tax_rates. Optional: product_id."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.tax.add.json
+    body: "{{body}}"
+- key: product_update
+  name: ProductUpdate
+  description: Update price and quantity for a specific product
+  params:
+  - name: id
+    type: text
+    description: Defines product id that has to be updated
+  - name: model
+    type: text
+    optional: true
+    description: Defines product model that has to be updated
+  - name: old_price
+    type: number
+    optional: true
+    description: Defines product's old price
+  - name: price
+    type: number
+    optional: true
+    description: Defines new product's price
+  - name: special_price
+    type: number
+    optional: true
+    description: Defines new product's special price
+  - name: sprice_create
+    type: text
+    optional: true
+    description: Defines the date of special price creation
+  - name: sprice_expire
+    type: text
+    optional: true
+    description: Defines the term of special price offer duration
+  - name: cost_price
+    type: number
+    optional: true
+    description: Defines new product's cost price
+  - name: retail_price
+    type: number
+    optional: true
+    description: Defines new product's retail price
+  - name: quantity
+    type: number
+    optional: true
+    description: Defines new product's quantity
+  - name: weight
+    type: number
+    optional: true
+    description: Weight
+  - name: increase_quantity
+    type: number
+    optional: true
+    description: Defines the incremental changes in product quantity
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /product.update.json
+    query:
+      cost_price: "{{cost_price}}"
+      id: "{{id}}"
+      increase_quantity: "{{increase_quantity}}"
+      model: "{{model}}"
+      old_price: "{{old_price}}"
+      price: "{{price}}"
+      quantity: "{{quantity}}"
+      retail_price: "{{retail_price}}"
+      special_price: "{{special_price}}"
+      sprice_create: "{{sprice_create}}"
+      sprice_expire: "{{sprice_expire}}"
+      weight: "{{weight}}"
+- key: product_variant_add
+  name: ProductVariantAdd
+  description: Add variant to product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: model. Optional: attributes, available_for_sale, available_for_view, barcode, clear_cache, cost_price, country_of_origin, created_at, description, harmonized_system_code, height, lang_id, length, manage_stock, manufacturer, meta_description, meta_keywords, meta_title, name, price, product_id, quantity, short_description, sku, special_price, sprice_create, sprice_expire, sprice_modified, store_id, tax_class_id, taxable, url, warehouse_id, weight, weight_unit, width."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.variant.add.json
+    body: "{{body}}"
+- key: product_variant_count
+  name: ProductVariantCount
+  description: Get count variants.
+  params:
+  - name: product_id
+    type: text
+    description: Retrieves products' variants specified by product id
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: category_id
+    type: text
+    optional: true
+    description: Counts products’ variants specified by category id
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves variants specified by store id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.variant.count.json
+    query:
+      category_id: "{{category_id}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+- key: product_variant_delete
+  name: ProductVariantDelete
+  description: Delete variant.
+  params:
+  - name: id
+    type: text
+    description: Defines variant removal, specified by variant id
+  - name: product_id
+    type: text
+    description: Defines product's id where the variant has to be deleted
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product.variant.delete.json
+    query:
+      id: "{{id}}"
+      product_id: "{{product_id}}"
+- key: product_variant_image_add
+  name: ProductVariantImageAdd
+  description: Add image to product
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_name, product_variant_id, type. Optional: content, label, mime, option_id, position, product_id, store_id, url."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.variant.image.add.json
+    body: "{{body}}"
+- key: product_variant_image_delete
+  name: ProductVariantImageDelete
+  description: Delete image to product
+  params:
+  - name: product_id
+    type: text
+    description: Defines product id where the variant image should be deleted
+  - name: product_variant_id
+    type: integer
+    description: Defines product's variants specified by variant id
+  - name: id
+    type: text
+    description: Entity id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product.variant.image.delete.json
+    query:
+      id: "{{id}}"
+      product_id: "{{product_id}}"
+      product_variant_id: "{{product_variant_id}}"
+      store_id: "{{store_id}}"
+- key: product_variant_info
+  name: ProductVariantInfo
+  description: Get variant info.
+  params:
+  - name: id
+    type: text
+    description: Retrieves variant's info specified by variant id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves variant info specified by store id
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.variant.info.json
+    query:
+      exclude: "{{exclude}}"
+      id: "{{id}}"
+      params: "{{params}}"
+      store_id: "{{store_id}}"
+- key: product_variant_list
+  name: ProductVariantList
+  description: Get list variants.
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: category_id
+    type: text
+    optional: true
+    description: Retrieves products’ variants specified by category id
+  - name: product_id
+    type: text
+    optional: true
+    description: Retrieves products' variants specified by product id
+  - name: store_id
+    type: text
+    optional: true
+    description: Retrieves variants specified by store id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /product.variant.list.json
+    query:
+      category_id: "{{category_id}}"
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      exclude: "{{exclude}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      params: "{{params}}"
+      product_id: "{{product_id}}"
+      store_id: "{{store_id}}"
+  records: /result/variant
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_variant_price_add
+  name: ProductVariantPriceAdd
+  description: Add some prices to the product variant.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: group_prices, id."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product.variant.price.add.json
+    body: "{{body}}"
+- key: product_variant_price_delete
+  name: ProductVariantPriceDelete
+  description: Delete some prices of the product variant.
+  params:
+  - name: id
+    type: text
+    description: Defines the variant where the price has to be deleted
+  - name: group_prices
+    type: text
+    optional: true
+    description: Defines variants's group prices
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product.variant.price.delete.json
+    query:
+      group_prices: "{{group_prices}}"
+      id: "{{id}}"
+- key: product_variant_price_update
+  name: ProductVariantPriceUpdate
+  description: Update some prices of the product variant.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: group_prices, id."
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /product.variant.price.update.json
+    body: "{{body}}"
+- key: product_variant_update
+  name: ProductVariantUpdate
+  description: Update variant.
+  params:
+  - name: id
+    type: text
+    description: Defines variant update specified by variant id
+  - name: product_id
+    type: text
+    description: Defines product's id where the variant has to be updated
+  - name: store_id
+    type: text
+    optional: true
+    description: Defines store id where the variant should be found
+  - name: warehouse_id
+    type: text
+    optional: true
+    description: >-
+      This parameter is used for selecting a warehouse where you need to set/modify a
+      product quantity.
+  - name: reserve_quantity
+    type: number
+    optional: true
+    description: This parameter allows to reserve/unreserve product variants quantity.
+  - name: quantity
+    type: number
+    optional: true
+    description: Defines new products' variants quantity
+  - name: increase_quantity
+    type: number
+    optional: true
+    description: Defines the incremental changes in product quantity
+  - name: reduce_quantity
+    type: number
+    optional: true
+    description: Defines the decrement changes in product quantity
+  - name: price
+    type: number
+    optional: true
+    description: Defines new product's variant price
+  - name: special_price
+    type: number
+    optional: true
+    description: Defines new product's variant special price
+  - name: retail_price
+    type: number
+    optional: true
+    description: Defines new product's retail price
+  - name: old_price
+    type: number
+    optional: true
+    description: Defines product's old price
+  folder: Swagger API2Cart/product
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /product.variant.update.json
+    query:
+      id: "{{id}}"
+      increase_quantity: "{{increase_quantity}}"
+      old_price: "{{old_price}}"
+      price: "{{price}}"
+      product_id: "{{product_id}}"
+      quantity: "{{quantity}}"
+      reduce_quantity: "{{reduce_quantity}}"
+      reserve_quantity: "{{reserve_quantity}}"
+      retail_price: "{{retail_price}}"
+      special_price: "{{special_price}}"
+      store_id: "{{store_id}}"
+      warehouse_id: "{{warehouse_id}}"
+- key: subscriber_list
+  name: SubscriberList
+  description: Get subscribers list
+  params:
+  - name: subscribed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by subscription status
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: email
+    type: text
+    optional: true
+    description: Filter subscribers by email
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  - name: created_from
+    type: text
+    optional: true
+    description: Retrieve entities from their creation date
+  - name: created_to
+    type: text
+    optional: true
+    description: Retrieve entities to their creation date
+  - name: modified_from
+    type: text
+    optional: true
+    description: Retrieve entities from their modification date
+  - name: modified_to
+    type: text
+    optional: true
+    description: Retrieve entities to their modification date
+  - name: page_cursor
+    type: text
+    optional: true
+    description: >-
+      Used to retrieve entities via cursor-based pagination (it can't be used with
+      any other filtering parameter)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/subscriber
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /subscriber.list.json
+    query:
+      created_from: "{{created_from}}"
+      created_to: "{{created_to}}"
+      email: "{{email}}"
+      exclude: "{{exclude}}"
+      modified_from: "{{modified_from}}"
+      modified_to: "{{modified_to}}"
+      page_cursor: "{{page_cursor}}"
+      params: "{{params}}"
+      store_id: "{{store_id}}"
+      subscribed: "{{subscribed}}"
+  records: /result/subscribers
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tax_class_info
+  name: TaxClassInfo
+  description: Get info about tax
+  params:
+  - name: tax_class_id
+    type: text
+    description: Retrieves taxes specified by class id
+  - name: store_id
+    type: text
+    optional: true
+    description: Store Id
+  - name: lang_id
+    type: text
+    optional: true
+    description: Language id
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: response_fields
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: exclude
+    type: text
+    optional: true
+    description: >-
+      Set this parameter in order to choose which entity fields you want to ignore.
+      Works only if parameter `params` equal force_all
+  folder: Swagger API2Cart/tax
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /tax.class.info.json
+    query:
+      exclude: "{{exclude}}"
+      lang_id: "{{lang_id}}"
+      params: "{{params}}"
+      response_fields: "{{response_fields}}"
+      store_id: "{{store_id}}"
+      tax_class_id: "{{tax_class_id}}"
+  records: /result/tax_rates
+- key: webhook_count
+  name: WebhookCount
+  description: Count registered webhooks on the store.
+  params:
+  - name: entity
+    type: text
+    optional: true
+    description: The entity you want to filter webhooks by (e.g. order or product)
+  - name: action
+    type: text
+    optional: true
+    description: The action you want to filter webhooks by (e.g. order or product)
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The webhook status you want to filter webhooks by
+  folder: Swagger API2Cart/webhook
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /webhook.count.json
+    query:
+      action: "{{action}}"
+      active: "{{active}}"
+      entity: "{{entity}}"
+- key: webhook_create
+  name: WebhookCreate
+  description: Create webhook on the store and subscribe to it.
+  params:
+  - name: entity
+    type: text
+    description: >-
+      Specify the entity that you want to enable webhooks for (e.g product, order,
+      customer, category)
+  - name: action
+    type: text
+    description: >-
+      Specify what action (event) will trigger the webhook (e.g add, delete, or
+      update)
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      Callback url that returns shipping rates. It should be able to accept POST
+      requests with json data.
+  - name: label
+    type: text
+    optional: true
+    description: The name you give to the webhook
+  - name: fields
+    type: text
+    optional: true
+    description: Fields the webhook should send
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Webhook status
+  - name: store_id
+    type: text
+    optional: true
+    description: Defines store id where the webhook should be assigned
+  folder: Swagger API2Cart/webhook
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhook.create.json
+    query:
+      action: "{{action}}"
+      active: "{{active}}"
+      callback: "{{callback}}"
+      entity: "{{entity}}"
+      fields: "{{fields}}"
+      label: "{{label}}"
+      store_id: "{{store_id}}"
+- key: webhook_delete
+  name: WebhookDelete
+  description: Delete registered webhook on the store.
+  params:
+  - name: id
+    type: text
+    description: Webhook id
+  folder: Swagger API2Cart/webhook
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhook.delete.json
+    query:
+      id: "{{id}}"
+- key: webhook_events
+  name: WebhookEvents
+  description: List all Webhooks that are available on this store.
+  folder: Swagger API2Cart/webhook
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /webhook.events.json
+  records: /result/events
+- key: webhook_list
+  name: WebhookList
+  description: List registered webhook on the store.
+  params:
+  - name: params
+    type: text
+    optional: true
+    description: Set this parameter in order to choose which entity fields you want to retrieve
+  - name: entity
+    type: text
+    optional: true
+    description: The entity you want to filter webhooks by (e.g. order or product)
+  - name: action
+    type: text
+    optional: true
+    description: The action you want to filter webhooks by (e.g. add, update, or delete)
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The webhook status you want to filter webhooks by
+  - name: ids
+    type: text
+    optional: true
+    description: List of сomma-separated webhook ids
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Swagger API2Cart/webhook
+  connector: api2cart_com
+  kind: http
+  request:
+    method: get
+    path: /webhook.list.json
+    query:
+      action: "{{action}}"
+      active: "{{active}}"
+      entity: "{{entity}}"
+      ids: "{{ids}}"
+      params: "{{params}}"
+  records: /result/webhook
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: webhook_update
+  name: WebhookUpdate
+  description: Update Webhooks parameters.
+  params:
+  - name: id
+    type: text
+    description: Webhook id
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      Callback url that returns shipping rates. It should be able to accept POST
+      requests with json data.
+  - name: label
+    type: text
+    optional: true
+    description: The name you give to the webhook
+  - name: fields
+    type: text
+    optional: true
+    description: Fields the webhook should send
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Webhook status
+  folder: Swagger API2Cart/webhook
+  connector: api2cart_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhook.update.json
+    query:
+      active: "{{active}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      id: "{{id}}"
+      label: "{{label}}"

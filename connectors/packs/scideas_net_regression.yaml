@@ -1,0 +1,27 @@
+key: scideas_net_regression
+name: scideas.net:regression
+version: "0.1.0"
+connectors:
+- name: scideas_net_regression
+  kind: rest
+  host: services.scideas.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_regression_api
+  name: Returns regression analysis.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data, key, outcome_variable. Optional: convert_date_to, ignore_variables."
+  folder: Regression analysis api
+  connector: scideas_net_regression
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /regression/api
+    body: "{{body}}"

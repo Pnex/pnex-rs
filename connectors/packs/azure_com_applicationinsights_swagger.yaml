@@ -1,0 +1,350 @@
+key: azure_com_applicationinsights_swagger
+name: azure.com:applicationinsights-swagger
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_swagger
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: events_get_by_type
+  name: Execute OData query
+  description: Executes an OData query for events
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: Name of the Application Insights application.
+  - name: event_type
+    type: choice
+    values:
+    - $all
+    - traces
+    - customEvents
+    - pageViews
+    - browserTimings
+    - requests
+    - dependencies
+    - exceptions
+    - availabilityResults
+    - performanceCounters
+    - customMetrics
+    description: >-
+      The type of events to query; either a standard event type (`traces`,
+      `customEvents`, `pageViews`, `requests`, `dependencies`, `exceptions`,
+      `availabilityResults`) or `$all` to query across all event types.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      Optional. The timespan over which to retrieve events. This is an ISO8601 time
+      period value. This timespan is applied in addition to any that are specified in
+      the Odata expression.
+  folder: Application Insights Data Plane
+  connector: azure_com_applicationinsights_swagger
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{application_name}}/events/{{event_type}}
+    query:
+      apiVersion: "{{api_version}}"
+      timespan: "{{timespan}}"
+  records: /value
+- key: events_get
+  name: Get an event
+  description: Gets the data for a single event
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: Name of the Application Insights application.
+  - name: event_type
+    type: choice
+    values:
+    - $all
+    - traces
+    - customEvents
+    - pageViews
+    - browserTimings
+    - requests
+    - dependencies
+    - exceptions
+    - availabilityResults
+    - performanceCounters
+    - customMetrics
+    description: >-
+      The type of events to query; either a standard event type (`traces`,
+      `customEvents`, `pageViews`, `requests`, `dependencies`, `exceptions`,
+      `availabilityResults`) or `$all` to query across all event types.
+  - name: event_id
+    type: text
+    description: ID of event.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      Optional. The timespan over which to retrieve events. This is an ISO8601 time
+      period value. This timespan is applied in addition to any that are specified in
+      the Odata expression.
+  folder: Application Insights Data Plane
+  connector: azure_com_applicationinsights_swagger
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{application_name}}/events/{{event_type}}/{{event_id}}
+    query:
+      apiVersion: "{{api_version}}"
+      timespan: "{{timespan}}"
+  records: /value
+- key: metrics_get_metadata
+  name: Retrieve metric metadata
+  description: Gets metadata describing the available metrics
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: Name of the Application Insights application.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Application Insights Data Plane
+  connector: azure_com_applicationinsights_swagger
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{application_name}}/metrics/metadata
+    query:
+      apiVersion: "{{api_version}}"
+- key: metrics_get
+  name: Retrieve metric data
+  description: Gets metric values for a single metric
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: Name of the Application Insights application.
+  - name: metric_id
+    type: choice
+    values:
+    - requests/count
+    - requests/duration
+    - requests/failed
+    - users/count
+    - users/authenticated
+    - pageViews/count
+    - pageViews/duration
+    - client/processingDuration
+    - client/receiveDuration
+    - client/networkDuration
+    - client/sendDuration
+    - client/totalDuration
+    - dependencies/count
+    - dependencies/failed
+    - dependencies/duration
+    - exceptions/count
+    - exceptions/browser
+    - exceptions/server
+    - sessions/count
+    - performanceCounters/requestExecutionTime
+    - performanceCounters/requestsPerSecond
+    - performanceCounters/requestsInQueue
+    - performanceCounters/memoryAvailableBytes
+    - performanceCounters/exceptionsPerSecond
+    - performanceCounters/processCpuPercentage
+    - performanceCounters/processIOBytesPerSecond
+    - performanceCounters/processPrivateBytes
+    - performanceCounters/processorCpuPercentage
+    - availabilityResults/availabilityPercentage
+    - availabilityResults/duration
+    - billing/telemetryCount
+    - customEvents/count
+    description: >-
+      ID of the metric. This is either a standard AI metric, or an
+      application-specific custom metric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      The timespan over which to retrieve metric values. This is an ISO8601 time
+      period value. If timespan is omitted, a default time range of `PT12H` ("last 12
+      hours") is used. The actual timespan that is queried may be adjusted by the server
+      based. In all cases, the actual time span used for the query…
+  - name: interval
+    type: text
+    optional: true
+    description: >-
+      The time interval to use when retrieving metric values. This is an ISO8601
+      duration. If interval is omitted, the metric value is aggregated across the entire
+      timespan. If interval is supplied, the server may adjust the interval to a more
+      appropriate size based on the timespan used for the query. In…
+  - name: aggregation
+    type: text
+    optional: true
+    description: >-
+      The aggregation to use when computing the metric values. To retrieve more than
+      one aggregation at a time, separate them with a comma. If no aggregation is
+      specified, then the default aggregation for the metric is used.
+  - name: segment
+    type: text
+    optional: true
+    description: >-
+      The name of the dimension to segment the metric values by. This dimension must
+      be applicable to the metric you are retrieving. To segment by more than one
+      dimension at a time, separate them with a comma (,). In this case, the metric data
+      will be segmented in the order the dimensions are listed in t…
+  - name: top
+    type: integer
+    optional: true
+    description: >-
+      The number of segments to return. This value is only valid when segment is
+      specified.
+  - name: orderby
+    type: text
+    optional: true
+    description: >-
+      The aggregation function and direction to sort the segments by. This value is
+      only valid when segment is specified.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      An expression used to filter the results. This value should be a valid OData
+      filter expression where the keys of each clause should be applicable dimensions for
+      the metric you are retrieving.
+  folder: Application Insights Data Plane
+  connector: azure_com_applicationinsights_swagger
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{application_name}}/metrics/{{metric_id}}
+    query:
+      aggregation: "{{aggregation}}"
+      apiVersion: "{{api_version}}"
+      filter: "{{filter}}"
+      interval: "{{interval}}"
+      orderby: "{{orderby}}"
+      segment: "{{segment}}"
+      timespan: "{{timespan}}"
+      top: "{{top}}"
+- key: query_get
+  name: Execute an Analytics query
+  description: Executes an Analytics query for data
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: Name of the Application Insights application.
+  - name: query
+    type: text
+    description: >-
+      The Analytics query. Learn more about the [Analytics query
+      syntax](https://azure.microsoft.com/documentation/articles/app-insights-analytics-reference/)
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      Optional. The timespan over which to query data. This is an ISO8601 time period
+      value. This timespan is applied in addition to any that are specified in the
+      query expression.
+  folder: Application Insights Data Plane
+  connector: azure_com_applicationinsights_swagger
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{application_name}}/query
+    query:
+      apiVersion: "{{api_version}}"
+      query: "{{query}}"
+      timespan: "{{timespan}}"
+  records: /tables
+- key: query_execute
+  name: Execute an Analytics query (query_execute)
+  description: >-
+    Executes an Analytics query for data.
+    [Here](https://dev.applicationinsights.io/documentation/Using-the-API/Query) is an example for using POST with an
+    Analytics query.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: application_name
+    type: text
+    description: Name of the Application Insights application.
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: applications, timespan."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Application Insights Data Plane
+  connector: azure_com_applicationinsights_swagger
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{application_name}}/query
+    query:
+      apiVersion: "{{api_version}}"
+    body: "{{body}}"

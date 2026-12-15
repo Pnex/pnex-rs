@@ -1,0 +1,2343 @@
+key: misp
+name: MISP
+version: "0.1.0"
+connectors:
+- name: misp
+  kind: rest
+  host: misp.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_logs
+  name: Get instance logs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, change, created, description, email, id, ip, limit, model, model_id, org, page, title, user_id."
+  folder: MISP Automation API/Logs
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/logs
+    body: "{{body}}"
+- key: add_organisation
+  name: Add organisation
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contacts, created_by, created_by_email, date_created, date_modified, description, landingpage, local, name, nationality, restricted_to_domain, sector, type, user_count, uuid."
+  folder: MISP Automation API/Organisations
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/organisations/add
+    body: "{{body}}"
+- key: delete_organisation
+  name: Delete organisation
+  params:
+  - name: organisation_id
+    type: text
+    description: UUID or numeric ID of the organisation
+  folder: MISP Automation API/Organisations
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/organisations/delete/{{organisation_id}}
+- key: edit_organisation
+  name: Edit organisation
+  params:
+  - name: organisation_id
+    type: text
+    description: UUID or numeric ID of the organisation
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contacts, description, local, name, nationality, restricted_to_domain, sector, type, uuid."
+  folder: MISP Automation API/Organisations
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/organisations/edit/{{organisation_id}}
+    body: "{{body}}"
+- key: get_users
+  name: Get users
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /admin/users
+- key: add_user
+  name: Add user
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: authkey, autoalert, certif_public, change_pw, contactalert, current_login, date_created, date_modified, disabled, email, expiration, force_logout, gpgkey, invited_by, last_login, newsread, nids_sid, org_id, role_id, server_id, termsaccepted."
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/add
+    body: "{{body}}"
+- key: delete_user
+  name: Delete user
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/users/delete/{{user_id}}
+- key: edit_user
+  name: Edit user
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: authkey, autoalert, certif_public, change_pw, contactalert, current_login, date_created, date_modified, disabled, email, expiration, force_logout, gpgkey, id, invited_by, last_login, newsread, nids_sid, org_id, role_id, server_id, termsaccepted."
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/edit/{{user_id}}
+    body: "{{body}}"
+- key: get_user_by_id
+  name: Get user by ID
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /admin/users/view/{{user_id}}
+- key: add_analyst_data
+  name: Add analyst data
+  params:
+  - name: analyst_type
+    type: choice
+    values:
+    - Note
+    - Opinion
+    - Relationship
+    description: Type of the analyst data.
+  - name: analyst_object_uuid
+    type: uuid
+    description: Object UUID that has an analyst data
+  - name: analyst_object_type
+    type: choice
+    values:
+    - Attribute
+    - Event
+    - EventReport
+    - GalaxyCluster
+    - Galaxy
+    - Object
+    - Note
+    - Opinion
+    - Relationship
+    - Organisation
+    - SharingGroup
+    description: Object type that has an analyst data
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MISP Automation API/Analyst Data
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /analystData/add/{{analyst_type}}/{{analyst_object_uuid}}/{{analyst_object_type}}
+    body: "{{body}}"
+- key: delete_analyst_data
+  name: Delete Analyst data
+  params:
+  - name: analyst_type
+    type: choice
+    values:
+    - Note
+    - Opinion
+    - Relationship
+    description: Type of the analyst data.
+  - name: analyst_data_id
+    type: text
+    description: UUID or numeric ID of the Analyst data
+  folder: MISP Automation API/Analyst Data
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /analystData/delete/{{analyst_type}}/{{analyst_data_id}}
+- key: edit_analyst_data
+  name: Edit analyst data
+  params:
+  - name: analyst_type
+    type: choice
+    values:
+    - Note
+    - Opinion
+    - Relationship
+    description: Type of the analyst data.
+  - name: analyst_data_id
+    type: text
+    description: UUID or numeric ID of the Analyst data
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MISP Automation API/Analyst Data
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analystData/edit/{{analyst_type}}/{{analyst_data_id}}
+    body: "{{body}}"
+- key: index_analyst_data
+  name: List Analyst data
+  params:
+  - name: analyst_type
+    type: choice
+    values:
+    - Note
+    - Opinion
+    - Relationship
+    description: Type of the analyst data.
+  folder: MISP Automation API/Analyst Data
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /analystData/index/{{analyst_type}}
+- key: index_minimal_analyst_data
+  name: List minimal Analyst data
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: orgc_name."
+  folder: MISP Automation API/Analyst Data
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analystData/indexMinimal
+    body: "{{body}}"
+- key: get_analyst_data_by_id
+  name: Get Analyst Data by ID
+  params:
+  - name: analyst_type
+    type: choice
+    values:
+    - Note
+    - Opinion
+    - Relationship
+    description: Type of the analyst data.
+  - name: analyst_data_id
+    type: text
+    description: UUID or numeric ID of the Analyst data
+  folder: MISP Automation API/Analyst Data
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /analystData/view/{{analyst_type}}/{{analyst_data_id}}
+- key: get_attributes
+  name: Get a list of attributes
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /attributes
+- key: add_attribute
+  name: Add an attribute
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: body
+    type: json
+    description: "JSON body. Optional: Galaxy, Tag, category, comment, deleted, disable_correlation, distribution, event_id, first_seen, last_seen, object_id, object_relation, sharing_group_id, timestamp, to_ids, type, uuid, value."
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/add/{{event_id}}
+    body: "{{body}}"
+- key: tag_attribute
+  name: Add tag(s) to attribute(s)
+  description: Add one or multiple tags to one or multiple attributes
+  params:
+  - name: attribute_id
+    type: text
+    description: Attribute ID or 'selected' to add tags to multiple attributes
+  - name: tag_id
+    type: text
+    description: Tag ID, tag name or tag collection ID (format collection_N)
+  - name: local
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: >-
+      Whether to add tag as local tag (1) or global tag (0). Leave the other path
+      params empty if you want to add local tags using the json request body params
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attribute, attribute_ids, tag."
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/addTag/{{attribute_id}}/{{tag_id}}/local:{{local}}
+    body: "{{body}}"
+- key: get_attribute_statistics
+  name: Get the count of attributes per category
+  params:
+  - name: context
+    type: choice
+    values:
+    - type
+    - category
+    description: Context of the statistics.
+  - name: percentage
+    type: integer
+    description: "`0` to show attribute count, `1` for showing percentages"
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /attributes/attributeStatistics/{{context}}/{{percentage}}
+- key: delete_attribute
+  name: Delete an attribute
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attributes/delete/{{attribute_id}}
+- key: describe_attribute_types
+  name: Get a list of the available attribute types
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /attributes/describeTypes
+- key: edit_attribute
+  name: Edit an attribute
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  - name: body
+    type: json
+    description: "JSON body. Optional: Galaxy, Tag, category, comment, deleted, disable_correlation, distribution, event_id, first_seen, id, last_seen, object_id, object_relation, sharing_group_id, timestamp, to_ids, type, uuid, value."
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /attributes/edit/{{attribute_id}}
+    body: "{{body}}"
+- key: enrich_attribute
+  name: Enrich an attribute with the given modules
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  - name: body
+    type: json
+    description: "JSON body. Optional: abuseipdb, apiosintds, apivoid, assemblyline_query, assemblyline_submit, backscatter_io, bgpranking, btc_scam_check, btc_steroids, censys_enrich, circl_passivedns, circl_passivessl, clamav, countrycode, cpe, crowdsec, crowdstrike_falcon, cuckoo_submit, cve, cve_advanced, cytomic_orion, dbl_spamhaus, dns, dnsdb_query, docx_enrich, domaintools, eql, eupi, extract_url_components, farsight_passivedns, geoip_asn, geoip_city, geoip_country, google_safe_browsing, google_search, greynoise, hashdd, hashlookup, hibp, html_to_markdown, hyasinsight, intel471, intelmq_eventdb.experimental, ipasn, ipinfo, ipqs_fraud_and_risk_scoring, iprep, jinja_template_rendering, joesandbox_query, joesandbox_submit, lastline_query, lastline_submit, macaddress_io, macvendors, malwarebazaar, mcafee_insights_enrich, mmdb_lookup, mwdb, ocr_enrich, ods_enrich, odt_enrich, onyphe, onyphe_full, otx, passive-ssh, passivetotal, pdf_enrich, pptx_enrich, qintel_qsentry, qrcode, ransomcoindb, rbl, recor…"
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/enrich/{{attribute_id}}
+    body: "{{body}}"
+- key: get_attribute_by_b64_value
+  name: Get attribute(s) by value
+  description: >-
+    Search for attributes by their value and return full attribute details
+    including ID. This endpoint allows efficient lookup of attributes directly in the
+    database using indexed columns. The attribute value must be base64 encoded in the URL
+    path.
+  params:
+  - name: base64_value
+    type: text
+    description: >-
+      Base64 encoded attribute value to search for (use `echo -n 'value' | base64
+      -w0`)
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /attributes/getAttributeByB64Value/{{base64_value}}
+- key: untag_attribute
+  name: Remove a tag from an attribute
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  - name: tag_id
+    type: text
+    description: Numeric ID of the attribute
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/removeTag/{{attribute_id}}/{{tag_id}}
+- key: rest_search_attributes
+  name: "[restSearch] Get a filtered and paginated list of attributes"
+  description: "**This is the recommended endpoint for searching attributes.**"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attackGalaxy, attribute_timestamp, category, decayingModel, deleted, enforceWarninglist, event_timestamp, eventid, eventinfo, excludeDecayed, first_seen, from, headerless, includeContext, includeCorrelations, includeDecayScore, includeEventTags, includeEventUuid, includeFullModel, includeProposals, includeSightings, includeWarninglistHits, last, last_seen, limit, modelOverrides, object_relation, org, page, publish_timestamp, published, requested_attributes, returnFormat, score, searchall, sharinggroup, tags, threat_level_id, timestamp, to, to_ids, type, uuid, value, value1, value2, withAttachments."
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/restSearch
+    body: "{{body}}"
+- key: restore_attribute
+  name: Restore an attribute
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/restore/{{attribute_id}}
+- key: get_attribute_by_id
+  name: Get an attribute by ID
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  folder: MISP Automation API/Attributes
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /attributes/view/{{attribute_id}}
+- key: get_auth_keys
+  name: Get auth keys
+  folder: MISP Automation API/AuthKeys
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /auth_keys
+- key: search_auth_keys
+  name: Search auth keys
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowed_ips, authkey_end, authkey_start, comment, created, expiration, id, last_used, limit, page, read_only, user_id, uuid."
+  folder: MISP Automation API/AuthKeys
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth_keys
+    body: "{{body}}"
+- key: add_auth_key
+  name: Add auth keys
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowed_ips, comment, read_only, user_id, uuid."
+  folder: MISP Automation API/AuthKeys
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth_keys/add/{{user_id}}
+    body: "{{body}}"
+- key: delete_auth_key
+  name: Delete auth key
+  params:
+  - name: auth_key_id
+    type: text
+    description: UUID or numeric ID of the auth key
+  folder: MISP Automation API/AuthKeys
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth_keys/delete/{{auth_key_id}}
+- key: edit_auth_key
+  name: Edit auth key
+  params:
+  - name: auth_key_id
+    type: text
+    description: UUID or numeric ID of the auth key
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowed_ips, comment, read_only."
+  folder: MISP Automation API/AuthKeys
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth_keys/edit/{{auth_key_id}}
+    body: "{{body}}"
+- key: get_auth_key_by_id
+  name: View auth key
+  params:
+  - name: auth_key_id
+    type: text
+    description: UUID or numeric ID of the auth key
+  folder: MISP Automation API/AuthKeys
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /auth_keys/view/{{auth_key_id}}
+- key: add_collection
+  name: Add a collection
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, distribution, name, sharing_group_id, type, uuid."
+  folder: MISP Automation API/Collections
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/add
+    body: "{{body}}"
+- key: delete_collection
+  name: Delete a collection
+  params:
+  - name: collection_id
+    type: text
+    description: UUID or numeric ID of the collection
+  folder: MISP Automation API/Collections
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/delete/{{collection_id}}
+- key: edit_collection
+  name: Edit a collection
+  params:
+  - name: collection_id
+    type: text
+    description: UUID or numeric ID of the collection
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, distribution, name, sharing_group_id, type."
+  folder: MISP Automation API/Collections
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/edit/{{collection_id}}
+    body: "{{body}}"
+- key: get_collections
+  name: Get a list of collections with optional filtering
+  params:
+  - name: filter
+    type: choice
+    values:
+    - my_collections
+    - org_collections
+    description: Optional filter for collections
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Collection.name, Collection.type, Collection.uuid."
+  folder: MISP Automation API/Collections
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/index/{{filter}}
+    body: "{{body}}"
+- key: get_collection_by_id
+  name: View a collection by ID
+  params:
+  - name: collection_id
+    type: text
+    description: UUID or numeric ID of the collection
+  folder: MISP Automation API/Collections
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /collections/view/{{collection_id}}
+- key: add_event_report
+  name: Add Event Report
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, deleted, distribution, event_id, name, sharing_group_id, timestamp, uuid."
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventReports/add/{{event_id}}
+    body: "{{body}}"
+- key: delete_event_report
+  name: Delete Event Report
+  params:
+  - name: event_report_id
+    type: text
+    description: UUID or numeric ID of the event report
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventReports/delete/{{event_report_id}}
+- key: hard_delete_event_report
+  name: Hard Delete Event Report
+  params:
+  - name: event_report_id
+    type: text
+    description: UUID or numeric ID of the event report
+  - name: hard_delete
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: "`1` for hard delete the entity, `0` for soft deletion."
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventReports/delete/{{event_report_id}}/{{hard_delete}}
+- key: edit_event_report
+  name: Edit Event Report
+  params:
+  - name: event_report_id
+    type: text
+    description: UUID or numeric ID of the event report
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventReports/edit/{{event_report_id}}
+- key: import_from_urlevent_report
+  name: Import Report From URL
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: body
+    type: json
+    description: "JSON body. Optional: url."
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventReports/importReportFromUrl/{{event_id}}
+    body: "{{body}}"
+- key: index_event_report
+  name: Get event reports
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /eventReports/index
+- key: restore_event_report
+  name: Restore Event Report
+  params:
+  - name: event_report_id
+    type: text
+    description: UUID or numeric ID of the event report
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventReports/restore/{{event_report_id}}
+- key: view_event_report
+  name: Get event report by ID
+  params:
+  - name: event_report_id
+    type: text
+    description: UUID or numeric ID of the event report
+  folder: MISP Automation API/Event Report
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /eventReports/view/{{event_report_id}}
+- key: get_events
+  name: Get a list of events
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /events
+- key: add_event
+  name: Add event
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: analysis, attribute_count, date, disable_correlation, distribution, event_creator_email, extends_uuid, info, locked, org_id, orgc_id, proposal_email_lock, publish_timestamp, published, sharing_group_id, sighting_timestamp, threat_level_id, timestamp, uuid."
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/add
+    body: "{{body}}"
+- key: tag_event
+  name: Add event tag
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: tag_id
+    type: text
+    description: Numeric ID of the attribute
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether the object should be attached locally or not to the target
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/addTag/{{event_id}}/{{tag_id}}/local:{{local}}
+- key: delete_event
+  name: Delete event
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events/delete/{{event_id}}
+- key: edit_event
+  name: Edit event
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: body
+    type: json
+    description: "JSON body. Optional: analysis, attribute_count, date, disable_correlation, distribution, event_creator_email, extends_uuid, info, locked, org_id, orgc_id, proposal_email_lock, publish_timestamp, published, sharing_group_id, sighting_timestamp, threat_level_id, timestamp, uuid."
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /events/edit/{{event_id}}
+    body: "{{body}}"
+- key: enrich_event
+  name: Enrich an event with the given modules
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: body
+    type: json
+    description: "JSON body. Optional: abuseipdb, apiosintds, apivoid, assemblyline_query, assemblyline_submit, backscatter_io, bgpranking, btc_scam_check, btc_steroids, censys_enrich, circl_passivedns, circl_passivessl, clamav, countrycode, cpe, crowdsec, crowdstrike_falcon, cuckoo_submit, cve, cve_advanced, cytomic_orion, dbl_spamhaus, dns, dnsdb_query, docx_enrich, domaintools, eql, eupi, extract_url_components, farsight_passivedns, geoip_asn, geoip_city, geoip_country, google_safe_browsing, google_search, greynoise, hashdd, hashlookup, hibp, html_to_markdown, hyasinsight, intel471, intelmq_eventdb.experimental, ipasn, ipinfo, ipqs_fraud_and_risk_scoring, iprep, jinja_template_rendering, joesandbox_query, joesandbox_submit, lastline_query, lastline_submit, macaddress_io, macvendors, malwarebazaar, mcafee_insights_enrich, mmdb_lookup, mwdb, ocr_enrich, ods_enrich, odt_enrich, onyphe, onyphe_full, otx, passive-ssh, passivetotal, pdf_enrich, pptx_enrich, qintel_qsentry, qrcode, ransomcoindb, rbl, recor…"
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/enrichEvent/{{event_id}}
+    body: "{{body}}"
+- key: search_events
+  name: Search events
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: analysis, attribute, datefrom, dateuntil, direction, distribution, email, eventid, eventinfo, extended, extending, hasproposal, limit, minimal, org, page, publish_timestamp, searchDatefrom, searchDateuntil, sharinggroup, sort, tag, tags, threatlevel, timestamp."
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/index
+    body: "{{body}}"
+- key: publish_event
+  name: Publish an event
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/publish/{{event_id}}
+- key: untag_event
+  name: Remove event tag
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: tag_id
+    type: text
+    description: Numeric ID of the attribute
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/removeTag/{{event_id}}/{{tag_id}}
+- key: rest_search_events
+  name: "[restSearch] Get a filtered and paginated list of events"
+  description: "**This is the recommended endpoint for searching events.**"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attackGalaxy, category, date, deleted, enforceWarninglist, event_tags, eventid, excludeLocalTags, extended, extending, from, headerless, includeContext, includeSightingdb, includeWarninglistHits, last, limit, metadata, object_relation, org, page, publish_timestamp, published, requested_attributes, returnFormat, searchall, sgReferenceOnly, sharinggroup, tag, tags, threat_level_id, timestamp, to, to_ids, type, uuid, value, withAttachments."
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/restSearch
+    body: "{{body}}"
+- key: unpublish_event
+  name: Unpublish an event
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/unpublish/{{event_id}}
+- key: get_event_by_id
+  name: Get event by ID
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  folder: MISP Automation API/Events
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /events/view/{{event_id}}
+- key: get_feeds
+  name: Get a list of feeds
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /feeds
+- key: add_feed
+  name: Add a feed
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: caching_enabled, delete_local_file, delta_merge, distribution, enabled, event_id, fixed_event, force_to_ids, headers, input_source, lookup_visible, name, orgc_id, override_ids, provider, publish, rules, sharing_group_id, source_format, tag_id, url."
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feeds/add
+    body: "{{body}}"
+- key: cache_feeds
+  name: Cache feeds
+  params:
+  - name: cache_feeds_scope
+    type: choice
+    values:
+    - all
+    - csv
+    - freetext
+    description: Cache feeds strategy
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feeds/cacheFeeds/{{cache_feeds_scope}}
+- key: disable_feed
+  name: Disable feed
+  params:
+  - name: feed_id
+    type: text
+    description: UUID or numeric ID of the feed
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feeds/disable/{{feed_id}}
+- key: edit_feed
+  name: Edit a feed
+  params:
+  - name: feed_id
+    type: text
+    description: UUID or numeric ID of the feed
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: caching_enabled, delete_local_file, delta_merge, distribution, enabled, event_id, fixed_event, force_to_ids, headers, id, input_source, lookup_visible, name, orgc_id, override_ids, provider, publish, rules, sharing_group_id, source_format, tag_id, url."
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /feeds/edit/{{feed_id}}
+    body: "{{body}}"
+- key: enable_feed
+  name: Enable feed
+  params:
+  - name: feed_id
+    type: text
+    description: UUID or numeric ID of the feed
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feeds/enable/{{feed_id}}
+- key: fetch_from_all_feeds
+  name: Fetch from all feeds
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feeds/fetchFromAllFeeds
+- key: fetch_from_feed
+  name: Fetch from feed by ID
+  params:
+  - name: feed_id
+    type: text
+    description: UUID or numeric ID of the feed
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feeds/fetchFromFeed/{{feed_id}}
+- key: get_feed_by_id
+  name: Get a feed by ID
+  params:
+  - name: feed_id
+    type: text
+    description: UUID or numeric ID of the feed
+  folder: MISP Automation API/Feeds
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /feeds/view/{{feed_id}}
+- key: get_galaxies
+  name: Get galaxies
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /galaxies
+- key: search_galaxies
+  name: Search galaxies
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxies
+    body: "{{body}}"
+- key: attach_galaxy_cluster
+  name: Attach the galaxy cluster tag a given entity
+  params:
+  - name: attach_target_id
+    type: text
+    description: UUID or numeric ID of the target entity (Event, Attribute or TagCollection)
+  - name: attach_target_type
+    type: choice
+    values:
+    - event
+    - attribute
+    - tag_collection
+    description: Type of the target entity to attach to the galaxy cluster.
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether the object should be attached locally or not to the target
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Galaxy."
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /galaxies/attachCluster/{{attach_target_id}}/{{attach_target_type}}/local:{{local}}
+    body: "{{body}}"
+- key: delete_galaxy
+  name: Delete a galaxy
+  params:
+  - name: galaxy_id
+    type: text
+    description: UUID or numeric ID of the galaxy
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /galaxies/delete/{{galaxy_id}}
+- key: export_galaxy_clusters
+  name: Export galaxy clusters
+  params:
+  - name: galaxy_id
+    type: text
+    description: UUID or numeric ID of the galaxy
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Galaxy."
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxies/export/{{galaxy_id}}
+    body: "{{body}}"
+- key: import_galaxy_cluster
+  name: Import a galaxy cluster
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxies/import
+    body: "{{body}}"
+- key: update_galaxies
+  name: Force update the galaxies with the galaxy json definitions
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxies/update
+- key: get_galaxy_by_id
+  name: Get galaxy by ID
+  params:
+  - name: galaxy_id
+    type: text
+    description: UUID or numeric ID of the galaxy
+  folder: MISP Automation API/Galaxies
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /galaxies/view/{{galaxy_id}}
+- key: add_galaxy_cluster
+  name: Add galaxy cluster
+  params:
+  - name: galaxy_id
+    type: text
+    description: UUID or numeric ID of the galaxy
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: GalaxyElement, authors, collection_uuid, default, deleted, description, distribution, extends_uuid, extends_version, galaxy_id, id, locked, org_id, orgc_id, published, sharing_group_id, source, tag_name, type, uuid, value, version."
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxy_clusters/add/{{galaxy_id}}
+    body: "{{body}}"
+- key: delete_galaxy_cluster
+  name: Delete galaxy cluster
+  params:
+  - name: galaxy_cluster_id
+    type: text
+    description: UUID or numeric ID of the galaxy cluster
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxy_clusters/delete/{{galaxy_cluster_id}}
+- key: edit_galaxy_cluster
+  name: Edit galaxy cluster
+  params:
+  - name: galaxy_cluster_id
+    type: text
+    description: UUID or numeric ID of the galaxy cluster
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: GalaxyElement, authors, collection_uuid, default, deleted, description, distribution, extends_uuid, extends_version, galaxy_id, id, locked, org_id, orgc_id, published, sharing_group_id, source, tag_name, type, uuid, value, version."
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /galaxy_clusters/edit/{{galaxy_cluster_id}}
+    body: "{{body}}"
+- key: get_galaxy_clusters
+  name: Get galaxy clusters
+  params:
+  - name: galaxy_id
+    type: text
+    description: UUID or numeric ID of the galaxy
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /galaxy_clusters/index/{{galaxy_id}}
+- key: search_galaxy_clusters
+  name: Search galaxy clusters
+  params:
+  - name: galaxy_id
+    type: text
+    description: UUID or numeric ID of the galaxy
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: context, searchall."
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxy_clusters/index/{{galaxy_id}}
+    body: "{{body}}"
+- key: publish_galaxy_cluster
+  name: Publish galaxy cluster
+  params:
+  - name: galaxy_cluster_id
+    type: text
+    description: UUID or numeric ID of the galaxy cluster
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxy_clusters/publish/{{galaxy_cluster_id}}
+- key: restore_galaxy_cluster
+  name: Restore galaxy cluster
+  params:
+  - name: galaxy_cluster_id
+    type: text
+    description: UUID or numeric ID of the galaxy cluster
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxy_clusters/restore/{{galaxy_cluster_id}}
+- key: unpublish_galaxy_cluster
+  name: Unpublish galaxy cluster
+  params:
+  - name: galaxy_cluster_id
+    type: text
+    description: UUID or numeric ID of the galaxy cluster
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /galaxy_clusters/unpublish/{{galaxy_cluster_id}}
+- key: get_galaxy_cluster_by_id
+  name: Get galaxy cluster by ID
+  params:
+  - name: galaxy_cluster_id
+    type: text
+    description: UUID or numeric ID of the galaxy cluster
+  folder: MISP Automation API/Galaxy Clusters
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /galaxy_clusters/view/{{galaxy_cluster_id}}
+- key: get_noticelists
+  name: Get a list of noticelists
+  folder: MISP Automation API/Noticelists
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /noticelists
+- key: toggle_enable_noticelist
+  name: Enable/disable noticelist
+  params:
+  - name: noticelist_id
+    type: text
+    description: Numeric ID of the noticelist
+  folder: MISP Automation API/Noticelists
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /noticelists/toggleEnable/{{noticelist_id}}
+- key: update_noticelists
+  name: Update noticelists
+  folder: MISP Automation API/Noticelists
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /noticelists/update
+- key: get_noticelist_by_id
+  name: Get a noticelist by ID
+  params:
+  - name: noticelist_id
+    type: text
+    description: Numeric ID of the noticelist
+  folder: MISP Automation API/Noticelists
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /noticelists/view/{{noticelist_id}}
+- key: add_object
+  name: Add an object to an event
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  - name: object_template_id
+    type: text
+    description: UUID or numeric ID of the object template
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Attribute."
+  folder: MISP Automation API/Objects
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /objects/add/{{event_id}}/{{object_template_id}}
+    body: "{{body}}"
+- key: delete_object
+  name: Delete object
+  params:
+  - name: object_id
+    type: text
+    description: UUID or numeric ID of the object
+  - name: hard_delete
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: "`1` for hard delete the entity, `0` for soft deletion."
+  folder: MISP Automation API/Objects
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /objects/delete/{{object_id}}/{{hard_delete}}
+- key: rest_search_objects
+  name: "[restSearch] Get a filtered and paginated list of objects"
+  description: "**This is the recommended endpoint for searching objects.**"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_proposal_blocking, attackGalaxy, attribute_timestamp, category, comment, date, decayingModel, deleted, enforceWarninglist, event_timestamp, eventid, eventinfo, excludeDecayed, first_seen, from, ignore, includeAllTags, includeContext, includeCorrelations, includeDecayScore, includeEventTags, includeEventUuid, includeFullModel, includeProposals, includeSightingdb, includeSightings, includeWarninglistHits, include_event_uuid, last, last_seen, limit, metadata, modelOverrides, object_name, object_relation, object_template_uuid, object_template_version, org, page, publish_timestamp, published, quickFilter, returnFormat, score, searchall, tags, timestamp, to, to_ids, type, uuid, value, withAttachments."
+  folder: MISP Automation API/Objects
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /objects/restsearch
+    body: "{{body}}"
+- key: get_object_by_id
+  name: Get object by ID
+  params:
+  - name: object_id
+    type: text
+    description: UUID or numeric ID of the object
+  folder: MISP Automation API/Objects
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /objects/view/{{object_id}}
+- key: get_organisations
+  name: Get organisations
+  folder: MISP Automation API/Organisations
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /organisations
+- key: get_organisation_by_id
+  name: Get organisation by ID
+  params:
+  - name: organisation_id
+    type: text
+    description: UUID or numeric ID of the organisation
+  folder: MISP Automation API/Organisations
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /organisations/view/{{organisation_id}}
+- key: get_servers
+  name: Get servers
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers
+- key: add_server
+  name: Add server
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: authkey, cache_timestamp, caching_enabled, cert_file, client_cert_file, internal, lastpulledid, lastpushedid, name, org_id, organization, priority, publish_without_email, pull, pull_galaxy_clusters, pull_rules, push, push_galaxy_clusters, push_rules, push_sightings, remote_org_id, self_signed, skip_proxy, unpublish_event, url."
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/add
+    body: "{{body}}"
+- key: cache_server
+  name: Cache server
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/cache
+- key: create_sync
+  name: Create sync
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/createSync
+- key: delete_server
+  name: Delete server
+  params:
+  - name: server_id
+    type: text
+    description: UUID or numeric ID of the server
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/delete/{{server_id}}
+- key: edit_server
+  name: Edit server
+  params:
+  - name: server_id
+    type: text
+    description: UUID or numeric ID of the server
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: authkey, cache_timestamp, caching_enabled, cert_file, client_cert_file, id, internal, lastpulledid, lastpushedid, name, org_id, organization, priority, publish_without_email, pull, pull_galaxy_clusters, pull_rules, push, push_galaxy_clusters, push_rules, push_sightings, remote_org_id, self_signed, skip_proxy, unpublish_event, url."
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /servers/edit/{{server_id}}
+    body: "{{body}}"
+- key: get_server_uuid
+  name: Get instance UUID
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/getInstanceUUID
+- key: get_py_mispversion
+  name: Get current instance PyMISP version
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/getPyMISPVersion
+- key: get_server_setting
+  name: Get server setting by name
+  params:
+  - name: setting_name
+    type: text
+    description: Setting name.
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/getSetting/{{setting_name}}
+- key: get_server_version
+  name: Get current instance version
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/getVersion
+  records: /request_encoding
+- key: get_workers
+  name: Get workers
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/getWorkers
+- key: import_server
+  name: Import server
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Organisation, authkey, name, url, uuid."
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/import
+    body: "{{body}}"
+- key: kill_all_workers
+  name: Kill all workers
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/killAllWorkers
+- key: pull_server
+  name: Pull server
+  params:
+  - name: server_id
+    type: text
+    description: UUID or numeric ID of the server
+  - name: pull_technique
+    type: choice
+    values:
+    - full
+    - incremental
+    - pull_relevant_clusters
+    description: Pull technique to be used for pulling events from this instance.
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/pull/{{server_id}}/{{pull_technique}}
+- key: push_server
+  name: Push server
+  params:
+  - name: server_id
+    type: text
+    description: UUID or numeric ID of the server
+  - name: push_technique
+    type: choice
+    values:
+    - full
+    - incremental
+    description: Push technique to be used for pushing events to this instance.
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/push/{{server_id}}/{{push_technique}}
+- key: restart_dead_workers
+  name: Restart dead workers
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/restartDeadWorkers
+- key: restart_workers
+  name: Restart workers
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/restartWorkers
+- key: get_server_settings
+  name: Get current instance settings and diagnostics
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /servers/serverSettings
+- key: edit_server_setting
+  name: Edit server setting
+  params:
+  - name: setting_name
+    type: text
+    description: Setting name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: value."
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/serverSettingsEdit/{{setting_name}}
+    body: "{{body}}"
+- key: start_worker
+  name: Start worker
+  params:
+  - name: worker_type
+    type: choice
+    values:
+    - default
+    - email
+    - scheduler
+    - cache
+    - prio
+    - update
+    description: Worker type.
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/startWorker/{{worker_type}}
+- key: stop_worker
+  name: Stop worker
+  params:
+  - name: worker_pid
+    type: text
+    description: Worker PID.
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/stopWorker/{{worker_pid}}
+- key: update_server
+  name: Update server
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/update
+- key: update_server_json
+  name: >-
+    Update server JSON libraries (galaxies, taxonomies, object templates, object
+    relationships, noticelists, warninglists). For async updates, use the /s…
+  folder: MISP Automation API/Servers
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/updateJSON
+- key: add_sharing_group_blueprint
+  name: Add a sharing group blueprint
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: SharingGroupBlueprint."
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_group_blueprints/add
+    body: "{{body}}"
+- key: delete_sharing_group_blueprint
+  name: Delete a sharing group blueprint
+  params:
+  - name: sharing_group_blueprint_id
+    type: text
+    description: UUID or numeric ID of the sharing group blueprint
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sharing_group_blueprints/delete/{{sharing_group_blueprint_id}}
+- key: detach_sharing_group_blueprint
+  name: Detach the sharing group from a sharing group blueprint
+  params:
+  - name: sharing_group_blueprint_id
+    type: text
+    description: UUID or numeric ID of the sharing group blueprint
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_group_blueprints/detach/{{sharing_group_blueprint_id}}
+- key: edit_sharing_group_blueprint
+  name: Edit a sharing group blueprint
+  params:
+  - name: sharing_group_blueprint_id
+    type: text
+    description: UUID or numeric ID of the sharing group blueprint
+  - name: body
+    type: json
+    description: "JSON body. Optional: SharingGroupBlueprint."
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_group_blueprints/edit/{{sharing_group_blueprint_id}}
+    body: "{{body}}"
+- key: execute_sharing_group_blueprint
+  name: Execute a sharing group blueprint, regenerating the sharing group
+  params:
+  - name: sharing_group_blueprint_id
+    type: text
+    description: UUID or numeric ID of the sharing group blueprint
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_group_blueprints/execute/{{sharing_group_blueprint_id}}
+- key: view_sharing_group_blueprints
+  name: View the list of sharing group blueprints
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /sharing_group_blueprints/index
+- key: view_sharing_group_blueprint
+  name: View a sharing group blueprint
+  params:
+  - name: sharing_group_blueprint_id
+    type: text
+    description: UUID or numeric ID of the sharing group blueprint
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /sharing_group_blueprints/view/{{sharing_group_blueprint_id}}
+- key: view_orgs_sharing_group_blueprint
+  name: View a sharing group blueprint's organisation filter result
+  description: >-
+    View the list of organisations that would become part of the sharing group, on
+    execution of the blueprint. This allows you to check the results of the currently
+    set filters in a blueprint.
+  params:
+  - name: sharing_group_blueprint_id
+    type: text
+    description: UUID or numeric ID of the sharing group blueprint
+  folder: MISP Automation API/Sharing Group Blueprints
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /sharing_group_blueprints/viewOrgs/{{sharing_group_blueprint_id}}
+- key: get_sharing_group
+  name: Get a list of sharing groups
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /sharing_groups
+  records: /response
+- key: add_sharing_group
+  name: Add a sharing group
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active, created, description, local, modified, name, org_count, org_id, organisation_uuid, releasability, roaming, sync_user_id, uuid."
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_groups/add
+    body: "{{body}}"
+- key: add_organisation_to_sharing_group
+  name: Add an organisation to a sharing group
+  params:
+  - name: sharing_group_id
+    type: text
+    description: UUID or numeric ID of the sharing group
+  - name: organisation_id
+    type: text
+    description: UUID or numeric ID of the organisation
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_groups/addOrg/{{sharing_group_id}}/{{organisation_id}}
+- key: add_server_to_sharing_group
+  name: Add a server to a sharing group
+  params:
+  - name: sharing_group_id
+    type: text
+    description: UUID or numeric ID of the sharing group
+  - name: server_id
+    type: text
+    description: UUID or numeric ID of the server
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_groups/addServer/{{sharing_group_id}}/{{server_id}}
+- key: delete_sharing_group
+  name: Delete a sharing group
+  params:
+  - name: sharing_group_id
+    type: text
+    description: UUID or numeric ID of the sharing group
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sharing_groups/delete/{{sharing_group_id}}
+- key: edit_sharing_group
+  name: Edit a sharing group
+  params:
+  - name: sharing_group_id
+    type: text
+    description: UUID or numeric ID of the sharing group
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active, created, description, id, local, modified, name, org_count, org_id, organisation_uuid, releasability, roaming, sync_user_id, uuid."
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_groups/edit/{{sharing_group_id}}
+    body: "{{body}}"
+- key: remove_organisation_from_sharing_group
+  name: Remove an organisation from a sharing group
+  params:
+  - name: sharing_group_id
+    type: text
+    description: UUID or numeric ID of the sharing group
+  - name: organisation_id
+    type: text
+    description: UUID or numeric ID of the organisation
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_groups/removeOrg/{{sharing_group_id}}/{{organisation_id}}
+- key: remove_server_from_sharing_group
+  name: Remove a server from a sharing group
+  params:
+  - name: sharing_group_server_id
+    type: text
+    description: UUID or numeric ID of the sharing group server
+  - name: server_id
+    type: text
+    description: UUID or numeric ID of the server
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sharing_groups/removeServer/{{sharing_group_server_id}}/{{server_id}}
+- key: get_sharing_group_by_id
+  name: Get a sharing group by ID
+  params:
+  - name: sharing_group_id
+    type: text
+    description: UUID or numeric ID of the sharing group
+  folder: MISP Automation API/Sharing Groups
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /sharing_groups/view/{{sharing_group_id}}
+- key: add_sighting_by_value
+  name: Add sightings of a list of values
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters, timestamp, values."
+  folder: MISP Automation API/Sightings
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sightings/add
+    body: "{{body}}"
+- key: add_sighting
+  name: Add sighting of an attribute
+  params:
+  - name: attribute_id
+    type: text
+    description: UUID or numeric ID of the attribute
+  folder: MISP Automation API/Sightings
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sightings/add/{{attribute_id}}
+- key: delete_sighting
+  name: Delete sighting
+  params:
+  - name: sighting_id
+    type: text
+    description: UUID or numeric ID of the sighting
+  folder: MISP Automation API/Sightings
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sightings/delete/{{sighting_id}}
+- key: get_sightings_by_event_id
+  name: Get sightings by event ID
+  params:
+  - name: event_id
+    type: text
+    description: UUID or numeric ID of the event
+  folder: MISP Automation API/Sightings
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /sightings/index/{{event_id}}
+- key: get_tags
+  name: Get tags
+  folder: MISP Automation API/Tags
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /tags
+  records: /Tag
+- key: add_tag
+  name: Add tag
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: colour, exportable, hide_tag, inherited, is_custom_galaxy, is_galaxy, name, numerical_value, org_id, user_id."
+  folder: MISP Automation API/Tags
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/add
+    body: "{{body}}"
+- key: delete_tag
+  name: Delete tag
+  params:
+  - name: tag_id
+    type: text
+    description: Numeric ID of the attribute
+  folder: MISP Automation API/Tags
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/delete/{{tag_id}}
+- key: edit_tag
+  name: Edit tag
+  params:
+  - name: tag_id
+    type: text
+    description: Numeric ID of the attribute
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: colour, exportable, hide_tag, inherited, is_custom_galaxy, is_galaxy, name, numerical_value, org_id, user_id."
+  folder: MISP Automation API/Tags
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/edit/{{tag_id}}
+    body: "{{body}}"
+- key: search_tag
+  name: Search tag
+  params:
+  - name: tag_search_term
+    type: text
+    description: Tag search term
+  folder: MISP Automation API/Tags
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /tags/search/{{tag_search_term}}
+- key: get_tag_by_id
+  name: Get tag by ID
+  params:
+  - name: tag_id
+    type: text
+    description: Numeric ID of the attribute
+  folder: MISP Automation API/Tags
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /tags/view/{{tag_id}}
+- key: get_taxonomies
+  name: Get taxonomies
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /taxonomies
+- key: disable_taxonomy
+  name: Disable taxonomy
+  params:
+  - name: taxonomy_id
+    type: text
+    description: Numeric ID of the taxonomy
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /taxonomies/disable/{{taxonomy_id}}
+- key: enable_taxonomy
+  name: Enable taxonomy
+  params:
+  - name: taxonomy_id
+    type: text
+    description: Numeric ID of the taxonomy
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /taxonomies/enable/{{taxonomy_id}}
+- key: export_taxonomy
+  name: Export taxonomy.
+  params:
+  - name: taxonomy_id
+    type: text
+    description: Numeric ID of the taxonomy
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /taxonomies/export/{{taxonomy_id}}
+  records: /values
+- key: get_taxonomy_tags
+  name: Get a taxonomy extended with tags used in events and attributes.
+  params:
+  - name: taxonomy_id
+    type: text
+    description: Numeric ID of the taxonomy
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /taxonomies/taxonomy_tags/{{taxonomy_id}}
+  records: /entries
+- key: update_taxonomies
+  name: Update taxonomies
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /taxonomies/update
+- key: get_taxonomy_by_id
+  name: Get a taxonomy by ID
+  params:
+  - name: taxonomy_id
+    type: text
+    description: Numeric ID of the taxonomy
+  folder: MISP Automation API/Taxonomies
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /taxonomies/view/{{taxonomy_id}}
+  records: /entries
+- key: get_user_settings
+  name: Get user settings
+  folder: MISP Automation API/UserSettings
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /user_settings
+- key: search_user_settings
+  name: Search user settings
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, setting, user_id."
+  folder: MISP Automation API/UserSettings
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_settings
+    body: "{{body}}"
+- key: delete_user_setting_by_id
+  name: Delete user setting by id
+  params:
+  - name: user_setting_id
+    type: text
+    description: UUID or numeric ID of the user setting
+  folder: MISP Automation API/UserSettings
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user_settings/delete/{{user_setting_id}}
+- key: get_user_setting_by_name
+  name: Get user setting by id
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  - name: user_setting_name
+    type: choice
+    values:
+    - publish_alert_filter
+    - dashboard_access
+    - dashboard
+    - homepage
+    - default_restsearch_parameters
+    - tag_numerical_value_override
+    - event_index_hide_columns
+    description: Name of the user setting
+  folder: MISP Automation API/UserSettings
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /user_settings/getSetting/{{user_id}}/{{user_setting_name}}
+- key: set_user_setting
+  name: Set user setting
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  - name: user_setting_name
+    type: choice
+    values:
+    - publish_alert_filter
+    - dashboard_access
+    - dashboard
+    - homepage
+    - default_restsearch_parameters
+    - tag_numerical_value_override
+    - event_index_hide_columns
+    description: Name of the user setting
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MISP Automation API/UserSettings
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_settings/setSetting/{{user_id}}/{{user_setting_name}}
+    body: "{{body}}"
+- key: get_user_setting_by_id
+  name: Get user setting by id (get_user_setting_by_id)
+  params:
+  - name: user_setting_id
+    type: text
+    description: UUID or numeric ID of the user setting
+  folder: MISP Automation API/UserSettings
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /user_settings/view/{{user_setting_id}}
+- key: reset_user_password
+  name: Reset user password
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  - name: first_time_reset
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: First time reset is set to `1` only for new user registrations.
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/initiatePasswordReset/{{user_id}}/{{first_time_reset}}
+- key: delete_user_totp
+  name: Delete user TOTP
+  params:
+  - name: user_id
+    type: text
+    description: Numeric ID of the user
+  folder: MISP Automation API/Users
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/totp_delete/{{user_id}}
+- key: get_warninglists
+  name: Get a list of warninglists
+  folder: MISP Automation API/Warninglists
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /warninglists
+  records: /Warninglists
+- key: search_warninglists
+  name: Search warninglists
+  folder: MISP Automation API/Warninglists
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /warninglists
+- key: check_value_warninglists_matches
+  name: Check if a list of values matches any warninglists
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MISP Automation API/Warninglists
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /warninglists/checkValue
+    body: "{{body}}"
+- key: toggle_enable_warninglist
+  name: Enable/disable warninglists
+  folder: MISP Automation API/Warninglists
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /warninglists/toggleEnable
+- key: update_warninglists
+  name: Update warninglists
+  folder: MISP Automation API/Warninglists
+  connector: misp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /warninglists/update
+- key: get_warninglist_by_id
+  name: Get warninglist by ID
+  params:
+  - name: warninglist_id
+    type: text
+    description: Numeric ID of the warninglist
+  folder: MISP Automation API/Warninglists
+  connector: misp
+  kind: http
+  request:
+    method: get
+    path: /warninglists/view/{{warninglist_id}}

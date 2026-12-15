@@ -1,0 +1,32 @@
+key: interzoid_com_getemailinfo
+name: interzoid.com:getemailinfo
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getemailinfo
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getemailinfo
+  name: Gets email validation information for an email address
+  description: Get email validation information and other demographics for an email address.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: email
+    type: text
+    description: Email address to retrieve validation information
+  folder: Interzoid Get Email Information API/Email Address Information
+  connector: interzoid_com_getemailinfo
+  kind: http
+  request:
+    method: get
+    path: /getemailinfo
+    query:
+      email: "{{email}}"
+      license: "{{license}}"

@@ -1,0 +1,224 @@
+key: codat_io_sync_for_expenses
+name: codat.io:sync-for-expenses
+version: "0.1.0"
+connectors:
+- name: codat_io_sync_for_expenses
+  kind: rest
+  host: api.codat.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_company_configuration
+  name: Get company configuration
+  description: Gets a companies expense sync configuration
+  params:
+  - name: company_id
+    type: text
+  folder: Codat Expense API/Configuration
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/config
+- key: save_company_configuration
+  name: Set company configuration
+  description: Sets a companies expense sync configuration
+  params:
+  - name: company_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bankAccount, customer, supplier."
+  folder: Codat Expense API/Configuration
+  connector: codat_io_sync_for_expenses
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/sync/expenses/config
+    body: "{{body}}"
+- key: create_partner_expense_connection
+  name: Create Partner Expense connection
+  description: Creates a Partner Expense data connection
+  params:
+  - name: company_id
+    type: text
+  folder: Codat Expense API/Connections
+  connector: codat_io_sync_for_expenses
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/sync/expenses/connections/partnerExpense
+- key: create_expense_dataset
+  name: Create expense-transactions
+  description: Create an expense transaction
+  params:
+  - name: company_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: items."
+  folder: Codat Expense API/Expenses
+  connector: codat_io_sync_for_expenses
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/sync/expenses/data/expense-transactions
+    body: "{{body}}"
+- key: get_mapping_options
+  name: Mapping options
+  description: Gets the expense mapping options for a companies accounting software
+  params:
+  - name: company_id
+    type: text
+  folder: Codat Expense API/Mapping options
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/mappingOptions
+- key: intiate_sync
+  name: Initiate sync
+  description: Initiate sync of pending transactions.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: datasetIds."
+  folder: Codat Expense API/Sync
+  connector: codat_io_sync_for_expenses
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/sync/expenses/syncs
+    body: "{{body}}"
+- key: get_last_successful_sync
+  name: Last successful sync
+  description: Gets the status of the last successfull sync
+  params:
+  - name: company_id
+    type: text
+  folder: Codat Expense API/Sync status
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/syncs/lastSuccessful/status
+- key: get_latest_sync
+  name: Latest sync status
+  description: Gets the latest sync status
+  params:
+  - name: company_id
+    type: text
+  folder: Codat Expense API/Sync status
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/syncs/latest/status
+- key: list_syncs
+  name: List sync statuses
+  description: Gets a list of sync statuses
+  params:
+  - name: company_id
+    type: text
+  folder: Codat Expense API/Sync status
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/syncs/list/status
+- key: get_sync_by_id
+  name: Get Sync status
+  description: Get the sync status for a specified sync
+  params:
+  - name: company_id
+    type: text
+  - name: sync_id
+    type: uuid
+    description: Unique identifier for a sync.
+  folder: Codat Expense API/Sync status
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/syncs/{{sync_id}}/status
+- key: list_sync_transactions
+  name: Get Sync transactions
+  description: Get's the transactions and status for a sync
+  params:
+  - name: company_id
+    type: text
+  - name: sync_id
+    type: uuid
+    description: Unique identifier for a sync.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  folder: Codat Expense API/Transaction status
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/sync/expenses/syncs/{{sync_id}}/transactions
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /results
+- key: get_sync_transaction
+  name: Get Sync Transaction
+  description: Gets the status of a transaction for a sync
+  params:
+  - name: company_id
+    type: text
+  - name: sync_id
+    type: uuid
+    description: Unique identifier for a sync.
+  - name: transaction_id
+    type: uuid
+    description: The unique identifier for your SMB's transaction.
+  folder: Codat Expense API/Transaction status
+  connector: codat_io_sync_for_expenses
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/sync/expenses/syncs/{{sync_id}}/transactions/{{transaction_id}}
+- key: upload_attachment
+  name: Upload attachment
+  description: Creates an attachment in the accounting software against the given transactionId
+  params:
+  - name: company_id
+    type: text
+  - name: sync_id
+    type: uuid
+    description: Unique identifier for a sync.
+  - name: transaction_id
+    type: uuid
+    description: The unique identifier for your SMB's transaction.
+  folder: Codat Expense API/Expenses
+  connector: codat_io_sync_for_expenses
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /companies/{{company_id}}/sync/expenses/syncs/{{sync_id}}/transactions/{{transaction_id}}/attachments

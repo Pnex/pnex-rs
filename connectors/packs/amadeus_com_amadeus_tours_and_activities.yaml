@@ -1,0 +1,75 @@
+key: amadeus_com_amadeus_tours_and_activities
+name: amadeus.com:amadeus-tours-and-activities
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_tours_and_activities
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: list_activities
+  name: Returns Activities around a given location
+  params:
+  - name: latitude
+    type: number
+    description: Latitude (decimal coordinates)
+  - name: longitude
+    type: number
+    description: Longitude (decimal coordinates)
+  - name: radius
+    type: integer
+    optional: true
+    description: radius of the search in Kilometer. Can be from 0 to 20, default value is 1 Km.
+  folder: Tours and Activities/Search
+  connector: amadeus_com_amadeus_tours_and_activities
+  kind: http
+  request:
+    method: get
+    path: /shopping/activities
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      radius: "{{radius}}"
+  records: /data
+- key: list_activities_by_square
+  name: Returns Activities around a given location (list_activities_by_square)
+  params:
+  - name: north
+    type: number
+    description: Latitude north of bounding box (decimal coordinates)
+  - name: west
+    type: number
+    description: Longitude west of bounding box (decimal coordinates)
+  - name: south
+    type: number
+    description: Latitude south of bounding box (decimal coordinates)
+  - name: east
+    type: number
+    description: Longitude east of bounding box (decimal coordinates)
+  folder: Tours and Activities/Search
+  connector: amadeus_com_amadeus_tours_and_activities
+  kind: http
+  request:
+    method: get
+    path: /shopping/activities/by-square
+    query:
+      east: "{{east}}"
+      north: "{{north}}"
+      south: "{{south}}"
+      west: "{{west}}"
+  records: /data
+- key: getactivity
+  name: Retrieve one activity by its id
+  params:
+  - name: activity_id
+    type: text
+  folder: Tours and Activities/Retrieve
+  connector: amadeus_com_amadeus_tours_and_activities
+  kind: http
+  request:
+    method: get
+    path: /shopping/activities/{{activity_id}}

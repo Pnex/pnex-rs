@@ -1,0 +1,5282 @@
+key: dracoon_team
+name: dracoon.team
+version: "0.1.0"
+connectors:
+- name: dracoon_team
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: login
+  name: Authenticate user (Login)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.13.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: password. Optional: authType, language, login, state, token, userName."
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/auth/login
+    body: "{{body}}"
+- key: initiate_open_id_login
+  name: Initiate OpenID Connect authentication
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.14.0</h3>"
+  params:
+  - name: issuer
+    type: text
+    description: Issuer identifier of the OpenID Connect identity provider
+  - name: redirect_uri
+    type: text
+    description: Redirect URI to complete the OpenID Connect authentication
+  - name: language
+    type: text
+    description: Language ID or ISO 639-1 code
+  - name: test
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Flag to test the authentication parameters.
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/auth/openid/login
+    query:
+      issuer: "{{issuer}}"
+      language: "{{language}}"
+      redirect_uri: "{{redirect_uri}}"
+      test: "{{test}}"
+- key: complete_open_id_login
+  name: Complete OpenID Connect authentication
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.14.0</h3>"
+  params:
+  - name: code
+    type: text
+    description: Authorization code
+  - name: state
+    type: text
+    description: Authentication state
+  - name: id_token
+    type: text
+    optional: true
+    description: Identity token
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/auth/openid/login
+    query:
+      code: "{{code}}"
+      id_token: "{{id_token}}"
+      state: "{{state}}"
+- key: recover_user_name
+  name: Recover username
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.13.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email. Optional: creatorLanguage."
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/auth/recover_username
+    body: "{{body}}"
+- key: request_password_reset
+  name: Request password reset
+  description: "### Description: Request an email with a password reset token for a certain user to reset password."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: creatorLanguage, language, login, userName."
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/auth/reset_password
+    body: "{{body}}"
+- key: validate_reset_password_token
+  name: Validate information for password reset
+  description: "### Description: Request all information for a password change dialogue e.g. real name of user."
+  params:
+  - name: token
+    type: text
+    description: Password reset token
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/auth/reset_password/{{token}}
+- key: reset_password
+  name: Reset password
+  description: "### Description: Resets user's password."
+  params:
+  - name: token
+    type: text
+    description: Password reset token
+  - name: password
+    type: text
+    description: New password
+  folder: DRACOON API/auth
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/auth/reset_password/{{token}}
+    body:
+      password: "{{password}}"
+- key: request_system_defaults_info
+  name: Request default values
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/defaults
+- key: request_general_settings_info
+  name: Request general settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/general
+- key: request_infrastructure_properties_info
+  name: Request infrastructure properties
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/infrastructure
+- key: request_notification_channels_info
+  name: Request list of notification channels
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/notifications/channels
+  records: /items
+- key: request_algorithms
+  name: Request algorithms
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/policies/algorithms
+- key: request_classification_policies_config_info
+  name: Request classification policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.30.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/policies/classifications
+- key: request_guest_users_policies_config_info
+  name: Request guest users policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.40.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/policies/guest_users
+- key: request_password_policies_config_info
+  name: Request password policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.14.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/policies/passwords
+- key: request_product_packages
+  name: Request list of product packages
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.38.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/product_packages
+  records: /packages
+- key: request_current_product_packages
+  name: Request list of currently enabled product packages
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.38.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/product_packages/current
+  records: /packages
+- key: request_s3_tags_info
+  name: Request list of configured S3 tags
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/info/s3_tags
+  records: /items
+- key: request_system_settings
+  name: Request system settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.6.0</h3>"
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/config/settings
+  records: /items
+- key: update_system_settings
+  name: Update system settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.6.0</h3>"
+  params:
+  - name: items
+    type: json
+    description: List of key-value pairs
+  folder: DRACOON API/config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/config/settings
+    body:
+      items: "{{items}}"
+- key: download_zip_archive_via_token
+  name: Download ZIP archive
+  description: "### Description: Download multiple files in a ZIP archive."
+  params:
+  - name: token
+    type: text
+    description: Download token
+  folder: DRACOON API/downloads
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/downloads/zip/{{token}}
+- key: download_file_via_token
+  name: Download file
+  description: "### Description: Download a file."
+  params:
+  - name: token
+    type: text
+    description: Download token
+  - name: generic_mimetype
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Always return `application/octet-stream` instead of specific mimetype
+  - name: inline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Use Content-Disposition: `inline` instead of `attachment`"
+  folder: DRACOON API/downloads
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/downloads/{{token}}
+    query:
+      generic_mimetype: "{{generic_mimetype}}"
+      inline: "{{inline}}"
+- key: request_audit_node_info
+  name: Request nodes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.31.0</h3>"
+  params:
+  - name: parent_id
+    type: integer
+    optional: true
+    description: Parent node ID.
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/eventlog
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/eventlog/audits/node_info
+    query:
+      filter: "{{filter}}"
+      parent_id: "{{parent_id}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_audit_node_user_data
+  name: Request node assigned users with permissions
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.32.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/eventlog
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/eventlog/audits/nodes
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_log_events_as_json
+  name: Request system events
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.3.0</h3>"
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: date_start
+    type: text
+    optional: true
+    description: Filter events from given date
+  - name: date_end
+    type: text
+    optional: true
+    description: Filter events until given date
+  - name: type
+    type: integer
+    optional: true
+    description: Operation ID
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID
+  - name: status
+    type: choice
+    values:
+    - "0"
+    - "2"
+    optional: true
+    description: "Operation status:"
+  - name: user_client
+    type: text
+    optional: true
+    description: User client
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/eventlog
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/eventlog/events
+    query:
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      type: "{{type}}"
+      user_client: "{{user_client}}"
+      user_id: "{{user_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_log_operations
+  name: Request allowed Log Operations
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.3.0</h3>"
+  params:
+  - name: is_deprecated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only deprecated operations
+  folder: DRACOON API/eventlog
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/eventlog/operations
+    query:
+      is_deprecated: "{{is_deprecated}}"
+  records: /operationList
+- key: request_groups
+  name: Request list of user groups
+  description: "### Description: Returns a list of user groups."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/groups
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_group
+  name: Create new user group
+  description: "### Description: Create a new user group."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: expiration."
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/groups
+    body: "{{body}}"
+- key: request_group
+  name: Request user group
+  description: "### Description: Retrieve detailed information about a user group."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/groups/{{group_id}}
+- key: update_group
+  name: Update user group's metadata
+  description: "### Description: Update user group's metadata ."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiration, name."
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/groups/{{group_id}}
+    body: "{{body}}"
+- key: remove_group
+  name: Remove user group
+  description: "### Description: Delete a user group."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/groups/{{group_id}}
+- key: request_last_admin_rooms_groups
+  name: Request rooms where the group is defined as last admin group
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/groups/{{group_id}}/last_admin_rooms
+  records: /items
+- key: request_group_roles
+  name: Request list of roles assigned to the group
+  description: "### Description: Retrieve a list of all roles granted to a group."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/groups/{{group_id}}/roles
+  records: /items
+- key: request_group_rooms
+  name: Request rooms granted to the group or / and rooms that can be granted
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.10.0</h3>"
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/groups/{{group_id}}/rooms
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_group_members
+  name: Request group member users or / and users who can become a member
+  description: "### Description: Retrieve a list of group member users or / and users who can become a member."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/groups/{{group_id}}/users
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_group_members
+  name: Add group members
+  description: "### Description: Add members to a group."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  - name: ids
+    type: json
+    description: List of user IDs
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/groups/{{group_id}}/users
+    body:
+      ids: "{{ids}}"
+- key: remove_group_members
+  name: Remove group members
+  description: "### Description: Remove group members."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID
+  - name: ids
+    type: json
+    description: List of user IDs
+  folder: DRACOON API/groups
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/groups/{{group_id}}/users
+    body:
+      ids: "{{ids}}"
+- key: request_nodes
+  name: Request list of nodes
+  description: "### Description: Provides a hierarchical list of file system nodes (rooms, folders or files) of a given parent that are accessible by the current user."
+  params:
+  - name: depth_level
+    type: integer
+    optional: true
+    description: "* `0` - top level nodes only"
+  - name: parent_id
+    type: integer
+    optional: true
+    description: Parent node ID.
+  - name: room_manager
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show all rooms for management perspective.
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes
+    query:
+      depth_level: "{{depth_level}}"
+      filter: "{{filter}}"
+      parent_id: "{{parent_id}}"
+      room_manager: "{{room_manager}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: remove_nodes
+  name: Remove nodes
+  description: "### Description: Delete nodes (room, folder or file)."
+  params:
+  - name: node_ids
+    type: json
+    description: List of node IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes
+    body:
+      nodeIds: "{{node_ids}}"
+- key: update_node_comment
+  name: Edit node comment
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: comment_id
+    type: integer
+    description: Comment ID
+  - name: text
+    type: text
+    description: Comment text
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/comments/{{comment_id}}
+    body:
+      text: "{{text}}"
+- key: remove_node_comment
+  name: Remove node comment
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: comment_id
+    type: integer
+    description: Comment ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/comments/{{comment_id}}
+- key: remove_deleted_nodes
+  name: Remove nodes from recycle bin
+  description: "### Description: Permanently remove a list of nodes from the recycle bin."
+  params:
+  - name: deleted_node_ids
+    type: json
+    description: List of deleted node IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/deleted_nodes
+    body:
+      deletedNodeIds: "{{deleted_node_ids}}"
+- key: restore_nodes
+  name: Restore deleted nodes
+  description: "### Description: Restore a list of deleted nodes."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: deletedNodeIds. Optional: keepShareLinks, parentId, resolutionStrategy."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/deleted_nodes/actions/restore
+    body: "{{body}}"
+- key: request_deleted_node
+  name: Request deleted node
+  description: "### Description: Get metadata of a deleted node."
+  params:
+  - name: deleted_node_id
+    type: integer
+    description: Deleted node ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/deleted_nodes/{{deleted_node_id}}
+- key: update_favorites
+  name: Mark or unmark a list of nodes (room, folder or file) as favorite
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: is_favorite
+    type: json
+    description: Sets the favorite attribute to true or false on each file in an array of nodes.
+  - name: object_ids
+    type: json
+    description: List of ids
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/favorites
+    body:
+      isFavorite: "{{is_favorite}}"
+      objectIds: "{{object_ids}}"
+- key: update_files
+  name: Updates a list of file’s metadata
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: objectIds. Optional: classification, expiration."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/files
+    body: "{{body}}"
+- key: set_user_file_keys
+  name: Set file keys for a list of users and files
+  description: "### Description: Sets symmetric file keys for several users and files."
+  params:
+  - name: items
+    type: json
+    description: List of user file keys
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/files/keys
+    body:
+      items: "{{items}}"
+- key: create_file_upload_channel
+  name: Create new file upload channel
+  description: "### Description: This endpoint creates a new upload channel which is the first step in any file upload workflow."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, parentId. Optional: classification, directS3Upload, expiration, notes, size, timestampCreation, timestampModification."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/files/uploads
+    body: "{{body}}"
+- key: request_upload_status_files
+  name: Request status of S3 file upload
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.15.0</h3>"
+  params:
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/files/uploads/{{upload_id}}
+- key: upload_file_as_multipart
+  name: Upload file
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.9.0</h3>"
+  params:
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/files/uploads/{{upload_id}}
+- key: complete_file_upload
+  name: Complete file upload
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.9.0</h3>"
+  params:
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fileKey, fileName, keepShareLinks, resolutionStrategy, userFileKeyList."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/files/uploads/{{upload_id}}
+    body: "{{body}}"
+- key: cancel_file_upload
+  name: Cancel file upload
+  description: "### Description: Cancel a (S3) file upload and destroy the upload channel."
+  params:
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/files/uploads/{{upload_id}}
+- key: complete_s3_file_upload
+  name: Complete S3 file upload
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.15.0</h3>"
+  params:
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  - name: body
+    type: json
+    description: "JSON body. Required: parts. Optional: fileKey, fileName, keepShareLinks, resolutionStrategy."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/files/uploads/{{upload_id}}/s3
+    body: "{{body}}"
+- key: generate_presigned_urls_files
+  name: Generate presigned URLs for S3 file upload
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.15.0</h3>"
+  params:
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  - name: first_part_number
+    type: integer
+    description: "First part number of a range of requested presigned URLs (for S3 it is: `1`)"
+  - name: last_part_number
+    type: integer
+    description: Last part number of a range of requested presigned URLs
+  - name: size
+    type: integer
+    description: "`Content-Length` header size for each presigned URL (in bytes)"
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/files/uploads/{{upload_id}}/s3_urls
+    body:
+      firstPartNumber: "{{first_part_number}}"
+      lastPartNumber: "{{last_part_number}}"
+      size: "{{size}}"
+- key: request_file_version_list
+  name: Request list of file versions
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  params:
+  - name: reference_id
+    type: integer
+    description: Reference ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/files/versions/{{reference_id}}
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_file
+  name: Updates a file’s metadata
+  description: "### Description: Updates a list of file’s metadata."
+  params:
+  - name: file_id
+    type: integer
+    description: File ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: classification, expiration, name, notes, timestampCreation, timestampModification."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/files/{{file_id}}
+    body: "{{body}}"
+- key: request_room_rescue_key
+  name: Request room rescue key
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.24.0</h3>"
+  params:
+  - name: file_id
+    type: integer
+    description: File ID
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/files/{{file_id}}/data_room_file_key
+    query:
+      version: "{{version}}"
+- key: request_system_rescue_key
+  name: Request system rescue key
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.24.0</h3>"
+  params:
+  - name: file_id
+    type: integer
+    description: File ID
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/files/{{file_id}}/data_space_file_key
+    query:
+      version: "{{version}}"
+- key: generate_download_url
+  name: Generate download URL
+  description: "### Description: Create a download URL to retrieve a file without `X-Sds-Auth-Token` Header."
+  params:
+  - name: file_id
+    type: integer
+    description: File ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/files/{{file_id}}/downloads
+- key: request_user_file_key
+  name: Request user's file key
+  description: "### Description: Returns the file key for the current user (if available)."
+  params:
+  - name: file_id
+    type: integer
+    description: File ID
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/files/{{file_id}}/user_file_key
+    query:
+      version: "{{version}}"
+- key: create_folder
+  name: Create new folder
+  description: "### Description: Create a new folder."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, parentId. Optional: classification, notes, timestampCreation, timestampModification."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/folders
+    body: "{{body}}"
+- key: update_folder
+  name: Updates folder’s metadata
+  description: "### Description: Updates folder’s metadata."
+  params:
+  - name: folder_id
+    type: integer
+    description: Folder ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: classification, name, notes, timestampCreation, timestampModification."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/folders/{{folder_id}}
+    body: "{{body}}"
+- key: request_missing_file_keys
+  name: Request files without user's file key
+  description: "### Description: Requests a list of missing file keys that may be generated by the current user."
+  params:
+  - name: room_id
+    type: integer
+    optional: true
+    description: Room ID
+  - name: file_id
+    type: integer
+    optional: true
+    description: File ID
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID
+  - name: use_key
+    type: choice
+    values:
+    - room_rescue_key
+    - system_rescue_key
+    - previous_user_key
+    - previous_room_rescue_key
+    - previous_system_rescue_key
+    optional: true
+    description: Determines which key should be used (NEW)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/missingFileKeys
+    query:
+      file_id: "{{file_id}}"
+      room_id: "{{room_id}}"
+      use_key: "{{use_key}}"
+      user_id: "{{user_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_room
+  name: Create new room
+  description: "### Description: Creates a new room at the provided parent node. Creation of top level rooms provided."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: adminGroupIds, adminIds, classification, hasActivitiesLog, hasRecycleBin, inheritPermissions, newGroupMemberAcceptance, notes, parentId, quota, recycleBinRetentionPeriod, timestampCreation, timestampModification."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/rooms
+    body: "{{body}}"
+- key: request_pending_assignments
+  name: Request user-room assignments per group
+  description: "### Description: Requests a list of user-room assignments by groups that have **NOT** been approved yet These can have the state: * **WAITING** * **DENIED** * **ACCEPTED**"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/pending
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: change_pending_assignments
+  name: Handle user-room assignments per group
+  description: "### Description: Handles a list of user-room assignments by groups that have **NOT** been approved yet **WAITING** or **DENIED** assignments can be **ACCEPTED**."
+  params:
+  - name: items
+    type: json
+    description: List of pending assignments
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/pending
+    body:
+      items: "{{items}}"
+- key: update_room
+  name: Updates room’s metadata
+  description: "### Description: Updates room’s metadata."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, notes, quota, timestampCreation, timestampModification."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}
+    body: "{{body}}"
+- key: configure_room
+  name: Configure room
+  description: "### Description: Configure a room."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: adminGroupIds, adminIds, classification, hasActivitiesLog, inheritPermissions, newGroupMemberAcceptance, recycleBinRetentionPeriod, takeOverPermissions."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/config
+    body: "{{body}}"
+- key: encrypt_room
+  name: Encrypt room
+  description: "### Description: Activates the client-side encryption for a room."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: body
+    type: json
+    description: "JSON body. Required: isEncrypted. Optional: dataRoomRescueKey, useDataSpaceRescueKey."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/encrypt
+    body: "{{body}}"
+- key: request_room_activities_log_as_json
+  name: Request events of a room
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.3.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: date_start
+    type: text
+    optional: true
+    description: Filter events from given date
+  - name: date_end
+    type: text
+    optional: true
+    description: Filter events until given date
+  - name: type
+    type: integer
+    optional: true
+    description: Operation ID
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID
+  - name: status
+    type: integer
+    optional: true
+    description: "Operation status:"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/events
+    query:
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      type: "{{type}}"
+      user_id: "{{user_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_room_groups
+  name: Request room granted group(s) or / and group(s) that can be granted
+  description: "### Description: Retrieve a list of groups that are and / or can be granted to the room."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/groups
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_room_groups
+  name: Add or change room granted group(s)
+  description: "### Description: All existing group permissions will be overwritten."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: items
+    type: json
+    description: List of room-group mappings
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/groups
+    body:
+      items: "{{items}}"
+- key: revoke_room_groups
+  name: Revoke granted group(s) from room
+  description: "### Description: Revoke granted groups from room."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: ids
+    type: json
+    description: List of group IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/rooms/{{room_id}}/groups
+    body:
+      ids: "{{ids}}"
+- key: add_room_guest_users
+  name: Add guest users to a room
+  description: "### Description: Add guest users to a room"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: room_guest_invitations
+    type: json
+    description: List of room-user mappings
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/guest_users
+    body:
+      roomGuestInvitations: "{{room_guest_invitations}}"
+- key: request_room_rescue_key_pair
+  name: Request room rescue key (request_room_rescue_key_pair)
+  description: "### Description: Retrieve the room rescue key pair."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/keypair
+    query:
+      version: "{{version}}"
+- key: set_room_rescue_key_pair
+  name: Set room's rescue key pair
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: private_key_container
+    type: json
+    description: Private key container
+  - name: public_key_container
+    type: json
+    description: Public key container
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/rooms/{{room_id}}/keypair
+    body:
+      privateKeyContainer: "{{private_key_container}}"
+      publicKeyContainer: "{{public_key_container}}"
+- key: remove_room_rescue_key_pair
+  name: Remove rooms's rescue key pair
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/rooms/{{room_id}}/keypair
+    query:
+      version: "{{version}}"
+- key: request_room_rescue_key_pairs
+  name: Request all room rescue key pairs
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/keypairs
+- key: create_and_preserve_room_rescue_key_pair
+  name: Create key pair and preserve copy of old private key
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: previous_private_key
+    type: json
+    description: Private key container
+  - name: private_key_container
+    type: json
+    description: Private key container
+  - name: public_key_container
+    type: json
+    description: Public key container
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/rooms/{{room_id}}/keypairs
+    body:
+      previousPrivateKey: "{{previous_private_key}}"
+      privateKeyContainer: "{{private_key_container}}"
+      publicKeyContainer: "{{public_key_container}}"
+- key: request_room_policies
+  name: Request Room Policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.32.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/policies
+- key: set_room_policies
+  name: Set room policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.32.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultExpirationPeriod."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/policies
+    body: "{{body}}"
+- key: request_room_s3_tags
+  name: Request list of all assigned S3 tags to the room
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/s3_tags
+  records: /items
+- key: set_room_s3_tags
+  name: Set S3 tags for a room
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: ids
+    type: json
+    description: List of S3 tag IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/rooms/{{room_id}}/s3_tags
+    body:
+      ids: "{{ids}}"
+- key: request_room_users
+  name: Request room granted user(s) or / and user(s) that can be granted
+  description: "### Description: Retrieve a list of users that are and / or can be granted to the room."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/users
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_room_users
+  name: Add or change room granted user(s)
+  description: "### Description: All existing user permissions will be overwritten."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: items
+    type: json
+    description: List of room-user mappings
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/users
+    body:
+      items: "{{items}}"
+- key: revoke_room_users
+  name: Revoke granted user(s) from room
+  description: "### Description: Revoke granted users from room."
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: ids
+    type: json
+    description: List of user IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/rooms/{{room_id}}/users
+    body:
+      ids: "{{ids}}"
+- key: request_list_of_webhooks_for_room
+  name: Request list of webhooks that are assigned or can be assigned to this room
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/rooms/{{room_id}}/webhooks
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: handle_room_webhook_assignments
+  name: Assign or unassign webhooks to room
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: room_id
+    type: integer
+    description: Room ID
+  - name: items
+    type: json
+    description: Assign a webhook to a room to use it for node actions within the room
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/nodes/rooms/{{room_id}}/webhooks
+    body:
+      items: "{{items}}"
+- key: search_nodes
+  name: Search nodes
+  description: "### Description: Provides a flat list of file system nodes (rooms, folders or files) of a given parent that are accessible by the current user."
+  params:
+  - name: search_string
+    type: text
+    description: Search string
+  - name: depth_level
+    type: integer
+    optional: true
+    description: "* `0` - top level nodes only (default)"
+  - name: parent_id
+    type: integer
+    optional: true
+    description: Parent node ID.
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/search
+    query:
+      depth_level: "{{depth_level}}"
+      filter: "{{filter}}"
+      parent_id: "{{parent_id}}"
+      search_string: "{{search_string}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: generate_download_url_for_zip_archive
+  name: Generate download URL for ZIP download
+  description: "### Description: Create a download URL to retrieve several files in one ZIP archive."
+  params:
+  - name: node_ids
+    type: json
+    description: List of node IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/zip
+    body:
+      nodeIds: "{{node_ids}}"
+- key: download_zip_archive
+  name: Download files / folders as ZIP archive
+  description: "### Description: Download multiple files in a ZIP archive."
+  params:
+  - name: node_ids
+    type: json
+    description: List of node IDs
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/zip/download
+    body:
+      nodeIds: "{{node_ids}}"
+- key: request_node
+  name: Request node
+  description: "### Description: Get node (room, folder or file)."
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/{{node_id}}
+- key: remove_node
+  name: Remove node
+  description: "### Description: Delete node (room, folder or file)."
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/{{node_id}}
+- key: request_node_comments
+  name: Request list of node comments
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  - name: hide_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Hide deleted comments (default: false)"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/{{node_id}}/comments
+    query:
+      hide_deleted: "{{hide_deleted}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_node_comment
+  name: Create node comment
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  - name: text
+    type: text
+    description: Comment text
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/{{node_id}}/comments
+    body:
+      text: "{{text}}"
+- key: copy_nodes
+  name: Copy node(s)
+  description: "### Description: Copies nodes (folder, file) to another parent."
+  params:
+  - name: node_id
+    type: integer
+    description: Target parent node ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: items, keepShareLinks, nodeIds, resolutionStrategy."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/{{node_id}}/copy_to
+    body: "{{body}}"
+- key: request_deleted_nodes_summary
+  name: Request list of deleted nodes
+  description: "### Description: Retrieve a list of deleted nodes in a recycle bin."
+  params:
+  - name: node_id
+    type: integer
+    description: Parent ID (can only be a room ID)
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/{{node_id}}/deleted_nodes
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: empty_deleted_nodes
+  name: Empty recycle bin
+  description: "### Description: Empty a recycle bin."
+  params:
+  - name: node_id
+    type: integer
+    description: Room ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/{{node_id}}/deleted_nodes
+- key: request_deleted_node_versions
+  name: Request deleted versions of nodes
+  description: "### Description: Retrieve all deleted versions of a node."
+  params:
+  - name: node_id
+    type: integer
+    description: Parent ID (room or folder ID)
+  - name: type
+    type: text
+    description: Node type
+  - name: name
+    type: text
+    description: Node name
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/{{node_id}}/deleted_nodes/versions
+    query:
+      name: "{{name}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_favorite
+  name: Mark a node (room, folder or file) as favorite
+  description: "### Description: Marks a node (room, folder or file) as favorite."
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/{{node_id}}/favorite
+- key: remove_favorite
+  name: Unmark a node (room, folder or file) as favorite
+  description: "### Description: Unmarks a node (room, folder or file) as favorite."
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/nodes/{{node_id}}/favorite
+- key: move_nodes
+  name: Move node(s)
+  description: "### Description: Moves nodes (folder, file) to another parent."
+  params:
+  - name: node_id
+    type: integer
+    description: Target parent node ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: items, keepShareLinks, nodeIds, resolutionStrategy."
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/nodes/{{node_id}}/move_to
+    body: "{{body}}"
+- key: request_node_parents
+  name: Request list of parent nodes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/nodes
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/nodes/{{node_id}}/parents
+  records: /items
+- key: request_customers
+  name: Request list of customers
+  description: "### Description: Receive a list of customers."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: include_attributes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include custom customer attributes.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/customers
+    query:
+      filter: "{{filter}}"
+      include_attributes: "{{include_attributes}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_customer
+  name: Create customer
+  description: "### Description: Create a new customer."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: customerContractType, firstAdminUser, quotaMax, userMax. Optional: activationCode, companyName, customerAttributes, isLocked, lockStatus, providerCustomerId, trialDays, webhooksMax."
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/provisioning/customers
+    body: "{{body}}"
+- key: request_customer
+  name: Get customer
+  description: "### Description: Receive details of a selected customer."
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: include_attributes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include custom customer attributes.
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/customers/{{customer_id}}
+    query:
+      include_attributes: "{{include_attributes}}"
+- key: update_customer
+  name: Update customer
+  description: "### Description: Change selected attributes of a customer."
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: body
+    type: json
+    description: "JSON body. Required: customerContractType. Optional: companyName, isLocked, lockStatus, providerCustomerId, quotaMax, userMax, webhooksMax."
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/provisioning/customers/{{customer_id}}
+    body: "{{body}}"
+- key: remove_customer
+  name: Remove customer
+  description: "### Description: Delete a customer."
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/provisioning/customers/{{customer_id}}
+- key: request_customer_attributes
+  name: Request customer attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.4.0</h3>"
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/customers/{{customer_id}}/customerAttributes
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: set_customer_attributes
+  name: Set customer attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.28.0</h3>"
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: items
+    type: json
+    description: List of customer attributes
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/provisioning/customers/{{customer_id}}/customerAttributes
+    body:
+      items: "{{items}}"
+- key: update_customer_attributes
+  name: Add or edit customer attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.4.0</h3>"
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: items
+    type: json
+    description: List of customer attributes
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/provisioning/customers/{{customer_id}}/customerAttributes
+    body:
+      items: "{{items}}"
+- key: remove_customer_attribute
+  name: Remove customer attribute
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.4.0</h3>"
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: key
+    type: text
+    description: Key
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/provisioning/customers/{{customer_id}}/customerAttributes/{{key}}
+- key: request_customer_users
+  name: Request list of customer users
+  description: "### Description: Receive a list of users associated with a certain customer."
+  params:
+  - name: customer_id
+    type: integer
+    description: Customer ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: include_attributes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include custom user attributes.
+  - name: include_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include roles
+  - name: include_manageable_rooms
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include hasManageableRooms (deprecated)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/customers/{{customer_id}}/users
+    query:
+      filter: "{{filter}}"
+      include_attributes: "{{include_attributes}}"
+      include_manageable_rooms: "{{include_manageable_rooms}}"
+      include_roles: "{{include_roles}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_list_of_tenant_webhooks
+  name: Request list of tenant webhooks
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/webhooks
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_tenant_webhook
+  name: Create tenant webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: eventTypeNames, name, url. Optional: isEnabled, secret, triggerExampleEvent."
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/provisioning/webhooks
+    body: "{{body}}"
+- key: request_list_of_event_types_for_tenant
+  name: Request list of event types
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/webhooks/event_types
+  records: /items
+- key: request_tenant_webhook
+  name: Request tenant webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/provisioning/webhooks/{{webhook_id}}
+- key: update_tenant_webhook
+  name: Update tenant webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: eventTypeNames, isEnabled, name, secret, triggerExampleEvent, url."
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/provisioning/webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: remove_tenant_webhook
+  name: Remove tenant webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/provisioning/webhooks/{{webhook_id}}
+- key: reset_tenant_webhook_lifetime
+  name: Reset tenant webhook lifetime
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: DRACOON API/provisioning
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/provisioning/webhooks/{{webhook_id}}/reset_lifetime
+- key: request_public_download_share_info
+  name: Request public Download Share information
+  description: "### Description: Retrieve the public information of a Download Share."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/shares/downloads/{{access_key}}
+- key: generate_download_url_public
+  name: Generate download URL (generate_download_url_public)
+  description: "### Description: Generate a download URL to retrieve a shared file."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password."
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/public/shares/downloads/{{access_key}}
+    body: "{{body}}"
+- key: download_file_via_token_public
+  name: Download file with token
+  description: "### Description: Download a file (or zip archive if target is a folder or room)."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: token
+    type: text
+    description: Download token
+  - name: generic_mimetype
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Always return `application/octet-stream` instead of specific mimetype
+  - name: inline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Use Content-Disposition: `inline` instead of `attachment`"
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/shares/downloads/{{access_key}}/{{token}}
+    query:
+      generic_mimetype: "{{generic_mimetype}}"
+      inline: "{{inline}}"
+- key: request_public_upload_share_info
+  name: Request public Upload Share information
+  description: "### Description: Provides information about the desired Upload Share."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/shares/uploads/{{access_key}}
+- key: create_share_upload_channel
+  name: Create new file upload channel (create_share_upload_channel)
+  description: "### Description: Create a new upload channel."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: directS3Upload, password, size, timestampCreation, timestampModification."
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/public/shares/uploads/{{access_key}}
+    body: "{{body}}"
+- key: request_upload_status_public
+  name: Request status of S3 file upload (request_upload_status_public)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.15.0</h3>"
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/shares/uploads/{{access_key}}/{{upload_id}}
+- key: upload_file_as_multipart_public_1
+  name: Upload file (upload_file_as_multipart_public_1)
+  description: "### Description: Chunked upload of files via Upload Share."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/public/shares/uploads/{{access_key}}/{{upload_id}}
+- key: complete_file_upload_via_share
+  name: Complete file upload (complete_file_upload_via_share)
+  description: "### Description: Finalize (chunked) upload via Upload Share."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: items."
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/public/shares/uploads/{{access_key}}/{{upload_id}}
+    body: "{{body}}"
+- key: cancel_file_upload_via_share
+  name: Cancel file upload (cancel_file_upload_via_share)
+  description: "### Description: Abort (chunked) upload via Upload Share."
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/public/shares/uploads/{{access_key}}/{{upload_id}}
+- key: complete_s3_file_upload_via_share
+  name: Complete S3 file upload (complete_s3_file_upload_via_share)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.15.0</h3>"
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  - name: body
+    type: json
+    description: "JSON body. Required: parts. Optional: userFileKeyList."
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/public/shares/uploads/{{access_key}}/{{upload_id}}/s3
+    body: "{{body}}"
+- key: generate_presigned_urls_public
+  name: Generate presigned URLs for S3 file upload (generate_presigned_urls_public)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.15.0</h3>"
+  params:
+  - name: access_key
+    type: text
+    description: Access key
+  - name: upload_id
+    type: text
+    description: Upload channel ID
+  - name: first_part_number
+    type: integer
+    description: "First part number of a range of requested presigned URLs (for S3 it is: `1`)"
+  - name: last_part_number
+    type: integer
+    description: Last part number of a range of requested presigned URLs
+  - name: size
+    type: integer
+    description: "`Content-Length` header size for each presigned URL (in bytes)"
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/public/shares/uploads/{{access_key}}/{{upload_id}}/s3_urls
+    body:
+      firstPartNumber: "{{first_part_number}}"
+      lastPartNumber: "{{last_part_number}}"
+      size: "{{size}}"
+- key: request_third_party_dependencies
+  name: Request third-party software dependencies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/software/third_party_dependencies
+- key: request_software_version
+  name: Request software version information
+  description: "### Description: Public software version information."
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/software/version
+- key: request_system_info
+  name: Request system information
+  description: "### Description: Provides information about system."
+  params:
+  - name: is_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only enabled authentication methods
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/system/info
+    query:
+      is_enabled: "{{is_enabled}}"
+- key: request_active_directory_auth_info
+  name: Request Active Directory authentication information
+  description: "### Description: Provides information about Active Directory authentication options."
+  params:
+  - name: is_global_available
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only global available items
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/system/info/auth/ad
+    query:
+      is_global_available: "{{is_global_available}}"
+  records: /items
+- key: request_open_id_auth_info
+  name: Request OpenID Connect provider authentication information
+  description: "### Description: Provides information about OpenID Connect authentication options."
+  params:
+  - name: is_global_available
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only global available items
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/system/info/auth/openid
+    query:
+      is_global_available: "{{is_global_available}}"
+  records: /items
+- key: request_system_time
+  name: Request system time
+  description: "### Description: Retrieve the actual server time."
+  folder: DRACOON API/public
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/public/time
+- key: request_subscription_scopes
+  name: Request list of subscription scopes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  folder: DRACOON API/resources
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/resources/user/notifications/scopes
+  records: /items
+- key: request_user_avatar
+  name: Request user avatar
+  description: "### Description: Get user avatar."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: uuid
+    type: text
+    description: UUID of the avatar
+  folder: DRACOON API/resources
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/resources/users/{{user_id}}/avatar/{{uuid}}
+- key: request_roles
+  name: Request all roles with assigned rights
+  description: "### Description: Retrieve a list of all roles with assigned rights."
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/roles
+  records: /items
+- key: request_role_groups
+  name: Request groups with specific role
+  description: "### Description: Get all groups with a specific role."
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/roles/{{role_id}}/groups
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_role_groups
+  name: Assign group(s) to the role
+  description: "### Description: Assign group(s) to a role."
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  - name: ids
+    type: json
+    description: List of group IDs
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/roles/{{role_id}}/groups
+    body:
+      ids: "{{ids}}"
+- key: revoke_role_groups
+  name: Revoke granted role from group(s)
+  description: "### Description: Revoke granted group(s) from a role."
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  - name: ids
+    type: json
+    description: List of group IDs
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/roles/{{role_id}}/groups
+    body:
+      ids: "{{ids}}"
+- key: request_role_users
+  name: Request users with specific role
+  description: "### Description: Get all users with a specific role."
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/roles/{{role_id}}/users
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_role_users
+  name: Assign user(s) to the role
+  description: "### Description: Assign user(s) to a role."
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  - name: ids
+    type: json
+    description: List of user IDs
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/roles/{{role_id}}/users
+    body:
+      ids: "{{ids}}"
+- key: revoke_role_users
+  name: Revoke granted role from user(s)
+  description: "### Description: Revoke granted user(s) from a role."
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  - name: ids
+    type: json
+    description: List of user IDs
+  folder: DRACOON API/roles
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/roles/{{role_id}}/users
+    body:
+      ids: "{{ids}}"
+- key: request_settings
+  name: Request customer settings
+  description: "### Description: Retrieve customer related settings."
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings
+- key: set_settings
+  name: Set customer settings
+  description: "### Description: Set customer related settings."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: homeRoomParentName, homeRoomQuota, homeRoomsActive."
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/settings
+    body: "{{body}}"
+- key: request_system_rescue_key_pair
+  name: Request system rescue key pair
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings/keypair
+    query:
+      version: "{{version}}"
+- key: set_system_rescue_key_pair
+  name: Activate client-side encryption for customer
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: private_key_container
+    type: json
+    description: Private key container
+  - name: public_key_container
+    type: json
+    description: Public key container
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/settings/keypair
+    body:
+      privateKeyContainer: "{{private_key_container}}"
+      publicKeyContainer: "{{public_key_container}}"
+- key: remove_system_rescue_key_pair
+  name: Remove system rescue key pair
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/settings/keypair
+    query:
+      version: "{{version}}"
+- key: request_all_system_rescue_key_pairs
+  name: Request all system rescue key pairs
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings/keypairs
+- key: create_and_preserve_key_pair
+  name: Create system rescue key pair and preserve copy of old private key
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: previous_private_key
+    type: json
+    description: Private key container
+  - name: private_key_container
+    type: json
+    description: Private key container
+  - name: public_key_container
+    type: json
+    description: Public key container
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/settings/keypairs
+    body:
+      previousPrivateKey: "{{previous_private_key}}"
+      privateKeyContainer: "{{private_key_container}}"
+      publicKeyContainer: "{{public_key_container}}"
+- key: request_notification_channels
+  name: Request list of notification channels (request_notification_channels)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings/notifications/channels
+  records: /items
+- key: toggle_notification_channels
+  name: Toggle notification channels
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: channel_id
+    type: integer
+    description: Channel ID
+  - name: is_enabled
+    type: json
+    description: Determines whether channel is enabled
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/settings/notifications/channels
+    body:
+      channelId: "{{channel_id}}"
+      isEnabled: "{{is_enabled}}"
+- key: request_list_of_webhooks
+  name: Request list of webhooks
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings/webhooks
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_webhook
+  name: Create webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: eventTypeNames, name, url. Optional: isEnabled, secret, triggerExampleEvent."
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/settings/webhooks
+    body: "{{body}}"
+- key: request_list_of_event_types_for_config_manager
+  name: Request list of event types (request_list_of_event_types_for_config_manager)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings/webhooks/event_types
+  records: /items
+- key: request_webhook
+  name: Request webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/settings/webhooks/{{webhook_id}}
+- key: update_webhook
+  name: Update webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: eventTypeNames, isEnabled, name, secret, triggerExampleEvent, url."
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/settings/webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: remove_webhook
+  name: Remove webhook
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/settings/webhooks/{{webhook_id}}
+- key: reset_webhook_lifetime
+  name: Reset webhook lifetime
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.19.0</h3>"
+  params:
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: DRACOON API/settings
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/settings/webhooks/{{webhook_id}}/reset_lifetime
+- key: request_download_shares
+  name: Request list of Download Shares
+  description: "### Description: Retrieve a list of Download Shares."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/shares/downloads
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_download_share
+  name: Create new Download Share
+  description: "### Description: Create a new Download Share."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: nodeId. Optional: creatorLanguage, expiration, fileKey, internalNotes, keyPair, mailBody, mailRecipients, mailSubject, maxDownloads, name, notes, notifyCreator, password, receiverLanguage, sendMail, sendSms, showCreatorName, showCreatorUsername, smsRecipients, textMessageRecipients."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/shares/downloads
+    body: "{{body}}"
+- key: update_download_shares
+  name: Update a list of Download Shares
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: objectIds. Optional: expiration, maxDownloads, resetMaxDownloads, showCreatorName, showCreatorUsername."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/shares/downloads
+    body: "{{body}}"
+- key: delete_download_shares
+  name: Remove Download Shares
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.21.0</h3>"
+  params:
+  - name: share_ids
+    type: json
+    description: List of share IDs
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/shares/downloads
+    body:
+      shareIds: "{{share_ids}}"
+- key: request_download_share
+  name: Request Download Share
+  description: "### Description: Retrieve detailed information about one Download Share."
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/shares/downloads/{{share_id}}
+- key: update_download_share
+  name: Update Download Share
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultCountry, expiration, internalNotes, maxDownloads, name, notes, notifyCreator, password, receiverLanguage, resetMaxDownloads, resetPassword, showCreatorName, showCreatorUsername, textMessageRecipients."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/shares/downloads/{{share_id}}
+    body: "{{body}}"
+- key: remove_download_share
+  name: Remove Download Share
+  description: "### Description: Delete a Download Share."
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/shares/downloads/{{share_id}}
+- key: send_download_share_link_via_email
+  name: Send an existing Download Share link via email
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  - name: body
+    type: json
+    description: "JSON body. Required: body, recipients. Optional: receiverLanguage."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/shares/downloads/{{share_id}}/email
+    body: "{{body}}"
+- key: request_download_share_qr
+  name: Request Download Share via QR Code
+  description: "### Description: Retrieve detailed information about one Download Share."
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/shares/downloads/{{share_id}}/qr
+- key: request_upload_shares
+  name: Request list of Upload Shares
+  description: "### Description: Retrieve a list of Upload Shares (aka File Requests)."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/shares/uploads
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_upload_share
+  name: Create new Upload Share
+  description: "### Description: Create a new Upload Share (aka File Request)."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: targetId. Optional: creatorLanguage, expiration, filesExpiryPeriod, internalNotes, mailBody, mailRecipients, mailSubject, maxSize, maxSlots, name, notes, notifyCreator, password, receiverLanguage, sendMail, sendSms, showCreatorName, showCreatorUsername, showUploadedFiles, smsRecipients, textMessageRecipients."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/shares/uploads
+    body: "{{body}}"
+- key: update_upload_shares
+  name: Update List of Upload Shares
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: objectIds. Optional: expiration, filesExpiryPeriod, maxSize, maxSlots, resetFilesExpiryPeriod, resetMaxSize, resetMaxSlots, showCreatorName, showCreatorUsername, showUploadedFiles."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/shares/uploads
+    body: "{{body}}"
+- key: delete_upload_shares
+  name: Remove Upload Shares
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.21.0</h3>"
+  params:
+  - name: share_ids
+    type: json
+    description: List of share IDs
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/shares/uploads
+    body:
+      shareIds: "{{share_ids}}"
+- key: request_upload_share
+  name: Request Upload Share
+  description: "### Description: Retrieve detailed information about one Upload Share (aka File Request)."
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/shares/uploads/{{share_id}}
+- key: update_upload_share
+  name: Update Upload Share
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultCountry, expiration, filesExpiryPeriod, internalNotes, maxSize, maxSlots, name, notes, notifyCreator, password, receiverLanguage, resetFilesExpiryPeriod, resetMaxSize, resetMaxSlots, resetPassword, showCreatorName, showCreatorUsername, showUploadedFiles, textMessageRecipients."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/shares/uploads/{{share_id}}
+    body: "{{body}}"
+- key: remove_upload_share
+  name: Remove Upload Share
+  description: "### Description: Delete an Upload Share (aka File Request)."
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/shares/uploads/{{share_id}}
+- key: send_upload_share_link_via_email
+  name: Send an existing Upload Share link via email
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  - name: body
+    type: json
+    description: "JSON body. Required: body, recipients. Optional: receiverLanguage."
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/shares/uploads/{{share_id}}/email
+    body: "{{body}}"
+- key: request_upload_share_qr
+  name: Request Upload Share via QR Code
+  description: "### Description: Retrieve detailed information about one Upload Share (aka File Request)."
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/shares
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/shares/uploads/{{share_id}}/qr
+- key: test_ad_config
+  name: Test Active Directory configuration
+  description: "### Description: Test Active Directory configuration."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ldapUsersDomain, serverAdminName, serverAdminPassword, serverIp, serverPort. Optional: sslFingerPrint, useLdaps."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/actions/test/ad
+    body: "{{body}}"
+- key: test_radius_config
+  name: Test RADIUS server availability
+  description: "### Description: Test RADIUS configuration."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/actions/test/radius
+- key: request_ad_configs
+  name: Request list of Active Directory configurations
+  description: "### Description: Retrieve a list of configured Active Directories."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/auth/ads
+  records: /items
+- key: create_ad_config
+  name: Create Active Directory configuration
+  description: "### Description: Create a new Active Directory configuration."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: alias, ldapUsersDomain, serverAdminName, serverAdminPassword, serverIp, serverPort, userFilter. Optional: adExportGroup, createHomeFolder, homeFolderParent, sdsImportGroup, sslFingerPrint, useLdaps, userImport."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/auth/ads
+    body: "{{body}}"
+- key: request_ad_config
+  name: Request Active Directory configuration
+  description: "### Description: Retrieve the configuration of an Active Directory."
+  params:
+  - name: ad_id
+    type: integer
+    description: Active Directory ID
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/auth/ads/{{ad_id}}
+- key: update_ad_config
+  name: Update Active Directory configuration
+  description: "### Description: Update an existing Active Directory configuration."
+  params:
+  - name: ad_id
+    type: integer
+    description: Active Directory ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: adExportGroup, alias, createHomeFolder, homeFolderParent, ldapUsersDomain, sdsImportGroup, serverAdminName, serverAdminPassword, serverIp, serverPort, sslFingerPrint, useLdaps, userFilter, userImport."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/auth/ads/{{ad_id}}
+    body: "{{body}}"
+- key: remove_ad_config
+  name: Remove Active Directory configuration
+  description: "### Description: Delete an existing Active Directory configuration."
+  params:
+  - name: ad_id
+    type: integer
+    description: Active Directory ID
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/system/config/auth/ads/{{ad_id}}
+- key: request_open_id_idp_configs
+  name: Request list of OpenID Connect IDP configurations
+  description: "### Description: Retrieve a list of configured OpenID Connect IDPs."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/auth/openid/idps
+- key: create_open_id_idp_config
+  name: Create OpenID Connect IDP configuration
+  description: "### Description: Create new OpenID Connect IDP configuration."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: authorizationEndPointUrl, clientId, clientSecret, issuer, jwksEndPointUrl, mappingClaim, name, redirectUris, scopes, tokenEndPointUrl, userInfoEndPointUrl. Optional: fallbackMappingClaim, flow, pkceChallengeMethod, pkceEnabled, userImportEnabled, userImportGroup, userInfoSource, userManagementUrl, userUpdateEnabled."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/auth/openid/idps
+    body: "{{body}}"
+- key: request_open_id_idp_config
+  name: Request OpenID Connect IDP configuration
+  description: "### Description: Retrieve an OpenID Connect IDP configuration."
+  params:
+  - name: idp_id
+    type: integer
+    description: OpenID Connect IDP configuration ID
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/auth/openid/idps/{{idp_id}}
+- key: update_open_id_idp_config
+  name: Update OpenID Connect IDP configuration
+  description: "### Description: Update an existing OpenID Connect IDP configuration."
+  params:
+  - name: idp_id
+    type: integer
+    description: OpenID Connect IDP configuration ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizationEndPointUrl, clientId, clientSecret, fallbackMappingClaim, flow, issuer, jwksEndPointUrl, mappingClaim, name, pkceChallengeMethod, pkceEnabled, redirectUris, resetFallbackMappingClaim, scopes, tokenEndPointUrl, userImportEnabled, userImportGroup, userInfoEndPointUrl, userInfoSource, userManagementUrl, userUpdateEnabled."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/auth/openid/idps/{{idp_id}}
+    body: "{{body}}"
+- key: remove_open_id_idp_config
+  name: Remove OpenID Connect IDP configuration
+  description: "### Description: Delete an existing OpenID Connect IDP configuration."
+  params:
+  - name: idp_id
+    type: integer
+    description: OpenID Connect IDP configuration ID
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/system/config/auth/openid/idps/{{idp_id}}
+- key: request_radius_config
+  name: Request RADIUS configuration
+  description: "### Description: Retrieve a RADIUS configuration."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/auth/radius
+- key: create_radius_config
+  name: Create RADIUS configuration
+  description: "### Description: Create new RADIUS configuration."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ipAddress, port, sharedSecret. Optional: failoverServer, otpPinFirst."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/auth/radius
+    body: "{{body}}"
+- key: update_radius_config
+  name: Update RADIUS configuration
+  description: "### Description: Update existing RADIUS configuration."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: failoverServer, ipAddress, otpPinFirst, port, sharedSecret."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/auth/radius
+    body: "{{body}}"
+- key: remove_radius_config
+  name: Remove RADIUS configuration
+  description: "### Description: Delete existing RADIUS configuration."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/system/config/auth/radius
+- key: request_oauth_clients
+  name: Request list of OAuth clients
+  description: "### Description: Retrieve a list of configured OAuth clients."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/oauth/clients
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+- key: create_oauth_client
+  name: Create OAuth client
+  description: "### Description: Create a new OAuth client."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientName, grantTypes, redirectUris. Optional: accessTokenValidity, approvalValidity, clientId, clientSecret, clientType, refreshTokenValidity."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/oauth/clients
+    body: "{{body}}"
+- key: request_oauth_client
+  name: Request OAuth client
+  description: "### Description: Retrieve the configuration of an OAuth client."
+  params:
+  - name: client_id
+    type: text
+    description: OAuth client ID
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/oauth/clients/{{client_id}}
+- key: update_oauth_client
+  name: Update OAuth client
+  description: "### Description: Update an existing OAuth client."
+  params:
+  - name: client_id
+    type: text
+    description: OAuth client ID
+  - name: body
+    type: json
+    description: "JSON body. Required: grantTypes. Optional: accessTokenValidity, approvalValidity, clientName, clientSecret, clientType, isEnabled, redirectUris, refreshTokenValidity."
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/oauth/clients/{{client_id}}
+    body: "{{body}}"
+- key: remove_oauth_client
+  name: Remove OAuth client
+  description: "### Description: Delete an existing OAuth client."
+  params:
+  - name: client_id
+    type: text
+    description: OAuth client ID
+  folder: DRACOON API/system-auth-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/system/config/oauth/clients/{{client_id}}
+- key: request_classification_policies_config
+  name: Request classification policies (request_classification_policies_config)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.30.0</h3>"
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/policies/classifications
+- key: change_classification_policies_config
+  name: Change classification policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.30.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: shareClassificationPolicies."
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/policies/classifications
+    body: "{{body}}"
+- key: request_guest_users_policies_config
+  name: Request guest user policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.40.0</h3>"
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/policies/guest_users
+- key: change_guest_users_policies_config
+  name: Change guest user policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.40.0</h3>"
+  params:
+  - name: is_invite_users_enabled
+    type: json
+    description: Determines whether the invite of users to rooms is enabled.
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/policies/guest_users
+    body:
+      isInviteUsersEnabled: "{{is_invite_users_enabled}}"
+- key: request_mfa_policies_config
+  name: Request MFA policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/policies/mfa
+- key: change_mfa_policies_config
+  name: Change MFA policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  params:
+  - name: is_mfa_enforced
+    type: json
+    description: Determines whether multi-factor authentication is enforced
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/policies/mfa
+    body:
+      isMfaEnforced: "{{is_mfa_enforced}}"
+- key: request_password_policies_config
+  name: Request password policies (request_password_policies_config)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.14.0</h3>"
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/policies/passwords
+- key: change_password_policies_config
+  name: Change password policies
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.14.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: encryptionPasswordPolicies, loginPasswordPolicies, sharesPasswordPolicies."
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/policies/passwords
+    body: "{{body}}"
+- key: enforce_login_password_change
+  name: Enforce login password change for all users
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/policies/passwords/enforce_change
+- key: request_password_policies_for_password_type
+  name: Request password policies for a certain password type
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.14.0</h3>"
+  params:
+  - name: password_type
+    type: choice
+    values:
+    - login
+    - encryption
+    - shares
+    description: Password type
+  folder: DRACOON API/system-policies-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/policies/passwords/{{password_type}}
+- key: request_auth_config
+  name: Request authentication settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/settings/auth
+  records: /authMethods
+- key: update_auth_config
+  name: Update authentication settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  params:
+  - name: auth_methods
+    type: json
+    description: List of authentication methods
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/settings/auth
+    body:
+      authMethods: "{{auth_methods}}"
+- key: request_system_defaults
+  name: Request system defaults
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/settings/defaults
+- key: update_system_defaults
+  name: Update system defaults
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: downloadShareDefaultExpirationPeriod, fileDefaultExpirationPeriod, languageDefault, nonmemberViewerDefault, uploadShareDefaultExpirationPeriod."
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/settings/defaults
+    body: "{{body}}"
+- key: request_eventlog_config
+  name: Request eventlog settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/settings/eventlog
+- key: update_eventlog_config
+  name: Update eventlog settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: enabled, logIpEnabled, retentionPeriod."
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/settings/eventlog
+    body: "{{body}}"
+- key: request_general_settings
+  name: Request general settings (request_general_settings)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/settings/general
+- key: update_general_settings
+  name: Update general settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authTokenRestrictions, cryptoEnabled, emailNotificationButtonEnabled, eulaEnabled, hideLoginInputFields, mediaServerEnabled, s3TagsEnabled, sharePasswordSmsEnabled, weakPasswordEnabled."
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/settings/general
+    body: "{{body}}"
+- key: request_infrastructure_properties
+  name: Request infrastructure properties (request_infrastructure_properties)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/settings/infrastructure
+- key: request_syslog_config
+  name: Request syslog settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/settings/syslog
+- key: update_syslog_config
+  name: Update syslog settings
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.6.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: enabled, host, logIpEnabled, port, protocol."
+  folder: DRACOON API/system-settings-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/settings/syslog
+    body: "{{body}}"
+- key: request3_config
+  name: Request S3 storage configuration
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.3.0</h3>"
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/storage/s3
+- key: create_s3_config
+  name: Create S3 storage configuration
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.3.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: accessKey, secretKey. Optional: bucketName, bucketUrl, endpointUrl, region."
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/storage/s3
+    body: "{{body}}"
+- key: update_s3_config
+  name: Update S3 storage configuration
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.3.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessKey, bucketName, bucketUrl, endpointUrl, region, secretKey."
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/system/config/storage/s3
+    body: "{{body}}"
+- key: request_s3_tag_list
+  name: Request list of configured S3 tags (request_s3_tag_list)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/storage/s3/tags
+  records: /items
+- key: create_s3_tag
+  name: Create S3 tag
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: key, value. Optional: isMandatory."
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/system/config/storage/s3/tags
+    body: "{{body}}"
+- key: request_s3_tag
+  name: Request S3 tag
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  params:
+  - name: id
+    type: integer
+    description: S3 tag ID
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/system/config/storage/s3/tags/{{id}}
+- key: remove_s3_tag
+  name: Remove S3 tag
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.9.0</h3>"
+  params:
+  - name: id
+    type: integer
+    description: S3 tag ID
+  folder: DRACOON API/system-storage-config
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/system/config/storage/s3/tags/{{id}}
+- key: upload_file_by_token_as_multipart_1
+  name: Upload file (upload_file_by_token_as_multipart_1)
+  description: "### Description: Upload a (chunk of a) file."
+  params:
+  - name: token
+    type: text
+    description: Upload token
+  folder: DRACOON API/uploads
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/uploads/{{token}}
+- key: complete_file_upload_by_token
+  name: Complete file upload (complete_file_upload_by_token)
+  description: "### Description: Finish uploading a file."
+  params:
+  - name: token
+    type: text
+    description: Upload token
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fileKey, fileName, keepShareLinks, resolutionStrategy, userFileKeyList."
+  folder: DRACOON API/uploads
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/uploads/{{token}}
+    body: "{{body}}"
+- key: cancel_file_upload_by_token
+  name: Cancel file upload (cancel_file_upload_by_token)
+  description: "### Description: Cancel file upload."
+  params:
+  - name: token
+    type: text
+    description: Upload token
+  folder: DRACOON API/uploads
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/uploads/{{token}}
+- key: request_user_info
+  name: Request user account information
+  description: "### Description: Retrieves all information regarding the current user's account."
+  params:
+  - name: more_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Get more info for this user
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account
+    query:
+      more_info: "{{more_info}}"
+- key: update_user_account
+  name: Update user account
+  description: "### Description: Update current user's account."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acceptEULA, email, firstName, gender, language, lastName, login, phone, title, userName."
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/account
+    body: "{{body}}"
+- key: request_avatar
+  name: Request avatar
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/avatar
+- key: upload_avatar_as_multipart
+  name: Change avatar
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/account/avatar
+- key: reset_avatar
+  name: Reset avatar
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.11.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/account/avatar
+- key: request_customer_info
+  name: Request customer information for user
+  description: "### Description: Use this API to get: * customer name * used / free space * used / available * user account info"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/customer
+- key: enable_customer_encryption
+  name: Activate client-side encryption for customer (enable_customer_encryption)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.24.0</h3>"
+  params:
+  - name: data_space_rescue_key
+    type: json
+    description: Key pair container
+  - name: enable_customer_encryption
+    type: json
+    description: Set `true` to enable encryption for this customer
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/account/customer
+    body:
+      dataSpaceRescueKey: "{{data_space_rescue_key}}"
+      enableCustomerEncryption: "{{enable_customer_encryption}}"
+- key: request_customer_key_pair
+  name: Request customer's key pair
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.24.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/customer/keypair
+- key: request_user_key_pair
+  name: Request user's key pair
+  description: "### Description: Retrieve the user key pair."
+  params:
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/keypair
+    query:
+      version: "{{version}}"
+- key: set_user_key_pair
+  name: Set user's key pair
+  description: "### Description: Set the user key pair."
+  params:
+  - name: private_key_container
+    type: json
+    description: Private key container
+  - name: public_key_container
+    type: json
+    description: Public key container
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/account/keypair
+    body:
+      privateKeyContainer: "{{private_key_container}}"
+      publicKeyContainer: "{{public_key_container}}"
+- key: remove_user_key_pair
+  name: Remove user's key pair
+  description: "### Description: Delete user key pair."
+  params:
+  - name: version
+    type: text
+    optional: true
+    description: Version (NEW)
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/account/keypair
+    query:
+      version: "{{version}}"
+- key: request_user_key_pairs
+  name: Request all user key pairs
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/keypairs
+- key: create_and_preserve_user_key_pair
+  name: >-
+    Create key pair and preserve copy of old private key
+    (create_and_preserve_user_key_pair)
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: previous_private_key
+    type: json
+    description: Private key container
+  - name: private_key_container
+    type: json
+    description: Private key container
+  - name: public_key_container
+    type: json
+    description: Public key container
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/account/keypairs
+    body:
+      previousPrivateKey: "{{previous_private_key}}"
+      privateKeyContainer: "{{private_key_container}}"
+      publicKeyContainer: "{{public_key_container}}"
+- key: get_mfa_status_for_user
+  name: Request information about the user's mfa status
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/mfa
+  records: /mfaSetups
+- key: use_emergency_code
+  name: Using emergency-code
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  params:
+  - name: emergency_code
+    type: text
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/account/mfa
+    query:
+      emergency_code: "{{emergency_code}}"
+- key: get_totp_setup_information
+  name: Request information to setup TOTP as second authentication factor
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/account/mfa/totp
+- key: confirm_totp_setup
+  name: Confirm second factor TOTP setup with a generated OTP
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  params:
+  - name: id
+    type: integer
+    description: ID
+  - name: otp
+    type: text
+    description: Generated valid OTP
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/account/mfa/totp
+    body:
+      id: "{{id}}"
+      otp: "{{otp}}"
+- key: delete_mfa_totp_setup
+  name: Disable a MFA TOTP setup with generated OTP
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  params:
+  - name: id
+    type: integer
+  - name: valid_otp
+    type: text
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/account/mfa/totp/{{id}}
+    query:
+      valid_otp: "{{valid_otp}}"
+- key: change_user_password
+  name: Change user's password
+  description: "### Description: Change the user's password."
+  params:
+  - name: new_password
+    type: text
+    description: New password
+  - name: old_password
+    type: text
+    description: Old password
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/account/password
+    body:
+      newPassword: "{{new_password}}"
+      oldPassword: "{{old_password}}"
+- key: logout
+  name: Invalidate authentication token
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.12.0</h3>"
+  params:
+  - name: everywhere
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Invalidate all tokens
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/logout
+    query:
+      everywhere: "{{everywhere}}"
+- key: request_list_of_notification_configs
+  name: Request list of notification configurations
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/notifications/config
+  records: /items
+- key: update_notification_config
+  name: Update notification configuration
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: id
+    type: integer
+    description: Unique identifier for a notification configuration
+  - name: channel_ids
+    type: json
+    description: List of notification channel IDs.
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/notifications/config/{{id}}
+    body:
+      channelIds: "{{channel_ids}}"
+- key: request_oauth_approvals
+  name: Request list of OAuth client approvals
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.22.0</h3>"
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/oauth/approvals
+    query:
+      sort: "{{sort}}"
+- key: remove_oauth_approval
+  name: Remove OAuth client approval
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.22.0</h3>"
+  params:
+  - name: client_id
+    type: text
+    description: OAuth client ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/oauth/approvals/{{client_id}}
+- key: request_oauth_authorizations
+  name: Request list of OAuth client authorizations
+  description: "### Description: Retrieve information about all OAuth client authorizations."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/oauth/authorizations
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+- key: remove_oauth_authorizations
+  name: Remove all OAuth authorizations of a client
+  description: "### Description: Delete all authorizations of a client."
+  params:
+  - name: client_id
+    type: text
+    description: OAuth client ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/oauth/authorizations/{{client_id}}
+- key: remove_oauth_authorization
+  name: Remove a OAuth authorization
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.12.0</h3>"
+  params:
+  - name: client_id
+    type: text
+    description: OAuth client ID
+  - name: authorization_id
+    type: integer
+    description: OAuth authorization ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/oauth/authorizations/{{client_id}}/{{authorization_id}}
+- key: request_profile_attributes
+  name: Request user profile attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.7.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/profileAttributes
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: set_profile_attributes
+  name: Set user profile attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.12.0</h3>"
+  params:
+  - name: items
+    type: json
+    description: List of key-value pairs
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/profileAttributes
+    body:
+      items: "{{items}}"
+- key: update_profile_attributes
+  name: Add or edit user profile attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.7.0</h3>"
+  params:
+  - name: items
+    type: json
+    description: List of key-value pairs
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/profileAttributes
+    body:
+      items: "{{items}}"
+- key: remove_profile_attribute
+  name: Remove user profile attribute
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.7.0</h3>"
+  params:
+  - name: key
+    type: text
+    description: Key
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/profileAttributes/{{key}}
+- key: list_download_share_subscriptions
+  name: List Download Share subscriptions
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/subscriptions/download_shares
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: subscribe_download_shares
+  name: Subscribe or Unsubscribe a List of Download Shares for notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: is_subscribed
+    type: json
+    description: Creates or deletes a subscription on each item in an array of objects.
+  - name: object_ids
+    type: json
+    description: List of ids
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/subscriptions/download_shares
+    body:
+      isSubscribed: "{{is_subscribed}}"
+      objectIds: "{{object_ids}}"
+- key: subscribe_download_share
+  name: Subscribe Download Share for notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/subscriptions/download_shares/{{share_id}}
+- key: unsubscribe_download_share
+  name: Unsubscribe Download Share from notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/subscriptions/download_shares/{{share_id}}
+- key: list_node_subscriptions
+  name: List node subscriptions
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/subscriptions/nodes
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_node_subscriptions
+  name: Subscribe or Unsubscribe a List of nodes for notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: is_subscribed
+    type: json
+    description: Creates or deletes a subscription on each item in an array of objects.
+  - name: object_ids
+    type: json
+    description: List of ids
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/subscriptions/nodes
+    body:
+      isSubscribed: "{{is_subscribed}}"
+      objectIds: "{{object_ids}}"
+- key: subscribe_node
+  name: Subscribe node for notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/subscriptions/nodes/{{node_id}}
+- key: unsubscribe_node
+  name: Unsubscribe node from notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.20.0</h3>"
+  params:
+  - name: node_id
+    type: integer
+    description: Node ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/subscriptions/nodes/{{node_id}}
+- key: list_upload_share_subscriptions
+  name: List Upload Share subscriptions
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/user/subscriptions/upload_shares
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: subscribe_upload_shares
+  name: Subscribe or Unsubscribe a List of Upload Shares for notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.25.0</h3>"
+  params:
+  - name: is_subscribed
+    type: json
+    description: Creates or deletes a subscription on each item in an array of objects.
+  - name: object_ids
+    type: json
+    description: List of ids
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/user/subscriptions/upload_shares
+    body:
+      isSubscribed: "{{is_subscribed}}"
+      objectIds: "{{object_ids}}"
+- key: subscribe_upload_share
+  name: Subscribe Upload Share for notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/user/subscriptions/upload_shares/{{share_id}}
+- key: unsubscribe_upload_share
+  name: Unsubscribe Upload Share from notifications
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.24.0</h3>"
+  params:
+  - name: share_id
+    type: integer
+    description: Share ID
+  folder: DRACOON API/user
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/user/subscriptions/upload_shares/{{share_id}}
+- key: request_users
+  name: Request users
+  description: "### Description: Returns a list of DRACOON users."
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: include_attributes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include custom user attributes.
+  - name: include_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include roles
+  - name: include_manageable_rooms
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include hasManageableRooms (deprecated)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users
+    query:
+      filter: "{{filter}}"
+      include_attributes: "{{include_attributes}}"
+      include_manageable_rooms: "{{include_manageable_rooms}}"
+      include_roles: "{{include_roles}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_user
+  name: Create new user
+  description: "### Description: Create a new user."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: firstName, lastName. Optional: authData, authMethods, email, expiration, gender, isNonmemberViewer, login, mfaConfig, needsToChangePassword, notifyUser, password, phone, receiverLanguage, title, userName."
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/users
+    body: "{{body}}"
+- key: request_user
+  name: Request user
+  description: "### Description: Retrieve detailed information about a single user."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: effective_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter users with DIRECT or DIRECT **AND** EFFECTIVE roles.
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users/{{user_id}}
+    query:
+      effective_roles: "{{effective_roles}}"
+- key: update_user
+  name: Update user's metadata
+  description: "### Description: Update user's metadata."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: authData, authMethods, email, expiration, firstName, gender, isLocked, lastName, lockStatus, mfaConfig, phone, receiverLanguage, title, userName."
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/users/{{user_id}}
+    body: "{{body}}"
+- key: remove_user
+  name: Remove user
+  description: "### Description: Delete a user."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/users/{{user_id}}
+- key: request_user_groups
+  name: Request groups that user is a member of or / and can become a member
+  description: "### Description: Retrieves a list of groups a user is member of and / or can become a member."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users/{{user_id}}/groups
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_last_admin_rooms_users
+  name: Request rooms where the user is last admin
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.10.0</h3>"
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users/{{user_id}}/last_admin_rooms
+  records: /items
+- key: request_emergency_mfa_code
+  name: Request emergency MFA code
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.37.0</h3>"
+  params:
+  - name: user_id
+    type: integer
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/users/{{user_id}}/mfa/emergency_code
+- key: request_user_roles
+  name: Request user's granted roles
+  description: "### Description: Retrieve a list of all roles granted to a user."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users/{{user_id}}/roles
+  records: /items
+- key: request_users_rooms
+  name: Request rooms granted to the user or / and rooms that can be granted
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.10.0</h3>"
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users/{{user_id}}/rooms
+    query:
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_user_attributes
+  name: Request custom user attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128640; Since v4.12.0</h3>"
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: filter
+    type: text
+    optional: true
+    description: Filter string
+  - name: sort
+    type: text
+    optional: true
+    description: Sort string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  request:
+    method: get
+    path: /v4/users/{{user_id}}/userAttributes
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: set_user_attributes
+  name: Set custom user attributes
+  description: "<h3 style='padding: 5px; background-color: #F6F7F8; border: 1px solid #AAA; border-radius: 5px; display: table-cell;'>&#128679; Deprecated since v4.28.0</h3>"
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: items
+    type: json
+    description: List of key-value pairs
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/users/{{user_id}}/userAttributes
+    body:
+      items: "{{items}}"
+- key: update_user_attributes
+  name: Add or edit custom user attributes
+  description: "### Description: Add or edit custom user attributes. <br/><br/><span style=\"font-weight: bold; color: red;\"> &#128679; **Warning: Please note that the response with HTTP status code 200 (OK) is deprecated and will be replaced with HTTP status code 204 (No content)!**</span><br/>"
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: items
+    type: json
+    description: List of key-value pairs
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/users/{{user_id}}/userAttributes
+    body:
+      items: "{{items}}"
+- key: remove_user_attribute
+  name: Remove custom user attribute
+  description: "### Description: Delete custom user attribute."
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: key
+    type: text
+    description: Key
+  folder: DRACOON API/users
+  connector: dracoon_team
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/users/{{user_id}}/userAttributes/{{key}}

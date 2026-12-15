@@ -1,0 +1,69 @@
+key: azure_com_resources_management
+name: azure.com:resources-management
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_management
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: management_groups_list
+  name: ManagementGroups_List
+  description: List management groups for the authenticated user.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2017-08-31-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_resources_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/managementGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_groups_get
+  name: ManagementGroups_Get
+  description: Get the details of the management group.
+  params:
+  - name: group_id
+    type: uuid
+    description: Management Group ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2017-08-31-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_resources_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/managementGroups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available management REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2017-08-31-preview.
+  folder: Management Groups/Operations
+  connector: azure_com_resources_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,127 @@
+key: vtex_local_price_simulations
+name: vtex.local:Price-Simulations
+version: "0.1.0"
+connectors:
+- name: vtex_local_price_simulations
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_v_custom_prices_rules
+  name: Create price association
+  description: Creates a new price association for a shopping scenario
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: pricetable. Optional: email, orderType, state."
+  folder: Price Simulations API/Price Association
+  connector: vtex_local_price_simulations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /_v/custom-prices/rules
+    body: "{{body}}"
+- key: get_v_custom_prices_rules_price_association_id
+  name: Get price association by ID
+  description: Retrieves price association for a shopping scenario by its ID
+  params:
+  - name: price_association_id
+    type: integer
+    description: Price Association unique identifier
+  folder: Price Simulations API/Price Association
+  connector: vtex_local_price_simulations
+  kind: http
+  request:
+    method: get
+    path: /_v/custom-prices/rules/{{price_association_id}}
+- key: put_v_custom_prices_rules_price_association_id
+  name: Update price association by ID
+  description: Updates a price association for a shopping scenario by its ID
+  params:
+  - name: price_association_id
+    type: integer
+    description: Price Association unique identifier
+  - name: order_type
+    type: text
+    description: Order type
+  - name: pricetable
+    type: text
+    description: Name of the Price Table associated with the scenario
+  - name: state
+    type: text
+    description: Delivery location
+  folder: Price Simulations API/Price Association
+  connector: vtex_local_price_simulations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /_v/custom-prices/rules/{{price_association_id}}
+    body:
+      orderType: "{{order_type}}"
+      pricetable: "{{pricetable}}"
+      state: "{{state}}"
+- key: delete_v_custom_prices_rules_price_association_id
+  name: Disassociate price association by ID
+  description: Disassociates a price association from a shopping scenario by its ID
+  params:
+  - name: price_association_id
+    type: integer
+    description: Price Association unique identifier
+  folder: Price Simulations API/Price Association
+  connector: vtex_local_price_simulations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /_v/custom-prices/rules/{{price_association_id}}
+- key: get_v_custom_prices_session_schema
+  name: Get custom prices schema
+  description: Retrieves all custom price for all shopping scenarios
+  folder: Price Simulations API/Custom Prices
+  connector: vtex_local_price_simulations
+  kind: http
+  request:
+    method: get
+    path: /_v/custom-prices/session/schema
+  records: /fields
+- key: post_v_custom_prices_session_schema
+  name: Create or Update custom prices schema
+  description: Creates a new custom price for a shopping scenario or updates an existing one
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: fields. Optional: useEmail."
+  folder: Price Simulations API/Custom Prices
+  connector: vtex_local_price_simulations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /_v/custom-prices/session/schema
+    body: "{{body}}"
+- key: post_sessions
+  name: Update Order Configuration
+  description: >-
+    Updates the Order Configuration. You should use this route every time you edit
+    a configuration value
+  params:
+  - name: public
+    type: json
+    description: Object to register session criteria
+  folder: Price Simulations API/Session Management
+  connector: vtex_local_price_simulations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sessions/
+    body:
+      public: "{{public}}"

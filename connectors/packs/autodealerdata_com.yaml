@@ -1,0 +1,1021 @@
+key: autodealerdata_com
+name: autodealerdata.com
+version: "0.1.0"
+connectors:
+- name: autodealerdata_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: days_supply_days_supply_get
+  name: Days worth of supply left on dealer lots
+  description: >-
+    Average, median, standard deviation, population variance, and whole region
+    average of the days of supply left on dealer lots for a given brand and region. The
+    average, median, stdDev, and pVar fields are calculated on a dealer by dealer
+    basis while the whole region average treats the entire region like a single
+    dealership. The average field may differ from the whole region average, especially when
+    dealers are out of a given model.
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Supply Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /daysSupply
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+- key: days_to_sell_days_to_sell_get
+  name: Days a vehicle takes to sell
+  description: >-
+    Average, median, standard deviation, population variance, and whole region
+    average of the number of days a vehicle spends on dealer lots for a given brand and
+    region. The average, median, stdDev, and pVar fields are calculated on a dealer by
+    dealer basis while the whole region average treats the entire region like a
+    single dealership. The average field may differ from the whole region average.
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Supply Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /daysToSell
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+- key: get_brand_names_get_brands_get
+  name: Get a list of brand names
+  description: Get vehicle brand names.
+  params:
+  - name: jwt
+    type: text
+  folder: CIS Automotive API/Static Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getBrands
+    query:
+      jwt: "{{jwt}}"
+  records: /data
+- key: get_dealers_get_dealers_get
+  name: Premium. Dealers in a zip code.
+  description: >-
+    Premium. Dealership information in a given zip code using the first 4 digits.
+    Returns name, address, state, zipCode, and IDs. For example a call with the zip
+    code 92701 would return dealers with zip codes in the range [92700, 92709]
+  params:
+  - name: jwt
+    type: text
+  - name: zip_code
+    type: integer
+  folder: CIS Automotive API/Dealership Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getDealers
+    query:
+      jwt: "{{jwt}}"
+      zipCode: "{{zip_code}}"
+  records: /data
+- key: get_dealers_get_dealers_by_id_get
+  name: Premium. Dealers by ID
+  description: >-
+    Premium. Dealership information using the internal ID. Returns name, address,
+    state, zipCode, and ID for a single dealer in the same format as the /getDealers
+    endpoint. Dealer IDs are generally retrieved via the /getDealers or
+    /getDealersByRegion endpoints.
+  params:
+  - name: jwt
+    type: text
+  - name: dealer_id
+    type: integer
+  folder: CIS Automotive API/Dealership Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getDealersByID
+    query:
+      dealerID: "{{dealer_id}}"
+      jwt: "{{jwt}}"
+  records: /data
+- key: get_dealers_get_dealers_by_region_get
+  name: Premium. Dealers in a region.
+  description: >-
+    Premium. Dealership information in a given region. Returns name, address,
+    state, zipCode, and IDs. Results are paginated with up to 30 results per page.
+  params:
+  - name: jwt
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Dealership Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getDealersByRegion
+    query:
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+  records: /data/dealers
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_model_names_all_get_inactive_models_get
+  name: Get a list of model names including discontinued models
+  description: >-
+    Get all model names including discontinued models. Because these models are no
+    longer built, or have very poor market performance they are not incuded in the
+    normal getModels endpoint. Many users itterate through the model names with our new
+    vehicle sales endpoints and waste some of their quota making self contradictory
+    requests. This endpoint was created to aleviate the use case where someone
+    requests information on new vehicle sales for a model that has not been sold new for a
+    long, long, tim…
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  folder: CIS Automotive API/Static Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getInactiveModels
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+  records: /data
+- key: get_model_names_get_models_get
+  name: Get a list of model names
+  description: >-
+    Get brand model names for currently active models. This endpoint does not
+    return model names that have been discontinued or have sold less than 10 vehicles in
+    the last month and a half.
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  folder: CIS Automotive API/Static Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getModels
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+  records: /data
+- key: get_region_brand_market_share_get_region_brand_market_share_get
+  name: Market share of a brand in region
+  description: >-
+    Market share of a given brand in a given region by number of vehicles sold over
+    the last 45 days.
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Sales Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getRegionBrandMarketShare
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+- key: get_region_market_share_get_region_market_share_get
+  name: Market share of all brands in region
+  description: >-
+    Market share of a all brands in a given region by number of vehicles sold over
+    the last 45 days.
+  params:
+  - name: jwt
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Sales Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getRegionMarketShare
+    query:
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+- key: get_regions_get_regions_get
+  name: Get a list of region names
+  description: >-
+    Get region names. These names are used as arguments for other endpoints. The
+    names are generally not case sensitive when used with other endpoints, but it is
+    best practice to use the names returned by this endpoint without changes.
+  params:
+  - name: jwt
+    type: text
+  folder: CIS Automotive API/Static Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getRegions
+    query:
+      jwt: "{{jwt}}"
+  records: /data
+- key: get_sub_user_keys_get_sub_user_keys_get
+  name: Get all Sub User Keys associated with your account.
+  description: Get a list of your issued SubUser API Keys. Includes active and revoked keys.
+  params:
+  - name: api_id
+    type: text
+  - name: api_key
+    type: text
+  folder: CIS Automotive API/Authentication
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getSubUserKeys
+    query:
+      apiID: "{{api_id}}"
+      apiKey: "{{api_key}}"
+- key: make_token_get_token_get
+  name: Get a JWT from your API credentials
+  description: This is the first function you should call.
+  params:
+  - name: api_id
+    type: text
+  - name: api_key
+    type: text
+  folder: CIS Automotive API/Authentication
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /getToken
+    query:
+      apiID: "{{api_id}}"
+      apiKey: "{{api_key}}"
+- key: make_token_get_token_post
+  name: Get a JWT from your API credentials (make_token_get_token_post)
+  description: This is the first function you should call.
+  params:
+  - name: api_id
+    type: text
+  - name: api_key
+    type: text
+  folder: CIS Automotive API/Authentication
+  connector: autodealerdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getToken
+    query:
+      apiID: "{{api_id}}"
+      apiKey: "{{api_key}}"
+- key: get_avg_list_price_list_price_get
+  name: Stats on ask price of new vehicles
+  description: >-
+    Average, median, standard deviation, and population variance of the ask price
+    of new vehicles over the last 15 days for a given brand and region.
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Pricing Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listPrice
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+  records: /data
+- key: get_listings_by_dealer_listings_get
+  name: Listings by Dealer ID
+  description: "See /listings2 endpoint for more flexible listing search. Returns a dealer's listings over the last 45 days by dealer ID. The ID can be found by calling the /getDealers endpoint. Listing keys are: vin, askPrice, msrp, isNew, firstSeen, lastSeen, modelName, brandName. Results are paginated in chunks of up to 20 vehicles. Prices are in the dealer's local currency (generally USD)."
+  params:
+  - name: jwt
+    type: text
+  - name: dealer_id
+    type: integer
+  - name: new_cars
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listings
+    query:
+      dealerID: "{{dealer_id}}"
+      jwt: "{{jwt}}"
+      newCars: "{{new_cars}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_listings2_listings2_get
+  name: Flexible Listing Search
+  description: >-
+    Generic getter for listings supporting a wide array of selection criteria. This
+    is the new primary listing endpoint and we will phase out the older listing
+    endpoints over time. The other listing endpoints return the same data, but are more
+    restrictive in the available geographic and vehicle selection criteria and can be
+    replicated by this endpoint.
+  params:
+  - name: jwt
+    type: text
+  - name: dealer_id
+    type: integer
+    optional: true
+  - name: zip_code
+    type: integer
+    optional: true
+  - name: latitude
+    type: number
+    optional: true
+  - name: longitude
+    type: number
+    optional: true
+  - name: radius
+    type: number
+    optional: true
+  - name: region_name
+    type: text
+    optional: true
+  - name: brand_name
+    type: text
+    optional: true
+  - name: model_name
+    type: text
+    optional: true
+  - name: model_year
+    type: integer
+    optional: true
+  - name: mileage_low
+    type: integer
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listings2
+    query:
+      brandName: "{{brand_name}}"
+      dealerID: "{{dealer_id}}"
+      jwt: "{{jwt}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      mileageLow: "{{mileage_low}}"
+      modelName: "{{model_name}}"
+      modelYear: "{{model_year}}"
+      radius: "{{radius}}"
+      regionName: "{{region_name}}"
+      zipCode: "{{zip_code}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_listings_by_dealer_listings_by_date_get
+  name: Listings by Dealer ID and Date
+  description: "See /listings2 endpoint for more flexible listing search. Returns a dealer's listings over the given timespan by dealer ID. The ID can be found by calling the /getDealers endpoint. Maximum time interval between startDate and endDate is 45 days. Listing keys are: vin, askPrice, msrp, isNew, firstSeen, lastSeen, modelName, brandName. Results are paginated in chunks of up to 20 vehicles. Prices are in the dealer's local currency (generally USD)."
+  params:
+  - name: jwt
+    type: text
+  - name: dealer_id
+    type: integer
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  - name: new_cars
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listingsByDate
+    query:
+      dealerID: "{{dealer_id}}"
+      endDate: "{{end_date}}"
+      jwt: "{{jwt}}"
+      newCars: "{{new_cars}}"
+      startDate: "{{start_date}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_listings_by_region_listings_by_region_get
+  name: Listings by Region
+  description: "See /listings2 endpoint for more flexible listing search. Returns a dealer's listings over up to the last 45 days by region. Listing keys are: vin, askPrice, msrp, isNew, firstSeen, lastSeen, modelName, brandName. Results are paginated in chunks of up to 20 vehicles. Prices are in the dealer's local currency (generally USD)."
+  params:
+  - name: jwt
+    type: text
+  - name: region_name
+    type: text
+  - name: model_name
+    type: text
+  - name: days_back
+    type: integer
+    optional: true
+  - name: new_cars
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listingsByRegion
+    query:
+      daysBack: "{{days_back}}"
+      jwt: "{{jwt}}"
+      modelName: "{{model_name}}"
+      newCars: "{{new_cars}}"
+      regionName: "{{region_name}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_listings_by_region_and_date_listings_by_region_and_date_get
+  name: Listings by Region and Date
+  description: "See /listings2 endpoint for more flexible listing search. Returns listings active in a region in the given date range [startdate, endDate), or in other words dates that satisfy startDate <= X < endDate. Maximum range is 45 days Listing keys are: vin, askPrice, msrp, isNew, firstSeen, lastSeen, modelName, brandName. Results are paginated in chunks of up to 20 vehicles. Prices are in the dealer's local currency (generally USD)."
+  params:
+  - name: jwt
+    type: text
+  - name: region_name
+    type: text
+  - name: model_name
+    type: text
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  - name: new_cars
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listingsByRegionAndDate
+    query:
+      endDate: "{{end_date}}"
+      jwt: "{{jwt}}"
+      modelName: "{{model_name}}"
+      newCars: "{{new_cars}}"
+      regionName: "{{region_name}}"
+      startDate: "{{start_date}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: listings_by_zip_code_listings_by_zip_code_get
+  name: Listings by ZipCode
+  description: "See /listings2 endpoint for more flexible listing search. Returns a dealer's listings over up to the last 45 days in the provided dealerhip's zip code. For example 92701. Listing keys are: vin, askPrice, msrp, isNew, firstSeen, lastSeen, modelName, brandName. Results are paginated in chunks of up to 20 vehicles. Prices are in the dealer's local currency (generally USD)."
+  params:
+  - name: jwt
+    type: text
+  - name: zip_code
+    type: integer
+  - name: new_cars
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: model_name
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listingsByZipCode
+    query:
+      jwt: "{{jwt}}"
+      modelName: "{{model_name}}"
+      newCars: "{{new_cars}}"
+      zipCode: "{{zip_code}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: listings_by_zip_code_and_date_listings_by_zip_code_and_date_get
+  name: Listings by ZipCode and Date
+  description: "See /listings2 endpoint for more flexible listing search. Returns a dealer's listings over up to the last 45 days in the provided dealership's zip code. For example 92701. Listing keys are: vin, askPrice, msrp, isNew, firstSeen, lastSeen, modelName, brandName. Results are paginated in chunks of up to 20 vehicles. Prices are in the dealer's local currency (generally USD)."
+  params:
+  - name: jwt
+    type: text
+  - name: zip_code
+    type: integer
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  - name: new_cars
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: model_name
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /listingsByZipCodeAndDate
+    query:
+      endDate: "{{end_date}}"
+      jwt: "{{jwt}}"
+      modelName: "{{model_name}}"
+      newCars: "{{new_cars}}"
+      startDate: "{{start_date}}"
+      zipCode: "{{zip_code}}"
+  records: /data/listings
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: make_sub_user_key_make_sub_user_key_post
+  name: >-
+    Generate a Sub User Key that can be used by your users to make API calls in
+    frontend applications.
+  description: >-
+    This endpoint is only fully available to users with a paid plan. Users on Basic
+    or Trial plans may only create keys valid on the "localhost" domain. This
+    endpoint creates an API key that can be embedded in frontend applications such as web
+    pages that allow your users to directly make API calls. The "endpoints" value is
+    an array of strings that name the allowed endpoints that may be called using the
+    Sub User Key. Passing a "*" value in the array will allow all endpoints that
+    require a JWT (JSON…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: endPoints."
+  - name: api_id
+    type: text
+  - name: api_key
+    type: text
+  - name: site_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Authentication
+  connector: autodealerdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /makeSubUserKey
+    query:
+      apiID: "{{api_id}}"
+      apiKey: "{{api_key}}"
+      siteName: "{{site_name}}"
+    body: "{{body}}"
+- key: get_model_used_dist_model_year_dist_get
+  name: Used market share of model year by model
+  description: "Market share of used vehicles over the last 45 days by model and year. All values are relative to vehicles of the same model. For example: a percentOfMarket value of 25, year of 2017, and modelName of Camry means that 25% of used Camrys on the market in the given region over the last 45 days were from the 2017 model year."
+  params:
+  - name: jwt
+    type: text
+  - name: model_name
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Sales Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /modelYearDist
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      modelName: "{{model_name}}"
+      regionName: "{{region_name}}"
+  records: /data
+- key: get_dealer_sales_region_daily_sales_get
+  name: Brand sales by region and Day
+  description: >-
+    Get regional sales by brand and day. Most recent data is typically only 2 days
+    old for this endpoint. The Day field is in YYYY-MM-DD format. For example if you
+    wanted sales data from April 5th of 2020 the day field would be '2020-04-05'
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+  - name: day
+    type: date
+  folder: CIS Automotive API/Sales Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /regionDailySales
+    query:
+      brandName: "{{brand_name}}"
+      day: "{{day}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+- key: get_dealer_sales_region_sales_get
+  name: Premium. Brand sales by region and month
+  description: >-
+    Premium. Get regional sales by brand and month, broken down by day. Most recent
+    data is typically only 2 days old for this endpoint. The month field is in
+    YYYY-MM-DD format. For example if you wanted sales data from April of 2020 the month
+    field would be '2020-04-01'
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+  - name: month
+    type: date
+  folder: CIS Automotive API/Sales Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /regionSales
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      month: "{{month}}"
+      regionName: "{{region_name}}"
+- key: revoke_sub_user_key_revoke_sub_user_key_put
+  name: Revoke a Sub User Key associated with your account.
+  description: Revoke a SubUser API Key with the given UUID. This action can not be undone.
+  params:
+  - name: api_id
+    type: text
+  - name: api_key
+    type: text
+  - name: sub_user_key_uuid
+    type: text
+  folder: CIS Automotive API/Authentication
+  connector: autodealerdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /revokeSubUserKey
+    query:
+      apiID: "{{api_id}}"
+      apiKey: "{{api_key}}"
+      subUserKeyUUID: "{{sub_user_key_uuid}}"
+- key: get_avg_sale_price_sale_price_get
+  name: Stats on sale price of new vehicles
+  description: >-
+    Average, median, standard deviation, and population variance of the sale price
+    of new vehicles over the last 15 days for a given brand and region.
+  params:
+  - name: jwt
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Pricing Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /salePrice
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+  records: /data
+- key: get_model_sale_buckets_sale_price_histogram_get
+  name: Histogram of sales price of new vehicles by model
+  description: >-
+    Histogram of the sale price of vehicles over the last 45 days for a given model
+    and region. Price buckets are grouped in units of $1000 The available brand,
+    model, and region names can be retrieved from their respective endpoints.
+  params:
+  - name: jwt
+    type: text
+  - name: model_name
+    type: text
+  - name: brand_name
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Pricing Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /salePriceHistogram
+    query:
+      brandName: "{{brand_name}}"
+      jwt: "{{jwt}}"
+      modelName: "{{model_name}}"
+      regionName: "{{region_name}}"
+  records: /data
+- key: get_market3_similar_sale_price_get
+  name: Premium. Simple Vehicle Market Report
+  description: >-
+    Premium. Provides the average, stdDev, and count, of the sale price and mileage
+    of similar new and used vehicles in a given region based off the provided VIN.
+    Optionally restricts report to vehicles of the same model year and goes back up to
+    120 days.
+  params:
+  - name: jwt
+    type: text
+  - name: vin
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  - name: days_back
+    type: integer
+    optional: true
+  - name: same_year
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /similarSalePrice
+    query:
+      daysBack: "{{days_back}}"
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+      sameYear: "{{same_year}}"
+      vin: "{{vin}}"
+- key: get_top_models_top_models_get
+  name: Top models in a given region
+  description: >-
+    Sales ranking of different models by region over the last 45 days. The
+    <strong>percentOfTopSales</strong> value is the percent of the top seller the model
+    represents.
+  params:
+  - name: jwt
+    type: text
+  - name: region_name
+    type: text
+    optional: true
+  folder: CIS Automotive API/Sales Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /topModels
+    query:
+      jwt: "{{jwt}}"
+      regionName: "{{region_name}}"
+  records: /data
+- key: get_market4_valuation_get
+  name: Premium. Simple Vehicle Market Report Over Arbitrary Locations and Vehicles.
+  description: >-
+    Premium. Provides the average, stdDev, and count, of the sale price and mileage
+    of similar new or used vehicles based off the provided VIN and matching the
+    provided other search criteria. This endpoint can be easily used to determine market
+    values in arbitrary geographic locations (like a city) for specific vehicles. See
+    /listings2 endpoint for documentation on location, vehicle, and time search
+    parameters. Date selection is restricted by your subscription tier, same as with the
+    /listings2 endp…
+  params:
+  - name: jwt
+    type: text
+  - name: vin
+    type: text
+  - name: dealer_id
+    type: integer
+    optional: true
+  - name: zip_code
+    type: integer
+    optional: true
+  - name: latitude
+    type: number
+    optional: true
+  - name: longitude
+    type: number
+    optional: true
+  - name: radius
+    type: number
+    optional: true
+  - name: region_name
+    type: text
+    optional: true
+  - name: mileage_low
+    type: integer
+    optional: true
+  - name: mileage_high
+    type: integer
+    optional: true
+  - name: start_date
+    type: date
+    optional: true
+  - name: end_date
+    type: date
+    optional: true
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /valuation
+    query:
+      dealerID: "{{dealer_id}}"
+      endDate: "{{end_date}}"
+      jwt: "{{jwt}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      mileageHigh: "{{mileage_high}}"
+      mileageLow: "{{mileage_low}}"
+      radius: "{{radius}}"
+      regionName: "{{region_name}}"
+      startDate: "{{start_date}}"
+      vin: "{{vin}}"
+      zipCode: "{{zip_code}}"
+- key: get_history2_vehicle_history_get
+  name: Premium. Simple Vehicle History Report
+  description: >-
+    Premium. Provides a simple report detailing a vechicle's sales history at
+    dealerships. Data includes the name of the dealership, dates it was for sale, price,
+    new/used condition, mileage, dealership state, and dealership zip code. Data
+    availability goes back to early 2016.
+  params:
+  - name: jwt
+    type: text
+  - name: vin
+    type: text
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /vehicleHistory
+    query:
+      jwt: "{{jwt}}"
+      vin: "{{vin}}"
+  records: /data/data
+- key: get_vehicle_seen_vehicle_seen_get
+  name: Checks if a VIN appeared on the market on or after a given date.
+  description: >-
+    Checks our database to see if we have data on a VIN that appeared on the open
+    market on or after the given date with a True/False response. This endpoint is
+    more cost effective than the /vehicleHistory endpoint if your use case requires
+    searching a large list of vehicles with a low individual likelyhood of appearing on
+    the open market. (For example searching for a specific stolen vehicle).
+  params:
+  - name: jwt
+    type: text
+  - name: vin
+    type: text
+  - name: after_date
+    type: date
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /vehicleSeen
+    query:
+      afterDate: "{{after_date}}"
+      jwt: "{{jwt}}"
+      vin: "{{vin}}"
+- key: vin_decode_vin_decode_get
+  name: Vin decoder and Recall Info
+  description: >-
+    Decodes the provided North American vin and provides recall information if
+    available. We require at least the first 12 out of 17 characters in the vin to
+    attempt a decode. The vin is not case sensitive. If passEmpty (default False) is True
+    we will also include the empty fields in the response json. If includeRecall
+    (default True) is True we will include recall data reported to the NHTSA. Set False
+    for a faster response.
+  params:
+  - name: jwt
+    type: text
+  - name: vin
+    type: text
+  - name: pass_empty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: include_recall
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: CIS Automotive API/Vehicle Data
+  connector: autodealerdata_com
+  kind: http
+  request:
+    method: get
+    path: /vinDecode
+    query:
+      includeRecall: "{{include_recall}}"
+      jwt: "{{jwt}}"
+      passEmpty: "{{pass_empty}}"
+      vin: "{{vin}}"

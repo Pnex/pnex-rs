@@ -1,0 +1,48 @@
+key: va_gov_forms
+name: va.gov:forms
+version: "0.1.0"
+connectors:
+- name: va_gov_forms
+  kind: rest
+  host: sandbox-api.va.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /services/va_forms/v0
+    auth: header
+    header_name: apikey
+queries:
+- key: find_forms
+  name: Returns all VA Forms and their last revision date
+  description: >-
+    Returns an index of all available VA forms. Optionally, pass a query parameter
+    to filter forms by form number or title.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Returns form data based on entered form name.
+  folder: VA Forms/Forms
+  connector: va_gov_forms
+  kind: http
+  request:
+    method: get
+    path: /forms
+    query:
+      query: "{{query}}"
+  records: /data
+- key: find_form_by_form_name
+  name: Find form by form name
+  description: Returns a single form and the full revision history
+  params:
+  - name: form_name
+    type: text
+    description: >-
+      The VA form_name of the form being requested. The exact form name must be
+      passed, including proper placement of prefixes and/or hyphens.
+  folder: VA Forms/Forms
+  connector: va_gov_forms
+  kind: http
+  request:
+    method: get
+    path: /forms/{{form_name}}

@@ -1,0 +1,365 @@
+key: sportsdata_io_cfb_v3_scores
+name: sportsdata.io:cfb-v3-scores
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_cfb_v3_scores
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/cfb/scores
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: are_games_in_progress
+  name: Are Games In Progress
+  description: >-
+    Returns <code>true</code> if there is at least one game being played at the
+    time of the request or <code>false</code> if there are none.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/AreAnyGamesInProgress
+- key: current_season
+  name: Current Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeason
+- key: current_season_details
+  name: Current Season Details
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeasonDetails
+- key: current_seasontype
+  name: Current SeasonType
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeasonType
+- key: current_week
+  name: Current Week
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentWeek
+- key: schedules
+  name: Schedules
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018PRE</code>, <code>2018POST</code>, <code>2018STAR</code>, <code>2019</code>, etc."
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Games/{{season}}
+- key: games_by_date
+  name: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2016-SEP-01</code>, <code>2017-SEP-10</code>."
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByDate/{{date}}
+- key: games_by_week
+  name: Games by Week
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2015</code>, <code>2016</code>, etc."
+  - name: week
+    type: text
+    description: "The week of the game(s). <br>Examples: <code>1</code>, <code>2</code>, <code>3</code>, etc."
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByWeek/{{season}}/{{week}}
+- key: injured_players
+  name: Injured Players
+  description: >-
+    This endpoint provides all currently injured college football players, along
+    with injury details.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuredPlayers
+- key: conference_hierarchy_with_teams
+  name: Conference Hierarchy (with Teams)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/LeagueHierarchy
+- key: player_details_by_player
+  name: Player Details By Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>50002016</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: player_details_by_active
+  name: Player Details By Active
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: player_details_by_team
+  name: Player Details by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>SF</code>, <code>NYY</code>."
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players/{{team}}
+- key: stadiums
+  name: Stadiums
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Stadiums
+- key: team_game_logs_by_season
+  name: Team Game Logs By Season
+  description: Game by game log of total team statistics.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  - name: season
+    type: text
+    description: Season to get games from. Example <code>2019POST</code>, <code>2020</code>
+  - name: teamid
+    type: text
+    description: Unique ID of team. Example <code> 1 </code>
+  - name: numberofgames
+    type: text
+    description: >-
+      How many games to return. Example <code>all</code>, <code>10</code>,
+      <code>25</code>
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsBySeason/{{season}}/{{teamid}}/{{numberofgames}}
+- key: team_game_stats_by_week
+  name: Team Game Stats by Week
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2015</code>, <code>2016</code>, etc."
+  - name: week
+    type: text
+    description: "The week of the game(s). <br>Examples: <code>1</code>, <code>2</code>, <code>3</code>, etc."
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsByWeek/{{season}}/{{week}}
+- key: team_season_stats_standings
+  name: Team Season Stats & Standings
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2017</code>, <code>2017POST</code>, <code>2018</code>."
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamSeasonStats/{{season}}
+- key: teams
+  name: Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>xml</code> or
+      <code>json</code>.
+  folder: CFB v3 Scores
+  connector: sportsdata_io_cfb_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Teams

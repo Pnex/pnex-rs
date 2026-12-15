@@ -1,0 +1,76 @@
+key: codesearch_debian_net
+name: codesearch.debian.net
+version: "0.1.0"
+connectors:
+- name: codesearch_debian_net
+  kind: rest
+  host: codesearch.debian.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: x-dcs-apikey
+queries:
+- key: search
+  name: Searches through source code
+  description: >-
+    Performs a search through the full Debian Code Search corpus, blocking until
+    all results are available (might take a few seconds depending on the search query).
+  params:
+  - name: query
+    type: text
+    description: >-
+      The search query, for example `who knows...` (literal) or `who knows\.\.\.`
+      (regular expression). See https://codesearch.debian.net/faq for more details about
+      which keywords are supported. The regular expression flavor is RE2, see
+      https://github.com/google/re2/blob/master/doc/syntax.txt
+  - name: match_mode
+    type: choice
+    values:
+    - literal
+    - regexp
+    optional: true
+    description: >-
+      Whether the query is to be interpreted as a literal (`literal`) instead of as
+      an RE2 regular expression (`regexp`). Literal searches are faster and do not
+      require escaping special characters, regular expression searches are more powerful.
+  folder: Debian Code Search/search
+  connector: codesearch_debian_net
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      match_mode: "{{match_mode}}"
+      query: "{{query}}"
+- key: searchperpackage
+  name: Like /search, but aggregates per package
+  description: "The search results are currently sorted arbitrarily, but we intend to sort them by ranking eventually: https://github.com/Debian/dcs/blob/51338e934eb7ee18d00c5c18531c0790a83cb698/cmd/dcs-web/querymanager.go#L719"
+  params:
+  - name: query
+    type: text
+    description: >-
+      The search query, for example `who knows...` (literal) or `who knows\.\.\.`
+      (regular expression). See https://codesearch.debian.net/faq for more details about
+      which keywords are supported. The regular expression flavor is RE2, see
+      https://github.com/google/re2/blob/master/doc/syntax.txt
+  - name: match_mode
+    type: choice
+    values:
+    - literal
+    - regexp
+    optional: true
+    description: >-
+      Whether the query is to be interpreted as a literal (`literal`) instead of as
+      an RE2 regular expression (`regexp`). Literal searches are faster and do not
+      require escaping special characters, regular expression searches are more powerful.
+  folder: Debian Code Search/search
+  connector: codesearch_debian_net
+  kind: http
+  request:
+    method: get
+    path: /searchperpackage
+    query:
+      match_mode: "{{match_mode}}"
+      query: "{{query}}"

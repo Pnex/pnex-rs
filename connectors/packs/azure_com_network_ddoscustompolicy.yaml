@@ -1,0 +1,132 @@
+key: azure_com_network_ddoscustompolicy
+name: azure.com:network-ddosCustomPolicy
+version: "0.1.0"
+connectors:
+- name: azure_com_network_ddoscustompolicy
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: ddos_custom_policies_get
+  name: DdosCustomPolicies_Get
+  description: Gets information about the specified DDoS custom policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: ddos_custom_policy_name
+    type: text
+    description: The name of the DDoS custom policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ddosCustomPolicies
+  connector: azure_com_network_ddoscustompolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ddosCustomPolicies/{{ddos_custom_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: ddos_custom_policies_create_or_update
+  name: DdosCustomPolicies_CreateOrUpdate
+  description: Creates or updates a DDoS custom policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: ddos_custom_policy_name
+    type: text
+    description: The name of the DDoS custom policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ddosCustomPolicies
+  connector: azure_com_network_ddoscustompolicy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ddosCustomPolicies/{{ddos_custom_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: ddos_custom_policies_update_tags
+  name: DdosCustomPolicies_UpdateTags
+  description: Update a DDoS custom policy tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: ddos_custom_policy_name
+    type: text
+    description: The name of the DDoS custom policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ddosCustomPolicies
+  connector: azure_com_network_ddoscustompolicy
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ddosCustomPolicies/{{ddos_custom_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: ddos_custom_policies_delete
+  name: DdosCustomPolicies_Delete
+  description: Deletes the specified DDoS custom policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: ddos_custom_policy_name
+    type: text
+    description: The name of the DDoS custom policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ddosCustomPolicies
+  connector: azure_com_network_ddoscustompolicy
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ddosCustomPolicies/{{ddos_custom_policy_name}}
+    query:
+      api-version: "{{api_version}}"

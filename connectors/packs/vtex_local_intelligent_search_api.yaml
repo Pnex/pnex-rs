@@ -1,0 +1,231 @@
+key: vtex_local_intelligent_search_api
+name: vtex.local:Intelligent-Search-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_intelligent_search_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_autocomplete_suggestions
+  name: Get list of suggested terms and attributes similar to the search term
+  description: Lists the suggested terms and attributes similar to the search term.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search term. It can contain any character.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  folder: Intelligent Search API/Autocomplete
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /autocomplete_suggestions
+    query:
+      locale: "{{locale}}"
+      query: "{{query}}"
+  records: /searches
+- key: get_banners_facets
+  name: Get list of banners registered for query
+  description: >-
+    Lists the banners registered for a given query. Check the [configuring banners
+    documentation](https://help.vtex.com/en/tracks/vtex-intelligent-search--19wrbB7nEQcmwzDPl1l4Cb/4ViKEivLJtJsvpaW0aqIQ5) for a full explanation of the banner feature.
+  params:
+  - name: facets
+    type: text
+    description: "# Format"
+  - name: query
+    type: text
+    optional: true
+    description: Search term. It can contain any character.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  folder: Intelligent Search API/Product List Page
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /banners/{{facets}}
+    query:
+      locale: "{{locale}}"
+      query: "{{query}}"
+- key: get_correction_search
+  name: Get attempt of correction of a misspelled term
+  description: Tries to correct a misspelled term from the search.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search term. It can contain any character.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  folder: Intelligent Search API/Product List Page
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /correction_search
+    query:
+      locale: "{{locale}}"
+      query: "{{query}}"
+- key: get_facets_facets
+  name: Get list of the possible facets for a given query
+  description: Lists the possible facets for a given query
+  params:
+  - name: facets
+    type: text
+    description: "# Format"
+  - name: query
+    type: text
+    optional: true
+    description: Search term. It can contain any character.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  - name: hide_unavailable_items
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the result should hide unavailable items (`true`), or not (`false`)
+  folder: Intelligent Search API/Product List Page
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /facets/{{facets}}
+    query:
+      hideUnavailableItems: "{{hide_unavailable_items}}"
+      locale: "{{locale}}"
+      query: "{{query}}"
+- key: get_product_search_facets
+  name: Get list of products for a query
+  description: Lists the products for a given query.
+  params:
+  - name: facets
+    type: text
+    description: "# Format"
+  - name: query
+    type: text
+    optional: true
+    description: Search term. It can contain any character.
+  - name: simulation_behavior
+    type: choice
+    values:
+    - default
+    - skip
+    - only1P
+    optional: true
+    description: Defines the simulation behavior.
+  - name: count
+    type: number
+    optional: true
+    description: Number of products per page.
+  - name: page
+    type: number
+    optional: true
+    description: Current search page.
+  - name: sort
+    type: choice
+    values:
+    - price:desc
+    - price:asc
+    - orders:desc
+    - name:desc
+    - name:asc
+    - release:desc
+    - discount:desc
+    optional: true
+    description: Defines the sort type. If null, the products will be sorted by relevance.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  - name: hide_unavailable_items
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the result should hide unavailable items (`true`), or not (`false`)
+  folder: Intelligent Search API/Product List Page
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /product_search/{{facets}}
+    query:
+      count: "{{count}}"
+      hideUnavailableItems: "{{hide_unavailable_items}}"
+      locale: "{{locale}}"
+      page: "{{page}}"
+      query: "{{query}}"
+      simulationBehavior: "{{simulation_behavior}}"
+      sort: "{{sort}}"
+- key: get_search_suggestions
+  name: Get list of suggested terms similar to the search term
+  description: Lists suggested terms similar to the search term.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search term. It can contain any character.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  folder: Intelligent Search API/Product List Page
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /search_suggestions
+    query:
+      locale: "{{locale}}"
+      query: "{{query}}"
+  records: /searches
+- key: get_top_searches
+  name: Get list of the 10 most searched terms
+  description: Lists the 10 most searched terms.
+  params:
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Indicates the target language as a BCP 47 language code. The Intelligent Search
+      must have indexed the account in the target language.
+  folder: Intelligent Search API/Autocomplete
+  connector: vtex_local_intelligent_search_api
+  kind: http
+  request:
+    method: get
+    path: /top_searches
+    query:
+      locale: "{{locale}}"
+  records: /searches

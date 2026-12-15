@@ -1,0 +1,505 @@
+key: ndhm_gov_in_ndhm_cm
+name: ndhm.gov.in:ndhm-cm
+version: "0.1.0"
+connectors:
+- name: ndhm_gov_in_ndhm_cm
+  kind: rest
+  host: dev.ndhm.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /cm
+    auth: none
+queries:
+- key: post_v0_5_care_contexts_on_discover
+  name: Response to patient's account discovery request
+  description: >-
+    Result of patient care-context discovery request at HIP end. If a matching
+    patient found with zero or more care contexts associated, it is specified as result
+    attribute. If the prior discovery request, resulted in errors then it is specified
+    in the error attribute. Reasons of errors can be 1. **more than one definitive
+    match for the given request** 2. **no verified identifer was specified**
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp, transactionId. Optional: error, patient."
+  folder: Health Data Consent Manager/discovery
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/care-contexts/on-discover
+    body: "{{body}}"
+- key: post_v0_5_consent_requests_init
+  name: Create consent request
+  description: >-
+    Creates a consent request to get data about a patient by HIU user. CM should
+    call Gateway - ***/v0.5/consent-requests/on-init*** API with the consent-request-id
+  params:
+  - name: consent
+    type: json
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request.
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/consent
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/consent-requests/init
+    body:
+      consent: "{{consent}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_consent_requests_status
+  name: Get consent request status
+  description: >-
+    Get status of consent request done previously. CM responds by calling Gateway
+    API - ***/v0.5/consent-requests/on-status***
+  params:
+  - name: consent_request_id
+    type: text
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/consent
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/consent-requests/status
+    body:
+      consentRequestId: "{{consent_request_id}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_consents_fetch
+  name: Get consent artefact
+  description: >-
+    This API is called when a HIU makes a request to get a consent artefact. For
+    response please refer to the Gateway ***/v0.5/consents/on-fetch***
+  params:
+  - name: consent_id
+    type: text
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/consent
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/consents/fetch
+    body:
+      consentId: "{{consent_id}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_consents_hip_on_notify
+  name: Consent notification
+  description: >-
+    This API is called by HIP as acknowledgement to notification of consents, in
+    cases of consent revocation and expiration, notified by CM earlier via Gateway API
+    - ***/v0.5/consents/hip/notify***.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: acknowledgement, error."
+  folder: Health Data Consent Manager/consent
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/consents/hip/on-notify
+    body: "{{body}}"
+- key: post_v0_5_consents_hiu_on_notify
+  name: Consent notification (post_v0_5_consents_hiu_on_notify)
+  description: >-
+    This API is called by HIU as acknowledgement to consent notifications,
+    specifically for cases when consent is REVOKED or EXPIRED, notified by CM earlier via
+    Gateway API - ***/v0.5/consents/hiu/notify***.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: acknowledgement, error."
+  folder: Health Data Consent Manager/consent
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/consents/hiu/on-notify
+    body: "{{body}}"
+- key: post_v0_5_health_information_notify
+  name: Notifications corresponding to events during data flow
+  description: >-
+    API called by HIU and HIP during data-transfer. 1. HIP on transfer of data
+    would send **sessionStatus** - one of [TRANSFERRED, FAILED] 2. HIP would also send
+    **hiStatus** for each *careContextReference* - on of [DELIVERED, ERRORED] 3. HIU on
+    receipt of data would send **sessionStatus** - one of [TRANSFERRED, FAILED]. For
+    example, FAILED when if data was not sent or if invalid data was sent 4. HIU
+    would also send **hiStatus** for each *careContextReference* - one of [OK, ERRORED]
+  params:
+  - name: notification
+    type: json
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request.
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/data flow
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/health-information/notify
+    body:
+      notification: "{{notification}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_health_information_on_request
+  name: Health information data request acknowledgement from HIP
+  description: >-
+    This API is called by HIP to acknowledge Health information request receipt.
+    When HIU requests health information, CM generates a transactionId and makes a
+    health information request to the HIP(s). HIPs acknowledgement to the
+    health-information request is coveyed by this API. Either the **hiRequest** or **error** must be
+    specified. **hiRequest** element returns the same transactionId as before with a
+    status indicating that the request is acknowledged.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: error, hiRequest."
+  folder: Health Data Consent Manager/data flow
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/health-information/on-request
+    body: "{{body}}"
+- key: post_v0_5_health_information_request
+  name: Health information data request from HIU
+  description: >-
+    HIU request for Health information against a consent id. CM would generate a
+    transactionId against each consent and pass it as trnasaction context / correlation
+    id to the HIP and also return the same to HIU via Gateway API -
+    ***/v0.5/health-information/cm/on-request***.
+  params:
+  - name: hi_request
+    type: json
+  - name: request_id
+    type: uuid
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/data flow
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/health-information/request
+    body:
+      hiRequest: "{{hi_request}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: get_v0_5_heartbeat
+  name: Get consent request status (get_v0_5_heartbeat)
+  folder: Health Data Consent Manager/monitoring
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  request:
+    method: get
+    path: /v0.5/heartbeat
+- key: post_v0_5_links_link_add_contexts
+  name: API for HIP initiated care-context linking for patient
+  description: >-
+    API to submit care-context to CM for HIP initiated linking. The API must
+    accompany the "accessToken" fetched in the users/auth process. 1. subsequent usage for
+    accessToken may be invalid if it was meant for one-time usage or if it expired
+  params:
+  - name: link
+    type: json
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/link
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/links/link/add-contexts
+    body:
+      link: "{{link}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_links_link_on_confirm
+  name: Token authenticated by HIP, indicating completion of linkage of care-contexts
+  description: >-
+    Returns a list of linked care contexts with patient reference number. 1.
+    **Validated and linked account reference number** 2. **Validated that the token sent
+    from Consent Manager is same as the one generated by HIP** 3. **Verified that same
+    Consent Manager which made the link request is sending the token** 4. **Results
+    of unmasked linked care contexts with patient reference number**
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: error, patient."
+  folder: Health Data Consent Manager/link
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/links/link/on-confirm
+    body: "{{body}}"
+- key: post_v0_5_links_link_on_init
+  name: Response to patient's care context link request
+  description: >-
+    Result of patient care-context link request from HIP end. This happens in
+    context of previous discovery of patient found at HIP end, therefore the link requests
+    ought to be in reference to the patient reference and care-context references
+    previously returned by the HIP. The correlation of discovery and link request is
+    maintained through the transactionId. HIP should have 1. **Validated transactionId
+    in the request to check whether there was a discovery done previously, and the
+    link request corr…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp, transactionId. Optional: error, link."
+  folder: Health Data Consent Manager/link
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/links/link/on-init
+    body: "{{body}}"
+- key: post_v0_5_patients_find
+  name: Identify a patient by her consent-manager user-id
+  description: >-
+    This API is meant for identify to patient given her consent-manager-user-id. CM
+    subsequently makes the /on-find Gateway API call with results.
+  params:
+  - name: query
+    type: json
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/identification
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/patients/find
+    body:
+      query: "{{query}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_patients_profile_on_share
+  name: Response to patient's share profile request
+  description: Result of patient share profile request at HIP end.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: acknowledgement, requestId, resp, timestamp. Optional: error."
+  folder: Health Data Consent Manager/profile
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/patients/profile/on-share
+    body: "{{body}}"
+- key: post_v0_5_subscription_requests_cm_init
+  name: Request for subscription
+  description: >-
+    creates a request for subscription. The subscription categories can be for
+    care-contexts linkages or availability of data against existing care-contexts. Note
+    that the requester must have HIU role
+  params:
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request.
+  - name: subscription
+    type: json
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/subscriptions
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/subscription-requests/cm/init
+    body:
+      requestId: "{{request_id}}"
+      subscription: "{{subscription}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_subscription_requests_hiu_on_notify
+  name: >-
+    Callback API for /subscription-requests/hiu/notify to acknowledge receipt of
+    notification.
+  description: >-
+    This API is called by HIU as acknowledgement to subscription request relevant
+    notifications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: acknowledgement, error."
+  folder: Health Data Consent Manager/subscriptions
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/subscription-requests/hiu/on-notify
+    body: "{{body}}"
+- key: post_v0_5_subscriptions_hiu_on_notify
+  name: >-
+    Callback API for /subscriptions/hiu/notify to acknowledge receipt of
+    notification.
+  description: >-
+    This API is called by HIU as acknowledgement to consent notifications,
+    specifically for cases when consent is REVOKED or EXPIRED.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: acknowledgement, error."
+  folder: Health Data Consent Manager/subscriptions
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/subscriptions/hiu/on-notify
+    body: "{{body}}"
+- key: post_v0_5_users_auth_confirm
+  name: >-
+    Confirmation request sending token, otp or other authentication details from
+    HIP/HIU for confirmation
+  description: >-
+    This API is called by HIP/HIUs to confirm authentication of users. The
+    transactionId returned by the previous callback API /users/auth/on-init must be sent. If
+    Authentication is successful the callback API will send an "access token" for
+    subsequent purpose specific API calls. Note only **credential.authCode** or
+    **credential.demographic** should be sent 1. demographic details are only required for
+    demographic auth as of now. 2. demographic details are required only in MEDIATED
+    cases and if the…
+  params:
+  - name: credential
+    type: json
+    description: note, demographic details are only required for demographic verfication.
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  - name: transaction_id
+    type: text
+  folder: Health Data Consent Manager/user auth
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/users/auth/confirm
+    body:
+      credential: "{{credential}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+      transactionId: "{{transaction_id}}"
+- key: post_v0_5_users_auth_fetch_modes
+  name: Get a patient's authentication modes relevant to specified purpose
+  description: >-
+    This API is meant for identify supported authentication modes for a patient
+    given a specific purpose
+  params:
+  - name: query
+    type: json
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/user auth
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/users/auth/fetch-modes
+    body:
+      query: "{{query}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_users_auth_init
+  name: Initialize authentication from HIP
+  description: >-
+    This API is called by HIPs to initiate authentication of users. A transactionId
+    is retuned by the corresponding callback API for confirmation of user auth.
+  params:
+  - name: query
+    type: json
+  - name: request_id
+    type: uuid
+    description: a nonce, unique for each HTTP request
+  - name: timestamp
+    type: timestamp
+    description: Date time format in UTC, includes miliseconds YYYY-MM-DDThh:mm:ss.vZ
+  folder: Health Data Consent Manager/user auth
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/users/auth/init
+    body:
+      query: "{{query}}"
+      requestId: "{{request_id}}"
+      timestamp: "{{timestamp}}"
+- key: post_v0_5_users_auth_on_notify
+  name: >-
+    callback API from HIU/HIPs as acknowledgement of auth notification (in case of
+    DIRECT auth)
+  description: >-
+    This API is called by HIU/HIPs to confirm acknowledgement for receipt of auth
+    notification is case of DIRECT authentication.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: acknowledgement, error."
+  folder: Health Data Consent Manager/user auth
+  connector: ndhm_gov_in_ndhm_cm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/users/auth/on-notify
+    body: "{{body}}"

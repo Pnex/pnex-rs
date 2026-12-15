@@ -1,0 +1,923 @@
+key: twilio_com_twilio_flex_v1
+name: twilio.com:twilio_flex_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_flex_v1
+  kind: rest
+  host: flex-api.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_channel
+  name: ListChannel
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /flex_chat_channels
+- key: create_channel
+  name: CreateChannel
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Channels
+- key: fetch_channel
+  name: FetchChannel
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flex chat channel resource to fetch.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Channels/{{sid}}
+- key: delete_channel
+  name: DeleteChannel
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flex chat channel resource to delete.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Channels/{{sid}}
+- key: fetch_configuration
+  name: FetchConfiguration
+  params:
+  - name: ui_version
+    type: text
+    optional: true
+    description: The Pinned UI version of the Configuration resource to fetch.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configuration
+    query:
+      UiVersion: "{{ui_version}}"
+- key: list_flex_flow
+  name: ListFlexFlow
+  params:
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the Flex Flow resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/FlexFlows
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /flex_flows
+- key: create_flex_flow
+  name: CreateFlexFlow
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/FlexFlows
+- key: fetch_flex_flow
+  name: FetchFlexFlow
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flex Flow resource to fetch.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/FlexFlows/{{sid}}
+- key: update_flex_flow
+  name: UpdateFlexFlow
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flex Flow resource to update.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/FlexFlows/{{sid}}
+- key: delete_flex_flow
+  name: DeleteFlexFlow
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flex Flow resource to delete.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/FlexFlows/{{sid}}
+- key: list_insights_conversations
+  name: ListInsightsConversations
+  description: To get conversation with segment id
+  params:
+  - name: segment_id
+    type: text
+    optional: true
+    description: Unique Id of the segment for which conversation details needs to be fetched
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/Conversations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SegmentId: "{{segment_id}}"
+  records: /conversations
+- key: list_insights_assessments
+  name: ListInsightsAssessments
+  description: Get assessments done for a conversation by logged in user
+  params:
+  - name: segment_id
+    type: text
+    optional: true
+    description: The id of the segment.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Assessments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SegmentId: "{{segment_id}}"
+  records: /assessments
+- key: create_insights_assessments
+  name: CreateInsightsAssessments
+  description: >-
+    Add assessments against conversation to dynamo db. Used in assessments screen
+    by user. Users can select the questionnaire and pick up answers for each and every
+    question.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Assessments
+- key: list_insights_assessments_comment
+  name: ListInsightsAssessmentsComment
+  description: To create a comment assessment for a conversation
+  params:
+  - name: segment_id
+    type: text
+    optional: true
+    description: The id of the segment.
+  - name: agent_id
+    type: text
+    optional: true
+    description: The id of the agent.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Assessments/Comments
+    query:
+      AgentId: "{{agent_id}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SegmentId: "{{segment_id}}"
+  records: /comments
+- key: create_insights_assessments_comment
+  name: CreateInsightsAssessmentsComment
+  description: To create a comment assessment for a conversation
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Assessments/Comments
+- key: update_insights_assessments
+  name: UpdateInsightsAssessments
+  description: Update a specific Assessment assessed earlier
+  params:
+  - name: assessment_id
+    type: text
+    description: The id of the assessment to be modified
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Assessments/{{assessment_id}}
+- key: list_insights_questionnaires_category
+  name: ListInsightsQuestionnairesCategory
+  description: To get all the categories
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Categories
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /categories
+- key: create_insights_questionnaires_category
+  name: CreateInsightsQuestionnairesCategory
+  description: To create a category for Questions
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Categories
+- key: update_insights_questionnaires_category
+  name: UpdateInsightsQuestionnairesCategory
+  description: To update the category for Questions
+  params:
+  - name: category_id
+    type: text
+    description: The ID of the category to be update
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Categories/{{category_id}}
+- key: delete_insights_questionnaires_category
+  name: DeleteInsightsQuestionnairesCategory
+  params:
+  - name: category_id
+    type: text
+    description: The ID of the category to be deleted
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Insights/QM/Categories/{{category_id}}
+- key: list_insights_questionnaires
+  name: ListInsightsQuestionnaires
+  description: To get all questionnaires with questions
+  params:
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag indicating whether to include inactive questionnaires or not
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Questionnaires
+    query:
+      IncludeInactive: "{{include_inactive}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /questionnaires
+- key: create_insights_questionnaires
+  name: CreateInsightsQuestionnaires
+  description: To create a Questionnaire
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Questionnaires
+- key: fetch_insights_questionnaires
+  name: FetchInsightsQuestionnaires
+  description: To get the Questionnaire Detail
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the questionnaire
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Questionnaires/{{id}}
+- key: update_insights_questionnaires
+  name: UpdateInsightsQuestionnaires
+  description: To update the questionnaire
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the questionnaire
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Questionnaires/{{id}}
+- key: delete_insights_questionnaires
+  name: DeleteInsightsQuestionnaires
+  description: To delete the questionnaire
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the questionnaire
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Insights/QM/Questionnaires/{{id}}
+- key: list_insights_questionnaires_question
+  name: ListInsightsQuestionnairesQuestion
+  description: To get all the question for the given categories
+  params:
+  - name: category_id
+    type: text
+    optional: true
+    description: The list of category IDs
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Questions
+    query:
+      CategoryId: "{{category_id}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /questions
+- key: create_insights_questionnaires_question
+  name: CreateInsightsQuestionnairesQuestion
+  description: To create a question for a Category
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Questions
+- key: update_insights_questionnaires_question
+  name: UpdateInsightsQuestionnairesQuestion
+  description: To update the question
+  params:
+  - name: question_id
+    type: text
+    description: The unique ID of the question
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/QM/Questions/{{question_id}}
+- key: delete_insights_questionnaires_question
+  name: DeleteInsightsQuestionnairesQuestion
+  params:
+  - name: question_id
+    type: text
+    description: The unique ID of the question
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Insights/QM/Questions/{{question_id}}
+- key: fetch_insights_settings_answersets
+  name: FetchInsightsSettingsAnswersets
+  description: To get the Answer Set Settings for an Account
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Settings/AnswerSets
+- key: fetch_insights_settings_comment
+  name: FetchInsightsSettingsComment
+  description: To get the Comment Settings for an Account
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/QM/Settings/CommentTags
+- key: list_insights_segments
+  name: ListInsightsSegments
+  description: To get segments for given reservation Ids
+  params:
+  - name: reservation_id
+    type: text
+    optional: true
+    description: The list of reservation Ids
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/Segments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      ReservationId: "{{reservation_id}}"
+  records: /segments
+- key: fetch_insights_segments
+  name: FetchInsightsSegments
+  description: To get the Segments of an Account
+  params:
+  - name: segment_id
+    type: text
+    description: To unique id of the segment
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/Segments/{{segment_id}}
+- key: create_insights_session
+  name: CreateInsightsSession
+  description: To obtain session details for fetching reports and dashboards
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Insights/Session
+- key: fetch_insights_user_roles
+  name: FetchInsightsUserRoles
+  description: >-
+    This is used by Flex UI and Quality Management to fetch the Flex Insights roles
+    for the user
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Insights/UserRoles
+  records: /roles
+- key: create_interaction
+  name: CreateInteraction
+  description: Create a new Interaction.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Interactions
+- key: list_interaction_channel
+  name: ListInteractionChannel
+  description: List all Channels for an Interaction.
+  params:
+  - name: interaction_sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify an Interaction resource,
+      prefixed with KD.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Interactions/{{interaction_sid}}/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /channels
+- key: list_interaction_channel_invite
+  name: ListInteractionChannelInvite
+  description: List all Invites for a Channel.
+  params:
+  - name: interaction_sid
+    type: text
+    description: The Interaction SID for this Channel.
+  - name: channel_sid
+    type: text
+    description: The Channel SID for this Participant.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Interactions/{{interaction_sid}}/Channels/{{channel_sid}}/Invites
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /invites
+- key: create_interaction_channel_invite
+  name: CreateInteractionChannelInvite
+  description: Invite an Agent or a TaskQueue to a Channel.
+  params:
+  - name: interaction_sid
+    type: text
+    description: The Interaction SID for this Channel.
+  - name: channel_sid
+    type: text
+    description: The Channel SID for this Invite.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Interactions/{{interaction_sid}}/Channels/{{channel_sid}}/Invites
+- key: list_interaction_channel_participant
+  name: ListInteractionChannelParticipant
+  description: List all Participants for a Channel.
+  params:
+  - name: interaction_sid
+    type: text
+    description: The Interaction Sid for this channel.
+  - name: channel_sid
+    type: text
+    description: The Channel Sid for this Participant.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Interactions/{{interaction_sid}}/Channels/{{channel_sid}}/Participants
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /participants
+- key: create_interaction_channel_participant
+  name: CreateInteractionChannelParticipant
+  description: Add a Participant to a Channel.
+  params:
+  - name: interaction_sid
+    type: text
+    description: The Interaction Sid for the new Channel Participant.
+  - name: channel_sid
+    type: text
+    description: The Channel Sid for the new Channel Participant.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Interactions/{{interaction_sid}}/Channels/{{channel_sid}}/Participants
+- key: update_interaction_channel_participant
+  name: UpdateInteractionChannelParticipant
+  description: Update an existing Channel Participant.
+  params:
+  - name: interaction_sid
+    type: text
+    description: The Interaction Sid for this channel.
+  - name: channel_sid
+    type: text
+    description: The Channel Sid for this Participant.
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify an Interaction Channel resource.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Interactions/{{interaction_sid}}/Channels/{{channel_sid}}/Participants/{{sid}}
+- key: fetch_interaction_channel
+  name: FetchInteractionChannel
+  description: Fetch a Channel for an Interaction.
+  params:
+  - name: interaction_sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify an Interaction resource,
+      prefixed with KD.
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify an Interaction Channel
+      resource, prefixed with UO.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Interactions/{{interaction_sid}}/Channels/{{sid}}
+- key: update_interaction_channel
+  name: UpdateInteractionChannel
+  description: Update an existing Interaction Channel.
+  params:
+  - name: interaction_sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify an Interaction resource,
+      prefixed with KD.
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify an Interaction Channel
+      resource, prefixed with UO.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Interactions/{{interaction_sid}}/Channels/{{sid}}
+- key: fetch_interaction
+  name: FetchInteraction
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Interaction resource to fetch.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Interactions/{{sid}}
+- key: list_web_channel
+  name: ListWebChannel
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/WebChannels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /flex_chat_channels
+- key: create_web_channel
+  name: CreateWebChannel
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/WebChannels
+- key: fetch_web_channel
+  name: FetchWebChannel
+  params:
+  - name: sid
+    type: text
+    description: The SID of the WebChannel resource to fetch.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/WebChannels/{{sid}}
+- key: update_web_channel
+  name: UpdateWebChannel
+  params:
+  - name: sid
+    type: text
+    description: The SID of the WebChannel resource to update.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/WebChannels/{{sid}}
+- key: delete_web_channel
+  name: DeleteWebChannel
+  params:
+  - name: sid
+    type: text
+    description: The SID of the WebChannel resource to delete.
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/WebChannels/{{sid}}

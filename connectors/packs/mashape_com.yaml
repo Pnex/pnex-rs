@@ -1,0 +1,1288 @@
+key: mashape_com
+name: mashape.com
+version: "0.1.0"
+connectors:
+- name: mashape_com
+  kind: rest
+  host: wft-geo-db.p.rapidapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: x-rapidapi-key
+queries:
+- key: find_admin_divisions_using_get
+  name: Find administrative divisions
+  description: >-
+    Find administrative divisions, filtering by optional criteria. If no criteria
+    are set, you will get back all known divisions.
+  params:
+  - name: location
+    type: text
+    optional: true
+    description: "Only places near this location. Latitude/longitude in ISO-6709 format: ±DD.DDDD±DDD.DDDD"
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/adminDivisions
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      location: "{{location}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_admin_division_using_get
+  name: Get administrative division details
+  description: >-
+    Get the details for a specific administrative division, including location
+    coordinates, population, and elevation above sea-level (if available).
+  params:
+  - name: division_id
+    type: text
+    description: An admin-division id (either native 'id' or 'wikiDataId')
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/adminDivisions/{{division_id}}
+    query:
+      asciiMode: "{{ascii_mode}}"
+      languageCode: "{{language_code}}"
+- key: find_cities_near_admin_division_using_get
+  name: Find cities near division
+  description: >-
+    Find cities near the given administrative division, filtering by optional
+    criteria. If no criteria are set, you will get back all known cities.
+  params:
+  - name: division_id
+    type: text
+    description: An admin-division id (either native 'id' or 'wikiDataId')
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/adminDivisions/{{division_id}}/nearbyCities
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_divisions_near_admin_division_using_get
+  name: Find divisions near division
+  description: >-
+    Find administrative divisions near the given origin division, filtering by
+    optional criteria. If no criteria are set, you will get back all known divisions.
+  params:
+  - name: division_id
+    type: text
+    description: An admin-division id (either native 'id' or 'wikiDataId')
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/adminDivisions/{{division_id}}/nearbyDivisions
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_cities_using_get
+  name: Find cities
+  description: >-
+    Find cities, filtering by optional criteria. If no criteria are set, you will
+    get back all known cities.
+  params:
+  - name: location
+    type: text
+    optional: true
+    description: "Only places near this location. Latitude/longitude in ISO-6709 format: ±DD.DDDD±DDD.DDDD"
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      location: "{{location}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_city_using_get
+  name: Get city details
+  description: >-
+    Get the details for a specific city, including location coordinates,
+    population, and elevation above sea-level (if available).
+  params:
+  - name: city_id
+    type: text
+    description: A city id (either native 'id' or 'wikiDataId')
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities/{{city_id}}
+    query:
+      asciiMode: "{{ascii_mode}}"
+      languageCode: "{{language_code}}"
+- key: get_city_date_time_using_get
+  name: Get city date-time
+  description: Get city date-time
+  params:
+  - name: city_id
+    type: text
+    description: A city id (either native 'id' or 'wikiDataId')
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities/{{city_id}}/dateTime
+  records: /errors
+- key: get_city_distance_using_get
+  name: Get city distance
+  description: Get distance from the given city
+  params:
+  - name: city_id
+    type: text
+    description: A city id (either native 'id' or 'wikiDataId')
+  - name: to_city_id
+    type: text
+    description: Distance to this city
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities/{{city_id}}/distance
+    query:
+      distanceUnit: "{{distance_unit}}"
+      toCityId: "{{to_city_id}}"
+  records: /errors
+- key: get_city_located_in_using_get
+  name: Get city admin region
+  description: >-
+    Get the details for the containing populated place (e.g., its county or other
+    administrative division), including location coordinates, population, and
+    elevation above sea-level (if available).
+  params:
+  - name: city_id
+    type: text
+    description: A city id (either native 'id' or 'wikiDataId')
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities/{{city_id}}/locatedIn
+    query:
+      asciiMode: "{{ascii_mode}}"
+      languageCode: "{{language_code}}"
+  records: /errors
+- key: find_cities_near_city_using_get
+  name: Find cities near city
+  description: >-
+    Find cities near the given origin city, filtering by optional criteria. If no
+    criteria are set, you will get back all known cities.
+  params:
+  - name: city_id
+    type: text
+    description: A city id (either native 'id' or 'wikiDataId')
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities/{{city_id}}/nearbyCities
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_city_time_using_get
+  name: Get city time
+  description: Get city time
+  params:
+  - name: city_id
+    type: text
+    description: A city id (either native 'id' or 'wikiDataId')
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/cities/{{city_id}}/time
+  records: /errors
+- key: get_countries_using_get
+  name: Find countries
+  description: >-
+    Find countries, filtering by optional criteria. If no criteria are set, you
+    will get back all known countries.
+  params:
+  - name: currency_code
+    type: text
+    optional: true
+    description: Only countries supporting this currency
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  - name: sort
+    type: text
+    optional: true
+    description: "How to sort countries. Format: ±SORT_FIELD where SORT_FIELD = code | name"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/countries
+    query:
+      asciiMode: "{{ascii_mode}}"
+      currencyCode: "{{currency_code}}"
+      hateoasMode: "{{hateoas_mode}}"
+      languageCode: "{{language_code}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_country_using_get
+  name: Get country details
+  description: Get the details for a specific country, including number of regions.
+  params:
+  - name: country_id
+    type: text
+    description: An ISO-3166 country code or WikiData id
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/countries/{{country_id}}
+    query:
+      asciiMode: "{{ascii_mode}}"
+      languageCode: "{{language_code}}"
+- key: get_regions_using_get
+  name: Find country regions
+  description: >-
+    Get all regions in a specific country. These could be states, provinces,
+    districts, or otherwise major political divisions.
+  params:
+  - name: country_id
+    type: text
+    description: An ISO-3166 country code or WikiData id
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  - name: sort
+    type: text
+    optional: true
+    description: "How to sort regions. Format: ±SORT_FIELD where SORT_FIELD = fipsCode | isoCode | name"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/countries/{{country_id}}/regions
+    query:
+      asciiMode: "{{ascii_mode}}"
+      hateoasMode: "{{hateoas_mode}}"
+      languageCode: "{{language_code}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_region_using_get
+  name: Get region details
+  description: Get the details of a specific country region, including number of cities.
+  params:
+  - name: country_id
+    type: text
+    description: An ISO-3166 country code or WikiData id
+  - name: region_code
+    type: text
+    description: An ISO-3166 or FIPS region code
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/countries/{{country_id}}/regions/{{region_code}}
+    query:
+      asciiMode: "{{ascii_mode}}"
+      languageCode: "{{language_code}}"
+- key: find_region_divisions_using_get
+  name: Find country region administrative divisions
+  description: >-
+    Get the administrative divisions in a specific country region. The country and
+    region info is omitted in the response.
+  params:
+  - name: country_id
+    type: text
+    description: An ISO-3166 country code or WikiData id
+  - name: region_code
+    type: text
+    description: An ISO-3166 or FIPS region code
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: language_code
+    type: text
+    optional: true
+    description: Display results in this language
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/countries/{{country_id}}/regions/{{region_code}}/adminDivisions
+    query:
+      asciiMode: "{{ascii_mode}}"
+      hateoasMode: "{{hateoas_mode}}"
+      languageCode: "{{language_code}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_region_cities_using_get
+  name: Find country region cities
+  description: >-
+    Get the cities in a specific country region. The country and region info is
+    omitted in the response.
+  params:
+  - name: country_id
+    type: text
+    description: An ISO-3166 country code or WikiData id
+  - name: region_code
+    type: text
+    description: An ISO-3166 or FIPS region code
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: types
+    type: text
+    optional: true
+    description: "Only places for these types (comma-delimited): CITY | ADM2"
+  - name: ascii_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Display results using ASCII characters
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/countries/{{country_id}}/regions/{{region_code}}/cities
+    query:
+      asciiMode: "{{ascii_mode}}"
+      hateoasMode: "{{hateoas_mode}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      timeZoneIds: "{{time_zone_ids}}"
+      types: "{{types}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_cities_near_location_using_get
+  name: Find cities near location
+  description: >-
+    Find cities near the given location, filtering by optional criteria. If no
+    criteria are set, you will get back all known cities.
+  params:
+  - name: location_id
+    type: text
+    description: "A latitude/longitude in ISO-6709 format: ±DD.DDDD±DDD.DDDD"
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/locations/{{location_id}}/nearbyCities
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_divisions_near_location_using_get
+  name: Find divisions near location
+  description: >-
+    Find administrative divisions near the given location, filtering by optional
+    criteria. If no criteria are set, you will get back all known divisions.
+  params:
+  - name: location_id
+    type: text
+    description: "A latitude/longitude in ISO-6709 format: ±DD.DDDD±DDD.DDDD"
+  - name: radius
+    type: integer
+    optional: true
+    description: The location radius within which to find places
+  - name: distance_unit
+    type: text
+    optional: true
+    description: "The unit of distance: MI | KM"
+  - name: country_ids
+    type: text
+    optional: true
+    description: Only places in these countries (comma-delimited country codes or WikiData ids)
+  - name: excluded_country_ids
+    type: text
+    optional: true
+    description: >-
+      Only places NOT in these countries (comma-delimited country codes or WikiData
+      ids)
+  - name: min_population
+    type: integer
+    optional: true
+    description: Only places having at least this population
+  - name: max_population
+    type: integer
+    optional: true
+    description: Only places having no more than this population
+  - name: name_prefix
+    type: text
+    optional: true
+    description: >-
+      Only entities whose names start with this prefix. If languageCode is set, the
+      prefix will be matched on the name as it appears in that language.
+  - name: name_prefix_default_lang_results
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When name-prefix matching, whether or not to match on names in the default
+      language if a non-default languageCode is set.
+  - name: time_zone_ids
+    type: text
+    optional: true
+    description: Only places in these time-zones (comma-delimited)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Geo
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /geo/locations/{{location_id}}/nearbyDivisions
+    query:
+      countryIds: "{{country_ids}}"
+      distanceUnit: "{{distance_unit}}"
+      excludedCountryIds: "{{excluded_country_ids}}"
+      maxPopulation: "{{max_population}}"
+      minPopulation: "{{min_population}}"
+      namePrefix: "{{name_prefix}}"
+      namePrefixDefaultLangResults: "{{name_prefix_default_lang_results}}"
+      radius: "{{radius}}"
+      timeZoneIds: "{{time_zone_ids}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_currencies_using_get
+  name: Find currencies
+  description: >-
+    Find currencies, filtering by optional criteria. If no criteria are set, you
+    will get back all known currencies.
+  params:
+  - name: country_id
+    type: text
+    description: Currencies for this country id
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/currencies
+    query:
+      countryId: "{{country_id}}"
+      hateoasMode: "{{hateoas_mode}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_languages_using_get
+  name: Get languages
+  description: Get all supported languages
+  params:
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/languages
+    query:
+      hateoasMode: "{{hateoas_mode}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_locales_using_get
+  name: Get locales
+  description: Get all known locales
+  params:
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/locales
+    query:
+      hateoasMode: "{{hateoas_mode}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_timezones_using_get
+  name: Get time-zones
+  description: Get all known time-zones
+  params:
+  - name: hateoas_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include HATEOAS-style links in results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/timezones
+    query:
+      hateoasMode: "{{hateoas_mode}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_time_zone_using_get
+  name: Get time-zone
+  description: Get time-zone
+  params:
+  - name: zone_id
+    type: text
+    description: A time-zone id
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/timezones/{{zone_id}}
+- key: get_time_zone_date_time_using_get
+  name: Get time-zone date-time
+  description: Get time-zone date-time
+  params:
+  - name: zone_id
+    type: text
+    description: A time-zone id
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/timezones/{{zone_id}}/dateTime
+  records: /errors
+- key: get_time_zone_time_using_get
+  name: Get time-zone time
+  description: Get time-zone time
+  params:
+  - name: zone_id
+    type: text
+    description: A time-zone id
+  folder: GeoDB Cities API/Locale
+  connector: mashape_com
+  kind: http
+  request:
+    method: get
+    path: /locale/timezones/{{zone_id}}/time
+  records: /errors

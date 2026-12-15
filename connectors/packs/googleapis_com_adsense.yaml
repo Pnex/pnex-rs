@@ -1,0 +1,2753 @@
+key: googleapis_com_adsense
+name: googleapis.com:adsense
+version: "0.1.0"
+connectors:
+- name: googleapis_com_adsense
+  kind: rest
+  host: www.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /adsense/v1.4
+    auth: none
+queries:
+- key: adsense_accounts_list
+  name: adsense.accounts.list
+  description: List all accounts available to this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_get
+  name: adsense.accounts.get
+  description: Get information about the selected AdSense account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to get information about.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: tree
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the tree of sub accounts should be returned.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      tree: "{{tree}}"
+      userIp: "{{user_ip}}"
+- key: adsense_accounts_adclients_list
+  name: adsense.accounts.adclients.list
+  description: List all ad clients in the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account for which to list ad clients.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/adclients
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_adclients_get_ad_code
+  name: adsense.accounts.adclients.getAdCode
+  description: Get Auto ad code for a given ad client.
+  params:
+  - name: account_id
+    type: text
+    description: Account which contains the ad client.
+  - name: ad_client_id
+    type: text
+    description: Ad client to get the code for.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: tag_partner
+    type: text
+    optional: true
+    description: Tag partner to include in the ad code snippet.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/adclients/{{ad_client_id}}/adcode
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      tagPartner: "{{tag_partner}}"
+      userIp: "{{user_ip}}"
+- key: adsense_accounts_adunits_list
+  name: adsense.accounts.adunits.list
+  description: List all ad units in the specified ad client for the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to list ad units.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Whether to include inactive ad units. Default: true."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/adclients/{{ad_client_id}}/adunits
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeInactive: "{{include_inactive}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_adunits_get
+  name: adsense.accounts.adunits.get
+  description: Gets the specified ad unit in the specified ad client for the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to get the ad unit.
+  - name: ad_unit_id
+    type: text
+    description: Ad unit to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/adclients/{{ad_client_id}}/adunits/{{ad_unit_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_accounts_adunits_get_ad_code
+  name: adsense.accounts.adunits.getAdCode
+  description: Get ad code for the specified ad unit.
+  params:
+  - name: account_id
+    type: text
+    description: Account which contains the ad client.
+  - name: ad_client_id
+    type: text
+    description: Ad client with contains the ad unit.
+  - name: ad_unit_id
+    type: text
+    description: Ad unit to get the code for.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{account_id}}/adclients/{{ad_client_id}}/adunits/{{ad_unit_id}}/adcode
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_accounts_adunits_customchannels_list
+  name: adsense.accounts.adunits.customchannels.list
+  description: List all custom channels which the specified ad unit belongs to.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client which contains the ad unit.
+  - name: ad_unit_id
+    type: text
+    description: Ad unit for which to list custom channels.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{account_id}}/adclients/{{ad_client_id}}/adunits/{{ad_unit_id}}/customchannels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_customchannels_list
+  name: adsense.accounts.customchannels.list
+  description: List all custom channels in the specified ad client for the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to list custom channels.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/adclients/{{ad_client_id}}/customchannels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_customchannels_get
+  name: adsense.accounts.customchannels.get
+  description: >-
+    Get the specified custom channel from the specified ad client for the specified
+    account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client which contains the custom channel.
+  - name: custom_channel_id
+    type: text
+    description: Custom channel to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{account_id}}/adclients/{{ad_client_id}}/customchannels/{{custom_channel_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_accounts_customchannels_adunits_list
+  name: adsense.accounts.customchannels.adunits.list
+  description: List all ad units in the specified custom channel.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client which contains the custom channel.
+  - name: custom_channel_id
+    type: text
+    description: Custom channel for which to list ad units.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{account_id}}/adclients/{{ad_client_id}}/customchannels/{{custom_channel_id}}/adunits
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_urlchannels_list
+  name: adsense.accounts.urlchannels.list
+  description: List all URL channels in the specified ad client for the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the ad client belongs.
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to list URL channels.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/adclients/{{ad_client_id}}/urlchannels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_alerts_list
+  name: adsense.accounts.alerts.list
+  description: List the alerts for the specified AdSense account.
+  params:
+  - name: account_id
+    type: text
+    description: Account for which to retrieve the alerts.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale to use for translating alert messages. The account locale will be
+      used if this is not supplied. The AdSense default (English) will be used if the
+      supplied locale is invalid or unsupported.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/alerts
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      locale: "{{locale}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adsense_accounts_alerts_delete
+  name: adsense.accounts.alerts.delete
+  description: >-
+    Dismiss (delete) the specified alert from the specified publisher AdSense
+    account.
+  params:
+  - name: account_id
+    type: text
+    description: Account which contains the ad unit.
+  - name: alert_id
+    type: text
+    description: Alert to delete.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{account_id}}/alerts/{{alert_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_accounts_payments_list
+  name: adsense.accounts.payments.list
+  description: List the payments for the specified AdSense account.
+  params:
+  - name: account_id
+    type: text
+    description: Account for which to retrieve the payments.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/payments
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adsense_accounts_reports_generate
+  name: adsense.accounts.reports.generate
+  description: >-
+    Generate an AdSense report based on the report request sent in the query
+    parameters. Returns the result as JSON; to retrieve output in CSV format specify
+    "alt=csv" as a query parameter.
+  params:
+  - name: account_id
+    type: text
+    description: Account upon which to report.
+  - name: start_date
+    type: text
+    description: Start of the date range to report on in "YYYY-MM-DD" format, inclusive.
+  - name: end_date
+    type: text
+    description: End of the date range to report on in "YYYY-MM-DD" format, inclusive.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: currency
+    type: text
+    optional: true
+    description: >-
+      Optional currency to use when reporting on monetary metrics. Defaults to the
+      account's currency if not set.
+  - name: dimension
+    type: text
+    optional: true
+    description: Dimensions to base the report on.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/reports
+    query:
+      alt: "{{alt}}"
+      currency: "{{currency}}"
+      dimension: "{{dimension}}"
+      endDate: "{{end_date}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      startDate: "{{start_date}}"
+      userIp: "{{user_ip}}"
+  records: /rows
+- key: adsense_accounts_reports_saved_list
+  name: adsense.accounts.reports.saved.list
+  description: List all saved reports in the specified AdSense account.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the saved reports belong.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/reports/saved
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_reports_saved_generate
+  name: adsense.accounts.reports.saved.generate
+  description: >-
+    Generate an AdSense report based on the saved report ID sent in the query
+    parameters.
+  params:
+  - name: account_id
+    type: text
+    description: Account to which the saved reports belong.
+  - name: saved_report_id
+    type: text
+    description: The saved report to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Optional locale to use for translating report output to a local language.
+      Defaults to "en_US" if not specified.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of rows of report data to return.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of the first row of report data to return.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/reports/{{saved_report_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      locale: "{{locale}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      startIndex: "{{start_index}}"
+      userIp: "{{user_ip}}"
+  records: /rows
+- key: adsense_accounts_savedadstyles_list
+  name: adsense.accounts.savedadstyles.list
+  description: List all saved ad styles in the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account for which to list saved ad styles.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/savedadstyles
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_accounts_savedadstyles_get
+  name: adsense.accounts.savedadstyles.get
+  description: List a specific saved ad style for the specified account.
+  params:
+  - name: account_id
+    type: text
+    description: Account for which to get the saved ad style.
+  - name: saved_ad_style_id
+    type: text
+    description: Saved ad style to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/accounts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/savedadstyles/{{saved_ad_style_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_adclients_list
+  name: adsense.adclients.list
+  description: List all ad clients in this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/adclients
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_adunits_list
+  name: adsense.adunits.list
+  description: List all ad units in the specified ad client for this AdSense account.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to list ad units.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Whether to include inactive ad units. Default: true."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/adunits
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/adunits
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeInactive: "{{include_inactive}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_adunits_get
+  name: adsense.adunits.get
+  description: Gets the specified ad unit in the specified ad client.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to get the ad unit.
+  - name: ad_unit_id
+    type: text
+    description: Ad unit to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/adunits
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/adunits/{{ad_unit_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_adunits_get_ad_code
+  name: adsense.adunits.getAdCode
+  description: Get ad code for the specified ad unit.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client with contains the ad unit.
+  - name: ad_unit_id
+    type: text
+    description: Ad unit to get the code for.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/adunits
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/adunits/{{ad_unit_id}}/adcode
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_adunits_customchannels_list
+  name: adsense.adunits.customchannels.list
+  description: List all custom channels which the specified ad unit belongs to.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client which contains the ad unit.
+  - name: ad_unit_id
+    type: text
+    description: Ad unit for which to list custom channels.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/adunits
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/adunits/{{ad_unit_id}}/customchannels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_customchannels_list
+  name: adsense.customchannels.list
+  description: List all custom channels in the specified ad client for this AdSense account.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to list custom channels.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/customchannels
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/customchannels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_customchannels_get
+  name: adsense.customchannels.get
+  description: Get the specified custom channel from the specified ad client.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client which contains the custom channel.
+  - name: custom_channel_id
+    type: text
+    description: Custom channel to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/customchannels
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/customchannels/{{custom_channel_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_customchannels_adunits_list
+  name: adsense.customchannels.adunits.list
+  description: List all ad units in the specified custom channel.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client which contains the custom channel.
+  - name: custom_channel_id
+    type: text
+    description: Custom channel for which to list ad units.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Whether to include inactive ad units. Default: true."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/customchannels
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/customchannels/{{custom_channel_id}}/adunits
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeInactive: "{{include_inactive}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_urlchannels_list
+  name: adsense.urlchannels.list
+  description: List all URL channels in the specified ad client for this AdSense account.
+  params:
+  - name: ad_client_id
+    type: text
+    description: Ad client for which to list URL channels.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/urlchannels
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /adclients/{{ad_client_id}}/urlchannels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_alerts_list
+  name: adsense.alerts.list
+  description: List the alerts for this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale to use for translating alert messages. The account locale will be
+      used if this is not supplied. The AdSense default (English) will be used if the
+      supplied locale is invalid or unsupported.
+  folder: AdSense Management API/alerts
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /alerts
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      locale: "{{locale}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adsense_alerts_delete
+  name: adsense.alerts.delete
+  description: Dismiss (delete) the specified alert from the publisher's AdSense account.
+  params:
+  - name: alert_id
+    type: text
+    description: Alert to delete.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/alerts
+  connector: googleapis_com_adsense
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /alerts/{{alert_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: adsense_metadata_dimensions_list
+  name: adsense.metadata.dimensions.list
+  description: List the metadata for the dimensions available to this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/metadata
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /metadata/dimensions
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adsense_metadata_metrics_list
+  name: adsense.metadata.metrics.list
+  description: List the metadata for the metrics available to this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/metadata
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /metadata/metrics
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adsense_payments_list
+  name: adsense.payments.list
+  description: List the payments for this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/payments
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /payments
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+- key: adsense_reports_generate
+  name: adsense.reports.generate
+  description: >-
+    Generate an AdSense report based on the report request sent in the query
+    parameters. Returns the result as JSON; to retrieve output in CSV format specify
+    "alt=csv" as a query parameter.
+  params:
+  - name: start_date
+    type: text
+    description: Start of the date range to report on in "YYYY-MM-DD" format, inclusive.
+  - name: end_date
+    type: text
+    description: End of the date range to report on in "YYYY-MM-DD" format, inclusive.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: account_id
+    type: text
+    optional: true
+    description: Accounts upon which to report.
+  - name: currency
+    type: text
+    optional: true
+    description: >-
+      Optional currency to use when reporting on monetary metrics. Defaults to the
+      account's currency if not set.
+  - name: dimension
+    type: text
+    optional: true
+    description: Dimensions to base the report on.
+  folder: AdSense Management API/reports
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /reports
+    query:
+      accountId: "{{account_id}}"
+      alt: "{{alt}}"
+      currency: "{{currency}}"
+      dimension: "{{dimension}}"
+      endDate: "{{end_date}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      startDate: "{{start_date}}"
+      userIp: "{{user_ip}}"
+  records: /rows
+- key: adsense_reports_saved_list
+  name: adsense.reports.saved.list
+  description: List all saved reports in this AdSense account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/reports
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /reports/saved
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_reports_saved_generate
+  name: adsense.reports.saved.generate
+  description: >-
+    Generate an AdSense report based on the saved report ID sent in the query
+    parameters.
+  params:
+  - name: saved_report_id
+    type: text
+    description: The saved report to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Optional locale to use for translating report output to a local language.
+      Defaults to "en_US" if not specified.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of rows of report data to return.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of the first row of report data to return.
+  folder: AdSense Management API/reports
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /reports/{{saved_report_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      locale: "{{locale}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      startIndex: "{{start_index}}"
+      userIp: "{{user_ip}}"
+  records: /rows
+- key: adsense_savedadstyles_list
+  name: adsense.savedadstyles.list
+  description: List all saved ad styles in the user's account.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AdSense Management API/savedadstyles
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /savedadstyles
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: adsense_savedadstyles_get
+  name: adsense.savedadstyles.get
+  description: Get a specific saved ad style from the user's account.
+  params:
+  - name: saved_ad_style_id
+    type: text
+    description: Saved ad style to retrieve.
+  - name: alt
+    type: choice
+    values:
+    - csv
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: AdSense Management API/savedadstyles
+  connector: googleapis_com_adsense
+  kind: http
+  request:
+    method: get
+    path: /savedadstyles/{{saved_ad_style_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"

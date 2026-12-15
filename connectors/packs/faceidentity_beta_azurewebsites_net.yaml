@@ -1,0 +1,46 @@
+key: faceidentity_beta_azurewebsites_net
+name: faceidentity-beta.azurewebsites.net
+version: "0.1.0"
+connectors:
+- name: faceidentity_beta_azurewebsites_net
+  kind: rest
+  host: faceidentity-beta.azurewebsites.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1.0.0
+    auth: none
+queries:
+- key: register
+  name: Customer Registration
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: companyName, faceRecognitionType, password, username. Optional: city, companyDescription, country, firstName, lastName, phone, state, streetAddress, zip."
+  folder: Api Documentation/authentication-api-controller
+  connector: faceidentity_beta_azurewebsites_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/customer/registration
+    body: "{{body}}"
+- key: authenticate_user
+  name: Get Token
+  params:
+  - name: password
+    type: text
+    description: The user password
+  - name: username
+    type: text
+    description: The name of user
+  folder: Api Documentation/authentication-api-controller
+  connector: faceidentity_beta_azurewebsites_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/customer/token
+    body:
+      password: "{{password}}"
+      username: "{{username}}"

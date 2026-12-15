@@ -1,0 +1,30 @@
+key: nic_at
+name: nic.at
+version: "0.1.0"
+connectors:
+- name: nic_at
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_v1_suggest
+  name: Get .at domain name suggestions
+  description: >-
+    Provides a list of available .at domain names related to the given input term
+    or domain
+  params:
+  - name: term
+    type: text
+    description: Domainname/term to obtain suggestions for
+  folder: nic.at Domainfinder API Documentation
+  connector: nic_at
+  kind: http
+  request:
+    method: get
+    path: /api/v1/suggest
+    query:
+      term: "{{term}}"
+  records: /

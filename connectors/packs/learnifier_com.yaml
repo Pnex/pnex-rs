@@ -1,0 +1,580 @@
+key: learnifier_com
+name: learnifier.com
+version: "0.1.0"
+connectors:
+- name: learnifier_com
+  kind: rest
+  host: learnifier.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_coursedesigns
+  name: Lists all global course design templates
+  description: >-
+    Lists all global course design templates. Only api callers that have full
+    access can call this method.
+  folder: Learnifier/Course Designs
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /coursedesigns
+- key: get_extorgunit
+  name: Get Organization Unit with External Id
+  description: Returns information about the organization unit with the specified external id.
+  params:
+  - name: extid
+    type: text
+    description: The external id of the organization unit
+  folder: Learnifier/Organization Units
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /extorgunit
+    query:
+      extid: "{{extid}}"
+- key: get_extparticipation
+  name: Gets a participation by external id
+  description: Gets a participation by external id.
+  params:
+  - name: extid
+    type: text
+    description: The external id of the participation
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /extparticipation
+    query:
+      extid: "{{extid}}"
+- key: get_extproject
+  name: Gets Organization Unit by external id
+  description: Gets an Organization Unit by external id
+  params:
+  - name: extid
+    type: text
+    description: The external id of the organization unit
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /extproject
+    query:
+      extid: "{{extid}}"
+- key: get_extuser
+  name: Gets a user by external id
+  description: Gets a user by external id.
+  params:
+  - name: extid
+    type: text
+    description: The external id of the user
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /extuser
+    query:
+      extid: "{{extid}}"
+- key: get_globalusergroups
+  name: List Global User Groups.
+  description: >-
+    Returns a list of Global User Groups. Global User Groups are set up for the
+    realm, and will generate groups that can be used on the client level.
+  folder: Learnifier/Global User Groups
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /globalusergroups
+- key: get_globalusergroups_groupid_members
+  name: List of all users in group.
+  description: >-
+    Returns a list of all members in User Groups that are based on the Global Group
+    with this groupid.
+  params:
+  - name: groupid
+    type: integer
+    description: ID of group
+  folder: Learnifier/Global User Groups
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /globalusergroups/{{groupid}}/members
+- key: get_orgunits
+  name: Organization Units
+  description: >-
+    The orgunits endpoint returns information about the available organization
+    units (orgunits). The response includes the display name, internal and external id
+    and client number.
+  folder: Learnifier/Organization Units
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits
+  records: /orgUnits
+- key: post_orgunits
+  name: Adds an Organization Unit
+  description: Adds an Organization Unit
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: displayName. Optional: caller, clientNumber, country, externalId, parent."
+  folder: Learnifier/Organization Units
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgunits
+    body: "{{body}}"
+- key: get_orgunits_orgid
+  name: Get Organization Unit
+  description: >-
+    Returns information about the specified organization unit. The response
+    includes the display name, internal and external id and client number.
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  folder: Learnifier/Organization Units
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}
+- key: patch_orgunits_orgid
+  name: Updates an Organization Unit
+  description: Adds an Organization Unit
+  params:
+  - name: orgid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: caller, clientNumber, country, displayName, externalId, parent."
+  folder: Learnifier/Organization Units
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgunits/{{orgid}}
+    body: "{{body}}"
+- key: get_orgunits_orgid_projects
+  name: Organization Unit Projects
+  description: Returns the available projects for the organization unit
+  params:
+  - name: orgid
+    type: number
+    description: Id of the organization unit
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/projects
+- key: post_orgunits_orgid_projects
+  name: Create project
+  description: Creates a new project
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: body
+    type: json
+    description: "JSON body. Required: designId, name. Optional: country, createdBy, locale, note, timezone, userDescription, userTitle."
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgunits/{{orgid}}/projects
+    body: "{{body}}"
+- key: get_orgunits_orgid_projects_projectid
+  name: Project information
+  description: Returns project information
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/projects/{{projectid}}
+- key: patch_orgunits_orgid_projects_projectid
+  name: Update project information
+  description: >-
+    Updates information about a project. Values are only updated if the fields are
+    specified in the input
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  - name: body
+    type: json
+    description: "JSON body. Optional: country, locale, name, note, status, timezone, userDescription, userTitle."
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgunits/{{orgid}}/projects/{{projectid}}
+    body: "{{body}}"
+- key: delete_orgunits_orgid_projects_projectid
+  name: Deletes the project
+  description: >-
+    Deletes the project. The project can only be deleted if the project do not
+    contain any participants.
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgunits/{{orgid}}/projects/{{projectid}}
+- key: get_orgunits_orgid_projects_projectid_participants
+  name: Project participants
+  description: Returns project participants
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/projects/{{projectid}}/participants
+- key: post_orgunits_orgid_projects_projectid_participants
+  name: Add participant
+  description: >-
+    Add a user to the project. Participant information is created for the user. In
+    the body object, only one of either email or userid must be specified. The
+    participant needs to be activated before it the user can access it.
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, extid, userid."
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgunits/{{orgid}}/projects/{{projectid}}/participants
+    body: "{{body}}"
+- key: delete_orgunits_orgid_projects_projectid_participants_participan
+  name: Deletes a participant
+  description: >-
+    Deletes a participant. The user itself will still remain but any state related
+    to the project will be deleted. It might not be possible due to constraints from
+    the products in the project to delete the participant. However this can only be
+    determined at the time of the delete. If a delete fails the participant will have
+    their inError flag set.
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  - name: participant_id
+    type: integer
+    description: Participant id
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgunits/{{orgid}}/projects/{{projectid}}/participants/${{participant_id}}
+- key: post_orgunits_orgid_projects_projectid_participants_participant_
+  name: Activate participant
+  description: Activates a participant so that it can be used
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  - name: participant_id
+    type: integer
+    description: Id of the participant
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orgunits/{{orgid}}/projects/{{projectid}}/participants/${{participant_id}}/activate
+- key: post_orgunits_orgid_projects_projectid_participants_participan_2
+  name: Participant login link
+  description: >-
+    Returns a single sign on link for the participant. The link is only usable once
+    and should be used directly. The link expires after a few minutes.
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  - name: participant_id
+    type: integer
+    description: Id of the participant
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orgunits/{{orgid}}/projects/{{projectid}}/participants/${{participant_id}}/loginlink
+- key: get_orgunits_orgid_projects_projectid_teammembers
+  name: Project team members
+  description: Returns the project team members. A team member is a ....
+  params:
+  - name: orgid
+    type: integer
+    description: Id of the organization unit
+  - name: projectid
+    type: integer
+    description: Id of the project
+  folder: Learnifier/Projects
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/projects/{{projectid}}/teammembers
+- key: get_orgunits_orgid_usergroups
+  name: List User Groups.
+  description: Returns a list of User Groups for the org unit.
+  params:
+  - name: orgid
+    type: integer
+    description: ID of organization
+  folder: Learnifier/User Groups
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/usergroups
+- key: post_orgunits_orgid_usergroups
+  name: Create a User Group.
+  description: Create a User Group.
+  params:
+  - name: orgid
+    type: integer
+    description: ID of organization
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: parent."
+  folder: Learnifier/User Groups
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgunits/{{orgid}}/usergroups
+    body: "{{body}}"
+- key: get_orgunits_orgid_usergroups_groupid
+  name: Get user group
+  description: Returns single User Group.
+  params:
+  - name: orgid
+    type: integer
+    description: ID of organization
+  - name: groupid
+    type: integer
+    description: ID of group
+  folder: Learnifier/User Groups
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/usergroups/{{groupid}}
+- key: get_orgunits_orgid_usergroups_groupid_members
+  name: List of all users in group. (get_orgunits_orgid_usergroups_groupid_members)
+  description: >-
+    Returns a list of all members in User Groups that are based on the Global Group
+    with this groupid.
+  params:
+  - name: orgid
+    type: integer
+    description: ID of organization
+  - name: groupid
+    type: integer
+    description: ID of group
+  folder: Learnifier/User Groups
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /orgunits/{{orgid}}/usergroups/{{groupid}}/members
+- key: post_orgunits_orgid_usergroups_groupid_members
+  name: Add user group member.
+  description: Adds a user to user group.
+  params:
+  - name: orgid
+    type: integer
+    description: ID of organization
+  - name: groupid
+    type: integer
+    description: ID of group
+  - name: uuid
+    type: uuid
+    description: UUID of user to add to this group.
+  folder: Learnifier/User Groups
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgunits/{{orgid}}/usergroups/{{groupid}}/members
+    body:
+      uuid: "{{uuid}}"
+- key: delete_orgunits_orgid_usergroups_groupid_members_uuid
+  name: Remove user group member.
+  description: Removes a user from a user group.
+  params:
+  - name: orgid
+    type: integer
+    description: ID of organization
+  - name: groupid
+    type: integer
+    description: ID of group
+  - name: uuid
+    type: uuid
+    description: UUID of user to remove from group.
+  folder: Learnifier/User Groups
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgunits/{{orgid}}/usergroups/{{groupid}}/members/{{uuid}}
+- key: get_users
+  name: Lists all users
+  description: Lists all users. Only api callers that have full access can call this method.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /users
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users
+  name: Adds a user
+  description: >-
+    Adds a user. No two users can have the same email address. Email is saved WITH
+    case but compared regardless of case. Email can be changed for a user assuming it
+    doesn't cause a conflict.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, externalId, firstName, hardLock, homeOrg, lastName, locale, primaryEmail."
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_users_userid
+  name: User information
+  description: Returns information about a user
+  params:
+  - name: userid
+    type: text
+    description: A user id
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{userid}}
+- key: patch_users_userid
+  name: Updates user information
+  description: >-
+    Updates a user. All values that have a key defined in the input will be set. So
+    if a value should not be updated omit it totally from the input, otherwise it
+    will be unset.
+  params:
+  - name: userid
+    type: uuid
+    description: The user id
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, externalId, firstName, hardLock, homeOrg, lastName, locale, primaryEmail."
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{userid}}
+    body: "{{body}}"
+- key: get_users_userid_project_participations
+  name: Returns information about the projects the user is a participant in.
+  description: >-
+    Returns information about the projects the user is a participant in. Only the
+    projects that the current token have access to will be listed.
+  params:
+  - name: userid
+    type: uuid
+    description: A user id
+  folder: Learnifier/Users
+  connector: learnifier_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{userid}}/projectParticipations

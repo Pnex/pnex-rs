@@ -1,0 +1,2601 @@
+key: increase_com
+name: increase.com
+version: "0.1.0"
+connectors:
+- name: increase_com
+  kind: rest
+  host: api.increase.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: list_account_numbers
+  name: List Account Numbers
+  params:
+  - name: status
+    type: choice
+    values:
+    - active
+    - disabled
+    - canceled
+    optional: true
+    description: The status to retrieve Account Numbers for.
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Account Numbers to those belonging to the specified Account.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /account_numbers
+    query:
+      account_id: "{{account_id}}"
+      status: "{{status}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_account_number
+  name: Create an Account Number
+  params:
+  - name: account_id
+    type: text
+    description: The Account the Account Number should belong to.
+  - name: name
+    type: text
+    description: The name you choose for the Account Number.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account_numbers
+    body:
+      account_id: "{{account_id}}"
+      name: "{{name}}"
+- key: retrieve_an_account_number
+  name: Retrieve an Account Number
+  params:
+  - name: account_number_id
+    type: text
+    description: The identifier of the Account Number to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /account_numbers/{{account_number_id}}
+- key: update_an_account_number
+  name: Update an Account Number
+  params:
+  - name: account_number_id
+    type: text
+    description: The identifier of the Account Number.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, status."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account_numbers/{{account_number_id}}
+    body: "{{body}}"
+- key: list_account_statements
+  name: List Account Statements
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Account Statements to those belonging to the specified Account.
+  - name: statement_period_start_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: statement_period_start_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: statement_period_start_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: statement_period_start_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /account_statements
+    query:
+      account_id: "{{account_id}}"
+      statement_period_start.after: "{{statement_period_start_after}}"
+      statement_period_start.before: "{{statement_period_start_before}}"
+      statement_period_start.on_or_after: "{{statement_period_start_on_or_after}}"
+      statement_period_start.on_or_before: "{{statement_period_start_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_an_account_statement
+  name: Retrieve an Account Statement
+  params:
+  - name: account_statement_id
+    type: text
+    description: The identifier of the Account Statement to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /account_statements/{{account_statement_id}}
+- key: list_account_transfers
+  name: List Account Transfers
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Account Transfers to those that originated from the specified Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /account_transfers
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_account_transfer
+  name: Create an Account Transfer
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_id, amount, description, destination_account_id. Optional: require_approval."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account_transfers
+    body: "{{body}}"
+- key: retrieve_an_account_transfer
+  name: Retrieve an Account Transfer
+  params:
+  - name: account_transfer_id
+    type: text
+    description: The identifier of the Account Transfer.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /account_transfers/{{account_transfer_id}}
+- key: approve_an_account_transfer
+  name: Approve an Account Transfer
+  params:
+  - name: account_transfer_id
+    type: text
+    description: The identifier of the Account Transfer to approve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account_transfers/{{account_transfer_id}}/approve
+- key: cancel_an_account_transfer
+  name: Cancel an Account Transfer
+  params:
+  - name: account_transfer_id
+    type: text
+    description: The identifier of the pending Account Transfer to cancel.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account_transfers/{{account_transfer_id}}/cancel
+- key: list_accounts
+  name: List Accounts
+  params:
+  - name: entity_id
+    type: text
+    optional: true
+    description: Filter Accounts for those belonging to the specified Entity.
+  - name: status
+    type: choice
+    values:
+    - open
+    - closed
+    optional: true
+    description: Filter Accounts for those with the specified status.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      entity_id: "{{entity_id}}"
+      status: "{{status}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_account
+  name: Create an Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: entity_id, informational_entity_id."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body: "{{body}}"
+- key: retrieve_an_account
+  name: Retrieve an Account
+  params:
+  - name: account_id
+    type: text
+    description: The identifier of the Account to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}
+- key: update_an_account
+  name: Update an Account
+  params:
+  - name: account_id
+    type: text
+    description: The identifier of the Account to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accounts/{{account_id}}
+    body: "{{body}}"
+- key: close_an_account
+  name: Close an Account
+  params:
+  - name: account_id
+    type: text
+    description: The identifier of the Account to close.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{account_id}}/close
+- key: list_ach_prenotifications
+  name: List ACH Prenotifications
+  params:
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /ach_prenotifications
+    query:
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_ach_prenotification
+  name: Create an ACH Prenotification
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number, routing_number. Optional: addendum, company_descriptive_date, company_discretionary_data, company_entry_description, company_name, credit_debit_indicator, effective_date, individual_id, individual_name, standard_entry_class_code."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ach_prenotifications
+    body: "{{body}}"
+- key: retrieve_an_ach_prenotification
+  name: Retrieve an ACH Prenotification
+  params:
+  - name: ach_prenotification_id
+    type: text
+    description: The identifier of the ACH Prenotification to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /ach_prenotifications/{{ach_prenotification_id}}
+- key: list_ach_transfers
+  name: List ACH Transfers
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter ACH Transfers to those that originated from the specified Account.
+  - name: external_account_id
+    type: text
+    optional: true
+    description: Filter ACH Transfers to those made to the specified External Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /ach_transfers
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      external_account_id: "{{external_account_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_ach_transfer
+  name: Create an ACH Transfer
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_id, amount, statement_descriptor. Optional: account_number, addendum, company_descriptive_date, company_discretionary_data, company_entry_description, company_name, effective_date, external_account_id, funding, individual_id, individual_name, require_approval, routing_number, standard_entry_class_code."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ach_transfers
+    body: "{{body}}"
+- key: retrieve_an_ach_transfer
+  name: Retrieve an ACH Transfer
+  params:
+  - name: ach_transfer_id
+    type: text
+    description: The identifier of the ACH Transfer.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /ach_transfers/{{ach_transfer_id}}
+- key: approve_an_ach_transfer
+  name: Approve an ACH Transfer
+  description: Approves an ACH Transfer in a pending_approval state.
+  params:
+  - name: ach_transfer_id
+    type: text
+    description: The identifier of the ACH Transfer to approve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ach_transfers/{{ach_transfer_id}}/approve
+- key: cancel_a_pending_ach_transfer
+  name: Cancel a pending ACH Transfer
+  description: Cancels an ACH Transfer in a pending_approval state.
+  params:
+  - name: ach_transfer_id
+    type: text
+    description: The identifier of the pending ACH Transfer to cancel.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ach_transfers/{{ach_transfer_id}}/cancel
+- key: list_card_disputes
+  name: List Card Disputes
+  params:
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: status_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /card_disputes
+    query:
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      status.in: "{{status_in}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_card_dispute
+  name: Create a Card Dispute
+  params:
+  - name: disputed_transaction_id
+    type: text
+    description: >-
+      The Transaction you wish to dispute. This Transaction must have a `source_type`
+      of `card_settlement`.
+  - name: explanation
+    type: text
+    description: Why you are disputing this Transaction.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /card_disputes
+    body:
+      disputed_transaction_id: "{{disputed_transaction_id}}"
+      explanation: "{{explanation}}"
+- key: retrieve_a_card_dispute
+  name: Retrieve a Card Dispute
+  params:
+  - name: card_dispute_id
+    type: text
+    description: The identifier of the Card Dispute.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /card_disputes/{{card_dispute_id}}
+- key: list_card_profiles
+  name: List Card Profiles
+  params:
+  - name: status_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /card_profiles
+    query:
+      status.in: "{{status_in}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_card_profile
+  name: Create a Card Profile
+  params:
+  - name: description
+    type: text
+    description: A description you can use to identify the Card Profile.
+  - name: digital_wallets
+    type: json
+    description: >-
+      How Cards should appear in digital wallets such as Apple Pay. Different wallets
+      will use these values to render card artwork appropriately for their app.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /card_profiles
+    body:
+      description: "{{description}}"
+      digital_wallets: "{{digital_wallets}}"
+- key: retrieve_a_card_profile
+  name: Retrieve a Card Profile
+  params:
+  - name: card_profile_id
+    type: text
+    description: The identifier of the Card Profile.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /card_profiles/{{card_profile_id}}
+- key: list_cards
+  name: List Cards
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Cards to ones belonging to the specified Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /cards
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_card
+  name: Create a Card
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_id. Optional: billing_address, description, digital_wallet."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cards
+    body: "{{body}}"
+- key: retrieve_a_card
+  name: Retrieve a Card
+  params:
+  - name: card_id
+    type: text
+    description: The identifier of the Card.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /cards/{{card_id}}
+- key: update_a_card
+  name: Update a Card
+  params:
+  - name: card_id
+    type: text
+    description: The card identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: billing_address, description, digital_wallet, status."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /cards/{{card_id}}
+    body: "{{body}}"
+- key: retrieve_sensitive_details_for_a_card
+  name: Retrieve sensitive details for a Card
+  params:
+  - name: card_id
+    type: text
+    description: The identifier of the Card to retrieve details for.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /cards/{{card_id}}/details
+- key: list_check_deposits
+  name: List Check Deposits
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Check Deposits to those belonging to the specified Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /check_deposits
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_check_deposit
+  name: Create a Check Deposit
+  params:
+  - name: account_id
+    type: text
+    description: The identifier for the Account to deposit the check in.
+  - name: amount
+    type: integer
+    description: >-
+      The deposit amount in the minor unit of the account currency. For dollars, for
+      example, this is cents.
+  - name: back_image_file_id
+    type: text
+    description: The File containing the check's back image.
+  - name: currency
+    type: text
+    description: The currency to use for the deposit.
+  - name: front_image_file_id
+    type: text
+    description: The File containing the check's front image.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_deposits
+    body:
+      account_id: "{{account_id}}"
+      amount: "{{amount}}"
+      back_image_file_id: "{{back_image_file_id}}"
+      currency: "{{currency}}"
+      front_image_file_id: "{{front_image_file_id}}"
+- key: retrieve_a_check_deposit
+  name: Retrieve a Check Deposit
+  params:
+  - name: check_deposit_id
+    type: text
+    description: The identifier of the Check Deposit to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /check_deposits/{{check_deposit_id}}
+- key: list_check_transfers
+  name: List Check Transfers
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Check Transfers to those that originated from the specified Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /check_transfers
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_check_transfer
+  name: Create a Check Transfer
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_id, address_city, address_line1, address_state, address_zip, amount, message, recipient_name. Optional: address_line2, note, require_approval, return_address."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_transfers
+    body: "{{body}}"
+- key: retrieve_a_check_transfer
+  name: Retrieve a Check Transfer
+  params:
+  - name: check_transfer_id
+    type: text
+    description: The identifier of the Check Transfer.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /check_transfers/{{check_transfer_id}}
+- key: approve_a_check_transfer
+  name: Approve a Check Transfer
+  params:
+  - name: check_transfer_id
+    type: text
+    description: The identifier of the Check Transfer to approve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_transfers/{{check_transfer_id}}/approve
+- key: cancel_a_pending_check_transfer
+  name: Cancel a pending Check Transfer
+  params:
+  - name: check_transfer_id
+    type: text
+    description: The identifier of the pending Check Transfer to cancel.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_transfers/{{check_transfer_id}}/cancel
+- key: request_a_stop_payment_on_a_check_transfer
+  name: Request a stop payment on a Check Transfer
+  params:
+  - name: check_transfer_id
+    type: text
+    description: The identifier of the Check Transfer.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_transfers/{{check_transfer_id}}/stop_payment
+- key: list_declined_transactions
+  name: List Declined Transactions
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Declined Transactions to ones belonging to the specified Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: route_id
+    type: text
+    optional: true
+    description: Filter Declined Transactions to those belonging to the specified route.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /declined_transactions
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      route_id: "{{route_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_a_declined_transaction
+  name: Retrieve a Declined Transaction
+  params:
+  - name: declined_transaction_id
+    type: text
+    description: The identifier of the Declined Transaction.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /declined_transactions/{{declined_transaction_id}}
+- key: list_digital_wallet_tokens
+  name: List Digital Wallet Tokens
+  params:
+  - name: card_id
+    type: text
+    optional: true
+    description: Filter Digital Wallet Tokens to ones belonging to the specified Card.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /digital_wallet_tokens
+    query:
+      card_id: "{{card_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_a_digital_wallet_token
+  name: Retrieve a Digital Wallet Token
+  params:
+  - name: digital_wallet_token_id
+    type: text
+    description: The identifier of the Digital Wallet Token.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /digital_wallet_tokens/{{digital_wallet_token_id}}
+- key: list_documents
+  name: List Documents
+  params:
+  - name: entity_id
+    type: text
+    optional: true
+    description: Filter Documents to ones belonging to the specified Entity.
+  - name: category_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /documents
+    query:
+      category.in: "{{category_in}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      entity_id: "{{entity_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_a_document
+  name: Retrieve a Document
+  params:
+  - name: document_id
+    type: text
+    description: The identifier of the Document to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}
+- key: list_entities
+  name: List Entities
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /entities
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_entity
+  name: Create an Entity
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: relationship, structure. Optional: corporation, description, joint, natural_person, supplemental_documents, trust."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /entities
+    body: "{{body}}"
+- key: retrieve_an_entity
+  name: Retrieve an Entity
+  params:
+  - name: entity_id
+    type: text
+    description: The identifier of the Entity to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /entities/{{entity_id}}
+- key: create_a_supplemental_document_for_an_entity
+  name: Create a supplemental document for an Entity
+  params:
+  - name: entity_id
+    type: text
+    description: The identifier of the Entity to retrieve.
+  - name: file_id
+    type: text
+    description: The identifier of the File containing the document.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /entities/{{entity_id}}/supplemental_documents
+    body:
+      file_id: "{{file_id}}"
+- key: list_event_subscriptions
+  name: List Event Subscriptions
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /event_subscriptions
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_event_subscription
+  name: Create an Event Subscription
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: selected_event_category, shared_secret."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /event_subscriptions
+    body: "{{body}}"
+- key: retrieve_an_event_subscription
+  name: Retrieve an Event Subscription
+  params:
+  - name: event_subscription_id
+    type: text
+    description: The identifier of the Event Subscription.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /event_subscriptions/{{event_subscription_id}}
+- key: update_an_event_subscription
+  name: Update an Event Subscription
+  params:
+  - name: event_subscription_id
+    type: text
+    description: The identifier of the Event Subscription.
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /event_subscriptions/{{event_subscription_id}}
+    body: "{{body}}"
+- key: list_events
+  name: List Events
+  params:
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: category_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: associated_object_id
+    type: text
+    optional: true
+    description: Filter Events to those belonging to the object with the provided identifier.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      associated_object_id: "{{associated_object_id}}"
+      category.in: "{{category_in}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_an_event
+  name: Retrieve an Event
+  params:
+  - name: event_id
+    type: text
+    description: The identifier of the Event.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}
+- key: list_external_accounts
+  name: List External Accounts
+  params:
+  - name: status_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /external_accounts
+    query:
+      status.in: "{{status_in}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_external_account
+  name: Create an External Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number, description, routing_number. Optional: funding."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /external_accounts
+    body: "{{body}}"
+- key: retrieve_an_external_account
+  name: Retrieve an External Account
+  params:
+  - name: external_account_id
+    type: text
+    description: The identifier of the External Account.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /external_accounts/{{external_account_id}}
+- key: update_an_external_account
+  name: Update an External Account
+  params:
+  - name: external_account_id
+    type: text
+    description: The external account identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, status."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /external_accounts/{{external_account_id}}
+    body: "{{body}}"
+- key: list_files
+  name: List Files
+  params:
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: purpose_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /files
+    query:
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      purpose.in: "{{purpose_in}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_a_file
+  name: Retrieve a File
+  params:
+  - name: file_id
+    type: text
+    description: The identifier of the File.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}
+- key: retrieve_group_details
+  name: Retrieve Group details
+  description: Returns details for the currently authenticated Group.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /groups/current
+- key: list_inbound_ach_transfer_returns
+  name: List Inbound ACH Transfer Returns
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /inbound_ach_transfer_returns
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_an_ach_return
+  name: Create an ACH Return
+  params:
+  - name: reason
+    type: choice
+    values:
+    - authorization_revoked_by_customer
+    - payment_stopped
+    - customer_advised_unauthorized_improper_ineligible_or_incomplete
+    - representative_payee_deceased_or_unable_to_continue_in_that_capacity
+    - beneficiary_or_account_holder_deceased
+    - credit_entry_refused_by_receiver
+    - duplicate_entry
+    - corporate_customer_advised_not_authorized
+    description: >-
+      The reason why this transfer will be returned. The most usual return codes are
+      `payment_stopped` for debits and `credit_entry_refused_by_receiver` for credits.
+  - name: transaction_id
+    type: text
+    description: >-
+      The transaction identifier of the Inbound ACH Transfer to return to the
+      originating financial institution.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound_ach_transfer_returns
+    body:
+      reason: "{{reason}}"
+      transaction_id: "{{transaction_id}}"
+- key: retrieve_an_inbound_ach_transfer_return
+  name: Retrieve an Inbound ACH Transfer Return
+  params:
+  - name: inbound_ach_transfer_return_id
+    type: text
+    description: The identifier of the Inbound ACH Transfer Return to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /inbound_ach_transfer_returns/{{inbound_ach_transfer_return_id}}
+- key: list_inbound_wire_drawdown_requests
+  name: List Inbound Wire Drawdown Requests
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /inbound_wire_drawdown_requests
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_an_inbound_wire_drawdown_request
+  name: Retrieve an Inbound Wire Drawdown Request
+  params:
+  - name: inbound_wire_drawdown_request_id
+    type: text
+    description: The identifier of the Inbound Wire Drawdown Request to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /inbound_wire_drawdown_requests/{{inbound_wire_drawdown_request_id}}
+- key: list_limits
+  name: List Limits
+  params:
+  - name: model_id
+    type: text
+    optional: true
+    description: The model to retrieve limits for.
+  - name: status
+    type: text
+    optional: true
+    description: The status to retrieve limits for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /limits
+    query:
+      model_id: "{{model_id}}"
+      status: "{{status}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_limit
+  name: Create a Limit
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: metric, model_id, value. Optional: interval."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /limits
+    body: "{{body}}"
+- key: retrieve_a_limit
+  name: Retrieve a Limit
+  params:
+  - name: limit_id
+    type: text
+    description: The identifier of the Limit to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /limits/{{limit_id}}
+- key: update_a_limit
+  name: Update a Limit
+  params:
+  - name: limit_id
+    type: text
+    description: The limit to update.
+  - name: status
+    type: choice
+    values:
+    - inactive
+    - active
+    description: The status to update the limit with.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /limits/{{limit_id}}
+    body:
+      status: "{{status}}"
+- key: list_oauth_connections
+  name: List OAuth Connections
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /oauth_connections
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_an_oauth_connection
+  name: Retrieve an OAuth Connection
+  params:
+  - name: oauth_connection_id
+    type: text
+    description: The identifier of the OAuth Connection.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /oauth_connections/{{oauth_connection_id}}
+- key: list_pending_transactions
+  name: List Pending Transactions
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter pending transactions to those belonging to the specified Account.
+  - name: route_id
+    type: text
+    optional: true
+    description: Filter pending transactions to those belonging to the specified Route.
+  - name: source_id
+    type: text
+    optional: true
+    description: Filter pending transactions to those caused by the specified source.
+  - name: status_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /pending_transactions
+    query:
+      account_id: "{{account_id}}"
+      route_id: "{{route_id}}"
+      source_id: "{{source_id}}"
+      status.in: "{{status_in}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_a_pending_transaction
+  name: Retrieve a Pending Transaction
+  params:
+  - name: pending_transaction_id
+    type: text
+    description: The identifier of the Pending Transaction.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /pending_transactions/{{pending_transaction_id}}
+- key: retrieve_a_real_time_decision
+  name: Retrieve a Real-Time Decision
+  params:
+  - name: real_time_decision_id
+    type: text
+    description: The identifier of the Real-Time Decision.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /real_time_decisions/{{real_time_decision_id}}
+- key: action_a_real_time_decision
+  name: Action a Real-Time Decision
+  params:
+  - name: real_time_decision_id
+    type: text
+    description: The identifier of the Real-Time Decision.
+  - name: body
+    type: json
+    description: "JSON body. Optional: card_authorization, digital_wallet_authentication, digital_wallet_token."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /real_time_decisions/{{real_time_decision_id}}/action
+    body: "{{body}}"
+- key: list_routing_numbers
+  name: List Routing Numbers
+  description: >-
+    You can use this API to confirm if a routing number is valid, such as when a
+    user is providing you with bank account details. Since routing numbers uniquely
+    identify a bank, this will always return 0 or 1 entry. In Sandbox, the only valid
+    routing number for this method is 110000000.
+  params:
+  - name: routing_number
+    type: text
+    description: Filter financial institutions by routing number.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /routing_numbers
+    query:
+      routing_number: "{{routing_number}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: simulate_an_account_statement_being_created
+  name: Simulate an Account Statement being created
+  description: >-
+    Simulates an [Account Statement](#account-statements) being created for an
+    account. In production, Account Statements are generated once per month.
+  params:
+  - name: account_id
+    type: text
+    description: The identifier of the Account the statement is for.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/account_statements
+    body:
+      account_id: "{{account_id}}"
+- key: complete_a_sandbox_account_transfer
+  name: Complete a Sandbox Account Transfer
+  description: >-
+    If your account is configured to require approval for each transfer, this
+    endpoint simulates the approval of an [Account Transfer](#account-transfers). You can
+    also approve sandbox Account Transfers in the dashboard. This transfer must first
+    have a `status` of `pending_approval`.
+  params:
+  - name: account_transfer_id
+    type: text
+    description: The identifier of the Account Transfer you wish to complete.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/account_transfers/{{account_transfer_id}}/complete
+- key: return_a_sandbox_ach_transfer
+  name: Return a Sandbox ACH Transfer
+  description: >-
+    Simulates the return of an [ACH Transfer](#ach-transfers) by the Federal
+    Reserve due to an error condition. This will also create a Transaction to account for
+    the returned funds. This transfer must first have a `status` of `submitted`.
+  params:
+  - name: ach_transfer_id
+    type: text
+    description: The identifier of the ACH Transfer you wish to return.
+  - name: body
+    type: json
+    description: "JSON body. Optional: reason."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/ach_transfers/{{ach_transfer_id}}/return
+    body: "{{body}}"
+- key: submit_a_sandbox_ach_transfer
+  name: Submit a Sandbox ACH Transfer
+  description: >-
+    Simulates the submission of an [ACH Transfer](#ach-transfers) to the Federal
+    Reserve. This transfer must first have a `status` of `pending_approval` or
+    `pending_submission`. In production, Increase submits ACH Transfers to the Federal
+    Reserve three times per day on weekdays. Since sandbox ACH Transfers are not submitted
+    to the Federal Reserve, this endpoint allows you to skip that delay and
+    transition the ACH Transfer to a status of `submitted`.
+  params:
+  - name: ach_transfer_id
+    type: text
+    description: The identifier of the ACH Transfer you wish to submit.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/ach_transfers/{{ach_transfer_id}}/submit
+- key: simulate_an_authorization_on_a_card
+  name: Simulate an authorization on a Card
+  description: >-
+    Simulates a purchase authorization on a [Card](#cards). Depending on the
+    balance available to the card and the `amount` submitted, the authorization activity
+    will result in a [Pending Transaction](#pending-transactions) of type
+    `card_authorization` or a [Declined Transaction](#declined-transactions) of type
+    `card_decline`. You can pass either a Card id or a [Digital Wallet
+    Token](#digital-wallet-tokens) id to simulate the two different ways purchases can be made.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount. Optional: card_id, digital_wallet_token_id."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/card_authorizations
+    body: "{{body}}"
+- key: simulates_advancing_the_state_of_a_card_dispute
+  name: Simulates advancing the state of a card dispute
+  description: >-
+    After a [Card Dispute](#card-disputes) is created in production, the dispute
+    will be reviewed. Since no review happens in sandbox, this endpoint simulates
+    moving a Card Dispute into a rejected or accepted state. A Card Dispute can only be
+    actioned one time and must have a status of `pending_reviewing`.
+  params:
+  - name: card_dispute_id
+    type: text
+    description: The dispute you would like to action.
+  - name: body
+    type: json
+    description: "JSON body. Required: status. Optional: explanation."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/card_disputes/{{card_dispute_id}}/action
+    body: "{{body}}"
+- key: simulate_a_refund_on_a_card
+  name: Simulate a refund on a card
+  description: >-
+    Simulates refunding a card transaction. The full value of the original sandbox
+    transaction is refunded.
+  params:
+  - name: transaction_id
+    type: text
+    description: >-
+      The identifier for the Transaction to refund. The Transaction's source must
+      have a category of card_settlement.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/card_refunds
+    body:
+      transaction_id: "{{transaction_id}}"
+- key: simulate_settling_a_card_authorization
+  name: Simulate settling a card authorization
+  description: >-
+    Simulates the settlement of an authorization by a card acquirer. After a card
+    authorization is created, the merchant will eventually send a settlement. This
+    simulates that event, which may occur many days after the purchase in production.
+    The amount settled can be different from the amount originally authorized, for
+    example, when adding a tip to a restaurant bill.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: card_id, pending_transaction_id. Optional: amount."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/card_settlements
+    body: "{{body}}"
+- key: reject_a_sandbox_check_deposit
+  name: Reject a Sandbox Check Deposit
+  description: >-
+    Simulates the rejection of a [Check Deposit](#check-deposits) by Increase due
+    to factors like poor image quality. This Check Deposit must first have a `status`
+    of `pending`.
+  params:
+  - name: check_deposit_id
+    type: text
+    description: The identifier of the Check Deposit you wish to reject.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/check_deposits/{{check_deposit_id}}/reject
+- key: return_a_sandbox_check_deposit
+  name: Return a Sandbox Check Deposit
+  description: >-
+    Simulates the return of a [Check Deposit](#check-deposits). This Check Deposit
+    must first have a `status` of `submitted`.
+  params:
+  - name: check_deposit_id
+    type: text
+    description: The identifier of the Check Deposit you wish to return.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/check_deposits/{{check_deposit_id}}/return
+- key: submit_a_sandbox_check_deposit
+  name: Submit a Sandbox Check Deposit
+  description: >-
+    Simulates the submission of a [Check Deposit](#check-deposits) to the Federal
+    Reserve. This Check Deposit must first have a `status` of `pending`.
+  params:
+  - name: check_deposit_id
+    type: text
+    description: The identifier of the Check Deposit you wish to submit.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/check_deposits/{{check_deposit_id}}/submit
+- key: deposit_a_sandbox_check_transfer
+  name: Deposit a Sandbox Check Transfer
+  description: >-
+    Simulates a [Check Transfer](#check-transfers) being deposited at a bank. This
+    transfer must first have a `status` of `mailed`.
+  params:
+  - name: check_transfer_id
+    type: text
+    description: The identifier of the Check Transfer you wish to mark deposited.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/check_transfers/{{check_transfer_id}}/deposit
+- key: mail_a_sandbox_check_transfer
+  name: Mail a Sandbox Check Transfer
+  description: >-
+    Simulates the mailing of a [Check Transfer](#check-transfers), which happens
+    once per weekday in production but can be sped up in sandbox. This transfer must
+    first have a `status` of `pending_approval` or `pending_submission`.
+  params:
+  - name: check_transfer_id
+    type: text
+    description: The identifier of the Check Transfer you wish to mail.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/check_transfers/{{check_transfer_id}}/mail
+- key: simulate_digital_wallet_provisioning_for_a_card
+  name: Simulate digital wallet provisioning for a card
+  description: >-
+    Simulates a user attempting add a [Card](#cards) to a digital wallet such as
+    Apple Pay.
+  params:
+  - name: card_id
+    type: text
+    description: The identifier of the Card to be authorized.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/digital_wallet_token_requests
+    body:
+      card_id: "{{card_id}}"
+- key: simulate_a_tax_document_being_created
+  name: Simulate a tax document being created
+  description: Simulates an tax document being created for an account.
+  params:
+  - name: account_id
+    type: text
+    description: The identifier of the Account the tax document is for.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/documents
+    body:
+      account_id: "{{account_id}}"
+- key: simulate_an_ach_transfer_to_your_account
+  name: Simulate an ACH Transfer to your account
+  description: >-
+    Simulates an inbound ACH transfer to your account. This imitates initiating a
+    transaction to an Increase account from a different financial institution. The
+    transfer may be either a credit or a debit depending on if the `amount` is positive
+    or negative. The result of calling this API will be either a
+    [Transaction](#transactions) or a [Declined Transaction](#declined-transactions) depending on whether
+    or not the transfer is allowed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number_id, amount. Optional: company_descriptive_date, company_discretionary_data, company_entry_description, company_id, company_name."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/inbound_ach_transfers
+    body: "{{body}}"
+- key: simulate_a_real_time_payments_transfer_to_your_account
+  name: Simulate a Real Time Payments Transfer to your account
+  description: >-
+    Simulates an inbound Real Time Payments transfer to your account. Real Time
+    Payments are a beta feature.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number_id, amount. Optional: debtor_account_number, debtor_name, debtor_routing_number, remittance_information, request_for_payment_id."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/inbound_real_time_payments_transfers
+    body: "{{body}}"
+- key: simulate_an_inbound_wire_drawdown_request_being_created
+  name: Simulate an Inbound Wire Drawdown request being created
+  description: >-
+    Simulates the receival of an [Inbound Wire Drawdown
+    Request](#inbound-wire-drawdown-requests).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, beneficiary_account_number, beneficiary_routing_number, currency, message_to_recipient, originator_account_number, originator_routing_number, recipient_account_number_id. Optional: beneficiary_address_line1, beneficiary_address_line2, beneficiary_address_line3, beneficiary_name, originator_address_line1, originator_address_line2, originator_address_line3, originator_name, originator_to_beneficiary_information_line1, originator_to_beneficiary_information_line2, originator_to_beneficiary_information_line3, originator_to_beneficiary_information_line4."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/inbound_wire_drawdown_requests
+    body: "{{body}}"
+- key: simulate_a_wire_transfer_to_your_account
+  name: Simulate a Wire Transfer to your account
+  description: Simulates an inbound Wire Transfer to your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number_id, amount. Optional: beneficiary_address_line1, beneficiary_address_line2, beneficiary_address_line3, beneficiary_name, beneficiary_reference, originator_address_line1, originator_address_line2, originator_address_line3, originator_name, originator_to_beneficiary_information_line1, originator_to_beneficiary_information_line2, originator_to_beneficiary_information_line3, originator_to_beneficiary_information_line4."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/inbound_wire_transfers
+    body: "{{body}}"
+- key: reverse_a_sandbox_wire_transfer
+  name: Reverse a Sandbox Wire Transfer
+  description: >-
+    Simulates the reversal of a [Wire Transfer](#wire-transfers) by the Federal
+    Reserve due to error conditions. This will also create a [Transaction](#transaction)
+    to account for the returned funds. This Wire Transfer must first have a `status`
+    of `complete`.'
+  params:
+  - name: wire_transfer_id
+    type: text
+    description: The identifier of the Wire Transfer you wish to reverse.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/wire_transfers/{{wire_transfer_id}}/reverse
+- key: submit_a_sandbox_wire_transfer
+  name: Submit a Sandbox Wire Transfer
+  description: >-
+    Simulates the submission of a [Wire Transfer](#wire-transfers) to the Federal
+    Reserve. This transfer must first have a `status` of `pending_approval` or
+    `pending_creating`.
+  params:
+  - name: wire_transfer_id
+    type: text
+    description: The identifier of the Wire Transfer you wish to submit.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /simulations/wire_transfers/{{wire_transfer_id}}/submit
+- key: list_transactions
+  name: List Transactions
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Transactions for those belonging to the specified Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: category_in
+    type: text
+    optional: true
+    description: >-
+      Return results whose value is in the provided list. For GET requests, this
+      should be encoded as a comma-delimited string, such as `?in=one,two,three`.
+  - name: route_id
+    type: text
+    optional: true
+    description: Filter Transactions for those belonging to the specified route.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /transactions
+    query:
+      account_id: "{{account_id}}"
+      category.in: "{{category_in}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      route_id: "{{route_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_a_transaction
+  name: Retrieve a Transaction
+  params:
+  - name: transaction_id
+    type: text
+    description: The identifier of the Transaction to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{transaction_id}}
+- key: list_wire_drawdown_requests
+  name: List Wire Drawdown Requests
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /wire_drawdown_requests
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_wire_drawdown_request
+  name: Create a Wire Drawdown Request
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number_id, amount, message_to_recipient, recipient_account_number, recipient_name, recipient_routing_number. Optional: recipient_address_line1, recipient_address_line2, recipient_address_line3."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wire_drawdown_requests
+    body: "{{body}}"
+- key: retrieve_a_wire_drawdown_request
+  name: Retrieve a Wire Drawdown Request
+  params:
+  - name: wire_drawdown_request_id
+    type: text
+    description: The identifier of the Wire Drawdown Request to retrieve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /wire_drawdown_requests/{{wire_drawdown_request_id}}
+- key: list_wire_transfers
+  name: List Wire Transfers
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Filter Wire Transfers to those belonging to the specified Account.
+  - name: external_account_id
+    type: text
+    optional: true
+    description: Filter Wire Transfers to those made to the specified External Account.
+  - name: created_at_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results after this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results before this [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      timestamp.
+  - name: created_at_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: created_at_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Return results on or before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /wire_transfers
+    query:
+      account_id: "{{account_id}}"
+      created_at.after: "{{created_at_after}}"
+      created_at.before: "{{created_at_before}}"
+      created_at.on_or_after: "{{created_at_on_or_after}}"
+      created_at.on_or_before: "{{created_at_on_or_before}}"
+      external_account_id: "{{external_account_id}}"
+  records: /data
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_a_wire_transfer
+  name: Create a Wire Transfer
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_id, amount, beneficiary_name, message_to_recipient. Optional: account_number, beneficiary_address_line1, beneficiary_address_line2, beneficiary_address_line3, external_account_id, require_approval, routing_number."
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wire_transfers
+    body: "{{body}}"
+- key: retrieve_a_wire_transfer
+  name: Retrieve a Wire Transfer
+  params:
+  - name: wire_transfer_id
+    type: text
+    description: The identifier of the Wire Transfer.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  request:
+    method: get
+    path: /wire_transfers/{{wire_transfer_id}}
+- key: approve_a_wire_transfer
+  name: Approve a Wire Transfer
+  params:
+  - name: wire_transfer_id
+    type: text
+    description: The identifier of the Wire Transfer to approve.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wire_transfers/{{wire_transfer_id}}/approve
+- key: cancel_a_pending_wire_transfer
+  name: Cancel a pending Wire Transfer
+  params:
+  - name: wire_transfer_id
+    type: text
+    description: The identifier of the pending Wire Transfer to cancel.
+  folder: Increase API
+  connector: increase_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wire_transfers/{{wire_transfer_id}}/cancel

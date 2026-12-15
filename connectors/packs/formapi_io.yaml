@@ -1,0 +1,516 @@
+key: formapi_io
+name: formapi.io
+version: "0.1.0"
+connectors:
+- name: formapi_io
+  kind: rest
+  host: api.docspring.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: basic
+queries:
+- key: test_authentication
+  name: Test Authentication
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /authentication
+- key: list_combined_submissions
+  name: Get a list of all combined submissions
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /combined_submissions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: combine_submissions
+  name: Merge generated PDFs together
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: submission_ids. Optional: expires_in, metadata, password, test."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /combined_submissions
+    body: "{{body}}"
+- key: get_combined_submission
+  name: Check the status of a combined submission (merged PDFs)
+  params:
+  - name: combined_submission_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /combined_submissions/{{combined_submission_id}}
+- key: expire_combined_submission
+  name: Expire a combined submission
+  params:
+  - name: combined_submission_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /combined_submissions/{{combined_submission_id}}
+- key: create_custom_file_from_upload
+  name: Create a new custom file from a cached presign upload
+  params:
+  - name: cache_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom_files
+    body:
+      cache_id: "{{cache_id}}"
+- key: get_data_request
+  name: Look up a submission data request
+  params:
+  - name: data_request_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /data_requests/{{data_request_id}}
+- key: update_data_request
+  name: Update a submission data request
+  params:
+  - name: data_request_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: auth_phone_number_hash, auth_provider, auth_second_factor_type, auth_session_id_hash, auth_session_started_at, auth_type, auth_user_id_hash, auth_username_hash, email, fields, metadata, name, order."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data_requests/{{data_request_id}}
+    body: "{{body}}"
+- key: create_data_request_token
+  name: Creates a new data request token for form authentication
+  params:
+  - name: data_request_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data_requests/{{data_request_id}}/tokens
+- key: list_folders
+  name: Get a list of all folders
+  params:
+  - name: parent_folder_id
+    type: text
+    optional: true
+    description: Filter By Folder Id
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /folders/
+    query:
+      parent_folder_id: "{{parent_folder_id}}"
+- key: create_folder
+  name: Create a folder
+  params:
+  - name: folder
+    type: json
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/
+    body:
+      folder: "{{folder}}"
+- key: delete_folder
+  name: Delete a folder
+  params:
+  - name: folder_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_id}}
+- key: move_folder_to_folder
+  name: Move a folder
+  params:
+  - name: folder_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: parent_folder_id."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_id}}/move
+    body: "{{body}}"
+- key: rename_folder
+  name: Rename a folder
+  params:
+  - name: folder_id
+    type: text
+  - name: name
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_id}}/rename
+    body:
+      name: "{{name}}"
+- key: list_submissions
+  name: List all submissions
+  params:
+  - name: created_after
+    type: text
+    optional: true
+  - name: created_before
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  - name: include_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /submissions
+    query:
+      created_after: "{{created_after}}"
+      created_before: "{{created_before}}"
+      include_data: "{{include_data}}"
+      type: "{{type}}"
+  records: /submissions
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: batch_generate_pdfs
+  name: Generates multiple PDFs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: submissions. Optional: metadata, template_id, test."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /submissions/batches
+    body: "{{body}}"
+- key: get_submission_batch
+  name: Check the status of a submission batch job
+  params:
+  - name: submission_batch_id
+    type: text
+  - name: include_submissions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /submissions/batches/{{submission_batch_id}}
+    query:
+      include_submissions: "{{include_submissions}}"
+- key: get_submission
+  name: Check the status of a PDF
+  params:
+  - name: submission_id
+    type: text
+  - name: include_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /submissions/{{submission_id}}
+    query:
+      include_data: "{{include_data}}"
+- key: expire_submission
+  name: Expire a PDF submission
+  params:
+  - name: submission_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /submissions/{{submission_id}}
+- key: list_templates
+  name: Get a list of all templates
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search By Name
+  - name: parent_folder_id
+    type: text
+    optional: true
+    description: Filter By Folder Id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /templates
+    query:
+      parent_folder_id: "{{parent_folder_id}}"
+      query: "{{query}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_template
+  name: Check the status of an uploaded template
+  params:
+  - name: template_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /templates/{{template_id}}
+- key: update_template
+  name: Update a Template
+  params:
+  - name: template_id
+    type: text
+  - name: template
+    type: json
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /templates/{{template_id}}
+    body:
+      template: "{{template}}"
+- key: add_fields_to_template
+  name: Add new fields to a Template
+  params:
+  - name: template_id
+    type: text
+  - name: fields
+    type: json
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /templates/{{template_id}}/add_fields
+    body:
+      fields: "{{fields}}"
+- key: copy_template
+  name: Copy a Template
+  params:
+  - name: template_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent_folder_id. Optional: name."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{template_id}}/copy
+    body: "{{body}}"
+- key: move_template_to_folder
+  name: Move Template to folder
+  params:
+  - name: template_id
+    type: text
+  - name: parent_folder_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{template_id}}/move
+    body:
+      parent_folder_id: "{{parent_folder_id}}"
+- key: get_template_schema
+  name: Fetch the JSON schema for a template
+  params:
+  - name: template_id
+    type: text
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /templates/{{template_id}}/schema
+- key: get_templates_template_id_submissions
+  name: List all submissions for a given template
+  params:
+  - name: template_id
+    type: text
+  - name: created_after
+    type: text
+    optional: true
+  - name: created_before
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  - name: include_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /templates/{{template_id}}/submissions
+    query:
+      created_after: "{{created_after}}"
+      created_before: "{{created_before}}"
+      include_data: "{{include_data}}"
+      type: "{{type}}"
+  records: /submissions
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: generate_pdf
+  name: Generates a new PDF
+  params:
+  - name: template_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: css, data_requests, expires_in, field_overrides, html, metadata, password, test."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{template_id}}/submissions
+    body: "{{body}}"
+- key: batch_generate_pdf_v1
+  name: Generates multiple PDFs (batch_generate_pdf_v1)
+  params:
+  - name: template_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: css, data_requests, html, metadata, test."
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{template_id}}/submissions/batch
+    body: "{{body}}"
+- key: get_presign_url
+  name: Get a presigned URL so that you can upload a file to our AWS S3 bucket
+  folder: API v1/PDF
+  connector: formapi_io
+  kind: http
+  request:
+    method: get
+    path: /uploads/presign

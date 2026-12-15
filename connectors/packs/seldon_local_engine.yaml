@@ -1,0 +1,49 @@
+key: seldon_local_engine
+name: seldon.local:engine
+version: "0.1.0"
+connectors:
+- name: seldon_local_engine
+  kind: rest
+  host: seldon.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: send_feedback
+  name: SendFeedback
+  params:
+  - name: namespace
+    type: text
+  - name: deployment
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: request, response, reward, truth."
+  folder: Seldon External API/External Ambassador API
+  connector: seldon_local_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seldon/{{namespace}}/{{deployment}}/api/v1.0/feedback
+    body: "{{body}}"
+- key: predict
+  name: Predict
+  params:
+  - name: namespace
+    type: text
+  - name: deployment
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: binData, data, meta, status, strData."
+  folder: Seldon External API/External Ambassador API
+  connector: seldon_local_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seldon/{{namespace}}/{{deployment}}/api/v1.0/predictions
+    body: "{{body}}"

@@ -1,0 +1,5860 @@
+key: meraki_com
+name: meraki.com
+version: "0.1.0"
+connectors:
+- name: meraki_com
+  kind: rest
+  host: api.meraki.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v0
+    auth: header
+    header_name: X-Cisco-Meraki-API-Key
+queries:
+- key: get_device_camera_analytics_live
+  name: Returns live state from camera of analytics zones
+  description: Returns live state from camera of analytics zones
+  params:
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/MV Sense
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/analytics/live
+- key: get_device_camera_analytics_overview
+  name: Returns an overview of aggregate analytics data for a timespan
+  description: Returns an overview of aggregate analytics data for a timespan
+  params:
+  - name: serial
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 365
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days. The default is 1 hour.
+  - name: object_type
+    type: choice
+    values:
+    - person
+    - vehicle
+    optional: true
+    description: "[optional] The object type for which analytics will be retrieved. The default object type is person. The available types are [person, vehicle]."
+  folder: Meraki Dashboard API/MV Sense
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/analytics/overview
+    query:
+      objectType: "{{object_type}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+- key: get_device_camera_analytics_recent
+  name: Returns most recent record for analytics zones
+  description: Returns most recent record for analytics zones
+  params:
+  - name: serial
+    type: text
+  - name: object_type
+    type: choice
+    values:
+    - person
+    - vehicle
+    optional: true
+    description: "[optional] The object type for which analytics will be retrieved. The default object type is person. The available types are [person, vehicle]."
+  folder: Meraki Dashboard API/MV Sense
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/analytics/recent
+    query:
+      objectType: "{{object_type}}"
+- key: get_device_camera_analytics_zones
+  name: Returns all configured analytic zones for this camera
+  description: Returns all configured analytic zones for this camera
+  params:
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/MV Sense
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/analytics/zones
+- key: get_device_camera_analytics_zone_history
+  name: Return historical records for analytic zones
+  description: Return historical records for analytic zones
+  params:
+  - name: serial
+    type: text
+  - name: zone_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 365
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 14 hours after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 14 hours. The default is 1 hour.
+  - name: resolution
+    type: integer
+    optional: true
+    description: "The time resolution in seconds for returned data. The valid resolutions are: 60. The default is 60."
+  - name: object_type
+    type: choice
+    values:
+    - person
+    - vehicle
+    optional: true
+    description: "[optional] The object type for which analytics will be retrieved. The default object type is person. The available types are [person, vehicle]."
+  folder: Meraki Dashboard API/MV Sense
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/analytics/zones/{{zone_id}}/history
+    query:
+      objectType: "{{object_type}}"
+      resolution: "{{resolution}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+- key: get_device_camera_quality_and_retention_settings
+  name: Returns quality and retention settings for the given camera
+  description: Returns quality and retention settings for the given camera
+  params:
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/qualityAndRetentionSettings
+- key: update_device_camera_quality_and_retention_settings
+  name: Update quality and retention settings for the given camera
+  description: Update quality and retention settings for the given camera
+  params:
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: audioRecordingEnabled, motionBasedRetentionEnabled, motionDetectorVersion, profileId, quality, resolution, restrictedBandwidthModeEnabled."
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{serial}}/camera/qualityAndRetentionSettings
+    body: "{{body}}"
+- key: get_device_camera_video_settings
+  name: Returns video settings for the given camera
+  description: Returns video settings for the given camera
+  params:
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/camera/video/settings
+- key: update_device_camera_video_settings
+  name: Update video settings for the given camera
+  description: Update video settings for the given camera
+  params:
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: externalRtspEnabled."
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{serial}}/camera/video/settings
+    body: "{{body}}"
+- key: get_device_cellular_gateway_settings
+  name: Show the LAN Settings of a MG
+  description: Show the LAN Settings of a MG
+  params:
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/MG LAN settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/cellularGateway/settings
+- key: update_device_cellular_gateway_settings
+  name: Update the LAN Settings for a single MG.
+  description: Update the LAN Settings for a single MG.
+  params:
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fixedIpAssignments, reservedIpRanges."
+  folder: Meraki Dashboard API/MG LAN settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{serial}}/cellularGateway/settings
+    body: "{{body}}"
+- key: get_device_cellular_gateway_settings_port_forwarding_rules
+  name: Returns the port forwarding rules for a single MG.
+  description: Returns the port forwarding rules for a single MG.
+  params:
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/MG port forwarding rules
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/cellularGateway/settings/portForwardingRules
+- key: update_device_cellular_gateway_settings_port_forwarding_rules
+  name: Updates the port forwarding rules for a single MG.
+  description: Updates the port forwarding rules for a single MG.
+  params:
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules."
+  folder: Meraki Dashboard API/MG port forwarding rules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{serial}}/cellularGateway/settings/portForwardingRules
+    body: "{{body}}"
+- key: get_device_clients
+  name: List the clients of a device, up to a maximum of a month ago
+  description: >-
+    List the clients of a device, up to a maximum of a month ago. The usage of each
+    client is returned in kilobytes. If the device is a switch, the switchport is
+    returned; otherwise the switchport field is null.
+  params:
+  - name: serial
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 31
+      days from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 31 days. The default is 1 day.
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/clients
+    query:
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+- key: cycle_device_switch_ports
+  name: Cycle a set of switch ports
+  description: Cycle a set of switch ports
+  params:
+  - name: serial
+    type: text
+  - name: ports
+    type: json
+    description: "List of switch ports. Example: [1, 2-5, 1_MA-MOD-8X10G_1, 1_MA-MOD-8X10G_2-1_MA-MOD-8X10G_8]"
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices/{{serial}}/switch/ports/cycle
+    body:
+      ports: "{{ports}}"
+- key: get_device_switch_port_statuses
+  name: Return the status for all the ports of a switch
+  description: Return the status for all the ports of a switch
+  params:
+  - name: serial
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 31
+      days from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 31 days. The default is 1 day.
+  folder: Meraki Dashboard API/Switch ports
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/switchPortStatuses
+    query:
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+- key: get_device_switch_port_statuses_packets
+  name: Return the packet counters for all the ports of a switch
+  description: Return the packet counters for all the ports of a switch
+  params:
+  - name: serial
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 1
+      day from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 1 day. The default is 1 day.
+  folder: Meraki Dashboard API/Switch ports
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}/switchPortStatuses/packets
+    query:
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+- key: update_device_wireless_bluetooth_settings
+  name: Update the bluetooth settings for a wireless device
+  description: Update the bluetooth settings for a wireless device
+  params:
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: major, minor, uuid."
+  folder: Meraki Dashboard API/Bluetooth settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{serial}}/wireless/bluetooth/settings
+    body: "{{body}}"
+- key: get_network
+  name: Return a network
+  description: Return a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}
+- key: update_network
+  name: Update a network
+  description: Update a network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: disableMyMerakiCom, disableRemoteStatusPage, enrollmentString, name, tags, timeZone."
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}
+    body: "{{body}}"
+- key: delete_network
+  name: Delete a network
+  description: Delete a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}
+- key: get_network_access_policies
+  name: List the access policies for this network
+  description: List the access policies for this network. Only valid for MS networks.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch access policies
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/accessPolicies
+- key: get_network_air_marshal
+  name: List Air Marshal scan results from a network
+  description: List Air Marshal scan results from a network
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 31
+      days from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 31 days. The default is 7 days.
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/airMarshal
+    query:
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+- key: get_network_alert_settings
+  name: Return the alert configuration for this network
+  description: Return the alert configuration for this network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Alert settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/alertSettings
+- key: update_network_alert_settings
+  name: Update the alert configuration for this network
+  description: Update the alert configuration for this network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alerts, defaultDestinations."
+  folder: Meraki Dashboard API/Alert settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/alertSettings
+    body: "{{body}}"
+- key: get_network_appliance_firewall_inbound_firewall_rules
+  name: Return the inbound firewall rules for an MX network
+  description: Return the inbound firewall rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX L3 inbound firewall
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/appliance/firewall/inboundFirewallRules
+- key: update_network_appliance_firewall_inbound_firewall_rules
+  name: Update the inbound firewall rules of an MX network
+  description: Update the inbound firewall rules of an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules, syslogDefaultRule."
+  folder: Meraki Dashboard API/MX L3 inbound firewall
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/appliance/firewall/inboundFirewallRules
+    body: "{{body}}"
+- key: get_network_appliance_ports
+  name: List per-port VLAN settings for all ports of a MX.
+  description: List per-port VLAN settings for all ports of a MX.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX VLAN ports
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/appliancePorts
+- key: get_network_appliance_port
+  name: Return per-port VLAN settings for a single MX port.
+  description: Return per-port VLAN settings for a single MX port.
+  params:
+  - name: network_id
+    type: text
+  - name: appliance_port_id
+    type: text
+  folder: Meraki Dashboard API/MX VLAN ports
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/appliancePorts/{{appliance_port_id}}
+- key: update_network_appliance_port
+  name: Update the per-port VLAN settings for a single MX port.
+  description: Update the per-port VLAN settings for a single MX port.
+  params:
+  - name: network_id
+    type: text
+  - name: appliance_port_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accessPolicy, allowedVlans, dropUntaggedTraffic, enabled, type, vlan."
+  folder: Meraki Dashboard API/MX VLAN ports
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/appliancePorts/{{appliance_port_id}}
+    body: "{{body}}"
+- key: bind_network
+  name: Bind a network to a template.
+  description: Bind a network to a template.
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: configTemplateId. Optional: autoBind."
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/bind
+    body: "{{body}}"
+- key: get_network_bluetooth_clients
+  name: List the Bluetooth clients seen by APs in this network
+  description: List the Bluetooth clients seen by APs in this network
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 7
+      days from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 7 days. The default is 1 day.
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: include_connectivity_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the connectivity history for this client
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Bluetooth clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/bluetoothClients
+    query:
+      endingBefore: "{{ending_before}}"
+      includeConnectivityHistory: "{{include_connectivity_history}}"
+      startingAfter: "{{starting_after}}"
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_network_bluetooth_client
+  name: Return a Bluetooth client
+  description: >-
+    Return a Bluetooth client. Bluetooth clients can be identified by their ID or
+    their MAC.
+  params:
+  - name: network_id
+    type: text
+  - name: bluetooth_client_id
+    type: text
+  - name: include_connectivity_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the connectivity history for this client
+  - name: connectivity_history_timespan
+    type: integer
+    optional: true
+    description: >-
+      The timespan, in seconds, for the connectivityHistory data. By default 1 day,
+      86400, will be used.
+  folder: Meraki Dashboard API/Bluetooth clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/bluetoothClients/{{bluetooth_client_id}}
+    query:
+      connectivityHistoryTimespan: "{{connectivity_history_timespan}}"
+      includeConnectivityHistory: "{{include_connectivity_history}}"
+- key: get_network_bluetooth_settings
+  name: >-
+    Return the Bluetooth settings for a network. <a
+    href="https://documentation.meraki.com/MR/Bluetooth/Bluetooth_Low_Energy_(BLE)">Bluetooth settings</a…
+  description: >-
+    Return the Bluetooth settings for a network. <a
+    href="https://documentation.meraki.com/MR/Bluetooth/Bluetooth_Low_Energy_(BLE)">Bluetooth settings</a> must be
+    enabled on the network.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Bluetooth settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/bluetoothSettings
+- key: update_network_bluetooth_settings
+  name: Update the Bluetooth settings for a network
+  description: >-
+    Update the Bluetooth settings for a network. See the docs page for <a
+    href="https://documentation.meraki.com/MR/Bluetooth/Bluetooth_Low_Energy_(BLE)">Bluetooth
+    settings</a>.
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: advertisingEnabled, major, majorMinorAssignmentMode, minor, scanningEnabled, uuid."
+  folder: Meraki Dashboard API/Bluetooth settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/bluetoothSettings
+    body: "{{body}}"
+- key: get_network_camera_quality_retention_profiles
+  name: List the quality retention profiles for this network
+  description: List the quality retention profiles for this network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Camera quality retention profiles
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/camera/qualityRetentionProfiles
+- key: create_network_camera_quality_retention_profile
+  name: Creates new quality retention profile for this network.
+  description: Creates new quality retention profile for this network.
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: audioRecordingEnabled, cloudArchiveEnabled, maxRetentionDays, motionBasedRetentionEnabled, motionDetectorVersion, restrictedBandwidthModeEnabled, scheduleId, videoSettings."
+  folder: Meraki Dashboard API/Camera quality retention profiles
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/camera/qualityRetentionProfiles
+    body: "{{body}}"
+- key: get_network_camera_quality_retention_profile
+  name: Retrieve a single quality retention profile
+  description: Retrieve a single quality retention profile
+  params:
+  - name: network_id
+    type: text
+  - name: quality_retention_profile_id
+    type: text
+  folder: Meraki Dashboard API/Camera quality retention profiles
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /networks/{{network_id}}/camera/qualityRetentionProfiles/{{quality_retention_profile_id}}
+- key: update_network_camera_quality_retention_profile
+  name: Update an existing quality retention profile for this network.
+  description: Update an existing quality retention profile for this network.
+  params:
+  - name: network_id
+    type: text
+  - name: quality_retention_profile_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: audioRecordingEnabled, cloudArchiveEnabled, maxRetentionDays, motionBasedRetentionEnabled, motionDetectorVersion, name, restrictedBandwidthModeEnabled, scheduleId, videoSettings."
+  folder: Meraki Dashboard API/Camera quality retention profiles
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /networks/{{network_id}}/camera/qualityRetentionProfiles/{{quality_retention_profile_id}}
+    body: "{{body}}"
+- key: delete_network_camera_quality_retention_profile
+  name: Delete an existing quality retention profile for this network.
+  description: Delete an existing quality retention profile for this network.
+  params:
+  - name: network_id
+    type: text
+  - name: quality_retention_profile_id
+    type: text
+  folder: Meraki Dashboard API/Camera quality retention profiles
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /networks/{{network_id}}/camera/qualityRetentionProfiles/{{quality_retention_profile_id}}
+- key: get_network_camera_schedules
+  name: Returns a list of all camera recording schedules.
+  description: Returns a list of all camera recording schedules.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/camera/schedules
+- key: generate_network_camera_snapshot
+  name: >-
+    Generate a snapshot of what the camera sees at the specified time and return a
+    link to that image.
+  description: >-
+    Generate a snapshot of what the camera sees at the specified time and return a
+    link to that image.
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fullframe, timestamp."
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/cameras/{{serial}}/snapshot
+    body: "{{body}}"
+- key: get_network_camera_video_link
+  name: Returns video link to the specified camera
+  description: >-
+    Returns video link to the specified camera. If a timestamp is supplied, it
+    links to that timestamp.
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  - name: timestamp
+    type: text
+    optional: true
+    description: "[optional] The video link will start at this timestamp. The timestamp is in UNIX Epoch time (milliseconds). If no timestamp is specified, we will assume current time."
+  folder: Meraki Dashboard API/Cameras
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/cameras/{{serial}}/videoLink
+    query:
+      timestamp: "{{timestamp}}"
+- key: get_network_cellular_firewall_rules
+  name: Return the cellular firewall rules for an MX network
+  description: Return the cellular firewall rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX cellular firewall
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/cellularFirewallRules
+- key: update_network_cellular_firewall_rules
+  name: Update the cellular firewall rules of an MX network
+  description: Update the cellular firewall rules of an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules."
+  folder: Meraki Dashboard API/MX cellular firewall
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/cellularFirewallRules
+    body: "{{body}}"
+- key: get_network_clients
+  name: List the clients that have used this network in the timespan
+  description: List the clients that have used this network in the timespan
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 31
+      days from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 31 days. The default is 1 day.
+  - name: per_page
+    type: integer
+    optional: true
+    description: >-
+      The number of entries per page returned. Acceptable range is 3 - 1000. Default
+      is 10.
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients
+    query:
+      endingBefore: "{{ending_before}}"
+      perPage: "{{per_page}}"
+      startingAfter: "{{starting_after}}"
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+- key: get_network_clients_connection_stats
+  name: Aggregated connectivity info for this network, grouped by clients
+  description: Aggregated connectivity info for this network, grouped by clients
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/connectionStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_clients_latency_stats
+  name: Aggregated latency info for this network, grouped by clients
+  description: Aggregated latency info for this network, grouped by clients
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Partial selection: If present, this call will return only the selected fields of [\"rawDistribution\", \"avg\"]. All fields will be returned by default. Selected fields must be entered as a comma separated string."
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/latencyStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      fields: "{{fields}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: provision_network_clients
+  name: Provisions a client with a name and policy
+  description: >-
+    Provisions a client with a name and policy. Clients can be provisioned before
+    they associate to the network.
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: devicePolicy, mac. Optional: groupPolicyId, name, policiesBySecurityAppliance, policiesBySsid."
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/clients/provision
+    body: "{{body}}"
+- key: get_network_client
+  name: Return the client associated with the given identifier
+  description: >-
+    Return the client associated with the given identifier. Clients can be
+    identified by a client key or either the MAC or IP depending on whether the network uses
+    Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}
+- key: get_network_client_connection_stats
+  name: Aggregated connectivity info for a given client on this network
+  description: >-
+    Aggregated connectivity info for a given client on this network. Clients are
+    identified by their MAC.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/connectionStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_client_events
+  name: Return the events associated with this client
+  description: >-
+    Return the events associated with this client. Clients can be identified by a
+    client key or either the MAC or IP depending on whether the network uses
+    Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/events
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_network_client_latency_history
+  name: Return the latency history for a client
+  description: "Return the latency history for a client. Clients can be identified by a client key or either the MAC or IP depending on whether the network uses Track-by-IP. The latency data is from a sample of 2% of packets and is grouped into 4 traffic categories: background, best effort, video, voice. Within these categories the sampled packet counters are bucketed by latency in milliseconds."
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 791
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 791 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 791 days. The default is 1 day.
+  - name: resolution
+    type: integer
+    optional: true
+    description: "The time resolution in seconds for returned data. The valid resolutions are: 86400. The default is 86400."
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/latencyHistory
+    query:
+      resolution: "{{resolution}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+- key: get_network_client_latency_stats
+  name: Aggregated latency info for a given client on this network
+  description: >-
+    Aggregated latency info for a given client on this network. Clients are
+    identified by their MAC.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Partial selection: If present, this call will return only the selected fields of [\"rawDistribution\", \"avg\"]. All fields will be returned by default. Selected fields must be entered as a comma separated string."
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/latencyStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      fields: "{{fields}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_client_policy
+  name: Return the policy assigned to a client on the network
+  description: >-
+    Return the policy assigned to a client on the network. Clients can be
+    identified by a client key or either the MAC or IP depending on whether the network uses
+    Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/policy
+- key: update_network_client_policy
+  name: Update the policy assigned to a client on the network
+  description: >-
+    Update the policy assigned to a client on the network. Clients can be
+    identified by a client key or either the MAC or IP depending on whether the network uses
+    Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: devicePolicy. Optional: groupPolicyId."
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/clients/{{client_id}}/policy
+    body: "{{body}}"
+- key: get_network_client_splash_authorization_status
+  name: >-
+    Return the splash authorization for a client, for each SSID they've associated
+    with through splash
+  description: >-
+    Return the splash authorization for a client, for each SSID they've associated
+    with through splash. Only enabled SSIDs with Click-through splash enabled will be
+    included. Clients can be identified by a client key or either the MAC or IP
+    depending on whether the network uses Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/splashAuthorizationStatus
+- key: update_network_client_splash_authorization_status
+  name: Update a client's splash authorization
+  description: >-
+    Update a client's splash authorization. Clients can be identified by a client
+    key or either the MAC or IP depending on whether the network uses Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  - name: ssids
+    type: json
+    description: >-
+      The target SSIDs. Each SSID must be enabled and must have Click-through splash
+      enabled. For each SSID where isAuthorized is true, the expiration time will
+      automatically be set according to the SSID's splash frequency. Not all networks
+      support configuring all SSIDs
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/clients/{{client_id}}/splashAuthorizationStatus
+    body:
+      ssids: "{{ssids}}"
+- key: get_network_client_usage_history
+  name: Return the client's daily usage history
+  description: >-
+    Return the client's daily usage history. Usage data is in kilobytes. Clients
+    can be identified by a client key or either the MAC or IP depending on whether the
+    network uses Track-by-IP.
+  params:
+  - name: network_id
+    type: text
+  - name: client_id
+    type: text
+  folder: Meraki Dashboard API/Clients
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/clients/{{client_id}}/usageHistory
+- key: get_network_connection_stats
+  name: Aggregated connectivity info for this network
+  description: Aggregated connectivity info for this network
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/connectionStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_content_filtering
+  name: Return the content filtering settings for an MX network
+  description: Return the content filtering settings for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Content filtering rules
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/contentFiltering
+- key: update_network_content_filtering
+  name: Update the content filtering settings for an MX network
+  description: Update the content filtering settings for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowedUrlPatterns, blockedUrlCategories, blockedUrlPatterns, urlCategoryListSize."
+  folder: Meraki Dashboard API/Content filtering rules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/contentFiltering
+    body: "{{body}}"
+- key: get_network_content_filtering_categories
+  name: List all available content filtering categories for an MX network
+  description: List all available content filtering categories for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Content filtering categories
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/contentFiltering/categories
+- key: get_network_devices
+  name: List the devices in a network
+  description: List the devices in a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices
+- key: claim_network_devices
+  name: "Claim devices into a network. (Note: for recently claimed devices, it may take a few minutes for API requests against that device to succeed)"
+  description: "Claim devices into a network. (Note: for recently claimed devices, it may take a few minutes for API requests against that device to succeed)"
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: serial, serials."
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/devices/claim
+    body: "{{body}}"
+- key: get_network_devices_connection_stats
+  name: Aggregated connectivity info for this network, grouped by node
+  description: Aggregated connectivity info for this network, grouped by node
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/connectionStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_devices_latency_stats
+  name: Aggregated latency info for this network, grouped by node
+  description: Aggregated latency info for this network, grouped by node
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Partial selection: If present, this call will return only the selected fields of [\"rawDistribution\", \"avg\"]. All fields will be returned by default. Selected fields must be entered as a comma separated string."
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/latencyStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      fields: "{{fields}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_device
+  name: Return a single device
+  description: Return a single device
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}
+- key: update_network_device
+  name: Update the attributes of a device
+  description: Update the attributes of a device
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, floorPlanId, lat, lng, moveMapMarker, name, notes, switchProfileId, tags."
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/devices/{{serial}}
+    body: "{{body}}"
+- key: get_network_device_connection_stats
+  name: Aggregated connectivity info for a given AP on this network
+  description: Aggregated connectivity info for a given AP on this network
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}/connectionStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_device_latency_stats
+  name: Aggregated latency info for a given AP on this network
+  description: Aggregated latency info for a given AP on this network
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Partial selection: If present, this call will return only the selected fields of [\"rawDistribution\", \"avg\"]. All fields will be returned by default. Selected fields must be entered as a comma separated string."
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}/latencyStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      fields: "{{fields}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_device_loss_and_latency_history
+  name: >-
+    Get the uplink loss percentage and latency in milliseconds for a wired network
+    device.
+  description: >-
+    Get the uplink loss percentage and latency in milliseconds for a wired network
+    device.
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  - name: ip
+    type: text
+    description: The destination IP used to obtain the requested stats. This is required.
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 60
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 31 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 31 days. The default is 1 day.
+  - name: resolution
+    type: integer
+    optional: true
+    description: "The time resolution in seconds for returned data. The valid resolutions are: 60, 600, 3600, 86400. The default is 60."
+  - name: uplink
+    type: choice
+    values:
+    - cellular
+    - wan1
+    - wan2
+    optional: true
+    description: >-
+      The WAN uplink used to obtain the requested stats. Valid uplinks are wan1,
+      wan2, cellular. The default is wan1.
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}/lossAndLatencyHistory
+    query:
+      ip: "{{ip}}"
+      resolution: "{{resolution}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      uplink: "{{uplink}}"
+- key: get_network_device_performance
+  name: Return the performance score for a single MX
+  description: >-
+    Return the performance score for a single MX. Only primary MX devices
+    supported. If no data is available, a 204 error code is returned.
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}/performance
+- key: reboot_network_device
+  name: Reboot a device
+  description: Reboot a device
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/devices/{{serial}}/reboot
+- key: remove_network_device
+  name: Remove a single device
+  description: Remove a single device
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/devices/{{serial}}/remove
+- key: get_network_device_uplink
+  name: Return the uplink information for a device.
+  description: Return the uplink information for a device.
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}/uplink
+- key: get_network_device_wireless_status
+  name: Return the SSID statuses of an access point
+  description: Return the SSID statuses of an access point
+  params:
+  - name: network_id
+    type: text
+  - name: serial
+    type: text
+  folder: Meraki Dashboard API/SSIDs
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/devices/{{serial}}/wireless/status
+- key: get_network_events
+  name: List the events for the network
+  description: List the events for the network
+  params:
+  - name: network_id
+    type: text
+  - name: product_type
+    type: text
+    optional: true
+    description: >-
+      The product type to fetch events for. This parameter is required for networks
+      with multiple device types. Valid types are wireless, appliance, switch,
+      systemsManager, camera, cellularGateway, and environmental
+  - name: included_event_types
+    type: text
+    optional: true
+    description: >-
+      A list of event types. The returned events will be filtered to only include
+      events with these types.
+  - name: excluded_event_types
+    type: text
+    optional: true
+    description: >-
+      A list of event types. The returned events will be filtered to exclude events
+      with these types.
+  - name: device_mac
+    type: text
+    optional: true
+    description: >-
+      The MAC address of the Meraki device which the list of events will be filtered
+      with
+  - name: device_serial
+    type: text
+    optional: true
+    description: The serial of the Meraki device which the list of events will be filtered with
+  - name: device_name
+    type: text
+    optional: true
+    description: The name of the Meraki device which the list of events will be filtered with
+  - name: client_ip
+    type: text
+    optional: true
+    description: >-
+      The IP of the client which the list of events will be filtered with. Only
+      supported for track-by-IP networks.
+  - name: client_mac
+    type: text
+    optional: true
+    description: >-
+      The MAC address of the client which the list of events will be filtered with.
+      Only supported for track-by-MAC networks.
+  - name: client_name
+    type: text
+    optional: true
+    description: >-
+      The name, or partial name, of the client which the list of events will be
+      filtered with
+  - name: sm_device_mac
+    type: text
+    optional: true
+    description: >-
+      The MAC address of the Systems Manager device which the list of events will be
+      filtered with
+  - name: sm_device_name
+    type: text
+    optional: true
+    description: >-
+      The name of the Systems Manager device which the list of events will be
+      filtered with
+  folder: Meraki Dashboard API/Events
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/events
+    query:
+      clientIp: "{{client_ip}}"
+      clientMac: "{{client_mac}}"
+      clientName: "{{client_name}}"
+      deviceMac: "{{device_mac}}"
+      deviceName: "{{device_name}}"
+      deviceSerial: "{{device_serial}}"
+      excludedEventTypes: "{{excluded_event_types}}"
+      includedEventTypes: "{{included_event_types}}"
+      productType: "{{product_type}}"
+      smDeviceMac: "{{sm_device_mac}}"
+      smDeviceName: "{{sm_device_name}}"
+- key: get_network_events_event_types
+  name: List the event type to human-readable description
+  description: List the event type to human-readable description
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Events
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/events/eventTypes
+- key: get_network_failed_connections
+  name: >-
+    List of all failed client connection events on this network in a given time
+    range
+  description: >-
+    List of all failed client connection events on this network in a given time
+    range
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  - name: serial
+    type: text
+    optional: true
+    description: Filter by AP
+  - name: client_id
+    type: text
+    optional: true
+    description: Filter by client MAC
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/failedConnections
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      clientId: "{{client_id}}"
+      serial: "{{serial}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_firewalled_services
+  name: List the appliance services and their accessibility rules
+  description: List the appliance services and their accessibility rules
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Firewalled services
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/firewalledServices
+- key: get_network_firewalled_service
+  name: >-
+    Return the accessibility settings of the given service ('ICMP', 'web', or
+    'SNMP')
+  description: >-
+    Return the accessibility settings of the given service ('ICMP', 'web', or
+    'SNMP')
+  params:
+  - name: network_id
+    type: text
+  - name: service
+    type: text
+  folder: Meraki Dashboard API/Firewalled services
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/firewalledServices/{{service}}
+- key: update_network_firewalled_service
+  name: >-
+    Updates the accessibility settings for the given service ('ICMP', 'web', or
+    'SNMP')
+  description: >-
+    Updates the accessibility settings for the given service ('ICMP', 'web', or
+    'SNMP')
+  params:
+  - name: network_id
+    type: text
+  - name: service
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: access. Optional: allowedIps."
+  folder: Meraki Dashboard API/Firewalled services
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/firewalledServices/{{service}}
+    body: "{{body}}"
+- key: get_network_floor_plans
+  name: List the floor plans that belong to your network
+  description: List the floor plans that belong to your network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Floor plans
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/floorPlans
+- key: create_network_floor_plan
+  name: Upload a floor plan
+  description: Upload a floor plan
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: imageContents, name. Optional: bottomLeftCorner, bottomRightCorner, center, topLeftCorner, topRightCorner."
+  folder: Meraki Dashboard API/Floor plans
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/floorPlans
+    body: "{{body}}"
+- key: get_network_floor_plan
+  name: Find a floor plan by ID
+  description: Find a floor plan by ID
+  params:
+  - name: network_id
+    type: text
+  - name: floor_plan_id
+    type: text
+  folder: Meraki Dashboard API/Floor plans
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/floorPlans/{{floor_plan_id}}
+- key: update_network_floor_plan
+  name: Update a floor plan's geolocation and other meta data
+  description: Update a floor plan's geolocation and other meta data
+  params:
+  - name: network_id
+    type: text
+  - name: floor_plan_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bottomLeftCorner, bottomRightCorner, center, imageContents, name, topLeftCorner, topRightCorner."
+  folder: Meraki Dashboard API/Floor plans
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/floorPlans/{{floor_plan_id}}
+    body: "{{body}}"
+- key: delete_network_floor_plan
+  name: Destroy a floor plan
+  description: Destroy a floor plan
+  params:
+  - name: network_id
+    type: text
+  - name: floor_plan_id
+    type: text
+  folder: Meraki Dashboard API/Floor plans
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/floorPlans/{{floor_plan_id}}
+- key: get_network_l3_firewall_rules
+  name: Return the L3 firewall rules for an MX network
+  description: Return the L3 firewall rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX L3 outbound firewall
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/l3FirewallRules
+- key: update_network_l3_firewall_rules
+  name: Update the L3 firewall rules of an MX network
+  description: Update the L3 firewall rules of an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules, syslogDefaultRule."
+  folder: Meraki Dashboard API/MX L3 outbound firewall
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/l3FirewallRules
+    body: "{{body}}"
+- key: get_network_l7_firewall_rules
+  name: List the MX L7 firewall rules for an MX network
+  description: List the MX L7 firewall rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX L7 firewall
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/l7FirewallRules
+- key: update_network_l7_firewall_rules
+  name: Update the MX L7 firewall rules for an MX network
+  description: Update the MX L7 firewall rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules."
+  folder: Meraki Dashboard API/MX L7 firewall
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/l7FirewallRules
+    body: "{{body}}"
+- key: get_network_l7_firewall_rules_application_categories
+  name: >-
+    Return the L7 firewall application categories and their associated applications
+    for an MX network
+  description: >-
+    Return the L7 firewall application categories and their associated applications
+    for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX L7 application categories
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/l7FirewallRules/applicationCategories
+- key: get_network_latency_stats
+  name: Aggregated latency info for this network
+  description: Aggregated latency info for this network
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 180
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 7 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 7 days.
+  - name: band
+    type: choice
+    values:
+    - "2.4"
+    - "5"
+    optional: true
+    description: >-
+      Filter results by band (either '2.4' or '5'). Note that data prior to February
+      2020 will not have band information.
+  - name: ssid
+    type: integer
+    optional: true
+    description: Filter results by SSID
+  - name: vlan
+    type: integer
+    optional: true
+    description: Filter results by VLAN
+  - name: ap_tag
+    type: text
+    optional: true
+    description: Filter results by AP Tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Partial selection: If present, this call will return only the selected fields of [\"rawDistribution\", \"avg\"]. All fields will be returned by default. Selected fields must be entered as a comma separated string."
+  folder: Meraki Dashboard API/Wireless health
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/latencyStats
+    query:
+      apTag: "{{ap_tag}}"
+      band: "{{band}}"
+      fields: "{{fields}}"
+      ssid: "{{ssid}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      vlan: "{{vlan}}"
+- key: get_network_meraki_auth_users
+  name: >-
+    List the splash or RADIUS users configured under Meraki Authentication for a
+    network
+  description: >-
+    List the splash or RADIUS users configured under Meraki Authentication for a
+    network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Meraki auth users
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/merakiAuthUsers
+- key: get_network_meraki_auth_user
+  name: Return the Meraki Auth splash or RADIUS user
+  description: Return the Meraki Auth splash or RADIUS user
+  params:
+  - name: network_id
+    type: text
+  - name: meraki_auth_user_id
+    type: text
+  folder: Meraki Dashboard API/Meraki auth users
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/merakiAuthUsers/{{meraki_auth_user_id}}
+- key: get_network_one_to_many_nat_rules
+  name: Return the 1:Many NAT mapping rules for an MX network
+  description: Return the 1:Many NAT mapping rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX 1:Many NAT rules
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/oneToManyNatRules
+- key: update_network_one_to_many_nat_rules
+  name: Set the 1:Many NAT mapping rules for an MX network
+  description: Set the 1:Many NAT mapping rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: rules
+    type: json
+    description: An array of 1:Many nat rules
+  folder: Meraki Dashboard API/MX 1:Many NAT rules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/oneToManyNatRules
+    body:
+      rules: "{{rules}}"
+- key: get_network_one_to_one_nat_rules
+  name: Return the 1:1 NAT mapping rules for an MX network
+  description: Return the 1:1 NAT mapping rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX 1:1 NAT rules
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/oneToOneNatRules
+- key: update_network_one_to_one_nat_rules
+  name: Set the 1:1 NAT mapping rules for an MX network
+  description: Set the 1:1 NAT mapping rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: rules
+    type: json
+    description: An array of 1:1 nat rules
+  folder: Meraki Dashboard API/MX 1:1 NAT rules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/oneToOneNatRules
+    body:
+      rules: "{{rules}}"
+- key: get_network_pii_pii_keys
+  name: >-
+    List the keys required to access Personally Identifiable Information (PII) for
+    a given identifier
+  description: >-
+    List the keys required to access Personally Identifiable Information (PII) for
+    a given identifier. Exactly one identifier will be accepted. If the organization
+    contains org-wide Systems Manager users matching the key provided then there will
+    be an entry with the key "0" containing the applicable keys.
+  params:
+  - name: network_id
+    type: text
+  - name: username
+    type: text
+    optional: true
+    description: The username of a Systems Manager user
+  - name: email
+    type: text
+    optional: true
+    description: The email of a network user account or a Systems Manager device
+  - name: mac
+    type: text
+    optional: true
+    description: The MAC of a network client device or a Systems Manager device
+  - name: serial
+    type: text
+    optional: true
+    description: The serial of a Systems Manager device
+  - name: imei
+    type: text
+    optional: true
+    description: The IMEI of a Systems Manager device
+  - name: bluetooth_mac
+    type: text
+    optional: true
+    description: The MAC of a Bluetooth client
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/pii/piiKeys
+    query:
+      bluetoothMac: "{{bluetooth_mac}}"
+      email: "{{email}}"
+      imei: "{{imei}}"
+      mac: "{{mac}}"
+      serial: "{{serial}}"
+      username: "{{username}}"
+- key: get_network_pii_requests
+  name: List the PII requests for this network or organization
+  description: List the PII requests for this network or organization
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/pii/requests
+- key: create_network_pii_request
+  name: Submit a new delete or restrict processing PII request
+  description: Submit a new delete or restrict processing PII request
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: datasets, email, mac, smDeviceId, smUserId, type, username."
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/pii/requests
+    body: "{{body}}"
+- key: get_network_pii_request
+  name: Return a PII request
+  description: Return a PII request
+  params:
+  - name: network_id
+    type: text
+  - name: request_id
+    type: text
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/pii/requests/{{request_id}}
+- key: delete_network_pii_request
+  name: Delete a restrict processing PII request
+  description: Delete a restrict processing PII request
+  params:
+  - name: network_id
+    type: text
+  - name: request_id
+    type: text
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/pii/requests/{{request_id}}
+- key: get_network_pii_sm_devices_for_key
+  name: >-
+    Given a piece of Personally Identifiable Information (PII), return the Systems
+    Manager device ID(s) associated with that identifier
+  description: >-
+    Given a piece of Personally Identifiable Information (PII), return the Systems
+    Manager device ID(s) associated with that identifier. These device IDs can be
+    used with the Systems Manager API endpoints to retrieve device details. Exactly one
+    identifier will be accepted.
+  params:
+  - name: network_id
+    type: text
+  - name: username
+    type: text
+    optional: true
+    description: The username of a Systems Manager user
+  - name: email
+    type: text
+    optional: true
+    description: The email of a network user account or a Systems Manager device
+  - name: mac
+    type: text
+    optional: true
+    description: The MAC of a network client device or a Systems Manager device
+  - name: serial
+    type: text
+    optional: true
+    description: The serial of a Systems Manager device
+  - name: imei
+    type: text
+    optional: true
+    description: The IMEI of a Systems Manager device
+  - name: bluetooth_mac
+    type: text
+    optional: true
+    description: The MAC of a Bluetooth client
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/pii/smDevicesForKey
+    query:
+      bluetoothMac: "{{bluetooth_mac}}"
+      email: "{{email}}"
+      imei: "{{imei}}"
+      mac: "{{mac}}"
+      serial: "{{serial}}"
+      username: "{{username}}"
+- key: get_network_pii_sm_owners_for_key
+  name: >-
+    Given a piece of Personally Identifiable Information (PII), return the Systems
+    Manager owner ID(s) associated with that identifier
+  description: >-
+    Given a piece of Personally Identifiable Information (PII), return the Systems
+    Manager owner ID(s) associated with that identifier. These owner IDs can be used
+    with the Systems Manager API endpoints to retrieve owner details. Exactly one
+    identifier will be accepted.
+  params:
+  - name: network_id
+    type: text
+  - name: username
+    type: text
+    optional: true
+    description: The username of a Systems Manager user
+  - name: email
+    type: text
+    optional: true
+    description: The email of a network user account or a Systems Manager device
+  - name: mac
+    type: text
+    optional: true
+    description: The MAC of a network client device or a Systems Manager device
+  - name: serial
+    type: text
+    optional: true
+    description: The serial of a Systems Manager device
+  - name: imei
+    type: text
+    optional: true
+    description: The IMEI of a Systems Manager device
+  - name: bluetooth_mac
+    type: text
+    optional: true
+    description: The MAC of a Bluetooth client
+  folder: Meraki Dashboard API/PII
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/pii/smOwnersForKey
+    query:
+      bluetoothMac: "{{bluetooth_mac}}"
+      email: "{{email}}"
+      imei: "{{imei}}"
+      mac: "{{mac}}"
+      serial: "{{serial}}"
+      username: "{{username}}"
+- key: get_network_port_forwarding_rules
+  name: Return the port forwarding rules for an MX network
+  description: Return the port forwarding rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX port forwarding rules
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/portForwardingRules
+- key: update_network_port_forwarding_rules
+  name: Update the port forwarding rules for an MX network
+  description: Update the port forwarding rules for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: rules
+    type: json
+    description: An array of port forwarding params
+  folder: Meraki Dashboard API/MX port forwarding rules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/portForwardingRules
+    body:
+      rules: "{{rules}}"
+- key: get_network_security_intrusion_settings
+  name: Returns all supported intrusion settings for an MX network
+  description: Returns all supported intrusion settings for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Intrusion settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/security/intrusionSettings
+- key: update_network_security_intrusion_settings
+  name: Set the supported intrusion settings for an MX network
+  description: Set the supported intrusion settings for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: idsRulesets, mode, protectedNetworks."
+  folder: Meraki Dashboard API/Intrusion settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/security/intrusionSettings
+    body: "{{body}}"
+- key: get_network_security_malware_settings
+  name: Returns all supported malware settings for an MX network
+  description: Returns all supported malware settings for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Malware settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/security/malwareSettings
+- key: update_network_security_malware_settings
+  name: Set the supported malware settings for an MX network
+  description: Set the supported malware settings for an MX network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: mode. Optional: allowedFiles, allowedUrls."
+  folder: Meraki Dashboard API/Malware settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/security/malwareSettings
+    body: "{{body}}"
+- key: get_network_security_events
+  name: List the security events (intrusion detection only) for a network
+  description: List the security events (intrusion detection only) for a network
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. Data is gathered after the
+      specified t0 value. The maximum lookback period is 365 days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 365 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 365 days. The default is 31 days.
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Security events
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/securityEvents
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_network_site_to_site_vpn
+  name: Return the site-to-site VPN settings of a network
+  description: Return the site-to-site VPN settings of a network. Only valid for MX networks.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/siteToSiteVpn
+- key: update_network_site_to_site_vpn
+  name: Update the site-to-site VPN settings of a network
+  description: >-
+    Update the site-to-site VPN settings of a network. Only valid for MX networks
+    in NAT mode.
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: mode. Optional: hubs, subnets."
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/siteToSiteVpn
+    body: "{{body}}"
+- key: create_network_sm_bypass_activation_lock_attempt
+  name: Bypass activation lock attempt
+  description: Bypass activation lock attempt
+  params:
+  - name: network_id
+    type: text
+  - name: ids
+    type: json
+    description: The ids of the devices to attempt activation lock bypass.
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/sm/bypassActivationLockAttempts
+    body:
+      ids: "{{ids}}"
+- key: get_network_sm_bypass_activation_lock_attempt
+  name: Bypass activation lock attempt status
+  description: Bypass activation lock attempt status
+  params:
+  - name: network_id
+    type: text
+  - name: attempt_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/bypassActivationLockAttempts/{{attempt_id}}
+- key: update_network_sm_device_fields
+  name: Modify the fields of a device
+  description: Modify the fields of a device
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: deviceFields. Optional: id, serial, wifiMac."
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/sm/device/fields
+    body: "{{body}}"
+- key: wipe_network_sm_device
+  name: Wipe a device
+  description: Wipe a device
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, pin, serial, wifiMac."
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/sm/device/wipe
+    body: "{{body}}"
+- key: refresh_network_sm_device_details
+  name: Refresh the details of a device
+  description: Refresh the details of a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/sm/device/{{device_id}}/refreshDetails
+- key: get_network_sm_devices
+  name: >-
+    List the devices enrolled in an SM network with various specified fields and
+    filters
+  description: >-
+    List the devices enrolled in an SM network with various specified fields and
+    filters
+  params:
+  - name: network_id
+    type: text
+  - name: fields
+    type: text
+    optional: true
+    description: "Additional fields that will be displayed for each device. Multiple fields can be passed in as comma separated values. The default fields are: id, name, tags, ssid, wifiMac, osName, systemModel, uuid, and serialNumber. The additional fields are: ip, systemType, availableDeviceCapacity, kioskAppName,…"
+  - name: wifi_macs
+    type: text
+    optional: true
+    description: >-
+      Filter devices by wifi mac(s). Multiple wifi macs can be passed in as comma
+      separated values.
+  - name: serials
+    type: text
+    optional: true
+    description: >-
+      Filter devices by serial(s). Multiple serials can be passed in as comma
+      separated values.
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      Filter devices by id(s). Multiple ids can be passed in as comma separated
+      values.
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Specify a scope (one of all, none, withAny, withAll, withoutAny, or withoutAll)
+      and a set of tags as comma separated values.
+  - name: batch_size
+    type: integer
+    optional: true
+    description: Number of devices to return, 1000 is the default as well as the max.
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      If the network has more devices than the batch size, a batch token will be
+      returned as a part of the device list. To see the remainder of the devices, pass in
+      the batchToken as a parameter in the next request. Requests made with the
+      batchToken do not require additional parameters as the batchToken…
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/devices
+    query:
+      batchSize: "{{batch_size}}"
+      batchToken: "{{batch_token}}"
+      fields: "{{fields}}"
+      ids: "{{ids}}"
+      scope: "{{scope}}"
+      serials: "{{serials}}"
+      wifiMacs: "{{wifi_macs}}"
+- key: checkin_network_sm_devices
+  name: Force check-in a set of devices
+  description: Force check-in a set of devices
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids, scope, serials, wifiMacs."
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/sm/devices/checkin
+    body: "{{body}}"
+- key: update_network_sm_devices_tags
+  name: Add, delete, or update the tags of a set of devices
+  description: Add, delete, or update the tags of a set of devices
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: tags, updateAction. Optional: ids, scope, serials, wifiMacs."
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/sm/devices/tags
+    body: "{{body}}"
+- key: unenroll_network_sm_device
+  name: Unenroll a device
+  description: Unenroll a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/sm/devices/{{device_id}}/unenroll
+- key: get_network_sm_profiles
+  name: List all the profiles in the network
+  description: List all the profiles in the network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/profiles
+- key: get_network_sm_target_groups
+  name: List the target groups in this network
+  description: List the target groups in this network
+  params:
+  - name: network_id
+    type: text
+  - name: with_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean indicating if the the ids of the devices or users scoped by the target
+      group should be included in the response
+  folder: Meraki Dashboard API/Named tag scope
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/targetGroups
+    query:
+      withDetails: "{{with_details}}"
+- key: create_network_sm_target_group
+  name: Add a target group
+  description: Add a target group
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, scope."
+  folder: Meraki Dashboard API/Named tag scope
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/sm/targetGroups
+    body: "{{body}}"
+- key: get_network_sm_target_group
+  name: Return a target group
+  description: Return a target group
+  params:
+  - name: network_id
+    type: text
+  - name: target_group_id
+    type: text
+  - name: with_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean indicating if the the ids of the devices or users scoped by the target
+      group should be included in the response
+  folder: Meraki Dashboard API/Named tag scope
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/targetGroups/{{target_group_id}}
+    query:
+      withDetails: "{{with_details}}"
+- key: update_network_sm_target_group
+  name: Update a target group
+  description: Update a target group
+  params:
+  - name: network_id
+    type: text
+  - name: target_group_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, scope."
+  folder: Meraki Dashboard API/Named tag scope
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/sm/targetGroups/{{target_group_id}}
+    body: "{{body}}"
+- key: delete_network_sm_target_group
+  name: Delete a target group from a network
+  description: Delete a target group from a network
+  params:
+  - name: network_id
+    type: text
+  - name: target_group_id
+    type: text
+  folder: Meraki Dashboard API/Named tag scope
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/sm/targetGroups/{{target_group_id}}
+- key: get_network_sm_user_device_profiles
+  name: Get the profiles associated with a user
+  description: Get the profiles associated with a user
+  params:
+  - name: network_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/user/{{user_id}}/deviceProfiles
+- key: get_network_sm_user_softwares
+  name: Get a list of softwares associated with a user
+  description: Get a list of softwares associated with a user
+  params:
+  - name: network_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/user/{{user_id}}/softwares
+- key: get_network_sm_users
+  name: List the owners in an SM network with various specified fields and filters
+  description: List the owners in an SM network with various specified fields and filters
+  params:
+  - name: network_id
+    type: text
+  - name: ids
+    type: text
+    optional: true
+    description: Filter users by id(s). Multiple ids can be passed in as comma separated values.
+  - name: usernames
+    type: text
+    optional: true
+    description: >-
+      Filter users by username(s). Multiple usernames can be passed in as comma
+      separated values.
+  - name: emails
+    type: text
+    optional: true
+    description: >-
+      Filter users by email(s). Multiple emails can be passed in as comma separated
+      values.
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Specifiy a scope (one of all, none, withAny, withAll, withoutAny, withoutAll)
+      and a set of tags as comma separated values.
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/users
+    query:
+      emails: "{{emails}}"
+      ids: "{{ids}}"
+      scope: "{{scope}}"
+      usernames: "{{usernames}}"
+- key: get_network_sm_cellular_usage_history
+  name: Return the client's daily cellular data usage history
+  description: >-
+    Return the client's daily cellular data usage history. Usage data is in
+    kilobytes.
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/cellularUsageHistory
+- key: get_network_sm_certs
+  name: List the certs on a device
+  description: List the certs on a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/certs
+- key: get_network_sm_device_profiles
+  name: Get the profiles associated with a device
+  description: Get the profiles associated with a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/deviceProfiles
+- key: get_network_sm_network_adapters
+  name: List the network adapters of a device
+  description: List the network adapters of a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/networkAdapters
+- key: get_network_sm_restrictions
+  name: List the restrictions on a device
+  description: List the restrictions on a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/restrictions
+- key: get_network_sm_security_centers
+  name: List the security centers on a device
+  description: List the security centers on a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/securityCenters
+- key: get_network_sm_softwares
+  name: Get a list of softwares associated with a device
+  description: Get a list of softwares associated with a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/softwares
+- key: get_network_sm_wlan_lists
+  name: List the saved SSID names on a device
+  description: List the saved SSID names on a device
+  params:
+  - name: network_id
+    type: text
+  - name: device_id
+    type: text
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{device_id}}/wlanLists
+- key: get_network_snmp_settings
+  name: Return the SNMP settings for a network
+  description: Return the SNMP settings for a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/SNMP settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/snmpSettings
+- key: get_network_splash_login_attempts
+  name: List the splash login attempts for a network
+  description: List the splash login attempts for a network
+  params:
+  - name: network_id
+    type: text
+  - name: ssid_number
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "6"
+    - "7"
+    - "8"
+    - "9"
+    - "10"
+    - "11"
+    - "12"
+    - "13"
+    - "14"
+    optional: true
+    description: Only return the login attempts for the specified SSID
+  - name: login_identifier
+    type: text
+    optional: true
+    description: The username, email, or phone number used during login
+  - name: timespan
+    type: integer
+    optional: true
+    description: >-
+      The timespan, in seconds, for the login attempts. The period will be from
+      [timespan] seconds ago until now. The maximum timespan is 3 months
+  folder: Meraki Dashboard API/Splash login attempts
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/splashLoginAttempts
+    query:
+      loginIdentifier: "{{login_identifier}}"
+      ssidNumber: "{{ssid_number}}"
+      timespan: "{{timespan}}"
+- key: split_network
+  name: Split a combined network into individual networks for each type of device
+  description: Split a combined network into individual networks for each type of device
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/split
+- key: get_network_ssids
+  name: List the SSIDs in a network
+  description: >-
+    List the SSIDs in a network. Supports networks with access points or
+    wireless-enabled security appliances and teleworker gateways.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/SSIDs
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/ssids
+- key: get_network_ssid
+  name: Return a single SSID
+  description: Return a single SSID
+  params:
+  - name: network_id
+    type: text
+  - name: number
+    type: text
+  folder: Meraki Dashboard API/SSIDs
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/ssids/{{number}}
+- key: update_network_ssid
+  name: Update the attributes of an SSID
+  description: Update the attributes of an SSID
+  params:
+  - name: network_id
+    type: text
+  - name: number
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: apTagsAndVlanIds, authMode, availabilityTags, availableOnAllAps, bandSelection, concentratorNetworkId, defaultVlanId, disassociateClientsOnVpnFailover, enabled, encryptionMode, enterpriseAdminAccess, ipAssignmentMode, lanIsolationEnabled, minBitrate, name, perClientBandwidthLimitDown, perClientBandwidthLimitUp, psk, radiusAccountingEnabled, radiusAccountingServers, radiusAttributeForGroupPolicies, radiusCoaEnabled, radiusFailoverPolicy, radiusLoadBalancingPolicy, radiusOverride, radiusServers, secondaryConcentratorNetworkId, splashPage, useVlanTagging, visible, vlanId, walledGardenEnabled, walledGardenRanges, wpaEncryptionMode."
+  folder: Meraki Dashboard API/SSIDs
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/ssids/{{number}}
+    body: "{{body}}"
+- key: get_network_ssid_l3_firewall_rules
+  name: Return the L3 firewall rules for an SSID on an MR network
+  description: Return the L3 firewall rules for an SSID on an MR network
+  params:
+  - name: network_id
+    type: text
+  - name: number
+    type: text
+  folder: Meraki Dashboard API/MR L3 firewall
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/ssids/{{number}}/l3FirewallRules
+- key: update_network_ssid_l3_firewall_rules
+  name: Update the L3 firewall rules of an SSID on an MR network
+  description: Update the L3 firewall rules of an SSID on an MR network
+  params:
+  - name: network_id
+    type: text
+  - name: number
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowLanAccess, rules."
+  folder: Meraki Dashboard API/MR L3 firewall
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/ssids/{{number}}/l3FirewallRules
+    body: "{{body}}"
+- key: get_network_ssid_splash_settings
+  name: Display the splash page settings for the given SSID
+  description: Display the splash page settings for the given SSID
+  params:
+  - name: network_id
+    type: text
+  - name: number
+    type: text
+  folder: Meraki Dashboard API/Splash settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/ssids/{{number}}/splashSettings
+- key: update_network_ssid_splash_settings
+  name: Modify the splash page settings for the given SSID
+  description: Modify the splash page settings for the given SSID
+  params:
+  - name: network_id
+    type: text
+  - name: number
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: splashUrl, useSplashUrl."
+  folder: Meraki Dashboard API/Splash settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/ssids/{{number}}/splashSettings
+    body: "{{body}}"
+- key: get_network_static_routes
+  name: List the static routes for an MX or teleworker network
+  description: List the static routes for an MX or teleworker network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX static routes
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/staticRoutes
+- key: create_network_static_route
+  name: Add a static route for an MX or teleworker network
+  description: Add a static route for an MX or teleworker network
+  params:
+  - name: network_id
+    type: text
+  - name: gateway_ip
+    type: text
+    description: The gateway IP (next hop) of the static route
+  - name: name
+    type: text
+    description: The name of the new static route
+  - name: subnet
+    type: text
+    description: The subnet of the static route
+  folder: Meraki Dashboard API/MX static routes
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/staticRoutes
+    body:
+      gatewayIp: "{{gateway_ip}}"
+      name: "{{name}}"
+      subnet: "{{subnet}}"
+- key: get_network_static_route
+  name: Return a static route for an MX or teleworker network
+  description: Return a static route for an MX or teleworker network
+  params:
+  - name: network_id
+    type: text
+  - name: static_route_id
+    type: text
+  folder: Meraki Dashboard API/MX static routes
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/staticRoutes/{{static_route_id}}
+- key: update_network_static_route
+  name: Update a static route for an MX or teleworker network
+  description: Update a static route for an MX or teleworker network
+  params:
+  - name: network_id
+    type: text
+  - name: static_route_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled, fixedIpAssignments, gatewayIp, name, reservedIpRanges, subnet."
+  folder: Meraki Dashboard API/MX static routes
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/staticRoutes/{{static_route_id}}
+    body: "{{body}}"
+- key: delete_network_static_route
+  name: Delete a static route from an MX or teleworker network
+  description: Delete a static route from an MX or teleworker network
+  params:
+  - name: network_id
+    type: text
+  - name: static_route_id
+    type: text
+  folder: Meraki Dashboard API/MX static routes
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/staticRoutes/{{static_route_id}}
+- key: swap_network_warm_spare
+  name: Swap MX primary and warm spare appliances
+  description: Swap MX primary and warm spare appliances
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX warm spare settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/swapWarmSpare
+- key: get_network_switch_link_aggregations
+  name: List link aggregation groups
+  description: List link aggregation groups
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Link aggregations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/linkAggregations
+- key: create_network_switch_link_aggregation
+  name: Create a link aggregation group
+  description: Create a link aggregation group
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: switchPorts, switchProfilePorts."
+  folder: Meraki Dashboard API/Link aggregations
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/switch/linkAggregations
+    body: "{{body}}"
+- key: update_network_switch_link_aggregation
+  name: Update a link aggregation group
+  description: Update a link aggregation group
+  params:
+  - name: network_id
+    type: text
+  - name: link_aggregation_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: switchPorts, switchProfilePorts."
+  folder: Meraki Dashboard API/Link aggregations
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/linkAggregations/{{link_aggregation_id}}
+    body: "{{body}}"
+- key: delete_network_switch_link_aggregation
+  name: Split a link aggregation group into separate ports
+  description: Split a link aggregation group into separate ports
+  params:
+  - name: network_id
+    type: text
+  - name: link_aggregation_id
+    type: text
+  folder: Meraki Dashboard API/Link aggregations
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/switch/linkAggregations/{{link_aggregation_id}}
+- key: get_network_switch_port_schedules
+  name: List switch port schedules
+  description: List switch port schedules
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch port schedules
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/portSchedules
+- key: create_network_switch_port_schedule
+  name: Add a switch port schedule
+  description: Add a switch port schedule
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: portSchedule."
+  folder: Meraki Dashboard API/Switch port schedules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/switch/portSchedules
+    body: "{{body}}"
+- key: update_network_switch_port_schedule
+  name: Update a switch port schedule
+  description: Update a switch port schedule
+  params:
+  - name: network_id
+    type: text
+  - name: port_schedule_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, portSchedule."
+  folder: Meraki Dashboard API/Switch port schedules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/portSchedules/{{port_schedule_id}}
+    body: "{{body}}"
+- key: delete_network_switch_port_schedule
+  name: Delete a switch port schedule
+  description: Delete a switch port schedule
+  params:
+  - name: network_id
+    type: text
+  - name: port_schedule_id
+    type: text
+  folder: Meraki Dashboard API/Switch port schedules
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/switch/portSchedules/{{port_schedule_id}}
+- key: get_network_switch_settings
+  name: Returns the switch network settings
+  description: Returns the switch network settings
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings
+- key: update_network_switch_settings
+  name: Update switch network settings
+  description: Update switch network settings
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: powerExceptions, useCombinedPower, vlan."
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/settings
+    body: "{{body}}"
+- key: get_network_switch_settings_mtu
+  name: Return the MTU configuration
+  description: Return the MTU configuration
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings/mtu
+- key: update_network_switch_settings_mtu
+  name: Update the MTU configuration
+  description: Update the MTU configuration
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: defaultMtuSize, overrides."
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/settings/mtu
+    body: "{{body}}"
+- key: get_network_switch_settings_multicast
+  name: Return multicast settings for a network
+  description: Return multicast settings for a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings/multicast
+- key: update_network_switch_settings_multicast
+  name: Update multicast settings for a network
+  description: Update multicast settings for a network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: defaultSettings, overrides."
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/settings/multicast
+    body: "{{body}}"
+- key: get_network_switch_settings_qos_rules
+  name: List quality of service rules
+  description: List quality of service rules
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings/qosRules
+- key: create_network_switch_settings_qos_rule
+  name: Add a quality of service rule
+  description: Add a quality of service rule
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: vlan. Optional: dscp, dstPort, dstPortRange, protocol, srcPort, srcPortRange."
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/switch/settings/qosRules
+    body: "{{body}}"
+- key: get_network_switch_settings_qos_rules_order
+  name: >-
+    Return the quality of service rule IDs by order in which they will be processed
+    by the switch
+  description: >-
+    Return the quality of service rule IDs by order in which they will be processed
+    by the switch
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings/qosRules/order
+- key: update_network_switch_settings_qos_rules_order
+  name: Update the order in which the rules should be processed by the switch
+  description: Update the order in which the rules should be processed by the switch
+  params:
+  - name: network_id
+    type: text
+  - name: rule_ids
+    type: json
+    description: >-
+      A list of quality of service rule IDs arranged in order in which they should be
+      processed by the switch.
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/settings/qosRules/order
+    body:
+      ruleIds: "{{rule_ids}}"
+- key: get_network_switch_settings_qos_rule
+  name: Return a quality of service rule
+  description: Return a quality of service rule
+  params:
+  - name: network_id
+    type: text
+  - name: qos_rule_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings/qosRules/{{qos_rule_id}}
+- key: update_network_switch_settings_qos_rule
+  name: Update a quality of service rule
+  description: Update a quality of service rule
+  params:
+  - name: network_id
+    type: text
+  - name: qos_rule_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dscp, dstPort, dstPortRange, protocol, srcPort, srcPortRange, vlan."
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/settings/qosRules/{{qos_rule_id}}
+    body: "{{body}}"
+- key: delete_network_switch_settings_qos_rule
+  name: Delete a quality of service rule
+  description: Delete a quality of service rule
+  params:
+  - name: network_id
+    type: text
+  - name: qos_rule_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/switch/settings/qosRules/{{qos_rule_id}}
+- key: get_network_switch_settings_storm_control
+  name: Return the storm control configuration for a switch network
+  description: Return the storm control configuration for a switch network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switch/settings/stormControl
+- key: update_network_switch_settings_storm_control
+  name: Update the storm control configuration for a switch network
+  description: Update the storm control configuration for a switch network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: broadcastThreshold, multicastThreshold, unknownUnicastThreshold."
+  folder: Meraki Dashboard API/Switch settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/switch/settings/stormControl
+    body: "{{body}}"
+- key: get_network_switch_stacks
+  name: List the switch stacks in a network
+  description: List the switch stacks in a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Switch stacks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switchStacks
+- key: create_network_switch_stack
+  name: Create a stack
+  description: Create a stack
+  params:
+  - name: network_id
+    type: text
+  - name: name
+    type: text
+    description: The name of the new stack
+  - name: serials
+    type: json
+    description: An array of switch serials to be added into the new stack
+  folder: Meraki Dashboard API/Switch stacks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/switchStacks
+    body:
+      name: "{{name}}"
+      serials: "{{serials}}"
+- key: get_network_switch_stack
+  name: Show a switch stack
+  description: Show a switch stack
+  params:
+  - name: network_id
+    type: text
+  - name: switch_stack_id
+    type: text
+  folder: Meraki Dashboard API/Switch stacks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/switchStacks/{{switch_stack_id}}
+- key: delete_network_switch_stack
+  name: Delete a stack
+  description: Delete a stack
+  params:
+  - name: network_id
+    type: text
+  - name: switch_stack_id
+    type: text
+  folder: Meraki Dashboard API/Switch stacks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/switchStacks/{{switch_stack_id}}
+- key: add_network_switch_stack
+  name: Add a switch to a stack
+  description: Add a switch to a stack
+  params:
+  - name: network_id
+    type: text
+  - name: switch_stack_id
+    type: text
+  - name: serial
+    type: text
+    description: The serial of the switch to be added
+  folder: Meraki Dashboard API/Switch stacks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/switchStacks/{{switch_stack_id}}/add
+    body:
+      serial: "{{serial}}"
+- key: remove_network_switch_stack
+  name: Remove a switch from a stack
+  description: Remove a switch from a stack
+  params:
+  - name: network_id
+    type: text
+  - name: switch_stack_id
+    type: text
+  - name: serial
+    type: text
+    description: The serial of the switch to be removed
+  folder: Meraki Dashboard API/Switch stacks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/switchStacks/{{switch_stack_id}}/remove
+    body:
+      serial: "{{serial}}"
+- key: get_network_syslog_servers
+  name: List the syslog servers for a network
+  description: List the syslog servers for a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Syslog servers
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/syslogServers
+- key: update_network_syslog_servers
+  name: Update the syslog servers for a network
+  description: Update the syslog servers for a network
+  params:
+  - name: network_id
+    type: text
+  - name: servers
+    type: json
+    description: A list of the syslog servers for this network
+  folder: Meraki Dashboard API/Syslog servers
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/syslogServers
+    body:
+      servers: "{{servers}}"
+- key: get_network_traffic
+  name: Return the traffic analysis data for this network
+  description: >-
+    Return the traffic analysis data for this network. Traffic analysis with
+    hostname visibility must be enabled on the network.
+  params:
+  - name: network_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 30
+      days from today.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameter t0. The value must be in seconds and be less than or
+      equal to 30 days.
+  - name: device_type
+    type: choice
+    values:
+    - appliance
+    - combined
+    - switch
+    - wireless
+    optional: true
+    description: "Filter the data by device type: 'combined', 'wireless', 'switch' or 'appliance'. Defaults to 'combined'. When using 'combined', for each rule the data will come from the device type with the most usage."
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/traffic
+    query:
+      deviceType: "{{device_type}}"
+      t0: "{{t0}}"
+      timespan: "{{timespan}}"
+- key: unbind_network
+  name: Unbind a network from a template.
+  description: Unbind a network from a template.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/unbind
+- key: get_network_uplink_settings
+  name: Returns the uplink settings for your MX network.
+  description: Returns the uplink settings for your MX network.
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Traffic shaping uplink settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/uplinkSettings
+- key: update_network_uplink_settings
+  name: Updates the uplink settings for your MX network.
+  description: Updates the uplink settings for your MX network.
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bandwidthLimits."
+  folder: Meraki Dashboard API/Traffic shaping uplink settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/uplinkSettings
+    body: "{{body}}"
+- key: get_network_vlans
+  name: List the VLANs for an MX network
+  description: List the VLANs for an MX network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/vlans
+- key: create_network_vlan
+  name: Add a VLAN
+  description: Add a VLAN
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: applianceIp, id, name, subnet. Optional: groupPolicyId."
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/vlans
+    body: "{{body}}"
+- key: get_network_vlan
+  name: Return a VLAN
+  description: Return a VLAN
+  params:
+  - name: network_id
+    type: text
+  - name: vlan_id
+    type: text
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/vlans/{{vlan_id}}
+- key: update_network_vlan
+  name: Update a VLAN
+  description: Update a VLAN
+  params:
+  - name: network_id
+    type: text
+  - name: vlan_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: applianceIp, dhcpBootFilename, dhcpBootNextServer, dhcpBootOptionsEnabled, dhcpHandling, dhcpLeaseTime, dhcpOptions, dhcpRelayServerIps, dnsNameservers, fixedIpAssignments, groupPolicyId, name, reservedIpRanges, subnet, vpnNatSubnet."
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/vlans/{{vlan_id}}
+    body: "{{body}}"
+- key: delete_network_vlan
+  name: Delete a VLAN from a network
+  description: Delete a VLAN from a network
+  params:
+  - name: network_id
+    type: text
+  - name: vlan_id
+    type: text
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/vlans/{{vlan_id}}
+- key: get_network_vlans_enabled_state
+  name: Returns the enabled status of VLANs for the network
+  description: Returns the enabled status of VLANs for the network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/vlansEnabledState
+- key: update_network_vlans_enabled_state
+  name: Enable/Disable VLANs for the given network
+  description: Enable/Disable VLANs for the given network
+  params:
+  - name: network_id
+    type: text
+  - name: enabled
+    type: json
+    description: >-
+      Boolean indicating whether to enable (true) or disable (false) VLANs for the
+      network
+  folder: Meraki Dashboard API/VLANs
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/vlansEnabledState
+    body:
+      enabled: "{{enabled}}"
+- key: get_network_warm_spare_settings
+  name: Return MX warm spare settings
+  description: Return MX warm spare settings
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/MX warm spare settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/warmSpareSettings
+- key: update_network_warm_spare_settings
+  name: Update MX warm spare settings
+  description: Update MX warm spare settings
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: enabled. Optional: spareSerial, uplinkMode, virtualIp1, virtualIp2."
+  folder: Meraki Dashboard API/MX warm spare settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/warmSpareSettings
+    body: "{{body}}"
+- key: get_network_wireless_rf_profiles
+  name: List the non-basic RF profiles for this network
+  description: List the non-basic RF profiles for this network
+  params:
+  - name: network_id
+    type: text
+  - name: include_template_profiles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the network is bound to a template, this parameter controls whether or not
+      the non-basic RF profiles defined on the template should be included in the
+      response alongside the non-basic profiles defined on the bound network. Defaults to
+      false.
+  folder: Meraki Dashboard API/Radio settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/wireless/rfProfiles
+    query:
+      includeTemplateProfiles: "{{include_template_profiles}}"
+- key: create_network_wireless_rf_profile
+  name: Creates new RF profile for this network
+  description: Creates new RF profile for this network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: bandSelectionType, name. Optional: apBandSettings, clientBalancingEnabled, fiveGhzSettings, minBitrateType, twoFourGhzSettings."
+  folder: Meraki Dashboard API/Radio settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/wireless/rfProfiles
+    body: "{{body}}"
+- key: get_network_wireless_rf_profile
+  name: Return a RF profile
+  description: Return a RF profile
+  params:
+  - name: network_id
+    type: text
+  - name: rf_profile_id
+    type: text
+  folder: Meraki Dashboard API/Radio settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/wireless/rfProfiles/{{rf_profile_id}}
+- key: update_network_wireless_rf_profile
+  name: Updates specified RF profile for this network
+  description: Updates specified RF profile for this network
+  params:
+  - name: network_id
+    type: text
+  - name: rf_profile_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: apBandSettings, bandSelectionType, clientBalancingEnabled, fiveGhzSettings, minBitrateType, name, twoFourGhzSettings."
+  folder: Meraki Dashboard API/Radio settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/wireless/rfProfiles/{{rf_profile_id}}
+    body: "{{body}}"
+- key: delete_network_wireless_rf_profile
+  name: Delete a RF Profile
+  description: Delete a RF Profile
+  params:
+  - name: network_id
+    type: text
+  - name: rf_profile_id
+    type: text
+  folder: Meraki Dashboard API/Radio settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/wireless/rfProfiles/{{rf_profile_id}}
+- key: get_network_wireless_settings
+  name: Return the wireless settings for a network
+  description: Return the wireless settings for a network
+  params:
+  - name: network_id
+    type: text
+  folder: Meraki Dashboard API/Wireless settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/wireless/settings
+- key: update_network_wireless_settings
+  name: Update the wireless settings for a network
+  description: Update the wireless settings for a network
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ipv6BridgeEnabled, ledLightsOn, locationAnalyticsEnabled, meshingEnabled, upgradeStrategy."
+  folder: Meraki Dashboard API/Wireless settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/wireless/settings
+    body: "{{body}}"
+- key: lock_network_sm_devices
+  name: Lock a set of devices
+  description: Lock a set of devices
+  params:
+  - name: network_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids, pin, scope, serials, wifiMacs."
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{network_id}}/sm/devices/lock
+    body: "{{body}}"
+- key: get_network_sm_connectivity
+  name: >-
+    Returns historical connectivity data (whether a device is regularly checking in
+    to Dashboard).
+  description: >-
+    Returns historical connectivity data (whether a device is regularly checking in
+    to Dashboard).
+  params:
+  - name: network_id
+    type: text
+  - name: id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{id}}/connectivity
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_network_sm_desktop_logs
+  name: >-
+    Return historical records of various Systems Manager network connection details
+    for desktop devices.
+  description: >-
+    Return historical records of various Systems Manager network connection details
+    for desktop devices.
+  params:
+  - name: network_id
+    type: text
+  - name: id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{id}}/desktopLogs
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_network_sm_device_command_logs
+  name: Return historical records of commands sent to Systems Manager devices
+  description: >-
+    Return historical records of commands sent to Systems Manager devices. Note
+    that this will include the name of the Dashboard user who initiated the command if
+    it was generated by a Dashboard admin rather than the automatic behavior of the
+    system; you may wish to filter this out of any reports.
+  params:
+  - name: network_id
+    type: text
+  - name: id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{id}}/deviceCommandLogs
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_network_sm_performance_history
+  name: >-
+    Return historical records of various Systems Manager client metrics for desktop
+    devices.
+  description: >-
+    Return historical records of various Systems Manager client metrics for desktop
+    devices.
+  params:
+  - name: network_id
+    type: text
+  - name: id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/SM
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/sm/{{id}}/performanceHistory
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_organizations
+  name: List the organizations that the user has privileges on
+  description: List the organizations that the user has privileges on
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations
+- key: get_organization
+  name: Return an organization
+  description: Return an organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}
+- key: get_organization_action_batches
+  name: Return the list of action batches in the organization
+  description: Return the list of action batches in the organization
+  params:
+  - name: organization_id
+    type: text
+  - name: status
+    type: choice
+    values:
+    - completed
+    - failed
+    - pending
+    optional: true
+    description: Filter batches by status. Valid types are pending, completed, and failed.
+  folder: Meraki Dashboard API/Action batches
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/actionBatches
+    query:
+      status: "{{status}}"
+- key: create_organization_action_batch
+  name: Create an action batch
+  description: Create an action batch
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: actions. Optional: confirmed, synchronous."
+  folder: Meraki Dashboard API/Action batches
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/actionBatches
+    body: "{{body}}"
+- key: update_organization_action_batch
+  name: Update an action batch
+  description: Update an action batch
+  params:
+  - name: organization_id
+    type: text
+  - name: action_batch_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: confirmed, synchronous."
+  folder: Meraki Dashboard API/Action batches
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_id}}/actionBatches/{{action_batch_id}}
+    body: "{{body}}"
+- key: delete_organization_action_batch
+  name: Delete an action batch
+  description: Delete an action batch
+  params:
+  - name: organization_id
+    type: text
+  - name: action_batch_id
+    type: text
+  folder: Meraki Dashboard API/Action batches
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_id}}/actionBatches/{{action_batch_id}}
+- key: get_organization_admins
+  name: List the dashboard administrators in this organization
+  description: List the dashboard administrators in this organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Admins
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/admins
+- key: create_organization_admin
+  name: Create a new dashboard administrator
+  description: Create a new dashboard administrator
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: email, name, orgAccess. Optional: authenticationMethod, networks, tags."
+  folder: Meraki Dashboard API/Admins
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/admins
+    body: "{{body}}"
+- key: update_organization_admin
+  name: Update an administrator
+  description: Update an administrator
+  params:
+  - name: organization_id
+    type: text
+  - name: admin_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, networks, orgAccess, tags."
+  folder: Meraki Dashboard API/Admins
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_id}}/admins/{{admin_id}}
+    body: "{{body}}"
+- key: delete_organization_admin
+  name: Revoke all access for a dashboard administrator within this organization
+  description: Revoke all access for a dashboard administrator within this organization
+  params:
+  - name: organization_id
+    type: text
+  - name: admin_id
+    type: text
+  folder: Meraki Dashboard API/Admins
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_id}}/admins/{{admin_id}}
+- key: get_organization_api_requests
+  name: List the API requests made by an organization
+  description: List the API requests made by an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 31
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 31 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 31 days. The default is 31 days.
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: admin_id
+    type: text
+    optional: true
+    description: Filter the results by the ID of the admin who made the API requests
+  - name: path
+    type: text
+    optional: true
+    description: Filter the results by the path of the API requests
+  - name: method
+    type: text
+    optional: true
+    description: >-
+      Filter the results by the method of the API requests (must be 'GET', 'PUT',
+      'POST' or 'DELETE')
+  - name: response_code
+    type: integer
+    optional: true
+    description: Filter the results by the response code of the API requests
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/API usage
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/apiRequests
+    query:
+      adminId: "{{admin_id}}"
+      endingBefore: "{{ending_before}}"
+      method: "{{method}}"
+      path: "{{path}}"
+      responseCode: "{{response_code}}"
+      startingAfter: "{{starting_after}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_organization_api_requests_overview
+  name: Return an aggregated overview of API requests data
+  description: Return an aggregated overview of API requests data
+  params:
+  - name: organization_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 31
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 31 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 31 days. The default is 31 days.
+  folder: Meraki Dashboard API/API usage
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/apiRequests/overview
+    query:
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+- key: claim_into_organization
+  name: Claim a list of devices, licenses, and/or orders into an organization
+  description: >-
+    Claim a list of devices, licenses, and/or orders into an organization. When
+    claiming by order, all devices and licenses in the order will be claimed; licenses
+    will be added to the organization and devices will be placed in the organization's
+    inventory.
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: licenses, orders, serials."
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/claim
+    body: "{{body}}"
+- key: clone_organization
+  name: Create a new organization by cloning the addressed organization
+  description: Create a new organization by cloning the addressed organization
+  params:
+  - name: organization_id
+    type: text
+  - name: name
+    type: text
+    description: The name of the new organization
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/clone
+    body:
+      name: "{{name}}"
+- key: get_organization_config_templates
+  name: List the configuration templates for this organization
+  description: List the configuration templates for this organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Config templates
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/configTemplates
+- key: delete_organization_config_template
+  name: Remove a configuration template
+  description: Remove a configuration template
+  params:
+  - name: organization_id
+    type: text
+  - name: config_template_id
+    type: text
+  folder: Meraki Dashboard API/Config templates
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_id}}/configTemplates/{{config_template_id}}
+- key: get_organization_config_template_switch_profiles
+  name: List the switch profiles for your switch template configuration
+  description: List the switch profiles for your switch template configuration
+  params:
+  - name: organization_id
+    type: text
+  - name: config_template_id
+    type: text
+  folder: Meraki Dashboard API/Switch profiles
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizations/{{organization_id}}/configTemplates/{{config_template_id}}/switchProfiles
+- key: get_organization_configuration_changes
+  name: View the Change Log for your organization
+  description: View the Change Log for your organization
+  params:
+  - name: organization_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 365
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 365 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 365 days. The default is 365 days.
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: network_id
+    type: text
+    optional: true
+    description: Filters on the given network
+  - name: admin_id
+    type: text
+    optional: true
+    description: Filters on the given Admin
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Change log
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/configurationChanges
+    query:
+      adminId: "{{admin_id}}"
+      endingBefore: "{{ending_before}}"
+      networkId: "{{network_id}}"
+      startingAfter: "{{starting_after}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_organization_device_statuses
+  name: List the status of every Meraki device in the organization
+  description: List the status of every Meraki device in the organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/deviceStatuses
+- key: get_organization_devices
+  name: List the devices in an organization
+  description: List the devices in an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: configuration_updated_after
+    type: text
+    optional: true
+    description: >-
+      Filter results by whether or not the device's configuration has been updated
+      after the given timestamp
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Devices
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/devices
+    query:
+      configurationUpdatedAfter: "{{configuration_updated_after}}"
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_organization_insight_monitored_media_servers
+  name: List the monitored media servers for this organization
+  description: >-
+    List the monitored media servers for this organization. Only valid for
+    organizations with Meraki Insight.
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Monitored media servers
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/insight/monitoredMediaServers
+- key: create_organization_insight_monitored_media_server
+  name: Add a media server to be monitored for this organization
+  description: >-
+    Add a media server to be monitored for this organization. Only valid for
+    organizations with Meraki Insight.
+  params:
+  - name: organization_id
+    type: text
+  - name: address
+    type: text
+    description: The IP address (IPv4 only) or hostname of the media server to monitor
+  - name: name
+    type: text
+    description: The name of the VoIP provider
+  folder: Meraki Dashboard API/Monitored media servers
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/insight/monitoredMediaServers
+    body:
+      address: "{{address}}"
+      name: "{{name}}"
+- key: get_organization_insight_monitored_media_server
+  name: Return a monitored media server for this organization
+  description: >-
+    Return a monitored media server for this organization. Only valid for
+    organizations with Meraki Insight.
+  params:
+  - name: organization_id
+    type: text
+  - name: monitored_media_server_id
+    type: text
+  folder: Meraki Dashboard API/Monitored media servers
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizations/{{organization_id}}/insight/monitoredMediaServers/{{monitored_media_server_id}}
+- key: update_organization_insight_monitored_media_server
+  name: Update a monitored media server for this organization
+  description: >-
+    Update a monitored media server for this organization. Only valid for
+    organizations with Meraki Insight.
+  params:
+  - name: organization_id
+    type: text
+  - name: monitored_media_server_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, name."
+  folder: Meraki Dashboard API/Monitored media servers
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /organizations/{{organization_id}}/insight/monitoredMediaServers/{{monitored_media_server_id}}
+    body: "{{body}}"
+- key: delete_organization_insight_monitored_media_server
+  name: Delete a monitored media server from this organization
+  description: >-
+    Delete a monitored media server from this organization. Only valid for
+    organizations with Meraki Insight.
+  params:
+  - name: organization_id
+    type: text
+  - name: monitored_media_server_id
+    type: text
+  folder: Meraki Dashboard API/Monitored media servers
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organizations/{{organization_id}}/insight/monitoredMediaServers/{{monitored_media_server_id}}
+- key: get_organization_inventory
+  name: Return the inventory for an organization
+  description: Return the inventory for an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: include_license_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When this parameter is true, each entity in the response will include the
+      license expiration date of the device (if any). Only applies to organizations that are
+      on the per-device licensing model. Defaults to false.
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/inventory
+    query:
+      includeLicenseInfo: "{{include_license_info}}"
+- key: get_organization_license_state
+  name: Return an overview of the license state for an organization
+  description: Return an overview of the license state for an organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Licenses
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/licenseState
+- key: get_organization_licenses
+  name: List the licenses for an organization
+  description: List the licenses for an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: device_serial
+    type: text
+    optional: true
+    description: Filter the licenses to those assigned to a particular device
+  - name: network_id
+    type: text
+    optional: true
+    description: Filter the licenses to those assigned in a particular network
+  - name: state
+    type: choice
+    values:
+    - active
+    - expired
+    - expiring
+    - recentlyQueued
+    - unused
+    - unusedActive
+    optional: true
+    description: >-
+      Filter the licenses to those in a particular state. Can be one of 'active',
+      'expired', 'expiring', 'recentlyQueued', 'unused' or 'unusedActive'
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Licenses
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/licenses
+    query:
+      deviceSerial: "{{device_serial}}"
+      endingBefore: "{{ending_before}}"
+      networkId: "{{network_id}}"
+      startingAfter: "{{starting_after}}"
+      state: "{{state}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: assign_organization_licenses_seats
+  name: Assign SM seats to a network
+  description: >-
+    Assign SM seats to a network. This will increase the managed SM device limit of
+    the network
+  params:
+  - name: organization_id
+    type: text
+  - name: license_id
+    type: text
+    description: The ID of the SM license to assign seats from
+  - name: network_id
+    type: text
+    description: The ID of the SM network to assign the seats to
+  - name: seat_count
+    type: integer
+    description: >-
+      The number of seats to assign to the SM network. Must be less than or equal to
+      the total number of seats of the license
+  folder: Meraki Dashboard API/Licenses
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/licenses/assignSeats
+    body:
+      licenseId: "{{license_id}}"
+      networkId: "{{network_id}}"
+      seatCount: "{{seat_count}}"
+- key: move_organization_licenses_seats
+  name: Move SM seats to another organization
+  description: Move SM seats to another organization
+  params:
+  - name: organization_id
+    type: text
+  - name: dest_organization_id
+    type: text
+    description: The ID of the organization to move the SM seats to
+  - name: license_id
+    type: text
+    description: The ID of the SM license to move the seats from
+  - name: seat_count
+    type: integer
+    description: >-
+      The number of seats to move to the new organization. Must be less than or equal
+      to the total number of seats of the license
+  folder: Meraki Dashboard API/Licenses
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/licenses/moveSeats
+    body:
+      destOrganizationId: "{{dest_organization_id}}"
+      licenseId: "{{license_id}}"
+      seatCount: "{{seat_count}}"
+- key: renew_organization_licenses_seats
+  name: Renew SM seats of a license
+  description: >-
+    Renew SM seats of a license. This will extend the license expiration date of
+    managed SM devices covered by this license
+  params:
+  - name: organization_id
+    type: text
+  - name: license_id_to_renew
+    type: text
+    description: >-
+      The ID of the SM license to renew. This license must already be assigned to an
+      SM network
+  - name: unused_license_id
+    type: text
+    description: >-
+      The SM license to use to renew the seats on 'licenseIdToRenew'. This license
+      must have at least as many seats available as there are seats on 'licenseIdToRenew'
+  folder: Meraki Dashboard API/Licenses
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/licenses/renewSeats
+    body:
+      licenseIdToRenew: "{{license_id_to_renew}}"
+      unusedLicenseId: "{{unused_license_id}}"
+- key: get_organization_license
+  name: Display a license
+  description: Display a license
+  params:
+  - name: organization_id
+    type: text
+  - name: license_id
+    type: text
+  folder: Meraki Dashboard API/Licenses
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/licenses/{{license_id}}
+- key: get_organization_networks
+  name: List the networks in an organization
+  description: List the networks in an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: config_template_id
+    type: text
+    optional: true
+    description: >-
+      An optional parameter that is the ID of a config template. Will return all
+      networks bound to that template.
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/networks
+    query:
+      configTemplateId: "{{config_template_id}}"
+- key: create_organization_network
+  name: Create a network
+  description: Create a network
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name, type. Optional: copyFromNetworkId, disableMyMerakiCom, disableRemoteStatusPage, tags, timeZone."
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/networks
+    body: "{{body}}"
+- key: combine_organization_networks
+  name: Combine multiple networks into a single network
+  description: Combine multiple networks into a single network
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name, networkIds. Optional: enrollmentString."
+  folder: Meraki Dashboard API/Networks
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/networks/combine
+    body: "{{body}}"
+- key: get_organization_openapi_spec
+  name: >-
+    Return the OpenAPI 2.0 Specification of the organization's API documentation in
+    JSON
+  description: >-
+    Return the OpenAPI 2.0 Specification of the organization's API documentation in
+    JSON
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/OpenAPI Spec
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/openapiSpec
+- key: get_organization_saml_roles
+  name: List the SAML roles for this organization
+  description: List the SAML roles for this organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/SAML roles
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/samlRoles
+- key: create_organization_saml_role
+  name: Create a SAML role
+  description: Create a SAML role
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: orgAccess, role. Optional: networks, tags."
+  folder: Meraki Dashboard API/SAML roles
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_id}}/samlRoles
+    body: "{{body}}"
+- key: get_organization_saml_role
+  name: Return a SAML role
+  description: Return a SAML role
+  params:
+  - name: organization_id
+    type: text
+  - name: saml_role_id
+    type: text
+  folder: Meraki Dashboard API/SAML roles
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/samlRoles/{{saml_role_id}}
+- key: update_organization_saml_role
+  name: Update a SAML role
+  description: Update a SAML role
+  params:
+  - name: organization_id
+    type: text
+  - name: saml_role_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: networks, orgAccess, role, tags."
+  folder: Meraki Dashboard API/SAML roles
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_id}}/samlRoles/{{saml_role_id}}
+    body: "{{body}}"
+- key: get_organization_security_intrusion_settings
+  name: Returns all supported intrusion settings for an organization
+  description: Returns all supported intrusion settings for an organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Intrusion settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/security/intrusionSettings
+- key: update_organization_security_intrusion_settings
+  name: Sets supported intrusion settings for an organization
+  description: Sets supported intrusion settings for an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: whitelisted_rules
+    type: json
+    description: Sets a list of specific SNORT signatures to allow
+  folder: Meraki Dashboard API/Intrusion settings
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_id}}/security/intrusionSettings
+    body:
+      whitelistedRules: "{{whitelisted_rules}}"
+- key: get_organization_security_events
+  name: List the security events (intrusion detection only) for an organization
+  description: List the security events (intrusion detection only) for an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. Data is gathered after the
+      specified t0 value. The maximum lookback period is 365 days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: The end of the timespan for the data. t1 can be a maximum of 365 days after t0.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 365 days. The default is 31 days.
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the start of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: ending_before
+    type: text
+    optional: true
+    description: >-
+      A token used by the server to indicate the end of the page. Often this is a
+      timestamp or an ID but it is not limited to those. This parameter should not be
+      defined by client applications. The link for the first, last, prev, or next page in
+      the HTTP Link header should define it.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Meraki Dashboard API/Security events
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/securityEvents
+    query:
+      endingBefore: "{{ending_before}}"
+      startingAfter: "{{starting_after}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_organization_snmp
+  name: Return the SNMP settings for an organization
+  description: Return the SNMP settings for an organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/SNMP settings
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/snmp
+- key: get_organization_third_party_vpnpeers
+  name: Return the third party VPN peers for an organization
+  description: Return the third party VPN peers for an organization
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/thirdPartyVPNPeers
+- key: update_organization_third_party_vpnpeers
+  name: Update the third party VPN peers for an organization
+  description: Update the third party VPN peers for an organization
+  params:
+  - name: organization_id
+    type: text
+  - name: peers
+    type: json
+    description: The list of VPN peers
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_id}}/thirdPartyVPNPeers
+    body:
+      peers: "{{peers}}"
+- key: get_organization_uplinks_loss_and_latency
+  name: >-
+    Return the uplink loss and latency for every MX in the organization from at
+    latest 2 minutes ago
+  description: >-
+    Return the uplink loss and latency for every MX in the organization from at
+    latest 2 minutes ago
+  params:
+  - name: organization_id
+    type: text
+  - name: t0
+    type: text
+    optional: true
+    description: >-
+      The beginning of the timespan for the data. The maximum lookback period is 60
+      days from today.
+  - name: t1
+    type: text
+    optional: true
+    description: >-
+      The end of the timespan for the data. t1 can be a maximum of 5 minutes after
+      t0. The latest possible time that t1 can be is 2 minutes into the past.
+  - name: timespan
+    type: number
+    optional: true
+    description: >-
+      The timespan for which the information will be fetched. If specifying timespan,
+      do not specify parameters t0 and t1. The value must be in seconds and be less
+      than or equal to 5 minutes. The default is 5 minutes.
+  - name: uplink
+    type: choice
+    values:
+    - cellular
+    - wan1
+    - wan2
+    optional: true
+    description: >-
+      Optional filter for a specific WAN uplink. Valid uplinks are wan1, wan2,
+      cellular. Default will return all uplinks.
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      Optional filter for a specific destination IP. Default will return all
+      destination IPs.
+  folder: Meraki Dashboard API/Organizations
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/uplinksLossAndLatency
+    query:
+      ip: "{{ip}}"
+      t0: "{{t0}}"
+      t1: "{{t1}}"
+      timespan: "{{timespan}}"
+      uplink: "{{uplink}}"
+- key: get_organization_vpn_firewall_rules
+  name: Return the firewall rules for an organization's site-to-site VPN
+  description: Return the firewall rules for an organization's site-to-site VPN
+  params:
+  - name: organization_id
+    type: text
+  folder: Meraki Dashboard API/MX VPN firewall
+  connector: meraki_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}/vpnFirewallRules
+- key: update_organization_vpn_firewall_rules
+  name: Update the firewall rules of an organization's site-to-site VPN
+  description: Update the firewall rules of an organization's site-to-site VPN
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules, syslogDefaultRule."
+  folder: Meraki Dashboard API/MX VPN firewall
+  connector: meraki_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_id}}/vpnFirewallRules
+    body: "{{body}}"

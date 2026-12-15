@@ -1,0 +1,777 @@
+key: amazonaws_com_managedblockchain
+name: amazonaws.com:managedblockchain
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_managedblockchain
+  kind: rest
+  host: managedblockchain.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_accessors
+  name: ListAccessors
+  description: >-
+    Returns a list of the accessors and their properties. Accessor objects are
+    containers that have the information required for token based access to your Ethereum
+    nodes.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of accessors to list.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /accessors
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_accessor
+  name: CreateAccessor
+  description: >-
+    Creates a new accessor for use with Managed Blockchain Ethereum nodes. An
+    accessor contains information required for token based access to your Ethereum nodes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AccessorType, ClientRequestToken. Optional: Tags."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accessors
+    body: "{{body}}"
+- key: get_accessor
+  name: GetAccessor
+  description: >-
+    Returns detailed information about an accessor. An accessor object is a
+    container that has the information required for token based access to your Ethereum
+    nodes.
+  params:
+  - name: accessor_id
+    type: text
+    description: The unique identifier of the accessor.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /accessors/{{accessor_id}}
+- key: delete_accessor
+  name: DeleteAccessor
+  description: >-
+    Deletes an accessor that your Amazon Web Services account owns. An accessor
+    object is a container that has the information required for token based access to
+    your Ethereum nodes including, the <code>BILLING_TOKEN</code>. After an accessor is
+    deleted, the status of the accessor changes from <code>AVAILABLE</code> to
+    <code>PENDING_DELETION</code>. An accessor in the <code>PENDING_DELETION</code> state
+    can’t be used for new WebSocket requests or HTTP requests. However, WebSocket
+    connections that w…
+  params:
+  - name: accessor_id
+    type: text
+    description: The unique identifier of the accessor.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accessors/{{accessor_id}}
+- key: list_invitations
+  name: ListInvitations
+  description: >-
+    <p>Returns a list of all invitations for the current Amazon Web Services
+    account.</p> <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of invitations to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /invitations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: reject_invitation
+  name: RejectInvitation
+  description: >-
+    <p>Rejects an invitation to join a network. This action can be called by a
+    principal in an Amazon Web Services account that has received an invitation to create
+    a member and join a network.</p> <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: invitation_id
+    type: text
+    description: The unique identifier of the invitation to reject.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invitations/{{invitation_id}}
+- key: list_networks
+  name: ListNetworks
+  description: >-
+    <p>Returns information about the networks in which the current Amazon Web
+    Services account participates.</p> <p>Applies to Hyperledger Fabric and Ethereum.</p>
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: The name of the network.
+  - name: framework
+    type: choice
+    values:
+    - HYPERLEDGER_FABRIC
+    - ETHEREUM
+    optional: true
+    description: >-
+      An optional framework specifier. If provided, only networks of this framework
+      type are listed.
+  - name: status
+    type: choice
+    values:
+    - CREATING
+    - AVAILABLE
+    - CREATE_FAILED
+    - DELETING
+    - DELETED
+    optional: true
+    description: >-
+      <p>An optional status specifier. If provided, only networks currently in this
+      status are listed.</p> <p>Applies only to Hyperledger Fabric.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of networks to list.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      framework: "{{framework}}"
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: create_network
+  name: CreateNetwork
+  description: >-
+    <p>Creates a new blockchain network using Amazon Managed Blockchain.</p>
+    <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientRequestToken, Framework, FrameworkVersion, MemberConfiguration, Name, VotingPolicy. Optional: Description, FrameworkConfiguration, Tags."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks
+    body: "{{body}}"
+- key: get_network
+  name: GetNetwork
+  description: >-
+    <p>Returns detailed information about a network.</p> <p>Applies to Hyperledger
+    Fabric and Ethereum.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network to get information about.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}
+- key: list_members
+  name: ListMembers
+  description: >-
+    <p>Returns a list of the members in a network and properties of their
+    configurations.</p> <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network for which to list members.
+  - name: name
+    type: text
+    optional: true
+    description: The optional name of the member to list.
+  - name: status
+    type: choice
+    values:
+    - CREATING
+    - AVAILABLE
+    - CREATE_FAILED
+    - UPDATING
+    - DELETING
+    - DELETED
+    - INACCESSIBLE_ENCRYPTION_KEY
+    optional: true
+    description: >-
+      An optional status specifier. If provided, only members currently in this
+      status are listed.
+  - name: is_owned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      An optional Boolean value. If provided, the request is limited either to
+      members that the current Amazon Web Services account owns (<code>true</code>) or that
+      other Amazon Web Services accountsn own (<code>false</code>). If omitted, all
+      members are listed.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of members to return in the request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/members
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      isOwned: "{{is_owned}}"
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: create_member
+  name: CreateMember
+  description: >-
+    <p>Creates a member within a Managed Blockchain network.</p> <p>Applies only to
+    Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network in which the member is created.
+  - name: client_request_token
+    type: text
+    description: >-
+      A unique, case-sensitive identifier that you provide to ensure the idempotency
+      of the operation. An idempotent operation completes no more than one time. This
+      identifier is required only if you make a service request directly using an HTTP
+      client. It is generated automatically if you use an Amazon…
+  - name: invitation_id
+    type: text
+    description: >-
+      The unique identifier of the invitation that is sent to the member to join the
+      network.
+  - name: member_configuration
+    type: json
+    description: >-
+      <p>Configuration properties of the member.</p> <p>Applies only to Hyperledger
+      Fabric.</p>
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/members
+    body:
+      ClientRequestToken: "{{client_request_token}}"
+      InvitationId: "{{invitation_id}}"
+      MemberConfiguration: "{{member_configuration}}"
+- key: get_member
+  name: GetMember
+  description: >-
+    <p>Returns detailed information about a member.</p> <p>Applies only to
+    Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network to which the member belongs.
+  - name: member_id
+    type: text
+    description: The unique identifier of the member.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/members/{{member_id}}
+- key: update_member
+  name: UpdateMember
+  description: >-
+    <p>Updates a member configuration with new parameters.</p> <p>Applies only to
+    Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: >-
+      The unique identifier of the Managed Blockchain network to which the member
+      belongs.
+  - name: member_id
+    type: text
+    description: The unique identifier of the member.
+  - name: body
+    type: json
+    description: "JSON body. Optional: LogPublishingConfiguration."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /networks/{{network_id}}/members/{{member_id}}
+    body: "{{body}}"
+- key: delete_member
+  name: DeleteMember
+  description: >-
+    <p>Deletes a member. Deleting a member removes the member and all associated
+    resources from the network. <code>DeleteMember</code> can only be called for a
+    specified <code>MemberId</code> if the principal performing the action is associated
+    with the Amazon Web Services account that owns the member. In all other cases,
+    the <code>DeleteMember</code> action is carried out as the result of an approved
+    proposal to remove a member. If <code>MemberId</code> is the last member in a
+    network specified by…
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network from which the member is removed.
+  - name: member_id
+    type: text
+    description: The unique identifier of the member to remove.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/members/{{member_id}}
+- key: list_nodes
+  name: ListNodes
+  description: >-
+    <p>Returns information about the nodes within a network.</p> <p>Applies to
+    Hyperledger Fabric and Ethereum.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network for which to list nodes.
+  - name: member_id
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier of the member who owns the nodes to list.</p>
+      <p>Applies only to Hyperledger Fabric and is required for Hyperledger Fabric.</p>
+  - name: status
+    type: choice
+    values:
+    - CREATING
+    - AVAILABLE
+    - UNHEALTHY
+    - CREATE_FAILED
+    - UPDATING
+    - DELETING
+    - DELETED
+    - FAILED
+    - INACCESSIBLE_ENCRYPTION_KEY
+    optional: true
+    description: >-
+      An optional status specifier. If provided, only nodes currently in this status
+      are listed.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of nodes to list.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/nodes
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      memberId: "{{member_id}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: create_node
+  name: CreateNode
+  description: >-
+    <p>Creates a node on the specified blockchain network.</p> <p>Applies to
+    Hyperledger Fabric and Ethereum.</p>
+  params:
+  - name: network_id
+    type: text
+    description: >-
+      <p>The unique identifier of the network for the node.</p> <p>Ethereum public
+      networks have the following <code>NetworkId</code>s:</p> <ul> <li> <p>
+      <code>n-ethereum-mainnet</code> </p> </li> <li> <p> <code>n-ethereum-goerli</code> </p> </li>
+      <li> <p> <code>n-ethereum-rinkeby</code> </p> </li> </ul>
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientRequestToken, NodeConfiguration. Optional: MemberId, Tags."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/nodes
+    body: "{{body}}"
+- key: get_node
+  name: GetNode
+  description: >-
+    <p>Returns detailed information about a node.</p> <p>Applies to Hyperledger
+    Fabric and Ethereum.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network that the node is on.
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: member_id
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier of the member that owns the node.</p> <p>Applies only
+      to Hyperledger Fabric and is required for Hyperledger Fabric.</p>
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/nodes/{{node_id}}
+    query:
+      memberId: "{{member_id}}"
+- key: update_node
+  name: UpdateNode
+  description: >-
+    <p>Updates a node configuration with new parameters.</p> <p>Applies only to
+    Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network that the node is on.
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: body
+    type: json
+    description: "JSON body. Optional: LogPublishingConfiguration, MemberId."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /networks/{{network_id}}/nodes/{{node_id}}
+    body: "{{body}}"
+- key: delete_node
+  name: DeleteNode
+  description: >-
+    <p>Deletes a node that your Amazon Web Services account owns. All data on the
+    node is lost and cannot be recovered.</p> <p>Applies to Hyperledger Fabric and
+    Ethereum.</p>
+  params:
+  - name: network_id
+    type: text
+    description: >-
+      <p>The unique identifier of the network that the node is on.</p> <p>Ethereum
+      public networks have the following <code>NetworkId</code>s:</p> <ul> <li> <p>
+      <code>n-ethereum-mainnet</code> </p> </li> <li> <p> <code>n-ethereum-goerli</code>
+      </p> </li> <li> <p> <code>n-ethereum-rinkeby</code> </p> </li…
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: member_id
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier of the member that owns this node.</p> <p>Applies only
+      to Hyperledger Fabric and is required for Hyperledger Fabric.</p>
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{network_id}}/nodes/{{node_id}}
+    query:
+      memberId: "{{member_id}}"
+- key: list_proposals
+  name: ListProposals
+  description: >-
+    <p>Returns a list of proposals for the network.</p> <p>Applies only to
+    Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of proposals to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/proposals
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_proposal
+  name: CreateProposal
+  description: >-
+    <p>Creates a proposal for a change to the network that other members of the
+    network can vote on, for example, a proposal to add a new member to the network. Any
+    member can create a proposal.</p> <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network for which the proposal is made.
+  - name: body
+    type: json
+    description: "JSON body. Required: Actions, ClientRequestToken, MemberId. Optional: Description, Tags."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/proposals
+    body: "{{body}}"
+- key: get_proposal
+  name: GetProposal
+  description: >-
+    <p>Returns detailed information about a proposal.</p> <p>Applies only to
+    Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network for which the proposal is made.
+  - name: proposal_id
+    type: text
+    description: The unique identifier of the proposal.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/proposals/{{proposal_id}}
+- key: list_proposal_votes
+  name: ListProposalVotes
+  description: >-
+    <p>Returns the list of votes for a specified proposal, including the value of
+    each vote and the unique identifier of the member that cast the vote.</p>
+    <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network.
+  - name: proposal_id
+    type: text
+    description: The unique identifier of the proposal.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of votes to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that indicates the next set of results to retrieve.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /networks/{{network_id}}/proposals/{{proposal_id}}/votes
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: vote_on_proposal
+  name: VoteOnProposal
+  description: >-
+    <p>Casts a vote for a specified <code>ProposalId</code> on behalf of a member.
+    The member to vote as, specified by <code>VoterMemberId</code>, must be in the
+    same Amazon Web Services account as the principal that calls the action.</p>
+    <p>Applies only to Hyperledger Fabric.</p>
+  params:
+  - name: network_id
+    type: text
+    description: The unique identifier of the network.
+  - name: proposal_id
+    type: text
+    description: The unique identifier of the proposal.
+  - name: vote
+    type: text
+    description: The value of the vote.
+  - name: voter_member_id
+    type: text
+    description: The unique identifier of the member casting the vote.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{network_id}}/proposals/{{proposal_id}}/votes
+    body:
+      Vote: "{{vote}}"
+      VoterMemberId: "{{voter_member_id}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>Returns a list of tags for the specified resource. Each tag consists of a
+    key and optional value.</p> <p>For more information about tags, see <a
+    href="https://docs.aws.amazon.com/managed-blockchain/latest/ethereum-dev/tagging-resources.html">Tagging Resources</a> in the <i>Amazon Managed Blockchain Ethereum Developer Guide</i>, or <a href="https://docs.aws.amazon.com/managed-blockchain/latest/hyperledger-fabric-dev/tagging-resources.html">Tagging Resources</a> in the <i>Amazon Managed Blockc…
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource. For more information about ARNs
+      and their format, see <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">Amazon Resource Names (ARNs)</a> in the <i>Amazon Web
+      Services General Reference</i>.
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds or overwrites the specified tags for the specified Amazon Managed
+    Blockchain resource. Each tag consists of a key and optional value.</p> <p>When you
+    specify a tag key that already exists, the tag value is overwritten with the new
+    value. Use <code>UntagResource</code> to remove tag keys.</p> <p>A resource can
+    have up to 50 tags. If you try to create more than 50 tags for a resource, your
+    request fails and returns an error.</p> <p>For more information about tags, see <a
+    href="https://doc…
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource. For more information about ARNs
+      and their format, see <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">Amazon Resource Names (ARNs)</a> in the <i>Amazon Web
+      Services General Reference</i>.
+  - name: tags
+    type: json
+    description: "The tags to assign to the specified resource. Tag values can be empty, for example, <code>\"MyTagKey\" : \"\"</code>. You can specify multiple key-value pairs in a single request, with an overall maximum of 50 tags added to each resource."
+  folder: Amazon Managed Blockchain
+  connector: amazonaws_com_managedblockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"

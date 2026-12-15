@@ -1,0 +1,943 @@
+key: adobe_com
+name: adobe.com
+version: "0.1.0"
+connectors:
+- name: adobe_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: post_cq_actions
+  name: postCqActions
+  params:
+  - name: authorizable_id
+    type: text
+  - name: changelog
+    type: text
+  folder: Adobe Experience Manager (AEM) API/cq
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /.cqactions.html
+    query:
+      authorizableId: "{{authorizable_id}}"
+      changelog: "{{changelog}}"
+- key: post_config_adobe_granite_saml_authentication_handler
+  name: postConfigAdobeGraniteSamlAuthenticationHandler
+  params:
+  - name: key_store_password
+    type: text
+    optional: true
+  - name: service_ranking
+    type: integer
+    optional: true
+  - name: idp_http_redirect
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: create_user
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: default_redirect_url
+    type: text
+    optional: true
+  - name: user_idattribute
+    type: text
+    optional: true
+  - name: default_groups
+    type: text
+    optional: true
+  - name: idp_cert_alias
+    type: text
+    optional: true
+  - name: add_group_memberships
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: path
+    type: text
+    optional: true
+  - name: synchronize_attributes
+    type: text
+    optional: true
+  - name: clock_tolerance
+    type: integer
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/com.adobe.granite.auth.saml.SamlAuthenticationHandler.config
+    query:
+      addGroupMemberships: "{{add_group_memberships}}"
+      clockTolerance: "{{clock_tolerance}}"
+      createUser: "{{create_user}}"
+      defaultGroups: "{{default_groups}}"
+      defaultRedirectUrl: "{{default_redirect_url}}"
+      idpCertAlias: "{{idp_cert_alias}}"
+      idpHttpRedirect: "{{idp_http_redirect}}"
+      keyStorePassword: "{{key_store_password}}"
+      path: "{{path}}"
+      service.ranking: "{{service_ranking}}"
+      synchronizeAttributes: "{{synchronize_attributes}}"
+      userIDAttribute: "{{user_idattribute}}"
+- key: post_config_aem_password_reset
+  name: postConfigAemPasswordReset
+  params:
+  - name: pwdreset_authorizables
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/custom
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/com.shinesolutions.aem.passwordreset.Activator
+    query:
+      pwdreset.authorizables: "{{pwdreset_authorizables}}"
+- key: post_config_aem_health_check_servlet
+  name: postConfigAemHealthCheckServlet
+  params:
+  - name: bundles_ignored
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/custom
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/system/config/com.shinesolutions.healthcheck.hc.impl.ActiveBundleHealthCheck
+    query:
+      bundles.ignored: "{{bundles_ignored}}"
+- key: post_config_apache_felix_jetty_based_http_service
+  name: postConfigApacheFelixJettyBasedHttpService
+  params:
+  - name: org_apache_felix_https_nio
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: org_apache_felix_https_keystore
+    type: text
+    optional: true
+  - name: org_apache_felix_https_keystore_password
+    type: text
+    optional: true
+  - name: org_apache_felix_https_keystore_key
+    type: text
+    optional: true
+  - name: org_apache_felix_https_keystore_key_password
+    type: text
+    optional: true
+  - name: org_apache_felix_https_truststore
+    type: text
+    optional: true
+  - name: org_apache_felix_https_truststore_password
+    type: text
+    optional: true
+  - name: org_apache_felix_https_clientcertificate
+    type: text
+    optional: true
+  - name: org_apache_felix_https_enable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: org_osgi_service_http_port_secure
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/org.apache.felix.http
+    query:
+      org.apache.felix.https.clientcertificate: "{{org_apache_felix_https_clientcertificate}}"
+      org.apache.felix.https.enable: "{{org_apache_felix_https_enable}}"
+      org.apache.felix.https.keystore: "{{org_apache_felix_https_keystore}}"
+      org.apache.felix.https.keystore.key: "{{org_apache_felix_https_keystore_key}}"
+      org.apache.felix.https.keystore.key.password: "{{org_apache_felix_https_keystore_key_password}}"
+      org.apache.felix.https.keystore.password: "{{org_apache_felix_https_keystore_password}}"
+      org.apache.felix.https.nio: "{{org_apache_felix_https_nio}}"
+      org.apache.felix.https.truststore: "{{org_apache_felix_https_truststore}}"
+      org.apache.felix.https.truststore.password: "{{org_apache_felix_https_truststore_password}}"
+      org.osgi.service.http.port.secure: "{{org_osgi_service_http_port_secure}}"
+- key: post_config_apache_http_components_proxy_configuration
+  name: postConfigApacheHttpComponentsProxyConfiguration
+  params:
+  - name: proxy_host
+    type: text
+    optional: true
+  - name: proxy_port
+    type: integer
+    optional: true
+  - name: proxy_exceptions
+    type: text
+    optional: true
+  - name: proxy_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: proxy_user
+    type: text
+    optional: true
+  - name: proxy_password
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/org.apache.http.proxyconfigurator.config
+    query:
+      proxy.enabled: "{{proxy_enabled}}"
+      proxy.exceptions: "{{proxy_exceptions}}"
+      proxy.host: "{{proxy_host}}"
+      proxy.password: "{{proxy_password}}"
+      proxy.port: "{{proxy_port}}"
+      proxy.user: "{{proxy_user}}"
+- key: post_config_apache_sling_dav_ex_servlet
+  name: postConfigApacheSlingDavExServlet
+  params:
+  - name: alias
+    type: text
+    optional: true
+  - name: dav_create_absolute_uri
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/org.apache.sling.jcr.davex.impl.servlets.SlingDavExServlet
+    query:
+      alias: "{{alias}}"
+      dav.create-absolute-uri: "{{dav_create_absolute_uri}}"
+- key: post_config_apache_sling_referrer_filter
+  name: postConfigApacheSlingReferrerFilter
+  params:
+  - name: allow_empty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: allow_hosts
+    type: text
+    optional: true
+  - name: allow_hosts_regexp
+    type: text
+    optional: true
+  - name: filter_methods
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/org.apache.sling.security.impl.ReferrerFilter
+    query:
+      allow.empty: "{{allow_empty}}"
+      allow.hosts: "{{allow_hosts}}"
+      allow.hosts.regexp: "{{allow_hosts_regexp}}"
+      filter.methods: "{{filter_methods}}"
+- key: post_config_apache_sling_get_servlet
+  name: postConfigApacheSlingGetServlet
+  params:
+  - name: json_maximumresults
+    type: text
+    optional: true
+  - name: enable_html
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: enable_txt
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: enable_xml
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/org.apache.sling.servlets.get.DefaultGetServlet
+    query:
+      enable.html: "{{enable_html}}"
+      enable.txt: "{{enable_txt}}"
+      enable.xml: "{{enable_xml}}"
+      json.maximumresults: "{{json_maximumresults}}"
+- key: post_config_property
+  name: postConfigProperty
+  params:
+  - name: config_node_name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/system/config/{{config_node_name}}
+- key: get_query
+  name: getQuery
+  params:
+  - name: path
+    type: text
+  - name: p_limit
+    type: number
+  - name: p_1_property
+    type: text
+  - name: p_1_property_value
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /bin/querybuilder.json
+    query:
+      1_property: "{{p_1_property}}"
+      1_property.value: "{{p_1_property_value}}"
+      p.limit: "{{p_limit}}"
+      path: "{{path}}"
+- key: post_query
+  name: postQuery
+  params:
+  - name: path
+    type: text
+  - name: p_limit
+    type: number
+  - name: p_1_property
+    type: text
+  - name: p_1_property_value
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bin/querybuilder.json
+    query:
+      1_property: "{{p_1_property}}"
+      1_property.value: "{{p_1_property_value}}"
+      p.limit: "{{p_limit}}"
+      path: "{{path}}"
+- key: post_set_password
+  name: postSetPassword
+  params:
+  - name: old
+    type: text
+  - name: plain
+    type: text
+  - name: verify
+    type: text
+  folder: Adobe Experience Manager (AEM) API/crx
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crx/explorer/ui/setpassword.jsp
+    query:
+      old: "{{old}}"
+      plain: "{{plain}}"
+      verify: "{{verify}}"
+- key: get_install_status
+  name: getInstallStatus
+  folder: Adobe Experience Manager (AEM) API/crx
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /crx/packmgr/installstatus.jsp
+- key: post_package_service
+  name: postPackageService
+  params:
+  - name: cmd
+    type: text
+  folder: Adobe Experience Manager (AEM) API/crx
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crx/packmgr/service.jsp
+    query:
+      cmd: "{{cmd}}"
+- key: post_package_service_json
+  name: postPackageServiceJson
+  params:
+  - name: path
+    type: text
+  - name: cmd
+    type: text
+  - name: group_name
+    type: text
+    optional: true
+  - name: package_name
+    type: text
+    optional: true
+  - name: package_version
+    type: text
+    optional: true
+  - name: charset
+    type: text
+    optional: true
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/crx
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crx/packmgr/service/.json/{{path}}
+    query:
+      _charset_: "{{charset}}"
+      cmd: "{{cmd}}"
+      force: "{{force}}"
+      groupName: "{{group_name}}"
+      packageName: "{{package_name}}"
+      packageVersion: "{{package_version}}"
+      recursive: "{{recursive}}"
+- key: get_package_manager_servlet
+  name: getPackageManagerServlet
+  folder: Adobe Experience Manager (AEM) API/crx
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /crx/packmgr/service/script.html
+- key: post_package_update
+  name: postPackageUpdate
+  params:
+  - name: group_name
+    type: text
+  - name: package_name
+    type: text
+  - name: version
+    type: text
+  - name: path
+    type: text
+  - name: filter
+    type: text
+    optional: true
+  - name: charset
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/crx
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crx/packmgr/update.jsp
+    query:
+      _charset_: "{{charset}}"
+      filter: "{{filter}}"
+      groupName: "{{group_name}}"
+      packageName: "{{package_name}}"
+      path: "{{path}}"
+      version: "{{version}}"
+- key: get_package_filter
+  name: getPackageFilter
+  params:
+  - name: group
+    type: text
+  - name: name
+    type: text
+  - name: version
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /etc/packages/{{group}}/{{name}}-{{version}}.zip/jcr:content/vlt:definition/filter.tidy.2.json
+- key: get_agents
+  name: getAgents
+  params:
+  - name: runmode
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /etc/replication/agents.{{runmode}}.-1.json
+- key: get_agent
+  name: getAgent
+  params:
+  - name: runmode
+    type: text
+  - name: name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /etc/replication/agents.{{runmode}}/{{name}}
+- key: post_agent
+  name: postAgent
+  params:
+  - name: runmode
+    type: text
+  - name: name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /etc/replication/agents.{{runmode}}/{{name}}
+- key: delete_agent
+  name: deleteAgent
+  params:
+  - name: runmode
+    type: text
+  - name: name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /etc/replication/agents.{{runmode}}/{{name}}
+- key: post_truststore_pkcs12
+  name: postTruststorePKCS12
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /etc/truststore
+- key: post_authorizables
+  name: postAuthorizables
+  params:
+  - name: authorizable_id
+    type: text
+  - name: intermediate_path
+    type: text
+  - name: create_user
+    type: text
+    optional: true
+  - name: create_group
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libs/granite/security/post/authorizables
+    query:
+      authorizableId: "{{authorizable_id}}"
+      createGroup: "{{create_group}}"
+      createUser: "{{create_user}}"
+      intermediatePath: "{{intermediate_path}}"
+- key: ssl_setup
+  name: sslSetup
+  params:
+  - name: keystore_password
+    type: text
+  - name: keystore_password_confirm
+    type: text
+  - name: truststore_password
+    type: text
+  - name: truststore_password_confirm
+    type: text
+  - name: https_hostname
+    type: text
+  - name: https_port
+    type: text
+  folder: Adobe Experience Manager (AEM) API/granite
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libs/granite/security/post/sslSetup.html
+    query:
+      httpsHostname: "{{https_hostname}}"
+      httpsPort: "{{https_port}}"
+      keystorePassword: "{{keystore_password}}"
+      keystorePasswordConfirm: "{{keystore_password_confirm}}"
+      truststorePassword: "{{truststore_password}}"
+      truststorePasswordConfirm: "{{truststore_password_confirm}}"
+- key: post_truststore
+  name: postTruststore
+  params:
+  - name: new_password
+    type: text
+    optional: true
+  - name: re_password
+    type: text
+    optional: true
+  - name: key_store_type
+    type: text
+    optional: true
+  - name: remove_alias
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libs/granite/security/post/truststore
+    query:
+      keyStoreType: "{{key_store_type}}"
+      newPassword: "{{new_password}}"
+      rePassword: "{{re_password}}"
+      removeAlias: "{{remove_alias}}"
+- key: get_truststore_info
+  name: getTruststoreInfo
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /libs/granite/security/truststore.json
+  records: /aliases
+- key: post_tree_activation
+  name: postTreeActivation
+  params:
+  - name: ignoredeactivated
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: onlymodified
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: path
+    type: text
+  - name: cmd
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libs/replication/treeactivation.html
+    query:
+      cmd: "{{cmd}}"
+      ignoredeactivated: "{{ignoredeactivated}}"
+      onlymodified: "{{onlymodified}}"
+      path: "{{path}}"
+- key: post_bundle
+  name: postBundle
+  params:
+  - name: name
+    type: text
+  - name: action
+    type: text
+  folder: Adobe Experience Manager (AEM) API/console
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/console/bundles/{{name}}
+    query:
+      action: "{{action}}"
+- key: get_bundle_info
+  name: getBundleInfo
+  params:
+  - name: name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/console
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /system/console/bundles/{{name}}.json
+  records: /data
+- key: post_saml_configuration
+  name: postSamlConfiguration
+  params:
+  - name: post
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: apply
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: action
+    type: text
+    optional: true
+  - name: path
+    type: text
+    optional: true
+  - name: service_ranking
+    type: integer
+    optional: true
+  - name: idp_url
+    type: text
+    optional: true
+  - name: idp_cert_alias
+    type: text
+    optional: true
+  - name: idp_http_redirect
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: service_provider_entity_id
+    type: text
+    optional: true
+  - name: assertion_consumer_service_url
+    type: text
+    optional: true
+  - name: sp_private_key_alias
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/console
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/console/configMgr/com.adobe.granite.auth.saml.SamlAuthenticationHandler
+    query:
+      action: "{{action}}"
+      apply: "{{apply}}"
+      assertionConsumerServiceURL: "{{assertion_consumer_service_url}}"
+      delete: "{{delete}}"
+      idpCertAlias: "{{idp_cert_alias}}"
+      idpHttpRedirect: "{{idp_http_redirect}}"
+      idpUrl: "{{idp_url}}"
+      path: "{{path}}"
+      post: "{{post}}"
+      service.ranking: "{{service_ranking}}"
+      serviceProviderEntityId: "{{service_provider_entity_id}}"
+      spPrivateKeyAlias: "{{sp_private_key_alias}}"
+- key: post_jmx_repository
+  name: postJmxRepository
+  params:
+  - name: action
+    type: text
+  folder: Adobe Experience Manager (AEM) API/console
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/console/jmx/com.adobe.granite:type=Repository/op/{{action}}
+- key: get_aem_product_info
+  name: getAemProductInfo
+  folder: Adobe Experience Manager (AEM) API/console
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /system/console/status-productinfo.json
+- key: get_aem_health_check
+  name: getAemHealthCheck
+  params:
+  - name: tags
+    type: text
+    optional: true
+  - name: combine_tags_or
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/custom
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /system/health
+    query:
+      combineTagsOr: "{{combine_tags_or}}"
+      tags: "{{tags}}"
+- key: post_authorizable_keystore
+  name: postAuthorizableKeystore
+  params:
+  - name: intermediate_path
+    type: text
+  - name: authorizable_id
+    type: text
+  - name: current_password
+    type: text
+    optional: true
+  - name: new_password
+    type: text
+    optional: true
+  - name: re_password
+    type: text
+    optional: true
+  - name: key_password
+    type: text
+    optional: true
+  - name: key_store_pass
+    type: text
+    optional: true
+  - name: alias
+    type: text
+    optional: true
+  - name: new_alias
+    type: text
+    optional: true
+  - name: remove_alias
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{intermediate_path}}/{{authorizable_id}}.ks.html
+    query:
+      alias: "{{alias}}"
+      currentPassword: "{{current_password}}"
+      keyPassword: "{{key_password}}"
+      keyStorePass: "{{key_store_pass}}"
+      newAlias: "{{new_alias}}"
+      newPassword: "{{new_password}}"
+      rePassword: "{{re_password}}"
+      removeAlias: "{{remove_alias}}"
+- key: get_node
+  name: getNode
+  params:
+  - name: path
+    type: text
+  - name: name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  request:
+    method: get
+    path: /{{path}}/{{name}}
+- key: post_node
+  name: postNode
+  params:
+  - name: path
+    type: text
+  - name: name
+    type: text
+  - name: delete_authorizable
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{path}}/{{name}}
+    query:
+      deleteAuthorizable: "{{delete_authorizable}}"
+- key: delete_node
+  name: deleteNode
+  params:
+  - name: path
+    type: text
+  - name: name
+    type: text
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{path}}/{{name}}
+- key: post_node_rw
+  name: postNodeRw
+  params:
+  - name: path
+    type: text
+  - name: name
+    type: text
+  - name: add_members
+    type: text
+    optional: true
+  folder: Adobe Experience Manager (AEM) API/sling
+  connector: adobe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{path}}/{{name}}.rw.html
+    query:
+      addMembers: "{{add_members}}"

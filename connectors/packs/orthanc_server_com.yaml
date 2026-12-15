@@ -1,0 +1,4250 @@
+key: orthanc_server_com
+name: orthanc-server.com
+version: "0.1.0"
+connectors:
+- name: orthanc_server_com
+  kind: rest
+  host: demo.orthanc-server.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_changes
+  name: List changes
+  description: >-
+    Whenever Orthanc receives a new DICOM instance, this event is recorded in the
+    so-called _Changes Log_. This enables remote scripts to react to the arrival of
+    new DICOM resources. A typical application is auto-routing, where an external
+    script waits for a new DICOM instance to arrive into Orthanc, then forward this
+    instance to another modality.
+  params:
+  - name: limit
+    type: number
+    optional: true
+    description: Limit the number of results
+  - name: since
+    type: number
+    optional: true
+    description: Show only the resources since the provided index
+  folder: Orthanc API/Tracking changes
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /changes
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+  records: /Changes
+- key: delete_changes
+  name: Clear changes
+  description: Clear the full history stored in the changes log
+  folder: Orthanc API/Tracking changes
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /changes
+- key: get_exports
+  name: List exports
+  description: >-
+    For medical traceability, Orthanc can be configured to store a log of all the
+    resources that have been exported to remote modalities. In auto-routing scenarios,
+    it is important to prevent this log to grow indefinitely as incoming instances
+    are routed. You can either disable this logging by setting the option
+    `LogExportedResources` to `false` in the configuration file, or periodically clear this log
+    by `DELETE`-ing this URI. This route might be removed in future versions of
+    Orthanc.
+  params:
+  - name: limit
+    type: number
+    optional: true
+    description: Limit the number of results
+  - name: since
+    type: number
+    optional: true
+    description: Show only the resources since the provided index
+  folder: Orthanc API/Tracking changes
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /exports
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+- key: delete_exports
+  name: Clear exports
+  description: Clear the full history stored in the exports log
+  folder: Orthanc API/Tracking changes
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /exports
+- key: get_instances
+  name: List the available instances
+  description: List the Orthanc identifiers of all the available DICOM instances
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual instances
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: limit
+    type: number
+    optional: true
+    description: Limit the number of results
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: since
+    type: number
+    optional: true
+    description: Show only the resources since the provided index
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances
+    query:
+      expand: "{{expand}}"
+      full: "{{full}}"
+      limit: "{{limit}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+      since: "{{since}}"
+- key: post_instances
+  name: Upload DICOM instances
+  description: Upload DICOM instances
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances
+- key: get_instances_id
+  name: Get information about some instance
+  description: >-
+    Get detailed information about the DICOM instance whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: delete_instances_id
+  name: Delete some instance
+  description: Delete the DICOM instance whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /instances/{{id}}
+- key: post_instances_id_anonymize
+  name: Anonymize instance
+  description: "Download an anonymized version of the DICOM instance whose Orthanc identifier is provided in the URL: https://book.orthanc-server.com/users/anonymization.html#anonymization-of-a-single-instance"
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: DicomVersion, Force, Keep, KeepPrivateTags, KeepSource, PrivateCreator, Remove, Replace, Transcode."
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/anonymize
+    body: "{{body}}"
+- key: get_instances_id_attachments
+  name: List attachments
+  description: Get the list of attachments that are associated with the given instance
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: full
+    type: text
+    optional: true
+    description: If present, retrieve the attachments list and their numerical ids
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/attachments
+    query:
+      full: "{{full}}"
+- key: get_instances_id_attachments_name
+  name: List operations on attachments
+  description: >-
+    Get the list of the operations that are available for attachments associated
+    with the given instance
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Other
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/attachments/{{name}}
+- key: put_instances_id_attachments_name
+  name: Set attachment
+  description: >-
+    Attach a file to the given DICOM instance. This call will fail if trying to
+    modify a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instances/{{id}}/attachments/{{name}}
+- key: delete_instances_id_attachments_name
+  name: Delete attachment
+  description: >-
+    Delete an attachment associated with the given DICOM instance. This call will
+    fail if trying to delete a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /instances/{{id}}/attachments/{{name}}
+- key: post_instances_id_attachments_name_compress
+  name: Compress attachment
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/attachments/{{name}}/compress
+- key: get_instances_id_attachments_name_info
+  name: Get info about the attachment
+  description: Get all the information about the attachment associated with the given instance
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/attachments/{{name}}/info
+- key: post_instances_id_attachments_name_uncompress
+  name: Uncompress attachment
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/attachments/{{name}}/uncompress
+- key: post_instances_id_attachments_name_verify_md5
+  name: Verify attachment
+  description: Verify that the attachment is not corrupted, by validating its MD5 hash
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/attachments/{{name}}/verify-md5
+- key: post_instances_id_export
+  name: Write DICOM onto filesystem
+  description: Write the DICOM file onto the filesystem where Orthanc is running
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the DICOM instance of interest
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/export
+- key: get_instances_id_file
+  name: Download DICOM
+  description: Download one DICOM instance
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the DICOM instance of interest
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/file
+- key: get_instances_id_frames
+  name: List available frames
+  description: List the frames that are available in the DICOM instance of interest
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the DICOM instance of interest
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/frames
+- key: get_instances_id_frames_frame
+  name: List operations
+  description: List the available operations under URI `/instances/{id}/frames/{frame}/`
+  params:
+  - name: id
+    type: text
+  - name: frame
+    type: text
+  folder: Orthanc API/Other
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/frames/{{frame}}
+- key: get_instances_id_header
+  name: Get DICOM meta-header
+  description: >-
+    Get the DICOM tags in the meta-header of the DICOM instance. By default, the
+    `full` format is used, which combines hexadecimal tags with human-readable
+    description.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the DICOM instance of interest
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/header
+    query:
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_instances_id_metadata
+  name: List metadata
+  description: Get the list of metadata that are associated with the given instance
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: expand
+    type: text
+    optional: true
+    description: If present, also retrieve the value of the individual metadata
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/metadata
+    query:
+      expand: "{{expand}}"
+- key: put_instances_id_metadata_name
+  name: Set metadata
+  description: >-
+    Set the value of some metadata in the given DICOM instance. This call will fail
+    if trying to modify a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instances/{{id}}/metadata/{{name}}
+- key: delete_instances_id_metadata_name
+  name: Delete metadata
+  description: >-
+    Delete some metadata associated with the given DICOM instance. This call will
+    fail if trying to delete a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /instances/{{id}}/metadata/{{name}}
+- key: post_instances_id_modify
+  name: Modify instance
+  description: "Download a modified version of the DICOM instance whose Orthanc identifier is provided in the URL: https://book.orthanc-server.com/users/anonymization.html#modification-of-a-single-instance"
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Force, Keep, KeepSource, PrivateCreator, Remove, RemovePrivateTags, Replace, Transcode."
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/modify
+    body: "{{body}}"
+- key: get_instances_id_module
+  name: Get instance module
+  description: >-
+    Get the instance module of the DICOM instance whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/module
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_instances_id_patient
+  name: Get parent patient
+  description: >-
+    Get detailed information about the parent patient of the DICOM instance whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/patient
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: post_instances_id_reconstruct
+  name: Reconstruct tags & optionally files of instance
+  description: >-
+    Reconstruct the main DICOM tags in DB of the instance whose Orthanc identifier
+    is provided in the URL. This is useful if child studies/series/instances have
+    inconsistent values for higher-level tags, in order to force Orthanc to use the
+    value from the resource of interest. Beware that this is a time-consuming operation,
+    as all the children DICOM instances will be parsed again, and the Orthanc index
+    will be updated accordingly.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ReconstructFiles."
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instances/{{id}}/reconstruct
+    body: "{{body}}"
+- key: get_instances_id_series
+  name: Get parent series
+  description: >-
+    Get detailed information about the parent series of the DICOM instance whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/series
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_instances_id_simplified_tags
+  name: Get human-readable tags
+  description: >-
+    Get the DICOM tags in human-readable format (same as the
+    `/instances/{id}/tags?simplify` route)
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the DICOM instance of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/simplified-tags
+    query:
+      ignore-length: "{{ignore_length}}"
+- key: get_instances_id_statistics
+  name: Get instance statistics
+  description: Get statistics about the given instance
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/statistics
+- key: get_instances_id_study
+  name: Get parent study
+  description: >-
+    Get detailed information about the parent study of the DICOM instance whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the instance of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/study
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_instances_id_tags
+  name: Get DICOM tags
+  description: >-
+    Get the DICOM tags in the specified format. By default, the `full` format is
+    used, which combines hexadecimal tags with human-readable description.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the DICOM instance of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Instances
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}/tags
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_jobs
+  name: List jobs
+  description: List all the available jobs
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual jobs
+  folder: Orthanc API/Jobs
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /jobs
+    query:
+      expand: "{{expand}}"
+- key: get_jobs_id
+  name: Get job
+  description: "Retrieve detailed information about the job whose identifier is provided in the URL: https://book.orthanc-server.com/users/advanced-rest.html#jobs"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the job of interest
+  folder: Orthanc API/Jobs
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}
+- key: post_jobs_id_cancel
+  name: Cancel job
+  description: "Cancel the job whose identifier is provided in the URL. Check out the Orthanc Book for more information about the state machine applicable to jobs: https://book.orthanc-server.com/users/advanced-rest.html#jobs"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the job of interest
+  folder: Orthanc API/Jobs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{id}}/cancel
+- key: post_jobs_id_pause
+  name: Pause job
+  description: "Pause the job whose identifier is provided in the URL. Check out the Orthanc Book for more information about the state machine applicable to jobs: https://book.orthanc-server.com/users/advanced-rest.html#jobs"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the job of interest
+  folder: Orthanc API/Jobs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{id}}/pause
+- key: post_jobs_id_resubmit
+  name: Resubmit job
+  description: "Resubmit the job whose identifier is provided in the URL. Check out the Orthanc Book for more information about the state machine applicable to jobs: https://book.orthanc-server.com/users/advanced-rest.html#jobs"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the job of interest
+  folder: Orthanc API/Jobs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{id}}/resubmit
+- key: post_jobs_id_resume
+  name: Resume job
+  description: "Resume the job whose identifier is provided in the URL. Check out the Orthanc Book for more information about the state machine applicable to jobs: https://book.orthanc-server.com/users/advanced-rest.html#jobs"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the job of interest
+  folder: Orthanc API/Jobs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{id}}/resume
+- key: get_modalities
+  name: List DICOM modalities
+  description: >-
+    List all the DICOM modalities that are known to Orthanc. This corresponds
+    either to the content of the `DicomModalities` configuration option, or to the
+    information stored in the database if `DicomModalitiesInDatabase` is `true`.
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual DICOM modalities
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /modalities
+    query:
+      expand: "{{expand}}"
+- key: get_modalities_id
+  name: List operations on modality
+  description: List the operations that are available for a DICOM modality.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the DICOM modality of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /modalities/{{id}}
+- key: put_modalities_id
+  name: Update DICOM modality
+  description: >-
+    Define a new DICOM modality, or update an existing one. This change is
+    permanent iff. `DicomModalitiesInDatabase` is `true`, otherwise it is lost at the next
+    restart of Orthanc.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the new/updated DICOM modality
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: AET, AllowEcho, AllowFind, AllowFindWorklist, AllowGet, AllowMove, AllowStorageCommitment, AllowStore, AllowTranscoding, Host, Manufacturer, Port, UseDicomTls."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /modalities/{{id}}
+    body: "{{body}}"
+- key: delete_modalities_id
+  name: Delete DICOM modality
+  description: >-
+    Delete one DICOM modality. This change is permanent iff.
+    `DicomModalitiesInDatabase` is `true`, otherwise it is lost at the next restart of Orthanc.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the DICOM modality of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /modalities/{{id}}
+- key: get_modalities_id_configuration
+  name: Get modality configuration
+  description: Get detailed information about the configuration of some DICOM modality
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /modalities/{{id}}/configuration
+- key: post_modalities_id_echo
+  name: Trigger C-ECHO SCU
+  description: "Trigger C-ECHO SCU command against the DICOM modality whose identifier is provided in URL: https://book.orthanc-server.com/users/rest.html#performing-c-echo"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: CheckFind, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/echo
+    body: "{{body}}"
+- key: post_modalities_id_find
+  name: Hierarchical C-FIND SCU
+  description: >-
+    Trigger a sequence of C-FIND SCU commands against the DICOM modality whose
+    identifier is provided in URL, in order to discover a hierarchy of matching
+    patients/studies/series. Deprecated in favor of `/modalities/{id}/query`.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/find
+    body: "{{body}}"
+- key: post_modalities_id_find_instance
+  name: C-FIND SCU for instances
+  description: >-
+    Trigger C-FIND SCU command against the DICOM modality whose identifier is
+    provided in URL, in order to find an instance. Deprecated in favor of
+    `/modalities/{id}/query`.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/find-instance
+    body: "{{body}}"
+- key: post_modalities_id_find_patient
+  name: C-FIND SCU for patients
+  description: >-
+    Trigger C-FIND SCU command against the DICOM modality whose identifier is
+    provided in URL, in order to find a patient. Deprecated in favor of
+    `/modalities/{id}/query`.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/find-patient
+    body: "{{body}}"
+- key: post_modalities_id_find_series
+  name: C-FIND SCU for series
+  description: >-
+    Trigger C-FIND SCU command against the DICOM modality whose identifier is
+    provided in URL, in order to find a series. Deprecated in favor of
+    `/modalities/{id}/query`.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/find-series
+    body: "{{body}}"
+- key: post_modalities_id_find_study
+  name: C-FIND SCU for studies
+  description: >-
+    Trigger C-FIND SCU command against the DICOM modality whose identifier is
+    provided in URL, in order to find a study. Deprecated in favor of
+    `/modalities/{id}/query`.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/find-study
+    body: "{{body}}"
+- key: post_modalities_id_find_worklist
+  name: C-FIND SCU for worklist
+  description: >-
+    Trigger C-FIND SCU command against the remote worklists of the DICOM modality
+    whose identifier is provided in URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Full, Query, Short."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/find-worklist
+    body: "{{body}}"
+- key: post_modalities_id_move
+  name: Trigger C-MOVE SCU
+  description: "Start a C-MOVE SCU command as a job, in order to drive the execution of a sequence of C-STORE commands by some remote DICOM modality whose identifier is provided in the URL: https://book.orthanc-server.com/users/rest.html#performing-c-move"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Level, LocalAet, Permissive, Priority, Resources, Synchronous, TargetAet, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/move
+    body: "{{body}}"
+- key: post_modalities_id_query
+  name: Trigger C-FIND SCU
+  description: "Trigger C-FIND SCU command against the DICOM modality whose identifier is provided in URL: https://book.orthanc-server.com/users/rest.html#performing-query-retrieve-c-find-and-find-with-rest"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Level, LocalAet, Normalize, Query, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/query
+    body: "{{body}}"
+- key: post_modalities_id_storage_commitment
+  name: Trigger storage commitment request
+  description: "Trigger a storage commitment request to some remote DICOM modality whose identifier is provided in the URL: https://book.orthanc-server.com/users/storage-commitment.html#storage-commitment-scu"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: DicomInstances, Resources, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/storage-commitment
+    body: "{{body}}"
+- key: post_modalities_id_store
+  name: Trigger C-STORE SCU
+  description: "Start a C-STORE SCU command as a job, in order to send DICOM resources stored locally to some remote DICOM modality whose identifier is provided in the URL: https://book.orthanc-server.com/users/rest.html#rest-store-scu"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, CalledAet, Host, LocalAet, MoveOriginatorAet, MoveOriginatorID, Permissive, Port, Priority, Resources, StorageCommitment, Synchronous, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/store
+    body: "{{body}}"
+- key: post_modalities_id_store_straight
+  name: Straight C-STORE SCU
+  description: >-
+    Synchronously send the DICOM instance in the POST body to the remote DICOM
+    modality whose identifier is provided in URL, without having to first store it
+    locally within Orthanc. This is an alternative to command-line tools such as `storescu`
+    from DCMTK or dcm4che.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /modalities/{{id}}/store-straight
+- key: get_patients
+  name: List the available patients
+  description: List the Orthanc identifiers of all the available DICOM patients
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual patients
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: limit
+    type: number
+    optional: true
+    description: Limit the number of results
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: since
+    type: number
+    optional: true
+    description: Show only the resources since the provided index
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients
+    query:
+      expand: "{{expand}}"
+      full: "{{full}}"
+      limit: "{{limit}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+      since: "{{since}}"
+- key: get_patients_id
+  name: Get information about some patient
+  description: >-
+    Get detailed information about the DICOM patient whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: delete_patients_id
+  name: Delete some patient
+  description: Delete the DICOM patient whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /patients/{{id}}
+- key: post_patients_id_anonymize
+  name: Anonymize patient
+  description: >-
+    Start a job that will anonymize all the DICOM instances within the patient
+    whose identifier is provided in the URL. The modified DICOM instances will be stored
+    into a brand new patient, whose Orthanc identifiers will be returned by the job.
+    https://book.orthanc-server.com/users/anonymization.html#anonymization-of-patients-studies-or-series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, DicomVersion, Force, Keep, KeepPrivateTags, KeepSource, Permissive, Priority, PrivateCreator, Remove, Replace, Synchronous, Transcode."
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/anonymize
+    body: "{{body}}"
+- key: post_patients_id_archive
+  name: Create ZIP archive
+  description: >-
+    Create a ZIP archive containing the DICOM patient whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Priority, Synchronous, Transcode."
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/archive
+    body: "{{body}}"
+- key: get_patients_id_attachments
+  name: List attachments (get_patients_id_attachments)
+  description: Get the list of attachments that are associated with the given patient
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: full
+    type: text
+    optional: true
+    description: If present, retrieve the attachments list and their numerical ids
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/attachments
+    query:
+      full: "{{full}}"
+- key: get_patients_id_attachments_name
+  name: List operations on attachments (get_patients_id_attachments_name)
+  description: >-
+    Get the list of the operations that are available for attachments associated
+    with the given patient
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Other
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/attachments/{{name}}
+- key: put_patients_id_attachments_name
+  name: Set attachment (put_patients_id_attachments_name)
+  description: >-
+    Attach a file to the given DICOM patient. This call will fail if trying to
+    modify a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /patients/{{id}}/attachments/{{name}}
+- key: delete_patients_id_attachments_name
+  name: Delete attachment (delete_patients_id_attachments_name)
+  description: >-
+    Delete an attachment associated with the given DICOM patient. This call will
+    fail if trying to delete a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /patients/{{id}}/attachments/{{name}}
+- key: post_patients_id_attachments_name_compress
+  name: Compress attachment (post_patients_id_attachments_name_compress)
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/attachments/{{name}}/compress
+- key: get_patients_id_attachments_name_info
+  name: Get info about the attachment (get_patients_id_attachments_name_info)
+  description: Get all the information about the attachment associated with the given patient
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/attachments/{{name}}/info
+- key: post_patients_id_attachments_name_uncompress
+  name: Uncompress attachment (post_patients_id_attachments_name_uncompress)
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/attachments/{{name}}/uncompress
+- key: post_patients_id_attachments_name_verify_md5
+  name: Verify attachment (post_patients_id_attachments_name_verify_md5)
+  description: Verify that the attachment is not corrupted, by validating its MD5 hash
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/attachments/{{name}}/verify-md5
+- key: get_patients_id_instances
+  name: Get child instances
+  description: >-
+    Get detailed information about the child instances of the DICOM patient whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/instances
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_patients_id_instances_tags
+  name: Get tags of instances
+  description: >-
+    Get the tags of all the child instances of the DICOM patient whose Orthanc
+    identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/instances-tags
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: post_patients_id_media
+  name: Create DICOMDIR media
+  description: >-
+    Create a DICOMDIR media containing the DICOM patient whose Orthanc identifier
+    is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Extended, Priority, Synchronous, Transcode."
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/media
+    body: "{{body}}"
+- key: get_patients_id_metadata
+  name: List metadata (get_patients_id_metadata)
+  description: Get the list of metadata that are associated with the given patient
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: expand
+    type: text
+    optional: true
+    description: If present, also retrieve the value of the individual metadata
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/metadata
+    query:
+      expand: "{{expand}}"
+- key: put_patients_id_metadata_name
+  name: Set metadata (put_patients_id_metadata_name)
+  description: >-
+    Set the value of some metadata in the given DICOM patient. This call will fail
+    if trying to modify a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /patients/{{id}}/metadata/{{name}}
+- key: delete_patients_id_metadata_name
+  name: Delete metadata (delete_patients_id_metadata_name)
+  description: >-
+    Delete some metadata associated with the given DICOM patient. This call will
+    fail if trying to delete a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /patients/{{id}}/metadata/{{name}}
+- key: post_patients_id_modify
+  name: Modify patient
+  description: >-
+    Start a job that will modify all the DICOM instances within the patient whose
+    identifier is provided in the URL. The modified DICOM instances will be stored
+    into a brand new patient, whose Orthanc identifiers will be returned by the job.
+    https://book.orthanc-server.com/users/anonymization.html#modification-of-studies-or-series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Force, Keep, KeepSource, Permissive, Priority, PrivateCreator, Remove, RemovePrivateTags, Replace, Synchronous, Transcode."
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/modify
+    body: "{{body}}"
+- key: get_patients_id_module
+  name: Get patient module
+  description: >-
+    Get the patient module of the DICOM patient whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/module
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: put_patients_id_protected
+  name: Protect one patient against recycling
+  description: Check out configuration options `MaximumStorageSize` and `MaximumPatientCount`
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /patients/{{id}}/protected
+- key: post_patients_id_reconstruct
+  name: Reconstruct tags & optionally files of patient
+  description: >-
+    Reconstruct the main DICOM tags in DB of the patient whose Orthanc identifier
+    is provided in the URL. This is useful if child studies/series/instances have
+    inconsistent values for higher-level tags, in order to force Orthanc to use the value
+    from the resource of interest. Beware that this is a time-consuming operation,
+    as all the children DICOM instances will be parsed again, and the Orthanc index
+    will be updated accordingly.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ReconstructFiles."
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patients/{{id}}/reconstruct
+    body: "{{body}}"
+- key: get_patients_id_series
+  name: Get child series
+  description: >-
+    Get detailed information about the child series of the DICOM patient whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/series
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_patients_id_shared_tags
+  name: Get shared tags
+  description: >-
+    Extract the DICOM tags whose value is constant across all the child instances
+    of the DICOM patient whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/shared-tags
+    query:
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_patients_id_statistics
+  name: Get patient statistics
+  description: Get statistics about the given patient
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/statistics
+- key: get_patients_id_studies
+  name: Get child studies
+  description: >-
+    Get detailed information about the child studies of the DICOM patient whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the patient of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Patients
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /patients/{{id}}/studies
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_peers
+  name: List Orthanc peers
+  description: >-
+    List all the Orthanc peers that are known to Orthanc. This corresponds either
+    to the content of the `OrthancPeers` configuration option, or to the information
+    stored in the database if `OrthancPeersInDatabase` is `true`.
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual Orthanc peers
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /peers
+    query:
+      expand: "{{expand}}"
+- key: get_peers_id
+  name: List operations on peer
+  description: List the operations that are available for an Orthanc peer.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the peer of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /peers/{{id}}
+- key: put_peers_id
+  name: Update Orthanc peer
+  description: >-
+    Define a new Orthanc peer, or update an existing one. This change is permanent
+    iff. `OrthancPeersInDatabase` is `true`, otherwise it is lost at the next restart
+    of Orthanc.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the new/updated Orthanc peer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: CertificateFile, CertificateKeyFile, CertificateKeyPassword, HttpHeaders, Password, URL, Username."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /peers/{{id}}
+    body: "{{body}}"
+- key: delete_peers_id
+  name: Delete Orthanc peer
+  description: >-
+    Delete one Orthanc peer. This change is permanent iff. `OrthancPeersInDatabase`
+    is `true`, otherwise it is lost at the next restart of Orthanc.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the Orthanc peer of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /peers/{{id}}
+- key: get_peers_id_configuration
+  name: Get peer configuration
+  description: Get detailed information about the configuration of some Orthanc peer
+  params:
+  - name: id
+    type: text
+    description: Identifier of the peer of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /peers/{{id}}/configuration
+- key: post_peers_id_store
+  name: Send to Orthanc peer
+  description: "Send DICOM resources stored locally to some remote Orthanc peer whose identifier is provided in the URL: https://book.orthanc-server.com/users/rest.html#sending-one-resource"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Compress, Permissive, Priority, Resources, Synchronous, Transcode."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /peers/{{id}}/store
+    body: "{{body}}"
+- key: post_peers_id_store_straight
+  name: Straight store to peer
+  description: >-
+    Synchronously send the DICOM instance in the POST body to the Orthanc peer
+    whose identifier is provided in URL, without having to first store it locally within
+    Orthanc. This is an alternative to command-line tools such as `curl`.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the modality of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /peers/{{id}}/store-straight
+- key: get_peers_id_system
+  name: Get peer system information
+  description: >-
+    Get system information about some Orthanc peer. This corresponds to doing a
+    `GET` request against the `/system` URI of the remote peer. This route can be used
+    to test connectivity.
+  params:
+  - name: id
+    type: text
+    description: Identifier of the peer of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /peers/{{id}}/system
+- key: get_plugins
+  name: List plugins
+  description: List all the installed plugins
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /plugins
+- key: get_plugins_id
+  name: Get plugin
+  description: Get system information about the plugin whose identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the job of interest
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /plugins/{{id}}
+- key: get_queries
+  name: List query/retrieve operations
+  description: >-
+    List the identifiers of all the query/retrieve operations on DICOM modalities,
+    as initiated by calls to `/modalities/{id}/query`. The length of this list is
+    bounded by the `QueryRetrieveSize` configuration option of Orthanc.
+    https://book.orthanc-server.com/users/rest.html#performing-query-retrieve-c-find-and-find-with-rest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /queries
+- key: get_queries_id
+  name: List operations on a query
+  description: >-
+    List the available operations for the query/retrieve operation whose identifier
+    is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /queries/{{id}}
+- key: delete_queries_id
+  name: Delete a query
+  description: Delete the query/retrieve operation whose identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /queries/{{id}}
+- key: get_queries_id_answers
+  name: List answers to a query
+  description: >-
+    List the indices of all the available answers resulting from a query/retrieve
+    operation on some DICOM modality, whose identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual answers
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /queries/{{id}}/answers
+    query:
+      expand: "{{expand}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_queries_id_answers_index
+  name: List operations on an answer
+  description: >-
+    List the available operations on an answer associated with the query/retrieve
+    operation whose identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: index
+    type: text
+    description: Index of the answer
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /queries/{{id}}/answers/{{index}}
+- key: get_queries_id_answers_index_content
+  name: Get one answer
+  description: >-
+    Get the content (DICOM tags) of one answer associated with the query/retrieve
+    operation whose identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: index
+    type: text
+    description: Index of the answer
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /queries/{{id}}/answers/{{index}}/content
+    query:
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: post_queries_id_answers_index_query_instances
+  name: Query the child instances of an answer
+  description: >-
+    Issue a second DICOM C-FIND operation, in order to query the child instances
+    associated with one answer to some query/retrieve operation whose identifiers are
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: index
+    type: text
+    description: Index of the answer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Query, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queries/{{id}}/answers/{{index}}/query-instances
+    body: "{{body}}"
+- key: post_queries_id_answers_index_query_series
+  name: Query the child series of an answer
+  description: >-
+    Issue a second DICOM C-FIND operation, in order to query the child series
+    associated with one answer to some query/retrieve operation whose identifiers are
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: index
+    type: text
+    description: Index of the answer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Query, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queries/{{id}}/answers/{{index}}/query-series
+    body: "{{body}}"
+- key: post_queries_id_answers_index_query_studies
+  name: Query the child studies of an answer
+  description: >-
+    Issue a second DICOM C-FIND operation, in order to query the child studies
+    associated with one answer to some query/retrieve operation whose identifiers are
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: index
+    type: text
+    description: Index of the answer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Query, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queries/{{id}}/answers/{{index}}/query-studies
+    body: "{{body}}"
+- key: post_queries_id_answers_index_retrieve
+  name: Retrieve one answer
+  description: "Start a C-MOVE SCU command as a job, in order to retrieve one answer associated with the query/retrieve operation whose identifiers are provided in the URL: https://book.orthanc-server.com/users/rest.html#performing-retrieve-c-move"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: index
+    type: text
+    description: Index of the answer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Full, Permissive, Priority, Simplify, Synchronous, TargetAet, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queries/{{id}}/answers/{{index}}/retrieve
+    body: "{{body}}"
+- key: get_queries_id_query
+  name: Get original query arguments
+  description: >-
+    Get the original DICOM filter associated with the query/retrieve operation
+    whose identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /queries/{{id}}/query
+    query:
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: post_queries_id_retrieve
+  name: Retrieve all answers
+  description: "Start a C-MOVE SCU command as a job, in order to retrieve all the answers associated with the query/retrieve operation whose identifier is provided in the URL: https://book.orthanc-server.com/users/rest.html#performing-retrieve-c-move"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the query of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Full, Permissive, Priority, Simplify, Synchronous, TargetAet, Timeout."
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queries/{{id}}/retrieve
+    body: "{{body}}"
+- key: get_series
+  name: List the available series
+  description: List the Orthanc identifiers of all the available DICOM series
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual series
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: limit
+    type: number
+    optional: true
+    description: Limit the number of results
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: since
+    type: number
+    optional: true
+    description: Show only the resources since the provided index
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series
+    query:
+      expand: "{{expand}}"
+      full: "{{full}}"
+      limit: "{{limit}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+      since: "{{since}}"
+- key: get_series_id
+  name: Get information about some series
+  description: >-
+    Get detailed information about the DICOM series whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: delete_series_id
+  name: Delete some series
+  description: Delete the DICOM series whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /series/{{id}}
+- key: post_series_id_anonymize
+  name: Anonymize series
+  description: >-
+    Start a job that will anonymize all the DICOM instances within the series whose
+    identifier is provided in the URL. The modified DICOM instances will be stored
+    into a brand new series, whose Orthanc identifiers will be returned by the job.
+    https://book.orthanc-server.com/users/anonymization.html#anonymization-of-patients-studies-or-series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, DicomVersion, Force, Keep, KeepPrivateTags, KeepSource, Permissive, Priority, PrivateCreator, Remove, Replace, Synchronous, Transcode."
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/anonymize
+    body: "{{body}}"
+- key: post_series_id_archive
+  name: Create ZIP archive (post_series_id_archive)
+  description: >-
+    Create a ZIP archive containing the DICOM series whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Priority, Synchronous, Transcode."
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/archive
+    body: "{{body}}"
+- key: get_series_id_attachments
+  name: List attachments (get_series_id_attachments)
+  description: Get the list of attachments that are associated with the given series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: full
+    type: text
+    optional: true
+    description: If present, retrieve the attachments list and their numerical ids
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/attachments
+    query:
+      full: "{{full}}"
+- key: get_series_id_attachments_name
+  name: List operations on attachments (get_series_id_attachments_name)
+  description: >-
+    Get the list of the operations that are available for attachments associated
+    with the given series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Other
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/attachments/{{name}}
+- key: put_series_id_attachments_name
+  name: Set attachment (put_series_id_attachments_name)
+  description: >-
+    Attach a file to the given DICOM series. This call will fail if trying to
+    modify a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /series/{{id}}/attachments/{{name}}
+- key: delete_series_id_attachments_name
+  name: Delete attachment (delete_series_id_attachments_name)
+  description: >-
+    Delete an attachment associated with the given DICOM series. This call will
+    fail if trying to delete a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /series/{{id}}/attachments/{{name}}
+- key: post_series_id_attachments_name_compress
+  name: Compress attachment (post_series_id_attachments_name_compress)
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/attachments/{{name}}/compress
+- key: get_series_id_attachments_name_info
+  name: Get info about the attachment (get_series_id_attachments_name_info)
+  description: Get all the information about the attachment associated with the given series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/attachments/{{name}}/info
+- key: post_series_id_attachments_name_uncompress
+  name: Uncompress attachment (post_series_id_attachments_name_uncompress)
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/attachments/{{name}}/uncompress
+- key: post_series_id_attachments_name_verify_md5
+  name: Verify attachment (post_series_id_attachments_name_verify_md5)
+  description: Verify that the attachment is not corrupted, by validating its MD5 hash
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/attachments/{{name}}/verify-md5
+- key: get_series_id_instances
+  name: Get child instances (get_series_id_instances)
+  description: >-
+    Get detailed information about the child instances of the DICOM series whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/instances
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_series_id_instances_tags
+  name: Get tags of instances (get_series_id_instances_tags)
+  description: >-
+    Get the tags of all the child instances of the DICOM series whose Orthanc
+    identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/instances-tags
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: post_series_id_media
+  name: Create DICOMDIR media (post_series_id_media)
+  description: >-
+    Create a DICOMDIR media containing the DICOM series whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Extended, Priority, Synchronous, Transcode."
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/media
+    body: "{{body}}"
+- key: get_series_id_metadata
+  name: List metadata (get_series_id_metadata)
+  description: Get the list of metadata that are associated with the given series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: expand
+    type: text
+    optional: true
+    description: If present, also retrieve the value of the individual metadata
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/metadata
+    query:
+      expand: "{{expand}}"
+- key: put_series_id_metadata_name
+  name: Set metadata (put_series_id_metadata_name)
+  description: >-
+    Set the value of some metadata in the given DICOM series. This call will fail
+    if trying to modify a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /series/{{id}}/metadata/{{name}}
+- key: delete_series_id_metadata_name
+  name: Delete metadata (delete_series_id_metadata_name)
+  description: >-
+    Delete some metadata associated with the given DICOM series. This call will
+    fail if trying to delete a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /series/{{id}}/metadata/{{name}}
+- key: post_series_id_modify
+  name: Modify series
+  description: >-
+    Start a job that will modify all the DICOM instances within the series whose
+    identifier is provided in the URL. The modified DICOM instances will be stored into
+    a brand new series, whose Orthanc identifiers will be returned by the job.
+    https://book.orthanc-server.com/users/anonymization.html#modification-of-studies-or-series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Force, Keep, KeepSource, Permissive, Priority, PrivateCreator, Remove, RemovePrivateTags, Replace, Synchronous, Transcode."
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/modify
+    body: "{{body}}"
+- key: get_series_id_module
+  name: Get series module
+  description: >-
+    Get the series module of the DICOM series whose Orthanc identifier is provided
+    in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/module
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_series_id_ordered_slices
+  name: Order the slices
+  description: >-
+    Sort the instances and frames (slices) of the DICOM series whose Orthanc
+    identifier is provided in the URL. This URI is essentially used by the Orthanc Web
+    viewer and by the Osimis Web viewer.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/ordered-slices
+- key: get_series_id_patient
+  name: Get parent patient (get_series_id_patient)
+  description: >-
+    Get detailed information about the parent patient of the DICOM series whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/patient
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: post_series_id_reconstruct
+  name: Reconstruct tags & optionally files of series
+  description: >-
+    Reconstruct the main DICOM tags in DB of the series whose Orthanc identifier is
+    provided in the URL. This is useful if child studies/series/instances have
+    inconsistent values for higher-level tags, in order to force Orthanc to use the value
+    from the resource of interest. Beware that this is a time-consuming operation, as
+    all the children DICOM instances will be parsed again, and the Orthanc index
+    will be updated accordingly.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ReconstructFiles."
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /series/{{id}}/reconstruct
+    body: "{{body}}"
+- key: get_series_id_shared_tags
+  name: Get shared tags (get_series_id_shared_tags)
+  description: >-
+    Extract the DICOM tags whose value is constant across all the child instances
+    of the DICOM series whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/shared-tags
+    query:
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_series_id_statistics
+  name: Get series statistics
+  description: Get statistics about the given series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/statistics
+- key: get_series_id_study
+  name: Get parent study (get_series_id_study)
+  description: >-
+    Get detailed information about the parent study of the DICOM series whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the series of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Series
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}/study
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_statistics
+  name: Get database statistics
+  description: Get statistics related to the database of Orthanc
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /statistics
+- key: get_storage_commitment_id
+  name: Get storage commitment report
+  description: "Get the storage commitment report whose identifier is provided in the URL: https://book.orthanc-server.com/users/storage-commitment.html#storage-commitment-scu"
+  params:
+  - name: id
+    type: text
+    description: Identifier of the storage commitment report
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /storage-commitment/{{id}}
+- key: post_storage_commitment_id_remove
+  name: Remove after storage commitment
+  description: >-
+    Remove out of Orthanc, the DICOM instances that have been reported to have been
+    properly received the storage commitment report whose identifier is provided in
+    the URL. This is only possible if the `Status` of the storage commitment report
+    is `Success`.
+    https://book.orthanc-server.com/users/storage-commitment.html#removing-the-instances
+  params:
+  - name: id
+    type: text
+    description: Identifier of the storage commitment report
+  folder: Orthanc API/Networking
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storage-commitment/{{id}}/remove
+- key: get_studies
+  name: List the available studies
+  description: List the Orthanc identifiers of all the available DICOM studies
+  params:
+  - name: expand
+    type: text
+    optional: true
+    description: If present, retrieve detailed information about the individual studies
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: limit
+    type: number
+    optional: true
+    description: Limit the number of results
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: since
+    type: number
+    optional: true
+    description: Show only the resources since the provided index
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies
+    query:
+      expand: "{{expand}}"
+      full: "{{full}}"
+      limit: "{{limit}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+      since: "{{since}}"
+- key: get_studies_id
+  name: Get information about some study
+  description: >-
+    Get detailed information about the DICOM study whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: delete_studies_id
+  name: Delete some study
+  description: Delete the DICOM study whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /studies/{{id}}
+- key: post_studies_id_anonymize
+  name: Anonymize study
+  description: >-
+    Start a job that will anonymize all the DICOM instances within the study whose
+    identifier is provided in the URL. The modified DICOM instances will be stored
+    into a brand new study, whose Orthanc identifiers will be returned by the job.
+    https://book.orthanc-server.com/users/anonymization.html#anonymization-of-patients-studies-or-series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, DicomVersion, Force, Keep, KeepPrivateTags, KeepSource, Permissive, Priority, PrivateCreator, Remove, Replace, Synchronous, Transcode."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/anonymize
+    body: "{{body}}"
+- key: post_studies_id_archive
+  name: Create ZIP archive (post_studies_id_archive)
+  description: >-
+    Create a ZIP archive containing the DICOM study whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Priority, Synchronous, Transcode."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/archive
+    body: "{{body}}"
+- key: get_studies_id_attachments
+  name: List attachments (get_studies_id_attachments)
+  description: Get the list of attachments that are associated with the given study
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: full
+    type: text
+    optional: true
+    description: If present, retrieve the attachments list and their numerical ids
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/attachments
+    query:
+      full: "{{full}}"
+- key: get_studies_id_attachments_name
+  name: List operations on attachments (get_studies_id_attachments_name)
+  description: >-
+    Get the list of the operations that are available for attachments associated
+    with the given study
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Other
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/attachments/{{name}}
+- key: put_studies_id_attachments_name
+  name: Set attachment (put_studies_id_attachments_name)
+  description: >-
+    Attach a file to the given DICOM study. This call will fail if trying to modify
+    a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /studies/{{id}}/attachments/{{name}}
+- key: delete_studies_id_attachments_name
+  name: Delete attachment (delete_studies_id_attachments_name)
+  description: >-
+    Delete an attachment associated with the given DICOM study. This call will fail
+    if trying to delete a system attachment (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /studies/{{id}}/attachments/{{name}}
+- key: post_studies_id_attachments_name_compress
+  name: Compress attachment (post_studies_id_attachments_name_compress)
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/attachments/{{name}}/compress
+- key: get_studies_id_attachments_name_info
+  name: Get info about the attachment (get_studies_id_attachments_name_info)
+  description: Get all the information about the attachment associated with the given study
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/attachments/{{name}}/info
+- key: post_studies_id_attachments_name_uncompress
+  name: Uncompress attachment (post_studies_id_attachments_name_uncompress)
+  description: Change the compression scheme that is used to store an attachment.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/attachments/{{name}}/uncompress
+- key: post_studies_id_attachments_name_verify_md5
+  name: Verify attachment (post_studies_id_attachments_name_verify_md5)
+  description: Verify that the attachment is not corrupted, by validating its MD5 hash
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: >-
+      The name of the attachment, or its index (cf. `UserContentType` configuration
+      option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/attachments/{{name}}/verify-md5
+- key: get_studies_id_instances
+  name: Get child instances (get_studies_id_instances)
+  description: >-
+    Get detailed information about the child instances of the DICOM study whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/instances
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_studies_id_instances_tags
+  name: Get tags of instances (get_studies_id_instances_tags)
+  description: >-
+    Get the tags of all the child instances of the DICOM study whose Orthanc
+    identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/instances-tags
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: post_studies_id_media
+  name: Create DICOMDIR media (post_studies_id_media)
+  description: >-
+    Create a DICOMDIR media containing the DICOM study whose Orthanc identifier is
+    provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Extended, Priority, Synchronous, Transcode."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/media
+    body: "{{body}}"
+- key: post_studies_id_merge
+  name: Merge study
+  description: "Start a new job so as to move some DICOM resources into the DICOM study whose Orthanc identifier is provided in the URL: https://book.orthanc-server.com/users/anonymization.html#merging"
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, KeepSource, Permissive, Priority, Resources, Synchronous."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/merge
+    body: "{{body}}"
+- key: get_studies_id_metadata
+  name: List metadata (get_studies_id_metadata)
+  description: Get the list of metadata that are associated with the given study
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: expand
+    type: text
+    optional: true
+    description: If present, also retrieve the value of the individual metadata
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/metadata
+    query:
+      expand: "{{expand}}"
+- key: put_studies_id_metadata_name
+  name: Set metadata (put_studies_id_metadata_name)
+  description: >-
+    Set the value of some metadata in the given DICOM study. This call will fail if
+    trying to modify a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /studies/{{id}}/metadata/{{name}}
+- key: delete_studies_id_metadata_name
+  name: Delete metadata (delete_studies_id_metadata_name)
+  description: >-
+    Delete some metadata associated with the given DICOM study. This call will fail
+    if trying to delete a system metadata (i.e. whose index is < 1024).
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: name
+    type: text
+    description: The name of the metadata, or its index (cf. `UserMetadata` configuration option)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /studies/{{id}}/metadata/{{name}}
+- key: post_studies_id_modify
+  name: Modify study
+  description: >-
+    Start a job that will modify all the DICOM instances within the study whose
+    identifier is provided in the URL. The modified DICOM instances will be stored into
+    a brand new study, whose Orthanc identifiers will be returned by the job.
+    https://book.orthanc-server.com/users/anonymization.html#modification-of-studies-or-series
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Force, Keep, KeepSource, Permissive, Priority, PrivateCreator, Remove, RemovePrivateTags, Replace, Synchronous, Transcode."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/modify
+    body: "{{body}}"
+- key: get_studies_id_module
+  name: Get study module
+  description: >-
+    Get the study module of the DICOM study whose Orthanc identifier is provided in
+    the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/module
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_studies_id_module_patient
+  name: Get patient module of study
+  description: >-
+    Get the patient module of the DICOM study whose Orthanc identifier is provided
+    in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: ignore_length
+    type: text
+    optional: true
+    description: >-
+      Also include the DICOM tags that are provided in this list, even if their
+      associated value is long
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/module-patient
+    query:
+      ignore-length: "{{ignore_length}}"
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: get_studies_id_patient
+  name: Get parent patient (get_studies_id_patient)
+  description: >-
+    Get detailed information about the parent patient of the DICOM study whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/patient
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: post_studies_id_reconstruct
+  name: Reconstruct tags & optionally files of study
+  description: >-
+    Reconstruct the main DICOM tags in DB of the study whose Orthanc identifier is
+    provided in the URL. This is useful if child studies/series/instances have
+    inconsistent values for higher-level tags, in order to force Orthanc to use the value
+    from the resource of interest. Beware that this is a time-consuming operation, as
+    all the children DICOM instances will be parsed again, and the Orthanc index will
+    be updated accordingly.
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ReconstructFiles."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/reconstruct
+    body: "{{body}}"
+- key: get_studies_id_series
+  name: Get child series (get_studies_id_series)
+  description: >-
+    Get detailed information about the child series of the DICOM study whose
+    Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in full format (tags indexed by their
+      hexadecimal format, associated with their symbolic name and their value)
+  - name: requested_tags
+    type: text
+    optional: true
+    description: "If present, list the DICOM Tags you want to list in the response. This argument is a semi-column separated list of DICOM Tags identifiers; e.g: 'requestedTags=0010,0010;PatientBirthDate'. The tags requested tags are returned in the 'RequestedTags' field in the response. Note that, if you are reques…"
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/series
+    query:
+      full: "{{full}}"
+      requestedTags: "{{requested_tags}}"
+      short: "{{short}}"
+- key: get_studies_id_shared_tags
+  name: Get shared tags (get_studies_id_shared_tags)
+  description: >-
+    Extract the DICOM tags whose value is constant across all the child instances
+    of the DICOM study whose Orthanc identifier is provided in the URL
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: short
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present, report the DICOM tags in hexadecimal format
+  - name: simplify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If present, report the DICOM tags in human-readable format (using the symbolic
+      name of the tags)
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/shared-tags
+    query:
+      short: "{{short}}"
+      simplify: "{{simplify}}"
+- key: post_studies_id_split
+  name: Split study
+  description: "Start a new job so as to split the DICOM study whose Orthanc identifier is provided in the URL, by taking some of its children series or instances out of it and putting them into a brand new study (this new study is created by setting the `StudyInstanceUID` tag to a random identifier): https://book.orthanc-server.com/users/anonymization.html#splitting"
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Instances, KeepSource, Permissive, Priority, Remove, Replace, Series, Synchronous."
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /studies/{{id}}/split
+    body: "{{body}}"
+- key: get_studies_id_statistics
+  name: Get study statistics
+  description: Get statistics about the given study
+  params:
+  - name: id
+    type: text
+    description: Orthanc identifier of the study of interest
+  folder: Orthanc API/Studies
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /studies/{{id}}/statistics
+- key: get_system
+  name: Get system information
+  description: Get system information about Orthanc
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /system
+- key: get_tools
+  name: List operations (get_tools)
+  description: List the available operations under URI `/tools/`
+  folder: Orthanc API/Other
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /tools
+- key: get_tools_accepted_transfer_syntaxes
+  name: Get accepted transfer syntaxes
+  description: >-
+    Get the list of UIDs of the DICOM transfer syntaxes that are accepted by
+    Orthanc C-STORE SCP. This corresponds to the configuration options
+    `AcceptedTransferSyntaxes` and `XXXTransferSyntaxAccepted`.
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  request:
+    method: get
+    path: /tools/accepted-transfer-syntaxes
+- key: put_tools_accepted_transfer_syntaxes
+  name: Set accepted transfer syntaxes
+  description: Set the DICOM transfer syntaxes that accepted by Orthanc C-STORE SCP
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/accepted-transfer-syntaxes
+    body: "{{body}}"
+- key: post_tools_bulk_anonymize
+  name: Anonymize a set of resources
+  description: >-
+    Start a job that will anonymize all the DICOM patients, studies, series or
+    instances whose identifiers are provided in the `Resources` field.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, DicomVersion, Force, Keep, KeepPrivateTags, KeepSource, Permissive, Priority, PrivateCreator, Remove, Replace, Resources, Synchronous, Transcode."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/bulk-anonymize
+    body: "{{body}}"
+- key: post_tools_bulk_content
+  name: Describe a set of resources
+  description: >-
+    Get the content all the DICOM patients, studies, series or instances whose
+    identifiers are provided in the `Resources` field, in one single call.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Full, Level, Metadata, Resources, Short."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/bulk-content
+    body: "{{body}}"
+- key: post_tools_bulk_delete
+  name: Delete a set of resources
+  description: >-
+    Delete all the DICOM patients, studies, series or instances whose identifiers
+    are provided in the `Resources` field.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Resources."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/bulk-delete
+    body: "{{body}}"
+- key: post_tools_bulk_modify
+  name: Modify a set of resources
+  description: >-
+    Start a job that will modify all the DICOM patients, studies, series or
+    instances whose identifiers are provided in the `Resources` field.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Force, Keep, KeepSource, Level, Permissive, Priority, PrivateCreator, Remove, RemovePrivateTags, Replace, Resources, Synchronous, Transcode."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/bulk-modify
+    body: "{{body}}"
+- key: post_tools_create_archive
+  name: Create ZIP archive (post_tools_create_archive)
+  description: >-
+    Create a ZIP archive containing the DICOM resources (patients, studies, series,
+    or instances) whose Orthanc identifiers are provided in the body
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Priority, Resources, Synchronous, Transcode."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/create-archive
+    body: "{{body}}"
+- key: post_tools_create_dicom
+  name: Create one DICOM instance
+  description: Create one DICOM instance, and store it into Orthanc
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Content, Force, InterpretBinaryTags, Parent, PrivateCreator, Tags."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/create-dicom
+    body: "{{body}}"
+- key: post_tools_create_media
+  name: Create DICOMDIR media (post_tools_create_media)
+  description: >-
+    Create a DICOMDIR media containing the DICOM resources (patients, studies,
+    series, or instances) whose Orthanc identifiers are provided in the body
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Extended, Priority, Resources, Synchronous, Transcode."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/create-media
+    body: "{{body}}"
+- key: post_tools_create_media_extended
+  name: Create DICOMDIR media (post_tools_create_media_extended)
+  description: >-
+    Create a DICOMDIR media containing the DICOM resources (patients, studies,
+    series, or instances) whose Orthanc identifiers are provided in the body
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Asynchronous, Extended, Priority, Resources, Synchronous, Transcode."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/create-media-extended
+    body: "{{body}}"
+- key: put_tools_default_encoding
+  name: Set default encoding
+  description: >-
+    Change the default encoding that is used by Orthanc if parsing a DICOM instance
+    without the `SpecificCharacterEncoding` tag, or during C-FIND. This corresponds
+    to the configuration option `DefaultEncoding`.
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/default-encoding
+- key: post_tools_dicom_echo
+  name: Trigger C-ECHO SCU (post_tools_dicom_echo)
+  description: >-
+    Trigger C-ECHO SCU command against a DICOM modality described in the POST body,
+    without having to register the modality in some `/modalities/{id}` (new in
+    Orthanc 1.8.1)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: AET, CheckFind, Host, Manufacturer, Port, Timeout, UseDicomTls."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/dicom-echo
+    body: "{{body}}"
+- key: post_tools_execute_script
+  name: Execute Lua script
+  description: >-
+    Execute the provided Lua script by the Orthanc server. This is very insecure
+    for Orthanc servers that are remotely accessible, cf. configuration option
+    `ExecuteLuaEnabled`
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/execute-script
+- key: post_tools_find
+  name: Look for local resources
+  description: "This URI can be used to perform a search on the content of the local Orthanc server, in a way that is similar to querying remote DICOM modalities using C-FIND SCU: https://book.orthanc-server.com/users/rest.html#performing-finds-within-orthanc"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: CaseSensitive, Expand, Full, Level, Limit, Query, RequestedTags, Short, Since."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/find
+    body: "{{body}}"
+- key: post_tools_invalidate_tags
+  name: Invalidate DICOM-as-JSON summaries
+  description: >-
+    Remove all the attachments of the type "DICOM-as-JSON" that are associated will
+    all the DICOM instances stored in Orthanc. These summaries will be automatically
+    re-created on the next access. This is notably useful after changes to the
+    `Dictionary` configuration option.
+    https://book.orthanc-server.com/faq/orthanc-storage.html#storage-area
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/invalidate-tags
+- key: put_tools_log_level
+  name: Set main log level
+  description: Set the main log level of Orthanc
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level
+- key: put_tools_log_level_dicom
+  name: Set log level for `dicom`
+  description: Set the log level of the log category `dicom`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-dicom
+- key: put_tools_log_level_generic
+  name: Set log level for `generic`
+  description: Set the log level of the log category `generic`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-generic
+- key: put_tools_log_level_http
+  name: Set log level for `http`
+  description: Set the log level of the log category `http`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-http
+- key: put_tools_log_level_jobs
+  name: Set log level for `jobs`
+  description: Set the log level of the log category `jobs`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-jobs
+- key: put_tools_log_level_lua
+  name: Set log level for `lua`
+  description: Set the log level of the log category `lua`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-lua
+- key: put_tools_log_level_plugins
+  name: Set log level for `plugins`
+  description: Set the log level of the log category `plugins`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-plugins
+- key: put_tools_log_level_sqlite
+  name: Set log level for `sqlite`
+  description: Set the log level of the log category `sqlite`
+  folder: Orthanc API/Logs
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/log-level-sqlite
+- key: post_tools_lookup
+  name: Look for DICOM identifiers
+  description: >-
+    This URI can be used to convert one DICOM identifier to a list of matching
+    Orthanc resources
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/lookup
+- key: put_tools_metrics
+  name: Enable collection of metrics
+  description: >-
+    Enable or disable the collection and publication of metrics at
+    `/tools/metrics-prometheus`
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/metrics
+- key: post_tools_reconstruct
+  name: Reconstruct all the index
+  description: >-
+    Reconstruct the index of all the tags of all the DICOM instances that are
+    stored in Orthanc. This is notably useful after the deletion of resources whose
+    children resources have inconsistent values with their sibling resources. Beware that
+    this is a highly time-consuming operation, as all the DICOM instances will be
+    parsed again, and as all the Orthanc index will be regenerated. If you have a large
+    database to process, it is advised to use the Housekeeper plugin to perform this
+    action resource…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ReconstructFiles."
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/reconstruct
+    body: "{{body}}"
+- key: post_tools_reset
+  name: Restart Orthanc
+  description: Restart Orthanc
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/reset
+- key: post_tools_shutdown
+  name: Shutdown Orthanc
+  description: Shutdown Orthanc
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tools/shutdown
+- key: put_tools_unknown_sop_class_accepted
+  name: Set unknown SOP class accepted
+  description: >-
+    Set whether Orthanc C-STORE SCP should accept DICOM instances with an unknown
+    SOP class UID
+  folder: Orthanc API/System
+  connector: orthanc_server_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tools/unknown-sop-class-accepted

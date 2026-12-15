@@ -1,0 +1,76 @@
+key: azure_com_sql_cancelpooloperations
+name: azure.com:sql-cancelPoolOperations
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_cancelpooloperations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: elastic_pool_operations_list_by_elastic_pool
+  name: ElasticPoolOperations_ListByElasticPool
+  description: Gets a list of operations performed on the elastic pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: elastic_pool_name
+    type: text
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ElasticPools
+  connector: azure_com_sql_cancelpooloperations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/elasticPools/{{elastic_pool_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: elastic_pool_operations_cancel
+  name: ElasticPoolOperations_Cancel
+  description: Cancels the asynchronous operation on the elastic pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: elastic_pool_name
+    type: text
+  - name: operation_id
+    type: uuid
+    description: The operation identifier.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ElasticPools
+  connector: azure_com_sql_cancelpooloperations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/elasticPools/{{elastic_pool_name}}/operations/{{operation_id}}/cancel
+    query:
+      api-version: "{{api_version}}"

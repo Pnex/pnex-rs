@@ -1,0 +1,2417 @@
+key: intellifi_nl
+name: intellifi.nl
+version: "0.1.0"
+connectors:
+- name: intellifi_nl
+  kind: rest
+  host: brain.intellifi.cloud
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: X-Api-Key
+queries:
+- key: get_authinfo
+  name: Authentication information
+  folder: Brain Web API/authinfo
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /authinfo
+- key: get_blobs
+  name: Get all binary large objects (blob)
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/blobs
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /blobs
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_blob
+  name: Create binary large object (blob) metadata
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: blob_key, content_type, download_url, filename, hash, id, time_created, time_last_accessed, time_updated, upload_url, url."
+  folder: Brain Web API/blobs
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /blobs
+    body: "{{body}}"
+- key: get_blob_metadata_by_id
+  name: Get binary large object (blob)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/blobs
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /blobs/{{id}}
+- key: delete_blob
+  name: Delete binary large object (blob)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/blobs
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /blobs/{{id}}
+- key: upload_blob_by_id
+  name: Create binary large object (blob)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/blobs
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /blobs/{{id}}/upload
+- key: get_events
+  name: Get all events
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  - name: until
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `from` to
+      set the start. Result output includes the given timestamp.
+  folder: Brain Web API/events
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      sort: "{{sort}}"
+      until: "{{until}}"
+  records: /results
+- key: get_event_by_id
+  name: Get event
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/events
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}
+- key: get_items
+  name: Get all items
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: after_code
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `code_hex`. Marks the start of a range, optionally use
+      `before_code` to set the end. Result output excludes the given `code_hex` value.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before_code
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `code_hex`. Marks the end of a range, optionally use
+      `after_code` to set the start. Result output excludes the given `code_hex` value.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: from_code
+    type: text
+    optional: true
+    description: >-
+      Limits on `code_hex`. Marks the start of a range, optionally use `until_code`
+      to set the end. Result output includes the given `code_hex` value.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  folder: Brain Web API/items
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /items
+    query:
+      after: "{{after}}"
+      after_code: "{{after_code}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_code: "{{before_code}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_code: "{{from_code}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+  records: /results
+- key: add_item
+  name: Create item
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code_hex, config_request, custom, geo_coords, id, is_present, label, location_request, metadata, move_count, protocol, sets, technology, time_created, time_last_present, time_moved, time_updated, type, url."
+  folder: Brain Web API/items
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /items
+    body: "{{body}}"
+- key: get_item_by_id
+  name: Get item
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/items
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /items/{{id}}
+- key: update_item
+  name: Update existing item
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: config_request, custom, label, location_request, metadata."
+  folder: Brain Web API/items
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /items/{{id}}
+    body: "{{body}}"
+- key: delete_item
+  name: Delete item
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/items
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /items/{{id}}
+- key: get_keys
+  name: Get all keys
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/keys
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /keys
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_key
+  name: Create key
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, is_read_only, label, secret, time_created, time_updated, url."
+  folder: Brain Web API/keys
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys
+    body: "{{body}}"
+- key: get_key_by_id
+  name: Get key
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/keys
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /keys/{{id}}
+- key: update_key
+  name: Update existing key
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, is_read_only, label, secret, time_created, time_updated, url."
+  folder: Brain Web API/keys
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /keys/{{id}}
+    body: "{{body}}"
+- key: delete_key
+  name: Delete key
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/keys
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /keys/{{id}}
+- key: get_kv_pairs
+  name: Get all key-value pairs
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/kvpairs
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /kvpairs
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_kv_pairs
+  name: Create key-value pair
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kv_key, kv_value, time_created, time_updated, url."
+  folder: Brain Web API/kvpairs
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kvpairs
+    body: "{{body}}"
+- key: get_kv_pairs_by_id
+  name: Get key-value pair
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/kvpairs
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /kvpairs/{{id}}
+- key: update_kv_pair
+  name: Update existing Key-value pair
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: kv_value."
+  folder: Brain Web API/kvpairs
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /kvpairs/{{id}}
+    body: "{{body}}"
+- key: delete_kv_pair
+  name: Delete key-value pair
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/kvpairs
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /kvpairs/{{id}}
+- key: get_location_rules
+  name: Get all location rules
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/locationrules
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /locationrules
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_location_rule
+  name: Create location rule
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: conditions, enabled, label, parameters, type."
+  folder: Brain Web API/locationrules
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /locationrules
+    body: "{{body}}"
+- key: get_location_rule_by_id
+  name: Get location rule
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/locationrules
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /locationrules/{{id}}
+- key: update_location_rule
+  name: Update existing location rule
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: conditions, enabled, label, parameters, type."
+  folder: Brain Web API/locationrules
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /locationrules/{{id}}
+    body: "{{body}}"
+- key: delete_location_rule
+  name: Delete location rule
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/locationrules
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /locationrules/{{id}}
+- key: get_locations
+  name: Get all locations
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/locations
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /locations
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_location
+  name: Create location
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, id, label, metadata, time_created, time_updated, url."
+  folder: Brain Web API/locations
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /locations
+    body: "{{body}}"
+- key: get_location_by_id
+  name: Get location
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/locations
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /locations/{{id}}
+- key: update_location
+  name: Update existing location
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, id, label, metadata, time_created, time_updated, url."
+  folder: Brain Web API/locations
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /locations/{{id}}
+    body: "{{body}}"
+- key: delete_location
+  name: Delete location
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/locations
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /locations/{{id}}
+- key: get_presences
+  name: Get all presences
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/presences
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /presences
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: get_presence_by_id
+  name: Get presence
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/presences
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /presences/{{id}}
+- key: get_services
+  name: Get all services
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/services
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /services
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: get_service_by_id
+  name: Get service
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/services
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /services/{{id}}
+- key: update_service
+  name: Update existing service
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: boot_count, config, config_request, id, name, restart_request, time_created, time_updated, url, version."
+  folder: Brain Web API/services
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /services/{{id}}
+    body: "{{body}}"
+- key: get_item_lists
+  name: Get all item lists
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /sets/itemlists
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_item_list
+  name: Create item list
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, id, label, list, metadata, sha1, time_created, time_updated, total."
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sets/itemlists
+    body: "{{body}}"
+- key: get_item_list_by_id
+  name: Get item list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /sets/itemlists/{{id}}
+- key: update_item_list
+  name: Update existing item list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, id, label, list, metadata, sha1, time_created, time_updated, total."
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sets/itemlists/{{id}}
+    body: "{{body}}"
+- key: delete_item_set
+  name: Delete item list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sets/itemlists/{{id}}
+- key: get_item_list_ids_by_id
+  name: Get item ids for this list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /sets/itemlists/{{id}}/ids
+- key: add_item_ids_list
+  name: Add items to an existing list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sets/itemlists/{{id}}/ids
+    body: "{{body}}"
+- key: delete_item_id_from_item_list
+  name: Delete item from list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: item_id
+    type: text
+    description: Item ID.
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sets/itemlists/{{id}}/ids/{{item_id}}
+- key: get_spot_lists
+  name: Get all spot lists
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /sets/spotlists
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_spot_list
+  name: Create spot list
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, id, label, list, metadata, sha1, time_created, time_updated, total."
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sets/spotlists
+    body: "{{body}}"
+- key: get_spot_list_by_id
+  name: Info for a specific spot list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /sets/spotlists/{{id}}
+- key: update_spot_list
+  name: Update existing spot list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, id, label, list, metadata, time_created, time_updated, total."
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sets/spotlists/{{id}}
+    body: "{{body}}"
+- key: delete_spot_list
+  name: Delete spot list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sets/spotlists/{{id}}
+- key: get_spot_list_ids_by_id
+  name: Get spot ids for this list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /sets/spotlists/{{id}}/ids
+- key: add_item_ids_spot_list
+  name: Add spots to an existing list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sets/spotlists/{{id}}/ids
+    body: "{{body}}"
+- key: delete_item_id_from_spot_list
+  name: Delete spot from list
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: item_id
+    type: text
+    description: Item ID.
+  folder: Brain Web API/sets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sets/spotlists/{{id}}/ids/{{item_id}}
+- key: get_spots
+  name: Get all spots
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /spots
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: get_spot_by_id
+  name: Get spot
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /spots/{{id}}
+- key: update_spot
+  name: Update existing spot
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: antenna_report_locations, config, config_request, geo_coords, id, is_online, report_location, request_counter, senses, senses_request, serial_number, status, time_created, time_updated, url."
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spots/{{id}}
+    body: "{{body}}"
+- key: get_spot_sets_by_id
+  name: Get spotsets
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /spots/{{id}}/sets
+- key: add_spot_set
+  name: Create spotset
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_by, id, setid, spot_id, time_created, time_updated."
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spots/{{id}}/sets
+    body: "{{body}}"
+- key: get_spot_set_by_id
+  name: Get spotset
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: set_id
+    type: text
+    description: Unique spot set identifier
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /spots/{{id}}/sets/{{set_id}}
+- key: update_spot_set
+  name: Update existing spotset
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: set_id
+    type: text
+    description: Unique spot set identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: delete."
+  folder: Brain Web API/spots
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spots/{{id}}/sets/{{set_id}}
+    body: "{{body}}"
+- key: get_spotsets
+  name: Get spotsets (get_spotsets)
+  folder: Brain Web API/spotsets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /spotsets
+- key: post_spotsets
+  name: Create spotset (post_spotsets)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_by, id, setid, spot_id, time_created, time_updated."
+  folder: Brain Web API/spotsets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spotsets
+    body: "{{body}}"
+- key: get_spotsets_id
+  name: Get spotset (get_spotsets_id)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/spotsets
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /spotsets/{{id}}
+- key: put_spotsets_id
+  name: Update existing spotset (put_spotsets_id)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: delete."
+  folder: Brain Web API/spotsets
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spotsets/{{id}}
+    body: "{{body}}"
+- key: get_subscriptions
+  name: Get all subscriptions
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/subscriptions
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_subscription
+  name: Create subscription
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, database_hold_time_h, description, events_url, id, populate_events, target_delivery_last_failure, target_delivery_status, target_retry, target_url, time_created, time_updated, topic_filter, url, verify_target_certificate."
+  folder: Brain Web API/subscriptions
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions
+    body: "{{body}}"
+- key: get_subscription_by_id
+  name: Get subscription
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/subscriptions
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{id}}
+- key: update_subscription
+  name: Update existing subscription
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, database_hold_time_h, description, events_url, id, populate_events, target_delivery_last_failure, target_delivery_status, target_retry, target_url, time_created, time_updated, topic_filter, url, verify_target_certificate."
+  folder: Brain Web API/subscriptions
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{id}}
+    body: "{{body}}"
+- key: delete_subscription
+  name: Delete subscription
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/subscriptions
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{id}}
+- key: get_events_for_subscription_by_id
+  name: Get subscription events
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  folder: Brain Web API/subscriptions
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{id}}/events
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+  records: /results
+- key: get_users
+  name: Get all users
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: after
+    type: timestamp
+    optional: true
+    description: >-
+      Limits on `time_created`, Marks the start of a range, optionally use `before`
+      to set the end. Result output excludes the given timestamp.
+  - name: after_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the start of a range, optionally use `before_id`
+      to set the end. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the end of a range, optionally use `after` to
+      set the start. Result output excludes the given timestamp.
+  - name: before_id
+    type: text
+    optional: true
+    description: >-
+      Limits directly on `id`. Marks the end of a range, optionally use `after_id` to
+      set the start. Result output excludes the given `id` value. Please note that
+      `id` is in chronological order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Limits on `time_created`. Marks the start of a range, optionally use `until` to
+      set the end. Result output includes the given timestamp.
+  - name: from_id
+    type: text
+    optional: true
+    description: >-
+      Limits on `id`. Marks the start of a range, optionally use `until_id` to set
+      the end. Result output includes the given `id` value. Please note that `id` is in
+      chronological order.
+  - name: id_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes `url` fields from output and shows `_id` instead of `_url` in
+      references.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Sets the maximum number of returned resources. You may increase this number to
+      large values, keep in mind that query times could become large. We advise you to
+      use the pagination feature whenever you can.
+  - name: populate
+    type: text
+    optional: true
+    description: >-
+      Expand a reference into the actual resource (lookup). You may add multiple
+      fields by giving a comma separated value.
+  - name: results_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Removes response envelope with information about query, only sends back a JSON
+      array with the applicable resources.
+  - name: select
+    type: text
+    optional: true
+    description: "Select which properties should be returned. You may add multiple fields by giving a comma separated value. Select can also be used together with populate: Specify the resource first, then a period(.) followed by the field."
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Allows you to sort on on or more fields in the resource. You may append a minus
+      sign (`-`) to request reverse order (new to old).
+  folder: Brain Web API/users
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      after: "{{after}}"
+      after_id: "{{after_id}}"
+      before: "{{before}}"
+      before_id: "{{before_id}}"
+      from: "{{from}}"
+      from_id: "{{from_id}}"
+      id_only: "{{id_only}}"
+      limit: "{{limit}}"
+      populate: "{{populate}}"
+      results_only: "{{results_only}}"
+      select: "{{select}}"
+      sort: "{{sort}}"
+  records: /results
+- key: add_user
+  name: Create user
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, first_name, id, is_admin, is_locked, last_name, password, time_created, time_updated, url."
+  folder: Brain Web API/users
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_user_by_id
+  name: Get user
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/users
+  connector: intellifi_nl
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: update_user
+  name: Update existing user
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, first_name, id, is_admin, is_locked, last_name, password, time_created, time_updated, url."
+  folder: Brain Web API/users
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}
+    body: "{{body}}"
+- key: delete_user
+  name: Delete user
+  description: Can only be used by an **administrative** user.
+  params:
+  - name: id
+    type: text
+    description: Unique identifier
+  folder: Brain Web API/users
+  connector: intellifi_nl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}

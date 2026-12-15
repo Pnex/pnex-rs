@@ -1,0 +1,82 @@
+key: amazonaws_com_personalize_events
+name: amazonaws.com:personalize-events
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_personalize_events
+  kind: rest
+  host: personalize-events.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: put_events
+  name: PutEvents
+  description: >-
+    Records user interaction event data. For more information see <a
+    href="https://docs.aws.amazon.com/personalize/latest/dg/recording-events.html">Recording
+    Events</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: eventList, sessionId, trackingId. Optional: userId."
+  folder: Amazon Personalize Events
+  connector: amazonaws_com_personalize_events
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events
+    body: "{{body}}"
+- key: put_items
+  name: PutItems
+  description: >-
+    Adds one or more items to an Items dataset. For more information see <a
+    href="https://docs.aws.amazon.com/personalize/latest/dg/importing-items.html">Importing
+    Items Incrementally</a>.
+  params:
+  - name: dataset_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Items dataset you are adding the item or
+      items to.
+  - name: items
+    type: json
+    description: A list of item data.
+  folder: Amazon Personalize Events
+  connector: amazonaws_com_personalize_events
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /items
+    body:
+      datasetArn: "{{dataset_arn}}"
+      items: "{{items}}"
+- key: put_users
+  name: PutUsers
+  description: >-
+    Adds one or more users to a Users dataset. For more information see <a
+    href="https://docs.aws.amazon.com/personalize/latest/dg/importing-users.html">Importing
+    Users Incrementally</a>.
+  params:
+  - name: dataset_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Users dataset you are adding the user or
+      users to.
+  - name: users
+    type: json
+    description: A list of user data.
+  folder: Amazon Personalize Events
+  connector: amazonaws_com_personalize_events
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body:
+      datasetArn: "{{dataset_arn}}"
+      users: "{{users}}"

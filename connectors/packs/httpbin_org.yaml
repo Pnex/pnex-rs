@@ -1,0 +1,813 @@
+key: httpbin_org
+name: httpbin.org
+version: "0.1.0"
+connectors:
+- name: httpbin_org
+  kind: rest
+  host: httpbin.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_absolute_redirect_n
+  name: Absolutely 302 Redirects n times.
+  params:
+  - name: "n"
+    type: text
+  folder: httpbin.org/Redirects
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /absolute-redirect/{{n}}
+- key: get_anything
+  name: Returns anything passed in request data.
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /anything
+- key: post_anything
+  name: Returns anything passed in request data. (post_anything)
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /anything
+- key: put_anything
+  name: Returns anything passed in request data. (put_anything)
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /anything
+- key: patch_anything
+  name: Returns anything passed in request data. (patch_anything)
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /anything
+- key: delete_anything
+  name: Returns anything passed in request data. (delete_anything)
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /anything
+- key: get_anything_anything
+  name: Returns anything passed in request data. (get_anything_anything)
+  params:
+  - name: anything
+    type: text
+    description: Automatically added
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /anything/{{anything}}
+- key: post_anything_anything
+  name: Returns anything passed in request data. (post_anything_anything)
+  params:
+  - name: anything
+    type: text
+    description: Automatically added
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /anything/{{anything}}
+- key: put_anything_anything
+  name: Returns anything passed in request data. (put_anything_anything)
+  params:
+  - name: anything
+    type: text
+    description: Automatically added
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /anything/{{anything}}
+- key: patch_anything_anything
+  name: Returns anything passed in request data. (patch_anything_anything)
+  params:
+  - name: anything
+    type: text
+    description: Automatically added
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /anything/{{anything}}
+- key: delete_anything_anything
+  name: Returns anything passed in request data. (delete_anything_anything)
+  params:
+  - name: anything
+    type: text
+    description: Automatically added
+  folder: httpbin.org/Anything
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /anything/{{anything}}
+- key: get_base64_value
+  name: Decodes base64url-encoded string.
+  params:
+  - name: value
+    type: text
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /base64/{{value}}
+- key: get_basic_auth_user_passwd
+  name: Prompts the user for authorization using HTTP Basic Auth.
+  params:
+  - name: user
+    type: text
+  - name: passwd
+    type: text
+  folder: httpbin.org/Auth
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /basic-auth/{{user}}/{{passwd}}
+- key: get_bearer
+  name: Prompts the user for authorization using bearer authentication.
+  folder: httpbin.org/Auth
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /bearer
+- key: get_brotli
+  name: Returns Brotli-encoded data.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /brotli
+- key: get_bytes_n
+  name: Returns n random bytes generated with given seed
+  params:
+  - name: "n"
+    type: text
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /bytes/{{n}}
+- key: get_cache
+  name: >-
+    Returns a 304 if an If-Modified-Since header or If-None-Match is present.
+    Returns the same as a GET otherwise.
+  folder: httpbin.org/Response inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /cache
+- key: get_cache_value
+  name: Sets a Cache-Control header for n seconds.
+  params:
+  - name: value
+    type: integer
+  folder: httpbin.org/Response inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /cache/{{value}}
+- key: get_cookies
+  name: Returns cookie data.
+  folder: httpbin.org/Cookies
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /cookies
+- key: get_cookies_delete
+  name: Deletes cookie(s) as provided by the query string and redirects to cookie list.
+  params:
+  - name: freeform
+    type: text
+    optional: true
+  folder: httpbin.org/Cookies
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /cookies/delete
+    query:
+      freeform: "{{freeform}}"
+- key: get_cookies_set
+  name: Sets cookie(s) as provided by the query string and redirects to cookie list.
+  params:
+  - name: freeform
+    type: text
+    optional: true
+  folder: httpbin.org/Cookies
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /cookies/set
+    query:
+      freeform: "{{freeform}}"
+- key: get_cookies_set_name_value
+  name: Sets a cookie and redirects to cookie list.
+  params:
+  - name: name
+    type: text
+  - name: value
+    type: text
+  folder: httpbin.org/Cookies
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /cookies/set/{{name}}/{{value}}
+- key: get_deflate
+  name: Returns Deflate-encoded data.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /deflate
+- key: get_delay_delay
+  name: Returns a delayed response (max of 10 seconds).
+  params:
+  - name: delay
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /delay/{{delay}}
+- key: post_delay_delay
+  name: Returns a delayed response (max of 10 seconds). (post_delay_delay)
+  params:
+  - name: delay
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /delay/{{delay}}
+- key: put_delay_delay
+  name: Returns a delayed response (max of 10 seconds). (put_delay_delay)
+  params:
+  - name: delay
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /delay/{{delay}}
+- key: patch_delay_delay
+  name: Returns a delayed response (max of 10 seconds). (patch_delay_delay)
+  params:
+  - name: delay
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /delay/{{delay}}
+- key: delete_delay_delay
+  name: Returns a delayed response (max of 10 seconds). (delete_delay_delay)
+  params:
+  - name: delay
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /delay/{{delay}}
+- key: delete_delete
+  name: The request's DELETE parameters.
+  folder: httpbin.org/HTTP Methods
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /delete
+- key: get_deny
+  name: Returns page denied by robots.txt rules.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /deny
+- key: get_digest_auth_qop_user_passwd
+  name: Prompts the user for authorization using Digest Auth.
+  params:
+  - name: qop
+    type: text
+    description: auth or auth-int
+  - name: user
+    type: text
+  - name: passwd
+    type: text
+  folder: httpbin.org/Auth
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /digest-auth/{{qop}}/{{user}}/{{passwd}}
+- key: get_digest_auth_qop_user_passwd_algorithm
+  name: Prompts the user for authorization using Digest Auth + Algorithm.
+  params:
+  - name: qop
+    type: text
+    description: auth or auth-int
+  - name: user
+    type: text
+  - name: passwd
+    type: text
+  - name: algorithm
+    type: text
+    description: MD5, SHA-256, SHA-512
+  folder: httpbin.org/Auth
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /digest-auth/{{qop}}/{{user}}/{{passwd}}/{{algorithm}}
+- key: get_digest_auth_qop_user_passwd_algorithm_stale_after
+  name: >-
+    Prompts the user for authorization using Digest Auth + Algorithm.
+    (get_digest_auth_qop_user_passwd_algorithm_stale_after)
+  description: allow settings the stale_after argument.
+  params:
+  - name: qop
+    type: text
+    description: auth or auth-int
+  - name: user
+    type: text
+  - name: passwd
+    type: text
+  - name: algorithm
+    type: text
+    description: MD5, SHA-256, SHA-512
+  - name: stale_after
+    type: text
+  folder: httpbin.org/Auth
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /digest-auth/{{qop}}/{{user}}/{{passwd}}/{{algorithm}}/{{stale_after}}
+- key: get_drip
+  name: Drips data over a duration after an optional initial delay.
+  params:
+  - name: duration
+    type: number
+    optional: true
+    description: The amount of time (in seconds) over which to drip each byte
+  - name: numbytes
+    type: integer
+    optional: true
+    description: The number of bytes to respond with
+  - name: code
+    type: integer
+    optional: true
+    description: The response code that will be returned
+  - name: delay
+    type: number
+    optional: true
+    description: The amount of time (in seconds) to delay before responding
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /drip
+    query:
+      code: "{{code}}"
+      delay: "{{delay}}"
+      duration: "{{duration}}"
+      numbytes: "{{numbytes}}"
+- key: get_encoding_utf8
+  name: Returns a UTF-8 encoded body.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /encoding/utf8
+- key: get_etag_etag
+  name: >-
+    Assumes the resource has the given etag and responds to If-None-Match and
+    If-Match headers appropriately.
+  params:
+  - name: etag
+    type: text
+    description: Automatically added
+  folder: httpbin.org/Response inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /etag/{{etag}}
+- key: get_get
+  name: The request's query parameters.
+  folder: httpbin.org/HTTP Methods
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /get
+- key: get_gzip
+  name: Returns GZip-encoded data.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /gzip
+- key: get_headers
+  name: Return the incoming request's HTTP headers.
+  folder: httpbin.org/Request inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /headers
+- key: get_hidden_basic_auth_user_passwd
+  name: >-
+    Prompts the user for authorization using HTTP Basic Auth.
+    (get_hidden_basic_auth_user_passwd)
+  params:
+  - name: user
+    type: text
+  - name: passwd
+    type: text
+  folder: httpbin.org/Auth
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /hidden-basic-auth/{{user}}/{{passwd}}
+- key: get_html
+  name: Returns a simple HTML document.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /html
+- key: get_image
+  name: Returns a simple image of the type suggest by the Accept header.
+  folder: httpbin.org/Images
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /image
+- key: get_image_jpeg
+  name: Returns a simple JPEG image.
+  folder: httpbin.org/Images
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /image/jpeg
+- key: get_image_png
+  name: Returns a simple PNG image.
+  folder: httpbin.org/Images
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /image/png
+- key: get_image_svg
+  name: Returns a simple SVG image.
+  folder: httpbin.org/Images
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /image/svg
+- key: get_image_webp
+  name: Returns a simple WEBP image.
+  folder: httpbin.org/Images
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /image/webp
+- key: get_ip
+  name: Returns the requester's IP Address.
+  folder: httpbin.org/Request inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /ip
+- key: get_json
+  name: Returns a simple JSON document.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /json
+- key: get_links_n_offset
+  name: Generate a page containing n links to other pages which do the same.
+  params:
+  - name: "n"
+    type: text
+  - name: offset
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /links/{{n}}/{{offset}}
+- key: patch_patch
+  name: The request's PATCH parameters.
+  folder: httpbin.org/HTTP Methods
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /patch
+- key: post_post
+  name: The request's POST parameters.
+  folder: httpbin.org/HTTP Methods
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post
+- key: put_put
+  name: The request's PUT parameters.
+  folder: httpbin.org/HTTP Methods
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /put
+- key: get_range_numbytes
+  name: >-
+    Streams n random bytes generated with given seed, at given chunk size per
+    packet.
+  params:
+  - name: numbytes
+    type: integer
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /range/{{numbytes}}
+- key: get_redirect_to
+  name: 302/3XX Redirects to the given URL.
+  params:
+  - name: url
+    type: text
+  - name: status_code
+    type: integer
+    optional: true
+  folder: httpbin.org/Redirects
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /redirect-to
+    query:
+      status_code: "{{status_code}}"
+      url: "{{url}}"
+- key: patch_redirect_to
+  name: 302/3XX Redirects to the given URL. (patch_redirect_to)
+  folder: httpbin.org/Redirects
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /redirect-to
+- key: delete_redirect_to
+  name: 302/3XX Redirects to the given URL. (delete_redirect_to)
+  folder: httpbin.org/Redirects
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /redirect-to
+- key: get_redirect_n
+  name: 302 Redirects n times.
+  params:
+  - name: "n"
+    type: text
+  folder: httpbin.org/Redirects
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /redirect/{{n}}
+- key: get_relative_redirect_n
+  name: Relatively 302 Redirects n times.
+  params:
+  - name: "n"
+    type: text
+  folder: httpbin.org/Redirects
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /relative-redirect/{{n}}
+- key: get_response_headers
+  name: Returns a set of response headers from the query string.
+  params:
+  - name: freeform
+    type: text
+    optional: true
+  folder: httpbin.org/Response inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /response-headers
+    query:
+      freeform: "{{freeform}}"
+- key: post_response_headers
+  name: Returns a set of response headers from the query string. (post_response_headers)
+  params:
+  - name: freeform
+    type: text
+    optional: true
+  folder: httpbin.org/Response inspection
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /response-headers
+    query:
+      freeform: "{{freeform}}"
+- key: get_robots_txt
+  name: Returns some robots.txt rules.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /robots.txt
+- key: get_status_codes
+  name: Return status code or random status code if more than one are given
+  params:
+  - name: codes
+    type: text
+  folder: httpbin.org/Status codes
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /status/{{codes}}
+- key: post_status_codes
+  name: >-
+    Return status code or random status code if more than one are given
+    (post_status_codes)
+  params:
+  - name: codes
+    type: text
+  folder: httpbin.org/Status codes
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /status/{{codes}}
+- key: put_status_codes
+  name: >-
+    Return status code or random status code if more than one are given
+    (put_status_codes)
+  params:
+  - name: codes
+    type: text
+  folder: httpbin.org/Status codes
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /status/{{codes}}
+- key: patch_status_codes
+  name: >-
+    Return status code or random status code if more than one are given
+    (patch_status_codes)
+  params:
+  - name: codes
+    type: text
+  folder: httpbin.org/Status codes
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /status/{{codes}}
+- key: delete_status_codes
+  name: >-
+    Return status code or random status code if more than one are given
+    (delete_status_codes)
+  params:
+  - name: codes
+    type: text
+  folder: httpbin.org/Status codes
+  connector: httpbin_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /status/{{codes}}
+- key: get_stream_bytes_n
+  name: >-
+    Streams n random bytes generated with given seed, at given chunk size per
+    packet. (get_stream_bytes_n)
+  params:
+  - name: "n"
+    type: text
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /stream-bytes/{{n}}
+- key: get_stream_n
+  name: Stream n JSON responses
+  params:
+  - name: "n"
+    type: text
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /stream/{{n}}
+- key: get_user_agent
+  name: Return the incoming requests's User-Agent header.
+  folder: httpbin.org/Request inspection
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /user-agent
+- key: get_uuid
+  name: Return a UUID4.
+  folder: httpbin.org/Dynamic data
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /uuid
+- key: get_xml
+  name: Returns a simple XML document.
+  folder: httpbin.org/Response formats
+  connector: httpbin_org
+  kind: http
+  request:
+    method: get
+    path: /xml

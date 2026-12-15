@@ -1,0 +1,191 @@
+key: shorten_rest
+name: shorten.rest
+version: "0.1.0"
+connectors:
+- name: shorten_rest
+  kind: rest
+  host: api.shorten.rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_alias
+  name: Get alias
+  description: >-
+    Get detailed information for a single alias by providing its alias and domain
+    name
+  params:
+  - name: alias_name
+    type: text
+    description: alias value (without `/` at the beginning)
+  - name: domain_name
+    type: text
+    optional: true
+    description: domain which alias belongs to (string without `http/https` or `/`)
+  folder: Shorten.REST API Documentation/Alias
+  connector: shorten_rest
+  kind: http
+  request:
+    method: get
+    path: /aliases
+    query:
+      aliasName: "{{alias_name}}"
+      domainName: "{{domain_name}}"
+- key: create_alias
+  name: Create alias
+  description: >-
+    This POST method creates a new alias under a specified domain. If no domain is
+    specified in the request the alias will be attached to the default domain
+    Short.fyi
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinations, metatags, snippets."
+  - name: domain_name
+    type: text
+    optional: true
+    description: domain which alias will belong to (string without `http/https` or `/`)
+  - name: alias_name
+    type: text
+    optional: true
+    description: alias (without `/` at the beginning)
+  folder: Shorten.REST API Documentation/Alias
+  connector: shorten_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /aliases
+    query:
+      aliasName: "{{alias_name}}"
+      domainName: "{{domain_name}}"
+    body: "{{body}}"
+- key: update_alias
+  name: Update alias
+  description: >-
+    Update a single short URL by providing its alias and domain as a parameter, and
+    the data you wish to update in the body of the request. If no domain is provided
+    you will receive the alias found attached to the Short.fyi domain (if it exists
+    and is linked to your account!)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinations, metatags, snippets."
+  - name: alias_name
+    type: text
+    description: alias (without `/` at the beginning)
+  - name: domain_name
+    type: text
+    optional: true
+    description: domain which alias belongs to (string without `http/https` or `/`)
+  folder: Shorten.REST API Documentation/Alias
+  connector: shorten_rest
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /aliases
+    query:
+      aliasName: "{{alias_name}}"
+      domainName: "{{domain_name}}"
+    body: "{{body}}"
+- key: delete_alias
+  name: Delete alias
+  description: >-
+    Deletes a single alias by providing alias and domain. If no domain is provided
+    the API will search for the matching alias within the Short.fyi domain
+  params:
+  - name: alias_name
+    type: text
+    description: alias (without `/` at the beginning)
+  - name: domain_name
+    type: text
+    optional: true
+    description: domain which alias belongs to (string without `http/https` or `/`)
+  folder: Shorten.REST API Documentation/Alias
+  connector: shorten_rest
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /aliases
+    query:
+      aliasName: "{{alias_name}}"
+      domainName: "{{domain_name}}"
+- key: get_aliases
+  name: Get aliases by domain
+  description: >-
+    Obtain a list of all alias names associated with your account and given domain.
+    Result array is in descending order by creation date.
+  params:
+  - name: domain_name
+    type: text
+    optional: true
+    description: The domain name to get the aliases for (string without `http/https` or `/`)
+  - name: continue_from
+    type: text
+    optional: true
+    description: >-
+      An ID returned by a previous query to continue aliases retrieval (see lastId in
+      response)
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return per request
+  folder: Shorten.REST API Documentation/Alias
+  connector: shorten_rest
+  kind: http
+  request:
+    method: get
+    path: /aliases/all
+    query:
+      continueFrom: "{{continue_from}}"
+      domainName: "{{domain_name}}"
+      limit: "{{limit}}"
+  records: /aliases
+- key: get_clicks
+  name: Get clicks
+  description: >-
+    Retrieve the raw click data for your account. Clicks are retrieved by creation
+    date in descending order.
+  params:
+  - name: continue_from
+    type: text
+    optional: true
+    description: >-
+      An ID returned by a previous query to continue clicks retrieval (see lastId in
+      response)
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return per request
+  folder: Shorten.REST API Documentation/Click
+  connector: shorten_rest
+  kind: http
+  request:
+    method: get
+    path: /clicks
+    query:
+      continueFrom: "{{continue_from}}"
+      limit: "{{limit}}"
+  records: /clicks
+- key: get_statistics
+  name: Get clicks statistics
+  description: >-
+    Retrieve the raw click statistics for your account. Clicks are retrieved by
+    creation date in descending order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aliasId, dateFrom, dateTo, domain, lastId."
+  folder: Shorten.REST API Documentation/Statistics
+  connector: shorten_rest
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clicks/pg
+    body: "{{body}}"

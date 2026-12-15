@@ -1,0 +1,1148 @@
+key: telegram_bot
+name: Telegram Bot
+version: "0.1.0"
+connectors:
+- name: telegram_bot
+  kind: rest
+  host: api.telegram.org
+  port: 443
+  tls: true
+  rest:
+    base_path: /bot123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11
+    auth: none
+queries:
+- key: post_answer_callback_query
+  name: post_answer_callback_query
+  description: >-
+    Use this method to send answers to callback queries sent from [inline
+    keyboards](/bots#inline-keyboards-and-on-the-fly-updating). The answer will be displayed
+    to the user as a notification at the top of the chat screen or as an alert. On
+    success, *True* is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: callback_query_id. Optional: cache_time, show_alert, text, url."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /answerCallbackQuery
+    body: "{{body}}"
+- key: post_answer_inline_query
+  name: post_answer_inline_query
+  description: >-
+    Use this method to send answers to an inline query. On success, *True* is
+    returned. No more than **50** results per query are allowed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: inline_query_id, results. Optional: cache_time, is_personal, next_offset, switch_pm_parameter, switch_pm_text."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /answerInlineQuery
+    body: "{{body}}"
+- key: post_answer_pre_checkout_query
+  name: post_answer_pre_checkout_query
+  description: >-
+    Once the user has confirmed their payment and shipping details, the Bot API
+    sends the final confirmation in the form of an
+    [Update](https://core.telegram.org/bots/api/#update) with the field *pre\_checkout\_query*. Use this method to respond
+    to such pre-checkout queries. On success, True is returned. **Note:** The Bot
+    API must receive an answer within 10 seconds after the pre-checkout query was sent.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ok, pre_checkout_query_id. Optional: error_message."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /answerPreCheckoutQuery
+    body: "{{body}}"
+- key: post_answer_shipping_query
+  name: post_answer_shipping_query
+  description: >-
+    If you sent an invoice requesting a shipping address and the parameter
+    *is\_flexible* was specified, the Bot API will send an
+    [Update](https://core.telegram.org/bots/api/#update) with a *shipping\_query* field to the bot. Use this method to
+    reply to shipping queries. On success, True is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ok, shipping_query_id. Optional: error_message, shipping_options."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /answerShippingQuery
+    body: "{{body}}"
+- key: post_close
+  name: post_close
+  description: >-
+    Use this method to close the bot instance before moving it from one local
+    server to another. You need to delete the webhook before calling this method to ensure
+    that the bot isn't launched again after server restart. The method will return
+    error 429 in the first 10 minutes after the bot is launched. Returns *True* on
+    success. Requires no parameters.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /close
+- key: post_copy_message
+  name: post_copy_message
+  description: >-
+    Use this method to copy messages of any kind. The method is analogous to the
+    method [forwardMessages](https://core.telegram.org/bots/api/#forwardmessages), but
+    the copied message doesn't have a link to the original message. Returns the
+    [MessageId](https://core.telegram.org/bots/api/#messageid) of the sent message on
+    success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, from_chat_id, message_id. Optional: allow_sending_without_reply, caption, caption_entities, disable_notification, parse_mode, reply_markup, reply_to_message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /copyMessage
+    body: "{{body}}"
+- key: post_delete_chat_photo
+  name: post_delete_chat_photo
+  description: >-
+    Use this method to delete a chat photo. Photos can't be changed for private
+    chats. The bot must be an administrator in the chat for this to work and must have
+    the appropriate admin rights. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target channel (in the
+      format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteChatPhoto
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_delete_chat_sticker_set
+  name: post_delete_chat_sticker_set
+  description: >-
+    Use this method to delete a group sticker set from a supergroup. The bot must
+    be an administrator in the chat for this to work and must have the appropriate
+    admin rights. Use the field *can\_set\_sticker\_set* optionally returned in
+    [getChat](https://core.telegram.org/bots/api/#getchat) requests to check if the bot can
+    use this method. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup (in
+      the format `@supergroupusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteChatStickerSet
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_delete_message
+  name: post_delete_message
+  description: "Use this method to delete a message, including service messages, with the following limitations: \\- A message can only be deleted if it was sent less than 48 hours ago. \\- A dice message in a private chat can only be deleted if it was sent more than 24 hours ago. \\- Bots can delete outgoing messages in private chats, groups, and supergroups. \\- Bots can delete incoming messages in private chats. \\- Bots granted *can\\_post\\_messages* permissions can delete outgoing messages in channels. \\- If th…"
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target channel (in the
+      format `@channelusername`)
+  - name: message_id
+    type: integer
+    description: Identifier of the message to delete
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteMessage
+    body:
+      chat_id: "{{chat_id}}"
+      message_id: "{{message_id}}"
+- key: post_delete_sticker_from_set
+  name: post_delete_sticker_from_set
+  description: >-
+    Use this method to delete a sticker from a set created by the bot. Returns
+    *True* on success.
+  params:
+  - name: sticker
+    type: text
+    description: File identifier of the sticker
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteStickerFromSet
+    body:
+      sticker: "{{sticker}}"
+- key: post_delete_webhook
+  name: post_delete_webhook
+  description: >-
+    Use this method to remove webhook integration if you decide to switch back to
+    [getUpdates](https://core.telegram.org/bots/api/#getupdates). Returns *True* on
+    success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: drop_pending_updates."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteWebhook
+    body: "{{body}}"
+- key: post_edit_message_caption
+  name: post_edit_message_caption
+  description: >-
+    Use this method to edit captions of messages. On success, if the edited message
+    is not an inline message, the edited
+    [Message](https://core.telegram.org/bots/api/#message) is returned, otherwise *True* is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: caption, caption_entities, chat_id, inline_message_id, message_id, parse_mode, reply_markup."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /editMessageCaption
+    body: "{{body}}"
+- key: post_edit_message_live_location
+  name: post_edit_message_live_location
+  description: >-
+    Use this method to edit live location messages. A location can be edited until
+    its *live\_period* expires or editing is explicitly disabled by a call to
+    [stopMessageLiveLocation](https://core.telegram.org/bots/api/#stopmessagelivelocation).
+    On success, if the edited message is not an inline message, the edited
+    [Message](https://core.telegram.org/bots/api/#message) is returned, otherwise *True* is
+    returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: latitude, longitude. Optional: chat_id, heading, horizontal_accuracy, inline_message_id, message_id, proximity_alert_radius, reply_markup."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /editMessageLiveLocation
+    body: "{{body}}"
+- key: post_edit_message_reply_markup
+  name: post_edit_message_reply_markup
+  description: >-
+    Use this method to edit only the reply markup of messages. On success, if the
+    edited message is not an inline message, the edited
+    [Message](https://core.telegram.org/bots/api/#message) is returned, otherwise *True* is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chat_id, inline_message_id, message_id, reply_markup."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /editMessageReplyMarkup
+    body: "{{body}}"
+- key: post_edit_message_text
+  name: post_edit_message_text
+  description: >-
+    Use this method to edit text and
+    [game](https://core.telegram.org/bots/api/#games) messages. On success, if the edited message is not an inline message, the
+    edited [Message](https://core.telegram.org/bots/api/#message) is returned, otherwise
+    *True* is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: chat_id, disable_web_page_preview, entities, inline_message_id, message_id, parse_mode, reply_markup."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /editMessageText
+    body: "{{body}}"
+- key: post_export_chat_invite_link
+  name: post_export_chat_invite_link
+  description: >-
+    Use this method to generate a new invite link for a chat; any previously
+    generated link is revoked. The bot must be an administrator in the chat for this to
+    work and must have the appropriate admin rights. Returns the new invite link as
+    *String* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target channel (in the
+      format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exportChatInviteLink
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_forward_message
+  name: post_forward_message
+  description: >-
+    Use this method to forward messages of any kind. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, from_chat_id, message_id. Optional: disable_notification."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forwardMessage
+    body: "{{body}}"
+- key: post_get_chat
+  name: post_get_chat
+  description: >-
+    Use this method to get up to date information about the chat (current name of
+    the user for one-on-one conversations, current username of a user, group or
+    channel, etc.). Returns a [Chat](https://core.telegram.org/bots/api/#chat) object on
+    success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup or
+      channel (in the format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getChat
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_get_chat_administrators
+  name: post_get_chat_administrators
+  description: >-
+    Use this method to get a list of administrators in a chat. On success, returns
+    an Array of [ChatMember](https://core.telegram.org/bots/api/#chatmember) objects
+    that contains information about all chat administrators except other bots. If the
+    chat is a group or a supergroup and no administrators were appointed, only the
+    creator will be returned.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup or
+      channel (in the format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getChatAdministrators
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_get_chat_member
+  name: post_get_chat_member
+  description: >-
+    Use this method to get information about a member of a chat. Returns a
+    [ChatMember](https://core.telegram.org/bots/api/#chatmember) object on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup or
+      channel (in the format `@channelusername`)
+  - name: user_id
+    type: integer
+    description: Unique identifier of the target user
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getChatMember
+    body:
+      chat_id: "{{chat_id}}"
+      user_id: "{{user_id}}"
+- key: post_get_chat_members_count
+  name: post_get_chat_members_count
+  description: >-
+    Use this method to get the number of members in a chat. Returns *Int* on
+    success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup or
+      channel (in the format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getChatMembersCount
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_get_file
+  name: post_get_file
+  description: >-
+    Use this method to get basic info about a file and prepare it for downloading.
+    For the moment, bots can download files of up to 20MB in size. On success, a
+    [File](https://core.telegram.org/bots/api/#file) object is returned. The file can
+    then be downloaded via the link
+    `https://api.telegram.org/file/bot<token>/<file_path>`, where `<file_path>` is taken from the response. It is guaranteed that the
+    link will be valid for at least 1 hour. When the link expires, a new one can be
+    requested by callin…
+  params:
+  - name: file_id
+    type: text
+    description: File identifier to get info about
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getFile
+    body:
+      file_id: "{{file_id}}"
+- key: post_get_game_high_scores
+  name: post_get_game_high_scores
+  description: >-
+    Use this method to get data for high score tables. Will return the score of the
+    specified user and several of their neighbors in a game. On success, returns an
+    *Array* of [GameHighScore](https://core.telegram.org/bots/api/#gamehighscore)
+    objects.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_id. Optional: chat_id, inline_message_id, message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getGameHighScores
+    body: "{{body}}"
+- key: post_get_me
+  name: post_get_me
+  description: >-
+    A simple method for testing your bot's auth token. Requires no parameters.
+    Returns basic information about the bot in form of a
+    [User](https://core.telegram.org/bots/api/#user) object.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getMe
+- key: post_get_my_commands
+  name: post_get_my_commands
+  description: >-
+    Use this method to get the current list of the bot's commands. Requires no
+    parameters. Returns Array of
+    [BotCommand](https://core.telegram.org/bots/api/#botcommand) on success.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getMyCommands
+- key: post_get_sticker_set
+  name: post_get_sticker_set
+  description: >-
+    Use this method to get a sticker set. On success, a
+    [StickerSet](https://core.telegram.org/bots/api/#stickerset) object is returned.
+  params:
+  - name: name
+    type: text
+    description: Name of the sticker set
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getStickerSet
+    body:
+      name: "{{name}}"
+- key: post_get_updates
+  name: post_get_updates
+  description: >-
+    Use this method to receive incoming updates using long polling
+    ([wiki](https://en.wikipedia.org/wiki/Push_technology#Long_polling)). An Array of
+    [Update](https://core.telegram.org/bots/api/#update) objects is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: allowed_updates, limit, offset, timeout."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getUpdates
+    body: "{{body}}"
+- key: post_get_user_profile_photos
+  name: post_get_user_profile_photos
+  description: >-
+    Use this method to get a list of profile pictures for a user. Returns a
+    [UserProfilePhotos](https://core.telegram.org/bots/api/#userprofilephotos) object.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_id. Optional: limit, offset."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getUserProfilePhotos
+    body: "{{body}}"
+- key: post_get_webhook_info
+  name: post_get_webhook_info
+  description: >-
+    Use this method to get current webhook status. Requires no parameters. On
+    success, returns a [WebhookInfo](https://core.telegram.org/bots/api/#webhookinfo)
+    object. If the bot is using
+    [getUpdates](https://core.telegram.org/bots/api/#getupdates), will return an object with the *url* field empty.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getWebhookInfo
+- key: post_kick_chat_member
+  name: post_kick_chat_member
+  description: >-
+    Use this method to kick a user from a group, a supergroup or a channel. In the
+    case of supergroups and channels, the user will not be able to return to the
+    group on their own using invite links, etc., unless
+    [unbanned](https://core.telegram.org/bots/api/#unbanchatmember) first. The bot must be an administrator in the
+    chat for this to work and must have the appropriate admin rights. Returns *True* on
+    success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, user_id. Optional: until_date."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kickChatMember
+    body: "{{body}}"
+- key: post_leave_chat
+  name: post_leave_chat
+  description: >-
+    Use this method for your bot to leave a group, supergroup or channel. Returns
+    *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup or
+      channel (in the format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /leaveChat
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_log_out
+  name: post_log_out
+  description: >-
+    Use this method to log out from the cloud Bot API server before launching the
+    bot locally. You **must** log out the bot before running it locally, otherwise
+    there is no guarantee that the bot will receive updates. After a successful call,
+    you can immediately log in on a local server, but will not be able to log in back
+    to the cloud Bot API server for 10 minutes. Returns *True* on success. Requires no
+    parameters.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /logOut
+- key: post_pin_chat_message
+  name: post_pin_chat_message
+  description: >-
+    Use this method to add a message to the list of pinned messages in a chat. If
+    the chat is not a private chat, the bot must be an administrator in the chat for
+    this to work and must have the 'can\_pin\_messages' admin right in a supergroup or
+    'can\_edit\_messages' admin right in a channel. Returns *True* on success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, message_id. Optional: disable_notification."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pinChatMessage
+    body: "{{body}}"
+- key: post_promote_chat_member
+  name: post_promote_chat_member
+  description: >-
+    Use this method to promote or demote a user in a supergroup or a channel. The
+    bot must be an administrator in the chat for this to work and must have the
+    appropriate admin rights. Pass *False* for all boolean parameters to demote a user.
+    Returns *True* on success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, user_id. Optional: can_change_info, can_delete_messages, can_edit_messages, can_invite_users, can_pin_messages, can_post_messages, can_promote_members, can_restrict_members, is_anonymous."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /promoteChatMember
+    body: "{{body}}"
+- key: post_restrict_chat_member
+  name: post_restrict_chat_member
+  description: >-
+    Use this method to restrict a user in a supergroup. The bot must be an
+    administrator in the supergroup for this to work and must have the appropriate admin
+    rights. Pass *True* for all permissions to lift restrictions from a user. Returns
+    *True* on success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, permissions, user_id. Optional: until_date."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restrictChatMember
+    body: "{{body}}"
+- key: post_send_chat_action
+  name: post_send_chat_action
+  description: >-
+    Use this method when you need to tell the user that something is happening on
+    the bot's side. The status is set for 5 seconds or less (when a message arrives
+    from your bot, Telegram clients clear its typing status). Returns *True* on success.
+  params:
+  - name: action
+    type: text
+    description: "Type of action to broadcast. Choose one, depending on what the user is about to receive: *typing* for [text messages](https://core.telegram.org/bots/api/#sendmessage), *upload\\_photo* for [photos](https://core.telegram.org/bots/api/#sendphoto), *record\\_video* or *upload\\_video* for [videos](https:…"
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target channel (in the
+      format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendChatAction
+    body:
+      action: "{{action}}"
+      chat_id: "{{chat_id}}"
+- key: post_send_contact
+  name: post_send_contact
+  description: >-
+    Use this method to send phone contacts. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, first_name, phone_number. Optional: allow_sending_without_reply, disable_notification, last_name, reply_markup, reply_to_message_id, vcard."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendContact
+    body: "{{body}}"
+- key: post_send_dice
+  name: post_send_dice
+  description: >-
+    Use this method to send an animated emoji that will display a random value. On
+    success, the sent [Message](https://core.telegram.org/bots/api/#message) is
+    returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id. Optional: allow_sending_without_reply, disable_notification, emoji, reply_markup, reply_to_message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendDice
+    body: "{{body}}"
+- key: post_send_game
+  name: post_send_game
+  description: >-
+    Use this method to send a game. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, game_short_name. Optional: allow_sending_without_reply, disable_notification, reply_markup, reply_to_message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendGame
+    body: "{{body}}"
+- key: post_send_invoice
+  name: post_send_invoice
+  description: >-
+    Use this method to send invoices. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, currency, description, payload, prices, provider_token, start_parameter, title. Optional: allow_sending_without_reply, disable_notification, is_flexible, need_email, need_name, need_phone_number, need_shipping_address, photo_height, photo_size, photo_url, photo_width, provider_data, reply_markup, reply_to_message_id, send_email_to_provider, send_phone_number_to_provider."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendInvoice
+    body: "{{body}}"
+- key: post_send_location
+  name: post_send_location
+  description: >-
+    Use this method to send point on the map. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, latitude, longitude. Optional: allow_sending_without_reply, disable_notification, heading, horizontal_accuracy, live_period, proximity_alert_radius, reply_markup, reply_to_message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendLocation
+    body: "{{body}}"
+- key: post_send_message
+  name: post_send_message
+  description: >-
+    Use this method to send text messages. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, text. Optional: allow_sending_without_reply, disable_notification, disable_web_page_preview, entities, parse_mode, reply_markup, reply_to_message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendMessage
+    body: "{{body}}"
+- key: post_send_poll
+  name: post_send_poll
+  description: >-
+    Use this method to send a native poll. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, options, question. Optional: allow_sending_without_reply, allows_multiple_answers, close_date, correct_option_id, disable_notification, explanation, explanation_entities, explanation_parse_mode, is_anonymous, is_closed, open_period, reply_markup, reply_to_message_id, type."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendPoll
+    body: "{{body}}"
+- key: post_send_venue
+  name: post_send_venue
+  description: >-
+    Use this method to send information about a venue. On success, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, chat_id, latitude, longitude, title. Optional: allow_sending_without_reply, disable_notification, foursquare_id, foursquare_type, google_place_id, google_place_type, reply_markup, reply_to_message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendVenue
+    body: "{{body}}"
+- key: post_set_chat_administrator_custom_title
+  name: post_set_chat_administrator_custom_title
+  description: >-
+    Use this method to set a custom title for an administrator in a supergroup
+    promoted by the bot. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup (in
+      the format `@supergroupusername`)
+  - name: custom_title
+    type: text
+    description: New custom title for the administrator; 0-16 characters, emoji are not allowed
+  - name: user_id
+    type: integer
+    description: Unique identifier of the target user
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setChatAdministratorCustomTitle
+    body:
+      chat_id: "{{chat_id}}"
+      custom_title: "{{custom_title}}"
+      user_id: "{{user_id}}"
+- key: post_set_chat_description
+  name: post_set_chat_description
+  description: >-
+    Use this method to change the description of a group, a supergroup or a
+    channel. The bot must be an administrator in the chat for this to work and must have the
+    appropriate admin rights. Returns *True* on success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id. Optional: description."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setChatDescription
+    body: "{{body}}"
+- key: post_set_chat_permissions
+  name: post_set_chat_permissions
+  description: >-
+    Use this method to set default chat permissions for all members. The bot must
+    be an administrator in the group or a supergroup for this to work and must have
+    the *can\_restrict\_members* admin rights. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup (in
+      the format `@supergroupusername`)
+  - name: permissions
+    type: json
+    description: Describes actions that a non-administrator user is allowed to take in a chat.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setChatPermissions
+    body:
+      chat_id: "{{chat_id}}"
+      permissions: "{{permissions}}"
+- key: post_set_chat_sticker_set
+  name: post_set_chat_sticker_set
+  description: >-
+    Use this method to set a new group sticker set for a supergroup. The bot must
+    be an administrator in the chat for this to work and must have the appropriate
+    admin rights. Use the field *can\_set\_sticker\_set* optionally returned in
+    [getChat](https://core.telegram.org/bots/api/#getchat) requests to check if the bot can
+    use this method. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target supergroup (in
+      the format `@supergroupusername`)
+  - name: sticker_set_name
+    type: text
+    description: Name of the sticker set to be set as the group sticker set
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setChatStickerSet
+    body:
+      chat_id: "{{chat_id}}"
+      sticker_set_name: "{{sticker_set_name}}"
+- key: post_set_chat_title
+  name: post_set_chat_title
+  description: >-
+    Use this method to change the title of a chat. Titles can't be changed for
+    private chats. The bot must be an administrator in the chat for this to work and must
+    have the appropriate admin rights. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target channel (in the
+      format `@channelusername`)
+  - name: title
+    type: text
+    description: New chat title, 1-255 characters
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setChatTitle
+    body:
+      chat_id: "{{chat_id}}"
+      title: "{{title}}"
+- key: post_set_game_score
+  name: post_set_game_score
+  description: >-
+    Use this method to set the score of the specified user in a game. On success,
+    if the message was sent by the bot, returns the edited
+    [Message](https://core.telegram.org/bots/api/#message), otherwise returns *True*. Returns an error, if the
+    new score is not greater than the user's current score in the chat and *force* is
+    *False*.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: score, user_id. Optional: chat_id, disable_edit_message, force, inline_message_id, message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setGameScore
+    body: "{{body}}"
+- key: post_set_my_commands
+  name: post_set_my_commands
+  description: >-
+    Use this method to change the list of the bot's commands. Returns *True* on
+    success.
+  params:
+  - name: commands
+    type: json
+    description: >-
+      A JSON-serialized list of bot commands to be set as the list of the bot's
+      commands. At most 100 commands can be specified.
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setMyCommands
+    body:
+      commands: "{{commands}}"
+- key: post_set_passport_data_errors
+  name: post_set_passport_data_errors
+  description: >-
+    Informs a user that some of the Telegram Passport elements they provided
+    contains errors. The user will not be able to re-submit their Passport to you until the
+    errors are fixed (the contents of the field for which you returned the error
+    must change). Returns *True* on success.
+  params:
+  - name: errors
+    type: json
+    description: A JSON-serialized array describing the errors
+  - name: user_id
+    type: integer
+    description: User identifier
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setPassportDataErrors
+    body:
+      errors: "{{errors}}"
+      user_id: "{{user_id}}"
+- key: post_set_sticker_position_in_set
+  name: post_set_sticker_position_in_set
+  description: >-
+    Use this method to move a sticker in a set created by the bot to a specific
+    position. Returns *True* on success.
+  params:
+  - name: position
+    type: integer
+    description: New sticker position in the set, zero-based
+  - name: sticker
+    type: text
+    description: File identifier of the sticker
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setStickerPositionInSet
+    body:
+      position: "{{position}}"
+      sticker: "{{sticker}}"
+- key: post_stop_message_live_location
+  name: post_stop_message_live_location
+  description: >-
+    Use this method to stop updating a live location message before *live\_period*
+    expires. On success, if the message was sent by the bot, the sent
+    [Message](https://core.telegram.org/bots/api/#message) is returned, otherwise *True* is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: chat_id, inline_message_id, message_id, reply_markup."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stopMessageLiveLocation
+    body: "{{body}}"
+- key: post_stop_poll
+  name: post_stop_poll
+  description: >-
+    Use this method to stop a poll which was sent by the bot. On success, the
+    stopped [Poll](https://core.telegram.org/bots/api/#poll) with the final results is
+    returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, message_id. Optional: reply_markup."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stopPoll
+    body: "{{body}}"
+- key: post_unban_chat_member
+  name: post_unban_chat_member
+  description: >-
+    Use this method to unban a previously kicked user in a supergroup or channel.
+    The user will **not** return to the group or channel automatically, but will be
+    able to join via link, etc. The bot must be an administrator for this to work. By
+    default, this method guarantees that after the call the user is not a member of
+    the chat, but will be able to join it. So if the user is a member of the chat they
+    will also be **removed** from the chat. If you don't want this, use the parameter
+    *only\_if\_ban…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id, user_id. Optional: only_if_banned."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unbanChatMember
+    body: "{{body}}"
+- key: post_unpin_all_chat_messages
+  name: post_unpin_all_chat_messages
+  description: >-
+    Use this method to clear the list of pinned messages in a chat. If the chat is
+    not a private chat, the bot must be an administrator in the chat for this to work
+    and must have the 'can\_pin\_messages' admin right in a supergroup or
+    'can\_edit\_messages' admin right in a channel. Returns *True* on success.
+  params:
+  - name: chat_id
+    type: json
+    description: >-
+      Unique identifier for the target chat or username of the target channel (in the
+      format `@channelusername`)
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unpinAllChatMessages
+    body:
+      chat_id: "{{chat_id}}"
+- key: post_unpin_chat_message
+  name: post_unpin_chat_message
+  description: >-
+    Use this method to remove a message from the list of pinned messages in a chat.
+    If the chat is not a private chat, the bot must be an administrator in the chat
+    for this to work and must have the 'can\_pin\_messages' admin right in a
+    supergroup or 'can\_edit\_messages' admin right in a channel. Returns *True* on success.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: chat_id. Optional: message_id."
+  folder: Telegram Bot API
+  connector: telegram_bot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unpinChatMessage
+    body: "{{body}}"

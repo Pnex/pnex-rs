@@ -1,0 +1,2113 @@
+key: openchannel_io
+name: openchannel.io
+version: "0.1.0"
+connectors:
+- name: openchannel_io
+  kind: rest
+  host: market.openchannel.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: basic
+queries:
+- key: get_apps
+  name: Returns a paginated list of APPROVED or SUSPENDED apps
+  description: "- Results are paginated and the default is value is 1000 if no limit is provided - If no query is specified, returns all APPROVED or SUSPENDED apps within the marketplace"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'MyApp'} matches all the apps that have the name 'MyApp'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: user_id
+    type: text
+    optional: true
+    description: The unique id of the user requesting this resource
+  - name: is_owner
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether this result should only contain apps that are owned by this user
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /apps
+    query:
+      isOwner: "{{is_owner}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      userId: "{{user_id}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_apps
+  name: Adds a new app for this developer
+  description: "- This method is called on behalf of a developer. - Price is required if the model is 'single' or 'recurring' - Returns the newly created app"
+  params:
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is adding this app
+  - name: name
+    type: text
+    description: The name of the app
+  - name: type
+    type: text
+    optional: true
+    description: The type for this app
+  - name: model
+    type: text
+    optional: true
+    description: A JSON object representing the pricing model type for this app
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      A custom set of app attributes defined by the administrator and attached to
+      this app
+  - name: restrict
+    type: text
+    optional: true
+    description: "JSON object to restrict users from owning or viewing this app. Example: {'view':{'country':['Canada','Mexico']},'own':{'country':['Canada','Mexico']}} restricts users from canada and mexico from viewing or owning this app"
+  - name: allow
+    type: text
+    optional: true
+    description: "JSON object to restrict users from owning or viewing this app. Example: {'view':{'country':['Canada','Mexico']},'own':{'country':['Canada','Mexico']}} restricts users from canada and mexico from viewing or owning this app"
+  - name: access
+    type: text
+    optional: true
+    description: JSON array of data access requirements
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps
+    query:
+      access: "{{access}}"
+      allow: "{{allow}}"
+      attributes: "{{attributes}}"
+      customData: "{{custom_data}}"
+      developerId: "{{developer_id}}"
+      model: "{{model}}"
+      name: "{{name}}"
+      restrict: "{{restrict}}"
+      type: "{{type}}"
+- key: get_apps_by_safe_name_safe_name
+  name: Returns a single APPROVED or SUSPENDED app
+  description: "- A 'view' event is recorded when trackViews is set to true"
+  params:
+  - name: safe_name
+    type: text
+    description: The safeName of the App to be located
+  - name: user_id
+    type: text
+    optional: true
+    description: The unique id of the user that is requesting this resource
+  - name: track_views
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether this call should be tracked as a 'view' for this app. Default is false.
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /apps/bySafeName/{{safe_name}}
+    query:
+      trackViews: "{{track_views}}"
+      userId: "{{user_id}}"
+- key: get_apps_text_search
+  name: Searches through the text of fields to find APPROVED or SUSPENDED apps
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: text
+    type: text
+    description: The text to search for.
+  - name: fields
+    type: text
+    description: "A JSON array containing all the fields to be searched through. Example: ['name', 'customData.description']"
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'MyApp'} matches all the documents that have the name 'MyApp'"
+  - name: user_id
+    type: text
+    optional: true
+    description: The unique id of the user requesting this resource
+  - name: is_owned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether this result should only contain apps that are owned by this user
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /apps/textSearch
+    query:
+      fields: "{{fields}}"
+      isOwned: "{{is_owned}}"
+      query: "{{query}}"
+      text: "{{text}}"
+      userId: "{{user_id}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_apps_versions
+  name: Returns a paginated list of AppVersions
+  description: "- Results are paginated when limit is set, otherwise all results are returned - If no query is specified, returns all AppVersions within the marketplace - Only returns AppVersions owned by this developer"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'MyApp'} matches all the apps that have the name 'MyApp'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: developer_id
+    type: text
+    optional: true
+    description: The unique id of the developer requesting this resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /apps/versions
+    query:
+      developerId: "{{developer_id}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_apps_app_id
+  name: Returns a single APPROVED or SUSPENDED app (get_apps_app_id)
+  description: "- A 'view' event is recorded when trackViews is set to true"
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be located
+  - name: user_id
+    type: text
+    optional: true
+    description: The unique id of the user that is requesting this resource
+  - name: track_views
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether this call should be tracked as a 'view' for this app. Default is false.
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}
+    query:
+      trackViews: "{{track_views}}"
+      userId: "{{user_id}}"
+- key: delete_apps_app_id
+  name: Removes app and all versions
+  description: "- This method is called on behalf of a developer."
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be removed
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is removing this app
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}
+    query:
+      developerId: "{{developer_id}}"
+- key: post_apps_app_id_live
+  name: Change the live app to another, previously approved version
+  description: "- This method is called on behalf of a developer."
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be changed
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is changing this AppVersion
+  - name: version
+    type: text
+    description: The new version of the live App
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/live
+    query:
+      developerId: "{{developer_id}}"
+      version: "{{version}}"
+- key: post_apps_app_id_publish
+  name: Publishes the current working version of the app to the marketplace
+  description: "- This method is called on behalf of a developer. - Only effects the current working version of the app."
+  params:
+  - name: app_id
+    type: text
+    description: The id of the app to be published
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is modifying this app
+  - name: version
+    type: integer
+    description: The version of the app to be published
+  - name: auto_approve
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, this AppVersion is automatically approved and becomes immediately
+      available to end users
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/publish
+    query:
+      autoApprove: "{{auto_approve}}"
+      developerId: "{{developer_id}}"
+      version: "{{version}}"
+- key: get_apps_app_id_versions_version
+  name: Returns a single AppVersion
+  description: "- Only returns AppVersions owned by this developer"
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be located
+  - name: version
+    type: integer
+    description: The version number of the app
+  - name: developer_id
+    type: text
+    optional: true
+    description: The unique id of the developer that is requesting this resource
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version}}
+    query:
+      developerId: "{{developer_id}}"
+- key: post_apps_app_id_versions_version
+  name: Updates the app or creates a new version
+  description: "- This method is called on behalf of a developer. - Price and is required if the model is 'single' or 'recurring' - Returns the newly updated app - This endpoint replaces the entire object to match the request (absolute update). In contrast, the PATCH version of this endpoint updates only the fields provided in the request (relative update)."
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be updated
+  - name: version
+    type: text
+    description: The version of the App to be updated
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is updating this app
+  - name: name
+    type: text
+    optional: true
+    description: The name of the app
+  - name: type
+    type: text
+    optional: true
+    description: The type for this app
+  - name: model
+    type: text
+    optional: true
+    description: A JSON object representing the pricing model type for this app
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      A custom set of app attributes defined by the administrator and attached to
+      this app
+  - name: restrict
+    type: text
+    optional: true
+    description: "JSON object to restrict users from purchasing or viewing this app. Example: {'view':{'country':['Canada','Mexico']},'purchase':{'country':['Canada','Mexico']}} restricts users from canada and mexico from viewing or purchasing this app"
+  - name: allow
+    type: text
+    optional: true
+    description: "JSON object to allow users to purchase or view this app. Example: {'purchase':{'country':['Canada','Mexico']}} allows only users from canada and mexico to purchase this app"
+  - name: access
+    type: text
+    optional: true
+    description: JSON array of data access requirements
+  - name: approval_required
+    type: text
+    optional: true
+    description: >-
+      False if updates should skip the approval process and be available immediately.
+      Default is True
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version}}
+    query:
+      access: "{{access}}"
+      allow: "{{allow}}"
+      approvalRequired: "{{approval_required}}"
+      attributes: "{{attributes}}"
+      customData: "{{custom_data}}"
+      developerId: "{{developer_id}}"
+      model: "{{model}}"
+      name: "{{name}}"
+      restrict: "{{restrict}}"
+      type: "{{type}}"
+- key: patch_apps_app_id_versions_version
+  name: Updates the app fields or creates a new version
+  description: "- This method is called on behalf of a developer. - Price and is required if the model is 'single' or 'recurring' - Returns the newly updated app - This endpoint updates only the fields provided in the request (relative update). In contrast, the POST version of this method replaces the entire object to match the request (absolute update)."
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be updated
+  - name: version
+    type: text
+    description: The version of the App to be updated
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is updating this app
+  - name: name
+    type: text
+    optional: true
+    description: The name of the app
+  - name: type
+    type: text
+    optional: true
+    description: The type for this app
+  - name: model
+    type: text
+    optional: true
+    description: A JSON object representing the pricing model type for this app
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      A custom set of app attributes defined by the administrator and attached to
+      this app
+  - name: restrict
+    type: text
+    optional: true
+    description: "JSON object to restrict users from purchasing or viewing this app. Example: {'view':{'country':['Canada','Mexico']},'purchase':{'country':['Canada','Mexico']}} restricts users from canada and mexico from viewing or purchasing this app"
+  - name: allow
+    type: text
+    optional: true
+    description: "JSON object to allow users to purchase or view this app. Example: {'purchase':{'country':['Canada','Mexico']}} allows only users from canada and mexico to purchase this app"
+  - name: access
+    type: text
+    optional: true
+    description: JSON array of data access requirements
+  - name: approval_required
+    type: text
+    optional: true
+    description: >-
+      False if updates should skip the approval process and be available immediately.
+      Default is True
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/{{app_id}}/versions/{{version}}
+    query:
+      access: "{{access}}"
+      allow: "{{allow}}"
+      approvalRequired: "{{approval_required}}"
+      attributes: "{{attributes}}"
+      customData: "{{custom_data}}"
+      developerId: "{{developer_id}}"
+      model: "{{model}}"
+      name: "{{name}}"
+      restrict: "{{restrict}}"
+      type: "{{type}}"
+- key: delete_apps_app_id_versions_version
+  name: Removes AppVersion
+  description: "- This method is called on behalf of a developer."
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be removed
+  - name: version
+    type: text
+    description: The version of the App to be removed
+  - name: developer_id
+    type: text
+    description: The unique id of the developer that is removing this app
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version}}
+    query:
+      developerId: "{{developer_id}}"
+- key: post_apps_app_id_versions_version_status
+  name: Allows a developer or administrator to change the status of apps
+  description: "Only certain status changes are allowed. For instance, a developer is only able to suspend and unsuspend their app (which must already be approved). See here for a state change diagram of allowed status changes for administrators: https://support.openchannel.io/documentation/api/#415-apps-status-change"
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App to be updated
+  - name: version
+    type: integer
+    description: The version of the App to be updated
+  - name: developer_id
+    type: text
+    optional: true
+    description: The unique id of the developer that is modifying this app
+  - name: status
+    type: choice
+    values:
+    - inReview
+    - approved
+    - suspended
+    - rejected
+    optional: true
+    description: >-
+      The new status for this app. Can be either 'inReview', 'approved', 'suspended'
+      or 'rejected'
+  - name: modified_by
+    type: choice
+    values:
+    - developer
+    - administrator
+    optional: true
+    description: >-
+      The role initiating this status change. Can be either 'developer' or
+      'administrator' (default)
+  - name: reason
+    type: text
+    optional: true
+    description: The reason for this status change
+  folder: "OpenChannel Market API/apps : Find and modify apps"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version}}/status
+    query:
+      developerId: "{{developer_id}}"
+      modifiedBy: "{{modified_by}}"
+      reason: "{{reason}}"
+      status: "{{status}}"
+- key: post_custom_gateway_payment_ownership_id
+  name: Adds a payment for an app on behalf of a user
+  description: "- Results are returned for the market provided within the basic authentication credentials - Payments must be enabled and 'Custom' must be selected as the gateway in order to use this API endpoint"
+  params:
+  - name: ownership_id
+    type: text
+    description: The id of the ownership record involved in this transaction
+  - name: amount
+    type: integer
+    description: The total amount paid in cents
+  - name: date
+    type: integer
+    optional: true
+    description: The date (in milliseconds) of when this payment was made
+  - name: fee_amount
+    type: integer
+    optional: true
+    description: >-
+      The fee (in cents) paid to a payment processors or third parties to process
+      this payment. Default is 0.
+  - name: marketplace_amount
+    type: integer
+    optional: true
+    description: >-
+      The amount (in cents) paid to the marketplace owner as a commission for the
+      purchase of this app. Defaults based on the commission amount configured for this
+      marketplace.
+  - name: developer_amount
+    type: integer
+    optional: true
+    description: >-
+      The amount (in cents) paid to the owner of the app. Defaults based on the
+      commission amount configured for this marketplace.
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object to attach to this transaction
+  folder: "OpenChannel Market API/custom-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom-gateway/payment/{{ownership_id}}
+    query:
+      amount: "{{amount}}"
+      customData: "{{custom_data}}"
+      date: "{{date}}"
+      developerAmount: "{{developer_amount}}"
+      feeAmount: "{{fee_amount}}"
+      marketplaceAmount: "{{marketplace_amount}}"
+- key: post_custom_gateway_refund_ownership_id
+  name: Fully or partially refund payment for an app on behalf of a user
+  description: "- Results are returned for the market provided within the basic authentication credentials - Payments must be enabled and 'Custom' must be selected as the gateway in order to use this API endpoint"
+  params:
+  - name: ownership_id
+    type: text
+    description: The id of the ownership record involved in this transaction
+  - name: amount
+    type: integer
+    description: The total amount refunded in cents
+  - name: date
+    type: integer
+    optional: true
+    description: The date (in milliseconds) of when this refund was made
+  - name: fee_amount
+    type: integer
+    optional: true
+    description: >-
+      The fee (in cents) recovered from a payment processor or third party to process
+      this payment. The default value is 0
+  - name: marketplace_amount
+    type: integer
+    optional: true
+    description: >-
+      The amount (in cents) recovered from the marketplace owner as a commission
+      refund for the purchase of this app
+  - name: developer_amount
+    type: integer
+    optional: true
+    description: The amount (in cents) recovered from the owner of the app
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object to attach to this transaction
+  folder: "OpenChannel Market API/custom-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom-gateway/refund/{{ownership_id}}
+    query:
+      amount: "{{amount}}"
+      customData: "{{custom_data}}"
+      date: "{{date}}"
+      developerAmount: "{{developer_amount}}"
+      feeAmount: "{{fee_amount}}"
+      marketplaceAmount: "{{marketplace_amount}}"
+- key: get_developer_accounts
+  name: Returns a paginated list of developerAccounts
+  description: "- Results are paginated and the default is value is 1000 if no limit is provided"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'NASA'} matches all the developerAccounts that have the name 'NASA'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/developerAccounts : Find and modify developer accounts"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /developerAccounts
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_developer_accounts_developer_account_id
+  name: Returns a single developer account
+  params:
+  - name: developer_account_id
+    type: text
+    description: The id of the developer account to be located
+  folder: "OpenChannel Market API/developerAccounts : Find and modify developer accounts"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /developerAccounts/{{developer_account_id}}
+- key: post_developer_accounts_developer_account_id
+  name: Updates the developer account or adds the developer account if it doesn't exist
+  params:
+  - name: developer_account_id
+    type: text
+    description: The id of the developer account to be updated
+  - name: developer_id
+    type: text
+    description: The id of the developer that this account belongs to
+  - name: email
+    type: text
+    optional: true
+    description: The contact email address
+  - name: name
+    type: text
+    optional: true
+    description: The name for the account
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/developerAccounts : Find and modify developer accounts"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /developerAccounts/{{developer_account_id}}
+    query:
+      customData: "{{custom_data}}"
+      developerId: "{{developer_id}}"
+      email: "{{email}}"
+      name: "{{name}}"
+- key: patch_developer_accounts_developer_account_id
+  name: Updates the developer account fields
+  params:
+  - name: developer_account_id
+    type: text
+    description: The id of the developer account to be updated
+  - name: developer_id
+    type: text
+    description: The id of the developer that this account belongs to
+  - name: email
+    type: text
+    optional: true
+    description: The contact email address
+  - name: name
+    type: text
+    optional: true
+    description: The name for the account
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/developerAccounts : Find and modify developer accounts"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /developerAccounts/{{developer_account_id}}
+    query:
+      customData: "{{custom_data}}"
+      developerId: "{{developer_id}}"
+      email: "{{email}}"
+      name: "{{name}}"
+- key: delete_developer_accounts_developer_account_id
+  name: Removes the developer account
+  params:
+  - name: developer_account_id
+    type: text
+    description: The id of the developer account to be updated
+  folder: "OpenChannel Market API/developerAccounts : Find and modify developer accounts"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /developerAccounts/{{developer_account_id}}
+- key: get_developers
+  name: Returns a paginated list of developers
+  description: "- Results are paginated and the default is value is 100 if no limit is provided"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'John'} matches all the developers that have the name 'John'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/developers : Find and modify developers"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /developers
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_developers_developer_id
+  name: Returns a single developer
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer to be located
+  folder: "OpenChannel Market API/developers : Find and modify developers"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /developers/{{developer_id}}
+- key: post_developers_developer_id
+  name: Updates the developer record or adds the developer if it doesn't exist
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer to be located
+  - name: type
+    type: text
+    optional: true
+    description: The type for this developer
+  - name: email
+    type: text
+    optional: true
+    description: The developer's email
+  - name: username
+    type: text
+    optional: true
+    description: The developer's username
+  - name: name
+    type: text
+    optional: true
+    description: The developer's name
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/developers : Find and modify developers"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /developers/{{developer_id}}
+    query:
+      customData: "{{custom_data}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      type: "{{type}}"
+      username: "{{username}}"
+- key: patch_developers_developer_id
+  name: Updates the developer fields
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer to be located
+  - name: type
+    type: text
+    optional: true
+    description: The type for this developer
+  - name: email
+    type: text
+    optional: true
+    description: The developer's email
+  - name: username
+    type: text
+    optional: true
+    description: The developer's username
+  - name: name
+    type: text
+    optional: true
+    description: The developer's name
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/developers : Find and modify developers"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /developers/{{developer_id}}
+    query:
+      customData: "{{custom_data}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      type: "{{type}}"
+      username: "{{username}}"
+- key: delete_developers_developer_id
+  name: Removes a single developer
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer to be removed
+  folder: "OpenChannel Market API/developers : Find and modify developers"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /developers/{{developer_id}}
+- key: get_events_event_id
+  name: Returns an event
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: event_id
+    type: text
+    description: The id of the event
+  folder: "OpenChannel Market API/events : Find events"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}
+- key: get_files
+  name: Returns a paginated list of files
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'file.txt'} matches all the files that have the name 'file.txt'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: page_number
+    type: integer
+    optional: true
+    description: The result set page number to be returned
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page
+  folder: "OpenChannel Market API/files : Upload files"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /files
+    query:
+      limit: "{{limit}}"
+      pageNumber: "{{page_number}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+- key: get_files_by_id_or_url
+  name: Get the details for a file.
+  params:
+  - name: file_id_or_url
+    type: text
+    description: The fileId or fileUrl of the file to be returned
+  folder: "OpenChannel Market API/files : Upload files"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /files/byIdOrUrl
+    query:
+      fileIdOrUrl: "{{file_id_or_url}}"
+- key: get_files_download
+  name: >-
+    A signed URL for downloading a private file can be returned by providing the
+    fileId.
+  params:
+  - name: file_id
+    type: text
+    description: The URL of the file to be uploaded
+  - name: valid_seconds
+    type: integer
+    optional: true
+    description: >-
+      The number of seconds that this signed URL should be valid for. The default is
+      60.
+  folder: "OpenChannel Market API/files : Upload files"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /files/download
+    query:
+      fileId: "{{file_id}}"
+      validSeconds: "{{valid_seconds}}"
+- key: post_files_url
+  name: Uploads a file from a URL
+  description: "- WARNING: File URLs or fileIds must be stored somewhere within the customData field for an app, review, developer or user. Unused files will be removed after a few days. - This method is called on behalf of a developer."
+  params:
+  - name: url
+    type: text
+    description: The URL of the file to be uploaded
+  - name: is_private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, this file will be protected as a private file and require the
+      generation of a signed URL in order to download using the Download File API. The default
+      is false.
+  folder: "OpenChannel Market API/files : Upload files"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/url
+    query:
+      isPrivate: "{{is_private}}"
+      url: "{{url}}"
+- key: get_markets_this
+  name: Returns the current marketplace
+  folder: "OpenChannel Market API/markets : This marketplace"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /markets/this
+- key: get_ownership
+  name: Returns a paginated list of app licenses
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'userId':'12'} matches all the ownership records that have the userId '12'."
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'date':1} sorts the results by date in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/ownership : Find ownership"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /ownership
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_ownership_install
+  name: Aquires an app license for a user (installs app)
+  description: "- This method is called on behalf of a user - This method requires either a modelId from the app or a custom model - User data and statistics are recorded when this method is called"
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App being owned
+  - name: user_id
+    type: text
+    description: The id of the User requesting to own the App
+  - name: model_id
+    type: text
+    optional: true
+    description: The id of the model associated with this ownership request
+  - name: model
+    type: text
+    optional: true
+    description: A custom model that will override the app's default model for this install
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object to attach to this ownership record
+  folder: "OpenChannel Market API/ownership : Find ownership"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ownership/install
+    query:
+      appId: "{{app_id}}"
+      customData: "{{custom_data}}"
+      model: "{{model}}"
+      modelId: "{{model_id}}"
+      userId: "{{user_id}}"
+- key: post_ownership_uninstall_ownership_id
+  name: Uninstalls a license for a particular user and app (uninstalls app)
+  description: "- This method is called on behalf of a user - User data and statistics are recorded when this method is called"
+  params:
+  - name: ownership_id
+    type: text
+    description: The id of the ownership to be unintalled
+  - name: user_id
+    type: text
+    description: The id of the User requesting to uninstall the App
+  - name: cancel_ownership
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: True if this app will require payment to be re-installed. Default is false
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object to attach to this ownership record
+  folder: "OpenChannel Market API/ownership : Find ownership"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ownership/uninstall/{{ownership_id}}
+    query:
+      cancelOwnership: "{{cancel_ownership}}"
+      customData: "{{custom_data}}"
+      userId: "{{user_id}}"
+- key: get_ownership_ownership_id
+  name: Returns an ownership record
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: ownership_id
+    type: text
+    description: The id belonging to the ownership record
+  folder: "OpenChannel Market API/ownership : Find ownership"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /ownership/{{ownership_id}}
+- key: post_ownership_ownership_id
+  name: Updates an ownership record
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: ownership_id
+    type: text
+    description: The id of the ownership to be updated
+  - name: custom_data
+    type: text
+    optional: true
+    description: Custom JSON object that will be attached to this ownership record
+  - name: expires
+    type: integer
+    optional: true
+    description: The date (in millis) of when this app ownership expires
+  folder: "OpenChannel Market API/ownership : Find ownership"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ownership/{{ownership_id}}
+    query:
+      customData: "{{custom_data}}"
+      expires: "{{expires}}"
+- key: patch_ownership_ownership_id
+  name: Updates ownership fields
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: ownership_id
+    type: text
+    description: The id of the ownership to be updated
+  - name: custom_data
+    type: text
+    optional: true
+    description: Custom JSON object that will be attached to this ownership record
+  - name: expires
+    type: integer
+    optional: true
+    description: The date (in millis) of when this app ownership expires
+  folder: "OpenChannel Market API/ownership : Find ownership"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ownership/{{ownership_id}}
+    query:
+      customData: "{{custom_data}}"
+      expires: "{{expires}}"
+- key: get_permission_apps_app_id
+  name: Returns permission that allows the app to access this user's data
+  params:
+  - name: app_id
+    type: text
+    description: The id of the app
+  - name: user_id
+    type: text
+    description: The id of the user
+  folder: "OpenChannel Market API/permission : Add and remove permissions"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /permission/apps/{{app_id}}
+    query:
+      userId: "{{user_id}}"
+- key: post_permission_apps_app_id
+  name: Adds permission to allow the app to access this user's data
+  params:
+  - name: app_id
+    type: text
+    description: The id of the app
+  - name: user_id
+    type: text
+    description: The id of the user
+  - name: date
+    type: integer
+    optional: true
+    description: The time (in milliseconds) of when the user agreed to the access request
+  - name: ip
+    type: text
+    optional: true
+    description: The ip address of the user agreeing to the access request
+  folder: "OpenChannel Market API/permission : Add and remove permissions"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /permission/apps/{{app_id}}
+    query:
+      date: "{{date}}"
+      ip: "{{ip}}"
+      userId: "{{user_id}}"
+- key: delete_permission_apps_app_id
+  name: Removes permission that allows the app to access this user's data
+  params:
+  - name: app_id
+    type: text
+    description: The id of the app
+  - name: user_id
+    type: text
+    description: The id of the user
+  folder: "OpenChannel Market API/permission : Add and remove permissions"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /permission/apps/{{app_id}}
+    query:
+      userId: "{{user_id}}"
+- key: get_reviews
+  name: >-
+    Find reviews for a particular App and marketplace. Results are automatically
+    paginated when limit is set
+  description: "- Results are paginated and the default is value is 100 if no limit is provided"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'rating': 500} matches all the reviews that have a rating of 500."
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'rating':1} sorts the results by rating in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/reviews : Find and modify reviews"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /reviews
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_reviews
+  name: Post a review from a User and returns the new post
+  description: "- Only authenticated users are able to post reviews - Returns the newly created review"
+  params:
+  - name: app_id
+    type: text
+    description: The id of the App that will own this review
+  - name: user_id
+    type: text
+    description: The id of the User that is posting this review
+  - name: headline
+    type: text
+    description: The review's headline. Limited to 50 characters.
+  - name: rating
+    type: integer
+    description: >-
+      The rating given within this review. The rating is represented as an integer
+      between 0 and 500 (0 - 5 stars)
+  - name: description
+    type: text
+    description: The review's description. Limited to 2000 characters.
+  - name: user_account_id
+    type: text
+    optional: true
+    description: The id of the User account that is posting this review
+  - name: type
+    type: text
+    optional: true
+    description: The type for this review
+  - name: must_own_app
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      True if a review can be created only by a user that has owned the app. The
+      default is True.
+  - name: auto_approve
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: True if the review should be automatically approved. The default is False.
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/reviews : Find and modify reviews"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reviews
+    query:
+      appId: "{{app_id}}"
+      autoApprove: "{{auto_approve}}"
+      customData: "{{custom_data}}"
+      description: "{{description}}"
+      headline: "{{headline}}"
+      mustOwnApp: "{{must_own_app}}"
+      rating: "{{rating}}"
+      type: "{{type}}"
+      userAccountId: "{{user_account_id}}"
+      userId: "{{user_id}}"
+- key: get_reviews_review_id
+  name: Find a Review within a particular App and marketplace
+  params:
+  - name: review_id
+    type: text
+    description: The id of the review to be located
+  folder: "OpenChannel Market API/reviews : Find and modify reviews"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /reviews/{{review_id}}
+- key: post_reviews_review_id
+  name: Update a review from a User and returns the new post
+  description: "- Only the review author is able to update their review - Returns the newly updated review"
+  params:
+  - name: review_id
+    type: text
+    description: The id of the Review to be updated
+  - name: user_id
+    type: text
+    description: The id of the User that is updating this review
+  - name: user_account_id
+    type: text
+    description: The id of the User account that is posting this review
+  - name: headline
+    type: text
+    description: The review's headline. Limited to 50 characters.
+  - name: rating
+    type: integer
+    description: >-
+      The rating given within this review. The rating is represented as an integer
+      between 0 and 500 (0 - 5 stars)
+  - name: description
+    type: text
+    description: The review's description. Limited to 2000 characters.
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/reviews : Find and modify reviews"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reviews/{{review_id}}
+    query:
+      customData: "{{custom_data}}"
+      description: "{{description}}"
+      headline: "{{headline}}"
+      rating: "{{rating}}"
+      userAccountId: "{{user_account_id}}"
+      userId: "{{user_id}}"
+- key: patch_reviews_review_id
+  name: Update a review fields
+  description: "- Only the review author is able to update their review - Returns the newly updated review"
+  params:
+  - name: review_id
+    type: text
+    description: The id of the Review to be updated
+  - name: user_id
+    type: text
+    description: The id of the User that is updating this review
+  - name: user_account_id
+    type: text
+    optional: true
+    description: The id of the User account that is posting this review
+  - name: headline
+    type: text
+    optional: true
+    description: The review's headline. Limited to 50 characters.
+  - name: rating
+    type: integer
+    optional: true
+    description: >-
+      The rating given within this review. The rating is represented as an integer
+      between 0 and 500 (0 - 5 stars)
+  - name: description
+    type: text
+    optional: true
+    description: The review's description. Limited to 2000 characters.
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/reviews : Find and modify reviews"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /reviews/{{review_id}}
+    query:
+      customData: "{{custom_data}}"
+      description: "{{description}}"
+      headline: "{{headline}}"
+      rating: "{{rating}}"
+      userAccountId: "{{user_account_id}}"
+      userId: "{{user_id}}"
+- key: delete_reviews_review_id
+  name: Remove a review
+  description: "- Only the review author is able to remove their review"
+  params:
+  - name: review_id
+    type: text
+    description: The id of the Review to be updated
+  - name: user_id
+    type: text
+    description: The id of the User that is removing this review
+  - name: user_account_id
+    type: text
+    optional: true
+    description: The id of the User account that is emoving this review
+  folder: "OpenChannel Market API/reviews : Find and modify reviews"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reviews/{{review_id}}
+    query:
+      userAccountId: "{{user_account_id}}"
+      userId: "{{user_id}}"
+- key: post_stats_increment_field
+  name: Increments a statistics field
+  description: increment a statistics field
+  params:
+  - name: field
+    type: text
+    description: The field to be incremented
+  - name: app_id
+    type: text
+    description: The id of the app associated with this statistic value
+  - name: user_id
+    type: text
+    optional: true
+    description: The id of the user that is performing the action
+  - name: value
+    type: integer
+    optional: true
+    description: The increment amount. Default is 1 if no value is provided.
+  - name: date
+    type: integer
+    optional: true
+    description: >-
+      The date (in millis) for when this increment occurred. The default is the
+      current date if no value is provided.
+  folder: "OpenChannel Market API/stats: Find marketplace statistics"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stats/increment/{{field}}
+    query:
+      appId: "{{app_id}}"
+      date: "{{date}}"
+      userId: "{{user_id}}"
+      value: "{{value}}"
+- key: get_stats_series_period_fields
+  name: Return a timeseries for a particular field
+  description: "Return a timeseries nested array containing date and value. Example: [[1406520000000,2],[1406606400000,34],[1406692800000,245],...]"
+  params:
+  - name: period
+    type: choice
+    values:
+    - day
+    - month
+    description: The period for the series (day or month)
+  - name: fields
+    type: text
+    description: >-
+      The field to be graphed. This also be a comma separated list of fields and the
+      result will be a single timeseries containing the sum of all fields.
+  - name: start
+    type: integer
+    optional: true
+    description: The start date for this series (in millis)
+  - name: end
+    type: integer
+    optional: true
+    description: The end date for this series (in millis)
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'developerId': '112'} matches all the apps that have the developer with id 112"
+  folder: "OpenChannel Market API/stats: Find marketplace statistics"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /stats/series/{{period}}/{{fields}}
+    query:
+      end: "{{end}}"
+      query: "{{query}}"
+      start: "{{start}}"
+- key: get_stats_total
+  name: Returns the total number of events for a particular field.
+  params:
+  - name: fields
+    type: text
+    description: "A comma seperated list of all the fields to be returned in the total (available by default: dislikes, likes, reviews, totalSales, developerSales, marketplaceSales, downloads, ownerships, views)"
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'developerId': '112'} matches all the apps that have the developer with id 112"
+  - name: start
+    type: integer
+    optional: true
+    description: The start date for this total (in millis)
+  - name: end
+    type: integer
+    optional: true
+    description: The end date for this total (in millis)
+  folder: "OpenChannel Market API/stats: Find marketplace statistics"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /stats/total
+    query:
+      end: "{{end}}"
+      fields: "{{fields}}"
+      query: "{{query}}"
+      start: "{{start}}"
+- key: get_stripe_gateway_developer_developer_id_accounts
+  name: Returns a developers connected Stripe accounts
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer connecting their Stripe account
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /stripe-gateway/developer/{{developer_id}}/accounts
+  records: /accounts
+- key: post_stripe_gateway_developer_developer_id_accounts
+  name: Generate a temporary URL to allow a developer to connect their Stripe account
+  description: "- Results are returned for the market provided within the basic authentication credentials - The URL generated by this method is only valid for 48 hours."
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer connecting their Stripe account
+  - name: redirect_url
+    type: text
+    description: >-
+      The URL to redirect this developer after they have connected their Stripe
+      account
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stripe-gateway/developer/{{developer_id}}/accounts
+    query:
+      redirectUrl: "{{redirect_url}}"
+- key: delete_stripe_gateway_developer_developer_id_accounts_stripe_id
+  name: Disconnects a developer's Stripe account
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: developer_id
+    type: text
+    description: The id of the developer disconnecting their Stripe account
+  - name: stripe_id
+    type: text
+    description: The id of the stripe account to disconnect
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stripe-gateway/developer/{{developer_id}}/accounts/{{stripe_id}}
+- key: get_stripe_gateway_user_user_id_cards
+  name: Returns credit cards for this user
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user requesting their credit cards
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /stripe-gateway/user/{{user_id}}/cards
+  records: /cards
+- key: post_stripe_gateway_user_user_id_cards
+  name: Adds credit card for this user
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user adding their credit card
+  - name: token
+    type: text
+    description: The Stripe token returned by the Stripe.js Stripe.card.createToken call
+  - name: is_default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true if this should be set to be the default credit card
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stripe-gateway/user/{{user_id}}/cards
+    query:
+      isDefault: "{{is_default}}"
+      token: "{{token}}"
+- key: post_stripe_gateway_user_user_id_cards_card_id
+  name: Updates a credit card for this user
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user adding their credit card
+  - name: card_id
+    type: text
+    description: The id of the card to be updated
+  - name: is_default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true if this should be set to be the default credit card
+  - name: address_city
+    type: text
+    optional: true
+    description: The card holder's city
+  - name: address_country
+    type: text
+    optional: true
+    description: The card holder's country
+  - name: address_line1
+    type: text
+    optional: true
+    description: The card holder's street address
+  - name: address_line2
+    type: text
+    optional: true
+    description: The card holder's street address
+  - name: address_state
+    type: text
+    optional: true
+    description: The card holder's city state/province
+  - name: address_zip
+    type: text
+    optional: true
+    description: The card holder's zip/postal code
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stripe-gateway/user/{{user_id}}/cards/{{card_id}}
+    query:
+      address_city: "{{address_city}}"
+      address_country: "{{address_country}}"
+      address_line1: "{{address_line1}}"
+      address_line2: "{{address_line2}}"
+      address_state: "{{address_state}}"
+      address_zip: "{{address_zip}}"
+      isDefault: "{{is_default}}"
+- key: delete_stripe_gateway_user_user_id_cards_card_id
+  name: Removes a credit card for a user
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user removing their credit card
+  - name: card_id
+    type: text
+    description: The id of the credit card to remove
+  folder: "OpenChannel Market API/stripe-gateway : Process payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stripe-gateway/user/{{user_id}}/cards/{{card_id}}
+- key: get_transactions
+  name: Returns a paginated list of transactions
+  description: "- Results are paginated and the default is value is 100 if no limit is provided"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'userId':'1'} matches all the transactions that have the userId '1'."
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'date':1} sorts the results by total in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/transactions : Find payments and refunds"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /transactions
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_transactions_transaction_id
+  name: Returns a transaction
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: transaction_id
+    type: text
+    description: The id of the transaction to return
+  folder: "OpenChannel Market API/transactions : Find payments and refunds"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{transaction_id}}
+- key: post_transactions_transaction_id
+  name: Updates a transaction
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: transaction_id
+    type: text
+    description: The id of the transaction to be updated
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/transactions : Find payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{transaction_id}}
+    query:
+      customData: "{{custom_data}}"
+- key: delete_transactions_transaction_id
+  name: Deleted a transaction
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: transaction_id
+    type: text
+    description: The id of the transaction to be deleted
+  folder: "OpenChannel Market API/transactions : Find payments and refunds"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/{{transaction_id}}
+- key: get_user_accounts
+  name: Returns a paginated list of userAccounts
+  description: "- Results are paginated and the default is value is 1000 if no limit is provided"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'NASA'} matches all the userAccounts that have the name 'NASA'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/userAccounts : Find and modify user accounts"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /userAccounts
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_accounts_user_account_id
+  name: Returns a single user account
+  params:
+  - name: user_account_id
+    type: text
+    description: The id of the user account to be located
+  folder: "OpenChannel Market API/userAccounts : Find and modify user accounts"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /userAccounts/{{user_account_id}}
+- key: post_user_accounts_user_account_id
+  name: Updates the user account or adds the user account if it doesn't exist
+  params:
+  - name: user_account_id
+    type: text
+    description: The id of the user account to be updated
+  - name: user_id
+    type: text
+    description: The Id of the user that this account belongs to
+  - name: email
+    type: text
+    optional: true
+    description: The contact email address
+  - name: name
+    type: text
+    optional: true
+    description: The user account name
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/userAccounts : Find and modify user accounts"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /userAccounts/{{user_account_id}}
+    query:
+      customData: "{{custom_data}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      userId: "{{user_id}}"
+- key: patch_user_accounts_user_account_id
+  name: Updates the user account fields
+  params:
+  - name: user_account_id
+    type: text
+    description: The id of the user account to be updated
+  - name: user_id
+    type: text
+    description: The Id of the user that this account belongs to
+  - name: email
+    type: text
+    optional: true
+    description: The contact email address
+  - name: name
+    type: text
+    optional: true
+    description: The user account name
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/userAccounts : Find and modify user accounts"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /userAccounts/{{user_account_id}}
+    query:
+      customData: "{{custom_data}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      userId: "{{user_id}}"
+- key: delete_user_accounts_user_account_id
+  name: Removes the user account
+  params:
+  - name: user_account_id
+    type: text
+    description: The id of the user account to be removed
+  folder: "OpenChannel Market API/userAccounts : Find and modify user accounts"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /userAccounts/{{user_account_id}}
+- key: get_users
+  name: Returns a paginated list of users
+  description: "- Results are paginated and the default is value is 100 if no limit is provided"
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: "A query document. Example: {'name':'John'} matches all the users that have the name 'John'"
+  - name: sort
+    type: text
+    optional: true
+    description: "A sort document. Example: {'name':1} sorts the results by name in ascending order"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "OpenChannel Market API/users : Find and modify users"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /list
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users_user_id
+  name: Return a single user
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user to be located
+  folder: "OpenChannel Market API/users : Find and modify users"
+  connector: openchannel_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: post_users_user_id
+  name: Updates a single user or adds the user if they don't exist
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user to be updated
+  - name: type
+    type: text
+    optional: true
+    description: The type for this user
+  - name: email
+    type: text
+    optional: true
+    description: The user's email
+  - name: username
+    type: text
+    optional: true
+    description: The user's username
+  - name: name
+    type: text
+    optional: true
+    description: The user's name
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/users : Find and modify users"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}
+    query:
+      customData: "{{custom_data}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      type: "{{type}}"
+      username: "{{username}}"
+- key: patch_users_user_id
+  name: Updates user fields
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user to be updated
+  - name: type
+    type: text
+    optional: true
+    description: The type for this user
+  - name: email
+    type: text
+    optional: true
+    description: The user's email
+  - name: username
+    type: text
+    optional: true
+    description: The user's username
+  - name: name
+    type: text
+    optional: true
+    description: The user's name
+  - name: custom_data
+    type: text
+    optional: true
+    description: A custom JSON object that you can create and attach to this record
+  folder: "OpenChannel Market API/users : Find and modify users"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}
+    query:
+      customData: "{{custom_data}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      type: "{{type}}"
+      username: "{{username}}"
+- key: delete_users_user_id
+  name: Removes a single user
+  description: "- Results are returned for the market provided within the basic authentication credentials"
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user to be removed
+  folder: "OpenChannel Market API/users : Find and modify users"
+  connector: openchannel_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}

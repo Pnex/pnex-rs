@@ -1,0 +1,83 @@
+key: azure_com_automation_sourcecontrolsyncjobstreams
+name: azure.com:automation-sourceControlSyncJobStreams
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_sourcecontrolsyncjobstreams
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: source_control_sync_job_streams_list_by_sync_job
+  name: SourceControlSyncJobStreams_ListBySyncJob
+  description: Retrieve a list of sync job streams identified by sync job id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: source_control_name
+    type: text
+    description: The source control name.
+  - name: source_control_sync_job_id
+    type: uuid
+    description: The source control sync job id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/SourceControlSyncJobStreams
+  connector: azure_com_automation_sourcecontrolsyncjobstreams
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/sourceControls/{{source_control_name}}/sourceControlSyncJobs/{{source_control_sync_job_id}}/streams
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: source_control_sync_job_streams_get
+  name: SourceControlSyncJobStreams_Get
+  description: Retrieve a sync job stream identified by stream id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: source_control_name
+    type: text
+    description: The source control name.
+  - name: source_control_sync_job_id
+    type: uuid
+    description: The source control sync job id.
+  - name: stream_id
+    type: text
+    description: The id of the sync job stream.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/SourceControlSyncJobStreams
+  connector: azure_com_automation_sourcecontrolsyncjobstreams
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/sourceControls/{{source_control_name}}/sourceControlSyncJobs/{{source_control_sync_job_id}}/streams/{{stream_id}}
+    query:
+      api-version: "{{api_version}}"

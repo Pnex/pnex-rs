@@ -1,0 +1,719 @@
+key: sportsdata_io_mlb_v3_stats
+name: sportsdata.io:mlb-v3-stats
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_mlb_v3_stats
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/mlb/stats
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: teams_all
+  name: Teams (All)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/AllTeams
+- key: are_games_in_progress
+  name: Are Games In Progress
+  description: >-
+    Returns <code>true</code> if there is at least one game being played at the
+    time of the request or <code>false</code> if there are none.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/AreAnyGamesInProgress
+- key: box_score
+  name: Box Score
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: gameid
+    type: text
+    description: >-
+      The GameID of an MLB game. GameIDs can be found in the Games API. Valid entries
+      are <code>14620</code> or <code>16905</code>
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScore/{{gameid}}
+- key: box_scores_by_date
+  name: Box Scores by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScores/{{date}}
+- key: box_scores_by_date_delta
+  name: Box Scores by Date Delta
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  - name: minutes
+    type: text
+    description: "Only returns player statistics that have changed in the last X minutes. You specify how many minutes in time to go back. Valid entries are: <code>1</code>, <code>2</code> ... <code>all</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScoresDelta/{{date}}/{{minutes}}
+- key: current_season
+  name: Current Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeason
+- key: dfs_slates_by_date
+  name: DFS Slates by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the slates. <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByDate/{{date}}
+- key: player_details_by_free_agents
+  name: Player Details by Free Agents
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/FreeAgents
+- key: schedules
+  name: Schedules
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018PRE</code>, <code>2018POST</code>, <code>2018STAR</code>, <code>2019</code>, etc."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Games/{{season}}
+- key: games_by_date
+  name: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByDate/{{date}}
+- key: batter_vs_pitcher_stats
+  name: Batter vs. Pitcher Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: hitterid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000031</code>.
+  - name: pitcherid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000618</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HitterVsPitcher/{{hitterid}}/{{pitcherid}}
+- key: news
+  name: News
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/News
+- key: news_by_date
+  name: News by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the news. <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByDate/{{date}}
+- key: news_by_player
+  name: News by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000507</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByPlayerID/{{playerid}}
+- key: player_details_by_player
+  name: Player Details by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000507</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: player_game_stats_by_date
+  name: Player Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameStatsByDate/{{date}}
+- key: player_game_stats_by_player
+  name: Player Game Stats by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000507</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameStatsByPlayer/{{date}}/{{playerid}}
+- key: player_game_logs_by_season
+  name: Player Game Logs By Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - JSON
+    - XML
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: Season to get games from. Example <code>2019POST</code>, <code>2020</code>
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10001365</code>.
+  - name: numberofgames
+    type: text
+    description: >-
+      How many games to return. Example <code>all</code>, <code>10</code>,
+      <code>25</code>
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameStatsBySeason/{{season}}/{{playerid}}/{{numberofgames}}
+- key: player_season_away_stats
+  name: Player Season Away Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonAwayStats/{{season}}
+- key: player_season_home_stats
+  name: Player Season Home Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonHomeStats/{{season}}
+- key: player_season_split_stats
+  name: Player Season Split Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  - name: split
+    type: choice
+    values:
+    - L
+    - R
+    - S
+    description: "The desired split of stats. Currently, we support vs. Left/Right/Switch handed pitchers/hitters. Possible values are: <code>L</code>, <code>R</code> and <code>S</code>"
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonSplitStats/{{season}}/{{split}}
+- key: player_season_stats
+  name: Player Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStats/{{season}}
+- key: player_season_stats_by_player
+  name: Player Season Stats By Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000507</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStatsByPlayer/{{season}}/{{playerid}}
+- key: player_season_stats_by_team
+  name: Player Season Stats by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>SF</code>, <code>NYY</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStatsByTeam/{{season}}/{{team}}
+- key: player_season_stats_split_by_team
+  name: Player Season Stats Split By Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStatsSplitByTeam/{{season}}
+- key: player_details_by_active
+  name: Player Details by Active
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: players_by_team
+  name: Players by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>SF</code>, <code>NYY</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players/{{team}}
+- key: stadiums
+  name: Stadiums
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Stadiums
+- key: standings
+  name: Standings
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Standings/{{season}}
+- key: team_game_stats_by_date
+  name: Team Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsByDate/{{date}}
+- key: team_game_logs_by_season
+  name: Team Game Logs By Season
+  description: Game by game log of total team statistics.
+  params:
+  - name: format
+    type: choice
+    values:
+    - JSON
+    - XML
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: Season to get games from. Example <code>2019POST</code>, <code>2020</code>
+  - name: teamid
+    type: text
+    description: Unique ID of team. Example <code> 12 </code>
+  - name: numberofgames
+    type: text
+    description: >-
+      How many games to return. Example <code>all</code>, <code>10</code>,
+      <code>25</code>
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsBySeason/{{season}}/{{teamid}}/{{numberofgames}}
+- key: team_hitting_vs_starting_pitcher
+  name: Team Hitting vs. Starting Pitcher
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: gameid
+    type: text
+    description: >-
+      The GameID of an MLB game. GameIDs can be found in the Games API. Valid entries
+      are <code>14620</code> or <code>16905</code>
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>SF</code>, <code>NYY</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamHittersVsPitcher/{{gameid}}/{{team}}
+- key: team_season_stats
+  name: Team Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2017</code>, <code>2018</code>."
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamSeasonStats/{{season}}
+- key: teams_active
+  name: Teams (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: MLB v3 Stats
+  connector: sportsdata_io_mlb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/teams

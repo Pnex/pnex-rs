@@ -1,0 +1,66 @@
+key: azure_com_network_availableservicealiases
+name: azure.com:network-availableServiceAliases
+version: "0.1.0"
+connectors:
+- name: azure_com_network_availableservicealiases
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: available_service_aliases_list
+  name: AvailableServiceAliases_List
+  description: Gets all available service aliases for this subscription in this region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_availableservicealiases
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/availableServiceAliases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: available_service_aliases_list_by_resource_group
+  name: AvailableServiceAliases_ListByResourceGroup
+  description: Gets all available service aliases for this resource group in this region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: The location.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_availableservicealiases
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/locations/{{location}}/availableServiceAliases
+    query:
+      api-version: "{{api_version}}"
+  records: /value

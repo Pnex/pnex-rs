@@ -1,0 +1,1353 @@
+key: adafruit_com
+name: adafruit.com
+version: "0.1.0"
+connectors:
+- name: adafruit_com
+  kind: rest
+  host: io.adafruit.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: header
+    header_name: X-AIO-Key
+queries:
+- key: current_user
+  name: Get information about the current user
+  folder: Adafruit IO REST API/Users
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: create_webhook_feed_data
+  name: Send data to a feed via webhook URL.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: Adafruit IO REST API/Webhooks
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/feed/:token
+    body: "{{body}}"
+- key: create_raw_webhook_feed_data
+  name: Send arbitrary data to a feed via webhook URL.
+  description: >-
+    The raw data webhook receiver accepts POST requests and stores the raw request
+    body on your feed. This is useful when you don't have control of the webhook
+    sender. If feed history is turned on, payloads will be truncated at 1024 bytes. If
+    feed history is turned off, payloads will be truncated at 100KB.
+  folder: Adafruit IO REST API/Webhooks
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/feed/:token/raw
+- key: all_activities
+  name: All activities for current user
+  description: The Activities endpoint returns information about the user's activities.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start time for filtering, returns records created after given time.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End time for filtering, returns records created before give time.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of records returned.
+  folder: Adafruit IO REST API/Activities
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/activities
+    query:
+      end_time: "{{end_time}}"
+      limit: "{{limit}}"
+      start_time: "{{start_time}}"
+- key: destroy_activities
+  name: All activities for current user (destroy_activities)
+  description: Delete all your activities.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Activities
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/activities
+- key: get_activity
+  name: Get activities by type for current user
+  description: The Activities endpoint returns information about the user's activities.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start time for filtering, returns records created after given time.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End time for filtering, returns records created before give time.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of records returned.
+  folder: Adafruit IO REST API/Activities
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/activities/{{type}}
+    query:
+      end_time: "{{end_time}}"
+      limit: "{{limit}}"
+      start_time: "{{start_time}}"
+- key: all_dashboards
+  name: All dashboards for current user
+  description: The Dashboards endpoint returns information about the user's dashboards.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Dashboards
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/dashboards
+- key: create_dashboard
+  name: Create a new Dashboard
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, name."
+  folder: Adafruit IO REST API/Dashboards
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/dashboards
+    body: "{{body}}"
+- key: all_blocks
+  name: All blocks for current user
+  description: The Blocks endpoint returns information about the user's blocks.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: dashboard_id
+    type: text
+  folder: Adafruit IO REST API/Blocks
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/dashboards/{{dashboard_id}}/blocks
+- key: create_block
+  name: Create a new Block
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: dashboard_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: block_feeds, column, dashboard_id, description, key, name, properties, row, size_x, size_y, visual_type."
+  folder: Adafruit IO REST API/Blocks
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/dashboards/{{dashboard_id}}/blocks
+    body: "{{body}}"
+- key: get_block
+  name: Returns Block based on ID
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: dashboard_id
+    type: text
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Blocks
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/dashboards/{{dashboard_id}}/blocks/{{id}}
+- key: replace_block
+  name: Replace an existing Block
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: dashboard_id
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: block_feeds, column, dashboard_id, description, key, name, properties, row, size_x, size_y, visual_type."
+  folder: Adafruit IO REST API/Blocks
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/dashboards/{{dashboard_id}}/blocks/{{id}}
+    body: "{{body}}"
+- key: update_block
+  name: Update properties of an existing Block
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: dashboard_id
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: block_feeds, column, dashboard_id, description, key, name, properties, row, size_x, size_y, visual_type."
+  folder: Adafruit IO REST API/Blocks
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/dashboards/{{dashboard_id}}/blocks/{{id}}
+    body: "{{body}}"
+- key: destroy_block
+  name: Delete an existing Block
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: dashboard_id
+    type: text
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Blocks
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/dashboards/{{dashboard_id}}/blocks/{{id}}
+- key: get_dashboard
+  name: Returns Dashboard based on ID
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Dashboards
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/dashboards/{{id}}
+- key: replace_dashboard
+  name: Replace an existing Dashboard
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, name."
+  folder: Adafruit IO REST API/Dashboards
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/dashboards/{{id}}
+    body: "{{body}}"
+- key: update_dashboard
+  name: Update properties of an existing Dashboard
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, name."
+  folder: Adafruit IO REST API/Dashboards
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/dashboards/{{id}}
+    body: "{{body}}"
+- key: destroy_dashboard
+  name: Delete an existing Dashboard
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Dashboards
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/dashboards/{{id}}
+- key: all_feeds
+  name: All feeds for current user
+  description: >-
+    The Feeds endpoint returns information about the user's feeds. The response
+    includes the latest value of each feed, and other metadata about each feed.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds
+- key: create_feed
+  name: Create a new Feed
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, license, name."
+  - name: group_key
+    type: text
+    optional: true
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/feeds
+    query:
+      group_key: "{{group_key}}"
+    body: "{{body}}"
+- key: get_feed
+  name: Get feed by feed key
+  description: Returns feed based on the feed key
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}
+- key: replace_feed
+  name: Replace an existing Feed
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, license, name."
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/feeds/{{feed_key}}
+    body: "{{body}}"
+- key: update_feed
+  name: Update properties of an existing Feed
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, license, name."
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/feeds/{{feed_key}}
+    body: "{{body}}"
+- key: destroy_feed
+  name: Delete an existing Feed
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/feeds/{{feed_key}}
+- key: all_data
+  name: Get all data for the given feed
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start time for filtering, returns records created after given time.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End time for filtering, returns records created before give time.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of records returned.
+  - name: include
+    type: text
+    optional: true
+    description: "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data
+    query:
+      end_time: "{{end_time}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      start_time: "{{start_time}}"
+- key: create_data
+  name: Create new Data
+  description: Create new data records on the given feed.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, ele, epoch, lat, lon, value."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/feeds/{{feed_key}}/data
+    body: "{{body}}"
+- key: batch_create_data
+  name: Create multiple new Data records
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/feeds/{{feed_key}}/data/batch
+    body: "{{body}}"
+- key: chart_data
+  name: Chart data for current feed
+  description: >-
+    The Chart API is what we use on io.adafruit.com to populate charts over varying
+    timespans with a consistent number of data points. The maximum number of points
+    returned is 480. This API works by aggregating slices of time into a single value
+    by averaging.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start time for filtering, returns records created after given time.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End time for filtering, returns records created before give time.
+  - name: resolution
+    type: integer
+    optional: true
+    description: "A resolution size in minutes. By giving a resolution value you will get back grouped data points aggregated over resolution-sized intervals. NOTE: time span is preferred over resolution, so if you request a span of time that includes more than max limit points you may get a larger resolution than y…"
+  - name: hours
+    type: integer
+    optional: true
+    description: The number of hours the chart should cover.
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data/chart
+    query:
+      end_time: "{{end_time}}"
+      hours: "{{hours}}"
+      resolution: "{{resolution}}"
+      start_time: "{{start_time}}"
+  records: /data
+- key: first_data
+  name: First Data in Queue
+  description: >-
+    Get the oldest data point in the feed. This request sets the queue pointer to
+    the beginning of the feed.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: include
+    type: text
+    optional: true
+    description: "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data/first
+    query:
+      include: "{{include}}"
+- key: last_data
+  name: Last Data in Queue
+  description: >-
+    Get the most recent data point in the feed. This request sets the queue pointer
+    to the end of the feed.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: include
+    type: text
+    optional: true
+    description: "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data/last
+    query:
+      include: "{{include}}"
+- key: next_data
+  name: Next Data in Queue
+  description: >-
+    Get the next newest data point in the feed. If queue processing hasn't been
+    started, the first data point in the feed will be returned.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: include
+    type: text
+    optional: true
+    description: "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data/next
+    query:
+      include: "{{include}}"
+- key: previous_data
+  name: Previous Data in Queue
+  description: "Get the previously processed data point in the feed. NOTE: this method doesn't move the processing queue pointer."
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: include
+    type: text
+    optional: true
+    description: "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data/previous
+    query:
+      include: "{{include}}"
+- key: get_data
+  name: Returns data based on feed key
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: id
+    type: text
+  - name: include
+    type: text
+    optional: true
+    description: "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/data/{{id}}
+    query:
+      include: "{{include}}"
+- key: replace_data
+  name: Replace existing Data
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, ele, epoch, lat, lon, value."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/feeds/{{feed_key}}/data/{{id}}
+    body: "{{body}}"
+- key: update_data
+  name: Update properties of existing Data
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, ele, epoch, lat, lon, value."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/feeds/{{feed_key}}/data/{{id}}
+    body: "{{body}}"
+- key: destroy_data
+  name: Delete existing Data
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/feeds/{{feed_key}}/data/{{id}}
+- key: get_feed_details
+  name: Get detailed feed by feed key
+  description: Returns more detailed feed record based on the feed key
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/feeds/{{feed_key}}/details
+- key: all_groups
+  name: All groups for current user
+  description: >-
+    The Groups endpoint returns information about the user's groups. The response
+    includes the latest value of each feed in the group, and other metadata about the
+    group.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/groups
+- key: create_group
+  name: Create a new Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, name."
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups
+    body: "{{body}}"
+- key: get_group
+  name: Returns Group based on ID
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/groups/{{group_key}}
+- key: replace_group
+  name: Replace an existing Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, name."
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/groups/{{group_key}}
+    body: "{{body}}"
+- key: update_group
+  name: Update properties of an existing Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, name."
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/groups/{{group_key}}
+    body: "{{body}}"
+- key: destroy_group
+  name: Delete an existing Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/groups/{{group_key}}
+- key: add_feed_to_group
+  name: Add an existing Feed to a Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: feed_key
+    type: text
+    optional: true
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups/{{group_key}}/add
+    query:
+      feed_key: "{{feed_key}}"
+- key: create_group_data
+  name: Create new data for multiple feeds in a group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: feeds. Optional: created_at, location."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups/{{group_key}}/data
+    body: "{{body}}"
+- key: all_group_feeds
+  name: All feeds for current user in a given group
+  description: >-
+    The Group Feeds endpoint returns information about the user's feeds. The
+    response includes the latest value of each feed, and other metadata about each feed,
+    but only for feeds within the given group.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/groups/{{group_key}}/feeds
+- key: create_group_feed
+  name: Create a new Feed in a Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, license, name."
+  folder: Adafruit IO REST API/Feeds
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups/{{group_key}}/feeds
+    body: "{{body}}"
+- key: all_group_feed_data
+  name: All data for current feed in a specific group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start time for filtering data. Returns data created after given time.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End time for filtering data. Returns data created before give time.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of records returned.
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/groups/{{group_key}}/feeds/{{feed_key}}/data
+    query:
+      end_time: "{{end_time}}"
+      limit: "{{limit}}"
+      start_time: "{{start_time}}"
+- key: create_group_feed_data
+  name: Create new Data in a feed belonging to a particular group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, ele, epoch, lat, lon, value."
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups/{{group_key}}/feeds/{{feed_key}}/data
+    body: "{{body}}"
+- key: batch_create_group_feed_data
+  name: Create multiple new Data records in a feed belonging to a particular group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: feed_key
+    type: text
+    description: a valid feed key
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Adafruit IO REST API/Data
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups/{{group_key}}/feeds/{{feed_key}}/data/batch
+    body: "{{body}}"
+- key: remove_feed_from_group
+  name: Remove a Feed from a Group
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: group_key
+    type: text
+  - name: feed_key
+    type: text
+    optional: true
+  folder: Adafruit IO REST API/Groups
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/groups/{{group_key}}/remove
+    query:
+      feed_key: "{{feed_key}}"
+- key: get_current_user_throttle
+  name: Get the user's data rate limit and current activity level.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Users
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/throttle
+- key: all_tokens
+  name: All tokens for current user
+  description: The Tokens endpoint returns information about the user's tokens.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Tokens
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/tokens
+- key: create_token
+  name: Create a new Token
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Adafruit IO REST API/Tokens
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/tokens
+    body: "{{body}}"
+- key: get_token
+  name: Returns Token based on ID
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Tokens
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/tokens/{{id}}
+- key: replace_token
+  name: Replace an existing Token
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Adafruit IO REST API/Tokens
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/tokens/{{id}}
+    body: "{{body}}"
+- key: update_token
+  name: Update properties of an existing Token
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Adafruit IO REST API/Tokens
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/tokens/{{id}}
+    body: "{{body}}"
+- key: destroy_token
+  name: Delete an existing Token
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Tokens
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/tokens/{{id}}
+- key: all_triggers
+  name: All triggers for current user
+  description: The Triggers endpoint returns information about the user's triggers.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  folder: Adafruit IO REST API/Triggers
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/triggers
+- key: create_trigger
+  name: Create a new Trigger
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Adafruit IO REST API/Triggers
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/triggers
+    body: "{{body}}"
+- key: get_trigger
+  name: Returns Trigger based on ID
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Triggers
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/triggers/{{id}}
+- key: replace_trigger
+  name: Replace an existing Trigger
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Adafruit IO REST API/Triggers
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/triggers/{{id}}
+    body: "{{body}}"
+- key: update_trigger
+  name: Update properties of an existing Trigger
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Adafruit IO REST API/Triggers
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/triggers/{{id}}
+    body: "{{body}}"
+- key: destroy_trigger
+  name: Delete an existing Trigger
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Triggers
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/triggers/{{id}}
+- key: all_permissions
+  name: All permissions for current user and type
+  description: The Permissions endpoint returns information about the user's permissions.
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: type_id
+    type: text
+  folder: Adafruit IO REST API/Permissions
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/{{type}}/{{type_id}}/acl
+- key: create_permission
+  name: Create a new Permission
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: type_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: mode, scope, scope_value."
+  folder: Adafruit IO REST API/Permissions
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{username}}/{{type}}/{{type_id}}/acl
+    body: "{{body}}"
+- key: get_permission
+  name: Returns Permission based on ID
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: type_id
+    type: text
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Permissions
+  connector: adafruit_com
+  kind: http
+  request:
+    method: get
+    path: /{{username}}/{{type}}/{{type_id}}/acl/{{id}}
+- key: replace_permission
+  name: Replace an existing Permission
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: type_id
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: mode, scope, scope_value."
+  folder: Adafruit IO REST API/Permissions
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{username}}/{{type}}/{{type_id}}/acl/{{id}}
+    body: "{{body}}"
+- key: update_permission
+  name: Update properties of an existing Permission
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: type_id
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: mode, scope, scope_value."
+  folder: Adafruit IO REST API/Permissions
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{username}}/{{type}}/{{type_id}}/acl/{{id}}
+    body: "{{body}}"
+- key: destroy_permission
+  name: Delete an existing Permission
+  params:
+  - name: username
+    type: text
+    description: a valid username string
+  - name: type
+    type: text
+  - name: type_id
+    type: text
+  - name: id
+    type: text
+  folder: Adafruit IO REST API/Permissions
+  connector: adafruit_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{username}}/{{type}}/{{type_id}}/acl/{{id}}

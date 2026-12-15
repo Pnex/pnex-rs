@@ -1,0 +1,134 @@
+key: archive_org_search
+name: archive.org:search
+version: "0.1.0"
+connectors:
+- name: archive_org_search
+  kind: rest
+  host: api.archive.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_search_v1_fields
+  name: get_search_v1_fields
+  description: Fields that can be requested
+  params:
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      Specifies a JavaScript function func, for a JSON-P response. When provided,
+      results are wrapped as `callback(data)`, and the returned MIME type is
+      application/javascript. This causes the caller to automatically run the func with the JSON
+      results as its argument.
+  folder: Search Services
+  connector: archive_org_search
+  kind: http
+  request:
+    method: get
+    path: /search/v1/fields
+    query:
+      callback: "{{callback}}"
+- key: get_search_v1_organic
+  name: get_search_v1_organic
+  description: Return relevance-based results from search queries
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Lucene-type search query
+  - name: field
+    type: text
+    optional: true
+    description: Metadata field
+  - name: size
+    type: integer
+    optional: true
+    description: Number of query results to return
+  - name: total_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Request total only; do not return hits
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      Specifies a JavaScript function func, for a JSON-P response. When provided,
+      results are wrapped as `callback(data)`, and the returned MIME type is
+      application/javascript. This causes the caller to automatically run the func with the JSON
+      results as its argument.
+  folder: Search Services
+  connector: archive_org_search
+  kind: http
+  request:
+    method: get
+    path: /search/v1/organic
+    query:
+      callback: "{{callback}}"
+      field: "{{field}}"
+      q: "{{q}}"
+      size: "{{size}}"
+      total_only: "{{total_only}}"
+  records: /items
+- key: get_search_v1_scrape
+  name: get_search_v1_scrape
+  description: Scrape search results from Internet Archive, allowing a scrolling cursor
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Lucene-type search query
+  - name: field
+    type: text
+    optional: true
+    description: Metadata field
+  - name: sort
+    type: text
+    optional: true
+    description: sort collations
+  - name: total_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Request total only; do not return hits
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      Specifies a JavaScript function func, for a JSON-P response. When provided,
+      results are wrapped as `callback(data)`, and the returned MIME type is
+      application/javascript. This causes the caller to automatically run the func with the JSON
+      results as its argument.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Search Services
+  connector: archive_org_search
+  kind: http
+  request:
+    method: get
+    path: /search/v1/scrape
+    query:
+      callback: "{{callback}}"
+      field: "{{field}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      total_only: "{{total_only}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"

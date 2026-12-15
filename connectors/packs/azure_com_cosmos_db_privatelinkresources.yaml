@@ -1,0 +1,71 @@
+key: azure_com_cosmos_db_privatelinkresources
+name: azure.com:cosmos-db-privateLinkResources
+version: "0.1.0"
+connectors:
+- name: azure_com_cosmos_db_privatelinkresources
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: private_link_resources_list_by_database_account
+  name: PrivateLinkResources_ListByDatabaseAccount
+  description: Gets the private link resources that need to be created for a Cosmos DB account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB/PrivateLinkResources
+  connector: azure_com_cosmos_db_privatelinkresources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/privateLinkResources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_resources_get
+  name: PrivateLinkResources_Get
+  description: Gets the private link resources that need to be created for a Cosmos DB account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: group_name
+    type: text
+    description: The name of the private link resource.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB/PrivateLinkResources
+  connector: azure_com_cosmos_db_privatelinkresources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/privateLinkResources/{{group_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,73 @@
+key: nasa_gov_asteroids_neows
+name: nasa.gov:asteroids neows
+version: "0.1.0"
+connectors:
+- name: nasa_gov_asteroids_neows
+  kind: rest
+  host: techport.nasa.gov
+  port: 80
+  tls: false
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_api
+  name: get_api
+  description: Returns the swagger specification for the API.
+  folder: TechPort
+  connector: nasa_gov_asteroids_neows
+  kind: http
+  request:
+    method: get
+    path: /api
+- key: get_api_projects_id_format
+  name: get_api_projects_id_format
+  description: Returns information about a specific technology project.
+  params:
+  - name: id
+    type: integer
+    description: ID of project to fetch
+  - name: format
+    type: text
+    description: Automatically added
+  - name: format_2
+    type: choice
+    values:
+    - json
+    - xml
+    description: The response type desired.
+  folder: TechPort
+  connector: nasa_gov_asteroids_neows
+  kind: http
+  request:
+    method: get
+    path: /api/projects/{{id}}{{format}}
+    query:
+      format: "{{format_2}}"
+- key: get_api_projects_format
+  name: get_api_projects_format
+  description: Returns a list of available technology project IDs.
+  params:
+  - name: format
+    type: text
+    description: Automatically added
+  - name: updated_since
+    type: date
+    description: >-
+      ISO 8601 full-date in the format YYYY-MM-DD. Filters the list of available ID
+      values by their lastUpdated parameter.
+  - name: format_2
+    type: choice
+    values:
+    - json
+    - xml
+    description: The response type desired.
+  folder: TechPort
+  connector: nasa_gov_asteroids_neows
+  kind: http
+  request:
+    method: get
+    path: /api/projects{{format}}
+    query:
+      format: "{{format_2}}"
+      updatedSince: "{{updated_since}}"

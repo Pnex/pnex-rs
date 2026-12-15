@@ -1,0 +1,29 @@
+key: rapidapi_com_spellcheckpro
+name: rapidapi.com:spellcheckpro
+version: "0.1.0"
+connectors:
+- name: rapidapi_com_spellcheckpro
+  kind: rest
+  host: spellcheckpro.p.rapidapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: check_spelling_russian
+  name: Check Spelling (Russian)
+  description: Check Spelling (Russian)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: lang_code, text."
+  folder: SpellCheckPro
+  connector: rapidapi_com_spellcheckpro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_spelling
+    body: "{{body}}"

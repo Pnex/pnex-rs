@@ -1,0 +1,111 @@
+key: amazonaws_com_s3outposts
+name: amazonaws.com:s3outposts
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_s3outposts
+  kind: rest
+  host: s3-outposts.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_endpoint
+  name: CreateEndpoint
+  description: >-
+    <p>Creates an endpoint and associates it with the specified Outpost.</p> <note>
+    <p>It can take up to 5 minutes for this action to finish.</p> </note> <p/>
+    <p>Related actions include:</p> <ul> <li> <p> <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_s3outposts_DeleteEndpoint.html">DeleteEndpoint</a> </p>
+    </li> <li> <p> <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_s3outposts_ListEndpoints.html">ListEndpoints</a> </p> </li> </ul>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: OutpostId, SecurityGroupId, SubnetId. Optional: AccessType, CustomerOwnedIpv4Pool."
+  folder: Amazon S3 on Outposts
+  connector: amazonaws_com_s3outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /S3Outposts/CreateEndpoint
+    body: "{{body}}"
+- key: list_endpoints
+  name: ListEndpoints
+  description: >-
+    <p>Lists endpoints associated with the specified Outpost. </p> <p>Related
+    actions include:</p> <ul> <li> <p> <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_s3outposts_CreateEndpoint.html">CreateEndpoint</a> </p> </li> <li> <p>
+    <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_s3outposts_DeleteEndpoint.html">DeleteEndpoint</a> </p> </li> </ul>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      If a previous response from this operation included a <code>NextToken</code>
+      value, provide that value here to retrieve the next page of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of endpoints that will be returned in the response.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon S3 on Outposts
+  connector: amazonaws_com_s3outposts
+  kind: http
+  request:
+    method: get
+    path: /S3Outposts/ListEndpoints
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_outposts_with_s3
+  name: ListOutpostsWithS3
+  description: >-
+    Lists the Outposts with S3 on Outposts capacity for your Amazon Web Services
+    account. Includes S3 on Outposts that you have access to as the Outposts owner, or
+    as a shared user from Resource Access Manager (RAM).
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      When you can get additional results from the <code>ListOutpostsWithS3</code>
+      call, a <code>NextToken</code> parameter is returned in the output. You can then
+      pass in a subsequent command to the <code>NextToken</code> parameter to continue
+      listing additional Outposts.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of Outposts to return. The limit is 100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon S3 on Outposts
+  connector: amazonaws_com_s3outposts
+  kind: http
+  request:
+    method: get
+    path: /S3Outposts/ListOutpostsWithS3
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"

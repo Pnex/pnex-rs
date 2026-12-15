@@ -1,0 +1,439 @@
+key: azure_com_securityinsights_securityinsights
+name: azure.com:securityinsights-SecurityInsights
+version: "0.1.0"
+connectors:
+- name: azure_com_securityinsights_securityinsights
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all operations available Azure Security Insights Resource Provider.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.SecurityInsights/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alert_rules_list
+  name: AlertRules_List
+  description: Gets all alert rules.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Alert Rules
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alert_rules_get
+  name: AlertRules_Get
+  description: Gets the alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Alert Rules
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: alert_rules_create_or_update
+  name: AlertRules_CreateOrUpdate
+  description: Creates or updates the alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: etag, id, name, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Alert Rules
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: alert_rules_delete
+  name: AlertRules_Delete
+  description: Delete the alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Alert Rules
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: actions_list_by_alert_rule
+  name: Actions_ListByAlertRule
+  description: Gets all actions of alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Actions
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}/actions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alert_rules_get_action
+  name: AlertRules_GetAction
+  description: Gets the action of alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: action_id
+    type: text
+    description: Action ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Actions
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}/actions/{{action_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: alert_rules_create_or_update_action
+  name: AlertRules_CreateOrUpdateAction
+  description: Creates or updates the action of alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: action_id
+    type: text
+    description: Action ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Actions
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}/actions/{{action_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: alert_rules_delete_action
+  name: AlertRules_DeleteAction
+  description: Delete the action of alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: rule_id
+    type: text
+    description: Alert rule ID
+  - name: action_id
+    type: text
+    description: Action ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Actions
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/alertRules/{{rule_id}}/actions/{{action_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_connectors_list
+  name: DataConnectors_List
+  description: Gets all data connectors.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Data Connectors
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/dataConnectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_connectors_get
+  name: DataConnectors_Get
+  description: Gets a data connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: data_connector_id
+    type: text
+    description: Connector ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Data Connectors
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/dataConnectors/{{data_connector_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_connectors_create_or_update
+  name: DataConnectors_CreateOrUpdate
+  description: Creates or updates the data connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: data_connector_id
+    type: text
+    description: Connector ID
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: etag, id, name, type."
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Data Connectors
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/dataConnectors/{{data_connector_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_connectors_delete
+  name: DataConnectors_Delete
+  description: Delete the data connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: data_connector_id
+    type: text
+    description: Connector ID
+  - name: api_version
+    type: choice
+    values:
+    - "2020-01-01"
+    description: API version for the operation
+  folder: Security Insights/Data Connectors
+  connector: azure_com_securityinsights_securityinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/providers/Microsoft.SecurityInsights/dataConnectors/{{data_connector_id}}
+    query:
+      api-version: "{{api_version}}"

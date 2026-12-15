@@ -1,0 +1,1178 @@
+key: kumpeapps_com
+name: kumpeapps.com
+version: "0.1.0"
+connectors:
+- name: kumpeapps_com
+  kind: rest
+  host: restapi.kumpeapps.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v5
+    auth: header
+    header_name: X-Auth
+queries:
+- key: appkey_post
+  name: Request app key
+  description: Request a new app key by passing username and password for app account
+  params:
+  - name: username
+    type: text
+    description: Username assigned to your app
+  - name: password
+    type: text
+    description: Password assigned to your app
+  - name: supports_yubikey
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: App supports YubiKey OTP
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /appkey
+    query:
+      password: "{{password}}"
+      supportsYubikey: "{{supports_yubikey}}"
+      username: "{{username}}"
+- key: appkey_put
+  name: Deactivate app key
+  description: Pass your app key to deactivate the key
+  params:
+  - name: app_key
+    type: text
+    description: app key to deactivate
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /appkey
+    query:
+      app_key: "{{app_key}}"
+- key: appkey_patch
+  name: Compromise app key
+  description: >-
+    Pass an app key to mark it as compromised. This may be submitted by the app
+    owner or a concerned party that has optained the compromised app key.
+  params:
+  - name: app_key
+    type: text
+    description: compromised app key
+  - name: comments
+    type: text
+    optional: true
+    description: Comments (like how was this compromised)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /appkey
+    query:
+      app_key: "{{app_key}}"
+      comments: "{{comments}}"
+- key: auth_appkey_post
+  name: Request app key (auth_appkey_post)
+  description: Request a new app key by passing username and password for app account
+  params:
+  - name: username
+    type: text
+    description: Username assigned to your app
+  - name: password
+    type: text
+    description: Password assigned to your app
+  - name: supports_yubikey
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: App supports YubiKey OTP
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/appkey
+    query:
+      password: "{{password}}"
+      supportsYubikey: "{{supports_yubikey}}"
+      username: "{{username}}"
+- key: auth_appkey_put
+  name: Deactivate app key (auth_appkey_put)
+  description: Pass your app key to deactivate the key
+  params:
+  - name: app_key
+    type: text
+    description: app key to deactivate
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /authentication/appkey
+    query:
+      app_key: "{{app_key}}"
+- key: auth_appkey_patch
+  name: Compromise app key (auth_appkey_patch)
+  description: >-
+    Pass an app key to mark it as compromised. This may be submitted by the app
+    owner or a concerned party that has optained the compromised app key.
+  params:
+  - name: app_key
+    type: text
+    description: compromised app key
+  - name: comments
+    type: text
+    optional: true
+    description: Comments (like how was this compromised)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /authentication/appkey
+    query:
+      app_key: "{{app_key}}"
+      comments: "{{comments}}"
+- key: auth_authkey_get
+  name: Request auth key for user (login user)
+  description: >-
+    Obtain auth key for user that has provided their username and password to login
+    to your app. (or to obtain an auth key for a script like IFTTT)
+  params:
+  - name: username
+    type: text
+    description: Authenticated username
+  - name: password
+    type: text
+    description: Authenticated password
+  - name: otp
+    type: text
+    optional: true
+    description: YubiKey OTP (if configured for user)
+  - name: device_name
+    type: text
+    optional: true
+    description: User's device name
+  - name: identifier_for_vendor
+    type: text
+    optional: true
+    description: identifierForVendor for User's Device (if app is iOS)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /authentication/authkey
+    query:
+      deviceName: "{{device_name}}"
+      identifierForVendor: "{{identifier_for_vendor}}"
+      otp: "{{otp}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: auth_authkey_post
+  name: Request auth key for user (login user) (auth_authkey_post)
+  description: >-
+    Obtain auth key for user that has provided their username and password to login
+    to your app. (or to obtain an auth key for a script like IFTTT)
+  params:
+  - name: username
+    type: text
+    description: Authenticated username
+  - name: password
+    type: text
+    description: Authenticated password
+  - name: otp
+    type: text
+    optional: true
+    description: YubiKey OTP (if configured for user)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/authkey
+    query:
+      otp: "{{otp}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: auth_authkey_put
+  name: Deactivate auth key (logout)
+  description: Deactivate auth key for user logging them out of your application
+  params:
+  - name: auth_key
+    type: text
+    description: auth key to logout
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /authentication/authkey
+    query:
+      auth_key: "{{auth_key}}"
+- key: auth_authkey_patch
+  name: Compromise auth key
+  description: Mark user auth key as compromised
+  params:
+  - name: auth_key
+    type: text
+    description: auth key to mark as compromised
+  - name: comments
+    type: text
+    optional: true
+    description: Comments (like how was this compromised)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /authentication/authkey
+    query:
+      auth_key: "{{auth_key}}"
+      comments: "{{comments}}"
+- key: auth_verifyotp_get
+  name: Verifies YubiKey OTP for authenticated user
+  description: Verifies YubiKey OTP for authenticated user
+  params:
+  - name: otp
+    type: text
+    description: YubiKey OTP code
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /authentication/verifyotp
+    query:
+      otp: "{{otp}}"
+- key: authkey_get
+  name: Request auth key for user (login user) (authkey_get)
+  description: >-
+    Obtain auth key for user that has provided their username and password to login
+    to your app. (or to obtain an auth key for a script like IFTTT)
+  params:
+  - name: username
+    type: text
+    description: Authenticated username
+  - name: password
+    type: text
+    description: Authenticated password
+  - name: otp
+    type: text
+    optional: true
+    description: YubiKey OTP (if configured for user)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /authkey
+    query:
+      otp: "{{otp}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: authkey_post
+  name: Request auth key for user (login user) (authkey_post)
+  description: >-
+    Obtain auth key for user that has provided their username and password to login
+    to your app. (or to obtain an auth key for a script like IFTTT)
+  params:
+  - name: username
+    type: text
+    description: Authenticated username
+  - name: password
+    type: text
+    description: Authenticated password
+  - name: otp
+    type: text
+    optional: true
+    description: YubiKey OTP (if configured for user)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authkey
+    query:
+      otp: "{{otp}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: authkey_put
+  name: Deactivate auth key (logout) (authkey_put)
+  description: Deactivate auth key for user logging them out of your application
+  params:
+  - name: auth_key
+    type: text
+    description: auth key to logout
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /authkey
+    query:
+      auth_key: "{{auth_key}}"
+- key: authkey_patch
+  name: Compromise auth key (authkey_patch)
+  description: Mark user auth key as compromised
+  params:
+  - name: auth_key
+    type: text
+    description: auth key to mark as compromised
+  - name: comments
+    type: text
+    optional: true
+    description: Comments (like how was this compromised)
+  folder: KumpeApps API/authentication
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /authkey
+    query:
+      auth_key: "{{auth_key}}"
+      comments: "{{comments}}"
+- key: kkid_allowance_get
+  name: returns allowance balance and allowance transactions
+  description: >-
+    By passing in the appropriate options, you can view allowance balance and
+    allowance transactions for a given user provided that they are within the masterID
+    account of the authenticated user.
+  params:
+  - name: kid_user_id
+    type: integer
+    description: userID of the kid
+  - name: transaction_days
+    type: integer
+    optional: true
+    description: number of days you wish to search allowance transactions (default is 90 days)
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /kkid/allowance
+    query:
+      kidUserId: "{{kid_user_id}}"
+      transactionDays: "{{transaction_days}}"
+  records: /allowanceTransaction
+- key: kkid_allowance_post
+  name: adds new allowance transaction to kidUserID
+  description: >-
+    By passing in the appropriate options, you can add an allowance transaction to
+    a given user.
+  params:
+  - name: kid_user_id
+    type: integer
+    description: userID of the kid
+  - name: amount
+    type: number
+    description: amount you wish to Add/Subtract (subtract value should be a negative value)
+  - name: description
+    type: text
+    description: Description (reason) of allowance transaction
+  - name: transaction_type
+    type: choice
+    values:
+    - Add
+    - Subtract
+    description: Transaction Type (Add/Subtract)
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kkid/allowance
+    query:
+      amount: "{{amount}}"
+      description: "{{description}}"
+      kidUserId: "{{kid_user_id}}"
+      transactionType: "{{transaction_type}}"
+- key: kkid_apns_post
+  name: subscribes/unsubscribes/registers for apns push notifications
+  params:
+  - name: kid_user_id
+    type: integer
+    description: userID of the kid
+  - name: tool
+    type: choice
+    values:
+    - register
+    - subscribe
+    - unsubscribe
+    - send
+    description: tool you wish to talk to
+  - name: token
+    type: text
+    optional: true
+    description: device APNS token (required for register)
+  - name: devicename
+    type: text
+    optional: true
+    description: Name of device to associate to token (required for register)
+  - name: title
+    type: text
+    optional: true
+    description: title of APNS message (required for send)
+  - name: message
+    type: text
+    optional: true
+    description: APNS message body (required for send)
+  - name: badge
+    type: integer
+    optional: true
+    description: Number for badge icon (optional for send)
+  - name: sound
+    type: text
+    optional: true
+    description: Name of sound file to play for send notification (optional for send)
+  - name: section
+    type: choice
+    values:
+    - Chores
+    - Chores-New
+    - Chores-Reminders
+    - Allowance
+    - Allowance-New
+    - WishList
+    optional: true
+    description: Notification section name (required for send/subscribe/unsubscribe)
+  - name: priority
+    type: choice
+    values:
+    - passive
+    - active
+    - time-sensitive
+    - critical
+    optional: true
+    description: Notification section name (optional for send, default is active)
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kkid/apns
+    query:
+      badge: "{{badge}}"
+      devicename: "{{devicename}}"
+      kidUserId: "{{kid_user_id}}"
+      message: "{{message}}"
+      priority: "{{priority}}"
+      section: "{{section}}"
+      sound: "{{sound}}"
+      title: "{{title}}"
+      token: "{{token}}"
+      tool: "{{tool}}"
+- key: kkid_chorelist_get
+  name: returns list of chores for given user
+  description: >-
+    By passing in the appropriate options, you can search for chores assigned to a
+    given user within the authenticated user's master account
+  params:
+  - name: kid_username
+    type: text
+    optional: true
+    description: Username of kid you wish to search
+  - name: day
+    type: choice
+    values:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    - Weekly
+    optional: true
+    description: Day of week for chores (Weekly for weekly chores)
+  - name: status
+    type: text
+    optional: true
+    description: Status of Chore to search
+  - name: block_dash
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter results by blockDash parameter
+  - name: optional
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter results by optional parameter
+  - name: can_steal
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter results by canSteal parameter
+  - name: include_calendar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: include calendar notations (default is false)
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /kkid/chorelist
+    query:
+      blockDash: "{{block_dash}}"
+      canSteal: "{{can_steal}}"
+      day: "{{day}}"
+      includeCalendar: "{{include_calendar}}"
+      kidUsername: "{{kid_username}}"
+      optional: "{{optional}}"
+      status: "{{status}}"
+  records: /chore
+- key: kkid_chorelist_post
+  name: adds chore for given user
+  description: >-
+    By passing in the appropriate options, you can add a chore to given kid
+    username under authenticated user's master account
+  params:
+  - name: kid_username
+    type: text
+    description: username of kid to assign the chore to.
+  - name: chore_name
+    type: text
+    description: name of chore
+  - name: day
+    type: choice
+    values:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    - Weekly
+    - Today
+    optional: true
+    description: >-
+      day of week (Monday, Tuesday....) for the chore. For weekly chores put Weekly
+      or leave blank
+  - name: nfc_tag
+    type: text
+    optional: true
+    description: text field of nfc tag required to check off chore
+  - name: status
+    type: text
+    optional: true
+    description: status of chore (default is todo)
+  - name: chore_description
+    type: text
+    optional: true
+    description: optional chore description
+  - name: chore_number
+    type: integer
+    optional: true
+    description: number priority of chore (default is 5)
+  - name: block_dash
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: block dash option on this chore
+  - name: one_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: mark as one time chore (does not repeat each week)
+  - name: extra_allowance
+    type: integer
+    optional: true
+    description: ammount of allowance added at end of week for completing this chore
+  - name: optional
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: mark as optional chore
+  - name: reassignable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: mark as reassignable (default is true)
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kkid/chorelist
+    query:
+      blockDash: "{{block_dash}}"
+      choreDescription: "{{chore_description}}"
+      choreName: "{{chore_name}}"
+      choreNumber: "{{chore_number}}"
+      day: "{{day}}"
+      extraAllowance: "{{extra_allowance}}"
+      kidUsername: "{{kid_username}}"
+      nfcTag: "{{nfc_tag}}"
+      oneTime: "{{one_time}}"
+      optional: "{{optional}}"
+      reassignable: "{{reassignable}}"
+      status: "{{status}}"
+- key: kkid_chorelist_put
+  name: updates chore for given chore id
+  description: >-
+    By passing in the appropriate options, you can update the fields of a specific
+    core within the authenticated user's master account
+  params:
+  - name: id_chore_list
+    type: integer
+    description: id number of chore you wish to update
+  - name: status
+    type: text
+    optional: true
+    description: new status of chore
+  - name: stolen
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: mark chore as stolen by sibling
+  - name: stolen_by
+    type: text
+    optional: true
+    description: username of sibling that stole the chore (required if stolen is true)
+  - name: nfc_tag
+    type: text
+    optional: true
+    description: >-
+      text field of NFC tag that is required to be scanned to check off this chore
+      (normally null)
+  - name: notes
+    type: text
+    optional: true
+    description: notes field for chore
+  - name: latitude
+    type: integer
+    optional: true
+    description: GPS latitude of where the chore was marked
+  - name: longitude
+    type: integer
+    optional: true
+    description: GPS longitude of where the chore was marked
+  - name: altitude
+    type: integer
+    optional: true
+    description: GPS altitude of where the chore was marked
+  - name: updated_by_automation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: true if updated via API by automation system
+  - name: where_day
+    type: choice
+    values:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    - Weekly
+    - Today
+    optional: true
+    description: Where day equals...
+  - name: where_status
+    type: text
+    optional: true
+    description: Where status equals...
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /kkid/chorelist
+    query:
+      altitude: "{{altitude}}"
+      idChoreList: "{{id_chore_list}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      nfcTag: "{{nfc_tag}}"
+      notes: "{{notes}}"
+      status: "{{status}}"
+      stolen: "{{stolen}}"
+      stolenBy: "{{stolen_by}}"
+      updatedByAutomation: "{{updated_by_automation}}"
+      whereDay: "{{where_day}}"
+      whereStatus: "{{where_status}}"
+- key: kkid_chorelist_delete
+  name: deletes chore for given chore id
+  description: >-
+    By passing in the appropriate options, you can delete a chore for the given
+    chore id under authenticated user's master account
+  params:
+  - name: id_chore_list
+    type: integer
+    description: id of the chore you wish to delete
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /kkid/chorelist
+    query:
+      idChoreList: "{{id_chore_list}}"
+- key: kkid_masteruser_post
+  name: adds new master user account
+  description: >-
+    By passing in the appropriate variables this method creates a new user with
+    master account access. (The use of this method is restricted to Superusers ONLY)
+  params:
+  - name: username
+    type: text
+    description: username of user to create
+  - name: password
+    type: text
+    description: password of user to create
+  - name: email
+    type: text
+    description: email address of user to create
+  - name: first_name
+    type: text
+    description: First Name of user to create
+  - name: last_name
+    type: text
+    description: Last Name of user to create
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kkid/masteruser
+    query:
+      email: "{{email}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: kkid_share_get
+  name: Create Share Link
+  description: Create share link
+  params:
+  - name: link_user_id
+    type: text
+    description: User ID that the link should be authenticated to
+  - name: link
+    type: choice
+    values:
+    - https://khome.kumpeapps.com/portal/wish-list.php
+    - https://khome.kumpeapps.com/portal/chores-today.php
+    description: Link to share
+  - name: scope
+    type: choice
+    values:
+    - WishList
+    - WishListAdmin
+    - Chores
+    - ChoresAdmin
+    description: Authentication scope for link
+  - name: scope2
+    type: choice
+    values:
+    - WishList
+    - WishListAdmin
+    - Chores
+    - ChoresAdmin
+    optional: true
+    description: Authentication scope for link
+  - name: scope3
+    type: choice
+    values:
+    - WishList
+    - WishListAdmin
+    - Chores
+    - ChoresAdmin
+    optional: true
+    description: Authentication scope for link
+  - name: scope4
+    type: choice
+    values:
+    - WishList
+    - WishListAdmin
+    - Chores
+    - ChoresAdmin
+    optional: true
+    description: Authentication scope for link
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /kkid/share
+    query:
+      link: "{{link}}"
+      linkUserId: "{{link_user_id}}"
+      scope: "{{scope}}"
+      scope2: "{{scope2}}"
+      scope3: "{{scope3}}"
+      scope4: "{{scope4}}"
+- key: kkid_user_get
+  name: Gets user info
+  description: Gets user info for authenticated user
+  params:
+  - name: enable_bool
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Use bool values instead of Int 0/1
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /kkid/user
+    query:
+      enableBool: "{{enable_bool}}"
+  records: /user
+- key: kkid_userlist_get
+  name: returns list of users
+  description: >-
+    By passing in the appropriate options, you can search for users within the
+    authenticated user's master account
+  params:
+  - name: is_child
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter Search by isChild flag
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter Search by isActive flag
+  - name: is_admin
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter Search by isAdmin flag
+  - name: enable_allowance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter Search by enableAllowance flag
+  - name: enable_chores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter Search by enableChores flag
+  - name: user_id
+    type: integer
+    optional: true
+    description: userID of user to search
+  - name: username
+    type: text
+    optional: true
+    description: Username of user to search
+  - name: email
+    type: text
+    optional: true
+    description: Email address of user to search
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /kkid/userlist
+    query:
+      email: "{{email}}"
+      enableAllowance: "{{enable_allowance}}"
+      enableChores: "{{enable_chores}}"
+      isActive: "{{is_active}}"
+      isAdmin: "{{is_admin}}"
+      isChild: "{{is_child}}"
+      userID: "{{user_id}}"
+      username: "{{username}}"
+  records: /user
+- key: kkid_userlist_post
+  name: adds new child user
+  description: >-
+    By passing in the appropriate variables this method creates a new user and
+    assigns it to the master account of the authenticated user. By default this user will
+    have chores and allowance access.
+  params:
+  - name: username
+    type: text
+    description: username of user to create
+  - name: password
+    type: text
+    description: password of user to create
+  - name: email
+    type: text
+    description: email address of user to create
+  - name: first_name
+    type: text
+    description: First Name of user to create
+  - name: last_name
+    type: text
+    description: Last Name of user to create
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kkid/userlist
+    query:
+      email: "{{email}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: kkid_userlist_put
+  name: updates user
+  description: By passing in the appropriate variables this method updates the user's profile
+  params:
+  - name: user_id
+    type: integer
+    description: userID of the user you wish to update
+  - name: username
+    type: text
+    description: username of user to create
+  - name: email
+    type: text
+    description: email address of user to create
+  - name: first_name
+    type: text
+    description: First Name of user to create
+  - name: last_name
+    type: text
+    description: Last Name of user to create
+  - name: emoji
+    type: text
+    optional: true
+    description: emoji character for user
+  - name: tmdb_key
+    type: text
+    optional: true
+    description: User's TMdB Session Key
+  - name: enable_wish_list
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: set status of Wish List module enabled
+  - name: enable_chores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: set status of chores module enabled
+  - name: enable_allowance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: set status of allowance module enabled
+  - name: enable_admin
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: set status of isAdmin
+  - name: enable_tmdb
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: set status of enableTmdb (movie and tv search)
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /kkid/userlist
+    query:
+      email: "{{email}}"
+      emoji: "{{emoji}}"
+      enableAdmin: "{{enable_admin}}"
+      enableAllowance: "{{enable_allowance}}"
+      enableChores: "{{enable_chores}}"
+      enableTmdb: "{{enable_tmdb}}"
+      enableWishList: "{{enable_wish_list}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      tmdbKey: "{{tmdb_key}}"
+      userID: "{{user_id}}"
+      username: "{{username}}"
+- key: kkid_userlist_delete
+  name: deletes user
+  description: >-
+    By passing in the appropriate variables this method deletes the specified user.
+    (This function is restricted to Superusers ONLY)
+  params:
+  - name: user_id
+    type: integer
+    description: userID of the user you wish to delete
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /kkid/userlist
+    query:
+      userID: "{{user_id}}"
+- key: kkid_wishlist_get
+  name: Get list of wishlist items
+  params:
+  - name: kid_user_id
+    type: integer
+    optional: true
+    description: userID of the kid
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  request:
+    method: get
+    path: /kkid/wishlist
+    query:
+      kidUserId: "{{kid_user_id}}"
+  records: /wish
+- key: kkid_wishlist_post
+  name: Add item to kid's wishlist
+  params:
+  - name: kid_user_id
+    type: integer
+    description: userID of the kid
+  - name: title
+    type: text
+    description: Item title
+  - name: description
+    type: text
+    optional: true
+    description: Item Description
+  - name: priority
+    type: integer
+    optional: true
+    description: Item Priority
+  - name: link
+    type: text
+    optional: true
+    description: URL Link to item
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kkid/wishlist
+    query:
+      description: "{{description}}"
+      kidUserId: "{{kid_user_id}}"
+      link: "{{link}}"
+      priority: "{{priority}}"
+      title: "{{title}}"
+- key: kkid_wishlist_put
+  name: Update item on kid's wishlist
+  params:
+  - name: wish_id
+    type: integer
+    description: Wish list item ID to update
+  - name: title
+    type: text
+    optional: true
+    description: Item title
+  - name: description
+    type: text
+    optional: true
+    description: Item Description
+  - name: priority
+    type: integer
+    optional: true
+    description: Item Priority
+  - name: link
+    type: text
+    optional: true
+    description: URL Link to item
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /kkid/wishlist
+    query:
+      description: "{{description}}"
+      link: "{{link}}"
+      priority: "{{priority}}"
+      title: "{{title}}"
+      wishId: "{{wish_id}}"
+- key: kkid_wishlist_delete
+  name: Delete item from wishlist
+  params:
+  - name: wish_id
+    type: integer
+    description: ID of wishlist item to delete
+  folder: KumpeApps API/KKid
+  connector: kumpeapps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /kkid/wishlist
+    query:
+      wishId: "{{wish_id}}"

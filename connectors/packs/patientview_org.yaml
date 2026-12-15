@@ -1,0 +1,276 @@
+key: patientview_org
+name: patientview.org
+version: "0.1.0"
+connectors:
+- name: patientview_org
+  kind: rest
+  host: www.patientview.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: log_in
+  name: Log In
+  description: >-
+    Authenticate using username and password, returns token, which must be added to
+    X-Auth-Token in header of all future requests
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: apiKey, password, username."
+  folder: PatientView/auth-controller
+  connector: patientview_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/login
+    body: "{{body}}"
+- key: log_out
+  name: Log Out
+  description: Log Out
+  params:
+  - name: token
+    type: text
+    description: token
+  folder: PatientView/auth-controller
+  connector: patientview_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/logout/{{token}}
+- key: get_basic_user_information
+  name: Get Basic User Information
+  description: >-
+    Once logged in and have a token, get basic user information including group
+    role membership
+  params:
+  - name: token
+    type: text
+    description: token
+  folder: PatientView/auth-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /auth/{{token}}/basicuserinformation
+- key: get_basic_patient_details
+  name: Get Basic Patient Information
+  description: >-
+    Given a User ID, get basic patient information for a user from clinical data
+    stored in FHIR
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  folder: PatientView/patient-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /patient/{{user_id}}/basic
+- key: get_patient_management_diagnoses
+  name: getPatientManagementDiagnoses
+  description: getPatientManagementDiagnoses
+  folder: PatientView/patient-management-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /patientmanagement/diagnoses
+- key: get_patient_management_lookup_types
+  name: getPatientManagementLookupTypes
+  description: getPatientManagementLookupTypes
+  folder: PatientView/patient-management-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /patientmanagement/lookuptypes
+- key: validate_patient_management
+  name: validatePatientManagement
+  description: validatePatientManagement
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: condition, encounters, groupCode, identifier, observations, patient, practitioners."
+  folder: PatientView/patient-management-controller
+  connector: patientview_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patientmanagement/validate
+    body: "{{body}}"
+- key: get_patient_management
+  name: getPatientManagement
+  description: getPatientManagement
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: group_id
+    type: integer
+    description: groupId
+  - name: identifier_id
+    type: integer
+    description: identifierId
+  folder: PatientView/patient-management-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /patientmanagement/{{user_id}}/group/{{group_id}}/identifier/{{identifier_id}}
+- key: save_patient_management
+  name: savePatientManagement
+  description: savePatientManagement
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: group_id
+    type: integer
+    description: groupId
+  - name: identifier_id
+    type: integer
+    description: identifierId
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: condition, encounters, groupCode, identifier, observations, patient, practitioners."
+  folder: PatientView/patient-management-controller
+  connector: patientview_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /patientmanagement/{{user_id}}/group/{{group_id}}/identifier/{{identifier_id}}
+    body: "{{body}}"
+- key: save_patient_management_surgeries
+  name: savePatientManagementSurgeries
+  description: savePatientManagementSurgeries
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: group_id
+    type: integer
+    description: groupId
+  - name: identifier_id
+    type: integer
+    description: identifierId
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: condition, encounters, groupCode, identifier, observations, patient, practitioners."
+  folder: PatientView/patient-management-controller
+  connector: patientview_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /patientmanagement/{{user_id}}/group/{{group_id}}/identifier/{{identifier_id}}/surgeries
+    body: "{{body}}"
+- key: get_available_observation_headings
+  name: Get Available Observations Types For a User
+  description: >-
+    Given a User ID retrieve a list of available observation types for that user
+    (where they have observation data).
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  folder: PatientView/observation-heading-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/availableobservationheadings
+- key: get_observations_by_codes
+  name: Get Observations of Multiple Types For a User
+  description: Given a User ID and search parameters, retrieve a page of observations.
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: code
+    type: text
+    description: code
+  - name: order_direction
+    type: text
+    description: orderDirection
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PatientView/observation-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/observations
+    query:
+      code: "{{code}}"
+      orderDirection: "{{order_direction}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_observations_by_code
+  name: Get Observations of a Certain Type For a User
+  description: Given a User ID and observation code, retrieve all observations.
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: code
+    type: text
+    description: code
+  folder: PatientView/observation-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/observations/{{code}}
+- key: get_patient_entered_observations_by_code
+  name: Get patient entered Observations of a Certain Type For a User
+  description: Given a User ID and observation code, retrieve patient entered observations.
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  - name: code
+    type: text
+    description: code
+  folder: PatientView/observation-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/observations/{{code}}/patiententered
+- key: get_patient_entered_observation_headings
+  name: Get Available Patient Entered Observations Types For a User
+  description: >-
+    Given a User ID retrieve a list of available observation types for that user
+    (where they have patient entered observation data).
+  params:
+  - name: user_id
+    type: integer
+    description: userId
+  folder: PatientView/observation-heading-controller
+  connector: patientview_org
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/patiententeredobservationheadings

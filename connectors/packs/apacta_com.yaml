@@ -1,0 +1,4306 @@
+key: apacta_com
+name: apacta.com
+version: "0.1.0"
+connectors:
+- name: apacta_com
+  kind: rest
+  host: app.apacta.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: X-Auth-Token
+queries:
+- key: get_activities
+  name: Get a list of activities
+  folder: Apacta/Activities
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /activities
+  records: /data
+- key: post_activities
+  name: Create an activity
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: hex_code, name."
+  folder: Apacta/Activities
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /activities
+    body: "{{body}}"
+- key: delete_activities_bulk_delete
+  name: Bulk delete activities
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/Activities
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /activities/bulkDelete
+    body: "{{body}}"
+- key: put_activities_activity_id
+  name: Edit an activity
+  params:
+  - name: activity_id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: hex_code, name."
+  folder: Apacta/Activities
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /activities/{{activity_id}}
+    body: "{{body}}"
+- key: delete_activities_activity_id
+  name: Delete an activity
+  params:
+  - name: activity_id
+    type: uuid
+  folder: Apacta/Activities
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /activities/{{activity_id}}
+- key: get_cities
+  name: Get list of cities supported in Apacta
+  params:
+  - name: zip_code
+    type: text
+    optional: true
+    description: Used to search for a city with specific zip code
+  - name: name
+    type: text
+    optional: true
+    description: Used to search for a city by name
+  - name: include_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Used to search for a city without filtering by country
+  folder: Apacta/Cities
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /cities
+    query:
+      include_all: "{{include_all}}"
+      name: "{{name}}"
+      zip_code: "{{zip_code}}"
+  records: /data
+- key: get_cities_city_id
+  name: Get details about one city
+  params:
+  - name: city_id
+    type: text
+  folder: Apacta/Cities
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /cities/{{city_id}}
+- key: get_clocking_records
+  name: Get a list of clocking records
+  params:
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Used to search for active clocking records
+  folder: Apacta/ClockingRecords
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /clocking_records
+    query:
+      active: "{{active}}"
+  records: /data
+- key: post_clocking_records
+  name: Create clocking record for authenticated user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: checkin_latitude, checkin_longitude, checkout_latitude, checkout_longitude, project_id."
+  folder: Apacta/ClockingRecords
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clocking_records
+    body: "{{body}}"
+- key: post_clocking_records_checkout
+  name: Checkout active clocking record for authenticated user
+  folder: Apacta/ClockingRecords
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clocking_records/checkout
+- key: get_clocking_records_clocking_record_id
+  name: Details of 1 clocking_record
+  params:
+  - name: clocking_record_id
+    type: text
+  folder: Apacta/ClockingRecords
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /clocking_records/{{clocking_record_id}}
+- key: put_clocking_records_clocking_record_id
+  name: Edit a clocking record
+  params:
+  - name: clocking_record_id
+    type: text
+  folder: Apacta/ClockingRecords
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /clocking_records/{{clocking_record_id}}
+- key: delete_clocking_records_clocking_record_id
+  name: Delete a clocking record
+  params:
+  - name: clocking_record_id
+    type: text
+  folder: Apacta/ClockingRecords
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /clocking_records/{{clocking_record_id}}
+- key: get_companies
+  name: Get a list of companies
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies
+  records: /data
+- key: get_companies_subscription_self_service
+  name: URL for subscription selfservice
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/subscription_self_service
+- key: get_companies_company_id
+  name: Details of 1 company
+  params:
+  - name: company_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}
+- key: get_companies_company_id_companies_integration_feature_settings
+  name: List a company integration feature settings
+  params:
+  - name: company_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/companies_integration_feature_settings
+- key: post_companies_company_id_companies_integration_feature_settings
+  name: Add a company integration feature setting
+  params:
+  - name: company_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: integration_feature_setting_id, value."
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/companies_integration_feature_settings
+    body: "{{body}}"
+- key: get_companies_company_id_companies_integration_feature_settings_
+  name: View a company integration feature setting
+  params:
+  - name: company_id
+    type: text
+  - name: c_integration_feature_setting_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/companies_integration_feature_settings/{{c_integration_feature_setting_id}}
+- key: put_companies_company_id_companies_integration_feature_settings_
+  name: Edit a company integration feature setting
+  params:
+  - name: company_id
+    type: text
+  - name: c_integration_feature_setting_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /companies/{{company_id}}/companies_integration_feature_settings/{{c_integration_feature_setting_id}}
+- key: get_companies_company_id_form_templates
+  name: Get a list of company form templates
+  params:
+  - name: company_id
+    type: text
+  - name: form_template_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/form_templates/
+    query:
+      form_template_id: "{{form_template_id}}"
+  records: /data
+- key: get_companies_company_id_form_templates_form_template_id
+  name: Get a company form template
+  params:
+  - name: company_id
+    type: text
+  - name: form_template_id
+    type: text
+    description: Automatically added
+  - name: id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/form_templates/{{form_template_id}}
+    query:
+      id: "{{id}}"
+  records: /data
+- key: delete_companies_company_id_form_templates_form_template_id
+  name: Delete a form template company
+  params:
+  - name: company_id
+    type: text
+  - name: form_template_id
+    type: text
+    description: Automatically added
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /companies/{{company_id}}/form_templates/{{form_template_id}}
+- key: get_companies_company_id_integration_feature_settings
+  name: Get a list of integration feature settings
+  params:
+  - name: company_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/integration_feature_settings
+  records: /data
+- key: get_companies_company_id_integration_feature_settings_integratio
+  name: Show details of 1 integration feature setting
+  params:
+  - name: company_id
+    type: text
+  - name: integration_feature_setting_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/integration_feature_settings/{{integration_feature_setting_id}}
+- key: get_companies_company_id_integration_settings
+  name: Get a list of company integration settings
+  params:
+  - name: company_id
+    type: text
+  - name: identifier
+    type: text
+    optional: true
+    description: The identifier of an ERP integration
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/integration_settings
+    query:
+      identifier: "{{identifier}}"
+  records: /data
+- key: post_companies_company_id_integration_settings
+  name: Add a company integration setting
+  params:
+  - name: company_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: integration_setting_id, value."
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/integration_settings
+    body: "{{body}}"
+- key: get_companies_company_id_integration_settings_companies_integrat
+  name: Get a company integration setting
+  params:
+  - name: company_id
+    type: text
+  - name: companies_integration_setting_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/integration_settings/{{companies_integration_setting_id}}
+- key: put_companies_company_id_integration_settings_companies_integrat
+  name: Edit a company integration setting
+  params:
+  - name: company_id
+    type: text
+  - name: companies_integration_setting_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /companies/{{company_id}}/integration_settings/{{companies_integration_setting_id}}
+- key: delete_companies_company_id_integration_settings_companies_integ
+  name: Delete a company integration setting
+  params:
+  - name: company_id
+    type: text
+  - name: companies_integration_setting_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /companies/{{company_id}}/integration_settings/{{companies_integration_setting_id}}
+- key: get_companies_company_id_price_margins_price_margins_id
+  name: Get a list of company price margins
+  params:
+  - name: company_id
+    type: text
+  - name: price_margins_id
+    type: text
+    description: Automatically added
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/price_margins/{{price_margins_id}}
+  records: /data
+- key: post_companies_company_id_price_margins_price_margins_id
+  name: Add a company price margin
+  params:
+  - name: company_id
+    type: text
+  - name: price_margins_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, value."
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies/{{company_id}}/price_margins/{{price_margins_id}}
+    body: "{{body}}"
+- key: delete_companies_company_id_price_margins_price_margins_id
+  name: Delete a company price margin
+  params:
+  - name: company_id
+    type: text
+  - name: price_margins_id
+    type: text
+    description: Automatically added
+  - name: price_margin_id
+    type: text
+  folder: Apacta/Companies
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /companies/{{company_id}}/price_margins/{{price_margins_id}}
+    query:
+      price_margin_id: "{{price_margin_id}}"
+- key: get_compaies_vendors_list
+  name: Get a list of companies vendors
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies_vendors
+  records: /data
+- key: add_companies_vendor
+  name: Add a new companies vendor
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: company_id, delivery_price, free_delivery_price, is_active, password, receive_automatic_price_files, receive_invoice_mails, reviewed, use_price_files, username, vendor_account_reference, vendor_department_id, vendor_email, vendor_id, vendor_name."
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /companies_vendors
+    body: "{{body}}"
+- key: bulk_companies_vendors
+  name: Bulk delete companies vendors
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /companies_vendors/bulkDelete
+    body: "{{body}}"
+- key: get_companies_vendor
+  name: Get a companies vendor
+  params:
+  - name: companies_vendor_id
+    type: text
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies_vendors/{{companies_vendor_id}}
+- key: edit_companies_vendor
+  name: Edit a companies vendor
+  params:
+  - name: companies_vendor_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: company_id, delivery_price, free_delivery_price, is_active, password, receive_automatic_price_files, receive_invoice_mails, reviewed, use_price_files, username, vendor_account_reference, vendor_department_id, vendor_email, vendor_id, vendor_name."
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /companies_vendors/{{companies_vendor_id}}
+    body: "{{body}}"
+- key: delete_companies_vendors_companies_vendor_id
+  name: Delete a companies vendor
+  params:
+  - name: companies_vendor_id
+    type: text
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /companies_vendors/{{companies_vendor_id}}
+- key: get_companies_vendors_expense_statistics
+  name: Get companies vendor expense statistics
+  params:
+  - name: companies_vendor_id
+    type: uuid
+  folder: Apacta/CompaniesVendors
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /companies_vendors/{{companies_vendor_id}}/expense_statistics
+  records: /data
+- key: get_compay_settings_list
+  name: Get a list of company settings
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: description
+    type: text
+    optional: true
+    description: Filter by description
+  folder: Apacta/CompanySettings
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /company_settings
+    query:
+      description: "{{description}}"
+      name: "{{name}}"
+- key: get_contact_custom_field_attributes
+  name: Get a list of contact custom field attributes
+  folder: Apacta/ContactCustomFieldAttributes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contact_custom_field_attributes
+  records: /data
+- key: get_contact_custom_field_attributes_contact_custom_field_attribu
+  name: Details of 1 contact custom field attribute
+  params:
+  - name: contact_custom_field_attribute_id
+    type: text
+  folder: Apacta/ContactCustomFieldAttributes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contact_custom_field_attributes/{{contact_custom_field_attribute_id}}
+- key: get_contact_types
+  name: Get list of contact types supported in Apacta
+  params:
+  - name: identifier
+    type: text
+    optional: true
+    description: Search for specific identifier value
+  folder: Apacta/ContactTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contact_types
+    query:
+      identifier: "{{identifier}}"
+  records: /data
+- key: get_contact_types_contact_type_id
+  name: Get details about one contact type
+  params:
+  - name: contact_type_id
+    type: text
+  folder: Apacta/ContactTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contact_types/{{contact_type_id}}
+- key: get_contacts
+  name: Get a list of contacts
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Used to search for a contact with a specific name
+  - name: cvr
+    type: text
+    optional: true
+    description: Search for values in CVR field
+  - name: ean
+    type: text
+    optional: true
+    description: Search for values in EAN field
+  - name: erp_id
+    type: text
+    optional: true
+    description: Search for values in ERP id field
+  - name: contact_type
+    type: uuid
+    optional: true
+    description: Used to show only contacts with with one specific `ContactType`
+  - name: city
+    type: text
+    optional: true
+    description: Used to show only contacts with with one specific `City`
+  - name: modified_gte
+    type: text
+    optional: true
+  folder: Apacta/Contacts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contacts
+    query:
+      city: "{{city}}"
+      contact_type: "{{contact_type}}"
+      cvr: "{{cvr}}"
+      ean: "{{ean}}"
+      erp_id: "{{erp_id}}"
+      modified_gte: "{{modified_gte}}"
+      name: "{{name}}"
+  records: /data
+- key: post_contacts
+  name: Add a new contact
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, city_id, contact_types, cvr, description, email, erp_id, name, phone, website."
+  folder: Apacta/Contacts
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts
+    body: "{{body}}"
+- key: bulk_delete_contacts
+  name: Bulk delete contacts
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/Contacts
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/bulkDelete
+    body: "{{body}}"
+- key: get_contacts_contact_id
+  name: Details of 1 contact
+  params:
+  - name: contact_id
+    type: text
+  folder: Apacta/Contacts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{contact_id}}
+- key: put_contacts_contact_id
+  name: Edit a contact
+  params:
+  - name: contact_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, city_id, contact_types, cvr, description, email, erp_id, name, phone, website."
+  folder: Apacta/Contacts
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/{{contact_id}}
+    body: "{{body}}"
+- key: delete_contacts_contact_id
+  name: Delete a contact
+  params:
+  - name: contact_id
+    type: text
+  folder: Apacta/Contacts
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/{{contact_id}}
+- key: get_contacts_contact_id_contact_custom_field_values
+  name: Get a list of contact custom field values
+  params:
+  - name: contact_id
+    type: text
+    description: Automatically added
+  folder: Apacta/ContactCustomFieldValue
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{contact_id}}/contact_custom_field_values
+  records: /data
+- key: get_contact_persons_list
+  name: Get a list of contact people
+  description: Get a list of contact people associated with a contact
+  params:
+  - name: contact_id
+    type: text
+  - name: q
+    type: text
+    optional: true
+  - name: created_gte
+    type: date
+    optional: true
+  - name: created_lte
+    type: date
+    optional: true
+  folder: Apacta/ContactPersons
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{contact_id}}/contact_persons
+    query:
+      created_gte: "{{created_gte}}"
+      created_lte: "{{created_lte}}"
+      q: "{{q}}"
+  records: /data
+- key: add_contact_person
+  name: Add a new contact person to a contact
+  params:
+  - name: contact_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, name, phone, title."
+  folder: Apacta/ContactPersons
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/{{contact_id}}/contact_persons
+    body: "{{body}}"
+- key: get_contact_person
+  name: Get a contact person
+  params:
+  - name: contact_id
+    type: text
+  - name: contact_person_id
+    type: text
+  folder: Apacta/ContactPersons
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{contact_id}}/contact_persons/{{contact_person_id}}
+- key: edit_contact_person
+  name: Edit a contact person
+  params:
+  - name: contact_id
+    type: text
+  - name: contact_person_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, name, phone, title."
+  folder: Apacta/ContactPersons
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/{{contact_id}}/contact_persons/{{contact_person_id}}
+    body: "{{body}}"
+- key: delete_contacts_contact_id_contact_persons_contact_person_id
+  name: Delete a contact person
+  params:
+  - name: contact_id
+    type: text
+  - name: contact_person_id
+    type: text
+  folder: Apacta/ContactPersons
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/{{contact_id}}/contact_persons/{{contact_person_id}}
+- key: get_countries
+  name: Get list of countries supported in Apacta
+  folder: Apacta/Countries
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /countries
+  records: /data
+- key: get_countries_country_id
+  name: Get details about one country
+  params:
+  - name: country_id
+    type: text
+  folder: Apacta/Countries
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /countries/{{country_id}}
+- key: get_currencies
+  name: Get list of currencies supported in Apacta
+  folder: Apacta/Currencies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /currencies
+  records: /data
+- key: get_currencies_currency_id
+  name: Get details about one currency
+  params:
+  - name: currency_id
+    type: text
+  folder: Apacta/Currencies
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /currencies/{{currency_id}}
+- key: get_driving_types
+  name: List the driving types of the company
+  params:
+  - name: q
+    type: text
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: direction
+    type: text
+    optional: true
+  folder: Apacta/DrivingTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /driving_types
+    query:
+      direction: "{{direction}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+- key: post_driving_types
+  name: Create driving type
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: company_id, employee_price, invoice_price, name. Optional: erp_id, salary_id."
+  folder: Apacta/DrivingTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /driving_types
+    body: "{{body}}"
+- key: bulk_delete_driving_types
+  name: Bulk delete driving types
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/DrivingTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /driving_types/bulkDelete
+    body: "{{body}}"
+- key: get_driving_types_driving_type_id
+  name: View driving type
+  params:
+  - name: driving_type_id
+    type: text
+  - name: driving_type_id_2
+    type: text
+  folder: Apacta/DrivingTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /driving_types/{{driving_type_id}}
+    query:
+      driving_type_id: "{{driving_type_id_2}}"
+- key: put_driving_types_driving_type_id
+  name: Edit driving type
+  params:
+  - name: driving_type_id
+    type: text
+  folder: Apacta/DrivingTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driving_types/{{driving_type_id}}
+- key: delete_driving_types_driving_type_id
+  name: Delete driving type
+  params:
+  - name: driving_type_id
+    type: text
+  folder: Apacta/DrivingTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /driving_types/{{driving_type_id}}
+- key: get_employee_hours
+  name: Used to retrieve details about the logged in user's hours
+  params:
+  - name: date_from
+    type: text
+    description: Date formatted as Y-m-d (2016-06-28)
+  - name: date_to
+    type: text
+    description: Date formatted as Y-m-d (2016-06-28)
+  folder: Apacta/EmployeeHours
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /employee_hours
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+  records: /data
+- key: get_events
+  name: Show list of events
+  params:
+  - name: user_id
+    type: uuid
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  - name: start_gt
+    type: text
+    optional: true
+  - name: start_lt
+    type: text
+    optional: true
+  - name: start_eq
+    type: text
+    optional: true
+  - name: end_gt
+    type: text
+    optional: true
+  - name: end_lt
+    type: text
+    optional: true
+  - name: end_eq
+    type: text
+    optional: true
+  - name: tags
+    type: text
+    optional: true
+    description: >-
+      List events with given tag ids separated by comma. Example
+      tags=0377d6ce-db5e-4b1e-ac3a-8ca39ea3142e,8cec327e-a559-4b40-9ed6-316b9de46743
+  - name: without_users
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: List events without attached user
+  folder: Apacta/Events
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      "end[][eq]": "{{end_eq}}"
+      "end[][gt]": "{{end_gt}}"
+      "end[][lt]": "{{end_lt}}"
+      project_id: "{{project_id}}"
+      "start[][eq]": "{{start_eq}}"
+      "start[][gt]": "{{start_gt}}"
+      "start[][lt]": "{{start_lt}}"
+      tags: "{{tags}}"
+      user_id: "{{user_id}}"
+      without_users: "{{without_users}}"
+  records: /data
+- key: post_events
+  name: Create event
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, end, name, project_id, start, user_id."
+  folder: Apacta/Events
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events
+    body: "{{body}}"
+- key: get_events_is_user_free
+  name: Check if user is available at given datetime range
+  params:
+  - name: user_id
+    type: uuid
+  - name: start
+    type: text
+  - name: end
+    type: text
+  folder: Apacta/Events
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /events/is_user_free
+    query:
+      end: "{{end}}"
+      start: "{{start}}"
+      user_id: "{{user_id}}"
+- key: get_events_event_id
+  name: Show event
+  params:
+  - name: event_id
+    type: text
+  folder: Apacta/Events
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}
+- key: put_events_event_id
+  name: Edit event
+  params:
+  - name: event_id
+    type: text
+  folder: Apacta/Events
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /events/{{event_id}}
+- key: delete_events_event_id
+  name: Delete event
+  params:
+  - name: event_id
+    type: text
+  folder: Apacta/Events
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events/{{event_id}}
+- key: get_expense_files
+  name: Show list of expense files
+  params:
+  - name: created_by_id
+    type: uuid
+    optional: true
+  - name: expense_id
+    type: uuid
+    optional: true
+  folder: Apacta/ExpenseFiles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expense_files
+    query:
+      created_by_id: "{{created_by_id}}"
+      expense_id: "{{expense_id}}"
+  records: /data
+- key: get_expense_files_expense_file_id
+  name: Show file
+  params:
+  - name: expense_file_id
+    type: text
+  folder: Apacta/ExpenseFiles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expense_files/{{expense_file_id}}
+  records: /data
+- key: put_expense_files_expense_file_id
+  name: Edit file
+  params:
+  - name: expense_file_id
+    type: uuid
+  folder: Apacta/ExpenseFiles
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /expense_files/{{expense_file_id}}
+- key: delete_expense_files_expense_file_id
+  name: Delete file
+  params:
+  - name: expense_file_id
+    type: text
+  folder: Apacta/ExpenseFiles
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /expense_files/{{expense_file_id}}
+- key: get_expense_lines
+  name: Show list of expense lines
+  params:
+  - name: created_by_id
+    type: uuid
+    optional: true
+  - name: currency_id
+    type: uuid
+    optional: true
+  - name: expense_id
+    type: uuid
+    optional: true
+  folder: Apacta/ExpenseLines
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expense_lines
+    query:
+      created_by_id: "{{created_by_id}}"
+      currency_id: "{{currency_id}}"
+      expense_id: "{{expense_id}}"
+  records: /data
+- key: post_expense_lines
+  name: Add line to expense
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: buying_price, currency_id, expense_id, quantity, selling_price, text."
+  folder: Apacta/ExpenseLines
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /expense_lines
+    body: "{{body}}"
+- key: get_expense_lines_expense_line_id
+  name: Show expense line
+  params:
+  - name: expense_line_id
+    type: text
+  folder: Apacta/ExpenseLines
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expense_lines/{{expense_line_id}}
+- key: put_expense_lines_expense_line_id
+  name: Edit expense line
+  params:
+  - name: expense_line_id
+    type: text
+  folder: Apacta/ExpenseLines
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /expense_lines/{{expense_line_id}}
+- key: delete_expense_lines_expense_line_id
+  name: Delete expense line
+  params:
+  - name: expense_line_id
+    type: text
+  folder: Apacta/ExpenseLines
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /expense_lines/{{expense_line_id}}
+- key: get_expenses
+  name: Show list of expenses
+  params:
+  - name: created_by_id
+    type: uuid
+    optional: true
+  - name: company_id
+    type: uuid
+    optional: true
+  - name: contact_id
+    type: uuid
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  - name: due_date
+    type: choice
+    values:
+    - valid
+    - exceeded
+    optional: true
+    description: >-
+      Filter by [valid=records in future including today], [exceeded=records in past]
+      or [null=all records]
+  - name: gt_created
+    type: date
+    optional: true
+    description: Created after date
+  - name: lt_created
+    type: date
+    optional: true
+    description: Created before date
+  - name: status
+    type: choice
+    values:
+    - expired_subscription
+    - approved
+    optional: true
+    description: Filter by status identifier. [null=all records]
+  - name: is_imported
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: min_amount
+    type: number
+    optional: true
+    description: Expenses `total_selling_price` > `min_amount`
+  - name: max_amount
+    type: number
+    optional: true
+    description: Expenses `total_selling_price` < `max_amount`
+  - name: projects
+    type: choice
+    values:
+    - all
+    - none
+    optional: true
+    description: You can select `all projects`, `no projects` or select `multiple projects`
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expenses
+    query:
+      company_id: "{{company_id}}"
+      contact_id: "{{contact_id}}"
+      created_by_id: "{{created_by_id}}"
+      due_date: "{{due_date}}"
+      gt_created: "{{gt_created}}"
+      is_imported: "{{is_imported}}"
+      lt_created: "{{lt_created}}"
+      max_amount: "{{max_amount}}"
+      min_amount: "{{min_amount}}"
+      project_id: "{{project_id}}"
+      projects: "{{projects}}"
+      status: "{{status}}"
+  records: /data
+- key: post_expenses
+  name: Add line to expense (post_expenses)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contact_id, currency_id, delivery_date, description, project_id, reference, short_text, supplier_invoice_number."
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /expenses
+    body: "{{body}}"
+- key: bulk_delete_expenses
+  name: Bulk delete expenses
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /expenses/bulkDelete
+    body: "{{body}}"
+- key: get_expenses_highest_amount
+  name: Show highest Expense amount(`total_selling_price`)
+  params:
+  - name: gt_created
+    type: date
+    description: Used to filter time range
+  - name: lt_created
+    type: date
+    description: Used to filter time range
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expenses/highest_amount
+    query:
+      gt_created: "{{gt_created}}"
+      lt_created: "{{lt_created}}"
+  records: /data
+- key: send_emails_expenses
+  name: Bulk delete expenses (send_emails_expenses)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /expenses/sendEmails
+    body: "{{body}}"
+- key: get_expenses_expense_id
+  name: Show expense
+  params:
+  - name: expense_id
+    type: text
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expenses/{{expense_id}}
+- key: put_expenses_expense_id
+  name: Edit expense
+  params:
+  - name: expense_id
+    type: text
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /expenses/{{expense_id}}
+- key: delete_expenses_expense_id
+  name: Delete expense
+  params:
+  - name: expense_id
+    type: text
+  folder: Apacta/Expenses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /expenses/{{expense_id}}
+- key: get_expenses_expense_id_original_files
+  name: Show list of all OIOUBL files for the expense
+  params:
+  - name: expense_id
+    type: text
+  folder: Apacta/Expense OIOUBL files
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expenses/{{expense_id}}/original_files
+- key: get_expenses_expense_id_original_files_file_id
+  name: Show OIOUBL file
+  params:
+  - name: expense_id
+    type: text
+  - name: file_id
+    type: text
+  folder: Apacta/Expense OIOUBL files
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /expenses/{{expense_id}}/original_files/{{file_id}}
+- key: get_financial_statistics
+  name: Get general statistics
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  - name: project_status_ids
+    type: uuid
+    optional: true
+  - name: only_not_invoiced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      details: "{{details}}"
+      only_not_invoiced: "{{only_not_invoiced}}"
+      project_id: "{{project_id}}"
+      "project_status_ids[]": "{{project_status_ids}}"
+- key: get_expenses_sales_price
+  name: Get expenses sales price
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/expensesSalesPrice
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+- key: get_invoiced_amount
+  name: Get invoiced amount
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/invoicedAmount
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+- key: get_margin
+  name: Get margin
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/margin
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+- key: get_material_rentals_cost_price
+  name: Get products material rentals cost price
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/materialRentalsCostPrice
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+- key: get_financial_statistics_overview
+  name: Get statistics overview
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/overview
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+- key: get_products_cost_price
+  name: Get products cost price
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/Financial Statistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/productsCostPrice
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+- key: get_financial_statistics_working_hours
+  name: Get Total working hours grouped by time entry type
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: project_id
+    type: uuid
+    optional: true
+  folder: Apacta/FinancialStatistics
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /financial_statistics/workingHours
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      project_id: "{{project_id}}"
+  records: /timeEntries
+- key: get_form_field_types
+  name: Get list of form field types
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Used to filter on the `name` of the form_fields
+  - name: identifier
+    type: text
+    optional: true
+    description: Used to filter on the `identifier` of the form_fields
+  folder: Apacta/FormFieldTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /form_field_types
+    query:
+      identifier: "{{identifier}}"
+      name: "{{name}}"
+  records: /data
+- key: get_form_field_types_form_field_type_id
+  name: Get details about single `FormField`
+  params:
+  - name: form_field_type_id
+    type: text
+  folder: Apacta/FormFieldTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /form_field_types/{{form_field_type_id}}
+- key: post_form_fields
+  name: Add a new field to a `Form`
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: comment, content_value, file_id, form_field_type_id, form_id, form_template_field_id, placement."
+  folder: Apacta/FormFields
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /form_fields
+    body: "{{body}}"
+- key: get_form_fields_form_field_id
+  name: Get details about single `FormField` (get_form_fields_form_field_id)
+  params:
+  - name: form_field_id
+    type: text
+  folder: Apacta/FormFields
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /form_fields/{{form_field_id}}
+- key: get_form_templates
+  name: Get array of form_templates for your company
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Used to filter on the `name` of the form_templates
+  - name: identifier
+    type: text
+    optional: true
+    description: Used to filter on the `identifier` of the form_templates
+  - name: pdf_template_identifier
+    type: text
+    optional: true
+    description: Used to filter on the `pdf_template_identifier` of the form_templates
+  - name: description
+    type: text
+    optional: true
+    description: Used to filter on the `description` of the form_templates
+  folder: Apacta/FormTemplates
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /form_templates
+    query:
+      description: "{{description}}"
+      identifier: "{{identifier}}"
+      name: "{{name}}"
+      pdf_template_identifier: "{{pdf_template_identifier}}"
+  records: /data
+- key: get_form_templates_form_template_id
+  name: View one form template
+  params:
+  - name: form_template_id
+    type: text
+  folder: Apacta/FormTemplates
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /form_templates/{{form_template_id}}
+- key: get_forms
+  name: Retrieve array of forms
+  params:
+  - name: extended
+    type: text
+    optional: true
+    description: Used to have extended details from the forms from the `Form`'s `FormFields`
+  - name: date_from
+    type: text
+    optional: true
+    description: >-
+      Used in conjunction with `date_to` to only show forms within these dates -
+      format like `2016-28-05`
+  - name: date_to
+    type: text
+    optional: true
+    description: >-
+      Used in conjunction with `date_from` to only show forms within these dates -
+      format like `2016-28-30`
+  - name: show
+    type: text
+    optional: true
+    description: Used to show forms with trashed
+  - name: project_id
+    type: uuid
+    optional: true
+    description: Used to filter on the `project_id` of the forms
+  - name: created_by_id
+    type: text
+    optional: true
+    description: Used to filter on the `created_by_id` of the forms
+  - name: form_template_id
+    type: text
+    optional: true
+    description: >-
+      Used to filter on the `form_template_id` of the forms. Accept single value and
+      array.
+  - name: form_template_type
+    type: text
+    optional: true
+    description: >-
+      Filter by `form_templates.identifier` containing string passed in
+      `form_template_type`. Accept strings like [`qa`, `dagseddel`]
+  - name: employee_name
+    type: text
+    optional: true
+    description: Used to filter forms by user's first or last name
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /forms
+    query:
+      created_by_id: "{{created_by_id}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      employee_name: "{{employee_name}}"
+      extended: "{{extended}}"
+      form_template_id: "{{form_template_id}}"
+      form_template_type: "{{form_template_type}}"
+      project_id: "{{project_id}}"
+      show: "{{show}}"
+  records: /data
+- key: post_forms
+  name: Add new form
+  description: Used to add a form into the system
+  params:
+  - name: form_template_id
+    type: uuid
+  - name: project_id
+    type: uuid
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forms
+    body:
+      form_template_id: "{{form_template_id}}"
+      project_id: "{{project_id}}"
+- key: get_forms_undelete_form_id
+  name: Undelete form and related entities to it
+  params:
+  - name: form_id
+    type: text
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /forms/undelete/{{form_id}}
+  records: /data
+- key: get_forms_view_time_form_pdf_form_id
+  name: Generate time form pdf
+  params:
+  - name: form_id
+    type: text
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /forms/view_time_form_pdf/{{form_id}}
+  records: /data
+- key: get_forms_form_id
+  name: View form
+  params:
+  - name: form_id
+    type: text
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /forms/{{form_id}}
+- key: put_forms_form_id
+  name: Edit a form
+  params:
+  - name: form_id
+    type: text
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /forms/{{form_id}}
+- key: delete_forms_form_id
+  name: Delete a form
+  description: You can only delete the forms that you've submitted yourself
+  params:
+  - name: form_id
+    type: text
+  folder: Apacta/Forms
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /forms/{{form_id}}
+- key: get_integrations_list
+  name: Get integrations list
+  folder: Apacta/Integrations
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /integrations
+- key: post_integrations_billys_authenticate
+  name: Authenticate to Billys
+  folder: Apacta/Integrations
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /integrations/billysAuthenticate
+- key: get_integrations_contacts_sync
+  name: Force Synchronization with ERP systems
+  folder: Apacta/Integrations
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/contactsSync
+- key: get_integrations_products_sync
+  name: Sync products from erp integration
+  folder: Apacta/Integrations
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/productsSync
+- key: get_integrations_view
+  name: View integration details
+  params:
+  - name: integration_id
+    type: text
+    description: Automatically added
+  folder: Apacta/Integrations
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/{{integration_id}}
+- key: get_invoice_line_text_template
+  name: Get a list of invoice line text templates
+  folder: Apacta/InvoiceLineTextTemplates
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoice_line_text_template
+  records: /data
+- key: get_invoice_line_text_template_invoice_line_text_template_id
+  name: Get a single invoice line text template
+  params:
+  - name: invoice_line_text_template_id
+    type: uuid
+  folder: Apacta/InvoiceLineTextTemplates
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoice_line_text_template/{{invoice_line_text_template_id}}
+- key: delete_invoice_line_text_template_invoice_line_text_template_id
+  name: Delete an invoice line text template
+  params:
+  - name: invoice_line_text_template_id
+    type: uuid
+  folder: Apacta/InvoiceLineTextTemplates
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoice_line_text_template/{{invoice_line_text_template_id}}
+- key: get_invoice_lines
+  name: View list of invoice lines
+  params:
+  - name: invoice_id
+    type: uuid
+    optional: true
+  - name: product_id
+    type: uuid
+    optional: true
+  - name: user_id
+    type: uuid
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: discount_text
+    type: text
+    optional: true
+  folder: Apacta/InvoiceLines
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoice_lines
+    query:
+      discount_text: "{{discount_text}}"
+      invoice_id: "{{invoice_id}}"
+      name: "{{name}}"
+      product_id: "{{product_id}}"
+      user_id: "{{user_id}}"
+  records: /data
+- key: post_invoice_lines
+  name: Add invoice line
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: child_invoice_lines, description, discount_percent, discount_text, invoice_id, name, product_bundle_id, product_id, quantity, selling_price, user_id."
+  folder: Apacta/InvoiceLines
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoice_lines
+    body: "{{body}}"
+- key: get_invoice_lines_invoice_line_id
+  name: View invoice line
+  params:
+  - name: invoice_line_id
+    type: uuid
+  folder: Apacta/InvoiceLines
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoice_lines/{{invoice_line_id}}
+- key: put_invoice_lines_invoice_line_id
+  name: Edit invoice line
+  params:
+  - name: invoice_line_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, discount_percent, discount_text, invoice_id, name, product_id, quantity, selling_price, user_id."
+  folder: Apacta/InvoiceLines
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /invoice_lines/{{invoice_line_id}}
+    body: "{{body}}"
+- key: delete_invoice_lines_invoice_line_id
+  name: Delete invoice line
+  params:
+  - name: invoice_line_id
+    type: uuid
+  folder: Apacta/InvoiceLines
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoice_lines/{{invoice_line_id}}
+- key: get_invoices
+  name: View list of invoices
+  params:
+  - name: contact_id
+    type: uuid
+    optional: true
+    description: Used to filter on the `contact_id` of the invoices
+  - name: project_id
+    type: uuid
+    optional: true
+    description: Used to filter on the `project_id` of the invoices
+  - name: invoice_number
+    type: text
+    optional: true
+    description: Used to filter on the `invoice_number` of the invoices
+  - name: offer_number
+    type: text
+    optional: true
+  - name: is_draft
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+  - name: is_offer
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+  - name: is_locked
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+  - name: is_fixed_price
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: issued_date
+    type: date
+    optional: true
+  - name: sent_as_draft
+    type: integer
+    optional: true
+    description: Used to filter invoices which are sent as draft to integration
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoices
+    query:
+      contact_id: "{{contact_id}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      invoice_number: "{{invoice_number}}"
+      is_draft: "{{is_draft}}"
+      is_fixed_price: "{{is_fixed_price}}"
+      is_locked: "{{is_locked}}"
+      is_offer: "{{is_offer}}"
+      issued_date: "{{issued_date}}"
+      offer_number: "{{offer_number}}"
+      project_id: "{{project_id}}"
+      sent_as_draft: "{{sent_as_draft}}"
+  records: /data
+- key: post_invoices
+  name: Add invoice
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contact_id, created_or_modified_gte, date_from, date_to, erp_id, erp_payment_term_id, invoice_number, is_draft, is_locked, is_offer, issued_date, message, offer_number, payment_due_date, payment_term_id, project_id, reference, vat_percent."
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices
+    body: "{{body}}"
+- key: bulk_delete_invoices
+  name: Bulk delete invoices
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoices/bulkDelete
+    body: "{{body}}"
+- key: get_invoices_vat_options
+  name: List VAT options
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/vatOptions
+- key: get_invoices_invoice_id
+  name: View invoice
+  params:
+  - name: invoice_id
+    type: text
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{invoice_id}}
+- key: put_invoices_invoice_id
+  name: Edit invoice
+  params:
+  - name: invoice_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contact_id, date_from, date_to, erp_id, erp_payment_term_id, invoice_number, is_draft, is_locked, is_offer, issued_date, message, offer_number, payment_due_date, payment_term_id, project_id, reference, vat_percent."
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /invoices/{{invoice_id}}
+    body: "{{body}}"
+- key: delete_invoices_invoice_id
+  name: Delete invoice
+  params:
+  - name: invoice_id
+    type: text
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoices/{{invoice_id}}
+- key: post_invoices_invoice_id_copy
+  name: Create a copy of an invoice
+  params:
+  - name: invoice_id
+    type: uuid
+  - name: project_id
+    type: uuid
+    optional: true
+  - name: contact_id
+    type: uuid
+    optional: true
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{invoice_id}}/copy
+    query:
+      contact_id: "{{contact_id}}"
+      project_id: "{{project_id}}"
+- key: get_one_invoice_emails
+  name: Get an invoice emails
+  params:
+  - name: invoice_id
+    type: uuid
+  - name: email_id
+    type: uuid
+  folder: Apacta/InvoiceEmails
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{invoice_id}}/emails/{{email_id}}
+- key: get_invoice_files
+  name: Get list of invoice files
+  params:
+  - name: invoice_id
+    type: uuid
+  folder: Apacta/InvoiceFiles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{invoice_id}}/files
+  records: /data
+- key: get_one_invoice_files
+  name: Get an invoice files
+  params:
+  - name: invoice_id
+    type: uuid
+  - name: file_id
+    type: uuid
+  folder: Apacta/InvoiceFiles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{invoice_id}}/files/{{file_id}}
+- key: delete_invoices_invoice_id_files_file_id
+  name: Delete invoice file
+  params:
+  - name: invoice_id
+    type: uuid
+  - name: file_id
+    type: uuid
+  folder: Apacta/InvoiceFiles
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoices/{{invoice_id}}/files/{{file_id}}
+- key: post_invoices_invoice_id_link_project_pdf
+  name: Creates an invoice file containing the project's pdf overview
+  params:
+  - name: invoice_id
+    type: uuid
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{invoice_id}}/linkProjectPdf
+- key: post_invoices_invoice_id_unlink_project_pdf
+  name: Deletes the linked project overview pdf
+  params:
+  - name: invoice_id
+    type: uuid
+  folder: Apacta/Invoices
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{invoice_id}}/unlinkProjectPdf
+- key: get_mass_messages_users
+  name: View list of mass messages for specific user
+  params:
+  - name: is_read
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Used to filter on the `is_read` of the mass messages
+  folder: Apacta/MassMessagesUsers
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /mass_messages_users
+    query:
+      is_read: "{{is_read}}"
+  records: /data
+- key: get_mass_messages_users_mass_messages_user_id
+  name: View mass message
+  params:
+  - name: mass_messages_user_id
+    type: text
+  folder: Apacta/MassMessagesUsers
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /mass_messages_users/{{mass_messages_user_id}}
+- key: put_mass_messages_users_mass_messages_user_id
+  name: Edit mass message
+  params:
+  - name: mass_messages_user_id
+    type: text
+  folder: Apacta/MassMessagesUsers
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mass_messages_users/{{mass_messages_user_id}}
+- key: get_materials
+  name: View list of all materials
+  params:
+  - name: barcode
+    type: text
+    optional: true
+    description: Used to filter on the `barcode` of the materials
+  - name: name
+    type: text
+    optional: true
+    description: Used to filter on the `name` of the materials
+  - name: project_id
+    type: uuid
+    optional: true
+    description: Used to find materials used in specific project by `project_id`
+  - name: currently_rented
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Used to find currently rented materials
+  folder: Apacta/Materials
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /materials
+    query:
+      barcode: "{{barcode}}"
+      currently_rented: "{{currently_rented}}"
+      name: "{{name}}"
+      project_id: "{{project_id}}"
+  records: /data
+- key: post_materials
+  name: Add material
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: barcode, billing_cysle, cost_price, description, is_single_usage, name, selling_price."
+  folder: Apacta/Materials
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /materials
+    body: "{{body}}"
+- key: get_materials_material_id
+  name: View material
+  params:
+  - name: material_id
+    type: text
+  folder: Apacta/Materials
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /materials/{{material_id}}
+- key: put_materials_material_id
+  name: Edit material
+  params:
+  - name: material_id
+    type: text
+  folder: Apacta/Materials
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /materials/{{material_id}}
+- key: delete_materials_material_id
+  name: Delete material
+  params:
+  - name: material_id
+    type: text
+  folder: Apacta/Materials
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /materials/{{material_id}}
+- key: get_materials_material_id_rentals
+  name: Show list of rentals for specific material
+  params:
+  - name: material_id
+    type: text
+  folder: Apacta/MaterialRentals
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /materials/{{material_id}}/rentals/
+  records: /data
+- key: post_materials_material_id_rentals
+  name: Add material rental
+  params:
+  - name: material_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: form_id, from_date, is_invoiced, material_id, project_id, quantity, to_date."
+  folder: Apacta/MaterialRentals
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /materials/{{material_id}}/rentals/
+    body: "{{body}}"
+- key: post_materials_material_id_rentals_checkout
+  name: Checkout material rental
+  params:
+  - name: material_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: form_id, material_rental_id, to_date."
+  folder: Apacta/MaterialRentals
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /materials/{{material_id}}/rentals/checkout/
+    body: "{{body}}"
+- key: get_materials_material_id_rentals_material_rental_id
+  name: Show rental foor materi
+  params:
+  - name: material_id
+    type: text
+  - name: material_rental_id
+    type: text
+  folder: Apacta/MaterialRentals
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /materials/{{material_id}}/rentals/{{material_rental_id}}/
+- key: put_materials_material_id_rentals_material_rental_id
+  name: Edit material rental
+  description: Edit material rental
+  params:
+  - name: material_id
+    type: uuid
+  - name: material_rental_id
+    type: uuid
+  folder: Apacta/MaterialRentals
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /materials/{{material_id}}/rentals/{{material_rental_id}}/
+- key: delete_materials_material_id_rentals_material_rental_id
+  name: Delete material rental
+  description: Delete rental for material
+  params:
+  - name: material_id
+    type: uuid
+  - name: material_rental_id
+    type: uuid
+  folder: Apacta/MaterialRentals
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /materials/{{material_id}}/rentals/{{material_rental_id}}/
+- key: get_offer_statuses
+  name: Get list of offer statuses
+  folder: Apacta/OfferStatuses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /offer_statuses
+  records: /data
+- key: post_offer_statuses
+  name: Create a new offer status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: company_id, description, identifier, is_custom, name."
+  folder: Apacta/OfferStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /offer_statuses
+    body: "{{body}}"
+- key: delete_offer_statuses_bulk_delete
+  name: Bulk delete offer statuses
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/OfferStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /offer_statuses/bulkDelete
+    body: "{{body}}"
+- key: get_offer_statuses_offer_status_id
+  name: Get a single offer status
+  params:
+  - name: offer_status_id
+    type: text
+  folder: Apacta/OfferStatuses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /offer_statuses/{{offer_status_id}}
+- key: put_offer_statuses_offer_status_id
+  name: Edit a offer status
+  params:
+  - name: offer_status_id
+    type: text
+  folder: Apacta/OfferStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /offer_statuses/{{offer_status_id}}
+- key: delete_offer_statuses_offer_status_id
+  name: Delete a offer status
+  params:
+  - name: offer_status_id
+    type: uuid
+  folder: Apacta/OfferStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /offer_statuses/{{offer_status_id}}
+- key: get_offers
+  name: View list of offers
+  folder: Apacta/Offers
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /offers
+  records: /data
+- key: post_offers
+  name: Add new offer
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: offer_lines, project_id, status."
+  folder: Apacta/Offers
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /offers
+    body: "{{body}}"
+- key: get_offers_offer_id
+  name: View offer
+  params:
+  - name: offer_id
+    type: text
+  folder: Apacta/Offers
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /offers/{{offer_id}}
+- key: put_offers_offer_id
+  name: Edit an offer
+  params:
+  - name: offer_id
+    type: text
+  folder: Apacta/Offers
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /offers/{{offer_id}}
+- key: delete_offers_offer_id
+  name: Delete an offer
+  params:
+  - name: offer_id
+    type: text
+  folder: Apacta/Offers
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /offers/{{offer_id}}
+- key: get_offers_offer_id_changelog
+  name: >-
+    Get list of changelog history for the offer. Returns offer object with contact
+    and user objects if they are provided
+  params:
+  - name: offer_id
+    type: uuid
+  folder: Apacta/Changelog
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /offers/{{offer_id}}/changelog
+  records: /data
+- key: get_overview_rejection_reasons
+  name: Get a statistics data for rejection reasons
+  folder: Apacta/RejectionReasons
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /overview/rejection_reasons
+  records: /data
+- key: get_payment_term_types
+  name: Get a list of payment term types
+  folder: Apacta/PaymentTermTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /payment_term_types
+  records: /data
+- key: get_payment_term_types_payment_term_type_id
+  name: Details of 1 payment term type
+  params:
+  - name: payment_term_type_id
+    type: text
+  folder: Apacta/PaymentTermTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /payment_term_types/{{payment_term_type_id}}
+- key: get_payment_terms
+  name: Get a list of payment terms
+  folder: Apacta/PaymentTerms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /payment_terms
+  records: /data
+- key: get_payment_terms_erp
+  name: Get integration payment terms list
+  folder: Apacta/PaymentTerms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /payment_terms/erp
+  records: /data
+- key: get_payment_terms_payment_term_id
+  name: Details of 1 payment term
+  params:
+  - name: payment_term_id
+    type: text
+  folder: Apacta/PaymentTerms
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /payment_terms/{{payment_term_id}}
+- key: get_ping
+  name: Check if API is up and API key works
+  folder: Apacta/Ping
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /ping
+- key: get_products
+  name: List products
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Used to filter on the `name` of the products
+  - name: product_number
+    type: uuid
+    optional: true
+    description: Used to filter on the `product_number` of the products
+  - name: barcode
+    type: text
+    optional: true
+    description: Used to filter on the `barcode` of the products
+  - name: modified_gte
+    type: text
+    optional: true
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /products
+    query:
+      barcode: "{{barcode}}"
+      modified_gte: "{{modified_gte}}"
+      name: "{{name}}"
+      product_number: "{{product_number}}"
+  records: /data
+- key: post_products
+  name: Add new product
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: barcode, buying_price, description, erp_id, product_number, selling_price."
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products
+    body: "{{body}}"
+- key: bulk_delete_products
+  name: Bulk delete products
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/bulkDelete
+    body: "{{body}}"
+- key: post_products_undelete_product_id
+  name: Restore a deleted product
+  params:
+  - name: product_id
+    type: uuid
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/undelete/{{product_id}}
+- key: get_products_product_id
+  name: View single product
+  params:
+  - name: product_id
+    type: text
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{product_id}}
+- key: put_products_product_id
+  name: Edit a product
+  params:
+  - name: product_id
+    type: text
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{product_id}}
+- key: delete_products_product_id
+  name: Delete a product
+  params:
+  - name: product_id
+    type: text
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{product_id}}
+- key: upload_or_delete_product_image
+  name: upload_or_delete_product_image
+  description: Upload or delete product image
+  params:
+  - name: product_id
+    type: text
+  folder: Apacta/Products
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{product_id}}/uploadImage
+- key: get_products_product_id_variants
+  name: Get a product's variants
+  params:
+  - name: product_id
+    type: uuid
+  folder: Apacta/ProductVariants
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{product_id}}/variants
+  records: /data
+- key: delete_products_product_id_variants_variant_type_variant_id
+  name: Delete a product variant
+  params:
+  - name: product_id
+    type: uuid
+  - name: variant_type
+    type: choice
+    values:
+    - expense_line
+    - vendor_product
+  - name: variant_id
+    type: uuid
+  folder: Apacta/ProductVariants
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{product_id}}/variants/{{variant_type}}/{{variant_id}}
+- key: get_project_custom_field_attributes
+  name: Get a list of project custom field attributes
+  folder: Apacta/ProjectCustomFieldAttributes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /project_custom_field_attributes
+  records: /data
+- key: get_project_custom_field_attributes_project_custom_field_attribu
+  name: Details of 1 project custom field attribute
+  params:
+  - name: project_custom_field_attribute_id
+    type: text
+  folder: Apacta/ProjectCustomFieldAttributes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /project_custom_field_attributes/{{project_custom_field_attribute_id}}
+- key: get_project_status_types
+  name: Get a list of project status types
+  folder: Apacta/ProjectStatusTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /project_status_types
+  records: /data
+- key: get_project_statuses
+  name: Get list of project statuses
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /project_statuses
+  records: /data
+- key: post_project_statuses
+  name: Create a new project status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, project_status_type_id."
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project_statuses
+    body: "{{body}}"
+- key: post_project_statuses_add_default
+  name: Add default project statuses to company
+  folder: Apacta/DefaultProjectStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project_statuses/add_default
+- key: delete_project_statuses_bulk_delete
+  name: Bulk delete project statuses
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /project_statuses/bulkDelete
+    body: "{{body}}"
+- key: get_project_statuses_project_status_id
+  name: Get a single project status
+  params:
+  - name: project_status_id
+    type: text
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /project_statuses/{{project_status_id}}
+- key: put_project_statuses_project_status_id
+  name: Edit a project status
+  params:
+  - name: project_status_id
+    type: text
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /project_statuses/{{project_status_id}}
+- key: delete_project_statuses_project_status_id
+  name: Delete a project status
+  params:
+  - name: project_status_id
+    type: uuid
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /project_statuses/{{project_status_id}}
+- key: get_projects
+  name: View list of projects
+  params:
+  - name: show_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Unless this is set to `true` only open projects will be shown
+  - name: sort
+    type: text
+    optional: true
+    description: Sort projects by `not_invoiced_amount`
+  - name: direction
+    type: text
+    optional: true
+  - name: contact_id
+    type: uuid
+    optional: true
+    description: Used to filter on the `contact_id` of the projects
+  - name: company_id
+    type: uuid
+    optional: true
+    description: Used to filter on the `company_id` of the projects
+  - name: project_status_id
+    type: uuid
+    optional: true
+    description: Used to filter on the `project_status_id` of the projects
+  - name: project_status_ids
+    type: text
+    optional: true
+    description: >-
+      Used to filter on the `project_status_id` of the projects (match any of the
+      provided values)
+  - name: name
+    type: text
+    optional: true
+    description: Used to search on the `name` of the projects
+  - name: erp_project_id
+    type: text
+    optional: true
+    description: Used to search on the `erp_project_id` of the projects
+  - name: erp_task_id
+    type: text
+    optional: true
+    description: Used to search on the `erp_task_id` of the projects
+  - name: start_time_gte
+    type: text
+    optional: true
+    description: Show projects with start time after than this value
+  - name: start_time_lte
+    type: text
+    optional: true
+    description: Show projects with start time before this value
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      company_id: "{{company_id}}"
+      contact_id: "{{contact_id}}"
+      direction: "{{direction}}"
+      erp_project_id: "{{erp_project_id}}"
+      erp_task_id: "{{erp_task_id}}"
+      name: "{{name}}"
+      project_status_id: "{{project_status_id}}"
+      project_status_ids: "{{project_status_ids}}"
+      show_all: "{{show_all}}"
+      sort: "{{sort}}"
+      start_time_gte: "{{start_time_gte}}"
+      start_time_lte: "{{start_time_lte}}"
+  records: /data
+- key: post_projects
+  name: Add a project
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: child_projects, city_id, contact_id, description, erp_project_id, erp_task_id, parent_id, project_status_id, start_time, street_name."
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: get_projects_has_projects_with_custom_statuses
+  name: Check if the company has projects with custom statuses
+  folder: Apacta/ProjectStatuses
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/has_projects_with_custom_statuses
+- key: get_projects_project_id
+  name: View specific project
+  params:
+  - name: project_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}
+- key: put_projects_project_id
+  name: Edit a project
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: contact_id, description, erp_project_id, erp_task_id, project_status_id, start_time, street_name."
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}
+    body: "{{body}}"
+- key: delete_projects_project_id
+  name: Delete a project
+  params:
+  - name: project_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}
+- key: get_projects_project_id_all_files
+  name: Show list of all files uploaded to project
+  description: Used to show files uploaded to a project from form, expense and project
+  params:
+  - name: project_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/all_files
+  records: /data
+- key: get_projects_project_id_files
+  name: Show list of files uploaded to project
+  description: Used to show files uploaded to a project from wall post or form
+  params:
+  - name: project_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/files
+  records: /data
+- key: get_projects_project_id_files_file_id
+  name: Show file (get_projects_project_id_files_file_id)
+  description: Show file uploaded to a project from wall post or form
+  params:
+  - name: project_id
+    type: text
+  - name: file_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/files/{{file_id}}/
+- key: put_projects_project_id_files_file_id
+  name: Edit file (put_projects_project_id_files_file_id)
+  description: Edit file uploaded to a project from wall post or form
+  params:
+  - name: project_id
+    type: uuid
+  - name: file_id
+    type: uuid
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/files/{{file_id}}/
+- key: delete_projects_project_id_files_file_id
+  name: Delete file (delete_projects_project_id_files_file_id)
+  description: Delete file uploaded to a project from wall post or form
+  params:
+  - name: project_id
+    type: uuid
+  - name: file_id
+    type: uuid
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/files/{{file_id}}/
+- key: get_projects_project_id_project_files
+  name: Show list of project files uploaded to project
+  description: Returns files belonging to the project, not uploaded from wall post or form
+  params:
+  - name: project_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/project_files
+  records: /data
+- key: get_projects_project_id_project_files_project_file_id
+  name: Show project file
+  params:
+  - name: project_id
+    type: text
+  - name: project_file_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/project_files/{{project_file_id}}/
+- key: put_projects_project_id_project_files_project_file_id
+  name: Edit project file
+  params:
+  - name: project_id
+    type: uuid
+  - name: project_file_id
+    type: uuid
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/project_files/{{project_file_id}}/
+- key: delete_projects_project_id_project_files_project_file_id
+  name: Delete project file
+  params:
+  - name: project_id
+    type: uuid
+  - name: project_file_id
+    type: uuid
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/project_files/{{project_file_id}}/
+- key: post_projects_project_id_send_bulk_pdf
+  name: Send bulk forms pdf by email
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: form_id."
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/send_bulk_pdf
+    body: "{{body}}"
+- key: get_projects_project_id_users
+  name: Show list of users added to project
+  params:
+  - name: project_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/users/
+  records: /data
+- key: post_projects_project_id_users
+  name: Add user to project
+  params:
+  - name: project_id
+    type: text
+  - name: user_id
+    type: uuid
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/users/
+    body:
+      user_id: "{{user_id}}"
+- key: get_projects_project_id_users_user_id
+  name: View specific user assigned to project
+  params:
+  - name: project_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/users/{{user_id}}
+- key: delete_projects_project_id_users_user_id
+  name: Delete user from project
+  params:
+  - name: project_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Apacta/Projects
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/users/{{user_id}}
+- key: get_reports
+  name: get_reports
+  description: View list of report types
+  folder: Apacta/Reports
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /reports
+- key: get_roles
+  name: Get a list of roles
+  folder: Apacta/Roles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /roles
+  records: /data
+- key: get_stock_locations
+  name: List stock_locations
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Used to filter on the `name` of the stock_locations
+  folder: Apacta/StockLocations
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /stock_locations
+    query:
+      name: "{{name}}"
+  records: /data
+- key: post_stock_locations
+  name: Add new stock_locations
+  params:
+  - name: name
+    type: text
+  folder: Apacta/StockLocations
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stock_locations
+    body:
+      name: "{{name}}"
+- key: get_stock_locations_location_id
+  name: View single location
+  params:
+  - name: location_id
+    type: text
+  folder: Apacta/StockLocations
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /stock_locations/{{location_id}}
+- key: put_stock_locations_location_id
+  name: Edit location
+  params:
+  - name: location_id
+    type: text
+  folder: Apacta/StockLocations
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /stock_locations/{{location_id}}
+- key: delete_stock_locations_location_id
+  name: Delete location
+  params:
+  - name: location_id
+    type: text
+  folder: Apacta/StockLocations
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stock_locations/{{location_id}}
+- key: get_time_entries
+  name: List time entries
+  params:
+  - name: user_id
+    type: text
+    optional: true
+  - name: form_id
+    type: text
+    optional: true
+  - name: project_id
+    type: text
+    optional: true
+  - name: gt_from_time
+    type: text
+    optional: true
+  - name: lt_from_time
+    type: text
+    optional: true
+  - name: gt_to_time
+    type: text
+    optional: true
+  - name: lt_to_time
+    type: text
+    optional: true
+  - name: lt_sum
+    type: text
+    optional: true
+  - name: gt_sum
+    type: text
+    optional: true
+  folder: Apacta/TimeEntries
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entries
+    query:
+      form_id: "{{form_id}}"
+      gt_from_time: "{{gt_from_time}}"
+      gt_sum: "{{gt_sum}}"
+      gt_to_time: "{{gt_to_time}}"
+      lt_from_time: "{{lt_from_time}}"
+      lt_sum: "{{lt_sum}}"
+      lt_to_time: "{{lt_to_time}}"
+      project_id: "{{project_id}}"
+      user_id: "{{user_id}}"
+  records: /data
+- key: post_time_entries
+  name: Add new time entry
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: time_entry_type_id, user_id. Optional: form_id, from_time, is_all_day, project_id, sum, to_time."
+  folder: Apacta/TimeEntries
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /time_entries
+    body: "{{body}}"
+- key: get_time_entries_time_entry_id
+  name: View time entry
+  params:
+  - name: time_entry_id
+    type: uuid
+  folder: Apacta/TimeEntries
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entries/{{time_entry_id}}
+- key: put_time_entries_time_entry_id
+  name: Edit time entry
+  params:
+  - name: time_entry_id
+    type: uuid
+  folder: Apacta/TimeEntries
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /time_entries/{{time_entry_id}}
+- key: delete_time_entries_time_entry_id
+  name: Delete time entry
+  params:
+  - name: time_entry_id
+    type: uuid
+  folder: Apacta/TimeEntries
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /time_entries/{{time_entry_id}}
+- key: get_time_entry_intervals
+  name: List possible time entry intervals
+  folder: Apacta/TimeEntryIntervals
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_intervals
+  records: /data
+- key: get_time_entry_intervals_time_entry_interval_id
+  name: View time entry interval
+  params:
+  - name: time_entry_interval_id
+    type: uuid
+  folder: Apacta/TimeEntryIntervals
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_intervals/{{time_entry_interval_id}}
+- key: get_time_entry_rates
+  name: List time entry rates
+  folder: Apacta/TimeEntryRates
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_rates
+  records: /data
+- key: post_time_entry_rates
+  name: Add new time entry rate
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: time_entry_type_id, user_id. Optional: form_id, from_time, is_all_day, project_id, sum, to_time."
+  folder: Apacta/TimeEntryRates
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /time_entry_rates
+    body: "{{body}}"
+- key: get_time_entry_rates_time_entry_rate_id
+  name: View time entry rate
+  params:
+  - name: time_entry_rate_id
+    type: uuid
+  folder: Apacta/TimeEntryRates
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_rates/{{time_entry_rate_id}}
+- key: put_time_entry_rates_time_entry_rate_id
+  name: Edit time entry rate
+  params:
+  - name: time_entry_rate_id
+    type: uuid
+  folder: Apacta/TimeEntryRates
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /time_entry_rates/{{time_entry_rate_id}}
+- key: delete_time_entry_rates_time_entry_rate_id
+  name: Delete time entry rate
+  params:
+  - name: time_entry_rate_id
+    type: uuid
+  folder: Apacta/TimeEntryRate
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /time_entry_rates/{{time_entry_rate_id}}
+- key: get_time_entry_rule_groups
+  name: List time entry rule groups
+  params:
+  - name: q
+    type: text
+    optional: true
+  folder: Apacta/TimeEntryRuleGroups
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_rule_groups
+    query:
+      q: "{{q}}"
+  records: /data
+- key: get_time_entry_types
+  name: List time entries types
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_types
+  records: /data
+- key: post_time_entry_types
+  name: Add new time entry type
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, time_entry_interval_id, time_entry_value_type_id. Optional: description."
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /time_entry_types
+    body: "{{body}}"
+- key: bulk_activate_time_entry_types
+  name: Bulk activate time entry types
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /time_entry_types/bulkActivate
+    body: "{{body}}"
+- key: bulk_deactivate_time_entry_types
+  name: Bulk deactivate time entry types
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /time_entry_types/bulkDeactivate
+    body: "{{body}}"
+- key: bulk_delete_time_entry_types
+  name: Bulk delete time entry types
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /time_entry_types/bulkDelete
+    body: "{{body}}"
+- key: get_time_entry_types_time_entry_type_id
+  name: View time entry type
+  params:
+  - name: time_entry_type_id
+    type: uuid
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_types/{{time_entry_type_id}}
+- key: put_time_entry_types_time_entry_type_id
+  name: Edit time entry type
+  params:
+  - name: time_entry_type_id
+    type: uuid
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /time_entry_types/{{time_entry_type_id}}
+- key: delete_time_entry_types_time_entry_type_id
+  name: Delete time entry type
+  params:
+  - name: time_entry_type_id
+    type: uuid
+  folder: Apacta/TimeEntryTypes
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /time_entry_types/{{time_entry_type_id}}
+- key: get_time_entry_unit_types
+  name: List possible time entry unit types
+  folder: Apacta/TimeEntryUnitTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_unit_types
+  records: /data
+- key: get_time_entry_unit_types_time_entry_unit_type_id
+  name: View time entry unit type
+  params:
+  - name: time_entry_unit_type_id
+    type: uuid
+  folder: Apacta/TimeEntryUnitTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_unit_types/{{time_entry_unit_type_id}}
+- key: get_time_entry_value_types
+  name: List possible time entry value types
+  folder: Apacta/TimeEntryValueTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_value_types
+  records: /data
+- key: get_time_entry_value_types_time_entry_value_type_id
+  name: View time entry value type
+  params:
+  - name: time_entry_value_type_id
+    type: uuid
+  folder: Apacta/TimeEntryValueTypes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /time_entry_value_types/{{time_entry_value_type_id}}
+- key: get_user_custom_field_attributes
+  name: Get a list of user custom field attributes
+  folder: Apacta/UserCustomFieldAttributes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /user_custom_field_attributes
+  records: /data
+- key: get_user_custom_field_attributes_user_custom_field_attribute_id
+  name: Details of 1 user custom field attribute
+  params:
+  - name: user_custom_field_attribute_id
+    type: text
+  folder: Apacta/UserCustomFieldAttributes
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /user_custom_field_attributes/{{user_custom_field_attribute_id}}
+- key: get_users
+  name: Get list of users in company
+  params:
+  - name: first_name
+    type: text
+    optional: true
+    description: Used to filter on the `first_name` of the users
+  - name: last_name
+    type: text
+    optional: true
+    description: Used to filter on the `last_name` of the users
+  - name: email
+    type: text
+    optional: true
+    description: Used to filter on the `email` of the users
+  - name: stock_location_id
+    type: text
+    optional: true
+    description: Used to filter on the `stock_location_id` of the users
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters active/inactive users
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      email: "{{email}}"
+      first_name: "{{first_name}}"
+      is_active: "{{is_active}}"
+      last_name: "{{last_name}}"
+      stock_location_id: "{{stock_location_id}}"
+  records: /data
+- key: post_users
+  name: Add user to company
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: first_name. Optional: city_id, cost_price, email, expected_billable_hours, extra_price, hide_address, hide_phone, initials, is_active, language_id, last_name, mobile, mobile_countrycode, password, phone, phone_countrycode, receive_form_mails, roles, sale_price, street_name."
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: users_bulk_activate
+  name: Activate multiple users
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id."
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/bulkActivate
+    body: "{{body}}"
+- key: users_bulk_deactivate
+  name: Deactivate multiple users
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id."
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/bulkDeactivate
+    body: "{{body}}"
+- key: get_users_resend_welcome_sms
+  name: Resend Welcome SMS to the user
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users/resendWelcomeSms
+- key: get_users_user_id
+  name: View user
+  params:
+  - name: user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: put_users_user_id
+  name: Edit user
+  params:
+  - name: user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}
+- key: delete_users_user_id
+  name: Delete user
+  params:
+  - name: user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: get_users_user_id_integration_settings
+  name: Get a list of user integration settings
+  params:
+  - name: user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/integration_settings
+  records: /data
+- key: post_users_user_id_integration_settings
+  name: Add a user integration setting
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: integration_setting_id, value."
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/integration_settings
+    body: "{{body}}"
+- key: get_users_user_id_integration_settings_integration_settings_user
+  name: Get a user integration setting
+  params:
+  - name: user_id
+    type: text
+  - name: integration_settings_user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/integration_settings/{{integration_settings_user_id}}
+- key: put_users_user_id_integration_settings_integration_settings_user
+  name: Edit a user integration setting
+  params:
+  - name: user_id
+    type: text
+  - name: integration_settings_user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/integration_settings/{{integration_settings_user_id}}
+- key: delete_users_user_id_integration_settings_integration_settings_u
+  name: Delete a user integration setting
+  params:
+  - name: user_id
+    type: text
+  - name: integration_settings_user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/integration_settings/{{integration_settings_user_id}}
+- key: post_users_user_id_upload_image
+  name: Upload a new image to a user
+  params:
+  - name: user_id
+    type: text
+  folder: Apacta/Users
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/uploadImage
+- key: get_users_user_id_user_custom_field_value
+  name: Get a list of user custom field values
+  params:
+  - name: user_id
+    type: text
+    description: Automatically added
+  folder: Apacta/UserCustomFieldValue
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/user_custom_field_value
+  records: /data
+- key: get_users_user_id_user_custom_field_value_user_custom_field_valu
+  name: Get a single record of user custom field value
+  params:
+  - name: user_id
+    type: text
+    description: Automatically added
+  - name: user_custom_field_value_id
+    type: text
+    description: Automatically added
+  folder: Apacta/UserCustomFieldValue
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/user_custom_field_value/{{user_custom_field_value_id}}
+  records: /data
+- key: put_users_user_id_user_custom_field_value_user_custom_field_valu
+  name: Update a single record of user custom field value
+  params:
+  - name: user_id
+    type: text
+    description: Automatically added
+  - name: user_custom_field_value_id
+    type: text
+    description: Automatically added
+  folder: Apacta/UserCustomFieldValue
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/user_custom_field_value/{{user_custom_field_value_id}}
+- key: get_vendor_product_price_files
+  name: Get a list of price files
+  params:
+  - name: file_name
+    type: text
+    optional: true
+  - name: vendor_name
+    type: text
+    optional: true
+  - name: vendor_ids
+    type: text
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - awaiting
+    - fresh
+    - expired
+    - failed
+    optional: true
+  folder: Apacta/VendorProductPriceFiles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /vendor_product_price_files
+    query:
+      file_name: "{{file_name}}"
+      status: "{{status}}"
+      vendor_ids: "{{vendor_ids}}"
+      vendor_name: "{{vendor_name}}"
+  records: /data
+- key: get_vendor_product_price_files_vendor_product_price_file_id
+  name: Get a single price file
+  params:
+  - name: vendor_product_price_file_id
+    type: text
+    description: Automatically added
+  folder: Apacta/VendorProductPriceFiles
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /vendor_product_price_files/{{vendor_product_price_file_id}}
+- key: get_vendor_products
+  name: List vendor products
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Used to filter on the `name` of the vendor products
+  - name: product_number
+    type: uuid
+    optional: true
+    description: Used to filter on the `product_number` of the vendor products
+  - name: barcode
+    type: text
+    optional: true
+    description: Used to filter on the `barcode` of the vendor products
+  - name: vendor_id
+    type: text
+    optional: true
+    description: Used to filter on the `vendor_id` of the vendor products
+  folder: Apacta/VendorProducts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /vendor_products
+    query:
+      barcode: "{{barcode}}"
+      name: "{{name}}"
+      product_number: "{{product_number}}"
+      vendor_id: "{{vendor_id}}"
+  records: /data
+- key: get_vendor_products_vendor_product_id
+  name: View single vendor product
+  params:
+  - name: vendor_product_id
+    type: text
+  folder: Apacta/VendorProducts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /vendor_products/{{vendor_product_id}}
+- key: get_vendors_list
+  name: Get a list of vendors
+  params:
+  - name: with_custom
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: cvr
+    type: text
+    optional: true
+  folder: Apacta/Vendors
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /vendors
+    query:
+      cvr: "{{cvr}}"
+      email: "{{email}}"
+      name: "{{name}}"
+      with_custom: "{{with_custom}}"
+  records: /data
+- key: add_vendor
+  name: Add a new vendor
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country_id, cvr, email, identifier, is_custom, name."
+  folder: Apacta/Vendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vendors
+    body: "{{body}}"
+- key: get_vendor
+  name: Get a vendor
+  params:
+  - name: vendor_id
+    type: text
+  folder: Apacta/Vendors
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /vendors/{{vendor_id}}
+- key: edit_vendor
+  name: Edit a vendor
+  params:
+  - name: vendor_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country_id, cvr, email, identifier, is_custom, name."
+  folder: Apacta/Vendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /vendors/{{vendor_id}}
+    body: "{{body}}"
+- key: delete_vendors_vendor_id
+  name: Delete a vendor
+  params:
+  - name: vendor_id
+    type: text
+  folder: Apacta/Vendors
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /vendors/{{vendor_id}}
+- key: get_wages_download_salary_file
+  name: Download salary file
+  params:
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  - name: company_id
+    type: uuid
+    optional: true
+  folder: Apacta/Wages
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /wages/downloadSalaryFile
+    query:
+      company_id: "{{company_id}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+- key: post_wall_comments
+  name: Add wall comment
+  params:
+  - name: message
+    type: text
+  - name: wall_post_id
+    type: uuid
+  folder: Apacta/WallComments
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wall_comments
+    body:
+      message: "{{message}}"
+      wall_post_id: "{{wall_post_id}}"
+- key: get_wall_comments_wall_comment_id
+  name: View wall comment
+  params:
+  - name: wall_comment_id
+    type: text
+  folder: Apacta/WallComments
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /wall_comments/{{wall_comment_id}}
+- key: get_wall_posts
+  name: View list of wall posts
+  params:
+  - name: project_id
+    type: uuid
+    optional: true
+  - name: user_id
+    type: uuid
+    optional: true
+  folder: Apacta/WallPosts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /wall_posts
+    query:
+      project_id: "{{project_id}}"
+      user_id: "{{user_id}}"
+  records: /data
+- key: post_wall_posts
+  name: Add a wall post
+  params:
+  - name: message
+    type: text
+  - name: project_id
+    type: uuid
+  folder: Apacta/WallPosts
+  connector: apacta_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wall_posts
+    body:
+      message: "{{message}}"
+      project_id: "{{project_id}}"
+- key: get_wall_posts_wall_post_id
+  name: View wall post
+  params:
+  - name: wall_post_id
+    type: text
+  folder: Apacta/WallPosts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /wall_posts/{{wall_post_id}}
+- key: get_wall_posts_wall_post_id_wall_comments
+  name: See wall comments to a wall post
+  params:
+  - name: wall_post_id
+    type: text
+  folder: Apacta/WallPosts
+  connector: apacta_com
+  kind: http
+  request:
+    method: get
+    path: /wall_posts/{{wall_post_id}}/wall_comments
+  records: /data

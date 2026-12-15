@@ -1,0 +1,174 @@
+key: apisetu_gov_in_nationalinsurance
+name: apisetu.gov.in:nationalinsurance
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_nationalinsurance
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /nationalinsurance/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cripc
+  name: Insurance Policy - Car
+  description: API to verify Insurance Policy - Car.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cripc/certificate
+    body: "{{body}}"
+- key: cvipc
+  name: Insurance Policy - Commercial Vehicle
+  description: API to verify Insurance Policy - Commercial Vehicle.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cvipc/certificate
+    body: "{{body}}"
+- key: egipc
+  name: Insurance Policy - Engineering
+  description: API to verify Insurance Policy - Engineering.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /egipc/certificate
+    body: "{{body}}"
+- key: gicer
+  name: Insurance Policy - Group
+  description: API to verify Insurance Policy - Group.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /gicer/certificate
+    body: "{{body}}"
+- key: hlipc
+  name: Insurance Policy - Health
+  description: API to verify Insurance Policy - Health.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hlipc/certificate
+    body: "{{body}}"
+- key: hmipc
+  name: Insurance Policy - Home
+  description: API to verify Insurance Policy - Home.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hmipc/certificate
+    body: "{{body}}"
+- key: miipc
+  name: Insurance Policy - Miscellaneous
+  description: API to verify Insurance Policy - Miscellaneous.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /miipc/certificate
+    body: "{{body}}"
+- key: mripc
+  name: Insurance Policy - Marine
+  description: API to verify Insurance Policy - Marine.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mripc/certificate
+    body: "{{body}}"
+- key: pripc
+  name: Insurance Policy - Property
+  description: API to verify Insurance Policy - Property.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pripc/certificate
+    body: "{{body}}"
+- key: twipc
+  name: Insurance Policy - Two Wheeler
+  description: API to verify Insurance Policy - Two Wheeler.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Insurance Company Ltd./APIs
+  connector: apisetu_gov_in_nationalinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /twipc/certificate
+    body: "{{body}}"

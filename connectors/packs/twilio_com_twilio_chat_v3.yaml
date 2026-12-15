@@ -1,0 +1,30 @@
+key: twilio_com_twilio_chat_v3
+name: twilio.com:twilio_chat_v3
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_chat_v3
+  kind: rest
+  host: chat.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: update_channel
+  name: UpdateChannel
+  description: Update a specific Channel.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Channel.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/Services/{{service_sid}}/Channels/{{sid}}

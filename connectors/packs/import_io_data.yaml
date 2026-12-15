@@ -1,0 +1,25 @@
+key: import_io_data
+name: import.io:data
+version: "0.1.0"
+connectors:
+- name: import_io_data
+  kind: rest
+  host: data.import.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_extractor_extractor_id_json_latest
+  name: Get the latest crawl run results as json
+  params:
+  - name: extractor_id
+    type: text
+    description: The id of the extractor to start get the latest crawl run data
+  folder: import.io/data.import.io
+  connector: import_io_data
+  kind: http
+  request:
+    method: get
+    path: /extractor/{{extractor_id}}/json/latest

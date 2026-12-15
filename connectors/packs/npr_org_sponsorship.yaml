@@ -1,0 +1,54 @@
+key: npr_org_sponsorship
+name: npr.org:sponsorship
+version: "0.1.0"
+connectors:
+- name: npr_org_sponsorship
+  kind: rest
+  host: sponsorship.api.npr.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: receive_ad_tracking
+  name: Record tracking data for VAST sponsorship units
+  description: "**Not** for use by NPR One clients (for whom sponsorship is already integrated into the Listening Service), this endpoint is designed to be used by our other client applications to submit tracking information for sponsorship units obtained from the `GET /sponsorship/v2/ads` endpoint."
+  params:
+  - name: attributes
+    type: json
+    description: >-
+      All information relevant to a user who has requested sponsorship or submitted
+      tracking information
+  - name: errors
+    type: json
+    description: A list of encountered errors, ignored on POST, PUT
+  - name: href
+    type: text
+    description: >-
+      A URL representation of the resource; should generally be ignored by clients
+      unless noted otherwise
+  - name: items
+    type: json
+    description: >-
+      All the information needed for the Sponsorship Service to send back tracking
+      information to our external sponsorship provider
+  - name: links
+    type: json
+  - name: version
+    type: text
+    description: The version of the Collection.Doc+JSON spec being used
+  folder: NPR Sponsorship Service/sponsorship
+  connector: npr_org_sponsorship
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/ads
+    body:
+      attributes: "{{attributes}}"
+      errors: "{{errors}}"
+      href: "{{href}}"
+      items: "{{items}}"
+      links: "{{links}}"
+      version: "{{version}}"

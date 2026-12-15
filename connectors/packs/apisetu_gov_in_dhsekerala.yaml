@@ -1,0 +1,30 @@
+key: apisetu_gov_in_dhsekerala
+name: apisetu.gov.in:dhsekerala
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_dhsekerala
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /dhsekerala/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: hpcer
+  name: Class XII Passing Certificate
+  description: API to verify Class XII Passing Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: BOARD OF HIGHER SECONDARY EXAMINATION, KERALA, Kerala/APIs
+  connector: apisetu_gov_in_dhsekerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hpcer/certificate
+    body: "{{body}}"

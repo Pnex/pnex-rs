@@ -1,0 +1,1839 @@
+key: gettyimages_com
+name: gettyimages.com
+version: "0.1.0"
+connectors:
+- name: gettyimages_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Api-Key
+queries:
+- key: get_v3_affiliates_search_images
+  name: get_v3_affiliates_search_images
+  params:
+  - name: phrase
+    type: text
+    optional: true
+    description: Search images using a search phrase.
+  - name: style
+    type: choice
+    values:
+    - photography
+    - vector
+    optional: true
+    description: Filter based on graphical style of the image.
+  folder: Getty Images/AffiliateSearch
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/affiliates/search/images
+    query:
+      phrase: "{{phrase}}"
+      style: "{{style}}"
+  records: /images
+- key: get_v3_affiliates_search_videos
+  name: get_v3_affiliates_search_videos
+  params:
+  - name: phrase
+    type: text
+    optional: true
+  folder: Getty Images/AffiliateSearch
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/affiliates/search/videos
+    query:
+      phrase: "{{phrase}}"
+  records: /videos
+- key: get_v3_artists_images
+  name: Search for images by a photographer
+  params:
+  - name: artist_name
+    type: text
+    optional: true
+    description: Name of artist for desired images
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields. Allows restricting which fields are returned.
+      If no fields are selected, the summary_set of fields are returned.
+  - name: page
+    type: integer
+    optional: true
+    description: Identifies page to return. Default page is 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies page size. Default page_size is 10, maximum page_size is 100.
+  folder: Getty Images/Artists
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/artists/images
+    query:
+      artist_name: "{{artist_name}}"
+      fields: "{{fields}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_v3_artists_videos
+  name: Search for videos by a photographer
+  params:
+  - name: artist_name
+    type: text
+    optional: true
+    description: Name of artist for desired images
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields. Allows restricting which fields are returned.
+      If no fields are selected, the summary_set of fields are returned.
+  - name: page
+    type: integer
+    optional: true
+    description: Identifies page to return. Default page is 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies page size. Default page_size is 10, maximum page_size is 100.
+  folder: Getty Images/Artists
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/artists/videos
+    query:
+      artist_name: "{{artist_name}}"
+      fields: "{{fields}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: put_v3_asset_changes_change_sets
+  name: Get asset change notifications.
+  description: "# Asset Changes"
+  params:
+  - name: channel_id
+    type: integer
+    optional: true
+    description: >-
+      Specifies the id of the channel for the asset data. Valid channel ids can be
+      found in the results of the Get Partner Channel query.
+  - name: batch_size
+    type: integer
+    optional: true
+    description: Specifies the number of assets to return. The default is 2200; maximum is 2200.
+  folder: Getty Images/AssetChanges
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/asset-changes/change-sets
+    query:
+      batch_size: "{{batch_size}}"
+      channel_id: "{{channel_id}}"
+- key: delete_v3_asset_changes_change_sets_change_set_id
+  name: Confirm asset change notifications.
+  description: "# Delete Asset Changes"
+  params:
+  - name: change_set_id
+    type: integer
+    description: >-
+      Specify the change-set-id associated with a transaction resource whose receipt
+      you want to confirm.
+  folder: Getty Images/AssetChanges
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/asset-changes/change-sets/{{change_set_id}}
+- key: get_v3_asset_changes_channels
+  name: Get a list of asset change notification channels.
+  description: "# Get Partner Channels"
+  folder: Getty Images/AssetChanges
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/asset-changes/channels
+- key: post_v3_asset_licensing_asset_id
+  name: Endpoint for acquiring extended licenses with iStock credits for an asset.
+  params:
+  - name: asset_id
+    type: text
+    description: Getty Images assetId - examples 520621493, 112301284
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: extended_licenses. Optional: use_team_credits."
+  folder: Getty Images/AssetLicensing
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/asset-licensing/{{asset_id}}
+    body: "{{body}}"
+- key: get_v3_asset_management_assets_send_events
+  name: get_v3_asset_management_assets_send_events
+  params:
+  - name: last_offset
+    type: timestamp
+    optional: true
+    description: >-
+      Specifies a date/time (with timezone information) for continuing retrieval of
+      events. Events occuring _after_ the `last_offset` value provided will be returned.
+  - name: event_count
+    type: integer
+    optional: true
+    description: Specifies the number of events to return. Default is 50, maximum value is 100.
+  folder: Getty Images/AssetManagement
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/asset-management/assets/send-events
+    query:
+      event_count: "{{event_count}}"
+      last_offset: "{{last_offset}}"
+  records: /asset_send_events
+- key: get_v3_boards
+  name: Get all boards that the user participates in
+  params:
+  - name: board_relationship
+    type: choice
+    values:
+    - owned
+    - invited
+    optional: true
+    description: Search for boards the user owns or has been invited to as an editor.
+  - name: sort_order
+    type: choice
+    values:
+    - date_last_updated_descending
+    - date_last_updated_ascending
+    - name_ascending
+    - name_decending
+    optional: true
+    description: >-
+      Sort the list of boards by last update date or name. Defaults to
+      date_last_updated_descending.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/boards
+    query:
+      board_relationship: "{{board_relationship}}"
+      sort_order: "{{sort_order}}"
+  records: /boards
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v3_boards
+  name: Create a new board
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description."
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/boards
+    body: "{{body}}"
+- key: get_v3_boards_board_id
+  name: Get assets and metadata for a specific board
+  params:
+  - name: board_id
+    type: text
+    description: Retrieve details for a specific board.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/boards/{{board_id}}
+- key: put_v3_boards_board_id
+  name: Update a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description."
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/boards/{{board_id}}
+    body: "{{body}}"
+- key: delete_v3_boards_board_id
+  name: Delete a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to delete.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/boards/{{board_id}}
+- key: put_v3_boards_board_id_assets
+  name: Add assets to a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to add assets to.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/boards/{{board_id}}/assets
+    body: "{{body}}"
+- key: delete_v3_boards_board_id_assets
+  name: Remove assets from a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to remove assets from.
+  - name: asset_ids
+    type: text
+    optional: true
+    description: List the assets to be removed from the board.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/boards/{{board_id}}/assets
+    query:
+      asset_ids: "{{asset_ids}}"
+- key: put_v3_boards_board_id_assets_asset_id
+  name: Add an asset to a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to add an asset to.
+  - name: asset_id
+    type: text
+    description: >-
+      Specify the asset to add to the board. If it is already in the board's asset
+      collection, no action is taken.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/boards/{{board_id}}/assets/{{asset_id}}
+- key: delete_v3_boards_board_id_assets_asset_id
+  name: Remove an asset from a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to remove an asset from.
+  - name: asset_id
+    type: text
+    description: Specify the asset to remove from the board.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/boards/{{board_id}}/assets/{{asset_id}}
+- key: get_v3_boards_board_id_comments
+  name: Get comments from a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to retrieve comments from.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/boards/{{board_id}}/comments
+  records: /comments
+- key: post_v3_boards_board_id_comments
+  name: Add a comment to a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board to add a comment to.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: text."
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/boards/{{board_id}}/comments
+    body: "{{body}}"
+- key: delete_v3_boards_board_id_comments_comment_id
+  name: Delete a comment from a board
+  params:
+  - name: board_id
+    type: text
+    description: Specify the board containing the comment to delete.
+  - name: comment_id
+    type: text
+    description: Specify the comment to delete.
+  folder: Getty Images/Boards
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/boards/{{board_id}}/comments/{{comment_id}}
+- key: get_v3_collections
+  name: Gets collections applicable for the customer.
+  description: >-
+    Use this endpoint to retrieve collections associated with your Getty Images
+    account. To browse available collections see our [Image collections page](
+    http://www.gettyimages.com/creative-images/collections).
+  folder: Getty Images/Collections
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/collections
+  records: /collections
+- key: get_v3_countries
+  name: Gets countries codes and names.
+  description: >-
+    Returns a list of country objects that contains country name, two letter ISO
+    abbreviation and three letter ISO abbreviation.
+  folder: Getty Images/Countries
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/countries
+  records: /countries
+- key: get_v3_customers_current
+  name: Returns information about the current user.
+  description: Returns the first, middle and last name of the authenticated user.
+  folder: Getty Images/Customers
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/customers/current
+- key: get_v3_downloads
+  name: Returns information about a customer's downloaded assets.
+  description: Returns information about a customer's previously downloaded assets.
+  params:
+  - name: date_from
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, selects assets downloaded on or after this date. Dates should be
+      submitted in ISO 8601 format (i.e., YYYY-MM-DD). Any hour, minute, second values
+      in the request are not used, unless useTimePart parameter is included. Date/times
+      in the response are UTC. Default is 30 days prior to date…
+  - name: date_to
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, selects assets downloaded on or before this date. Dates should be
+      submitted in ISO 8601 format (i.e., YYYY-MM-DD) Any hour, minute, second values
+      in the request are not used, unless useTimePart parameter is included. Date/times
+      in the response are UTC. Default is current date or 30 da…
+  - name: use_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "If specified, time values provided with date_to or date_from will be used. Time values should be appended to the date value in ISO 8601 format i.e.: 2019-09-19T19:30:37 or 2019-09-19 19:30:37. Time zone can be specified as optional. Default value is false"
+  - name: product_type
+    type: choice
+    values:
+    - easyaccess
+    - editorialsubscription
+    - imagepack
+    - premiumaccess
+    - royaltyfreesubscription
+    - creditpack
+    optional: true
+    description: >-
+      Specifies product type to be included in the previous download results. Product
+      types easyaccess, editorialsubscription, imagepack, and premiumaccess are for
+      GettyImages API keys. Product types royaltyfreesubscription and creditpack are for
+      iStock API keys. To get previous iStockPhoto credit downlo…
+  - name: company_downloads
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If specified, returns the list of previously downloaded images for all users in
+      your company. Your account must be enabled for this functionality. Contact your
+      Getty Images account rep for more information. Default is false.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Getty Images/Downloads
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/downloads
+    query:
+      company_downloads: "{{company_downloads}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      product_type: "{{product_type}}"
+      use_time: "{{use_time}}"
+  records: /downloads
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v3_downloads_images_id
+  name: Download an image
+  description: >-
+    Use this endpoint to generate download URLs and related data for images you are
+    authorized to download.
+  params:
+  - name: id
+    type: text
+    description: <remarks> Id of image to download. </remarks>
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: download_notes, project_code."
+  - name: auto_download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <remarks> Specifies whether to auto-download the image. If true is specified, a
+      303 SeeOther status is returned with a Location header set to the location of
+      the image. If false is specified, the download URI will be returned in the response
+      message. Default is true. </remarks>
+  - name: file_type
+    type: choice
+    values:
+    - eps
+    - jpg
+    optional: true
+    description: <remarks> File Type expressed with three character file extension. </remarks>
+  - name: height
+    type: text
+    optional: true
+    description: >-
+      <remarks> Specifies the pixel height of the particular image to download.
+      Available heights can be found in the images/{ids} response for the specific image. If
+      left blank, it will return the largest available size. </remarks>
+  - name: product_id
+    type: integer
+    optional: true
+    description: >-
+      <remarks> Identifier of the instance for the selected product offering type.
+      </remarks>
+  - name: product_type
+    type: choice
+    values:
+    - easyaccess
+    - editorialsubscription
+    - imagepack
+    - premiumaccess
+    - royaltyfreesubscription
+    - creditpack
+    optional: true
+    description: >-
+      <remarks> Product types easyaccess, editorialsubscription, imagepack, and
+      premiumaccess are for GettyImages API keys. Product types royaltyfreesubscription and
+      creditpack are for iStock API keys. Default product type for iStock API keys is
+      creditpack. </remarks>
+  - name: use_team_credits
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to download the image with iStock Team Credits. Only
+      applicable to iStock API keys authenticated with a user that has Team Credits. Blank is
+      the same as False.
+  folder: Getty Images/Downloads
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/downloads/images/{{id}}
+    query:
+      auto_download: "{{auto_download}}"
+      file_type: "{{file_type}}"
+      height: "{{height}}"
+      product_id: "{{product_id}}"
+      product_type: "{{product_type}}"
+      use_team_credits: "{{use_team_credits}}"
+    body: "{{body}}"
+- key: post_v3_downloads_videos_id
+  name: Download a video
+  description: >-
+    Use this endpoint to generate download URLs and related data for videos you are
+    authorized to download.
+  params:
+  - name: id
+    type: text
+    description: <remarks> Id of video to download. </remarks>
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: download_notes, project_code."
+  - name: auto_download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <remarks> Specifies whether to auto-download the video. If true is specified, a
+      303 SeeOther status is returned with a Location header set to the location of
+      the video. If false is specified, the download URI will be returned in the response
+      message. Default is false. </remarks>
+  - name: size
+    type: text
+    optional: true
+    description: Specifies the size to be downloaded.
+  - name: product_id
+    type: integer
+    optional: true
+    description: >-
+      <remarks> Identifier of the instance for the selected product offering type.
+      </remarks>
+  - name: product_type
+    type: choice
+    values:
+    - easyaccess
+    - editorialsubscription
+    - imagepack
+    - premiumaccess
+    - royaltyfreesubscription
+    - creditpack
+    optional: true
+    description: >-
+      <remarks> Product types easyaccess, editorialsubscription, imagepack, and
+      premiumaccess are for GettyImages API keys. Product types royaltyfreesubscription and
+      creditpack are for iStock API keys. Default product type for iStock API keys is
+      creditpack. </remarks>
+  - name: use_team_credits
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to download the image with iStock Team Credits. Only
+      applicable to iStock API keys authenticated with a user that has Team Credits. Blank is
+      the same as False.
+  folder: Getty Images/Downloads
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/downloads/videos/{{id}}
+    query:
+      auto_download: "{{auto_download}}"
+      product_id: "{{product_id}}"
+      product_type: "{{product_type}}"
+      size: "{{size}}"
+      use_team_credits: "{{use_team_credits}}"
+    body: "{{body}}"
+- key: get_v3_events
+  name: Get metadata for multiple events
+  description: >-
+    This endpoint returns the detailed event metadata for all specified events.
+    Getty Images news, sports and entertainment photographers and videographers cover
+    editorially relevant events occurring around the world. All images or video clips
+    produced in association with an event, are assigned the same EventID. EventIDs are
+    part of the meta-data returned in SearchForImages Results. Only content produced
+    under a Getty Images brand name (Getty Images News, Getty Images Sports, Getty
+    Images Entertain…
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: A comma separated list of event ids.
+  - name: fields
+    type: text
+    optional: true
+    description: A comma separated list of fields to return in the response.
+  folder: Getty Images/Events
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/events
+    query:
+      fields: "{{fields}}"
+      ids: "{{ids}}"
+- key: get_v3_events_id
+  name: Get metadata for a single event
+  description: >-
+    This endpoint returns the detailed event metadata for a specified event. Getty
+    Images news, sports and entertainment photographers and videographers cover
+    editorially relevant events occurring around the world. All images or video clips
+    produced in association with an event, are assigned the same EventID. EventIDs are
+    part of the meta-data returned in SearchForImages Results. Only content produced
+    under a Getty Images brand name (Getty Images News, Getty Images Sports, Getty
+    Images Entertainmen…
+  params:
+  - name: id
+    type: integer
+    description: An event id.
+  - name: fields
+    type: text
+    optional: true
+    description: A comma separated list of fields to return in the response.
+  folder: Getty Images/Events
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/events/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_v3_images
+  name: Get metadata for multiple images by supplying multiple image ids
+  description: This endpoint returns the detailed image metadata for all specified images.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      Specifies one or more image ids to return. Use comma delimiter when requesting
+      multiple ids. Maximum of 100 ids.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes, height, and width returned by 'download_sizes' field are estimates."
+  folder: Getty Images/Images
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/images
+    query:
+      fields: "{{fields}}"
+      ids: "{{ids}}"
+  records: /images_not_found
+- key: get_v3_images_id
+  name: Get metadata for a single image by supplying one image id
+  description: This endpoint returns the detailed image metadata for a specified image.
+  params:
+  - name: id
+    type: text
+    description: An image id. For more than one image please use the /v3/images endpoint.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes, height, and width returned by 'download_sizes' field are estimates."
+  folder: Getty Images/Images
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/images/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_v3_images_id_downloadhistory
+  name: Returns information about a customer's download history for a specific asset
+  params:
+  - name: id
+    type: text
+    description: An image id.
+  - name: company_downloads
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If specified, returns the list of previously downloaded images for all users in
+      your company. Your account must be enabled for this functionality. Contact your
+      Getty Images account rep for more information. Default is false.
+  folder: Getty Images/Images
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/images/{{id}}/downloadhistory
+    query:
+      company_downloads: "{{company_downloads}}"
+- key: get_v3_images_id_same_series
+  name: Retrieve creative images from the same series
+  description: >-
+    This endpoint will provide the list of images, if any exist, from the same
+    series as the specified creative asset id. These images are typically from the same
+    photo shoot. This functionality will not work for editorial assets.
+  params:
+  - name: id
+    type: text
+    description: Identifies an existing image
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes, height, and width returned by 'download_sizes' field are estimates."
+  - name: page
+    type: integer
+    optional: true
+    description: Identifies page to return. Default is 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies page size. Default is 30, maximum page_size is 100.
+  folder: Getty Images/Images
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/images/{{id}}/same-series
+    query:
+      fields: "{{fields}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_v3_images_id_similar
+  name: Retrieve similar images
+  description: >-
+    This endpoint will provide a list of images that are similar to the specified
+    asset id.
+  params:
+  - name: id
+    type: text
+    description: Identifies an existing image
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes, height, and width returned by 'download_sizes' field are estimates."
+  - name: page
+    type: integer
+    optional: true
+    description: Identifies page to return. Default is 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies page size. Default is 30, maximum page_size is 100.
+  folder: Getty Images/Images
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/images/{{id}}/similar
+    query:
+      fields: "{{fields}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_v3_orders_id
+  name: Get order metadata
+  description: >-
+    This endpoint returns detailed order metadata for a specified order. Use of
+    this endpoint requires configuration changes to your API key.
+  params:
+  - name: id
+    type: integer
+    description: An order id.
+  folder: Getty Images/Orders
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/orders/{{id}}
+- key: get_v3_products
+  name: Get Products
+  description: >-
+    This endpoint returns all products available to the username used during
+    authentication. As such, this endpoint requires the use of a fully authorized
+    access_token. The product data can then be used as search filters, restricting results to
+    images from a specific product.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields. Allows product download requirements to be
+      returned.
+  folder: Getty Images/Products
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/products
+    query:
+      fields: "{{fields}}"
+  records: /products
+- key: get_v3_purchased_assets
+  name: Get Previously Purchased Images and Video
+  description: >-
+    This endpoint returns a list of all assets purchased on gettyimages.com by the
+    username used for authentication. Use of this endpoint requires configuration
+    changes to your API key. Please contact your sales representative to learn more.
+  params:
+  - name: date_to
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, retrieves previous purchases on or before this date. Dates should
+      be submitted in ISO 8601 format (i.e., YYYY-MM-DD).
+  - name: date_from
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, retrieves previous purchases on or after this date. Dates should
+      be submitted in ISO 8601 format (i.e., YYYY-MM-DD).
+  - name: company_purchases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If specified, returns the list of previously purchased assets for all users in
+      your company. Your account must be enabled for this functionality. Contact your
+      Getty Images account rep for more information. Default is false.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Getty Images/Purchases
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/purchased-assets
+    query:
+      company_purchases: "{{company_purchases}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+  records: /previous_purchases
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_v3_search_by_image_uploads_file_name
+  name: Upload image for use by the search creative images/videos operations
+  params:
+  - name: file_name
+    type: text
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/search/by-image/uploads/{{file_name}}
+- key: get_v3_search_events
+  name: Search for events
+  description: >-
+    Use this endpoint to search Getty Images news, sports and entertainment events.
+    Getty Images photographers and videographers cover editorially relevant events
+    occurring around the world. All images or video clips produced in association with
+    an event, are assigned the same EventID. EventIDs are part of the meta-data
+    returned in Search Results. Only content produced under a Getty Images brand name
+    (Getty Images News, Getty Images Sports, Getty Images Entertainment, Film Magic,
+    Wire Image) will b…
+  params:
+  - name: editorial_segment
+    type: choice
+    values:
+    - archival
+    - entertainment
+    - news
+    - publicity
+    - royalty
+    - sport
+    optional: true
+    description: Filters to events with a matching editorial segment.
+  - name: date_from
+    type: timestamp
+    optional: true
+    description: >-
+      Filters to events that start on or after this date. Use ISO 8601 format (e.g.,
+      1999-12-31). Defaults to UTC unless otherwise specified.
+  - name: date_to
+    type: timestamp
+    optional: true
+    description: >-
+      Filters to events that start on or before this date. Use ISO 8601 format (e.g.,
+      1999-12-31). Defaults to UTC unless otherwise specified.
+  - name: fields
+    type: text
+    optional: true
+    description: Specifies fields to return. Default set is 'id','name','start_date'.
+  - name: phrase
+    type: text
+    optional: true
+    description: Filters to events related to this phrase
+  - name: sort_order
+    type: choice
+    values:
+    - newest
+    - oldest
+    optional: true
+    description: Specifies the order in which to sort the results. Default is `newest`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/events
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      editorial_segment: "{{editorial_segment}}"
+      fields: "{{fields}}"
+      phrase: "{{phrase}}"
+      sort_order: "{{sort_order}}"
+  records: /events
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v3_search_images
+  name: Search for both creative and editorial images - *** DEPRECATED ***
+  description: "## _This endpoint draws from such a large diversity of content, the results will not be as relevant as when the more specific Creative or Editorial endpoints are used. Additionally, the response time for this endpoint is slower compared to that for Creative and Editorial-specific endpoints. For these reasons,_ _**it is highly recommended that those endpoints are used instead of this blended endpoint.**_"
+  params:
+  - name: age_of_people
+    type: text
+    optional: true
+    description: Filter based on the age of individuals in an image.
+  - name: artists
+    type: text
+    optional: true
+    description: >-
+      Search for images by specific artists (free-text, comma-separated list of
+      artists).
+  - name: collection_codes
+    type: text
+    optional: true
+    description: >-
+      Filter by collection codes (comma-separated list). Include or exclude based on
+      collections_filter_type.
+  - name: collections_filter_type
+    type: choice
+    values:
+    - include
+    - exclude
+    optional: true
+    description: Provides searching based on specified collection(s). The default is Include
+  - name: color
+    type: text
+    optional: true
+    description: "Filter based on predominant color in an image. Use 6 character hexidecimal format (e.g., #002244). Note: when specified, results will not contain editorial images."
+  - name: compositions
+    type: text
+    optional: true
+    description: Filter based on image composition.
+  - name: download_product
+    type: text
+    optional: true
+    description: >-
+      Filters based on which product the asset will download against. Allowed values
+      are easyaccess, editorialsubscription, imagepack, premiumaccess and
+      royaltyfreesubscription. If you have more than one instance of a product, you may also include
+      the ID of the product instance you wish to filter on. For…
+  - name: embed_content_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict search results to embeddable images. The default is false.
+  - name: event_ids
+    type: text
+    optional: true
+    description: Filter based on specific events
+  - name: ethnicity
+    type: text
+    optional: true
+    description: Filter search results based on the ethnicity of individuals in an image.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/images
+    query:
+      age_of_people: "{{age_of_people}}"
+      artists: "{{artists}}"
+      collection_codes: "{{collection_codes}}"
+      collections_filter_type: "{{collections_filter_type}}"
+      color: "{{color}}"
+      compositions: "{{compositions}}"
+      download_product: "{{download_product}}"
+      embed_content_only: "{{embed_content_only}}"
+      ethnicity: "{{ethnicity}}"
+      event_ids: "{{event_ids}}"
+  records: /images
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v3_search_images_creative
+  name: Search for creative images only
+  description: >-
+    Use this endpoint to search our contemporary stock photos, illustrations and
+    archival images.
+  params:
+  - name: age_of_people
+    type: text
+    optional: true
+    description: Filter based on the age of individuals in an image.
+  - name: artists
+    type: text
+    optional: true
+    description: >-
+      Search for images by specific artists (free-text, comma-separated list of
+      artists).
+  - name: collection_codes
+    type: text
+    optional: true
+    description: >-
+      Filter by collection codes (comma-separated list). Include or exclude based on
+      collections_filter_type.
+  - name: collections_filter_type
+    type: choice
+    values:
+    - include
+    - exclude
+    optional: true
+    description: Use to include or exclude collections from search. The default is include
+  - name: color
+    type: text
+    optional: true
+    description: "Filter based on predominant color in an image. Use 6 character hexadecimal format (e.g., #002244)."
+  - name: compositions
+    type: text
+    optional: true
+    description: Filter based on image composition.
+  - name: download_product
+    type: text
+    optional: true
+    description: >-
+      Filters based on which product the asset will download against. Allowed values
+      are easyaccess, editorialsubscription, imagepack, premiumaccess and
+      royaltyfreesubscription. If you have more than one instance of a product, you may also include
+      the ID of the product instance you wish to filter on. For…
+  - name: embed_content_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict search results to embeddable images. The default is false.
+  - name: ethnicity
+    type: text
+    optional: true
+    description: Filter search results based on the ethnicity of individuals in an image.
+  - name: exclude_keyword_ids
+    type: text
+    optional: true
+    description: >-
+      Return only images not tagged with specific keyword(s). Specify using a
+      comma-separated list of keyword Ids. If keyword Ids and phrase are both specified, only
+      those images matching the query phrase which also do not contain the requested
+      keyword(s) are returned.
+  - name: exclude_nudity
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Excludes images containing nudity. The default is false.
+  - name: exclude_editorial_use_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Exclude images that are only available for editorial (non-commercial) use.
+      Default value is false.
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/images/creative
+    query:
+      age_of_people: "{{age_of_people}}"
+      artists: "{{artists}}"
+      collection_codes: "{{collection_codes}}"
+      collections_filter_type: "{{collections_filter_type}}"
+      color: "{{color}}"
+      compositions: "{{compositions}}"
+      download_product: "{{download_product}}"
+      embed_content_only: "{{embed_content_only}}"
+      ethnicity: "{{ethnicity}}"
+      exclude_editorial_use_only: "{{exclude_editorial_use_only}}"
+      exclude_keyword_ids: "{{exclude_keyword_ids}}"
+      exclude_nudity: "{{exclude_nudity}}"
+- key: get_v3_search_images_creative_by_image
+  name: Search for creative images based on url
+  description: >-
+    Search for **similar creative images** by passing an `image_url` to an uploaded
+    image OR an `asset_id` of an asset in our catalog. All responses will have the
+    `exclude_nudity` filter automatically applied.
+  params:
+  - name: asset_id
+    type: text
+    optional: true
+    description: Specifies the Getty image id to use in the search.
+  - name: exclude_editorial_use_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Exclude images that are only available for editorial (non-commercial) use.
+      Default value is false.
+  - name: facet_fields
+    type: text
+    optional: true
+    description: >-
+      Specifies the facets to return in the response. Facets provide additional
+      search parameters to refine your results. The include_facets parameter must be set to
+      "true" for facets to be returned.
+  - name: facet_max_count
+    type: integer
+    optional: true
+    description: Specifies the maximum number of facets to return per type. Default is 300.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes, height, and width returned by 'download_sizes' field are estimates."
+  - name: image_url
+    type: text
+    optional: true
+    description: Specifies the location of the image to use in the search.
+  - name: include_facets
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether or not to include facets in the result set. Default is
+      "false".
+  - name: product_types
+    type: text
+    optional: true
+    description: >-
+      Filter images to those from one of your product types. Allowed values are
+      easyaccess, imagepack, premiumaccess and royaltyfreesubscription. If you have more
+      than one instance of a product, you may also include the ID of the product instance
+      you wish to filter on. For example, some users may have mo…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/images/creative/by-image
+    query:
+      asset_id: "{{asset_id}}"
+      exclude_editorial_use_only: "{{exclude_editorial_use_only}}"
+      facet_fields: "{{facet_fields}}"
+      facet_max_count: "{{facet_max_count}}"
+      fields: "{{fields}}"
+      image_url: "{{image_url}}"
+      include_facets: "{{include_facets}}"
+      product_types: "{{product_types}}"
+  records: /related_searches
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v3_search_images_editorial
+  name: Search for editorial images only
+  description: >-
+    Use this endpoint to search our editorial stock photos, illustrations and
+    archival images. Editorial images represent newsworthy events or illustrate matters of
+    general interest, such as news, sport and entertainment and are generally
+    intended for editorial use.
+  params:
+  - name: age_of_people
+    type: text
+    optional: true
+    description: Filter based on the age of individuals in an image.
+  - name: artists
+    type: text
+    optional: true
+    description: >-
+      Search for images by specific artists (free-text, comma-separated list of
+      artists).
+  - name: collection_codes
+    type: text
+    optional: true
+    description: >-
+      Filter by collections (comma-separated list of collection codes). Include or
+      exclude based on collections_filter_type.
+  - name: collections_filter_type
+    type: choice
+    values:
+    - include
+    - exclude
+    optional: true
+    description: Use to include or exclude collections from search. The default is include
+  - name: compositions
+    type: text
+    optional: true
+    description: Filter based on image composition.
+  - name: date_from
+    type: timestamp
+    optional: true
+    description: >-
+      Return only images that are created on or after this date. Use ISO 8601 format
+      (e.g., 1999-12-31).
+  - name: date_to
+    type: timestamp
+    optional: true
+    description: >-
+      Return only images that are created on or before this date. Use ISO 8601 format
+      (e.g., 1999-12-31).
+  - name: download_product
+    type: text
+    optional: true
+    description: >-
+      Filters based on which product the asset will download against. Allowed values
+      are easyaccess, editorialsubscription, imagepack, premiumaccess and
+      royaltyfreesubscription. If you have more than one instance of a product, you may also include
+      the ID of the product instance you wish to filter on. For…
+  - name: editorial_segments
+    type: text
+    optional: true
+    description: Return only events with a matching editorial segment.
+  - name: embed_content_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict search results to embeddable images. The default is false.
+  - name: ethnicity
+    type: text
+    optional: true
+    description: Filter search results based on the ethnicity of individuals in an image.
+  - name: event_ids
+    type: text
+    optional: true
+    description: Filter based on specific events
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/images/editorial
+    query:
+      age_of_people: "{{age_of_people}}"
+      artists: "{{artists}}"
+      collection_codes: "{{collection_codes}}"
+      collections_filter_type: "{{collections_filter_type}}"
+      compositions: "{{compositions}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      download_product: "{{download_product}}"
+      editorial_segments: "{{editorial_segments}}"
+      embed_content_only: "{{embed_content_only}}"
+      ethnicity: "{{ethnicity}}"
+      event_ids: "{{event_ids}}"
+- key: get_v3_search_videos_creative
+  name: Search for creative videos
+  description: >-
+    Use this endpoint to search premium stock video, from archival film to
+    contemporary 4K and HD footage.
+  params:
+  - name: age_of_people
+    type: text
+    optional: true
+    description: Provides filtering according to the age of individuals in a video.
+  - name: artists
+    type: text
+    optional: true
+    description: >-
+      Search for videos by specific artists (free-text, comma-separated list of
+      artists).
+  - name: aspect_ratios
+    type: text
+    optional: true
+    description: Search for videos by specific aspect ratios.
+  - name: collection_codes
+    type: text
+    optional: true
+    description: Provides filtering by collection code.
+  - name: collections_filter_type
+    type: choice
+    values:
+    - include
+    - exclude
+    optional: true
+    description: Use to include or exclude collections from search. The default is include
+  - name: compositions
+    type: text
+    optional: true
+    description: Filter based on video composition.
+  - name: download_product
+    type: text
+    optional: true
+    description: >-
+      Filters based on which product the asset will download against. Allowed values
+      are easyaccess, editorialsubscription, imagepack, premiumaccess and
+      royaltyfreesubscription. If you have more than one instance of a product, you may also include
+      the ID of the product instance you wish to filter on. For…
+  - name: exclude_nudity
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Excludes videos containing nudity. The default is false.
+  - name: exclude_editorial_use_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Exclude videos that are only available for editorial (non-commercial) use.
+      Default value is false.
+  - name: exclude_keyword_ids
+    type: text
+    optional: true
+    description: >-
+      Return only videos not tagged with specific keyword(s). Specify using a
+      comma-separated list of keyword Ids. If keyword Ids and phrase are both specified, only
+      those videos matching the query phrase which also do not contain the requested
+      keyword(s) are returned.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  - name: format_available
+    type: choice
+    values:
+    - sd
+    - hd
+    - 4k
+    - hd_web
+    optional: true
+    description: Filters according to the digital video format available on a film asset.
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/videos/creative
+    query:
+      age_of_people: "{{age_of_people}}"
+      artists: "{{artists}}"
+      aspect_ratios: "{{aspect_ratios}}"
+      collection_codes: "{{collection_codes}}"
+      collections_filter_type: "{{collections_filter_type}}"
+      compositions: "{{compositions}}"
+      download_product: "{{download_product}}"
+      exclude_editorial_use_only: "{{exclude_editorial_use_only}}"
+      exclude_keyword_ids: "{{exclude_keyword_ids}}"
+      exclude_nudity: "{{exclude_nudity}}"
+      fields: "{{fields}}"
+      format_available: "{{format_available}}"
+- key: get_v3_search_videos_creative_by_image
+  name: Search for creative videos based on url
+  description: >-
+    Search for **similar creative videos** by passing an `image_url` to an uploaded
+    image/frame grab from a video OR an `asset_id` of an asset in our catalog. All
+    responses will have the `exclude_nudity` filter automatically applied.
+  params:
+  - name: asset_id
+    type: text
+    optional: true
+    description: Specifies the Getty video id to use in the search.
+  - name: exclude_editorial_use_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Exclude videos that are only available for editorial (non-commercial) use.
+      Default value is false.
+  - name: facet_fields
+    type: text
+    optional: true
+    description: >-
+      Specifies the facets to return in the response. Facets provide additional
+      search parameters to refine your results. The include_facets parameter must be set to
+      "true" for facets to be returned.
+  - name: facet_max_count
+    type: integer
+    optional: true
+    description: Specifies the maximum number of facets to return per type. Default is 300.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  - name: image_url
+    type: text
+    optional: true
+    description: Specifies the location of the image to use in the search.
+  - name: include_facets
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether or not to include facets in the result set. Default is
+      "false".
+  - name: page
+    type: integer
+    optional: true
+    description: Request results starting at a page number (default is 1).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Request number of images to return in each page. Default is 30, maximum
+      page_size is 100.
+  - name: product_types
+    type: text
+    optional: true
+    description: >-
+      Filter images to those from one of your product types. Allowed values are
+      easyaccess, imagepack, premiumaccess and royaltyfreesubscription. If you have more
+      than one instance of a product, you may also include the ID of the product instance
+      you wish to filter on. For example, some users may have mo…
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/videos/creative/by-image
+    query:
+      asset_id: "{{asset_id}}"
+      exclude_editorial_use_only: "{{exclude_editorial_use_only}}"
+      facet_fields: "{{facet_fields}}"
+      facet_max_count: "{{facet_max_count}}"
+      fields: "{{fields}}"
+      image_url: "{{image_url}}"
+      include_facets: "{{include_facets}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      product_types: "{{product_types}}"
+- key: get_v3_search_videos_editorial
+  name: Search for editorial videos
+  description: >-
+    Use this endpoint to search current and archival video clips of celebrities,
+    newsmakers, and events.
+  params:
+  - name: age_of_people
+    type: text
+    optional: true
+    description: Provides filtering according to the age of individuals in a video.
+  - name: artists
+    type: text
+    optional: true
+    description: >-
+      Search for videos by specific artists (free-text, comma-separated list of
+      artists).
+  - name: aspect_ratios
+    type: text
+    optional: true
+    description: Search for videos by specific aspect ratios.
+  - name: collection_codes
+    type: text
+    optional: true
+    description: Provides filtering by collection code.
+  - name: collections_filter_type
+    type: choice
+    values:
+    - include
+    - exclude
+    optional: true
+    description: Use to include or exclude collections from search. The default is include
+  - name: compositions
+    type: text
+    optional: true
+    description: Filter based on video composition.
+  - name: download_product
+    type: text
+    optional: true
+    description: >-
+      Filters based on which product the asset will download against. Allowed values
+      are easyaccess, editorialsubscription, imagepack, premiumaccess and
+      royaltyfreesubscription. If you have more than one instance of a product, you may also include
+      the ID of the product instance you wish to filter on. For…
+  - name: editorial_video_types
+    type: text
+    optional: true
+    description: Allows filtering by types of video.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  - name: format_available
+    type: choice
+    values:
+    - sd
+    - hd
+    - 4k
+    - hd_web
+    optional: true
+    description: Filters according to the digital video format available on a film asset.
+  - name: frame_rates
+    type: text
+    optional: true
+    description: Provides filtering by video frame rate (frames/second).
+  - name: image_techniques
+    type: text
+    optional: true
+    description: Filter based on image technique.
+  folder: Getty Images/Search
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/search/videos/editorial
+    query:
+      age_of_people: "{{age_of_people}}"
+      artists: "{{artists}}"
+      aspect_ratios: "{{aspect_ratios}}"
+      collection_codes: "{{collection_codes}}"
+      collections_filter_type: "{{collections_filter_type}}"
+      compositions: "{{compositions}}"
+      download_product: "{{download_product}}"
+      editorial_video_types: "{{editorial_video_types}}"
+      fields: "{{fields}}"
+      format_available: "{{format_available}}"
+      frame_rates: "{{frame_rates}}"
+      image_techniques: "{{image_techniques}}"
+- key: put_v3_usage_batches_id
+  name: Report usage of assets via a batch format.
+  description: "# Report Usage"
+  params:
+  - name: id
+    type: text
+    description: Specifies a unique batch transaction id to identify the report.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: asset_usages."
+  folder: Getty Images/Usage
+  connector: gettyimages_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/usage-batches/{{id}}
+    body: "{{body}}"
+- key: get_v3_videos
+  name: Get metadata for multiple videos by supplying multiple video ids
+  description: >-
+    Use this endpoint to return detailed video metadata for all the specified video
+    ids.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      Specifies one or more video ids to return. Use comma delimiter when requesting
+      multiple ids. Maximum of 100 ids.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  folder: Getty Images/Videos
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/videos
+    query:
+      fields: "{{fields}}"
+      ids: "{{ids}}"
+- key: get_v3_videos_id
+  name: Get metadata for a single video by supplying one video id
+  description: Use this endpoint to return detailed video metadata for the specified video id.
+  params:
+  - name: id
+    type: text
+    description: A video id. For more than one video please use the /v3/video endpoint.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  folder: Getty Images/Videos
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/videos/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_v3_videos_id_downloadhistory
+  name: >-
+    Returns information about a customer's download history for a specific asset
+    (get_v3_videos_id_downloadhistory)
+  params:
+  - name: id
+    type: text
+    description: A video id.
+  - name: company_downloads
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If specified, returns the list of previously downloaded videos for all users in
+      your company. Your account must be enabled for this functionality. Contact your
+      Getty Images account rep for more information. Default is false.
+  folder: Getty Images/Videos
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/videos/{{id}}/downloadhistory
+    query:
+      company_downloads: "{{company_downloads}}"
+- key: get_v3_videos_id_same_series
+  name: Retrieve creative videos from the same series
+  description: >-
+    This endpoint will provide the list of videos, if any exist, from the same
+    series as the specified creative asset id. These images are typically from the same
+    photo shoot. This functionality will not work for editorial assets.
+  params:
+  - name: id
+    type: text
+    description: Identifies an existing video
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  - name: page
+    type: integer
+    optional: true
+    description: Identifies page to return. Default is 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies page size. Default is 30, maximum page_size is 100.
+  folder: Getty Images/Videos
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/videos/{{id}}/same-series
+    query:
+      fields: "{{fields}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_v3_videos_id_similar
+  name: Retrieve similar videos
+  description: >-
+    This endpoint will provide a list of videos that are similar to the specified
+    asset id.
+  params:
+  - name: id
+    type: text
+    description: A video id.
+  - name: fields
+    type: text
+    optional: true
+    description: "Specifies fields to return. Defaults to 'summary_set'. NOTE: Bytes returned by 'download_sizes' field is an estimate."
+  - name: page
+    type: integer
+    optional: true
+    description: Identifies page to return. Default is 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies page size. Default is 30, maximum page_size is 100.
+  folder: Getty Images/Videos
+  connector: gettyimages_com
+  kind: http
+  request:
+    method: get
+    path: /v3/videos/{{id}}/similar
+    query:
+      fields: "{{fields}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"

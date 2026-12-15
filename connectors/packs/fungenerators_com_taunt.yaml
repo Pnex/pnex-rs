@@ -1,0 +1,55 @@
+key: fungenerators_com_taunt
+name: fungenerators.com:taunt
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_taunt
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_taunt_categories
+  name: get_taunt_categories
+  description: Get available taunt generation categories.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: start
+  - name: limit
+    type: integer
+    optional: true
+    description: limit
+  folder: Taunt as a service/Taunt
+  connector: fungenerators_com_taunt
+  kind: http
+  request:
+    method: get
+    path: /taunt/categories
+    query:
+      limit: "{{limit}}"
+      start: "{{start}}"
+- key: get_taunt_generate
+  name: get_taunt_generate
+  description: Generated taunts in the given category
+  params:
+  - name: category
+    type: text
+    description: Category to generator taunt from
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit. Controls number of taunts generated. Max of 5-10 based on the plan
+  folder: Taunt as a service/Taunt
+  connector: fungenerators_com_taunt
+  kind: http
+  request:
+    method: get
+    path: /taunt/generate
+    query:
+      category: "{{category}}"
+      limit: "{{limit}}"

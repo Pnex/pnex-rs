@@ -1,0 +1,916 @@
+key: orbit_love
+name: orbit.love
+version: "0.1.0"
+connectors:
+- name: orbit_love
+  kind: rest
+  host: app.orbit.love
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: bearer
+queries:
+- key: get_user
+  name: Get info about the current user
+  folder: Orbit API/Users
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: get_workspaces
+  name: Get all workspaces for the current user
+  folder: Orbit API/Workspaces
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /workspaces
+- key: get_workspaces_workspace_slug
+  name: Get a workspace
+  params:
+  - name: workspace_slug
+    type: text
+  - name: include_orbit_level_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the number of members by Orbit Level in the attributes
+  folder: Orbit API/Workspaces
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_slug}}
+    query:
+      include_orbit_level_counts: "{{include_orbit_level_counts}}"
+- key: get_workspace_slug_activities
+  name: List activities for a workspace
+  params:
+  - name: workspace_slug
+    type: text
+  - name: affiliation
+    type: choice
+    values:
+    - member
+    - teammate
+    optional: true
+  - name: member_tags
+    type: text
+    optional: true
+    description: >-
+      The list of tags to filter against. Separate tags with `,` to do an
+      intersection (AND), or with `|` to do a union (OR)
+  - name: orbit
+    type: text
+    optional: true
+    description: >-
+      The list of orbit levels to filter against. Accepted values are 1, 2, 3, 4, n.
+      In the request, a format like `23` would include levels 2 and 3. `n` is for
+      members with no orbit level.
+  - name: activity_type
+    type: choice
+    values:
+    - discourse:topic:created
+    - discourse:post:liked
+    - discourse:user:created
+    - discourse:post:created
+    - slack:message:sent
+    - slack:thread:replied
+    - slack:channel:joined
+    - note:created
+    - post:created
+    - issues:opened
+    - discord:message:sent
+    - issue_comment:created
+    - discord:thread:replied
+    - custom:happened
+    - dev:comment
+    - discord:message:replied
+    - discord:server:joined
+    - insided:conversation:started
+    - fork:created
+    - insided:idea:replied
+    - insided:article:created
+    - discussions:discussion_created
+    - insided:question:replied
+    - discussions:comment
+    - discussions:reply
+    - insided:article:replied
+    - insided:question:asked
+    - insided:conversation:replied
+    - insided:idea:submitted
+    - reddit:comment
+    - reddit:post
+    - stackoverflow:answer
+    - linkedin:comment
+    - pull_requests:opened
+    - pull_requests:merged
+    - star:created
+    - stackoverflow:question
+    - tweet:sent
+    - twitter:followed
+    - youtube:comment
+    optional: true
+    description: Comma separated list of activity types
+  - name: identity
+    type: choice
+    values:
+    - github
+    - twitter
+    - email
+    - discourse
+    - linkedin
+    - devto
+    - slack
+    - discord
+    optional: true
+  - name: company
+    type: text
+    optional: true
+    description: Comma separated list of companies. The union (OR) of companies is applied.
+  - name: title
+    type: text
+    optional: true
+    description: Comma separated list of job titles. The union (OR) of job titles is applied.
+  - name: regions
+    type: text
+    optional: true
+    description: Comma separated list of regions. The union (OR) of regions is applied.
+  - name: countries
+    type: text
+    optional: true
+    description: Comma separated list of countries. The union (OR) of countries is applied.
+  - name: cities
+    type: text
+    optional: true
+    description: Comma separated list of cities. The union (OR) of cities is applied.
+  - name: start_date
+    type: text
+    optional: true
+    description: "Filter activities after this date. Format: YYYY-MM-DD."
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/activities
+    query:
+      activity_type: "{{activity_type}}"
+      affiliation: "{{affiliation}}"
+      "cities[]": "{{cities}}"
+      "company[]": "{{company}}"
+      "countries[]": "{{countries}}"
+      identity: "{{identity}}"
+      member_tags: "{{member_tags}}"
+      orbit: "{{orbit}}"
+      "regions[]": "{{regions}}"
+      start_date: "{{start_date}}"
+      "title[]": "{{title}}"
+- key: post_workspace_slug_activities
+  name: Create a Custom or a Content activity for a new or existing member
+  description: >-
+    Use this method when you know an identity of the member (github, email,
+    twitter, etc.) but not their Orbit ID. Pass fields in the member object to update the
+    member in addition to creating the activity.
+  params:
+  - name: workspace_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: activity, identity."
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{workspace_slug}}/activities
+    body: "{{body}}"
+- key: get_workspace_slug_activities_id
+  name: Get an activity in the workspace
+  params:
+  - name: workspace_slug
+    type: text
+  - name: id
+    type: text
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/activities/{{id}}
+- key: get_workspace_slug_activity_types
+  name: List all activity types for a workspace
+  params:
+  - name: workspace_slug
+    type: text
+  folder: Orbit API/Activity Types
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/activity_types
+- key: get_workspace_slug_members
+  name: List members in a workspace
+  params:
+  - name: workspace_slug
+    type: text
+  - name: affiliation
+    type: choice
+    values:
+    - member
+    - teammate
+    optional: true
+  - name: member_tags
+    type: text
+    optional: true
+    description: >-
+      The list of tags to filter against. Separate tags with `,` to do an
+      intersection (AND), or with `|` to do a union (OR)
+  - name: orbit
+    type: text
+    optional: true
+    description: >-
+      The list of orbit levels to filter against. Accepted values are 1, 2, 3, 4, n.
+      In the request, a format like `23` would include levels 2 and 3. `n` is for
+      members with no orbit level.
+  - name: activity_type
+    type: choice
+    values:
+    - discourse:topic:created
+    - discourse:post:liked
+    - discourse:user:created
+    - discourse:post:created
+    - slack:message:sent
+    - slack:thread:replied
+    - slack:channel:joined
+    - note:created
+    - post:created
+    - issues:opened
+    - discord:message:sent
+    - issue_comment:created
+    - discord:thread:replied
+    - custom:happened
+    - dev:comment
+    - discord:message:replied
+    - discord:server:joined
+    - insided:conversation:started
+    - fork:created
+    - insided:idea:replied
+    - insided:article:created
+    - discussions:discussion_created
+    - insided:question:replied
+    - discussions:comment
+    - discussions:reply
+    - insided:article:replied
+    - insided:question:asked
+    - insided:conversation:replied
+    - insided:idea:submitted
+    - reddit:comment
+    - reddit:post
+    - stackoverflow:answer
+    - linkedin:comment
+    - pull_requests:opened
+    - pull_requests:merged
+    - star:created
+    - stackoverflow:question
+    - tweet:sent
+    - twitter:followed
+    - youtube:comment
+    optional: true
+    description: Comma separated list of activity types
+  - name: identity
+    type: choice
+    values:
+    - github
+    - twitter
+    - email
+    - discourse
+    - linkedin
+    - devto
+    - slack
+    - discord
+    optional: true
+  - name: company
+    type: text
+    optional: true
+    description: Comma separated list of companies. The union (OR) of companies is applied.
+  - name: title
+    type: text
+    optional: true
+    description: Comma separated list of job titles. The union (OR) of job titles is applied.
+  - name: regions
+    type: text
+    optional: true
+    description: Comma separated list of regions. The union (OR) of regions is applied.
+  - name: countries
+    type: text
+    optional: true
+    description: Comma separated list of countries. The union (OR) of countries is applied.
+  - name: cities
+    type: text
+    optional: true
+    description: Comma separated list of cities. The union (OR) of cities is applied.
+  - name: start_date
+    type: text
+    optional: true
+    description: "Filter activities after this date. Format: YYYY-MM-DD."
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/members
+    query:
+      activity_type: "{{activity_type}}"
+      affiliation: "{{affiliation}}"
+      "cities[]": "{{cities}}"
+      "company[]": "{{company}}"
+      "countries[]": "{{countries}}"
+      identity: "{{identity}}"
+      member_tags: "{{member_tags}}"
+      orbit: "{{orbit}}"
+      "regions[]": "{{regions}}"
+      start_date: "{{start_date}}"
+      "title[]": "{{title}}"
+- key: post_workspace_slug_members
+  name: Create or update a member
+  description: >-
+    This method is useful when you know a member's identity in another system and
+    want to create or update the corresponding Orbit member. Identities can be
+    specified in the identity object or member attributes like member.github. If no member
+    exists, a new member will be created and linked to any provided identities.
+  params:
+  - name: workspace_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: identity, member."
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{workspace_slug}}/members
+    body: "{{body}}"
+- key: get_workspace_slug_members_find
+  name: Find a member by an identity
+  description: >-
+    Provide a source and one of username/uid/email params to return a member with
+    that identity, if one exists. Common values for source include github, twitter,
+    and email.
+  params:
+  - name: workspace_slug
+    type: text
+  - name: source
+    type: text
+    optional: true
+  - name: source_host
+    type: text
+    optional: true
+  - name: uid
+    type: text
+    optional: true
+  - name: username
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: github
+    type: text
+    optional: true
+    description: Deprecated, please use source=github and username=<username> instead
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/members/find
+    query:
+      email: "{{email}}"
+      github: "{{github}}"
+      source: "{{source}}"
+      source_host: "{{source_host}}"
+      uid: "{{uid}}"
+      username: "{{username}}"
+- key: get_workspace_slug_members_member_slug
+  name: Get a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/members/{{member_slug}}
+- key: put_workspace_slug_members_member_slug
+  name: Update a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bio, birthday, company, devto, email, github, linkedin, location, name, pronouns, shipping_address, slug, tag_list, tags, tags_to_add, teammate, title, tshirt, twitter, url."
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{workspace_slug}}/members/{{member_slug}}
+    body: "{{body}}"
+- key: delete_workspace_slug_members_member_slug
+  name: Delete a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{workspace_slug}}/members/{{member_slug}}
+- key: get_workspace_slug_members_member_slug_activities
+  name: List activities for a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: page
+    type: text
+    optional: true
+  - name: direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+  - name: items
+    type: choice
+    values:
+    - "10"
+    - "50"
+    - "100"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - occurred_at
+    - member
+    optional: true
+  - name: activity_type
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+    description: Deprecated in favor of the activity_type parameter.
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/members/{{member_slug}}/activities
+    query:
+      activity_type: "{{activity_type}}"
+      direction: "{{direction}}"
+      items: "{{items}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+- key: post_workspace_slug_members_member_slug_activities
+  name: Create a Custom or a Content activity for a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{workspace_slug}}/members/{{member_slug}}/activities
+    body: "{{body}}"
+- key: put_workspace_slug_members_member_slug_activities_id
+  name: Update a custom activity for a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: title. Optional: activity_type, activity_type_key, description, key, link, link_text, occurred_at, properties, weight."
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{workspace_slug}}/members/{{member_slug}}/activities/{{id}}
+    body: "{{body}}"
+- key: delete_workspace_slug_members_member_slug_activities_id
+  name: Delete a post activity
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: id
+    type: text
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{workspace_slug}}/members/{{member_slug}}/activities/{{id}}
+- key: post_workspace_slug_members_member_slug_identities
+  name: Add identity to a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: source. Optional: email, name, source_host, uid, url, username."
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{workspace_slug}}/members/{{member_slug}}/identities
+    body: "{{body}}"
+- key: delete_workspace_slug_members_member_slug_identities
+  name: Remove identity from a member
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: source. Optional: email, name, source_host, uid, url, username."
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{workspace_slug}}/members/{{member_slug}}/identities
+    body: "{{body}}"
+- key: get_workspace_slug_members_member_slug_notes
+  name: Get the member's notes
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: page
+    type: text
+    optional: true
+  folder: Orbit API/Notes
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/members/{{member_slug}}/notes
+    query:
+      page: "{{page}}"
+- key: post_workspace_slug_members_member_slug_notes
+  name: Create a note
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: body
+    type: text
+  folder: Orbit API/Notes
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{workspace_slug}}/members/{{member_slug}}/notes
+    body:
+      body: "{{body}}"
+- key: put_workspace_slug_members_member_slug_notes_id
+  name: Update a note
+  params:
+  - name: workspace_slug
+    type: text
+  - name: member_slug
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: text
+  folder: Orbit API/Notes
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{workspace_slug}}/members/{{member_slug}}/notes/{{id}}
+    body:
+      body: "{{body}}"
+- key: get_workspace_slug_organizations
+  name: List organizations in a workspace
+  params:
+  - name: workspace_slug
+    type: text
+  - name: query
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  - name: direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+  - name: items
+    type: choice
+    values:
+    - "10"
+    - "50"
+    - "100"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - name
+    - website
+    - members_count
+    - employees_count
+    optional: true
+  folder: Orbit API/Organizations
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/organizations
+    query:
+      direction: "{{direction}}"
+      items: "{{items}}"
+      page: "{{page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+- key: get_workspace_slug_organizations_organization_id
+  name: Get an organization
+  params:
+  - name: workspace_slug
+    type: text
+  - name: organization_id
+    type: text
+  folder: Orbit API/Organizations
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/organizations/{{organization_id}}
+- key: put_workspace_slug_organizations_organization_id
+  name: Update an organization
+  params:
+  - name: workspace_slug
+    type: text
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: crm_url, lifecycle_stage, source. Optional: crm_uid, deal_closed_date, owner_email, owner_name, price_plan."
+  folder: Orbit API/Organizations
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{workspace_slug}}/organizations/{{organization_id}}
+    body: "{{body}}"
+- key: get_workspace_slug_organizations_organization_id_activities
+  name: List member activities in an organization
+  params:
+  - name: workspace_slug
+    type: text
+  - name: organization_id
+    type: text
+  - name: page
+    type: text
+    optional: true
+  - name: direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+  - name: items
+    type: choice
+    values:
+    - "10"
+    - "50"
+    - "100"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - occurred_at
+    - member
+    optional: true
+  - name: activity_type
+    type: choice
+    values:
+    - content
+    - custom
+    - discord
+    - discourse
+    - github
+    - slack
+    - twitter
+    optional: true
+  folder: Orbit API/Activities
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/organizations/{{organization_id}}/activities
+    query:
+      activity_type: "{{activity_type}}"
+      direction: "{{direction}}"
+      items: "{{items}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+- key: get_workspace_slug_organizations_organization_id_members
+  name: List members in an organization
+  params:
+  - name: workspace_slug
+    type: text
+  - name: organization_id
+    type: text
+  - name: page
+    type: text
+    optional: true
+  - name: items
+    type: choice
+    values:
+    - "10"
+    - "50"
+    - "100"
+    optional: true
+  folder: Orbit API/Members
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/organizations/{{organization_id}}/members
+    query:
+      items: "{{items}}"
+      page: "{{page}}"
+- key: get_workspace_slug_reports
+  name: Get a workspace stats
+  params:
+  - name: workspace_slug
+    type: text
+  - name: start_date
+    type: text
+    optional: true
+    description: "Filter activities after this date. Format: YYYY-MM-DD."
+  - name: end_date
+    type: text
+    optional: true
+    description: "Filter activities before this date. Format: YYYY-MM-DD."
+  - name: relative
+    type: text
+    optional: true
+    description: "Relative timeframes. Format: this_<integer>_<period>, with period in [days, weeks, months, years]. For example, this_30_days."
+  - name: properties
+    type: text
+    optional: true
+  - name: activity_type
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+    description: Deprecated in favor of the activity_type parameter.
+  folder: Orbit API/Reports
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/reports
+    query:
+      activity_type: "{{activity_type}}"
+      end_date: "{{end_date}}"
+      properties: "{{properties}}"
+      relative: "{{relative}}"
+      start_date: "{{start_date}}"
+      type: "{{type}}"
+- key: get_workspace_slug_webhooks
+  name: List webhooks in a workspace
+  params:
+  - name: workspace_slug
+    type: text
+  folder: Orbit API/Webhooks
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/webhooks
+- key: post_workspace_slug_webhooks
+  name: Create a webhook
+  params:
+  - name: workspace_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: event_type, name, url. Optional: activity_tags, activity_types, member_tags, secret."
+  folder: Orbit API/Webhooks
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{workspace_slug}}/webhooks
+    body: "{{body}}"
+- key: get_workspace_slug_webhooks_id
+  name: Get a webhook
+  params:
+  - name: workspace_slug
+    type: text
+  - name: id
+    type: text
+  folder: Orbit API/Webhooks
+  connector: orbit_love
+  kind: http
+  request:
+    method: get
+    path: /{{workspace_slug}}/webhooks/{{id}}
+- key: put_workspace_slug_webhooks_id
+  name: Update a webhook
+  params:
+  - name: workspace_slug
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: event_type, name, url. Optional: activity_tags, activity_types, member_tags, secret."
+  folder: Orbit API/Webhooks
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{workspace_slug}}/webhooks/{{id}}
+    body: "{{body}}"
+- key: delete_workspace_slug_webhooks_id
+  name: Delete a webhook
+  params:
+  - name: workspace_slug
+    type: text
+  - name: id
+    type: text
+  folder: Orbit API/Webhooks
+  connector: orbit_love
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{workspace_slug}}/webhooks/{{id}}

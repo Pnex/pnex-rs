@@ -1,0 +1,1975 @@
+key: appwrite_io_server
+name: appwrite.io:server
+version: "0.1.0"
+connectors:
+- name: appwrite_io_server
+  kind: rest
+  host: appwrite.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: X-Appwrite-JWT
+queries:
+- key: account_get
+  name: Get Account
+  description: Get currently logged in user data as JSON object.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /account
+  records: /prefs
+- key: account_delete
+  name: Delete Account
+  description: >-
+    Delete a currently logged in user account. Behind the scene, the user record is
+    not deleted but permanently blocked from any access. This is done to avoid
+    deleted accounts being overtaken by new users with the same email address. Any
+    user-related resources like documents or storage files should be deleted separately.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account
+- key: account_update_email
+  name: Update Account Email
+  description: >-
+    Update currently logged in user account email address. After changing user
+    address, user confirmation status is being reset and a new confirmation mail is sent.
+    For security measures, user password is required to complete this request. This
+    endpoint can also be used to convert an anonymous account to a normal one, by
+    passing an email address and a new password.
+  params:
+  - name: email
+    type: text
+    description: User email.
+  - name: password
+    type: text
+    description: User password. Must be between 6 to 32 chars.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/email
+    body:
+      email: "{{email}}"
+      password: "{{password}}"
+- key: account_get_logs
+  name: Get Account Logs
+  description: >-
+    Get currently logged in user list of latest security activity logs. Each log
+    returns user IP address, location and date and time of log.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /account/logs
+  records: /logs
+- key: account_update_name
+  name: Update Account Name
+  description: Update currently logged in user account name.
+  params:
+  - name: name
+    type: text
+    description: "User name. Max length: 128 chars."
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/name
+    body:
+      name: "{{name}}"
+- key: account_update_password
+  name: Update Account Password
+  description: >-
+    Update currently logged in user password. For validation, user is required to
+    pass in the new password, and the old password. For users created with OAuth and
+    Team Invites, oldPassword is optional.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: password. Optional: oldPassword."
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/password
+    body: "{{body}}"
+- key: account_get_prefs
+  name: Get Account Preferences
+  description: Get currently logged in user preferences as a key-value object.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /account/prefs
+- key: account_update_prefs
+  name: Update Account Preferences
+  description: >-
+    Update currently logged in user account preferences. You can pass only the
+    specific settings you wish to update.
+  params:
+  - name: prefs
+    type: json
+    description: Prefs key-value JSON object.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/prefs
+    body:
+      prefs: "{{prefs}}"
+- key: account_create_recovery
+  name: Create Password Recovery
+  description: >-
+    Sends the user an email with a temporary secret key for password reset. When
+    the user clicks the confirmation link he is redirected back to your app password
+    reset URL with the secret key and email address values attached to the URL query
+    string. Use the query string params to submit a request to the [PUT
+    /account/recovery](/docs/client/account#accountUpdateRecovery) endpoint to complete the process.
+    The verification link sent to the user's email address is valid for 1 hour.
+  params:
+  - name: email
+    type: text
+    description: User email.
+  - name: url
+    type: text
+    description: >-
+      URL to redirect the user back to your app from the recovery email. Only URLs
+      from hostnames in your project platform list are allowed. This requirement helps to
+      prevent an [open
+      redirect](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html) attack agai…
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/recovery
+    body:
+      email: "{{email}}"
+      url: "{{url}}"
+- key: account_update_recovery
+  name: Complete Password Recovery
+  description: >-
+    Use this endpoint to complete the user account password reset. Both the
+    **userId** and **secret** arguments will be passed as query parameters to the redirect
+    URL you have provided when sending your request to the [POST
+    /account/recovery](/docs/client/account#accountCreateRecovery) endpoint.
+  params:
+  - name: password
+    type: text
+    description: New password. Must be between 6 to 32 chars.
+  - name: password_again
+    type: text
+    description: New password again. Must be between 6 to 32 chars.
+  - name: secret
+    type: text
+    description: Valid reset token.
+  - name: user_id
+    type: text
+    description: User account UID address.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/recovery
+    body:
+      password: "{{password}}"
+      passwordAgain: "{{password_again}}"
+      secret: "{{secret}}"
+      userId: "{{user_id}}"
+- key: account_get_sessions
+  name: Get Account Sessions
+  description: Get currently logged in user list of active sessions across different devices.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /account/sessions
+  records: /sessions
+- key: account_delete_sessions
+  name: Delete All Account Sessions
+  description: >-
+    Delete all sessions from the user account and remove any sessions cookies from
+    the end client.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/sessions
+- key: account_get_session
+  name: Get Session By ID
+  description: >-
+    Use this endpoint to get a logged in user's session using a Session ID.
+    Inputting 'current' will return the current session being used.
+  params:
+  - name: session_id
+    type: text
+    description: Session unique ID. Use the string 'current' to get the current device session.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /account/sessions/{{session_id}}
+- key: account_delete_session
+  name: Delete Account Session
+  description: >-
+    Use this endpoint to log out the currently logged in user from all their
+    account sessions across all of their different devices. When using the option id
+    argument, only the session unique ID provider will be deleted.
+  params:
+  - name: session_id
+    type: text
+    description: >-
+      Session unique ID. Use the string 'current' to delete the current device
+      session.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/sessions/{{session_id}}
+- key: account_create_verification
+  name: Create Email Verification
+  description: >-
+    Use this endpoint to send a verification message to your user email address to
+    confirm they are the valid owners of that address. Both the **userId** and
+    **secret** arguments will be passed as query parameters to the URL you have provided to
+    be attached to the verification email. The provided URL should redirect the user
+    back to your app and allow you to complete the verification process by verifying
+    both the **userId** and **secret** parameters. Learn more about how to [complete
+    the verificati…
+  params:
+  - name: url
+    type: text
+    description: >-
+      URL to redirect the user back to your app from the verification email. Only
+      URLs from hostnames in your project platform list are allowed. This requirement
+      helps to prevent an [open
+      redirect](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html) attack…
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/verification
+    body:
+      url: "{{url}}"
+- key: account_update_verification
+  name: Complete Email Verification
+  description: >-
+    Use this endpoint to complete the user email verification process. Use both the
+    **userId** and **secret** parameters that were attached to your app URL to
+    verify the user email ownership. If confirmed this route will return a 200 status code.
+  params:
+  - name: secret
+    type: text
+    description: Valid verification token.
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/account
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/verification
+    body:
+      secret: "{{secret}}"
+      userId: "{{user_id}}"
+- key: avatars_get_browser
+  name: Get Browser Icon
+  description: >-
+    You can use this endpoint to show different browser icons to your users. The
+    code argument receives the browser code as it appears in your user
+    /account/sessions endpoint. Use width, height and quality arguments to change the output settings.
+  params:
+  - name: code
+    type: text
+    description: Browser Code.
+  - name: width
+    type: integer
+    optional: true
+    description: Image width. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: height
+    type: integer
+    optional: true
+    description: Image height. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: quality
+    type: integer
+    optional: true
+    description: Image quality. Pass an integer between 0 to 100. Defaults to 100.
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/browsers/{{code}}
+    query:
+      height: "{{height}}"
+      quality: "{{quality}}"
+      width: "{{width}}"
+- key: avatars_get_credit_card
+  name: Get Credit Card Icon
+  description: >-
+    The credit card endpoint will return you the icon of the credit card provider
+    you need. Use width, height and quality arguments to change the output settings.
+  params:
+  - name: code
+    type: text
+    description: "Credit Card Code. Possible values: amex, argencard, cabal, censosud, diners, discover, elo, hipercard, jcb, mastercard, naranja, targeta-shopping, union-china-pay, visa, mir, maestro."
+  - name: width
+    type: integer
+    optional: true
+    description: Image width. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: height
+    type: integer
+    optional: true
+    description: Image height. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: quality
+    type: integer
+    optional: true
+    description: Image quality. Pass an integer between 0 to 100. Defaults to 100.
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/credit-cards/{{code}}
+    query:
+      height: "{{height}}"
+      quality: "{{quality}}"
+      width: "{{width}}"
+- key: avatars_get_favicon
+  name: Get Favicon
+  description: >-
+    Use this endpoint to fetch the favorite icon (AKA favicon) of any remote
+    website URL.
+  params:
+  - name: url
+    type: text
+    description: Website URL which you want to fetch the favicon from.
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/favicon
+    query:
+      url: "{{url}}"
+- key: avatars_get_flag
+  name: Get Country Flag
+  description: >-
+    You can use this endpoint to show different country flags icons to your users.
+    The code argument receives the 2 letter country code. Use width, height and
+    quality arguments to change the output settings.
+  params:
+  - name: code
+    type: text
+    description: Country Code. ISO Alpha-2 country code format.
+  - name: width
+    type: integer
+    optional: true
+    description: Image width. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: height
+    type: integer
+    optional: true
+    description: Image height. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: quality
+    type: integer
+    optional: true
+    description: Image quality. Pass an integer between 0 to 100. Defaults to 100.
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/flags/{{code}}
+    query:
+      height: "{{height}}"
+      quality: "{{quality}}"
+      width: "{{width}}"
+- key: avatars_get_image
+  name: Get Image from URL
+  description: >-
+    Use this endpoint to fetch a remote image URL and crop it to any image size you
+    want. This endpoint is very useful if you need to crop and display remote images
+    in your app or in case you want to make sure a 3rd party image is properly
+    served using a TLS protocol.
+  params:
+  - name: url
+    type: text
+    description: Image URL which you want to crop.
+  - name: width
+    type: integer
+    optional: true
+    description: Resize preview image width, Pass an integer between 0 to 2000.
+  - name: height
+    type: integer
+    optional: true
+    description: Resize preview image height, Pass an integer between 0 to 2000.
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/image
+    query:
+      height: "{{height}}"
+      url: "{{url}}"
+      width: "{{width}}"
+- key: avatars_get_initials
+  name: Get User Initials
+  description: >-
+    Use this endpoint to show your user initials avatar icon on your website or
+    app. By default, this route will try to print your logged-in user name or email
+    initials. You can also overwrite the user name if you pass the 'name' parameter. If
+    no name is given and no user is logged, an empty avatar will be returned.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: "Full Name. When empty, current user name or email will be used. Max length: 128 chars."
+  - name: width
+    type: integer
+    optional: true
+    description: Image width. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: height
+    type: integer
+    optional: true
+    description: Image height. Pass an integer between 0 to 2000. Defaults to 100.
+  - name: color
+    type: text
+    optional: true
+    description: >-
+      Changes text color. By default a random color will be picked and stay will
+      persistent to the given name.
+  - name: background
+    type: text
+    optional: true
+    description: >-
+      Changes background color. By default a random color will be picked and stay
+      will persistent to the given name.
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/initials
+    query:
+      background: "{{background}}"
+      color: "{{color}}"
+      height: "{{height}}"
+      name: "{{name}}"
+      width: "{{width}}"
+- key: avatars_get_qr
+  name: Get QR Code
+  description: >-
+    Converts a given plain text to a QR code image. You can use the query
+    parameters to change the size and style of the resulting image.
+  params:
+  - name: text
+    type: text
+    description: Plain text to be converted to QR code image.
+  - name: size
+    type: integer
+    optional: true
+    description: QR code size. Pass an integer between 0 to 1000. Defaults to 400.
+  - name: margin
+    type: integer
+    optional: true
+    description: Margin from edge. Pass an integer between 0 to 10. Defaults to 1.
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Return resulting image with 'Content-Disposition: attachment ' headers for the browser to start downloading it. Pass 0 for no header, or 1 for otherwise. Default value is set to 0."
+  folder: Appwrite/avatars
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /avatars/qr
+    query:
+      download: "{{download}}"
+      margin: "{{margin}}"
+      size: "{{size}}"
+      text: "{{text}}"
+- key: database_list_collections
+  name: List Collections
+  description: >-
+    Get a list of all the user collections. You can use the query params to filter
+    your results. On admin mode, this endpoint will return a list of all of the
+    project's collections. [Learn more about different API modes](/docs/admin).
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /database/collections
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /collections
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: database_create_collection
+  name: Create Collection
+  description: Create a new Collection.
+  params:
+  - name: name
+    type: text
+    description: "Collection name. Max length: 128 chars."
+  - name: read
+    type: json
+    description: >-
+      An array of strings with read permissions. By default no user is granted with
+      any read permissions. [learn more about permissions](/docs/permissions) and get a
+      full list of available permissions.
+  - name: rules
+    type: json
+    description: >-
+      Array of [rule objects](/docs/rules). Each rule define a collection field name,
+      data type and validation.
+  - name: write
+    type: json
+    description: >-
+      An array of strings with write permissions. By default no user is granted with
+      any write permissions. [learn more about permissions](/docs/permissions) and get
+      a full list of available permissions.
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /database/collections
+    body:
+      name: "{{name}}"
+      read: "{{read}}"
+      rules: "{{rules}}"
+      write: "{{write}}"
+- key: database_get_collection
+  name: Get Collection
+  description: >-
+    Get a collection by its unique ID. This endpoint response returns a JSON object
+    with the collection metadata.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection unique ID.
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /database/collections/{{collection_id}}
+- key: database_update_collection
+  name: Update Collection
+  description: Update a collection by its unique ID.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection unique ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: read, rules, write."
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /database/collections/{{collection_id}}
+    body: "{{body}}"
+- key: database_delete_collection
+  name: Delete Collection
+  description: >-
+    Delete a collection by its unique ID. Only users with write permissions have
+    access to delete this resource.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection unique ID.
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /database/collections/{{collection_id}}
+- key: database_list_documents
+  name: List Documents
+  description: >-
+    Get a list of all the user documents. You can use the query params to filter
+    your results. On admin mode, this endpoint will return a list of all of the
+    project's documents. [Learn more about different API modes](/docs/admin).
+  params:
+  - name: collection_id
+    type: text
+    description: >-
+      Collection unique ID. You can create a new collection with validation rules
+      using the Database service [server
+      integration](/docs/server/database#createCollection).
+  - name: filters
+    type: text
+    optional: true
+    description: "Array of filter strings. Each filter is constructed from a key name, comparison operator (=, !=, >, <, <=, >=) and a value. You can also use a dot (.) separator in attribute names to filter by child document attributes. Examples: 'name=John Doe' or 'category.$id>=5bed2d152c362'."
+  - name: order_field
+    type: text
+    optional: true
+    description: Document field that results will be sorted by.
+  - name: order_type
+    type: text
+    optional: true
+    description: >-
+      Order direction. Possible values are DESC for descending order, or ASC for
+      ascending order.
+  - name: order_cast
+    type: text
+    optional: true
+    description: >-
+      Order field type casting. Possible values are int, string, date, time or
+      datetime. The database will attempt to cast the order field to the value you pass here.
+      The default value is a string.
+  - name: search
+    type: text
+    optional: true
+    description: "Search query. Enter any free text search. The database will try to find a match against all document attributes and children. Max length: 256 chars."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /database/collections/{{collection_id}}/documents
+    query:
+      filters: "{{filters}}"
+      orderCast: "{{order_cast}}"
+      orderField: "{{order_field}}"
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /documents
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: database_create_document
+  name: Create Document
+  description: >-
+    Create a new Document. Before using this route, you should create a new
+    collection resource using either a [server
+    integration](/docs/server/database#databaseCreateCollection) API or directly from your database console.
+  params:
+  - name: collection_id
+    type: text
+    description: >-
+      Collection unique ID. You can create a new collection with validation rules
+      using the Database service [server
+      integration](/docs/server/database#createCollection).
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: parentDocument, parentProperty, parentPropertyType, read, write."
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /database/collections/{{collection_id}}/documents
+    body: "{{body}}"
+- key: database_get_document
+  name: Get Document
+  description: >-
+    Get a document by its unique ID. This endpoint response returns a JSON object
+    with the document data.
+  params:
+  - name: collection_id
+    type: text
+    description: >-
+      Collection unique ID. You can create a new collection with validation rules
+      using the Database service [server
+      integration](/docs/server/database#createCollection).
+  - name: document_id
+    type: text
+    description: Document unique ID.
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /database/collections/{{collection_id}}/documents/{{document_id}}
+- key: database_update_document
+  name: Update Document
+  description: >-
+    Update a document by its unique ID. Using the patch method you can pass only
+    specific fields that will get updated.
+  params:
+  - name: collection_id
+    type: text
+    description: >-
+      Collection unique ID. You can create a new collection with validation rules
+      using the Database service [server
+      integration](/docs/server/database#createCollection).
+  - name: document_id
+    type: text
+    description: Document unique ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: read, write."
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /database/collections/{{collection_id}}/documents/{{document_id}}
+    body: "{{body}}"
+- key: database_delete_document
+  name: Delete Document
+  description: >-
+    Delete a document by its unique ID. This endpoint deletes only the parent
+    documents, its attributes and relations to other documents. Child documents **will
+    not** be deleted.
+  params:
+  - name: collection_id
+    type: text
+    description: >-
+      Collection unique ID. You can create a new collection with validation rules
+      using the Database service [server
+      integration](/docs/server/database#createCollection).
+  - name: document_id
+    type: text
+    description: Document unique ID.
+  folder: Appwrite/database
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /database/collections/{{collection_id}}/documents/{{document_id}}
+- key: functions_list
+  name: List Functions
+  description: >-
+    Get a list of all the project's functions. You can use the query params to
+    filter your results.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /functions
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /functions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: functions_create
+  name: Create Function
+  description: >-
+    Create a new function. You can pass a list of [permissions](/docs/permissions)
+    to allow different project users or team with access to execute the function
+    using the client API.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: execute, name, runtime. Optional: events, schedule, timeout, vars."
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /functions
+    body: "{{body}}"
+- key: functions_get
+  name: Get Function
+  description: Get a function by its unique ID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /functions/{{function_id}}
+- key: functions_update
+  name: Update Function
+  description: Update function by its unique ID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: execute, name. Optional: events, schedule, timeout, vars."
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /functions/{{function_id}}
+    body: "{{body}}"
+- key: functions_delete
+  name: Delete Function
+  description: Delete a function by its unique ID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /functions/{{function_id}}
+- key: functions_list_executions
+  name: List Executions
+  description: >-
+    Get a list of all the current user function execution logs. You can use the
+    query params to filter your results. On admin mode, this endpoint will return a list
+    of all of the project's executions. [Learn more about different API
+    modes](/docs/admin).
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /functions/{{function_id}}/executions
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /executions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: functions_create_execution
+  name: Create Execution
+  description: >-
+    Trigger a function execution. The returned object will return you the current
+    execution status. You can ping the `Get Execution` endpoint to get updates on the
+    current execution status. Once this endpoint is called, your function execution
+    process will start asynchronously.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: data."
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /functions/{{function_id}}/executions
+    body: "{{body}}"
+- key: functions_get_execution
+  name: Get Execution
+  description: Get a function execution log by its unique ID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: execution_id
+    type: text
+    description: Execution unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /functions/{{function_id}}/executions/{{execution_id}}
+- key: functions_update_tag
+  name: Update Function Tag
+  description: >-
+    Update the function code tag ID using the unique function ID. Use this endpoint
+    to switch the code tag that should be executed by the execution endpoint.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: tag
+    type: text
+    description: Tag unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /functions/{{function_id}}/tag
+    body:
+      tag: "{{tag}}"
+- key: functions_list_tags
+  name: List Tags
+  description: >-
+    Get a list of all the project's code tags. You can use the query params to
+    filter your results.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /functions/{{function_id}}/tags
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /tags
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: functions_create_tag
+  name: Create Tag
+  description: >-
+    Create a new function code tag. Use this endpoint to upload a new version of
+    your code function. To execute your newly uploaded code, you'll need to update the
+    function's tag to use your new tag UID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /functions/{{function_id}}/tags
+- key: functions_get_tag
+  name: Get Tag
+  description: Get a code tag by its unique ID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: tag_id
+    type: text
+    description: Tag unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /functions/{{function_id}}/tags/{{tag_id}}
+- key: functions_delete_tag
+  name: Delete Tag
+  description: Delete a code tag by its unique ID.
+  params:
+  - name: function_id
+    type: text
+    description: Function unique ID.
+  - name: tag_id
+    type: text
+    description: Tag unique ID.
+  folder: Appwrite/functions
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /functions/{{function_id}}/tags/{{tag_id}}
+- key: health_get
+  name: Get HTTP
+  description: Check the Appwrite HTTP server is up and responsive.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: health_get_anti_virus
+  name: Get Anti virus
+  description: Check the Appwrite Anti Virus server is up and connection is successful.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/anti-virus
+- key: health_get_cache
+  name: Get Cache
+  description: Check the Appwrite in-memory cache server is up and connection is successful.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/cache
+- key: health_get_db
+  name: Get DB
+  description: Check the Appwrite database server is up and connection is successful.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/db
+- key: health_get_queue_certificates
+  name: Get Certificate Queue
+  description: >-
+    Get the number of certificates that are waiting to be issued against
+    [Letsencrypt](https://letsencrypt.org/) in the Appwrite internal queue server.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/queue/certificates
+- key: health_get_queue_functions
+  name: Get Functions Queue
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/queue/functions
+- key: health_get_queue_logs
+  name: Get Logs Queue
+  description: >-
+    Get the number of logs that are waiting to be processed in the Appwrite
+    internal queue server.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/queue/logs
+- key: health_get_queue_tasks
+  name: Get Tasks Queue
+  description: >-
+    Get the number of tasks that are waiting to be processed in the Appwrite
+    internal queue server.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/queue/tasks
+- key: health_get_queue_usage
+  name: Get Usage Queue
+  description: >-
+    Get the number of usage stats that are waiting to be processed in the Appwrite
+    internal queue server.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/queue/usage
+- key: health_get_queue_webhooks
+  name: Get Webhooks Queue
+  description: >-
+    Get the number of webhooks that are waiting to be processed in the Appwrite
+    internal queue server.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/queue/webhooks
+- key: health_get_storage_local
+  name: Get Local Storage
+  description: Check the Appwrite local storage device is up and connection is successful.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/storage/local
+- key: health_get_time
+  name: Get Time
+  description: >-
+    Check the Appwrite server time is synced with Google remote NTP server. We use
+    this technology to smoothly handle leap seconds with no disruptive events. The
+    [Network Time Protocol](https://en.wikipedia.org/wiki/Network_Time_Protocol) (NTP)
+    is used by hundreds of millions of computers and devices to synchronize their
+    clocks over the Internet. If your computer sets its own clock, it likely uses NTP.
+  folder: Appwrite/health
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /health/time
+- key: locale_get
+  name: Get User Locale
+  description: >-
+    Get the current user location based on IP. Returns an object with user country
+    code, country name, continent name, continent code, ip address and suggested
+    currency. You can use the locale header to get the data in a supported language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale
+- key: locale_get_continents
+  name: List Continents
+  description: >-
+    List of all continents. You can use the locale header to get the data in a
+    supported language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale/continents
+  records: /continents
+- key: locale_get_countries
+  name: List Countries
+  description: >-
+    List of all countries. You can use the locale header to get the data in a
+    supported language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale/countries
+  records: /countries
+- key: locale_get_countries_eu
+  name: List EU Countries
+  description: >-
+    List of all countries that are currently members of the EU. You can use the
+    locale header to get the data in a supported language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale/countries/eu
+  records: /countries
+- key: locale_get_countries_phones
+  name: List Countries Phone Codes
+  description: >-
+    List of all countries phone codes. You can use the locale header to get the
+    data in a supported language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale/countries/phones
+  records: /phones
+- key: locale_get_currencies
+  name: List Currencies
+  description: >-
+    List of all currencies, including currency symbol, name, plural, and decimal
+    digits for all major and minor currencies. You can use the locale header to get the
+    data in a supported language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale/currencies
+  records: /currencies
+- key: locale_get_languages
+  name: List Languages
+  description: >-
+    List of all languages classified by ISO 639-1 including 2-letter code, name in
+    English, and name in the respective language.
+  folder: Appwrite/locale
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /locale/languages
+  records: /languages
+- key: storage_list_files
+  name: List Files
+  description: >-
+    Get a list of all the user files. You can use the query params to filter your
+    results. On admin mode, this endpoint will return a list of all of the project's
+    files. [Learn more about different API modes](/docs/admin).
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /storage/files
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /files
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: storage_create_file
+  name: Create File
+  description: >-
+    Create a new file. The user who creates the file will automatically be assigned
+    to read and write access unless he has passed custom values for read and write
+    arguments.
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storage/files
+- key: storage_get_file
+  name: Get File
+  description: >-
+    Get a file by its unique ID. This endpoint response returns a JSON object with
+    the file metadata.
+  params:
+  - name: file_id
+    type: text
+    description: File unique ID.
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /storage/files/{{file_id}}
+- key: storage_update_file
+  name: Update File
+  description: >-
+    Update a file by its unique ID. Only users with write permissions have access
+    to update this resource.
+  params:
+  - name: file_id
+    type: text
+    description: File unique ID.
+  - name: read
+    type: json
+    description: >-
+      An array of strings with read permissions. By default no user is granted with
+      any read permissions. [learn more about permissions](/docs/permissions) and get a
+      full list of available permissions.
+  - name: write
+    type: json
+    description: >-
+      An array of strings with write permissions. By default no user is granted with
+      any write permissions. [learn more about permissions](/docs/permissions) and get
+      a full list of available permissions.
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /storage/files/{{file_id}}
+    body:
+      read: "{{read}}"
+      write: "{{write}}"
+- key: storage_delete_file
+  name: Delete File
+  description: >-
+    Delete a file by its unique ID. Only users with write permissions have access
+    to delete this resource.
+  params:
+  - name: file_id
+    type: text
+    description: File unique ID.
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /storage/files/{{file_id}}
+- key: storage_get_file_download
+  name: Get File for Download
+  description: "Get a file content by its unique ID. The endpoint response return with a 'Content-Disposition: attachment' header that tells the browser to start downloading the file to user downloads directory."
+  params:
+  - name: file_id
+    type: text
+    description: File unique ID.
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /storage/files/{{file_id}}/download
+- key: storage_get_file_preview
+  name: Get File Preview
+  description: >-
+    Get a file preview image. Currently, this method supports preview for image
+    files (jpg, png, and gif), other supported formats, like pdf, docs, slides, and
+    spreadsheets, will return the file icon image. You can also pass query string
+    arguments for cutting and resizing your preview image.
+  params:
+  - name: file_id
+    type: text
+    description: File unique ID
+  - name: width
+    type: integer
+    optional: true
+    description: Resize preview image width, Pass an integer between 0 to 4000.
+  - name: height
+    type: integer
+    optional: true
+    description: Resize preview image height, Pass an integer between 0 to 4000.
+  - name: gravity
+    type: text
+    optional: true
+    description: >-
+      Image crop gravity. Can be one of
+      center,top-left,top,top-right,left,right,bottom-left,bottom,bottom-right
+  - name: quality
+    type: integer
+    optional: true
+    description: Preview image quality. Pass an integer between 0 to 100. Defaults to 100.
+  - name: border_width
+    type: integer
+    optional: true
+    description: Preview image border in pixels. Pass an integer between 0 to 100. Defaults to 0.
+  - name: border_color
+    type: text
+    optional: true
+    description: "Preview image border color. Use a valid HEX color, no # is needed for prefix."
+  - name: border_radius
+    type: integer
+    optional: true
+    description: Preview image border radius in pixels. Pass an integer between 0 to 4000.
+  - name: opacity
+    type: number
+    optional: true
+    description: >-
+      Preview image opacity. Only works with images having an alpha channel (like
+      png). Pass a number between 0 to 1.
+  - name: rotation
+    type: integer
+    optional: true
+    description: Preview image rotation in degrees. Pass an integer between 0 and 360.
+  - name: background
+    type: text
+    optional: true
+    description: "Preview image background color. Only works with transparent images (png). Use a valid HEX color, no # is needed for prefix."
+  - name: output
+    type: text
+    optional: true
+    description: Output format type (jpeg, jpg, png, gif and webp).
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /storage/files/{{file_id}}/preview
+    query:
+      background: "{{background}}"
+      borderColor: "{{border_color}}"
+      borderRadius: "{{border_radius}}"
+      borderWidth: "{{border_width}}"
+      gravity: "{{gravity}}"
+      height: "{{height}}"
+      opacity: "{{opacity}}"
+      output: "{{output}}"
+      quality: "{{quality}}"
+      rotation: "{{rotation}}"
+      width: "{{width}}"
+- key: storage_get_file_view
+  name: Get File for View
+  description: "Get a file content by its unique ID. This endpoint is similar to the download method but returns with no 'Content-Disposition: attachment' header."
+  params:
+  - name: file_id
+    type: text
+    description: File unique ID.
+  folder: Appwrite/storage
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /storage/files/{{file_id}}/view
+- key: teams_list
+  name: List Teams
+  description: >-
+    Get a list of all the current user teams. You can use the query params to
+    filter your results. On admin mode, this endpoint will return a list of all of the
+    project's teams. [Learn more about different API modes](/docs/admin).
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /teams
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /teams
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: teams_create
+  name: Create Team
+  description: >-
+    Create a new team. The user who creates the team will automatically be assigned
+    as the owner of the team. The team owner can invite new members, who will be
+    able add new owners and update or delete the team from your project.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: roles."
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams
+    body: "{{body}}"
+- key: teams_get
+  name: Get Team
+  description: >-
+    Get a team by its unique ID. All team members have read access for this
+    resource.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}
+- key: teams_update
+  name: Update Team
+  description: >-
+    Update a team by its unique ID. Only team owners have write access for this
+    resource.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  - name: name
+    type: text
+    description: "Team name. Max length: 128 chars."
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}
+    body:
+      name: "{{name}}"
+- key: teams_delete
+  name: Delete Team
+  description: >-
+    Delete a team by its unique ID. Only team owners have write access for this
+    resource.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}
+- key: teams_get_memberships
+  name: Get Team Memberships
+  description: >-
+    Get a team members by the team unique ID. All team members have read access for
+    this list of resources.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/memberships
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /memberships
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: teams_create_membership
+  name: Create Team Membership
+  description: >-
+    Use this endpoint to invite a new member to join your team. If initiated from
+    Client SDK, an email with a link to join the team will be sent to the new member's
+    email address if the member doesn't exist in the project it will be created
+    automatically. If initiated from server side SDKs, new member will automatically be
+    added to the team.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, roles, url. Optional: name."
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/memberships
+    body: "{{body}}"
+- key: teams_update_membership_roles
+  name: Update Membership Roles
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  - name: membership_id
+    type: text
+    description: Membership ID.
+  - name: roles
+    type: json
+    description: >-
+      Array of strings. Use this param to set the user roles in the team. A role can
+      be any string. Learn more about [roles and permissions](/docs/permissions). Max
+      length for each role is 32 chars.
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /teams/{{team_id}}/memberships/{{membership_id}}
+    body:
+      roles: "{{roles}}"
+- key: teams_delete_membership
+  name: Delete Team Membership
+  description: >-
+    This endpoint allows a user to leave a team or for a team owner to delete the
+    membership of any other team member. You can also use this endpoint to delete a
+    user membership even if it is not accepted.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  - name: membership_id
+    type: text
+    description: Membership ID.
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}/memberships/{{membership_id}}
+- key: teams_update_membership_status
+  name: Update Team Membership Status
+  description: >-
+    Use this endpoint to allow a user to accept an invitation to join a team after
+    being redirected back to your app from the invitation email recieved by the user.
+  params:
+  - name: team_id
+    type: text
+    description: Team unique ID.
+  - name: membership_id
+    type: text
+    description: Membership ID.
+  - name: secret
+    type: text
+    description: Secret key.
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/teams
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /teams/{{team_id}}/memberships/{{membership_id}}/status
+    body:
+      secret: "{{secret}}"
+      userId: "{{user_id}}"
+- key: users_list
+  name: List Users
+  description: >-
+    Get a list of all the project's users. You can use the query params to filter
+    your results.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: "Search term to filter your list results. Max length: 256 chars."
+  - name: order_type
+    type: text
+    optional: true
+    description: Order result by ASC or DESC order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      orderType: "{{order_type}}"
+      search: "{{search}}"
+  records: /users
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: users_create
+  name: Create User
+  description: Create a new user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, password. Optional: name."
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: users_get
+  name: Get User
+  description: Get a user by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: users_delete
+  name: Delete User
+  description: Delete a user by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: users_get_logs
+  name: Get User Logs
+  description: Get a user activity logs list by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/logs
+  records: /logs
+- key: users_get_prefs
+  name: Get User Preferences
+  description: Get the user preferences by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/prefs
+- key: users_update_prefs
+  name: Update User Preferences
+  description: >-
+    Update the user preferences by its unique ID. You can pass only the specific
+    settings you wish to update.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  - name: prefs
+    type: json
+    description: Prefs key-value JSON object.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/prefs
+    body:
+      prefs: "{{prefs}}"
+- key: users_get_sessions
+  name: Get User Sessions
+  description: Get the user sessions list by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/sessions
+  records: /sessions
+- key: users_delete_sessions
+  name: Delete User Sessions
+  description: Delete all user's sessions by using the user's unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/sessions
+- key: users_delete_session
+  name: Delete User Session
+  description: Delete a user sessions by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  - name: session_id
+    type: text
+    description: User unique session ID.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/sessions/{{session_id}}
+- key: users_update_status
+  name: Update User Status
+  description: Update the user status by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  - name: status
+    type: integer
+    description: >-
+      User Status code. To activate the user pass 1, to block the user pass 2 and for
+      disabling the user pass 0
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/status
+    body:
+      status: "{{status}}"
+- key: users_update_verification
+  name: Update Email Verification
+  description: Update the user email verification status by its unique ID.
+  params:
+  - name: user_id
+    type: text
+    description: User unique ID.
+  - name: email_verification
+    type: json
+    description: User Email Verification Status.
+  folder: Appwrite/users
+  connector: appwrite_io_server
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/verification
+    body:
+      emailVerification: "{{email_verification}}"

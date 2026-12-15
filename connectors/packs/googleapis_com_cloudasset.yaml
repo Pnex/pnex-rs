@@ -1,0 +1,182 @@
+key: googleapis_com_cloudasset
+name: googleapis.com:cloudasset
+version: "0.1.0"
+connectors:
+- name: googleapis_com_cloudasset
+  kind: rest
+  host: cloudasset.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: cloudasset_operations_get
+  name: cloudasset.operations.get
+  description: >-
+    Gets the latest state of a long-running operation. Clients can use this method
+    to poll the operation result at intervals as recommended by the API service.
+  params:
+  - name: name
+    type: text
+    description: The name of the operation resource.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Asset API/operations
+  connector: googleapis_com_cloudasset
+  kind: http
+  request:
+    method: get
+    path: /v1p7beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: cloudasset_export_assets
+  name: cloudasset.exportAssets
+  description: >-
+    Exports assets with time and resource types to a given Cloud Storage
+    location/BigQuery table. For Cloud Storage location destinations, the output format is
+    newline-delimited JSON. Each line represents a google.cloud.asset.v1p7beta1.Asset in
+    the JSON format; for BigQuery table destinations, the output table stores the
+    fields in asset proto as columns. This API implements the
+    google.longrunning.Operation API , which allows you to keep track of the export. We recommend intervals of
+    at least 2 seco…
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The relative name of the root asset. This can only be an organization
+      number (such as "organizations/123"), a project ID (such as
+      "projects/my-project-id"), or a project number (such as "projects/12345"), or a folder number (such
+      as "folders/123").
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: assetTypes, contentType, outputConfig, readTime, relationshipTypes."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Asset API/v1p7beta1
+  connector: googleapis_com_cloudasset
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1p7beta1/{{parent}}:exportAssets
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

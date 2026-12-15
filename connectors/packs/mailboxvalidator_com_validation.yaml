@@ -1,0 +1,42 @@
+key: mailboxvalidator_com_validation
+name: mailboxvalidator.com:validation
+version: "0.1.0"
+connectors:
+- name: mailboxvalidator_com_validation
+  kind: rest
+  host: api.mailboxvalidator.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v1_validation_single
+  name: get_v1_validation_single
+  description: >-
+    The Single Validation API does validation on a single email address and returns
+    all the validation results in either JSON or XML format.
+  params:
+  - name: email
+    type: text
+    description: The email address to be validated.
+  - name: key
+    type: text
+    description: API key.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Return the result in json (default) or xml format.
+  folder: MailboxValidator Email Validation
+  connector: mailboxvalidator_com_validation
+  kind: http
+  request:
+    method: get
+    path: /v1/validation/single
+    query:
+      email: "{{email}}"
+      format: "{{format}}"
+      key: "{{key}}"

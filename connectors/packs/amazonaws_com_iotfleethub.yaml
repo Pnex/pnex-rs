@@ -1,0 +1,151 @@
+key: amazonaws_com_iotfleethub
+name: amazonaws.com:iotfleethub
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iotfleethub
+  kind: rest
+  host: api.fleethub.iot.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_applications
+  name: ListApplications
+  description: >-
+    <p>Gets a list of Fleet Hub for AWS IoT Device Management web applications for
+    the current account.</p> <note> <p>Fleet Hub for AWS IoT Device Management is in
+    public preview and is subject to change.</p> </note>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to get the next set of results.
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  request:
+    method: get
+    path: /applications
+    query:
+      nextToken: "{{next_token}}"
+- key: create_application
+  name: CreateApplication
+  description: >-
+    <p>Creates a Fleet Hub for AWS IoT Device Management web application.</p>
+    <note> <p>Fleet Hub for AWS IoT Device Management is in public preview and is subject
+    to change.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: applicationName, roleArn. Optional: applicationDescription, clientToken, tags."
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /applications
+    body: "{{body}}"
+- key: describe_application
+  name: DescribeApplication
+  description: >-
+    <p>Gets information about a Fleet Hub for AWS IoT Device Management web
+    application.</p> <note> <p>Fleet Hub for AWS IoT Device Management is in public preview
+    and is subject to change.</p> </note>
+  params:
+  - name: application_id
+    type: text
+    description: The unique Id of the web application.
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  request:
+    method: get
+    path: /applications/{{application_id}}
+- key: update_application
+  name: UpdateApplication
+  description: >-
+    <p>Updates information about a Fleet Hub for a AWS IoT Device Management web
+    application.</p> <note> <p>Fleet Hub for AWS IoT Device Management is in public
+    preview and is subject to change.</p> </note>
+  params:
+  - name: application_id
+    type: text
+    description: The unique Id of the web application.
+  - name: body
+    type: json
+    description: "JSON body. Optional: applicationDescription, applicationName, clientToken."
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /applications/{{application_id}}
+    body: "{{body}}"
+- key: delete_application
+  name: DeleteApplication
+  description: >-
+    <p>Deletes a Fleet Hub for AWS IoT Device Management web application.</p>
+    <note> <p>Fleet Hub for AWS IoT Device Management is in public preview and is subject
+    to change.</p> </note>
+  params:
+  - name: application_id
+    type: text
+    description: The unique Id of the web application.
+  - name: client_token
+    type: text
+    optional: true
+    description: >-
+      A unique case-sensitive identifier that you can provide to ensure the
+      idempotency of the request. Don't reuse this client token if a new idempotent request is
+      required.
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /applications/{{application_id}}
+    query:
+      clientToken: "{{client_token}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>Lists the tags for the specified resource.</p> <note> <p>Fleet Hub for AWS
+    IoT Device Management is in public preview and is subject to change.</p> </note>
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds to or modifies the tags of the specified resource. Tags are metadata
+    which can be used to manage a resource.</p> <note> <p>Fleet Hub for AWS IoT Device
+    Management is in public preview and is subject to change.</p> </note>
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: tags
+    type: json
+    description: The new or modified tags for the resource.
+  folder: AWS IoT Fleet Hub
+  connector: amazonaws_com_iotfleethub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

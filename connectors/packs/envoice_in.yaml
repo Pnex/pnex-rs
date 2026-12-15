@@ -1,0 +1,858 @@
+key: envoice_in
+name: envoice.in
+version: "0.1.0"
+connectors:
+- name: envoice_in
+  kind: rest
+  host: www.envoice.in
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-auth-key
+queries:
+- key: client_api_all
+  name: Return all clients for the account
+  folder: API v1.0.0/Client
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/client/all
+- key: client_api_can_delete
+  name: Check if the provided client can be deleted
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Client
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/client/candelete
+    query:
+      id: "{{id}}"
+- key: client_api_delete
+  name: Delete an existing client
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Client
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/client/delete
+    body: "{{body}}"
+- key: client_api_details
+  name: Return client details. Activities and invoices included.
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Client
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/client/details
+    query:
+      id: "{{id}}"
+- key: client_api_new
+  name: Create a client
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AdditionalEmails, Address, ClientCountryId, ClientCurrencyId, CompanyRegistrationNumber, DefaultDueDateInDays, Email, Name, PhoneNumber, UiLanguageId, Vat."
+  folder: API v1.0.0/Client
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/client/new
+    body: "{{body}}"
+- key: client_api_update
+  name: Update an existing client
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AdditionalEmails, Address, ClientCountryId, ClientCurrencyId, CompanyRegistrationNumber, DefaultDueDateInDays, Email, Id, Name, PhoneNumber, UiLanguageId, Vat."
+  folder: API v1.0.0/Client
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/client/update
+    body: "{{body}}"
+- key: estimation_api_all
+  name: Return all estimation for the account
+  params:
+  - name: query_options_page
+    type: integer
+    optional: true
+  - name: query_options_page_size
+    type: integer
+    optional: true
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/estimation/all
+    query:
+      queryOptions.page: "{{query_options_page}}"
+      queryOptions.pageSize: "{{query_options_page_size}}"
+- key: estimation_api_change_status
+  name: Change estimation status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Status."
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/estimation/changestatus
+    body: "{{body}}"
+- key: estimation_api_convert
+  name: Convert the estimation to an invoice
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/estimation/convert
+    body: "{{body}}"
+- key: estimation_api_delete
+  name: Delete an existing estimation
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/estimation/delete
+    body: "{{body}}"
+- key: estimation_api_details
+  name: Return estimation data
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/estimation/details
+    query:
+      id: "{{id}}"
+- key: estimation_api_new
+  name: Create an estimation
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Attachments, ClientId, ClonedFromId, CurrencyId, ExpiresOn, IssuedOn, Items, Notes, Number, PaymentGateways, PoNumber, Status, Terms."
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/estimation/new
+    body: "{{body}}"
+- key: estimation_api_send_to_client
+  name: Send the provided estimation to the client
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AttachPdf, EstimationId, Id, Message, SendToSelf, Subject."
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/estimation/sendtoclient
+    body: "{{body}}"
+- key: estimation_api_status
+  name: Retrieve the status of the estimation
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/estimation/status
+    query:
+      id: "{{id}}"
+- key: estimation_api_update
+  name: Update an existing estimation
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Attachments, ClientId, ClonedFromId, CurrencyId, ExpiresOn, Id, IssuedOn, Items, Notes, Number, PaymentGateways, PoNumber, Status, Terms."
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/estimation/update
+    body: "{{body}}"
+- key: estimation_api_uri
+  name: Return the unique url to the client's invoice
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Estimation
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/estimation/uri
+    query:
+      id: "{{id}}"
+- key: general_api_countries
+  name: Return all of the platform supported countries
+  folder: API v1.0.0/General
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/general/countries
+- key: general_api_currencies
+  name: Return all of the platform supported currencies
+  folder: API v1.0.0/General
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/general/currencies
+- key: general_api_date_formats
+  name: Return all of the platform supported Date Formats
+  folder: API v1.0.0/General
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/general/dateformats
+- key: general_api_ui_languages
+  name: Return all of the platform supported UI languages
+  folder: API v1.0.0/General
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/general/uilanguages
+- key: invoice_api_all
+  name: Return all invoices for the account
+  params:
+  - name: query_options_page
+    type: integer
+    optional: true
+  - name: query_options_page_size
+    type: integer
+    optional: true
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/invoice/all
+    query:
+      queryOptions.page: "{{query_options_page}}"
+      queryOptions.pageSize: "{{query_options_page_size}}"
+- key: get_api_invoice_allcategories
+  name: Return all invoice categories for the account
+  params:
+  - name: query
+    type: text
+    optional: true
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/invoice/allcategories
+    query:
+      query: "{{query}}"
+- key: invoice_api_change_status
+  name: Change invoice status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Status."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/changestatus
+    body: "{{body}}"
+- key: invoice_api_delete
+  name: Delete an existing invoice
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/delete
+    body: "{{body}}"
+- key: post_api_invoice_deletecategory
+  name: Delete an existing invoice category
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/deletecategory
+    body: "{{body}}"
+- key: invoice_api_details
+  name: Return invoice data
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/invoice/details
+    query:
+      id: "{{id}}"
+- key: invoice_api_new
+  name: Create an invoice
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Attachments, ClientId, ClonedFromId, CurrencyId, Duedate, InvoiceCategoryId, IssuedOn, Items, Notes, Number, PaymentGateways, PoNumber, RecurringProfile, RecurringProfileId, ShouldSendReminders, Status, Terms."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/new
+    body: "{{body}}"
+- key: post_api_invoice_newcategory
+  name: Create an invoice category
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/newcategory
+    body: "{{body}}"
+- key: invoice_api_pdf
+  name: Return the PDF for the invoice
+  params:
+  - name: id
+    type: integer
+  - name: signed_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/invoice/pdf
+    query:
+      id: "{{id}}"
+      signedVersion: "{{signed_version}}"
+- key: invoice_api_send_to_accountant
+  name: Send the provided invoice to the accountant
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/sendtoaccountant
+    body: "{{body}}"
+- key: invoice_api_send_to_client
+  name: Send the provided invoice to the client
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AttachPdf, Id, InvoiceId, Message, SendToSelf, Subject."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/sendtoclient
+    body: "{{body}}"
+- key: invoice_api_status
+  name: Retrieve the status of the invoice
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/invoice/status
+    query:
+      id: "{{id}}"
+- key: invoice_api_update
+  name: Update an existing invoice
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Attachments, ClientId, ClonedFromId, CurrencyId, Duedate, Id, InvoiceCategoryId, IssuedOn, Items, Notes, Number, PaymentGateways, PoNumber, RecurringProfile, RecurringProfileId, ShouldSendReminders, Status, Terms."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/update
+    body: "{{body}}"
+- key: post_api_invoice_updatecategory
+  name: Update an existing invoice category
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Name."
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/invoice/updatecategory
+    body: "{{body}}"
+- key: invoice_api_uri
+  name: Return the unique url to the client's invoice (invoice_api_uri)
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Invoice
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/invoice/uri
+    query:
+      id: "{{id}}"
+- key: order_api_all
+  name: Return all orders for the account
+  params:
+  - name: query_options_page
+    type: integer
+    optional: true
+  - name: query_options_page_size
+    type: integer
+    optional: true
+  folder: API v1.0.0/Order
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/order/all
+    query:
+      queryOptions.page: "{{query_options_page}}"
+      queryOptions.pageSize: "{{query_options_page_size}}"
+- key: order_api_change_shipping_details
+  name: Change order shipping details
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Address, CountryId, Email, Name, PhoneNumber."
+  - name: order_id
+    type: integer
+  folder: API v1.0.0/Order
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/order/changeshippingdetails
+    query:
+      orderId: "{{order_id}}"
+    body: "{{body}}"
+- key: order_api_change_status
+  name: Change order status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Reason, Status."
+  folder: API v1.0.0/Order
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/order/changestatus
+    body: "{{body}}"
+- key: order_api_delete
+  name: Delete an existing order
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Order
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/order/delete
+    body: "{{body}}"
+- key: order_api_details
+  name: Return order details
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Order
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/order/details
+    query:
+      id: "{{id}}"
+- key: order_api_new
+  name: Create an order
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AfterPaymentDescription, Attachments, CouponCode, CurrencyId, Description, DiscountAmount, Items, Name, Note, OrderBillingDetails, OrderShippingDetails, ProductId, Referral, ShippingAmount, ShippingDescription, Status, SubTotalAmount, TaxAmount, TotalAmount, WhatHappensNextDescription."
+  folder: API v1.0.0/Order
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/order/new
+    body: "{{body}}"
+- key: payment_api_supported
+  name: Return all supported payment gateways (no currencies means all are supported)
+  folder: API v1.0.0/Payment
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/payment/supported
+- key: payment_link_api_all
+  name: Create a payment link
+  params:
+  - name: query_options_page
+    type: integer
+    optional: true
+  - name: query_options_page_size
+    type: integer
+    optional: true
+  folder: API v1.0.0/PaymentLink
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/paymentlink/all
+    query:
+      queryOptions.page: "{{query_options_page}}"
+      queryOptions.pageSize: "{{query_options_page_size}}"
+- key: payment_link_api_delete
+  name: Delete an existing payment link
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccessToken, Client, ClientId, Currency, CurrencyId, DiscountAmount, Id, Invoice, Items, Number, SubTotalAmount, TaxAmount, TotalAmount, User, UserId."
+  folder: API v1.0.0/PaymentLink
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/paymentlink/delete
+    body: "{{body}}"
+- key: payment_link_api_new
+  name: Create a payment link (payment_link_api_new)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccessToken, Client, ClientId, Currency, CurrencyId, DiscountAmount, Id, Invoice, Items, Number, SubTotalAmount, TaxAmount, TotalAmount, User, UserId."
+  folder: API v1.0.0/PaymentLink
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/paymentlink/new
+    body: "{{body}}"
+- key: payment_link_api_uri
+  name: Return the unique url to the client's payment link
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/PaymentLink
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/paymentlink/uri
+    query:
+      id: "{{id}}"
+- key: product_api_all
+  name: Return all products for the account
+  params:
+  - name: query_options_page
+    type: integer
+    optional: true
+  - name: query_options_page_size
+    type: integer
+    optional: true
+  folder: API v1.0.0/Product
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/product/all
+    query:
+      queryOptions.page: "{{query_options_page}}"
+      queryOptions.pageSize: "{{query_options_page_size}}"
+- key: product_api_delete
+  name: Delete an existing product
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Product
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/product/delete
+    body: "{{body}}"
+- key: product_api_details
+  name: Return product details
+  params:
+  - name: id
+    type: integer
+  folder: API v1.0.0/Product
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/product/details
+    query:
+      id: "{{id}}"
+- key: product_api_new
+  name: Create a product
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AfterPaymentDescription, Attachments, ButtonCallToAction, Coupons, CurrencyId, Description, Discounts, IsFeatured, Items, Name, PaymentGateways, ShippingAmount, ShippingDescription, Status, WhatHappensNextDescription."
+  folder: API v1.0.0/Product
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/product/new
+    body: "{{body}}"
+- key: product_api_update
+  name: Update an existing product
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AfterPaymentDescription, Attachments, ButtonCallToAction, Coupons, CurrencyId, Description, Discounts, Id, IsFeatured, Items, Name, PaymentGateways, ShippingAmount, ShippingDescription, Status, WhatHappensNextDescription."
+  folder: API v1.0.0/Product
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/product/update
+    body: "{{body}}"
+- key: tax_api_all
+  name: Return all taxes for the account
+  folder: API v1.0.0/Tax
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/tax/all
+- key: tax_api_delete
+  name: Delete an existing tax
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/Tax
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tax/delete
+    body: "{{body}}"
+- key: tax_api_new
+  name: Create a tax
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name, Percentage."
+  folder: API v1.0.0/Tax
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tax/new
+    body: "{{body}}"
+- key: tax_api_update
+  name: Update an existing tax
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Name, Percentage."
+  folder: API v1.0.0/Tax
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tax/update
+    body: "{{body}}"
+- key: work_type_api_all
+  name: Return all work types for the account
+  folder: API v1.0.0/WorkType
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/worktype/all
+- key: work_type_api_delete
+  name: Delete an existing work type
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id."
+  folder: API v1.0.0/WorkType
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/worktype/delete
+    body: "{{body}}"
+- key: work_type_api_details
+  name: Return work type details
+  params:
+  - name: work_type_id
+    type: integer
+  folder: API v1.0.0/WorkType
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/worktype/details
+    query:
+      workTypeId: "{{work_type_id}}"
+- key: work_type_api_new
+  name: Create a work type
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Title."
+  folder: API v1.0.0/WorkType
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/worktype/new
+    body: "{{body}}"
+- key: work_type_api_search
+  name: Return all work types for the account that match the query param
+  params:
+  - name: query_options_query
+    type: text
+    optional: true
+  - name: query_options_order_by
+    type: text
+    optional: true
+  - name: query_options_order
+    type: choice
+    values:
+    - None
+    - Asc
+    - Desc
+    optional: true
+  - name: query_options_page
+    type: integer
+    optional: true
+  - name: query_options_page_size
+    type: integer
+    optional: true
+  folder: API v1.0.0/WorkType
+  connector: envoice_in
+  kind: http
+  request:
+    method: get
+    path: /api/worktype/search
+    query:
+      queryOptions.order: "{{query_options_order}}"
+      queryOptions.orderBy: "{{query_options_order_by}}"
+      queryOptions.page: "{{query_options_page}}"
+      queryOptions.pageSize: "{{query_options_page_size}}"
+      queryOptions.query: "{{query_options_query}}"
+- key: work_type_api_update
+  name: Update an existing work type
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Title."
+  folder: API v1.0.0/WorkType
+  connector: envoice_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/worktype/update
+    body: "{{body}}"

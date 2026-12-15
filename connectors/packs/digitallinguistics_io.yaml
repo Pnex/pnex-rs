@@ -1,0 +1,376 @@
+key: digitallinguistics_io
+name: digitallinguistics.io
+version: "0.1.0"
+connectors:
+- name: digitallinguistics_io
+  kind: rest
+  host: api.digitallinguistics.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v0
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_languages
+  name: Get all Languages
+  description: >-
+    Retrieves all the Languages that the authenticated user or client has
+    permission to access.
+  params:
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting the `deleted` option to `true` will return results that have been
+      marked for deletion, but not yet deleted from the database. Otherwise requests for a
+      resource marked for deletion will return a 410 error.
+  - name: public
+    type: text
+    optional: true
+    description: >-
+      Set this parameter to `true` to include all publicly-accessible resources, not
+      just those that the user is listed as an Owner, Contributor, or Viewer for.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  request:
+    method: get
+    path: /languages
+    query:
+      deleted: "{{deleted}}"
+      public: "{{public}}"
+- key: add_language
+  name: Add a new Language
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /languages
+    body: "{{body}}"
+- key: upsert_language
+  name: Upsert (create or replace) a Language
+  description: >-
+    Creates a Language if it does not yet exist (i.e. if the resource does not have
+    an `id` property yet), or replaces the existing Language resource if it does.
+    Note that this replaces the *entire* Language. It is not a partial update.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /languages
+    body: "{{body}}"
+- key: get_language
+  name: Retrieve a Language by ID
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting the `deleted` option to `true` will return results that have been
+      marked for deletion, but not yet deleted from the database. Otherwise requests for a
+      resource marked for deletion will return a 410 error.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  request:
+    method: get
+    path: /languages/{{language_id}}
+    query:
+      deleted: "{{deleted}}"
+- key: update_language
+  name: Perform a partial update on a Language
+  description: >-
+    Performs a partial update the Language whose ID is specified in the URL. If the
+    Language object has an `id` property, is ignored in favor of the ID in the URL.
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /languages/{{language_id}}
+    body: "{{body}}"
+- key: delete_language
+  name: Delete a Language by ID
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /languages/{{language_id}}
+- key: get_lexemes_by_language
+  name: Get all Lexemes for a Language
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting the `deleted` option to `true` will return results that have been
+      marked for deletion, but not yet deleted from the database. Otherwise requests for a
+      resource marked for deletion will return a 410 error.
+  - name: public
+    type: text
+    optional: true
+    description: >-
+      Set this parameter to `true` to include all publicly-accessible resources, not
+      just those that the user is listed as an Owner, Contributor, or Viewer for.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  request:
+    method: get
+    path: /languages/{{language_id}}/lexemes
+    query:
+      deleted: "{{deleted}}"
+      public: "{{public}}"
+- key: add_lexeme_by_language
+  name: Add a new Lexeme to a Language
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /languages/{{language_id}}/lexemes
+- key: upsert_lexeme_by_language
+  name: Upsert (add or replace) a Lexeme
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /languages/{{language_id}}/lexemes
+- key: get_lexeme_by_language
+  name: Get a Lexeme by ID
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  - name: lexeme_id
+    type: text
+    description: The ID of the Lexeme to perform the operation on
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting the `deleted` option to `true` will return results that have been
+      marked for deletion, but not yet deleted from the database. Otherwise requests for a
+      resource marked for deletion will return a 410 error.
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  request:
+    method: get
+    path: /languages/{{language_id}}/lexemes/{{lexeme_id}}
+    query:
+      deleted: "{{deleted}}"
+- key: update_lexeme_by_language
+  name: Perform a partial update on a Lexeme
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  - name: lexeme_id
+    type: text
+    description: The ID of the Lexeme to perform the operation on
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /languages/{{language_id}}/lexemes/{{lexeme_id}}
+- key: delete_lexeme_by_language
+  name: Delete a Lexeme by ID
+  params:
+  - name: language_id
+    type: text
+    description: The ID of the Language to perform the operation on
+  - name: lexeme_id
+    type: text
+    description: The ID of the Lexeme to perform the operation on
+  folder: DLx/Language
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /languages/{{language_id}}/lexemes/{{lexeme_id}}
+- key: get_lexemes
+  name: Get all Lexemes
+  description: >-
+    Retrieve all Lexemes that the authenticated user has permission to access.
+    Include a `languageID` query parameter to limit results to Lexemes from a particular
+    Language.
+  params:
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting the `deleted` option to `true` will return results that have been
+      marked for deletion, but not yet deleted from the database. Otherwise requests for a
+      resource marked for deletion will return a 410 error.
+  - name: language_id
+    type: text
+    optional: true
+    description: The ID of the Language to perform the operation on
+  - name: public
+    type: text
+    optional: true
+    description: >-
+      Set this parameter to `true` to include all publicly-accessible resources, not
+      just those that the user is listed as an Owner, Contributor, or Viewer for.
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  request:
+    method: get
+    path: /lexemes
+    query:
+      deleted: "{{deleted}}"
+      languageID: "{{language_id}}"
+      public: "{{public}}"
+- key: add_lexeme
+  name: Add a new Lexeme
+  description: >-
+    Add a new Lexeme. A `languageID` must be provided either as a query parameter,
+    or as an attribute on the Lexeme body.
+  params:
+  - name: language_id
+    type: text
+    optional: true
+    description: The ID of the Language to perform the operation on
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lexemes
+    query:
+      languageID: "{{language_id}}"
+- key: upsert_lexeme
+  name: Upsert (add or replace) a Lexeme (upsert_lexeme)
+  description: >-
+    Upsert (add or replace) a Lexeme. A `languageID` must be provided either as a
+    query parameter, or as an attribute on the Lexeme body.
+  params:
+  - name: language_id
+    type: text
+    optional: true
+    description: The ID of the Language to perform the operation on
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lexemes
+    query:
+      languageID: "{{language_id}}"
+- key: get_lexeme
+  name: Get a Lexeme by ID (get_lexeme)
+  params:
+  - name: lexeme_id
+    type: text
+    description: The ID of the Lexeme to perform the operation on
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting the `deleted` option to `true` will return results that have been
+      marked for deletion, but not yet deleted from the database. Otherwise requests for a
+      resource marked for deletion will return a 410 error.
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  request:
+    method: get
+    path: /lexemes/{{lexeme_id}}
+    query:
+      deleted: "{{deleted}}"
+- key: update_lexeme
+  name: Perform a partial update on a Lexeme (update_lexeme)
+  description: Perform a partial update on a Lexeme.
+  params:
+  - name: lexeme_id
+    type: text
+    description: The ID of the Lexeme to perform the operation on
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /lexemes/{{lexeme_id}}
+- key: delete_lexeme
+  name: Delete a Lexeme by ID (delete_lexeme)
+  params:
+  - name: lexeme_id
+    type: text
+    description: The ID of the Lexeme to perform the operation on
+  folder: DLx/Lexeme
+  connector: digitallinguistics_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lexemes/{{lexeme_id}}

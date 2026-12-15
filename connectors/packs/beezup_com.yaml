@@ -1,0 +1,3914 @@
+key: beezup_com
+name: beezup.com
+version: "0.1.0"
+connectors:
+- name: beezup_com
+  kind: rest
+  host: api.beezup.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: change_order_list_v3
+  name: "Send a batch of operations to change your marketplace Order information: accept, ship, etc. (max 100 items per call)"
+  description: >-
+    The purpose of this operation is to reduce the amount of request to the API.
+    Max 100 items per call.
+  params:
+  - name: change_orders
+    type: json
+    description: The change order operations
+  - name: user_name
+    type: text
+    description: >-
+      Sometimes the user in the e-commerce application is not the same as user
+      associated with the current subscription key. We recommend providing your application's
+      user login.
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/batches/changeOrders
+    query:
+      testMode: "{{test_mode}}"
+      userName: "{{user_name}}"
+    body:
+      changeOrders: "{{change_orders}}"
+- key: change_order_list_v2
+  name: "Send a batch of operations to change your marketplace Order information: accept, ship, etc. (max 100 items per call) (change_order_list_v2)"
+  description: >-
+    The purpose of this operation is to reduce the amount of request to the API.
+    Max 100 items per call.
+  params:
+  - name: change_order_type
+    type: text
+    description: The Order change type
+  - name: change_orders
+    type: json
+    description: The change order operations
+  - name: user_name
+    type: text
+    description: >-
+      Sometimes the user in the e-commerce application is not the same as user
+      associated with the current subscription key. We recommend providing your application's
+      user login.
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/batches/changeOrders/{{change_order_type}}
+    query:
+      testMode: "{{test_mode}}"
+      userName: "{{user_name}}"
+    body:
+      changeOrders: "{{change_orders}}"
+- key: clear_merchant_order_info_list_v3
+  name: >-
+    Send a batch of operations to clear an Order's merchant information (max 100
+    items per call)
+  description: The purpose of this operation is to reduce the amount of request to the API.
+  params:
+  - name: orders
+    type: json
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/batches/clearMerchantOrderInfos
+    query:
+      testMode: "{{test_mode}}"
+    body:
+      orders: "{{orders}}"
+- key: set_merchant_order_info_list_v3
+  name: >-
+    Send a batch of operations to set an Order's merchant information (max 100
+    items per call)
+  description: The purpose of this operation is to reduce the amount of request to the API.
+  params:
+  - name: order_merchant_ecommerce_software_name
+    type: text
+    description: The e-commerce software name of the merchant
+  - name: order_merchant_ecommerce_software_version
+    type: text
+    description: The e-commece software version of the merchant
+  - name: orders
+    type: json
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/batches/setMerchantOrderInfos
+    query:
+      testMode: "{{test_mode}}"
+    body:
+      order_MerchantECommerceSoftwareName: "{{order_merchant_ecommerce_software_name}}"
+      order_MerchantECommerceSoftwareVersion: "{{order_merchant_ecommerce_software_version}}"
+      orders: "{{orders}}"
+- key: harvest_all_v3
+  name: Send harvest request to all your marketplaces
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The StoreId to filter by
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Global
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/harvest
+    query:
+      storeId: "{{store_id}}"
+- key: get_order_list_full_v3
+  name: Get a paginated list of all Orders with all Order and Order Item(s) properties
+  description: >-
+    The purpose of this operation is to reduce the amount of request to the API.\ \
+    Previous implmentation of this feature only returned a partial (light) version
+    of the Orders. The purpose of this API is to reduce the number of incoming
+    requests by returning the complete (full) Order and Order Item(s) properties.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: beginPeriodUtcDate, endPeriodUtcDate, pageNumber, pageSize. Optional: accountIds, beezUPOrderStatuses, dateSearchType, invoiceAvailabilityType, marketplaceBusinessCodes, marketplaceOrderIds, marketplaceTechnicalCodes, orderMerchantInfoSynchronizationStatus, order_Buyer_Name, order_MerchantOrderIds, storeIds."
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - List
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/list/full
+    body: "{{body}}"
+- key: get_order_list_light_v3
+  name: Get a paginated list of all Orders without details
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: beginPeriodUtcDate, endPeriodUtcDate, pageNumber, pageSize. Optional: accountIds, beezUPOrderStatuses, dateSearchType, invoiceAvailabilityType, marketplaceBusinessCodes, marketplaceOrderIds, marketplaceTechnicalCodes, orderMerchantInfoSynchronizationStatus, order_Buyer_Name, order_MerchantOrderIds, storeIds."
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - List
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/list/light
+    body: "{{body}}"
+- key: get_order_management_ready_marketplace_business_code
+  name: GetOrderManagementReadyMarketplaceBusinessCode
+  description: Get the list of MarketplaceBusinessCode ready for Order Management
+  params:
+  - name: store_ids
+    type: text
+    optional: true
+    description: StoredIds to filter
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /orders/v3/lov/orderManagementReadyMarketplaceBusinessCode
+    query:
+      storeIds: "{{store_ids}}"
+- key: get_marketplace_accounts_synchronization_v3
+  name: GetMarketplaceAccountsSynchronizationV3
+  description: Get current synchronization status between your marketplaces and BeezUP accounts
+  params:
+  - name: store_ids
+    type: text
+    optional: true
+    description: StoredIds to filter
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /orders/v3/status
+    query:
+      storeIds: "{{store_ids}}"
+  records: /accountSynchronizations
+- key: harvest_account
+  name: Send harvest request for an Account
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: marketplace_order_id
+    type: text
+    optional: true
+  - name: beez_uporder_id
+    type: text
+    optional: true
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/v3/{{marketplace_technical_code}}/{{account_id}}/harvest
+    query:
+      beezUPOrderId: "{{beez_uporder_id}}"
+      marketplaceOrderId: "{{marketplace_order_id}}"
+- key: get_order_v3
+  name: Get full Order and Order Item(s) properties
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}
+- key: clear_merchant_order_info_v3
+  name: Clear an Order's merchant information
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/clearMerchantOrderInfo
+    query:
+      testMode: "{{test_mode}}"
+- key: harvest_order_v3
+  name: Send harvest request for a single Order
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/harvest
+- key: get_order_history_v3
+  name: Get an Order's harvest and change history
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/history
+- key: get_order_change_reporting_v3
+  name: Get the order change reporting
+  description: This operation will help you to know the status of your order change operation
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  - name: order_change_execution_uuid
+    type: text
+    description: The order change execution id
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/history/{{order_change_execution_uuid}}
+- key: set_merchant_order_info_v3
+  name: Set an Order's merchant information
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  - name: order_merchant_ecommerce_software_name
+    type: text
+    description: The e-commerce software name of the merchant
+  - name: order_merchant_ecommerce_software_version
+    type: text
+    description: The e-commece software version of the merchant
+  - name: order_merchant_order_id
+    type: text
+    description: The order merchant identifier
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/setMerchantOrderInfo
+    query:
+      testMode: "{{test_mode}}"
+    body:
+      order_MerchantECommerceSoftwareName: "{{order_merchant_ecommerce_software_name}}"
+      order_MerchantECommerceSoftwareVersion: "{{order_merchant_ecommerce_software_version}}"
+      order_MerchantOrderId: "{{order_merchant_order_id}}"
+- key: change_order_v3
+  name: Change your marketplace Order Information (accept, ship, etc.)
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  - name: change_order_type
+    type: text
+    description: The Order change type
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: >-
+      Sometimes the user in the e-commerce application is not the same as user
+      associated with the current subscription key. We recommend providing your application's
+      user login.
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders V3 - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orders/v3/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/{{change_order_type}}
+    query:
+      testMode: "{{test_mode}}"
+      userName: "{{user_name}}"
+    body: "{{body}}"
+- key: get_channels_index
+  name: Get public channel index
+  description: >-
+    Use this operation to get the correct link to the channels and to the list of
+    values
+  folder: BeezUP Merchant API/Public - Channels - Public Channels
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/public/channels/
+- key: get_channels
+  name: The channel list for one country
+  params:
+  - name: country_iso_code
+    type: text
+    description: "The country iso code alpha 3 based on this: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3#Decoding_table \\ To know which country are available you have to use the operation: GetChannelsByCountry"
+  folder: BeezUP Merchant API/Public - Channels - Public Channels
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/public/channels/{{country_iso_code}}
+- key: get_public_lov_index
+  name: Get all list names
+  folder: BeezUP Merchant API/Public - List of Values - LOV
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/public/lov/
+- key: get_public_list_of_values
+  name: Get the list of values related to this list name
+  params:
+  - name: list_name
+    type: text
+    description: The list of value name your want to get
+  folder: BeezUP Merchant API/Public - List of Values - LOV
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/public/lov/{{list_name}}
+  records: /items
+- key: login
+  name: Login
+  description: User Login - The login will give your tokens
+  params:
+  - name: login
+    type: text
+    description: The email
+  - name: password
+    type: text
+    description: Your password
+  folder: BeezUP Merchant API/Public - Security - Security
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/public/security/login
+    body:
+      login: "{{login}}"
+      password: "{{password}}"
+- key: lost_password
+  name: Lost password
+  description: Lost password - Your password will be regenerated and sent to your email
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Public - Security - Security
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/public/security/lostpassword
+    body: "{{body}}"
+- key: register
+  name: User Registration
+  description: User Registration - Create a new user on BeezUP
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password. Optional: commercialOwnerUserId, cultureName."
+  folder: BeezUP Merchant API/Public - Security - Security
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/public/security/register
+    body: "{{body}}"
+- key: analytics_index
+  name: Get the Analytics API operation index
+  folder: BeezUP Merchant API/Analytics - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/
+  records: /stores
+- key: get_store_report_by_day_per_store
+  name: Get the report by day for a StoreId
+  description: Get the report by day for a StoreId
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: beginPeriodUtcDate, endPeriodUtcDate. Optional: advancedFilters, catalogCategoryId, channelIds, productId."
+  folder: BeezUP Merchant API/Analytics - Statistics
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/reports/byday
+    body: "{{body}}"
+- key: get_tracking_status
+  name: Get the global synchronization status of clicks and orders
+  description: >-
+    Clicks and orders are eventually consistent. \ This operation gets the current
+    global state of projections.
+  folder: BeezUP Merchant API/Analytics - Tracking
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/tracking/status
+- key: analytics_store_index
+  name: Get the Analytics API operation index for one store
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Analytics - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}
+- key: optimise_all
+  name: Optimise all products
+  description: >-
+    /!\ WARNING /!\ \ Apply the operation on every product related to this request.
+    \ This operation is used at the bottom of the analytics page result.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: action_name
+    type: choice
+    values:
+    - reenable
+    - disable
+  - name: body
+    type: json
+    description: "JSON body. Required: advancedFilters, beginPeriodUtcDate, endPeriodUtcDate, periodType, reportType. Optional: analyticsProductColumnFilters, categoryFilter, channelId, orderBy, orderByDirection, performanceIndicatorFilters, productColumnsToDisplay, productState."
+  folder: BeezUP Merchant API/Analytics - Optimisations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/optimisations/all/{{action_name}}
+    body: "{{body}}"
+- key: optimise_by_category
+  name: Optimise products by category
+  description: >-
+    /!\ WARNING /!\ \ This operation will reenable or disable products's category
+    for every channel indicated in the body.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: catalog_category_id
+    type: text
+    description: The category identifier concerned by this optimisation
+  - name: action_name
+    type: choice
+    values:
+    - reenable
+    - disable
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: BeezUP Merchant API/Analytics - Optimisations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/analytics/{{store_id}}/optimisations/bycategory/{{catalog_category_id}}/{{action_name}}
+    body: "{{body}}"
+- key: optimise_by_channel
+  name: Optimise products by channel
+  description: /!\ WARNING /!\ \ Apply the operation on every product on this channel.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: channel_id
+    type: text
+    description: The channel identifier concerned by this optimisation
+  - name: action_name
+    type: choice
+    values:
+    - reenable
+    - disable
+  folder: BeezUP Merchant API/Analytics - Optimisations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/analytics/{{store_id}}/optimisations/bychannel/{{channel_id}}/{{action_name}}
+- key: optimise_by_product
+  name: Optimise product
+  description: >-
+    /!\ WARNING /!\ \ This operation will reenable or disable this product for
+    every channel indicated in the body.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: product_id
+    type: text
+    description: The product identifier concerned by this optimisation
+  - name: action_name
+    type: choice
+    values:
+    - reenable
+    - disable
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: BeezUP Merchant API/Analytics - Optimisations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/analytics/{{store_id}}/optimisations/byproduct/{{product_id}}/{{action_name}}
+    body: "{{body}}"
+- key: copy_optimisation
+  name: Copy product optimisations between 2 channels
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: channel_id_source
+    type: text
+    description: The channel identifier
+  - name: channel_id_target
+    type: text
+    description: The channel identifier
+  - name: keep_existing_optimisation
+    type: json
+    description: If true the existing optimisation will be kept
+  folder: BeezUP Merchant API/Analytics - Optimisations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/optimisations/copy
+    body:
+      channelIdSource: "{{channel_id_source}}"
+      channelIdTarget: "{{channel_id_target}}"
+      keepExistingOptimisation: "{{keep_existing_optimisation}}"
+- key: optimise
+  name: Optimise products by page
+  description: >-
+    /!\ WARNING /!\ \ Apply the operation on every product related to this request.
+    \ This operation is used at the bottom of the analytics page result.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: action_name
+    type: choice
+    values:
+    - reenable
+    - disable
+  - name: body
+    type: json
+    description: "JSON body. Required: advancedFilters, beginPeriodUtcDate, endPeriodUtcDate, periodType, reportType. Optional: analyticsProductColumnFilters, categoryFilter, channelId, orderBy, orderByDirection, pageNumber, pageSize, performanceIndicatorFilters, productColumnsToDisplay, productState."
+  folder: BeezUP Merchant API/Analytics - Optimisations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/optimisations/{{action_name}}
+    body: "{{body}}"
+- key: get_store_report_by_category
+  name: Get the report by category
+  description: Get the report by category
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: advancedFilters, periodType. Optional: beginPeriodUtcDate, categoryFilter, channelId, endPeriodUtcDate, orderBy, orderByDirection, pageNumber, pageSize, performanceIndicatorFilters."
+  folder: BeezUP Merchant API/Analytics - Statistics
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/reports/bycategory
+    body: "{{body}}"
+- key: get_store_report_by_channel
+  name: Get the report by channel
+  description: Get the report by channel
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: advancedFilters, periodType. Optional: beginPeriodUtcDate, categoryFilter, channelId, endPeriodUtcDate, orderBy, orderByDirection, pageNumber, pageSize, performanceIndicatorFilters."
+  folder: BeezUP Merchant API/Analytics - Statistics
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/reports/bychannel
+    body: "{{body}}"
+- key: get_store_report_by_day
+  name: Get the report by day for a StoreId (get_store_report_by_day)
+  description: Get the report by day for a StoreId
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: beginPeriodUtcDate, endPeriodUtcDate. Optional: advancedFilters, catalogCategoryId, channelIds, productId."
+  folder: BeezUP Merchant API/Analytics - Statistics
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/reports/byday
+    body: "{{body}}"
+- key: get_store_report_by_product
+  name: Get the report by product
+  description: Get the report by product
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: advancedFilters, beginPeriodUtcDate, endPeriodUtcDate, periodType, productState. Optional: analyticsProductColumnFilters, categoryFilter, channelId, orderBy, orderByDirection, pageNumber, pageSize, performanceIndicatorFilters, productColumnsToDisplay."
+  folder: BeezUP Merchant API/Analytics - Statistics
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/reports/byproduct
+    body: "{{body}}"
+- key: get_report_filters
+  name: Get report filter list for the given store
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Analytics - Reports
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/reports/filters
+  records: /reportFilters
+- key: get_report_filter
+  name: Get the report filter description
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: report_filter_id
+    type: text
+    description: Your report filter identifier
+  folder: BeezUP Merchant API/Analytics - Reports
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/reports/filters/{{report_filter_id}}
+- key: save_report_filter
+  name: Save the report filter
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: report_filter_id
+    type: text
+    description: Your report filter identifier
+  - name: parameters
+    type: json
+  - name: report_filter_name
+    type: text
+    description: Report filter name
+  folder: BeezUP Merchant API/Analytics - Reports
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/analytics/{{store_id}}/reports/filters/{{report_filter_id}}
+    body:
+      parameters: "{{parameters}}"
+      reportFilterName: "{{report_filter_name}}"
+- key: delete_report_filter
+  name: Delete the report filter
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: report_filter_id
+    type: text
+    description: Your report filter identifier
+  folder: BeezUP Merchant API/Analytics - Reports
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/analytics/{{store_id}}/reports/filters/{{report_filter_id}}
+- key: get_rules
+  name: Gets the list of rules for a given store
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/rules
+  records: /rules
+- key: create_rule
+  name: Rule creation
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: optimisationActionName, reportFilterId, ruleName. Optional: endUtcDate, startUtcDate."
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules
+    body: "{{body}}"
+- key: get_rules_executions
+  name: Get the rules execution history
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/rules/executions
+  records: /executions
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: run_rules
+  name: Run all rules for this store
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules/run
+- key: get_rule
+  name: Gets the rule
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}
+- key: update_rule
+  name: Update Rule
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: ruleName. Optional: endUtcDate, startUtcDate."
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}
+    body: "{{body}}"
+- key: delete_rule
+  name: Delete Rule
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}
+- key: disable_rule
+  name: Disable rule
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}/disable
+- key: enable_rule
+  name: Enable rule
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}/enable
+- key: move_down_rule
+  name: Move the rule down
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}/movedown
+- key: move_up_rule
+  name: Move the rule up
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}/moveup
+- key: run_rule
+  name: Run rule
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: rule_id
+    type: text
+    description: Your rule identifier
+  folder: BeezUP Merchant API/Analytics - Rules
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/analytics/{{store_id}}/rules/{{rule_id}}/run
+- key: get_store_tracked_clicks
+  name: Get the latest tracked clicks
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: count
+    type: integer
+    optional: true
+    description: The amount of clicks to retrieve
+  folder: BeezUP Merchant API/Analytics - Tracking
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/tracking/clicks
+    query:
+      count: "{{count}}"
+  records: /clicks
+- key: get_store_tracked_external_orders
+  name: Get the latest tracked external orders
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: count
+    type: integer
+    optional: true
+    description: The amount of external orders to retrieve
+  folder: BeezUP Merchant API/Analytics - Tracking
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/tracking/externalorders
+    query:
+      count: "{{count}}"
+  records: /externalOrders
+- key: get_store_tracked_orders
+  name: Get the latest tracked orders
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: count
+    type: integer
+    optional: true
+    description: The amount of orders to retrieve
+  folder: BeezUP Merchant API/Analytics - Tracking
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/tracking/orders
+    query:
+      count: "{{count}}"
+  records: /orders
+- key: get_store_tracking_status
+  name: Get the synchronization status of clicks and orders of a store
+  description: >-
+    Clicks and orders are eventually consistent. \ This operation gets the current
+    state of projections for a store.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Analytics - Tracking
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/analytics/{{store_id}}/tracking/status
+- key: catalog_index
+  name: Get the index of the catalog API
+  description: >-
+    The operation will give you all the operations you will be able to do and all
+    the LOV used in this API.
+  folder: BeezUP Merchant API/Catalogs - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/
+- key: catalog_get_beez_upcolumns
+  name: Get the BeezUP columns
+  description: >-
+    Get the BeezUP columns, this columns are used for mapping during the manual
+    catalog importation process.
+  folder: BeezUP Merchant API/Catalogs - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/beezupColumns
+- key: importation_get_reportings_all_stores
+  name: Get the latest catalog importation reporting for all your stores
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/importations
+- key: catalog_store_index
+  name: Get the index of the catalog API for this store
+  description: >-
+    The operation will give you all the operations you will be able to do on this
+    store for this API.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}
+- key: auto_get_auto_import_configuration
+  name: Get the auto import configuration
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/autoImport
+- key: auto_delete_auto_import
+  name: Delete Auto Import
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/catalogs/{{store_id}}/autoImport
+- key: importation_activate_auto_import
+  name: Activate the auto importation of the last successful manual catalog importation.
+  description: >-
+    Once you have made your fist manual catalog importation with success, you can
+    call this operation to import it automatically. No parameter required, we know
+    which one it is.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/autoImport/activate
+- key: auto_pause_auto_import
+  name: Pause Auto Import
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/autoImport/pause
+- key: auto_resume_auto_import
+  name: Resume Auto Import
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/autoImport/resume
+- key: auto_configure_auto_import_interval
+  name: Configure Auto Import Interval
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: interval
+    type: text
+    description: Indicate the interval in time span. (i.e. "04:00:00" for every 4 hours)
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/autoImport/scheduling/interval
+    body:
+      interval: "{{interval}}"
+- key: auto_schedule_auto_import
+  name: Configure Auto Import Schedules
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: schedules. Optional: localTimeZoneName."
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/autoImport/scheduling/schedules
+    body: "{{body}}"
+- key: auto_start_auto_import
+  name: Start Auto Import Manually
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Auto
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/autoImport/start
+- key: catalog_get_catalog_columns
+  name: Get catalog column list
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/catalogColumns
+  records: /catalogColumns
+- key: catalog_change_catalog_column_user_name
+  name: Change Catalog Column User Name
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: column_id
+    type: text
+    description: The catalog column identifier
+  - name: user_colum_name
+    type: text
+    description: Column named by the user
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/catalogColumns/{{column_id}}/rename
+    body:
+      userColumName: "{{user_colum_name}}"
+- key: catalog_get_categories
+  name: Get category list
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/categories
+  records: /categories
+- key: catalog_get_custom_columns
+  name: Get custom column list
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/customColumns
+  records: /customColumns
+- key: catalog_compute_expression
+  name: Compute the expression for this catalog.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: encrypted_expression
+    type: text
+    description: The encrypted excel expression of the column
+  - name: product_values
+    type: json
+    description: The key is the column identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/customColumns/computeExpression
+    body:
+      encryptedExpression: "{{encrypted_expression}}"
+      productValues: "{{product_values}}"
+- key: catalog_save_custom_column
+  name: Create or replace a custom column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  - name: display_group_name
+    type: text
+    description: Indicate the display group name where the column must be putted
+  - name: encrypted_blockly_expression
+    type: text
+    description: The encrypted XML Blockly representation of the expression
+  - name: encrypted_expression
+    type: text
+    description: The encrypted excel expression of the column
+  - name: user_column_name
+    type: text
+    description: Column named by the user
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/catalogs/{{store_id}}/customColumns/{{column_id}}
+    body:
+      displayGroupName: "{{display_group_name}}"
+      encryptedBlocklyExpression: "{{encrypted_blockly_expression}}"
+      encryptedExpression: "{{encrypted_expression}}"
+      userColumnName: "{{user_column_name}}"
+- key: catalog_delete_custom_column
+  name: Delete custom column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/catalogs/{{store_id}}/customColumns/{{column_id}}
+- key: catalog_get_custom_column_expression
+  name: Get the encrypted custom column expression
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/customColumns/{{column_id}}/expression
+- key: catalog_change_custom_column_expression
+  name: Change custom column expression
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  - name: encrypted_blockly_expression
+    type: text
+    description: The encrypted XML Blockly representation of the expression
+  - name: encrypted_expression
+    type: text
+    description: The encrypted excel expression of the column
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/catalogs/{{store_id}}/customColumns/{{column_id}}/expression
+    body:
+      encryptedBlocklyExpression: "{{encrypted_blockly_expression}}"
+      encryptedExpression: "{{encrypted_expression}}"
+- key: catalog_change_custom_column_user_name
+  name: Change Custom Column User Name
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  - name: user_colum_name
+    type: text
+    description: Column named by the user
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/customColumns/{{column_id}}/rename
+    body:
+      userColumName: "{{user_colum_name}}"
+- key: importation_get_reportings
+  name: Get the latest catalog importation reporting
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/importations
+  records: /importations
+- key: importation_start_manual_update
+  name: Start Manual Import
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: input. Optional: duplicateProductSkuConfiguration."
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/importations/start
+    body: "{{body}}"
+- key: importation_get_importation_monitoring
+  name: Get the importation status
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}
+- key: importation_cancel
+  name: Cancel importation
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/cancel
+- key: importation_get_detected_catalog_columns
+  name: Get detected catalog columns during this importation.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/catalogColumns
+  records: /detectedCatalogColumns
+- key: importation_configure_catalog_column
+  name: Configure catalog column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  - name: catalog_column
+    type: json
+    description: The catalog column configuration
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/catalogColumns/{{column_id}}
+    body:
+      catalogColumn: "{{catalog_column}}"
+- key: importation_ignore_column
+  name: Ignore Column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/catalogColumns/{{column_id}}/ignore
+- key: importation_map_catalog_column
+  name: Map catalog column to a BeezUP column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The catalog column identifier
+  - name: beez_upcolumn_name
+    type: text
+    description: The BeezUP column name
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/catalogColumns/{{column_id}}/map
+    body:
+      beezUPColumnName: "{{beez_upcolumn_name}}"
+- key: importation_reattend_column
+  name: Reattend Column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/catalogColumns/{{column_id}}/reattend
+- key: importation_unmap_catalog_column
+  name: Unmap catalog column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The catalog column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/catalogColumns/{{column_id}}/unmap
+- key: importation_commit
+  name: Commit Importation
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/commit
+- key: importation_commit_columns
+  name: Commit columns
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/commitColumns
+- key: importation_configure_remaining_catalog_columns
+  name: Configure remaining catalog columns
+  description: This operation should be used after you have mapped the required BeezUP Columns
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/configureRemainingCatalogColumns
+- key: importation_get_custom_columns
+  name: Get custom columns currently place in this importation
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/customColumns
+  records: /customColumns
+- key: importation_save_custom_column
+  name: Create or replace a custom column (importation_save_custom_column)
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  - name: encrypted_blockly_expression
+    type: text
+    description: The encrypted XML Blockly representation of the expression
+  - name: encrypted_expression
+    type: text
+    description: The encrypted excel expression of the column
+  - name: user_colum_name
+    type: text
+    description: Column named by the user
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/customColumns/{{column_id}}
+    body:
+      encryptedBlocklyExpression: "{{encrypted_blockly_expression}}"
+      encryptedExpression: "{{encrypted_expression}}"
+      userColumName: "{{user_colum_name}}"
+- key: importation_delete_custom_column
+  name: Delete Custom Column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/customColumns/{{column_id}}
+- key: importation_get_custom_column_expression
+  name: Get the encrypted custom column expression in this importation
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/customColumns/{{column_id}}/expression
+- key: importation_map_custom_column
+  name: Map custom column to a BeezUP column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  - name: beez_upcolumn_name
+    type: text
+    description: The BeezUP column name
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/customColumns/{{column_id}}/map
+    body:
+      beezUPColumnName: "{{beez_upcolumn_name}}"
+- key: importation_unmap_custom_column
+  name: Unmap custom column
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/customColumns/{{column_id}}/unmap
+- key: importation_get_product_sample
+  name: >-
+    Get the product sample related to this importation with all columns (catalog
+    and custom)
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: product_sample_index
+    type: integer
+    description: Index of the product sample. Starting from 0 to 99.
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/productSamples/{{product_sample_index}}
+- key: importation_get_product_sample_custom_column_value
+  name: Get product sample custom column value related to this importation.
+  description: >-
+    /!\ Use this operation only when you just changed the custom column expression
+    and you want to get a precise the property value. Otherwise use the operation
+    Importation_GetProductSample which will give you all property values
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: product_sample_index
+    type: integer
+    description: Index of the product sample. Starting from 0 to 99.
+  - name: column_id
+    type: text
+    description: The custom column identifier
+  folder: BeezUP Merchant API/Catalogs - Importation Catalog Info
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/productSamples/{{product_sample_index}}/customColumns/{{column_id}}
+- key: importation_get_products_report
+  name: Importation Get Products Report
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  - name: body
+    type: json
+    description: "JSON body. Required: pageNumber, pageSize. Optional: ean, errorCodes, mpn, sku, title."
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/products/list
+    body: "{{body}}"
+- key: importation_get_report
+  name: Importation Get Report
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/report
+  records: /errors
+- key: importation_technical_progression
+  name: Get technical progression
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: execution_id
+    type: text
+    description: The execution identifier of you catalog importation
+  folder: BeezUP Merchant API/Catalogs - Importation Process
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/catalogs/{{store_id}}/importations/{{execution_id}}/technicalProgression
+- key: importation_get_manual_update_last_input_config
+  name: Get the last input configuration
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/inputConfiguration
+- key: catalog_get_product_by_sku
+  name: Get product by Sku
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: sku
+    type: text
+    description: The product sku you want to get
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/products
+    query:
+      sku: "{{sku}}"
+- key: catalog_get_products
+  name: Get product list
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: pageNumber, pageSize. Optional: categoryPath, columnIdList, ean, exists, mpn, orderByCatalogColumnId, productIdList, sku, title, withoutSubCategories."
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/catalogs/{{store_id}}/products/list
+    body: "{{body}}"
+- key: catalog_get_random_products
+  name: Get random product list
+  description: We will return 10 products randomly selected with all product values
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/products/random
+  records: /products
+- key: catalog_get_product_by_product_id
+  name: Get product by ProductId
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: product_id
+    type: text
+    description: The product identifier you want to get
+  folder: BeezUP Merchant API/Catalogs - Catalog
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/catalogs/{{store_id}}/products/{{product_id}}
+- key: get_channel_catalogs
+  name: List all your current channel catalogs
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The store identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/
+    query:
+      storeId: "{{store_id}}"
+- key: add_channel_catalog
+  name: Add a new channel catalog
+  params:
+  - name: channel_id
+    type: text
+    description: The channel identifier
+  - name: store_id
+    type: text
+    description: The store identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Global
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/
+    body:
+      channelId: "{{channel_id}}"
+      storeId: "{{store_id}}"
+- key: get_channel_catalog_filter_operators
+  name: Get channel catalog filter operators
+  folder: BeezUP Merchant API/Channel Catalogs - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/filterOperators
+- key: get_channel_catalog_product_by_channel_catalog
+  name: Get channel catalog products related to these channel catalogs
+  params:
+  - name: channel_catalog_ids
+    type: json
+    description: The list of channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  - name: store_id
+    type: text
+    description: The store identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/products
+    body:
+      channelCatalogIds: "{{channel_catalog_ids}}"
+      productId: "{{product_id}}"
+      storeId: "{{store_id}}"
+- key: get_channel_catalog
+  name: Get the channel catalog information
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}
+- key: delete_channel_catalog
+  name: Delete the channel catalog
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Global
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}
+- key: get_channel_catalog_categories
+  name: Get channel catalog categories
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Categories
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/categories
+  records: /channelCatalogCategoryConfigurations
+- key: configure_channel_catalog_category
+  name: Configure channel catalog category
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: channel_catalog_categories
+    type: json
+  - name: override_sub_category_mappings
+    type: json
+    description: >-
+      Great feature! In case of mapping to parent channel category, you can ask to
+      override the mapping of all sub channel category to this catalog category path
+  folder: BeezUP Merchant API/Channel Catalogs - Categories
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/categories/configure
+    body:
+      channelCatalogCategories: "{{channel_catalog_categories}}"
+      overrideSubCategoryMappings: "{{override_sub_category_mappings}}"
+- key: disable_channel_catalog_category_mapping
+  name: Disable a channel catalog category mapping
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Categories
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/categories/disableMapping
+- key: reenable_channel_catalog_category_mapping
+  name: Reenable a channel catalog category mapping
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Categories
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/categories/reenableMapping
+- key: configure_channel_catalog_column_mappings
+  name: Configure channel catalog column mappings
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Channel Catalogs - Column Mappings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/columnMappings
+    body: "{{body}}"
+- key: disable_channel_catalog
+  name: Disable a channel catalog
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/disable
+- key: enable_channel_catalog
+  name: Enable a channel catalog
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/enable
+- key: get_channel_catalog_exclusion_filters
+  name: Get channel catalog exclusion filters
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Exclusion Filters
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/exclusionFilters
+  records: /exclusionFilters
+- key: configure_channel_catalog_exclusion_filters
+  name: Configure channel catalog exclusion filters
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Channel Catalogs - Exclusion Filters
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/exclusionFilters
+    body: "{{body}}"
+- key: get_channel_catalog_exportation_cache_info
+  name: Get the exportation cache information
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Exportations
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/exportations/cache
+- key: clear_channel_catalog_exportation_cache
+  name: Clear the exportation cache
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Exportations
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/exportations/cache/clear
+- key: get_channel_catalog_exportation_history
+  name: Get the exportation history
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BeezUP Merchant API/Channel Catalogs - Exportations
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/exportations/history
+  records: /exportations
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_channel_catalog_product_info_list
+  name: Get channel catalog product information list
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: criteria, pageNumber, pageSize. Optional: catalogCategoryFilter, channelCategoryFilter, overridden, productFilters."
+  folder: BeezUP Merchant API/Channel Catalogs - Products
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/products
+    body: "{{body}}"
+- key: get_channel_catalog_products_counters
+  name: Get channel catalog products' counters
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/products/counters
+- key: export_channel_catalog_product_info_list
+  name: Export channel catalog product information list
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: criteria, pageNumber, pageSize. Optional: catalogCategoryFilter, channelCategoryFilter, overridden, productFilters."
+  - name: format
+    type: choice
+    values:
+    - xlsx
+    - csv
+    description: The file type of the exportation
+  folder: BeezUP Merchant API/Channel Catalogs - Products
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/products/export
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: get_channel_catalog_product_info
+  name: Get channel catalog product information
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}
+- key: disable_channel_catalog_product
+  name: Disable channel catalog product
+  description: >-
+    By default a all your catalog products are exposed to the channel. You can
+    disable a product by using this operation. /!\ In case of massive optimisation we
+    recommand you to use the analytics api
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products Optimisation
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}/disable
+- key: override_channel_catalog_product_values
+  name: Override channel catalog product values
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Channel Catalogs - Products Overrides
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}/overrides
+    body: "{{body}}"
+- key: get_channel_catalog_product_value_override_copy
+  name: Get channel catalog product value override compatibilities status
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products Overrides
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}/overrides/copy
+  records: /errors
+- key: configure_channel_catalog_product_value_override_copy
+  name: Copy channel catalog product value override
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products Overrides
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}/overrides/copy
+- key: delete_channel_catalog_product_value_override
+  name: Delete a specific channel catalog product value override
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  - name: channel_column_id
+    type: text
+    description: The channel column identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products Overrides
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}/overrides/{{channel_column_id}}
+- key: reenable_channel_catalog_product
+  name: Reenable channel catalog product
+  description: >-
+    By default a all your catalog products are exposed to the channel. You can
+    reenable a product by using this operation. /!\ In case of massive optimisation we
+    recommand you to use the analytics api
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: product_id
+    type: text
+    description: The product identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Products Optimisation
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/products/{{product_id}}/reenable
+- key: configure_channel_catalog_cost_settings
+  name: Configure channel catalog cost settings
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: costType. Optional: globalCostValue."
+  folder: BeezUP Merchant API/Channel Catalogs - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/settings/cost
+    body: "{{body}}"
+- key: configure_channel_catalog_general_settings
+  name: Configure channel catalog general settings
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  - name: accept_to_publish_info
+    type: json
+    description: >-
+      If true then you authorize disclosure of my statistics generated from clicks
+      and sales
+  - name: active_beez_uptracking
+    type: json
+    description: Activate BeezUP tracking for my statistics (checked by default)
+  - name: do_not_export_out_of_stock_products
+    type: json
+    description: "Do not export \"out of stock\" products. Note: this option is not taken into account by the counter."
+  folder: BeezUP Merchant API/Channel Catalogs - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/channelCatalogs/{{channel_catalog_id}}/settings/general
+    body:
+      acceptToPublishInfo: "{{accept_to_publish_info}}"
+      activeBeezUPTracking: "{{active_beez_uptracking}}"
+      doNotExportOutOfStockProducts: "{{do_not_export_out_of_stock_products}}"
+- key: get_available_channels
+  name: List all available channel for this store
+  params:
+  - name: store_id
+    type: text
+    description: The store identifier
+  folder: BeezUP Merchant API/Channels - Channels Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channels/
+    query:
+      storeId: "{{store_id}}"
+- key: get_channel_info
+  name: Get channel information
+  params:
+  - name: channel_id
+    type: text
+    description: The channel identifier
+  folder: BeezUP Merchant API/Channels - Channels Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channels/{{channel_id}}
+- key: get_channel_categories
+  name: Get channel categories
+  params:
+  - name: channel_id
+    type: text
+    description: The channel identifier
+  folder: BeezUP Merchant API/Channels - Channels Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/channels/{{channel_id}}/categories
+  records: /firstLevelCategories
+- key: get_channel_columns
+  name: Get channel columns
+  params:
+  - name: channel_id
+    type: text
+    description: The channel identifier
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: BeezUP Merchant API/Channels - Channels Global
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/channels/{{channel_id}}/columns
+    body: "{{body}}"
+- key: get_customer_index
+  name: The index of all operations and LOV
+  folder: BeezUP Merchant API/Customer - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/
+- key: get_user_account_info
+  name: Get user account information
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/account
+- key: activate_user_account
+  name: Activate the user account
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/account/activate
+    body: "{{body}}"
+- key: change_email
+  name: Change user email
+  params:
+  - name: new_email
+    type: text
+    description: The email
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/account/changeEmail
+    body:
+      newEmail: "{{new_email}}"
+- key: change_password
+  name: Change user password
+  params:
+  - name: new_password
+    type: text
+    description: >-
+      Your new password. Which must respect the same constraints as the user
+      registeration
+  - name: old_password
+    type: text
+    description: Your current password
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/account/changePassword
+    body:
+      newPassword: "{{new_password}}"
+      oldPassword: "{{old_password}}"
+- key: save_company_info
+  name: Change company information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, city, company, countryIsoCodeAlpha3, postalCode. Optional: accountingEmails, vatNumber."
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/customer/account/companyInfo
+    body: "{{body}}"
+- key: get_credit_card_info
+  name: Get credit card information
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/account/creditCardInfo
+- key: save_credit_card_info
+  name: Save user credit card info
+  params:
+  - name: card_number
+    type: text
+    description: Card number
+  - name: card_verification_code
+    type: text
+    description: Card Verification Code
+  - name: expiration_month
+    type: integer
+    description: Expiration Month
+  - name: expiration_year
+    type: integer
+    description: Expiration Year
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/customer/account/creditCardInfo
+    body:
+      cardNumber: "{{card_number}}"
+      cardVerificationCode: "{{card_verification_code}}"
+      expirationMonth: "{{expiration_month}}"
+      expirationYear: "{{expiration_year}}"
+- key: save_personal_info
+  name: Save user personal information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: beezUPTimeZoneId, firstName, lastName, phoneNumber. Optional: whatIDo."
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/customer/account/personalInfo
+    body: "{{body}}"
+- key: get_profile_picture_info
+  name: Get profile picture information
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/account/profilePictureInfo
+- key: save_profile_picture_info
+  name: Change user picture information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: profilePictureSelected. Optional: profilePictureUrl."
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/customer/account/profilePictureInfo
+    body: "{{body}}"
+- key: resend_email_activation
+  name: Resend email activation
+  folder: BeezUP Merchant API/Customer - Account
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/account/resendEmailActivation
+- key: get_billing_periods
+  name: Get billing periods conditions
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/billingPeriods
+  records: /billingPeriods
+- key: get_contracts
+  name: Get contract list
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/contracts
+- key: create_contract
+  name: Create a new contract
+  description: >-
+    Now you are ready to create your contract. Before that, please ensure that you
+    check the offer with the same request parameterts. /offers
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: billingPeriodInMonth, offerId, storeCount. Optional: couponDiscountCode, couponOfferCode."
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/contracts
+    body: "{{body}}"
+- key: terminate_current_contract
+  name: Schedule termination of your current contract at the end of the commitment.
+  description: >-
+    By default your contract are automatically renew. By calling this operation you
+    can disable the auto renewal.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: contractTerminationReasonType. Optional: contractTerminationReason."
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/contracts/current/disableAutoRenewal
+    body: "{{body}}"
+- key: reactivate_current_contract
+  name: Reactivate your terminated contract.
+  description: By calling this operation you can re-enable the auto renewal.
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/contracts/current/reenableAutoRenewal
+- key: delete_next_contract
+  name: Delete your next contract
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/customer/contracts/next
+- key: get_friend_info
+  name: Get friend information
+  params:
+  - name: user_id
+    type: text
+    description: Your friend user id
+  folder: BeezUP Merchant API/Customer - Friends
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/friends/{{user_id}}
+- key: get_invoices
+  name: Get all your invoices
+  folder: BeezUP Merchant API/Customer - Invoices
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/invoices
+  records: /invoices
+- key: get_standard_offers
+  name: Get all standard offers
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/offers
+  records: /offers
+- key: get_offer
+  name: Get offer pricing
+  description: >-
+    Get the offer pricing then you can create your contract with the same request
+    parameters. /v2/user/customer/contracts
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: billingPeriodInMonth, offerId, storeCount. Optional: couponDiscountCode, couponOfferCode."
+  folder: BeezUP Merchant API/Customer - Contracts
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/offers
+    body: "{{body}}"
+- key: logout
+  name: Log out the current user from go2
+  description: Log out the current user from go2
+  folder: BeezUP Merchant API/Customer - Security
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/security/logout
+- key: get_stores
+  name: Get store list
+  folder: BeezUP Merchant API/Customer - Stores
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/stores
+  records: /stores
+- key: create_store
+  name: Create a new store
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: countryIsoCodeAlpha3, name, sectors, url. Optional: id."
+  folder: BeezUP Merchant API/Customer - Stores
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/stores
+    body: "{{body}}"
+- key: get_store
+  name: Get store's information
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Customer - Stores
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/stores/{{store_id}}
+- key: update_store
+  name: Update some store's information.
+  description: Update some store's information. FYI, you cannot change the country.
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: name
+    type: text
+    description: The store name. Must be unique.
+  - name: sectors
+    type: json
+    description: The store's sectors based on the list of values /user/lov/ParamSector
+  - name: url
+    type: text
+    description: The url of your store
+  folder: BeezUP Merchant API/Customer - Stores
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/user/customer/stores/{{store_id}}
+    body:
+      name: "{{name}}"
+      sectors: "{{sectors}}"
+      url: "{{url}}"
+- key: delete_store
+  name: Delete a store
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Customer - Stores
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/customer/stores/{{store_id}}
+- key: get_store_alerts
+  name: Get store's alerts
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Customer - Alerts
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/stores/{{store_id}}/alerts
+  records: /alerts
+- key: save_store_alerts
+  name: Save store alerts
+  description: >-
+    You just have to send the alert you want to update, does not need all alerts.
+    (PARTIAL UPDATE ACCEPTED)
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Customer - Alerts
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/stores/{{store_id}}/alerts
+    body: "{{body}}"
+- key: get_rights
+  name: Get store's rights
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Customer - Rights
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/stores/{{store_id}}/rights
+- key: get_store_shares
+  name: Get shares related to this store
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  folder: BeezUP Merchant API/Customer - Shares
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/stores/{{store_id}}/shares
+  records: /shares
+- key: share_store
+  name: Share a store to another user
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BeezUP Merchant API/Customer - Shares
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/customer/stores/{{store_id}}/shares
+    body: "{{body}}"
+- key: delete_store_share
+  name: Delete a share of a store to another user
+  params:
+  - name: store_id
+    type: text
+    description: Your store identifier
+  - name: user_id
+    type: text
+    description: The friend user id
+  folder: BeezUP Merchant API/Customer - Shares
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/customer/stores/{{store_id}}/shares/{{user_id}}
+- key: zendesk_token
+  name: Zendesk token
+  description: "Zendesk token - Generates a JWT token to access BeezUP restricted Help Center in SSO as described here: https://support.zendesk.com/hc/en-us/articles/222874768-Using-restricted-Help-Center-content-with-the-Web-Widget"
+  folder: BeezUP Merchant API/Customer - Security
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/customer/zendeskToken
+- key: get_legacy_tracking_channel_catalogs
+  name: List all your current channel catalogs configured to use legacy tracking format
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The store identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Legacy Tracking - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/legacyTracking/channelCatalogs/
+    query:
+      storeId: "{{store_id}}"
+- key: get_legacy_tracking_channel_catalog
+  name: Get the channel catalog configured to use legacy tracking format information
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Legacy Tracking - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/legacyTracking/channelCatalogs/{{channel_catalog_id}}
+- key: migrate_legacy_tracking_channel_catalog
+  name: Migrate a channel catalog to current tracking format
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: The channel catalog identifier
+  folder: BeezUP Merchant API/Channel Catalogs - Legacy Tracking - Global
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/legacyTracking/channelCatalogs/{{channel_catalog_id}}/migrate
+- key: get_user_lov_index
+  name: Get all list names (get_user_lov_index)
+  folder: BeezUP Merchant API/User - List of Values - LOV
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/lov/
+- key: get_user_list_of_values
+  name: Get the list of values related to this list name (get_user_list_of_values)
+  params:
+  - name: list_name
+    type: text
+    description: The list of value name your want to get
+  folder: BeezUP Merchant API/User - List of Values - LOV
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/lov/{{list_name}}
+  records: /items
+- key: get_marketplace_channel_catalogs
+  name: Get your marketplace channel catalog list
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The StoreId to filter by
+  folder: BeezUP Merchant API/Marketplaces - Channel catalogs - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/channelcatalogs/
+    query:
+      storeId: "{{store_id}}"
+  records: /marketplaceChannelCatalogs
+- key: get_publications
+  name: Fetch the publication history for an account, sorted by descending start date
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: Marketplace Technical Code to query (required)
+  - name: account_id
+    type: integer
+    description: Account Id to query (required)
+  - name: publication_types
+    type: text
+    description: Publication types by which to filter (optional)
+  - name: channel_catalog_id
+    type: text
+    optional: true
+    description: Channel Catalog Id by which to filter (optional)
+  - name: count
+    type: integer
+    optional: true
+    description: Amount of entries to fetch (optional, default set to 10)
+  folder: BeezUP Merchant API/Marketplaces - Channel catalogs - Publications
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/marketplaces/channelcatalogs/publications/{{marketplace_technical_code}}/{{account_id}}/history
+    query:
+      channelCatalogId: "{{channel_catalog_id}}"
+      count: "{{count}}"
+      publicationTypes: "{{publication_types}}"
+  records: /publications
+- key: publish_catalog_to_marketplace
+  name: "[PREVIEW] Launch a publication of the catalog to the marketplace"
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: Marketplace Technical Code to query (required)
+  - name: account_id
+    type: integer
+    description: Account Id to query (required)
+  - name: feed_type
+    type: choice
+    values:
+    - Products
+    - Inventory
+    - Pricing
+    - Images
+    - Relationships
+    - Unpublish
+    - Offers
+    description: The Feed Type
+  - name: publication_strategy_kind
+    type: choice
+    values:
+    - Delta
+    - Full
+    description: >-
+      Define the publication strategy kind, for that you have 2 choices * Delta -
+      This is the recommanded publication strategy kind, this strategy will push to the
+      marketplace only the difference between your catalog and the previous published
+      feeds done by BeezUP. * Full - If you want to force the publi…
+  - name: with_unpublish
+    type: json
+    description: >-
+      In full publication strategy kind, for some marktetplace, you can ask to
+      unpublish or not your existing feeds on the markeptlace absent from your exported
+      catalog.
+  folder: BeezUP Merchant API/Marketplaces - Channel catalogs - Publications
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/marketplaces/channelcatalogs/publications/{{marketplace_technical_code}}/{{account_id}}/publish
+    body:
+      feedType: "{{feed_type}}"
+      publicationStrategyKind: "{{publication_strategy_kind}}"
+      withUnpublish: "{{with_unpublish}}"
+- key: get_channel_catalog_marketplace_properties
+  name: Get the marketplace properties for a channel catalog
+  params:
+  - name: channel_catalog_id
+    type: text
+  - name: redirection_page_url
+    type: text
+  folder: BeezUP Merchant API/Marketplaces - Channel catalogs - Settings
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/channelcatalogs/{{channel_catalog_id}}/properties
+    query:
+      redirectionPageUrl: "{{redirection_page_url}}"
+  records: /propertyGroups
+- key: get_channel_catalog_marketplace_settings
+  name: Get the marketplace settings for a channel catalog
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: Channel Catalog Id to query (required)
+  folder: BeezUP Merchant API/Marketplaces - Channel catalogs - Settings
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/channelcatalogs/{{channel_catalog_id}}/settings
+  records: /settings
+- key: set_channel_catalog_marketplace_settings
+  name: Save new marketplace settings for a channel catalog
+  description: Allow you to configure your marketplace settings. Partial update accepted.
+  params:
+  - name: channel_catalog_id
+    type: text
+    description: Channel Catalog Id to query
+  - name: settings
+    type: json
+  folder: BeezUP Merchant API/Marketplaces - Channel catalogs - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/channelcatalogs/{{channel_catalog_id}}/settings
+    body:
+      settings: "{{settings}}"
+- key: get_order_index
+  name: "[DEPRECATED] Get all actions you can do on the order API"
+  folder: BeezUP Merchant API/Marketplaces - Orders - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/
+- key: get_automatic_transitions
+  name: Get list of configured automatic Order status transitions
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The StoreId to filter by
+  folder: BeezUP Merchant API/Marketplaces - Orders - AutoTransitions
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/automaticTransitions
+    query:
+      storeId: "{{store_id}}"
+  records: /automaticTransitionInfos
+- key: configure_automatic_transitions
+  name: Configure new or existing automatic Order status transition
+  params:
+  - name: automatic_transitions
+    type: json
+  folder: BeezUP Merchant API/Marketplaces - Orders - AutoTransitions
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/automaticTransitions
+    body:
+      automaticTransitions: "{{automatic_transitions}}"
+- key: change_order_list
+  name: "[DEPRECATED] Send a batch of operations to change your marketplace Order information: accept, ship, etc. (max 100 items per call)"
+  description: >-
+    The purpose of this operation is to reduce the amount of request to the API.
+    Max 100 items per call.
+  params:
+  - name: change_order_type
+    type: text
+    description: The Order change type
+  - name: change_orders
+    type: json
+    description: The change order operations
+  - name: user_name
+    type: text
+    description: >-
+      Sometimes the user in the e-commerce application is not the same as user
+      associated with the current subscription key. We recommend providing your application's
+      user login.
+  - name: test_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the operation will be not be sent to marketplace. But the validation
+      will be taken in account.
+  folder: BeezUP Merchant API/Marketplaces - Orders - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/batches/changeOrders/{{change_order_type}}
+    query:
+      testMode: "{{test_mode}}"
+      userName: "{{user_name}}"
+    body:
+      changeOrders: "{{change_orders}}"
+- key: clear_merchant_order_info_list
+  name: "[DEPRECATED] Send a batch of operations to clear an Order's merchant information (max 100 items per call)"
+  description: The purpose of this operation is to reduce the amount of request to the API.
+  params:
+  - name: orders
+    type: json
+  folder: BeezUP Merchant API/Marketplaces - Orders - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/batches/clearMerchantOrderInfos
+    body:
+      orders: "{{orders}}"
+- key: set_merchant_order_info_list
+  name: "[DEPRECATED] Send a batch of operations to set an Order's merchant information (max 100 items per call)"
+  description: The purpose of this operation is to reduce the amount of request to the API.
+  params:
+  - name: order_merchant_ecommerce_software_name
+    type: text
+    description: The e-commerce software name of the merchant
+  - name: order_merchant_ecommerce_software_version
+    type: text
+    description: The e-commece software version of the merchant
+  - name: orders
+    type: json
+  folder: BeezUP Merchant API/Marketplaces - Orders - Batches
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/batches/setMerchantOrderInfos
+    body:
+      order_MerchantECommerceSoftwareName: "{{order_merchant_ecommerce_software_name}}"
+      order_MerchantECommerceSoftwareVersion: "{{order_merchant_ecommerce_software_version}}"
+      orders: "{{orders}}"
+- key: get_order_exportations
+  name: Get a paginated list of Order report exportations
+  params:
+  - name: store_id
+    type: text
+    description: The store identifier to regroup the order exportations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BeezUP Merchant API/Marketplaces - Orders - Exports
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/exportations
+    query:
+      storeId: "{{store_id}}"
+  records: /exportations
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: export_orders
+  name: Request a new Order report exportation to be generated
+  description: >-
+    A new file will be generated containing a summary of all the Orders matching
+    the requested filter settings.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: orderListRequestWithoutPagination, storeId. Optional: format."
+  folder: BeezUP Merchant API/Marketplaces - Orders - Exports
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/exportations
+    body: "{{body}}"
+- key: harvest_all
+  name: "[DEPRECATED] Send harvest request to all your marketplaces"
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The StoreId to filter by
+  folder: BeezUP Merchant API/Marketplaces - Orders - Global
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/harvest
+    query:
+      storeId: "{{store_id}}"
+- key: generate_batch_order_invoice
+  name: Generate an Order Invoice batch
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: >-
+      Sometimes the user in the e-commerce application is not the same as user
+      associated with the current subscription key. We recommend providing your application's
+      user login.
+  folder: BeezUP Merchant API/OM Invoice - API - Generation
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/invoices/generate
+    query:
+      userName: "{{user_name}}"
+    body: "{{body}}"
+- key: get_order_invoice_pdf
+  name: Returns the PDF version of the invoice
+  params:
+  - name: order_invoice_uri
+    type: text
+    description: order invoice url
+  folder: BeezUP Merchant API/OM Invoice - API - Generation
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/invoices/getPdfInvoice
+    body:
+      orderInvoiceUri: "{{order_invoice_uri}}"
+- key: get_order_invoice_design_settings
+  name: Get Order Invoice design settings
+  folder: BeezUP Merchant API/OM Invoice - API - Settings
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/invoices/settings/design
+- key: save_order_invoice_design_settings
+  name: Save Order Invoice design settings
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: footerContentHtml, headerContentHtml."
+  folder: BeezUP Merchant API/OM Invoice - API - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/marketplaces/orders/invoices/settings/design
+    body: "{{body}}"
+- key: get_order_invoice_design_settings_preview
+  name: View a preview an Order Invoice using custom design settings
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: footerContentHtml, headerContentHtml."
+  folder: BeezUP Merchant API/OM Invoice - API - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/invoices/settings/design/preview
+    body: "{{body}}"
+- key: get_order_invoice_general_settings
+  name: Get Order Invoice general settings
+  folder: BeezUP Merchant API/OM Invoice - API - Settings
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/invoices/settings/general
+- key: save_order_invoice_general_settings
+  name: Save Order Invoice general settings
+  params:
+  - name: culture_name
+    type: text
+    description: If the error is translated, the culture name will be indicated
+  - name: invoice_prefix
+    type: text
+    description: "Invoice Prefix. Can contain 1 to 50 characters, with alphanumeric characters in lowercase uppercase and #, _, -"
+  - name: invoice_starting_sequence_number
+    type: integer
+    description: Invoice Sequence Number
+  - name: product_vatpercent
+    type: number
+    description: Product VAT in percent
+  - name: shipping_vatpercent
+    type: number
+    description: Shipping cost VAT in percent
+  folder: BeezUP Merchant API/OM Invoice - API - Settings
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/user/marketplaces/orders/invoices/settings/general
+    body:
+      cultureName: "{{culture_name}}"
+      invoicePrefix: "{{invoice_prefix}}"
+      invoiceStartingSequenceNumber: "{{invoice_starting_sequence_number}}"
+      productVATPercent: "{{product_vatpercent}}"
+      shippingVATPercent: "{{shipping_vatpercent}}"
+- key: generate_order_invoice
+  name: Generate an Order Invoice
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The Marketplace Technical Code
+  - name: account_id
+    type: text
+    description: The Account Identifier
+  - name: beez_uporder_uuid
+    type: text
+    description: The BeezUP Order UUID
+  - name: body
+    type: json
+    description: "JSON body. Optional: invoiceSequenceNumber."
+  - name: user_name
+    type: text
+    description: >-
+      Sometimes the user in the e-commerce application is not the same as user
+      associated with the current subscription key. We recommend providing your application's
+      user login.
+  folder: BeezUP Merchant API/OM Invoice - API - Generation
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/marketplaces/orders/invoices/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_uuid}}/generate
+    query:
+      userName: "{{user_name}}"
+    body: "{{body}}"
+- key: get_order_invoice_preview
+  name: View a preview an Order Invoice
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The Marketplace Technical Code
+  - name: account_id
+    type: text
+    description: The Account Identifier
+  - name: beez_uporder_uuid
+    type: text
+    description: The BeezUP Order UUID
+  - name: body
+    type: json
+    description: "JSON body. Optional: invoiceSequenceNumber."
+  folder: BeezUP Merchant API/OM Invoice - API - Generation
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/marketplaces/orders/invoices/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_uuid}}/preview
+    body: "{{body}}"
+- key: get_order_list_full
+  name: "[DEPRECATED] Get a paginated list of all Orders with all Order and Order Item(s) properties"
+  description: >-
+    DEPRECATED - Use /orders/v3 instead The purpose of this operation is to reduce
+    the amount of request to the API.\ \ Previous implmentation of this feature only
+    returned a partial (light) version of the Orders. The purpose of this API is to
+    reduce the number of incoming requests by returning the complete (full) Order and
+    Order Item(s) properties.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: beginPeriodUtcDate, endPeriodUtcDate, pageNumber, pageSize. Optional: accountIds, beezUPOrderStatuses, dateSearchType, invoiceAvailabilityType, marketplaceBusinessCodes, marketplaceOrderIds, marketplaceTechnicalCodes, orderMerchantInfoSynchronizationStatus, order_Buyer_Name, order_MerchantOrderIds, storeIds."
+  folder: BeezUP Merchant API/Marketplaces - Orders - List
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/list/full
+    body: "{{body}}"
+- key: get_order_list_light
+  name: "[DEPRECATED] Get a paginated list of all Orders without details"
+  description: Use /orders/v3 instead
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: beginPeriodUtcDate, endPeriodUtcDate, pageNumber, pageSize. Optional: accountIds, beezUPOrderStatuses, dateSearchType, invoiceAvailabilityType, marketplaceBusinessCodes, marketplaceOrderIds, marketplaceTechnicalCodes, orderMerchantInfoSynchronizationStatus, order_Buyer_Name, order_MerchantOrderIds, storeIds."
+  folder: BeezUP Merchant API/Marketplaces - Orders - List
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/list/light
+    body: "{{body}}"
+- key: get_marketplace_accounts_synchronization
+  name: "[DEPRECATED] Get current synchronization status between your marketplaces and BeezUP accounts"
+  description: Use /orders/v3
+  params:
+  - name: store_id
+    type: text
+    optional: true
+    description: The StoreId to filter by
+  folder: BeezUP Merchant API/Marketplaces - Orders - Global
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/status
+    query:
+      storeId: "{{store_id}}"
+  records: /accountSynchronizations
+- key: get_subscription_list
+  name: Get the subscription list
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/subscriptions/
+- key: get_subscription
+  name: Get a subscription to the orders
+  params:
+  - name: id
+    type: text
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}
+- key: create_subscription
+  name: Creates a subscription to the orders
+  description: >-
+    Please take a look at this sequence diagram to understand the subscription
+    process to follow
+    [here](https://www.websequencediagrams.com/files/render?link=SBYbeIc8NGshk6ooCbmjoBLIMl4fIGO1xjJbPBQAglBo0n6BwEReh7NXQiPSjOTX)
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: merchantApplicationName, merchantApplicationVersion, name, targetUrl. Optional: merchantEmailAlert."
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}
+    body: "{{body}}"
+- key: delete_subscription
+  name: Delete a subscription to the orders
+  params:
+  - name: id
+    type: text
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}
+- key: activate_subscription
+  name: Activate a subscription to the orders
+  description: "At this moment, BeezUP will ensure that your callback url is respecting this specification: - https://app.swaggerhub.com/apis/BeezUP/public_marketplaces_orders_subscriptions_consumer-dev/1.0#/Subscriptions/Verification"
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: recoverBeginPeriodOrderLastModificationUtcDate, recoverEndPeriodOrderLastModificationUtcDate."
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}/activate
+    body: "{{body}}"
+- key: deactivate_subscription
+  name: Deactivate a subscription to the orders
+  params:
+  - name: id
+    type: text
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}/deactivate
+- key: get_subscription_push_reporting
+  name: Get the push reporting related to this subscription
+  params:
+  - name: id
+    type: text
+  - name: page_number
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}/reporting
+    query:
+      pageNumber: "{{page_number}}"
+  paging:
+    paging: link
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retry_push_orders
+  name: Force retry push orders immediatly
+  description: >-
+    In case your subscription consumption is unavailable and your subscription is
+    still active you can ask to retry immediatly to push orders instead of waiting the
+    next scheduled retry date
+  params:
+  - name: id
+    type: text
+  folder: BeezUP Merchant API/Marketplaces - Orders - Subscriptions - Subscriptions
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/marketplaces/orders/subscriptions/{{id}}/retry
+- key: get_order
+  name: "[DEPRECATED] DEPRECATED - Get full Order and Order Item(s) properties"
+  description: DEPRECATED - Use /orders/v3 instead
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders - Order
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/marketplaces/orders/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}
+- key: clear_merchant_order_info
+  name: "[DEPRECATED] Clear an Order's merchant information"
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/marketplaces/orders/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/clearMerchantOrderInfo
+- key: harvest_order
+  name: "[DEPRECATED] Send harvest request for a single Order"
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/marketplaces/orders/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/harvest
+- key: get_order_history
+  name: "[DEPRECATED] Get an Order's harvest and change history"
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders - Order
+  connector: beezup_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/user/marketplaces/orders/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/history
+- key: set_merchant_order_info
+  name: "[DEPRECATED] Set an Order's merchant information"
+  params:
+  - name: marketplace_technical_code
+    type: text
+    description: The marketplace technical code
+  - name: account_id
+    type: integer
+  - name: beez_uporder_id
+    type: uuid
+    description: The BeezUP Order identifier
+  - name: order_merchant_ecommerce_software_name
+    type: text
+    description: The e-commerce software name of the merchant
+  - name: order_merchant_ecommerce_software_version
+    type: text
+    description: The e-commece software version of the merchant
+  - name: order_merchant_order_id
+    type: text
+    description: The order merchant identifier
+  folder: BeezUP Merchant API/Marketplaces - Orders - Order
+  connector: beezup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/user/marketplaces/orders/{{marketplace_technical_code}}/{{account_id}}/{{beez_uporder_id}}/setMerchantOrderInfo
+    body:
+      order_MerchantECommerceSoftwareName: "{{order_merchant_ecommerce_software_name}}"
+      order_MerchantECommerceSoftwareVersion: "{{order_merchant_ecommerce_software_version}}"
+      order_MerchantOrderId: "{{order_merchant_order_id}}"

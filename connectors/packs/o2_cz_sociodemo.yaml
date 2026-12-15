@@ -1,0 +1,73 @@
+key: o2_cz_sociodemo
+name: o2.cz:sociodemo
+version: "0.1.0"
+connectors:
+- name: o2_cz_sociodemo
+  kind: rest
+  host: developer.o2.cz
+  port: 443
+  tls: true
+  rest:
+    base_path: /sociodemo/sandbox/api
+    auth: none
+queries:
+- key: age
+  name: Presence in a location aggregated by age
+  description: Get count of people in a given location and an hour, aggregated by age.
+  params:
+  - name: location
+    type: text
+    description: basic residential unit
+  - name: age_group
+    type: text
+    description: "age-group specification (1: 8-18, 2: 19-25, 3: 26-35, 4: 36-55, 5: 56+)"
+  - name: occurence_type
+    type: text
+    description: occurence type in the basic residential unit (1 - transit, 2 - visit)
+  - name: hour
+    type: text
+    description: time interval for the count aggregation (from 0 to 23)
+  folder: Socio-demo API/sociodemo
+  connector: o2_cz_sociodemo
+  kind: http
+  request:
+    method: get
+    path: /age/{{location}}
+    query:
+      ageGroup: "{{age_group}}"
+      hour: "{{hour}}"
+      occurenceType: "{{occurence_type}}"
+- key: gender
+  name: Presence in a location aggregated by gender
+  description: Get count of people in a given location and an hour, aggregated by gender.
+  params:
+  - name: location
+    type: text
+    description: basic residential unit
+  - name: g
+    type: text
+    description: gender specification (1 - male, 2 - female)
+  - name: occurence_type
+    type: text
+    description: occurence type in the basic residential unit (1 - transit, 2 - visit)
+  - name: hour
+    type: text
+    description: time interval for the count aggregation (from 0 to 23)
+  folder: Socio-demo API/sociodemo
+  connector: o2_cz_sociodemo
+  kind: http
+  request:
+    method: get
+    path: /gender/{{location}}
+    query:
+      g: "{{g}}"
+      hour: "{{hour}}"
+      occurenceType: "{{occurence_type}}"
+- key: get_info
+  name: Information about versions of application and data.
+  folder: Socio-demo API/info
+  connector: o2_cz_sociodemo
+  kind: http
+  request:
+    method: get
+    path: /info

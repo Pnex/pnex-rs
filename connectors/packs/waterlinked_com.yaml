@@ -1,0 +1,479 @@
+key: waterlinked_com
+name: waterlinked.com
+version: "0.1.0"
+connectors:
+- name: waterlinked_com
+  kind: rest
+  host: demo.waterlinked.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: about_get
+  name: Get about
+  description: Get about information
+  folder: The Water Linked Underwater GPS API/about
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/about
+- key: about_factory_reset
+  name: FactoryReset about
+  description: Reset all settings on master electronics
+  folder: The Water Linked Underwater GPS API/about
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/about/factoryreset
+- key: about_status
+  name: Status about
+  description: Get current IMU and GPS status
+  folder: The Water Linked Underwater GPS API/about
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/about/status
+- key: about_temperature
+  name: Temperature about
+  description: Get board temperature
+  folder: The Water Linked Underwater GPS API/about
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/about/temperature
+- key: config_get_antenna_config
+  name: GetAntennaConfig config
+  description: Get Antenna configuration
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/antenna
+- key: config_modify_antenna_config
+  name: ModifyAntennaConfig config
+  description: Modify Antenna configuration
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: antenna_rotation, depth, x. Optional: y."
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/config/antenna
+    body: "{{body}}"
+- key: config_get
+  name: Get config
+  description: Get generic configuration
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/generic
+- key: config_modify
+  name: Modify config
+  description: Modify generic configuration
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channel, compass, gps, locator_type, static_lat, static_lon, static_orientation. Optional: antenna_enabled, environment, external_pps_enabled, imu_vehicle_enabled, range_max_x, range_max_y, range_max_z, range_min_x, range_min_y, search_direction, search_radius, search_sector, speed_of_sound."
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/config/generic
+    body: "{{body}}"
+- key: config_get_ip
+  name: GetIP config
+  description: Get IP configuration
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/ip
+- key: config_modify_ip
+  name: ModifyIP config
+  description: Modify IP configuration
+  params:
+  - name: address
+    type: text
+    description: IP address to use
+  - name: dhcp
+    type: json
+    description: DHCP to use
+  - name: dns
+    type: text
+    description: DNS to use
+  - name: gateway
+    type: text
+    description: Gateway to use
+  - name: prefix
+    type: integer
+    description: Prefix to use
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/config/ip
+    body:
+      address: "{{address}}"
+      dhcp: "{{dhcp}}"
+      dns: "{{dns}}"
+      gateway: "{{gateway}}"
+      prefix: "{{prefix}}"
+- key: config_list_receiver
+  name: ListReceiver config
+  description: (Re)Load current receiver settings and return them
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/receivers/
+- key: config_show_receiver
+  name: ShowReceiver config
+  description: Get receiver configuration by id
+  params:
+  - name: id
+    type: integer
+    description: Identifier
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/receivers/{{id}}
+- key: config_modify_receiver
+  name: ModifyReceiver config
+  description: >-
+    Modify receiver configuration, does not apply the change until generic modify
+    is called. Calling list will discard changes
+  params:
+  - name: id
+    type: integer
+    description: Identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: id, x, z. Optional: y."
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/config/receivers/{{id}}
+    body: "{{body}}"
+- key: config_get_wifi
+  name: GetWIFI config
+  description: Get WIFI configuration
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/wifi
+- key: config_modify_wifi
+  name: ModifyWIFI config
+  description: Modify WIFI configuration
+  params:
+  - name: mode
+    type: choice
+    values:
+    - ap
+    - client
+    description: Which mode should the WiFi be in?
+  - name: password
+    type: text
+    description: Password to use for WiFi in Client mode
+  - name: ssid
+    type: text
+    description: WIFI SSID to use for WiFi in Client mode
+  folder: The Water Linked Underwater GPS API/config
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/config/wifi
+    body:
+      mode: "{{mode}}"
+      password: "{{password}}"
+      ssid: "{{ssid}}"
+- key: external_set_depth
+  name: SetDepth external
+  description: >-
+    Set depth from external source. If Locator A1 is used, this is required to get
+    a position
+  params:
+  - name: depth
+    type: number
+    description: Curent depth (meter)
+  - name: temp
+    type: number
+    description: Current water temperature (C)
+  folder: The Water Linked Underwater GPS API/external
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/external/depth
+    body:
+      depth: "{{depth}}"
+      temp: "{{temp}}"
+- key: external_get_vehicle_imu
+  name: GetVehicleIMU external
+  description: "[DEPRECATED]Get rotation and acceleration of vehicle Locator is mounted on which was previously set"
+  folder: The Water Linked Underwater GPS API/external
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/external/imu
+- key: external_set_vehicle_imu
+  name: SetVehicleIMU external
+  description: "[DEPRECATED]Set rotation and acceleration of vehicle Locator is mounted on. This is used to improve positioning of vehicle"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: pitch, roll, x, yaw, z. Optional: y."
+  folder: The Water Linked Underwater GPS API/external
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/external/imu
+    body: "{{body}}"
+- key: external_set_master
+  name: SetMaster external
+  description: >-
+    Set current global position of master electronics from external source. Values
+    are only used if GPS mode is set to use external GPS
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: lat, lon, orientation. Optional: cog, fix_quality, hdop, numsats, sog."
+  folder: The Water Linked Underwater GPS API/external
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/external/master
+    body: "{{body}}"
+- key: external_get_orientation
+  name: GetOrientation external
+  description: Get orientation of Vehicle/ROV/Locator set by SetOrientation
+  folder: The Water Linked Underwater GPS API/external
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/external/orientation
+- key: external_set_orientation
+  name: SetOrientation external
+  description: >-
+    Set orientation/compass heading of Vehicle/ROV/Locator. This is used only for
+    visualization in GUI
+  params:
+  - name: orientation
+    type: number
+    description: Current orientation/compass heading (degrees). -1 means no orientation set
+  folder: The Water Linked Underwater GPS API/external
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/external/orientation
+    body:
+      orientation: "{{orientation}}"
+- key: imu_get
+  name: Get imu
+  description: Get IMU status and orientation
+  folder: The Water Linked Underwater GPS API/imu
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/imu/calibrate
+- key: imu_calibrate
+  name: Calibrate imu
+  description: "[DEPRECATED]Start calibration"
+  params:
+  - name: action
+    type: choice
+    values:
+    - start
+    - abort
+    description: IMU Calibration Action to use
+  folder: The Water Linked Underwater GPS API/imu
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/imu/calibrate
+    body:
+      action: "{{action}}"
+- key: imu_reset_gyro
+  name: ResetGyro imu
+  description: Reset Gyro
+  folder: The Water Linked Underwater GPS API/imu
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/imu/resetgyros
+- key: imu_set_north
+  name: SetNorth imu
+  description: Set north point
+  params:
+  - name: heading
+    type: number
+    description: Current heading
+  folder: The Water Linked Underwater GPS API/imu
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/imu/setnorth
+    body:
+      heading: "{{heading}}"
+- key: poi_list
+  name: List poi
+  description: List all points of interest
+  folder: The Water Linked Underwater GPS API/poi
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/poi/
+- key: poi_create
+  name: Create poi
+  description: Create a new POI
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: depth, icon, lat, lng, name, visible. Optional: id."
+  folder: The Water Linked Underwater GPS API/poi
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/poi/
+    body: "{{body}}"
+- key: poi_show
+  name: Show poi
+  description: Get a POI
+  params:
+  - name: id
+    type: integer
+  folder: The Water Linked Underwater GPS API/poi
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/poi/{{id}}
+- key: poi_update
+  name: Update poi
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: depth, icon, lat, lng, name, visible. Optional: id."
+  folder: The Water Linked Underwater GPS API/poi
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/poi/{{id}}
+    body: "{{body}}"
+- key: poi_delete
+  name: Delete poi
+  params:
+  - name: id
+    type: integer
+  folder: The Water Linked Underwater GPS API/poi
+  connector: waterlinked_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/poi/{{id}}
+- key: position_acoustic_filtered
+  name: AcousticFiltered position
+  description: "Get current Kalman filtered acoustic position relative to master acoustics. Expected update frequency: 4 Hz"
+  folder: The Water Linked Underwater GPS API/position
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/position/acoustic/filtered
+- key: position_acoustic_raw
+  name: AcousticRaw position
+  description: "Get current unfiltered acoustic position relative to master acoustics. Expected update frequency: 4 Hz"
+  folder: The Water Linked Underwater GPS API/position
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/position/acoustic/raw
+- key: position_get
+  name: Get position
+  description: "Get current global position of locator. Locator position is calculated from the current acoustic position and the global position of the master electronics. Expected update frequency: 4 Hz"
+  folder: The Water Linked Underwater GPS API/position
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/position/global
+- key: position_get_master
+  name: GetMaster position
+  description: "Get current global position of master electronics. Expected update frequency: 1 Hz"
+  folder: The Water Linked Underwater GPS API/position
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/position/master
+- key: status_report_get
+  name: Get status_report
+  description: Get list of status reports from all status groups
+  folder: The Water Linked Underwater GPS API/status_report
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/status_report/
+- key: warnings_get
+  name: Get warnings
+  description: "[DEPRECATED] Get current list of messages"
+  folder: The Water Linked Underwater GPS API/warnings
+  connector: waterlinked_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/warnings/

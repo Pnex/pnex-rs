@@ -1,0 +1,29 @@
+key: azure_com_azsadmin_azurebridge
+name: azure.com:azsadmin-AzureBridge
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_azurebridge
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Returns the list of support REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AzureBridgeAdminClient/AzureBridge
+  connector: azure_com_azsadmin_azurebridge
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AzureBridge.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

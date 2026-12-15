@@ -1,0 +1,129 @@
+key: lambdatest_com
+name: lambdatest.com
+version: "0.1.0"
+connectors:
+- name: lambdatest_com
+  kind: rest
+  host: api.lambdatest.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /screenshots/v1
+    auth: basic
+queries:
+- key: start_screenshot_test
+  name: Start Screenshot Test
+  description: Start Screenshot Test
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: callback_url, configs, defer_time, email, mac_res, password, tunnel, tunnel_identifier, url, username, win_res."
+  folder: LambdaTest Screenshots API Documentation/Start Screenshot Test
+  connector: lambdatest_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"
+- key: devices
+  name: Fetch all available device combinations.
+  description: Fetch all os devices combinations available on lambdatest platform.
+  params:
+  - name: os
+    type: text
+    optional: true
+    description: Fetch details for a particular OS
+  folder: LambdaTest Screenshots API Documentation/Get Devices
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /devices
+    query:
+      os: "{{os}}"
+- key: locations
+  name: Fetch Locations
+  description: Fetch list of available Geolocations
+  folder: LambdaTest Screenshots API Documentation/Get Locations
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /locations
+  records: /locations
+- key: os_browsers
+  name: Fetch all available os-browser combinations.
+  description: Fetch all os browsers combinations available on lambdatest platform.
+  params:
+  - name: os
+    type: text
+    optional: true
+    description: Fetch details for a particular OS
+  folder: LambdaTest Screenshots API Documentation/Get OS-Browsers
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /os-browsers
+    query:
+      os: "{{os}}"
+- key: profiles
+  name: Fetch login profiles
+  description: Fetch login profiles
+  folder: LambdaTest Screenshots API Documentation/Get Profiles
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /profiles
+  records: /profiles
+- key: resolutions
+  name: Fetch all available resolution on different OS
+  description: Fetch all available resolution on different OS
+  folder: LambdaTest Screenshots API Documentation/Get Resolutions
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /resolutions
+- key: stop_screenshots_test
+  name: Stop specified screenshot test
+  description: Stop specified screenshot test
+  params:
+  - name: test_id
+    type: text
+    description: Test ID that details you want to stop
+  folder: LambdaTest Screenshots API Documentation/Stop Screenshot Test
+  connector: lambdatest_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /stop/{{test_id}}
+- key: screenshots
+  name: Fetch specified screenshot details
+  description: To fetch specified screenshot details
+  params:
+  - name: test_id
+    type: text
+    description: Test ID that details you want to fetch
+  folder: LambdaTest Screenshots API Documentation/Get Screenshots
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /{{test_id}}
+- key: zipped_screenshots
+  name: Fetch Zipped Screenshots
+  description: Fetch Zipped Screenshots
+  params:
+  - name: test_id
+    type: text
+    description: Test ID that Zipped Screenshots you want to fetch
+  folder: LambdaTest Screenshots API Documentation/Get Zipped Screenshots
+  connector: lambdatest_com
+  kind: http
+  request:
+    method: get
+    path: /{{test_id}}/zip

@@ -1,0 +1,201 @@
+key: nrel_gov_transportation_incentives_laws
+name: nrel.gov:transportation-incentives-laws
+version: "0.1.0"
+connectors:
+- name: nrel_gov_transportation_incentives_laws
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/transportation-incentives-laws
+    auth: none
+queries:
+- key: transportation_incentives_laws_all
+  name: Return a full list of laws and incentives that match your query.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - csv
+    description: Response format
+  - name: api_key
+    type: text
+    description: API Key
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of laws returned
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: >-
+      Return laws for the given Jurisdiction. Jurisdiction must be given as a two
+      character state code (eg, 'CO' for Colorado). A single jurisdiction, or a
+      comma-separate list of multiple jurisdiction, may be given. Use the code 'US' for federal
+      laws and the code 'DC' for Washington D.C.
+  - name: technology
+    type: text
+    optional: true
+    description: "Search by the technology type. A single type, or a comma-separate list of multiple types, may be given. Values and what they stand for are as follows: 'BIOD' for Biodiesel, 'ETH' for Ethanol / Flexible Fuel Vehicles, 'NG' for Natural Gas / Natural Gas Vehicles, 'LPG' for Liquefied Petroleum Gas (Pr…"
+  - name: incentive_type
+    type: text
+    optional: true
+    description: "Search by the incentive type. A single type, or a comma-separate list of multiple types, may be given. Values and what they stand for are as follows: 'GNT' for Grants, 'TAX' for Tax Incentives, 'LOANS' for Loans and Leases, 'RBATE' for Rebates, 'EXEM' for Exemptions, 'TOU' for Time-of-Use Rate, and…"
+  - name: regulation_type
+    type: text
+    optional: true
+    description: "Search by the regulation type. A single type, or a comma-separate list of multiple types, may be given. Values and what they stand for are as follows: 'REQ' for Acquisition / Fuel Use, 'DREST' for Driving / Idling, 'REGIS' for Registration / Licensing, 'EVFEE' for EV Registration Fee, 'FUEL' for Fu…"
+  - name: user_type
+    type: text
+    optional: true
+    description: "Search by the user type. A single type, or a comma-separate list of multiple types, may be given. Values and what they stand for are as follows: 'FLEET' for Commercial, 'GOV' for Government Entity, 'TRIBAL' for Tribal Government, 'IND' for Personal Vehicle Owner or Driver, 'STATION' for Alternative…"
+  - name: poc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include points of contacts in the return value.
+  - name: recent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only recently added or updated laws and incentives
+  - name: expired
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      The 'true' value returns only expired, repealed, or archived laws and
+      incentives. The default 'false' value returns only current laws and incentives.
+  - name: law_type
+    type: text
+    optional: true
+    description: "Search by the law type. A single type, or a comma-separate list of multiple types, may be given. Values are as follows: 'STATEINC' for State Incentives, 'UPINC ' for Utility/Private Incentives, 'LAWREG' for Laws and Regulations, 'INC' for Incentives, 'PROG' for Programs, 'LUP' for Last Updated, 'OV…"
+  folder: Transportation Laws and Incentives
+  connector: nrel_gov_transportation_incentives_laws
+  kind: http
+  request:
+    method: get
+    path: /v1.{{output_format}}
+    query:
+      api_key: "{{api_key}}"
+      expired: "{{expired}}"
+      incentive_type: "{{incentive_type}}"
+      jurisdiction: "{{jurisdiction}}"
+      law_type: "{{law_type}}"
+      limit: "{{limit}}"
+      poc: "{{poc}}"
+      recent: "{{recent}}"
+      regulation_type: "{{regulation_type}}"
+      technology: "{{technology}}"
+      user_type: "{{user_type}}"
+  records: /result
+- key: transportation_incentives_laws_categories
+  name: Return the law categories for a given category type.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: Response format
+  - name: api_key
+    type: text
+    description: API Key
+  - name: type
+    type: choice
+    values:
+    - tech
+    - user
+    - regulation
+    - incentive
+    optional: true
+    description: Search by the category type.
+  folder: Transportation Laws and Incentives
+  connector: nrel_gov_transportation_incentives_laws
+  kind: http
+  request:
+    method: get
+    path: /v1/category-list.{{output_format}}
+    query:
+      api_key: "{{api_key}}"
+      type: "{{type}}"
+  records: /result
+- key: transportation_incentives_laws_pocs
+  name: Get the points of contact for a given jurisdiction.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: Response format
+  - name: api_key
+    type: text
+    description: API Key
+  - name: jurisdiction
+    type: text
+    description: >-
+      Return the points of contact for the given Jurisdiction. Jurisdiction must be
+      given as a two character state code (eg, 'CO' for Colorado). A single
+      jurisdiction, or a comma-separate list of multiple jurisdiction, may be given. Use the code
+      'US' for federal laws and the code 'DC' for Washington D.C.
+  folder: Transportation Laws and Incentives
+  connector: nrel_gov_transportation_incentives_laws
+  kind: http
+  request:
+    method: get
+    path: /v1/pocs.{{output_format}}
+    query:
+      api_key: "{{api_key}}"
+      jurisdiction: "{{jurisdiction}}"
+  records: /result
+- key: transportation_incentives_laws_id
+  name: Fetch the details of a specific law given the law's ID.
+  params:
+  - name: id
+    type: integer
+    description: The id of the law that you are searching
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: Response format
+  - name: api_key
+    type: text
+    description: API Key
+  - name: poc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include points of contacts in the return value.
+  - name: expired
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      The 'true' value returns a record no matter its status (current, expired,
+      archived, or repealed). The default 'false' value returns only current laws and
+      incentives.
+  folder: Transportation Laws and Incentives
+  connector: nrel_gov_transportation_incentives_laws
+  kind: http
+  request:
+    method: get
+    path: /v1/{{id}}.{{output_format}}
+    query:
+      api_key: "{{api_key}}"
+      expired: "{{expired}}"
+      poc: "{{poc}}"

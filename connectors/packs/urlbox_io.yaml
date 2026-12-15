@@ -1,0 +1,27 @@
+key: urlbox_io
+name: urlbox.io
+version: "0.1.0"
+connectors:
+- name: urlbox_io
+  kind: rest
+  host: api.urlbox.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: render_sync
+  name: Render a URL as an image or video
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: block_ads, click_accept, delay, format, full_page, gpu, height, hide_cookie_banners, html, metadata, retina, selector, thumb_height, thumb_width, url, wait_for, wait_to_leave, wait_until, width."
+  folder: Urlbox API
+  connector: urlbox_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/render/sync
+    body: "{{body}}"

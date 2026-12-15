@@ -1,0 +1,161 @@
+key: azure_com_security_regulatorycompliance
+name: azure.com:security-regulatoryCompliance
+version: "0.1.0"
+connectors:
+- name: azure_com_security_regulatorycompliance
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: regulatory_compliance_standards_list
+  name: RegulatoryComplianceStandards_List
+  description: Supported regulatory compliance standards details and state
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/RegulatoryCompliance
+  connector: azure_com_security_regulatorycompliance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/regulatoryComplianceStandards
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: regulatory_compliance_standards_get
+  name: RegulatoryComplianceStandards_Get
+  description: Supported regulatory compliance details state for selected standard
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: regulatory_compliance_standard_name
+    type: text
+    description: Name of the regulatory compliance standard object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/RegulatoryCompliance
+  connector: azure_com_security_regulatorycompliance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/regulatoryComplianceStandards/{{regulatory_compliance_standard_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: regulatory_compliance_controls_list
+  name: RegulatoryComplianceControls_List
+  description: >-
+    All supported regulatory compliance controls details and state for selected
+    standard
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: regulatory_compliance_standard_name
+    type: text
+    description: Name of the regulatory compliance standard object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/RegulatoryCompliance
+  connector: azure_com_security_regulatorycompliance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/regulatoryComplianceStandards/{{regulatory_compliance_standard_name}}/regulatoryComplianceControls
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: regulatory_compliance_controls_get
+  name: RegulatoryComplianceControls_Get
+  description: Selected regulatory compliance control details and state
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: regulatory_compliance_standard_name
+    type: text
+    description: Name of the regulatory compliance standard object
+  - name: regulatory_compliance_control_name
+    type: text
+    description: Name of the regulatory compliance control object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/RegulatoryCompliance
+  connector: azure_com_security_regulatorycompliance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/regulatoryComplianceStandards/{{regulatory_compliance_standard_name}}/regulatoryComplianceControls/{{regulatory_compliance_control_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: regulatory_compliance_assessments_list
+  name: RegulatoryComplianceAssessments_List
+  description: >-
+    Details and state of assessments mapped to selected regulatory compliance
+    control
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: regulatory_compliance_standard_name
+    type: text
+    description: Name of the regulatory compliance standard object
+  - name: regulatory_compliance_control_name
+    type: text
+    description: Name of the regulatory compliance control object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/RegulatoryCompliance
+  connector: azure_com_security_regulatorycompliance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/regulatoryComplianceStandards/{{regulatory_compliance_standard_name}}/regulatoryComplianceControls/{{regulatory_compliance_control_name}}/regulatoryComplianceAssessments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: regulatory_compliance_assessments_get
+  name: RegulatoryComplianceAssessments_Get
+  description: Supported regulatory compliance details and state for selected assessment
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: regulatory_compliance_standard_name
+    type: text
+    description: Name of the regulatory compliance standard object
+  - name: regulatory_compliance_control_name
+    type: text
+    description: Name of the regulatory compliance control object
+  - name: regulatory_compliance_assessment_name
+    type: text
+    description: Name of the regulatory compliance assessment object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/RegulatoryCompliance
+  connector: azure_com_security_regulatorycompliance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/regulatoryComplianceStandards/{{regulatory_compliance_standard_name}}/regulatoryComplianceControls/{{regulatory_compliance_control_name}}/regulatoryComplianceAssessments/{{regulatory_compliance_assessment_name}}
+    query:
+      api-version: "{{api_version}}"

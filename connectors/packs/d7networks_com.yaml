@@ -1,0 +1,62 @@
+key: d7networks_com
+name: d7networks.com
+version: "0.1.0"
+connectors:
+- name: d7networks_com
+  kind: rest
+  host: rest-api.d7networks.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /secure
+    auth: basic
+queries:
+- key: balance_get
+  name: Balance
+  description: Check account balance
+  folder: D7SMS
+  connector: d7networks_com
+  kind: http
+  request:
+    method: get
+    path: /balance
+- key: send_post
+  name: SendSMS
+  description: Send SMS to recipients using D7 SMS Gateway
+  params:
+  - name: content
+    type: text
+    description: Message Content
+  - name: from
+    type: text
+    description: Sender ID / Number
+  - name: to
+    type: integer
+    description: Destination Mobile Number
+  folder: D7SMS
+  connector: d7networks_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send
+    body:
+      content: "{{content}}"
+      from: "{{from}}"
+      to: "{{to}}"
+- key: sendbatch_post
+  name: Bulk SMS
+  description: Send Bulk SMS to multiple recipients using D7 SMS Gateway
+  params:
+  - name: messages
+    type: json
+    description: Sendbatch message body
+  folder: D7SMS
+  connector: d7networks_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendbatch
+    body:
+      messages: "{{messages}}"

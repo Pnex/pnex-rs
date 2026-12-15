@@ -1,0 +1,215 @@
+key: twilio_com_twilio_accounts_v1
+name: twilio.com:twilio_accounts_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_accounts_v1
+  kind: rest
+  host: accounts.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: update_auth_token_promotion
+  name: UpdateAuthTokenPromotion
+  description: >-
+    Promote the secondary Auth Token to primary. After promoting the new token, all
+    requests to Twilio using your old primary Auth Token will result in an error.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/AuthTokens/Promote
+- key: create_secondary_auth_token
+  name: CreateSecondaryAuthToken
+  description: Create a new secondary Auth Token
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/AuthTokens/Secondary
+- key: delete_secondary_auth_token
+  name: DeleteSecondaryAuthToken
+  description: Delete the secondary Auth Token from your account
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/AuthTokens/Secondary
+- key: list_credential_aws
+  name: ListCredentialAws
+  description: >-
+    Retrieves a collection of AWS Credentials belonging to the account used to make
+    the request
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/AWS
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credentials
+- key: create_credential_aws
+  name: CreateCredentialAws
+  description: Create a new AWS Credential
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/AWS
+- key: fetch_credential_aws
+  name: FetchCredentialAws
+  description: Fetch the AWS credentials specified by the provided Credential Sid
+  params:
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the AWS resource to fetch.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/AWS/{{sid}}
+- key: update_credential_aws
+  name: UpdateCredentialAws
+  description: Modify the properties of a given Account
+  params:
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the AWS resource to update.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/AWS/{{sid}}
+- key: delete_credential_aws
+  name: DeleteCredentialAws
+  description: Delete a Credential from your account
+  params:
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the AWS resource to delete.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Credentials/AWS/{{sid}}
+- key: list_credential_public_key
+  name: ListCredentialPublicKey
+  description: >-
+    Retrieves a collection of Public Key Credentials belonging to the account used
+    to make the request
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/PublicKeys
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credentials
+- key: create_credential_public_key
+  name: CreateCredentialPublicKey
+  description: Create a new Public Key Credential
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/PublicKeys
+- key: fetch_credential_public_key
+  name: FetchCredentialPublicKey
+  description: Fetch the public key specified by the provided Credential Sid
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the PublicKey resource to
+      fetch.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/PublicKeys/{{sid}}
+- key: update_credential_public_key
+  name: UpdateCredentialPublicKey
+  description: Modify the properties of a given Account
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the PublicKey resource to
+      update.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/PublicKeys/{{sid}}
+- key: delete_credential_public_key
+  name: DeleteCredentialPublicKey
+  description: Delete a Credential from your account
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the PublicKey resource to
+      delete.
+  folder: Twilio - Accounts
+  connector: twilio_com_twilio_accounts_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Credentials/PublicKeys/{{sid}}

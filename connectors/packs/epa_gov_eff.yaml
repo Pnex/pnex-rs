@@ -1,0 +1,214 @@
+key: epa_gov_eff
+name: epa.gov:eff
+version: "0.1.0"
+connectors:
+- name: epa_gov_eff
+  kind: rest
+  host: echodata.epa.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /echo
+    auth: none
+queries:
+- key: get_eff_rest_services_download_effluent_chart
+  name: Effluent Charts Download Service
+  description: >-
+    Downloads tabular Discharge Monitoring Report (DMR) and compliance data for one
+    NPDES permit as a CSV.
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: outfall
+    type: text
+    optional: true
+    description: >-
+      Three-character code that identifies the point of discharge (e.g., pipe or
+      outfall) for a facility. A single NPDES ID may have multiple points of discharge.
+  - name: parameter_code
+    type: text
+    optional: true
+    description: >-
+      Five-digit numeric code identifying the parameter. See Parameter Lookup
+      documentation for a complete list of codes.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      The start date (mm/dd/yyyy) for the date range of interest. Must be used in
+      conjunction with end_date. If start_date and end_date are not specified, the service
+      will return the last three years of data.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      The end date (mm/dd/yyyy) for the date range of interest. Must be used in
+      conjunction with start_date. If start_date and end_date are not specified, the service
+      will return the last three years of data.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Effluent Charts
+  connector: epa_gov_eff
+  kind: http
+  request:
+    method: get
+    path: /eff_rest_services.download_effluent_chart
+    query:
+      end_date: "{{end_date}}"
+      outfall: "{{outfall}}"
+      p_id: "{{p_id}}"
+      parameter_code: "{{parameter_code}}"
+      start_date: "{{start_date}}"
+- key: get_eff_rest_services_get_effluent_chart
+  name: Detailed Effluent Chart Service
+  description: >-
+    Discharge Monitoring Report (DMR) data supporting each effluent chart for one
+    NPDES permit. Includes Discharge Monitoring Reports and NPDES Violations.
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: outfall
+    type: text
+    optional: true
+    description: >-
+      Three-character code that identifies the point of discharge (e.g., pipe or
+      outfall) for a facility. A single NPDES ID may have multiple points of discharge.
+  - name: parameter_code
+    type: text
+    optional: true
+    description: >-
+      Five-digit numeric code identifying the parameter. See Parameter Lookup
+      documentation for a complete list of codes.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      The start date (mm/dd/yyyy) for the date range of interest. Must be used in
+      conjunction with end_date. If start_date and end_date are not specified, the service
+      will return the last three years of data.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      The end date (mm/dd/yyyy) for the date range of interest. Must be used in
+      conjunction with start_date. If start_date and end_date are not specified, the service
+      will return the last three years of data.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Effluent Charts
+  connector: epa_gov_eff
+  kind: http
+  request:
+    method: get
+    path: /eff_rest_services.get_effluent_chart
+    query:
+      callback: "{{callback}}"
+      end_date: "{{end_date}}"
+      outfall: "{{outfall}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+      parameter_code: "{{parameter_code}}"
+      start_date: "{{start_date}}"
+- key: get_eff_rest_services_get_summary_chart
+  name: Summary Effluent Chart Service
+  description: >-
+    Summary of compliance status each outfall and parameter for one NPDES permit.
+    Provides the current compliance status and overall compliance status for the date
+    range of interest. This service supports the Summary Matrix on the Effluent
+    Charts.
+  params:
+  - name: p_id
+    type: text
+    description: Identifier for the service.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      The start date (mm/dd/yyyy) for the date range of interest. Must be used in
+      conjunction with end_date. If start_date and end_date are not specified, the service
+      will return the last three years of data.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      The end date (mm/dd/yyyy) for the date range of interest. Must be used in
+      conjunction with start_date. If start_date and end_date are not specified, the service
+      will return the last three years of data.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Effluent Charts
+  connector: epa_gov_eff
+  kind: http
+  request:
+    method: get
+    path: /eff_rest_services.get_summary_chart
+    query:
+      callback: "{{callback}}"
+      end_date: "{{end_date}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+      start_date: "{{start_date}}"
+- key: get_rest_lookups_cwa_parameters
+  name: ECHO CWA Parameter Lookup Service
+  description: >-
+    Look up Clean Water Act parameter codes and descriptions in the Integrated
+    Compliance Information System - National Pollutant Discharge Elimination System
+    (ICIS-NPDES) by code or term.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_eff
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.cwa_parameters
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"

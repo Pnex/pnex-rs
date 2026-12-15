@@ -1,0 +1,71 @@
+key: vonage_com_extension
+name: vonage.com:extension
+version: "0.1.0"
+connectors:
+- name: vonage_com_extension
+  kind: rest
+  host: api.vonage.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /t/vbc.prod/provisioning
+    auth: bearer
+queries:
+- key: extension_ctrl_get_account_extensions
+  name: Get account extensions data by account ID
+  params:
+  - name: account_id
+    type: text
+    description: The Vonage Business Cloud account ID
+  - name: page_size
+    type: number
+    optional: true
+    description: Number of records per page
+  - name: page
+    type: number
+    optional: true
+    description: Current page number
+  - name: location_id
+    type: number
+    optional: true
+    description: Filter by location id
+  - name: phone_number
+    type: text
+    optional: true
+    description: Filter by phone number
+  - name: login_name
+    type: text
+    optional: true
+    description: Filter by login name
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email address
+  folder: Extension API
+  connector: vonage_com_extension
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}/extensions
+    query:
+      email: "{{email}}"
+      location_id: "{{location_id}}"
+      login_name: "{{login_name}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      phone_number: "{{phone_number}}"
+- key: extension_ctrl_get_account_extension_by_id
+  name: Get extension data by account ID and extension number
+  params:
+  - name: account_id
+    type: text
+    description: The Vonage Business Cloud account ID
+  - name: extension_number
+    type: number
+    description: The extension number
+  folder: Extension API
+  connector: vonage_com_extension
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}/extensions/{{extension_number}}

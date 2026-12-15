@@ -1,0 +1,46 @@
+key: apisetu_gov_in_mpmsu
+name: apisetu.gov.in:mpmsu
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_mpmsu
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /mpmsu/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: micer
+  name: Migration Certificate
+  description: API to verify Migration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Madhya Pradesh Medical Science University, Jabalpur M.P., M…/APIs
+  connector: apisetu_gov_in_mpmsu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /micer/certificate
+    body: "{{body}}"
+- key: pvcer
+  name: Provisional Certificate
+  description: API to verify Provisional Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Madhya Pradesh Medical Science University, Jabalpur M.P., M…/APIs
+  connector: apisetu_gov_in_mpmsu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pvcer/certificate
+    body: "{{body}}"

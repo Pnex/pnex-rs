@@ -1,0 +1,118 @@
+key: webscraping_ai
+name: webscraping.ai
+version: "0.1.0"
+connectors:
+- name: webscraping_ai
+  kind: rest
+  host: api.webscraping.ai
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: account
+  name: Information about your account calls quota
+  description: Always returns JSON
+  folder: WebScraping.AI/Account
+  connector: webscraping_ai
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: get_selected_multiple
+  name: HTML of multiple page areas by URL and CSS selectors
+  description: Always returns JSON
+  params:
+  - name: url
+    type: text
+    description: URL of the target page
+  - name: selectors
+    type: text
+    optional: true
+    description: Multiple CSS selectors (null by default, returns whole page HTML)
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Maximum processing time in ms. Increase it in case of timeout errors (10000 by
+      default, maximum is 30000)
+  - name: js
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Execute on-page JavaScript using a headless browser (true by default)
+  - name: js_timeout
+    type: integer
+    optional: true
+    description: >-
+      Maximum JavaScript rendering time in ms. Increase it in case if you see a
+      loading indicator instead of data on the target page.
+  - name: proxy
+    type: choice
+    values:
+    - datacenter
+    - residential
+    optional: true
+    description: >-
+      Type of proxy, use residential proxies if your site restricts traffic from
+      datacenters (datacenter by default). Note that residential proxy requests are more
+      expensive than datacenter, see the pricing page for details.
+  - name: country
+    type: choice
+    values:
+    - us
+    - gb
+    - de
+    - it
+    - fr
+    - ca
+    - es
+    - ru
+    - jp
+    - kr
+    optional: true
+    description: >-
+      Country of the proxy to use (US by default). Only available on Startup and
+      Custom plans.
+  - name: device
+    type: choice
+    values:
+    - desktop
+    - mobile
+    - tablet
+    optional: true
+    description: Type of device emulation.
+  - name: error_on_404
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return error on 404 HTTP status on the target page (false by default).
+  - name: error_on_redirect
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return error on redirect on the target page (false by default).
+  folder: WebScraping.AI/Selected HTML
+  connector: webscraping_ai
+  kind: http
+  request:
+    method: get
+    path: /selected-multiple
+    query:
+      country: "{{country}}"
+      device: "{{device}}"
+      error_on_404: "{{error_on_404}}"
+      error_on_redirect: "{{error_on_redirect}}"
+      js: "{{js}}"
+      js_timeout: "{{js_timeout}}"
+      proxy: "{{proxy}}"
+      selectors: "{{selectors}}"
+      timeout: "{{timeout}}"
+      url: "{{url}}"

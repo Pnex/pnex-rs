@@ -1,0 +1,358 @@
+key: azure_com_powerbiembedded
+name: azure.com:powerbiembedded
+version: "0.1.0"
+connectors:
+- name: azure_com_powerbiembedded
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_available_operations
+  name: getAvailableOperations
+  description: Indicates which operations can be performed by the Power BI Resource Provider.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/Operations
+  connector: azure_com_powerbiembedded
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.PowerBI/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspace_collections_check_name_availability
+  name: WorkspaceCollections_checkNameAvailability
+  description: >-
+    Verify the specified Power BI Workspace Collection name is valid and not
+    already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Azure location
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PowerBI/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_collections_list_by_subscription
+  name: WorkspaceCollections_listBySubscription
+  description: >-
+    Retrieves all existing Power BI workspace collections in the specified
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PowerBI/workspaceCollections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspace_collections_migrate
+  name: WorkspaceCollections_migrate
+  description: >-
+    Migrates an existing Power BI Workspace Collection to a different resource
+    group and/or subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: body
+    type: json
+    description: "JSON body. Optional: resources, targetResourceGroup."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/moveResources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_collections_list_by_resource_group
+  name: WorkspaceCollections_listByResourceGroup
+  description: >-
+    Retrieves all existing Power BI workspace collections in the specified resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspace_collections_get_by_name
+  name: WorkspaceCollections_getByName
+  description: Retrieves an existing Power BI Workspace Collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspace_collections_create
+  name: WorkspaceCollections_create
+  description: >-
+    Creates a new Power BI Workspace Collection with the specified properties. A
+    Power BI Workspace Collection contains one or more workspaces, and can be used to
+    provision keys that provide API access to those workspaces.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, sku, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_collections_update
+  name: WorkspaceCollections_update
+  description: Update an existing Power BI Workspace Collection with the specified properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: body
+    type: json
+    description: "JSON body. Optional: sku, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_collections_delete
+  name: WorkspaceCollections_delete
+  description: Delete a Power BI Workspace Collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspace_collections_get_access_keys
+  name: WorkspaceCollections_getAccessKeys
+  description: >-
+    Retrieves the primary and secondary access keys for the specified Power BI
+    Workspace Collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: workspace_collections_regenerate_key
+  name: WorkspaceCollections_regenerateKey
+  description: >-
+    Regenerates the primary or secondary access key for the specified Power BI
+    Workspace Collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyName."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/WorkspaceCollections
+  connector: azure_com_powerbiembedded
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_list
+  name: Workspaces_List
+  description: >-
+    Retrieves all existing Power BI workspaces in the specified workspace
+    collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify a Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Azure resource group
+  - name: workspace_collection_name
+    type: text
+    description: Power BI Embedded Workspace Collection name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Power BI Embedded Management Client/Workspaces
+  connector: azure_com_powerbiembedded
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBI/workspaceCollections/{{workspace_collection_name}}/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value

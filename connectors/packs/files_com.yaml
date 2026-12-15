@@ -1,0 +1,3871 @@
+key: files_com
+name: files.com
+version: "0.1.0"
+connectors:
+- name: files_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-FilesAPI-Key
+queries:
+- key: get_action_notification_export_results
+  name: List Action Notification Export Results
+  description: List Action Notification Export Results
+  params:
+  - name: action_notification_export_id
+    type: integer
+    description: ID of the associated action notification export.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/action_notification_export_results
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /action_notification_export_results
+    query:
+      action_notification_export_id: "{{action_notification_export_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_action_notification_exports
+  name: Create Action Notification Export
+  description: Create Action Notification Export
+  folder: Files.com API/action_notification_exports
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /action_notification_exports
+- key: get_action_notification_exports_id
+  name: Show Action Notification Export
+  description: Show Action Notification Export
+  params:
+  - name: id
+    type: integer
+    description: Action Notification Export ID.
+  folder: Files.com API/action_notification_exports
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /action_notification_exports/{{id}}
+- key: post_action_webhook_failures_id_retry
+  name: retry Action Webhook Failure
+  description: retry Action Webhook Failure
+  params:
+  - name: id
+    type: integer
+    description: Action Webhook Failure ID.
+  folder: Files.com API/action_webhook_failures
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /action_webhook_failures/{{id}}/retry
+- key: api_key_find_current
+  name: >-
+    Show information about current API key. (Requires current API connection to be
+    using an API key.)
+  description: >-
+    Show information about current API key. (Requires current API connection to be
+    using an API key.)
+  folder: Files.com API/api_key
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /api_key
+- key: api_key_update_current
+  name: >-
+    Update current API key. (Requires current API connection to be using an API
+    key.)
+  description: >-
+    Update current API key. (Requires current API connection to be using an API
+    key.)
+  folder: Files.com API/api_key
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api_key
+- key: api_key_delete_current
+  name: >-
+    Delete current API key. (Requires current API connection to be using an API
+    key.)
+  description: >-
+    Delete current API key. (Requires current API connection to be using an API
+    key.)
+  folder: Files.com API/api_key
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api_key
+- key: get_api_keys
+  name: List Api Keys
+  description: List Api Keys
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/api_keys
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /api_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_api_keys
+  name: Create Api Key
+  description: Create Api Key
+  folder: Files.com API/api_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api_keys
+- key: get_api_keys_id
+  name: Show Api Key
+  description: Show Api Key
+  params:
+  - name: id
+    type: integer
+    description: Api Key ID.
+  folder: Files.com API/api_keys
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /api_keys/{{id}}
+- key: patch_api_keys_id
+  name: Update Api Key
+  description: Update Api Key
+  params:
+  - name: id
+    type: integer
+    description: Api Key ID.
+  folder: Files.com API/api_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api_keys/{{id}}
+- key: delete_api_keys_id
+  name: Delete Api Key
+  description: Delete Api Key
+  params:
+  - name: id
+    type: integer
+    description: Api Key ID.
+  folder: Files.com API/api_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api_keys/{{id}}
+- key: get_apps
+  name: List Apps
+  description: List Apps
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/apps
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /apps
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_as2_incoming_messages
+  name: List As2 Incoming Messages
+  description: List As2 Incoming Messages
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: as2_partner_id
+    type: integer
+    optional: true
+    description: As2 Partner ID. If provided, will return message specific to that partner.
+  folder: Files.com API/as2_incoming_messages
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /as2_incoming_messages
+    query:
+      as2_partner_id: "{{as2_partner_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_as2_outgoing_messages
+  name: List As2 Outgoing Messages
+  description: List As2 Outgoing Messages
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: as2_partner_id
+    type: integer
+    optional: true
+    description: As2 Partner ID. If provided, will return message specific to that partner.
+  folder: Files.com API/as2_outgoing_messages
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /as2_outgoing_messages
+    query:
+      as2_partner_id: "{{as2_partner_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_as2_partners
+  name: List As2 Partners
+  description: List As2 Partners
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/as2_partners
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /as2_partners
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_as2_partners_id
+  name: Show As2 Partner
+  description: Show As2 Partner
+  params:
+  - name: id
+    type: integer
+    description: As2 Partner ID.
+  folder: Files.com API/as2_partners
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /as2_partners/{{id}}
+- key: patch_as2_partners_id
+  name: Update As2 Partner
+  description: Update As2 Partner
+  params:
+  - name: id
+    type: integer
+    description: As2 Partner ID.
+  folder: Files.com API/as2_partners
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /as2_partners/{{id}}
+- key: delete_as2_partners_id
+  name: Delete As2 Partner
+  description: Delete As2 Partner
+  params:
+  - name: id
+    type: integer
+    description: As2 Partner ID.
+  folder: Files.com API/as2_partners
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /as2_partners/{{id}}
+- key: get_as2_stations
+  name: List As2 Stations
+  description: List As2 Stations
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/as2_stations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /as2_stations
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_as2_stations_id
+  name: Show As2 Station
+  description: Show As2 Station
+  params:
+  - name: id
+    type: integer
+    description: As2 Station ID.
+  folder: Files.com API/as2_stations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /as2_stations/{{id}}
+- key: patch_as2_stations_id
+  name: Update As2 Station
+  description: Update As2 Station
+  params:
+  - name: id
+    type: integer
+    description: As2 Station ID.
+  folder: Files.com API/as2_stations
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /as2_stations/{{id}}
+- key: delete_as2_stations_id
+  name: Delete As2 Station
+  description: Delete As2 Station
+  params:
+  - name: id
+    type: integer
+    description: As2 Station ID.
+  folder: Files.com API/as2_stations
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /as2_stations/{{id}}
+- key: get_automation_runs
+  name: List Automation Runs
+  description: List Automation Runs
+  params:
+  - name: automation_id
+    type: integer
+    description: ID of the associated Automation.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/automation_runs
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /automation_runs
+    query:
+      automation_id: "{{automation_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: get_automation_runs_id
+  name: Show Automation Run
+  description: Show Automation Run
+  params:
+  - name: id
+    type: integer
+    description: Automation Run ID.
+  folder: Files.com API/automation_runs
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /automation_runs/{{id}}
+- key: get_automations
+  name: List Automations
+  description: List Automations
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: with_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to include deleted automations in the results.
+  - name: automation
+    type: text
+    optional: true
+    description: "DEPRECATED: Type of automation to filter by. Use `filter[automation]` instead."
+  folder: Files.com API/automations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /automations
+    query:
+      automation: "{{automation}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      with_deleted: "{{with_deleted}}"
+- key: post_automations
+  name: Create Automation
+  description: Create Automation
+  folder: Files.com API/automations
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations
+- key: get_automations_id
+  name: Show Automation
+  description: Show Automation
+  params:
+  - name: id
+    type: integer
+    description: Automation ID.
+  folder: Files.com API/automations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /automations/{{id}}
+- key: patch_automations_id
+  name: Update Automation
+  description: Update Automation
+  params:
+  - name: id
+    type: integer
+    description: Automation ID.
+  folder: Files.com API/automations
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /automations/{{id}}
+- key: delete_automations_id
+  name: Delete Automation
+  description: Delete Automation
+  params:
+  - name: id
+    type: integer
+    description: Automation ID.
+  folder: Files.com API/automations
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/{{id}}
+- key: get_bandwidth_snapshots
+  name: List Bandwidth Snapshots
+  description: List Bandwidth Snapshots
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/bandwidth_snapshots
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bandwidth_snapshots
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_behaviors
+  name: List Behaviors
+  description: List Behaviors
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: behavior
+    type: text
+    optional: true
+    description: If set, only shows folder behaviors matching this behavior type.
+  folder: Files.com API/behaviors
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /behaviors
+    query:
+      behavior: "{{behavior}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: post_behaviors
+  name: Create Behavior
+  description: Create Behavior
+  folder: Files.com API/behaviors
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /behaviors
+- key: behavior_list_for_path
+  name: List Behaviors by path
+  description: List Behaviors by path
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: recursive
+    type: text
+    optional: true
+    description: Show behaviors above this path?
+  - name: behavior
+    type: text
+    optional: true
+    description: "DEPRECATED: If set only shows folder behaviors matching this behavior type. Use `filter[behavior]` instead."
+  folder: Files.com API/behaviors
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /behaviors/folders/{{path}}
+    query:
+      behavior: "{{behavior}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      recursive: "{{recursive}}"
+- key: get_behaviors_id
+  name: Show Behavior
+  description: Show Behavior
+  params:
+  - name: id
+    type: integer
+    description: Behavior ID.
+  folder: Files.com API/behaviors
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /behaviors/{{id}}
+- key: patch_behaviors_id
+  name: Update Behavior
+  description: Update Behavior
+  params:
+  - name: id
+    type: integer
+    description: Behavior ID.
+  folder: Files.com API/behaviors
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /behaviors/{{id}}
+- key: delete_behaviors_id
+  name: Delete Behavior
+  description: Delete Behavior
+  params:
+  - name: id
+    type: integer
+    description: Behavior ID.
+  folder: Files.com API/behaviors
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /behaviors/{{id}}
+- key: get_bundle_downloads
+  name: List Bundle Downloads
+  description: List Bundle Downloads
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: bundle_id
+    type: integer
+    optional: true
+    description: Bundle ID
+  - name: bundle_registration_id
+    type: integer
+    optional: true
+    description: BundleRegistration ID
+  folder: Files.com API/bundle_downloads
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundle_downloads
+    query:
+      bundle_id: "{{bundle_id}}"
+      bundle_registration_id: "{{bundle_registration_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_bundle_notifications
+  name: List Bundle Notifications
+  description: List Bundle Notifications
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: bundle_id
+    type: integer
+    optional: true
+    description: Bundle ID to notify on
+  folder: Files.com API/bundle_notifications
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundle_notifications
+    query:
+      bundle_id: "{{bundle_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_bundle_notifications
+  name: Create Bundle Notification
+  description: Create Bundle Notification
+  folder: Files.com API/bundle_notifications
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bundle_notifications
+- key: get_bundle_notifications_id
+  name: Show Bundle Notification
+  description: Show Bundle Notification
+  params:
+  - name: id
+    type: integer
+    description: Bundle Notification ID.
+  folder: Files.com API/bundle_notifications
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundle_notifications/{{id}}
+- key: patch_bundle_notifications_id
+  name: Update Bundle Notification
+  description: Update Bundle Notification
+  params:
+  - name: id
+    type: integer
+    description: Bundle Notification ID.
+  folder: Files.com API/bundle_notifications
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /bundle_notifications/{{id}}
+- key: delete_bundle_notifications_id
+  name: Delete Bundle Notification
+  description: Delete Bundle Notification
+  params:
+  - name: id
+    type: integer
+    description: Bundle Notification ID.
+  folder: Files.com API/bundle_notifications
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bundle_notifications/{{id}}
+- key: get_bundle_recipients
+  name: List Bundle Recipients
+  description: List Bundle Recipients
+  params:
+  - name: bundle_id
+    type: integer
+    description: List recipients for the bundle with this ID.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/bundle_recipients
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundle_recipients
+    query:
+      bundle_id: "{{bundle_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_bundle_recipients
+  name: Create Bundle Recipient
+  description: Create Bundle Recipient
+  folder: Files.com API/bundle_recipients
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bundle_recipients
+- key: get_bundle_registrations
+  name: List Bundle Registrations
+  description: List Bundle Registrations
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: bundle_id
+    type: integer
+    optional: true
+    description: ID of the associated Bundle
+  folder: Files.com API/bundle_registrations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundle_registrations
+    query:
+      bundle_id: "{{bundle_id}}"
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: get_bundles
+  name: List Bundles
+  description: List Bundles
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/bundles
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundles
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_bundles
+  name: Create Bundle
+  description: Create Bundle
+  folder: Files.com API/bundles
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bundles
+- key: get_bundles_id
+  name: Show Bundle
+  description: Show Bundle
+  params:
+  - name: id
+    type: integer
+    description: Bundle ID.
+  folder: Files.com API/bundles
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /bundles/{{id}}
+- key: patch_bundles_id
+  name: Update Bundle
+  description: Update Bundle
+  params:
+  - name: id
+    type: integer
+    description: Bundle ID.
+  folder: Files.com API/bundles
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /bundles/{{id}}
+- key: delete_bundles_id
+  name: Delete Bundle
+  description: Delete Bundle
+  params:
+  - name: id
+    type: integer
+    description: Bundle ID.
+  folder: Files.com API/bundles
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bundles/{{id}}
+- key: post_bundles_id_share
+  name: Send email(s) with a link to bundle
+  description: Send email(s) with a link to bundle
+  params:
+  - name: id
+    type: integer
+    description: Bundle ID.
+  folder: Files.com API/bundles
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bundles/{{id}}/share
+- key: get_clickwraps
+  name: List Clickwraps
+  description: List Clickwraps
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/clickwraps
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /clickwraps
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: post_clickwraps
+  name: Create Clickwrap
+  description: Create Clickwrap
+  folder: Files.com API/clickwraps
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clickwraps
+- key: get_clickwraps_id
+  name: Show Clickwrap
+  description: Show Clickwrap
+  params:
+  - name: id
+    type: integer
+    description: Clickwrap ID.
+  folder: Files.com API/clickwraps
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /clickwraps/{{id}}
+- key: patch_clickwraps_id
+  name: Update Clickwrap
+  description: Update Clickwrap
+  params:
+  - name: id
+    type: integer
+    description: Clickwrap ID.
+  folder: Files.com API/clickwraps
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /clickwraps/{{id}}
+- key: delete_clickwraps_id
+  name: Delete Clickwrap
+  description: Delete Clickwrap
+  params:
+  - name: id
+    type: integer
+    description: Clickwrap ID.
+  folder: Files.com API/clickwraps
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /clickwraps/{{id}}
+- key: get_dns_records
+  name: Show site DNS configuration.
+  description: Show site DNS configuration.
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/dns_records
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /dns_records
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_external_events
+  name: List External Events
+  description: List External Events
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/external_events
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /external_events
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_external_events_id
+  name: Show External Event
+  description: Show External Event
+  params:
+  - name: id
+    type: integer
+    description: External Event ID.
+  folder: Files.com API/external_events
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /external_events/{{id}}
+- key: file_action_begin_upload
+  name: Begin file upload
+  description: Begin file upload
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  folder: Files.com API/file_actions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /file_actions/begin_upload/{{path}}
+- key: file_action_find
+  name: Find file/folder by path
+  description: Find file/folder by path
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: preview_size
+    type: text
+    optional: true
+    description: Request a preview size. Can be `small` (default), `large`, `xlarge`, or `pdf`.
+  - name: with_previews
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include file preview information?
+  - name: with_priority_color
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include file priority color information?
+  folder: Files.com API/file_actions
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /file_actions/metadata/{{path}}
+    query:
+      preview_size: "{{preview_size}}"
+      with_previews: "{{with_previews}}"
+      with_priority_color: "{{with_priority_color}}"
+- key: post_file_comment_reactions
+  name: Create File Comment Reaction
+  description: Create File Comment Reaction
+  folder: Files.com API/file_comment_reactions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /file_comment_reactions
+- key: delete_file_comment_reactions_id
+  name: Delete File Comment Reaction
+  description: Delete File Comment Reaction
+  params:
+  - name: id
+    type: integer
+    description: File Comment Reaction ID.
+  folder: Files.com API/file_comment_reactions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /file_comment_reactions/{{id}}
+- key: file_comment_list_for_path
+  name: List File Comments by path
+  description: List File Comments by path
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/file_comments
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /file_comments/files/{{path}}
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: delete_file_comments_id
+  name: Delete File Comment
+  description: Delete File Comment
+  params:
+  - name: id
+    type: integer
+    description: File Comment ID.
+  folder: Files.com API/file_comments
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /file_comments/{{id}}
+- key: get_file_migrations_id
+  name: Show File Migration
+  description: Show File Migration
+  params:
+  - name: id
+    type: integer
+    description: File Migration ID.
+  folder: Files.com API/file_migrations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /file_migrations/{{id}}
+- key: file_download
+  name: Download file
+  description: Download file
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: action
+    type: text
+    optional: true
+    description: >-
+      Can be blank, `redirect` or `stat`. If set to `stat`, we will return file
+      information but without a download URL, and without logging a download. If set to
+      `redirect` we will serve a 302 redirect directly to the file. This is used for
+      integrations with Zapier, and is not recommended for most integr…
+  - name: preview_size
+    type: text
+    optional: true
+    description: Request a preview size. Can be `small` (default), `large`, `xlarge`, or `pdf`.
+  - name: with_previews
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include file preview information?
+  - name: with_priority_color
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include file priority color information?
+  folder: Files.com API/files
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /files/{{path}}
+    query:
+      action: "{{action}}"
+      preview_size: "{{preview_size}}"
+      with_previews: "{{with_previews}}"
+      with_priority_color: "{{with_priority_color}}"
+- key: post_files_path
+  name: Upload file
+  description: Upload file
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  folder: Files.com API/files
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{path}}
+- key: patch_files_path
+  name: Update file/folder metadata
+  description: Update file/folder metadata
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  folder: Files.com API/files
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{path}}
+- key: delete_files_path
+  name: Delete file/folder
+  description: Delete file/folder
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, will recursively delete folers. Otherwise, will error on non-empty
+      folders.
+  folder: Files.com API/files
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{path}}
+    query:
+      recursive: "{{recursive}}"
+- key: folder_list_for_path
+  name: List Folders by path
+  description: List Folders by path
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Send cursor to resume an existing list from the point at which you left off.
+      Get a cursor from an existing list via the X-Files-Cursor-Next header or the
+      X-Files-Cursor-Prev header.
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      If specified, will filter folders/files list by this string. Wildcards of `*`
+      and `?` are acceptable here.
+  - name: preview_size
+    type: text
+    optional: true
+    description: Request a preview size. Can be `small` (default), `large`, `xlarge`, or `pdf`.
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      If `search_all` is `true`, provide the search string here. Otherwise, this
+      parameter acts like an alias of `filter`.
+  - name: search_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Search entire site? If set, we will ignore the folder path provided and search
+      the entire site. This is the same API used by the search bar in the UI. Search
+      results are a best effort, not real time, and not guaranteed to match every file.
+      This field should only be used for ad-hoc (human) searching…
+  - name: with_previews
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include file previews?
+  - name: with_priority_color
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include file priority color information?
+  folder: Files.com API/folders
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /folders/{{path}}
+    query:
+      cursor: "{{cursor}}"
+      filter: "{{filter}}"
+      per_page: "{{per_page}}"
+      preview_size: "{{preview_size}}"
+      search: "{{search}}"
+      search_all: "{{search_all}}"
+      with_previews: "{{with_previews}}"
+      with_priority_color: "{{with_priority_color}}"
+- key: post_folders_path
+  name: Create folder
+  description: Create folder
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  folder: Files.com API/folders
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{path}}
+- key: get_form_field_sets
+  name: List Form Field Sets
+  description: List Form Field Sets
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/form_field_sets
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /form_field_sets
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_form_field_sets
+  name: Create Form Field Set
+  description: Create Form Field Set
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: form_fields, skip_company, skip_email, skip_name, title, user_id."
+  folder: Files.com API/form_field_sets
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /form_field_sets
+    body: "{{body}}"
+- key: get_form_field_sets_id
+  name: Show Form Field Set
+  description: Show Form Field Set
+  params:
+  - name: id
+    type: integer
+    description: Form Field Set ID.
+  folder: Files.com API/form_field_sets
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /form_field_sets/{{id}}
+- key: patch_form_field_sets_id
+  name: Update Form Field Set
+  description: Update Form Field Set
+  params:
+  - name: id
+    type: integer
+    description: Form Field Set ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: form_fields, skip_company, skip_email, skip_name, title."
+  folder: Files.com API/form_field_sets
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /form_field_sets/{{id}}
+    body: "{{body}}"
+- key: delete_form_field_sets_id
+  name: Delete Form Field Set
+  description: Delete Form Field Set
+  params:
+  - name: id
+    type: integer
+    description: Form Field Set ID.
+  folder: Files.com API/form_field_sets
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /form_field_sets/{{id}}
+- key: get_group_users
+  name: List Group Users
+  description: List Group Users
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. If provided, will return group_users of this user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: group_id
+    type: integer
+    optional: true
+    description: Group ID. If provided, will return group_users of this group.
+  folder: Files.com API/group_users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /group_users
+    query:
+      cursor: "{{cursor}}"
+      group_id: "{{group_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: delete_group_users_id
+  name: Delete Group User
+  description: Delete Group User
+  params:
+  - name: id
+    type: integer
+    description: Group User ID.
+  - name: group_id
+    type: integer
+    description: Group ID from which to remove user.
+  - name: user_id
+    type: integer
+    description: User ID to remove from group.
+  folder: Files.com API/group_users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /group_users/{{id}}
+    query:
+      group_id: "{{group_id}}"
+      user_id: "{{user_id}}"
+- key: get_groups
+  name: List Groups
+  description: List Groups
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: ids
+    type: text
+    optional: true
+    description: Comma-separated list of group ids to include in results.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      cursor: "{{cursor}}"
+      ids: "{{ids}}"
+      per_page: "{{per_page}}"
+- key: post_groups
+  name: Create Group
+  description: Create Group
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+- key: patch_groups_group_id_memberships_user_id
+  name: Update Group User
+  description: Update Group User
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID to add user to.
+  - name: user_id
+    type: integer
+    description: User ID to add to group.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /groups/{{group_id}}/memberships/{{user_id}}
+- key: delete_groups_group_id_memberships_user_id
+  name: Delete Group User (delete_groups_group_id_memberships_user_id)
+  description: Delete Group User
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID from which to remove user.
+  - name: user_id
+    type: integer
+    description: User ID to remove from group.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/memberships/{{user_id}}
+- key: get_groups_group_id_permissions
+  name: List Permissions
+  description: List Permissions
+  params:
+  - name: group_id
+    type: text
+    description: "DEPRECATED: Group ID. If provided, will scope permissions to this group. Use `filter[group_id]` instead.`"
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: path
+    type: text
+    optional: true
+    description: "DEPRECATED: Permission path. If provided, will scope permissions to this path. Use `filter[path]` instead."
+  - name: user_id
+    type: text
+    optional: true
+    description: "DEPRECATED: User ID. If provided, will scope permissions to this user. Use `filter[user_id]` instead.`"
+  - name: include_groups
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If searching by user or group, also include user's permissions that are
+      inherited from its groups?
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/permissions
+    query:
+      cursor: "{{cursor}}"
+      include_groups: "{{include_groups}}"
+      path: "{{path}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: get_groups_group_id_users
+  name: List Group Users (get_groups_group_id_users)
+  description: List Group Users
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID. If provided, will return group_users of this group.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. If provided, will return group_users of this user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/users
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_groups_group_id_users
+  name: Create User
+  description: Create User
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID to associate this user with.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/users
+- key: get_groups_id
+  name: Show Group
+  description: Show Group
+  params:
+  - name: id
+    type: integer
+    description: Group ID.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}
+- key: patch_groups_id
+  name: Update Group
+  description: Update Group
+  params:
+  - name: id
+    type: integer
+    description: Group ID.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /groups/{{id}}
+- key: delete_groups_id
+  name: Delete Group
+  description: Delete Group
+  params:
+  - name: id
+    type: integer
+    description: Group ID.
+  folder: Files.com API/groups
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{id}}
+- key: history_list
+  name: List site full action history.
+  description: List site full action history.
+  params:
+  - name: start_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter earlier entries.
+  - name: end_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter later entries.
+  - name: display
+    type: text
+    optional: true
+    description: Display format. Leave blank or set to `full` or `parent`.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/history
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history
+    query:
+      cursor: "{{cursor}}"
+      display: "{{display}}"
+      end_at: "{{end_at}}"
+      per_page: "{{per_page}}"
+      start_at: "{{start_at}}"
+- key: history_list_for_file
+  name: List history for specific file.
+  description: List history for specific file.
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: start_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter earlier entries.
+  - name: end_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter later entries.
+  - name: display
+    type: text
+    optional: true
+    description: Display format. Leave blank or set to `full` or `parent`.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/history
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history/files/{{path}}
+    query:
+      cursor: "{{cursor}}"
+      display: "{{display}}"
+      end_at: "{{end_at}}"
+      per_page: "{{per_page}}"
+      start_at: "{{start_at}}"
+- key: history_list_for_folder
+  name: List history for specific folder.
+  description: List history for specific folder.
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: start_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter earlier entries.
+  - name: end_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter later entries.
+  - name: display
+    type: text
+    optional: true
+    description: Display format. Leave blank or set to `full` or `parent`.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/history
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history/folders/{{path}}
+    query:
+      cursor: "{{cursor}}"
+      display: "{{display}}"
+      end_at: "{{end_at}}"
+      per_page: "{{per_page}}"
+      start_at: "{{start_at}}"
+- key: history_list_logins
+  name: List site login history.
+  description: List site login history.
+  params:
+  - name: start_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter earlier entries.
+  - name: end_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter later entries.
+  - name: display
+    type: text
+    optional: true
+    description: Display format. Leave blank or set to `full` or `parent`.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/history
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history/login
+    query:
+      cursor: "{{cursor}}"
+      display: "{{display}}"
+      end_at: "{{end_at}}"
+      per_page: "{{per_page}}"
+      start_at: "{{start_at}}"
+- key: history_list_for_user
+  name: List history for specific user.
+  description: List history for specific user.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID.
+  - name: start_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter earlier entries.
+  - name: end_at
+    type: timestamp
+    optional: true
+    description: Leave blank or set to a date/time to filter later entries.
+  - name: display
+    type: text
+    optional: true
+    description: Display format. Leave blank or set to `full` or `parent`.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/history
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history/users/{{user_id}}
+    query:
+      cursor: "{{cursor}}"
+      display: "{{display}}"
+      end_at: "{{end_at}}"
+      per_page: "{{per_page}}"
+      start_at: "{{start_at}}"
+- key: get_history_export_results
+  name: List History Export Results
+  description: List History Export Results
+  params:
+  - name: history_export_id
+    type: integer
+    description: ID of the associated history export.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/history_export_results
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history_export_results
+    query:
+      cursor: "{{cursor}}"
+      history_export_id: "{{history_export_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_history_exports
+  name: Create History Export
+  description: Create History Export
+  folder: Files.com API/history_exports
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /history_exports
+- key: get_history_exports_id
+  name: Show History Export
+  description: Show History Export
+  params:
+  - name: id
+    type: integer
+    description: History Export ID.
+  folder: Files.com API/history_exports
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /history_exports/{{id}}
+- key: get_inbox_recipients
+  name: List Inbox Recipients
+  description: List Inbox Recipients
+  params:
+  - name: inbox_id
+    type: integer
+    description: List recipients for the inbox with this ID.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/inbox_recipients
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /inbox_recipients
+    query:
+      cursor: "{{cursor}}"
+      inbox_id: "{{inbox_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_inbox_recipients
+  name: Create Inbox Recipient
+  description: Create Inbox Recipient
+  folder: Files.com API/inbox_recipients
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbox_recipients
+- key: get_inbox_registrations
+  name: List Inbox Registrations
+  description: List Inbox Registrations
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: folder_behavior_id
+    type: integer
+    optional: true
+    description: ID of the associated Inbox.
+  folder: Files.com API/inbox_registrations
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /inbox_registrations
+    query:
+      cursor: "{{cursor}}"
+      folder_behavior_id: "{{folder_behavior_id}}"
+      per_page: "{{per_page}}"
+- key: get_inbox_uploads
+  name: List Inbox Uploads
+  description: List Inbox Uploads
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: inbox_registration_id
+    type: integer
+    optional: true
+    description: InboxRegistration ID
+  - name: inbox_id
+    type: integer
+    optional: true
+    description: Inbox ID
+  folder: Files.com API/inbox_uploads
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /inbox_uploads
+    query:
+      cursor: "{{cursor}}"
+      inbox_id: "{{inbox_id}}"
+      inbox_registration_id: "{{inbox_registration_id}}"
+      per_page: "{{per_page}}"
+- key: get_invoices
+  name: List Invoices
+  description: List Invoices
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/invoices
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /invoices
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_invoices_id
+  name: Show Invoice
+  description: Show Invoice
+  params:
+  - name: id
+    type: integer
+    description: Invoice ID.
+  folder: Files.com API/invoices
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{id}}
+- key: get_ip_addresses
+  name: List IP Addresses associated with the current site
+  description: List IP Addresses associated with the current site
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/ip_addresses
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /ip_addresses
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_ip_addresses_exavault_reserved
+  name: List all possible public ExaVault IP addresses
+  description: List all possible public ExaVault IP addresses
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/ip_addresses
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /ip_addresses/exavault-reserved
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_ip_addresses_reserved
+  name: List all possible public IP addresses
+  description: List all possible public IP addresses
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/ip_addresses
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /ip_addresses/reserved
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: lock_list_for_path
+  name: List Locks by path
+  description: List Locks by path
+  params:
+  - name: path
+    type: text
+    description: Path to operate on.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include locks from children objects?
+  folder: Files.com API/locks
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /locks/{{path}}
+    query:
+      cursor: "{{cursor}}"
+      include_children: "{{include_children}}"
+      per_page: "{{per_page}}"
+- key: post_locks_path
+  name: Create Lock
+  description: Create Lock
+  params:
+  - name: path
+    type: text
+    description: Path
+  folder: Files.com API/locks
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /locks/{{path}}
+- key: delete_locks_path
+  name: Delete Lock
+  description: Delete Lock
+  params:
+  - name: path
+    type: text
+    description: Path
+  - name: token
+    type: text
+    description: Lock token
+  folder: Files.com API/locks
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /locks/{{path}}
+    query:
+      token: "{{token}}"
+- key: get_message_comment_reactions
+  name: List Message Comment Reactions
+  description: List Message Comment Reactions
+  params:
+  - name: message_comment_id
+    type: integer
+    description: Message comment to return reactions for.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/message_comment_reactions
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /message_comment_reactions
+    query:
+      cursor: "{{cursor}}"
+      message_comment_id: "{{message_comment_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_message_comment_reactions
+  name: Create Message Comment Reaction
+  description: Create Message Comment Reaction
+  folder: Files.com API/message_comment_reactions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message_comment_reactions
+- key: get_message_comment_reactions_id
+  name: Show Message Comment Reaction
+  description: Show Message Comment Reaction
+  params:
+  - name: id
+    type: integer
+    description: Message Comment Reaction ID.
+  folder: Files.com API/message_comment_reactions
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /message_comment_reactions/{{id}}
+- key: delete_message_comment_reactions_id
+  name: Delete Message Comment Reaction
+  description: Delete Message Comment Reaction
+  params:
+  - name: id
+    type: integer
+    description: Message Comment Reaction ID.
+  folder: Files.com API/message_comment_reactions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /message_comment_reactions/{{id}}
+- key: get_message_comments
+  name: List Message Comments
+  description: List Message Comments
+  params:
+  - name: message_id
+    type: integer
+    description: Message comment to return comments for.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/message_comments
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /message_comments
+    query:
+      cursor: "{{cursor}}"
+      message_id: "{{message_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_message_comments
+  name: Create Message Comment
+  description: Create Message Comment
+  folder: Files.com API/message_comments
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message_comments
+- key: get_message_comments_id
+  name: Show Message Comment
+  description: Show Message Comment
+  params:
+  - name: id
+    type: integer
+    description: Message Comment ID.
+  folder: Files.com API/message_comments
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /message_comments/{{id}}
+- key: delete_message_comments_id
+  name: Delete Message Comment
+  description: Delete Message Comment
+  params:
+  - name: id
+    type: integer
+    description: Message Comment ID.
+  folder: Files.com API/message_comments
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /message_comments/{{id}}
+- key: get_message_reactions
+  name: List Message Reactions
+  description: List Message Reactions
+  params:
+  - name: message_id
+    type: integer
+    description: Message to return reactions for.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/message_reactions
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /message_reactions
+    query:
+      cursor: "{{cursor}}"
+      message_id: "{{message_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_message_reactions
+  name: Create Message Reaction
+  description: Create Message Reaction
+  folder: Files.com API/message_reactions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message_reactions
+- key: get_message_reactions_id
+  name: Show Message Reaction
+  description: Show Message Reaction
+  params:
+  - name: id
+    type: integer
+    description: Message Reaction ID.
+  folder: Files.com API/message_reactions
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /message_reactions/{{id}}
+- key: delete_message_reactions_id
+  name: Delete Message Reaction
+  description: Delete Message Reaction
+  params:
+  - name: id
+    type: integer
+    description: Message Reaction ID.
+  folder: Files.com API/message_reactions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /message_reactions/{{id}}
+- key: get_messages
+  name: List Messages
+  description: List Messages
+  params:
+  - name: project_id
+    type: integer
+    description: Project for which to return messages.
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/messages
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /messages
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      project_id: "{{project_id}}"
+      user_id: "{{user_id}}"
+- key: post_messages
+  name: Create Message
+  description: Create Message
+  folder: Files.com API/messages
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages
+- key: get_messages_id
+  name: Show Message
+  description: Show Message
+  params:
+  - name: id
+    type: integer
+    description: Message ID.
+  folder: Files.com API/messages
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}
+- key: delete_messages_id
+  name: Delete Message
+  description: Delete Message
+  params:
+  - name: id
+    type: integer
+    description: Message ID.
+  folder: Files.com API/messages
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /messages/{{id}}
+- key: get_notifications
+  name: List Notifications
+  description: List Notifications
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: "DEPRECATED: Show notifications for this User ID. Use `filter[user_id]` instead."
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: group_id
+    type: integer
+    optional: true
+    description: "DEPRECATED: Show notifications for this Group ID. Use `filter[group_id]` instead."
+  - name: path
+    type: text
+    optional: true
+    description: Show notifications for this Path.
+  - name: include_ancestors
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `include_ancestors` is `true` and `path` is specified, include notifications
+      for any parent paths. Ignored if `path` is not specified.
+  folder: Files.com API/notifications
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /notifications
+    query:
+      cursor: "{{cursor}}"
+      group_id: "{{group_id}}"
+      include_ancestors: "{{include_ancestors}}"
+      path: "{{path}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_notifications
+  name: Create Notification
+  description: Create Notification
+  folder: Files.com API/notifications
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications
+- key: get_notifications_id
+  name: Show Notification
+  description: Show Notification
+  params:
+  - name: id
+    type: integer
+    description: Notification ID.
+  folder: Files.com API/notifications
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /notifications/{{id}}
+- key: patch_notifications_id
+  name: Update Notification
+  description: Update Notification
+  params:
+  - name: id
+    type: integer
+    description: Notification ID.
+  folder: Files.com API/notifications
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /notifications/{{id}}
+- key: delete_notifications_id
+  name: Delete Notification
+  description: Delete Notification
+  params:
+  - name: id
+    type: integer
+    description: Notification ID.
+  folder: Files.com API/notifications
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/{{id}}
+- key: get_payments
+  name: List Payments
+  description: List Payments
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/payments
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /payments
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_payments_id
+  name: Show Payment
+  description: Show Payment
+  params:
+  - name: id
+    type: integer
+    description: Payment ID.
+  folder: Files.com API/payments
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /payments/{{id}}
+- key: get_permissions
+  name: List Permissions (get_permissions)
+  description: List Permissions
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: path
+    type: text
+    optional: true
+    description: "DEPRECATED: Permission path. If provided, will scope permissions to this path. Use `filter[path]` instead."
+  - name: group_id
+    type: text
+    optional: true
+    description: "DEPRECATED: Group ID. If provided, will scope permissions to this group. Use `filter[group_id]` instead.`"
+  - name: user_id
+    type: text
+    optional: true
+    description: "DEPRECATED: User ID. If provided, will scope permissions to this user. Use `filter[user_id]` instead.`"
+  - name: include_groups
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If searching by user or group, also include user's permissions that are
+      inherited from its groups?
+  folder: Files.com API/permissions
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /permissions
+    query:
+      cursor: "{{cursor}}"
+      group_id: "{{group_id}}"
+      include_groups: "{{include_groups}}"
+      path: "{{path}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_permissions
+  name: Create Permission
+  description: Create Permission
+  folder: Files.com API/permissions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /permissions
+- key: delete_permissions_id
+  name: Delete Permission
+  description: Delete Permission
+  params:
+  - name: id
+    type: integer
+    description: Permission ID.
+  folder: Files.com API/permissions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /permissions/{{id}}
+- key: get_priorities
+  name: List Priorities
+  description: List Priorities
+  params:
+  - name: path
+    type: text
+    description: The path to query for priorities
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/priorities
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /priorities
+    query:
+      cursor: "{{cursor}}"
+      path: "{{path}}"
+      per_page: "{{per_page}}"
+- key: get_projects
+  name: List Projects
+  description: List Projects
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/projects
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_projects_id
+  name: Show Project
+  description: Show Project
+  params:
+  - name: id
+    type: integer
+    description: Project ID.
+  folder: Files.com API/projects
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}
+- key: delete_projects_id
+  name: Delete Project
+  description: Delete Project
+  params:
+  - name: id
+    type: integer
+    description: Project ID.
+  folder: Files.com API/projects
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}
+- key: get_public_keys
+  name: List Public Keys
+  description: List Public Keys
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/public_keys
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /public_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_public_keys
+  name: Create Public Key
+  description: Create Public Key
+  folder: Files.com API/public_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /public_keys
+- key: get_public_keys_id
+  name: Show Public Key
+  description: Show Public Key
+  params:
+  - name: id
+    type: integer
+    description: Public Key ID.
+  folder: Files.com API/public_keys
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /public_keys/{{id}}
+- key: delete_public_keys_id
+  name: Delete Public Key
+  description: Delete Public Key
+  params:
+  - name: id
+    type: integer
+    description: Public Key ID.
+  folder: Files.com API/public_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /public_keys/{{id}}
+- key: get_remote_bandwidth_snapshots
+  name: List Remote Bandwidth Snapshots
+  description: List Remote Bandwidth Snapshots
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/remote_bandwidth_snapshots
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /remote_bandwidth_snapshots
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_remote_servers
+  name: List Remote Servers
+  description: List Remote Servers
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /remote_servers
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: post_remote_servers
+  name: Create Remote Server
+  description: Create Remote Server
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /remote_servers
+- key: get_remote_servers_id
+  name: Show Remote Server
+  description: Show Remote Server
+  params:
+  - name: id
+    type: integer
+    description: Remote Server ID.
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /remote_servers/{{id}}
+- key: patch_remote_servers_id
+  name: Update Remote Server
+  description: Update Remote Server
+  params:
+  - name: id
+    type: integer
+    description: Remote Server ID.
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /remote_servers/{{id}}
+- key: delete_remote_servers_id
+  name: Delete Remote Server
+  description: Delete Remote Server
+  params:
+  - name: id
+    type: integer
+    description: Remote Server ID.
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /remote_servers/{{id}}
+- key: get_remote_servers_id_configuration_file
+  name: >-
+    Download configuration file (required for some Remote Server integrations, such
+    as the Files.com Agent)
+  description: >-
+    Download configuration file (required for some Remote Server integrations, such
+    as the Files.com Agent)
+  params:
+  - name: id
+    type: integer
+    description: Remote Server ID.
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /remote_servers/{{id}}/configuration_file
+- key: post_remote_servers_id_configuration_file
+  name: >-
+    Post local changes, check in, and download configuration file (used by some
+    Remote Server integrations, such as the Files.com Agent)
+  description: >-
+    Post local changes, check in, and download configuration file (used by some
+    Remote Server integrations, such as the Files.com Agent)
+  params:
+  - name: id
+    type: integer
+    description: Remote Server ID.
+  folder: Files.com API/remote_servers
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /remote_servers/{{id}}/configuration_file
+- key: get_requests
+  name: List Requests
+  description: List Requests
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: mine
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only show requests of the current user? (Defaults to true if current user is
+      not a site admin.)
+  - name: path
+    type: text
+    optional: true
+    description: >-
+      Path to show requests for. If omitted, shows all paths. Send `/` to represent
+      the root directory.
+  folder: Files.com API/requests
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /requests
+    query:
+      cursor: "{{cursor}}"
+      mine: "{{mine}}"
+      path: "{{path}}"
+      per_page: "{{per_page}}"
+- key: get_requests_folders_path
+  name: List Requests (get_requests_folders_path)
+  description: List Requests
+  params:
+  - name: path
+    type: text
+    description: >-
+      Path to show requests for. If omitted, shows all paths. Send `/` to represent
+      the root directory.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: mine
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only show requests of the current user? (Defaults to true if current user is
+      not a site admin.)
+  folder: Files.com API/requests
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /requests/folders/{{path}}
+    query:
+      cursor: "{{cursor}}"
+      mine: "{{mine}}"
+      per_page: "{{per_page}}"
+- key: delete_requests_id
+  name: Delete Request
+  description: Delete Request
+  params:
+  - name: id
+    type: integer
+    description: Request ID.
+  folder: Files.com API/requests
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /requests/{{id}}
+- key: post_sessions
+  name: Create user session (log in)
+  description: Create user session (log in)
+  folder: Files.com API/sessions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sessions
+- key: delete_sessions
+  name: Delete user session (log out)
+  description: Delete user session (log out)
+  folder: Files.com API/sessions
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sessions
+- key: get_settings_changes
+  name: List Settings Changes
+  description: List Settings Changes
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/settings_changes
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /settings_changes
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_sftp_host_keys
+  name: List Sftp Host Keys
+  description: List Sftp Host Keys
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/sftp_host_keys
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /sftp_host_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: post_sftp_host_keys
+  name: Create Sftp Host Key
+  description: Create Sftp Host Key
+  folder: Files.com API/sftp_host_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sftp_host_keys
+- key: get_sftp_host_keys_id
+  name: Show Sftp Host Key
+  description: Show Sftp Host Key
+  params:
+  - name: id
+    type: integer
+    description: Sftp Host Key ID.
+  folder: Files.com API/sftp_host_keys
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /sftp_host_keys/{{id}}
+- key: patch_sftp_host_keys_id
+  name: Update Sftp Host Key
+  description: Update Sftp Host Key
+  params:
+  - name: id
+    type: integer
+    description: Sftp Host Key ID.
+  folder: Files.com API/sftp_host_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sftp_host_keys/{{id}}
+- key: delete_sftp_host_keys_id
+  name: Delete Sftp Host Key
+  description: Delete Sftp Host Key
+  params:
+  - name: id
+    type: integer
+    description: Sftp Host Key ID.
+  folder: Files.com API/sftp_host_keys
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sftp_host_keys/{{id}}
+- key: get_site
+  name: Show site settings
+  description: Show site settings
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /site
+- key: patch_site
+  name: Update site settings.
+  description: Update site settings.
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /site
+- key: get_site_api_keys
+  name: List Api Keys (get_site_api_keys)
+  description: List Api Keys
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /site/api_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_site_api_keys
+  name: Create Api Key (post_site_api_keys)
+  description: Create Api Key
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /site/api_keys
+- key: get_site_dns_records
+  name: Show site DNS configuration. (get_site_dns_records)
+  description: Show site DNS configuration.
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /site/dns_records
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_site_ip_addresses
+  name: List IP Addresses associated with the current site (get_site_ip_addresses)
+  description: List IP Addresses associated with the current site
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /site/ip_addresses
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_site_usage
+  name: Get the most recent usage snapshot (usage data for billing purposes) for a Site.
+  description: Get the most recent usage snapshot (usage data for billing purposes) for a Site.
+  folder: Files.com API/site
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /site/usage
+- key: get_sso_strategies
+  name: List Sso Strategies
+  description: List Sso Strategies
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/sso_strategies
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /sso_strategies
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_sso_strategies_id
+  name: Show Sso Strategy
+  description: Show Sso Strategy
+  params:
+  - name: id
+    type: integer
+    description: Sso Strategy ID.
+  folder: Files.com API/sso_strategies
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /sso_strategies/{{id}}
+- key: post_sso_strategies_id_sync
+  name: Synchronize provisioning data with the SSO remote server.
+  description: Synchronize provisioning data with the SSO remote server.
+  params:
+  - name: id
+    type: integer
+    description: Sso Strategy ID.
+  folder: Files.com API/sso_strategies
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sso_strategies/{{id}}/sync
+- key: get_styles_path
+  name: Show Style
+  description: Show Style
+  params:
+  - name: path
+    type: text
+    description: Style path.
+  folder: Files.com API/styles
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /styles/{{path}}
+- key: delete_styles_path
+  name: Delete Style
+  description: Delete Style
+  params:
+  - name: path
+    type: text
+    description: Style path.
+  folder: Files.com API/styles
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /styles/{{path}}
+- key: get_usage_daily_snapshots
+  name: List Usage Daily Snapshots
+  description: List Usage Daily Snapshots
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/usage_daily_snapshots
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /usage_daily_snapshots
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_usage_snapshots
+  name: List Usage Snapshots
+  description: List Usage Snapshots
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/usage_snapshots
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /usage_snapshots
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: patch_user
+  name: Update User
+  description: Update User
+  folder: Files.com API/user
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /user
+- key: get_user_api_keys
+  name: List Api Keys (get_user_api_keys)
+  description: List Api Keys
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/user
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /user/api_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_user_api_keys
+  name: Create Api Key (post_user_api_keys)
+  description: Create Api Key
+  folder: Files.com API/user
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/api_keys
+- key: get_user_groups
+  name: List Group Users (get_user_groups)
+  description: List Group Users
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. If provided, will return group_users of this user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: group_id
+    type: integer
+    optional: true
+    description: Group ID. If provided, will return group_users of this group.
+  folder: Files.com API/user
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /user/groups
+    query:
+      cursor: "{{cursor}}"
+      group_id: "{{group_id}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: get_user_public_keys
+  name: List Public Keys (get_user_public_keys)
+  description: List Public Keys
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/user
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /user/public_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: post_user_public_keys
+  name: Create Public Key (post_user_public_keys)
+  description: Create Public Key
+  folder: Files.com API/user
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/public_keys
+- key: get_user_cipher_uses
+  name: List User Cipher Uses
+  description: List User Cipher Uses
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/user_cipher_uses
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /user_cipher_uses
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+      user_id: "{{user_id}}"
+- key: get_user_requests
+  name: List User Requests
+  description: List User Requests
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/user_requests
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /user_requests
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_user_requests_id
+  name: Show User Request
+  description: Show User Request
+  params:
+  - name: id
+    type: integer
+    description: User Request ID.
+  folder: Files.com API/user_requests
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /user_requests/{{id}}
+- key: delete_user_requests_id
+  name: Delete User Request
+  description: Delete User Request
+  params:
+  - name: id
+    type: integer
+    description: User Request ID.
+  folder: Files.com API/user_requests
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user_requests/{{id}}
+- key: get_users
+  name: List Users
+  description: List Users
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: ids
+    type: text
+    optional: true
+    description: comma-separated list of User IDs
+  - name: q_username
+    type: text
+    optional: true
+    description: List users matching username.
+  - name: q_email
+    type: text
+    optional: true
+    description: List users matching email.
+  - name: q_notes
+    type: text
+    optional: true
+    description: List users matching notes field.
+  - name: q_admin
+    type: text
+    optional: true
+    description: If `true`, list only admin users.
+  - name: q_allowed_ips
+    type: text
+    optional: true
+    description: If set, list only users with overridden allowed IP setting.
+  - name: q_password_validity_days
+    type: text
+    optional: true
+    description: If set, list only users with overridden password validity days setting.
+  - name: q_ssl_required
+    type: text
+    optional: true
+    description: If set, list only users with overridden SSL required setting.
+  - name: search
+    type: text
+    optional: true
+    description: Searches for partial matches of name, username, or email.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      cursor: "{{cursor}}"
+      ids: "{{ids}}"
+      per_page: "{{per_page}}"
+      "q[admin]": "{{q_admin}}"
+      "q[allowed_ips]": "{{q_allowed_ips}}"
+      "q[email]": "{{q_email}}"
+      "q[notes]": "{{q_notes}}"
+      "q[password_validity_days]": "{{q_password_validity_days}}"
+      "q[ssl_required]": "{{q_ssl_required}}"
+      "q[username]": "{{q_username}}"
+      search: "{{search}}"
+- key: post_users
+  name: Create User (post_users)
+  description: Create User
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+- key: get_users_id
+  name: Show User
+  description: Show User
+  params:
+  - name: id
+    type: integer
+    description: User ID.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: patch_users_id
+  name: Update User (patch_users_id)
+  description: Update User
+  params:
+  - name: id
+    type: integer
+    description: User ID.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{id}}
+- key: delete_users_id
+  name: Delete User
+  description: Delete User
+  params:
+  - name: id
+    type: integer
+    description: User ID.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}
+- key: post_users_id2fa_reset
+  name: >-
+    Trigger 2FA Reset process for user who has lost access to their existing 2FA
+    methods.
+  description: >-
+    Trigger 2FA Reset process for user who has lost access to their existing 2FA
+    methods.
+  params:
+  - name: id
+    type: integer
+    description: User ID.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/2fa/reset
+- key: post_users_id_resend_welcome_email
+  name: Resend user welcome email
+  description: Resend user welcome email
+  params:
+  - name: id
+    type: integer
+    description: User ID.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/resend_welcome_email
+- key: post_users_id_unlock
+  name: Unlock user who has been locked out due to failed logins.
+  description: Unlock user who has been locked out due to failed logins.
+  params:
+  - name: id
+    type: integer
+    description: User ID.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/unlock
+- key: get_users_user_id_api_keys
+  name: List Api Keys (get_users_user_id_api_keys)
+  description: List Api Keys
+  params:
+  - name: user_id
+    type: integer
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/api_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: post_users_user_id_api_keys
+  name: Create Api Key (post_users_user_id_api_keys)
+  description: Create Api Key
+  params:
+  - name: user_id
+    type: integer
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/api_keys
+- key: get_users_user_id_cipher_uses
+  name: List User Cipher Uses (get_users_user_id_cipher_uses)
+  description: List User Cipher Uses
+  params:
+  - name: user_id
+    type: integer
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/cipher_uses
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"
+- key: get_users_user_id_groups
+  name: List Group Users (get_users_user_id_groups)
+  description: List Group Users
+  params:
+  - name: user_id
+    type: integer
+    description: User ID. If provided, will return group_users of this user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: group_id
+    type: integer
+    optional: true
+    description: Group ID. If provided, will return group_users of this group.
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/groups
+    query:
+      cursor: "{{cursor}}"
+      group_id: "{{group_id}}"
+      per_page: "{{per_page}}"
+- key: get_users_user_id_permissions
+  name: List Permissions (get_users_user_id_permissions)
+  description: List Permissions
+  params:
+  - name: user_id
+    type: text
+    description: "DEPRECATED: User ID. If provided, will scope permissions to this user. Use `filter[user_id]` instead.`"
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  - name: path
+    type: text
+    optional: true
+    description: "DEPRECATED: Permission path. If provided, will scope permissions to this path. Use `filter[path]` instead."
+  - name: group_id
+    type: text
+    optional: true
+    description: "DEPRECATED: Group ID. If provided, will scope permissions to this group. Use `filter[group_id]` instead.`"
+  - name: include_groups
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If searching by user or group, also include user's permissions that are
+      inherited from its groups?
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/permissions
+    query:
+      cursor: "{{cursor}}"
+      group_id: "{{group_id}}"
+      include_groups: "{{include_groups}}"
+      path: "{{path}}"
+      per_page: "{{per_page}}"
+- key: get_users_user_id_public_keys
+  name: List Public Keys (get_users_user_id_public_keys)
+  description: List Public Keys
+  params:
+  - name: user_id
+    type: integer
+    description: User ID. Provide a value of `0` to operate the current session's user.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator meth…"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of records to show per page. (Max: 10,000, 1,000 or less is recommended)."
+  folder: Files.com API/users
+  connector: files_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/public_keys
+    query:
+      cursor: "{{cursor}}"
+      per_page: "{{per_page}}"

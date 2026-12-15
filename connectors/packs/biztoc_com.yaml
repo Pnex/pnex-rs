@@ -1,0 +1,30 @@
+key: biztoc_com
+name: biztoc.com
+version: "0.1.0"
+connectors:
+- name: biztoc_com
+  kind: rest
+  host: ai.biztoc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_news
+  name: Retrieves the latest news whose content contains the query string.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      Used to query news articles on their title and body. For example, ?query=apple
+      will return news stories that have 'apple' in their title or body.
+  folder: BizToc
+  connector: biztoc_com
+  kind: http
+  request:
+    method: get
+    path: /ai/news
+    query:
+      query: "{{query}}"

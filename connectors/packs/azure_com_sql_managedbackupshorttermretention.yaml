@@ -1,0 +1,159 @@
+key: azure_com_sql_managedbackupshorttermretention
+name: azure.com:sql-ManagedBackupShortTermRetention
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_managedbackupshorttermretention
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: managed_backup_short_term_retention_policies_list_by_database
+  name: ManagedBackupShortTermRetentionPolicies_ListByDatabase
+  description: Gets a managed database's short term retention policy list.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedBackupShortTermRetentionPolicies
+  connector: azure_com_sql_managedbackupshorttermretention
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}/backupShortTermRetentionPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_backup_short_term_retention_policies_get
+  name: ManagedBackupShortTermRetentionPolicies_Get
+  description: Gets a managed database's short term retention policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: policy_name
+    type: choice
+    values:
+    - default
+    description: The policy name.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedBackupShortTermRetentionPolicies
+  connector: azure_com_sql_managedbackupshorttermretention
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}/backupShortTermRetentionPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_backup_short_term_retention_policies_create_or_update
+  name: ManagedBackupShortTermRetentionPolicies_CreateOrUpdate
+  description: Updates a managed database's short term retention policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: policy_name
+    type: choice
+    values:
+    - default
+    description: The policy name. Should always be "default".
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedBackupShortTermRetentionPolicies
+  connector: azure_com_sql_managedbackupshorttermretention
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}/backupShortTermRetentionPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_backup_short_term_retention_policies_update
+  name: ManagedBackupShortTermRetentionPolicies_Update
+  description: Updates a managed database's short term retention policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: policy_name
+    type: choice
+    values:
+    - default
+    description: The policy name. Should always be "default".
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedBackupShortTermRetentionPolicies
+  connector: azure_com_sql_managedbackupshorttermretention
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/databases/{{database_name}}/backupShortTermRetentionPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,898 @@
+key: clever_com
+name: clever.com
+version: "0.1.0"
+connectors:
+- name: clever_com
+  kind: rest
+  host: api.clever.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1.2
+    auth: none
+queries:
+- key: get_contacts
+  name: getContacts
+  description: Returns a list of student contacts
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Contacts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /contacts
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_contact
+  name: getContact
+  description: Returns a specific student contact
+  params:
+  - name: id
+    type: text
+  folder: Data API/Contacts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{id}}
+- key: get_district_for_student_contact
+  name: getDistrictForStudentContact
+  description: Returns the district for a student contact
+  params:
+  - name: id
+    type: text
+  folder: Data API/Contacts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{id}}/district
+- key: get_student_for_contact
+  name: getStudentForContact
+  description: Returns the student for a student contact
+  params:
+  - name: id
+    type: text
+  folder: Data API/Contacts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{id}}/student
+- key: get_district_admins
+  name: getDistrictAdmins
+  description: Returns a list of district admins
+  params:
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: show_links
+    type: text
+    optional: true
+  folder: Data API/District Admins
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /district_admins
+    query:
+      ending_before: "{{ending_before}}"
+      show_links: "{{show_links}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_district_admin
+  name: getDistrictAdmin
+  description: Returns a specific district admin
+  params:
+  - name: id
+    type: text
+  folder: Data API/District Admins
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /district_admins/{{id}}
+- key: get_districts
+  name: getDistricts
+  description: >-
+    Returns a list of districts. In practice this will only return the one district
+    associated with the bearer token
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts
+  records: /data
+- key: get_district
+  name: getDistrict
+  description: Returns a specific district
+  params:
+  - name: id
+    type: text
+  - name: include
+    type: text
+    optional: true
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}
+    query:
+      include: "{{include}}"
+- key: get_admins_for_district
+  name: getAdminsForDistrict
+  description: Returns the admins for a district
+  params:
+  - name: id
+    type: text
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}/admins
+  records: /data
+- key: get_schools_for_district
+  name: getSchoolsForDistrict
+  description: Returns the schools for a district
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}/schools
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_sections_for_district
+  name: getSectionsForDistrict
+  description: Returns the sections for a district
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}/sections
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_district_status
+  name: getDistrictStatus
+  description: Returns the status of the district
+  params:
+  - name: id
+    type: text
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}/status
+  records: /data
+- key: get_students_for_district
+  name: getStudentsForDistrict
+  description: Returns the students for a district
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}/students
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_teachers_for_district
+  name: getTeachersForDistrict
+  description: Returns the teachers for a district
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Districts
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{id}}/teachers
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_school_admins
+  name: getSchoolAdmins
+  description: Returns a list of school admins
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/School Admins
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /school_admins
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_school_admin
+  name: getSchoolAdmin
+  description: Returns a specific school admin
+  params:
+  - name: id
+    type: text
+  - name: include
+    type: text
+    optional: true
+  folder: Data API/School Admins
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /school_admins/{{id}}
+    query:
+      include: "{{include}}"
+- key: get_schools_for_school_admin
+  name: getSchoolsForSchoolAdmin
+  description: Returns the schools for a school admin
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/School Admins
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /school_admins/{{id}}/schools
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_schools
+  name: getSchools
+  description: Returns a list of schools
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Schools
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /schools
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_school
+  name: getSchool
+  description: Returns a specific school
+  params:
+  - name: id
+    type: text
+  folder: Data API/Schools
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /schools/{{id}}
+- key: get_district_for_school
+  name: getDistrictForSchool
+  description: Returns the district for a school
+  params:
+  - name: id
+    type: text
+  folder: Data API/Schools
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /schools/{{id}}/district
+- key: get_sections_for_school
+  name: getSectionsForSchool
+  description: Returns the sections for a school
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Schools
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /schools/{{id}}/sections
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_students_for_school
+  name: getStudentsForSchool
+  description: Returns the students for a school
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Schools
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /schools/{{id}}/students
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_teachers_for_school
+  name: getTeachersForSchool
+  description: Returns the teachers for a school
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Schools
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /schools/{{id}}/teachers
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_sections
+  name: getSections
+  description: Returns a list of sections
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_section
+  name: getSection
+  description: Returns a specific section
+  params:
+  - name: id
+    type: text
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections/{{id}}
+- key: get_district_for_section
+  name: getDistrictForSection
+  description: Returns the district for a section
+  params:
+  - name: id
+    type: text
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections/{{id}}/district
+- key: get_school_for_section
+  name: getSchoolForSection
+  description: Returns the school for a section
+  params:
+  - name: id
+    type: text
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections/{{id}}/school
+- key: get_students_for_section
+  name: getStudentsForSection
+  description: Returns the students for a section
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections/{{id}}/students
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_teacher_for_section
+  name: getTeacherForSection
+  description: Returns the primary teacher for a section
+  params:
+  - name: id
+    type: text
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections/{{id}}/teacher
+- key: get_teachers_for_section
+  name: getTeachersForSection
+  description: Returns the teachers for a section
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Sections
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /sections/{{id}}/teachers
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_students
+  name: getStudents
+  description: Returns a list of students
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_student
+  name: getStudent
+  description: Returns a specific student
+  params:
+  - name: id
+    type: text
+  - name: include
+    type: text
+    optional: true
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students/{{id}}
+    query:
+      include: "{{include}}"
+- key: get_contacts_for_student
+  name: getContactsForStudent
+  description: Returns the contacts for a student
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students/{{id}}/contacts
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: get_district_for_student
+  name: getDistrictForStudent
+  description: Returns the district for a student
+  params:
+  - name: id
+    type: text
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students/{{id}}/district
+- key: get_school_for_student
+  name: getSchoolForStudent
+  description: Returns the primary school for a student
+  params:
+  - name: id
+    type: text
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students/{{id}}/school
+- key: get_sections_for_student
+  name: getSectionsForStudent
+  description: Returns the sections for a student
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students/{{id}}/sections
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_teachers_for_student
+  name: getTeachersForStudent
+  description: Returns the teachers for a student
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Students
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /students/{{id}}/teachers
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_teachers
+  name: getTeachers
+  description: Returns a list of teachers
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  - name: where
+    type: text
+    optional: true
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+      where: "{{where}}"
+  records: /data
+- key: get_teacher
+  name: getTeacher
+  description: Returns a specific teacher
+  params:
+  - name: id
+    type: text
+  - name: include
+    type: text
+    optional: true
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers/{{id}}
+    query:
+      include: "{{include}}"
+- key: get_district_for_teacher
+  name: getDistrictForTeacher
+  description: Returns the district for a teacher
+  params:
+  - name: id
+    type: text
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers/{{id}}/district
+- key: get_grade_levels_for_teacher
+  name: getGradeLevelsForTeacher
+  description: Returns the grade levels for sections a teacher teaches
+  params:
+  - name: id
+    type: text
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers/{{id}}/grade_levels
+  records: /data
+- key: get_school_for_teacher
+  name: getSchoolForTeacher
+  description: Retrieves school info for a teacher.
+  params:
+  - name: id
+    type: text
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers/{{id}}/school
+- key: get_sections_for_teacher
+  name: getSectionsForTeacher
+  description: Returns the sections for a teacher
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers/{{id}}/sections
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data
+- key: get_students_for_teacher
+  name: getStudentsForTeacher
+  description: Returns the students for a teacher
+  params:
+  - name: id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: starting_after
+    type: text
+    optional: true
+  - name: ending_before
+    type: text
+    optional: true
+  folder: Data API/Teachers
+  connector: clever_com
+  kind: http
+  request:
+    method: get
+    path: /teachers/{{id}}/students
+    query:
+      ending_before: "{{ending_before}}"
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+  records: /data

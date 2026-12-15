@@ -1,0 +1,28 @@
+key: paccurate_io
+name: paccurate.io
+version: "0.1.0"
+connectors:
+- name: paccurate_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post
+  name: post
+  description: a pure-JSON endpoint for packing requests.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowableOverhang, boxTypeSets, boxTypes, cohortMax, cohortPacking, coordOrder, corners, eye, imgSize, includeImages, includeScripts, interlock, itemSets, key, layFlat, maxSequenceDistance, n, packOrigin, placementStyle, random, randomMaxDimension, randomMaxWeight, rules, seed, sequenceHeatMap, sequenceSort, template, usableSpace, zone."
+  folder: paccurate.io
+  connector: paccurate_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"

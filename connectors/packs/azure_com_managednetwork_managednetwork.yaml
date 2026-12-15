@@ -1,0 +1,566 @@
+key: azure_com_managednetwork_managednetwork
+name: azure.com:managednetwork-managedNetwork
+version: "0.1.0"
+connectors:
+- name: azure_com_managednetwork_managednetwork
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available MNC operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/Operations
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ManagedNetwork/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_networks_list_by_subscription
+  name: ManagedNetworks_ListBySubscription
+  description: >-
+    The ListBySubscription ManagedNetwork operation retrieves all the Managed
+    Network Resources in the current subscription in a paginated format.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworks
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ManagedNetwork/managedNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_networks_list_by_resource_group
+  name: ManagedNetworks_ListByResourceGroup
+  description: >-
+    The ListByResourceGroup ManagedNetwork operation retrieves all the Managed
+    Network resources in a resource group in a paginated format.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworks
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_networks_get
+  name: ManagedNetworks_Get
+  description: >-
+    The Get ManagedNetworks operation gets a Managed Network Resource, specified by
+    the resource group and Managed Network name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworks
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_networks_create_or_update
+  name: ManagedNetworks_CreateOrUpdate
+  description: >-
+    The Put ManagedNetworks operation creates/updates a Managed Network Resource,
+    specified by resource group and Managed Network name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworks
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_networks_update
+  name: ManagedNetworks_Update
+  description: Updates the specified Managed Network resource tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworks
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_networks_delete
+  name: ManagedNetworks_Delete
+  description: >-
+    The Delete ManagedNetworks operation deletes a Managed Network Resource,
+    specified by the resource group and Managed Network name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworks
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_network_groups_list_by_managed_network
+  name: ManagedNetworkGroups_ListByManagedNetwork
+  description: >-
+    The ListByManagedNetwork ManagedNetworkGroup operation retrieves all the
+    Managed Network Groups in a specified Managed Networks in a paginated format.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkGroups
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_network_groups_get
+  name: ManagedNetworkGroups_Get
+  description: >-
+    The Get ManagedNetworkGroups operation gets a Managed Network Group specified
+    by the resource group, Managed Network name, and group name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: managed_network_group_name
+    type: text
+    description: The name of the Managed Network Group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkGroups
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkGroups/{{managed_network_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_network_groups_create_or_update
+  name: ManagedNetworkGroups_CreateOrUpdate
+  description: >-
+    The Put ManagedNetworkGroups operation creates or updates a Managed Network
+    Group resource
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: managed_network_group_name
+    type: text
+    description: The name of the Managed Network Group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkGroups
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkGroups/{{managed_network_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_network_groups_delete
+  name: ManagedNetworkGroups_Delete
+  description: >-
+    The Delete ManagedNetworkGroups operation deletes a Managed Network Group
+    specified by the resource group, Managed Network name, and group name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: managed_network_group_name
+    type: text
+    description: The name of the Managed Network Group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkGroups
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkGroups/{{managed_network_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_network_peering_policies_list_by_managed_network
+  name: ManagedNetworkPeeringPolicies_ListByManagedNetwork
+  description: >-
+    The ListByManagedNetwork PeeringPolicies operation retrieves all the Managed
+    Network Peering Policies in a specified Managed Network, in a paginated format.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkPeeringPolicies
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkPeeringPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_network_peering_policies_get
+  name: ManagedNetworkPeeringPolicies_Get
+  description: >-
+    The Get ManagedNetworkPeeringPolicies operation gets a Managed Network Peering
+    Policy resource, specified by the resource group, Managed Network name, and
+    peering policy name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: managed_network_peering_policy_name
+    type: text
+    description: The name of the Managed Network Peering Policy.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkPeeringPolicies
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkPeeringPolicies/{{managed_network_peering_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_network_peering_policies_create_or_update
+  name: ManagedNetworkPeeringPolicies_CreateOrUpdate
+  description: >-
+    The Put ManagedNetworkPeeringPolicies operation creates/updates a new Managed
+    Network Peering Policy
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: managed_network_peering_policy_name
+    type: text
+    description: The name of the Managed Network Peering Policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkPeeringPolicies
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkPeeringPolicies/{{managed_network_peering_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_network_peering_policies_delete
+  name: ManagedNetworkPeeringPolicies_Delete
+  description: >-
+    The Delete ManagedNetworkPeeringPolicies operation deletes a Managed Network
+    Peering Policy, specified by the resource group, Managed Network name, and peering
+    policy name
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: managed_network_name
+    type: text
+    description: The name of the Managed Network.
+  - name: managed_network_peering_policy_name
+    type: text
+    description: The name of the Managed Network Peering Policy.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ManagedNetworkPeeringPolicies
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ManagedNetwork/managedNetworks/{{managed_network_name}}/managedNetworkPeeringPolicies/{{managed_network_peering_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: scope_assignments_list
+  name: ScopeAssignments_List
+  description: Get the specified scope assignment.
+  params:
+  - name: scope
+    type: text
+    description: The base resource of the scope assignment.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ScopeAssignments
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.ManagedNetwork/scopeAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: scope_assignments_get
+  name: ScopeAssignments_Get
+  description: Get the specified scope assignment.
+  params:
+  - name: scope
+    type: text
+    description: The base resource of the scope assignment.
+  - name: scope_assignment_name
+    type: text
+    description: The name of the scope assignment to get.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ScopeAssignments
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.ManagedNetwork/scopeAssignments/{{scope_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: scope_assignments_create_or_update
+  name: ScopeAssignments_CreateOrUpdate
+  description: Creates a scope assignment.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The base resource of the scope assignment to create. The scope can be any REST
+      resource instance. For example, use 'subscriptions/{subscription-id}' for a
+      subscription, 'subscriptions/{subscription-id}/resourceGroups/{resource-group-name}'
+      for a resource group, and 'subscriptions/{subscription-id}/…
+  - name: scope_assignment_name
+    type: text
+    description: The name of the scope assignment to create.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ScopeAssignments
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.ManagedNetwork/scopeAssignments/{{scope_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: scope_assignments_delete
+  name: ScopeAssignments_Delete
+  description: Deletes a scope assignment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the scope assignment to delete.
+  - name: scope_assignment_name
+    type: text
+    description: The name of the scope assignment to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ManagedNetworkManagementClient/ScopeAssignments
+  connector: azure_com_managednetwork_managednetwork
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.ManagedNetwork/scopeAssignments/{{scope_assignment_name}}
+    query:
+      api-version: "{{api_version}}"

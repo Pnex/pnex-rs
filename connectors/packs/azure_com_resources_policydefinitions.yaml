@@ -1,0 +1,247 @@
+key: azure_com_resources_policydefinitions
+name: azure.com:resources-policyDefinitions
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_policydefinitions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: policy_definitions_list_built_in
+  name: Retrieve built-in policy definitions
+  description: This operation retrieves a list of all the built-in policy definitions.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Authorization/policyDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_definitions_get_built_in
+  name: Retrieves a built-in policy definition.
+  description: This operation retrieves the built-in policy definition with the given name.
+  params:
+  - name: policy_definition_name
+    type: text
+    description: The name of the built-in policy definition to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_definitions_list_by_management_group
+  name: Retrieve policy definitions in a management group
+  description: >-
+    This operation retrieves a list of all the policy definitions in a given
+    management group.
+  params:
+  - name: management_group_id
+    type: text
+    description: The ID of the management group.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementgroups/{{management_group_id}}/providers/Microsoft.Authorization/policyDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_definitions_get_at_management_group
+  name: Retrieve a policy definition in a management group.
+  description: >-
+    This operation retrieves the policy definition in the given management group
+    with the given name.
+  params:
+  - name: management_group_id
+    type: text
+    description: The ID of the management group.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementgroups/{{management_group_id}}/providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_definitions_create_or_update_at_management_group
+  name: Creates or updates a policy definition in a management group.
+  description: >-
+    This operation creates or updates a policy definition in the given management
+    group with the given name.
+  params:
+  - name: management_group_id
+    type: text
+    description: The ID of the management group.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to create.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Management/managementgroups/{{management_group_id}}/providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_definitions_delete_at_management_group
+  name: Deletes a policy definition in a management group.
+  description: >-
+    This operation deletes the policy definition in the given management group with
+    the given name.
+  params:
+  - name: management_group_id
+    type: text
+    description: The ID of the management group.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Management/managementgroups/{{management_group_id}}/providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_definitions_list
+  name: Retrieves policy definitions in a subscription
+  description: >-
+    This operation retrieves a list of all the policy definitions in a given
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policyDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_definitions_get
+  name: Retrieves a policy definition in a subscription.
+  description: >-
+    This operation retrieves the policy definition in the given subscription with
+    the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_definitions_create_or_update
+  name: Creates or updates a policy definition in a subscription.
+  description: >-
+    This operation creates or updates a policy definition in the given subscription
+    with the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to create.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_definitions_delete
+  name: Deletes a policy definition in a subscription.
+  description: >-
+    This operation deletes the policy definition in the given subscription with the
+    given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policydefinitions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policyDefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"

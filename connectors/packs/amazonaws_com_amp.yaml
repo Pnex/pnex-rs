@@ -1,0 +1,399 @@
+key: amazonaws_com_amp
+name: amazonaws.com:amp
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_amp
+  kind: rest
+  host: aps.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags you have assigned to the resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Creates tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: tags
+    type: json
+    description: The list of tags assigned to the resource.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: list_workspaces
+  name: ListWorkspaces
+  description: Lists all AMP workspaces, including workspaces being created or deleted.
+  params:
+  - name: alias
+    type: text
+    optional: true
+    description: >-
+      Optional filter for workspace alias. Only the workspaces with aliases that
+      begin with this value will be returned.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum results to return in response (default=100, maximum=1000).
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token to request the next page in a paginated list. This token is
+      obtained from the output of the previous ListWorkspaces request.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /workspaces
+    query:
+      alias: "{{alias}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_workspace
+  name: CreateWorkspace
+  description: Creates a new AMP workspace.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: alias, clientToken, tags."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces
+    body: "{{body}}"
+- key: describe_workspace
+  name: DescribeWorkspace
+  description: Describes an existing AMP workspace.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to describe.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}
+- key: delete_workspace
+  name: DeleteWorkspace
+  description: Deletes an AMP workspace.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to delete.
+  - name: client_token
+    type: text
+    optional: true
+    description: >-
+      Optional, unique, case-sensitive, user-provided identifier to ensure the
+      idempotency of the request.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/{{workspace_id}}
+    query:
+      clientToken: "{{client_token}}"
+- key: describe_alert_manager_definition
+  name: DescribeAlertManagerDefinition
+  description: Describes an alert manager definition.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to describe.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}/alertmanager/definition
+- key: create_alert_manager_definition
+  name: CreateAlertManagerDefinition
+  description: Create an alert manager definition.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace in which to create the alert manager definition.
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: clientToken."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/alertmanager/definition
+    body: "{{body}}"
+- key: put_alert_manager_definition
+  name: PutAlertManagerDefinition
+  description: Update an alert manager definition.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace in which to update the alert manager definition.
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: clientToken."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workspaces/{{workspace_id}}/alertmanager/definition
+    body: "{{body}}"
+- key: delete_alert_manager_definition
+  name: DeleteAlertManagerDefinition
+  description: Deletes an alert manager definition.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace in which to delete the alert manager definition.
+  - name: client_token
+    type: text
+    optional: true
+    description: >-
+      Optional, unique, case-sensitive, user-provided identifier to ensure the
+      idempotency of the request.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/{{workspace_id}}/alertmanager/definition
+    query:
+      clientToken: "{{client_token}}"
+- key: update_workspace_alias
+  name: UpdateWorkspaceAlias
+  description: Updates an AMP workspace alias.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace being updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: alias, clientToken."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/alias
+    body: "{{body}}"
+- key: describe_logging_configuration
+  name: DescribeLoggingConfiguration
+  description: Describes logging configuration.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to vend logs to.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}/logging
+- key: create_logging_configuration
+  name: CreateLoggingConfiguration
+  description: Create logging configuration.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to vend logs to.
+  - name: body
+    type: json
+    description: "JSON body. Required: logGroupArn. Optional: clientToken."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/logging
+    body: "{{body}}"
+- key: update_logging_configuration
+  name: UpdateLoggingConfiguration
+  description: Update logging configuration.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to vend logs to.
+  - name: body
+    type: json
+    description: "JSON body. Required: logGroupArn. Optional: clientToken."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workspaces/{{workspace_id}}/logging
+    body: "{{body}}"
+- key: delete_logging_configuration
+  name: DeleteLoggingConfiguration
+  description: Delete logging configuration.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to vend logs to.
+  - name: client_token
+    type: text
+    optional: true
+    description: >-
+      Optional, unique, case-sensitive, user-provided identifier to ensure the
+      idempotency of the request.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/{{workspace_id}}/logging
+    query:
+      clientToken: "{{client_token}}"
+- key: list_rule_groups_namespaces
+  name: ListRuleGroupsNamespaces
+  description: Lists rule groups namespaces.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum results to return in response (default=100, maximum=1000).
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Optional filter for rule groups namespace name. Only the rule groups namespace
+      that begin with this value will be returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token to request the next page in a paginated list. This token is
+      obtained from the output of the previous ListRuleGroupsNamespaces request.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}/rulegroupsnamespaces
+    query:
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      nextToken: "{{next_token}}"
+- key: create_rule_groups_namespace
+  name: CreateRuleGroupsNamespace
+  description: Create a rule group namespace.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace in which to create the rule group namespace.
+  - name: body
+    type: json
+    description: "JSON body. Required: data, name. Optional: clientToken, tags."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/rulegroupsnamespaces
+    body: "{{body}}"
+- key: describe_rule_groups_namespace
+  name: DescribeRuleGroupsNamespace
+  description: Describe a rule groups namespace.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to describe.
+  - name: name
+    type: text
+    description: The rule groups namespace.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}/rulegroupsnamespaces/{{name}}
+- key: put_rule_groups_namespace
+  name: PutRuleGroupsNamespace
+  description: Update a rule groups namespace.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace in which to update the rule group namespace.
+  - name: name
+    type: text
+    description: The rule groups namespace name.
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: clientToken."
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workspaces/{{workspace_id}}/rulegroupsnamespaces/{{name}}
+    body: "{{body}}"
+- key: delete_rule_groups_namespace
+  name: DeleteRuleGroupsNamespace
+  description: Delete a rule groups namespace.
+  params:
+  - name: workspace_id
+    type: text
+    description: The ID of the workspace to delete rule group definition.
+  - name: name
+    type: text
+    description: The rule groups namespace name.
+  - name: client_token
+    type: text
+    optional: true
+    description: >-
+      Optional, unique, case-sensitive, user-provided identifier to ensure the
+      idempotency of the request.
+  folder: Amazon Prometheus Service
+  connector: amazonaws_com_amp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/{{workspace_id}}/rulegroupsnamespaces/{{name}}
+    query:
+      clientToken: "{{client_token}}"

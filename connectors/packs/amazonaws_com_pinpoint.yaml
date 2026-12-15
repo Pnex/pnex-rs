@@ -1,0 +1,2972 @@
+key: amazonaws_com_pinpoint
+name: amazonaws.com:pinpoint
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_pinpoint
+  kind: rest
+  host: pinpoint.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_apps
+  name: GetApps
+  description: >-
+    Retrieves information about all the applications that are associated with your
+    Amazon Pinpoint account.
+  params:
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_app
+  name: CreateApp
+  description: <p>Creates an application.</p>
+  params:
+  - name: create_application_request
+    type: json
+    description: >-
+      Specifies the display name of an application and the tags to associate with the
+      application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps
+    body:
+      CreateApplicationRequest: "{{create_application_request}}"
+- key: get_app
+  name: GetApp
+  description: Retrieves information about an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}
+- key: delete_app
+  name: DeleteApp
+  description: Deletes an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}
+- key: remove_attributes
+  name: RemoveAttributes
+  description: >-
+    Removes one or more attributes, of the same attribute type, from all the
+    endpoints that are associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: attribute_type
+    type: text
+    description: >-
+      <p>The type of attribute or attributes to remove. Valid values are:</p>
+      <ul><li><p>endpoint-custom-attributes - Custom attributes that describe endpoints, such
+      as the date when an associated user opted in or out of receiving communications
+      from you through a specific type of channel.</p></li> <li><…
+  - name: update_attributes_request
+    type: json
+    description: >-
+      Specifies one or more attributes to remove from all the endpoints that are
+      associated with an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/attributes/{{attribute_type}}
+    body:
+      UpdateAttributesRequest: "{{update_attributes_request}}"
+- key: get_campaigns
+  name: GetCampaigns
+  description: >-
+    Retrieves information about the status, configuration, and other settings for
+    all the campaigns that are associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/campaigns
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_campaign
+  name: CreateCampaign
+  description: >-
+    Creates a new campaign for an application or updates the settings of an
+    existing campaign for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: write_campaign_request
+    type: json
+    description: Specifies the configuration and other settings for a campaign.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/campaigns
+    body:
+      WriteCampaignRequest: "{{write_campaign_request}}"
+- key: get_campaign
+  name: GetCampaign
+  description: >-
+    Retrieves information about the status, configuration, and other settings for a
+    campaign.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/campaigns/{{campaign_id}}
+- key: update_campaign
+  name: UpdateCampaign
+  description: Updates the configuration and other settings for a campaign.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  - name: write_campaign_request
+    type: json
+    description: Specifies the configuration and other settings for a campaign.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/campaigns/{{campaign_id}}
+    body:
+      WriteCampaignRequest: "{{write_campaign_request}}"
+- key: delete_campaign
+  name: DeleteCampaign
+  description: Deletes a campaign from an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/campaigns/{{campaign_id}}
+- key: get_campaign_activities
+  name: GetCampaignActivities
+  description: Retrieves information about all the activities for a campaign.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/campaigns/{{campaign_id}}/activities
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: get_campaign_date_range_kpi
+  name: GetCampaignDateRangeKpi
+  description: >-
+    Retrieves (queries) pre-aggregated data for a standard metric that applies to a
+    campaign.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  - name: kpi_name
+    type: text
+    description: >-
+      The name of the metric, also referred to as a <i>key performance indicator
+      (KPI)</i>, to retrieve data for. This value describes the associated metric and
+      consists of two or more terms, which are comprised of lowercase alphanumeric
+      characters, separated by a hyphen. Examples are email-open-rate and…
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: "The last date and time to retrieve data for, as part of an inclusive date range that filters the query results. This value should be in extended ISO 8601 format and use Coordinated Universal Time (UTC), for example: 2019-07-26T20:00:00Z for 8:00 PM UTC July 26, 2019."
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: "The first date and time to retrieve data for, as part of an inclusive date range that filters the query results. This value should be in extended ISO 8601 format and use Coordinated Universal Time (UTC), for example: 2019-07-19T20:00:00Z for 8:00 PM UTC July 19, 2019. This value should also be fewe…"
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/apps/{{application_id}}/campaigns/{{campaign_id}}/kpis/daterange/{{kpi_name}}
+    query:
+      end-time: "{{end_time}}"
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"
+      start-time: "{{start_time}}"
+- key: get_campaign_versions
+  name: GetCampaignVersions
+  description: >-
+    Retrieves information about the status, configuration, and other settings for
+    all versions of a campaign.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/campaigns/{{campaign_id}}/versions
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: get_campaign_version
+  name: GetCampaignVersion
+  description: >-
+    Retrieves information about the status, configuration, and other settings for a
+    specific version of a campaign.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: campaign_id
+    type: text
+    description: The unique identifier for the campaign.
+  - name: version
+    type: text
+    description: The unique version number (Version property) for the campaign version.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/campaigns/{{campaign_id}}/versions/{{version}}
+- key: get_channels
+  name: GetChannels
+  description: >-
+    Retrieves information about the history and status of each channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels
+- key: get_adm_channel
+  name: GetAdmChannel
+  description: >-
+    Retrieves information about the status and settings of the ADM channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/adm
+- key: update_adm_channel
+  name: UpdateAdmChannel
+  description: >-
+    Enables the ADM channel for an application or updates the status and settings
+    of the ADM channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: admchannel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the ADM (Amazon Device Messaging) channel
+      for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/adm
+    body:
+      ADMChannelRequest: "{{admchannel_request}}"
+- key: delete_adm_channel
+  name: DeleteAdmChannel
+  description: >-
+    Disables the ADM channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/adm
+- key: get_apns_channel
+  name: GetApnsChannel
+  description: >-
+    Retrieves information about the status and settings of the APNs channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/apns
+- key: update_apns_channel
+  name: UpdateApnsChannel
+  description: >-
+    Enables the APNs channel for an application or updates the status and settings
+    of the APNs channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: apnschannel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the APNs (Apple Push Notification service)
+      channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/apns
+    body:
+      APNSChannelRequest: "{{apnschannel_request}}"
+- key: delete_apns_channel
+  name: DeleteApnsChannel
+  description: >-
+    Disables the APNs channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/apns
+- key: get_apns_sandbox_channel
+  name: GetApnsSandboxChannel
+  description: >-
+    Retrieves information about the status and settings of the APNs sandbox channel
+    for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/apns_sandbox
+- key: update_apns_sandbox_channel
+  name: UpdateApnsSandboxChannel
+  description: >-
+    Enables the APNs sandbox channel for an application or updates the status and
+    settings of the APNs sandbox channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: apnssandbox_channel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the APNs (Apple Push Notification service)
+      sandbox channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/apns_sandbox
+    body:
+      APNSSandboxChannelRequest: "{{apnssandbox_channel_request}}"
+- key: delete_apns_sandbox_channel
+  name: DeleteApnsSandboxChannel
+  description: >-
+    Disables the APNs sandbox channel for an application and deletes any existing
+    settings for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/apns_sandbox
+- key: get_apns_voip_channel
+  name: GetApnsVoipChannel
+  description: >-
+    Retrieves information about the status and settings of the APNs VoIP channel
+    for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/apns_voip
+- key: update_apns_voip_channel
+  name: UpdateApnsVoipChannel
+  description: >-
+    Enables the APNs VoIP channel for an application or updates the status and
+    settings of the APNs VoIP channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: apnsvoip_channel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the APNs (Apple Push Notification service)
+      VoIP channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/apns_voip
+    body:
+      APNSVoipChannelRequest: "{{apnsvoip_channel_request}}"
+- key: delete_apns_voip_channel
+  name: DeleteApnsVoipChannel
+  description: >-
+    Disables the APNs VoIP channel for an application and deletes any existing
+    settings for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/apns_voip
+- key: get_apns_voip_sandbox_channel
+  name: GetApnsVoipSandboxChannel
+  description: >-
+    Retrieves information about the status and settings of the APNs VoIP sandbox
+    channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/apns_voip_sandbox
+- key: update_apns_voip_sandbox_channel
+  name: UpdateApnsVoipSandboxChannel
+  description: >-
+    Enables the APNs VoIP sandbox channel for an application or updates the status
+    and settings of the APNs VoIP sandbox channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: apnsvoip_sandbox_channel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the APNs (Apple Push Notification service)
+      VoIP sandbox channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/apns_voip_sandbox
+    body:
+      APNSVoipSandboxChannelRequest: "{{apnsvoip_sandbox_channel_request}}"
+- key: delete_apns_voip_sandbox_channel
+  name: DeleteApnsVoipSandboxChannel
+  description: >-
+    Disables the APNs VoIP sandbox channel for an application and deletes any
+    existing settings for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/apns_voip_sandbox
+- key: get_baidu_channel
+  name: GetBaiduChannel
+  description: >-
+    Retrieves information about the status and settings of the Baidu channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/baidu
+- key: update_baidu_channel
+  name: UpdateBaiduChannel
+  description: >-
+    Enables the Baidu channel for an application or updates the status and settings
+    of the Baidu channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: baidu_channel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the Baidu (Baidu Cloud Push) channel for
+      an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/baidu
+    body:
+      BaiduChannelRequest: "{{baidu_channel_request}}"
+- key: delete_baidu_channel
+  name: DeleteBaiduChannel
+  description: >-
+    Disables the Baidu channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/baidu
+- key: get_email_channel
+  name: GetEmailChannel
+  description: >-
+    Retrieves information about the status and settings of the email channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/email
+- key: update_email_channel
+  name: UpdateEmailChannel
+  description: >-
+    Enables the email channel for an application or updates the status and settings
+    of the email channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: email_channel_request
+    type: json
+    description: Specifies the status and settings of the email channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/email
+    body:
+      EmailChannelRequest: "{{email_channel_request}}"
+- key: delete_email_channel
+  name: DeleteEmailChannel
+  description: >-
+    Disables the email channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/email
+- key: get_gcm_channel
+  name: GetGcmChannel
+  description: >-
+    Retrieves information about the status and settings of the GCM channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/gcm
+- key: update_gcm_channel
+  name: UpdateGcmChannel
+  description: >-
+    Enables the GCM channel for an application or updates the status and settings
+    of the GCM channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: gcmchannel_request
+    type: json
+    description: >-
+      Specifies the status and settings of the GCM channel for an application. This
+      channel enables Amazon Pinpoint to send push notifications through the Firebase
+      Cloud Messaging (FCM), formerly Google Cloud Messaging (GCM), service.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/gcm
+    body:
+      GCMChannelRequest: "{{gcmchannel_request}}"
+- key: delete_gcm_channel
+  name: DeleteGcmChannel
+  description: >-
+    Disables the GCM channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/gcm
+- key: get_sms_channel
+  name: GetSmsChannel
+  description: >-
+    Retrieves information about the status and settings of the SMS channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/sms
+- key: update_sms_channel
+  name: UpdateSmsChannel
+  description: >-
+    Enables the SMS channel for an application or updates the status and settings
+    of the SMS channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: smschannel_request
+    type: json
+    description: Specifies the status and settings of the SMS channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/sms
+    body:
+      SMSChannelRequest: "{{smschannel_request}}"
+- key: delete_sms_channel
+  name: DeleteSmsChannel
+  description: >-
+    Disables the SMS channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/sms
+- key: get_voice_channel
+  name: GetVoiceChannel
+  description: >-
+    Retrieves information about the status and settings of the voice channel for an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/channels/voice
+- key: update_voice_channel
+  name: UpdateVoiceChannel
+  description: >-
+    Enables the voice channel for an application or updates the status and settings
+    of the voice channel for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: voice_channel_request
+    type: json
+    description: Specifies the status and settings of the voice channel for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/channels/voice
+    body:
+      VoiceChannelRequest: "{{voice_channel_request}}"
+- key: delete_voice_channel
+  name: DeleteVoiceChannel
+  description: >-
+    Disables the voice channel for an application and deletes any existing settings
+    for the channel.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/channels/voice
+- key: update_endpoints_batch
+  name: UpdateEndpointsBatch
+  description: >-
+    Creates a new batch of endpoints for an application or updates the settings and
+    attributes of a batch of existing endpoints for an application. You can also use
+    this operation to define custom attributes for a batch of endpoints. If an
+    update includes one or more values for a custom attribute, Amazon Pinpoint replaces
+    (overwrites) any existing values with the new values.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: endpoint_batch_request
+    type: json
+    description: >-
+      Specifies a batch of endpoints to create or update and the settings and
+      attributes to set or change for each endpoint.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/endpoints
+    body:
+      EndpointBatchRequest: "{{endpoint_batch_request}}"
+- key: get_endpoint
+  name: GetEndpoint
+  description: >-
+    Retrieves information about the settings and attributes of a specific endpoint
+    for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: endpoint_id
+    type: text
+    description: The unique identifier for the endpoint.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/endpoints/{{endpoint_id}}
+- key: update_endpoint
+  name: UpdateEndpoint
+  description: >-
+    Creates a new endpoint for an application or updates the settings and
+    attributes of an existing endpoint for an application. You can also use this operation to
+    define custom attributes for an endpoint. If an update includes one or more
+    values for a custom attribute, Amazon Pinpoint replaces (overwrites) any existing
+    values with the new values.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: endpoint_id
+    type: text
+    description: The unique identifier for the endpoint.
+  - name: endpoint_request
+    type: json
+    description: Specifies the channel type and other settings for an endpoint.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/endpoints/{{endpoint_id}}
+    body:
+      EndpointRequest: "{{endpoint_request}}"
+- key: delete_endpoint
+  name: DeleteEndpoint
+  description: Deletes an endpoint from an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: endpoint_id
+    type: text
+    description: The unique identifier for the endpoint.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/endpoints/{{endpoint_id}}
+- key: get_in_app_messages
+  name: GetInAppMessages
+  description: Retrieves the in-app messages targeted for the provided endpoint ID.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: endpoint_id
+    type: text
+    description: The unique identifier for the endpoint.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/endpoints/{{endpoint_id}}/inappmessages
+- key: put_events
+  name: PutEvents
+  description: >-
+    Creates a new event to record for endpoints, or creates or updates endpoint
+    data that existing events are associated with.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: events_request
+    type: json
+    description: Specifies a batch of events to process.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/events
+    body:
+      EventsRequest: "{{events_request}}"
+- key: get_event_stream
+  name: GetEventStream
+  description: Retrieves information about the event stream settings for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/eventstream
+- key: put_event_stream
+  name: PutEventStream
+  description: >-
+    Creates a new event stream for an application or updates the settings of an
+    existing event stream for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: write_event_stream
+    type: json
+    description: >-
+      Specifies the Amazon Resource Name (ARN) of an event stream to publish events
+      to and the AWS Identity and Access Management (IAM) role to use when publishing
+      those events.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/eventstream
+    body:
+      WriteEventStream: "{{write_event_stream}}"
+- key: delete_event_stream
+  name: DeleteEventStream
+  description: Deletes the event stream for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/eventstream
+- key: get_export_jobs
+  name: GetExportJobs
+  description: >-
+    Retrieves information about the status and settings of all the export jobs for
+    an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/jobs/export
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_export_job
+  name: CreateExportJob
+  description: Creates an export job for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: export_job_request
+    type: json
+    description: >-
+      Specifies the settings for a job that exports endpoint definitions to an Amazon
+      Simple Storage Service (Amazon S3) bucket.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/jobs/export
+    body:
+      ExportJobRequest: "{{export_job_request}}"
+- key: get_export_job
+  name: GetExportJob
+  description: >-
+    Retrieves information about the status and settings of a specific export job
+    for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: job_id
+    type: text
+    description: The unique identifier for the job.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/jobs/export/{{job_id}}
+- key: get_import_jobs
+  name: GetImportJobs
+  description: >-
+    Retrieves information about the status and settings of all the import jobs for
+    an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/jobs/import
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_import_job
+  name: CreateImportJob
+  description: Creates an import job for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: import_job_request
+    type: json
+    description: >-
+      Specifies the settings for a job that imports endpoint definitions from an
+      Amazon Simple Storage Service (Amazon S3) bucket.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/jobs/import
+    body:
+      ImportJobRequest: "{{import_job_request}}"
+- key: get_import_job
+  name: GetImportJob
+  description: >-
+    Retrieves information about the status and settings of a specific import job
+    for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: job_id
+    type: text
+    description: The unique identifier for the job.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/jobs/import/{{job_id}}
+- key: list_journeys
+  name: ListJourneys
+  description: >-
+    Retrieves information about the status, configuration, and other settings for
+    all the journeys that are associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/journeys
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_journey
+  name: CreateJourney
+  description: Creates a journey for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: write_journey_request
+    type: json
+    description: Specifies the configuration and other settings for a journey.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/journeys
+    body:
+      WriteJourneyRequest: "{{write_journey_request}}"
+- key: get_journey
+  name: GetJourney
+  description: >-
+    Retrieves information about the status, configuration, and other settings for a
+    journey.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/journeys/{{journey_id}}
+- key: update_journey
+  name: UpdateJourney
+  description: Updates the configuration and other settings for a journey.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  - name: write_journey_request
+    type: json
+    description: Specifies the configuration and other settings for a journey.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/journeys/{{journey_id}}
+    body:
+      WriteJourneyRequest: "{{write_journey_request}}"
+- key: delete_journey
+  name: DeleteJourney
+  description: Deletes a journey from an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/journeys/{{journey_id}}
+- key: get_journey_execution_activity_metrics
+  name: GetJourneyExecutionActivityMetrics
+  description: >-
+    Retrieves (queries) pre-aggregated data for a standard execution metric that
+    applies to a journey activity.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  - name: journey_activity_id
+    type: text
+    description: The unique identifier for the journey activity.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/apps/{{application_id}}/journeys/{{journey_id}}/activities/{{journey_activity_id}}/execution-metrics
+    query:
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"
+- key: get_journey_execution_metrics
+  name: GetJourneyExecutionMetrics
+  description: >-
+    Retrieves (queries) pre-aggregated data for a standard execution metric that
+    applies to a journey.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/journeys/{{journey_id}}/execution-metrics
+    query:
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"
+- key: get_journey_date_range_kpi
+  name: GetJourneyDateRangeKpi
+  description: >-
+    Retrieves (queries) pre-aggregated data for a standard engagement metric that
+    applies to a journey.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  - name: kpi_name
+    type: text
+    description: >-
+      The name of the metric, also referred to as a <i>key performance indicator
+      (KPI)</i>, to retrieve data for. This value describes the associated metric and
+      consists of two or more terms, which are comprised of lowercase alphanumeric
+      characters, separated by a hyphen. Examples are email-open-rate and…
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: "The last date and time to retrieve data for, as part of an inclusive date range that filters the query results. This value should be in extended ISO 8601 format and use Coordinated Universal Time (UTC), for example: 2019-07-26T20:00:00Z for 8:00 PM UTC July 26, 2019."
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: "The first date and time to retrieve data for, as part of an inclusive date range that filters the query results. This value should be in extended ISO 8601 format and use Coordinated Universal Time (UTC), for example: 2019-07-19T20:00:00Z for 8:00 PM UTC July 19, 2019. This value should also be fewe…"
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/journeys/{{journey_id}}/kpis/daterange/{{kpi_name}}
+    query:
+      end-time: "{{end_time}}"
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"
+      start-time: "{{start_time}}"
+- key: update_journey_state
+  name: UpdateJourneyState
+  description: Cancels (stops) an active journey.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: journey_id
+    type: text
+    description: The unique identifier for the journey.
+  - name: journey_state_request
+    type: json
+    description: Changes the status of a journey.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/journeys/{{journey_id}}/state
+    body:
+      JourneyStateRequest: "{{journey_state_request}}"
+- key: get_application_date_range_kpi
+  name: GetApplicationDateRangeKpi
+  description: >-
+    Retrieves (queries) pre-aggregated data for a standard metric that applies to
+    an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: kpi_name
+    type: text
+    description: >-
+      The name of the metric, also referred to as a <i>key performance indicator
+      (KPI)</i>, to retrieve data for. This value describes the associated metric and
+      consists of two or more terms, which are comprised of lowercase alphanumeric
+      characters, separated by a hyphen. Examples are email-open-rate and…
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: "The last date and time to retrieve data for, as part of an inclusive date range that filters the query results. This value should be in extended ISO 8601 format and use Coordinated Universal Time (UTC), for example: 2019-07-26T20:00:00Z for 8:00 PM UTC July 26, 2019."
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: "The first date and time to retrieve data for, as part of an inclusive date range that filters the query results. This value should be in extended ISO 8601 format and use Coordinated Universal Time (UTC), for example: 2019-07-19T20:00:00Z for 8:00 PM UTC July 19, 2019. This value should also be fewe…"
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/kpis/daterange/{{kpi_name}}
+    query:
+      end-time: "{{end_time}}"
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"
+      start-time: "{{start_time}}"
+- key: send_messages
+  name: SendMessages
+  description: Creates and sends a direct message.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: message_request
+    type: json
+    description: Specifies the configuration and other settings for a message.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/messages
+    body:
+      MessageRequest: "{{message_request}}"
+- key: send_otpmessage
+  name: SendOTPMessage
+  description: Send an OTP message
+  params:
+  - name: application_id
+    type: text
+    description: The unique ID of your Amazon Pinpoint application.
+  - name: send_otpmessage_request_parameters
+    type: json
+    description: Send OTP message request parameters.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/otp
+    body:
+      SendOTPMessageRequestParameters: "{{send_otpmessage_request_parameters}}"
+- key: get_segments
+  name: GetSegments
+  description: >-
+    Retrieves information about the configuration, dimension, and other settings
+    for all the segments that are associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/segments
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_segment
+  name: CreateSegment
+  description: >-
+    Creates a new segment for an application or updates the configuration,
+    dimension, and other settings for an existing segment that's associated with an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: write_segment_request
+    type: json
+    description: >-
+      Specifies the configuration, dimension, and other settings for a segment. A
+      WriteSegmentRequest object can include a Dimensions object or a SegmentGroups
+      object, but not both.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/segments
+    body:
+      WriteSegmentRequest: "{{write_segment_request}}"
+- key: get_segment
+  name: GetSegment
+  description: >-
+    Retrieves information about the configuration, dimension, and other settings
+    for a specific segment that's associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}
+- key: update_segment
+  name: UpdateSegment
+  description: >-
+    Creates a new segment for an application or updates the configuration,
+    dimension, and other settings for an existing segment that's associated with an
+    application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  - name: write_segment_request
+    type: json
+    description: >-
+      Specifies the configuration, dimension, and other settings for a segment. A
+      WriteSegmentRequest object can include a Dimensions object or a SegmentGroups
+      object, but not both.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}
+    body:
+      WriteSegmentRequest: "{{write_segment_request}}"
+- key: delete_segment
+  name: DeleteSegment
+  description: Deletes a segment from an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}
+- key: get_segment_export_jobs
+  name: GetSegmentExportJobs
+  description: >-
+    Retrieves information about the status and settings of the export jobs for a
+    segment.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}/jobs/export
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: get_segment_import_jobs
+  name: GetSegmentImportJobs
+  description: >-
+    Retrieves information about the status and settings of the import jobs for a
+    segment.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}/jobs/import
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: get_segment_versions
+  name: GetSegmentVersions
+  description: >-
+    Retrieves information about the configuration, dimension, and other settings
+    for all the versions of a specific segment that's associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}/versions
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: get_segment_version
+  name: GetSegmentVersion
+  description: >-
+    Retrieves information about the configuration, dimension, and other settings
+    for a specific version of a segment that's associated with an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: segment_id
+    type: text
+    description: The unique identifier for the segment.
+  - name: version
+    type: text
+    description: The unique version number (Version property) for the campaign version.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/segments/{{segment_id}}/versions/{{version}}
+- key: get_application_settings
+  name: GetApplicationSettings
+  description: Retrieves information about the settings for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/settings
+- key: update_application_settings
+  name: UpdateApplicationSettings
+  description: Updates the settings for an application.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: write_application_settings_request
+    type: json
+    description: Specifies the default settings for an application.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/apps/{{application_id}}/settings
+    body:
+      WriteApplicationSettingsRequest: "{{write_application_settings_request}}"
+- key: send_users_messages
+  name: SendUsersMessages
+  description: Creates and sends a message to a list of users.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: send_users_message_request
+    type: json
+    description: >-
+      Specifies the configuration and other settings for a message to send to all the
+      endpoints that are associated with a list of users.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/users-messages
+    body:
+      SendUsersMessageRequest: "{{send_users_message_request}}"
+- key: get_user_endpoints
+  name: GetUserEndpoints
+  description: >-
+    Retrieves information about all the endpoints that are associated with a
+    specific user ID.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: user_id
+    type: text
+    description: The unique identifier for the user.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{application_id}}/users/{{user_id}}
+- key: delete_user_endpoints
+  name: DeleteUserEndpoints
+  description: Deletes all the endpoints that are associated with a specific user ID.
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      The unique identifier for the application. This identifier is displayed as the
+      <b>Project ID</b> on the Amazon Pinpoint console.
+  - name: user_id
+    type: text
+    description: The unique identifier for the user.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{application_id}}/users/{{user_id}}
+- key: verify_otpmessage
+  name: VerifyOTPMessage
+  description: Verify an OTP
+  params:
+  - name: application_id
+    type: text
+    description: The unique ID of your Amazon Pinpoint application.
+  - name: verify_otpmessage_request_parameters
+    type: json
+    description: Verify OTP message request.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/{{application_id}}/verify-otp
+    body:
+      VerifyOTPMessageRequestParameters: "{{verify_otpmessage_request_parameters}}"
+- key: phone_number_validate
+  name: PhoneNumberValidate
+  description: Retrieves information about a phone number.
+  params:
+  - name: number_validate_request
+    type: json
+    description: Specifies a phone number to validate and retrieve information about.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/phone/number/validate
+    body:
+      NumberValidateRequest: "{{number_validate_request}}"
+- key: get_recommender_configurations
+  name: GetRecommenderConfigurations
+  description: >-
+    Retrieves information about all the recommender model configurations that are
+    associated with your Amazon Pinpoint account.
+  params:
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The NextToken string that specifies which page of results to return in a
+      paginated response.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/recommenders
+    query:
+      page-size: "{{page_size}}"
+      token: "{{token}}"
+- key: create_recommender_configuration
+  name: CreateRecommenderConfiguration
+  description: Creates an Amazon Pinpoint configuration for a recommender model.
+  params:
+  - name: create_recommender_configuration
+    type: json
+    description: >-
+      Specifies Amazon Pinpoint configuration settings for retrieving and processing
+      recommendation data from a recommender model.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/recommenders
+    body:
+      CreateRecommenderConfiguration: "{{create_recommender_configuration}}"
+- key: get_recommender_configuration
+  name: GetRecommenderConfiguration
+  description: >-
+    Retrieves information about an Amazon Pinpoint configuration for a recommender
+    model.
+  params:
+  - name: recommender_id
+    type: text
+    description: >-
+      The unique identifier for the recommender model configuration. This identifier
+      is displayed as the <b>Recommender ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/recommenders/{{recommender_id}}
+- key: update_recommender_configuration
+  name: UpdateRecommenderConfiguration
+  description: Updates an Amazon Pinpoint configuration for a recommender model.
+  params:
+  - name: recommender_id
+    type: text
+    description: >-
+      The unique identifier for the recommender model configuration. This identifier
+      is displayed as the <b>Recommender ID</b> on the Amazon Pinpoint console.
+  - name: update_recommender_configuration
+    type: json
+    description: >-
+      Specifies Amazon Pinpoint configuration settings for retrieving and processing
+      recommendation data from a recommender model.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/recommenders/{{recommender_id}}
+    body:
+      UpdateRecommenderConfiguration: "{{update_recommender_configuration}}"
+- key: delete_recommender_configuration
+  name: DeleteRecommenderConfiguration
+  description: Deletes an Amazon Pinpoint configuration for a recommender model.
+  params:
+  - name: recommender_id
+    type: text
+    description: >-
+      The unique identifier for the recommender model configuration. This identifier
+      is displayed as the <b>Recommender ID</b> on the Amazon Pinpoint console.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/recommenders/{{recommender_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Retrieves all the tags (keys and values) that are associated with an
+    application, campaign, message template, or segment.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds one or more tags (keys and values) to an application, campaign, message
+    template, or segment.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags_model
+    type: json
+    description: >-
+      Specifies the tags (keys and values) for an application, campaign, message
+      template, or segment.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tags/{{resource_arn}}
+    body:
+      TagsModel: "{{tags_model}}"
+- key: list_templates
+  name: ListTemplates
+  description: >-
+    Retrieves information about all the message templates that are associated with
+    your Amazon Pinpoint account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  - name: prefix
+    type: text
+    optional: true
+    description: >-
+      The substring to match in the names of the message templates to include in the
+      results. If you specify this value, Amazon Pinpoint returns only those templates
+      whose names begin with the value that you specify.
+  - name: template_type
+    type: text
+    optional: true
+    description: "The type of message template to include in the results. Valid values are: EMAIL, PUSH, SMS, and VOICE. To include all types of templates in the results, don't include this parameter in your request."
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates
+    query:
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"
+      prefix: "{{prefix}}"
+      template-type: "{{template_type}}"
+- key: get_email_template
+  name: GetEmailTemplate
+  description: >-
+    Retrieves the content and settings of a message template for messages that are
+    sent through the email channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates/{{template_name}}/email
+    query:
+      version: "{{version}}"
+- key: create_email_template
+  name: CreateEmailTemplate
+  description: Creates a message template for messages that are sent through the email channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: email_template_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      messages that are sent through the email channel.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/templates/{{template_name}}/email
+    body:
+      EmailTemplateRequest: "{{email_template_request}}"
+- key: update_email_template
+  name: UpdateEmailTemplate
+  description: >-
+    Updates an existing message template for messages that are sent through the
+    email channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: email_template_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      messages that are sent through the email channel.
+  - name: create_new_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>Specifies whether to save the updates as a new version of the message template. Valid values are: true, save the updates as a new version; and, false, save the updates to (overwrite) the latest existing version of the template.</p> <p>If you don't specify a value for this parameter, Amazon Pinpo…"
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/templates/{{template_name}}/email
+    query:
+      create-new-version: "{{create_new_version}}"
+      version: "{{version}}"
+    body:
+      EmailTemplateRequest: "{{email_template_request}}"
+- key: delete_email_template
+  name: DeleteEmailTemplate
+  description: >-
+    Deletes a message template for messages that were sent through the email
+    channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/templates/{{template_name}}/email
+    query:
+      version: "{{version}}"
+- key: get_in_app_template
+  name: GetInAppTemplate
+  description: >-
+    Retrieves the content and settings of a message template for messages sent
+    through the in-app channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates/{{template_name}}/inapp
+    query:
+      version: "{{version}}"
+- key: create_in_app_template
+  name: CreateInAppTemplate
+  description: Creates a new message template for messages using the in-app message channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: in_app_template_request
+    type: json
+    description: InApp Template Request.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/templates/{{template_name}}/inapp
+    body:
+      InAppTemplateRequest: "{{in_app_template_request}}"
+- key: update_in_app_template
+  name: UpdateInAppTemplate
+  description: >-
+    Updates an existing message template for messages sent through the in-app
+    message channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: in_app_template_request
+    type: json
+    description: InApp Template Request.
+  - name: create_new_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>Specifies whether to save the updates as a new version of the message template. Valid values are: true, save the updates as a new version; and, false, save the updates to (overwrite) the latest existing version of the template.</p> <p>If you don't specify a value for this parameter, Amazon Pinpo…"
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/templates/{{template_name}}/inapp
+    query:
+      create-new-version: "{{create_new_version}}"
+      version: "{{version}}"
+    body:
+      InAppTemplateRequest: "{{in_app_template_request}}"
+- key: delete_in_app_template
+  name: DeleteInAppTemplate
+  description: Deletes a message template for messages sent using the in-app message channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/templates/{{template_name}}/inapp
+    query:
+      version: "{{version}}"
+- key: get_push_template
+  name: GetPushTemplate
+  description: >-
+    Retrieves the content and settings of a message template for messages that are
+    sent through a push notification channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates/{{template_name}}/push
+    query:
+      version: "{{version}}"
+- key: create_push_template
+  name: CreatePushTemplate
+  description: >-
+    Creates a message template for messages that are sent through a push
+    notification channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: push_notification_template_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      messages that are sent through a push notification channel.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/templates/{{template_name}}/push
+    body:
+      PushNotificationTemplateRequest: "{{push_notification_template_request}}"
+- key: update_push_template
+  name: UpdatePushTemplate
+  description: >-
+    Updates an existing message template for messages that are sent through a push
+    notification channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: push_notification_template_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      messages that are sent through a push notification channel.
+  - name: create_new_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>Specifies whether to save the updates as a new version of the message template. Valid values are: true, save the updates as a new version; and, false, save the updates to (overwrite) the latest existing version of the template.</p> <p>If you don't specify a value for this parameter, Amazon Pinpo…"
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/templates/{{template_name}}/push
+    query:
+      create-new-version: "{{create_new_version}}"
+      version: "{{version}}"
+    body:
+      PushNotificationTemplateRequest: "{{push_notification_template_request}}"
+- key: delete_push_template
+  name: DeletePushTemplate
+  description: >-
+    Deletes a message template for messages that were sent through a push
+    notification channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/templates/{{template_name}}/push
+    query:
+      version: "{{version}}"
+- key: get_sms_template
+  name: GetSmsTemplate
+  description: >-
+    Retrieves the content and settings of a message template for messages that are
+    sent through the SMS channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates/{{template_name}}/sms
+    query:
+      version: "{{version}}"
+- key: create_sms_template
+  name: CreateSmsTemplate
+  description: Creates a message template for messages that are sent through the SMS channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: smstemplate_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      text messages that are sent through the SMS channel.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/templates/{{template_name}}/sms
+    body:
+      SMSTemplateRequest: "{{smstemplate_request}}"
+- key: update_sms_template
+  name: UpdateSmsTemplate
+  description: >-
+    Updates an existing message template for messages that are sent through the SMS
+    channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: smstemplate_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      text messages that are sent through the SMS channel.
+  - name: create_new_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>Specifies whether to save the updates as a new version of the message template. Valid values are: true, save the updates as a new version; and, false, save the updates to (overwrite) the latest existing version of the template.</p> <p>If you don't specify a value for this parameter, Amazon Pinpo…"
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/templates/{{template_name}}/sms
+    query:
+      create-new-version: "{{create_new_version}}"
+      version: "{{version}}"
+    body:
+      SMSTemplateRequest: "{{smstemplate_request}}"
+- key: delete_sms_template
+  name: DeleteSmsTemplate
+  description: Deletes a message template for messages that were sent through the SMS channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/templates/{{template_name}}/sms
+    query:
+      version: "{{version}}"
+- key: get_voice_template
+  name: GetVoiceTemplate
+  description: >-
+    Retrieves the content and settings of a message template for messages that are
+    sent through the voice channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates/{{template_name}}/voice
+    query:
+      version: "{{version}}"
+- key: create_voice_template
+  name: CreateVoiceTemplate
+  description: Creates a message template for messages that are sent through the voice channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: voice_template_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      messages that are sent through the voice channel.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/templates/{{template_name}}/voice
+    body:
+      VoiceTemplateRequest: "{{voice_template_request}}"
+- key: update_voice_template
+  name: UpdateVoiceTemplate
+  description: >-
+    Updates an existing message template for messages that are sent through the
+    voice channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: voice_template_request
+    type: json
+    description: >-
+      Specifies the content and settings for a message template that can be used in
+      messages that are sent through the voice channel.
+  - name: create_new_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>Specifies whether to save the updates as a new version of the message template. Valid values are: true, save the updates as a new version; and, false, save the updates to (overwrite) the latest existing version of the template.</p> <p>If you don't specify a value for this parameter, Amazon Pinpo…"
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/templates/{{template_name}}/voice
+    query:
+      create-new-version: "{{create_new_version}}"
+      version: "{{version}}"
+    body:
+      VoiceTemplateRequest: "{{voice_template_request}}"
+- key: delete_voice_template
+  name: DeleteVoiceTemplate
+  description: >-
+    Deletes a message template for messages that were sent through the voice
+    channel.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      <p>The unique identifier for the version of the message template to update,
+      retrieve information about, or delete. To retrieve identifiers and other information
+      for all the versions of a template, use the <link
+      linkend="templates-template-name-template-type-versions">Template Versions</link> resour…
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/templates/{{template_name}}/voice
+    query:
+      version: "{{version}}"
+- key: update_template_active_version
+  name: UpdateTemplateActiveVersion
+  description: Changes the status of a specific version of a message template to <i>active</i>.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: template_type
+    type: text
+    description: "The type of channel that the message template is designed for. Valid values are: EMAIL, PUSH, SMS, and VOICE."
+  - name: template_active_version_request
+    type: json
+    description: >-
+      Specifies which version of a message template to use as the active version of
+      the template.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/templates/{{template_name}}/{{template_type}}/active-version
+    body:
+      TemplateActiveVersionRequest: "{{template_active_version_request}}"
+- key: list_template_versions
+  name: ListTemplateVersions
+  description: Retrieves information about all the versions of a specific message template.
+  params:
+  - name: template_name
+    type: text
+    description: >-
+      The name of the message template. A template name must start with an
+      alphanumeric character and can contain a maximum of 128 characters. The characters can be
+      alphanumeric characters, underscores (_), or hyphens (-). Template names are case
+      sensitive.
+  - name: template_type
+    type: text
+    description: "The type of channel that the message template is designed for. Valid values are: EMAIL, PUSH, SMS, and VOICE."
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The string that specifies which page of results to return in a paginated
+      response. This parameter is not supported for application, campaign, and journey
+      metrics.
+  - name: page_size
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to include in each page of a paginated response.
+      This parameter is not supported for application, campaign, and journey metrics.
+  folder: Amazon Pinpoint
+  connector: amazonaws_com_pinpoint
+  kind: http
+  request:
+    method: get
+    path: /v1/templates/{{template_name}}/{{template_type}}/versions
+    query:
+      next-token: "{{next_token}}"
+      page-size: "{{page_size}}"

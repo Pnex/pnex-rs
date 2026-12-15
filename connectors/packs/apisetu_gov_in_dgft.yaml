@@ -1,0 +1,27 @@
+key: apisetu_gov_in_dgft
+name: apisetu.gov.in:dgft
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_dgft
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /dgft
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: importer_exporter_code_verification_api
+  name: Importer-Exporter Code (IEC) Verification API.
+  description: Description of Importer-Exporter Code (IEC) Verification API.
+  params:
+  - name: iec
+    type: text
+    description: Importer-Exporter code
+  folder: Importer-Exporter Details API/APIs
+  connector: apisetu_gov_in_dgft
+  kind: http
+  request:
+    method: get
+    path: /v1/iec/{{iec}}

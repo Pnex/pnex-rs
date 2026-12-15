@@ -1,0 +1,205 @@
+key: azure_com_automation_webhook
+name: azure.com:automation-webhook
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_webhook
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: webhook_list_by_automation_account
+  name: Webhook_ListByAutomationAccount
+  description: Retrieve a list of webhooks.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagementClient/Webhook
+  connector: azure_com_automation_webhook
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/webhooks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: webhook_generate_uri
+  name: Webhook_GenerateUri
+  description: Generates a Uri for use in creating a webhook.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagementClient/Webhook
+  connector: azure_com_automation_webhook
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/webhooks/generateUri
+    query:
+      api-version: "{{api_version}}"
+- key: webhook_get
+  name: Webhook_Get
+  description: Retrieve the webhook identified by webhook name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: webhook_name
+    type: text
+    description: The webhook name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagementClient/Webhook
+  connector: azure_com_automation_webhook
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/webhooks/{{webhook_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: webhook_create_or_update
+  name: Webhook_CreateOrUpdate
+  description: Create the webhook identified by webhook name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: webhook_name
+    type: text
+    description: The webhook name.
+  - name: name
+    type: text
+    description: Gets or sets the name of the webhook.
+  - name: properties
+    type: json
+    description: The properties of the create webhook operation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagementClient/Webhook
+  connector: azure_com_automation_webhook
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/webhooks/{{webhook_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      properties: "{{properties}}"
+- key: webhook_update
+  name: Webhook_Update
+  description: Update the webhook identified by webhook name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: webhook_name
+    type: text
+    description: The webhook name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagementClient/Webhook
+  connector: azure_com_automation_webhook
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/webhooks/{{webhook_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: webhook_delete
+  name: Webhook_Delete
+  description: Delete the webhook by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: webhook_name
+    type: text
+    description: The webhook name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagementClient/Webhook
+  connector: azure_com_automation_webhook
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/webhooks/{{webhook_name}}
+    query:
+      api-version: "{{api_version}}"

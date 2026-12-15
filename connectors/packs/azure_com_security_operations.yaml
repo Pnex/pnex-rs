@@ -1,0 +1,29 @@
+key: azure_com_security_operations
+name: azure.com:security-operations
+version: "0.1.0"
+connectors:
+- name: azure_com_security_operations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Exposes all available operations for discovery purposes.
+  params:
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Operations
+  connector: azure_com_security_operations
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Security/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

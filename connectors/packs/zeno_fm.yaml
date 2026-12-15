@@ -1,0 +1,257 @@
+key: zeno_fm
+name: zeno.fm
+version: "0.1.0"
+connectors:
+- name: zeno_fm
+  kind: rest
+  host: api.zeno.fm
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-zeno-api-key
+queries:
+- key: get_podcast_categories
+  name: getPodcastCategories
+  description: >-
+    Get the list of Categories that can be used to filter podcasts in the search
+    podcasts request
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/podcasts/categories
+- key: get_podcast_countries
+  name: getPodcastCountries
+  description: >-
+    Get the list of Countries that can be used to filter podcasts in the search
+    podcasts request
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/podcasts/countries
+- key: create_podcast
+  name: createPodcast
+  description: Create podcast
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/podcasts/create
+- key: get_podcast_languages
+  name: getPodcastLanguages
+  description: >-
+    Get the list of Languages that can be used to filter podcasts in the search
+    podcasts request
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/podcasts/languages
+- key: search_podcasts
+  name: searchPodcasts
+  description: Search podcasts
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, hitsPerPage, page, query."
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/podcasts/search
+    body: "{{body}}"
+- key: get_podcast
+  name: getPodcast
+  description: Get podcast
+  params:
+  - name: podcast_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/podcasts/{{podcast_key}}
+- key: update_podcast
+  name: updatePodcast
+  description: Update podcast
+  params:
+  - name: podcast_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/podcasts/{{podcast_key}}
+- key: delete_podcast
+  name: deletePodcast
+  description: Delete podcast
+  params:
+  - name: podcast_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/podcasts/{{podcast_key}}
+- key: get_podcast_episodes
+  name: getPodcastEpisodes
+  description: Get podcast episodes
+  params:
+  - name: podcast_key
+    type: text
+  - name: limit
+    type: text
+    optional: true
+  - name: offset
+    type: text
+    optional: true
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/podcasts/{{podcast_key}}/episodes
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  records: /items
+- key: create_podcast_episode
+  name: createPodcastEpisode
+  description: Create podcast episode
+  params:
+  - name: podcast_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/podcasts/{{podcast_key}}/episodes/create
+- key: get_podcast_episode
+  name: getPodcastEpisode
+  description: Get podcast episode
+  params:
+  - name: podcast_key
+    type: text
+  - name: episode_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/podcasts/{{podcast_key}}/episodes/{{episode_key}}
+- key: update_podcast_episode
+  name: updatePodcastEpisode
+  description: Update podcast episode
+  params:
+  - name: podcast_key
+    type: text
+  - name: episode_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/podcasts/{{podcast_key}}/episodes/{{episode_key}}
+- key: delete_podcast_1
+  name: deletePodcast_1
+  description: Delete podcast episode
+  params:
+  - name: podcast_key
+    type: text
+  - name: episode_key
+    type: text
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/podcasts/{{podcast_key}}/episodes/{{episode_key}}
+- key: get_station_countries
+  name: getStationCountries
+  description: >-
+    Get the list of Countries that can be used to filter stations in the search
+    stations request
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/stations/countries
+- key: get_station_genres
+  name: getStationGenres
+  description: >-
+    Get the list of Genres that can be used to filter stations in the search
+    stations request
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/stations/genres
+- key: get_station_languages
+  name: getStationLanguages
+  description: >-
+    Get the list of Languages that can be used to filter stations in the search
+    stations request
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/stations/languages
+- key: get_partner_aggregator_stations
+  name: getPartnerAggregatorStations
+  description: List stations
+  params:
+  - name: page
+    type: text
+    optional: true
+  - name: hits_per_page
+    type: text
+    optional: true
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  request:
+    method: get
+    path: /api/v2/stations/list
+    query:
+      hitsPerPage: "{{hits_per_page}}"
+      page: "{{page}}"
+  records: /items
+- key: search_stations
+  name: searchStations
+  description: Search stations
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, hitsPerPage, page, query."
+  folder: Aggregators API Service/API-v2
+  connector: zeno_fm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/stations/search
+    body: "{{body}}"

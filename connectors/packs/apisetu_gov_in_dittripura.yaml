@@ -1,0 +1,302 @@
+key: apisetu_gov_in_dittripura
+name: apisetu.gov.in:dittripura
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_dittripura
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /dittripura/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: chcer
+  name: Character Certificate
+  description: API to verify Character Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chcer/certificate
+    body: "{{body}}"
+- key: dncer
+  name: Distance Certificate
+  description: API to verify Distance Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dncer/certificate
+    body: "{{body}}"
+- key: dpcer
+  name: Dependency Certificate
+  description: API to verify Dependency Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpcer/certificate
+    body: "{{body}}"
+- key: fslcs
+  name: Food Stuff License
+  description: API to verify Food Stuff License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fslcs/certificate
+    body: "{{body}}"
+- key: grred
+  name: Grievance Redressal/ Registration
+  description: API to verify Grievance Redressal/ Registration.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grred/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: isoal
+  name: Issue of Arm Licence
+  description: API to verify Issue of Arm Licence.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /isoal/certificate
+    body: "{{body}}"
+- key: lvcer
+  name: Land Valuation/ Holding/ Record Certificate
+  description: API to verify Land Valuation/ Holding/ Record Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lvcer/certificate
+    body: "{{body}}"
+- key: malcs
+  name: Manufacturer License
+  description: API to verify Manufacturer License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /malcs/certificate
+    body: "{{body}}"
+- key: mpkby
+  name: Small Savings Agent License
+  description: API to verify Small Savings Agent License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mpkby/certificate
+    body: "{{body}}"
+- key: obcer
+  name: OBC Certificate
+  description: API to verify OBC Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /obcer/certificate
+    body: "{{body}}"
+- key: ritin
+  name: Right to Information
+  description: API to verify Right to Information.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ritin/certificate
+    body: "{{body}}"
+- key: rmcer
+  name: Marriage Certificate
+  description: API to verify Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmcer/certificate
+    body: "{{body}}"
+- key: rscer
+  name: Residence Certificate
+  description: API to verify Residence Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rscer/certificate
+    body: "{{body}}"
+- key: shcer
+  name: SC/ST Certificate
+  description: API to verify SC/ST Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shcer/certificate
+    body: "{{body}}"
+- key: smcer
+  name: Surviving Member Certificate
+  description: API to verify Surviving Member Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /smcer/certificate
+    body: "{{body}}"
+- key: sslcs
+  name: Standardized Agency Systems (SAS) Agent License
+  description: API to verify Standardized Agency Systems (SAS) Agent License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sslcs/certificate
+    body: "{{body}}"
+- key: vrwmi
+  name: License/ Verification of Weights, Measures and Instruments
+  description: API to verify License/ Verification of Weights, Measures and Instruments.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Information Technology, Government of Tripur…/APIs
+  connector: apisetu_gov_in_dittripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vrwmi/certificate
+    body: "{{body}}"

@@ -1,0 +1,3383 @@
+key: callfire_com
+name: callfire.com
+version: "0.1.0"
+connectors:
+- name: callfire_com
+  kind: rest
+  host: api.callfire.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: basic
+queries:
+- key: find_calls
+  name: Find calls
+  description: >-
+    To search for all calls sent or received by the user. Use "id=0" for the
+    campaignId parameter to query for all calls sent through the POST /calls API. See [call
+    states and
+    results](https://developers.callfire.com/results-responses-errors.html)
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      Lists the Call ids to search for. If calls ids are specified then other query
+      parameters can be ignored
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: >-
+      An id of a campaign, queries for calls included to a particular campaign.
+      Specify null for all campaigns and 0 for default campaign
+  - name: batch_id
+    type: integer
+    optional: true
+    description: An id of a contact batch, queries for calls of a particular contact batch
+  - name: from_number
+    type: text
+    optional: true
+    description: "Phone number in E.164 format (11-digit) that call was from. Example: 12132000384"
+  - name: to_number
+    type: text
+    optional: true
+    description: "Phone number in E.164 format (11-digit) that call was sent to. Example: 12132000384"
+  - name: label
+    type: text
+    optional: true
+    description: A label for a specific call
+  - name: states
+    type: text
+    optional: true
+    description: "Searches for all calls which correspond to statuses listed in a comma separated string. Available values: READY, SELECTED, CALLBACK, FINISHED, DISABLED, DNC, DUP, INVALID, TIMEOUT, PERIOD_LIMIT. See [call states and results](https://developers.callfire.com/results-responses-errors.html)"
+  - name: results
+    type: text
+    optional: true
+    description: "Searches for all calls with statuses listed in a comma separated string. Available values: SENT, RECEIVED, DNT, TOO_BIG, INTERNAL_ERROR, CARRIER_ERROR, CARRIER_TEMP_ERROR, UNDIALED. See [call states and results](https://developers.callfire.com/results-responses-errors.html)"
+  - name: inbound
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters inbound calls for "true" value and outbound calls for "false" value
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls
+    query:
+      batchId: "{{batch_id}}"
+      campaignId: "{{campaign_id}}"
+      fields: "{{fields}}"
+      fromNumber: "{{from_number}}"
+      id: "{{id}}"
+      inbound: "{{inbound}}"
+      label: "{{label}}"
+      results: "{{results}}"
+      states: "{{states}}"
+      toNumber: "{{to_number}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: send_calls
+  name: Send calls
+  description: >-
+    Use the /calls API to send individual calls quickly. A verified Caller ID and
+    sufficient credits are required to make a call. CallRecipient represents a single
+    recipient identified by phone number or contact id in CallFire system. You can
+    attach user-defined attributes to a Call action via CallRecipient.attributes
+    property, attributes are available in Call action response
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: Specifies a campaignId to send calls quickly on a previously created campaign
+  - name: default_live_message
+    type: text
+    optional: true
+    description: >-
+      Text to be turned into a sound, this text will be played when the phone is
+      answered. Parameter can be overridden for any particular CallRecipient
+  - name: default_machine_message
+    type: text
+    optional: true
+    description: >-
+      Text to be turned into a sound, this text will be played when answering machine
+      is detected. Parameter can be overridden for any particular CallRecipient
+  - name: default_live_message_sound_id
+    type: integer
+    optional: true
+    description: >-
+      Id of sound file to play if phone is answered. Parameter can be overridden for
+      any particular CallRecipient
+  - name: default_machine_message_sound_id
+    type: integer
+    optional: true
+    description: >-
+      An id of a sound file to play if answering machine is detected. Parameter can
+      be overridden for any particular CallRecipient
+  - name: default_voice
+    type: choice
+    values:
+    - MALE1
+    - FEMALE1
+    - FEMALE2
+    - SPANISH1
+    - FRENCHCANADIAN1
+    optional: true
+    description: >-
+      The voice set by default for all text-to-speech messages defined in
+      CallRecipient objects or as default *Message properties
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls
+    query:
+      campaignId: "{{campaign_id}}"
+      defaultLiveMessage: "{{default_live_message}}"
+      defaultLiveMessageSoundId: "{{default_live_message_sound_id}}"
+      defaultMachineMessage: "{{default_machine_message}}"
+      defaultMachineMessageSoundId: "{{default_machine_message_sound_id}}"
+      defaultVoice: "{{default_voice}}"
+      fields: "{{fields}}"
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: find_call_broadcasts
+  name: Find call broadcasts
+  description: >-
+    Searches for all voice broadcasts created by user. Can query on label, name,
+    and the current running status of the campaign. Returns a paged list of voice
+    broadcasts
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: label
+    type: text
+    optional: true
+    description: A label of a voice broadcast
+  - name: name
+    type: text
+    optional: true
+    description: A name of voice broadcast
+  - name: running
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specify whether the campaigns should be running or not
+  - name: scheduled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specify whether the campaigns should be scheduled or not
+  - name: interval_begin
+    type: integer
+    optional: true
+    description: "Start of the find time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  - name: interval_end
+    type: integer
+    optional: true
+    description: "End of the find time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/broadcasts
+    query:
+      fields: "{{fields}}"
+      intervalBegin: "{{interval_begin}}"
+      intervalEnd: "{{interval_end}}"
+      label: "{{label}}"
+      name: "{{name}}"
+      running: "{{running}}"
+      scheduled: "{{scheduled}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_call_broadcast
+  name: Create a call broadcast
+  description: >-
+    Creates a call broadcast campaign using the Call Broadcast API. Send a
+    CallBroadcast in the message body to add details in a voice broadcast campaign. The
+    campaign can be created without contacts and bare minimum configuration, but contacts
+    will have to be added further on to use the campaign
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: answeringMachineConfig, dialplanXml, fromNumber, id, labels, lastModified, localTimeRestriction, maxActive, maxActiveTransfers, name, recipients, resumeNextDay, retryConfig, schedules, sounds, status."
+  - name: start
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specify whether to immediately start this campaign (not required)
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts
+    query:
+      start: "{{start}}"
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: get_call_broadcast
+  name: Find a specific call broadcast
+  description: Returns a single CallBroadcast instance for a given call broadcast campaign id
+  params:
+  - name: id
+    type: integer
+    description: An id of a CallBroadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/broadcasts/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_call_broadcast
+  name: Update a call broadcast
+  description: >-
+    This operation lets the user modify the configuration of a voice broadcast
+    campaign after call broadcast campaign is created. See CallBroadcast for more
+    information on what can/can't be updated on this API
+  params:
+  - name: id
+    type: integer
+    description: An id of a voice broadcast
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: answeringMachineConfig, dialplanXml, fromNumber, id, labels, lastModified, localTimeRestriction, maxActive, maxActiveTransfers, name, recipients, resumeNextDay, retryConfig, schedules, sounds, status."
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /calls/broadcasts/{{id}}
+    query:
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: archive_voice_broadcast
+  name: Archive voice broadcast
+  description: Archives a voice broadcast (voice broadcast will be hidden in search results)
+  params:
+  - name: id
+    type: integer
+    description: An id of a voice broadcast to archive
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts/{{id}}/archive
+- key: get_call_broadcast_batches
+  name: Find batches in a call broadcast
+  description: >-
+    This endpoint will enable the user to page through all of the batches for a
+    particular voice broadcast campaign
+  params:
+  - name: id
+    type: integer
+    description: An id of a call broadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/broadcasts/{{id}}/batches
+    query:
+      fields: "{{fields}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_call_broadcast_batch
+  name: Add batches to a call broadcast
+  description: >-
+    The 'add batch' API allows user to add additional batches to an already created
+    voice broadcast campaign. The added batch will go through the CallFire
+    validation process, unlike in the recipients version of this API. That is why you can use
+    the scrubDuplicates flag to remove duplicates from your batch. Batches may be
+    added as a contact list id, a list of contact ids, or a list of numbers
+  params:
+  - name: id
+    type: integer
+    description: An id of a call broadcast
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contactListId, name, recipients, scrubDuplicates."
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts/{{id}}/batches
+    query:
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: get_call_broadcast_calls
+  name: Find calls in a call broadcast
+  description: >-
+    This endpoint will enable the user to page through all calls for a particular
+    call broadcast campaign
+  params:
+  - name: id
+    type: integer
+    description: An Id of a call broadcast
+  - name: batch_id
+    type: integer
+    optional: true
+    description: An id of a particular batch associated with broadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/broadcasts/{{id}}/calls
+    query:
+      batchId: "{{batch_id}}"
+      fields: "{{fields}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_call_broadcast_recipients
+  name: Add recipients to a call broadcast
+  description: >-
+    Use this API to add the recipients to an existing voice broadcast. Post a list
+    of Recipient objects to be added to the voice broadcast campaign. These contacts
+    will not go through validation process, and will be acted upon as they are added.
+    Recipients may be added as a list of contact ids, or list of numbers
+  params:
+  - name: id
+    type: integer
+    description: An id of a call broadcast
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts/{{id}}/recipients
+    query:
+      fields: "{{fields}}"
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: start_voice_broadcast
+  name: Start voice broadcast
+  description: Start a voice broadcast
+  params:
+  - name: id
+    type: integer
+    description: An id of voice broadcast to start
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts/{{id}}/start
+- key: get_call_broadcast_stats
+  name: Get statistics on call broadcast
+  description: >-
+    Returns broadcast statistics like total number of sent/received actions, total
+    cost, number of remaining outbound actions, error count, etc
+  params:
+  - name: id
+    type: integer
+    description: An id of a call broadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: begin
+    type: integer
+    optional: true
+    description: "Start of the search time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  - name: end
+    type: integer
+    optional: true
+    description: "End of the search time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/broadcasts/{{id}}/stats
+    query:
+      begin: "{{begin}}"
+      end: "{{end}}"
+      fields: "{{fields}}"
+- key: stop_voice_broadcast
+  name: Stop voice broadcast
+  description: Stop a voice broadcast
+  params:
+  - name: id
+    type: integer
+    description: An id of voice broadcast to stop
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts/{{id}}/stop
+- key: toggle_call_broadcast_recipients_status
+  name: Disable/enable undialed recipients in broadcast
+  description: >-
+    This operation lets the user to disable/enable undialed recipients in created
+    broadcast
+  params:
+  - name: id
+    type: integer
+    description: An id of a voice broadcast
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: enable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag which indicate what to do with calls (true will enable call in DISABLED
+      status and vice versa)
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/broadcasts/{{id}}/toggleRecipientsStatus
+    query:
+      enable: "{{enable}}"
+    body: "{{body}}"
+- key: get_call_recording
+  name: Get call recording by id
+  description: >-
+    Returns metadata of recording of a particular call. Metadata contains a link to
+    a MP3 recording
+  params:
+  - name: id
+    type: integer
+    description: "~"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/recordings/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_call_recording_mp3
+  name: Get call recording in mp3 format
+  description: >-
+    Returns an MP3 recording of particular call, response contains binary data,
+    content type is 'audio/mpeg'
+  params:
+  - name: id
+    type: integer
+    description: An id of a call
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/recordings/{{id}}.mp3
+- key: get_call
+  name: Find a specific call
+  description: Returns a single Call instance for a given call id.
+  params:
+  - name: id
+    type: integer
+    description: An id of a call
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/{{id}}
+    query:
+      fields: "{{fields}}"
+  records: /records
+- key: get_call_recordings
+  name: Get call recordings for a call
+  description: >-
+    Returns a list of recordings metadata of particular call. Metadata contains
+    link to a MP3 recording
+  params:
+  - name: id
+    type: integer
+    description: An id of a call
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/{{id}}/recordings
+    query:
+      fields: "{{fields}}"
+  records: /items
+- key: get_call_recording_by_name
+  name: Get call recording by name
+  description: >-
+    Returns recording metadata of particular call. Metadata contains link to a MP3
+    recording
+  params:
+  - name: id
+    type: integer
+    description: An id of a call
+  - name: name
+    type: text
+    description: A name of a recording
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/calls
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /calls/{{id}}/recordings/{{name}}
+    query:
+      fields: "{{fields}}"
+- key: get_campaign_batch
+  name: Find a specific batch
+  description: >-
+    Returns a single Batch instance for a given batch id. This API is useful for
+    determining the state of a validating batch
+  params:
+  - name: id
+    type: integer
+    description: An id of a batch
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /campaigns/batches/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_campaign_batch
+  name: Update a batch
+  description: Updates a single Batch instance, currently batch can only be turned "on/off"
+  params:
+  - name: id
+    type: integer
+    description: An id of a batch to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: broadcastId, created, enabled, id, name, remaining, size, status."
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /campaigns/batches/{{id}}
+    body: "{{body}}"
+- key: find_campaign_sounds
+  name: Find sounds
+  description: >-
+    To find all campaign sounds which were created by user. Returns all sounds
+    available to be used in campaigns
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      value to filter file names again; this value is used to check if the filename
+      contains the filter value.
+  - name: include_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Includes ARCHIVED sounds for "true" value
+  - name: include_pending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Includes UPLOAD/RECORDING sounds for "true" value
+  - name: include_scrubbed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Includes SCRUBBED sounds for "true" value
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /campaigns/sounds
+    query:
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      includeArchived: "{{include_archived}}"
+      includePending: "{{include_pending}}"
+      includeScrubbed: "{{include_scrubbed}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_call_campaign_sound
+  name: Add sound via call
+  description: >-
+    Use this API to create a sound via a phone call. Provide the required phone
+    number in the CallCreateSound object inside the request, and user will receive a
+    call shortly after with instructions on how to record a sound over the phone.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, toNumber."
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /campaigns/sounds/calls
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: post_ttscampaign_sound
+  name: Add sound via text-to-speech
+  description: "Use this API to create a sound file via a supplied string of text. Add a text in the TextToSpeech.message field, and pick a voice in the TextToSpeech.voice field. Available voices are: MALE1, FEMALE1, FEMALE2, SPANISH1, FRENCHCANADIAN1"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, voice."
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /campaigns/sounds/tts
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_campaign_sound
+  name: Find a specific sound
+  description: >-
+    Returns a single CampaignSound instance for a given sound id in campaign. This
+    is a meta data to the sounds. No audio data is returned from this API
+  params:
+  - name: id
+    type: integer
+    description: An id of a sound campaign
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /campaigns/sounds/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: delete_campaign_sound
+  name: Delete a specific sound
+  description: >-
+    Deletes a single campaign sound instance for a specific campaign sound id, this
+    operation does not delete sound completely, it sets sound status to ARCHIVED
+    which means that sound will no longer appear in 'find' operation results, but still
+    accessible via 'get' operation
+  params:
+  - name: id
+    type: integer
+    description: An id of a campaign sound
+  folder: CallFire API Documentation/campaigns
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /campaigns/sounds/{{id}}
+- key: find_contacts
+  name: Find contacts
+  description: >-
+    Find user's contacts by id, contact list, or on any property name. Returns a
+    paged list of contacts
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      A list of contact IDs. If the id parameter is included, the other query
+      parameters are ignored.
+  - name: number
+    type: text
+    optional: true
+    description: >-
+      Multiple contact numbers can be specified. If the number parameter is included,
+      the other query parameters are ignored.
+  - name: contact_list_id
+    type: integer
+    optional: true
+    description: Filters contacts by a particular contact list
+  - name: property_name
+    type: text
+    optional: true
+    description: Name of a contact property to search by
+  - name: property_value
+    type: text
+    optional: true
+    description: Value of a contact property to search by
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts
+    query:
+      contactListId: "{{contact_list_id}}"
+      fields: "{{fields}}"
+      id: "{{id}}"
+      number: "{{number}}"
+      propertyName: "{{property_name}}"
+      propertyValue: "{{property_value}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_contacts
+  name: Create contacts
+  description: "Creates contacts in CallFire system. Only values from the next list can be used as external system parameter in contact creation: **NATION_BUILDER, SALES_FORCE_CONTACTS, SALES_FORCE_LEADS, SALES_FORCE_REPORTS, ZOHO, MAIL_CHIMP**. See [contacts validation rules](https://www.callfire.com/help/docs/getting-started/managing-contacts/validating-contacts#section1)"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts
+    body: "{{body}}"
+- key: find_do_not_contacts
+  name: Find do not contact (dnc) items
+  description: >-
+    Searches for all Do Not Contact (DNC) objects created by user. These
+    DoNotContact entries only affect calls/texts/campaigns on this account. Returns a paged
+    list of DoNotContact objects
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: prefix
+    type: text
+    optional: true
+    description: Prefix (1-10 digits) of phone numbers
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: A campaign id which was used to send a message to a DNC number
+  - name: source
+    type: text
+    optional: true
+    description: A DNC source name to search for DNCs
+  - name: call
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only Do-Not-Call numbers
+  - name: text
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only Do-Not-Text numbers
+  - name: inbound_call
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "~"
+  - name: inbound_text
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "~"
+  - name: number
+    type: text
+    optional: true
+    description: "~"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/dncs
+    query:
+      call: "{{call}}"
+      campaignId: "{{campaign_id}}"
+      fields: "{{fields}}"
+      inboundCall: "{{inbound_call}}"
+      inboundText: "{{inbound_text}}"
+      number: "{{number}}"
+      prefix: "{{prefix}}"
+      source: "{{source}}"
+      text: "{{text}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_do_not_contacts
+  name: Add do not contact (dnc) numbers
+  description: >-
+    Add or update a list of Do Not Contact (DNC) contact entries. Can toggle
+    whether the DNCs are enabled for calls/texts.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: call, inboundCall, inboundText, numbers, source, text."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/dncs
+    body: "{{body}}"
+- key: delete_do_not_contacts_by_source
+  name: Delete do not contact (dnc) numbers contained in source.
+  description: Delete Do Not Contact (DNC) contact entries contained in source.
+  params:
+  - name: source
+    type: text
+    description: Source associated with Do Not Contact (DNC) entry.
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/dncs/sources/{{source}}
+- key: get_universal_do_not_contacts
+  name: Find universal do not contacts (udnc) associated with toNumber
+  description: >-
+    Searches for a UniversalDoNotContact object for a given phone number. Shows
+    whether inbound/outbound actions are allowed for a given number
+  params:
+  - name: to_number
+    type: text
+    description: "A required destination phone number in E.164 format (11-digit). Example: 12132000384"
+  - name: from_number
+    type: text
+    optional: true
+    description: "An optional destination/source number for DNC, specified in E.164 format (11-digit). Example: 12132000384"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/dncs/universals/{{to_number}}
+    query:
+      fields: "{{fields}}"
+      fromNumber: "{{from_number}}"
+  records: /items
+- key: get_do_not_contact
+  name: Get do not contact (dnc)
+  description: >-
+    Get Do Not Contact (DNC) object create by user. This DoNotContact entry only
+    affects calls/texts/campaigns on this account.
+  params:
+  - name: number
+    type: text
+    description: Number associated with Do Not Contact (DNC) entry.
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/dncs/{{number}}
+- key: update_do_not_contact
+  name: Update an individual do not contact (dnc) number
+  description: >-
+    Update a Do Not Contact (DNC) contact entry. Can toggle whether the DNC is
+    enabled for calls/texts.
+  params:
+  - name: number
+    type: text
+    description: "~"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: call, campaignId, created, inboundCall, inboundText, number, source, text."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/dncs/{{number}}
+    body: "{{body}}"
+- key: delete_do_not_contact
+  name: >-
+    Delete do not contact (dnc) number. If number contains commas treat as list of
+    numbers
+  description: Delete a Do Not Contact (DNC) contact entry.
+  params:
+  - name: number
+    type: text
+    description: Number associated with Do Not Contact (DNC) entry.
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/dncs/{{number}}
+- key: find_contact_lists
+  name: Find contact lists
+  description: >-
+    Searches for all contact lists which are available for the current user.
+    Returns a paged list of contact lists
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: name
+    type: text
+    optional: true
+    description: A name or a partial name of a contact list
+  - name: exact_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "~"
+  - name: contact_count
+    type: integer
+    optional: true
+    description: "~"
+  - name: order_by
+    type: text
+    optional: true
+    description: "~"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/lists
+    query:
+      contactCount: "{{contact_count}}"
+      exactMatch: "{{exact_match}}"
+      fields: "{{fields}}"
+      name: "{{name}}"
+      orderBy: "{{order_by}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_contact_list
+  name: Create contact lists
+  description: >-
+    Creates a contact list for use with campaigns using 1 of 3 inputs. A List of
+    Contact objects, a list of String E.164 numbers, or a list of CallFire contactIds
+    can be used as the data source for the created contact list. After contact list is
+    added into the CallFire system, contact lists goes through seven system
+    safeguards that check the accuracy and consistency of the data. For example, our system
+    checks that contact number is formatted correctly, is valid, is not duplicated in
+    another contact…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contactIds, contactNumbers, contactNumbersField, contacts, name, useCustomFields."
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/lists
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_contact_list
+  name: Find a specific contact list
+  description: Returns a single ContactList instance for a given contact list id
+  params:
+  - name: id
+    type: integer
+    description: An id of a contact list to return
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/lists/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_contact_list
+  name: Update a contact list
+  description: Updates contact list instance.
+  params:
+  - name: id
+    type: integer
+    description: An id of contact list to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/lists/{{id}}
+    body: "{{body}}"
+- key: delete_contact_list
+  name: Delete a contact list
+  description: Deletes a contact list, included contacts will not be deleted.
+  params:
+  - name: id
+    type: integer
+    description: An id of the contact list to be deleted
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/lists/{{id}}
+- key: get_contact_list_items
+  name: Find contacts in a contact list
+  description: >-
+    Searches for all entries in a contact list with specified id. Returns a paged
+    list of contact entries
+  params:
+  - name: id
+    type: integer
+    description: An id of a contact list
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/lists/{{id}}/items
+    query:
+      fields: "{{fields}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_contact_list_items
+  name: Add contacts to a contact list
+  description: "Adds contacts to a contact list. Available contact sources are: list of the contact entities, list of ids of existing contacts in user's account, list of phone numbers in E.164 format (11-digits)"
+  params:
+  - name: id
+    type: integer
+    description: An id of a contact list
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contactIds, contactNumbers, contactNumbersField, contacts, useCustomFields."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/lists/{{id}}/items
+    body: "{{body}}"
+- key: remove_contact_list_items
+  name: Delete contacts from a contact list
+  description: >-
+    Deletes contacts from a contact list. List the contact ids in request to delete
+    multiple contacts with one request.
+  params:
+  - name: id
+    type: integer
+    description: A id of a contact list
+  - name: contact_id
+    type: text
+    optional: true
+    description: An id of a contact entity in the CallFire system
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/lists/{{id}}/items
+    query:
+      contactId: "{{contact_id}}"
+- key: remove_contact_list_item
+  name: Delete a contact from a contact list
+  description: Deletes a single contact from a contact list
+  params:
+  - name: id
+    type: integer
+    description: An id of a contact list
+  - name: contact_id
+    type: integer
+    description: An id of a contact
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/lists/{{id}}/items/{{contact_id}}
+- key: get_contact
+  name: Find a specific contact
+  description: >-
+    Returns a Contact instance for a given contact id. Deleted contacts can be
+    still retrieved but will be marked as deleted. Deleted contacts will not be shown in
+    search request.
+  params:
+  - name: id
+    type: integer
+    description: An id of a contact
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_contact
+  name: Update a contact
+  description: >-
+    Updates a single contact instance with id specified. See [contact validation
+    rules](https://www.callfire.com/help/docs/getting-started/managing-contacts/validating-contacts#section1)
+  params:
+  - name: id
+    type: integer
+    description: An id of a contact
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deleted, externalId, externalSystem, extraPhone1, extraPhone2, extraPhone3, firstName, homePhone, id, lastName, mobilePhone, properties, workPhone, zipcode."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/{{id}}
+    body: "{{body}}"
+- key: delete_contact
+  name: Delete a contact
+  description: Deletes a contact instance from account
+  params:
+  - name: id
+    type: integer
+    description: An Id of a contact
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/{{id}}
+- key: get_contact_history
+  name: Find a contact's history
+  description: >-
+    Searches for all texts and calls attributed to a contact. Returns a list of
+    calls and texts a contact has been involved with
+  params:
+  - name: id
+    type: integer
+    description: An Id of a contact
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      To set the maximum number of records to return in a paged list response. The
+      default is 100
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Offset to the start of a given page. The default is 0. Check
+      [pagination](https://developers.callfire.com/docs.html#pagination) page for more information about
+      pagination in CallFire API.
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/contacts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{id}}/history
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: find_keywords
+  name: Find keywords
+  description: >-
+    Searches for all keywords available for purchase on the CallFire platform. If a
+    keyword appears in the response, it is available for purchase. List the
+    'keywords' in a query parameter to search for multiple keywords (at least one keyword
+    should be sent in request). Keyword should only consist of uppercase and lowercase
+    letters and numbers. Number of characters must be greater than 2, but less than 65.
+  params:
+  - name: keywords
+    type: text
+    optional: true
+    description: A keyword to search for
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords
+    query:
+      keywords: "{{keywords}}"
+  records: /items
+- key: find_keyword_leases
+  name: Find keyword leases
+  description: >-
+    Searches for all keywords owned by user. A keyword lease is the ownership
+    information involving a keyword
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter by part of Keyword name or Label name of Keyword
+  - name: label_name
+    type: text
+    optional: true
+    description: An exact label name to search by
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords/leases
+    query:
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      labelName: "{{label_name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_keyword_lease_configs
+  name: Find keyword lease configs
+  description: >-
+    Searches for all keyword lease configs for the user. Returns a paged list of
+    KeywordConfig
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Filter by part of Keyword name or Label name of Keyword
+  - name: label_name
+    type: text
+    optional: true
+    description: An exact label name to search by
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords/leases/configs
+    query:
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      labelName: "{{label_name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_keyword_lease_config
+  name: Find a specific keyword lease config
+  description: Returns a single KeywordConfig instance for a given keyword lease
+  params:
+  - name: keyword
+    type: text
+    description: A Keyword to get KeywordConfig by
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords/leases/configs/{{keyword}}
+    query:
+      fields: "{{fields}}"
+- key: update_keyword_lease_config
+  name: Update a keyword lease config
+  description: >-
+    Updates a keyword lease configuration. Use this API endpoint to enable/disable
+    inbound SMS forwarding, set forward number. Forward number must be in E.164
+    format)
+  params:
+  - name: keyword
+    type: text
+    description: To update a keyword lease config
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: keyword, textInboundConfig."
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /keywords/leases/configs/{{keyword}}
+    body: "{{body}}"
+- key: get_keyword_lease_by_id
+  name: Find a keyword by id
+  description: Get keyword by id
+  params:
+  - name: id
+    type: integer
+    description: "~"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords/leases/id/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_keyword_lease
+  name: Find a specific lease
+  description: Searches for all keywords owned by user
+  params:
+  - name: keyword
+    type: text
+    description: Keyword text that a lease is desired for
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords/leases/{{keyword}}
+    query:
+      fields: "{{fields}}"
+- key: update_keyword_lease
+  name: Update a lease
+  description: >-
+    Updates a keyword lease. Turns the autoRenew on/off. Configure double opt in
+    feature. Add/remove contact list from keyword.
+  params:
+  - name: keyword
+    type: text
+    description: To update a keyword lease
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoRenew, contactListId, doubleOptInEnabled, keyword, labels, leaseBegin, leaseEnd, number, optInConfirmationMessage, shortCode, status, type."
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /keywords/leases/{{keyword}}
+    body: "{{body}}"
+- key: is_keyword_available
+  name: Check for a specific keyword
+  description: >-
+    Searches for the specific keyword to purchase on the CallFire platform. Returns
+    'true' if keyword is available. Keyword should only consist of uppercase and
+    lowercase letters and numbers. Number of characters must be greater than 2, but less
+    than 65.
+  params:
+  - name: keyword
+    type: text
+    description: "To specify a keyword to search for. Example: SUN, MOON"
+  folder: CallFire API Documentation/keywords
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /keywords/{{keyword}}/available
+- key: get_account
+  name: Find account details
+  description: >-
+    Searches for the user account details. Details include name, email, and basic
+    account permissions. For authentication use api credentials.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /me/account
+    query:
+      fields: "{{fields}}"
+- key: find_api_credentials
+  name: Find api credentials
+  description: >-
+    Searches for all credentials generated by user. Returns a paged list of the API
+    credentials. Only ACCOUNT_HOLDER can invoke this API. For authentication use
+    account credentials.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /me/api/credentials
+    query:
+      fields: "{{fields}}"
+      name: "{{name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_api_credential
+  name: Create api credentials
+  description: >-
+    Creates an API credentials for the CallFire API. This endpoint requires full
+    CallFire account credentials to be used, authenticated using Basic Authentication.
+    At the moment user provides only the name for the credentials. The generated
+    credentials can be used to access any CallFire APIs. For authentication use account
+    credentials.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled, id, name, password, username."
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/api/credentials
+    body: "{{body}}"
+- key: get_api_credential
+  name: Find a specific api credential
+  description: >-
+    Returns an API credential instance for a given api credential id. Only
+    ACCOUNT_HOLDER can invoke this API. For authentication use account credentials.
+  params:
+  - name: id
+    type: integer
+    description: An id of an API credential
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /me/api/credentials/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: delete_api_credential
+  name: Delete api credentials
+  description: >-
+    Deletes a specified API credential. Currently, removes the ability to access
+    the API. Only ACCOUNT_HOLDER can invoke this API. For authentication use account
+    credentials.
+  params:
+  - name: id
+    type: integer
+    description: An id of an API credential
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/api/credentials/{{id}}
+- key: disable_api_credentials
+  name: Disable specified API credentials
+  description: >-
+    Disables a specified API credential. Currently, removes the ability to access
+    the API. Only ACCOUNT_HOLDER can invoke this API. For authentication use account
+    credentials.
+  params:
+  - name: id
+    type: integer
+    description: An id of an API credential
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/api/credentials/{{id}}/disable
+- key: enable_api_credentials
+  name: Enable specified API credentials
+  description: >-
+    Enables a specified API credential. Currently, adds the ability to access the
+    API. Only ACCOUNT_HOLDER can invoke this API. For authentication use account
+    credentials.
+  params:
+  - name: id
+    type: integer
+    description: An id of an API credential
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/api/credentials/{{id}}/enable
+- key: get_credit_usage
+  name: Find credit usage
+  description: >-
+    Find credit usage for the user. Returns credits usage for time period specified
+    or if unspecified then total for all time. For authentication use api
+    credentials.
+  params:
+  - name: interval_begin
+    type: integer
+    optional: true
+    description: "Beginning of usage period formatted in unix time milliseconds. Example: 1473781817000"
+  - name: interval_end
+    type: integer
+    optional: true
+    description: "End of usage period formatted in unix time milliseconds. Example: 1473781817000"
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /me/billing/credit-usage
+    query:
+      intervalBegin: "{{interval_begin}}"
+      intervalEnd: "{{interval_end}}"
+- key: get_billing_plan_usage
+  name: Find plan usage
+  description: >-
+    Searches for the data of a billing plan usage for the user. Returns the data of
+    a billing plan usage for the current month. For authentication use api
+    credentials.
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /me/billing/plan-usage
+- key: get_caller_ids
+  name: Find caller ids
+  description: >-
+    Returns a list of verified caller ids. If the number is not shown in the list,
+    then it is not verified. In this case sending of a verification code is required.
+    For authentication use api credentials.
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /me/callerids
+  records: /items
+- key: send_verification_code_to_caller_id
+  name: Create a caller id
+  description: >-
+    Generates and sends a verification code to the phone number provided in the
+    path. The verification code is delivered via a phone call. This code needs to be
+    submitted to the verify caller id API endpoint to complete verification. For
+    authentication use api credentials.
+  params:
+  - name: callerid
+    type: text
+    description: "A phone number in E.164 format (11-digit) which needs to be verified. Example: 12132000384"
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/callerids/{{callerid}}
+- key: verify_caller_id
+  name: Verify a caller id
+  description: >-
+    With the verification code received from the Create caller id endpoint, a call
+    to this endpoint is required to finish verification. For authentication use api
+    credentials.
+  params:
+  - name: callerid
+    type: text
+    description: "A phone number in E.164 format (11-digit) which needs to be verified. Example: 12132000384"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: verificationCode."
+  folder: CallFire API Documentation/me
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/callerids/{{callerid}}/verification-code
+    body: "{{body}}"
+- key: find_media
+  name: Find media
+  description: Find media files created by user
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      value to filter file names again; this value is used to check if the filename
+      contains the filter value.
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/media
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /media
+    query:
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_media
+  name: Get a specific media
+  description: Get media resource by id
+  params:
+  - name: id
+    type: integer
+    description: An id of a media resource
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/media
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /media/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: find_number_leases
+  name: Find leases
+  description: >-
+    Searches for all numbers leased by account user. This API is useful for finding
+    all numbers currently owned by the user. Returns a paged list of number leases.
+  params:
+  - name: prefix
+    type: text
+    optional: true
+    description: A 4-7 digit prefix
+  - name: city
+    type: text
+    optional: true
+    description: A city name
+  - name: state
+    type: text
+    optional: true
+    description: "A two-letter state code. Example: CA, IL, etc."
+  - name: zipcode
+    type: text
+    optional: true
+    description: A five-digit Zipcode
+  - name: label_name
+    type: text
+    optional: true
+    description: A label name
+  - name: toll_free
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "~"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/leases
+    query:
+      city: "{{city}}"
+      fields: "{{fields}}"
+      labelName: "{{label_name}}"
+      prefix: "{{prefix}}"
+      state: "{{state}}"
+      tollFree: "{{toll_free}}"
+      zipcode: "{{zipcode}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_number_lease_configs
+  name: Find lease configs
+  description: >-
+    Searches for all number lease configs for the user. Returns a paged list of
+    NumberConfig
+  params:
+  - name: prefix
+    type: text
+    optional: true
+    description: A 4-7 digit prefix
+  - name: city
+    type: text
+    optional: true
+    description: A city name
+  - name: state
+    type: text
+    optional: true
+    description: "A two-letter state code. Example: CA, IL, etc."
+  - name: zipcode
+    type: text
+    optional: true
+    description: A five-digit Zipcode
+  - name: label_name
+    type: text
+    optional: true
+    description: A label name
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/leases/configs
+    query:
+      city: "{{city}}"
+      fields: "{{fields}}"
+      labelName: "{{label_name}}"
+      prefix: "{{prefix}}"
+      state: "{{state}}"
+      zipcode: "{{zipcode}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_number_lease_config
+  name: Find a specific lease config
+  description: Returns a single NumberConfig instance for a given number lease
+  params:
+  - name: number
+    type: text
+    description: "A phone number in E.164 format (11-digit). Example: 12132000384"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/leases/configs/{{number}}
+    query:
+      fields: "{{fields}}"
+- key: update_number_lease_config
+  name: Update a lease config
+  description: >-
+    Updates a phone number lease configuration. Use this API endpoint to add an
+    Inbound IVR or Call Tracking feature to a CallFire phone number. Call tracking
+    configuration allows you to track the incoming calls, to analyze and to respond
+    customers using sms or voice replies. For more information see [call tracking
+    page](https://www.callfire.com/products/call-tracking)
+  params:
+  - name: number
+    type: text
+    description: "A phone number in E.164 format (11-digit) which needs to be verified. Example: 12132000384"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callTrackingConfig, configType, ivrInboundConfig, number, textInboundConfig."
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /numbers/leases/configs/{{number}}
+    body: "{{body}}"
+- key: get_number_lease
+  name: Find a specific lease (get_number_lease)
+  description: Returns a single NumberLease instance for a given number
+  params:
+  - name: number
+    type: text
+    description: "A phone number in E.164 format (11-digit). Example: 12132000384"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/leases/{{number}}
+    query:
+      fields: "{{fields}}"
+- key: update_number_lease
+  name: Update a lease (update_number_lease)
+  description: >-
+    Updates a number lease instance. Ability to turn on/off autoRenew and toggle
+    call/text features for a particular number
+  params:
+  - name: number
+    type: text
+    description: "A phone number in E.164 format (11-digit). Example: 12132000384"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoRenew, callFeatureStatus, labels, leaseBegin, leaseEnd, nationalFormat, number, region, sendEmailOnCreate, status, textFeatureStatus, tollFree, type."
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /numbers/leases/{{number}}
+    body: "{{body}}"
+- key: find_numbers_local
+  name: Find local numbers
+  description: >-
+    Searches for numbers available for purchase in CallFire local numbers catalog .
+    At least one additional parameter is required. User may filter local numbers by
+    their region information. If all numbers with desirable zip code is already busy
+    search will return available numbers with nearest zip code.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      To set the maximum number of records to return in a paged list response. The
+      default is 100
+  - name: prefix
+    type: text
+    optional: true
+    description: A 4-7 digit prefix
+  - name: city
+    type: text
+    optional: true
+    description: A city name
+  - name: state
+    type: text
+    optional: true
+    description: "A two-letter state code. Example: CA, IL, etc."
+  - name: zipcode
+    type: text
+    optional: true
+    description: A five-digit Zipcode
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/local
+    query:
+      city: "{{city}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      prefix: "{{prefix}}"
+      state: "{{state}}"
+      zipcode: "{{zipcode}}"
+  records: /items
+- key: find_number_regions
+  name: Find number regions
+  description: >-
+    Searches for region information. Use this API to obtain detailed region
+    information that can be used to query for more specific phone numbers than a general
+    query.
+  params:
+  - name: prefix
+    type: text
+    optional: true
+    description: A 4-7 digit prefix
+  - name: city
+    type: text
+    optional: true
+    description: A city name
+  - name: city_prefix
+    type: text
+    optional: true
+    description: "~"
+  - name: state
+    type: text
+    optional: true
+    description: "A two-letter state code. Example: CA, IL, etc."
+  - name: zipcode
+    type: text
+    optional: true
+    description: A five-digit Zipcode
+  - name: country
+    type: text
+    optional: true
+    description: "~"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/regions
+    query:
+      city: "{{city}}"
+      cityPrefix: "{{city_prefix}}"
+      country: "{{country}}"
+      fields: "{{fields}}"
+      prefix: "{{prefix}}"
+      state: "{{state}}"
+      zipcode: "{{zipcode}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_numbers_tollfree
+  name: Find tollfree numbers
+  description: >-
+    Searches for the toll free numbers which are available for purchase in the
+    CallFire catalog
+  params:
+  - name: pattern
+    type: text
+    optional: true
+    description: "Filter toll free numbers by prefix, pattern must be 3 char long and should end with '*'. Examples: 8**, 85*, 87* (but 855 will fail because pattern must end with '*')."
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      To set the maximum number of records to return in a paged list response. The
+      default is 100
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/numbers
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /numbers/tollfree
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      pattern: "{{pattern}}"
+  records: /items
+- key: find_orders
+  name: Find orders
+  description: Searches for account orders
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: status
+    type: text
+    optional: true
+    description: "Filter by order status, accepts multiple values in comma separated string, available values: [PROCESSING, FINISHED, PAYMENT_ERROR, VOID, WAIT_FOR_PAYMENT, PARTIALLY_ADJUSTED, ADJUSTED]"
+  - name: interval_begin
+    type: integer
+    optional: true
+    description: "Start of the find time interval, formatted in unix time milliseconds. Example: 1473781817000"
+  - name: interval_end
+    type: integer
+    optional: true
+    description: "End of the find time interval, formatted in unix time milliseconds. Example: 1473781817000"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/orders
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /orders
+    query:
+      fields: "{{fields}}"
+      intervalBegin: "{{interval_begin}}"
+      intervalEnd: "{{interval_end}}"
+      status: "{{status}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: order_keywords
+  name: Purchase keywords
+  description: >-
+    Purchase keywords. Send a list of available keywords into this API to purchase
+    them using CallFire credits. Make sure the account has enough credits before
+    trying to purchase the keywords. Keyword should only consist of uppercase and
+    lowercase letters and numbers. Number of characters must be greater than 2, but less
+    than 65.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: keywords."
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/orders
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/keywords
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: order_numbers
+  name: Purchase numbers
+  description: >-
+    Purchase numbers. There are many ways to purchase a number. Set either
+    'tollFreeCount' or 'localCount' along with some querying fields to purchase numbers by
+    bulk query. Set the list of numbers to purchase by list. Available numbers will be
+    purchased using CallFire credits owned by the user. Make sure the account has
+    enough credits before trying to purchase
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: city, localCount, numbers, prefix, promo, state, tollFreeCount, zipcode."
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/orders
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/numbers
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_order
+  name: Find a specific order
+  description: >-
+    Returns a single NumberOrder instance for a given order id. Order contains
+    information about purchased keywords, local, toll-free numbers
+  params:
+  - name: id
+    type: integer
+    description: An id of an order
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/orders
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_delivery_reports
+  name: Get delivery reports by ad hoc criteria
+  description: Get delivery reports
+  params:
+  - name: start_date
+    type: text
+    optional: true
+    description: "~"
+  - name: end_date
+    type: text
+    optional: true
+    description: "~"
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: "~"
+  - name: from_number
+    type: text
+    optional: true
+    description: "~"
+  - name: to_number
+    type: text
+    optional: true
+    description: "~"
+  - name: delivery_category
+    type: choice
+    values:
+    - NO_DATA
+    - OPTED_OUT
+    - BOUNCED
+    - NO_CREDITS
+    - DELIVERED
+    optional: true
+    description: "~"
+  - name: delivery_state
+    type: choice
+    values:
+    - DELIVERED
+    - UNSENT_OPTED_OUT_GLOBAL
+    - UNSENT_OPTED_OUT_LOCAL
+    - UNSENT_NO_CREDITS
+    - GATEWAY_REJECTED
+    - CARRIER_REJECTED
+    - NOT_DELIVERED
+    - UNSENT_INVALID_NUMBER
+    - UNSENT_BAD_DATA
+    - UNSENT_FORCE_STOPPED
+    - UNSENT_PERIOD_LIMIT
+    - UNSENT_INTERNATIONAL
+    - UNSENT_INVALID_TIMEZONE_OR_DNC
+    - UNSENT_ALREADY_SCRUBBED
+    - UNSENT_SYSTEM_ERROR
+    - UNSENT_NO_WIRELESS_CARRIER
+    - UNSENT_MESSAGE_TOO_LONG
+    - UNSENT_MESSAGE_BLOCKED
+    - UNSENT_QUEUE_LIMIT_REACHED
+    - UNSENT_TOKEN_LIMIT_REACHED
+    - UNSENT_TIME_LIMIT_REACHED
+    - UNSENT_SCHEDULER_CAPACITY_EXCEEDED
+    - SPAM_DETECTED
+    - UNSENT_NO_GATEWAY
+    - UNSENT_DAILY_LIMIT_REACHED
+    - ORIGINATED
+    - SUBMITTED
+    - FORWARDED
+    - NOT_GIVEN
+    - UNKNOWN
+    - RETRY_MMS_AS_SMS
+    - QUEUED
+    - QUEUED_TRANSCODE
+    - ORIGINAL
+    - DUPE
+    - TRUNCATED
+    - REQUEUED_RATE_LIMITED
+    - BUFFERED
+    - RATE_LIMIT_EXCEEDED
+    - SERVICE_UNAVAILABLE
+    - SEND_MMS_AS_SMS
+    - REQUEUED_RECOVERABLE_ERROR
+    - SEND_WITH_ADDITIONAL_SPID
+    - UNSENT_FREE_TRIAL
+    optional: true
+    description: "~"
+  - name: carrier
+    type: text
+    optional: true
+    description: "~"
+  - name: message_text
+    type: text
+    optional: true
+    description: "~"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/reports
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /reports/delivery
+    query:
+      campaignId: "{{campaign_id}}"
+      carrier: "{{carrier}}"
+      deliveryCategory: "{{delivery_category}}"
+      deliveryState: "{{delivery_state}}"
+      endDate: "{{end_date}}"
+      fromNumber: "{{from_number}}"
+      messageText: "{{message_text}}"
+      startDate: "{{start_date}}"
+      toNumber: "{{to_number}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: find_texts
+  name: Find texts
+  description: >-
+    Searches for texts sent or received by user. Use "campaignId=0" parameter to
+    query for all texts sent through the POST /texts API. See [call states and
+    results](https://developers.callfire.com/results-responses-errors.html)
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: List of Text ids to search for, if ids specified other query params ignored
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: >-
+      An id of a campaign, queries for texts inside a particular campaign. Specify
+      null to list texts of all campaigns or 0 for a default campaign
+  - name: batch_id
+    type: integer
+    optional: true
+    description: >-
+      An Id of a contact batch, queries for texts which are used in the particular
+      contact batch
+  - name: from_number
+    type: text
+    optional: true
+    description: "A phone number in E.164 format (11-digit). Example: 12132000384, 67076"
+  - name: to_number
+    type: text
+    optional: true
+    description: "A phone number in E.164 format (11-digit). Example: 12132000384, 67076"
+  - name: label
+    type: text
+    optional: true
+    description: A label of a text message
+  - name: states
+    type: text
+    optional: true
+    description: "Expected text statuses in comma separated string, available values: READY, SELECTED, CALLBACK, FINISHED, DISABLED, DNC, DUP, INVALID, TIMEOUT, PERIOD_LIMIT. See [call states and results](https://developers.callfire.com/results-responses-errors.html)"
+  - name: results
+    type: text
+    optional: true
+    description: "Expected text results in comma separated string, available values: SENT, RECEIVED, DNT, TOO_BIG, INTERNAL_ERROR, CARRIER_ERROR, CARRIER_TEMP_ERROR, UNDIALED. See [call states and results](https://developers.callfire.com/results-responses-errors.html)"
+  - name: inbound
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify true for inbound or false for outbounds. Do not specify this parameter
+      if you need to get both inbound and outbound texts listed in response
+  - name: interval_begin
+    type: integer
+    optional: true
+    description: "Start of the find time interval, formatted in unix time milliseconds. Example: 1473781817000"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts
+    query:
+      batchId: "{{batch_id}}"
+      campaignId: "{{campaign_id}}"
+      fromNumber: "{{from_number}}"
+      id: "{{id}}"
+      inbound: "{{inbound}}"
+      intervalBegin: "{{interval_begin}}"
+      label: "{{label}}"
+      results: "{{results}}"
+      states: "{{states}}"
+      toNumber: "{{to_number}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: send_texts
+  name: Send texts
+  description: "Use the /texts API to send individual texts quickly. By default all texts are going out from CallFire's dedicated short code. Example: 67076, 818818 etc"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: Specifies a campaignId to send texts through a previously created campaign
+  - name: default_message
+    type: text
+    optional: true
+    description: >-
+      Text message can be overridden by TextRecipient.message field. If multiple
+      recipients have the same text message to a different recipients it is better to
+      specify a single default message and do not duplicate it in each recipient.
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Turns on strict validation for recipients
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts
+    query:
+      campaignId: "{{campaign_id}}"
+      defaultMessage: "{{default_message}}"
+      fields: "{{fields}}"
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: find_text_auto_replys
+  name: Find auto replies
+  description: Find all text autoreplies created by user. Returns a paged list of TextAutoReply
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: number
+    type: text
+    optional: true
+    description: "Phone number in E.164 format (11-digit) which contains a TextAutoReply. Example: 12132000384. If number is empty then operator returns all autoreplies configured for the user's account"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/auto-replys
+    query:
+      fields: "{{fields}}"
+      number: "{{number}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_text_auto_reply
+  name: Create an auto reply
+  description: >-
+    CallFire gives you possibility to set up auto reply messages for your numbers
+    and keywords. You can set a general auto reply for anyone who texts your number,
+    keyword, and/or include a text to match, so that the auto reply would be sent only
+    to those who text the matched text
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, keyword, match, message, number."
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/auto-replys
+    body: "{{body}}"
+- key: get_text_auto_reply
+  name: Find a specific auto reply
+  description: Returns a single TextAutoReply instance for a given text auto reply id
+  params:
+  - name: id
+    type: integer
+    description: An id of a text auto reply
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/auto-replys/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: delete_text_auto_reply
+  name: Delete an auto reply
+  description: >-
+    Deletes a text auto reply and removes the configuration. Can not delete a
+    TextAutoReply which is currently active for a campaign
+  params:
+  - name: id
+    type: integer
+    description: An id of a text auto reply
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /texts/auto-replys/{{id}}
+- key: find_text_broadcasts
+  name: Find text broadcasts
+  description: >-
+    Searches for all text broadcasts created by user. Can query on label, name, and
+    the current running status of the campaign. Returns a paged list of text
+    broadcasts
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: A name of text broadcast
+  - name: label
+    type: text
+    optional: true
+    description: A label of a text broadcast
+  - name: running
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns broadcasts only in running state.
+  - name: scheduled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specify whether the campaigns should be scheduled or not
+  - name: interval_begin
+    type: integer
+    optional: true
+    description: "Start of the find time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  - name: interval_end
+    type: integer
+    optional: true
+    description: "End of the find time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/broadcasts
+    query:
+      fields: "{{fields}}"
+      intervalBegin: "{{interval_begin}}"
+      intervalEnd: "{{interval_end}}"
+      label: "{{label}}"
+      name: "{{name}}"
+      running: "{{running}}"
+      scheduled: "{{scheduled}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_text_broadcast
+  name: Create a text broadcast
+  description: >-
+    Creates a text broadcast campaign using the Text Broadcast API. Send a
+    TextBroadcast object in the message body to detail a text broadcast campaign. A campaign
+    can be created without contacts and with bare minimum configuration, but contacts
+    have to be added further on to use the campaign. It supports scheduling, retry
+    logic, pattern-based messages.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bigMessageStrategy, fromNumber, id, labels, lastModified, localTimeRestriction, maxActive, media, message, name, recipients, resumeNextDay, schedules, status."
+  - name: start
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true then starts the campaign immediately (not required).
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts
+    query:
+      start: "{{start}}"
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: get_text_broadcast
+  name: Find a specific text broadcast
+  description: Returns a single TextBroadcast instance for a given text broadcast id
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/broadcasts/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_text_broadcast
+  name: Update a text broadcast
+  description: >-
+    Allows modifying the configuration of existing text broadcast campaign. See
+    TextBroadcast for more information on what can/can't be updated on this API
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bigMessageStrategy, fromNumber, id, labels, lastModified, localTimeRestriction, maxActive, media, message, name, recipients, resumeNextDay, schedules, status."
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /texts/broadcasts/{{id}}
+    query:
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: archive_text_broadcast
+  name: Archive text broadcast
+  description: Archives a text broadcast (and hides it in the search results)
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast to archive
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts/{{id}}/archive
+- key: get_text_broadcast_batches
+  name: Find batches in a text broadcast
+  description: >-
+    This endpoint will enable the user to page through all of the batches for a
+    particular text broadcast campaign
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/broadcasts/{{id}}/batches
+    query:
+      fields: "{{fields}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_text_broadcast_batch
+  name: Add batches to a text broadcast
+  description: >-
+    Allows adding an extra batches to an already created text broadcast campaign.
+    The batches which being added pass the CallFire validation process (unlike in the
+    recipients version of this API). That is why using of a scrubDuplicates flag
+    remove duplicates from your batch. Batches may be added as a contact list id, a list
+    of contact ids, or a list of numbers
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contactListId, name, recipients, scrubDuplicates."
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts/{{id}}/batches
+    query:
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: add_text_broadcast_recipients
+  name: Add recipients to a text broadcast
+  description: >-
+    Use this API to add recipients to a text broadcast which is already created.
+    Post a list of Recipient objects to be immediately added to the text broadcast
+    campaign. These contacts will not go through validation process, and will be acted
+    upon as they are added. Recipients may be added as a list of contact ids, or list
+    of numbers
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: strict_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Turns on strict validation for recipients. System will reply with
+      BAD_REQUEST(400) if strictValidation = true and one of numbers didn't pass validation
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts/{{id}}/recipients
+    query:
+      fields: "{{fields}}"
+      strictValidation: "{{strict_validation}}"
+    body: "{{body}}"
+- key: start_text_broadcast
+  name: Start text broadcast
+  description: Starts a text broadcast
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast to start
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts/{{id}}/start
+- key: get_text_broadcast_stats
+  name: Get statistics on text broadcast
+  description: "Returns the broadcast statistics. Example: total number of the sent/received actions, total cost, number of remaining outbound actions, error count, etc"
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: begin
+    type: integer
+    optional: true
+    description: "Start of a search find time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  - name: end
+    type: integer
+    optional: true
+    description: "End of a search time interval, formatted in unix time milliseconds. Example: 1473781817000 for Sat, 05 Jan 1985 14:03:37 GMT"
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/broadcasts/{{id}}/stats
+    query:
+      begin: "{{begin}}"
+      end: "{{end}}"
+      fields: "{{fields}}"
+- key: stop_text_broadcast
+  name: Stop text broadcast
+  description: Stops a text broadcast
+  params:
+  - name: id
+    type: integer
+    description: An Id of a text broadcast. To stop the broadcast
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts/{{id}}/stop
+- key: get_text_broadcast_texts
+  name: Find texts in a text broadcast
+  description: >-
+    This endpoint will enable the user to page through all of the texts for a
+    particular text broadcast campaign
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: batch_id
+    type: integer
+    optional: true
+    description: "~"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/broadcasts/{{id}}/texts
+    query:
+      batchId: "{{batch_id}}"
+      fields: "{{fields}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: toggle_text_broadcast_recipients_status
+  name: >-
+    Disable/enable undialed recipients in broadcast
+    (toggle_text_broadcast_recipients_status)
+  description: >-
+    This operation lets the user to disable/enable undialed contacts in created
+    broadcast
+  params:
+  - name: id
+    type: integer
+    description: An id of a text broadcast
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: enable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag which indicate what to do with texts (true will enable texts in DISABLED
+      status and vice versa)
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /texts/broadcasts/{{id}}/toggleRecipientsStatus
+    query:
+      enable: "{{enable}}"
+    body: "{{body}}"
+- key: get_text
+  name: Find a specific text
+  description: Returns a single Text instance for a given text id
+  params:
+  - name: id
+    type: integer
+    description: An id of a text
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/texts
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /texts/{{id}}
+    query:
+      fields: "{{fields}}"
+  records: /records
+- key: find_webhooks
+  name: Find webhooks
+  description: >-
+    Searches all webhooks available for a current user. Searches by name, resource,
+    event, callback URL, or whether they are enabled. Returns a paged list of
+    Webhooks
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  - name: name
+    type: text
+    optional: true
+    description: A name of a webhook
+  - name: resource
+    type: text
+    optional: true
+    description: "A name of a resource, available values: 'CccCampaign', 'CallBroadcast', 'TextBroadcast', 'OutboundCall', 'OutboundText', 'InboundCall', 'InboundText', 'ContactList'"
+  - name: event
+    type: text
+    optional: true
+    description: "A name of event, available values: 'started', 'stopped', 'finished'"
+  - name: callback
+    type: text
+    optional: true
+    description: A callback URL
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether webhook is enabled
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+    query:
+      callback: "{{callback}}"
+      enabled: "{{enabled}}"
+      event: "{{event}}"
+      fields: "{{fields}}"
+      name: "{{name}}"
+      resource: "{{resource}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_webhook
+  name: Create a webhook
+  description: "Create a Webhook for notification in the CallFire system. Use the webhooks API to receive notifications of important CallFire events. Select the resource to listen to, and then choose the resource events to receive notifications on. When an event triggers, a POST will be made to the callback URL with a payload of notification information. Available resources and their events include 'CccCampaign': ['started', 'stopped', 'finished'], 'CallBroadcast': ['started', 'stopped', 'finished'], 'TextBroa…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callback, createdAt, enabled, events, expiresAt, fields, id, name, nonStrictSsl, resource, secret, singleUse, updatedAt."
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    body: "{{body}}"
+- key: find_webhook_resources
+  name: Find webhook resources
+  description: "Searches for webhook resources. Available resources include 'CccCampaign': ['started', 'stopped', 'finished'], 'CallBroadcast': ['started', 'stopped', 'finished'], 'TextBroadcast': ['started', 'stopped', 'finished'], 'OutboundCall': ['finished'], 'InboundCall': ['finished'], 'OutboundText': ['finished'], 'InboundText': ['finished'], 'ContactList': ['validationFinished', 'validationFailed'], 'MonthlyRenewal': ['failed', 'finished'], 'LowBalance': ['failed', 'finished']"
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/resources
+    query:
+      fields: "{{fields}}"
+  records: /items
+- key: get_webhook_resource
+  name: Find specific webhook resource
+  description: Returns information about supported events for a given webhook resource
+  params:
+  - name: resource
+    type: text
+    description: "A name of a webhook resource. Available resources include 'CccCampaign': ['started', 'stopped', 'finished'], 'CallBroadcast': ['started', 'stopped', 'finished'], 'TextBroadcast': ['started', 'stopped', 'finished'], 'OutboundCall': ['finished'], 'InboundCall': ['finished'], 'OutboundText': ['finishe…"
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/resources/{{resource}}
+    query:
+      fields: "{{fields}}"
+- key: get_webhook
+  name: Find a specific webhook
+  description: Returns a single Webhook instance for a given webhook id
+  params:
+  - name: id
+    type: integer
+    description: An id of a webhook
+  - name: fields
+    type: text
+    optional: true
+    description: "Limit fields received in response. E.g. fields: id, name or fields items (id, name), see more at [partial response](https://developers.callfire.com/docs.html#partial-response) page."
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_webhook
+  name: Update a webhook
+  description: Updates the information in existing webhook
+  params:
+  - name: id
+    type: integer
+    description: An id of a webhook
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callback, createdAt, enabled, events, expiresAt, fields, id, name, nonStrictSsl, resource, secret, singleUse, updatedAt."
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/{{id}}
+    body: "{{body}}"
+- key: delete_webhook
+  name: Delete a webhook
+  description: Deletes a webhook instance. Will be removed permanently
+  params:
+  - name: id
+    type: integer
+    description: An Id of a webhook
+  folder: CallFire API Documentation/webhooks
+  connector: callfire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id}}

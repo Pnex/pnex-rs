@@ -1,0 +1,831 @@
+key: azure_com_machinelearningservices_runhistory
+name: azure.com:machinelearningservices-runHistory
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningservices_runhistory
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: experiments_get_by_id
+  name: Get details of an Experiment.
+  description: Get details of an Experiment with specific Experiment Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_id
+    type: text
+    description: The identifier of the experiment.
+  folder: Run History APIs/Experiments
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experimentids/{{experiment_id}}
+- key: experiments_update
+  name: Update details of an Experiment.
+  description: Update details of an Experiment with specific Experiment Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_id
+    type: text
+    description: The identifier of the experiment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: archive, description, tags."
+  folder: Run History APIs/Experiments
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experimentids/{{experiment_id}}
+    body: "{{body}}"
+- key: experiments_delete_tags
+  name: Delete list of Tags in an Experiment.
+  description: Delete list of Tags from a specific Experiment Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_id
+    type: text
+    description: The identifier of the experiment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: tags."
+  folder: Run History APIs/Experiments
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experimentids/{{experiment_id}}/tags
+    body: "{{body}}"
+- key: experiments_get
+  name: Get details of an Experiment. (experiments_get)
+  description: Get details of an Experiment with specific Experiment name.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  folder: Run History APIs/Experiments
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}
+- key: experiments_create
+  name: Create an Experiment.
+  description: Create a new Experiment.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  folder: Run History APIs/Experiments
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}
+- key: events_batch_post
+  name: Batch post event data.
+  description: Post event data to a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: events."
+  folder: Run History APIs/Events
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/batch/events
+    body: "{{body}}"
+- key: runs_batch_add_or_modify
+  name: Add or Modify a batch of Runs.
+  description: Add or Modify a batch of Runs for a given experiment.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: runs."
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/batch/runs
+    body: "{{body}}"
+- key: run_metrics_get
+  name: Get Metric details.
+  description: Get Metric details for a specific Metric Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: metric_id
+    type: uuid
+    description: The identifier for a Metric.
+  folder: Run History APIs/RunMetrics
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/metrics/{{metric_id}}
+- key: run_metrics_get_by_query
+  name: Get all Run Metrics for the specific Experiment.
+  description: >-
+    Get all Run Metrics for the specific Experiment with the specified query
+    filters.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: continuationToken, filter, orderBy, top."
+  - name: merge_strategy_type
+    type: choice
+    values:
+    - Default
+    - None
+    - MergeToVector
+    optional: true
+    description: "The type of merge strategy. Currently supported strategies are: None - all logged values are returned as individual metrics. MergeToVector - merges multiple values into a vector of values. Default - the system determines the behavior."
+  - name: merge_strategy_options
+    type: choice
+    values:
+    - None
+    - ReportUnmergedMetricsValues
+    optional: true
+    description: >-
+      Controls behavior of the merge strategy in certain cases; e.g. when a metric is
+      not merged.
+  - name: merge_strategy_settings_version
+    type: text
+    optional: true
+    description: The strategy settings version.
+  - name: merge_strategy_settings_select_metrics
+    type: choice
+    values:
+    - SelectAll
+    - SelectByFirstValueSchema
+    - SelectByFirstValueSchemaMergeNumericValues
+    optional: true
+    description: Defines how to select metrics when merging them together.
+  folder: Run History APIs/RunMetrics
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/metrics:query
+    query:
+      MergeStrategyOptions: "{{merge_strategy_options}}"
+      MergeStrategySettings.SelectMetrics: "{{merge_strategy_settings_select_metrics}}"
+      MergeStrategySettings.Version: "{{merge_strategy_settings_version}}"
+      MergeStrategyType: "{{merge_strategy_type}}"
+    body: "{{body}}"
+- key: runs_get
+  name: Get Run details.
+  description: Get Run details of a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}
+- key: runs_patch
+  name: Add or Modify a Run.
+  description: Add a new Run or Modify an existing Run.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cancelUri, createdFrom, dataContainerId, description, diagnosticsUri, endTimeUtc, heartbeatEnabled, hidden, name, options, parentRunId, properties, runDefinition, runId, runType, scriptName, startTimeUtc, status, tags, target."
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}
+    body: "{{body}}"
+- key: run_artifacts_list_in_container
+  name: Get Artifacts in a container.
+  description: Get Artifacts in container for a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts
+  records: /value
+  paging:
+    paging: cursor
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: run_artifacts_get_sas_uri
+  name: Get URI of an Artifact.
+  description: Get URI of an Artifact for a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts/artifacturi
+    query:
+      path: "{{path}}"
+- key: run_artifacts_batch_create_empty_artifacts
+  name: Create a batch of empty Artifacts.
+  description: Create a batch of empty Artifacts in a specific Run.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: paths
+    type: json
+    description: List of Artifact Paths.
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts/batch/metadata
+    body:
+      paths: "{{paths}}"
+- key: run_artifacts_get_content_information
+  name: Get Artifact content information.
+  description: Get Artifact content information for give Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts/contentinfo
+    query:
+      path: "{{path}}"
+- key: run_artifacts_get_by_id
+  name: Get Artifact by Id.
+  description: Get Artifact for a specific Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts/metadata
+    query:
+      path: "{{path}}"
+- key: run_artifacts_list_in_path
+  name: Get Artifacts in the provided path.
+  description: Get Artifacts in the provided path for a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts/path
+    query:
+      path: "{{path}}"
+  records: /value
+  paging:
+    paging: cursor
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: run_artifacts_list_sas_by_prefix
+  name: Get SAS of an Artifact.
+  description: Get SAS of an Artifact in the specified path.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Run History APIs/RunArtifacts
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/artifacts/prefix/contentinfo
+    query:
+      path: "{{path}}"
+  records: /value
+  paging:
+    paging: cursor
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: run_metrics_batch_post
+  name: Post Metrics to a Run.
+  description: Post Metrics to a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier for a run.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: values."
+  folder: Run History APIs/RunMetrics
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/batch/metrics
+    body: "{{body}}"
+- key: runs_get_child
+  name: Get details of all child runs.
+  description: >-
+    Get details of all child runs for the specified Run Id with the specified
+    filters.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/children
+  records: /value
+- key: runs_get_details
+  name: Get Run Details.
+  description: Get Run Details for a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/details
+- key: events_post
+  name: Post event data.
+  description: Post event data to a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: data, name, timestamp."
+  folder: Run History APIs/Events
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/events
+    body: "{{body}}"
+- key: run_metrics_post
+  name: Post Metric to a Run.
+  description: Post a Metric to a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier for a run.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cells, createdUtc, dataContainerId, dataLocation, description, label, metricId, metricType, name, numCells, schema."
+  folder: Run History APIs/RunMetrics
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/metrics
+    body: "{{body}}"
+- key: runs_delete_tags
+  name: Delete list of Tags in a Run.
+  description: Delete list of Tags from a specific Run Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The identifier of the Run.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs/{{run_id}}/tags
+    body: "{{body}}"
+- key: runs_get_by_query
+  name: Get all Runs for a specific Experiment.
+  description: Get all Runs for a specific Experiment with the specified query filters.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: continuationToken, filter, orderBy, top."
+  folder: Run History APIs/Run
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runs:query
+    body: "{{body}}"
+- key: experiments_get_by_query
+  name: Get all Experiments in a specific workspace.
+  description: Get all experiments in a specific workspace with the specified query filters.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: continuationToken, filter, orderBy, top."
+  folder: Run History APIs/Experiments
+  connector: azure_com_machinelearningservices_runhistory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /history/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments:query
+    body: "{{body}}"

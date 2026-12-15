@@ -1,0 +1,222 @@
+key: azure_com_cognitiveservices_personalizer
+name: azure.com:cognitiveservices-Personalizer
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_personalizer
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /personalizer/v1.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: policy_get
+  name: Get Policy.
+  description: Get the Learning settings currently used by the Personalizer service.
+  folder: Personalizer Client/Configurations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  request:
+    method: get
+    path: /configurations/policy
+- key: policy_update
+  name: Update Policy.
+  description: >-
+    Update the Learning settings that the Personalizer service will use to train
+    models.
+  params:
+  - name: arguments
+    type: text
+    description: Arguments of the Learning settings.
+  - name: name
+    type: text
+    description: Name of the Learning settings.
+  folder: Personalizer Client/Configurations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configurations/policy
+    body:
+      arguments: "{{arguments}}"
+      name: "{{name}}"
+- key: policy_reset
+  name: Reset Policy.
+  description: Resets the Learning settings of the Personalizer service to default.
+  folder: Personalizer Client/Configurations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /configurations/policy
+- key: service_configuration_get
+  name: Get Service Configuration.
+  description: Get the Personalizer service configuration.
+  folder: Personalizer Client/Configurations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  request:
+    method: get
+    path: /configurations/service
+- key: service_configuration_update
+  name: Update Service Configuration.
+  description: Update the Personalizer service configuration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: defaultReward, explorationPercentage, logRetentionDays, modelExportFrequency, rewardAggregation, rewardWaitTime. Optional: logMirrorEnabled, logMirrorSasUri."
+  folder: Personalizer Client/Configurations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configurations/service
+    body: "{{body}}"
+- key: evaluations_list
+  name: List Evaluations.
+  description: List all the submitted evaluations.
+  folder: Personalizer Client/Evaluations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  request:
+    method: get
+    path: /evaluations
+- key: evaluations_create
+  name: Create Evaluation.
+  description: Submit a new evaluation job.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: endTime, name, policies, startTime. Optional: enableOfflineExperimentation."
+  folder: Personalizer Client/Evaluations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /evaluations
+    body: "{{body}}"
+- key: evaluations_get
+  name: Get Evaluation.
+  description: Get the evaluation associated with the Id.
+  params:
+  - name: evaluation_id
+    type: text
+    description: Id of the evaluation.
+  folder: Personalizer Client/Evaluations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  request:
+    method: get
+    path: /evaluations/{{evaluation_id}}
+- key: evaluations_delete
+  name: Delete Evaluation.
+  description: Delete the evaluation associated with the Id.
+  params:
+  - name: evaluation_id
+    type: text
+    description: Id of the evaluation to delete.
+  folder: Personalizer Client/Evaluations
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /evaluations/{{evaluation_id}}
+- key: events_activate
+  name: Activate Event.
+  description: >-
+    Report that the specified event was actually displayed to the user and a reward
+    should be expected for it
+  params:
+  - name: event_id
+    type: text
+    description: The event ID this activation applies to.
+  folder: Personalizer Client/Events
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/{{event_id}}/activate
+- key: events_reward
+  name: Post Reward.
+  description: >-
+    Report reward that resulted from using the action specified in rewardActionId
+    for the specified event.
+  params:
+  - name: event_id
+    type: text
+    description: The event id this reward applies to.
+  - name: value
+    type: number
+    description: Reward to be assigned to an action. Value should be between -1 and 1 inclusive.
+  folder: Personalizer Client/Events
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events/{{event_id}}/reward
+    body:
+      value: "{{value}}"
+- key: log_delete
+  name: Deletes Logs.
+  description: Delete all generated logs.
+  folder: Personalizer Client/Logs
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /logs
+- key: log_get_properties
+  name: Get Log Properties.
+  description: Get properties of generated logs.
+  folder: Personalizer Client/Logs
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  request:
+    method: get
+    path: /logs/properties
+- key: model_reset
+  name: Reset Model.
+  description: Resets the model file generated by Personalizer service.
+  folder: Personalizer Client/Model
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /model
+- key: model_get_properties
+  name: Get Model Properties.
+  description: Get properties of the model file generated by Personalizer service.
+  folder: Personalizer Client/Model
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  request:
+    method: get
+    path: /model/properties
+- key: rank
+  name: Post Rank.
+  description: >-
+    Submit a Personalizer rank request, to get which of the provided actions should
+    be used in the provided context.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actions. Optional: contextFeatures, deferActivation, eventId, excludedActions."
+  folder: Personalizer Client/Rank
+  connector: azure_com_cognitiveservices_personalizer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rank
+    body: "{{body}}"

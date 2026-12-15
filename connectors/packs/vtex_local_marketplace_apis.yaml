@@ -1,0 +1,782 @@
+key: vtex_local_marketplace_apis
+name: vtex.local:Marketplace-APIs
+version: "0.1.0"
+connectors:
+- name: vtex_local_marketplace_apis
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: inventory_notification
+  name: Notify marketplace of inventory update
+  description: >-
+    This endpoint is used by *sellers* to notify marketplaces that the inventory
+    level has changed for one of their SKUs.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace and informed to the seller before the integration is built.
+  - name: sku_id
+    type: text
+    description: >-
+      A string that identifies the SKU in the seller, that suffered the change. This
+      is the ID that the marketplace will use for all references to this SKU, such as
+      price and inventory notifications.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. The notification will
+      be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Notification
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notificator/{{seller_id}}/changenotification/{{sku_id}}/inventory
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: price_notification
+  name: Notify marketplace of price update
+  description: >-
+    This endpoint is used by *sellers* to notify marketplaces that the price has
+    changed for one of their SKUs.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace and informed to the seller before the integration is built.
+  - name: sku_id
+    type: text
+    description: >-
+      A string that identifies the seller's SKU that suffered the change. This is the
+      ID that the marketplace will use for all references to this SKU, such as price
+      and inventory notifications.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. The notification will
+      be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Notification
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notificator/{{seller_id}}/changenotification/{{sku_id}}/price
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: getofferslist
+  name: Get Matched Offers List
+  description: >-
+    Offers are seller's products and SKUs that were sent to the marketplace, and
+    already have their price and inventory level configured.
+  params:
+  - name: account_name
+    type: text
+    description: Name of the VTEX account. Used as part of the URL
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: sort
+    type: text
+    optional: true
+    description: "Criteria used to sort the list of offers. For sorting values in ascending order, use `asc`, while for descending order, use `desc`. To fill in the field, insert the sorting criteria, followed by 'asc', or 'desc', separated by a comma. You can sort by the following criteria:"
+  - name: fq
+    type: text
+    optional: true
+    description: "This filter query can be used to filter offers by the criteria described below. It should be filled in by following the format: `fq={{criteriaName}}:{{criteriaValue}}`."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Marketplace API/Matched Offers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /offer-manager/pvt/offers
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+      fq: "{{fq}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: start
+    size_param: rows
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_productoffers
+  name: Get Matched Offer's Data by Product ID
+  description: >-
+    Offers are seller products and SKUs that were sent to the marketplace, and
+    already have their price and inventory level configured.
+  params:
+  - name: product_id
+    type: text
+    description: >-
+      A string that identifies the seller's product. This is the ID that the
+      marketplace will use for all references to this product, such as price and inventory
+      notifications.
+  - name: account_name
+    type: text
+    description: Name of the VTEX account. Used as part of the URL.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Matched Offers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /offer-manager/pvt/product/{{product_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: get_skuoffers
+  name: Get Matched Offer's Data by SKU ID
+  description: >-
+    Offers are seller products and SKUs that were sent to the marketplace, and
+    already have their price and inventory level configured.
+  params:
+  - name: product_id
+    type: text
+    description: >-
+      A string that identifies the seller's product. This is the ID that the
+      marketplace will use for all references to this product, such as price and inventory
+      notifications.
+  - name: sku_id
+    type: text
+    description: >-
+      A string that identifies the seller's SKU. This is the ID that the marketplace
+      will use for all references to this SKU, such as price and inventory
+      notifications.
+  - name: account_name
+    type: text
+    description: Name of the VTEX account. Used as part of the URL.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Matched Offers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /offer-manager/pvt/product/{{product_id}}/sku/{{sku_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: list_seller_leads
+  name: List Seller Leads
+  description: "This call's response includes a list of all sellers invited by the marketplace operator to join them. Retrieved results can be filtered by adding optional query fields to the request. Each seller listed includes the following information:"
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. All data extracted,
+      and changes added will be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: offset
+    type: integer
+    description: >-
+      This field determines the limit used to retrieve the list of sellers. The
+      response includes objects starting `from` the value inputted here.
+  - name: limit
+    type: integer
+    description: >-
+      This field determines the limit used to retrieve the list of sellers. The
+      response includes objects until the value inputted here.
+  - name: is_connected
+    type: text
+    description: >-
+      Query param that enables results to be filter by whether the seller lead is
+      already connected to the marketplace or not.
+  - name: search
+    type: text
+    description: >-
+      Custom search field, that filters sellers invited by specific marketplace
+      operator's email.
+  - name: status
+    type: text
+    description: Seller Lead's status. Includes `accepted`, `connected` or `invited`.
+  - name: order_by
+    type: text
+    description: "Query param determining how data will be ordered in the response, ordering by name or ID in descending our ascending order. Includes the following values:"
+  folder: Marketplace API/Seller Invite
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/seller-leads
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+      isConnected: "{{is_connected}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      orderBy: "{{order_by}}"
+      search: "{{search}}"
+      status: "{{status}}"
+- key: retrieve_seller_lead
+  name: Get Seller Lead's Data by Id
+  description: "Marketplace operators may call this endpoint to retrieve information about a specific seller invited to the Seller Portal, by searching through their `Seller Lead Id`. To know the chosen seller's `sellerLeadId`, marketplace operators can count on the *List Sellers* endpoint's response as well. Each seller listed includes the following information:"
+  params:
+  - name: seller_lead_id
+    type: text
+    description: ID of the Seller Lead invited to the marketplace.
+  - name: account_name
+    type: text
+    description: Name of the VTEX account that belongs to the marketplace.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Invite
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/seller-leads/{{seller_lead_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: remove_seller_lead
+  name: Delete Seller Lead
+  description: >-
+    This endpoint permanently deletes a seller previously invited to the
+    marketplace, if the seller has not already accepted the invitation.
+  params:
+  - name: seller_lead_id
+    type: text
+    description: ID of the Seller Lead invited to the marketplace.
+  - name: account_name
+    type: text
+    description: Name of the VTEX account that belongs to the marketplace.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Invite
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /seller-register/pvt/seller-leads/{{seller_lead_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: create_seller_from_seller_lead
+  name: Create Seller From Lead
+  description: >-
+    This endpoint is used by marketplace operators to create seller accounts. The
+    request will only accept Seller Leads whose status is `accepted`. If they are
+    already `connected` or `invited`, the call will not be fulfilled.
+  params:
+  - name: seller_lead_id
+    type: text
+    description: ID of the Seller Lead invited to the marketplace.
+  - name: account_name
+    type: text
+    description: Marketplace's account name, the same one inputted on the endpoint's path.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: >-
+      Whether the Seller Lead is `active` or not in Seller Portal. This request only
+      supports the value `false` in this field. If that´s not the case, the request
+      will respond with an internal error.
+  folder: Marketplace API/Seller Invite
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seller-register/pvt/seller-leads/{{seller_lead_id}}/seller
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+      isActive: "{{is_active}}"
+- key: resend_seller_lead_request
+  name: Resend Seller Lead Invite
+  description: >-
+    This endpoint allows marketplace operators to resend an invitation to a seller
+    lead, previously invited to join their marketplace. The request will only accept
+    Seller Leads whose status is `invited`. If they are already `connected` or
+    `accepted`, the call will not be fulfilled.
+  params:
+  - name: seller_lead_id
+    type: text
+    description: ID of the Seller Lead invited to the marketplace.
+  - name: status
+    type: text
+    description: Seller Lead's status. Includes `accepted`, `connected` or `invited`.
+  - name: account_name
+    type: text
+    description: Name of the VTEX account that belongs to the marketplace.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Invite
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seller-register/pvt/seller-leads/{{seller_lead_id}}/status
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+    body:
+      status: "{{status}}"
+- key: get_list_sellers
+  name: List Sellers
+  description: >-
+    This endpoint lists all Sellers. This call's results can be filtered by [trade
+    policies](https://help.vtex.com/en/tutorial/como-funciona-uma-politica-comercial--6Xef8PZiFm40kg2STrMkMV#master-data) through the `sc` query param.
+  params:
+  - name: account_name
+    type: text
+    description: Name of the VTEX account that belongs to the marketplace.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: from
+    type: number
+    optional: true
+    description: The start number of pagination, being `0` the default value.
+  - name: to
+    type: number
+    optional: true
+    description: The end number of pagination, being `100` the default value.
+  - name: keyword
+    type: text
+    optional: true
+    description: Search sellers by a keyword in `sellerId` or `sellerName`.
+  - name: integration
+    type: text
+    optional: true
+    description: "Filters sellers by the name of who made the integration, if VTEX or an external hub. The possible values for VTEX integrations are: `vtex-sellerportal`, `vtex-seller` and `vtex-franchise`."
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Enables to filter sellers that are active (`true`) or unactive (`false`) in the
+      marketplace.
+  - name: is_better_scope
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      The flag `isBetterScope` is used by the VTEX Checkout to simulate shopping
+      carts, products, and shipping only in sellers with the field set as `true`, avoiding
+      performance issues. When used as a query param, `isBetterScope` filters sellers
+      that have the flag set as `true` or `false`.
+  - name: is_vtex
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set as `true`, the list returned will be of sellers who have a VTEX store
+      configured. When set as `false`, the list will be of sellers who do not have a
+      VTEX store configured.
+  - name: sc
+    type: text
+    optional: true
+    description: >-
+      Filters sellers available for the marketplace's sales channel (or [trade
+      policy](https://help.vtex.com/en/tutorial/how-trade-policies-work--6Xef8PZiFm40kg2STrMkMV)) indicated in this field.
+  - name: seller_type
+    type: integer
+    optional: true
+    description: >-
+      Filters sellers by their type, which can be regular seller (`1`) or whitelabel
+      seller (`2`).
+  - name: sort
+    type: text
+    optional: true
+    description: "Narrow the search filtering by the fields: `id`, `name` or `pendingoffers`. The list retrieved can be organized in an ascending (`asc`) or descending (`desc`) order. The standardized format is `{field}:{order}`, and the default value is `id:asc`."
+  folder: Marketplace API/Sellers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/sellers
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+      from: "{{from}}"
+      integration: "{{integration}}"
+      isActive: "{{is_active}}"
+      isBetterScope: "{{is_better_scope}}"
+      isVtex: "{{is_vtex}}"
+      keyword: "{{keyword}}"
+      sc: "{{sc}}"
+      sellerType: "{{seller_type}}"
+      sort: "{{sort}}"
+      to: "{{to}}"
+- key: upsert_seller_request
+  name: Configure Seller Account
+  description: >-
+    This endpoint is used by marketplace operators to configure the accounts of
+    sellers that have already accepted the invitation to join their marketplaces.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CSCIdentification, account, allowHybridPayments, availableSalesChannels, catalogSystemEndpoint, channel, deliveryPolicy, description, email, exchangeReturnPolicy, fulfillmentEndpoint, fulfillmentSellerId, id, isActive, isBetterScope, isVtex, name, password, salesChannel, score, securityPrivacyPolicy, sellerCommissionConfiguration, sellerType, taxCode, trustPolicy, user. Optional: groups."
+  - name: account_name
+    type: text
+    description: Marketplace's account name, the same one inputted on the endpoint's path.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Sellers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seller-register/pvt/sellers
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+    body: "{{body}}"
+- key: get_retrieve_seller
+  name: Get Seller data by ID
+  description: >-
+    Marketplace operator may call this endpoint to retrieve information about a
+    specific seller by filtering by ID. It is also possible to filter results by sales
+    channel (or [trade
+    policy](https://help.vtex.com/en/tutorial/como-funciona-uma-politica-comercial--6Xef8PZiFm40kg2STrMkMV#master-data)) through the `sc` query
+    param.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace
+  - name: account_name
+    type: text
+    description: Name of the VTEX account that belongs to the marketplace.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: sc
+    type: text
+    optional: true
+    description: >-
+      Sales channel (or [trade
+      policy](https://help.vtex.com/en/tutorial/how-trade-policies-work--6Xef8PZiFm40kg2STrMkMV)) associated to the seller account created.
+  folder: Marketplace API/Sellers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/sellers/{{seller_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+      sc: "{{sc}}"
+- key: update_seller
+  name: Update Seller by Seller ID
+  description: >-
+    This endpoint allows marketplace operators to update the information of sellers
+    connected to their account. You can replace a path's value with another value in
+    order to update that single information. There is no need to fill all the body
+    params available, only the one you wish to update.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: account_name
+    type: text
+    description: Name of the VTEX account that belongs to the marketplace.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Sellers
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /seller-register/pvt/sellers/{{seller_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+    body: "{{body}}"
+- key: list_seller_commissions
+  name: List Seller Commissions by seller ID
+  description: This endpoint retrieves all comissions configured for a specific seller.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. All data extracted,
+      and changes added will be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Commissions
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/sellers/{{seller_id}}/commissions
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: bulk_upsert_seller_commissions
+  name: Upsert Seller Commissions in Bulk
+  description: >-
+    This endpoint is used by marketplace operators to define comissions for
+    multiple categories.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. All data extracted,
+      and changes added will be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Commissions
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seller-register/pvt/sellers/{{seller_id}}/commissions/categories
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+    body: "{{body}}"
+- key: retrieve_seller_commissions
+  name: Get Seller Commissions by Category ID
+  description: This endpoint retrieves seller comissions applied to the selected category.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: category_id
+    type: text
+    description: ID of the category in which the comission was applied
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. All data extracted,
+      and changes added will be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Commissions
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/sellers/{{seller_id}}/commissions/{{category_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: upsert_seller_commissions
+  name: Upsert Seller Commissions by Category ID
+  description: >-
+    This endpoint is used by marketplace operators to define comissions for a
+    single category, by ID.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: category_id
+    type: text
+    description: ID of the category in which the comission will be applied.
+  - name: category_full_path
+    type: text
+    description: "Full path to the SKU's category. It should be written as {department}/{category}. For example: if the department is **Appliances** and the category is **Oven**, the full path should be 'Appliances/Oven'."
+  - name: category_id_2
+    type: text
+    description: >-
+      Marketplace's Category ID that the product belongs to, configured in the
+      Catalog.
+  - name: freight_commission_percentage
+    type: number
+    description: Percentage of the comission applied to the freight in decimals.
+  - name: product_commission_percentage
+    type: number
+    description: Percentage of the comission applied to the product in decimals.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. All data extracted,
+      and changes added will be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Commissions
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seller-register/pvt/sellers/{{seller_id}}/commissions/{{category_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+    body:
+      categoryFullPath: "{{category_full_path}}"
+      categoryId: "{{category_id_2}}"
+      freightCommissionPercentage: "{{freight_commission_percentage}}"
+      productCommissionPercentage: "{{product_commission_percentage}}"
+- key: remove_seller_commissions
+  name: Remove Seller Commissions by Category ID
+  description: This endpoint removes a seller comission on the selected category.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: category_id
+    type: text
+    description: ID of the category in which the comission was applied
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. All data extracted,
+      and changes added will be posted into this account.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  folder: Marketplace API/Seller Commissions
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /seller-register/pvt/sellers/{{seller_id}}/commissions/{{category_id}}
+    query:
+      accountName: "{{account_name}}"
+      environment: "{{environment}}"
+- key: retrieve_mapping
+  name: Get Sales Channel Mapping Data
+  description: >-
+    Retrieves information about the mapping between marketplace's sales channels
+    and a specific seller.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. Used as part of the
+      URL
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: an
+    type: text
+    description: Marketplace's account name, the same one inputted on the endpoint's path.
+  folder: Marketplace API/Sales Channel Mapping
+  connector: vtex_local_marketplace_apis
+  kind: http
+  request:
+    method: get
+    path: /seller-register/pvt/sellers/{{seller_id}}/sales-channel/mapping
+    query:
+      accountName: "{{account_name}}"
+      an: "{{an}}"
+      environment: "{{environment}}"
+- key: upsert_mapping
+  name: Upsert Sales Channel Mapping
+  description: >-
+    This endpoint allows the marketplace to map its sales channels with a seller's
+    [affiliate](https://help.vtex.com/en/tutorial/configuring-affiliates--tutorials_187). The seller can have multiple sales channels associated with the same marketplace, by creating different affiliates. The mapping enables the seller to segment catalog, prices, inventory, logistics, and payments in the marketplace.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      A string that identifies the seller in the marketplace. This ID must be created
+      by the marketplace.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: account_name
+    type: text
+    description: >-
+      Name of the VTEX account that belongs to the marketplace. Used as part of the
+      URL.
+  - name: environment
+    type: text
+    description: Environment to use. Used as part of the URL.
+  - name: an
+    type: text
+    description: Marketplace's account name, the same one inputted on the endpoint's path.
+  folder: Marketplace API/Sales Channel Mapping
+  connector: vtex_local_marketplace_apis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seller-register/pvt/sellers/{{seller_id}}/sales-channel/mapping
+    query:
+      accountName: "{{account_name}}"
+      an: "{{an}}"
+      environment: "{{environment}}"
+    body: "{{body}}"

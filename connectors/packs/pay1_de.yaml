@@ -1,0 +1,87 @@
+key: pay1_de
+name: pay1.de
+version: "0.1.0"
+connectors:
+- name: pay1_de
+  kind: rest
+  host: onelink.pay1.de
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_payment_links
+  name: List all payment links.
+  params:
+  - name: merchant_id
+    type: text
+  - name: account_id
+    type: text
+  - name: portal_id
+    type: text
+  - name: mode
+    type: text
+  - name: page
+    type: integer
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: PAYONE Link API/Link Management
+  connector: pay1_de
+  kind: http
+  request:
+    method: get
+    path: /v1/payment-links
+    query:
+      accountId: "{{account_id}}"
+      limit: "{{limit}}"
+      merchantId: "{{merchant_id}}"
+      mode: "{{mode}}"
+      page: "{{page}}"
+      portalId: "{{portal_id}}"
+  records: /content
+- key: create_payment_link
+  name: Create a payment link.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountId, currency, merchantId, mode, portalId, reference, shoppingCart. Optional: active, backgroundImage, billing, description, email, errorUrl, expiration, intent, invoiceInformation, language, logo, notifyUrl, paymentMethods, shipping, successUrl, userId."
+  folder: PAYONE Link API/Link Management
+  connector: pay1_de
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payment-links
+    body: "{{body}}"
+- key: get_payment_link
+  name: Get payment link by id.
+  params:
+  - name: link_id
+    type: text
+  folder: PAYONE Link API/Link Management
+  connector: pay1_de
+  kind: http
+  request:
+    method: get
+    path: /v1/payment-links/{{link_id}}
+- key: update_payment_link
+  name: Update a payment link.
+  params:
+  - name: link_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountId, currency, merchantId, mode, portalId, reference, shoppingCart. Optional: active, backgroundImage, billing, description, email, errorUrl, expiration, intent, invoiceInformation, language, logo, notifyUrl, paymentMethods, shipping, successUrl, userId."
+  folder: PAYONE Link API/Link Management
+  connector: pay1_de
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/payment-links/{{link_id}}
+    body: "{{body}}"

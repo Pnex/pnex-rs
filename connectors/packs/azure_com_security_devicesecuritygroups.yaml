@@ -1,0 +1,116 @@
+key: azure_com_security_devicesecuritygroups
+name: azure.com:security-deviceSecurityGroups
+version: "0.1.0"
+connectors:
+- name: azure_com_security_devicesecuritygroups
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: device_security_groups_list
+  name: DeviceSecurityGroups_List
+  description: >-
+    Use this method get the list of device security groups for the specified IoT
+    Hub resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/DeviceSecurityGroups
+  connector: azure_com_security_devicesecuritygroups
+  kind: http
+  request:
+    method: get
+    path: /{{resource_id}}/providers/Microsoft.Security/deviceSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: device_security_groups_get
+  name: DeviceSecurityGroups_Get
+  description: >-
+    Use this method to get the device security group for the specified IoT Hub
+    resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: device_security_group_name
+    type: text
+    description: >-
+      The name of the device security group. Note that the name of the device
+      security group is case insensitive.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/DeviceSecurityGroups
+  connector: azure_com_security_devicesecuritygroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/deviceSecurityGroups/{{device_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: device_security_groups_create_or_update
+  name: DeviceSecurityGroups_CreateOrUpdate
+  description: >-
+    Use this method to creates or updates the device security group on a specified
+    IoT Hub resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: device_security_group_name
+    type: text
+    description: >-
+      The name of the device security group. Note that the name of the device
+      security group is case insensitive.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/DeviceSecurityGroups
+  connector: azure_com_security_devicesecuritygroups
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/deviceSecurityGroups/{{device_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: device_security_groups_delete
+  name: DeviceSecurityGroups_Delete
+  description: User this method to deletes the device security group.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: device_security_group_name
+    type: text
+    description: >-
+      The name of the device security group. Note that the name of the device
+      security group is case insensitive.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/DeviceSecurityGroups
+  connector: azure_com_security_devicesecuritygroups
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/deviceSecurityGroups/{{device_security_group_name}}
+    query:
+      api-version: "{{api_version}}"

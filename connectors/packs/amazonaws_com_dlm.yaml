@@ -1,0 +1,163 @@
+key: amazonaws_com_dlm
+name: amazonaws.com:dlm
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_dlm
+  kind: rest
+  host: dlm.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_lifecycle_policies
+  name: GetLifecyclePolicies
+  description: >-
+    <p>Gets summary information about all or the specified data lifecycle
+    policies.</p> <p>To get complete information about a policy, use
+    <a>GetLifecyclePolicy</a>.</p>
+  params:
+  - name: policy_ids
+    type: text
+    optional: true
+    description: The identifiers of the data lifecycle policies.
+  - name: state
+    type: choice
+    values:
+    - ENABLED
+    - DISABLED
+    - ERROR
+    optional: true
+    description: The activation state.
+  - name: resource_types
+    type: text
+    optional: true
+    description: The resource type.
+  - name: target_tags
+    type: text
+    optional: true
+    description: >-
+      <p>The target tag for a policy.</p> <p>Tags are strings in the format
+      <code>key=value</code>.</p>
+  - name: tags_to_add
+    type: text
+    optional: true
+    description: >-
+      <p>The tags to add to objects created by the policy.</p> <p>Tags are strings in
+      the format <code>key=value</code>.</p> <p>These user-defined tags are added in
+      addition to the Amazon Web Services-added lifecycle tags.</p>
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  request:
+    method: get
+    path: /policies
+    query:
+      policyIds: "{{policy_ids}}"
+      resourceTypes: "{{resource_types}}"
+      state: "{{state}}"
+      tagsToAdd: "{{tags_to_add}}"
+      targetTags: "{{target_tags}}"
+- key: create_lifecycle_policy
+  name: CreateLifecyclePolicy
+  description: >-
+    Creates a policy to manage the lifecycle of the specified Amazon Web Services
+    resources. You can create up to 100 lifecycle policies.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, ExecutionRoleArn, PolicyDetails, State. Optional: Tags."
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policies
+    body: "{{body}}"
+- key: update_lifecycle_policy
+  name: UpdateLifecyclePolicy
+  description: >-
+    <p>Updates the specified lifecycle policy.</p> <p>For more information about
+    updating a policy, see <a
+    href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/view-modify-delete.html#modify">Modify lifecycle policies</a>.</p>
+  params:
+  - name: policy_id
+    type: text
+    description: The identifier of the lifecycle policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, ExecutionRoleArn, PolicyDetails, State."
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /policies/{{policy_id}}
+    body: "{{body}}"
+- key: get_lifecycle_policy
+  name: GetLifecyclePolicy
+  description: Gets detailed information about the specified lifecycle policy.
+  params:
+  - name: policy_id
+    type: text
+    description: The identifier of the lifecycle policy.
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  request:
+    method: get
+    path: /policies/{{policy_id}}/
+- key: delete_lifecycle_policy
+  name: DeleteLifecyclePolicy
+  description: >-
+    <p>Deletes the specified lifecycle policy and halts the automated operations
+    that the policy specified.</p> <p>For more information about deleting a policy, see
+    <a
+    href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/view-modify-delete.html#delete">Delete lifecycle policies</a>.</p>
+  params:
+  - name: policy_id
+    type: text
+    description: The identifier of the lifecycle policy.
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /policies/{{policy_id}}/
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds the specified tags to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: One or more tags.
+  folder: Amazon Data Lifecycle Manager
+  connector: amazonaws_com_dlm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"

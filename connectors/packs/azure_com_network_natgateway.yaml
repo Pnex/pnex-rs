@@ -1,0 +1,178 @@
+key: azure_com_network_natgateway
+name: azure.com:network-natGateway
+version: "0.1.0"
+connectors:
+- name: azure_com_network_natgateway
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: nat_gateways_list_all
+  name: NatGateways_ListAll
+  description: Gets all the Nat Gateways in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NatGateways
+  connector: azure_com_network_natgateway
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/natGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: nat_gateways_list
+  name: NatGateways_List
+  description: Gets all nat gateways in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NatGateways
+  connector: azure_com_network_natgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/natGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: nat_gateways_get
+  name: NatGateways_Get
+  description: Gets the specified nat gateway in a specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: nat_gateway_name
+    type: text
+    description: The name of the nat gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NatGateways
+  connector: azure_com_network_natgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/natGateways/{{nat_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: nat_gateways_create_or_update
+  name: NatGateways_CreateOrUpdate
+  description: Creates or updates a nat gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: nat_gateway_name
+    type: text
+    description: The name of the nat gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, sku, tags, type, zones."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NatGateways
+  connector: azure_com_network_natgateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/natGateways/{{nat_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: nat_gateways_update_tags
+  name: NatGateways_UpdateTags
+  description: Updates nat gateway tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: nat_gateway_name
+    type: text
+    description: The name of the nat gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NatGateways
+  connector: azure_com_network_natgateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/natGateways/{{nat_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: nat_gateways_delete
+  name: NatGateways_Delete
+  description: Deletes the specified nat gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: nat_gateway_name
+    type: text
+    description: The name of the nat gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NatGateways
+  connector: azure_com_network_natgateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/natGateways/{{nat_gateway_name}}
+    query:
+      api-version: "{{api_version}}"

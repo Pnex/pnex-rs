@@ -1,0 +1,3556 @@
+key: chatwoot
+name: Chatwoot
+version: "0.1.0"
+connectors:
+- name: chatwoot
+  kind: rest
+  host: app.chatwoot.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_conversation_messages
+  name: Get messages from a conversation
+  description: Returns all messages from a specific conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: number
+    description: ID of the conversation
+  folder: Chatwoot/Conversation
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/conversations/{{conversation_id}}/messages
+  records: /payload
+- key: get_account_details
+  name: Get account details
+  description: Get the details of the current account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Account
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}
+- key: update_account
+  name: Update account
+  description: Update account details, settings, and custom attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: auto_resolve_after, auto_resolve_ignore_waiting, auto_resolve_message, company_size, domain, industry, locale, name, support_email, timezone."
+  folder: Chatwoot/Account
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}
+    body: "{{body}}"
+- key: contact_merge
+  name: Merge Contacts
+  description: >-
+    Merge two contacts into a single contact. The base contact remains and receives
+    all data from the mergee contact. After the merge, the mergee contact is
+    permanently deleted.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: base_contact_id
+    type: integer
+    description: ID of the contact that will remain after the merge and receive all data
+  - name: mergee_contact_id
+    type: integer
+    description: ID of the contact that will be merged into the base contact and deleted
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/actions/contact_merge
+    body:
+      base_contact_id: "{{base_contact_id}}"
+      mergee_contact_id: "{{mergee_contact_id}}"
+- key: list_all_account_agent_bots
+  name: List all AgentBots
+  description: List all agent bots available for the current account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Account AgentBots
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/agent_bots
+- key: create_an_account_agent_bot
+  name: Create an Agent Bot
+  description: Create an agent bot in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatar, avatar_url, bot_config, bot_type, description, name, outgoing_url."
+  folder: Chatwoot/Account AgentBots
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/agent_bots
+    body: "{{body}}"
+- key: get_details_of_a_single_account_agent_bot
+  name: Get an agent bot details
+  description: Get the details of an agent bot in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the agentbot to be updated
+  folder: Chatwoot/Account AgentBots
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/agent_bots/{{id}}
+- key: update_an_account_agent_bot
+  name: Update an agent bot
+  description: Update an agent bot's attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the agentbot to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatar, avatar_url, bot_config, bot_type, description, name, outgoing_url."
+  folder: Chatwoot/Account AgentBots
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/agent_bots/{{id}}
+    body: "{{body}}"
+- key: delete_an_account_agent_bot
+  name: Delete an AgentBot
+  description: Delete an AgentBot from the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the agentbot to be updated
+  folder: Chatwoot/Account AgentBots
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/agent_bots/{{id}}
+- key: get_account_agents
+  name: List Agents in Account
+  description: Get Details of Agents in an Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Agents
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/agents
+- key: add_new_agent_to_account
+  name: Add a New Agent
+  description: Add a new Agent to Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Required: email, name, role. Optional: auto_offline, availability."
+  folder: Chatwoot/Agents
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/agents
+    body: "{{body}}"
+- key: update_agent_in_account
+  name: Update Agent in Account
+  description: Update an Agent in Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the agent to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: role. Optional: auto_offline, availability."
+  folder: Chatwoot/Agents
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/agents/{{id}}
+    body: "{{body}}"
+- key: delete_agent_from_account
+  name: Remove an Agent from Account
+  description: Remove an Agent from Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the agent to be deleted.
+  folder: Chatwoot/Agents
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/agents/{{id}}
+- key: get_account_audit_logs
+  name: List Audit Logs in Account
+  description: >-
+    Get Details of Audit Log entries for an Account. This endpoint is only
+    available in Enterprise editions and requires the audit_logs feature to be enabled.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: q
+    type: text
+    optional: true
+    description: Filter entries by the name or email of the user who performed the action
+  - name: types
+    type: text
+    optional: true
+    description: Filter entries by the type of the audited record
+  - name: since
+    type: integer
+    optional: true
+    description: Only return entries created at or after this unix timestamp
+  - name: until
+    type: integer
+    optional: true
+    description: Only return entries created at or before this unix timestamp
+  - name: sort
+    type: choice
+    values:
+    - desc
+    - asc
+    optional: true
+    description: Order of the entries by creation time
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chatwoot/Audit Logs
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/audit_logs
+    query:
+      q: "{{q}}"
+      since: "{{since}}"
+      sort: "{{sort}}"
+      types: "{{types}}"
+      until: "{{until}}"
+  records: /audit_logs
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_account_automation_rule
+  name: List all automation rules in an account
+  description: Get details of automation rules in an Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: page
+    type: integer
+    optional: true
+    description: The page parameter
+  folder: Chatwoot/Automation Rule
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/automation_rules
+    query:
+      page: "{{page}}"
+- key: add_new_automation_rule_to_account
+  name: Add a new automation rule
+  description: Add a new automation rule to account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: actions, active, conditions, description, event_name, name."
+  folder: Chatwoot/Automation Rule
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/automation_rules
+    body: "{{body}}"
+- key: get_details_of_a_single_automation_rule
+  name: Get a automation rule details
+  description: Get the details of a automation rule in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the automation rule to be updated.
+  folder: Chatwoot/Automation Rule
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/automation_rules/{{id}}
+- key: update_automation_rule_in_account
+  name: Update automation rule in Account
+  description: Update a automation rule in account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the automation rule to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: actions, active, conditions, description, event_name, name."
+  folder: Chatwoot/Automation Rule
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/automation_rules/{{id}}
+    body: "{{body}}"
+- key: delete_automation_rule_from_account
+  name: Remove a automation rule from account
+  description: Remove a automation rule from account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the automation rule to be deleted
+  folder: Chatwoot/Automation Rule
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/automation_rules/{{id}}
+- key: get_account_branded_email_layout
+  name: Get account branded email layout
+  description: >-
+    Get the account-scoped Liquid HTML layout used as the fallback for branded
+    email replies.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/branded_email_layout
+- key: update_account_branded_email_layout
+  name: Update account branded email layout
+  description: >-
+    Update or clear the account-scoped Liquid HTML layout used as the fallback for
+    branded email replies.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: branded_email_layout."
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/branded_email_layout
+    body: "{{body}}"
+- key: list_campaigns
+  name: List campaigns
+  description: >-
+    List all campaigns in the account. The response is an unpaginated array.
+    Requires an account administrator and API access enabled for the account.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Campaigns
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/campaigns
+- key: create_campaign
+  name: Create a campaign
+  description: >-
+    Create a campaign. For a supported messaging inbox, provide scheduled_at to
+    schedule a one-off campaign; omitting it makes the campaign eligible for the next
+    scheduler run. Website campaigns use trigger_rules instead. Channel-specific
+    campaign availability and requirements still apply. One-off campaigns require at least
+    one audience label for delivery. WhatsApp campaigns also require template_params
+    with the selected template name, language, and any variable values. A successful
+    creation respon…
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: campaign
+    type: json
+    description: >-
+      Choose the variant matching the inbox referenced by inbox_id. The channel type
+      is stored on the inbox and cannot be inferred from this request by a schema
+      validator. These variants describe the inputs needed for delivery; creation can accept
+      incomplete inputs without guaranteeing that the campaign…
+  folder: Chatwoot/Campaigns
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/campaigns
+    body:
+      campaign: "{{campaign}}"
+- key: get_campaign
+  name: Get a campaign
+  description: >-
+    Retrieve a campaign using its account-scoped ID. Requires an account
+    administrator and API access enabled for the account.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: Account-scoped campaign ID returned by the campaign API.
+  folder: Chatwoot/Campaigns
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/campaigns/{{id}}
+- key: update_campaign
+  name: Update a campaign
+  description: >-
+    Update campaign fields, including scheduled_at to reschedule an active one-off
+    campaign. Completed campaigns cannot be updated. Requires an account
+    administrator and API access enabled for the account.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: Account-scoped campaign ID returned by the campaign API.
+  - name: campaign
+    type: json
+  folder: Chatwoot/Campaigns
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/campaigns/{{id}}
+    body:
+      campaign: "{{campaign}}"
+- key: delete_campaign
+  name: Delete a campaign
+  description: >-
+    Delete a campaign from the account. Requires an account administrator and API
+    access enabled for the account.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: Account-scoped campaign ID returned by the campaign API.
+  folder: Chatwoot/Campaigns
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/campaigns/{{id}}
+- key: get_account_canned_response
+  name: List all Canned Responses in an Account
+  description: >-
+    Get the shared Canned Responses in an Account and the personal ones of the
+    authenticated user
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Canned Responses
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/canned_responses
+- key: add_new_canned_response_to_account
+  name: Add a New Canned Response
+  description: Add a new Canned Response to Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, files, short_code, visibility."
+  folder: Chatwoot/Canned Responses
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/canned_responses
+    body: "{{body}}"
+- key: update_canned_response_in_account
+  name: Update Canned Response in Account
+  description: Update a Canned Response in Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the canned response to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, files, short_code, visibility."
+  folder: Chatwoot/Canned Responses
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/canned_responses/{{id}}
+    body: "{{body}}"
+- key: delete_canned_response_from_account
+  name: Remove a Canned Response from Account
+  description: Remove a Canned Response from Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the canned response to be deleted
+  folder: Chatwoot/Canned Responses
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/canned_responses/{{id}}
+- key: contact_list
+  name: List Contacts
+  description: >-
+    Listing all the resolved contacts with pagination (Page size = 15). Resolved
+    contacts are the ones with a value for identifier, email or phone number
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: sort
+    type: choice
+    values:
+    - name
+    - email
+    - phone_number
+    - last_activity_at
+    - -name
+    - -email
+    - -phone_number
+    - -last_activity_at
+    optional: true
+    description: The attribute by which list should be sorted
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/contacts
+    query:
+      sort: "{{sort}}"
+  records: /payload
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: contact_create
+  name: Create Contact
+  description: Create a new Contact
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Required: inbox_id. Optional: additional_attributes, avatar, avatar_url, blocked, custom_attributes, email, identifier, name, phone_number."
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/contacts
+    body: "{{body}}"
+- key: contact_export
+  name: Queue a contact export from Contacts
+  description: >-
+    The existing Contacts endpoint returns an empty success response. The export
+    appears in the account export history.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: column_names, data_type, label, payload, scope_name."
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/contacts/export
+    body: "{{body}}"
+- key: contact_filter
+  name: Contact Filter
+  description: Filter contacts with custom filter options and pagination
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: payload."
+  - name: page
+    type: number
+    optional: true
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/contacts/filter
+    query:
+      page: "{{page}}"
+    body: "{{body}}"
+- key: contact_search
+  name: Search Contacts
+  description: >-
+    Search the resolved contacts using a search key, currently supports email
+    search (Page size = 15). Resolved contacts are the ones with a value for identifier,
+    email or phone number
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: q
+    type: text
+    optional: true
+    description: Search using contact `name`, `identifier`, `email` or `phone number`
+  - name: sort
+    type: choice
+    values:
+    - name
+    - email
+    - phone_number
+    - last_activity_at
+    - -name
+    - -email
+    - -phone_number
+    - -last_activity_at
+    optional: true
+    description: The attribute by which list should be sorted
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/contacts/search
+    query:
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /payload
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: contact_details
+  name: Show Contact
+  description: Get a contact belonging to the account using ID
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}
+- key: contact_update
+  name: Update Contact
+  description: Update a contact belonging to the account using ID
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  - name: body
+    type: json
+    description: "JSON body. Optional: additional_attributes, avatar, avatar_url, blocked, custom_attributes, email, identifier, name, phone_number."
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}
+    body: "{{body}}"
+- key: contact_delete
+  name: Delete Contact
+  description: Delete a contact belonging to the account using ID
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}
+- key: contact_inbox_creation
+  name: Create contact inbox
+  description: Create a contact inbox record for an inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  - name: body
+    type: json
+    description: "JSON body. Required: inbox_id. Optional: source_id."
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}/contact_inboxes
+    body: "{{body}}"
+- key: contactable_inboxes_get
+  name: Get Contactable Inboxes
+  description: Get List of contactable Inboxes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}/contactable_inboxes
+  records: /payload
+- key: contact_conversations
+  name: Contact Conversations
+  description: Get conversations associated with that contact
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}/conversations
+  records: /payload
+- key: list_all_labels_of_a_contact
+  name: List Labels
+  description: Lists all the labels of a contact
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  folder: Chatwoot/Contact Labels
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}/labels
+  records: /payload
+- key: contact_add_labels
+  name: Add Labels
+  description: >-
+    Add labels to a contact. Note that this API would overwrite the existing list
+    of labels associated to the conversation.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the contact
+  - name: labels
+    type: json
+    description: Array of labels (comma-separated strings)
+  folder: Chatwoot/Contact Labels
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/contacts/{{id}}/labels
+    body:
+      labels: "{{labels}}"
+- key: conversation_list
+  name: Conversations List
+  description: List all the conversations with pagination
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: assignee_type
+    type: choice
+    values:
+    - me
+    - unassigned
+    - all
+    - assigned
+    optional: true
+    description: Filter conversations by assignee type.
+  - name: status
+    type: choice
+    values:
+    - all
+    - open
+    - resolved
+    - pending
+    - snoozed
+    optional: true
+    description: Filter by conversation status.
+  - name: sort_by
+    type: choice
+    values:
+    - last_activity_at_asc
+    - last_activity_at_desc
+    - last_message_at_desc
+    - last_message_at_asc
+    - created_at_asc
+    - created_at_desc
+    - priority_asc
+    - priority_desc
+    - waiting_since_asc
+    - waiting_since_desc
+    - priority_desc_created_at_asc
+    - unread
+    optional: true
+    description: >-
+      Order conversations before pagination. Last message sorting requires the
+      account feature and places conversations without public messages last.
+  - name: q
+    type: text
+    optional: true
+    description: Filters conversations with messages containing the search term
+  - name: inbox_id
+    type: integer
+    optional: true
+  - name: team_id
+    type: integer
+    optional: true
+  - name: labels
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/conversations
+    query:
+      assignee_type: "{{assignee_type}}"
+      inbox_id: "{{inbox_id}}"
+      labels: "{{labels}}"
+      q: "{{q}}"
+      sort_by: "{{sort_by}}"
+      status: "{{status}}"
+      team_id: "{{team_id}}"
+  records: /data/payload
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: new_conversation
+  name: Create New Conversation
+  description: Creating a conversation in chatwoot requires a source id.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Required: source_id. Optional: additional_attributes, assignee_id, contact_id, custom_attributes, inbox_id, message, snoozed_until, status, team_id."
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/conversations
+    body: "{{body}}"
+- key: conversation_filter
+  name: Conversations Filter
+  description: Filter conversations with custom filter options and pagination
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: payload."
+  - name: page
+    type: number
+    optional: true
+  - name: sort_by
+    type: choice
+    values:
+    - last_activity_at_asc
+    - last_activity_at_desc
+    - last_message_at_desc
+    - last_message_at_asc
+    - created_at_asc
+    - created_at_desc
+    - priority_asc
+    - priority_desc
+    - waiting_since_asc
+    - waiting_since_desc
+    - priority_desc_created_at_asc
+    - unread
+    optional: true
+    description: >-
+      Order conversations before pagination. Last message sorting requires the
+      account feature and places conversations without public messages last.
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/conversations/filter
+    query:
+      page: "{{page}}"
+      sort_by: "{{sort_by}}"
+    body: "{{body}}"
+- key: conversation_list_meta
+  name: Get Conversation Counts
+  description: Get open, unassigned and all Conversation counts
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: status
+    type: choice
+    values:
+    - all
+    - open
+    - resolved
+    - pending
+    - snoozed
+    optional: true
+    description: Filter by conversation status.
+  - name: q
+    type: text
+    optional: true
+    description: Filters conversations with messages containing the search term
+  - name: inbox_id
+    type: integer
+    optional: true
+  - name: team_id
+    type: integer
+    optional: true
+  - name: labels
+    type: text
+    optional: true
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/conversations/meta
+    query:
+      inbox_id: "{{inbox_id}}"
+      labels: "{{labels}}"
+      q: "{{q}}"
+      status: "{{status}}"
+      team_id: "{{team_id}}"
+- key: get_details_of_a_conversation
+  name: Conversation Details
+  description: Get all details regarding a conversation with all messages in the conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}
+- key: update_conversation
+  name: Update Conversation
+  description: Update Conversation Attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Optional: priority, sla_policy_id."
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}
+    body: "{{body}}"
+- key: assign_a_conversation
+  name: Assign Conversation
+  description: Assign a conversation to an agent or a team
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignee_id, team_id."
+  folder: Chatwoot/Conversation Assignments
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/assignments
+    body: "{{body}}"
+- key: update_custom_attributes_of_a_conversation
+  name: Update Custom Attributes
+  description: Updates the custom attributes of a conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Required: custom_attributes. Optional: merge."
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/custom_attributes
+    body: "{{body}}"
+- key: destroy_custom_attributes_of_a_conversation
+  name: Destroy Custom Attributes
+  description: Removes the given custom attribute keys from a conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: custom_attributes
+    type: json
+    description: The list of custom attribute keys to remove from the conversation
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/destroy_custom_attributes
+    body:
+      custom_attributes: "{{custom_attributes}}"
+- key: list_all_labels_of_a_conversation
+  name: List Labels (list_all_labels_of_a_conversation)
+  description: Lists all the labels of a conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/labels
+  records: /payload
+- key: conversation_add_labels
+  name: Add Labels (conversation_add_labels)
+  description: >-
+    Add labels to a conversation. Note that this API would overwrite the existing
+    list of labels associated to the conversation.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: labels
+    type: json
+    description: Array of labels (comma-separated strings)
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/labels
+    body:
+      labels: "{{labels}}"
+- key: list_all_messages
+  name: Get messages
+  description: List all messages of a conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: after
+    type: integer
+    optional: true
+    description: >-
+      Fetch messages after the message with this ID. Returns up to 100 messages in
+      ascending order.
+  - name: before
+    type: integer
+    optional: true
+    description: >-
+      Fetch messages before the message with this ID. Returns up to 20 messages in
+      ascending order.
+  folder: Chatwoot/Messages
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/messages
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+  records: /payload
+- key: create_a_new_message_in_a_conversation
+  name: Create New Message
+  description: Create a new message in the conversation.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Required: content. Optional: campaign_id, content_attributes, content_type, echo_id, message_type, private, sender_id, sender_type, source_id, template_params."
+  folder: Chatwoot/Messages
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/messages
+    body: "{{body}}"
+- key: update_message_status
+  name: Update message status
+  description: >-
+    Updates the delivery status of a single message. Available only for messages in
+    API channel inboxes, where your own system is responsible for delivering
+    messages and reporting what happened. Use this to push `sent`, `delivered`, and `read`
+    receipts into Chatwoot, for example, to mark an agent's message as read when the
+    end user views it in your client, so the agent sees the read indicator on the
+    message.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: message_id
+    type: integer
+    description: The numeric ID of the message
+  - name: body
+    type: json
+    description: "JSON body. Required: status. Optional: external_error."
+  folder: Chatwoot/Messages
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/messages/{{message_id}}
+    body: "{{body}}"
+- key: delete_a_message
+  name: Delete a message
+  description: Delete a message and it's attachments from the conversation.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: message_id
+    type: integer
+    description: The numeric ID of the message
+  folder: Chatwoot/Messages
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/messages/{{message_id}}
+- key: get_conversation_reporting_events
+  name: Conversation Reporting Events
+  description: >-
+    Get reporting events for a specific conversation. This endpoint returns events
+    such as first response time, resolution time, and other metrics for the
+    conversation, sorted by creation time in ascending order.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/reporting_events
+- key: toggle_priority_of_a_conversation
+  name: Toggle Priority
+  description: Toggles the priority of conversation
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: priority."
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/toggle_priority
+    body: "{{body}}"
+- key: toggle_status_of_a_conversation
+  name: Toggle Status
+  description: >-
+    Toggle the status of a conversation. Pass `status` to explicitly set the
+    conversation state. Use `snoozed` along with `snoozed_until` to snooze a conversation
+    until a specific time. If `snoozed_until` is omitted, the conversation is snoozed
+    until the next reply from the contact. Regardless of the value provided, snoozed
+    conversations always reopen on the next reply from the contact.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Required: status. Optional: snoozed_until."
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/toggle_status
+    body: "{{body}}"
+- key: toggle_typing_status_of_a_conversation
+  name: Toggle Typing Status
+  description: Toggles the typing status for a conversation.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Required: typing_status. Optional: is_private."
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/toggle_typing_status
+    body: "{{body}}"
+- key: conversation_update_last_seen
+  name: Update Last Seen
+  description: >-
+    Updates the last seen of the conversation so that conversations will have the
+    bubbles in the agents screen
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  folder: Chatwoot/Conversations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v1/accounts/{{account_id}}/conversations/{{conversation_id}}/update_last_seen
+- key: get_account_custom_attribute
+  name: List all custom attributes in an account
+  description: Get details of custom attributes in an Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: attribute_model
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: conversation_attribute(0)/contact_attribute(1)
+  folder: Chatwoot/Custom Attributes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/custom_attribute_definitions
+    query:
+      attribute_model: "{{attribute_model}}"
+- key: add_new_custom_attribute_to_account
+  name: Add a new custom attribute
+  description: Add a new custom attribute to account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: attribute_description, attribute_display_name, attribute_display_type, attribute_key, attribute_model, attribute_values, regex_cue, regex_pattern."
+  folder: Chatwoot/Custom Attributes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/custom_attribute_definitions
+    body: "{{body}}"
+- key: get_details_of_a_single_custom_attribute
+  name: Get a custom attribute details
+  description: Get the details of a custom attribute in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the custom attribute to be updated.
+  folder: Chatwoot/Custom Attributes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/custom_attribute_definitions/{{id}}
+- key: update_custom_attribute_in_account
+  name: Update custom attribute in Account
+  description: Update a custom attribute in account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the custom attribute to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attribute_description, attribute_display_name, attribute_display_type, attribute_key, attribute_model, attribute_values, regex_cue, regex_pattern."
+  folder: Chatwoot/Custom Attributes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/custom_attribute_definitions/{{id}}
+    body: "{{body}}"
+- key: delete_custom_attribute_from_account
+  name: Remove a custom attribute from account
+  description: Remove a custom attribute from account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+    description: The ID of the custom attribute to be deleted
+  folder: Chatwoot/Custom Attributes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/custom_attribute_definitions/{{id}}
+- key: list_all_filters
+  name: List all custom filters
+  description: List all custom filters in a category of a user
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: filter_type
+    type: choice
+    values:
+    - conversation
+    - contact
+    - report
+    optional: true
+    description: The type of custom filter
+  folder: Chatwoot/Custom Filters
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/custom_filters
+    query:
+      filter_type: "{{filter_type}}"
+- key: create_a_custom_filter
+  name: Create a custom filter
+  description: Create a custom filter in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, query, type."
+  - name: filter_type
+    type: choice
+    values:
+    - conversation
+    - contact
+    - report
+    optional: true
+    description: The type of custom filter
+  folder: Chatwoot/Custom Filters
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/custom_filters
+    query:
+      filter_type: "{{filter_type}}"
+    body: "{{body}}"
+- key: get_details_of_a_single_custom_filter
+  name: Get a custom filter details
+  description: Get the details of a custom filter in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: custom_filter_id
+    type: integer
+    description: The numeric ID of the custom filter
+  folder: Chatwoot/Custom Filters
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/custom_filters/{{custom_filter_id}}
+- key: update_a_custom_filter
+  name: Update a custom filter
+  description: Update a custom filter's attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: custom_filter_id
+    type: integer
+    description: The numeric ID of the custom filter
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, query, type."
+  folder: Chatwoot/Custom Filters
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/custom_filters/{{custom_filter_id}}
+    body: "{{body}}"
+- key: delete_a_custom_filter
+  name: Delete a custom filter
+  description: Delete a custom filter from the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: custom_filter_id
+    type: integer
+    description: The numeric ID of the custom filter
+  folder: Chatwoot/Custom Filters
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/custom_filters/{{custom_filter_id}}
+- key: data_export_list
+  name: List data exports
+  description: >-
+    List authorized entries. The active filter also reports account-wide capacity
+    across both types.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: status
+    type: choice
+    values:
+    - active
+    optional: true
+  - name: before_id
+    type: integer
+    optional: true
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/data_exports
+    query:
+      before_id: "{{before_id}}"
+      status: "{{status}}"
+  records: /payload
+- key: contact_export_create
+  name: Create a data export
+  description: >-
+    Queue a private file. Contacts accept the existing flat body or defaults.
+    Conversation exports require an administrator with Reports enabled.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/data_exports
+    body: "{{body}}"
+- key: conversation_export_preview
+  name: Preview conversation export
+  description: >-
+    Read up to five matching conversations with the chosen columns. Full message
+    history affects the file format.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Required: data_type. Optional: columns, filters, include_message_history."
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/data_exports/preview
+    body: "{{body}}"
+- key: data_export_show
+  name: View a data export
+  description: Retrieve status, record counts, download availability and expiry.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/data_exports/{{id}}
+- key: data_export_download
+  name: Download an export
+  description: >-
+    Get a private attachment URL valid for at most five minutes and capped at file
+    expiry.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/data_exports/{{id}}/download
+- key: data_export_rerun
+  name: Run a previous contact export again
+  description: >-
+    Creates a new contact export using the saved selection. Migrate to POST
+    /api/v1/accounts/{account_id}/data_exports with the previous entry's export_options.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/data_exports/{{id}}/rerun
+- key: data_export_retry
+  name: Retry a failed or stalled export
+  description: Re-evaluate the saved criteria on a new attempt of the same entry.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: integer
+  folder: Chatwoot/Contacts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/data_exports/{{id}}/retry
+- key: add_new_agent_to_inbox
+  name: Add a New Agent (add_new_agent_to_inbox)
+  description: Add a new Agent to Inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: inbox_id
+    type: integer
+    description: The ID of the inbox
+  - name: user_ids
+    type: json
+    description: IDs of users to be added to the inbox
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/inbox_members
+    body:
+      inbox_id: "{{inbox_id}}"
+      user_ids: "{{user_ids}}"
+- key: update_agents_in_inbox
+  name: Update Agents in Inbox
+  description: All agents except the one passed in params will be removed
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: inbox_id
+    type: text
+    description: The ID of the inbox
+  - name: user_ids
+    type: json
+    description: IDs of users to be added to the inbox
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/inbox_members
+    body:
+      inbox_id: "{{inbox_id}}"
+      user_ids: "{{user_ids}}"
+- key: delete_agent_in_inbox
+  name: Remove an Agent from Inbox
+  description: Remove an Agent from Inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: inbox_id
+    type: text
+    description: The ID of the inbox
+  - name: user_ids
+    type: json
+    description: IDs of users to be deleted from the inbox
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/inbox_members
+    body:
+      inbox_id: "{{inbox_id}}"
+      user_ids: "{{user_ids}}"
+- key: get_inbox_members
+  name: List Agents in Inbox
+  description: Get Details of Agents in an Inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: inbox_id
+    type: integer
+    description: The ID of the Inbox
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/inbox_members/{{inbox_id}}
+- key: list_all_inboxes
+  name: List all inboxes
+  description: List all inboxes available in the current account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/inboxes
+  records: /payload
+- key: inbox_creation
+  name: Create an inbox
+  description: You can create more than one website inbox in each account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_messages_after_resolved, avatar, business_name, channel, csat_config, csat_survey_enabled, enable_auto_assignment, enable_email_collect, greeting_enabled, greeting_message, lock_to_single_conversation, name, out_of_office_message, portal_id, sender_name_type, timezone, working_hours_enabled."
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/inboxes
+    body: "{{body}}"
+- key: get_inbox
+  name: Get an inbox
+  description: Get an inbox available in the current account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the inbox
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/inboxes/{{id}}
+- key: update_inbox
+  name: Update Inbox
+  description: Update an existing inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the inbox
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_messages_after_resolved, avatar, branded_email_layout, business_name, channel, csat_config, csat_survey_enabled, enable_auto_assignment, enable_email_collect, greeting_enabled, greeting_message, lock_to_single_conversation, name, out_of_office_message, portal_id, sender_name_type, timezone, working_hours_enabled."
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/inboxes/{{id}}
+    body: "{{body}}"
+- key: get_inbox_agent_bot
+  name: Show Inbox Agent Bot
+  description: See if an agent bot is associated to the Inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the inbox
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/inboxes/{{id}}/agent_bot
+- key: list_whatsapp_message_templates
+  name: List WhatsApp message templates
+  description: >-
+    List the cached message templates available for a native or Twilio WhatsApp
+    inbox
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the native or Twilio WhatsApp inbox
+  - name: name
+    type: text
+    optional: true
+    description: Exact template name to filter by
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/inboxes/{{id}}/message_templates
+    query:
+      name: "{{name}}"
+  records: /payload
+- key: update_agent_bot
+  name: Add or remove agent bot
+  description: >-
+    To add an agent bot pass agent_bot id, to remove agent bot from an inbox pass
+    null
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the inbox
+  - name: agent_bot
+    type: number
+    description: Agent bot ID
+  folder: Chatwoot/Inboxes
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/inboxes/{{id}}/set_agent_bot
+    body:
+      agent_bot: "{{agent_bot}}"
+- key: get_details_of_all_integrations
+  name: List all the Integrations
+  description: Get the details of all Integrations available for the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Integrations
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/integrations/apps
+  records: /payload
+- key: create_an_integration_hook
+  name: Create an integration hook
+  description: Create an integration hook
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: app_id, inbox_id, settings, status."
+  folder: Chatwoot/Integrations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/integrations/hooks
+    body: "{{body}}"
+- key: update_an_integrations_hook
+  name: Update an Integration Hook
+  description: Update an Integration Hook
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: hook_id
+    type: integer
+    description: The numeric ID of the integration hook
+  - name: body
+    type: json
+    description: "JSON body. Optional: settings, status."
+  folder: Chatwoot/Integrations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/integrations/hooks/{{hook_id}}
+    body: "{{body}}"
+- key: delete_an_integration_hook
+  name: Delete an Integration Hook
+  description: Delete an Integration Hook
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: hook_id
+    type: integer
+    description: The numeric ID of the integration hook
+  folder: Chatwoot/Integrations
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/integrations/hooks/{{hook_id}}
+- key: list_all_labels
+  name: List all labels
+  description: List all labels available in the current account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Labels
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/labels
+  records: /payload
+- key: create_a_label
+  name: Create a label
+  description: Create a label in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: color, description, show_on_sidebar, title."
+  folder: Chatwoot/Labels
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/labels
+    body: "{{body}}"
+- key: get_details_of_a_single_label
+  name: Get a label
+  description: Get the details of a label in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the label
+  folder: Chatwoot/Labels
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/labels/{{id}}
+- key: update_a_label
+  name: Update a label
+  description: Update a label's attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the label
+  - name: body
+    type: json
+    description: "JSON body. Optional: color, description, show_on_sidebar, title."
+  folder: Chatwoot/Labels
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/labels/{{id}}
+    body: "{{body}}"
+- key: delete_a_label
+  name: Delete a label
+  description: Delete a label from the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: id
+    type: number
+    description: ID of the label
+  folder: Chatwoot/Labels
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/labels/{{id}}
+- key: get_portal
+  name: List all portals in an account
+  description: Get details of portals in an Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Help Center
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/portals
+  records: /payload
+- key: add_new_portal_to_account
+  name: Add a new portal
+  description: Add a new portal to account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: archived, color, config, custom_domain, header_text, homepage_link, name, page_title, slug."
+  folder: Chatwoot/Help Center
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/portals
+    body: "{{body}}"
+- key: get_details_of_a_single_portal
+  name: Get a portal details
+  description: Get the details of a portal in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: portal_slug
+    type: text
+    description: The slug of the portal. The numeric portal ID is not accepted.
+  folder: Chatwoot/Help Center
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/portals/{{portal_slug}}
+- key: update_portal_to_account
+  name: Update a portal
+  description: Update a portal to account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: portal_slug
+    type: text
+    description: The slug of the portal. The numeric portal ID is not accepted.
+  - name: body
+    type: json
+    description: "JSON body. Optional: archived, color, config, custom_domain, header_text, homepage_link, name, page_title, slug."
+  folder: Chatwoot/Help Center
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/portals/{{portal_slug}}
+    body: "{{body}}"
+- key: add_new_article_to_account
+  name: Add a new article
+  description: Add a new article to portal
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: portal_slug
+    type: text
+    description: The slug of the portal. The numeric portal ID is not accepted.
+  - name: body
+    type: json
+    description: "JSON body. Optional: associated_article_id, author_id, category_id, content, description, locale, meta, position, slug, status, title."
+  folder: Chatwoot/Help Center
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/portals/{{portal_slug}}/articles
+    body: "{{body}}"
+- key: add_new_category_to_account
+  name: Add a new category
+  description: Add a new category to portal
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: portal_slug
+    type: text
+    description: The slug of the portal. The numeric portal ID is not accepted.
+  - name: body
+    type: json
+    description: "JSON body. Optional: associated_category_id, description, icon, locale, name, parent_category_id, position, slug."
+  folder: Chatwoot/Help Center
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/portals/{{portal_slug}}/categories
+    body: "{{body}}"
+- key: get_account_reporting_events
+  name: Account Reporting Events
+  description: >-
+    Get paginated reporting events for the account. This endpoint returns reporting
+    events such as first response time, resolution time, and other metrics. Only
+    administrators can access this endpoint. Results are paginated with 25 items per
+    page.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where events should start (Unix timestamp in seconds)
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where events should stop (Unix timestamp in seconds)
+  - name: inbox_id
+    type: number
+    optional: true
+    description: Filter events by inbox ID
+  - name: user_id
+    type: number
+    optional: true
+    description: Filter events by user/agent ID
+  - name: name
+    type: text
+    optional: true
+    description: Filter events by event name (e.g., first_response, resolution, reply_time)
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/reporting_events
+    query:
+      inbox_id: "{{inbox_id}}"
+      name: "{{name}}"
+      since: "{{since}}"
+      until: "{{until}}"
+      user_id: "{{user_id}}"
+  records: /payload
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: list_all_teams
+  name: List all teams
+  description: List all teams available in the current account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/teams
+- key: create_a_team
+  name: Create a team
+  description: Create a team in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_auto_assign, description, icon, icon_color, name."
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/teams
+    body: "{{body}}"
+- key: get_details_of_a_single_team
+  name: Get a team details
+  description: Get the details of a team in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}
+- key: update_a_team
+  name: Update a team
+  description: Update a team's attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_auto_assign, description, icon, icon_color, name."
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}
+    body: "{{body}}"
+- key: delete_a_team
+  name: Delete a team
+  description: Delete a team from the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}
+- key: get_team_members
+  name: List Agents in Team
+  description: Get Details of Agents in an Team
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}/team_members
+- key: add_new_agent_to_team
+  name: Add a New Agent (add_new_agent_to_team)
+  description: Add a new Agent to Team
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  - name: user_ids
+    type: json
+    description: IDs of users to be added to the team
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}/team_members
+    body:
+      user_ids: "{{user_ids}}"
+- key: update_agents_in_team
+  name: Update Agents in Team
+  description: All agents except the one passed in params will be removed
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  - name: user_ids
+    type: json
+    description: IDs of users to be added to the team
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}/team_members
+    body:
+      user_ids: "{{user_ids}}"
+- key: delete_agent_in_team
+  name: Remove an Agent from Team
+  description: Remove an Agent from Team
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: team_id
+    type: integer
+    description: The ID of the team to be updated
+  - name: user_ids
+    type: json
+    description: IDs of users to be deleted from the team
+  folder: Chatwoot/Teams
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/teams/{{team_id}}/team_members
+    body:
+      user_ids: "{{user_ids}}"
+- key: list_all_webhooks
+  name: List all webhooks
+  description: List all webhooks in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Webhooks
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{account_id}}/webhooks
+- key: create_a_webhook
+  name: Add a webhook
+  description: Add a webhook subscription to the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, subscriptions, url."
+  folder: Chatwoot/Webhooks
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{account_id}}/webhooks
+    body: "{{body}}"
+- key: update_a_webhook
+  name: Update a webhook object
+  description: Update a webhook object in the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: webhook_id
+    type: integer
+    description: The numeric ID of the webhook
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, subscriptions, url."
+  folder: Chatwoot/Webhooks
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/{{account_id}}/webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: delete_a_webhook
+  name: Delete a webhook
+  description: Delete a webhook from the account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: webhook_id
+    type: integer
+    description: The numeric ID of the webhook
+  folder: Chatwoot/Webhooks
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/accounts/{{account_id}}/webhooks/{{webhook_id}}
+- key: fetch_profile
+  name: Fetch user profile
+  description: Get the user profile details
+  folder: Chatwoot/Profile
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v1/profile
+- key: update_profile
+  name: Update user profile
+  description: Update the user profile details
+  params:
+  - name: profile
+    type: json
+  folder: Chatwoot/Profile
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/profile
+    body:
+      profile: "{{profile}}"
+- key: list_all_conversation_statistics
+  name: Get Account reports
+  description: Get Account reports for a specific type, metric and date range
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: metric
+    type: choice
+    values:
+    - conversations_count
+    - incoming_messages_count
+    - outgoing_messages_count
+    - avg_first_response_time
+    - avg_resolution_time
+    - resolutions_count
+    description: The type of metric
+  - name: type
+    type: choice
+    values:
+    - account
+    - agent
+    - inbox
+    - label
+    - team
+    description: Type of report
+  - name: id
+    type: text
+    optional: true
+    description: The Id of specific object in case of agent/inbox/label
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start.
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop.
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports
+    query:
+      id: "{{id}}"
+      metric: "{{metric}}"
+      since: "{{since}}"
+      type: "{{type}}"
+      until: "{{until}}"
+- key: get_account_conversation_metrics
+  name: Account Conversation Metrics
+  description: Get conversation metrics for Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: type
+    type: choice
+    values:
+    - account
+    description: Type of report
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports/conversations
+    query:
+      type: "{{type}}"
+- key: get_agent_conversation_metrics
+  name: Agent Conversation Metrics
+  description: Get conversation metrics for Agent
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: type
+    type: choice
+    values:
+    - agent
+    description: Type of report
+  - name: user_id
+    type: text
+    optional: true
+    description: The numeric ID of the user
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports/conversations/
+    query:
+      type: "{{type}}"
+      user_id: "{{user_id}}"
+- key: get_first_response_time_distribution
+  name: Get first response time distribution by channel
+  description: >-
+    Get the distribution of first response times grouped by channel type. Returns
+    conversation counts in different time buckets (0-1h, 1-4h, 4-8h, 8-24h, 24h+) for
+    each channel type.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports/first_response_time_distribution
+    query:
+      since: "{{since}}"
+      until: "{{until}}"
+- key: get_inbox_label_matrix
+  name: Get inbox-label matrix report
+  description: >-
+    Get a matrix showing the count of conversations for each inbox-label
+    combination. Returns a list of inboxes, labels, and a 2D matrix where each cell contains
+    the count of conversations in a specific inbox that have a specific label applied.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  - name: inbox_ids
+    type: text
+    optional: true
+    description: Filter by specific inbox IDs.
+  - name: label_ids
+    type: text
+    optional: true
+    description: Filter by specific label IDs.
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports/inbox_label_matrix
+    query:
+      inbox_ids: "{{inbox_ids}}"
+      label_ids: "{{label_ids}}"
+      since: "{{since}}"
+      until: "{{until}}"
+- key: get_outgoing_messages_count
+  name: Get outgoing messages count grouped by entity
+  description: >-
+    Get the count of outgoing messages grouped by a specified entity (agent, team,
+    inbox, or label). When grouped by agent, messages sent by bots (AgentBot,
+    Captain::Assistant) are excluded.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: group_by
+    type: choice
+    values:
+    - agent
+    - team
+    - inbox
+    - label
+    description: The entity to group outgoing message counts by.
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports/outgoing_messages_count
+    query:
+      group_by: "{{group_by}}"
+      since: "{{since}}"
+      until: "{{until}}"
+- key: list_all_conversation_statistics_summary
+  name: Get Account reports summary
+  description: Get Account reports summary for a specific type and date range
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: type
+    type: choice
+    values:
+    - account
+    - agent
+    - inbox
+    - label
+    - team
+    description: Type of report
+  - name: id
+    type: text
+    optional: true
+    description: The Id of specific object in case of agent/inbox/label
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start.
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop.
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/reports/summary
+    query:
+      id: "{{id}}"
+      since: "{{since}}"
+      type: "{{type}}"
+      until: "{{until}}"
+- key: get_agent_summary_report
+  name: Get conversation statistics grouped by agent
+  description: >-
+    Get conversation statistics grouped by agent for a given date range. Returns
+    metrics for each agent including conversation counts, resolution counts, average
+    first response time, average resolution time, and average reply time.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  - name: business_hours
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to calculate metrics using business hours only.
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/summary_reports/agent
+    query:
+      business_hours: "{{business_hours}}"
+      since: "{{since}}"
+      until: "{{until}}"
+- key: get_channel_summary_report
+  name: Get conversation statistics grouped by channel type
+  description: >-
+    Get conversation counts grouped by channel type and status for a given date
+    range. Returns statistics for each channel type including open, resolved, pending,
+    snoozed, and total conversation counts.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/summary_reports/channel
+    query:
+      since: "{{since}}"
+      until: "{{until}}"
+- key: get_inbox_summary_report
+  name: Get conversation statistics grouped by inbox
+  description: >-
+    Get conversation statistics grouped by inbox for a given date range. Returns
+    metrics for each inbox including conversation counts, resolution counts, average
+    first response time, average resolution time, and average reply time.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  - name: business_hours
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to calculate metrics using business hours only.
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/summary_reports/inbox
+    query:
+      business_hours: "{{business_hours}}"
+      since: "{{since}}"
+      until: "{{until}}"
+- key: get_team_summary_report
+  name: Get conversation statistics grouped by team
+  description: >-
+    Get conversation statistics grouped by team for a given date range. Returns
+    metrics for each team including conversation counts, resolution counts, average
+    first response time, average resolution time, and average reply time.
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: since
+    type: text
+    optional: true
+    description: The timestamp from where report should start (Unix timestamp).
+  - name: until
+    type: text
+    optional: true
+    description: The timestamp from where report should stop (Unix timestamp).
+  - name: business_hours
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to calculate metrics using business hours only.
+  folder: Chatwoot/Reports
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{account_id}}/summary_reports/team
+    query:
+      business_hours: "{{business_hours}}"
+      since: "{{since}}"
+      until: "{{until}}"
+- key: create_an_account
+  name: Create an Account
+  description: Create an Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_attributes, domain, limits, locale, name, status, support_email."
+  folder: Chatwoot/Accounts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /platform/api/v1/accounts
+    body: "{{body}}"
+- key: get_details_of_an_account
+  name: Get an account details
+  description: Get the details of an account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Accounts
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /platform/api/v1/accounts/{{account_id}}
+- key: update_an_account
+  name: Update an account
+  description: Update an account's attributes
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_attributes, domain, limits, locale, name, status, support_email."
+  folder: Chatwoot/Accounts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /platform/api/v1/accounts/{{account_id}}
+    body: "{{body}}"
+- key: delete_an_account
+  name: Delete an Account
+  description: Delete an Account
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Accounts
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /platform/api/v1/accounts/{{account_id}}
+- key: list_all_account_users
+  name: List all Account Users
+  description: List all account users
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Account Users
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /platform/api/v1/accounts/{{account_id}}/account_users
+- key: create_an_account_user
+  name: Create an Account User
+  description: Create an Account User
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  - name: role
+    type: text
+    description: whether user is an administrator or agent
+  - name: user_id
+    type: integer
+    description: The ID of the user
+  folder: Chatwoot/Account Users
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /platform/api/v1/accounts/{{account_id}}/account_users
+    body:
+      role: "{{role}}"
+      user_id: "{{user_id}}"
+- key: delete_an_account_user
+  name: Delete an Account User
+  description: Delete an Account User
+  params:
+  - name: account_id
+    type: integer
+    description: The numeric ID of the account
+  folder: Chatwoot/Account Users
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /platform/api/v1/accounts/{{account_id}}/account_users
+- key: list_all_agent_bots
+  name: List all AgentBots (list_all_agent_bots)
+  description: List all agent bots available
+  folder: Chatwoot/AgentBots
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /platform/api/v1/agent_bots
+- key: create_an_agent_bot
+  name: Create an Agent Bot (create_an_agent_bot)
+  description: Create an agent bot
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_id, avatar, avatar_url, description, name, outgoing_url."
+  folder: Chatwoot/AgentBots
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /platform/api/v1/agent_bots
+    body: "{{body}}"
+- key: get_details_of_a_single_agent_bot
+  name: Get an agent bot details (get_details_of_a_single_agent_bot)
+  description: Get the details of an agent bot
+  params:
+  - name: id
+    type: integer
+    description: The ID of the agentbot to be updated
+  folder: Chatwoot/AgentBots
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /platform/api/v1/agent_bots/{{id}}
+- key: update_an_agent_bot
+  name: Update an agent bot (update_an_agent_bot)
+  description: Update an agent bot's attributes
+  params:
+  - name: id
+    type: integer
+    description: The ID of the agentbot to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_id, avatar, avatar_url, description, name, outgoing_url."
+  folder: Chatwoot/AgentBots
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /platform/api/v1/agent_bots/{{id}}
+    body: "{{body}}"
+- key: delete_an_agent_bot
+  name: Delete an AgentBot (delete_an_agent_bot)
+  description: Delete an AgentBot
+  params:
+  - name: id
+    type: integer
+    description: The ID of the agentbot to be updated
+  folder: Chatwoot/AgentBots
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /platform/api/v1/agent_bots/{{id}}
+- key: create_a_user
+  name: Create a User
+  description: Create a User
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_attributes, display_name, email, name, password."
+  folder: Chatwoot/Users
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /platform/api/v1/users
+    body: "{{body}}"
+- key: get_details_of_a_user
+  name: Get an user details
+  description: Get the details of an user
+  params:
+  - name: id
+    type: integer
+    description: The numeric ID of the user on the platform
+  folder: Chatwoot/Users
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /platform/api/v1/users/{{id}}
+- key: update_a_user
+  name: Update a user
+  description: Update a user's attributes
+  params:
+  - name: id
+    type: integer
+    description: The numeric ID of the user on the platform
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_attributes, display_name, email, name, password."
+  folder: Chatwoot/Users
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /platform/api/v1/users/{{id}}
+    body: "{{body}}"
+- key: delete_a_user
+  name: Delete a User
+  description: Delete a User
+  params:
+  - name: id
+    type: integer
+    description: The numeric ID of the user on the platform
+  folder: Chatwoot/Users
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /platform/api/v1/users/{{id}}
+- key: get_sso_url_of_a_user
+  name: Get User SSO Link
+  description: Get the sso link of a user
+  params:
+  - name: id
+    type: integer
+    description: The numeric ID of the user on the platform
+  folder: Chatwoot/Users
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /platform/api/v1/users/{{id}}/login
+- key: post_user_token
+  name: Get User Access Token
+  description: Get the access token of a user
+  params:
+  - name: id
+    type: integer
+    description: The numeric ID of the user on the platform
+  folder: Chatwoot/Users
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /platform/api/v1/users/{{id}}/token
+- key: get_details_of_a_inbox
+  name: Inbox details
+  description: Get the details of an inbox
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  folder: Chatwoot/Inbox API
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /public/api/v1/inboxes/{{inbox_identifier}}
+- key: create_a_contact
+  name: Create a contact
+  description: Create a contact
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatar, custom_attributes, email, identifier, identifier_hash, name, phone_number."
+  folder: Chatwoot/Contacts API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /public/api/v1/inboxes/{{inbox_identifier}}/contacts
+    body: "{{body}}"
+- key: get_details_of_a_contact
+  name: Get a contact
+  description: Get the details of a contact
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  folder: Chatwoot/Contacts API
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}
+- key: update_a_contact
+  name: Update a contact
+  description: Update a contact's attributes
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatar, custom_attributes, email, identifier, identifier_hash, name, phone_number."
+  folder: Chatwoot/Contacts API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}
+    body: "{{body}}"
+- key: list_all_contact_conversations
+  name: List all conversations
+  description: List all conversations for the contact
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Conversations API
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations
+    query:
+      identifier_hash: "{{identifier_hash}}"
+- key: create_a_conversation
+  name: Create a conversation
+  description: Create a conversation
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_attributes."
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Conversations API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations
+    query:
+      identifier_hash: "{{identifier_hash}}"
+    body: "{{body}}"
+- key: get_single_conversation
+  name: Get a single conversation
+  description: Retrieves the details of a specific conversation
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Conversations API
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}
+    query:
+      identifier_hash: "{{identifier_hash}}"
+- key: list_all_conversation_messages
+  name: List all messages
+  description: List all messages in the conversation
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Messages API
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}/messages
+    query:
+      identifier_hash: "{{identifier_hash}}"
+- key: create_a_message
+  name: Create a message
+  description: Create a message
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, echo_id."
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Messages API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}/messages
+    query:
+      identifier_hash: "{{identifier_hash}}"
+    body: "{{body}}"
+- key: update_a_message
+  name: Update a message
+  description: Update a message
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: message_id
+    type: integer
+    description: The numeric ID of the message
+  - name: body
+    type: json
+    description: "JSON body. Optional: submitted_values."
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Messages API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}/messages/{{message_id}}
+    query:
+      identifier_hash: "{{identifier_hash}}"
+    body: "{{body}}"
+- key: resolve_conversation
+  name: Resolve a conversation
+  description: Marks a conversation as resolved
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Conversations API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}/toggle_status
+    query:
+      identifier_hash: "{{identifier_hash}}"
+- key: toggle_typing_status
+  name: Toggle typing status
+  description: Toggles the typing status in a conversation
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: body
+    type: json
+    description: "JSON body. Optional: typing_status."
+  - name: typing_status
+    type: text
+    description: Typing status, either 'on' or 'off'
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Conversations API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}/toggle_typing
+    query:
+      identifier_hash: "{{identifier_hash}}"
+      typing_status: "{{typing_status}}"
+    body: "{{body}}"
+- key: update_last_seen
+  name: Update last seen and mark messages read
+  description: >-
+    Updates the contact's last seen time for the conversation and marks agent
+    messages sent before that time as read. Use this to send read receipts from a custom
+    client built on the API channel, so agents can see when the contact has read their
+    messages.
+  params:
+  - name: inbox_identifier
+    type: text
+    description: The identifier obtained from API inbox channel
+  - name: contact_identifier
+    type: text
+    description: The source id of contact obtained on contact create
+  - name: conversation_id
+    type: integer
+    description: The numeric ID of the conversation
+  - name: identifier_hash
+    type: text
+    optional: true
+    description: >-
+      HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token.
+      Required when the inbox enforces identity validation.
+  folder: Chatwoot/Conversations API
+  connector: chatwoot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /public/api/v1/inboxes/{{inbox_identifier}}/contacts/{{contact_identifier}}/conversations/{{conversation_id}}/update_last_seen
+    query:
+      identifier_hash: "{{identifier_hash}}"
+- key: get_csat_survey_page
+  name: Get CSAT survey page
+  description: >-
+    You can redirect the client to this URL, instead of implementing the CSAT
+    survey component yourself.
+  params:
+  - name: conversation_uuid
+    type: integer
+    description: The uuid of the conversation
+  folder: Chatwoot/CSAT Survey Page
+  connector: chatwoot
+  kind: http
+  request:
+    method: get
+    path: /survey/responses/{{conversation_uuid}}

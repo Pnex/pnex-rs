@@ -1,0 +1,303 @@
+key: vtex_local_search_api
+name: vtex.local:Search-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_search_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_api_catalog_system_pub_facets_category_category_id
+  name: Get Category Facets
+  description: "Retrieves the names and IDs of the categories facets. >⚠️ This endpoint returns a maximum of 50 items per response, so the difference between `_from` and `_to` should not exceed this number. The result order is descending, from the highest product ID to the lowest. ## Response body example: ```json [ [ { \"Name\":\"Tamanho Global\", \"Id\":45 }, { \"Name\":\"Percentuals\", \"Id\":25 } ] ] ```"
+  params:
+  - name: category_id
+    type: text
+    description: Category unique number identifier.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Starter page range. These parameters allow the API to be paginated. Take into
+      account that the initial and final pages cannot have a separation superior to 50
+      pages. Thus, it will be displayed 50 items per page.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      Finisher page range. These parameters allow the API to be paginated. Take into
+      account that the initial and final pages cannot have a separation superior to 50
+      pages. Thus, it will be displayed 50 items per page.
+  folder: Legacy Search API/Facets
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/facets/category/{{category_id}}
+    query:
+      _from: "{{from}}"
+      _to: "{{to}}"
+- key: facetscategory
+  name: Search by Store Facets
+  description: "Retrieves products by store facets. >⚠️ This endpoint returns a maximum of 50 items per response, so the difference between `_from` and `_to` should not exceed this number. The result order is descending, from the highest product ID to the lowest. ## Response body example: ```json { \"Departments\": [ { \"Quantity\": 2, \"Position\": null, \"Name\": \"Beers Beers Mesmo\", \"Link\": \"/Beers-Beers-Mesmo/1?map=c,b\", \"LinkEncoded\": \"/Beers-Beers-Mesmo/1?map=c,b\", \"Map\": \"c\", \"Value\": \"Beers-Beers-Mesmo\" }, { \"…"
+  params:
+  - name: term
+    type: text
+    description: "Term used for the facet's search. You can search for as much term as you want. The term can be: `categoryId`, `brandId`, `specificationId`."
+  - name: map
+    type: text
+    description: >-
+      Mapping of the term. It can be `c` for a category, `b` for a brand, or
+      `specificationFilter_{specificationId}` for a specification. You need to include a map
+      for each term you are searching for in the same term's order.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Starter page range. These parameters allow the API to be paginated. Take into
+      account that the initial and final pages cannot have a separation superior to 50
+      pages. Thus, it will be displayed 50 items per page.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      Finisher page range. These parameters allow the API to be paginated. Take into
+      account that the initial and final pages cannot have a separation superior to 50
+      pages. Thus, it will be displayed 50 items per page.
+  folder: Legacy Search API/Facets
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/facets/search/{{term}}
+    query:
+      _from: "{{from}}"
+      _to: "{{to}}"
+      map: "{{map}}"
+- key: product_search_accessories
+  name: Get Product Search of Accessories
+  description: Retrieves general information about the product's accessories.
+  params:
+  - name: product_id
+    type: integer
+    description: Product's unique identifier
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/accessories/{{product_id}}
+- key: product_search_show_together
+  name: Get Product Search of Show Together
+  description: >-
+    Retrieves general information about the products that are show together with
+    the product in question.
+  params:
+  - name: product_id
+    type: integer
+    description: Product's unique identifier
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/showtogether/{{product_id}}
+- key: product_search_similars
+  name: Get Product Search of Similars
+  description: Retrieves general information about related product searches.
+  params:
+  - name: product_id
+    type: integer
+    description: Product's unique identifier
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/similars/{{product_id}}
+- key: product_search_suggestions
+  name: Get Product Search of Suggestions
+  description: >-
+    Retrieves general information about other product suggestions related to the
+    product.
+  params:
+  - name: product_id
+    type: integer
+    description: Product's unique identifier
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/suggestions/{{product_id}}
+- key: product_search_who_bought_also_bought
+  name: Get Product Search of Who Bought Also Bought
+  description: >-
+    Retrieves general information about other related products that the user also
+    bought.
+  params:
+  - name: product_id
+    type: text
+    description: Product unique identifier.
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/whoboughtalsobought/{{product_id}}
+- key: product_search_who_saw_also_bought
+  name: Get Product Search of Who Saw Also Bought
+  description: >-
+    Retrieves general information about other related products that the users saw
+    and also bought.
+  params:
+  - name: product_id
+    type: text
+    description: Product unique identifier.
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/whosawalsobought/{{product_id}}
+- key: product_search_who_saw_also_saw
+  name: Get Product Search of Who Saw Also Saw
+  description: >-
+    Retrieves general information about other related products that the users also
+    saw.
+  params:
+  - name: product_id
+    type: integer
+    description: Product unique identifier.
+  folder: Legacy Search API/CrossSelling
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/crossselling/whosawalsosaw/{{product_id}}
+- key: get_api_catalog_system_pub_products_offers_product_id
+  name: Search Product offers
+  description: Retrieves existing offers of a specific product.
+  params:
+  - name: product_id
+    type: text
+    description: Product unique number identifier.
+  folder: Legacy Search API/Offers
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/offers/{{product_id}}
+- key: get_api_catalog_system_pub_products_offers_product_id_sku_sku_id
+  name: Search SKU offers
+  description: Retrieves existing offers of a specific SKU.
+  params:
+  - name: product_id
+    type: text
+    description: Product unique number identifier.
+  - name: sku_id
+    type: text
+    description: Product unique number identifier.
+  folder: Legacy Search API/Offers
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/offers/{{product_id}}/sku/{{sku_id}}
+- key: product_search_filteredand_ordered
+  name: Search for Products with Filter, Order and Pagination
+  description: "Retrieves general information about the store products. This information can be filtered and ordered by a number of options. It also can be paginated, filtered and ordered. ## Filters - **Filter by full text** - `ft={searchWord}` E.g.: `ft=television` - **Filter by category** - `fq=C:/{a}/{b}` `{a}` and `{b}` are Category IDs E.g.: `fq=C:/1000041/1000049/` - **Filter by brand** - `fq=B:/{a}/{b}` `{a}` and `{b}` are Brand IDs E.g.: `fq=B:/189385/189387/` - **Filter by specification** - `fq=speci…"
+  params:
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Starter page range. These parameters allow the API to be paginated. Take into
+      account that the initial and final pages cannot have a separation superior to 50
+      pages. Thus, it will be displayed 50 items per page.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      Finisher page range. These parameters allow the API to be paginated. Take into
+      account that the initial and final pages cannot have a separation superior to 50
+      pages. Thus, it will be displayed 50 items per page.
+  - name: ft
+    type: text
+    optional: true
+    description: Filter by full text. The form is`ft={searchWord}`
+  - name: fq
+    type: text
+    optional: true
+    description: >-
+      General filter. It can be by category (`fq=C:/{a}/{b}`), by specification
+      (`fq=specificationFilter_{a}:{b}`), by price range (`fq=P:[{a} TO {b}]`), by
+      collection (`fq=productClusterIds:{{productClusterId}}`), by product ID
+      (`fq=productId:{{productId}}`), by SKU ID (`fq=skuId:{{skuId}}`), by Referen…
+  - name: o
+    type: text
+    optional: true
+    description: >-
+      Sorting method. It can be by Price (`O=OrderByPriceDESC` or
+      `O=OrderByPriceASC`), by Top Selling Products (`O=OrderByTopSaleDESC`), by Best Reviews
+      (`O=OrderByReviewRateDESC`), by Name (`O=OrderByNameASC` or `O=OrderByNameDESC`), by Release
+      Date (`O=OrderByReleaseDateDESC`), by Best Discounts (`O=O…
+  folder: Legacy Search API/Search
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/search
+    query:
+      O: "{{o}}"
+      _from: "{{from}}"
+      _to: "{{to}}"
+      fq: "{{fq}}"
+      ft: "{{ft}}"
+- key: searchbyproducturl
+  name: Search Product by Product URL
+  description: Retrieves general information about the product of the URL you searched for.
+  params:
+  - name: product_text_link
+    type: text
+    description: Product URL
+  folder: Legacy Search API/Search
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/search/{{product_text_link}}/p
+- key: product_search
+  name: Search for Products
+  description: "Retrieves general information about the products related to the term searched. This is the main search used by the store. The user can type anything to be searched. For example, if they search for a \"decanter\", this is the URL: `https://{{accountName}}.{{environment}}.com.br/api/catalog_system/pub/products/search/decanter`. Note that maybe the response can be HTTP 200 or 206, 206 means that it's a partial content response. If it is a 206 take a look at the Headers, will be an entry called resou…"
+  params:
+  - name: search
+    type: text
+    description: Term used to search products
+  folder: Legacy Search API/Search
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/search/{{search}}
+- key: auto_complete
+  name: Product Search Autocomplete
+  description: "Retrieves product's information related to the searched string. `{{searchString}} is the part of string the user is looking for. E.g.: `ref` | `refrig` | `refrigerator`"
+  params:
+  - name: product_name_contains
+    type: text
+    description: Part of the string that will be searched.
+  folder: Legacy Search API/Autocomplete
+  connector: vtex_local_search_api
+  kind: http
+  request:
+    method: get
+    path: /buscaautocomplete
+    query:
+      productNameContains: "{{product_name_contains}}"
+  records: /itemsReturned

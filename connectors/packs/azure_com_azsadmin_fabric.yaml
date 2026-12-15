@@ -1,0 +1,29 @@
+key: azure_com_azsadmin_fabric
+name: azure.com:azsadmin-Fabric
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_fabric
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: fabric_list_operations
+  name: Fabric_ListOperations
+  description: Returns the list of support REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/Fabric
+  connector: azure_com_azsadmin_fabric
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Fabric.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,618 @@
+key: azure_com_storage
+name: azure.com:storage
+version: "0.1.0"
+connectors:
+- name: azure_com_storage
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Storage Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/Operations
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Storage/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_accounts_check_name_availability
+  name: StorageAccounts_CheckNameAvailability
+  description: Checks that the storage account name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: name
+    type: text
+    description: The storage account name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Storage/storageAccounts
+    description: The type of resource, Microsoft.Storage/storageAccounts
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: usages_list_by_location
+  name: Usages_ListByLocation
+  description: >-
+    Gets the current usage count and the limit for the resources of the location
+    under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: location
+    type: text
+    description: The location of the Azure Storage resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/LocationUsage
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: skus_list
+  name: Skus_List
+  description: Lists the available SKUs supported by Microsoft.Storage for given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/Skus
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Storage/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_accounts_list
+  name: StorageAccounts_List
+  description: >-
+    Lists all the storage accounts available under the subscription. Note that
+    storage keys are not returned; use the ListKeys operation for this.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Storage/storageAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_accounts_list_by_resource_group
+  name: StorageAccounts_ListByResourceGroup
+  description: >-
+    Lists all the storage accounts available under the given resource group. Note
+    that storage keys are not returned; use the ListKeys operation for this.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_accounts_get_properties
+  name: StorageAccounts_GetProperties
+  description: >-
+    Returns the properties for the specified storage account including but not
+    limited to name, SKU name, location, and account status. The ListKeys operation
+    should be used to retrieve storage keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_accounts_create
+  name: StorageAccounts_Create
+  description: >-
+    Asynchronously creates a new storage account with the specified parameters. If
+    an account is already created and a subsequent create request is issued with
+    different properties, the account properties will be updated. If an account is
+    already created and a subsequent create or update request is issued with the exact same
+    set of properties, the request will succeed.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind, location, sku. Optional: identity, properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_accounts_update
+  name: StorageAccounts_Update
+  description: >-
+    The update operation can be used to update the SKU, encryption, access tier, or
+    tags for a storage account. It can also be used to map the account to a custom
+    domain. Only one custom domain is supported per storage account; the
+    replacement/change of custom domain is not supported. In order to replace an old custom
+    domain, the old value must be cleared/unregistered before a new value can be set. The
+    update of multiple properties is supported. This call does not change the storage
+    keys for the ac…
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, kind, properties, sku, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_accounts_delete
+  name: StorageAccounts_Delete
+  description: Deletes a storage account in Microsoft Azure.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_accounts_list_account_sas
+  name: StorageAccounts_ListAccountSAS
+  description: List SAS credentials of a storage account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: body
+    type: json
+    description: "JSON body. Required: signedExpiry, signedPermission, signedResourceTypes, signedServices. Optional: keyToSign, signedIp, signedProtocol, signedStart."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/ListAccountSas
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_accounts_list_service_sas
+  name: StorageAccounts_ListServiceSAS
+  description: List service SAS credentials of a specific resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: body
+    type: json
+    description: "JSON body. Required: canonicalizedResource. Optional: endPk, endRk, keyToSign, rscc, rscd, rsce, rscl, rsct, signedExpiry, signedIdentifier, signedIp, signedPermission, signedProtocol, signedResource, signedStart, startPk, startRk."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/ListServiceSas
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_accounts_failover
+  name: StorageAccounts_Failover
+  description: >-
+    Failover request can be triggered for a storage account in case of availability
+    issues. The failover occurs from the storage account's primary cluster to
+    secondary cluster for RA-GRS accounts. The secondary cluster will become primary after
+    failover.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/failover
+    query:
+      api-version: "{{api_version}}"
+- key: storage_accounts_list_keys
+  name: StorageAccounts_ListKeys
+  description: >-
+    Lists the access keys or Kerberos keys (if active directory enabled) for the
+    specified storage account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: management_policies_get
+  name: ManagementPolicies_Get
+  description: Gets the managementpolicy associated with the specified storage account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: management_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the Storage Account Management Policy. It should always be 'default'
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/ManagementPolicies
+  connector: azure_com_storage
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/managementPolicies/{{management_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_policies_create_or_update
+  name: ManagementPolicies_CreateOrUpdate
+  description: Sets the managementpolicy to the specified storage account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: management_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the Storage Account Management Policy. It should always be 'default'
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/ManagementPolicies
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/managementPolicies/{{management_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_policies_delete
+  name: ManagementPolicies_Delete
+  description: Deletes the managementpolicy associated with the specified storage account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: management_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the Storage Account Management Policy. It should always be 'default'
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/ManagementPolicies
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/managementPolicies/{{management_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_accounts_regenerate_key
+  name: StorageAccounts_RegenerateKey
+  description: >-
+    Regenerates one of the access keys or Kerberos keys for the specified storage
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: key_name
+    type: text
+    description: >-
+      The name of storage keys that want to be regenerated, possible values are key1,
+      key2, kerb1, kerb2.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: storage_accounts_revoke_user_delegation_keys
+  name: StorageAccounts_RevokeUserDelegationKeys
+  description: Revoke user delegation keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/revokeUserDelegationKeys
+    query:
+      api-version: "{{api_version}}"

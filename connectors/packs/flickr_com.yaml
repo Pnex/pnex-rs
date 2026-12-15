@@ -1,0 +1,80 @@
+key: flickr_com
+name: flickr.com
+version: "0.1.0"
+connectors:
+- name: flickr_com
+  kind: rest
+  host: api.flickr.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /services
+    auth: none
+queries:
+- key: get_access_token
+  name: getAccessToken
+  description: Returns an access token
+  params:
+  - name: oauth_consumer_key
+    type: text
+  - name: oauth_nonce
+    type: text
+  - name: oauth_timestamp
+    type: text
+  - name: oauth_signature_method
+    type: text
+  - name: oauth_version
+    type: text
+  - name: oauth_signature
+    type: text
+  - name: oauth_verifier
+    type: text
+  - name: oauth_token
+    type: text
+  folder: Flickr API Schema/Public
+  connector: flickr_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/access_token
+    query:
+      oauth_consumer_key: "{{oauth_consumer_key}}"
+      oauth_nonce: "{{oauth_nonce}}"
+      oauth_signature: "{{oauth_signature}}"
+      oauth_signature_method: "{{oauth_signature_method}}"
+      oauth_timestamp: "{{oauth_timestamp}}"
+      oauth_token: "{{oauth_token}}"
+      oauth_verifier: "{{oauth_verifier}}"
+      oauth_version: "{{oauth_version}}"
+- key: get_request_token
+  name: getRequestToken
+  description: Returns an oauth token and oauth token secret
+  params:
+  - name: oauth_consumer_key
+    type: text
+  - name: oauth_nonce
+    type: text
+  - name: oauth_timestamp
+    type: text
+  - name: oauth_signature_method
+    type: text
+  - name: oauth_version
+    type: text
+  - name: oauth_signature
+    type: text
+  - name: oauth_callback
+    type: text
+  folder: Flickr API Schema/Public
+  connector: flickr_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/request_token
+    query:
+      oauth_callback: "{{oauth_callback}}"
+      oauth_consumer_key: "{{oauth_consumer_key}}"
+      oauth_nonce: "{{oauth_nonce}}"
+      oauth_signature: "{{oauth_signature}}"
+      oauth_signature_method: "{{oauth_signature_method}}"
+      oauth_timestamp: "{{oauth_timestamp}}"
+      oauth_version: "{{oauth_version}}"

@@ -1,0 +1,938 @@
+key: taxamo_com
+name: taxamo.com
+version: "0.1.0"
+connectors:
+- name: taxamo_com
+  kind: rest
+  host: api.taxamo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Token
+queries:
+- key: get_countries_dict
+  name: Countries
+  params:
+  - name: tax_supported
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should only countries with tax supported be listed?
+  folder: Taxamo/dictionaries
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/dictionaries/countries
+    query:
+      tax_supported: "{{tax_supported}}"
+  records: /dictionary
+- key: get_currencies_dict
+  name: Currencies
+  folder: Taxamo/dictionaries
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/dictionaries/currencies
+  records: /dictionary
+- key: get_product_types_dict
+  name: Product types
+  folder: Taxamo/dictionaries
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/dictionaries/product_types
+  records: /dictionary
+- key: locate_my_ip
+  name: Locate IP
+  folder: Taxamo/geoip
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/geoip
+- key: locate_given_ip
+  name: Locate provided IP
+  params:
+  - name: ip
+    type: text
+    description: IP address.
+  folder: Taxamo/geoip
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/geoip/{{ip}}
+- key: get_domestic_summary_report
+  name: Calculate domestic summary
+  params:
+  - name: country_code
+    type: text
+    description: >-
+      ISO 2-letter country code which will be used for determining which country is
+      domestic.
+  - name: start_month
+    type: text
+    description: Period start month in yyyy-MM format.
+  - name: end_month
+    type: text
+    description: Period end month in yyyy-MM format.
+  - name: format
+    type: text
+    optional: true
+    description: Output format. 'xml' and 'csv' values are accepted. Default format - json
+  - name: currency_code
+    type: text
+    optional: true
+    description: >-
+      ISO 3-letter currency code, e.g. EUR or USD. Defaults to the one assigned to
+      MOSS calculations for a given country code.
+  - name: fx_date_type
+    type: text
+    optional: true
+    description: Which date should be used for FX.
+  folder: Taxamo/reporting
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/reports/domestic/summary
+    query:
+      country_code: "{{country_code}}"
+      currency_code: "{{currency_code}}"
+      end_month: "{{end_month}}"
+      format: "{{format}}"
+      fx_date_type: "{{fx_date_type}}"
+      start_month: "{{start_month}}"
+- key: get_eu_vies_report
+  name: Calculate EU VIES report
+  params:
+  - name: end_month
+    type: text
+    description: Period end month in yyyy-MM format.
+  - name: start_month
+    type: text
+    description: Period start month in yyyy-MM format.
+  - name: eu_country_code
+    type: text
+    description: >-
+      ISO 2-letter country code which will be used for determining which country is
+      domestic.
+  - name: period_length
+    type: text
+    optional: true
+    description: >-
+      Length of report period. 'month', 'quarter' and 'year' values are accepted.
+      Required only if Large Filer Format is requested.
+  - name: lff_sequence_number
+    type: text
+    optional: true
+    description: >-
+      Sequence number used to generate report in Large Filer Format. If not specified
+      then '0000000001' will be used.
+  - name: transformation
+    type: text
+    optional: true
+    description: >-
+      Which transformation should be applied. Please note that transformation will be
+      applied only for xml and csv formats.
+  - name: currency_code
+    type: text
+    optional: true
+    description: >-
+      ISO 3-letter currency code, e.g. EUR or USD. Defaults to the one assigned to
+      MOSS calculations for a given country code.
+  - name: tax_id
+    type: text
+    optional: true
+    description: >-
+      MOSS-assigned tax ID - if not provided, merchant's national tax number will be
+      used.
+  - name: fx_date_type
+    type: text
+    optional: true
+    description: Which date should be used for FX.
+  - name: format
+    type: text
+    optional: true
+    description: >-
+      Output format. 'xml', 'csv' and 'lff' (only for Ireland) values are accepted as
+      well
+  folder: Taxamo/reporting
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/reports/eu/vies
+    query:
+      currency_code: "{{currency_code}}"
+      end_month: "{{end_month}}"
+      eu_country_code: "{{eu_country_code}}"
+      format: "{{format}}"
+      fx_date_type: "{{fx_date_type}}"
+      lff_sequence_number: "{{lff_sequence_number}}"
+      period_length: "{{period_length}}"
+      start_month: "{{start_month}}"
+      tax_id: "{{tax_id}}"
+      transformation: "{{transformation}}"
+  records: /report
+- key: get_detailed_refunds
+  name: Detailed refunds
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: Output format. 'json' or 'csv'. Default value is 'json'
+  - name: country_codes
+    type: text
+    optional: true
+    description: Comma separated list of 2-letter country codes
+  - name: date_from
+    type: text
+    optional: true
+    description: "Take only refunds issued at or after the date. Format: yyyy-MM-dd"
+  - name: date_to
+    type: text
+    optional: true
+    description: "Take only refunds issued at or before the date. Format: yyyy-MM-dd"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Taxamo/settlement
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/settlement/detailed_refunds
+    query:
+      country_codes: "{{country_codes}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      format: "{{format}}"
+  records: /report
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_refunds
+  name: Fetch refunds
+  params:
+  - name: date_from
+    type: text
+    description: "Take only refunds issued at or after the date. Format: yyyy-MM-dd"
+  - name: format
+    type: text
+    optional: true
+    description: Output format. 'csv' value is accepted as well
+  - name: moss_country_code
+    type: text
+    optional: true
+    description: >-
+      MOSS country code, used to determine currency. If ommited, merchant default
+      setting is used.
+  - name: tax_region
+    type: text
+    optional: true
+    description: Tax region key, defaults to EU for backwards compatibility.
+  folder: Taxamo/settlement
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/settlement/refunds
+    query:
+      date_from: "{{date_from}}"
+      format: "{{format}}"
+      moss_country_code: "{{moss_country_code}}"
+      tax_region: "{{tax_region}}"
+  records: /report
+- key: get_settlement_summary
+  name: Fetch summary
+  params:
+  - name: quarter
+    type: text
+    description: >-
+      Quarter in yyyy-MM format. If start-date and end-date are provided, quarter is
+      ignored and should be set to 'range'.
+  - name: moss_country_code
+    type: text
+    optional: true
+    description: >-
+      MOSS country code, used to determine currency. If ommited, merchant default
+      setting is used.
+  - name: tax_region
+    type: text
+    optional: true
+    description: Tax region key
+  - name: start_month
+    type: text
+    optional: true
+    description: >-
+      Period start month in yyyy-MM format. Either quarter or start-month and
+      end-month have to be provided.
+  - name: end_month
+    type: text
+    optional: true
+    description: >-
+      Period end month in yyyy-MM format. Either quarter or start-month and end-month
+      have to be provided.
+  folder: Taxamo/settlement
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/settlement/summary/{{quarter}}
+    query:
+      end_month: "{{end_month}}"
+      moss_country_code: "{{moss_country_code}}"
+      start_month: "{{start_month}}"
+      tax_region: "{{tax_region}}"
+- key: get_settlement
+  name: Fetch settlement
+  params:
+  - name: quarter
+    type: text
+    description: >-
+      Quarter in yyyy-MM format. If start-date and end-date are provided, quarter is
+      ignored and should be set to 'range'.
+  - name: moss_tax_id
+    type: text
+    optional: true
+    description: >-
+      MOSS-assigned tax ID - if not provided, merchant's national tax number will be
+      used. Deprecated, please use tax-id.
+  - name: currency_code
+    type: text
+    optional: true
+    description: >-
+      ISO 3-letter currency code, e.g. EUR or USD. If provided, all amounts will be
+      coerced for this currency. Defaults to region's currency code.
+  - name: end_month
+    type: text
+    optional: true
+    description: >-
+      Period end month in yyyy-MM format. Either quarter or start-month and end-month
+      have to be provided.
+  - name: tax_id
+    type: text
+    optional: true
+    description: >-
+      MOSS-assigned tax ID - if not provided, merchant's national tax number will be
+      used. Deprecated, please use tax-id.
+  - name: refund_date_kind_override
+    type: text
+    optional: true
+    description: >-
+      Set to 'order_date' to show only refunds for the transactions in the selected
+      reporting period. Set to 'refund_timestamp' to show refunds that were created in
+      the selected reporting period. Do not set to use the default region's setting.
+  - name: start_month
+    type: text
+    optional: true
+    description: >-
+      Period start month in yyyy-MM format. Either quarter or start-month and
+      end-month have to be provided.
+  - name: moss_country_code
+    type: text
+    optional: true
+    description: "MOSS country code, used to determine currency/region. If ommited, merchant default setting is used. Deprecated: please use tax-country-code."
+  - name: format
+    type: text
+    optional: true
+    description: Output format. 'csv' value is accepted as well
+  - name: tax_country_code
+    type: text
+    optional: true
+    description: Tax entity country code, used to determine currency/region.
+  folder: Taxamo/settlement
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/settlement/{{quarter}}
+    query:
+      currency_code: "{{currency_code}}"
+      end_month: "{{end_month}}"
+      format: "{{format}}"
+      moss_country_code: "{{moss_country_code}}"
+      moss_tax_id: "{{moss_tax_id}}"
+      refund_date_kind_override: "{{refund_date_kind_override}}"
+      start_month: "{{start_month}}"
+      tax_country_code: "{{tax_country_code}}"
+      tax_id: "{{tax_id}}"
+- key: get_settlement_stats_by_country
+  name: Settlement by country
+  params:
+  - name: date_from
+    type: text
+    description: Date from in yyyy-MM format.
+  - name: date_to
+    type: text
+    description: Date to in yyyy-MM format.
+  folder: Taxamo/statistics
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/stats/settlement/by_country
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+  records: /by_country
+- key: get_settlement_stats_by_taxation_type
+  name: Settlement by tax type
+  params:
+  - name: date_from
+    type: text
+    description: Date from in yyyy-MM format.
+  - name: date_to
+    type: text
+    description: Date to in yyyy-MM format.
+  folder: Taxamo/statistics
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/stats/settlement/by_taxation_type
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+- key: get_daily_settlement_stats
+  name: Settlement stats over time
+  params:
+  - name: interval
+    type: text
+    description: Interval type - day, week, month.
+  - name: date_from
+    type: text
+    description: Date from in yyyy-MM format.
+  - name: date_to
+    type: text
+    description: Date to in yyyy-MM format.
+  folder: Taxamo/statistics
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/stats/settlement/daily
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      interval: "{{interval}}"
+  records: /settlement_daily
+- key: get_transactions_stats
+  name: Transaction stats
+  params:
+  - name: date_from
+    type: text
+    description: Date from in yyyy-MM format.
+  - name: date_to
+    type: text
+    description: Date to in yyyy-MM format.
+  - name: interval
+    type: text
+    optional: true
+    description: Interval. Accepted values are 'day', 'week' and 'month'.
+  folder: Taxamo/statistics
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/stats/transactions
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      interval: "{{interval}}"
+- key: get_transactions_stats_by_country
+  name: Settlement by country (get_transactions_stats_by_country)
+  params:
+  - name: date_from
+    type: text
+    description: Date from in yyyy-MM format.
+  - name: date_to
+    type: text
+    description: Date to in yyyy-MM format.
+  - name: global_currency_code
+    type: text
+    optional: true
+    description: >-
+      Global currency code to use for conversion - in addition to country's currency
+      if rate is available. Conversion is indicative and based on most-recent rate from
+      ECB.
+  folder: Taxamo/statistics
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/stats/transactions/by_country
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      global_currency_code: "{{global_currency_code}}"
+  records: /by_country
+- key: calculate_simple_tax
+  name: Simple tax
+  params:
+  - name: currency_code
+    type: text
+    description: Currency code for transaction - e.g. EUR.
+  - name: product_type
+    type: text
+    optional: true
+    description: Product type, according to dictionary /dictionaries/product_types.
+  - name: invoice_address_city
+    type: text
+    optional: true
+    description: Invoice address/postal_code
+  - name: buyer_credit_card_prefix
+    type: text
+    optional: true
+    description: First 6 digits of buyer's credit card prefix.
+  - name: invoice_address_region
+    type: text
+    optional: true
+    description: Invoice address/region
+  - name: unit_price
+    type: number
+    optional: true
+    description: Unit price.
+  - name: quantity
+    type: number
+    optional: true
+    description: Quantity Defaults to 1.
+  - name: buyer_tax_number
+    type: text
+    optional: true
+    description: >-
+      Buyer's tax number - EU VAT number for example. If using EU VAT number, it is
+      possible to provide country code in it (e.g. IE1234567X) or simply use
+      billing_country_code field for that. In the first case, if billing_country_code value was
+      provided, it will be overwritten with country code value ext…
+  - name: force_country_code
+    type: text
+    optional: true
+    description: >-
+      Two-letter ISO country code, e.g. FR. Use it to force country code for tax
+      calculation.
+  - name: order_date
+    type: text
+    optional: true
+    description: >-
+      Order date in yyyy-MM-dd format, in merchant's timezone. If provided by the API
+      caller, no timezone conversion is performed. Default value is current date and
+      time. When using public token, the default value is used.
+  - name: amount
+    type: number
+    optional: true
+    description: >-
+      Amount. Required if total amount or both unit price and quantity are not
+      provided.
+  - name: billing_country_code
+    type: text
+    optional: true
+    description: Billing two letter ISO country code.
+  folder: Taxamo/tax
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tax/calculate
+    query:
+      amount: "{{amount}}"
+      billing_country_code: "{{billing_country_code}}"
+      buyer_credit_card_prefix: "{{buyer_credit_card_prefix}}"
+      buyer_tax_number: "{{buyer_tax_number}}"
+      currency_code: "{{currency_code}}"
+      force_country_code: "{{force_country_code}}"
+      invoice_address_city: "{{invoice_address_city}}"
+      invoice_address_region: "{{invoice_address_region}}"
+      order_date: "{{order_date}}"
+      product_type: "{{product_type}}"
+      quantity: "{{quantity}}"
+      unit_price: "{{unit_price}}"
+- key: calculate_tax
+  name: Calculate tax
+  params:
+  - name: transaction
+    type: json
+  folder: Taxamo/tax
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/tax/calculate
+    body:
+      transaction: "{{transaction}}"
+- key: calculate_tax_location
+  name: Calculate location
+  params:
+  - name: billing_country_code
+    type: text
+    optional: true
+    description: Billing two letter ISO country code.
+  - name: buyer_credit_card_prefix
+    type: text
+    optional: true
+    description: First 6 digits of buyer's credit card prefix.
+  folder: Taxamo/tax
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tax/location/calculate
+    query:
+      billing_country_code: "{{billing_country_code}}"
+      buyer_credit_card_prefix: "{{buyer_credit_card_prefix}}"
+- key: validate_tax_number
+  name: Validate VAT number
+  params:
+  - name: tax_number
+    type: text
+    description: Tax number
+  - name: country_code
+    type: text
+    optional: true
+    description: Two-letter ISO country code.
+  folder: Taxamo/tax
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tax/vat_numbers/{{tax_number}}/validate
+    query:
+      country_code: "{{country_code}}"
+- key: list_transactions
+  name: Browse transactions
+  params:
+  - name: filter_text
+    type: text
+    optional: true
+    description: Filtering expression
+  - name: has_note
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only transactions with a note field set.
+  - name: key_or_custom_id
+    type: text
+    optional: true
+    description: Taxamo provided transaction key or custom id
+  - name: currency_code
+    type: text
+    optional: true
+    description: Three letter ISO currency code.
+  - name: order_date_to
+    type: text
+    optional: true
+    description: Order date to in yyyy-MM-dd format.
+  - name: sort_reverse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, results are sorted in descending order.
+  - name: invoice_number
+    type: text
+    optional: true
+    description: Transaction invoice number.
+  - name: tax_country_codes
+    type: text
+    optional: true
+    description: Comma separated list of two letter ISO tax country codes.
+  - name: statuses
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of of transaction statuses. 'N' - unconfirmed transaction,
+      'C' - confirmed transaction.
+  - name: original_transaction_key
+    type: text
+    optional: true
+    description: Taxamo provided original transaction key
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/transactions
+    query:
+      currency_code: "{{currency_code}}"
+      filter_text: "{{filter_text}}"
+      has_note: "{{has_note}}"
+      invoice_number: "{{invoice_number}}"
+      key_or_custom_id: "{{key_or_custom_id}}"
+      order_date_to: "{{order_date_to}}"
+      original_transaction_key: "{{original_transaction_key}}"
+      sort_reverse: "{{sort_reverse}}"
+      statuses: "{{statuses}}"
+      tax_country_codes: "{{tax_country_codes}}"
+  records: /transactions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_transaction
+  name: Store transaction
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transaction. Optional: manual_mode."
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions
+    body: "{{body}}"
+- key: get_transaction
+  name: Retrieve transaction data.
+  params:
+  - name: key
+    type: text
+    description: Transaction key
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/transactions/{{key}}
+- key: update_transaction
+  name: Update transaction
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: body
+    type: json
+    description: "JSON body. Optional: transaction."
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/transactions/{{key}}
+    body: "{{body}}"
+- key: cancel_transaction
+  name: Delete transaction
+  params:
+  - name: key
+    type: text
+    description: Transaction key
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/transactions/{{key}}
+- key: confirm_transaction
+  name: Confirm transaction
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: body
+    type: json
+    description: "JSON body. Optional: transaction."
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/confirm
+    body: "{{body}}"
+- key: email_refund
+  name: Email credit note
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: refund_note_number
+    type: text
+    description: Refund note id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: buyer_email."
+  folder: Taxamo/invoices
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/invoice/refunds/{{refund_note_number}}/send_email
+    body: "{{body}}"
+- key: email_invoice
+  name: Email invoice
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: body
+    type: json
+    description: "JSON body. Optional: buyer_email."
+  folder: Taxamo/invoices
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/invoice/send_email
+    body: "{{body}}"
+- key: list_payments
+  name: List payments
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: limit
+    type: text
+    optional: true
+    description: Max record count (no more than 100, defaults to 10).
+  - name: offset
+    type: text
+    optional: true
+    description: How many records need to be skipped, defaults to 0.
+  folder: Taxamo/payments
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/transactions/{{key}}/payments
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  records: /payments
+- key: create_payment
+  name: Register a payment
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: body
+    type: json
+    description: "JSON body. Required: amount. Optional: payment_information, payment_timestamp."
+  folder: Taxamo/payments
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/payments
+    body: "{{body}}"
+- key: capture_payment
+  name: Capture payment
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  folder: Taxamo/payments
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/payments/capture
+- key: list_refunds
+  name: Get transaction refunds
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  folder: Taxamo/refunds
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/transactions/{{key}}/refunds
+  records: /refunds
+- key: create_refund
+  name: Create a refund
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, custom_id, line_key, refund_reason, total_amount."
+  folder: Taxamo/refunds
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/refunds
+    body: "{{body}}"
+- key: unconfirm_transaction
+  name: Un-confirm the transaction
+  params:
+  - name: key
+    type: text
+    description: Transaction key.
+  - name: body
+    type: json
+    description: "JSON body. Optional: transaction."
+  folder: Taxamo/transactions
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/transactions/{{key}}/unconfirm
+    body: "{{body}}"
+- key: create_smstoken
+  name: Create SMS token
+  params:
+  - name: country_code
+    type: text
+    description: Two letter ISO country code.
+  - name: recipient
+    type: text
+    description: Recipient phone number.
+  folder: Taxamo/verification
+  connector: taxamo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/verification/sms
+    body:
+      country_code: "{{country_code}}"
+      recipient: "{{recipient}}"
+- key: verify_smstoken
+  name: Verify SMS token
+  params:
+  - name: token
+    type: text
+    description: Provided token.
+  folder: Taxamo/verification
+  connector: taxamo_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/verification/sms/{{token}}

@@ -1,0 +1,3517 @@
+key: biapi_pro
+name: biapi.pro
+version: "0.1.0"
+connectors:
+- name: biapi_pro
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_account_types
+  name: Get account types
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /account_types
+    query:
+      expand: "{{expand}}"
+  records: /accounttypes
+- key: get_account_types_id_account_type
+  name: Get an account type
+  params:
+  - name: id_account_type
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /account_types/{{id_account_type}}
+    query:
+      expand: "{{expand}}"
+- key: post_admin_jwt
+  name: Generate a jwt manage token
+  description: >-
+    This endpoint generates a new jwt manage token. It requires an admin manage
+    token to be used<br><br>
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/jwt
+- key: post_auth_init
+  name: Create a new anonymous user
+  description: "This endpoint creates a new temporary token related to a new anonymous user.<br><br>It will expire 30 minutes after.<br><br>Note: if you supply client_id and client_secret, or if you call this endpoint with the manage_token, the token will be permanent.<br><br>"
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/init
+- key: post_auth_jwt
+  name: Generate a user jwt token
+  description: >-
+    This endpoint generates a new jwt token for the user. This token will last the
+    time in minutes given by the config key auth.default_token_expire (permanent if
+    this the parameter expire=False is given)<br><br>
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/jwt
+- key: post_auth_renew
+  name: Get a new access token given an user id and client credentials
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/renew
+- key: post_auth_token
+  name: Login to API with credentials
+  description: >-
+    Request a new user token by giving an username and a password. Or a manage
+    payment token by giving a client<br><br><br><br>
+  folder: Budgea API Documentation/PFM
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/token
+- key: delete_auth_token
+  name: Remove user access
+  description: This endpoint removes the token in use.<br><br>
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/token
+- key: post_auth_token_access
+  name: Transform a temporary code to a access_token
+  description: >-
+    In order to register a new user with the OAuth 2 process, the client has to
+    call this endpoint to request a granted access_token with the received temporary
+    code.<br><br>
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/token/access
+- key: get_auth_token_code
+  name: Generate a user temporary token
+  description: >-
+    This endpoint generates a new temporary token for the user.<br><br>In case the
+    access_token is used by a trusted device, and you want to let another one (for
+    example a web browser) access to user resources, use this service to create a token
+    which will expire in 30 minutes.<br><br>Additionally, you can also generate a
+    temporary single-use token by specifying 'type=singleAccess' as query parameter. A
+    single-use token can only be used once no matter the endpoint being
+    accessed.<br><br>
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /auth/token/code
+- key: get_banks
+  name: Get list of connectors
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks
+    query:
+      expand: "{{expand}}"
+  records: /banks
+- key: delete_banks_categories_id_category
+  name: Delete the supplied category
+  params:
+  - name: id_category
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /banks/categories/{{id_category}}
+    query:
+      expand: "{{expand}}"
+- key: get_banks_id_bank
+  name: Get a connector
+  params:
+  - name: id_bank
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_bank}}
+    query:
+      expand: "{{expand}}"
+- key: get_banks_id_connector_connections
+  name: >-
+    Get a subset of id_connection for a given bank. Different selection methode are
+    possible
+  description: >-
+    By default, it selects a set of 3 connections with the 'diversity'
+    method<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: method
+    type: text
+    optional: true
+    description: >-
+      methode of selection use between 'diversity' (default), 'cover' and
+      'type_select'
+  - name: type
+    type: integer
+    optional: true
+    description: for 'type_select' method. Specific account type id (weboob_type_id) to select
+  - name: occurences
+    type: integer
+    optional: true
+    description: for 'type_select' method. Each connection requires at least N
+  - name: source
+    type: text
+    optional: true
+    description: specify a source name that should have a null state
+  - name: minutes_without_sync
+    type: integer
+    optional: true
+    description: Ensure the connection will not have a sync happening for at
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/connections
+    query:
+      expand: "{{expand}}"
+      method: "{{method}}"
+      minutes_without_sync: "{{minutes_without_sync}}"
+      occurences: "{{occurences}}"
+      source: "{{source}}"
+      type: "{{type}}"
+  records: /connections
+- key: get_banks_id_connector_logos
+  name: Get all links to the files associated with this connector.
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/logos
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_banks_id_connector_logos_main
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_banks_id_connector_logos_main)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/logos/main
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_banks_id_connector_logos_thumbnail
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_banks_id_connector_logos_thumbnail)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/logos/thumbnail
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_banks_id_connector_sources
+  name: Get list of connector sources
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/sources
+    query:
+      expand: "{{expand}}"
+  records: /sources
+- key: get_banks_id_connector_sources_id_connector_source_fields
+  name: Get fields specific to a domain and a source
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_connector_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/sources/{{id_connector_source}}/fields
+    query:
+      expand: "{{expand}}"
+  records: /source_fields
+- key: get_banks_id_connector_sources_id_source
+  name: Get the connector source
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id_connector}}/sources/{{id_source}}
+    query:
+      expand: "{{expand}}"
+- key: get_categories
+  name: Get all categories
+  description: Ressource to get all existing categories<br><br>
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      expand: "{{expand}}"
+  records: /categories
+- key: post_categories_keywords
+  name: Add a new keyword associated with a category in the database.
+  description: "If the keyword already exists the keyword is not added. Used for the categorization of transactions.<br><br>Form params: - id_category (integer): a reference towards the category associated with the keyword - keyword (string): the searched keyword - income (bool): 1 if the associated category represents an income else 0 - priority (integer): sets the priority for the keyword, used when categorizing<br><br>"
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories/keywords
+    query:
+      expand: "{{expand}}"
+- key: delete_categories_keywords_id_keyword
+  name: Delete a particular key-value pair on a transaction.
+  params:
+  - name: id_keyword
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /categories/keywords/{{id_keyword}}
+    query:
+      expand: "{{expand}}"
+- key: get_certificate_type
+  name: Get the latest certificate of a type
+  params:
+  - name: type
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /certificate/{{type}}
+    query:
+      expand: "{{expand}}"
+- key: get_clients
+  name: List clients
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /clients
+    query:
+      expand: "{{expand}}"
+  records: /clients
+- key: post_clients
+  name: Create a client
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clients
+    query:
+      expand: "{{expand}}"
+- key: get_clients_id_client
+  name: Get information about a client
+  description: >-
+    If you use the manage_token or a configuration token, you will get also the
+    client secret.<br><br>
+  params:
+  - name: id_client
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /clients/{{id_client}}
+    query:
+      expand: "{{expand}}"
+- key: put_clients_id_client
+  name: Update a client
+  params:
+  - name: id_client
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /clients/{{id_client}}
+    query:
+      expand: "{{expand}}"
+- key: delete_clients_id_client
+  name: Delete a client
+  params:
+  - name: id_client
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /clients/{{id_client}}
+    query:
+      expand: "{{expand}}"
+- key: post_clients_id_client_logo
+  name: Update the client logo
+  params:
+  - name: id_client
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clients/{{id_client}}/logo
+    query:
+      expand: "{{expand}}"
+- key: delete_clients_id_client_logo
+  name: Delete the client logo
+  params:
+  - name: id_client
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /clients/{{id_client}}/logo
+    query:
+      expand: "{{expand}}"
+- key: get_config
+  name: Get configuration of the API.
+  description: <br><br>
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: limit the results to keys matching the given value
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /config
+    query:
+      search: "{{search}}"
+- key: post_config
+  name: Insert/update configuration key(s)/value(s) on the API.
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /config
+- key: get_config_logs
+  name: Get configuration change history of the API.
+  description: <br><br>
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: limit the results to keys matching the given value
+  - name: type
+    type: text
+    optional: true
+    description: type of change done on the configuration
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date of the change
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date of the change
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /config/logs
+    query:
+      expand: "{{expand}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      search: "{{search}}"
+      type: "{{type}}"
+  records: /configlogs
+- key: get_connections
+  name: Get connections without a user
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connections
+    query:
+      expand: "{{expand}}"
+  records: /connections
+- key: get_connections_id_connection_logs
+  name: Get connection logs
+  description: Get logs about connections.<br><br>
+  params:
+  - name: id_connection
+    type: integer
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date
+  - name: period
+    type: text
+    optional: true
+    description: period to group logs
+  - name: id_user
+    type: integer
+    optional: true
+    description: ID of a user
+  - name: id_connection_2
+    type: integer
+    optional: true
+    description: ID of a connection
+  - name: id_connector
+    type: integer
+    optional: true
+    description: ID of a connector
+  - name: connector_uuid
+    type: text
+    optional: true
+    description: UUID of a connector
+  - name: error
+    type: text
+    optional: true
+    description: connections log error filter
+  - name: id_source
+    type: integer
+    optional: true
+    description: ID of a source
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connections/{{id_connection}}/logs
+    query:
+      connector_uuid: "{{connector_uuid}}"
+      error: "{{error}}"
+      id_connection: "{{id_connection_2}}"
+      id_connector: "{{id_connector}}"
+      id_source: "{{id_source}}"
+      id_user: "{{id_user}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      period: "{{period}}"
+  records: /connectionlogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_connections_id_connection_sources
+  name: Get connection sources
+  params:
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connections/{{id_connection}}/sources
+    query:
+      expand: "{{expand}}"
+  records: /sources
+- key: post_connections_id_connection_sources_id_source
+  name: "\""
+  description: >-
+    This endpoint is used to enable a source or force a synchronization on
+    it.<br><br>
+  params:
+  - name: id_connection
+    type: integer
+  - name: id_source
+    type: integer
+  - name: background
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: do the synchronization in background (to use with the sysynchronizenc parameter)
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connections/{{id_connection}}/sources/{{id_source}}
+    query:
+      background: "{{background}}"
+      expand: "{{expand}}"
+- key: put_connections_id_connection_sources_id_source
+  name: Update connection source
+  description: >-
+    This endpoint is used to enable a source or force a synchronization on
+    it.<br><br>
+  params:
+  - name: id_connection
+    type: integer
+  - name: id_source
+    type: integer
+  - name: background
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: do the synchronization in background (to use with the synchronize parameter)
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connections/{{id_connection}}/sources/{{id_source}}
+    query:
+      background: "{{background}}"
+      expand: "{{expand}}"
+- key: delete_connections_id_connection_sources_id_source
+  name: Disable a connection source
+  description: >-
+    This will make it so the specified source will not be synchronized
+    anymore.<br><br>
+  params:
+  - name: id_connection
+    type: integer
+  - name: id_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /connections/{{id_connection}}/sources/{{id_source}}
+    query:
+      expand: "{{expand}}"
+- key: get_connectors
+  name: Get list of connectors (get_connectors)
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors
+    query:
+      expand: "{{expand}}"
+  records: /connectors
+- key: put_connectors
+  name: Enable/disable several connectors
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connectors
+    query:
+      expand: "{{expand}}"
+- key: get_connectors_id_connector
+  name: Get a connector (get_connectors_id_connector)
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}
+    query:
+      expand: "{{expand}}"
+- key: put_connectors_id_connector
+  name: Edit the provided connector
+  description: <br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connectors/{{id_connector}}
+    query:
+      expand: "{{expand}}"
+- key: get_connectors_id_connector_logos
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_connectors_id_connector_logos)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}/logos
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: post_connectors_id_connector_logos
+  name: Create a connector Logo
+  description: "This endpoint creates a connector logo. You can either pass a file to as a parameter to insert and link it with the connector or pass an id_file to link a connector with an existing file. Will fail if the file is already linked with that connector.<br><br>Form params: - id_file (integer): The id of the file to link with that connector. - img (string): Path to the image to link with that connector.<br><br>"
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connectors/{{id_connector}}/logos
+    query:
+      expand: "{{expand}}"
+- key: put_connectors_id_connector_logos
+  name: Create or Update a connector Logo
+  description: "This endpoint creates or update a connector logo. This logo is a mapping between a file (/file route) and a connector (/connectors route) or a provider (/providers route).<br><br>Form params: - id_file (integer): The id of the file to link with that connector.<br><br>"
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connectors/{{id_connector}}/logos
+    query:
+      expand: "{{expand}}"
+- key: get_connectors_id_connector_logos_main
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_connectors_id_connector_logos_main)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}/logos/main
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_connectors_id_connector_logos_thumbnail
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_connectors_id_connector_logos_thumbnail)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}/logos/thumbnail
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: put_connectors_id_connector_logos_id_logo
+  name: Create or Update a connector Logo.
+  description: "This endpoint creates or update a connector logo. This logo is a mapping between a file (/file route) and a connector (/connectors route) or a provider (/providers route).<br><br>Form params: - id_file (integer): The id of the file to link with that connector.<br><br>"
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_logo
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connectors/{{id_connector}}/logos/{{id_logo}}
+    query:
+      expand: "{{expand}}"
+- key: delete_connectors_id_connector_logos_id_logo
+  name: Delete a single Logo object.
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_logo
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /connectors/{{id_connector}}/logos/{{id_logo}}
+    query:
+      expand: "{{expand}}"
+- key: get_connectors_id_connector_sources
+  name: Get list of connector sources (get_connectors_id_connector_sources)
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}/sources
+    query:
+      expand: "{{expand}}"
+  records: /sources
+- key: put_connectors_id_connector_sources
+  name: Edit several connector sources
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connectors/{{id_connector}}/sources
+    query:
+      expand: "{{expand}}"
+- key: get_connectors_id_connector_sources_id_connector_source_fields
+  name: >-
+    Get fields specific to a domain and a source
+    (get_connectors_id_connector_sources_id_connector_source_fields)
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_connector_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}/sources/{{id_connector_source}}/fields
+    query:
+      expand: "{{expand}}"
+  records: /source_fields
+- key: get_connectors_id_connector_sources_id_source
+  name: Get the connector source (get_connectors_id_connector_sources_id_source)
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /connectors/{{id_connector}}/sources/{{id_source}}
+    query:
+      expand: "{{expand}}"
+- key: put_connectors_id_connector_sources_id_source
+  name: Edit the provided connector source
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /connectors/{{id_connector}}/sources/{{id_source}}
+    query:
+      expand: "{{expand}}"
+- key: get_incidents
+  name: Get incidents logs.
+  description: >-
+    By default, provide all incidents. Results are paginated. Some filters can be
+    set via query parameters.<br><br>
+  params:
+  - name: state
+    type: text
+    optional: true
+    description: comma separated list, filter incidents in the given states.
+  - name: id
+    type: integer
+    optional: true
+    description: give only the current state of the particular incidents.
+  - name: weboob_id
+    type: text
+    optional: true
+    description: comma_separated list, filter the incidents of the given weboob_id
+  - name: start_date
+    type: text
+    optional: true
+    description: filter last_update date >= start_date. YYYY-MM-DD format.
+  - name: end_date
+    type: text
+    optional: true
+    description: filter last_update date <= start_date. YYYY-MM-DD format.
+  - name: page
+    type: integer
+    optional: true
+    description: pagination option. Default to 1.
+  - name: size
+    type: integer
+    optional: true
+    description: pagination option. Default to 30.
+  folder: Budgea API Documentation/Timeline
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /incidents
+    query:
+      end_date: "{{end_date}}"
+      id: "{{id}}"
+      page: "{{page}}"
+      size: "{{size}}"
+      start_date: "{{start_date}}"
+      state: "{{state}}"
+      weboob_id: "{{weboob_id}}"
+- key: get_invoicing
+  name: Get invoicing data for a given period (default is the current month).
+  description: >-
+    You can get all the invoicing data or just specific ones by using the available
+    parameters.<br><br>If no parameters are specified, no invoicing data is
+    returned.<br><br>
+  params:
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date
+  - name: users_synced
+    type: text
+    optional: true
+    description: the number of user synchronized during the period
+  - name: users_bank
+    type: text
+    optional: true
+    description: the number of user of the Bank API synchronized during the period
+  - name: users_bill
+    type: text
+    optional: true
+    description: the number of user of the Bill API synchronized during the period
+  - name: accounts_synced
+    type: text
+    optional: true
+    description: the number of accounts synchronized during the period
+  - name: subscriptions_synced
+    type: text
+    optional: true
+    description: the number of subscriptions synchronized during the period
+  - name: connections_synced
+    type: text
+    optional: true
+    description: the number of connections synchronized during the period
+  - name: connections_account
+    type: text
+    optional: true
+    description: the number of Bank API connections synchronized during the period
+  - name: transfers_synced
+    type: text
+    optional: true
+    description: the number of transfers done during the period
+  - name: payments_synced
+    type: text
+    optional: true
+    description: the number of payments done during the period
+  - name: all
+    type: text
+    optional: true
+    description: get all the invoicing data at once
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /invoicing
+    query:
+      accounts_synced: "{{accounts_synced}}"
+      all: "{{all}}"
+      connections_account: "{{connections_account}}"
+      connections_synced: "{{connections_synced}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      payments_synced: "{{payments_synced}}"
+      subscriptions_synced: "{{subscriptions_synced}}"
+      transfers_synced: "{{transfers_synced}}"
+      users_bank: "{{users_bank}}"
+      users_bill: "{{users_bill}}"
+      users_synced: "{{users_synced}}"
+- key: get_logs
+  name: Get connection logs (get_logs)
+  description: Get logs about connections.<br><br>
+  params:
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date
+  - name: period
+    type: text
+    optional: true
+    description: period to group logs
+  - name: id_user
+    type: integer
+    optional: true
+    description: ID of a user
+  - name: id_connection
+    type: integer
+    optional: true
+    description: ID of a connection
+  - name: id_connector
+    type: integer
+    optional: true
+    description: ID of a connector
+  - name: connector_uuid
+    type: text
+    optional: true
+    description: UUID of a connector
+  - name: error
+    type: text
+    optional: true
+    description: connections log error filter
+  - name: id_source
+    type: integer
+    optional: true
+    description: ID of a source
+  - name: id_max
+    type: integer
+    optional: true
+    description: filter "id" of logs, maximum id to return
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /logs
+    query:
+      connector_uuid: "{{connector_uuid}}"
+      error: "{{error}}"
+      id_connection: "{{id_connection}}"
+      id_connector: "{{id_connector}}"
+      id_max: "{{id_max}}"
+      id_source: "{{id_source}}"
+      id_user: "{{id_user}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      period: "{{period}}"
+  records: /connectionlogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_monitoring
+  name: get performances stats on this instance
+  params:
+  - name: period
+    type: integer
+    optional: true
+    description: "number on days on which stats on synchronization have to be done per worker (Default: 1)"
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /monitoring
+    query:
+      period: "{{period}}"
+- key: get_providers
+  name: Get list of connectors (get_providers)
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers
+    query:
+      expand: "{{expand}}"
+  records: /providers
+- key: get_providers_id_connector_connections
+  name: Get a random subset of provider's id_connection
+  description: By default, it selects a set of 3 connections.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: range
+    type: integer
+    optional: true
+    description: the length of the connection subset
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/connections
+    query:
+      expand: "{{expand}}"
+      range: "{{range}}"
+  records: /connections
+- key: get_providers_id_connector_logos
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_providers_id_connector_logos)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/logos
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_providers_id_connector_logos_main
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_providers_id_connector_logos_main)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/logos/main
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_providers_id_connector_logos_thumbnail
+  name: >-
+    Get all links to the files associated with this connector.
+    (get_providers_id_connector_logos_thumbnail)
+  description: This endpoint returns all links to files associated with this connector.<br><br>
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/logos/thumbnail
+    query:
+      expand: "{{expand}}"
+  records: /connectorlogos
+- key: get_providers_id_connector_sources
+  name: Get list of connector sources (get_providers_id_connector_sources)
+  params:
+  - name: id_connector
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/sources
+    query:
+      expand: "{{expand}}"
+  records: /sources
+- key: get_providers_id_connector_sources_id_connector_source_fields
+  name: >-
+    Get fields specific to a domain and a source
+    (get_providers_id_connector_sources_id_connector_source_fields)
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_connector_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/sources/{{id_connector_source}}/fields
+    query:
+      expand: "{{expand}}"
+  records: /source_fields
+- key: get_providers_id_connector_sources_id_source
+  name: Get the connector source (get_providers_id_connector_sources_id_source)
+  params:
+  - name: id_connector
+    type: integer
+  - name: id_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_connector}}/sources/{{id_source}}
+    query:
+      expand: "{{expand}}"
+- key: get_providers_id_provider
+  name: Get a connector (get_providers_id_provider)
+  params:
+  - name: id_provider
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /providers/{{id_provider}}
+    query:
+      expand: "{{expand}}"
+- key: get_psd2_registrations
+  name: Get details on all psd2 registrations
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /psd2-registrations
+    query:
+      expand: "{{expand}}"
+  records: /psd2registrations
+- key: get_psd2_registrations_id_psd2_registration
+  name: Get details for a given psd2 registration
+  params:
+  - name: id_psd2_registration
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /psd2-registrations/{{id_psd2_registration}}
+    query:
+      expand: "{{expand}}"
+- key: get_psd2_registrations_id_psd2registration_logs
+  name: Get psd2 registration logs.
+  description: >-
+    Get logs of psd2 registration. By default, it selects logs for the last month.
+    You can use "min_date" and "max_date" to change boundary dates.<br><br>
+  params:
+  - name: id_psd2registration
+    type: integer
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal (inclusive) date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum (inclusive) date
+  - name: expand
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /psd2-registrations/{{id_psd2registration}}/logs
+    query:
+      expand: "{{expand}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+  records: /psd2registrationlogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_publickey
+  name: Get public encryption key of the API.
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /publickey
+- key: post_test_sync
+  name: Test synchronization on a random connection.
+  description: It can be used to test receiving data on your webhooks.<br><br>
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/sync
+- key: post_test_webhooks
+  name: Test synchronization on a random connection. (post_test_webhooks)
+  description: It can be used to test receiving data on your webhooks.<br><br>
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/webhooks
+- key: get_users
+  name: Get users
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      searches a user by mail (if it contains no '@', '@biapi.pro' will be added at
+      the end)
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      expand: "{{expand}}"
+      search: "{{search}}"
+  records: /users
+- key: get_users_id_user
+  name: Get a user
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user
+  name: Delete the user
+  description: This endpoint deletes the user.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_account_types
+  name: Get account types (get_users_id_user_account_types)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/account_types
+    query:
+      expand: "{{expand}}"
+  records: /accounttypes
+- key: get_users_id_user_account_types_id_account_type
+  name: Get an account type (get_users_id_user_account_types_id_account_type)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_account_type
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/account_types/{{id_account_type}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_accounts_id_account_categories
+  name: Get the category
+  description: Ressource to get categories for the user's transactions<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_account
+    type: integer
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/accounts/{{id_account}}/categories
+- key: get_users_id_user_accounts_id_account_transactionsclusters
+  name: Get clustered transactions
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/accounts/{{id_account}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+  records: /transactionsclusters
+- key: post_users_id_user_accounts_id_account_transactionsclusters
+  name: Create clustered transaction
+  description: "Form params : - next_date (date) required: Date of transaction - mean_amount (decimal) required: Mean Amount - wording (string) required: name of transaction - id_account (id) required: related account<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/accounts/{{id_account}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_accounts_id_account_transactionsclusters_id_tr
+  name: Edit a clustered transaction
+  description: "Form params : - next_date (date): Date of transaction - mean_amount (decimal): Mean Amount - wording (string): name of transaction - id_account (id): related account - id_category (id): related category - enabled (bool): is enabled<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_account
+    type: integer
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /users/{{id_user}}/accounts/{{id_account}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_accounts_id_account_transactionsclusters_id
+  name: Delete a clustered transaction
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_account
+    type: integer
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /users/{{id_user}}/accounts/{{id_account}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_alerts
+  name: Get alerts
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/alerts
+    query:
+      expand: "{{expand}}"
+  records: /alerts
+- key: get_users_id_user_categories
+  name: Get the category (get_users_id_user_categories)
+  description: Ressource to get categories for the user's transactions<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/categories
+- key: get_users_id_user_categories_full
+  name: Get the category (get_users_id_user_categories_full)
+  description: Ressource to get categories<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/categories/full
+    query:
+      expand: "{{expand}}"
+  records: /categorys
+- key: post_users_id_user_categories_full
+  name: Create a new transaction category
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/categories/full
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_categories_full_id_full
+  name: Modify a user-created category
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_full
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id_user}}/categories/full/{{id_full}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_categories_full_id_full
+  name: Delete a user-created transaction category
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_full
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/categories/full/{{id_full}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_config
+  name: Get configuration of a user.
+  description: <br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/config
+- key: post_users_id_user_config
+  name: >-
+    Change configuration of a user. modifications on keys prefixed by 'biapi.'
+    (except callback_url) are ignored
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/config
+- key: delete_users_id_user_config
+  name: >-
+    Delete the given user configurations. deletions on keys prefixed by 'biapi.'
+    (except callback_url) are ignored
+  description: "- keys (string): list of coma separated keys to be deleted.<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/config
+- key: get_users_id_user_connections
+  name: Get connections
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections
+    query:
+      expand: "{{expand}}"
+  records: /connections
+- key: post_users_id_user_connections
+  name: Add a new connection.
+  description: >-
+    Create a new connection to a given bank or provider. You have to give all
+    needed parameters (use /banks/ID/fields or /providers/ID/fields to get them).<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: source
+    type: text
+    optional: true
+    description: >-
+      optional comma-separated list of sources to use for the connection
+      synchronization
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/connections
+    query:
+      expand: "{{expand}}"
+      source: "{{source}}"
+- key: delete_users_id_user_connections
+  name: Delete all connections
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/connections
+    query:
+      expand: "{{expand}}"
+- key: post_users_id_user_connections_id_connection
+  name: Update a connection.
+  description: >-
+    Give new parameters to change on the configuration of this connection (for
+    example "password").<br><br>It tests connection to website, and if it fails, a 400
+    response is given with the error code "wrongpass" or
+    "websiteUnavailable".<br><br>You can also supply meta-parameters on connection, like 'active' or
+    'expire'.<br><br>It's possible to execute the update/synchronization in the background with a
+    query parameter. If done in background this endpoint will respond with data that
+    is not yet updat…
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: background
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Do the connection update/synchronization in background
+  - name: psu_requested
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the connection synchronization is asked by the PSU or not (default is
+      true)
+  - name: refresh_psd2_auth
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Refresh the PSU's SCA for openapi source
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/connections/{{id_connection}}
+    query:
+      background: "{{background}}"
+      expand: "{{expand}}"
+      psu_requested: "{{psu_requested}}"
+      refresh_psd2_auth: "{{refresh_psd2_auth}}"
+- key: put_users_id_user_connections_id_connection
+  name: Force synchronisation of a connection.
+  description: >-
+    We suggest to pass parameter expand=accounts[transactions] to get all *new* and
+    *updated* transactions.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: last_update
+    type: timestamp
+    optional: true
+    description: if supplied, get transactions inserted since this date
+  - name: background
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: do the connection synchronization in background
+  - name: psu_requested
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the connection synchronization is asked by the PSU or not (default is
+      true)
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id_user}}/connections/{{id_connection}}
+    query:
+      background: "{{background}}"
+      expand: "{{expand}}"
+      last_update: "{{last_update}}"
+      psu_requested: "{{psu_requested}}"
+- key: delete_users_id_user_connections_id_connection
+  name: Delete a connection.
+  description: >-
+    This endpoint deletes a connection and all related accounts and
+    transactions.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/connections/{{id_connection}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_accounts
+  name: Get accounts list.
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts
+    query:
+      expand: "{{expand}}"
+  records: /accounts
+- key: put_users_id_user_connections_id_connection_accounts
+  name: Update many accounts at once
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_accounts
+  name: Delete all accounts
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_connections_id_connection_accounts_id_account
+  name: Update an account
+  description: It updates a specific account<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_accounts_id_accou
+  name: Delete an account.
+  description: It deletes a specific account.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_accounts_id_account_
+  name: >-
+    Get the category
+    (get_users_id_user_connections_id_connection_accounts_id_account_)
+  description: Ressource to get categories for the user's transactions<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/categories
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_2
+  name: Get deltas of accounts
+  description: >-
+    Get account delta between sums of transactions and difference of account
+    balance for the given period.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date
+  - name: period
+    type: text
+    optional: true
+    description: period to group logs
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/delta
+    query:
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      period: "{{period}}"
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_3
+  name: Get accounts logs.
+  description: >-
+    Get logs of account. By default, it selects logs for the last month. You can
+    use "min_date" and "max_date" to change boundary dates.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal (inclusive) date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum (inclusive) date
+  - name: expand
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/logs
+    query:
+      expand: "{{expand}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+  records: /accountlogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_4
+  name: Get account sources
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/sources
+    query:
+      expand: "{{expand}}"
+  records: /sources
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_5
+  name: Get transactions
+  description: >-
+    Get list of transactions.<br><br>By default, it selects transactions for the
+    last month. You can use "min_date" and "max_date" to change boundary dates.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal (inclusive) date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum (inclusive) date
+  - name: income
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter on income or expenditures
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: display only deleted transactions
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: display all transactions, including deleted ones
+  - name: last_update
+    type: timestamp
+    optional: true
+    description: get only transactions updated after the specified datetime
+  - name: wording
+    type: text
+    optional: true
+    description: filter transactions containing the given string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions
+    query:
+      all: "{{all}}"
+      deleted: "{{deleted}}"
+      income: "{{income}}"
+      last_update: "{{last_update}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      wording: "{{wording}}"
+  records: /transactions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_users_id_user_connections_id_connection_accounts_id_acc_2
+  name: Delete transactions
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_connections_id_connection_accounts_id_account_
+  name: Edit a transaction meta-data
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transaction
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions/{{id_transaction}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_6
+  name: List all arbitrary key-value pairs on a transaction
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transaction
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions/{{id_transaction}}/informations
+    query:
+      expand: "{{expand}}"
+  records: /transactioninformations
+- key: put_users_id_user_connections_id_connection_accounts_id_accoun_2
+  name: Add or edit transaction arbitrary key-value pairs
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transaction
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions/{{id_transaction}}/informations
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_accounts_id_acc_3
+  name: Delete all arbitrary key-value pairs of a transaction
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transaction
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions/{{id_transaction}}/informations
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_7
+  name: Get a particular arbitrary key-value pair on a transaction
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transaction
+    type: integer
+  - name: id_information
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions/{{id_transaction}}/informations/{{id_information}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_accounts_id_acc_4
+  name: >-
+    Delete a particular key-value pair on a transaction.
+    (delete_users_id_user_connections_id_connection_accounts_id_acc_4)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transaction
+    type: integer
+  - name: id_information
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactions/{{id_transaction}}/informations/{{id_information}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_accounts_id_accoun_8
+  name: >-
+    Get clustered transactions
+    (get_users_id_user_connections_id_connection_accounts_id_accoun_8)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+  records: /transactionsclusters
+- key: post_users_id_user_connections_id_connection_accounts_id_account
+  name: >-
+    Create clustered transaction
+    (post_users_id_user_connections_id_connection_accounts_id_account)
+  description: "Form params : - next_date (date) required: Date of transaction - mean_amount (decimal) required: Mean Amount - wording (string) required: name of transaction - id_account (id) required: related account<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_connections_id_connection_accounts_id_accoun_3
+  name: >-
+    Edit a clustered transaction
+    (put_users_id_user_connections_id_connection_accounts_id_accoun_3)
+  description: "Form params : - next_date (date): Date of transaction - mean_amount (decimal): Mean Amount - wording (string): name of transaction - id_account (id): related account - id_category (id): related category - enabled (bool): is enabled<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_accounts_id_acc_5
+  name: >-
+    Delete a clustered transaction
+    (delete_users_id_user_connections_id_connection_accounts_id_acc_5)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_account
+    type: integer
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/accounts/{{id_account}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_informations
+  name: Get connection additionnal informations
+  description: <br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/informations
+    query:
+      expand: "{{expand}}"
+  records: /connections
+- key: get_users_id_user_connections_id_connection_logs
+  name: Get connection logs (get_users_id_user_connections_id_connection_logs)
+  description: Get logs about connections.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date
+  - name: period
+    type: text
+    optional: true
+    description: period to group logs
+  - name: id_user_2
+    type: integer
+    optional: true
+    description: ID of a user
+  - name: id_connection_2
+    type: integer
+    optional: true
+    description: ID of a connection
+  - name: id_connector
+    type: integer
+    optional: true
+    description: ID of a connector
+  - name: connector_uuid
+    type: text
+    optional: true
+    description: UUID of a connector
+  - name: error
+    type: text
+    optional: true
+    description: connections log error filter
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/logs
+    query:
+      connector_uuid: "{{connector_uuid}}"
+      error: "{{error}}"
+      id_connection: "{{id_connection_2}}"
+      id_connector: "{{id_connector}}"
+      id_user: "{{id_user_2}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      period: "{{period}}"
+  records: /connectionlogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users_id_user_connections_id_connection_sources
+  name: Get connection sources (get_users_id_user_connections_id_connection_sources)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/sources
+    query:
+      expand: "{{expand}}"
+  records: /sources
+- key: post_users_id_user_connections_id_connection_sources_id_source
+  name: "\" (post_users_id_user_connections_id_connection_sources_id_source)"
+  description: >-
+    This endpoint is used to enable a source or force a synchronization on
+    it.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_source
+    type: integer
+  - name: background
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: do the synchronization in background (to use with the sysynchronizenc parameter)
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/connections/{{id_connection}}/sources/{{id_source}}
+    query:
+      background: "{{background}}"
+      expand: "{{expand}}"
+- key: put_users_id_user_connections_id_connection_sources_id_source
+  name: >-
+    Update connection source
+    (put_users_id_user_connections_id_connection_sources_id_source)
+  description: >-
+    This endpoint is used to enable a source or force a synchronization on
+    it.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_source
+    type: integer
+  - name: background
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: do the synchronization in background (to use with the synchronize parameter)
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id_user}}/connections/{{id_connection}}/sources/{{id_source}}
+    query:
+      background: "{{background}}"
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_sources_id_source
+  name: >-
+    Disable a connection source
+    (delete_users_id_user_connections_id_connection_sources_id_source)
+  description: >-
+    This will make it so the specified source will not be synchronized
+    anymore.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_source
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/connections/{{id_connection}}/sources/{{id_source}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_connections_id_connection_transactionsclusters
+  name: >-
+    Get clustered transactions
+    (get_users_id_user_connections_id_connection_transactionsclusters)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/connections/{{id_connection}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+  records: /transactionsclusters
+- key: post_users_id_user_connections_id_connection_transactionscluster
+  name: >-
+    Create clustered transaction
+    (post_users_id_user_connections_id_connection_transactionscluster)
+  description: "Form params : - next_date (date) required: Date of transaction - mean_amount (decimal) required: Mean Amount - wording (string) required: name of transaction - id_account (id) required: related account<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/connections/{{id_connection}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_connections_id_connection_transactionsclusters
+  name: >-
+    Edit a clustered transaction
+    (put_users_id_user_connections_id_connection_transactionsclusters)
+  description: "Form params : - next_date (date): Date of transaction - mean_amount (decimal): Mean Amount - wording (string): name of transaction - id_account (id): related account - id_category (id): related category - enabled (bool): is enabled<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_connections_id_connection_transactionsclust
+  name: >-
+    Delete a clustered transaction
+    (delete_users_id_user_connections_id_connection_transactionsclust)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_connection
+    type: integer
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /users/{{id_user}}/connections/{{id_connection}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_forecast
+  name: Get forecast
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/forecast
+- key: get_users_id_user_logs
+  name: Get connection logs (get_users_id_user_logs)
+  description: Get logs about connections.<br><br>
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum date
+  - name: period
+    type: text
+    optional: true
+    description: period to group logs
+  - name: id_user_2
+    type: integer
+    optional: true
+    description: ID of a user
+  - name: id_connection
+    type: integer
+    optional: true
+    description: ID of a connection
+  - name: id_connector
+    type: integer
+    optional: true
+    description: ID of a connector
+  - name: connector_uuid
+    type: text
+    optional: true
+    description: UUID of a connector
+  - name: error
+    type: text
+    optional: true
+    description: connections log error filter
+  - name: id_source
+    type: integer
+    optional: true
+    description: ID of a source
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Connections
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/logs
+    query:
+      connector_uuid: "{{connector_uuid}}"
+      error: "{{error}}"
+      id_connection: "{{id_connection}}"
+      id_connector: "{{id_connector}}"
+      id_source: "{{id_source}}"
+      id_user: "{{id_user_2}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+      period: "{{period}}"
+  records: /connectionlogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users_id_user_profiles
+  name: Get profiles
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/profiles
+    query:
+      expand: "{{expand}}"
+  records: /profiles
+- key: get_users_id_user_profiles_main
+  name: Get the main profile
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/profiles/main
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_profiles_id_profile
+  name: Get a profile
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_profile
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Users management
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/profiles/{{id_profile}}
+    query:
+      expand: "{{expand}}"
+- key: get_users_id_user_transactionsclusters
+  name: Get clustered transactions (get_users_id_user_transactionsclusters)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /users/{{id_user}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+  records: /transactionsclusters
+- key: post_users_id_user_transactionsclusters
+  name: Create clustered transaction (post_users_id_user_transactionsclusters)
+  description: "Form params : - next_date (date) required: Date of transaction - mean_amount (decimal) required: Mean Amount - wording (string) required: name of transaction - id_account (id) required: related account<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id_user}}/transactionsclusters
+    query:
+      expand: "{{expand}}"
+- key: put_users_id_user_transactionsclusters_id_transactionscluster
+  name: >-
+    Edit a clustered transaction
+    (put_users_id_user_transactionsclusters_id_transactionscluster)
+  description: "Form params : - next_date (date): Date of transaction - mean_amount (decimal): Mean Amount - wording (string): name of transaction - id_account (id): related account - id_category (id): related category - enabled (bool): is enabled<br><br>"
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id_user}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: delete_users_id_user_transactionsclusters_id_transactionscluster
+  name: >-
+    Delete a clustered transaction
+    (delete_users_id_user_transactionsclusters_id_transactionscluster)
+  params:
+  - name: id_user
+    type: text
+    description: "Hint: you can use 'me' or 'all'"
+  - name: id_transactionscluster
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Banks
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id_user}}/transactionsclusters/{{id_transactionscluster}}
+    query:
+      expand: "{{expand}}"
+- key: get_webauth
+  name: First step to establish an oAuth2 connection.
+  description: "The route encapsulate 2 functionalities: 1. Create or update a connection through oAuth2 session.<br><br>2. Execute a transfer through OAuth2 session."
+  folder: Budgea API Documentation/Authentication
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /webauth
+- key: get_webhooks
+  name: Get webhooks
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+    query:
+      expand: "{{expand}}"
+  records: /webhooks
+- key: post_webhooks
+  name: Adds a new webhook
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    query:
+      expand: "{{expand}}"
+- key: delete_webhooks
+  name: Deletes all webhooks
+  description: Updates the deleted field with the date of the deletion<br><br>
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks
+    query:
+      expand: "{{expand}}"
+- key: get_webhooks_auth
+  name: Get webhooks authentication types
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /webhooks/auth
+    query:
+      expand: "{{expand}}"
+  records: /authproviders
+- key: delete_webhooks_auth
+  name: Deletes all webhook authentication types
+  params:
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/auth
+    query:
+      expand: "{{expand}}"
+- key: delete_webhooks_auth_id_auth
+  name: Deletes the webhook authentication type
+  description: Updates the deleted field with the date of the deletion<br><br>
+  params:
+  - name: id_auth
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/auth/{{id_auth}}
+    query:
+      expand: "{{expand}}"
+- key: post_webhooks_id_webhook
+  name: Updates a webhook
+  params:
+  - name: id_webhook
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{id_webhook}}
+    query:
+      expand: "{{expand}}"
+- key: put_webhooks_id_webhook
+  name: Updates a webhook (put_webhooks_id_webhook)
+  params:
+  - name: id_webhook
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/{{id_webhook}}
+    query:
+      expand: "{{expand}}"
+- key: delete_webhooks_id_webhook
+  name: Deletes a webhook
+  description: Updates the deleted field with the date of the deletion<br><br>
+  params:
+  - name: id_webhook
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id_webhook}}
+    query:
+      expand: "{{expand}}"
+- key: get_webhooks_id_webhook_add_to_data
+  name: >-
+    retrieve the list of the value to add in webhooks when sending the requested
+    webhook
+  params:
+  - name: id_webhook
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id_webhook}}/add_to_data
+    query:
+      expand: "{{expand}}"
+  records: /webhooks
+- key: post_webhooks_id_webhook_add_to_data
+  name: Setup a field to store in user config when calling the endpoint
+  description: >-
+    For each parameter, a value will be added in the webhook data. Use the key to
+    set the name of the field. The values that can be added are to be found in the
+    user configuration.<br><br>
+  params:
+  - name: id_webhook
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{id_webhook}}/add_to_data
+    query:
+      expand: "{{expand}}"
+- key: delete_webhooks_id_webhook_add_to_data
+  name: delete all entries
+  params:
+  - name: id_webhook
+    type: integer
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id_webhook}}/add_to_data
+    query:
+      expand: "{{expand}}"
+- key: get_webhooks_id_webhook_add_to_data_key
+  name: retrieve the value to add in the requested webhook for the requested name
+  params:
+  - name: id_webhook
+    type: integer
+  - name: key
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id_webhook}}/add_to_data/{{key}}
+    query:
+      expand: "{{expand}}"
+- key: post_webhooks_id_webhook_add_to_data_key
+  name: upate the requested field to store in user config when calling the endpoint
+  description: >-
+    For each parameter, a value will be added in the webhook data. Use the key to
+    set the name of the field. The values that can be added are to be found in the
+    user configuration.<br><br>
+  params:
+  - name: id_webhook
+    type: integer
+  - name: key
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{id_webhook}}/add_to_data/{{key}}
+    query:
+      expand: "{{expand}}"
+- key: delete_webhooks_id_webhook_add_to_data_key
+  name: delete the requested entry
+  params:
+  - name: id_webhook
+    type: integer
+  - name: key
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id_webhook}}/add_to_data/{{key}}
+    query:
+      expand: "{{expand}}"
+- key: get_webhooks_id_webhook_logs
+  name: Get webhooks logs.
+  description: >-
+    Get logs of the webhooks.<br><br>By default, it selects logs for the last
+    month. You can use "min_date" and "max_date" to change boundary dates.<br><br>
+  params:
+  - name: id_webhook
+    type: integer
+  - name: id_user
+    type: integer
+    optional: true
+    description: limit number of results to this user
+  - name: min_date
+    type: date
+    optional: true
+    description: minimal (inclusive) date
+  - name: max_date
+    type: date
+    optional: true
+    description: maximum (inclusive) date
+  - name: expand
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Budgea API Documentation/Administration
+  connector: biapi_pro
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id_webhook}}/logs
+    query:
+      expand: "{{expand}}"
+      id_user: "{{id_user}}"
+      max_date: "{{max_date}}"
+      min_date: "{{min_date}}"
+  records: /webhooklogs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

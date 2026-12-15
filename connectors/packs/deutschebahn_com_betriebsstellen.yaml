@@ -1,0 +1,42 @@
+key: deutschebahn_com_betriebsstellen
+name: deutschebahn.com:betriebsstellen
+version: "0.1.0"
+connectors:
+- name: deutschebahn_com_betriebsstellen
+  kind: rest
+  host: api.deutschebahn.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /betriebsstellen/v1
+    auth: none
+queries:
+- key: get_betriebsstellen
+  name: Get information of stations matching a given text
+  description: Get all station and stop infos
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: A station name or part of it
+  folder: Betriebsstellen
+  connector: deutschebahn_com_betriebsstellen
+  kind: http
+  request:
+    method: get
+    path: /betriebsstellen
+    query:
+      name: "{{name}}"
+- key: get_betriebsstellen_abbrev
+  name: Get information about a specific station or stop by abbrevation
+  description: Get information about a specific station or stop by abbrevation
+  params:
+  - name: abbrev
+    type: text
+    description: Station or stop abbrevation
+  folder: Betriebsstellen
+  connector: deutschebahn_com_betriebsstellen
+  kind: http
+  request:
+    method: get
+    path: /betriebsstellen/{{abbrev}}

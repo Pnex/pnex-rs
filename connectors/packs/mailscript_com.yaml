@@ -1,0 +1,532 @@
+key: mailscript_com
+name: mailscript.com
+version: "0.1.0"
+connectors:
+- name: mailscript_com
+  kind: rest
+  host: api.mailscript.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: bearer
+queries:
+- key: get_all_actions
+  name: Get all actions for the user
+  folder: Mailscript/actions
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /actions
+  records: /list
+- key: add_action
+  name: Add an action
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Mailscript/actions
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /actions
+    body: "{{body}}"
+- key: update_action
+  name: Update an action key
+  params:
+  - name: action
+    type: text
+    description: ID of action
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Mailscript/actions
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /actions/{{action}}
+    body: "{{body}}"
+- key: delete_action
+  name: Delete an action
+  params:
+  - name: action
+    type: text
+    description: ID of the action
+  folder: Mailscript/actions
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /actions/{{action}}
+- key: get_all_addresses
+  name: Get all addresses you have access to
+  folder: Mailscript/addresses
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /addresses
+  records: /list
+- key: add_address
+  name: Claim a new Mailscript address
+  params:
+  - name: address
+    type: text
+  folder: Mailscript/addresses
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /addresses
+    body:
+      address: "{{address}}"
+- key: delete_address
+  name: Delete a mailscript address
+  params:
+  - name: address
+    type: text
+    description: ID of address
+  folder: Mailscript/addresses
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /addresses/{{address}}
+- key: get_all_keys
+  name: List address keys
+  params:
+  - name: address
+    type: text
+    description: ID of address
+  folder: Mailscript/keys
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /addresses/{{address}}/keys
+  records: /list
+- key: add_key
+  name: Add address key
+  params:
+  - name: address
+    type: text
+    description: ID of address
+  - name: name
+    type: text
+  - name: read
+    type: json
+  - name: write
+    type: json
+  folder: Mailscript/keys
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /addresses/{{address}}/keys
+    body:
+      name: "{{name}}"
+      read: "{{read}}"
+      write: "{{write}}"
+- key: get_key
+  name: Get address key
+  params:
+  - name: address
+    type: text
+    description: ID of address
+  - name: key
+    type: text
+    description: ID of key
+  folder: Mailscript/keys
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /addresses/{{address}}/keys/{{key}}
+- key: update_key
+  name: Update an address key
+  params:
+  - name: address
+    type: text
+    description: ID of address
+  - name: key
+    type: text
+    description: ID of key
+  - name: name
+    type: text
+  - name: read
+    type: json
+  - name: write
+    type: json
+  folder: Mailscript/keys
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /addresses/{{address}}/keys/{{key}}
+    body:
+      name: "{{name}}"
+      read: "{{read}}"
+      write: "{{write}}"
+- key: delete_key
+  name: Delete address key
+  params:
+  - name: address
+    type: text
+    description: ID of address
+  - name: key
+    type: text
+    description: ID of key
+  folder: Mailscript/keys
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /addresses/{{address}}/keys/{{key}}
+- key: get_daemon_token
+  name: Get a token for opening a daemon connection
+  params:
+  - name: daemon
+    type: text
+    description: name of Daemon
+  folder: Mailscript/daemon
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /daemons/{{daemon}}/token
+- key: get_all_domains
+  name: Get all domains you have access to
+  folder: Mailscript/domains
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+  records: /id
+- key: add_domain
+  name: Claim a new Domain
+  params:
+  - name: domain
+    type: text
+  folder: Mailscript/domains
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains
+    body:
+      domain: "{{domain}}"
+- key: get_domain_verify
+  name: Get domain verification
+  params:
+  - name: domain
+    type: text
+    description: Full Top-level domain name
+  folder: Mailscript/domains
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /domains/verify/{{domain}}
+  records: /records
+- key: check_domain_verify
+  name: Check a new Domain
+  params:
+  - name: domain
+    type: text
+    description: Full Top-level domain name
+  folder: Mailscript/domains
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/verify/{{domain}}
+- key: remove_domain_verify
+  name: Remove a domain
+  params:
+  - name: domain
+    type: text
+    description: Full Top-level domain name
+  folder: Mailscript/domains
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{domain}}
+- key: get_all_inputs
+  name: Get all inputs you have access to
+  params:
+  - name: name
+    type: text
+    optional: true
+  folder: Mailscript/inputs
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /inputs
+    query:
+      name: "{{name}}"
+  records: /list
+- key: get_all_integrations
+  name: Get all integrations for the user
+  folder: Mailscript/integrations
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /integrations
+  records: /list
+- key: delete_integration
+  name: Delete an integration
+  params:
+  - name: integration
+    type: text
+    description: ID of the integration
+  folder: Mailscript/integrations
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /integrations/{{integration}}
+- key: send
+  name: Send an email
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: from, subject, to. Optional: html, text."
+  folder: Mailscript/send
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send
+    body: "{{body}}"
+- key: get_all_triggers
+  name: Get all triggers you have access to
+  folder: Mailscript/triggers
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /triggers
+  records: /list
+- key: add_trigger
+  name: Setup a trigger
+  params:
+  - name: criteria
+    type: json
+  - name: name
+    type: text
+  folder: Mailscript/triggers
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /triggers
+    body:
+      criteria: "{{criteria}}"
+      name: "{{name}}"
+- key: update_trigger
+  name: Update a trigger
+  params:
+  - name: trigger
+    type: text
+    description: ID of the trigger
+  - name: criteria
+    type: json
+  - name: name
+    type: text
+  folder: Mailscript/triggers
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /triggers/{{trigger}}
+    body:
+      criteria: "{{criteria}}"
+      name: "{{name}}"
+- key: delete_trigger
+  name: Delete a trigger
+  params:
+  - name: trigger
+    type: text
+    description: ID of the trigger
+  folder: Mailscript/triggers
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /triggers/{{trigger}}
+- key: get_authenticated_user
+  name: Get the authenticated user
+  folder: Mailscript/user
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: update_user
+  name: Update a user
+  params:
+  - name: display_name
+    type: text
+  folder: Mailscript/user
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user
+    body:
+      displayName: "{{display_name}}"
+- key: get_all_verifications
+  name: Get all verificats for the user
+  folder: Mailscript/verifications
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /verifications
+  records: /list
+- key: add_verification
+  name: Start verification process for external email address or sms number
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Mailscript/verifications
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verifications
+    body: "{{body}}"
+- key: verify
+  name: Verify an email address or sms number with a code
+  params:
+  - name: verification
+    type: text
+    description: ID of the verification entry
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Mailscript/verifications
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verifications/{{verification}}/verify
+    body: "{{body}}"
+- key: get_all_workflows
+  name: Get all workflows you have access to
+  folder: Mailscript/workflows
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /workflows
+  records: /list
+- key: add_workflow
+  name: Setup workflow
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: action, input, name. Optional: active, trigger."
+  folder: Mailscript/workflows
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workflows
+    body: "{{body}}"
+- key: set_workflow
+  name: Set a property on a workflow
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, pairs."
+  folder: Mailscript/workflows
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workflows/set
+    body: "{{body}}"
+- key: update_workflow
+  name: Update an workflow
+  params:
+  - name: workflow
+    type: text
+    description: ID of the workflow
+  - name: body
+    type: json
+    description: "JSON body. Required: action, input, name. Optional: active, trigger."
+  folder: Mailscript/workflows
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workflows/{{workflow}}
+    body: "{{body}}"
+- key: delete_workflow
+  name: Delete a workflow
+  params:
+  - name: workflow
+    type: text
+    description: ID of the workflow
+  folder: Mailscript/workflows
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workflows/{{workflow}}
+- key: get_all_workspaces
+  name: Get all workspaces you have access to
+  folder: Mailscript/workspaces
+  connector: mailscript_com
+  kind: http
+  request:
+    method: get
+    path: /workspaces
+  records: /list
+- key: add_workspace
+  name: Claim a Mailscript workspace
+  description: An attendant address will be created as well
+  params:
+  - name: workspace
+    type: text
+  folder: Mailscript/workspaces
+  connector: mailscript_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces
+    body:
+      workspace: "{{workspace}}"

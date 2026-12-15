@@ -1,0 +1,71 @@
+key: azure_com_postgresql_privatelinkresources
+name: azure.com:postgresql-PrivateLinkResources
+version: "0.1.0"
+connectors:
+- name: azure_com_postgresql_privatelinkresources
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: private_link_resources_list_by_server
+  name: PrivateLinkResources_ListByServer
+  description: Gets the private link resources for PostgreSQL server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: PostgreSQLManagementClient/PrivateLinkResources
+  connector: azure_com_postgresql_privatelinkresources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforPostgreSQL/servers/{{server_name}}/privateLinkResources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_resources_get
+  name: PrivateLinkResources_Get
+  description: Gets a private link resource for PostgreSQL server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: group_name
+    type: text
+    description: The name of the private link resource.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: PostgreSQLManagementClient/PrivateLinkResources
+  connector: azure_com_postgresql_privatelinkresources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforPostgreSQL/servers/{{server_name}}/privateLinkResources/{{group_name}}
+    query:
+      api-version: "{{api_version}}"

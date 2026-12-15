@@ -1,0 +1,112 @@
+key: azure_com_sql_queries
+name: azure.com:sql-queries
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_queries
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: queries_list_by_database
+  name: Queries_ListByDatabase
+  description: Gets a list of top queries by database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/Queries
+  connector: azure_com_sql_queries
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/topQueries
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: query_texts_list_by_query
+  name: QueryTexts_ListByQuery
+  description: Gets a query's text.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: query_id
+    type: text
+    description: The id of the query
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/Queries
+  connector: azure_com_sql_queries
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/topQueries/{{query_id}}/queryText
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: query_statistics_list_by_query
+  name: QueryStatistics_ListByQuery
+  description: Lists a query's statistics.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: query_id
+    type: text
+    description: The id of the query
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/Queries
+  connector: azure_com_sql_queries
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/topQueries/{{query_id}}/statistics
+    query:
+      api-version: "{{api_version}}"
+  records: /value

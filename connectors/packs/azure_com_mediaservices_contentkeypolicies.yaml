@@ -1,0 +1,191 @@
+key: azure_com_mediaservices_contentkeypolicies
+name: azure.com:mediaservices-ContentKeyPolicies
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_contentkeypolicies
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: content_key_policies_list
+  name: List Content Key Policies
+  description: Lists the Content Key Policies in the account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_contentkeypolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/contentKeyPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: content_key_policies_get
+  name: Get a Content Key Policy
+  description: Get the details of a Content Key Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: content_key_policy_name
+    type: text
+    description: The Content Key Policy name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_contentkeypolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/contentKeyPolicies/{{content_key_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: content_key_policies_create_or_update
+  name: Create or update an Content Key Policy
+  description: Create or update a Content Key Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: content_key_policy_name
+    type: text
+    description: The Content Key Policy name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_contentkeypolicies
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/contentKeyPolicies/{{content_key_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: content_key_policies_update
+  name: Update a Content Key Policy
+  description: Updates an existing Content Key Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: content_key_policy_name
+    type: text
+    description: The Content Key Policy name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_contentkeypolicies
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/contentKeyPolicies/{{content_key_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: content_key_policies_delete
+  name: Delete a Content Key Policy
+  description: Deletes a Content Key Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: content_key_policy_name
+    type: text
+    description: The Content Key Policy name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_contentkeypolicies
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/contentKeyPolicies/{{content_key_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: content_key_policies_get_policy_properties_with_secrets
+  name: Get a Content Key Policy with secrets
+  description: Get a Content Key Policy including secret values
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: content_key_policy_name
+    type: text
+    description: The Content Key Policy name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_contentkeypolicies
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/contentKeyPolicies/{{content_key_policy_name}}/getPolicyPropertiesWithSecrets
+    query:
+      api-version: "{{api_version}}"

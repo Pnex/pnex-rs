@@ -1,0 +1,362 @@
+key: nowpayments_io
+name: nowpayments.io
+version: "0.1.0"
+connectors:
+- name: nowpayments_io
+  kind: rest
+  host: api.nowpayments.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_estimated_price
+  name: Get estimated price
+  description: "This is a method for calculating the approximate price in cryptocurrency for a given value in Fiat currency. You will need to provide the initial cost in the Fiat currency (amount, currency_from) and the necessary cryptocurrency (currency_to) Currently following fiat currencies are available: usd, eur, nzd, brl, gbp."
+  params:
+  - name: amount
+    type: text
+    optional: true
+  - name: currency_from
+    type: text
+    optional: true
+  - name: currency_to
+    type: text
+    optional: true
+  folder: NOWPayments API/Payments API
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/estimate
+    query:
+      amount: "{{amount}}"
+      currency_from: "{{currency_from}}"
+      currency_to: "{{currency_to}}"
+- key: get_the_minimum_payment_amount
+  name: Get the minimum payment amount
+  description: Get the minimum payment amount for a specific pair.
+  params:
+  - name: currency_from
+    type: text
+    optional: true
+  - name: currency_to
+    type: text
+    optional: true
+  folder: NOWPayments API/Payments API
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/min-amount
+    query:
+      currency_from: "{{currency_from}}"
+      currency_to: "{{currency_to}}"
+- key: get_list_of_payments
+  name: Get list of payments
+  description: "Returns the entire list of all transactions, created with certain API key. The list of optional parameters: - limit - number of records in one page. (possible values: from 1 to 500) - page - the page number you want to get (possible values: from 0 to **page count - 1**) - sortBy - sort the received list by a paramenter. Set to **created_at** by default (possible values: payment_id, payment_status, pay_address, price_amount, price_currency, pay_amount, actually_paid, pay_currency, order_id, orde…"
+  params:
+  - name: limit
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  - name: sort_by
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+  - name: date_from
+    type: text
+    optional: true
+  - name: date_to
+    type: text
+    optional: true
+  folder: NOWPayments API/Payments API
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/payment/
+    query:
+      dateFrom: "{{date_from}}"
+      dateTo: "{{date_to}}"
+      limit: "{{limit}}"
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      sortBy: "{{sort_by}}"
+  records: /data
+- key: get_update_payment_estimate
+  name: Get/Update payment estimate
+  description: >-
+    This endpoint is required to get the current estimate on the payment, and
+    update the current estimate. Please note! Calling this estimate before
+    `expiration_estimate_date` will return the current estimate, it won’t be updated.
+  params:
+  - name: id
+    type: text
+    description: payment ID, for which you want to get the estimate
+  folder: NOWPayments API/Payments API
+  connector: nowpayments_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payment/{{id}}/update-merchant-estimate
+- key: get_payment_status
+  name: Get payment status
+  description: >-
+    Get the actual information about the payment. You need to provide the ID of the
+    payment in the request.
+  params:
+  - name: payment_id
+    type: text
+  folder: NOWPayments API/Payments API
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/payment/{{payment_id}}
+- key: verify_payout
+  name: Verify payout
+  description: >-
+    This method is required to verify payouts by using your 2fa code. You’ll have
+    10 attempts to verify the payout. If it is not verified after 10 attempts, the
+    payout will remain in ‘creating’ status. Payout will be processed only when it is
+    verified.
+  params:
+  - name: withdrawals_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: verification_code."
+  folder: NOWPayments API/Payouts API
+  connector: nowpayments_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payout/{{withdrawals_id}}/verify
+    body: "{{body}}"
+- key: get_sub_partners
+  name: Get sub-partners
+  description: This method returns the entire list of your sub-partners.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: int or array of int (optional)
+  - name: offset
+    type: text
+    optional: true
+    description: (optional) default 0
+  - name: limit
+    type: text
+    optional: true
+    description: (optional) default 10
+  - name: order
+    type: text
+    optional: true
+    description: ASC / DESC (optional) default ASC
+  folder: NOWPayments API/Billing (sub-partner API)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/sub-partner
+    query:
+      id: "{{id}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+- key: get_sub_partner_balance
+  name: Get sub-partner balance
+  description: >-
+    This request can be made only from a whitelisted IP. If IP whitelisting is
+    disabled, this request can be made by any user that has an API key.
+  params:
+  - name: id
+    type: text
+  folder: NOWPayments API/Billing (sub-partner API)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/sub-partner/balance/{{id}}
+- key: get_transfer
+  name: Get transfer
+  description: >-
+    Get the actual information about the transfer. You need to provide the transfer
+    ID in the request.
+  params:
+  - name: id
+    type: text
+  folder: NOWPayments API/Billing (sub-partner API)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/sub-partner/transfer/{{id}}
+- key: get_all_transfers
+  name: Get all transfers
+  description: Returns the entire list of transfers created by your sub-partners.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: int or array of int (optional)
+  - name: status
+    type: text
+    optional: true
+    description: string or array of string "WAITING"/"CREATED"/"FINISHED"/"REJECTED" (optional)
+  - name: limit
+    type: text
+    optional: true
+    description: (optional) default 10
+  - name: offset
+    type: text
+    optional: true
+    description: (optional) default 0
+  - name: order
+    type: text
+    optional: true
+    description: ASC / DESC (optional) default ASC
+  folder: NOWPayments API/Billing (sub-partner API)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/sub-partner/transfers
+    query:
+      id: "{{id}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      status: "{{status}}"
+  records: /result
+- key: get_many_recurring_payments
+  name: Get many recurring payments
+  description: >-
+    The method allows you to view the entire list of recurring payments filtered by
+    payment status and/or payment plan id
+  params:
+  - name: status
+    type: text
+    optional: true
+    description: "\"WAITING_PAY\" / \"PAID\" / \"PARTIALLY_PAID\" / \"EXPIRED\""
+  - name: subscription_plan_id
+    type: text
+    optional: true
+  - name: is_active
+    type: text
+    optional: true
+    description: true / false
+  - name: limit
+    type: text
+    optional: true
+  - name: offset
+    type: text
+    optional: true
+  folder: NOWPayments API/Recurring Payments API (Email Subscriptions feature)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions
+    query:
+      is_active: "{{is_active}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      status: "{{status}}"
+      subscription_plan_id: "{{subscription_plan_id}}"
+  records: /result
+- key: get_many_plans
+  name: Get many plans
+  description: >-
+    This method allows you to obtain information about all the payment plans you’ve
+    created.
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Number
+  - name: offset
+    type: text
+    optional: true
+    description: Number
+  folder: NOWPayments API/Recurring Payments API (Email Subscriptions feature)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions/plans
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  records: /result
+- key: get_one_plan
+  name: Get one plan
+  description: >-
+    This method allows you to obtain information about your payment plan. (you need
+    to specify your payment plan id in the request).
+  params:
+  - name: plan_id
+    type: text
+  folder: NOWPayments API/Recurring Payments API (Email Subscriptions feature)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions/plans/{{plan_id}}
+- key: update_plan
+  name: Update plan
+  description: >-
+    This method allows you to add necessary changes to a created plan. They won’t
+    affect users who have already paid; however, the changes will take effect when a
+    new payment is to be made.
+  params:
+  - name: plan_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: amount, currency, interval_day, title."
+  folder: NOWPayments API/Recurring Payments API (Email Subscriptions feature)
+  connector: nowpayments_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/subscriptions/plans/{{plan_id}}
+    body: "{{body}}"
+- key: get_one_recurring_payment
+  name: Get one recurring payment
+  description: Get information about a particular recurring payment via its ID.
+  params:
+  - name: sub_id
+    type: text
+  folder: NOWPayments API/Recurring Payments API (Email Subscriptions feature)
+  connector: nowpayments_io
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions/{{sub_id}}
+- key: delete_recurring_payment
+  name: Delete recurring payment
+  description: >-
+    Completely removes a particular payment from the recurring payment plan. You
+    need to specify the payment plan id in the request.
+  params:
+  - name: sub_id
+    type: text
+  folder: NOWPayments API/Recurring Payments API (Email Subscriptions feature)
+  connector: nowpayments_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/subscriptions/{{sub_id}}

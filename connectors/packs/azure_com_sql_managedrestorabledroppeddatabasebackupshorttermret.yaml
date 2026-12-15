@@ -1,0 +1,156 @@
+key: azure_com_sql_managedrestorabledroppeddatabasebackupshorttermret
+name: azure.com:sql-ManagedRestorableDroppedDatabaseBackupShortTermRetenion
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_managedrestorabledroppeddatabasebackupshorttermret
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: managed_restorable_dropped_database_backup_short_term_retention_
+  name: >-
+    ManagedRestorableDroppedDatabaseBackupShortTermRetentionPolicies_ListByRestorableDroppedDatabase
+  description: Gets a dropped database's short term retention policy list.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: restorable_dropped_database_id
+    type: text
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedRestorableDroppedDatabaseBackupShortTermRetentionPol…
+  connector: azure_com_sql_managedrestorabledroppeddatabasebackupshorttermret
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/restorableDroppedDatabases/{{restorable_dropped_database_id}}/backupShortTermRetentionPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_restorable_dropped_database_backup_short_term_retentio_2
+  name: ManagedRestorableDroppedDatabaseBackupShortTermRetentionPolicies_Get
+  description: Gets a dropped database's short term retention policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: restorable_dropped_database_id
+    type: text
+  - name: policy_name
+    type: choice
+    values:
+    - default
+    description: The policy name.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedRestorableDroppedDatabaseBackupShortTermRetentionPol…
+  connector: azure_com_sql_managedrestorabledroppeddatabasebackupshorttermret
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/restorableDroppedDatabases/{{restorable_dropped_database_id}}/backupShortTermRetentionPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_restorable_dropped_database_backup_short_term_retentio_3
+  name: ManagedRestorableDroppedDatabaseBackupShortTermRetentionPolicies_CreateOrUpdate
+  description: Sets a database's long term retention policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: restorable_dropped_database_id
+    type: text
+  - name: policy_name
+    type: choice
+    values:
+    - default
+    description: The policy name. Should always be "default".
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedRestorableDroppedDatabaseBackupShortTermRetentionPol…
+  connector: azure_com_sql_managedrestorabledroppeddatabasebackupshorttermret
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/restorableDroppedDatabases/{{restorable_dropped_database_id}}/backupShortTermRetentionPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_restorable_dropped_database_backup_short_term_retentio_4
+  name: ManagedRestorableDroppedDatabaseBackupShortTermRetentionPolicies_Update
+  description: Sets a database's long term retention policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: restorable_dropped_database_id
+    type: text
+  - name: policy_name
+    type: choice
+    values:
+    - default
+    description: The policy name. Should always be "default".
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedRestorableDroppedDatabaseBackupShortTermRetentionPol…
+  connector: azure_com_sql_managedrestorabledroppeddatabasebackupshorttermret
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/restorableDroppedDatabases/{{restorable_dropped_database_id}}/backupShortTermRetentionPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

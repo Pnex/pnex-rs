@@ -1,0 +1,126 @@
+key: azure_com_resources_features
+name: azure.com:resources-features
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_features
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list_operations
+  name: ListOperations
+  description: Lists all of the available Microsoft.Features REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: FeatureClient/Operations
+  connector: azure_com_resources_features
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Features/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: features_list_all
+  name: Features_ListAll
+  description: >-
+    Gets all the preview features that are available through AFEC for the
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: FeatureClient/Features
+  connector: azure_com_resources_features
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Features/features
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: features_list
+  name: Features_List
+  description: >-
+    Gets all the preview features in a provider namespace that are available
+    through AFEC for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider for getting features.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: FeatureClient/Features
+  connector: azure_com_resources_features
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Features/providers/{{resource_provider_namespace}}/features
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: features_get
+  name: Features_Get
+  description: Gets the preview feature with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_provider_namespace
+    type: text
+    description: The resource provider namespace for the feature.
+  - name: feature_name
+    type: text
+    description: The name of the feature to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: FeatureClient/Features
+  connector: azure_com_resources_features
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Features/providers/{{resource_provider_namespace}}/features/{{feature_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: features_register
+  name: Features_Register
+  description: Registers the preview feature for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: feature_name
+    type: text
+    description: The name of the feature to register.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: FeatureClient/Features
+  connector: azure_com_resources_features
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Features/providers/{{resource_provider_namespace}}/features/{{feature_name}}/register
+    query:
+      api-version: "{{api_version}}"

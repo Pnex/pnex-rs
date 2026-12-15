@@ -1,0 +1,102 @@
+key: azure_com_azsadmin_product
+name: azure.com:azsadmin-Product
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_product
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: products_list
+  name: Products_List
+  description: Return product name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: The resource group the resource is located under.
+  - name: activation_name
+    type: text
+    description: Name of the activation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AzureBridgeAdminClient/Products
+  connector: azure_com_azsadmin_product
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group}}/providers/Microsoft.AzureBridge.Admin/activations/{{activation_name}}/products
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: products_get
+  name: Products_Get
+  description: Return product name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: The resource group the resource is located under.
+  - name: activation_name
+    type: text
+    description: Name of the activation.
+  - name: product_name
+    type: text
+    description: Name of the product.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AzureBridgeAdminClient/Products
+  connector: azure_com_azsadmin_product
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group}}/providers/Microsoft.AzureBridge.Admin/activations/{{activation_name}}/products/{{product_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: products_download
+  name: Products_Download
+  description: Downloads a product from azure marketplace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: The resource group the resource is located under.
+  - name: activation_name
+    type: text
+    description: Name of the activation.
+  - name: product_name
+    type: text
+    description: Name of the product.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AzureBridgeAdminClient/Products
+  connector: azure_com_azsadmin_product
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group}}/providers/Microsoft.AzureBridge.Admin/activations/{{activation_name}}/products/{{product_name}}/download
+    query:
+      api-version: "{{api_version}}"

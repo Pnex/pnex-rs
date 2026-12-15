@@ -1,0 +1,78 @@
+key: apisetu_gov_in_legalmetrologyup
+name: apisetu.gov.in:legalmetrologyup
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_legalmetrologyup
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /legalmetrologyup/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: delcs
+  name: Dealer License
+  description: API to verify Dealer License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Legal Metrology, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_legalmetrologyup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /delcs/certificate
+    body: "{{body}}"
+- key: malcs
+  name: Manufacturer License
+  description: API to verify Manufacturer License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Legal Metrology, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_legalmetrologyup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /malcs/certificate
+    body: "{{body}}"
+- key: palcs
+  name: Packers License
+  description: API to verify Packers License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Legal Metrology, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_legalmetrologyup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /palcs/certificate
+    body: "{{body}}"
+- key: relcs
+  name: Repairer License
+  description: API to verify Repairer License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Legal Metrology, Uttar Pradesh/APIs
+  connector: apisetu_gov_in_legalmetrologyup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /relcs/certificate
+    body: "{{body}}"

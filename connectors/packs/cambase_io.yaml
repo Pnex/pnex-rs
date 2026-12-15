@@ -1,0 +1,255 @@
+key: cambase_io
+name: cambase.io
+version: "0.1.0"
+connectors:
+- name: cambase_io
+  kind: rest
+  host: api.cambase.io
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: api_v1_models_index
+  name: Fetches all Models
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page number
+  - name: order
+    type: text
+    optional: true
+    description: Sort order
+  folder: Cambase.io/models
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/models.json
+    query:
+      order: "{{order}}"
+      page: "{{page}}"
+- key: api_v1_models_search
+  name: Searches all Models
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page number
+  - name: q_model_cont
+    type: text
+    optional: true
+    description: Model
+  - name: q_manufacturer_name_cont
+    type: text
+    optional: true
+    description: Vendor
+  - name: q_shape_eq
+    type: text
+    optional: true
+    description: Shape
+  - name: q_resolution_eq
+    type: text
+    optional: true
+    description: Resolution
+  - name: q_onvif_true
+    type: text
+    optional: true
+    description: ONVIF
+  - name: q_psia_true
+    type: text
+    optional: true
+    description: PSIA
+  - name: q_ptz_true
+    type: text
+    optional: true
+    description: PTZ
+  - name: q_infrared_true
+    type: text
+    optional: true
+    description: Infrared
+  - name: q_varifocal_true
+    type: text
+    optional: true
+    description: Varifocal
+  - name: q_sd_card_true
+    type: text
+    optional: true
+    description: SD Card
+  - name: q_upnp_true
+    type: text
+    optional: true
+    description: UPnP
+  folder: Cambase.io/models
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/models/search.json
+    query:
+      page: "{{page}}"
+      "q[infrared_true]": "{{q_infrared_true}}"
+      "q[manufacturer_name_cont]": "{{q_manufacturer_name_cont}}"
+      "q[model_cont]": "{{q_model_cont}}"
+      "q[onvif_true]": "{{q_onvif_true}}"
+      "q[psia_true]": "{{q_psia_true}}"
+      "q[ptz_true]": "{{q_ptz_true}}"
+      "q[resolution_eq]": "{{q_resolution_eq}}"
+      "q[sd_card_true]": "{{q_sd_card_true}}"
+      "q[shape_eq]": "{{q_shape_eq}}"
+      "q[upnp_true]": "{{q_upnp_true}}"
+      "q[varifocal_true]": "{{q_varifocal_true}}"
+- key: api_v1_models_show
+  name: Fetches a single Model
+  params:
+  - name: id
+    type: integer
+    description: Model ID
+  folder: Cambase.io/models
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/models/{{id}}.json
+- key: api_v1_recorders_index
+  name: Fetches all Recorders
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page number
+  - name: order
+    type: text
+    optional: true
+    description: Sort order
+  folder: Cambase.io/recorders
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/recorders.json
+    query:
+      order: "{{order}}"
+      page: "{{page}}"
+- key: api_v1_recorders_search
+  name: Searches all Recorders
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page number
+  - name: q_model_cont
+    type: text
+    optional: true
+    description: Model
+  - name: q_vendor_name_cont
+    type: text
+    optional: true
+    description: Vendor
+  - name: q_sdhc_eq
+    type: text
+    optional: true
+    description: SD Card (GB)
+  - name: q_type_eq
+    type: text
+    optional: true
+    description: Type
+  - name: q_resolution_eq
+    type: text
+    optional: true
+    description: Resolution
+  - name: q_input_channels_eq
+    type: text
+    optional: true
+    description: Input Channels
+  - name: q_playback_channels_eq
+    type: text
+    optional: true
+    description: Playback Channels
+  - name: q_onvif_true
+    type: text
+    optional: true
+    description: ONVIF
+  - name: q_psia_true
+    type: text
+    optional: true
+    description: PSIA
+  - name: q_ptz_true
+    type: text
+    optional: true
+    description: PTZ
+  - name: q_sd_card_true
+    type: text
+    optional: true
+    description: SD Card
+  folder: Cambase.io/recorders
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/recorders/search.json
+    query:
+      page: "{{page}}"
+      "q[input_channels_eq]": "{{q_input_channels_eq}}"
+      "q[model_cont]": "{{q_model_cont}}"
+      "q[onvif_true]": "{{q_onvif_true}}"
+      "q[playback_channels_eq]": "{{q_playback_channels_eq}}"
+      "q[psia_true]": "{{q_psia_true}}"
+      "q[ptz_true]": "{{q_ptz_true}}"
+      "q[resolution_eq]": "{{q_resolution_eq}}"
+      "q[sd_card_true]": "{{q_sd_card_true}}"
+      "q[sdhc_eq]": "{{q_sdhc_eq}}"
+      "q[type_eq]": "{{q_type_eq}}"
+      "q[vendor_name_cont]": "{{q_vendor_name_cont}}"
+- key: api_v1_recorders_show
+  name: Fetches a single Recorder
+  params:
+  - name: id
+    type: integer
+    description: Recorder ID
+  folder: Cambase.io/recorders
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/recorders/{{id}}.json
+- key: api_v1_vendors_index
+  name: Fetches all Vendors
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page number
+  - name: order
+    type: text
+    optional: true
+    description: Sort order
+  folder: Cambase.io/vendors
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/vendors.json
+    query:
+      order: "{{order}}"
+      page: "{{page}}"
+- key: api_v1_vendors_show
+  name: Fetches a single Vendor
+  params:
+  - name: id
+    type: text
+    description: Vendor ID
+  - name: order
+    type: text
+    optional: true
+    description: Sort order
+  folder: Cambase.io/vendors
+  connector: cambase_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/vendors/{{id}}.json
+    query:
+      order: "{{order}}"

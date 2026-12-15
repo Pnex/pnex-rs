@@ -1,0 +1,271 @@
+key: visualcrossing_com
+name: visualcrossing.com
+version: "0.1.0"
+connectors:
+- name: visualcrossing_com
+  kind: rest
+  host: weather.visualcrossing.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_visual_crossing_web_services_rest_services_timeline_location
+  name: Historical and Forecast Weather API
+  description: >-
+    Seamless access to daily and hourly historical and forecast weather data plus
+    weather alerts, events and current conditions.
+  params:
+  - name: location
+    type: text
+    description: >-
+      Locaton of interest as an address, partial address or decimal latitude,longtude
+      value
+  - name: key
+    type: text
+  - name: content_type
+    type: text
+    optional: true
+    description: data format of the output either json or CSV
+  - name: unit_group
+    type: text
+    optional: true
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      data to include in the output (required for CSV format -
+      days,hours,alerts,current,events )
+  - name: lang
+    type: text
+    optional: true
+    description: Language to use for weather descriptions
+  folder: Visual Crossing Weather API/Timeline Weather API (15-day forecast request)
+  connector: visualcrossing_com
+  kind: http
+  request:
+    method: get
+    path: /VisualCrossingWebServices/rest/services/timeline/{{location}}
+    query:
+      contentType: "{{content_type}}"
+      include: "{{include}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      unitGroup: "{{unit_group}}"
+- key: get_visual_crossing_web_services_rest_services_timeline_locati_2
+  name: >-
+    Historical and Forecast Weather API
+    (get_visual_crossing_web_services_rest_services_timeline_locati_2)
+  description: >-
+    Seamless access to daily and hourly historical and forecast weather data plus
+    weather alerts, events and current conditions.
+  params:
+  - name: location
+    type: text
+  - name: startdate
+    type: text
+  - name: key
+    type: text
+  - name: content_type
+    type: text
+    optional: true
+    description: data format of the output either json or CSV
+  - name: unit_group
+    type: text
+    optional: true
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      data to include in the output (required for CSV format -
+      days,hours,alerts,current,events )
+  - name: lang
+    type: text
+    optional: true
+    description: Language to use for weather descriptions
+  folder: Visual Crossing Weather API/Timeline Weather API (single date request)
+  connector: visualcrossing_com
+  kind: http
+  request:
+    method: get
+    path: /VisualCrossingWebServices/rest/services/timeline/{{location}}/{{startdate}}
+    query:
+      contentType: "{{content_type}}"
+      include: "{{include}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      unitGroup: "{{unit_group}}"
+- key: get_visual_crossing_web_services_rest_services_timeline_locati_3
+  name: >-
+    Historical and Forecast Weather API
+    (get_visual_crossing_web_services_rest_services_timeline_locati_3)
+  description: >-
+    Seamless access to daily and hourly historical and forecast weather data plus
+    weather alerts, events and current conditions.
+  params:
+  - name: location
+    type: text
+  - name: startdate
+    type: text
+  - name: enddate
+    type: text
+  - name: key
+    type: text
+  - name: content_type
+    type: text
+    optional: true
+    description: data format of the output either json or CSV
+  - name: unit_group
+    type: text
+    optional: true
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      data to include in the output (required for CSV format -
+      days,hours,alerts,current,events )
+  - name: lang
+    type: text
+    optional: true
+    description: Language to use for weather descriptions
+  folder: Visual Crossing Weather API/Timeline Weather API (date range request)
+  connector: visualcrossing_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /VisualCrossingWebServices/rest/services/timeline/{{location}}/{{startdate}}/{{enddate}}
+    query:
+      contentType: "{{content_type}}"
+      include: "{{include}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      unitGroup: "{{unit_group}}"
+- key: get_visual_crossing_web_services_rest_services_weatherdata_forec
+  name: Weather Forecast API
+  description: >-
+    Provides access to weather forecast information. The forecast is available for
+    up to 15 days at the hourly, 12 hour and daily summary level.
+  params:
+  - name: send_as_datasource
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: allow_asynch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: short_column_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: locations
+    type: text
+    optional: true
+  - name: aggregate_hours
+    type: text
+    optional: true
+  - name: content_type
+    type: text
+    optional: true
+  - name: unit_group
+    type: text
+    optional: true
+  - name: key
+    type: text
+    optional: true
+  folder: Visual Crossing Weather API/Weather Forecast
+  connector: visualcrossing_com
+  kind: http
+  request:
+    method: get
+    path: /VisualCrossingWebServices/rest/services/weatherdata/forecast
+    query:
+      aggregateHours: "{{aggregate_hours}}"
+      allowAsynch: "{{allow_asynch}}"
+      contentType: "{{content_type}}"
+      key: "{{key}}"
+      locations: "{{locations}}"
+      sendAsDatasource: "{{send_as_datasource}}"
+      shortColumnNames: "{{short_column_names}}"
+      unitGroup: "{{unit_group}}"
+- key: get_visual_crossing_web_services_rest_services_weatherdata_histo
+  name: Retrieves hourly or daily historical weather records.
+  description: >-
+    The weather history data is suitable for retrieving hourly or daily historical
+    weather records.
+  params:
+  - name: max_distance
+    type: text
+    optional: true
+  - name: short_column_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: end_date_time
+    type: text
+    optional: true
+  - name: aggregate_hours
+    type: text
+    optional: true
+  - name: collect_station_contributions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: start_date_time
+    type: text
+    optional: true
+  - name: max_stations
+    type: text
+    optional: true
+  - name: allow_asynch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: locations
+    type: text
+    optional: true
+  - name: include_normals
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: content_type
+    type: text
+    optional: true
+  - name: unit_group
+    type: text
+    optional: true
+  folder: Visual Crossing Weather API/Historical Weather
+  connector: visualcrossing_com
+  kind: http
+  request:
+    method: get
+    path: /VisualCrossingWebServices/rest/services/weatherdata/history
+    query:
+      aggregateHours: "{{aggregate_hours}}"
+      allowAsynch: "{{allow_asynch}}"
+      collectStationContributions: "{{collect_station_contributions}}"
+      contentType: "{{content_type}}"
+      endDateTime: "{{end_date_time}}"
+      includeNormals: "{{include_normals}}"
+      locations: "{{locations}}"
+      maxDistance: "{{max_distance}}"
+      maxStations: "{{max_stations}}"
+      shortColumnNames: "{{short_column_names}}"
+      startDateTime: "{{start_date_time}}"
+      unitGroup: "{{unit_group}}"

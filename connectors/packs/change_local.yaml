@@ -1,0 +1,228 @@
+key: change_local
+name: change.local
+version: "0.1.0"
+connectors:
+- name: change_local
+  kind: rest
+  host: change.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get_api_v1_donations_carbon_calculate
+  name: Calculate shipping carbon offset
+  description: >-
+    Calculates the donation amount (to CarbonFund 501\(c\)3) needed to offset a
+    physical shipment. This calculation depends on the weight, primary transportation
+    method, and distance of the shipment. Provide the distance of the shipment using
+    the origin and destination address, or directly with the number of miles. For
+    convenience, this endpoint also returns the id of the nonprofit CarbonFund, for making
+    a subsequent donation to. See the [Carbon offsets
+    guide](/recipes/carbon-offsets/) for more on…
+  params:
+  - name: weight_lb
+    type: number
+    description: The total weight (in pounds) of the shipment.
+  - name: origin_address
+    type: number
+    optional: true
+    description: >-
+      The origin zip code (US only) of the shipment. If you send this parameter, also
+      send `destination_address`.
+  - name: destination_address
+    type: number
+    optional: true
+    description: >-
+      The destination zip code (US only) of the shipment. If you send this parameter,
+      also send `origin_address`.
+  - name: distance_mi
+    type: number
+    optional: true
+    description: >-
+      The total distance (in miles) of the shipment. You can use this parameter in
+      place of `origin_address` and `destination_address`.
+  - name: transportation_method
+    type: choice
+    values:
+    - air
+    - truck
+    - rail
+    - sea
+    optional: true
+    description: The primary transportation method of the shipment.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/donations/carbon_calculate
+    query:
+      destination_address: "{{destination_address}}"
+      distance_mi: "{{distance_mi}}"
+      origin_address: "{{origin_address}}"
+      transportation_method: "{{transportation_method}}"
+      weight_lb: "{{weight_lb}}"
+- key: get_api_v1_donations_carbon_stats
+  name: Retrieve carbon offset stats
+  description: >-
+    Measures your carbon offset impact in relatable terms. Provide the id of a
+    donation to CarbonFund to see stats about that specific donation. If you omit the
+    donation id, this endpoint returns aggregate stats for all of your CarbonFund
+    donations.
+  params:
+  - name: id
+    type: number
+    optional: true
+    description: >-
+      The id of a donation to the CarbonFund nonprofit. Ids are returned when a
+      donation is created. If an ID is not provided, the total stats for all donations to
+      CarbonFund are returned.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/donations/carbon_stats
+    query:
+      id: "{{id}}"
+- key: post_api_v1_donations_create
+  name: Create a donation
+  description: >-
+    Creates a donation to any nonprofit. CHANGE keeps track of your donations,
+    bills you at the end of the month, and handles the nonprofit payouts for you.
+  params:
+  - name: amount
+    type: text
+    description: The amount of the donation in cents.
+  - name: nonprofit_id
+    type: text
+    description: The id of a nonprofit from the CHANGE network.
+  - name: funding_source
+    type: choice
+    values:
+    - merchant
+    - customer
+    description: >-
+      Source of the donation funds. If you are collecting payment from your customer
+      for the donation, use `customer`.
+  - name: zip_code
+    type: text
+    optional: true
+    description: The customer's zip code. Provide this to unlock geographic insights.
+  folder: API V1
+  connector: change_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/donations/create
+    query:
+      amount: "{{amount}}"
+      funding_source: "{{funding_source}}"
+      nonprofit_id: "{{nonprofit_id}}"
+      zip_code: "{{zip_code}}"
+- key: get_api_v1_donations_crypto_calculate
+  name: Calculate crypto carbon offset
+  description: >-
+    Calculates the donation amount (to CarbonFund 501\(c\)3) needed to offset a
+    cryptocurrency transaction. For convenience, this endpoint also returns the id of
+    the nonprofit CarbonFund, for making a subsequent donation to. See the [Carbon
+    offsets guide](/recipes/carbon-offsets/) for more on using this endpoint.
+  params:
+  - name: currency
+    type: choice
+    values:
+    - eth
+    - btc
+    description: The currency of the transaction.
+  - name: count
+    type: number
+    optional: true
+    description: The number of transactions to offset.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/donations/crypto_calculate
+    query:
+      count: "{{count}}"
+      currency: "{{currency}}"
+- key: get_api_v1_donations_index
+  name: List your donations
+  description: >-
+    Retrieves a list of donations you've previously made. The donations are
+    returned in order of creation, with the most recent donations appearing first. This
+    endpoint is paginated.
+  params:
+  - name: page
+    type: number
+    optional: true
+    description: >-
+      Which page to return. This endpoint is paginated, and returns maximum 30
+      donations per page.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/donations/index
+    query:
+      page: "{{page}}"
+- key: get_api_v1_donations_show
+  name: Retrieve a donation
+  description: Retrieves the details of a donation you've previously made.
+  params:
+  - name: id
+    type: text
+    description: The id of a donation. Ids are returned when a donation is created.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/donations/show
+    query:
+      id: "{{id}}"
+- key: get_api_v1_nonprofits_list
+  name: Search a nonprofit
+  description: >-
+    Retrieves a list of nonprofits whose names match the provided name. This
+    endpoint is paginated.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: A string to search.
+  - name: page
+    type: number
+    optional: true
+    description: >-
+      The page to return. This endpoint is paginated, and returns up to 30 nonprofits
+      at a time.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/nonprofits/list
+    query:
+      name: "{{name}}"
+      page: "{{page}}"
+- key: get_api_v1_nonprofits_show
+  name: Show a nonprofit
+  description: Retrieves information for a nonprofit.
+  params:
+  - name: id
+    type: text
+    description: The id of a nonprofit from the CHANGE network.
+  folder: API V1
+  connector: change_local
+  kind: http
+  request:
+    method: get
+    path: /api/v1/nonprofits/show
+    query:
+      id: "{{id}}"

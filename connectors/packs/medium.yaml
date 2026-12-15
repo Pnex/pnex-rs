@@ -1,0 +1,443 @@
+key: medium
+name: Medium
+version: "0.1.0"
+connectors:
+- name: medium
+  kind: rest
+  host: medium2.p.rapidapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-rapidapi-host
+queries:
+- key: get
+  name: Get Welcome
+  description: "**Test Endpoint** Returns the information about the Medium API"
+  folder: Medium API/Welcome
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_article_article_id
+  name: Get Article Info
+  description: >-
+    Returns the article related information such as *Title, Subtitle, Tags, Topics*
+    (assigned by Medium), *Publication, Published date and time, Clap Count, Voter
+    Count, Word Count, Reading Time, Language, etc…*
+  params:
+  - name: article_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Article.
+  folder: Medium API/Article
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /article/{{article_id}}
+- key: get_article_article_id_content
+  name: Get Article's Content
+  description: Returns the content of an article/story, for the corresponding `article_id`
+  params:
+  - name: article_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Article.
+  folder: Medium API/Article
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /article/{{article_id}}/content
+- key: get_article_article_id_fans
+  name: Get Article Fans
+  description: >-
+    Returns a list of `user_ids` of the people who clapped on the article (a.k.a
+    `voters`).
+  params:
+  - name: article_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Article.
+  folder: Medium API/Article
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /article/{{article_id}}/fans
+  records: /voters
+- key: get_article_article_id_markdown
+  name: Get Article's Markdown
+  description: >-
+    Returns the markdown of an article/story from Medium, for the corresponding
+    `article_id`
+  params:
+  - name: article_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Article.
+  folder: Medium API/Article
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /article/{{article_id}}/markdown
+- key: get_article_article_id_related
+  name: Get Related Articles
+  description: Returns a list of `article_ids` of the related posts. (Length = 5)
+  params:
+  - name: article_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Article.
+  folder: Medium API/Article
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /article/{{article_id}}/related
+  records: /related_articles
+- key: get_article_article_id_responses
+  name: Get Article Responses
+  description: "Returns a list of responses (`response_ids`, same as `article_ids`) for a given article (`article_id`) Note: To see the content of the response, use the \"Get Article's Content\" endpoint"
+  params:
+  - name: article_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Article.
+  folder: Medium API/Article
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /article/{{article_id}}/responses
+  records: /responses
+- key: get_latestposts_topic_slug
+  name: Get Latest Posts
+  description: "Returns a list of latest posts (`article_ids`) for a topic/niche (as classified by the Medium platform). Example of a topic/niche can be: * blockchain * relationships * mental-health, etc …"
+  params:
+  - name: topic_slug
+    type: text
+    description: >-
+      It's a unique string, usually hyphen-separated, representing a topic/niche, as
+      classified by Medium.
+  folder: Medium API/Misc
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /latestposts/{{topic_slug}}
+- key: get_list_list_id
+  name: Get List Info
+  description: >-
+    Returns the list-related information such as *id, name, author, description,
+    thumbnail image url, creation datetime, last article inserted datetime, number of
+    articles in the list, claps, voters, and comments/responses*.
+  params:
+  - name: list_id
+    type: text
+    description: It's a unique hash id assigned to every Medium List.
+  folder: Medium API/List
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /list/{{list_id}}
+- key: get_list_list_id_articles
+  name: Get List Articles
+  description: Returns an array of `articles_ids` present in the given Medium List.
+  params:
+  - name: list_id
+    type: text
+    description: It's a unique hash id assigned to every Medium List.
+  folder: Medium API/List
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /list/{{list_id}}/articles
+  records: /list_articles
+- key: get_list_list_id_responses
+  name: Get List Responses
+  description: >-
+    Returns an array of `response_ids` of the comments (same as `article_ids`) on
+    the given Medium List.
+  params:
+  - name: list_id
+    type: text
+    description: It's a unique hash id assigned to every Medium List.
+  folder: Medium API/List
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /list/{{list_id}}/responses
+  records: /responses
+- key: get_publication_id_for_publication_slug
+  name: Get Publication ID
+  description: Returns the unique `publication_id` for the given `publication_slug`.
+  params:
+  - name: publication_slug
+    type: text
+    description: >-
+      It's a lowercased hyphen-separated unique string alloted to each Medium
+      Publication.
+  folder: Medium API/Publication
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /publication/id_for/{{publication_slug}}
+- key: get_publication_publication_id
+  name: Get Publication Info
+  description: >-
+    Returns the publication related information such as *Publication name, Tagline,
+    Description, Tags, Followers Count, Twitter username, Instagram username,
+    Facebook Page name, etc …*
+  params:
+  - name: publication_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Publication.
+  folder: Medium API/Publication
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /publication/{{publication_id}}
+- key: get_publication_publication_id_articles
+  name: Get Publication Articles
+  description: >-
+    Returns the list of `articles_ids`, of the latest 25 articles, posted in that
+    publication.
+  params:
+  - name: publication_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Publication.
+  - name: from
+    type: text
+    optional: true
+    description: To get the articles before specified date and time.
+  folder: Medium API/Publication
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /publication/{{publication_id}}/articles
+    query:
+      from: "{{from}}"
+  records: /publication_articles
+- key: get_publication_publication_id_newsletter
+  name: Get Publication Newsletter
+  description: >-
+    Returns the newsletter related information such as *id, name, description,
+    slug, creator_id, subscribers, image_url, etc …*
+  params:
+  - name: publication_id
+    type: text
+    description: It's a unique hash id assigned to every Medium Publication.
+  folder: Medium API/Publication
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /publication/{{publication_id}}/newsletter
+- key: get_related_tags_tag
+  name: Get Related Tags
+  description: Returns a list of `related_tags` for the given `tag`.
+  params:
+  - name: tag
+    type: text
+    description: It's a unique string, usually hyphen-separated, representing a class of content.
+  folder: Medium API/Misc
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /related_tags/{{tag}}
+- key: get_top_writer_topic_slug
+  name: Get Top Writers
+  description: >-
+    Returns a list of top writers (`user_ids`) within a particular topic/niche
+    (`topic_slug`). e.g. - blockchain - relationships - artificial-intelligence, etc ...
+  params:
+  - name: topic_slug
+    type: text
+    description: >-
+      It's a unique string, usually hyphen-separated, representing a topic/niche, as
+      classified by Medium.
+  - name: count
+    type: integer
+    optional: true
+    description: Limits the number of `article_ids` in the result.
+  folder: Medium API/Misc
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /top_writer/{{topic_slug}}
+    query:
+      count: "{{count}}"
+- key: get_topfeeds_tag_mode
+  name: Get Topfeeds
+  description: "Returns a list of `article_ids` (length: 25) for the given `tag` and `mode`."
+  params:
+  - name: tag
+    type: text
+    description: It's a unique string, usually hyphen-separated, representing a class of content.
+  - name: mode
+    type: text
+    description: "Mode:"
+  - name: after
+    type: integer
+    optional: true
+    description: To get the subsequent top feeds. (`after` &lt; 250)
+  - name: count
+    type: integer
+    optional: true
+    description: To limit the number of top feeds. (`count` &lt; 25)
+  folder: Medium API/Misc
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /topfeeds/{{tag}}/{{mode}}
+    query:
+      after: "{{after}}"
+      count: "{{count}}"
+- key: get_user_id_for_username
+  name: Get User ID
+  description: Returns the unique `user_id` for the given `username`.
+  params:
+  - name: username
+    type: text
+    description: It's a unique string chosen by every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/id_for/{{username}}
+- key: get_user_user_id
+  name: Get User Info
+  description: >-
+    Returns user related information like *Full name, Bio, Followers count,
+    Following count, Twitter username, Profile-image URL, User ID, etc...*
+  params:
+  - name: user_id
+    type: text
+    description: It's a unique hash id assigned to every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}
+- key: get_user_user_id_articles
+  name: Get User's Articles
+  description: Returns the list of articles (`article_ids`) written by the user.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/articles
+  records: /associated_articles
+- key: get_user_user_id_followers
+  name: Get User Followers
+  description: Returns the list of `user_ids` of the user's followers.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  - name: count
+    type: integer
+    optional: true
+    description: To limit the number of results. (count &lt; 1500)
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/followers
+    query:
+      count: "{{count}}"
+  records: /followers
+- key: get_user_user_id_following
+  name: Get User Following
+  description: Returns the list of `user_ids` of the user's followings.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  - name: count
+    type: integer
+    optional: true
+    description: To limit the number of results. (count &lt; 1500)
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/following
+    query:
+      count: "{{count}}"
+  records: /following
+- key: get_user_user_id_interests
+  name: Get User's Interests
+  description: Returns a list of tags that the given user follows.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/interests
+  records: /tags_followed
+- key: get_user_user_id_lists
+  name: Get User's Lists
+  description: Returns an array of `list_ids` created by the user.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/lists
+  records: /lists
+- key: get_user_user_id_publications
+  name: Get User's Publications
+  description: Returns a list of `publication_ids` where the user is the editor and/or creator.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/publications
+  records: /publications
+- key: get_user_user_id_top_articles
+  name: Get User's Top Articles
+  description: >-
+    Returns a list of `article_ids` of the top 10 articles on the user's profile,
+    for a given `user_id`.
+  params:
+  - name: user_id
+    type: text
+    description: Unique hash id assigned to every single Medium user.
+  folder: Medium API/User
+  connector: medium
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/top_articles
+  records: /associated_articles

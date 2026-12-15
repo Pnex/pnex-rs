@@ -1,0 +1,221 @@
+key: azure_com_resources_deploymentscripts
+name: azure.com:resources-deploymentScripts
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_deploymentscripts
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: deployment_scripts_list_by_subscription
+  name: DeploymentScripts_ListBySubscription
+  description: Lists all deployment scripts for a given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deploymentScripts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_scripts_list_by_resource_group
+  name: DeploymentScripts_ListByResourceGroup
+  description: Lists deployments scripts.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_scripts_get
+  name: DeploymentScripts_Get
+  description: Gets a deployment script with a given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: script_name
+    type: text
+    description: Name of the deployment script.
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts/{{script_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_scripts_create
+  name: DeploymentScripts_Create
+  description: Creates a deployment script.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: script_name
+    type: text
+    description: Name of the deployment script.
+  - name: body
+    type: json
+    description: "JSON body. Required: identity, kind, location. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts/{{script_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployment_scripts_update
+  name: DeploymentScripts_Update
+  description: Updates deployment script tags with specified values.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: script_name
+    type: text
+    description: Name of the deployment script.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts/{{script_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployment_scripts_delete
+  name: DeploymentScripts_Delete
+  description: >-
+    Deletes a deployment script. When operation completes, status code 200 returned
+    without content.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: script_name
+    type: text
+    description: Name of the deployment script.
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts/{{script_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_scripts_get_logs
+  name: DeploymentScripts_GetLogs
+  description: Gets deployment script logs for a given deployment script name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: script_name
+    type: text
+    description: Name of the deployment script.
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts/{{script_name}}/logs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_scripts_get_logs_default
+  name: DeploymentScripts_GetLogsDefault
+  description: Gets deployment script logs for a given deployment script name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id which forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: script_name
+    type: text
+    description: Name of the deployment script.
+  - name: api_version
+    type: text
+    description: Client Api version.
+  folder: DeploymentScriptsClient/DeploymentScripts
+  connector: azure_com_resources_deploymentscripts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deploymentScripts/{{script_name}}/logs/default
+    query:
+      api-version: "{{api_version}}"

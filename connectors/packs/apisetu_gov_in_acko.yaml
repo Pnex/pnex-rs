@@ -1,0 +1,62 @@
+key: apisetu_gov_in_acko
+name: apisetu.gov.in:acko
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_acko
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /acko/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cripc
+  name: Insurance Policy - Car
+  description: API to verify Insurance Policy - Car.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Acko General Insurance Limited/APIs
+  connector: apisetu_gov_in_acko
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cripc/certificate
+    body: "{{body}}"
+- key: hlipc
+  name: Insurance Policy - Health
+  description: API to verify Insurance Policy - Health.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Acko General Insurance Limited/APIs
+  connector: apisetu_gov_in_acko
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hlipc/certificate
+    body: "{{body}}"
+- key: twipc
+  name: Insurance Policy - Two Wheeler
+  description: API to verify Insurance Policy - Two Wheeler.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Acko General Insurance Limited/APIs
+  connector: apisetu_gov_in_acko
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /twipc/certificate
+    body: "{{body}}"

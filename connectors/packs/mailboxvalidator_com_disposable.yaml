@@ -1,0 +1,42 @@
+key: mailboxvalidator_com_disposable
+name: mailboxvalidator.com:disposable
+version: "0.1.0"
+connectors:
+- name: mailboxvalidator_com_disposable
+  kind: rest
+  host: virtserver.swaggerhub.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /mailboxvalidator/MailboxValidator-Disposable-Email-Checker/1.0.0
+    auth: none
+queries:
+- key: get_v1_email_disposable
+  name: get_v1_email_disposable
+  description: >-
+    The Disposable Email Checker API does checking on a single email address and
+    returns if it is from a disposable email provider in either JSON or XML format.
+  params:
+  - name: email
+    type: text
+    description: The email address to check if is from a disposable email provider.
+  - name: key
+    type: text
+    description: API key.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Return the result in json (default) or xml format.
+  folder: MailboxValidator Disposable Email Checker
+  connector: mailboxvalidator_com_disposable
+  kind: http
+  request:
+    method: get
+    path: /v1/email/disposable
+    query:
+      email: "{{email}}"
+      format: "{{format}}"
+      key: "{{key}}"

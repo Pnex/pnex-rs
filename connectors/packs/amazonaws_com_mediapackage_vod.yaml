@@ -1,0 +1,319 @@
+key: amazonaws_com_mediapackage_vod
+name: amazonaws.com:mediapackage-vod
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mediapackage_vod
+  kind: rest
+  host: mediapackage-vod.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_assets
+  name: ListAssets
+  description: Returns a collection of MediaPackage VOD Asset resources.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Upper bound on number of records to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to resume pagination from the end of a previous request.
+  - name: packaging_group_id
+    type: text
+    optional: true
+    description: Returns Assets associated with the specified PackagingGroup.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /assets
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      packagingGroupId: "{{packaging_group_id}}"
+- key: create_asset
+  name: CreateAsset
+  description: Creates a new MediaPackage VOD Asset resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, packagingGroupId, sourceArn, sourceRoleArn. Optional: resourceId, tags."
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets
+    body: "{{body}}"
+- key: describe_asset
+  name: DescribeAsset
+  description: Returns a description of a MediaPackage VOD Asset resource.
+  params:
+  - name: id
+    type: text
+    description: The ID of an MediaPackage VOD Asset resource.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /assets/{{id}}
+- key: delete_asset
+  name: DeleteAsset
+  description: Deletes an existing MediaPackage VOD Asset resource.
+  params:
+  - name: id
+    type: text
+    description: The ID of the MediaPackage VOD Asset resource to delete.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets/{{id}}
+- key: list_packaging_configurations
+  name: ListPackagingConfigurations
+  description: Returns a collection of MediaPackage VOD PackagingConfiguration resources.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Upper bound on number of records to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to resume pagination from the end of a previous request.
+  - name: packaging_group_id
+    type: text
+    optional: true
+    description: >-
+      Returns MediaPackage VOD PackagingConfigurations associated with the specified
+      PackagingGroup.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /packaging_configurations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      packagingGroupId: "{{packaging_group_id}}"
+- key: create_packaging_configuration
+  name: CreatePackagingConfiguration
+  description: Creates a new MediaPackage VOD PackagingConfiguration resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, packagingGroupId. Optional: cmafPackage, dashPackage, hlsPackage, mssPackage, tags."
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /packaging_configurations
+    body: "{{body}}"
+- key: describe_packaging_configuration
+  name: DescribePackagingConfiguration
+  description: Returns a description of a MediaPackage VOD PackagingConfiguration resource.
+  params:
+  - name: id
+    type: text
+    description: The ID of a MediaPackage VOD PackagingConfiguration resource.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /packaging_configurations/{{id}}
+- key: delete_packaging_configuration
+  name: DeletePackagingConfiguration
+  description: Deletes a MediaPackage VOD PackagingConfiguration resource.
+  params:
+  - name: id
+    type: text
+    description: The ID of the MediaPackage VOD PackagingConfiguration resource to delete.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /packaging_configurations/{{id}}
+- key: list_packaging_groups
+  name: ListPackagingGroups
+  description: Returns a collection of MediaPackage VOD PackagingGroup resources.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Upper bound on number of records to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to resume pagination from the end of a previous request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /packaging_groups
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_packaging_group
+  name: CreatePackagingGroup
+  description: Creates a new MediaPackage VOD PackagingGroup resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: authorization, egressAccessLogs, tags."
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /packaging_groups
+    body: "{{body}}"
+- key: describe_packaging_group
+  name: DescribePackagingGroup
+  description: Returns a description of a MediaPackage VOD PackagingGroup resource.
+  params:
+  - name: id
+    type: text
+    description: The ID of a MediaPackage VOD PackagingGroup resource.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /packaging_groups/{{id}}
+- key: update_packaging_group
+  name: UpdatePackagingGroup
+  description: >-
+    Updates a specific packaging group. You can't change the id attribute or any
+    other system-generated attributes.
+  params:
+  - name: id
+    type: text
+    description: The ID of a MediaPackage VOD PackagingGroup resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorization."
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /packaging_groups/{{id}}
+    body: "{{body}}"
+- key: delete_packaging_group
+  name: DeletePackagingGroup
+  description: Deletes a MediaPackage VOD PackagingGroup resource.
+  params:
+  - name: id
+    type: text
+    description: The ID of the MediaPackage VOD PackagingGroup resource to delete.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /packaging_groups/{{id}}
+- key: configure_logs
+  name: ConfigureLogs
+  description: Changes the packaging group's properities to configure log subscription
+  params:
+  - name: id
+    type: text
+    description: The ID of a MediaPackage VOD PackagingGroup resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: egressAccessLogs."
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /packaging_groups/{{id}}/configure_logs
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of the tags assigned to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) for the resource. You can get this from the
+      response to any request to the resource.
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds tags to the specified resource. You can specify one or more tags to add.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) for the resource. You can get this from the
+      response to any request to the resource.
+  - name: tags
+    type: json
+    description: A collection of tags associated with a resource
+  folder: AWS Elemental MediaPackage VOD
+  connector: amazonaws_com_mediapackage_vod
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

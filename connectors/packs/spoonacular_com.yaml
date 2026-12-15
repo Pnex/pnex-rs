@@ -1,0 +1,1904 @@
+key: spoonacular_com
+name: spoonacular.com
+version: "0.1.0"
+connectors:
+- name: spoonacular_com
+  kind: rest
+  host: api.spoonacular.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: talk_to_chatbot
+  name: Talk to Chatbot
+  description: >-
+    This endpoint can be used to have a conversation about food with the
+    spoonacular chatbot. Use the "Get Conversation Suggests" endpoint to show your user what he
+    or she can say.
+  params:
+  - name: text
+    type: text
+    description: The request / question / answer from the user to the chatbot.
+  - name: context_id
+    type: text
+    optional: true
+    description: >-
+      An arbitrary globally unique id for your conversation. The conversation can
+      contain states so you should pass your context id if you want the bot to be able to
+      remember the conversation.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/converse
+    query:
+      contextId: "{{context_id}}"
+      text: "{{text}}"
+  records: /media
+- key: get_conversation_suggests
+  name: Conversation Suggests
+  description: >-
+    This endpoint returns suggestions for things the user can say or ask the
+    chatbot.
+  params:
+  - name: query
+    type: text
+    description: >-
+      A (partial) query from the user. The endpoint will return if it matches topics
+      it can talk about.
+  - name: number
+    type: number
+    optional: true
+    description: The number of suggestions to return (between 1 and 25).
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/converse/suggest
+    query:
+      number: "{{number}}"
+      query: "{{query}}"
+  records: /words
+- key: search_custom_foods
+  name: Search Custom Foods
+  description: Search custom foods in a user's account.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: offset
+    type: integer
+    optional: true
+    description: The number of results to skip (between 0 and 900).
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/customFoods/search
+    query:
+      hash: "{{hash}}"
+      number: "{{number}}"
+      offset: "{{offset}}"
+      query: "{{query}}"
+      username: "{{username}}"
+  records: /customFoods
+- key: image_analysis_by_url
+  name: Image Analysis by URL
+  description: >-
+    Analyze a food image. The API tries to classify the image, guess the nutrition,
+    and find a matching recipes.
+  params:
+  - name: image_url
+    type: text
+    description: The URL of the image to be analyzed.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/images/analyze
+    query:
+      imageUrl: "{{image_url}}"
+  records: /recipes
+- key: image_classification_by_url
+  name: Image Classification by URL
+  description: Classify a food image.
+  params:
+  - name: image_url
+    type: text
+    description: The URL of the image to be classified.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/images/classify
+    query:
+      imageUrl: "{{image_url}}"
+- key: autocomplete_ingredient_search
+  name: Autocomplete Ingredient Search
+  description: Autocomplete the entry of an ingredient.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  - name: meta_information
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to return more meta information about the ingredients.
+  - name: intolerances
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of intolerances. All recipes returned must not contain
+      ingredients that are not suitable for people with the intolerances entered. See a
+      full list of supported intolerances.
+  - name: language
+    type: choice
+    values:
+    - en
+    - de
+    optional: true
+    description: The language of the input. Either 'en' or 'de'.
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredients/autocomplete
+    query:
+      intolerances: "{{intolerances}}"
+      language: "{{language}}"
+      metaInformation: "{{meta_information}}"
+      number: "{{number}}"
+      query: "{{query}}"
+- key: compute_glycemic_load
+  name: Compute Glycemic Load
+  description: >-
+    Retrieve the glycemic index for a list of ingredients and compute the
+    individual and total glycemic load.
+  params:
+  - name: ingredients
+    type: json
+  - name: language
+    type: choice
+    values:
+    - en
+    - de
+    optional: true
+    description: The language of the input. Either 'en' or 'de'.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /food/ingredients/glycemicLoad
+    query:
+      language: "{{language}}"
+    body:
+      ingredients: "{{ingredients}}"
+- key: map_ingredients_to_grocery_products
+  name: Map Ingredients to Grocery Products
+  description: Map a set of ingredients to products you can buy in the grocery store.
+  params:
+  - name: ingredients
+    type: json
+  - name: servings
+    type: number
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /food/ingredients/map
+    body:
+      ingredients: "{{ingredients}}"
+      servings: "{{servings}}"
+- key: ingredient_search
+  name: Ingredient Search
+  description: >-
+    Search for simple whole foods (e.g. fruits, vegetables, nuts, grains, meat,
+    fish, dairy etc.).
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: add_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to add children of found foods.
+  - name: min_protein_percent
+    type: number
+    optional: true
+    description: The minimum percentage of protein the food must have (between 0 and 100).
+  - name: max_protein_percent
+    type: number
+    optional: true
+    description: The maximum percentage of protein the food can have (between 0 and 100).
+  - name: min_fat_percent
+    type: number
+    optional: true
+    description: The minimum percentage of fat the food must have (between 0 and 100).
+  - name: max_fat_percent
+    type: number
+    optional: true
+    description: The maximum percentage of fat the food can have (between 0 and 100).
+  - name: min_carbs_percent
+    type: number
+    optional: true
+    description: The minimum percentage of carbs the food must have (between 0 and 100).
+  - name: max_carbs_percent
+    type: number
+    optional: true
+    description: The maximum percentage of carbs the food can have (between 0 and 100).
+  - name: meta_information
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to return more meta information about the ingredients.
+  - name: intolerances
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of intolerances. All recipes returned must not contain
+      ingredients that are not suitable for people with the intolerances entered. See a
+      full list of supported intolerances.
+  - name: sort
+    type: text
+    optional: true
+    description: The strategy to sort recipes by. See a full list of supported sorting options.
+  - name: sort_direction
+    type: text
+    optional: true
+    description: >-
+      The direction in which to sort. Must be either 'asc' (ascending) or 'desc'
+      (descending).
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredients/search
+    query:
+      addChildren: "{{add_children}}"
+      intolerances: "{{intolerances}}"
+      maxCarbsPercent: "{{max_carbs_percent}}"
+      maxFatPercent: "{{max_fat_percent}}"
+      maxProteinPercent: "{{max_protein_percent}}"
+      metaInformation: "{{meta_information}}"
+      minCarbsPercent: "{{min_carbs_percent}}"
+      minFatPercent: "{{min_fat_percent}}"
+      minProteinPercent: "{{min_protein_percent}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      sortDirection: "{{sort_direction}}"
+  records: /results
+- key: get_ingredient_substitutes
+  name: Get Ingredient Substitutes
+  description: Search for substitutes for a given ingredient.
+  params:
+  - name: ingredient_name
+    type: text
+    description: The name of the ingredient you want to replace.
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredients/substitutes
+    query:
+      ingredientName: "{{ingredient_name}}"
+  records: /substitutes
+- key: compute_ingredient_amount
+  name: Compute Ingredient Amount
+  description: >-
+    Compute the amount you need of a certain ingredient for a certain nutritional
+    goal. For example, how much pineapple do you have to eat to get 10 grams of
+    protein?
+  params:
+  - name: id
+    type: number
+    description: The id of the ingredient you want the amount for.
+  - name: nutrient
+    type: text
+    description: The target nutrient. See a list of supported nutrients.
+  - name: target
+    type: number
+    description: The target number of the given nutrient.
+  - name: unit
+    type: text
+    optional: true
+    description: The target unit.
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredients/{{id}}/amount
+    query:
+      nutrient: "{{nutrient}}"
+      target: "{{target}}"
+      unit: "{{unit}}"
+- key: get_ingredient_information
+  name: Get Ingredient Information
+  description: >-
+    Use an ingredient id to get all available information about an ingredient, such
+    as its image and supermarket aisle.
+  params:
+  - name: id
+    type: number
+    description: The ingredient id.
+  - name: amount
+    type: number
+    optional: true
+    description: The amount of this ingredient.
+  - name: unit
+    type: text
+    optional: true
+    description: The unit for the given amount.
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredients/{{id}}/information
+    query:
+      amount: "{{amount}}"
+      unit: "{{unit}}"
+- key: get_ingredient_substitutes_by_id
+  name: Get Ingredient Substitutes by ID
+  description: Search for substitutes for a given ingredient.
+  params:
+  - name: id
+    type: number
+    description: The id of the ingredient you want substitutes for.
+  folder: spoonacular API/ingredients
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredients/{{id}}/substitutes
+  records: /substitutes
+- key: get_arandom_food_joke
+  name: Random Food Joke
+  description: "Get a random joke that is related to food. Caution: this is an endpoint for adults!"
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/jokes/random
+- key: search_menu_items
+  name: Search Menu Items
+  description: >-
+    Search over 115,000 menu items from over 800 fast food and chain restaurants.
+    For example, McDonald's Big Mac or Starbucks Mocha.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: min_calories
+    type: number
+    optional: true
+    description: The minimum amount of calories the menu item must have.
+  - name: max_calories
+    type: number
+    optional: true
+    description: The maximum amount of calories the menu item can have.
+  - name: min_carbs
+    type: number
+    optional: true
+    description: The minimum amount of carbohydrates in grams the menu item must have.
+  - name: max_carbs
+    type: number
+    optional: true
+    description: The maximum amount of carbohydrates in grams the menu item can have.
+  - name: min_protein
+    type: number
+    optional: true
+    description: The minimum amount of protein in grams the menu item must have.
+  - name: max_protein
+    type: number
+    optional: true
+    description: The maximum amount of protein in grams the menu item can have.
+  - name: min_fat
+    type: number
+    optional: true
+    description: The minimum amount of fat in grams the menu item must have.
+  - name: max_fat
+    type: number
+    optional: true
+    description: The maximum amount of fat in grams the menu item can have.
+  - name: add_menu_item_information
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, you get more information about the menu items returned.
+  - name: offset
+    type: integer
+    optional: true
+    description: The number of results to skip (between 0 and 900).
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/menu items
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/menuItems/search
+    query:
+      addMenuItemInformation: "{{add_menu_item_information}}"
+      maxCalories: "{{max_calories}}"
+      maxCarbs: "{{max_carbs}}"
+      maxFat: "{{max_fat}}"
+      maxProtein: "{{max_protein}}"
+      minCalories: "{{min_calories}}"
+      minCarbs: "{{min_carbs}}"
+      minFat: "{{min_fat}}"
+      minProtein: "{{min_protein}}"
+      number: "{{number}}"
+      offset: "{{offset}}"
+      query: "{{query}}"
+  records: /menuItems
+- key: autocomplete_menu_item_search
+  name: Autocomplete Menu Item Search
+  description: >-
+    Generate suggestions for menu items based on a (partial) query. The matches
+    will be found by looking in the title only.
+  params:
+  - name: query
+    type: text
+    description: The (partial) search query.
+  - name: number
+    type: number
+    optional: true
+    description: The number of results to return (between 1 and 25).
+  folder: spoonacular API/menu items
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/menuItems/suggest
+    query:
+      number: "{{number}}"
+      query: "{{query}}"
+  records: /results
+- key: get_menu_item_information
+  name: Get Menu Item Information
+  description: >-
+    Use a menu item id to get all available information about a menu item, such as
+    nutrition.
+  params:
+  - name: id
+    type: number
+    description: The menu item id.
+  folder: spoonacular API/menu items
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/menuItems/{{id}}
+- key: classify_grocery_product
+  name: Classify Grocery Product
+  description: >-
+    This endpoint allows you to match a packaged food to a basic category, e.g. a
+    specific brand of milk to the category milk.
+  params:
+  - name: plu_code
+    type: text
+  - name: title
+    type: text
+  - name: upc
+    type: text
+  - name: locale
+    type: choice
+    values:
+    - en_US
+    - en_GB
+    optional: true
+    description: >-
+      The display name of the returned category, supported is en_US (for American
+      English) and en_GB (for British English).
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /food/products/classify
+    query:
+      locale: "{{locale}}"
+    body:
+      plu_code: "{{plu_code}}"
+      title: "{{title}}"
+      upc: "{{upc}}"
+- key: classify_grocery_product_bulk
+  name: Classify Grocery Product Bulk
+  description: Provide a set of product jsons, get back classified products.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The display name of the returned category, supported is en_US (for American
+      English) and en_GB (for British English).
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /food/products/classifyBatch
+    query:
+      locale: "{{locale}}"
+    body: "{{body}}"
+- key: search_grocery_products
+  name: Search Grocery Products
+  description: Search packaged food products, such as frozen pizza or Greek yogurt.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: min_calories
+    type: number
+    optional: true
+    description: The minimum amount of calories the product must have.
+  - name: max_calories
+    type: number
+    optional: true
+    description: The maximum amount of calories the product can have.
+  - name: min_carbs
+    type: number
+    optional: true
+    description: The minimum amount of carbohydrates in grams the product must have.
+  - name: max_carbs
+    type: number
+    optional: true
+    description: The maximum amount of carbohydrates in grams the product can have.
+  - name: min_protein
+    type: number
+    optional: true
+    description: The minimum amount of protein in grams the product must have.
+  - name: max_protein
+    type: number
+    optional: true
+    description: The maximum amount of protein in grams the product can have.
+  - name: min_fat
+    type: number
+    optional: true
+    description: The minimum amount of fat in grams the product must have.
+  - name: max_fat
+    type: number
+    optional: true
+    description: The maximum amount of fat in grams the product can have.
+  - name: add_product_information
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, you get more information about the products returned.
+  - name: offset
+    type: integer
+    optional: true
+    description: The number of results to skip (between 0 and 900).
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/products/search
+    query:
+      addProductInformation: "{{add_product_information}}"
+      maxCalories: "{{max_calories}}"
+      maxCarbs: "{{max_carbs}}"
+      maxFat: "{{max_fat}}"
+      maxProtein: "{{max_protein}}"
+      minCalories: "{{min_calories}}"
+      minCarbs: "{{min_carbs}}"
+      minFat: "{{min_fat}}"
+      minProtein: "{{min_protein}}"
+      number: "{{number}}"
+      offset: "{{offset}}"
+      query: "{{query}}"
+  records: /products
+- key: autocomplete_product_search
+  name: Autocomplete Product Search
+  description: >-
+    Generate suggestions for grocery products based on a (partial) query. The
+    matches will be found by looking in the title only.
+  params:
+  - name: query
+    type: text
+    description: The (partial) search query.
+  - name: number
+    type: integer
+    optional: true
+    description: The number of results to return (between 1 and 25).
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/products/suggest
+    query:
+      number: "{{number}}"
+      query: "{{query}}"
+  records: /results
+- key: search_grocery_products_by_upc
+  name: Search Grocery Products by UPC
+  description: Get information about a packaged food using its UPC.
+  params:
+  - name: upc
+    type: number
+    description: The product's UPC.
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/products/upc/{{upc}}
+- key: get_comparable_products
+  name: Get Comparable Products
+  description: Find comparable products to the given one.
+  params:
+  - name: upc
+    type: number
+    description: The UPC of the product for which you want to find comparable products.
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/products/upc/{{upc}}/comparable
+- key: get_product_information
+  name: Get Product Information
+  description: >-
+    Use a product id to get full information about a product, such as ingredients,
+    nutrition, etc. The nutritional information is per serving.
+  params:
+  - name: id
+    type: number
+    description: The id of the packaged food.
+  folder: spoonacular API/products
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/products/{{id}}
+- key: search_restaurants
+  name: Search Restaurants
+  description: >-
+    Search through thousands of restaurants (in North America) by location,
+    cuisine, budget, and more.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The search query.
+  - name: lat
+    type: number
+    optional: true
+    description: The latitude of the user's location.
+  - name: lng
+    type: number
+    optional: true
+    description: The longitude of the user's location.".
+  - name: distance
+    type: number
+    optional: true
+    description: The distance around the location in miles.
+  - name: budget
+    type: number
+    optional: true
+    description: The user's budget for a meal in USD.
+  - name: cuisine
+    type: text
+    optional: true
+    description: The cuisine of the restaurant.
+  - name: min_rating
+    type: number
+    optional: true
+    description: The minimum rating of the restaurant between 0 and 5.
+  - name: is_open
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the restaurant must be open at the time of search.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      How to sort the results, one of the following 'cheapest', 'fastest', 'rating',
+      'distance' or the default 'relevance'.
+  - name: pages
+    type: integer
+    default: 5
+  folder: spoonacular API
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/restaurants/search
+    query:
+      budget: "{{budget}}"
+      cuisine: "{{cuisine}}"
+      distance: "{{distance}}"
+      is-open: "{{is_open}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      min-rating: "{{min_rating}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /restaurants
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: search_all_food
+  name: Search All Food
+  description: >-
+    Search all food content with one call. That includes recipes, grocery products,
+    menu items, simple foods (ingredients), and food videos.
+  params:
+  - name: query
+    type: text
+    description: The search query.
+  - name: offset
+    type: integer
+    optional: true
+    description: The number of results to skip (between 0 and 900).
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/search
+    query:
+      number: "{{number}}"
+      offset: "{{offset}}"
+      query: "{{query}}"
+  records: /searchResults
+- key: search_site_content
+  name: Search Site Content
+  description: >-
+    Search spoonacular's site content. You'll be able to find everything that you
+    could also find using the search suggestions on spoonacular.com. This is a suggest
+    API so you can send partial strings as queries.
+  params:
+  - name: query
+    type: text
+    description: >-
+      The query to search for. You can also use partial queries such as "spagh" to
+      already find spaghetti recipes, articles, grocery products, and other content.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/site/search
+    query:
+      query: "{{query}}"
+- key: get_random_food_trivia
+  name: Random Food Trivia
+  description: Returns random food trivia.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/trivia/random
+- key: search_food_videos
+  name: Search Food Videos
+  description: Find recipe and other food related videos.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: type
+    type: text
+    optional: true
+    description: The type of the recipes. See a full list of supported meal types.
+  - name: cuisine
+    type: text
+    optional: true
+    description: >-
+      The cuisine(s) of the recipes. One or more, comma separated. See a full list of
+      supported cuisines.
+  - name: diet
+    type: text
+    optional: true
+    description: >-
+      The diet for which the recipes must be suitable. See a full list of supported
+      diets.
+  - name: include_ingredients
+    type: text
+    optional: true
+    description: A comma-separated list of ingredients that the recipes should contain.
+  - name: exclude_ingredients
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of ingredients or ingredient types that the recipes must
+      not contain.
+  - name: min_length
+    type: number
+    optional: true
+    description: Minimum video length in seconds.
+  - name: max_length
+    type: number
+    optional: true
+    description: Maximum video length in seconds.
+  - name: offset
+    type: integer
+    optional: true
+    description: The number of results to skip (between 0 and 900).
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/misc
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/videos/search
+    query:
+      cuisine: "{{cuisine}}"
+      diet: "{{diet}}"
+      excludeIngredients: "{{exclude_ingredients}}"
+      includeIngredients: "{{include_ingredients}}"
+      maxLength: "{{max_length}}"
+      minLength: "{{min_length}}"
+      number: "{{number}}"
+      offset: "{{offset}}"
+      query: "{{query}}"
+      type: "{{type}}"
+  records: /videos
+- key: get_wine_description
+  name: Wine Description
+  description: >-
+    Get a simple description of a certain wine, e.g. "malbec", "riesling", or
+    "merlot".
+  params:
+  - name: wine
+    type: text
+    description: >-
+      The name of the wine that should be paired, e.g. "merlot", "riesling", or
+      "malbec".
+  folder: spoonacular API/wine
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/wine/description
+    query:
+      wine: "{{wine}}"
+- key: get_dish_pairing_for_wine
+  name: Dish Pairing for Wine
+  description: Find a dish that goes well with a given wine.
+  params:
+  - name: wine
+    type: text
+    description: The type of wine that should be paired, e.g. "merlot", "riesling", or "malbec".
+  folder: spoonacular API/wine
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/wine/dishes
+    query:
+      wine: "{{wine}}"
+  records: /pairings
+- key: get_wine_pairing
+  name: Wine Pairing
+  description: >-
+    Find a wine that goes well with a food. Food can be a dish name ("steak"), an
+    ingredient name ("salmon"), or a cuisine ("italian").
+  params:
+  - name: food
+    type: text
+    description: >-
+      The food to get a pairing for. This can be a dish ("steak"), an ingredient
+      ("salmon"), or a cuisine ("italian").
+  - name: max_price
+    type: number
+    optional: true
+    description: The maximum price for the specific wine recommendation in USD.
+  folder: spoonacular API/wine
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/wine/pairing
+    query:
+      food: "{{food}}"
+      maxPrice: "{{max_price}}"
+- key: get_wine_recommendation
+  name: Wine Recommendation
+  description: >-
+    Get a specific wine recommendation (concrete product) for a given wine type,
+    e.g. "merlot".
+  params:
+  - name: wine
+    type: text
+    description: The type of wine to get a specific product recommendation for.
+  - name: max_price
+    type: number
+    optional: true
+    description: The maximum price for the specific wine recommendation in USD.
+  - name: min_rating
+    type: number
+    optional: true
+    description: >-
+      The minimum rating of the recommended wine between 0 and 1. For example, 0.8
+      equals 4 out of 5 stars.
+  - name: number
+    type: number
+    optional: true
+    description: The number of wine recommendations expected (between 1 and 100).
+  folder: spoonacular API/wine
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /food/wine/recommendation
+    query:
+      maxPrice: "{{max_price}}"
+      minRating: "{{min_rating}}"
+      number: "{{number}}"
+      wine: "{{wine}}"
+  records: /recommendedWines
+- key: generate_meal_plan
+  name: Generate Meal Plan
+  description: Generate a meal plan with three meals per day (breakfast, lunch, and dinner).
+  params:
+  - name: time_frame
+    type: text
+    optional: true
+    description: Either for one "day" or an entire "week".
+  - name: target_calories
+    type: number
+    optional: true
+    description: >-
+      What is the caloric target for one day? The meal plan generator will try to get
+      as close as possible to that goal.
+  - name: diet
+    type: text
+    optional: true
+    description: >-
+      Enter a diet that the meal plan has to adhere to. See a full list of supported
+      diets.
+  - name: exclude
+    type: text
+    optional: true
+    description: A comma-separated list of allergens or ingredients that must be excluded.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /mealplanner/generate
+    query:
+      diet: "{{diet}}"
+      exclude: "{{exclude}}"
+      targetCalories: "{{target_calories}}"
+      timeFrame: "{{time_frame}}"
+  records: /meals
+- key: add_to_meal_plan
+  name: Add to Meal Plan
+  description: Add an item to the user's meal plan.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: date
+    type: number
+  - name: position
+    type: integer
+  - name: slot
+    type: integer
+  - name: type
+    type: text
+  - name: value
+    type: json
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mealplanner/{{username}}/items
+    query:
+      hash: "{{hash}}"
+    body:
+      date: "{{date}}"
+      position: "{{position}}"
+      slot: "{{slot}}"
+      type: "{{type}}"
+      value: "{{value}}"
+- key: get_shopping_list
+  name: Get Shopping List
+  description: Get the current shopping list for the given user.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /mealplanner/{{username}}/shopping-list
+    query:
+      hash: "{{hash}}"
+  records: /aisles
+- key: add_to_shopping_list
+  name: Add to Shopping List
+  description: Add an item to the current shopping list of a user.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: aisle
+    type: text
+  - name: item
+    type: text
+  - name: parse
+    type: json
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mealplanner/{{username}}/shopping-list/items
+    query:
+      hash: "{{hash}}"
+    body:
+      aisle: "{{aisle}}"
+      item: "{{item}}"
+      parse: "{{parse}}"
+- key: get_meal_plan_templates
+  name: Get Meal Plan Templates
+  description: Get meal plan templates from user or public ones.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /mealplanner/{{username}}/templates
+    query:
+      hash: "{{hash}}"
+  records: /templates
+- key: get_meal_plan_template
+  name: Get Meal Plan Template
+  description: Get information about a meal plan template.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: id
+    type: number
+    description: The shopping list item id.
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /mealplanner/{{username}}/templates/{{id}}
+    query:
+      hash: "{{hash}}"
+- key: get_meal_plan_week
+  name: Get Meal Plan Week
+  description: >-
+    Retrieve a meal planned week for the given user. The username must be a
+    spoonacular user and the hash must the the user's hash that can be found in his/her
+    account.
+  params:
+  - name: username
+    type: text
+    description: The username.
+  - name: start_date
+    type: text
+    description: The start date of the meal planned week in the format yyyy-mm-dd.
+  - name: hash
+    type: text
+    description: The private hash for the username.
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /mealplanner/{{username}}/week/{{start_date}}
+    query:
+      hash: "{{hash}}"
+- key: analyze_recipe
+  name: Analyze Recipe
+  description: >-
+    This endpoint allows you to send raw recipe information, such as title,
+    servings, and ingredients, to then see what we compute (badges, diets, nutrition, and
+    more). This is useful if you have your own recipe data and want to enrich it with
+    our semantic analysis.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ingredients, instructions, servings, title."
+  - name: language
+    type: text
+    optional: true
+    description: The input language, either "en" or "de".
+  - name: include_nutrition
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether nutrition data should be added to correctly parsed ingredients.
+  - name: include_taste
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether taste data should be added to correctly parsed ingredients.
+  folder: spoonacular API
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipes/analyze
+    query:
+      includeNutrition: "{{include_nutrition}}"
+      includeTaste: "{{include_taste}}"
+      language: "{{language}}"
+    body: "{{body}}"
+- key: autocomplete_recipe_search
+  name: Autocomplete Recipe Search
+  description: Autocomplete a partial input to suggest possible recipe names.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/autocomplete
+    query:
+      number: "{{number}}"
+      query: "{{query}}"
+- key: search_recipes
+  name: Search Recipes
+  description: "Search through hundreds of thousands of recipes using advanced filtering and ranking. NOTE: This method combines searching by query, by ingredients, and by nutrients into one endpoint."
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The (natural language) search query.
+  - name: cuisine
+    type: text
+    optional: true
+    description: >-
+      The cuisine(s) of the recipes. One or more, comma separated (will be
+      interpreted as 'OR'). See a full list of supported cuisines.
+  - name: exclude_cuisine
+    type: text
+    optional: true
+    description: >-
+      The cuisine(s) the recipes must not match. One or more, comma separated (will
+      be interpreted as 'AND'). See a full list of supported cuisines.
+  - name: diet
+    type: text
+    optional: true
+    description: >-
+      The diet for which the recipes must be suitable. See a full list of supported
+      diets.
+  - name: intolerances
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of intolerances. All recipes returned must not contain
+      ingredients that are not suitable for people with the intolerances entered. See a
+      full list of supported intolerances.
+  - name: equipment
+    type: text
+    optional: true
+    description: >-
+      The equipment required. Multiple values will be interpreted as 'or'. For
+      example, value could be "blender, frying pan, bowl".
+  - name: include_ingredients
+    type: text
+    optional: true
+    description: A comma-separated list of ingredients that should/must be used in the recipes.
+  - name: exclude_ingredients
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of ingredients or ingredient types that the recipes must
+      not contain.
+  - name: type
+    type: text
+    optional: true
+    description: The type of recipe. See a full list of supported meal types.
+  - name: instructions_required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the recipes must have instructions.
+  - name: fill_ingredients
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Add information about the ingredients and whether they are used or missing in
+      relation to the query.
+  - name: add_recipe_information
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, you get more information about the recipes returned.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/complexSearch
+    query:
+      addRecipeInformation: "{{add_recipe_information}}"
+      cuisine: "{{cuisine}}"
+      diet: "{{diet}}"
+      equipment: "{{equipment}}"
+      excludeCuisine: "{{exclude_cuisine}}"
+      excludeIngredients: "{{exclude_ingredients}}"
+      fillIngredients: "{{fill_ingredients}}"
+      includeIngredients: "{{include_ingredients}}"
+      instructionsRequired: "{{instructions_required}}"
+      intolerances: "{{intolerances}}"
+      query: "{{query}}"
+      type: "{{type}}"
+  records: /results
+- key: convert_amounts
+  name: Convert Amounts
+  description: Convert amounts like "2 cups of flour to grams".
+  params:
+  - name: ingredient_name
+    type: text
+    description: The ingredient which you want to convert.
+  - name: source_amount
+    type: number
+    description: >-
+      The amount from which you want to convert, e.g. the 2.5 in "2.5 cups of flour
+      to grams".
+  - name: source_unit
+    type: text
+    description: >-
+      The unit from which you want to convert, e.g. the grams in "2.5 cups of flour
+      to grams". You can also use "piece", e.g. "3.4 oz tomatoes to piece"
+  - name: target_unit
+    type: text
+    description: >-
+      The unit to which you want to convert, e.g. the grams in "2.5 cups of flour to
+      grams". You can also use "piece", e.g. "3.4 oz tomatoes to piece"
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/convert
+    query:
+      ingredientName: "{{ingredient_name}}"
+      sourceAmount: "{{source_amount}}"
+      sourceUnit: "{{source_unit}}"
+      targetUnit: "{{target_unit}}"
+- key: extract_recipe_from_website
+  name: Extract Recipe from Website
+  description: >-
+    This endpoint lets you extract recipe data such as title, ingredients, and
+    instructions from any properly formatted Website.
+  params:
+  - name: url
+    type: text
+    description: The URL of the recipe page.
+  - name: force_extraction
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the extraction will be triggered whether we already know the recipe or
+      not. Use this only if information is missing as this operation is slower.
+  - name: analyze
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, the recipe will be analyzed and classified resolving in more data such
+      as cuisines, dish types, and more.
+  - name: include_nutrition
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include nutrition data in the recipe information. Nutrition data is per
+      serving. If you want the nutrition data for the entire recipe, just multiply by the
+      number of servings.
+  - name: include_taste
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether taste data should be added to correctly parsed ingredients.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/extract
+    query:
+      analyze: "{{analyze}}"
+      forceExtraction: "{{force_extraction}}"
+      includeNutrition: "{{include_nutrition}}"
+      includeTaste: "{{include_taste}}"
+      url: "{{url}}"
+- key: search_recipes_by_ingredients
+  name: Search Recipes by Ingredients
+  description: >-
+    Ever wondered what recipes you can cook with the ingredients you have in your
+    fridge or pantry? This endpoint lets you find recipes that either maximize the
+    usage of ingredients you have at hand (pre shopping) or minimize the ingredients
+    that you don't currently have (post shopping).
+  params:
+  - name: ingredients
+    type: text
+    optional: true
+    description: A comma-separated list of ingredients that the recipes should contain.
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  - name: limit_license
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the recipes should have an open license that allows display with proper
+      attribution.
+  - name: ranking
+    type: number
+    optional: true
+    description: >-
+      Whether to maximize used ingredients (1) or minimize missing ingredients (2)
+      first.
+  - name: ignore_pantry
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to ignore typical pantry items, such as water, salt, flour, etc.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/findByIngredients
+    query:
+      ignorePantry: "{{ignore_pantry}}"
+      ingredients: "{{ingredients}}"
+      limitLicense: "{{limit_license}}"
+      number: "{{number}}"
+      ranking: "{{ranking}}"
+- key: search_recipes_by_nutrients
+  name: Search Recipes by Nutrients
+  description: >-
+    Find a set of recipes that adhere to the given nutritional limits. You may set
+    limits for macronutrients (calories, protein, fat, and carbohydrate) and/or many
+    micronutrients.
+  params:
+  - name: min_carbs
+    type: number
+    optional: true
+    description: The minimum amount of carbohydrates in grams the recipe must have.
+  - name: max_carbs
+    type: number
+    optional: true
+    description: The maximum amount of carbohydrates in grams the recipe can have.
+  - name: min_protein
+    type: number
+    optional: true
+    description: The minimum amount of protein in grams the recipe must have.
+  - name: max_protein
+    type: number
+    optional: true
+    description: The maximum amount of protein in grams the recipe can have.
+  - name: min_calories
+    type: number
+    optional: true
+    description: The minimum amount of calories the recipe must have.
+  - name: max_calories
+    type: number
+    optional: true
+    description: The maximum amount of calories the recipe can have.
+  - name: min_fat
+    type: number
+    optional: true
+    description: The minimum amount of fat in grams the recipe must have.
+  - name: max_fat
+    type: number
+    optional: true
+    description: The maximum amount of fat in grams the recipe can have.
+  - name: min_alcohol
+    type: number
+    optional: true
+    description: The minimum amount of alcohol in grams the recipe must have.
+  - name: max_alcohol
+    type: number
+    optional: true
+    description: The maximum amount of alcohol in grams the recipe can have.
+  - name: min_caffeine
+    type: number
+    optional: true
+    description: The minimum amount of caffeine in milligrams the recipe must have.
+  - name: max_caffeine
+    type: number
+    optional: true
+    description: The maximum amount of caffeine in milligrams the recipe can have.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/findByNutrients
+    query:
+      maxAlcohol: "{{max_alcohol}}"
+      maxCaffeine: "{{max_caffeine}}"
+      maxCalories: "{{max_calories}}"
+      maxCarbs: "{{max_carbs}}"
+      maxFat: "{{max_fat}}"
+      maxProtein: "{{max_protein}}"
+      minAlcohol: "{{min_alcohol}}"
+      minCaffeine: "{{min_caffeine}}"
+      minCalories: "{{min_calories}}"
+      minCarbs: "{{min_carbs}}"
+      minFat: "{{min_fat}}"
+      minProtein: "{{min_protein}}"
+- key: guess_nutrition_by_dish_name
+  name: Guess Nutrition by Dish Name
+  description: Estimate the macronutrients of a dish based on its title.
+  params:
+  - name: title
+    type: text
+    description: The title of the dish.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/guessNutrition
+    query:
+      title: "{{title}}"
+- key: get_recipe_information_bulk
+  name: Get Recipe Information Bulk
+  description: >-
+    Get information about multiple recipes at once. This is equivalent to calling
+    the Get Recipe Information endpoint multiple times, but faster.
+  params:
+  - name: ids
+    type: text
+    description: A comma-separated list of recipe ids.
+  - name: include_nutrition
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include nutrition data in the recipe information. Nutrition data is per
+      serving. If you want the nutrition data for the entire recipe, just multiply by the
+      number of servings.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/informationBulk
+    query:
+      ids: "{{ids}}"
+      includeNutrition: "{{include_nutrition}}"
+- key: analyze_arecipe_search_query
+  name: Analyze a Recipe Search Query
+  description: Parse a recipe search query to find out its intention.
+  params:
+  - name: q
+    type: text
+    description: The recipe search query.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/queries/analyze
+    query:
+      q: "{{q}}"
+- key: quick_answer
+  name: Quick Answer
+  description: Answer a nutrition related natural language question.
+  params:
+  - name: q
+    type: text
+    description: The nutrition related question.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/quickAnswer
+    query:
+      q: "{{q}}"
+- key: get_random_recipes
+  name: Get Random Recipes
+  description: >-
+    Find random (popular) recipes. If you need to filter recipes by diet, nutrition
+    etc. you might want to consider using the complex recipe search endpoint and set
+    the sort request parameter to random.
+  params:
+  - name: limit_license
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the recipes should have an open license that allows display with proper
+      attribution.
+  - name: tags
+    type: text
+    optional: true
+    description: >-
+      The tags (can be diets, meal types, cuisines, or intolerances) that the recipe
+      must have.
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/random
+    query:
+      limitLicense: "{{limit_license}}"
+      number: "{{number}}"
+      tags: "{{tags}}"
+  records: /recipes
+- key: get_analyzed_recipe_instructions
+  name: Get Analyzed Recipe Instructions
+  description: >-
+    Get an analyzed breakdown of a recipe's instructions. Each step is enriched
+    with the ingredients and equipment required.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  - name: step_breakdown
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to break down the recipe steps even more.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/analyzedInstructions
+    query:
+      stepBreakdown: "{{step_breakdown}}"
+- key: create_recipe_card_get
+  name: Create Recipe Card
+  description: Generate a recipe card for a recipe.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  - name: mask
+    type: text
+    optional: true
+    description: >-
+      The mask to put over the recipe image ("ellipseMask", "diamondMask",
+      "starMask", "heartMask", "potMask", "fishMask").
+  - name: background_image
+    type: text
+    optional: true
+    description: The background image ("none","background1", or "background2").
+  - name: background_color
+    type: text
+    optional: true
+    description: The background color for the recipe card as a hex-string.
+  - name: font_color
+    type: text
+    optional: true
+    description: The font color for the recipe card as a hex-string.
+  folder: spoonacular API
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/card
+    query:
+      backgroundColor: "{{background_color}}"
+      backgroundImage: "{{background_image}}"
+      fontColor: "{{font_color}}"
+      mask: "{{mask}}"
+- key: get_recipe_equipment_by_id
+  name: Equipment by ID
+  description: Get a recipe's equipment list.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/equipmentWidget.json
+  records: /equipment
+- key: get_recipe_information
+  name: Get Recipe Information
+  description: >-
+    Use a recipe id to get full information about a recipe, such as ingredients,
+    nutrition, diet and allergen information, etc.
+  params:
+  - name: id
+    type: number
+    description: The id of the recipe.
+  - name: include_nutrition
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include nutrition data in the recipe information. Nutrition data is per
+      serving. If you want the nutrition data for the entire recipe, just multiply by the
+      number of servings.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/information
+    query:
+      includeNutrition: "{{include_nutrition}}"
+- key: get_recipe_ingredients_by_id
+  name: Ingredients by ID
+  description: Get a recipe's ingredient list.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/ingredientWidget.json
+  records: /ingredients
+- key: get_recipe_nutrition_widget_by_id
+  name: Nutrition by ID
+  description: Get a recipe's nutrition data.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/nutritionWidget.json
+- key: get_recipe_price_breakdown_by_id
+  name: Price Breakdown by ID
+  description: Get a recipe's price breakdown data.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/priceBreakdownWidget.json
+  records: /ingredients
+- key: get_similar_recipes
+  name: Get Similar Recipes
+  description: Find recipes which are similar to the given one.
+  params:
+  - name: id
+    type: number
+    description: The id of the source recipe for which similar recipes should be found.
+  - name: number
+    type: integer
+    optional: true
+    description: The maximum number of items to return (between 1 and 100). Defaults to 10.
+  - name: limit_license
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the recipes should have an open license that allows display with proper
+      attribution.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/similar
+    query:
+      limitLicense: "{{limit_license}}"
+      number: "{{number}}"
+- key: summarize_recipe
+  name: Summarize Recipe
+  description: >-
+    Automatically generate a short description that summarizes key information
+    about the recipe.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/summary
+- key: get_recipe_taste_by_id
+  name: Taste by ID
+  description: >-
+    Get a recipe's taste. The tastes supported are sweet, salty, sour, bitter,
+    savory, and fatty.
+  params:
+  - name: id
+    type: number
+    description: The recipe id.
+  - name: normalize
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Normalize to the strongest taste.
+  folder: spoonacular API/recipes
+  connector: spoonacular_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}/tasteWidget.json
+    query:
+      normalize: "{{normalize}}"
+- key: connect_user
+  name: Connect User
+  description: >-
+    In order to call user-specific endpoints, you need to connect your app's users
+    to spoonacular users.
+  params:
+  - name: email
+    type: text
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  - name: username
+    type: text
+  folder: spoonacular API/meal planning
+  connector: spoonacular_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/connect
+    body:
+      email: "{{email}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      username: "{{username}}"

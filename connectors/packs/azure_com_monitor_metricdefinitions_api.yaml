@@ -1,0 +1,37 @@
+key: azure_com_monitor_metricdefinitions_api
+name: azure.com:monitor-metricDefinitions_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_metricdefinitions_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metric_definitions_list
+  name: MetricDefinitions_List
+  description: Lists the metric definitions for the resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: metricnamespace
+    type: text
+    optional: true
+    description: Metric namespace to query metric definitions for.
+  folder: MonitorManagementClient/MetricDefinitions
+  connector: azure_com_monitor_metricdefinitions_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/metricDefinitions
+    query:
+      api-version: "{{api_version}}"
+      metricnamespace: "{{metricnamespace}}"
+  records: /value

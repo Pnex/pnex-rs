@@ -1,0 +1,2234 @@
+key: grist
+name: Grist
+version: "0.1.0"
+connectors:
+- name: grist
+  kind: rest
+  host: "{gristhost}"
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: bearer
+queries:
+- key: create_doc_unified
+  name: Create a document
+  description: >-
+    A unified endpoint for creating documents. Can create an empty document, copy
+    an existing document, or import a file.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: asTemplate, documentName, sourceDocumentId, timezone, workspaceId."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs
+    body: "{{body}}"
+- key: describe_doc
+  name: Describe a document
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}
+- key: modify_doc
+  name: Modify document metadata (but not its contents)
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    description: "JSON body. Optional: isPinned, name."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}
+    body: "{{body}}"
+- key: delete_doc
+  name: Delete a document
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /docs/{{doc_id}}
+- key: list_doc_access
+  name: List users with access to document
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/access
+  records: /users
+- key: modify_doc_access
+  name: Change who has access to document
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: delta
+    type: json
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/access
+    body:
+      delta: "{{delta}}"
+- key: apply_user_actions
+  name: Apply a list of user actions
+  description: >-
+    Apply a sequence of user actions to a document. This is a low-level endpoint
+    for making batch changes using Grist's internal action format.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    description: JSON body.
+  - name: noparse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, string values are stored as-is without parsing (e.g. dates won't be
+      auto-converted)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/apply
+    query:
+      noparse: "{{noparse}}"
+    body: "{{body}}"
+- key: assign_doc
+  name: Reassign document to appropriate worker
+  description: >-
+    Administrative endpoint that checks if a document is assigned to the expected
+    worker group and frees it for reassignment if not. Used for load balancing and
+    maintenance operations.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: group
+    type: text
+    optional: true
+    description: Update the document's worker group (requires special permit)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/assign
+    query:
+      group: "{{group}}"
+- key: list_attachments
+  name: List metadata of all attachments in a doc
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: filter
+    type: text
+    optional: true
+    description: "This is a JSON object mapping column names to arrays of allowed values. For example, to filter column `pet` for values `cat` and `dog`, the filter would be `{\"pet\": [\"cat\", \"dog\"]}`. JSON contains characters that are not safe to place in a URL, so it is important to url-encode them. For this exampl…"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Order in which to return results. If a single column name is given (e.g.
+      `pet`), results are placed in ascending order of values in that column. To get results
+      in an order that was previously prepared manually in Grist, use the special
+      `manualSort` column name. Multiple columns can be specified, se…
+  - name: limit
+    type: number
+    optional: true
+    description: >-
+      Return at most this number of rows. A value of 0 is equivalent to having no
+      limit.
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments
+    query:
+      filter: "{{filter}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /records
+- key: download_attachments
+  name: Download all attachments
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: format
+    type: choice
+    values:
+    - zip
+    - tar
+    optional: true
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments/archive
+    query:
+      format: "{{format}}"
+- key: upload_missing_attachments
+  name: Upload missing attachments
+  description: Restores attachments which are missing from external storage.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/attachments/archive
+- key: remove_unused_attachments
+  name: Delete unused attachments from the document
+  description: >-
+    When an uploaded attachment is no longer used in a Grist document, it's
+    retained for a period of time in case it's needed again (e.g. to facilitate an "undo").
+    This removes all of these retained attachments, reducing the amount of storage
+    used. This is particularly useful if a document has hit its attachment storage
+    limit.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: expired_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only remove attachments that haven't been used for a period of time. This
+      duration is set by host of the Grist instance.
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/attachments/removeUnused
+    query:
+      expiredOnly: "{{expired_only}}"
+- key: get_document_attachment_store
+  name: Get external store
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments/store
+- key: set_document_attachment_store
+  name: Set external store
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: type."
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/attachments/store
+    body: "{{body}}"
+- key: list_attachment_stores
+  name: List external attachment stores
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments/stores
+- key: start_attachment_transfer
+  name: Start transferring attachments
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/attachments/transferAll
+- key: get_attachment_transfer_status
+  name: Get attachment transfer status
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments/transferStatus
+- key: update_used_attachments
+  name: Update attachment usage tracking
+  description: >-
+    Recalculate which attachments are in use by scanning the document. This is
+    mostly used for testing and maintenance.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/attachments/updateUsed
+- key: verify_attachment_files
+  name: Verify attachment file integrity
+  description: >-
+    Verify that attachment records match the actual stored files. This is a
+    maintenance endpoint to check for data consistency. Only document owners can call this
+    endpoint.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/attachments/verifyFiles
+- key: get_attachment_metadata
+  name: Get the metadata for an attachment
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: attachment_id
+    type: number
+    description: An integer ID
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments/{{attachment_id}}
+- key: download_attachment
+  name: Download the contents of an attachment
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: attachment_id
+    type: number
+    description: An integer ID
+  folder: Grist API/attachments
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/attachments/{{attachment_id}}/download
+- key: compare_versions
+  name: Compare document versions
+  description: >-
+    Compare two versions of the same document by their state hashes. Returns
+    details about what changed between the versions.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: left
+    type: text
+    optional: true
+    description: Hash of the left version to compare (defaults to HEAD)
+  - name: right
+    type: text
+    optional: true
+    description: Hash of the right version to compare (defaults to HEAD)
+  - name: max_rows
+    type: integer
+    optional: true
+    description: Maximum number of row changes to include in details
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/compare
+    query:
+      left: "{{left}}"
+      maxRows: "{{max_rows}}"
+      right: "{{right}}"
+- key: compare_documents
+  name: Compare two documents
+  description: >-
+    Compare this document with another document. Useful for comparing a fork with
+    its trunk document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: doc_id2
+    type: text
+    description: ID of the document to compare with
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, include detailed change information
+  - name: max_rows
+    type: integer
+    optional: true
+    description: Maximum number of row changes to include
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/compare/{{doc_id2}}
+    query:
+      detail: "{{detail}}"
+      maxRows: "{{max_rows}}"
+- key: copy_doc
+  name: Copies a document to a workspace.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: documentName, workspaceId. Optional: asTemplate."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/copy
+    body: "{{body}}"
+- key: disable_doc
+  name: Disable a document.
+  description: >-
+    Disabled documents cannot be accessed or modified. Moving and renaming a
+    disabled doc is also forbidden, as well as accessing or submitting published forms
+    associated to a disabled document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/disable
+- key: download_table_schema
+  name: The schema of a table
+  description: >-
+    The schema follows [frictionlessdata's table-schema
+    standard](https://specs.frictionlessdata.io/table-schema/).
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: Name of a table (normalized).
+  - name: header
+    type: choice
+    values:
+    - colId
+    - label
+    optional: true
+    description: >-
+      Format for headers. Labels tend to be more human-friendly while colIds are more
+      normalized.
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/download/table-schema
+    query:
+      header: "{{header}}"
+      tableId: "{{table_id}}"
+- key: enable_doc
+  name: Enable a document.
+  description: >-
+    If a document has been previously disabled, this will restore all former access
+    to a document, including access to its associated published forms.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/enable
+- key: flush_doc
+  name: Flush document to storage
+  description: >-
+    Ensure all pending changes to the document are written to persistent storage.
+    Returns true if the document was flushed, false if the document was not open.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/flush
+- key: force_reload
+  name: Reload a document
+  description: Closes and reopens the document, forcing the python engine to restart.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/force-reload
+- key: fork_doc
+  name: Fork a document
+  description: >-
+    Create a fork of a document. A fork is a personal copy that tracks its
+    relationship to the original document. Forks can be used to experiment with changes
+    before applying them to the original.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/fork
+- key: get_form_data
+  name: Get form view data
+  description: >-
+    Get the form configuration for a specific view section. Forms are a special
+    view type that allows external users to submit data.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: view_section_id
+    type: integer
+    description: ID of the view section (form)
+  folder: Grist API/forms
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/forms/{{view_section_id}}
+- key: move_doc
+  name: Move document to another workspace.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: workspace
+    type: integer
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/move
+    body:
+      workspace: "{{workspace}}"
+- key: pin_doc
+  name: Pin a document
+  description: >-
+    Pin the document so it appears in a prominent location. Pinned documents are
+    displayed at the top of workspace listings for easy access.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/pin
+- key: list_proposals
+  name: List change proposals
+  description: >-
+    List proposals associated with a document. Proposals are suggested changes from
+    forks that can be reviewed and applied to the trunk document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: outgoing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, list proposals where this document is the source. Otherwise list
+      proposals where this document is the destination.
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/proposals
+    query:
+      outgoing: "{{outgoing}}"
+  records: /proposals
+- key: apply_proposal
+  name: Apply a change proposal
+  description: >-
+    Apply a proposal's changes to the document. This merges the fork's changes into
+    the trunk document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: proposal_id
+    type: integer
+    description: ID of the proposal to apply
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/proposals/{{proposal_id}}/apply
+- key: create_proposal
+  name: Create a change proposal
+  description: >-
+    Create a proposal from a fork to its trunk document. The proposal contains the
+    comparison of changes between the fork and trunk. This endpoint can only be
+    called on a fork document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: retracted."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/propose
+    body: "{{body}}"
+- key: recover_doc
+  name: Set recovery mode for a document
+  description: >-
+    Controls the recovery mode of a document. Recovery mode helps in recovering
+    from errors or corrupted states. Only document owners can control recovery mode.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: recoveryMode."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/recover
+    body: "{{body}}"
+- key: remove_doc
+  name: Move document to trash
+  description: >-
+    Soft-delete the document by moving it to trash. The document can be restored
+    using the unremove endpoint. If the `permanent` query parameter is set to true, the
+    document is permanently deleted instead.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: permanent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, permanently delete instead of moving to trash
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/remove
+    query:
+      permanent: "{{permanent}}"
+- key: replace_doc
+  name: Replace document content
+  description: >-
+    Replace the current document content with content from another source. Can
+    restore from a snapshot or copy from another document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: resetTutorialMetadata, snapshotId, sourceDocId."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/replace
+    body: "{{body}}"
+- key: list_snapshots
+  name: List document snapshots
+  description: >-
+    Returns a list of snapshots (backups) of the document. Snapshots are created
+    automatically as the document is edited. Most recent snapshots are listed first.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, returns all snapshots including those not in the snapshot inventory
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/snapshots
+    query:
+      raw: "{{raw}}"
+  records: /snapshots
+- key: remove_snapshots
+  name: Remove document snapshots
+  description: >-
+    Remove specific snapshots from a document's backup history. Only document
+    owners can remove snapshots.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: snapshotIds."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/snapshots/remove
+    body: "{{body}}"
+- key: run_sql_get
+  name: Run an SQL query against a document
+  description: >-
+    Execute a read-only SQL SELECT query against the document's SQLite database.
+    This is a simplified endpoint for basic queries. For queries with parameters or
+    custom timeouts, use the POST endpoint instead.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The SQL query to run. This GET endpoint is a simplified version of the
+      corresponding POST endpoint, without support for parameters or options. See the POST
+      endpoint for details of what's allowed in the SQL query string.
+  folder: Grist API/sql
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/sql
+    query:
+      q: "{{q}}"
+  records: /records
+- key: run_sql
+  name: Run an SQL query against a document, with options or parameters
+  description: >-
+    Execute a read-only SQL SELECT query with support for parameterized queries and
+    custom timeouts. All Grist documents are SQLite databases, and queries are
+    executed directly against SQLite with security restrictions.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: sql. Optional: args, timeout."
+  folder: Grist API/sql
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/sql
+    body: "{{body}}"
+- key: get_states
+  name: Get document action history states
+  description: >-
+    Returns a list of document states representing the action history. Each state
+    has a sequential number (n) and a hash (h) that uniquely identifies that point in
+    history. Most recent state is first.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/states
+  records: /states
+- key: delete_actions
+  name: Truncate the document's action history
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: keep
+    type: integer
+    description: The number of the latest history actions to keep
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/states/remove
+    body:
+      keep: "{{keep}}"
+- key: list_tables
+  name: List tables in a document
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: expand
+    type: choice
+    values:
+    - column
+    optional: true
+    description: Set to "column" to include column metadata for each table in the response.
+  folder: Grist API/tables
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/tables
+    query:
+      expand: "{{expand}}"
+  records: /tables
+- key: add_tables
+  name: Add tables to a document
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: tables
+    type: json
+  folder: Grist API/tables
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/tables
+    body:
+      tables: "{{tables}}"
+- key: modify_tables
+  name: Modify tables of a document
+  description: "Modify metadata for existing tables. This endpoint is primarily useful for: - Renaming tables (via the `tableId` field) - Setting on-demand loading (via the `onDemand` field)"
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: tables
+    type: json
+  folder: Grist API/tables
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/tables
+    body:
+      tables: "{{tables}}"
+- key: list_columns
+  name: List columns in a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to include the hidden columns (like "manualSort")
+  folder: Grist API/columns
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/tables/{{table_id}}/columns
+    query:
+      hidden: "{{hidden}}"
+  records: /columns
+- key: add_columns
+  name: Add columns to a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: columns
+    type: json
+  folder: Grist API/columns
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/tables/{{table_id}}/columns
+    body:
+      columns: "{{columns}}"
+- key: replace_columns
+  name: Add or update columns of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: columns
+    type: json
+  - name: noadd
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit adding columns.
+  - name: noupdate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit updating columns.
+  - name: replaceall
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to true to remove existing columns (except the hidden ones) that are not
+      specified in the request body.
+  folder: Grist API/columns
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /docs/{{doc_id}}/tables/{{table_id}}/columns
+    query:
+      noadd: "{{noadd}}"
+      noupdate: "{{noupdate}}"
+      replaceall: "{{replaceall}}"
+    body:
+      columns: "{{columns}}"
+- key: modify_columns
+  name: Modify columns of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: columns
+    type: json
+  folder: Grist API/columns
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/tables/{{table_id}}/columns
+    body:
+      columns: "{{columns}}"
+- key: delete_column
+  name: Delete a column of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: col_id
+    type: text
+    description: >-
+      The column id (without the starting `$`) as shown in the column configuration
+      below the label
+  folder: Grist API/columns
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /docs/{{doc_id}}/tables/{{table_id}}/columns/{{col_id}}
+- key: get_table_data
+  name: Fetch data from a table
+  description: >-
+    Deprecated in favor of `records` endpoints. We have no immediate plans to
+    remove these endpoints, but consider `records` a better starting point for new
+    projects.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: filter
+    type: text
+    optional: true
+    description: "This is a JSON object mapping column names to arrays of allowed values. For example, to filter column `pet` for values `cat` and `dog`, the filter would be `{\"pet\": [\"cat\", \"dog\"]}`. JSON contains characters that are not safe to place in a URL, so it is important to url-encode them. For this exampl…"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Order in which to return results. If a single column name is given (e.g.
+      `pet`), results are placed in ascending order of values in that column. To get results
+      in an order that was previously prepared manually in Grist, use the special
+      `manualSort` column name. Multiple columns can be specified, se…
+  - name: limit
+    type: number
+    optional: true
+    description: >-
+      Return at most this number of rows. A value of 0 is equivalent to having no
+      limit.
+  - name: cell_format
+    type: choice
+    values:
+    - normal
+    - typed
+    optional: true
+    description: >-
+      With "typed", every cell value is returned in a self-describing typed form,
+      e.g. a Date as `["d", timestamp]` and a Reference as `["R", tableId, rowId]`, and
+      formula errors are returned inline as `["E", ...]` values. The default "normal"
+      format uses compact values whose interpretation depends on th…
+  folder: Grist API/data
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/tables/{{table_id}}/data
+    query:
+      cellFormat: "{{cell_format}}"
+      filter: "{{filter}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /id
+- key: add_rows
+  name: Add rows to a table
+  description: >-
+    Deprecated in favor of `records` endpoints. We have no immediate plans to
+    remove these endpoints, but consider `records` a better starting point for new
+    projects.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: body
+    type: json
+    description: JSON body.
+  - name: noparse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit parsing strings according to the column type.
+  folder: Grist API/data
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/tables/{{table_id}}/data
+    query:
+      noparse: "{{noparse}}"
+    body: "{{body}}"
+- key: modify_rows
+  name: Modify rows of a table
+  description: >-
+    Deprecated in favor of `records` endpoints. We have no immediate plans to
+    remove these endpoints, but consider `records` a better starting point for new
+    projects.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: id
+    type: json
+  - name: noparse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit parsing strings according to the column type.
+  folder: Grist API/data
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/tables/{{table_id}}/data
+    query:
+      noparse: "{{noparse}}"
+    body:
+      id: "{{id}}"
+- key: delete_rows
+  name: Delete rows of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Grist API/data
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/tables/{{table_id}}/data/delete
+    body: "{{body}}"
+- key: list_records
+  name: Fetch records from a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: filter
+    type: text
+    optional: true
+    description: "This is a JSON object mapping column names to arrays of allowed values. For example, to filter column `pet` for values `cat` and `dog`, the filter would be `{\"pet\": [\"cat\", \"dog\"]}`. JSON contains characters that are not safe to place in a URL, so it is important to url-encode them. For this exampl…"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Order in which to return results. If a single column name is given (e.g.
+      `pet`), results are placed in ascending order of values in that column. To get results
+      in an order that was previously prepared manually in Grist, use the special
+      `manualSort` column name. Multiple columns can be specified, se…
+  - name: limit
+    type: number
+    optional: true
+    description: >-
+      Return at most this number of rows. A value of 0 is equivalent to having no
+      limit.
+  - name: hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to include the hidden columns (like "manualSort")
+  - name: cell_format
+    type: choice
+    values:
+    - normal
+    - typed
+    optional: true
+    description: >-
+      With "typed", every cell value is returned in a self-describing typed form,
+      e.g. a Date as `["d", timestamp]` and a Reference as `["R", tableId, rowId]`, and
+      formula errors are returned inline as `["E", ...]` values. The default "normal"
+      format uses compact values whose interpretation depends on th…
+  folder: Grist API/records
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/tables/{{table_id}}/records
+    query:
+      cellFormat: "{{cell_format}}"
+      filter: "{{filter}}"
+      hidden: "{{hidden}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /records
+- key: add_records
+  name: Add records to a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: records
+    type: json
+  - name: noparse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit parsing strings according to the column type.
+  folder: Grist API/records
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/tables/{{table_id}}/records
+    query:
+      noparse: "{{noparse}}"
+    body:
+      records: "{{records}}"
+- key: replace_records
+  name: Add or update records of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: records
+    type: json
+  - name: noparse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit parsing strings according to the column type.
+  - name: onmany
+    type: choice
+    values:
+    - first
+    - none
+    - all
+    optional: true
+    description: >-
+      Which records to update if multiple records are found to match `require`. *
+      `first` - the first matching record (default) * `none` - do not update anything *
+      `all` - update all matches
+  - name: noadd
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit adding records.
+  - name: noupdate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit updating records.
+  - name: allow_empty_require
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to true to allow `require` in the body to be empty, which will match and
+      update all records in the table.
+  folder: Grist API/records
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /docs/{{doc_id}}/tables/{{table_id}}/records
+    query:
+      allow_empty_require: "{{allow_empty_require}}"
+      noadd: "{{noadd}}"
+      noparse: "{{noparse}}"
+      noupdate: "{{noupdate}}"
+      onmany: "{{onmany}}"
+    body:
+      records: "{{records}}"
+- key: modify_records
+  name: Modify records of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: records
+    type: json
+  - name: noparse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to prohibit parsing strings according to the column type.
+  folder: Grist API/records
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/tables/{{table_id}}/records
+    query:
+      noparse: "{{noparse}}"
+    body:
+      records: "{{records}}"
+- key: delete_records
+  name: Delete records of a table
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: table_id
+    type: text
+    description: >-
+      normalized table name (see `TABLE ID` in Raw Data) or numeric row ID in
+      `_grist_Tables`
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Grist API/records
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/tables/{{table_id}}/records/delete
+    body: "{{body}}"
+- key: get_timing_status
+  name: Get formula timing status
+  description: >-
+    Check if formula timing is enabled for a document and retrieve timing data if
+    available. Only document owners can access timing information.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/timing
+- key: start_timing
+  name: Start formula timing
+  description: >-
+    Start collecting timing information for formula calculations. Only document
+    owners can start timing.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/timing/start
+- key: stop_timing
+  name: Stop formula timing
+  description: >-
+    Stop collecting timing information and return the collected data. Only document
+    owners can stop timing.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/timing/stop
+- key: unpin_doc
+  name: Unpin a document
+  description: Remove the pinned status from a document.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/unpin
+- key: unremove_doc
+  name: Restore document from trash
+  description: >-
+    Recover a document that was previously soft-deleted. Only works if the document
+    is still in the trash.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/unremove
+- key: get_users_for_view_as
+  name: Get users for 'View As' feature
+  description: >-
+    Get users that can be used with the "View As" feature for testing access rules.
+    Only document owners can call this endpoint.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/usersForViewAs
+- key: list_webhooks
+  name: Webhooks associated with a document
+  description: >-
+    Returns all webhooks configured for this document, including their settings and
+    delivery statistics.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/webhooks
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /docs/{{doc_id}}/webhooks
+  records: /webhooks
+- key: create_webhooks
+  name: Create new webhooks for a document
+  description: >-
+    Creates one or more webhooks that will POST to specified URLs when data in the
+    document changes. Returns the IDs of the created webhooks.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: webhooks
+    type: json
+  folder: Grist API/webhooks
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /docs/{{doc_id}}/webhooks
+    body:
+      webhooks: "{{webhooks}}"
+- key: clear_webhook_queue
+  name: Empty a document's queue of undelivered payloads
+  description: >-
+    Clear all pending webhook deliveries for this document. Use this if the queue
+    has built up due to unreachable endpoints.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  folder: Grist API/webhooks
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /docs/{{doc_id}}/webhooks/queue
+- key: clear_webhook_queue_for_webhook
+  name: Clear queue for a specific webhook
+  description: >-
+    Clear the queue of pending payloads for a specific webhook. Only document
+    owners can call this endpoint.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: webhook_id
+    type: text
+    description: ID of the webhook
+  folder: Grist API/webhooks
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /docs/{{doc_id}}/webhooks/queue/{{webhook_id}}
+- key: modify_webhook
+  name: Modify a webhook
+  description: >-
+    Update the configuration of an existing webhook, such as its URL, enabled
+    state, or event types.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: webhook_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled, eventTypes, isReadyColumn, memo, name, tableId, url."
+  folder: Grist API/webhooks
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /docs/{{doc_id}}/webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: delete_webhook
+  name: Remove a webhook
+  description: >-
+    Permanently delete a webhook. Any pending deliveries in the queue for this
+    webhook will also be removed.
+  params:
+  - name: doc_id
+    type: text
+    description: A string id (UUID)
+  - name: webhook_id
+    type: text
+  folder: Grist API/webhooks
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /docs/{{doc_id}}/webhooks/{{webhook_id}}
+- key: list_orgs
+  name: List the orgs you have access to
+  description: This enumerates all the team sites or personal areas available.
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /orgs
+- key: describe_org
+  name: Describe an org
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}
+- key: modify_org
+  name: Modify an org
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgs/{{org_id}}
+    body: "{{body}}"
+- key: list_org_access
+  name: List users with access to org
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/access
+  records: /users
+- key: modify_org_access
+  name: Change who has access to org
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  - name: delta
+    type: json
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgs/{{org_id}}/access
+    body:
+      delta: "{{delta}}"
+- key: get_org_usage
+  name: Get organization usage summary
+  description: >-
+    Get usage statistics for all non-deleted documents in the organization. Only
+    accessible to organization owners.
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/usage
+- key: list_workspaces
+  name: List workspaces and documents within an org
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/workspaces
+- key: create_workspace
+  name: Create an empty workspace
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs/{{org_id}}/workspaces
+    body: "{{body}}"
+- key: delete_org
+  name: Delete an org
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      This can be an integer id, or a string subdomain (e.g. `gristlabs`), or
+      `current` if the org is implied by the domain in the url
+  - name: name
+    type: text
+    description: The organization name
+  folder: Grist API/orgs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgs/{{org_id}}/{{name}}
+- key: create_api_key
+  name: Create or regenerate API key
+  description: Create a new API key or regenerate an existing one.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: force."
+  folder: Grist API/profile
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/apikey
+    body: "{{body}}"
+- key: delete_api_key
+  name: Delete user's API key
+  description: Delete the current user's API key.
+  folder: Grist API/profile
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/apikey
+- key: get_profile
+  name: Get current user's profile
+  description: Returns the profile information of the currently authenticated user.
+  folder: Grist API/profile
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /profile/user
+- key: update_user_locale
+  name: Update user's locale
+  description: Update the locale preference for the current user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: locale."
+  folder: Grist API/profile
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/user/locale
+    body: "{{body}}"
+- key: update_user_name
+  name: Update user's name
+  description: Update the display name for the current user.
+  params:
+  - name: name
+    type: text
+    description: New display name
+  folder: Grist API/profile
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/user/name
+    body:
+      name: "{{name}}"
+- key: list_service_accounts
+  name: Get all your service accounts
+  description: This lists all your service accounts with their details.
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /service-accounts
+- key: create_service_account
+  name: Create a service account
+  description: This creates a new service account with a new API key.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: expiresAt. Optional: description, label."
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service-accounts
+    body: "{{body}}"
+- key: get_service_account
+  name: Get a service account's details
+  description: This reports the details of a service account.
+  params:
+  - name: sa_id
+    type: integer
+    description: A service account id
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /service-accounts/{{sa_id}}
+- key: modify_service_account
+  name: Modify a service account
+  description: This updates a service account's label, description or expiration date.
+  params:
+  - name: sa_id
+    type: integer
+    description: A service account id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, expiresAt, label."
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /service-accounts/{{sa_id}}
+    body: "{{body}}"
+- key: delete_service_account
+  name: Delete a service account
+  description: This deletes a given service account.
+  params:
+  - name: sa_id
+    type: integer
+    description: A service account id
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /service-accounts/{{sa_id}}
+- key: regenerate_service_account_api_key
+  name: Generate a new service account's api key
+  description: >-
+    This renews an api key of a given service account. Useful especially to change
+    the API key when it has been leaked.
+  params:
+  - name: sa_id
+    type: integer
+    description: A service account id
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service-accounts/{{sa_id}}/apikey
+- key: delete_service_account_api_key
+  name: Delete a service account's api key
+  description: >-
+    Deletes the API key for a service account. The service account will no longer
+    be able to authenticate until a new key is generated.
+  params:
+  - name: sa_id
+    type: integer
+    description: A service account id
+  folder: Grist API/service accounts
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /service-accounts/{{sa_id}}/apikey
+- key: get_active_session
+  name: Get active session information
+  description: >-
+    Returns information about the active user and organization for the current
+    session.
+  folder: Grist API/session
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /session/access/active
+- key: set_active_user
+  name: Set active user for organization
+  description: >-
+    Switch which user account is active for a given organization. Useful when a
+    user has multiple accounts logged in.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email. Optional: org."
+  folder: Grist API/session
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /session/access/active
+    body: "{{body}}"
+- key: get_all_sessions
+  name: Get all session users and organizations
+  description: >-
+    Returns all user profiles logged into the current session and all organizations
+    they can access.
+  folder: Grist API/session
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /session/access/all
+- key: list_templates
+  name: List available templates
+  description: >-
+    Get all available templates. Templates are organized by workspace within a
+    template organization configured on the server.
+  folder: Grist API/templates
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /templates
+- key: get_template
+  name: Get template details
+  description: Get information about a specific template.
+  params:
+  - name: template_id
+    type: text
+    description: ID of the template
+  folder: Grist API/templates
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /templates/{{template_id}}
+- key: delete_user
+  name: Delete a user from Grist
+  description: >-
+    This action also deletes the user's personal organisation and all the
+    workspaces and documents it contains. Currently, only the users themselves are allowed to
+    delete their own accounts.
+  params:
+  - name: user_id
+    type: integer
+    description: A user id
+  - name: name
+    type: text
+    description: >-
+      The user's name to delete (for confirmation, to avoid deleting the wrong
+      account).
+  folder: Grist API/users
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+    body:
+      name: "{{name}}"
+- key: disable_user
+  name: Disable a user
+  description: >-
+    A disabled user can not log in and loses access to all pages, including public
+    ones, as well as API access. The operation is non-destructive. Disabled users can
+    be re-enabled.
+  params:
+  - name: user_id
+    type: integer
+    description: A user id
+  folder: Grist API/users
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/disable
+- key: enable_user
+  name: Enable a user
+  description: >-
+    If a user has been disabled, this will restore their access, including API
+    access.
+  params:
+  - name: user_id
+    type: integer
+    description: A user id
+  folder: Grist API/users
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/enable
+- key: list_widgets
+  name: List available custom widgets
+  description: >-
+    Get all widget definitions from the configured widget repository. Custom
+    widgets extend Grist's functionality with specialized views.
+  folder: Grist API/widgets
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /widgets
+- key: describe_workspace
+  name: Describe a workspace
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}
+- key: modify_workspace
+  name: Modify a workspace
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workspaces/{{workspace_id}}
+    body: "{{body}}"
+- key: delete_workspace
+  name: Delete a workspace
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/{{workspace_id}}
+- key: list_workspace_access
+  name: List users with access to workspace
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  request:
+    method: get
+    path: /workspaces/{{workspace_id}}/access
+  records: /users
+- key: modify_workspace_access
+  name: Change who has access to workspace
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  - name: delta
+    type: json
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workspaces/{{workspace_id}}/access
+    body:
+      delta: "{{delta}}"
+- key: create_doc
+  name: Create an empty document
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  - name: body
+    type: json
+    description: "JSON body. Optional: isPinned, name."
+  folder: Grist API/docs
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/docs
+    body: "{{body}}"
+- key: remove_workspace
+  name: Move workspace to trash
+  description: >-
+    Soft-delete the workspace by moving it to trash. The workspace can be restored
+    using the unremove endpoint. If the `permanent` query parameter is set to true,
+    the workspace is permanently deleted instead.
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  - name: permanent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, permanently delete instead of moving to trash
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/remove
+    query:
+      permanent: "{{permanent}}"
+- key: unremove_workspace
+  name: Restore workspace from trash
+  description: >-
+    Recover a workspace that was previously soft-deleted. Only works if the
+    workspace is still in the trash.
+  params:
+  - name: workspace_id
+    type: integer
+    description: An integer id
+  folder: Grist API/workspaces
+  connector: grist
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workspaces/{{workspace_id}}/unremove

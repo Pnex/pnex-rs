@@ -1,0 +1,29 @@
+key: viator_com
+name: viator.com
+version: "0.1.0"
+connectors:
+- name: viator_com
+  kind: rest
+  host: viatorapi.viator.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /service
+    auth: header
+    header_name: exp-api-key
+queries:
+- key: cancel_booking_quote
+  name: /bookings/{booking-reference}/cancel-quote
+  description: Retrieves a quote for the cancellation of a booking
+  params:
+  - name: booking_reference
+    type: text
+    description: >-
+      Unique numeric identifier of the booking for which to retrieve a cancellation
+      quote
+  folder: Viator API Documentation &amp; Specification – Merchant Par…/Booking services
+  connector: viator_com
+  kind: http
+  request:
+    method: get
+    path: /bookings/{{booking_reference}}/cancel-quote

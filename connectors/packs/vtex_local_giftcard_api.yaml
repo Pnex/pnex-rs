@@ -1,0 +1,190 @@
+key: vtex_local_giftcard_api
+name: vtex.local:Giftcard-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_giftcard_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: create_gift_card
+  name: Create GiftCard
+  description: Creates a GiftCard for a specific user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: caption, expiringDate, profileId, relationName. Optional: multipleCredits, multipleRedemptions, restrictedToOwner."
+  folder: GiftCard API/Gift Card
+  connector: vtex_local_giftcard_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /giftcards
+    body: "{{body}}"
+- key: get_gift_cardusing_json
+  name: Get GiftCard using JSON
+  description: Returns the giftcards based on the cart data.
+  params:
+  - name: cart
+    type: json
+  - name: client
+    type: json
+  folder: GiftCard API/Gift Card
+  connector: vtex_local_giftcard_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /giftcards/_search
+    body:
+      cart: "{{cart}}"
+      client: "{{client}}"
+- key: get_gift_cardby_id
+  name: Get GiftCard by ID
+  description: Returns associated data for a specified giftcardId.
+  params:
+  - name: gift_card_id
+    type: text
+  folder: GiftCard API/Gift Card
+  connector: vtex_local_giftcard_api
+  kind: http
+  request:
+    method: get
+    path: /giftcards/{{gift_card_id}}
+- key: get_gift_card_transactions
+  name: Get GiftCard Transactions
+  description: Returns all transaction of a giftcard.
+  params:
+  - name: gift_card_id
+    type: text
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  request:
+    method: get
+    path: /giftcards/{{gift_card_id}}/transactions
+- key: create_gift_card_transaction
+  name: Create GiftCard Transaction
+  description: Register a new giftcard transaction and authorize the item reservation.
+  params:
+  - name: gift_card_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, operation, redemptionCode, redemptionToken, requestId, value. Optional: orderInfo."
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /giftcards/{{gift_card_id}}/transactions
+    body: "{{body}}"
+- key: get_gift_card_transactionby_id
+  name: Get GiftCard Transaction by ID
+  params:
+  - name: gift_card_id
+    type: text
+  - name: transaction_id
+    type: text
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  request:
+    method: get
+    path: /giftcards/{{gift_card_id}}/transactions/{{transaction_id}}
+- key: get_transaction_authorizations
+  name: Get Transaction Authorizations
+  description: Returns the giftcard transaction authorizations.
+  params:
+  - name: gift_card_id
+    type: text
+  - name: transaction_id
+    type: text
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  request:
+    method: get
+    path: /giftcards/{{gift_card_id}}/transactions/{{transaction_id}}/authorization
+- key: get_transaction_cancellations
+  name: Get Transaction Cancellations
+  description: Returns the giftcard transaction cancellations.
+  params:
+  - name: gift_card_id
+    type: text
+  - name: transaction_id
+    type: text
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  request:
+    method: get
+    path: /giftcards/{{gift_card_id}}/transactions/{{transaction_id}}/cancellations
+- key: cancel_gift_card_transaction
+  name: Cancel GiftCard Transaction
+  description: >-
+    Creates a cancellation in the transaction. Cancel a item reservation or create
+    a refund.
+  params:
+  - name: gift_card_id
+    type: text
+  - name: transaction_id
+    type: text
+  - name: request_id
+    type: text
+  - name: value
+    type: number
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /giftcards/{{gift_card_id}}/transactions/{{transaction_id}}/cancellations
+    body:
+      requestId: "{{request_id}}"
+      value: "{{value}}"
+- key: get_transaction_settlements
+  name: Get Transaction Settlements
+  description: Returns the giftcard transaction settlements.
+  params:
+  - name: gift_card_id
+    type: text
+  - name: transaction_id
+    type: text
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  request:
+    method: get
+    path: /giftcards/{{gift_card_id}}/transactions/{{transaction_id}}/settlements
+- key: settle_gift_card_transaction
+  name: Settle GiftCard Transaction
+  description: Creates a giftcard transaction settlement.
+  params:
+  - name: gift_card_id
+    type: text
+  - name: transaction_id
+    type: text
+  - name: request_id
+    type: text
+  - name: value
+    type: number
+  folder: GiftCard API/Transaction
+  connector: vtex_local_giftcard_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /giftcards/{{gift_card_id}}/transactions/{{transaction_id}}/settlements
+    body:
+      requestId: "{{request_id}}"
+      value: "{{value}}"

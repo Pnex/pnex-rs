@@ -1,0 +1,1140 @@
+key: azure_com_storagesync
+name: azure.com:storagesync
+version: "0.1.0"
+connectors:
+- name: azure_com_storagesync
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Storage Sync Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ResourceProvider
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.StorageSync/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_sync_services_check_name_availability
+  name: StorageSyncServices_CheckNameAvailability
+  description: Check the give namespace name availability.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: location_name
+    type: text
+    description: The desired region for the name check.
+  - name: name
+    type: text
+    description: The name to check for availability
+  - name: type
+    type: choice
+    values:
+    - Microsoft.StorageSync/storageSyncServices
+    description: The resource type. Must be set to Microsoft.StorageSync/storageSyncServices
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncService
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.StorageSync/locations/{{location_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: storage_sync_services_list_by_subscription
+  name: StorageSyncServices_ListBySubscription
+  description: Get a StorageSyncService list by subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncServices Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.StorageSync/storageSyncServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operation_status_get
+  name: OperationStatus_Get
+  description: Get Operation status
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: location_name
+    type: text
+    description: The desired region to obtain information from.
+  - name: workflow_id
+    type: text
+    description: workflow Id
+  - name: operation_id
+    type: text
+    description: operation Id
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/Operation Status
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/locations/{{location_name}}/workflows/{{workflow_id}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_sync_services_list_by_resource_group
+  name: StorageSyncServices_ListByResourceGroup
+  description: Get a StorageSyncService list by Resource group name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncServices Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_sync_services_get
+  name: StorageSyncServices_Get
+  description: Get a given StorageSyncService.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncServices Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_sync_services_create
+  name: StorageSyncServices_Create
+  description: Create a new StorageSyncService.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncServices Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_sync_services_update
+  name: StorageSyncServices_Update
+  description: Patch a given StorageSyncService.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncServices Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_sync_services_delete
+  name: StorageSyncServices_Delete
+  description: Delete a given StorageSyncService.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/StorageSyncServices Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: registered_servers_list_by_storage_sync_service
+  name: RegisteredServers_ListByStorageSyncService
+  description: Get a given registered server list.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/RegisteredServer Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/registeredServers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: registered_servers_get
+  name: RegisteredServers_Get
+  description: Get a given registered server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: server_id
+    type: text
+    description: GUID identifying the on-premises server.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/RegisteredServer Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/registeredServers/{{server_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: registered_servers_create
+  name: RegisteredServers_Create
+  description: Add a new registered server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: server_id
+    type: text
+    description: GUID identifying the on-premises server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/RegisteredServer Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/registeredServers/{{server_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: registered_servers_delete
+  name: RegisteredServers_Delete
+  description: Delete the given registered server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: server_id
+    type: text
+    description: GUID identifying the on-premises server.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/RegisteredServer Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/registeredServers/{{server_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: registered_servers_trigger_rollover
+  name: RegisteredServers_triggerRollover
+  description: Triggers Server certificate rollover.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: server_id
+    type: text
+    description: Server Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: serverCertificate."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/RegisteredServer Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/registeredServers/{{server_id}}/triggerRollover
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sync_groups_list_by_storage_sync_service
+  name: SyncGroups_ListByStorageSyncService
+  description: Get a SyncGroup List.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/SyncGroup Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sync_groups_get
+  name: SyncGroups_Get
+  description: Get a given SyncGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/SyncGroup Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sync_groups_create
+  name: SyncGroups_Create
+  description: Create a new SyncGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/SyncGroup Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sync_groups_delete
+  name: SyncGroups_Delete
+  description: Delete a given SyncGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/SyncGroup Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cloud_endpoints_list_by_sync_group
+  name: CloudEndpoints_ListBySyncGroup
+  description: Get a CloudEndpoint List.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cloud_endpoints_get
+  name: CloudEndpoints_Get
+  description: Get a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cloud_endpoints_create
+  name: CloudEndpoints_Create
+  description: Create a new CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cloud_endpoints_delete
+  name: CloudEndpoints_Delete
+  description: Delete a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cloud_endpoints_post_backup
+  name: CloudEndpoints_PostBackup
+  description: Post Backup a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: azureFileShare."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}/postbackup
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cloud_endpoints_post_restore
+  name: CloudEndpoints_PostRestore
+  description: Post Restore a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: azureFileShareUri, failedFileList, partition, replicaGroup, requestId, restoreFileSpec, sourceAzureFileShareUri, status."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}/postrestore
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cloud_endpoints_pre_backup
+  name: CloudEndpoints_PreBackup
+  description: Pre Backup a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: azureFileShare."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}/prebackup
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cloud_endpoints_pre_restore
+  name: CloudEndpoints_PreRestore
+  description: Pre Restore a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: azureFileShareUri, backupMetadataPropertyBag, partition, pauseWaitForSyncDrainTimePeriodInSeconds, replicaGroup, requestId, restoreFileSpec, sourceAzureFileShareUri, status."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}/prerestore
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cloud_endpoints_restoreheartbeat
+  name: CloudEndpoints_restoreheartbeat
+  description: Restore Heartbeat a given CloudEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}/restoreheartbeat
+    query:
+      api-version: "{{api_version}}"
+- key: cloud_endpoints_trigger_change_detection
+  name: CloudEndpoints_TriggerChangeDetection
+  description: >-
+    Triggers detection of changes performed on Azure File share connected to the
+    specified Azure File Sync Cloud Endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: cloud_endpoint_name
+    type: text
+    description: Name of Cloud Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: changeDetectionMode, directoryPath, paths."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/CloudEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/cloudEndpoints/{{cloud_endpoint_name}}/triggerChangeDetection
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: server_endpoints_list_by_sync_group
+  name: ServerEndpoints_ListBySyncGroup
+  description: Get a ServerEndpoint list.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ServerEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/serverEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: server_endpoints_get
+  name: ServerEndpoints_Get
+  description: Get a ServerEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: server_endpoint_name
+    type: text
+    description: Name of Server Endpoint object.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ServerEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/serverEndpoints/{{server_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_endpoints_create
+  name: ServerEndpoints_Create
+  description: Create a new ServerEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: server_endpoint_name
+    type: text
+    description: Name of Server Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ServerEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/serverEndpoints/{{server_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: server_endpoints_update
+  name: ServerEndpoints_Update
+  description: Patch a given ServerEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: server_endpoint_name
+    type: text
+    description: Name of Server Endpoint object.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ServerEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/serverEndpoints/{{server_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: server_endpoints_delete
+  name: ServerEndpoints_Delete
+  description: Delete a given ServerEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: server_endpoint_name
+    type: text
+    description: Name of Server Endpoint object.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ServerEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/serverEndpoints/{{server_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_endpoints_recall_action
+  name: ServerEndpoints_recallAction
+  description: Recall a server endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: sync_group_name
+    type: text
+    description: Name of Sync Group resource.
+  - name: server_endpoint_name
+    type: text
+    description: Name of Server Endpoint object.
+  - name: body
+    type: json
+    description: "JSON body. Optional: pattern, recallPath."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/ServerEndpoint Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/syncGroups/{{sync_group_name}}/serverEndpoints/{{server_endpoint_name}}/recallAction
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflows_list_by_storage_sync_service
+  name: Workflows_ListByStorageSyncService
+  description: Get a Workflow List
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/Workflow Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/workflows
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflows_get
+  name: Workflows_Get
+  description: Get Workflows resource
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: workflow_id
+    type: text
+    description: workflow Id
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/Workflow Resource
+  connector: azure_com_storagesync
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/workflows/{{workflow_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_abort
+  name: Workflows_Abort
+  description: Abort the given workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: storage_sync_service_name
+    type: text
+    description: Name of Storage Sync Service resource.
+  - name: workflow_id
+    type: text
+    description: workflow Id
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Microsoft Storage Sync/Workflow Resource
+  connector: azure_com_storagesync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorageSync/storageSyncServices/{{storage_sync_service_name}}/workflows/{{workflow_id}}/abort
+    query:
+      api-version: "{{api_version}}"

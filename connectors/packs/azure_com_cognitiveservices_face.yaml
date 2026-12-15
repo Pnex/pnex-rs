@@ -1,0 +1,1579 @@
+key: azure_com_cognitiveservices_face
+name: azure.com:cognitiveservices-Face
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_face
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: face_detect_with_url
+  name: Face_DetectWithUrl
+  description: >-
+    Detect human faces in an image, return face rectangles, and optionally with
+    faceIds, landmarks, and attributes.<br /> * No image will be stored. Only the
+    extracted face feature will be stored on server. The faceId is an identifier of the
+    face feature and will be used in [Face -
+    Identify](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395239), [Face -
+    Verify](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f3039523a), and [Face - Find
+    Similar](/docs/servic…
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: return_face_id
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return faceIds of detected
+      faces.
+  - name: return_face_landmarks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return landmarks of the
+      detected faces.
+  - name: return_face_attributes
+    type: text
+    optional: true
+    description: >-
+      Analyze and return the one or more specified face attributes in the
+      comma-separated string like "returnFaceAttributes=age,gender". Supported face attributes
+      include age, gender, headPose, smile, facialHair, glasses and emotion. Note that
+      each face attribute analysis has additional computational and…
+  - name: recognition_model
+    type: choice
+    values:
+    - recognition_01
+    - recognition_02
+    optional: true
+    description: >-
+      Name of recognition model. Recognition model is used when the face features are
+      extracted and associated with detected faceIds, (Large)FaceList or
+      (Large)PersonGroup. A recognition model name can be provided when performing Face - Detect or
+      (Large)FaceList - Create or (Large)PersonGroup - Create. T…
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  - name: detection_model
+    type: choice
+    values:
+    - detection_01
+    - detection_02
+    optional: true
+    description: >-
+      Name of detection model. Detection model is used to detect faces in the
+      submitted image. A detection model name can be provided when performing Face - Detect or
+      (Large)FaceList - Add Face or (Large)PersonGroup - Add Face. The default value
+      is 'detection_01', if another model is needed, please expli…
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detect
+    query:
+      detectionModel: "{{detection_model}}"
+      recognitionModel: "{{recognition_model}}"
+      returnFaceAttributes: "{{return_face_attributes}}"
+      returnFaceId: "{{return_face_id}}"
+      returnFaceLandmarks: "{{return_face_landmarks}}"
+      returnRecognitionModel: "{{return_recognition_model}}"
+    body:
+      url: "{{url}}"
+- key: face_list_list
+  name: FaceList_List
+  description: >-
+    List face lists’ faceListId, name, userData and recognitionModel. <br /> To get
+    face information inside faceList use [FaceList -
+    Get](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f3039524c)
+  params:
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /facelists
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+- key: face_list_get
+  name: FaceList_Get
+  description: >-
+    Retrieve a face list’s faceListId, name, userData, recognitionModel and faces
+    in the face list.
+  params:
+  - name: face_list_id
+    type: text
+    description: Id referencing a particular face list.
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /facelists/{{face_list_id}}
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+- key: face_list_create
+  name: FaceList_Create
+  description: >-
+    Create an empty face list with user-specified faceListId, name, an optional
+    userData and recognitionModel. Up to 64 face lists are allowed in one subscription.
+    <br /> Face list is a list of faces, up to 1,000 faces, and used by [Face - Find
+    Similar](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395237). <br /> After creation, user should use [FaceList - Add Face](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395250) to import the faces. No image wil…
+  params:
+  - name: face_list_id
+    type: text
+    description: Id referencing a particular face list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, recognitionModel, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /facelists/{{face_list_id}}
+    body: "{{body}}"
+- key: face_list_update
+  name: FaceList_Update
+  description: Update information of a face list.
+  params:
+  - name: face_list_id
+    type: text
+    description: Id referencing a particular face list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /facelists/{{face_list_id}}
+    body: "{{body}}"
+- key: face_list_delete
+  name: FaceList_Delete
+  description: Delete a specified face list.
+  params:
+  - name: face_list_id
+    type: text
+    description: Id referencing a particular face list.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /facelists/{{face_list_id}}
+- key: face_list_add_face_from_url
+  name: FaceList_AddFaceFromUrl
+  description: >-
+    Add a face to a specified face list, up to 1,000 faces. <br /> To deal with an
+    image contains multiple faces, input face can be specified as an image with a
+    targetFace rectangle. It returns a persistedFaceId representing the added face. No
+    image will be stored. Only the extracted face feature will be stored on server
+    until [FaceList - Delete
+    Face](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395251) or [FaceList -
+    Delete](/docs/services/563879b61984550e40cbbe8d/operation…
+  params:
+  - name: face_list_id
+    type: text
+    description: Id referencing a particular face list.
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: user_data
+    type: text
+    optional: true
+    description: User-specified data about the face for any purpose. The maximum length is 1KB.
+  - name: target_face
+    type: text
+    optional: true
+    description: >-
+      A face rectangle to specify the target face to be added to a person in the
+      format of "targetFace=left,top,width,height". E.g. "targetFace=10,10,100,100". If
+      there is more than one face in the image, targetFace is required to specify which
+      face to add. No targetFace means there is only one face dete…
+  - name: detection_model
+    type: choice
+    values:
+    - detection_01
+    - detection_02
+    optional: true
+    description: >-
+      Name of detection model. Detection model is used to detect faces in the
+      submitted image. A detection model name can be provided when performing Face - Detect or
+      (Large)FaceList - Add Face or (Large)PersonGroup - Add Face. The default value
+      is 'detection_01', if another model is needed, please expli…
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /facelists/{{face_list_id}}/persistedfaces
+    query:
+      detectionModel: "{{detection_model}}"
+      targetFace: "{{target_face}}"
+      userData: "{{user_data}}"
+    body:
+      url: "{{url}}"
+- key: face_list_delete_face
+  name: FaceList_DeleteFace
+  description: >-
+    Delete a face from a face list by specified faceListId and persistedFaceId. <br
+    /> Adding/deleting faces to/from a same face list are processed sequentially and
+    to/from different face lists are in parallel.
+  params:
+  - name: face_list_id
+    type: text
+    description: Id referencing a particular face list.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /facelists/{{face_list_id}}/persistedfaces/{{persisted_face_id}}
+- key: face_find_similar
+  name: Face_FindSimilar
+  description: >-
+    Given query face's faceId, to search the similar-looking faces from a faceId
+    array, a face list or a large face list. faceId array contains the faces created by
+    [Face -
+    Detect](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395236), which will expire 24 hours after creation. A "faceListId" is
+    created by [FaceList -
+    Create](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f3039524b) containing persistedFaceIds that will not expire. And a
+    "largeFaceListId" i…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: faceId. Optional: faceIds, faceListId, largeFaceListId, maxNumOfCandidatesReturned, mode."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /findsimilars
+    body: "{{body}}"
+- key: face_group
+  name: Face_Group
+  description: >-
+    Divide candidate faces into groups based on face similarity.<br /> * The output
+    is one or more disjointed face groups and a messyGroup. A face group contains
+    faces that have similar looking, often of the same person. Face groups are ranked
+    by group size, i.e. number of faces. Notice that faces belonging to a same person
+    might be split into several groups in the result. * MessyGroup is a special face
+    group containing faces that cannot find any similar counterpart face from
+    original faces. The me…
+  params:
+  - name: face_ids
+    type: json
+    description: Array of candidate faceId created by Face - Detect. The maximum is 1000 faces
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group
+    body:
+      faceIds: "{{face_ids}}"
+- key: face_identify
+  name: Face_Identify
+  description: >-
+    1-to-many identification to find the closest matches of the specific query
+    person face from a person group or large person group. <br/> For each face in the
+    faceIds array, Face Identify will compute similarities between the query face and
+    all the faces in the person group (given by personGroupId) or large person group
+    (given by largePersonGroupId), and return candidate person(s) for that face ranked
+    by similarity confidence. The person group/large person group should be trained
+    to make it ready…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: faceIds. Optional: confidenceThreshold, largePersonGroupId, maxNumOfCandidatesReturned, personGroupId."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identify
+    body: "{{body}}"
+- key: large_face_list_list
+  name: LargeFaceList_List
+  description: >-
+    List large face lists’ information of largeFaceListId, name, userData and
+    recognitionModel. <br /> To get face information inside largeFaceList use
+    [LargeFaceList Face -
+    Get](/docs/services/563879b61984550e40cbbe8d/operations/5a158cf2d2de3616c086f2d5)<br /> * Large face lists are stored in alphabetical order of
+    largeFaceListId. * "start" parameter (string, optional) is a user-provided largeFaceListId
+    value that returned entries have larger ids by string comparison. "start" set to
+    empty to indic…
+  params:
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largefacelists
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+- key: large_face_list_get
+  name: LargeFaceList_Get
+  description: >-
+    Retrieve a large face list’s largeFaceListId, name, userData and
+    recognitionModel.
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largefacelists/{{large_face_list_id}}
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+- key: large_face_list_create
+  name: LargeFaceList_Create
+  description: >-
+    Create an empty large face list with user-specified largeFaceListId, name, an
+    optional userData and recognitionModel. <br /> Large face list is a list of faces,
+    up to 1,000,000 faces, and used by [Face - Find
+    Similar](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395237). <br /> After creation,
+    user should use [LargeFaceList Face -
+    Add](/docs/services/563879b61984550e40cbbe8d/operations/5a158c10d2de3616c086f2d3) to import the faces and [LargeFaceList -
+    Train](/docs/servic…
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, recognitionModel, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /largefacelists/{{large_face_list_id}}
+    body: "{{body}}"
+- key: large_face_list_update
+  name: LargeFaceList_Update
+  description: Update information of a large face list.
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /largefacelists/{{large_face_list_id}}
+    body: "{{body}}"
+- key: large_face_list_delete
+  name: LargeFaceList_Delete
+  description: Delete a specified large face list.
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /largefacelists/{{large_face_list_id}}
+- key: large_face_list_list_faces
+  name: LargeFaceList_ListFaces
+  description: >-
+    List all faces in a large face list, and retrieve face information (including
+    userData and persistedFaceIds of registered faces of the face).
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: start
+    type: text
+    optional: true
+    description: Starting face id to return (used to list a range of faces).
+  - name: top
+    type: integer
+    optional: true
+    description: >-
+      Number of faces to return starting with the face id indicated by the 'start'
+      parameter.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largefacelists/{{large_face_list_id}}/persistedfaces
+    query:
+      start: "{{start}}"
+      top: "{{top}}"
+- key: large_face_list_add_face_from_url
+  name: LargeFaceList_AddFaceFromUrl
+  description: >-
+    Add a face to a specified large face list, up to 1,000,000 faces. <br /> To
+    deal with an image contains multiple faces, input face can be specified as an image
+    with a targetFace rectangle. It returns a persistedFaceId representing the added
+    face. No image will be stored. Only the extracted face feature will be stored on
+    server until [LargeFaceList Face -
+    Delete](/docs/services/563879b61984550e40cbbe8d/operations/5a158c8ad2de3616c086f2d4) or [LargeFaceList -
+    Delete](/docs/services/563879b6198455…
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: user_data
+    type: text
+    optional: true
+    description: User-specified data about the face for any purpose. The maximum length is 1KB.
+  - name: target_face
+    type: text
+    optional: true
+    description: >-
+      A face rectangle to specify the target face to be added to a person in the
+      format of "targetFace=left,top,width,height". E.g. "targetFace=10,10,100,100". If
+      there is more than one face in the image, targetFace is required to specify which
+      face to add. No targetFace means there is only one face dete…
+  - name: detection_model
+    type: choice
+    values:
+    - detection_01
+    - detection_02
+    optional: true
+    description: >-
+      Name of detection model. Detection model is used to detect faces in the
+      submitted image. A detection model name can be provided when performing Face - Detect or
+      (Large)FaceList - Add Face or (Large)PersonGroup - Add Face. The default value
+      is 'detection_01', if another model is needed, please expli…
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /largefacelists/{{large_face_list_id}}/persistedfaces
+    query:
+      detectionModel: "{{detection_model}}"
+      targetFace: "{{target_face}}"
+      userData: "{{user_data}}"
+    body:
+      url: "{{url}}"
+- key: large_face_list_get_face
+  name: LargeFaceList_GetFace
+  description: >-
+    Retrieve information about a persisted face (specified by persistedFaceId and
+    its belonging largeFaceListId).
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largefacelists/{{large_face_list_id}}/persistedfaces/{{persisted_face_id}}
+- key: large_face_list_update_face
+  name: LargeFaceList_UpdateFace
+  description: Update a persisted face's userData field.
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  - name: body
+    type: json
+    description: "JSON body. Optional: userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /largefacelists/{{large_face_list_id}}/persistedfaces/{{persisted_face_id}}
+    body: "{{body}}"
+- key: large_face_list_delete_face
+  name: LargeFaceList_DeleteFace
+  description: >-
+    Delete a face from a large face list by specified largeFaceListId and
+    persistedFaceId. <br /> Adding/deleting faces to/from a same large face list are processed
+    sequentially and to/from different large face lists are in parallel.
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /largefacelists/{{large_face_list_id}}/persistedfaces/{{persisted_face_id}}
+- key: large_face_list_train
+  name: LargeFaceList_Train
+  description: >-
+    Queue a large face list training task, the training task may not be started
+    immediately.
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /largefacelists/{{large_face_list_id}}/train
+- key: large_face_list_get_training_status
+  name: LargeFaceList_GetTrainingStatus
+  description: Retrieve the training status of a large face list (completed or ongoing).
+  params:
+  - name: large_face_list_id
+    type: text
+    description: Id referencing a particular large face list.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largefacelists/{{large_face_list_id}}/training
+- key: large_person_group_list
+  name: LargePersonGroup_List
+  description: >-
+    List all existing large person groups’ largePersonGroupId, name, userData and
+    recognitionModel.<br /> * Large person groups are stored in alphabetical order of
+    largePersonGroupId. * "start" parameter (string, optional) is a user-provided
+    largePersonGroupId value that returned entries have larger ids by string comparison.
+    "start" set to empty to indicate return from the first item. * "top" parameter
+    (int, optional) specifies the number of entries to return. A maximal of 1000
+    entries can be retur…
+  params:
+  - name: start
+    type: text
+    optional: true
+    description: >-
+      List large person groups from the least largePersonGroupId greater than the
+      "start".
+  - name: top
+    type: integer
+    optional: true
+    description: The number of large person groups to list.
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largepersongroups
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+      start: "{{start}}"
+      top: "{{top}}"
+- key: large_person_group_get
+  name: LargePersonGroup_Get
+  description: >-
+    Retrieve the information of a large person group, including its name, userData
+    and recognitionModel. This API returns large person group information only, use
+    [LargePersonGroup Person -
+    List](/docs/services/563879b61984550e40cbbe8d/operations/599adda06ac60f11b48b5aa1) instead to retrieve person information under the
+    large person group.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largepersongroups/{{large_person_group_id}}
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+- key: large_person_group_create
+  name: LargePersonGroup_Create
+  description: >-
+    Create a new large person group with user-specified largePersonGroupId, name,
+    an optional userData and recognitionModel. <br /> A large person group is the
+    container of the uploaded person data, including face recognition feature, and up to
+    1,000,000 people. <br /> After creation, use [LargePersonGroup Person -
+    Create](/docs/services/563879b61984550e40cbbe8d/operations/599adcba3a7b9412a4d53f40) to
+    add person into the group, and call [LargePersonGroup -
+    Train](/docs/services/563879b61984550e40cb…
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, recognitionModel, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /largepersongroups/{{large_person_group_id}}
+    body: "{{body}}"
+- key: large_person_group_update
+  name: LargePersonGroup_Update
+  description: >-
+    Update an existing large person group's display name and userData. The
+    properties which does not appear in request body will not be updated.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /largepersongroups/{{large_person_group_id}}
+    body: "{{body}}"
+- key: large_person_group_delete
+  name: LargePersonGroup_Delete
+  description: >-
+    Delete an existing large person group. Persisted face features of all people in
+    the large person group will also be deleted.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /largepersongroups/{{large_person_group_id}}
+- key: large_person_group_person_list
+  name: LargePersonGroupPerson_List
+  description: >-
+    List all persons in a large person group, and retrieve person information
+    (including personId, name, userData and persistedFaceIds of registered faces of the
+    person).
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: start
+    type: text
+    optional: true
+    description: Starting person id to return (used to list a range of persons).
+  - name: top
+    type: integer
+    optional: true
+    description: >-
+      Number of persons to return starting with the person id indicated by the
+      'start' parameter.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largepersongroups/{{large_person_group_id}}/persons
+    query:
+      start: "{{start}}"
+      top: "{{top}}"
+- key: large_person_group_person_create
+  name: LargePersonGroupPerson_Create
+  description: Create a new person in a specified large person group.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /largepersongroups/{{large_person_group_id}}/persons
+    body: "{{body}}"
+- key: large_person_group_person_get
+  name: LargePersonGroupPerson_Get
+  description: >-
+    Retrieve a person's name and userData, and the persisted faceIds representing
+    the registered person face feature.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}
+- key: large_person_group_person_update
+  name: LargePersonGroupPerson_Update
+  description: Update name or userData of a person.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}
+    body: "{{body}}"
+- key: large_person_group_person_delete
+  name: LargePersonGroupPerson_Delete
+  description: >-
+    Delete an existing person from a large person group. The persistedFaceId,
+    userData, person name and face feature in the person entry will all be deleted.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}
+- key: large_person_group_person_add_face_from_url
+  name: LargePersonGroupPerson_AddFaceFromUrl
+  description: >-
+    Add a face to a person into a large person group for face identification or
+    verification. To deal with an image contains multiple faces, input face can be
+    specified as an image with a targetFace rectangle. It returns a persistedFaceId
+    representing the added face. No image will be stored. Only the extracted face feature
+    will be stored on server until [LargePersonGroup PersonFace -
+    Delete](/docs/services/563879b61984550e40cbbe8d/operations/599ae2966ac60f11b48b5aa3),
+    [LargePersonGroup Person - Del…
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: user_data
+    type: text
+    optional: true
+    description: User-specified data about the face for any purpose. The maximum length is 1KB.
+  - name: target_face
+    type: text
+    optional: true
+    description: >-
+      A face rectangle to specify the target face to be added to a person in the
+      format of "targetFace=left,top,width,height". E.g. "targetFace=10,10,100,100". If
+      there is more than one face in the image, targetFace is required to specify which
+      face to add. No targetFace means there is only one face dete…
+  - name: detection_model
+    type: choice
+    values:
+    - detection_01
+    - detection_02
+    optional: true
+    description: >-
+      Name of detection model. Detection model is used to detect faces in the
+      submitted image. A detection model name can be provided when performing Face - Detect or
+      (Large)FaceList - Add Face or (Large)PersonGroup - Add Face. The default value
+      is 'detection_01', if another model is needed, please expli…
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}/persistedfaces
+    query:
+      detectionModel: "{{detection_model}}"
+      targetFace: "{{target_face}}"
+      userData: "{{user_data}}"
+    body:
+      url: "{{url}}"
+- key: large_person_group_person_get_face
+  name: LargePersonGroupPerson_GetFace
+  description: >-
+    Retrieve information about a persisted face (specified by persistedFaceId,
+    personId and its belonging largePersonGroupId).
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: >-
+      /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}/persistedfaces/{{persisted_face_id}}
+- key: large_person_group_person_update_face
+  name: LargePersonGroupPerson_UpdateFace
+  description: Update a person persisted face's userData field.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  - name: body
+    type: json
+    description: "JSON body. Optional: userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}/persistedfaces/{{persisted_face_id}}
+    body: "{{body}}"
+- key: large_person_group_person_delete_face
+  name: LargePersonGroupPerson_DeleteFace
+  description: >-
+    Delete a face from a person in a large person group by specified
+    largePersonGroupId, personId and persistedFaceId. <br /> Adding/deleting faces to/from a same
+    person will be processed sequentially. Adding/deleting faces to/from different
+    persons are processed in parallel.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /largepersongroups/{{large_person_group_id}}/persons/{{person_id}}/persistedfaces/{{persisted_face_id}}
+- key: large_person_group_train
+  name: LargePersonGroup_Train
+  description: >-
+    Queue a large person group training task, the training task may not be started
+    immediately.
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /largepersongroups/{{large_person_group_id}}/train
+- key: large_person_group_get_training_status
+  name: LargePersonGroup_GetTrainingStatus
+  description: Retrieve the training status of a large person group (completed or ongoing).
+  params:
+  - name: large_person_group_id
+    type: text
+    description: Id referencing a particular large person group.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /largepersongroups/{{large_person_group_id}}/training
+- key: snapshot_get_operation_status
+  name: Snapshot_GetOperationStatus
+  description: Retrieve the status of a take/apply snapshot operation.
+  params:
+  - name: operation_id
+    type: uuid
+    description: Id referencing a particular take/apply snapshot operation.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /operations/{{operation_id}}
+- key: person_group_list
+  name: PersonGroup_List
+  description: >-
+    List person groups’ personGroupId, name, userData and recognitionModel.<br /> *
+    Person groups are stored in alphabetical order of personGroupId. * "start"
+    parameter (string, optional) is a user-provided personGroupId value that returned
+    entries have larger ids by string comparison. "start" set to empty to indicate return
+    from the first item. * "top" parameter (int, optional) specifies the number of
+    entries to return. A maximal of 1000 entries can be returned in one call. To fetch
+    more, you can…
+  params:
+  - name: start
+    type: text
+    optional: true
+    description: List person groups from the least personGroupId greater than the "start".
+  - name: top
+    type: integer
+    optional: true
+    description: The number of person groups to list.
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /persongroups
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+      start: "{{start}}"
+      top: "{{top}}"
+- key: person_group_get
+  name: PersonGroup_Get
+  description: >-
+    Retrieve person group name, userData and recognitionModel. To get person
+    information under this personGroup, use [PersonGroup Person -
+    List](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395241).
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: return_recognition_model
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A value indicating whether the operation should return 'recognitionModel' in
+      response.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /persongroups/{{person_group_id}}
+    query:
+      returnRecognitionModel: "{{return_recognition_model}}"
+- key: person_group_create
+  name: PersonGroup_Create
+  description: >-
+    Create a new person group with specified personGroupId, name, user-provided
+    userData and recognitionModel. <br /> A person group is the container of the
+    uploaded person data, including face recognition features. <br /> After creation, use
+    [PersonGroup Person -
+    Create](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f3039523c) to add persons into the group, and then call [PersonGroup
+    -
+    Train](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f30395249) to get th…
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, recognitionModel, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /persongroups/{{person_group_id}}
+    body: "{{body}}"
+- key: person_group_update
+  name: PersonGroup_Update
+  description: >-
+    Update an existing person group's display name and userData. The properties
+    which does not appear in request body will not be updated.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /persongroups/{{person_group_id}}
+    body: "{{body}}"
+- key: person_group_delete
+  name: PersonGroup_Delete
+  description: >-
+    Delete an existing person group. Persisted face features of all people in the
+    person group will also be deleted.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /persongroups/{{person_group_id}}
+- key: person_group_person_list
+  name: PersonGroupPerson_List
+  description: >-
+    List all persons in a person group, and retrieve person information (including
+    personId, name, userData and persistedFaceIds of registered faces of the person).
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: start
+    type: text
+    optional: true
+    description: Starting person id to return (used to list a range of persons).
+  - name: top
+    type: integer
+    optional: true
+    description: >-
+      Number of persons to return starting with the person id indicated by the
+      'start' parameter.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /persongroups/{{person_group_id}}/persons
+    query:
+      start: "{{start}}"
+      top: "{{top}}"
+- key: person_group_person_create
+  name: PersonGroupPerson_Create
+  description: Create a new person in a specified person group.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /persongroups/{{person_group_id}}/persons
+    body: "{{body}}"
+- key: person_group_person_get
+  name: PersonGroupPerson_Get
+  description: >-
+    Retrieve a person's information, including registered persisted faces, name and
+    userData.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /persongroups/{{person_group_id}}/persons/{{person_id}}
+- key: person_group_person_update
+  name: PersonGroupPerson_Update
+  description: Update name or userData of a person.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /persongroups/{{person_group_id}}/persons/{{person_id}}
+    body: "{{body}}"
+- key: person_group_person_delete
+  name: PersonGroupPerson_Delete
+  description: >-
+    Delete an existing person from a person group. The persistedFaceId, userData,
+    person name and face feature in the person entry will all be deleted.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /persongroups/{{person_group_id}}/persons/{{person_id}}
+- key: person_group_person_add_face_from_url
+  name: PersonGroupPerson_AddFaceFromUrl
+  description: >-
+    Add a face to a person into a person group for face identification or
+    verification. To deal with an image contains multiple faces, input face can be specified
+    as an image with a targetFace rectangle. It returns a persistedFaceId representing
+    the added face. No image will be stored. Only the extracted face feature will be
+    stored on server until [PersonGroup PersonFace -
+    Delete](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f3039523e), [PersonGroup Person -
+    Delete](/docs/servi…
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: user_data
+    type: text
+    optional: true
+    description: User-specified data about the face for any purpose. The maximum length is 1KB.
+  - name: target_face
+    type: text
+    optional: true
+    description: >-
+      A face rectangle to specify the target face to be added to a person in the
+      format of "targetFace=left,top,width,height". E.g. "targetFace=10,10,100,100". If
+      there is more than one face in the image, targetFace is required to specify which
+      face to add. No targetFace means there is only one face dete…
+  - name: detection_model
+    type: choice
+    values:
+    - detection_01
+    - detection_02
+    optional: true
+    description: >-
+      Name of detection model. Detection model is used to detect faces in the
+      submitted image. A detection model name can be provided when performing Face - Detect or
+      (Large)FaceList - Add Face or (Large)PersonGroup - Add Face. The default value
+      is 'detection_01', if another model is needed, please expli…
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /persongroups/{{person_group_id}}/persons/{{person_id}}/persistedfaces
+    query:
+      detectionModel: "{{detection_model}}"
+      targetFace: "{{target_face}}"
+      userData: "{{user_data}}"
+    body:
+      url: "{{url}}"
+- key: person_group_person_get_face
+  name: PersonGroupPerson_GetFace
+  description: >-
+    Retrieve information about a persisted face (specified by persistedFaceId,
+    personId and its belonging personGroupId).
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: >-
+      /persongroups/{{person_group_id}}/persons/{{person_id}}/persistedfaces/{{persisted_face_id}}
+- key: person_group_person_update_face
+  name: PersonGroupPerson_UpdateFace
+  description: >-
+    Add a face to a person into a person group for face identification or
+    verification. To deal with an image contains multiple faces, input face can be specified
+    as an image with a targetFace rectangle. It returns a persistedFaceId representing
+    the added face. No image will be stored. Only the extracted face feature will be
+    stored on server until [PersonGroup PersonFace -
+    Delete](/docs/services/563879b61984550e40cbbe8d/operations/563879b61984550f3039523e), [PersonGroup Person -
+    Delete](/docs/servi…
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  - name: body
+    type: json
+    description: "JSON body. Optional: userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /persongroups/{{person_group_id}}/persons/{{person_id}}/persistedfaces/{{persisted_face_id}}
+    body: "{{body}}"
+- key: person_group_person_delete_face
+  name: PersonGroupPerson_DeleteFace
+  description: >-
+    Delete a face from a person in a person group by specified personGroupId,
+    personId and persistedFaceId. <br /> Adding/deleting faces to/from a same person will
+    be processed sequentially. Adding/deleting faces to/from different persons are
+    processed in parallel.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  - name: person_id
+    type: uuid
+    description: Id referencing a particular person.
+  - name: persisted_face_id
+    type: uuid
+    description: Id referencing a particular persistedFaceId of an existing face.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /persongroups/{{person_group_id}}/persons/{{person_id}}/persistedfaces/{{persisted_face_id}}
+- key: person_group_train
+  name: PersonGroup_Train
+  description: >-
+    Queue a person group training task, the training task may not be started
+    immediately.
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /persongroups/{{person_group_id}}/train
+- key: person_group_get_training_status
+  name: PersonGroup_GetTrainingStatus
+  description: Retrieve the training status of a person group (completed or ongoing).
+  params:
+  - name: person_group_id
+    type: text
+    description: Id referencing a particular person group.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /persongroups/{{person_group_id}}/training
+- key: snapshot_list
+  name: Snapshot_List
+  description: >-
+    List all accessible snapshots with related information, including snapshots
+    that were taken by the user, or snapshots to be applied to the user (subscription id
+    was included in the applyScope in Snapshot - Take).
+  params:
+  - name: type
+    type: choice
+    values:
+    - FaceList
+    - LargeFaceList
+    - LargePersonGroup
+    - PersonGroup
+    optional: true
+    description: User specified object type as a search filter.
+  - name: apply_scope
+    type: text
+    optional: true
+    description: >-
+      User specified snapshot apply scopes as a search filter. ApplyScope is an array
+      of the target Azure subscription ids for the snapshot, specified by the user who
+      created the snapshot by Snapshot - Take.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /snapshots
+    query:
+      applyScope: "{{apply_scope}}"
+      type: "{{type}}"
+- key: snapshot_take
+  name: Snapshot_Take
+  description: >-
+    Submit an operation to take a snapshot of face list, large face list, person
+    group or large person group, with user-specified snapshot type, source object id,
+    apply scope and an optional user data.<br /> The snapshot interfaces are for users
+    to backup and restore their face data from one face subscription to another,
+    inside same region or across regions. The workflow contains two phases, user first
+    calls Snapshot - Take to create a copy of the source object and store it as a
+    snapshot, then call…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: applyScope, objectId, type. Optional: userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /snapshots
+    body: "{{body}}"
+- key: snapshot_get
+  name: Snapshot_Get
+  description: >-
+    Retrieve information about a snapshot. Snapshot is only accessible to the
+    source subscription who took it, and target subscriptions included in the applyScope
+    in Snapshot - Take.
+  params:
+  - name: snapshot_id
+    type: uuid
+    description: Id referencing a particular snapshot.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  request:
+    method: get
+    path: /snapshots/{{snapshot_id}}
+- key: snapshot_update
+  name: Snapshot_Update
+  description: >-
+    Update the information of a snapshot. Only the source subscription who took the
+    snapshot can update the snapshot.
+  params:
+  - name: snapshot_id
+    type: uuid
+    description: Id referencing a particular snapshot.
+  - name: body
+    type: json
+    description: "JSON body. Optional: applyScope, userData."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /snapshots/{{snapshot_id}}
+    body: "{{body}}"
+- key: snapshot_delete
+  name: Snapshot_Delete
+  description: >-
+    Delete an existing snapshot according to the snapshotId. All object data and
+    information in the snapshot will also be deleted. Only the source subscription who
+    took the snapshot can delete the snapshot. If the user does not delete a snapshot
+    with this API, the snapshot will still be automatically deleted in 48 hours
+    after creation.
+  params:
+  - name: snapshot_id
+    type: uuid
+    description: Id referencing a particular snapshot.
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /snapshots/{{snapshot_id}}
+- key: snapshot_apply
+  name: Snapshot_Apply
+  description: >-
+    Submit an operation to apply a snapshot to current subscription. For each
+    snapshot, only subscriptions included in the applyScope of Snapshot - Take can apply
+    it.<br /> The snapshot interfaces are for users to backup and restore their face
+    data from one face subscription to another, inside same region or across regions.
+    The workflow contains two phases, user first calls Snapshot - Take to create a
+    copy of the source object and store it as a snapshot, then calls Snapshot - Apply
+    to paste the sna…
+  params:
+  - name: snapshot_id
+    type: uuid
+    description: Id referencing a particular snapshot.
+  - name: body
+    type: json
+    description: "JSON body. Required: objectId. Optional: mode."
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /snapshots/{{snapshot_id}}/apply
+    body: "{{body}}"
+- key: face_verify_face_to_face
+  name: Face_VerifyFaceToFace
+  description: "Verify whether two faces belong to a same person or whether one face belongs to a person. <br/> Remarks:<br /> * Higher face image quality means better identification precision. Please consider high-quality faces: frontal, clear, and face size is 200x200 pixels (100 pixels between eyes) or bigger. * For the scenarios that are sensitive to accuracy please make your own judgment. * The 'recognitionModel' associated with the query faces' faceIds should be the same as the 'recognitionModel' used by…"
+  params:
+  - name: face_id1
+    type: uuid
+    description: FaceId of the first face, comes from Face - Detect
+  - name: face_id2
+    type: uuid
+    description: FaceId of the second face, comes from Face - Detect
+  folder: Face Client
+  connector: azure_com_cognitiveservices_face
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verify
+    body:
+      faceId1: "{{face_id1}}"
+      faceId2: "{{face_id2}}"

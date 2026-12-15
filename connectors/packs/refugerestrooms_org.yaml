@@ -1,0 +1,213 @@
+key: refugerestrooms_org
+name: refugerestrooms.org
+version: "0.1.0"
+connectors:
+- name: refugerestrooms_org
+  kind: rest
+  host: www.refugerestrooms.org
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_v1_restrooms
+  name: getV1Restrooms
+  description: Get all restroom records ordered by date descending.
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page offset to fetch.
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: offset
+    type: integer
+    optional: true
+    description: Pad a number of results.
+  - name: ada
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are ADA accessible.
+  - name: unisex
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are unisex.
+  folder: Refuge Restrooms API/restrooms
+  connector: refugerestrooms_org
+  kind: http
+  request:
+    method: get
+    path: /v1/restrooms
+    query:
+      ada: "{{ada}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      unisex: "{{unisex}}"
+- key: get_v1_restrooms_by_date
+  name: getV1RestroomsByDate
+  description: Search for restroom records updated or created on or after a given date
+  params:
+  - name: day
+    type: integer
+    description: Day
+  - name: month
+    type: integer
+    description: Month
+  - name: year
+    type: integer
+    description: Year
+  - name: page
+    type: integer
+    optional: true
+    description: Page offset to fetch.
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: offset
+    type: integer
+    optional: true
+    description: Pad a number of results.
+  - name: ada
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are ADA accessible.
+  - name: unisex
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are unisex.
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return restroom records updated (rather than created) since given date
+  folder: Refuge Restrooms API/restrooms
+  connector: refugerestrooms_org
+  kind: http
+  request:
+    method: get
+    path: /v1/restrooms/by_date
+    query:
+      ada: "{{ada}}"
+      day: "{{day}}"
+      month: "{{month}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      unisex: "{{unisex}}"
+      updated: "{{updated}}"
+      year: "{{year}}"
+- key: get_v1_restrooms_by_location
+  name: getV1RestroomsByLocation
+  description: Search by location.
+  params:
+  - name: lat
+    type: number
+    description: latitude
+  - name: lng
+    type: number
+    description: longitude
+  - name: page
+    type: integer
+    optional: true
+    description: Page offset to fetch.
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: offset
+    type: integer
+    optional: true
+    description: Pad a number of results.
+  - name: ada
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are ADA accessible.
+  - name: unisex
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are unisex.
+  folder: Refuge Restrooms API/restrooms
+  connector: refugerestrooms_org
+  kind: http
+  request:
+    method: get
+    path: /v1/restrooms/by_location
+    query:
+      ada: "{{ada}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      unisex: "{{unisex}}"
+- key: get_v1_restrooms_search
+  name: getV1RestroomsSearch
+  description: Perform full-text search of restroom records.
+  params:
+  - name: query
+    type: text
+    description: Your search query.
+  - name: page
+    type: integer
+    optional: true
+    description: Page offset to fetch.
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: offset
+    type: integer
+    optional: true
+    description: Pad a number of results.
+  - name: ada
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are ADA accessible.
+  - name: unisex
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return restrooms that are unisex.
+  folder: Refuge Restrooms API/restrooms
+  connector: refugerestrooms_org
+  kind: http
+  request:
+    method: get
+    path: /v1/restrooms/search
+    query:
+      ada: "{{ada}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+      unisex: "{{unisex}}"

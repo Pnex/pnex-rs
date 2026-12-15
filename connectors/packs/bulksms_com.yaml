@@ -1,0 +1,295 @@
+key: bulksms_com
+name: bulksms.com
+version: "0.1.0"
+connectors:
+- name: bulksms_com
+  kind: rest
+  host: api.bulksms.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: basic
+queries:
+- key: get_blocked_numbers
+  name: List blocked numbers
+  params:
+  - name: min_id
+    type: integer
+    optional: true
+    description: >-
+      Records with an `id` that is greater or equal to min-id will be returned. The
+      default value is `0`. You can add 1 to an id that you previously retrieved, to
+      return subsequent records.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of records to return. The default value is `10000`. The
+      value cannot be greater than 10000.
+  folder: BulkSMS JSON REST API/Blocked Numbers
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /blocked-numbers
+    query:
+      limit: "{{limit}}"
+      min-id: "{{min_id}}"
+- key: post_blocked_numbers
+  name: Create a blocked number
+  description: >-
+    Blocked numbers are phone numbers to which your account is not permitted to
+    send messages. The numbers can be created via this API, by a recipient replying with
+    a STOP message to one of your previous SENT messages, or by a BulkSMS
+    administrator.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: BulkSMS JSON REST API/Blocked Numbers
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /blocked-numbers
+    body: "{{body}}"
+- key: post_credit_transfer
+  name: Transfer credits to another account
+  description: >-
+    Before you can use the transfer credits endpoint, the _credit-transfer
+    facility_ must be activated for your account. You can request activation from
+    `support@bulksms.com`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: credits, toUserId, toUsername. Optional: commentOnFrom, commentOnTo."
+  folder: BulkSMS JSON REST API/Credits
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/transfer
+    body: "{{body}}"
+- key: get_messages
+  name: Retrieve Messages
+  description: Retrieve the messages you have sent or received.
+  params:
+  - name: limit
+    type: number
+    optional: true
+    description: >-
+      The maximum number of messages that are returned. The default is 1000. The
+      value of `limit` is not a guarantee that a specific number of messages will be in the
+      response, even if there are more messages available. Consider the case where you
+      have 150 messages and you specify `limit=50`. It is possi…
+  - name: filter
+    type: text
+    optional: true
+    description: See the message filtering for more information.
+  - name: sort_order
+    type: choice
+    values:
+    - ASCENDING
+    optional: true
+    description: The default value is DESCENDING
+  folder: BulkSMS JSON REST API/Message
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /messages
+    query:
+      filter: "{{filter}}"
+      limit: "{{limit}}"
+      sortOrder: "{{sort_order}}"
+- key: post_messages
+  name: Send Messages
+  description: Send messages to one or more recipients.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: deduplication_id
+    type: integer
+    optional: true
+    description: Safeguards against the possibility of sending the same messages more than once.
+  - name: auto_unicode
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies how to deal with message text that contains characters not present in
+      the GSM 03.38 character set.
+  - name: schedule_date
+    type: timestamp
+    optional: true
+    description: Allows you to send a message in the future.
+  - name: schedule_description
+    type: text
+    optional: true
+    description: >-
+      A note that is stored together with a scheduled submission, which could be used
+      to more easily identify the scheduled submission at a later date.
+  folder: BulkSMS JSON REST API/Message
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages
+    query:
+      auto-unicode: "{{auto_unicode}}"
+      deduplication-id: "{{deduplication_id}}"
+      schedule-date: "{{schedule_date}}"
+      schedule-description: "{{schedule_description}}"
+    body: "{{body}}"
+- key: get_messages_send
+  name: Send message by simple GET or POST
+  description: >-
+    A really simple interface for people who require a GET mechanism to submit a
+    single message.
+  params:
+  - name: to
+    type: text
+    description: The phone number of the recipient.
+  - name: body
+    type: text
+    description: The text you want to send.
+  - name: deduplication_id
+    type: integer
+    optional: true
+    description: Refer to the `deduplication-id` parameter.
+  folder: BulkSMS JSON REST API/Message
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /messages/send
+    query:
+      body: "{{body}}"
+      deduplication-id: "{{deduplication_id}}"
+      to: "{{to}}"
+- key: get_messages_id
+  name: Show Message
+  description: Get a the message by `id`. ```http GET /v1/messages/4023457654 ```
+  params:
+  - name: id
+    type: text
+    description: The `id` of the message you want to retrieve
+  folder: BulkSMS JSON REST API/Message
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}
+- key: get_messages_id_related_received_messages
+  name: List Related Messages
+  description: Get the messages related to a sent message identified by `id`.
+  params:
+  - name: id
+    type: text
+    description: The `id` of the sent message
+  folder: BulkSMS JSON REST API/Message
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}/relatedReceivedMessages
+- key: get_profile
+  name: Get profile
+  description: Returns information about your user profile
+  folder: BulkSMS JSON REST API/Profile
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /profile
+- key: post_rmm_pre_sign_attachment
+  name: Upload an attachment via a signed URL
+  description: >-
+    When composing an SMS, you can add SMS attachments by adding a URL to your
+    text. When the recipient clicks on the URL, the attached file will be downloaded and
+    opened on their mobile device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fileExtension, mediaType."
+  folder: BulkSMS JSON REST API/Attachments
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmm/pre-sign-attachment
+    body: "{{body}}"
+- key: get_webhooks
+  name: List webhooks
+  description: Contains a list of your webhooks
+  folder: BulkSMS JSON REST API/Webhooks
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+- key: post_webhooks
+  name: Create a webhook
+  description: "A webhook is an URL that you can register when you want the BulkSMS system to notify you about your messages. You can register multiple webhooks, and each one will be called. (Note: you can also use our [Web App](https://www.bulksms.com/account/#!/advanced-settings/webhooks) to manage your webhooks interactively.) If you want to be notified of `SENT` messages and `RECEIVED` messages you need to create two webhooks."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, triggerScope, url. Optional: active, contactEmailAddress, invokeOption, onWebApp."
+  folder: BulkSMS JSON REST API/Webhooks
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    body: "{{body}}"
+- key: get_webhooks_id
+  name: Read a webhook
+  params:
+  - name: id
+    type: text
+    description: The `id` of the webhook
+  folder: BulkSMS JSON REST API/Webhooks
+  connector: bulksms_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id}}
+- key: post_webhooks_id
+  name: Update a webhook
+  params:
+  - name: id
+    type: text
+    description: The `id` of the webhook
+  - name: body
+    type: json
+    description: "JSON body. Required: name, triggerScope, url. Optional: active, contactEmailAddress, invokeOption, onWebApp."
+  folder: BulkSMS JSON REST API/Webhooks
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{id}}
+    body: "{{body}}"
+- key: delete_webhooks_id
+  name: Delete a webhook
+  params:
+  - name: id
+    type: text
+    description: The `id` of the webhook
+  folder: BulkSMS JSON REST API/Webhooks
+  connector: bulksms_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id}}

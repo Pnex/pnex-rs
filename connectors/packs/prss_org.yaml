@@ -1,0 +1,555 @@
+key: prss_org
+name: prss.org
+version: "0.1.0"
+connectors:
+- name: prss_org
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_v2_broadcastservices
+  name: Gets broadcast services matching the given criteria.
+  params:
+  - name: page_start
+    type: integer
+    optional: true
+    description: The start page of the results to return. The first item is indexed at 0.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return. Must be between 0 and 500, inclusive.
+  - name: order_by_id
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      The sort order of the list of broadcast services, based on broadcast service
+      ID. If unspecified, the broadcast services are returned in random order. If using
+      paging to iterate through the results, sort order should be specified.
+  folder: ContentDepot/Broadcast Services
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/broadcastservices
+    query:
+      orderById: "{{order_by_id}}"
+      pageSize: "{{page_size}}"
+      pageStart: "{{page_start}}"
+- key: get_api_v2_broadcastservices_id
+  name: Returns the broadcast service matching the given ID.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the broadcast service to find.
+  folder: ContentDepot/Broadcast Services
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/broadcastservices/{{id}}
+- key: post_api_v2_cddrive_files_content
+  name: Upload a file.
+  description: Upload a file to the customer's private CD Drive.
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/cddrive/files/content
+- key: get_api_v2_cddrive_files_file_id
+  name: Get file information.
+  description: Get the information about a file in the customer's private CD Drive.
+  params:
+  - name: file_id
+    type: integer
+    description: The ID of the file to access.
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/cddrive/files/{{file_id}}
+- key: delete_api_v2_cddrive_files_file_id
+  name: Delete a file.
+  description: Delete a file from the customer's private CD Drive.
+  params:
+  - name: file_id
+    type: integer
+    description: The ID of the file to access.
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/cddrive/files/{{file_id}}
+- key: post_api_v2_cddrive_folders
+  name: Create a folder.
+  description: Create a new folder in the customer's private CD Drive.
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/cddrive/folders
+- key: get_api_v2_cddrive_folders_folder_id
+  name: UNDER DEVELOPMENT - Get folder information.
+  description: Get the information about a folder in the customer's private CD Drive.
+  params:
+  - name: folder_id
+    type: integer
+    description: The ID of the folder to get.
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/cddrive/folders/{{folder_id}}
+- key: delete_api_v2_cddrive_folders_folder_id
+  name: UNDER DEVELOPMENT - Delete a folder.
+  description: Delete a file from the customer's private CD Drive.
+  params:
+  - name: folder_id
+    type: integer
+    description: The ID of the folder to get.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to indicate if the folder should be deleted if it has items inside of it.
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/cddrive/folders/{{folder_id}}
+    query:
+      recursive: "{{recursive}}"
+- key: get_api_v2_cddrive_folders_folder_id_items
+  name: Get the items in the folder.
+  description: Get the information about a folder in the customer's private CD Drive.
+  params:
+  - name: folder_id
+    type: integer
+    description: >-
+      The ID of the folder to get. Folder ID 0 represents the uppermost CD drive
+      folder.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ContentDepot/CD Drive
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/cddrive/folders/{{folder_id}}/items
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v2_episodes
+  name: Gets episodes matching the given criteria.
+  params:
+  - name: program_id
+    type: integer
+    description: Matches on the ID of the program that owns the episode.
+  - name: id
+    type: integer
+    optional: true
+    description: Matches on the ID of the episode.
+  - name: begin_air_date_after
+    type: timestamp
+    optional: true
+    description: Matches on the begin air date of the episode (inclusive).
+  - name: end_air_date_before
+    type: timestamp
+    optional: true
+    description: Matches on the end air date of the episode (inclusive).
+  - name: page_start
+    type: integer
+    optional: true
+    description: The start page of the results to return. The first item is indexed at 0.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return. Must be between 0 and 500, inclusive.
+  - name: order_by_id
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      The sort order of the list of episodes, based on episode ID. If unspecified,
+      the episodes are returned in random order. If using paging to iterate through the
+      results, sort order should be specified.
+  folder: ContentDepot/Episodes
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/episodes
+    query:
+      beginAirDateAfter: "{{begin_air_date_after}}"
+      endAirDateBefore: "{{end_air_date_before}}"
+      id: "{{id}}"
+      orderById: "{{order_by_id}}"
+      pageSize: "{{page_size}}"
+      pageStart: "{{page_start}}"
+      programId: "{{program_id}}"
+- key: get_api_v2_episodes_id
+  name: Returns the episode matching the given ID.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the episode to operate on.
+  folder: ContentDepot/Episodes
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/episodes/{{id}}
+- key: post_api_v2_metapub_program_information_batch
+  name: Create a batch operation on EPG information.
+  description: >-
+    Create a batch to process the metadata of one or more electronic program guide
+    (EPG) programs using metadata that has been uploaded to the customer's CD Drive.
+    If multiple EPG programs are present in the metadata, they will all be updated,
+    however updates across programs are not atomic. Note that an EPG program maps to
+    the ContentDepot concept of an episode which is also known as a "program instance".
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, uri. Optional: name, program."
+  folder: ContentDepot/MetaPub
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/metapub/program-information/batch
+    body: "{{body}}"
+- key: get_api_v2_metapub_program_information_batch_batch_id
+  name: Get an EPG batch operation.
+  description: >-
+    Gets the batch information which can be used to check the status of the
+    operation or retrieve more details if the batch fails.
+  params:
+  - name: batch_id
+    type: integer
+  folder: ContentDepot/MetaPub
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/metapub/program-information/batch/{{batch_id}}
+- key: get_api_v2_pieces
+  name: Returns the pieces matching the query parameters.
+  params:
+  - name: episode_id
+    type: integer
+    description: The ID of the episode that owns the piece.
+  folder: ContentDepot/Pieces
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/pieces
+    query:
+      episodeId: "{{episode_id}}"
+- key: post_api_v2_pieces
+  name: Create a new piece.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: episodeId, relativeEndTime, relativeStartTime, title. Optional: contributor, createdDate, description, fullDescription, id, imageCdDriveUri, imageFileName, imageFileSize, imageOriginalFileName, lastModifiedDate, segmentNumber."
+  folder: ContentDepot/Pieces
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/pieces
+    body: "{{body}}"
+- key: get_api_v2_pieces_id
+  name: Returns the piece matching the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Pieces
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/pieces/{{id}}
+- key: delete_api_v2_pieces_id
+  name: Deletes the piece with the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Pieces
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/pieces/{{id}}
+- key: get_api_v2_programs_search
+  name: Optimized free-text search for programs using various filters.
+  params:
+  - name: keywords
+    type: text
+    optional: true
+    description: Free text search that matches against the program title or description.
+  - name: page_start
+    type: integer
+    optional: true
+    description: The start page of the results to return. The first item is indexed at 0.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return. Must be between 0 and 500, inclusive.
+  folder: ContentDepot/Programs
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/programs/search
+    query:
+      keywords: "{{keywords}}"
+      pageSize: "{{page_size}}"
+      pageStart: "{{page_start}}"
+- key: get_api_v2_programs_id
+  name: Returns the program matching the given ID.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the program to operate on.
+  folder: ContentDepot/Programs
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/programs/{{id}}
+- key: get_api_v2_segments
+  name: Returns the segments matching the query parameters.
+  params:
+  - name: episode_id
+    type: integer
+    description: The ID of the episode that owns the segment.
+  - name: segment_number
+    type: integer
+    optional: true
+  - name: page_start
+    type: integer
+    optional: true
+    description: The start page of the results to return. The first item is indexed at 0.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return. Must be between 0 and 500, inclusive.
+  - name: order_by_id
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      The sort order of the list of segments, based on segment ID. If unspecified,
+      the segments are returned in random order. If using paging to iterate through the
+      results, sort order should be specified.
+  folder: ContentDepot/Segments
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/segments
+    query:
+      episodeId: "{{episode_id}}"
+      orderById: "{{order_by_id}}"
+      pageSize: "{{page_size}}"
+      pageStart: "{{page_start}}"
+      segmentNumber: "{{segment_number}}"
+- key: post_api_v2_segments
+  name: Creates a new segment.
+  folder: ContentDepot/Segments
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/segments
+- key: get_api_v2_segments_id
+  name: Returns the segment matching the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Segments
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/segments/{{id}}
+- key: delete_api_v2_segments_id
+  name: Deletes the segment with the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Segments
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/segments/{{id}}
+- key: get_api_v2_spotinsertions
+  name: Returns the spot insertions matching the query parameters.
+  params:
+  - name: page_start
+    type: integer
+    optional: true
+    description: The start page of the results to return. The first item is indexed at 0.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return. Must be between 0 and 500, inclusive.
+  - name: order_by_id
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      The sort order of the list of spot insertions, based on ID. If unspecified, the
+      spot insertions are returned in random order. If using paging to iterate through
+      the results, sort order should be specified.
+  folder: ContentDepot/Spot Insertions
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/spotinsertions
+    query:
+      orderById: "{{order_by_id}}"
+      pageSize: "{{page_size}}"
+      pageStart: "{{page_start}}"
+- key: post_api_v2_spotinsertions
+  name: Creates a new spot insertion.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: broadcastServiceId, cue, duration, endDate, programId, spots, startDate. Optional: createdDate, customerId, id."
+  folder: ContentDepot/Spot Insertions
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/spotinsertions
+    body: "{{body}}"
+- key: get_api_v2_spotinsertions_id
+  name: Returns the spot insertion matching the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Spot Insertions
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/spotinsertions/{{id}}
+- key: delete_api_v2_spotinsertions_id
+  name: Deletes the spot insertion with the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Spot Insertions
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/spotinsertions/{{id}}
+- key: get_api_v2_spots
+  name: Returns the spots matching the query parameters.
+  params:
+  - name: page_start
+    type: integer
+    optional: true
+    description: The start page of the spot to return. The first item is indexed at 0.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return. Must be between 0 and 500, inclusive.
+  - name: order_by_id
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      The sort order of the list of spots, based on spot ID. If unspecified, the
+      spots are returned in random order. If using paging to iterate through the results,
+      sort order should be specified.
+  folder: ContentDepot/Spots
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/spots
+    query:
+      orderById: "{{order_by_id}}"
+      pageSize: "{{page_size}}"
+      pageStart: "{{page_start}}"
+- key: post_api_v2_spots
+  name: Creates a new spot.
+  folder: ContentDepot/Spots
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/spots
+- key: get_api_v2_spots_id
+  name: Returns the spot matching the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Spots
+  connector: prss_org
+  kind: http
+  request:
+    method: get
+    path: /api/v2/spots/{{id}}
+- key: delete_api_v2_spots_id
+  name: Deletes the spot with the given ID.
+  params:
+  - name: id
+    type: integer
+  folder: ContentDepot/Spots
+  connector: prss_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/spots/{{id}}

@@ -1,0 +1,467 @@
+key: math_tools
+name: math.tools
+version: "0.1.0"
+connectors:
+- name: math_tools
+  kind: rest
+  host: api.math.tools
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Mathtools-Api-Secret
+queries:
+- key: get_numbers_base
+  name: get_numbers_base
+  description: Convert a given number from one base to another base
+  params:
+  - name: number
+    type: integer
+    description: Number to convert to the target base
+  - name: to
+    type: integer
+    description: Target base to convert to
+  - name: from
+    type: integer
+    optional: true
+    description: Base of the supplied number (Optional base 10 assumed by default)
+  folder: Numbers API/Base Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/base
+    query:
+      from: "{{from}}"
+      number: "{{number}}"
+      to: "{{to}}"
+- key: get_numbers_base_binary
+  name: get_numbers_base_binary
+  description: Convert a given number to binary
+  params:
+  - name: number
+    type: integer
+    description: Number to convert to binary
+  - name: from
+    type: integer
+    optional: true
+    description: Base of the supplied number (Optional base 10 assumed by default)
+  folder: Numbers API/Base Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/base/binary
+    query:
+      from: "{{from}}"
+      number: "{{number}}"
+- key: get_numbers_base_hex
+  name: get_numbers_base_hex
+  description: Convert a given number to hexadecimal
+  params:
+  - name: number
+    type: integer
+    description: Number to convert to hex
+  - name: from
+    type: integer
+    optional: true
+    description: Base of the supplied number (Optional base 10 assumed by default)
+  folder: Numbers API/Base Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/base/hex
+    query:
+      from: "{{from}}"
+      number: "{{number}}"
+- key: get_numbers_base_octal
+  name: get_numbers_base_octal
+  description: Convert a given number to octal
+  params:
+  - name: number
+    type: integer
+    description: Number to convert to octal
+  - name: from
+    type: integer
+    optional: true
+    description: Base of the supplied number (Optional base 10 assumed by default)
+  folder: Numbers API/Base Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/base/octal
+    query:
+      from: "{{from}}"
+      number: "{{number}}"
+- key: get_numbers_cardinal
+  name: get_numbers_cardinal
+  description: Get the cardinal of the given number
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number value
+  - name: language
+    type: text
+    optional: true
+    description: Language to use
+  folder: Numbers API/Spell
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/cardinal
+    query:
+      language: "{{language}}"
+      number: "{{number}}"
+- key: get_numbers_currency
+  name: get_numbers_currency
+  description: Spells out the number as a currency
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to spell
+  - name: language
+    type: text
+    optional: true
+    description: Language to use
+  folder: Numbers API/Spell
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/currency
+    query:
+      language: "{{language}}"
+      number: "{{number}}"
+- key: get_numbers_fact
+  name: get_numbers_fact
+  description: Get a random fact about a number
+  params:
+  - name: number
+    type: integer
+    description: Number value
+  folder: Numbers API/Number Facts
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/fact
+    query:
+      number: "{{number}}"
+- key: get_numbers_is_cube
+  name: get_numbers_is_cube
+  description: Checks whether a given number is a cube number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Number Checks
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/is-cube
+    query:
+      number: "{{number}}"
+- key: get_numbers_is_palindrome
+  name: get_numbers_is_palindrome
+  description: Checks whether a given number is a palindrome number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Number Checks
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/is-palindrome
+    query:
+      number: "{{number}}"
+- key: get_numbers_is_square
+  name: get_numbers_is_square
+  description: Checks whether a given number is a square number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Number Checks
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/is-square
+    query:
+      number: "{{number}}"
+- key: get_numbers_is_triangle
+  name: get_numbers_is_triangle
+  description: Checks whether a given number is a triangle number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Number Checks
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/is-triangle
+    query:
+      number: "{{number}}"
+- key: get_numbers_nod
+  name: get_numbers_nod
+  description: Get the number of the day for current day
+  folder: Numbers API/Number of the day
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/nod
+- key: get_numbers_numeral_chinese
+  name: get_numbers_numeral_chinese
+  description: Convert base 10 representation of a given number to chinese numeral.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to convert
+  folder: Numbers API/Number Systems Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/numeral/chinese
+    query:
+      number: "{{number}}"
+- key: get_numbers_numeral_egyptian
+  name: get_numbers_numeral_egyptian
+  description: Convert base 10 representation of a given number to egyptian numeral.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to convert
+  folder: Numbers API/Number Systems Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/numeral/egyptian
+    query:
+      number: "{{number}}"
+- key: get_numbers_numeral_roman
+  name: get_numbers_numeral_roman
+  description: Convert base 10 representation of a given number to roman numeral.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to convert
+  folder: Numbers API/Number Systems Conversion
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/numeral/roman
+    query:
+      number: "{{number}}"
+- key: get_numbers_ordinal
+  name: get_numbers_ordinal
+  description: Get the ordinal of the given number
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number value
+  folder: Numbers API/Spell
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/ordinal
+    query:
+      number: "{{number}}"
+- key: get_numbers_pi
+  name: get_numbers_pi
+  description: Get digits of pi (Ï€)
+  params:
+  - name: from
+    type: integer
+    optional: true
+    description: Optional start position
+  - name: to
+    type: integer
+    optional: true
+    description: Optional start position
+  folder: Numbers API/PI
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/pi
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: get_numbers_prime_factors
+  name: get_numbers_prime_factors
+  description: Get the prime factors of a given number.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to get the factors
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/factors
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_fermat_prime
+  name: get_numbers_prime_is_fermat_prime
+  description: Checks whether a given number is a known fermat prime number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-fermat-prime
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_fibonacci_prime
+  name: get_numbers_prime_is_fibonacci_prime
+  description: Checks whether a given number is a known fibonacci prime number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-fibonacci-prime
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_mersenne_prime
+  name: get_numbers_prime_is_mersenne_prime
+  description: Checks whether a given number is a known mersenne prime number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-mersenne-prime
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_partition_prime
+  name: get_numbers_prime_is_partition_prime
+  description: Checks whether a given number is a known partition prime number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-partition-prime
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_pell_prime
+  name: get_numbers_prime_is_pell_prime
+  description: Checks whether a given number is a known pell prime number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-pell-prime
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_perfect
+  name: get_numbers_prime_is_perfect
+  description: Checks whether a given number is a perfect number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-perfect
+    query:
+      number: "{{number}}"
+- key: get_numbers_prime_is_prime
+  name: get_numbers_prime_is_prime
+  description: Checks whether a given number is a known prime number or not.
+  params:
+  - name: number
+    type: integer
+    optional: true
+    description: Number to check
+  folder: Numbers API/Prime
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/prime/is-prime
+    query:
+      number: "{{number}}"
+- key: get_numbers_random
+  name: get_numbers_random
+  description: Generate random number(s)
+  params:
+  - name: min
+    type: integer
+    optional: true
+    description: Minimum Number value in the range
+  - name: max
+    type: integer
+    optional: true
+    description: Maximum Number value
+  - name: total
+    type: integer
+    optional: true
+    description: Total number of random numbers to generate. Defaults to 1
+  folder: Numbers API/Number Generation
+  connector: math_tools
+  kind: http
+  request:
+    method: get
+    path: /numbers/random
+    query:
+      max: "{{max}}"
+      min: "{{min}}"
+      total: "{{total}}"

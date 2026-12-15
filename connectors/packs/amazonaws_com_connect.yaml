@@ -1,0 +1,4649 @@
+key: amazonaws_com_connect
+name: amazonaws.com:connect
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_connect
+  kind: rest
+  host: connect.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_agent_statuses
+  name: ListAgentStatuses
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Lists agent statuses.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: agent_status_types
+    type: text
+    optional: true
+    description: Available agent status types.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /agent-status/{{instance_id}}
+    query:
+      AgentStatusTypes: "{{agent_status_types}}"
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_agent_status
+  name: CreateAgentStatus
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Creates an agent status for the specified Amazon Connect instance.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name, State. Optional: Description, DisplayOrder, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /agent-status/{{instance_id}}
+    body: "{{body}}"
+- key: describe_agent_status
+  name: DescribeAgentStatus
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Describes an agent status.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: agent_status_id
+    type: text
+    description: The identifier for the agent status.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /agent-status/{{instance_id}}/{{agent_status_id}}
+- key: update_agent_status
+  name: UpdateAgentStatus
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates agent status.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: agent_status_id
+    type: text
+    description: The identifier of the agent status.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, DisplayOrder, Name, ResetOrderNumber, State."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agent-status/{{instance_id}}/{{agent_status_id}}
+    body: "{{body}}"
+- key: list_contact_flow_modules
+  name: ListContactFlowModules
+  description: >-
+    Provides information about the flow modules for the specified Amazon Connect
+    instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: state
+    type: choice
+    values:
+    - ACTIVE
+    - ARCHIVED
+    optional: true
+    description: The state of the flow module.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /contact-flow-modules-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      state: "{{state}}"
+- key: create_contact_flow_module
+  name: CreateContactFlowModule
+  description: Creates a flow module for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Content, Name. Optional: ClientToken, Description, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contact-flow-modules/{{instance_id}}
+    body: "{{body}}"
+- key: describe_contact_flow_module
+  name: DescribeContactFlowModule
+  description: Describes the specified flow module.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_module_id
+    type: text
+    description: The identifier of the flow module.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /contact-flow-modules/{{instance_id}}/{{contact_flow_module_id}}
+- key: delete_contact_flow_module
+  name: DeleteContactFlowModule
+  description: Deletes the specified flow module.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_module_id
+    type: text
+    description: The identifier of the flow module.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contact-flow-modules/{{instance_id}}/{{contact_flow_module_id}}
+- key: update_contact_flow_module_content
+  name: UpdateContactFlowModuleContent
+  description: Updates specified flow module for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_module_id
+    type: text
+    description: The identifier of the flow module.
+  - name: content
+    type: text
+    description: The content of the flow module.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact-flow-modules/{{instance_id}}/{{contact_flow_module_id}}/content
+    body:
+      Content: "{{content}}"
+- key: update_contact_flow_module_metadata
+  name: UpdateContactFlowModuleMetadata
+  description: Updates metadata about specified flow module.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_module_id
+    type: text
+    description: The identifier of the flow module.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name, State."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact-flow-modules/{{instance_id}}/{{contact_flow_module_id}}/metadata
+    body: "{{body}}"
+- key: list_contact_flows
+  name: ListContactFlows
+  description: >-
+    <p>Provides information about the flows for the specified Amazon Connect
+    instance.</p> <p>You can also create and update flows using the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/flow-language.html">Amazon Connect Flow
+    language</a>.</p> <p>For more information about flows, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/concepts-contact-flows.html">Flows</a>
+    in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_types
+    type: text
+    optional: true
+    description: The type of flow.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /contact-flows-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      contactFlowTypes: "{{contact_flow_types}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_contact_flow
+  name: CreateContactFlow
+  description: >-
+    <p>Creates a flow for the specified Amazon Connect instance.</p> <p>You can
+    also create and update flows using the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/flow-language.html">Amazon Connect Flow language</a>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: The identifier of the Amazon Connect instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Content, Name, Type. Optional: Description, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contact-flows/{{instance_id}}
+    body: "{{body}}"
+- key: describe_contact_flow
+  name: DescribeContactFlow
+  description: >-
+    <p>Describes the specified flow.</p> <p>You can also create and update flows
+    using the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/flow-language.html">Amazon Connect Flow language</a>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: The identifier of the Amazon Connect instance.
+  - name: contact_flow_id
+    type: text
+    description: The identifier of the flow.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /contact-flows/{{instance_id}}/{{contact_flow_id}}
+- key: delete_contact_flow
+  name: DeleteContactFlow
+  description: Deletes a flow for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_id
+    type: text
+    description: The identifier of the flow.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contact-flows/{{instance_id}}/{{contact_flow_id}}
+- key: update_contact_flow_content
+  name: UpdateContactFlowContent
+  description: >-
+    <p>Updates the specified flow.</p> <p>You can also create and update flows
+    using the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/flow-language.html">Amazon Connect Flow language</a>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: The identifier of the Amazon Connect instance.
+  - name: contact_flow_id
+    type: text
+    description: The identifier of the flow.
+  - name: content
+    type: text
+    description: >-
+      The JSON string that represents flow's content. For an example, see <a
+      href="https://docs.aws.amazon.com/connect/latest/APIReference/flow-language-example.html">Example contact flow in Amazon Connect Flow language</a>.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact-flows/{{instance_id}}/{{contact_flow_id}}/content
+    body:
+      Content: "{{content}}"
+- key: update_contact_flow_metadata
+  name: UpdateContactFlowMetadata
+  description: Updates metadata about specified flow.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_flow_id
+    type: text
+    description: The identifier of the flow.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContactFlowState, Description, Name."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact-flows/{{instance_id}}/{{contact_flow_id}}/metadata
+    body: "{{body}}"
+- key: update_contact_flow_name
+  name: UpdateContactFlowName
+  description: >-
+    <p>The name of the flow.</p> <p>You can also create and update flows using the
+    <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/flow-language.html">Amazon Connect Flow language</a>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: The identifier of the Amazon Connect instance.
+  - name: contact_flow_id
+    type: text
+    description: The identifier of the flow.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact-flows/{{instance_id}}/{{contact_flow_id}}/name
+    body: "{{body}}"
+- key: update_contact_attributes
+  name: UpdateContactAttributes
+  description: >-
+    <p>Creates or updates user-defined contact attributes associated with the
+    specified contact.</p> <p>You can create or update user-defined attributes for both
+    ongoing and completed contacts. For example, while the call is active, you can
+    update the customer's name or the reason the customer called. You can add notes about
+    steps that the agent took during the call that display to the next agent that
+    takes the call. You can also update attributes for a contact using data from your
+    CRM application…
+  params:
+  - name: attributes
+    type: json
+    description: >-
+      <p>The Amazon Connect attributes. These attributes can be accessed in flows
+      just like any other contact attributes.</p> <p>You can have up to 32,768 UTF-8 bytes
+      across all attributes for a contact. Attribute keys can include only
+      alphanumeric, dash, and underscore characters.</p>
+  - name: initial_contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/attributes
+    body:
+      Attributes: "{{attributes}}"
+      InitialContactId: "{{initial_contact_id}}"
+      InstanceId: "{{instance_id}}"
+- key: get_contact_attributes
+  name: GetContactAttributes
+  description: Retrieves the contact attributes for the specified contact.
+  params:
+  - name: instance_id
+    type: text
+    description: The identifier of the Amazon Connect instance.
+  - name: initial_contact_id
+    type: text
+    description: The identifier of the initial contact.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /contact/attributes/{{instance_id}}/{{initial_contact_id}}
+- key: start_chat_contact
+  name: StartChatContact
+  description: >-
+    <p>Initiates a flow to start a new chat for the customer. Response of this API
+    provides a token required to obtain credentials from the <a
+    href="https://docs.aws.amazon.com/connect-participant/latest/APIReference/API_CreateParticipantConnection.html">CreateParticipantConnection</a> API in the Amazon Connect Participant Service.</p> <p>When a new chat contact is successfully created, clients must subscribe to the participant’s connection for the created chat within 5 minutes. This is achieved by…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactFlowId, InstanceId, ParticipantDetails. Optional: Attributes, ChatDurationInMinutes, ClientToken, InitialMessage, PersistentChat, RelatedContactId, SupportedMessagingContentTypes."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contact/chat
+    body: "{{body}}"
+- key: create_participant
+  name: CreateParticipant
+  description: >-
+    Adds a new participant into an on-going chat contact. For more information, see
+    <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/chat-customize-flow.html">Customize chat flow experiences by integrating custom participants</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactId, InstanceId, ParticipantDetails. Optional: ClientToken."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/create-participant
+    body: "{{body}}"
+- key: monitor_contact
+  name: MonitorContact
+  description: >-
+    Initiates silent monitoring of a contact. The Contact Control Panel (CCP) of
+    the user specified by <i>userId</i> will be set to silent monitoring mode on the
+    contact.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactId, InstanceId, UserId. Optional: AllowedMonitorCapabilities, ClientToken."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/monitor
+    body: "{{body}}"
+- key: start_outbound_voice_contact
+  name: StartOutboundVoiceContact
+  description: >-
+    <p>Places an outbound call to a contact, and then initiates the flow. It
+    performs the actions in the flow that's specified (in <code>ContactFlowId</code>).</p>
+    <p>Agents do not initiate the outbound API, which means that they do not dial the
+    contact. If the flow places an outbound call to a contact, and then puts the
+    contact in queue, the call is then routed to the agent, like any other inbound
+    case.</p> <p>There is a 60-second dialing timeout for this operation. If the call is
+    not connected af…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactFlowId, DestinationPhoneNumber, InstanceId. Optional: AnswerMachineDetectionConfig, Attributes, CampaignId, ClientToken, QueueId, SourcePhoneNumber, TrafficType."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contact/outbound-voice
+    body: "{{body}}"
+- key: update_participant_role_config
+  name: UpdateParticipantRoleConfig
+  description: >-
+    <p>Updates timeouts for when human chat participants are to be considered idle,
+    and when agents are automatically disconnected from a chat due to idleness. You
+    can set four timers:</p> <ul> <li> <p>Customer idle timeout</p> </li> <li>
+    <p>Customer auto-disconnect timeout</p> </li> <li> <p>Agent idle timeout</p> </li> <li>
+    <p>Agent auto-disconnect timeout</p> </li> </ul> <p>For more information about
+    how chat timeouts work, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/setup-…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_id
+    type: text
+    description: The identifier of the contact in this instance of Amazon Connect.
+  - name: channel_configuration
+    type: json
+    description: Configuration information for the chat participant role.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contact/participant-role-config/{{instance_id}}/{{contact_id}}
+    body:
+      ChannelConfiguration: "{{channel_configuration}}"
+- key: resume_contact_recording
+  name: ResumeContactRecording
+  description: >-
+    <p>When a contact is being recorded, and the recording has been suspended using
+    SuspendContactRecording, this API resumes recording the call.</p> <p>Only voice
+    recordings are supported at this time.</p>
+  params:
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  - name: initial_contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/resume-recording
+    body:
+      ContactId: "{{contact_id}}"
+      InitialContactId: "{{initial_contact_id}}"
+      InstanceId: "{{instance_id}}"
+- key: update_contact_schedule
+  name: UpdateContactSchedule
+  description: Updates the scheduled time of a task contact that is already scheduled.
+  params:
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: scheduled_time
+    type: timestamp
+    description: >-
+      The timestamp, in Unix Epoch seconds format, at which to start running the
+      inbound flow. The scheduled time cannot be in the past. It must be within up to 6
+      days in future.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/schedule
+    body:
+      ContactId: "{{contact_id}}"
+      InstanceId: "{{instance_id}}"
+      ScheduledTime: "{{scheduled_time}}"
+- key: start_contact_recording
+  name: StartContactRecording
+  description: "<p>Starts recording the contact: </p> <ul> <li> <p>If the API is called <i>before</i> the agent joins the call, recording starts when the agent joins the call.</p> </li> <li> <p>If the API is called <i>after</i> the agent joins the call, recording starts at the time of the API call.</p> </li> </ul> <p>StartContactRecording is a one-time action. For example, if you use StopContactRecording to stop recording an ongoing call, you can't use StartContactRecording to restart it. For scenarios where t…"
+  params:
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  - name: initial_contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: voice_recording_configuration
+    type: json
+    description: Contains information about the recording configuration settings.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/start-recording
+    body:
+      ContactId: "{{contact_id}}"
+      InitialContactId: "{{initial_contact_id}}"
+      InstanceId: "{{instance_id}}"
+      VoiceRecordingConfiguration: "{{voice_recording_configuration}}"
+- key: start_contact_streaming
+  name: StartContactStreaming
+  description: >-
+    <p> Initiates real-time message streaming for a new chat contact.</p> <p> For
+    more information about message streaming, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/chat-message-streaming.html">Enable real-time chat
+    message streaming</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: chat_streaming_configuration
+    type: json
+    description: The streaming configuration, such as the Amazon SNS streaming endpoint.
+  - name: client_token
+    type: text
+    description: >-
+      A unique, case-sensitive identifier that you provide to ensure the idempotency
+      of the request. If not provided, the Amazon Web Services SDK populates this
+      field. For more information about idempotency, see <a
+      href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">M…
+  - name: contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/start-streaming
+    body:
+      ChatStreamingConfiguration: "{{chat_streaming_configuration}}"
+      ClientToken: "{{client_token}}"
+      ContactId: "{{contact_id}}"
+      InstanceId: "{{instance_id}}"
+- key: stop_contact
+  name: StopContact
+  description: >-
+    <p>Ends the specified contact. This call does not work for the following
+    initiation methods:</p> <ul> <li> <p>DISCONNECT</p> </li> <li> <p>TRANSFER</p> </li>
+    <li> <p>QUEUE_TRANSFER</p> </li> </ul>
+  params:
+  - name: contact_id
+    type: text
+    description: The ID of the contact.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/stop
+    body:
+      ContactId: "{{contact_id}}"
+      InstanceId: "{{instance_id}}"
+- key: stop_contact_recording
+  name: StopContactRecording
+  description: >-
+    <p>Stops recording a call when a contact is being recorded.
+    StopContactRecording is a one-time action. If you use StopContactRecording to stop recording an
+    ongoing call, you can't use StartContactRecording to restart it. For scenarios where
+    the recording has started and you want to suspend it for sensitive information
+    (for example, to collect a credit card number), and then restart it, use
+    SuspendContactRecording and ResumeContactRecording.</p> <p>Only voice recordings are
+    supported at this tim…
+  params:
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  - name: initial_contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/stop-recording
+    body:
+      ContactId: "{{contact_id}}"
+      InitialContactId: "{{initial_contact_id}}"
+      InstanceId: "{{instance_id}}"
+- key: stop_contact_streaming
+  name: StopContactStreaming
+  description: >-
+    Ends message streaming on a specified contact. To restart message streaming on
+    that contact, call the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/API_StartContactStreaming.html">StartContactStreaming</a> API.
+  params:
+  - name: contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact that is
+      associated with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: streaming_id
+    type: text
+    description: The identifier of the streaming configuration enabled.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/stop-streaming
+    body:
+      ContactId: "{{contact_id}}"
+      InstanceId: "{{instance_id}}"
+      StreamingId: "{{streaming_id}}"
+- key: suspend_contact_recording
+  name: SuspendContactRecording
+  description: >-
+    <p>When a contact is being recorded, this API suspends recording the call. For
+    example, you might suspend the call recording while collecting sensitive
+    information, such as a credit card number. Then use ResumeContactRecording to restart
+    recording. </p> <p>The period of time that the recording is suspended is filled with
+    silence in the final recording. </p> <p>Only voice recordings are supported at
+    this time.</p>
+  params:
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  - name: initial_contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with the contact center.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/suspend-recording
+    body:
+      ContactId: "{{contact_id}}"
+      InitialContactId: "{{initial_contact_id}}"
+      InstanceId: "{{instance_id}}"
+- key: start_task_contact
+  name: StartTaskContact
+  description: Initiates a flow to start a new task.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InstanceId, Name. Optional: Attributes, ClientToken, ContactFlowId, Description, PreviousContactId, QuickConnectId, References, RelatedContactId, ScheduledTime, TaskTemplateId."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contact/task
+    body: "{{body}}"
+- key: transfer_contact
+  name: TransferContact
+  description: >-
+    <p>Transfers contacts from one agent or queue to another agent or queue at any
+    point after a contact is created. You can transfer a contact to another queue by
+    providing the flow which orchestrates the contact to the destination queue. This
+    gives you more control over contact handling and helps you adhere to the service
+    level agreement (SLA) guaranteed to your customers.</p> <p>Note the following
+    requirements:</p> <ul> <li> <p>Transfer is supported for only <code>TASK</code>
+    contacts.</p> </li>…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactFlowId, ContactId, InstanceId. Optional: ClientToken, QueueId, UserId."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/transfer
+    body: "{{body}}"
+- key: describe_contact
+  name: DescribeContact
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Describes the specified contact. </p> <important> <p>Contact information
+    remains available in Amazon Connect for 24 months, and then it is deleted.</p>
+    <p>Only data from November 12, 2021, and later is returned by this API.</p>
+    </important>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{instance_id}}/{{contact_id}}
+- key: update_contact
+  name: UpdateContact
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Adds or updates user-defined contact information associated with the
+    specified contact. At least one field to be updated must be present in the
+    request.</p> <important> <p>You can add or update user-defined contact information for both
+    ongoing and completed contacts.</p> </important>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: contact_id
+    type: text
+    description: >-
+      The identifier of the contact. This is the identifier of the contact associated
+      with the first interaction with your contact center.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name, References."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/{{instance_id}}/{{contact_id}}
+    body: "{{body}}"
+- key: list_default_vocabularies
+  name: ListDefaultVocabularies
+  description: Lists the default vocabularies for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: LanguageCode, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /default-vocabulary-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: associate_default_vocabulary
+  name: AssociateDefaultVocabulary
+  description: >-
+    Associates an existing vocabulary as the default. Contact Lens for Amazon
+    Connect uses the vocabulary in post-call and real-time analysis sessions for the given
+    language.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: language_code
+    type: choice
+    values:
+    - ar-AE
+    - de-CH
+    - de-DE
+    - en-AB
+    - en-AU
+    - en-GB
+    - en-IE
+    - en-IN
+    - en-US
+    - en-WL
+    - es-ES
+    - es-US
+    - fr-CA
+    - fr-FR
+    - hi-IN
+    - it-IT
+    - ja-JP
+    - ko-KR
+    - pt-BR
+    - pt-PT
+    - zh-CN
+    - en-NZ
+    - en-ZA
+    description: >-
+      The language code of the vocabulary entries. For a list of languages and their
+      corresponding language codes, see <a
+      href="https://docs.aws.amazon.com/transcribe/latest/dg/transcribe-whatis.html">What is Amazon Transcribe?</a>
+  - name: body
+    type: json
+    description: "JSON body. Optional: VocabularyId."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /default-vocabulary/{{instance_id}}/{{language_code}}
+    body: "{{body}}"
+- key: list_hours_of_operations
+  name: ListHoursOfOperations
+  description: >-
+    <p>Provides information about the hours of operation for the specified Amazon
+    Connect instance.</p> <p>For more information about hours of operation, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/set-hours-operation.html">Set the Hours of Operation for a Queue</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /hours-of-operations-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_hours_of_operation
+  name: CreateHoursOfOperation
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Creates hours of operation. </p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Config, Name, TimeZone. Optional: Description, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /hours-of-operations/{{instance_id}}
+    body: "{{body}}"
+- key: describe_hours_of_operation
+  name: DescribeHoursOfOperation
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Describes the hours of operation.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hours_of_operation_id
+    type: text
+    description: The identifier for the hours of operation.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /hours-of-operations/{{instance_id}}/{{hours_of_operation_id}}
+- key: update_hours_of_operation
+  name: UpdateHoursOfOperation
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the hours of operation.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hours_of_operation_id
+    type: text
+    description: The identifier of the hours of operation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Config, Description, Name, TimeZone."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hours-of-operations/{{instance_id}}/{{hours_of_operation_id}}
+    body: "{{body}}"
+- key: delete_hours_of_operation
+  name: DeleteHoursOfOperation
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Deletes an hours of operation.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hours_of_operation_id
+    type: text
+    description: The identifier for the hours of operation.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /hours-of-operations/{{instance_id}}/{{hours_of_operation_id}}
+- key: list_instances
+  name: ListInstances
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Return a list of instances which are in active state, creation-in-progress
+    state, and failed state. Instances that aren't successfully created (they are in
+    a failed state) are returned only for 24 hours after the CreateInstance API was
+    invoked.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_instance
+  name: CreateInstance
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Initiates an Amazon Connect instance with all the supported channels
+    enabled. It does not attach any storage, such as Amazon Simple Storage Service (Amazon
+    S3) or Amazon Kinesis. It also does not allow for any configurations on
+    features, such as Contact Lens for Amazon Connect. </p> <p>Amazon Connect enforces a
+    limit on the total number of instances that you can create or delete in 30 days. If
+    you exceed this…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: IdentityManagementType, InboundCallsEnabled, OutboundCallsEnabled. Optional: ClientToken, DirectoryId, InstanceAlias."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance
+    body: "{{body}}"
+- key: describe_instance
+  name: DescribeInstance
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Returns the current state of the specified instance identifier. It tracks
+    the instance while it is being created and returns an error status, if
+    applicable. </p> <p>If an instance is not created successfully, the instance status reason
+    field returns details relevant to the reason. The instance in a failed state is
+    returned only for 24 hours after the CreateInstance API was invoked.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}
+- key: delete_instance
+  name: DeleteInstance
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Deletes the Amazon Connect instance.</p> <p>Amazon Connect enforces a
+    limit on the total number of instances that you can create or delete in 30 days. If
+    you exceed this limit, you will get an error message indicating there has been an
+    excessive number of attempts at creating or deleting instances. You must wait 30
+    days before you can restart creating and deleting instances in your account.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /instance/{{instance_id}}
+- key: associate_approved_origin
+  name: AssociateApprovedOrigin
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Associates an approved origin to an Amazon Connect instance.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: origin
+    type: text
+    description: The domain to add to your allow list.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/approved-origin
+    body:
+      Origin: "{{origin}}"
+- key: list_approved_origins
+  name: ListApprovedOrigins
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Returns a paginated list of all approved origins associated with the
+    instance.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/approved-origins
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_instance_attribute
+  name: DescribeInstanceAttribute
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Describes the specified instance attribute.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: attribute_type
+    type: choice
+    values:
+    - INBOUND_CALLS
+    - OUTBOUND_CALLS
+    - CONTACTFLOW_LOGS
+    - CONTACT_LENS
+    - AUTO_RESOLVE_BEST_VOICES
+    - USE_CUSTOM_TTS_VOICES
+    - EARLY_MEDIA
+    - MULTI_PARTY_CONFERENCE
+    - HIGH_VOLUME_OUTBOUND
+    - ENHANCED_CONTACT_MONITORING
+    description: The type of attribute.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/attribute/{{attribute_type}}
+- key: update_instance_attribute
+  name: UpdateInstanceAttribute
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the value for the specified attribute type.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: attribute_type
+    type: choice
+    values:
+    - INBOUND_CALLS
+    - OUTBOUND_CALLS
+    - CONTACTFLOW_LOGS
+    - CONTACT_LENS
+    - AUTO_RESOLVE_BEST_VOICES
+    - USE_CUSTOM_TTS_VOICES
+    - EARLY_MEDIA
+    - MULTI_PARTY_CONFERENCE
+    - HIGH_VOLUME_OUTBOUND
+    - ENHANCED_CONTACT_MONITORING
+    description: >-
+      <p>The type of attribute.</p> <note> <p>Only allowlisted customers can consume
+      USE_CUSTOM_TTS_VOICES. To access this feature, contact Amazon Web Services
+      Support for allowlisting.</p> </note>
+  - name: value
+    type: text
+    description: The value for the attribute. Maximum character limit is 100.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instance/{{instance_id}}/attribute/{{attribute_type}}
+    body:
+      Value: "{{value}}"
+- key: list_instance_attributes
+  name: ListInstanceAttributes
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Returns a paginated list of all attribute types for the given instance.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/attributes
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: disassociate_bot
+  name: DisassociateBot
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Revokes authorization from the specified instance to access the specified
+    Amazon Lex or Amazon Lex V2 bot. </p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: LexBot, LexV2Bot."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instance/{{instance_id}}/bot
+    body: "{{body}}"
+- key: associate_bot
+  name: AssociateBot
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Allows the specified Amazon Connect instance to access the specified
+    Amazon Lex or Amazon Lex V2 bot.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: LexBot, LexV2Bot."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/bot
+    body: "{{body}}"
+- key: list_integration_associations
+  name: ListIntegrationAssociations
+  description: >-
+    Provides summary information about the Amazon Web Services resource
+    associations for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: integration_type
+    type: choice
+    values:
+    - EVENT
+    - VOICE_ID
+    - PINPOINT_APP
+    - WISDOM_ASSISTANT
+    - WISDOM_KNOWLEDGE_BASE
+    - CASES_DOMAIN
+    optional: true
+    description: The integration type.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/integration-associations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      integrationType: "{{integration_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_integration_association
+  name: CreateIntegrationAssociation
+  description: >-
+    Creates an Amazon Web Services resource association with an Amazon Connect
+    instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: IntegrationArn, IntegrationType. Optional: SourceApplicationName, SourceApplicationUrl, SourceType, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/integration-associations
+    body: "{{body}}"
+- key: delete_integration_association
+  name: DeleteIntegrationAssociation
+  description: >-
+    Deletes an Amazon Web Services resource association from an Amazon Connect
+    instance. The association must not have any use cases associated with it.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: integration_association_id
+    type: text
+    description: The identifier for the integration association.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /instance/{{instance_id}}/integration-associations/{{integration_association_id}}
+- key: list_use_cases
+  name: ListUseCases
+  description: Lists the use cases for the integration association.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: integration_association_id
+    type: text
+    description: The identifier for the integration association.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: >-
+      /instance/{{instance_id}}/integration-associations/{{integration_association_id}}/use-cases
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_use_case
+  name: CreateUseCase
+  description: Creates a use case for an integration association.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: integration_association_id
+    type: text
+    description: The identifier for the integration association.
+  - name: body
+    type: json
+    description: "JSON body. Required: UseCaseType. Optional: Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /instance/{{instance_id}}/integration-associations/{{integration_association_id}}/use-cases
+    body: "{{body}}"
+- key: delete_use_case
+  name: DeleteUseCase
+  description: Deletes a use case from an integration association.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: integration_association_id
+    type: text
+    description: The identifier for the integration association.
+  - name: use_case_id
+    type: text
+    description: The identifier for the use case.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /instance/{{instance_id}}/integration-associations/{{integration_association_id}}/use-cases/{{use_case_id}}
+- key: associate_lambda_function
+  name: AssociateLambdaFunction
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Allows the specified Amazon Connect instance to access the specified
+    Lambda function.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: function_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) for the Lambda function being associated.
+      Maximum number of characters allowed is 140.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/lambda-function
+    body:
+      FunctionArn: "{{function_arn}}"
+- key: list_lambda_functions
+  name: ListLambdaFunctions
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Returns a paginated list of all Lambda functions that display in the
+    dropdown options in the relevant flow blocks.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/lambda-functions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_lex_bot
+  name: AssociateLexBot
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Allows the specified Amazon Connect instance to access the specified
+    Amazon Lex V1 bot. This API only supports the association of Amazon Lex V1 bots.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: lex_bot
+    type: json
+    description: Configuration information of an Amazon Lex bot.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/lex-bot
+    body:
+      LexBot: "{{lex_bot}}"
+- key: list_lex_bots
+  name: ListLexBots
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Returns a paginated list of all the Amazon Lex V1 bots currently
+    associated with the instance. To return both Amazon Lex V1 and V2 bots, use the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/API_ListBots.html">ListBots</a> API. </p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. If no value is specified, the
+      default is 10.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/lex-bots
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: replicate_instance
+  name: ReplicateInstance
+  description: >-
+    <p>Replicates an Amazon Connect instance in the specified Amazon Web Services
+    Region.</p> <p>For more information about replicating an Amazon Connect instance,
+    see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/create-replica-connect-instance.html">Create a replica of your existing Amazon Connect
+    instance</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance. You can provide the
+      <code>InstanceId</code>, or the entire ARN.
+  - name: body
+    type: json
+    description: "JSON body. Required: ReplicaAlias, ReplicaRegion. Optional: ClientToken."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instance/{{instance_id}}/replicate
+    body: "{{body}}"
+- key: associate_security_key
+  name: AssociateSecurityKey
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Associates a security key to the instance.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: key
+    type: text
+    description: A valid security key in PEM format.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/security-key
+    body:
+      Key: "{{key}}"
+- key: disassociate_security_key
+  name: DisassociateSecurityKey
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Deletes the specified security key.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: association_id
+    type: text
+    description: >-
+      The existing association identifier that uniquely identifies the resource type
+      and storage config for the given instance ID.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /instance/{{instance_id}}/security-key/{{association_id}}
+- key: list_security_keys
+  name: ListSecurityKeys
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Returns a paginated list of all security keys associated with the
+    instance.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/security-keys
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_instance_storage_config
+  name: AssociateInstanceStorageConfig
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Associates a storage resource type for the first time. You can only
+    associate one type of storage configuration in a single call. This means, for example,
+    that you can't define an instance with multiple S3 buckets for storing chat
+    transcripts.</p> <p>This API does not create a resource that doesn't exist. It only
+    associates it to the instance. Ensure that the resource being specified in the
+    storage configurati…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: resource_type
+    type: choice
+    values:
+    - CHAT_TRANSCRIPTS
+    - CALL_RECORDINGS
+    - SCHEDULED_REPORTS
+    - MEDIA_STREAMS
+    - CONTACT_TRACE_RECORDS
+    - AGENT_EVENTS
+    - REAL_TIME_CONTACT_ANALYSIS_SEGMENTS
+    - ATTACHMENTS
+    - CONTACT_EVALUATIONS
+    description: A valid resource type.
+  - name: storage_config
+    type: json
+    description: The storage configuration for the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/storage-config
+    body:
+      ResourceType: "{{resource_type}}"
+      StorageConfig: "{{storage_config}}"
+- key: list_task_templates
+  name: ListTaskTemplates
+  description: Lists task templates for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token for the next set of results. Use the value returned in the
+      previous response in the next request to retrieve the next set of results.</p>
+      <important> <p>It is not expected that you set this because the value returned in the
+      previous response is always null.</p> </important>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return per page.</p> <important> <p>It is
+      not expected that you set this.</p> </important>
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    optional: true
+    description: >-
+      Marks a template as <code>ACTIVE</code> or <code>INACTIVE</code> for a task to
+      refer to it. Tasks can only be created from <code>ACTIVE</code> templates. If a
+      template is marked as <code>INACTIVE</code>, then a task that refers to this
+      template cannot be created.
+  - name: name
+    type: text
+    optional: true
+    description: The name of the task template.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/task/template
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: create_task_template
+  name: CreateTaskTemplate
+  description: Creates a new task template in the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Fields, Name. Optional: ClientToken, Constraints, ContactFlowId, Defaults, Description, Status."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instance/{{instance_id}}/task/template
+    body: "{{body}}"
+- key: get_task_template
+  name: GetTaskTemplate
+  description: >-
+    Gets details about a specific task template in the specified Amazon Connect
+    instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: task_template_id
+    type: text
+    description: A unique identifier for the task template.
+  - name: snapshot_version
+    type: text
+    optional: true
+    description: >-
+      The system generated version of a task template that is associated with a task,
+      when the task is created.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /instance/{{instance_id}}/task/template/{{task_template_id}}
+    query:
+      snapshotVersion: "{{snapshot_version}}"
+- key: update_task_template
+  name: UpdateTaskTemplate
+  description: >-
+    Updates details about a specific task template in the specified Amazon Connect
+    instance. This operation does not support partial updates. Instead it does a full
+    update of template content.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: task_template_id
+    type: text
+    description: A unique identifier for the task template.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Constraints, ContactFlowId, Defaults, Description, Fields, Name, Status."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /instance/{{instance_id}}/task/template/{{task_template_id}}
+    body: "{{body}}"
+- key: delete_task_template
+  name: DeleteTaskTemplate
+  description: Deletes the task template.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: task_template_id
+    type: text
+    description: A unique identifier for the task template.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /instance/{{instance_id}}/task/template/{{task_template_id}}
+- key: get_current_metric_data
+  name: GetCurrentMetricData
+  description: >-
+    <p>Gets the real-time metric data from the specified Amazon Connect
+    instance.</p> <p>For a description of each metric, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/real-time-metrics-definitions.html">Real-time Metrics
+    Definitions</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: CurrentMetrics, Filters. Optional: Groupings, MaxResults, NextToken, SortCriteria."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metrics/current/{{instance_id}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_metric_data_v2
+  name: GetMetricDataV2
+  description: >-
+    <p>Gets metric data from the specified Amazon Connect instance. </p> <p>
+    <code>GetMetricDataV2</code> offers more features than <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/API_GetMetricData.html">GetMetricData</a>, the
+    previous version of this API. It has new metrics, offers filtering at a metric
+    level, and offers the ability to filter and group data by channels, queues, routing
+    profiles, agents, and agent hierarchy levels. It can retrieve historical data for
+    the last 14 da…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, Filters, Metrics, ResourceArn, StartTime. Optional: Groupings, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metrics/data
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_metric_data
+  name: GetMetricData
+  description: >-
+    <p>Gets historical metric data from the specified Amazon Connect instance.</p>
+    <p>For a description of each historical metric, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/historical-metrics-definitions.html">Historical
+    Metrics Definitions</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, Filters, HistoricalMetrics, StartTime. Optional: Groupings, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metrics/historical/{{instance_id}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_current_user_data
+  name: GetCurrentUserData
+  description: Gets the real-time active user data from the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metrics/userdata/{{instance_id}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: claim_phone_number
+  name: ClaimPhoneNumber
+  description: >-
+    <p>Claims an available phone number to your Amazon Connect instance or traffic
+    distribution group. You can call this API only in the same Amazon Web Services
+    Region where the Amazon Connect instance or traffic distribution group was
+    created.</p> <p>For more information about how to use this operation, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/claim-phone-number.html">Claim a
+    phone number in your country</a> and <a
+    href="https://docs.aws.amazon.com/connect/latest/admingu…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PhoneNumber, TargetArn. Optional: ClientToken, PhoneNumberDescription, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /phone-number/claim
+    body: "{{body}}"
+- key: list_phone_numbers_v2
+  name: ListPhoneNumbersV2
+  description: >-
+    <p>Lists phone numbers claimed to your Amazon Connect instance or traffic
+    distribution group. If the provided <code>TargetArn</code> is a traffic distribution
+    group, you can call this API in both Amazon Web Services Regions associated with
+    traffic distribution group.</p> <p>For more information about phone numbers, see
+    <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/contact-center-phone-number.html">Set Up Phone Numbers for Your Contact Center</a> in the <i>Amazon
+    Connect Adminis…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, PhoneNumberCountryCodes, PhoneNumberPrefix, PhoneNumberTypes, TargetArn."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /phone-number/list
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_available_phone_numbers
+  name: SearchAvailablePhoneNumbers
+  description: >-
+    Searches for available phone numbers that you can claim to your Amazon Connect
+    instance or traffic distribution group. If the provided <code>TargetArn</code> is
+    a traffic distribution group, you can call this API in both Amazon Web Services
+    Regions associated with the traffic distribution group.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PhoneNumberCountryCode, PhoneNumberType, TargetArn. Optional: MaxResults, NextToken, PhoneNumberPrefix."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /phone-number/search-available
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_phone_number
+  name: DescribePhoneNumber
+  description: >-
+    <p>Gets details and status of a phone number that’s claimed to your Amazon
+    Connect instance or traffic distribution group.</p> <important> <p>If the number is
+    claimed to a traffic distribution group, and you are calling in the Amazon Web
+    Services Region where the traffic distribution group was created, you can use either
+    a phone number ARN or UUID value for the <code>PhoneNumberId</code> URI request
+    parameter. However, if the number is claimed to a traffic distribution group and
+    you are calling…
+  params:
+  - name: phone_number_id
+    type: text
+    description: A unique identifier for the phone number.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /phone-number/{{phone_number_id}}
+- key: update_phone_number
+  name: UpdatePhoneNumber
+  description: >-
+    <p>Updates your claimed phone number from its current Amazon Connect instance
+    or traffic distribution group to another Amazon Connect instance or traffic
+    distribution group in the same Amazon Web Services Region.</p> <important> <p>You can
+    call <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribePhoneNumber.html">DescribePhoneNumber</a> API to verify the status of a previous
+    <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/API_UpdatePhoneNumber.html">Upd…
+  params:
+  - name: phone_number_id
+    type: text
+    description: A unique identifier for the phone number.
+  - name: body
+    type: json
+    description: "JSON body. Required: TargetArn. Optional: ClientToken."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /phone-number/{{phone_number_id}}
+    body: "{{body}}"
+- key: release_phone_number
+  name: ReleasePhoneNumber
+  description: >-
+    <p>Releases a phone number previously claimed to an Amazon Connect instance or
+    traffic distribution group. You can call this API only in the Amazon Web Services
+    Region where the number was claimed.</p> <important> <p>To release phone numbers
+    from a traffic distribution group, use the <code>ReleasePhoneNumber</code> API,
+    not the Amazon Connect console.</p> <p>After releasing a phone number, the phone
+    number enters into a cooldown period of 30 days. It cannot be searched for or
+    claimed again unti…
+  params:
+  - name: phone_number_id
+    type: text
+    description: A unique identifier for the phone number.
+  - name: client_token
+    type: text
+    optional: true
+    description: >-
+      A unique, case-sensitive identifier that you provide to ensure the idempotency
+      of the request. If not provided, the Amazon Web Services SDK populates this
+      field. For more information about idempotency, see <a
+      href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">M…
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /phone-number/{{phone_number_id}}
+    query:
+      clientToken: "{{client_token}}"
+- key: associate_phone_number_contact_flow
+  name: AssociatePhoneNumberContactFlow
+  description: >-
+    <p>Associates a flow with a phone number claimed to your Amazon Connect
+    instance.</p> <important> <p>If the number is claimed to a traffic distribution group,
+    and you are calling this API using an instance in the Amazon Web Services Region
+    where the traffic distribution group was created, you can use either a full phone
+    number ARN or UUID value for the <code>PhoneNumberId</code> URI request
+    parameter. However, if the number is claimed to a traffic distribution group and you are
+    calling this API…
+  params:
+  - name: phone_number_id
+    type: text
+    description: A unique identifier for the phone number.
+  - name: contact_flow_id
+    type: text
+    description: The identifier of the flow.
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /phone-number/{{phone_number_id}}/contact-flow
+    body:
+      ContactFlowId: "{{contact_flow_id}}"
+      InstanceId: "{{instance_id}}"
+- key: list_phone_numbers
+  name: ListPhoneNumbers
+  description: >-
+    <p>Provides information about the phone numbers for the specified Amazon
+    Connect instance. </p> <p>For more information about phone numbers, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/contact-center-phone-number.html">Set Up Phone Numbers for Your Contact Center</a> in the <i>Amazon Connect Administrator Guide</i>.</p> <important> <p>The phone number <code>Arn</code> value that is returned from each of the items in the <a href="https://docs.aws.amazon.com/connect/latest/…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: phone_number_types
+    type: text
+    optional: true
+    description: The type of phone number.
+  - name: phone_number_country_codes
+    type: text
+    optional: true
+    description: The ISO country code.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /phone-numbers-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      phoneNumberCountryCodes: "{{phone_number_country_codes}}"
+      phoneNumberTypes: "{{phone_number_types}}"
+- key: list_prompts
+  name: ListPrompts
+  description: >-
+    Provides information about the prompts for the specified Amazon Connect
+    instance.
+  params:
+  - name: instance_id
+    type: text
+    description: The identifier of the Amazon Connect instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /prompts-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_queues
+  name: ListQueues
+  description: >-
+    <p>Provides information about the queues for the specified Amazon Connect
+    instance.</p> <p>If you do not specify a <code>QueueTypes</code> parameter, both
+    standard and agent queues are returned. This might cause an unexpected truncation of
+    results if you have more than 1000 agents and you limit the number of results of
+    the API call in code.</p> <p>For more information about queues, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/concepts-queues-standard-and-agent.html">Queues…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_types
+    type: text
+    optional: true
+    description: The type of queue.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /queues-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      queueTypes: "{{queue_types}}"
+- key: create_queue
+  name: CreateQueue
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Creates a new queue for the specified Amazon Connect instance.</p>
+    <important> <p>If the number being used in the input is claimed to a traffic
+    distribution group, and you are calling this API using an instance in the Amazon Web
+    Services Region where the traffic distribution group was created, you can use either a
+    full phone number ARN or UUID value for the <code>OutboundCallerIdNumberId</code>
+    value of the <a…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: HoursOfOperationId, Name. Optional: Description, MaxContacts, OutboundCallerConfig, QuickConnectIds, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /queues/{{instance_id}}
+    body: "{{body}}"
+- key: describe_queue
+  name: DescribeQueue
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Describes the specified queue.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /queues/{{instance_id}}/{{queue_id}}
+- key: associate_queue_quick_connects
+  name: AssociateQueueQuickConnects
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Associates a set of quick connects with a queue.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: quick_connect_ids
+    type: json
+    description: The quick connects to associate with this queue.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/associate-quick-connects
+    body:
+      QuickConnectIds: "{{quick_connect_ids}}"
+- key: disassociate_queue_quick_connects
+  name: DisassociateQueueQuickConnects
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Disassociates a set of quick connects from a queue.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: quick_connect_ids
+    type: json
+    description: The quick connects to disassociate from the queue.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/disassociate-quick-connects
+    body:
+      QuickConnectIds: "{{quick_connect_ids}}"
+- key: update_queue_hours_of_operation
+  name: UpdateQueueHoursOfOperation
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the hours of operation for the specified queue.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: hours_of_operation_id
+    type: text
+    description: The identifier for the hours of operation.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/hours-of-operation
+    body:
+      HoursOfOperationId: "{{hours_of_operation_id}}"
+- key: update_queue_max_contacts
+  name: UpdateQueueMaxContacts
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the maximum number of contacts allowed in a queue before it is
+    considered full.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxContacts."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/max-contacts
+    body: "{{body}}"
+- key: update_queue_name
+  name: UpdateQueueName
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the name and description of a queue. At least <code>Name</code> or
+    <code>Description</code> must be provided.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/name
+    body: "{{body}}"
+- key: update_queue_outbound_caller_config
+  name: UpdateQueueOutboundCallerConfig
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the outbound caller ID name, number, and outbound whisper flow for
+    a specified queue.</p> <important> <p>If the number being used in the input is
+    claimed to a traffic distribution group, and you are calling this API using an
+    instance in the Amazon Web Services Region where the traffic distribution group was
+    created, you can use either a full phone number ARN or UUID value for the
+    <code>OutboundCallerId…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: outbound_caller_config
+    type: json
+    description: The outbound caller ID name, number, and outbound whisper flow.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/outbound-caller-config
+    body:
+      OutboundCallerConfig: "{{outbound_caller_config}}"
+- key: list_queue_quick_connects
+  name: ListQueueQuickConnects
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Lists the quick connects associated with a queue.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /queues/{{instance_id}}/{{queue_id}}/quick-connects
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: update_queue_status
+  name: UpdateQueueStatus
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates the status of the queue.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: queue_id
+    type: text
+    description: The identifier for the queue.
+  - name: status
+    type: choice
+    values:
+    - ENABLED
+    - DISABLED
+    description: The status of the queue.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues/{{instance_id}}/{{queue_id}}/status
+    body:
+      Status: "{{status}}"
+- key: list_quick_connects
+  name: ListQuickConnects
+  description: >-
+    Provides information about the quick connects for the specified Amazon Connect
+    instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: quick_connect_types
+    type: text
+    optional: true
+    description: "The type of quick connect. In the Amazon Connect console, when you create a quick connect, you are prompted to assign one of the following types: Agent (USER), External (PHONE_NUMBER), or Queue (QUEUE)."
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /quick-connects/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      QuickConnectTypes: "{{quick_connect_types}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_quick_connect
+  name: CreateQuickConnect
+  description: Creates a quick connect for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name, QuickConnectConfig. Optional: Description, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quick-connects/{{instance_id}}
+    body: "{{body}}"
+- key: describe_quick_connect
+  name: DescribeQuickConnect
+  description: Describes the quick connect.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: quick_connect_id
+    type: text
+    description: The identifier for the quick connect.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /quick-connects/{{instance_id}}/{{quick_connect_id}}
+- key: delete_quick_connect
+  name: DeleteQuickConnect
+  description: Deletes a quick connect.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: quick_connect_id
+    type: text
+    description: The identifier for the quick connect.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quick-connects/{{instance_id}}/{{quick_connect_id}}
+- key: update_quick_connect_config
+  name: UpdateQuickConnectConfig
+  description: Updates the configuration settings for the specified quick connect.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: quick_connect_id
+    type: text
+    description: The identifier for the quick connect.
+  - name: quick_connect_config
+    type: json
+    description: Contains configuration settings for a quick connect.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quick-connects/{{instance_id}}/{{quick_connect_id}}/config
+    body:
+      QuickConnectConfig: "{{quick_connect_config}}"
+- key: update_quick_connect_name
+  name: UpdateQuickConnectName
+  description: >-
+    Updates the name and description of a quick connect. The request accepts the
+    following data in JSON format. At least <code>Name</code> or
+    <code>Description</code> must be provided.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: quick_connect_id
+    type: text
+    description: The identifier for the quick connect.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quick-connects/{{instance_id}}/{{quick_connect_id}}/name
+    body: "{{body}}"
+- key: list_routing_profiles
+  name: ListRoutingProfiles
+  description: >-
+    <p>Provides summary information about the routing profiles for the specified
+    Amazon Connect instance.</p> <p>For more information about routing profiles, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/concepts-routing.html">Routing Profiles</a> and <a href="https://docs.aws.amazon.com/connect/latest/adminguide/routing-profiles.html">Create a Routing Profile</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /routing-profiles-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_routing_profile
+  name: CreateRoutingProfile
+  description: Creates a new routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: DefaultOutboundQueueId, Description, MediaConcurrencies, Name. Optional: QueueConfigs, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /routing-profiles/{{instance_id}}
+    body: "{{body}}"
+- key: describe_routing_profile
+  name: DescribeRoutingProfile
+  description: Describes the specified routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}
+- key: associate_routing_profile_queues
+  name: AssociateRoutingProfileQueues
+  description: Associates a set of queues with a routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: queue_configs
+    type: json
+    description: The queues to associate with this routing profile.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/associate-queues
+    body:
+      QueueConfigs: "{{queue_configs}}"
+- key: update_routing_profile_concurrency
+  name: UpdateRoutingProfileConcurrency
+  description: >-
+    Updates the channels that agents can handle in the Contact Control Panel (CCP)
+    for a routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: media_concurrencies
+    type: json
+    description: The channels that agents can handle in the Contact Control Panel (CCP).
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/concurrency
+    body:
+      MediaConcurrencies: "{{media_concurrencies}}"
+- key: update_routing_profile_default_outbound_queue
+  name: UpdateRoutingProfileDefaultOutboundQueue
+  description: Updates the default outbound queue of a routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: default_outbound_queue_id
+    type: text
+    description: The identifier for the default outbound queue.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/default-outbound-queue
+    body:
+      DefaultOutboundQueueId: "{{default_outbound_queue_id}}"
+- key: disassociate_routing_profile_queues
+  name: DisassociateRoutingProfileQueues
+  description: Disassociates a set of queues from a routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: queue_references
+    type: json
+    description: The queues to disassociate from this routing profile.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/disassociate-queues
+    body:
+      QueueReferences: "{{queue_references}}"
+- key: update_routing_profile_name
+  name: UpdateRoutingProfileName
+  description: >-
+    Updates the name and description of a routing profile. The request accepts the
+    following data in JSON format. At least <code>Name</code> or
+    <code>Description</code> must be provided.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/name
+    body: "{{body}}"
+- key: list_routing_profile_queues
+  name: ListRoutingProfileQueues
+  description: Lists the queues associated with a routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/queues
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: update_routing_profile_queues
+  name: UpdateRoutingProfileQueues
+  description: Updates the properties associated with a set of queues for a routing profile.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile.
+  - name: queue_configs
+    type: json
+    description: >-
+      The queues to be updated for this routing profile. Queues must first be
+      associated to the routing profile. You can do this using AssociateRoutingProfileQueues.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing-profiles/{{instance_id}}/{{routing_profile_id}}/queues
+    body:
+      QueueConfigs: "{{queue_configs}}"
+- key: list_rules
+  name: ListRules
+  description: List all rules for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: publish_status
+    type: choice
+    values:
+    - DRAFT
+    - PUBLISHED
+    optional: true
+    description: The publish status of the rule.
+  - name: event_source_name
+    type: choice
+    values:
+    - OnPostCallAnalysisAvailable
+    - OnRealTimeCallAnalysisAvailable
+    - OnPostChatAnalysisAvailable
+    - OnZendeskTicketCreate
+    - OnZendeskTicketStatusUpdate
+    - OnSalesforceCaseCreate
+    optional: true
+    description: The name of the event source.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /rules/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      eventSourceName: "{{event_source_name}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      publishStatus: "{{publish_status}}"
+- key: create_rule
+  name: CreateRule
+  description: >-
+    <p>Creates a rule for the specified Amazon Connect instance.</p> <p>Use the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/connect-rules-language.html">Rules Function language</a> to code conditions for the rule. </p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Actions, Function, Name, PublishStatus, TriggerEventSource. Optional: ClientToken."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/{{instance_id}}
+    body: "{{body}}"
+- key: describe_rule
+  name: DescribeRule
+  description: Describes a rule for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: rule_id
+    type: text
+    description: A unique identifier for the rule.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /rules/{{instance_id}}/{{rule_id}}
+- key: update_rule
+  name: UpdateRule
+  description: >-
+    <p>Updates a rule for the specified Amazon Connect instance.</p> <p>Use the <a
+    href="https://docs.aws.amazon.com/connect/latest/APIReference/connect-rules-language.html">Rules Function language</a> to code conditions for the rule. </p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: rule_id
+    type: text
+    description: A unique identifier for the rule.
+  - name: actions
+    type: json
+    description: A list of actions to be run when the rule is triggered.
+  - name: function
+    type: text
+    description: The conditions of the rule.
+  - name: name
+    type: text
+    description: "The name of the rule. You can change the name only if <code>TriggerEventSource</code> is one of the following values: <code>OnZendeskTicketCreate</code> | <code>OnZendeskTicketStatusUpdate</code> | <code>OnSalesforceCaseCreate</code>"
+  - name: publish_status
+    type: choice
+    values:
+    - DRAFT
+    - PUBLISHED
+    description: The publish status of the rule.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rules/{{instance_id}}/{{rule_id}}
+    body:
+      Actions: "{{actions}}"
+      Function: "{{function}}"
+      Name: "{{name}}"
+      PublishStatus: "{{publish_status}}"
+- key: delete_rule
+  name: DeleteRule
+  description: Deletes a rule for the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: rule_id
+    type: text
+    description: A unique identifier for the rule.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/{{instance_id}}/{{rule_id}}
+- key: search_queues
+  name: SearchQueues
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Searches queues in an Amazon Connect instance, with optional filtering.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InstanceId. Optional: MaxResults, NextToken, SearchCriteria, SearchFilter."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search-queues
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_routing_profiles
+  name: SearchRoutingProfiles
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Searches routing profiles in an Amazon Connect instance, with optional
+    filtering.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InstanceId. Optional: MaxResults, NextToken, SearchCriteria, SearchFilter."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search-routing-profiles
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_security_profiles
+  name: SearchSecurityProfiles
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Searches security profiles in an Amazon Connect instance, with optional
+    filtering.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InstanceId. Optional: MaxResults, NextToken, SearchCriteria, SearchFilter."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search-security-profiles
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_users
+  name: SearchUsers
+  description: >-
+    <p>Searches users in an Amazon Connect instance, with optional filtering.</p>
+    <note> <p> <code>AfterContactWorkTimeLimit</code> is returned in milliseconds.
+    </p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InstanceId, MaxResults, NextToken, SearchCriteria, SearchFilter."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search-users
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_security_profile_permissions
+  name: ListSecurityProfilePermissions
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Lists the permissions granted to a security profile.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: security_profile_id
+    type: text
+    description: The identifier for the security profle.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /security-profiles-permissions/{{instance_id}}/{{security_profile_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_security_profiles
+  name: ListSecurityProfiles
+  description: >-
+    <p>Provides summary information about the security profiles for the specified
+    Amazon Connect instance.</p> <p>For more information about security profiles, see
+    <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/connect-security-profiles.html">Security Profiles</a> in the <i>Amazon Connect Administrator
+    Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /security-profiles-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_security_profile
+  name: CreateSecurityProfile
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Creates a security profile.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: SecurityProfileName. Optional: AllowedAccessControlTags, Description, Permissions, TagRestrictedResources, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /security-profiles/{{instance_id}}
+    body: "{{body}}"
+- key: describe_security_profile
+  name: DescribeSecurityProfile
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Gets basic information about the security profle.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: security_profile_id
+    type: text
+    description: The identifier for the security profle.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /security-profiles/{{instance_id}}/{{security_profile_id}}
+- key: update_security_profile
+  name: UpdateSecurityProfile
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Updates a security profile.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: security_profile_id
+    type: text
+    description: The identifier for the security profle.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AllowedAccessControlTags, Description, Permissions, TagRestrictedResources."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /security-profiles/{{instance_id}}/{{security_profile_id}}
+    body: "{{body}}"
+- key: delete_security_profile
+  name: DeleteSecurityProfile
+  description: >-
+    <p>This API is in preview release for Amazon Connect and is subject to
+    change.</p> <p>Deletes a security profile.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: security_profile_id
+    type: text
+    description: The identifier for the security profle.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /security-profiles/{{instance_id}}/{{security_profile_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>Lists the tags for the specified resource.</p> <p>For sample policies that
+    use tags, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/security_iam_id-based-policy-examples.html">Amazon Connect Identity-Based Policy
+    Examples</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource. All Amazon Connect resources
+      (instances, queues, flows, routing profiles, etc) have an ARN. To locate the ARN
+      for an instance, for example, see <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">Find your Amazon Con…
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds the specified tags to the specified resource.</p> <p>Some of the
+    supported resource types are agents, routing profiles, queues, quick connects, contact
+    flows, agent statuses, hours of operation, phone numbers, security profiles, and
+    task templates. For a complete list, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/tagging.html">Tagging resources in Amazon Connect</a>.</p>
+    <p>For sample policies that use tags, see <a
+    href="https://docs.aws.amazon.com/connect/latest/a…
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: "The tags used to organize, track, or control access for this resource. For example, { \"tags\": {\"key1\":\"value1\", \"key2\":\"value2\"} }."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: create_traffic_distribution_group
+  name: CreateTrafficDistributionGroup
+  description: >-
+    <p>Creates a traffic distribution group given an Amazon Connect instance that
+    has been replicated. </p> <p>For more information about creating traffic
+    distribution groups, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/setup-traffic-distribution-groups.html">Set up traffic distribution groups</a> in
+    the <i>Amazon Connect Administrator Guide</i>. </p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InstanceId, Name. Optional: ClientToken, Description, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /traffic-distribution-group
+    body: "{{body}}"
+- key: describe_traffic_distribution_group
+  name: DescribeTrafficDistributionGroup
+  description: Gets details and status of a traffic distribution group.
+  params:
+  - name: traffic_distribution_group_id
+    type: text
+    description: >-
+      The identifier of the traffic distribution group. This can be the ID or the ARN
+      if the API is being called in the Region where the traffic distribution group
+      was created. The ARN must be provided if the call is from the replicated Region.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /traffic-distribution-group/{{traffic_distribution_group_id}}
+- key: delete_traffic_distribution_group
+  name: DeleteTrafficDistributionGroup
+  description: >-
+    <p>Deletes a traffic distribution group. This API can be called only in the
+    Region where the traffic distribution group is created.</p> <p>For more information
+    about deleting traffic distribution groups, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/delete-traffic-distribution-groups.html">Delete
+    traffic distribution groups</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: traffic_distribution_group_id
+    type: text
+    description: >-
+      The identifier of the traffic distribution group. This can be the ID or the ARN
+      if the API is being called in the Region where the traffic distribution group
+      was created. The ARN must be provided if the call is from the replicated Region.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /traffic-distribution-group/{{traffic_distribution_group_id}}
+- key: list_traffic_distribution_groups
+  name: ListTrafficDistributionGroups
+  description: Lists traffic distribution groups.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: instance_id
+    type: text
+    optional: true
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /traffic-distribution-groups
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      instanceId: "{{instance_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_traffic_distribution
+  name: GetTrafficDistribution
+  description: >-
+    Retrieves the current traffic distribution for a given traffic distribution
+    group.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the traffic distribution group.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /traffic-distribution/{{id}}
+- key: update_traffic_distribution
+  name: UpdateTrafficDistribution
+  description: >-
+    <p>Updates the traffic distribution for a given traffic distribution group.
+    </p> <p>For more information about updating a traffic distribution group, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/update-telephony-traffic-distribution.html">Update telephony traffic distribution across Amazon Web Services Regions </a> in the <i>Amazon Connect Administrator Guide</i>. </p>
+  params:
+  - name: id
+    type: text
+    description: >-
+      The identifier of the traffic distribution group. This can be the ID or the ARN
+      if the API is being called in the Region where the traffic distribution group
+      was created. The ARN must be provided if the call is from the replicated Region.
+  - name: body
+    type: json
+    description: "JSON body. Optional: TelephonyConfig."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /traffic-distribution/{{id}}
+    body: "{{body}}"
+- key: list_user_hierarchy_groups
+  name: ListUserHierarchyGroups
+  description: >-
+    <p>Provides summary information about the hierarchy groups for the specified
+    Amazon Connect instance.</p> <p>For more information about agent hierarchies, see
+    <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/agent-hierarchy.html">Set Up Agent Hierarchies</a> in the <i>Amazon Connect Administrator
+    Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /user-hierarchy-groups-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_user_hierarchy_group
+  name: CreateUserHierarchyGroup
+  description: Creates a new user hierarchy group.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ParentGroupId, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user-hierarchy-groups/{{instance_id}}
+    body: "{{body}}"
+- key: describe_user_hierarchy_group
+  name: DescribeUserHierarchyGroup
+  description: Describes the specified hierarchy group.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hierarchy_group_id
+    type: text
+    description: The identifier of the hierarchy group.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /user-hierarchy-groups/{{instance_id}}/{{hierarchy_group_id}}
+- key: delete_user_hierarchy_group
+  name: DeleteUserHierarchyGroup
+  description: >-
+    Deletes an existing user hierarchy group. It must not be associated with any
+    agents or have any active child groups.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hierarchy_group_id
+    type: text
+    description: The identifier of the hierarchy group.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user-hierarchy-groups/{{instance_id}}/{{hierarchy_group_id}}
+- key: update_user_hierarchy_group_name
+  name: UpdateUserHierarchyGroupName
+  description: Updates the name of the user hierarchy group.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hierarchy_group_id
+    type: text
+    description: The identifier of the hierarchy group.
+  - name: name
+    type: text
+    description: The name of the hierarchy group. Must not be more than 100 characters.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user-hierarchy-groups/{{instance_id}}/{{hierarchy_group_id}}/name
+    body:
+      Name: "{{name}}"
+- key: describe_user_hierarchy_structure
+  name: DescribeUserHierarchyStructure
+  description: Describes the hierarchy structure of the specified Amazon Connect instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /user-hierarchy-structure/{{instance_id}}
+- key: update_user_hierarchy_structure
+  name: UpdateUserHierarchyStructure
+  description: "Updates the user hierarchy structure: add, remove, and rename user hierarchy levels."
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: hierarchy_structure
+    type: json
+    description: Contains information about the level hierarchy to update.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user-hierarchy-structure/{{instance_id}}
+    body:
+      HierarchyStructure: "{{hierarchy_structure}}"
+- key: get_federation_token
+  name: GetFederationToken
+  description: "<p>Retrieves a token for federation.</p> <note> <p>This API doesn't support root users. If you try to invoke GetFederationToken with root credentials, an error message similar to the following one appears: </p> <p> <code>Provided identity: Principal: .... User: .... cannot be used for federation with Amazon Connect</code> </p> </note>"
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /user/federate/{{instance_id}}
+- key: list_users
+  name: ListUsers
+  description: >-
+    Provides summary information about the users for the specified Amazon Connect
+    instance.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per page. The default MaxResult size is
+      100.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /users-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_user
+  name: CreateUser
+  description: >-
+    <p>Creates a user account for the specified Amazon Connect instance.</p> <p>For
+    information about how to create user accounts using the Amazon Connect console,
+    see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/user-management.html">Add Users</a> in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: PhoneConfig, RoutingProfileId, SecurityProfileIds, Username. Optional: DirectoryUserId, HierarchyGroupId, IdentityInfo, Password, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{instance_id}}
+    body: "{{body}}"
+- key: describe_user
+  name: DescribeUser
+  description: >-
+    Describes the specified user account. You can <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance ID in the
+    Amazon Connect console</a> (it’s the final part of the ARN). The console does
+    not display the user IDs. Instead, list the users and note the IDs provided in the
+    output.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /users/{{instance_id}}/{{user_id}}
+- key: delete_user
+  name: DeleteUser
+  description: >-
+    <p>Deletes a user account from the specified Amazon Connect instance.</p>
+    <p>For information about what happens to a user's data when their account is deleted,
+    see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/delete-users.html">Delete Users from Your Amazon Connect Instance</a> in the <i>Amazon Connect
+    Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{instance_id}}/{{user_id}}
+- key: dismiss_user_contact
+  name: DismissUserContact
+  description: >-
+    Dismisses contacts from an agent’s CCP and returns the agent to an available
+    state, which allows the agent to receive a new routed contact. Contacts can only be
+    dismissed if they are in a <code>MISSED</code>, <code>ERROR</code>,
+    <code>ENDED</code>, or <code>REJECTED</code> state in the <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/about-contact-states.html">Agent Event Stream</a>.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can find the instanceId in
+      the ARN of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  - name: contact_id
+    type: text
+    description: The identifier of the contact.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{instance_id}}/{{user_id}}/contact
+    body:
+      ContactId: "{{contact_id}}"
+- key: update_user_hierarchy
+  name: UpdateUserHierarchy
+  description: Assigns the specified hierarchy group to the specified user.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: HierarchyGroupId."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{instance_id}}/{{user_id}}/hierarchy
+    body: "{{body}}"
+- key: update_user_identity_info
+  name: UpdateUserIdentityInfo
+  description: >-
+    <p>Updates the identity information for the specified user.</p> <important>
+    <p>We strongly recommend limiting who has the ability to invoke
+    <code>UpdateUserIdentityInfo</code>. Someone with that ability can change the login credentials of
+    other users by changing their email address. This poses a security risk to your
+    organization. They can change the email address of a user to the attacker's email
+    address, and then reset the password through email. For more information, see <a
+    href="https://doc…
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  - name: identity_info
+    type: json
+    description: Contains information about the identity of a user.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{instance_id}}/{{user_id}}/identity-info
+    body:
+      IdentityInfo: "{{identity_info}}"
+- key: update_user_phone_config
+  name: UpdateUserPhoneConfig
+  description: Updates the phone configuration settings for the specified user.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  - name: phone_config
+    type: json
+    description: Contains information about the phone configuration settings for a user.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{instance_id}}/{{user_id}}/phone-config
+    body:
+      PhoneConfig: "{{phone_config}}"
+- key: update_user_routing_profile
+  name: UpdateUserRoutingProfile
+  description: Assigns the specified routing profile to the specified user.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  - name: routing_profile_id
+    type: text
+    description: The identifier of the routing profile for the user.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{instance_id}}/{{user_id}}/routing-profile
+    body:
+      RoutingProfileId: "{{routing_profile_id}}"
+- key: update_user_security_profiles
+  name: UpdateUserSecurityProfiles
+  description: Assigns the specified security profiles to the specified user.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user account.
+  - name: security_profile_ids
+    type: json
+    description: The identifiers of the security profiles for the user.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{instance_id}}/{{user_id}}/security-profiles
+    body:
+      SecurityProfileIds: "{{security_profile_ids}}"
+- key: put_user_status
+  name: PutUserStatus
+  description: >-
+    <p>Changes the current status of a user or agent in Amazon Connect. If the
+    agent is currently handling a contact, this sets the agent's next status.</p> <p>For
+    more information, see <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/metrics-agent-status.html">Agent status</a> and <a
+    href="https://docs.aws.amazon.com/connect/latest/adminguide/set-next-status.html">Set your next status</a>
+    in the <i>Amazon Connect Administrator Guide</i>.</p>
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: user_id
+    type: text
+    description: The identifier of the user.
+  - name: agent_status_id
+    type: text
+    description: The identifier of the agent status.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{instance_id}}/{{user_id}}/status
+    body:
+      AgentStatusId: "{{agent_status_id}}"
+- key: delete_vocabulary
+  name: DeleteVocabulary
+  description: Deletes the vocabulary that has the given identifier.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: vocabulary_id
+    type: text
+    description: The identifier of the custom vocabulary.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vocabulary-remove/{{instance_id}}/{{vocabulary_id}}
+- key: search_vocabularies
+  name: SearchVocabularies
+  description: >-
+    Searches for vocabularies within a specific Amazon Connect instance using
+    <code>State</code>, <code>NameStartsWith</code>, and <code>LanguageCode</code>.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: LanguageCode, MaxResults, NameStartsWith, NextToken, State."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vocabulary-summary/{{instance_id}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_vocabulary
+  name: CreateVocabulary
+  description: >-
+    Creates a custom vocabulary associated with your Amazon Connect instance. You
+    can set a custom vocabulary to be your default vocabulary for a given language.
+    Contact Lens for Amazon Connect uses the default vocabulary in post-call and
+    real-time contact analysis sessions for that language.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: Content, LanguageCode, VocabularyName. Optional: ClientToken, Tags."
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vocabulary/{{instance_id}}
+    body: "{{body}}"
+- key: describe_vocabulary
+  name: DescribeVocabulary
+  description: Describes the specified vocabulary.
+  params:
+  - name: instance_id
+    type: text
+    description: >-
+      The identifier of the Amazon Connect instance. You can <a
+      href="https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html">find the instance
+      ID</a> in the Amazon Resource Name (ARN) of the instance.
+  - name: vocabulary_id
+    type: text
+    description: The identifier of the custom vocabulary.
+  folder: Amazon Connect Service
+  connector: amazonaws_com_connect
+  kind: http
+  request:
+    method: get
+    path: /vocabulary/{{instance_id}}/{{vocabulary_id}}

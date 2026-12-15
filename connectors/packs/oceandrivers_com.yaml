@@ -1,0 +1,237 @@
+key: oceandrivers_com
+name: oceandrivers.com
+version: "0.1.0"
+connectors:
+- name: oceandrivers_com
+  kind: rest
+  host: api.oceandrivers.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: compare_station
+  name: compareStation
+  description: Get forecast and realtime information for known points<br/>None
+  params:
+  - name: station_name
+    type: text
+    description: "Weather station to compare, values: cnareanl|rcnp | cmsap|boyaenderrocat|areopuertopalma | EWXXX"
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/compareStation/{{station_name}}/
+- key: get_aemet_station
+  name: getAemetStation
+  description: Get data from the aemet stations<br/>None
+  params:
+  - name: station_name
+    type: text
+    description: "station name currently: aeropuertopalma | caboblanco"
+  - name: period
+    type: text
+    description: "Period of time to get the data. Options: lastdata lastday"
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getAemetStation/{{station_name}}/{{period}}/
+- key: get_easywind
+  name: getEasywind
+  description: Get data from the easywind weather stations<br/>None
+  params:
+  - name: easywind_id
+    type: text
+    description: "currently: 'EW013'|'EW008'"
+  - name: period
+    type: text
+    description: Period of time to get the data latestdata|latesthour|latestday
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getEasyWind/{{easywind_id}}/
+    query:
+      period: "{{period}}"
+- key: get_event_stations
+  name: getEventStations
+  description: Get stations in an event<br/>None
+  params:
+  - name: event_id
+    type: text
+    description: "currently: 'trofeoprincesasofia|palmavela'"
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getEventStations/{{event_id}}/
+- key: get_forecast_points
+  name: getForecastPoints
+  description: Get forecast points of a yatchclub<br/>None
+  params:
+  - name: yatchclubid
+    type: text
+    description: base URL for the the
+  - name: language
+    type: text
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getForecastPoints/{{yatchclubid}}/language/{{language}}
+- key: get_forecast_time_series
+  name: getForecastTimeSeries
+  description: Get timeseries forecast information<br/>None
+  params:
+  - name: latitude
+    type: number
+    description: latitude for the forecast
+  - name: longitude
+    type: number
+    description: longitude for the forecast
+  - name: weather
+    type: text
+    description: >-
+      Comma separated values for the weather parameteres
+      temperature,rain,wind_u,wind_v,gust,pressure,cloud,humidity&wave=height,direction,period
+  - name: inittime
+    type: text
+    optional: true
+    description: initial date for the forecast ISO string YYYY-MM-DDTHH:mm:SS.SZ
+  - name: endtime
+    type: text
+    optional: true
+    description: end date for the forecast ISO string YYYY-MM-DDTHH:mm:SS.SZ
+  - name: days
+    type: integer
+    optional: true
+    description: optional number of days in string. Will be added to init forecast date
+  - name: hours
+    type: integer
+    optional: true
+    description: optional number of hours in string. Will be added to init forecast date
+  - name: wave
+    type: text
+    optional: true
+    description: Comma separated values for the wave parameteres height,direction,period
+  - name: entryid
+    type: text
+    optional: true
+    description: Direct file I want to extract
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getForecastTimeSeries/{{latitude}}/{{longitude}}/
+    query:
+      days: "{{days}}"
+      endtime: "{{endtime}}"
+      entryid: "{{entryid}}"
+      hours: "{{hours}}"
+      inittime: "{{inittime}}"
+      wave: "{{wave}}"
+      weather: "{{weather}}"
+- key: get_forecast_time_series_wrf
+  name: getForecastTimeSeriesWrf
+  description: Get timeseries forecast information<br/>None
+  params:
+  - name: latitude
+    type: number
+    description: latitude for the forecast
+  - name: longitude
+    type: number
+    description: longitude for the forecast
+  - name: weather
+    type: text
+    description: >-
+      Comma separated values for the weather parameteres
+      temperature,rain,wind_u,wind_v,gust,pressure,cloud,humidity&wave=height,direction,period
+  - name: inittime
+    type: text
+    optional: true
+    description: initial date for the forecast ISO string YYYY-MM-DDTHH:mm:SS.SZ
+  - name: endtime
+    type: text
+    optional: true
+    description: end date for the forecast ISO string YYYY-MM-DDTHH:mm:SS.SZ
+  - name: days
+    type: integer
+    optional: true
+    description: optional number of days in string. Will be added to init forecast date
+  - name: hours
+    type: integer
+    optional: true
+    description: optional number of hours in string. Will be added to init forecast date
+  - name: wave
+    type: text
+    optional: true
+    description: Comma separated values for the wave parameteres height,direction,period
+  - name: entryid
+    type: text
+    optional: true
+    description: Direct file I want to extract
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getForecastTimeSeriesWrf/{{latitude}}/{{longitude}}/
+    query:
+      days: "{{days}}"
+      endtime: "{{endtime}}"
+      entryid: "{{entryid}}"
+      hours: "{{hours}}"
+      inittime: "{{inittime}}"
+      wave: "{{wave}}"
+      weather: "{{weather}}"
+- key: get_socib_weather_station
+  name: getSocibWeatherStation
+  description: Get data from the socib bahia de palma buoy<br/>None
+  params:
+  - name: station_name
+    type: text
+    description: "station name currently: boyaenderrocat | playadepalma"
+  - name: period
+    type: text
+    description: "Period of time to get the data. Options: lastdata lasthour lastday"
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getSocibWeatherStation/{{station_name}}/{{period}}/
+- key: get_weather_display
+  name: getWeatherDisplay
+  description: Get data from the weather display software<br/>None
+  params:
+  - name: station_name
+    type: text
+    description: "currently: 'cnarenal'|'campastilla' | 'cncg'"
+  - name: period
+    type: text
+    description: Period of time to get the data latestdata|latesthour|latestday|dailylog
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getWeatherDisplay/{{station_name}}/
+    query:
+      period: "{{period}}"
+- key: get_web_cams
+  name: getWebCams
+  description: Get forecast and realtime information for known points<br/>None
+  folder: ODWeather/ODWeather
+  connector: oceandrivers_com
+  kind: http
+  request:
+    method: get
+    path: /v1.0/getWebCams/

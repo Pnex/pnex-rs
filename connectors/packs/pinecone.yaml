@@ -1,0 +1,246 @@
+key: pinecone
+name: Pinecone
+version: "0.1.0"
+connectors:
+- name: pinecone
+  kind: rest
+  host: controller.us-east1-gcp.pinecone.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Api-Key
+queries:
+- key: list_collections
+  name: List collections
+  description: This operation returns a list of your Pinecone collections.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  request:
+    method: get
+    path: /collections
+- key: create_collection
+  name: Create collection
+  description: This operation creates a Pinecone collection.
+  params:
+  - name: name
+    type: text
+    description: The unique name of a collection.
+  - name: source
+    type: text
+    description: The unique name of an index.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections
+    body:
+      name: "{{name}}"
+      source: "{{source}}"
+- key: describe_collection
+  name: Describe collection
+  description: Get a description of a collection.
+  params:
+  - name: collection_name
+    type: text
+    description: The unique name of a collection.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}
+- key: delete_collection
+  name: Delete Collection
+  description: This operation deletes an existing collection.
+  params:
+  - name: collection_name
+    type: text
+    description: The unique name of a collection.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_name}}
+- key: describe_index_stats
+  name: Describe Index Stats
+  description: >-
+    The `DescribeIndexStats` operation returns statistics about the index's
+    contents, including the vector count per namespace and the number of dimensions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filter."
+  folder: Pinecone API/Vector Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describe_index_stats
+    body: "{{body}}"
+- key: list_indexes
+  name: List indexes
+  description: This operation returns a list of your Pinecone indexes.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  request:
+    method: get
+    path: /indexes
+- key: create_index
+  name: Create index
+  description: >-
+    This operation creates a Pinecone index. You can use it to specify the measure
+    of similarity, the dimension of vectors to be stored in the index, the numbers of
+    replicas to use, and more.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dimension, name. Optional: metadata_config, metric, pod_type, pods, replicas, source_collection."
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes
+    body: "{{body}}"
+- key: describe_index
+  name: Describe index
+  description: Get a description of an index.
+  params:
+  - name: index_name
+    type: text
+    description: The unique name of an index.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_name}}
+- key: configure_index
+  name: Configure index
+  description: This operation specifies the pod type and number of replicas for an index.
+  params:
+  - name: index_name
+    type: text
+    description: The unique name of an index.
+  - name: body
+    type: json
+    description: "JSON body. Optional: pod_type, replicas."
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_name}}
+    body: "{{body}}"
+- key: delete_index
+  name: Delete Index
+  description: This operation deletes an existing index.
+  params:
+  - name: index_name
+    type: text
+    description: The unique name of an index.
+  folder: Pinecone API/Index Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_name}}
+- key: query
+  name: Query
+  description: >-
+    The `Query` operation searches a namespace, using a query vector. It retrieves
+    the ids of the most similar items in a namespace, along with their similarity
+    scores.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: topK. Optional: filter, id, includeMetadata, includeValues, namespace, sparseVector, vector."
+  folder: Pinecone API/Vector Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query
+    body: "{{body}}"
+- key: delete
+  name: Delete
+  description: >-
+    The `Delete` operation deletes vectors, by id, from a single namespace. You can
+    delete items by their id, from a single namespace.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: deleteAll, filter, ids, namespace."
+  folder: Pinecone API/Vector Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vectors/delete
+    body: "{{body}}"
+- key: fetch
+  name: Fetch
+  description: >-
+    The `Fetch` operation looks up and returns vectors, by ID, from a single
+    namespace. The returned vectors include the vector data and/or metadata.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: namespace."
+  folder: Pinecone API/Vector Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vectors/fetch
+    body: "{{body}}"
+- key: update
+  name: Fetch (update)
+  description: >-
+    The `Update` operation updates vector in a namespace. If a value is included,
+    it will overwrite the previous value. If a set_metadata is included, the values of
+    the fields specified in it will be added or overwrite the previous value.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: namespace, setMetadata, sparseValues, values."
+  folder: Pinecone API/Vector Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vectors/update
+    body: "{{body}}"
+- key: upsert
+  name: Upsert
+  description: >-
+    The Upsert operation writes vectors into a namespace. If a new value is
+    upserted for an existing vector id, it will overwrite the previous value.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: vectors. Optional: namespace."
+  folder: Pinecone API/Vector Operations
+  connector: pinecone
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vectors/upsert
+    body: "{{body}}"

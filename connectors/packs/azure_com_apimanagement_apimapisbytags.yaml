@@ -1,0 +1,49 @@
+key: azure_com_apimanagement_apimapisbytags
+name: azure.com:apimanagement-apimapisByTags
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimapisbytags
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: api_list_by_tags
+  name: Api_ListByTags
+  description: Lists a collection of apis associated with tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: include_not_tagged_apis
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include not tagged APIs.
+  folder: ApiManagementClient/ApisByTag
+  connector: azure_com_apimanagement_apimapisbytags
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/apisByTags
+    query:
+      api-version: "{{api_version}}"
+      includeNotTaggedApis: "{{include_not_tagged_apis}}"
+  records: /value

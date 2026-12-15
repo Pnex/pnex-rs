@@ -1,0 +1,83 @@
+key: azure_com_azsadmin_volume
+name: azure.com:azsadmin-Volume
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_volume
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: volumes_list
+  name: Volumes_List
+  description: Returns a list of all storage volumes at a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit
+    type: text
+    description: Name of the scale units.
+  - name: storage_sub_system
+    type: text
+    description: Name of the storage system.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/Volumes
+  connector: azure_com_azsadmin_volume
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnits/{{scale_unit}}/storageSubSystems/{{storage_sub_system}}/volumes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volumes_get
+  name: Volumes_Get
+  description: Return the requested a storage volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit
+    type: text
+    description: Name of the scale units.
+  - name: storage_sub_system
+    type: text
+    description: Name of the storage system.
+  - name: volume
+    type: text
+    description: Name of the storage volume.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/Volumes
+  connector: azure_com_azsadmin_volume
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnits/{{scale_unit}}/storageSubSystems/{{storage_sub_system}}/volumes/{{volume}}
+    query:
+      api-version: "{{api_version}}"

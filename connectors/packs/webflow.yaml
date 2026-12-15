@@ -1,0 +1,1446 @@
+key: webflow
+name: Webflow
+version: "0.1.0"
+connectors:
+- name: webflow
+  kind: rest
+  host: api.lucidtech.ai
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: oauth2_client_credentials
+    token_url: https://auth.lucidtech.ai/oauth2/token
+queries:
+- key: get_app_clients
+  name: get_app_clients
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /appClients
+  records: /appClients
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_app_clients
+  name: post_app_clients
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: callbackUrls, defaultLoginUrl, description, generateSecret, loginUrls, logoutUrls, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /appClients
+    body: "{{body}}"
+- key: patch_app_clients_app_client_id
+  name: patch_app_clients_app_client_id
+  params:
+  - name: app_client_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultLoginUrl, description, loginUrls, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /appClients/{{app_client_id}}
+    body: "{{body}}"
+- key: delete_app_clients_app_client_id
+  name: delete_app_clients_app_client_id
+  params:
+  - name: app_client_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /appClients/{{app_client_id}}
+- key: get_assets
+  name: get_assets
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /assets
+  records: /assets
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_assets
+  name: post_assets
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content. Optional: description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets
+    body: "{{body}}"
+- key: get_assets_asset_id
+  name: get_assets_asset_id
+  params:
+  - name: asset_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /assets/{{asset_id}}
+- key: patch_assets_asset_id
+  name: patch_assets_asset_id
+  params:
+  - name: asset_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /assets/{{asset_id}}
+    body: "{{body}}"
+- key: delete_assets_asset_id
+  name: delete_assets_asset_id
+  params:
+  - name: asset_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets/{{asset_id}}
+- key: get_datasets
+  name: get_datasets
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /datasets
+  records: /datasets
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_datasets
+  name: post_datasets
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: containsPersonallyIdentifiableInformation, description, metadata, name, retentionInDays."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets
+    body: "{{body}}"
+- key: get_datasets_dataset_id
+  name: get_datasets_dataset_id
+  params:
+  - name: dataset_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_id}}
+- key: patch_datasets_dataset_id
+  name: patch_datasets_dataset_id
+  params:
+  - name: dataset_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: containsPersonallyIdentifiableInformation, description, metadata, name, retentionInDays."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /datasets/{{dataset_id}}
+    body: "{{body}}"
+- key: delete_datasets_dataset_id
+  name: delete_datasets_dataset_id
+  params:
+  - name: dataset_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset_id}}
+- key: get_deployment_environments
+  name: get_deployment_environments
+  params:
+  - name: owner
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /deploymentEnvironments
+    query:
+      owner: "{{owner}}"
+  records: /deploymentEnvironments
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: get_deployment_environments_deployment_environment_id
+  name: get_deployment_environments_deployment_environment_id
+  params:
+  - name: deployment_environment_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /deploymentEnvironments/{{deployment_environment_id}}
+- key: get_documents
+  name: get_documents
+  params:
+  - name: dataset_id
+    type: text
+    optional: true
+  - name: order
+    type: text
+    optional: true
+  - name: document_id
+    type: text
+    optional: true
+  - name: consent_id
+    type: text
+    optional: true
+  - name: sort_by
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /documents
+    query:
+      consentId: "{{consent_id}}"
+      datasetId: "{{dataset_id}}"
+      documentId: "{{document_id}}"
+      order: "{{order}}"
+      sortBy: "{{sort_by}}"
+  records: /documents
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_documents
+  name: post_documents
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, contentType. Optional: consentId, datasetId, description, groundTruth, metadata, name, retentionInDays."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents
+    body: "{{body}}"
+- key: delete_documents
+  name: delete_documents
+  params:
+  - name: consent_id
+    type: text
+    optional: true
+  - name: dataset_id
+    type: text
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results
+    type: text
+    optional: true
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents
+    query:
+      consentId: "{{consent_id}}"
+      datasetId: "{{dataset_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_documents_document_id
+  name: get_documents_document_id
+  params:
+  - name: document_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}
+- key: patch_documents_document_id
+  name: patch_documents_document_id
+  params:
+  - name: document_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: datasetId, description, groundTruth, metadata, name, retentionInDays."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /documents/{{document_id}}
+    body: "{{body}}"
+- key: delete_documents_document_id
+  name: delete_documents_document_id
+  params:
+  - name: document_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/{{document_id}}
+- key: get_logs
+  name: get_logs
+  params:
+  - name: workflow_id
+    type: text
+    optional: true
+  - name: order
+    type: text
+    optional: true
+  - name: transition_execution_id
+    type: text
+    optional: true
+  - name: transition_id
+    type: text
+    optional: true
+  - name: workflow_execution_id
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /logs
+    query:
+      order: "{{order}}"
+      transitionExecutionId: "{{transition_execution_id}}"
+      transitionId: "{{transition_id}}"
+      workflowExecutionId: "{{workflow_execution_id}}"
+      workflowId: "{{workflow_id}}"
+  records: /logs
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: get_logs_log_id
+  name: get_logs_log_id
+  params:
+  - name: log_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /logs/{{log_id}}
+- key: get_models
+  name: get_models
+  params:
+  - name: owner
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /models
+    query:
+      owner: "{{owner}}"
+  records: /models
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_models
+  name: post_models
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fieldConfig. Optional: description, height, metadata, name, postprocessConfig, preprocessConfig, width."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /models
+    body: "{{body}}"
+- key: get_models_model_id
+  name: get_models_model_id
+  params:
+  - name: model_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /models/{{model_id}}
+- key: patch_models_model_id
+  name: patch_models_model_id
+  params:
+  - name: model_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, fieldConfig, height, metadata, name, postprocessConfig, preprocessConfig, trainingId, width."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /models/{{model_id}}
+    body: "{{body}}"
+- key: delete_models_model_id
+  name: delete_models_model_id
+  params:
+  - name: model_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /models/{{model_id}}
+- key: get_models_model_id_data_bundles
+  name: get_models_model_id_data_bundles
+  params:
+  - name: model_id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /models/{{model_id}}/dataBundles
+    query:
+      status: "{{status}}"
+  records: /dataBundles
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_models_model_id_data_bundles
+  name: post_models_model_id_data_bundles
+  params:
+  - name: model_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: datasetIds, description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /models/{{model_id}}/dataBundles
+    body: "{{body}}"
+- key: patch_models_model_id_data_bundles_data_bundle_id
+  name: patch_models_model_id_data_bundles_data_bundle_id
+  params:
+  - name: model_id
+    type: text
+  - name: data_bundle_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /models/{{model_id}}/dataBundles/{{data_bundle_id}}
+    body: "{{body}}"
+- key: delete_models_model_id_data_bundles_data_bundle_id
+  name: delete_models_model_id_data_bundles_data_bundle_id
+  params:
+  - name: model_id
+    type: text
+  - name: data_bundle_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /models/{{model_id}}/dataBundles/{{data_bundle_id}}
+- key: get_models_model_id_trainings
+  name: get_models_model_id_trainings
+  params:
+  - name: model_id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /models/{{model_id}}/trainings
+    query:
+      status: "{{status}}"
+  records: /trainings
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_models_model_id_trainings
+  name: post_models_model_id_trainings
+  params:
+  - name: model_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: dataBundleIds, dataScientistAssistance, description, instanceType, metadata, name, warmStartConfig."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /models/{{model_id}}/trainings
+    body: "{{body}}"
+- key: patch_models_model_id_trainings_training_id
+  name: patch_models_model_id_trainings_training_id
+  params:
+  - name: model_id
+    type: text
+  - name: training_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: deploymentEnvironmentId, description, metadata, name, status."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /models/{{model_id}}/trainings/{{training_id}}
+    body: "{{body}}"
+- key: get_organizations
+  name: get_organizations
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /organizations
+  records: /organizations
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_organizations
+  name: post_organizations
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations
+    body: "{{body}}"
+- key: get_organizations_organization_id
+  name: get_organizations_organization_id
+  params:
+  - name: organization_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_id}}
+- key: patch_organizations_organization_id
+  name: patch_organizations_organization_id
+  params:
+  - name: organization_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, paymentMethodId, planId."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /organizations/{{organization_id}}
+    body: "{{body}}"
+- key: get_payment_methods
+  name: get_payment_methods
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /paymentMethods
+  records: /paymentMethods
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_payment_methods
+  name: post_payment_methods
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /paymentMethods
+    body: "{{body}}"
+- key: get_payment_methods_payment_method_id
+  name: get_payment_methods_payment_method_id
+  params:
+  - name: payment_method_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /paymentMethods/{{payment_method_id}}
+- key: patch_payment_methods_payment_method_id
+  name: patch_payment_methods_payment_method_id
+  params:
+  - name: payment_method_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, stripeSetupIntentSecret."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /paymentMethods/{{payment_method_id}}
+    body: "{{body}}"
+- key: delete_payment_methods_payment_method_id
+  name: delete_payment_methods_payment_method_id
+  params:
+  - name: payment_method_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /paymentMethods/{{payment_method_id}}
+- key: get_plans
+  name: get_plans
+  params:
+  - name: owner
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /plans
+    query:
+      owner: "{{owner}}"
+  records: /plans
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: get_plans_plan_id
+  name: get_plans_plan_id
+  params:
+  - name: plan_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /plans/{{plan_id}}
+- key: get_predictions
+  name: get_predictions
+  params:
+  - name: sort_by
+    type: text
+    optional: true
+  - name: order
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /predictions
+    query:
+      order: "{{order}}"
+      sortBy: "{{sort_by}}"
+  records: /predictions
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_predictions
+  name: post_predictions
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: documentId, modelId. Optional: autoRotate, imageQuality, maxPages, postprocessConfig, rotation, trainingId."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /predictions
+    body: "{{body}}"
+- key: get_profiles_profile_id
+  name: get_profiles_profile_id
+  params:
+  - name: profile_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{profile_id}}
+- key: patch_profiles_profile_id
+  name: patch_profiles_profile_id
+  params:
+  - name: profile_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /profiles/{{profile_id}}
+- key: get_secrets
+  name: get_secrets
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /secrets
+  records: /secrets
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_secrets
+  name: post_secrets
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets
+    body: "{{body}}"
+- key: patch_secrets_secret_id
+  name: patch_secrets_secret_id
+  params:
+  - name: secret_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: data, description, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /secrets/{{secret_id}}
+    body: "{{body}}"
+- key: delete_secrets_secret_id
+  name: delete_secrets_secret_id
+  params:
+  - name: secret_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /secrets/{{secret_id}}
+- key: post_signup
+  name: post_signup
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password, reCaptchaResponse. Optional: name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signup
+    body: "{{body}}"
+- key: get_transitions
+  name: get_transitions
+  params:
+  - name: transition_type
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /transitions
+    query:
+      transitionType: "{{transition_type}}"
+  records: /transitions
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_transitions
+  name: post_transitions
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transitionType. Optional: description, inputJsonSchema, name, outputJsonSchema, parameters, timeoutInSeconds."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transitions
+    body: "{{body}}"
+- key: get_transitions_transition_id
+  name: get_transitions_transition_id
+  params:
+  - name: transition_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /transitions/{{transition_id}}
+- key: patch_transitions_transition_id
+  name: patch_transitions_transition_id
+  params:
+  - name: transition_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: assets, description, environment, environmentSecrets, inputJsonSchema, name, outputJsonSchema, parameters."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transitions/{{transition_id}}
+    body: "{{body}}"
+- key: delete_transitions_transition_id
+  name: delete_transitions_transition_id
+  params:
+  - name: transition_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transitions/{{transition_id}}
+- key: get_transitions_transition_id_executions
+  name: get_transitions_transition_id_executions
+  params:
+  - name: transition_id
+    type: text
+  - name: order
+    type: text
+    optional: true
+  - name: execution_id
+    type: text
+    optional: true
+  - name: status
+    type: text
+    optional: true
+  - name: sort_by
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /transitions/{{transition_id}}/executions
+    query:
+      executionId: "{{execution_id}}"
+      order: "{{order}}"
+      sortBy: "{{sort_by}}"
+      status: "{{status}}"
+  records: /executions
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_transitions_transition_id_executions
+  name: post_transitions_transition_id_executions
+  params:
+  - name: transition_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transitions/{{transition_id}}/executions
+    body: "{{body}}"
+- key: get_transitions_transition_id_executions_execution_id
+  name: get_transitions_transition_id_executions_execution_id
+  params:
+  - name: transition_id
+    type: text
+  - name: execution_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /transitions/{{transition_id}}/executions/{{execution_id}}
+- key: patch_transitions_transition_id_executions_execution_id
+  name: patch_transitions_transition_id_executions_execution_id
+  params:
+  - name: transition_id
+    type: text
+  - name: execution_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: error, output, startTime, status."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transitions/{{transition_id}}/executions/{{execution_id}}
+    body: "{{body}}"
+- key: post_transitions_transition_id_executions_execution_id_heartbeat
+  name: post_transitions_transition_id_executions_execution_id_heartbeat
+  params:
+  - name: transition_id
+    type: text
+  - name: execution_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transitions/{{transition_id}}/executions/{{execution_id}}/heartbeats
+    body: "{{body}}"
+- key: get_users
+  name: get_users
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /users
+  records: /users
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_users
+  name: post_users
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email. Optional: appClientId, avatar, metadata, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_users_user_id
+  name: get_users_user_id
+  params:
+  - name: user_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: patch_users_user_id
+  name: patch_users_user_id
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatar, metadata, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: delete_users_user_id
+  name: delete_users_user_id
+  params:
+  - name: user_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: get_workflows
+  name: get_workflows
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /workflows
+  records: /workflows
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_workflows
+  name: post_workflows
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: specification. Optional: completedConfig, description, errorConfig, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workflows
+    body: "{{body}}"
+- key: get_workflows_workflow_id
+  name: get_workflows_workflow_id
+  params:
+  - name: workflow_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /workflows/{{workflow_id}}
+- key: patch_workflows_workflow_id
+  name: patch_workflows_workflow_id
+  params:
+  - name: workflow_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: completedConfig, description, errorConfig, name."
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workflows/{{workflow_id}}
+    body: "{{body}}"
+- key: delete_workflows_workflow_id
+  name: delete_workflows_workflow_id
+  params:
+  - name: workflow_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workflows/{{workflow_id}}
+- key: get_workflows_workflow_id_executions
+  name: get_workflows_workflow_id_executions
+  params:
+  - name: workflow_id
+    type: text
+  - name: from_start_time
+    type: text
+    optional: true
+  - name: to_start_time
+    type: text
+    optional: true
+  - name: order
+    type: text
+    optional: true
+  - name: status
+    type: text
+    optional: true
+  - name: sort_by
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /workflows/{{workflow_id}}/executions
+    query:
+      fromStartTime: "{{from_start_time}}"
+      order: "{{order}}"
+      sortBy: "{{sort_by}}"
+      status: "{{status}}"
+      toStartTime: "{{to_start_time}}"
+  records: /executions
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: post_workflows_workflow_id_executions
+  name: post_workflows_workflow_id_executions
+  params:
+  - name: workflow_id
+    type: text
+  - name: input
+    type: json
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workflows/{{workflow_id}}/executions
+    body:
+      input: "{{input}}"
+- key: get_workflows_workflow_id_executions_execution_id
+  name: get_workflows_workflow_id_executions_execution_id
+  params:
+  - name: workflow_id
+    type: text
+  - name: execution_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  request:
+    method: get
+    path: /workflows/{{workflow_id}}/executions/{{execution_id}}
+- key: patch_workflows_workflow_id_executions_execution_id
+  name: patch_workflows_workflow_id_executions_execution_id
+  params:
+  - name: workflow_id
+    type: text
+  - name: execution_id
+    type: text
+  - name: next_transition_id
+    type: json
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workflows/{{workflow_id}}/executions/{{execution_id}}
+    body:
+      nextTransitionId: "{{next_transition_id}}"
+- key: delete_workflows_workflow_id_executions_execution_id
+  name: delete_workflows_workflow_id_executions_execution_id
+  params:
+  - name: workflow_id
+    type: text
+  - name: execution_id
+    type: text
+  folder: Lucidtech API
+  connector: webflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workflows/{{workflow_id}}/executions/{{execution_id}}

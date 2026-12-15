@@ -1,0 +1,447 @@
+key: pressassociation_io
+name: pressassociation.io
+version: "0.1.0"
+connectors:
+- name: pressassociation_io
+  kind: rest
+  host: tv.api.pressassociation.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: header
+    header_name: apikey
+queries:
+- key: list_assets
+  name: Asset Collection
+  description: Return a collection of Assets.
+  params:
+  - name: updated_after
+    type: text
+    optional: true
+    description: Updated After
+  - name: limit
+    type: integer
+    optional: true
+    description: "Limit the the number of items to be returned per page. For example: 5."
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Asset
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /asset
+    query:
+      aliases: "{{aliases}}"
+      limit: "{{limit}}"
+      updatedAfter: "{{updated_after}}"
+- key: get_asset
+  name: Asset Detail
+  description: Return the content of the selected asset.
+  params:
+  - name: asset_id
+    type: text
+    description: >-
+      A asset ID filter for the schedule collection. This can be a reference to any
+      type of asset i.e. movie, season, series or episode.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Asset
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /asset/{{asset_id}}
+    query:
+      aliases: "{{aliases}}"
+- key: get_asset_contributors
+  name: Asset Contributors
+  description: Return the contributors of the selected asset.
+  params:
+  - name: asset_id
+    type: text
+    description: >-
+      A asset ID filter for the schedule collection. This can be a reference to any
+      type of asset i.e. movie, season, series or episode.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Asset
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /asset/{{asset_id}}/contributor
+    query:
+      aliases: "{{aliases}}"
+- key: list_catalogues
+  name: Catalogue Collection
+  description: Return a collection of Catalogues.
+  folder: TV API/Catalogue
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /catalogue
+- key: get_catalogue
+  name: Catalogue Detail
+  description: Return the content of the selected catalogue.
+  params:
+  - name: catalogue_id
+    type: text
+    description: The identifier for the selected catalogue.
+  folder: TV API/Catalogue
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /catalogue/{{catalogue_id}}
+- key: get_catalogue_asset
+  name: Catalogue Asset Collection
+  description: Return the content of the selected catalogue.
+  params:
+  - name: catalogue_id
+    type: text
+    description: The identifier for the selected catalogue.
+  - name: title
+    type: text
+    optional: true
+    description: The query string for a title search
+  - name: start
+    type: text
+    optional: true
+    description: The Start Date for the catalogue date range.
+  - name: end
+    type: text
+    optional: true
+    description: The End Date for the catalogue date range.
+  - name: updated_after
+    type: text
+    optional: true
+    description: Retrieve items only that have been updated after this point.
+  - name: limit
+    type: number
+    optional: true
+    description: Restrict number of returned items Min = 1, Max = 500.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Catalogue
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /catalogue/{{catalogue_id}}/asset
+    query:
+      aliases: "{{aliases}}"
+      end: "{{end}}"
+      limit: "{{limit}}"
+      start: "{{start}}"
+      title: "{{title}}"
+      updatedAfter: "{{updated_after}}"
+- key: get_catalogue_asset_detail
+  name: Catalogue Asset Detail
+  description: Return the content of the selected catalogue asset.
+  params:
+  - name: catalogue_id
+    type: text
+    description: The identifier for the selected catalogue.
+  - name: asset_id
+    type: text
+    description: The identifier for the selected catalogue asset.
+  folder: TV API/Catalogue
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /catalogue/{{catalogue_id}}/asset/{{asset_id}}
+- key: list_channels
+  name: Channel Collection
+  description: >-
+    If you are interested in a list of channels that have had there schedule
+    updated you can filter by the following query params. - scheduleStart - scheduleEnd -
+    scheduleUpdatedSince
+  params:
+  - name: platform_id
+    type: text
+    optional: true
+    description: >-
+      The identifier for the selected platform. Multiple platforms can be passed to
+      the API without a region Id. Passing multiple platforms without a region will not
+      return epg numbers as these are linked to a platform and region.
+  - name: region_id
+    type: text
+    optional: true
+    description: The platform region ID for the channel selection.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  - name: date
+    type: text
+    optional: true
+    description: >-
+      Date of the Channel State to select, this will display channel names and
+      attributes in the future or past.
+  - name: schedule_start
+    type: text
+    optional: true
+    description: The Start Date for the schedule.
+  - name: schedule_end
+    type: text
+    optional: true
+    description: The End Date for the schedule.
+  - name: schedule_updated_since
+    type: text
+    optional: true
+    description: Schedule Updated Since
+  folder: TV API/Channel
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /channel
+    query:
+      aliases: "{{aliases}}"
+      date: "{{date}}"
+      platformId: "{{platform_id}}"
+      regionId: "{{region_id}}"
+      scheduleEnd: "{{schedule_end}}"
+      scheduleStart: "{{schedule_start}}"
+      scheduleUpdatedSince: "{{schedule_updated_since}}"
+- key: get_channel
+  name: Channel Detail
+  description: Return the content of the selected channel.
+  params:
+  - name: channel_id
+    type: text
+    description: The identifier for the selected channel.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Channel
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /channel/{{channel_id}}
+    query:
+      aliases: "{{aliases}}"
+- key: list_contributor
+  name: Contributor Collection
+  description: Return a collection of Contributors.
+  params:
+  - name: updated_after
+    type: text
+    optional: true
+    description: Updated After
+  - name: limit
+    type: integer
+    optional: true
+    description: "Limit the the number of items to be returned per page. For example: 5."
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Contributor
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /contributor
+    query:
+      aliases: "{{aliases}}"
+      limit: "{{limit}}"
+      updatedAfter: "{{updated_after}}"
+- key: get_contributor
+  name: Contributor Detail
+  description: Return the content of the selected contributor.
+  params:
+  - name: contributor_id
+    type: text
+    description: Filter the schedule items by contributor ID
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Contributor
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /contributor/{{contributor_id}}
+    query:
+      aliases: "{{aliases}}"
+- key: list_features
+  name: Feature Collection
+  description: Return a collection of Feature.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: The namespace of the feature type.
+  - name: date
+    type: text
+    optional: true
+    description: Date of the collection of feature items.
+  - name: start
+    type: text
+    optional: true
+    description: Start date for a range of features.
+  - name: end
+    type: text
+    optional: true
+    description: End date for a range of features.
+  folder: TV API/Feature
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /feature
+    query:
+      date: "{{date}}"
+      end: "{{end}}"
+      start: "{{start}}"
+      type: "{{type}}"
+- key: list_feature_types
+  name: Feature Type Collection
+  description: Return a collection of Feature Types.
+  folder: TV API/Feature
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /feature-type
+- key: get_feature
+  name: Feature Detail
+  description: Return the content of the selected feature.
+  params:
+  - name: feature_id
+    type: text
+    description: The identifier for the selected feature.
+  folder: TV API/Feature
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /feature/{{feature_id}}
+- key: list_platforms
+  name: Platform Collection
+  description: Return a list of available platforms.
+  params:
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Platform
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /platform
+    query:
+      aliases: "{{aliases}}"
+- key: get_platform
+  name: Platform Detail
+  description: Return the content of the selected platform.
+  params:
+  - name: platform_id
+    type: text
+    description: The identifier for the selected platform.
+  folder: TV API/Platform
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /platform/{{platform_id}}
+- key: list_platform_regions
+  name: Platform Region Collection
+  description: Return a list of regions for a platform.
+  params:
+  - name: platform_id
+    type: text
+    description: The identifier for the selected platform.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Platform
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /platform/{{platform_id}}/region
+    query:
+      aliases: "{{aliases}}"
+- key: list_schedule
+  name: Schedule Collection
+  description: >-
+    The schedule endpoint produces a linear TV schedule for a given channel and
+    date range.
+  params:
+  - name: channel_id
+    type: text
+    description: The identifier for the selected channel.
+  - name: start
+    type: text
+    description: The Start Date for the schedule.
+  - name: end
+    type: text
+    optional: true
+    description: The End Date for the schedule.
+  - name: aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to display Legacy and Provider Ids.
+  folder: TV API/Schedule
+  connector: pressassociation_io
+  kind: http
+  request:
+    method: get
+    path: /schedule
+    query:
+      aliases: "{{aliases}}"
+      channelId: "{{channel_id}}"
+      end: "{{end}}"
+      start: "{{start}}"

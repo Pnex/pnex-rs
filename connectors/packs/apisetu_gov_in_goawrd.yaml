@@ -1,0 +1,66 @@
+key: apisetu_gov_in_goawrd
+name: apisetu.gov.in:goawrd
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_goawrd
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /goawrd/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: ercer
+  name: Registration Certificate of Establishment Employing Contract Labour
+  description: >-
+    API to verify Registration Certificate of Establishment Employing Contract
+    Labour.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Goa Water Resources Department, Goa/APIs
+  connector: apisetu_gov_in_goawrd
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ercer/certificate
+    body: "{{body}}"
+- key: pfdaw
+  name: Permission/ Certificate for Well
+  description: API to verify Permission/ Certificate for Well.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Goa Water Resources Department, Goa/APIs
+  connector: apisetu_gov_in_goawrd
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pfdaw/certificate
+    body: "{{body}}"
+- key: tpcer
+  name: Permission/ Certificate for Transportation (Petroleum Products, Water etc.)
+  description: >-
+    API to verify Permission/ Certificate for Transportation (Petroleum Products,
+    Water etc.).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Goa Water Resources Department, Goa/APIs
+  connector: apisetu_gov_in_goawrd
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tpcer/certificate
+    body: "{{body}}"

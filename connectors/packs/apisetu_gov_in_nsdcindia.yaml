@@ -1,0 +1,46 @@
+key: apisetu_gov_in_nsdcindia
+name: apisetu.gov.in:nsdcindia
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_nsdcindia
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /nsdcindia/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: escer
+  name: Executive Skill Enhancement Certificate
+  description: API to verify Executive Skill Enhancement Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Skill Development Corporation (NSDC)/APIs
+  connector: apisetu_gov_in_nsdcindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /escer/certificate
+    body: "{{body}}"
+- key: skcer
+  name: Skill Certificate
+  description: API to verify Skill Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: National Skill Development Corporation (NSDC)/APIs
+  connector: apisetu_gov_in_nsdcindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skcer/certificate
+    body: "{{body}}"

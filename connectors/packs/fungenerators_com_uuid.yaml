@@ -1,0 +1,79 @@
+key: fungenerators_com_uuid
+name: fungenerators.com:uuid
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_uuid
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_uuid
+  name: get_uuid
+  description: Generate a random UUID (v4).
+  params:
+  - name: count
+    type: integer
+    optional: true
+    description: Number of UUID's to generate (defaults to 1)
+  folder: UUID Generation API/UUID Generation
+  connector: fungenerators_com_uuid
+  kind: http
+  request:
+    method: get
+    path: /uuid
+    query:
+      count: "{{count}}"
+- key: post_uuid
+  name: post_uuid
+  description: Parse a UUID string and return its version and check whether it is valid.
+  params:
+  - name: uuidstr
+    type: text
+    description: UUID String to parse
+  folder: UUID Generation API/UUID Parsing
+  connector: fungenerators_com_uuid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uuid
+    query:
+      uuidstr: "{{uuidstr}}"
+- key: get_uuid_version_version
+  name: get_uuid_version_version
+  description: Generate a random UUID (v4).
+  params:
+  - name: version
+    type: integer
+    description: >-
+      Version of the UUID spec to use. (0-5), Use '0' for nil
+      (00000000-0000-0000-0000-000000000000) UUID.
+  - name: count
+    type: integer
+    optional: true
+    description: Number of UUID's to generate (defaults to 1)
+  - name: type
+    type: text
+    optional: true
+    description: For v3 and v5 of UUID Spec you can supply the type (dns/url/oid/x500/nil).
+  - name: text
+    type: text
+    optional: true
+    description: >-
+      For v3 and v5 of UUID Spec supply the text value for the type specified
+      dns/url/oid/x500/nil. For example specify a dns/domain string if the type is "dns"
+  folder: UUID Generation API/UUID Generation
+  connector: fungenerators_com_uuid
+  kind: http
+  request:
+    method: get
+    path: /uuid/version/{{version}}
+    query:
+      count: "{{count}}"
+      text: "{{text}}"
+      type: "{{type}}"

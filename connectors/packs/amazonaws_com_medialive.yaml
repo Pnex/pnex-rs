@@ -1,0 +1,1122 @@
+key: amazonaws_com_medialive
+name: amazonaws.com:medialive
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_medialive
+  kind: rest
+  host: medialive.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: batch_delete
+  name: BatchDelete
+  description: Starts delete of resources.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: channelIds, inputIds, inputSecurityGroupIds, multiplexIds."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/batch/delete
+    body: "{{body}}"
+- key: batch_start
+  name: BatchStart
+  description: Starts existing resources
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: channelIds, multiplexIds."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/batch/start
+    body: "{{body}}"
+- key: batch_stop
+  name: BatchStop
+  description: Stops running resources
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: channelIds, multiplexIds."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/batch/stop
+    body: "{{body}}"
+- key: list_channels
+  name: ListChannels
+  description: Produces list of channels that have been created
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/channels
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_channel
+  name: CreateChannel
+  description: Creates a new channel
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cdiInputSpecification, channelClass, destinations, encoderSettings, inputAttachments, inputSpecification, logLevel, maintenance, name, requestId, reserved, roleArn, tags, vpc."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/channels
+    body: "{{body}}"
+- key: describe_channel
+  name: DescribeChannel
+  description: Gets details about a channel
+  params:
+  - name: channel_id
+    type: text
+    description: channel ID
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/channels/{{channel_id}}
+- key: update_channel
+  name: UpdateChannel
+  description: Updates a channel.
+  params:
+  - name: channel_id
+    type: text
+    description: channel ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: cdiInputSpecification, destinations, encoderSettings, inputAttachments, inputSpecification, logLevel, maintenance, name, roleArn."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/channels/{{channel_id}}
+    body: "{{body}}"
+- key: delete_channel
+  name: DeleteChannel
+  description: Starts deletion of channel. The associated outputs are also deleted.
+  params:
+  - name: channel_id
+    type: text
+    description: Unique ID of the channel.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/channels/{{channel_id}}
+- key: update_channel_class
+  name: UpdateChannelClass
+  description: Changes the class of the channel.
+  params:
+  - name: channel_id
+    type: text
+    description: Channel Id of the channel whose class should be updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: channelClass. Optional: destinations."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/channels/{{channel_id}}/channelClass
+    body: "{{body}}"
+- key: describe_schedule
+  name: DescribeSchedule
+  description: Get a channel schedule
+  params:
+  - name: channel_id
+    type: text
+    description: Id of the channel whose schedule is being updated.
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/channels/{{channel_id}}/schedule
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: batch_update_schedule
+  name: BatchUpdateSchedule
+  description: Update a channel schedule
+  params:
+  - name: channel_id
+    type: text
+    description: Id of the channel whose schedule is being updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: creates, deletes."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/channels/{{channel_id}}/schedule
+    body: "{{body}}"
+- key: delete_schedule
+  name: DeleteSchedule
+  description: Delete all schedule actions on a channel.
+  params:
+  - name: channel_id
+    type: text
+    description: Id of the channel whose schedule is being deleted.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/channels/{{channel_id}}/schedule
+- key: start_channel
+  name: StartChannel
+  description: Starts an existing channel
+  params:
+  - name: channel_id
+    type: text
+    description: A request to start a channel
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/channels/{{channel_id}}/start
+- key: stop_channel
+  name: StopChannel
+  description: Stops a running channel
+  params:
+  - name: channel_id
+    type: text
+    description: A request to stop a running channel
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/channels/{{channel_id}}/stop
+- key: claim_device
+  name: ClaimDevice
+  description: >-
+    Send a request to claim an AWS Elemental device that you have purchased from a
+    third-party vendor. After the request succeeds, you will own the device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/claimDevice
+    body: "{{body}}"
+- key: list_input_devices
+  name: ListInputDevices
+  description: List input devices
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/inputDevices
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_input_device
+  name: DescribeInputDevice
+  description: Gets the details for the input device
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of this input device. For example, hd-123456789abcdef.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/inputDevices/{{input_device_id}}
+- key: update_input_device
+  name: UpdateInputDevice
+  description: Updates the parameters for the input device.
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of the input device. For example, hd-123456789abcdef.
+  - name: body
+    type: json
+    description: "JSON body. Optional: hdDeviceSettings, name, uhdDeviceSettings."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/inputDevices/{{input_device_id}}
+    body: "{{body}}"
+- key: accept_input_device_transfer
+  name: AcceptInputDeviceTransfer
+  description: >-
+    Accept an incoming input device transfer. The ownership of the device will
+    transfer to your AWS account.
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of the input device to accept. For example, hd-123456789abcdef.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputDevices/{{input_device_id}}/accept
+- key: cancel_input_device_transfer
+  name: CancelInputDeviceTransfer
+  description: Cancel an input device transfer that you have requested.
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of the input device to cancel. For example, hd-123456789abcdef.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputDevices/{{input_device_id}}/cancel
+- key: reboot_input_device
+  name: RebootInputDevice
+  description: >-
+    Send a reboot command to the specified input device. The device will begin
+    rebooting within a few seconds of sending the command. When the reboot is complete,
+    the device’s connection status will change to connected.
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of the input device to reboot. For example, hd-123456789abcdef.
+  - name: body
+    type: json
+    description: "JSON body. Optional: force."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputDevices/{{input_device_id}}/reboot
+    body: "{{body}}"
+- key: reject_input_device_transfer
+  name: RejectInputDeviceTransfer
+  description: Reject the transfer of the specified input device to your AWS account.
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of the input device to reject. For example, hd-123456789abcdef.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputDevices/{{input_device_id}}/reject
+- key: start_input_device_maintenance_window
+  name: StartInputDeviceMaintenanceWindow
+  description: >-
+    Start a maintenance window for the specified input device. Starting a
+    maintenance window will give the device up to two hours to install software. If the device
+    was streaming prior to the maintenance, it will resume streaming when the
+    software is fully installed. Devices automatically install updates while they are
+    powered on and their MediaLive channels are stopped. A maintenance window allows you
+    to update a device without having to stop MediaLive channels that use the device.
+    The device must…
+  params:
+  - name: input_device_id
+    type: text
+    description: >-
+      The unique ID of the input device to start a maintenance window for. For
+      example, hd-123456789abcdef.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputDevices/{{input_device_id}}/startInputDeviceMaintenanceWindow
+- key: transfer_input_device
+  name: TransferInputDevice
+  description: >-
+    Start an input device transfer to another AWS account. After you make the
+    request, the other account must accept or reject the transfer.
+  params:
+  - name: input_device_id
+    type: text
+    description: The unique ID of this input device. For example, hd-123456789abcdef.
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetCustomerId, targetRegion, transferMessage."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputDevices/{{input_device_id}}/transfer
+    body: "{{body}}"
+- key: list_input_security_groups
+  name: ListInputSecurityGroups
+  description: Produces a list of Input Security Groups for an account
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/inputSecurityGroups
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_input_security_group
+  name: CreateInputSecurityGroup
+  description: Creates a Input Security Group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags, whitelistRules."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputSecurityGroups
+    body: "{{body}}"
+- key: describe_input_security_group
+  name: DescribeInputSecurityGroup
+  description: Produces a summary of an Input Security Group
+  params:
+  - name: input_security_group_id
+    type: text
+    description: The id of the Input Security Group to describe
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/inputSecurityGroups/{{input_security_group_id}}
+- key: update_input_security_group
+  name: UpdateInputSecurityGroup
+  description: Update an Input Security Group's Whilelists.
+  params:
+  - name: input_security_group_id
+    type: text
+    description: The id of the Input Security Group to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags, whitelistRules."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/inputSecurityGroups/{{input_security_group_id}}
+    body: "{{body}}"
+- key: delete_input_security_group
+  name: DeleteInputSecurityGroup
+  description: Deletes an Input Security Group
+  params:
+  - name: input_security_group_id
+    type: text
+    description: The Input Security Group to delete
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/inputSecurityGroups/{{input_security_group_id}}
+- key: list_inputs
+  name: ListInputs
+  description: Produces list of inputs that have been created
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/inputs
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_input
+  name: CreateInput
+  description: Create an input
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinations, inputDevices, inputSecurityGroups, mediaConnectFlows, name, requestId, roleArn, sources, tags, type, vpc."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputs
+    body: "{{body}}"
+- key: describe_input
+  name: DescribeInput
+  description: Produces details about an input
+  params:
+  - name: input_id
+    type: text
+    description: Unique ID of the input
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/inputs/{{input_id}}
+- key: update_input
+  name: UpdateInput
+  description: Updates an input.
+  params:
+  - name: input_id
+    type: text
+    description: Unique ID of the input.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinations, inputDevices, inputSecurityGroups, mediaConnectFlows, name, roleArn, sources."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/inputs/{{input_id}}
+    body: "{{body}}"
+- key: delete_input
+  name: DeleteInput
+  description: Deletes the input end point
+  params:
+  - name: input_id
+    type: text
+    description: Unique ID of the input
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/inputs/{{input_id}}
+- key: create_partner_input
+  name: CreatePartnerInput
+  description: Create a partner input
+  params:
+  - name: input_id
+    type: text
+    description: Unique ID of the input.
+  - name: body
+    type: json
+    description: "JSON body. Optional: requestId, tags."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/inputs/{{input_id}}/partners
+    body: "{{body}}"
+- key: list_multiplexes
+  name: ListMultiplexes
+  description: Retrieve a list of the existing multiplexes.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/multiplexes
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_multiplex
+  name: CreateMultiplex
+  description: Create a new multiplex.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: availabilityZones, multiplexSettings, name, requestId. Optional: tags."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/multiplexes
+    body: "{{body}}"
+- key: describe_multiplex
+  name: DescribeMultiplex
+  description: Gets details about a multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/multiplexes/{{multiplex_id}}
+- key: update_multiplex
+  name: UpdateMultiplex
+  description: Updates a multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: ID of the multiplex to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: multiplexSettings, name."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/multiplexes/{{multiplex_id}}
+    body: "{{body}}"
+- key: delete_multiplex
+  name: DeleteMultiplex
+  description: Delete a multiplex. The multiplex must be idle.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/multiplexes/{{multiplex_id}}
+- key: list_multiplex_programs
+  name: ListMultiplexPrograms
+  description: List the programs that currently exist for a specific multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex that the programs belong to.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/multiplexes/{{multiplex_id}}/programs
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_multiplex_program
+  name: CreateMultiplexProgram
+  description: Create a new program in the multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: ID of the multiplex where the program is to be created.
+  - name: multiplex_program_settings
+    type: json
+    description: Multiplex Program settings configuration.
+  - name: program_name
+    type: text
+    description: Placeholder documentation for __string
+  - name: request_id
+    type: text
+    description: Placeholder documentation for __string
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/multiplexes/{{multiplex_id}}/programs
+    body:
+      multiplexProgramSettings: "{{multiplex_program_settings}}"
+      programName: "{{program_name}}"
+      requestId: "{{request_id}}"
+- key: describe_multiplex_program
+  name: DescribeMultiplexProgram
+  description: Get the details for a program in a multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex that the program belongs to.
+  - name: program_name
+    type: text
+    description: The name of the program.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/multiplexes/{{multiplex_id}}/programs/{{program_name}}
+- key: update_multiplex_program
+  name: UpdateMultiplexProgram
+  description: Update a program in a multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex of the program to update.
+  - name: program_name
+    type: text
+    description: The name of the program to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: multiplexProgramSettings."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/multiplexes/{{multiplex_id}}/programs/{{program_name}}
+    body: "{{body}}"
+- key: delete_multiplex_program
+  name: DeleteMultiplexProgram
+  description: Delete a program from a multiplex.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex that the program belongs to.
+  - name: program_name
+    type: text
+    description: The multiplex program name.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/multiplexes/{{multiplex_id}}/programs/{{program_name}}
+- key: start_multiplex
+  name: StartMultiplex
+  description: >-
+    Start (run) the multiplex. Starting the multiplex does not start the channels.
+    You must explicitly start each channel.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/multiplexes/{{multiplex_id}}/start
+- key: stop_multiplex
+  name: StopMultiplex
+  description: >-
+    Stops a running multiplex. If the multiplex isn't running, this action has no
+    effect.
+  params:
+  - name: multiplex_id
+    type: text
+    description: The ID of the multiplex.
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/multiplexes/{{multiplex_id}}/stop
+- key: list_offerings
+  name: ListOfferings
+  description: List offerings available for purchase.
+  params:
+  - name: channel_class
+    type: text
+    optional: true
+    description: Filter by channel class, 'STANDARD' or 'SINGLE_PIPELINE'
+  - name: channel_configuration
+    type: text
+    optional: true
+    description: >-
+      Filter to offerings that match the configuration of an existing channel, e.g.
+      '2345678' (a channel ID)
+  - name: codec
+    type: text
+    optional: true
+    description: Filter by codec, 'AVC', 'HEVC', 'MPEG2', 'AUDIO', or 'LINK'
+  - name: duration
+    type: text
+    optional: true
+    description: Filter by offering duration, e.g. '12'
+  - name: max_results
+    type: integer
+    optional: true
+  - name: maximum_bitrate
+    type: text
+    optional: true
+    description: Filter by bitrate, 'MAX_10_MBPS', 'MAX_20_MBPS', or 'MAX_50_MBPS'
+  - name: maximum_framerate
+    type: text
+    optional: true
+    description: Filter by framerate, 'MAX_30_FPS' or 'MAX_60_FPS'
+  - name: next_token
+    type: text
+    optional: true
+  - name: resolution
+    type: text
+    optional: true
+    description: Filter by resolution, 'SD', 'HD', 'FHD', or 'UHD'
+  - name: resource_type
+    type: text
+    optional: true
+    description: Filter by resource type, 'INPUT', 'OUTPUT', 'MULTIPLEX', or 'CHANNEL'
+  - name: special_feature
+    type: text
+    optional: true
+    description: Filter by special feature, 'ADVANCED_AUDIO' or 'AUDIO_NORMALIZATION'
+  - name: video_quality
+    type: text
+    optional: true
+    description: Filter by video quality, 'STANDARD', 'ENHANCED', or 'PREMIUM'
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/offerings
+    query:
+      channelClass: "{{channel_class}}"
+      channelConfiguration: "{{channel_configuration}}"
+      codec: "{{codec}}"
+      duration: "{{duration}}"
+      maxResults: "{{max_results}}"
+      maximumBitrate: "{{maximum_bitrate}}"
+      maximumFramerate: "{{maximum_framerate}}"
+      nextToken: "{{next_token}}"
+      resolution: "{{resolution}}"
+      resourceType: "{{resource_type}}"
+      specialFeature: "{{special_feature}}"
+      videoQuality: "{{video_quality}}"
+- key: describe_offering
+  name: DescribeOffering
+  description: Get details for an offering.
+  params:
+  - name: offering_id
+    type: text
+    description: Unique offering ID, e.g. '87654321'
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/offerings/{{offering_id}}
+- key: purchase_offering
+  name: PurchaseOffering
+  description: Purchase an offering and create a reservation.
+  params:
+  - name: offering_id
+    type: text
+    description: Offering to purchase, e.g. '87654321'
+  - name: body
+    type: json
+    description: "JSON body. Required: count. Optional: name, renewalSettings, requestId, start, tags."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/offerings/{{offering_id}}/purchase
+    body: "{{body}}"
+- key: list_reservations
+  name: ListReservations
+  description: List purchased reservations.
+  params:
+  - name: channel_class
+    type: text
+    optional: true
+    description: Filter by channel class, 'STANDARD' or 'SINGLE_PIPELINE'
+  - name: codec
+    type: text
+    optional: true
+    description: Filter by codec, 'AVC', 'HEVC', 'MPEG2', 'AUDIO', or 'LINK'
+  - name: max_results
+    type: integer
+    optional: true
+  - name: maximum_bitrate
+    type: text
+    optional: true
+    description: Filter by bitrate, 'MAX_10_MBPS', 'MAX_20_MBPS', or 'MAX_50_MBPS'
+  - name: maximum_framerate
+    type: text
+    optional: true
+    description: Filter by framerate, 'MAX_30_FPS' or 'MAX_60_FPS'
+  - name: next_token
+    type: text
+    optional: true
+  - name: resolution
+    type: text
+    optional: true
+    description: Filter by resolution, 'SD', 'HD', 'FHD', or 'UHD'
+  - name: resource_type
+    type: text
+    optional: true
+    description: Filter by resource type, 'INPUT', 'OUTPUT', 'MULTIPLEX', or 'CHANNEL'
+  - name: special_feature
+    type: text
+    optional: true
+    description: Filter by special feature, 'ADVANCED_AUDIO' or 'AUDIO_NORMALIZATION'
+  - name: video_quality
+    type: text
+    optional: true
+    description: Filter by video quality, 'STANDARD', 'ENHANCED', or 'PREMIUM'
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/reservations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      channelClass: "{{channel_class}}"
+      codec: "{{codec}}"
+      maxResults: "{{max_results}}"
+      maximumBitrate: "{{maximum_bitrate}}"
+      maximumFramerate: "{{maximum_framerate}}"
+      nextToken: "{{next_token}}"
+      resolution: "{{resolution}}"
+      resourceType: "{{resource_type}}"
+      specialFeature: "{{special_feature}}"
+      videoQuality: "{{video_quality}}"
+- key: describe_reservation
+  name: DescribeReservation
+  description: Get details for a reservation.
+  params:
+  - name: reservation_id
+    type: text
+    description: Unique reservation ID, e.g. '1234567'
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/reservations/{{reservation_id}}
+- key: update_reservation
+  name: UpdateReservation
+  description: Update reservation.
+  params:
+  - name: reservation_id
+    type: text
+    description: Unique reservation ID, e.g. '1234567'
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, renewalSettings."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /prod/reservations/{{reservation_id}}
+    body: "{{body}}"
+- key: delete_reservation
+  name: DeleteReservation
+  description: Delete an expired reservation.
+  params:
+  - name: reservation_id
+    type: text
+    description: Unique reservation ID, e.g. '1234567'
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prod/reservations/{{reservation_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Produces list of tags that have been created for a resource
+  params:
+  - name: resource_arn
+    type: text
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  request:
+    method: get
+    path: /prod/tags/{{resource_arn}}
+- key: create_tags
+  name: CreateTags
+  description: Create tags for a resource
+  params:
+  - name: resource_arn
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: AWS Elemental MediaLive
+  connector: amazonaws_com_medialive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prod/tags/{{resource_arn}}
+    body: "{{body}}"

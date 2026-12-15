@@ -1,0 +1,761 @@
+key: appveyor_com
+name: appveyor.com
+version: "0.1.0"
+connectors:
+- name: appveyor_com
+  kind: rest
+  host: ci.appveyor.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: Authorization
+queries:
+- key: encrypt_value
+  name: Encrypt a value for use in StoredValue.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: plainValue."
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/encrypt
+    body: "{{body}}"
+- key: get_build_artifacts
+  name: Get build artifacts
+  params:
+  - name: job_id
+    type: text
+    description: Build ID (`jobId` property of `BuildJob`)
+  folder: AppVeyor REST API/Build
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /buildjobs/{{job_id}}/artifacts
+- key: start_build
+  name: Start build of branch most recent commit
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: accountName, projectSlug. Optional: branch, commitId, environmentVariables, pullRequestId."
+  folder: AppVeyor REST API/Build
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /builds
+    body: "{{body}}"
+- key: re_run_build
+  name: Re-run build
+  description: >-
+    If `reRunIncomplete` is `true` and all jobs in the referenced build completed
+    successfully, a 500 Internal Server Error is returned with the message "No failed
+    or cancelled jobs in build with ID {buildId}".
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: buildId. Optional: reRunIncomplete."
+  folder: AppVeyor REST API/Build
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /builds
+    body: "{{body}}"
+- key: cancel_build
+  name: Cancel build
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: build_version
+    type: text
+    description: Build Version (`version` property of `Build`)
+  folder: AppVeyor REST API/Build
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /builds/{{account_name}}/{{project_slug}}/{{build_version}}
+- key: get_collaborators
+  name: Get collaborators
+  folder: AppVeyor REST API/Collaborator
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /collaborators
+- key: update_collaborator
+  name: Update collaborator
+  params:
+  - name: role_id
+    type: integer
+  - name: user_id
+    type: integer
+  folder: AppVeyor REST API/Collaborator
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collaborators
+    body:
+      roleId: "{{role_id}}"
+      userId: "{{user_id}}"
+- key: get_collaborator
+  name: Get collaborator
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: AppVeyor REST API/Collaborator
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /collaborators/{{user_id}}
+- key: delete_collaborator
+  name: Delete collaborator
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: AppVeyor REST API/Collaborator
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collaborators/{{user_id}}
+- key: start_deployment
+  name: Start deployment
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: accountName, buildVersion, environmentName, projectSlug. Optional: buildJobId, environmentVariables."
+  folder: AppVeyor REST API/Deployment
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deployments
+    body: "{{body}}"
+- key: cancel_deployment
+  name: Cancel deployment
+  params:
+  - name: deployment_id
+    type: integer
+  folder: AppVeyor REST API/Deployment
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /deployments/stop
+    body:
+      deploymentId: "{{deployment_id}}"
+- key: get_deployment
+  name: Get deployment
+  params:
+  - name: deployment_id
+    type: integer
+    description: Deployment ID (`deploymentId` property of `Deployment`)
+  folder: AppVeyor REST API/Deployment
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /deployments/{{deployment_id}}
+- key: get_environments
+  name: Get environments
+  folder: AppVeyor REST API/Environment
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /environments
+- key: add_environment
+  name: Add environment
+  params:
+  - name: name
+    type: text
+  - name: provider
+    type: choice
+    values:
+    - Agent
+    - AzureBlob
+    - AzureCS
+    - AzureWebJob
+    - BinTray
+    - FTP
+    - GitHub
+    - NuGet
+    - S3
+    - SqlDatabase
+    - WebDeploy
+    - Webhook
+  - name: settings
+    type: json
+  folder: AppVeyor REST API/Environment
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /environments
+    body:
+      name: "{{name}}"
+      provider: "{{provider}}"
+      settings: "{{settings}}"
+- key: update_environment
+  name: Update environment
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountId, created, deploymentEnvironmentId, environmentAccessKey, name, projects, projectsMode, provider, securityDescriptor, selectedProjects, settings, tags, updated."
+  folder: AppVeyor REST API/Environment
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /environments
+    body: "{{body}}"
+- key: delete_environment
+  name: Delete environment
+  params:
+  - name: deployment_environment_id
+    type: integer
+    description: >-
+      Deployment Environment ID (`deploymentEnvironmentId` property of
+      `DeploymentEnvironment`)
+  folder: AppVeyor REST API/Environment
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /environments/{{deployment_environment_id}}
+- key: get_environment_deployments
+  name: Get environment deployments
+  params:
+  - name: deployment_environment_id
+    type: integer
+    description: >-
+      Deployment Environment ID (`deploymentEnvironmentId` property of
+      `DeploymentEnvironment`)
+  folder: AppVeyor REST API/Environment
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /environments/{{deployment_environment_id}}/deployments
+  records: /deployments
+- key: get_environment_settings
+  name: Get environment settings
+  params:
+  - name: deployment_environment_id
+    type: integer
+    description: >-
+      Deployment Environment ID (`deploymentEnvironmentId` property of
+      `DeploymentEnvironment`)
+  folder: AppVeyor REST API/Environment
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /environments/{{deployment_environment_id}}/settings
+- key: get_projects
+  name: Get projects
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects
+- key: add_project
+  name: Add project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: repositoryName, repositoryProvider. Optional: repositoryAuthentication, repositoryPassword, repositoryUsername."
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: update_project
+  name: Update project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: configuration, projectId, repositoryName, versionFormat. Optional: accountId, accountName, alwaysBuildClosedPullRequests, buildPriority, builds, created, currentBuildId, customYmlName, disablePullRequestWebhooks, disablePushWebhooks, enableDeploymentInPullRequests, enableSecureVariablesInPullRequests, enableSecureVariablesInPullRequestsFromSameRepo, ignoreAppveyorYml, isGitHubApp, isPrivate, name, nextBuildNumber, nuGetFeed, repositoryAuthentication, repositoryBranch, repositoryScm, repositoryType, repositoryUsername, rollingBuilds, rollingBuildsDoNotCancelRunningBuilds, rollingBuildsOnlyForPullRequests, saveBuildCacheInPullRequests, scheduleCrontabExpression, securityDescriptor, skipBranchesWithoutAppveyorYml, slug, sshPublicKey, statusBadgeId, tags, updated, webhookId, webhookUrl."
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects
+    body: "{{body}}"
+- key: get_project_last_build
+  name: Get project last build
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}
+- key: delete_project
+  name: Delete project
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{account_name}}/{{project_slug}}
+- key: get_project_last_build_branch
+  name: Get project last branch build
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: build_branch
+    type: text
+    description: Build Branch
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}/branch/{{build_branch}}
+- key: get_project_build_by_version
+  name: Get project build by version
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: build_version
+    type: text
+    description: Build Version (`version` property of `Build`)
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}/build/{{build_version}}
+- key: delete_project_build_cache
+  name: Delete project build cache
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{account_name}}/{{project_slug}}/buildcache
+- key: get_project_deployments
+  name: Get project deployments
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: records_number
+    type: integer
+    description: >-
+      Number of results to include in the response. getProjectDeployments is
+      documented to have a maximum of 20. It currently returns 500 Internal Server Error for
+      recordsNumber <= 5. In the past it has returned 500 Internal Server Error for many
+      different values which did not match the value used by the…
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}/deployments
+    query:
+      recordsNumber: "{{records_number}}"
+  records: /deployments
+- key: get_project_history
+  name: Get project history
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: records_number
+    type: integer
+    description: >-
+      Number of results to include in the response. getProjectDeployments is
+      documented to have a maximum of 20. It currently returns 500 Internal Server Error for
+      recordsNumber <= 5. In the past it has returned 500 Internal Server Error for many
+      different values which did not match the value used by the…
+  - name: start_build_id
+    type: integer
+    optional: true
+    description: Maximum `buildId` to include in the results (exclusive).
+  - name: branch
+    type: text
+    optional: true
+    description: Repository Branch
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}/history
+    query:
+      branch: "{{branch}}"
+      recordsNumber: "{{records_number}}"
+      startBuildId: "{{start_build_id}}"
+  records: /builds
+- key: get_project_settings
+  name: Get project settings
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}/settings
+- key: update_project_build_number
+  name: Update project build number
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: next_build_number
+    type: integer
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{account_name}}/{{project_slug}}/settings/build-number
+    body:
+      nextBuildNumber: "{{next_build_number}}"
+- key: get_project_environment_variables
+  name: Get project environment variables
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{account_name}}/{{project_slug}}/settings/environment-variables
+- key: update_project_environment_variables
+  name: Update project environment variables
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{account_name}}/{{project_slug}}/settings/environment-variables
+    body: "{{body}}"
+- key: update_project_settings_yaml
+  name: Update project settings in YAML
+  params:
+  - name: account_name
+    type: text
+    description: >-
+      AppVeyor account name on which to operate. Accounts for which a user has access
+      are listed on the [Security page of the user
+      profile](https://ci.appveyor.com/security) (when logged in). The user account is also the `accountName` property of
+      `UserAccount`.
+  - name: project_slug
+    type: text
+    description: Project Slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AppVeyor REST API/Project
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{account_name}}/{{project_slug}}/settings/yaml
+    body: "{{body}}"
+- key: get_roles
+  name: Get roles
+  folder: AppVeyor REST API/Role
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /roles
+- key: add_role
+  name: Add role
+  params:
+  - name: name
+    type: text
+  folder: AppVeyor REST API/Role
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles
+    body:
+      name: "{{name}}"
+- key: update_role
+  name: Update role
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, roleId. Optional: created, groups, isSystem, updated."
+  folder: AppVeyor REST API/Role
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /roles
+    body: "{{body}}"
+- key: get_role
+  name: Get role
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  folder: AppVeyor REST API/Role
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /roles/{{role_id}}
+- key: delete_role
+  name: Delete role
+  params:
+  - name: role_id
+    type: integer
+    description: Role ID
+  folder: AppVeyor REST API/Role
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{role_id}}
+- key: join_account
+  name: Join Account
+  params:
+  - name: invitation_id
+    type: text
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/join-account
+    body:
+      invitationId: "{{invitation_id}}"
+- key: get_users
+  name: Get users
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: update_user
+  name: Update user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, fullName. Optional: accountId, accountName, created, isCollaborator, isOwner, pageSize, password, roleId, roleName, twoFactorAuthEnabled, updated, userId."
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users
+    body: "{{body}}"
+- key: get_user_invitations
+  name: Get user invitations
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /users/invitations
+- key: invite_user
+  name: Invite user
+  params:
+  - name: email
+    type: text
+  - name: role_id
+    type: integer
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/invitations
+    body:
+      email: "{{email}}"
+      roleId: "{{role_id}}"
+- key: cancel_user_invitation
+  name: Cancel user invitation
+  params:
+  - name: user_invitation_id
+    type: text
+    description: User Invitation ID
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/invitations/{{user_invitation_id}}
+- key: get_user
+  name: Get user
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: delete_user
+  name: Delete user
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: AppVeyor REST API/User
+  connector: appveyor_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}

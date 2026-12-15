@@ -1,0 +1,177 @@
+key: azure_com_automation_schedule
+name: azure.com:automation-schedule
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_schedule
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: schedule_list_by_automation_account
+  name: Schedule_ListByAutomationAccount
+  description: Retrieve a list of schedules.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Schedule
+  connector: azure_com_automation_schedule
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: schedule_get
+  name: Schedule_Get
+  description: Retrieve the schedule identified by schedule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: schedule_name
+    type: text
+    description: The schedule name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Schedule
+  connector: azure_com_automation_schedule
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/schedules/{{schedule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: schedule_create_or_update
+  name: Schedule_CreateOrUpdate
+  description: Create a schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: schedule_name
+    type: text
+    description: The schedule name.
+  - name: name
+    type: text
+    description: Gets or sets the name of the Schedule.
+  - name: properties
+    type: json
+    description: The parameters supplied to the create or update schedule operation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Schedule
+  connector: azure_com_automation_schedule
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/schedules/{{schedule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      properties: "{{properties}}"
+- key: schedule_update
+  name: Schedule_Update
+  description: Update the schedule identified by schedule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: schedule_name
+    type: text
+    description: The schedule name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Schedule
+  connector: azure_com_automation_schedule
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/schedules/{{schedule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: schedule_delete
+  name: Schedule_Delete
+  description: Delete the schedule identified by schedule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: schedule_name
+    type: text
+    description: The schedule name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Schedule
+  connector: azure_com_automation_schedule
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/schedules/{{schedule_name}}
+    query:
+      api-version: "{{api_version}}"

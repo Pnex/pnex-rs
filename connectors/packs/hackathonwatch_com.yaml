@@ -1,0 +1,60 @@
+key: hackathonwatch_com
+name: hackathonwatch.com
+version: "0.1.0"
+connectors:
+- name: hackathonwatch_com
+  kind: rest
+  host: www.hackathonwatch.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_hackathons_coming_format
+  name: Return a list of coming hackathons
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Specify the page of coming hackathons.
+  folder: HackathonWatch/hackathons
+  connector: hackathonwatch_com
+  kind: http
+  request:
+    method: get
+    path: /hackathons/coming.json
+    query:
+      page: "{{page}}"
+- key: get_hackathons_id_format
+  name: Return the detail of a given hackathon
+  params:
+  - name: id
+    type: integer
+    description: ID of the hackathon for detail information
+  folder: HackathonWatch/hackathons
+  connector: hackathonwatch_com
+  kind: http
+  request:
+    method: get
+    path: /hackathons/{{id}}.json
+- key: get_swagger_doc_format
+  name: Swagger compatible API description
+  folder: HackathonWatch/swagger_doc
+  connector: hackathonwatch_com
+  kind: http
+  request:
+    method: get
+    path: /swagger_doc.json
+- key: get_swagger_doc_name_format
+  name: Swagger compatible API description for specific API
+  params:
+  - name: name
+    type: text
+    description: Resource name of mounted API
+  folder: HackathonWatch/swagger_doc
+  connector: hackathonwatch_com
+  kind: http
+  request:
+    method: get
+    path: /swagger_doc/{{name}}.json

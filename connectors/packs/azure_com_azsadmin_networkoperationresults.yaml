@@ -1,0 +1,71 @@
+key: azure_com_azsadmin_networkoperationresults
+name: azure.com:azsadmin-NetworkOperationResults
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_networkoperationresults
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: network_operation_results_list
+  name: NetworkOperationResults_List
+  description: Returns a list of all network operation results at a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/NetworkOperationResults
+  connector: azure_com_azsadmin_networkoperationresults
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/networkOperationResults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_operation_results_get
+  name: NetworkOperationResults_Get
+  description: Returns the status of a network operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: operation
+    type: text
+    description: Operation identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/NetworkOperationResults
+  connector: azure_com_azsadmin_networkoperationresults
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/networkOperationResults/{{operation}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,214 @@
+key: nexmo_com_number_insight
+name: nexmo.com:number-insight
+version: "0.1.0"
+connectors:
+- name: nexmo_com_number_insight
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /ni
+    auth: none
+queries:
+- key: get_number_insight_async
+  name: Advanced Number Insight (async)
+  description: >-
+    Provides [advanced number
+    insight](/number-insight/overview#basic-standard-and-advanced-apis) number information **asynchronously** using the URL specified in
+    the `callback` parameter. recommends asynchronous use of the Number Insight
+    Advanced API, to avoid timeouts.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the response
+  - name: callback
+    type: text
+    description: The callback URL
+  - name: number
+    type: text
+    description: >-
+      A single phone number that you need insight about in national or international
+      format.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      If a number does not have a country code or is uncertain, set the two-character
+      country code. This code must be in ISO 3166-1 alpha-2 format and in upper case.
+      For example, GB or US. If you set country and number is already in
+      [E.164](https://en.wikipedia.org/wiki/E.164) format, country must match…
+  - name: cnam
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the name of the person who owns the phone number should be looked
+      up and returned in the response. Set to true to receive phone number owner name
+      in the response. This features is available for US numbers only and incurs an
+      additional charge.
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      This parameter is deprecated as we are no longer able to retrieve reliable IP
+      data globally from carriers.
+  folder: Number Insight API
+  connector: nexmo_com_number_insight
+  kind: http
+  request:
+    method: get
+    path: /advanced/async/{{format}}
+    query:
+      callback: "{{callback}}"
+      cnam: "{{cnam}}"
+      country: "{{country}}"
+      ip: "{{ip}}"
+      number: "{{number}}"
+- key: get_number_insight_advanced
+  name: Advanced Number Insight (sync)
+  description: >-
+    Provides [advanced number
+    insight](/number-insight/overview#basic-standard-and-advanced-apis) information about a number synchronously, in the same way that the
+    basic and standard endpoints do.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the response
+  - name: number
+    type: text
+    description: >-
+      A single phone number that you need insight about in national or international
+      format.
+  - name: real_time_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: A boolean to choose whether to get real time data back in the response.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      If a number does not have a country code or is uncertain, set the two-character
+      country code. This code must be in ISO 3166-1 alpha-2 format and in upper case.
+      For example, GB or US. If you set country and number is already in
+      [E.164](https://en.wikipedia.org/wiki/E.164) format, country must match…
+  - name: cnam
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the name of the person who owns the phone number should be looked
+      up and returned in the response. Set to true to receive phone number owner name
+      in the response. This features is available for US numbers only and incurs an
+      additional charge.
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      This parameter is deprecated as we are no longer able to retrieve reliable IP
+      data globally from carriers.
+  folder: Number Insight API
+  connector: nexmo_com_number_insight
+  kind: http
+  request:
+    method: get
+    path: /advanced/{{format}}
+    query:
+      cnam: "{{cnam}}"
+      country: "{{country}}"
+      ip: "{{ip}}"
+      number: "{{number}}"
+      real_time_data: "{{real_time_data}}"
+- key: get_number_insight_basic
+  name: Basic Number Insight
+  description: >-
+    Provides [basic number
+    insight](/number-insight/overview#basic-standard-and-advanced-apis) information about a number.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the response
+  - name: number
+    type: text
+    description: >-
+      A single phone number that you need insight about in national or international
+      format.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      If a number does not have a country code or is uncertain, set the two-character
+      country code. This code must be in ISO 3166-1 alpha-2 format and in upper case.
+      For example, GB or US. If you set country and number is already in
+      [E.164](https://en.wikipedia.org/wiki/E.164) format, country must match…
+  folder: Number Insight API
+  connector: nexmo_com_number_insight
+  kind: http
+  request:
+    method: get
+    path: /basic/{{format}}
+    query:
+      country: "{{country}}"
+      number: "{{number}}"
+- key: get_number_insight_standard
+  name: Standard Number Insight
+  description: >-
+    Provides [standard number
+    insight](/number-insight/overview#basic-standard-and-advanced-apis) information about a number.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the response
+  - name: number
+    type: text
+    description: >-
+      A single phone number that you need insight about in national or international
+      format.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      If a number does not have a country code or is uncertain, set the two-character
+      country code. This code must be in ISO 3166-1 alpha-2 format and in upper case.
+      For example, GB or US. If you set country and number is already in
+      [E.164](https://en.wikipedia.org/wiki/E.164) format, country must match…
+  - name: cnam
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the name of the person who owns the phone number should be looked
+      up and returned in the response. Set to true to receive phone number owner name
+      in the response. This features is available for US numbers only and incurs an
+      additional charge.
+  folder: Number Insight API
+  connector: nexmo_com_number_insight
+  kind: http
+  request:
+    method: get
+    path: /standard/{{format}}
+    query:
+      cnam: "{{cnam}}"
+      country: "{{country}}"
+      number: "{{number}}"

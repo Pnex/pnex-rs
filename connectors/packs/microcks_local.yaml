@@ -1,0 +1,615 @@
+key: microcks_local
+name: microcks.local
+version: "0.1.0"
+connectors:
+- name: microcks_local
+  kind: rest
+  host: microcks.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://keycloak.example.com/realms/microcks/protocol/openid-connect/token
+queries:
+- key: export_snapshot
+  name: Export a snapshot
+  description: Export a repostiory snapshot with requested services
+  params:
+  - name: service_ids
+    type: text
+    description: List of service identifiers to export
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /export
+    query:
+      serviceIds: "{{service_ids}}"
+- key: get_features_configuration
+  name: Get features configuration
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /features/config
+- key: get_import_jobs
+  name: Get ImportJobs
+  description: Retrieve a list of ImportJobs
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name like criterion for query
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /jobs
+    query:
+      name: "{{name}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_import_job
+  name: Create ImportJob
+  description: Create a new ImportJob
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, repositoryUrl. Optional: active, createdDate, etag, frequency, id, lastImportDate, lastImportError, mainArtifact, metadata, repositoryDisableSSLValidation, secretRef, serviceRefs."
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs
+    body: "{{body}}"
+- key: get_import_job_counter
+  name: Get the ImportJobs counter
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /jobs/count
+- key: get_jobs_id
+  name: Get ImportJob
+  description: Retrieve an ImportJob using its identifier
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of ImportJob to manage
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}
+- key: post_jobs_id
+  name: Update ImportJob
+  description: Update an ImportJob
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of ImportJob to manage
+  - name: body
+    type: json
+    description: "JSON body. Required: name, repositoryUrl. Optional: active, createdDate, etag, frequency, id, lastImportDate, lastImportError, mainArtifact, metadata, repositoryDisableSSLValidation, secretRef, serviceRefs."
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{id}}
+    body: "{{body}}"
+- key: delete_import_job
+  name: Delete ImportJob
+  description: Delete an ImportJob
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of ImportJob to manage
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /jobs/{{id}}
+- key: activate_import_job
+  name: Activate an ImportJob
+  description: Make an ImportJob active, so that it is executed
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of ImportJob to manage
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{id}}/activate
+- key: start_import_job
+  name: Start an ImportJob
+  description: Starting an ImportJob forces it to immediatly import mock definitions
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of ImportJob to manage
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{id}}/start
+- key: stop_import_job
+  name: Stop an ImportJob
+  description: Stopping an ImportJob desactivate it, so that it won't execute at next schedule
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of ImportJob to manage
+  folder: Microcks API v1.7/job
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{id}}/stop
+- key: get_keycloak_config
+  name: Get authentification configuration
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /keycloak/config
+- key: get_conformance_metrics_aggregation
+  name: Get aggregation of conformance metrics
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/conformance/aggregate
+- key: get_service_test_conformance_metric
+  name: Get conformance metrics for a Service
+  params:
+  - name: service_id
+    type: text
+    description: Unique Services identifier this metrics are related to
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/conformance/service/{{service_id}}
+- key: get_aggregated_invocations_stats
+  name: Get aggregated invocation statistics for a day
+  params:
+  - name: day
+    type: text
+    optional: true
+    description: >-
+      The day to get statistics for (formatted with yyyyMMdd pattern). Default to
+      today if not provided.
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/invocations/global
+    query:
+      day: "{{day}}"
+- key: get_latest_aggregated_invocations_stats
+  name: Get aggregated invocations statistics for latest days
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of days to get back in time. Default is 20.
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/invocations/global/latest
+    query:
+      limit: "{{limit}}"
+- key: get_top_ivnocations_stats_by_day
+  name: Get top invocation statistics for a day
+  params:
+  - name: day
+    type: text
+    optional: true
+    description: >-
+      The day to get statistics for (formatted with yyyyMMdd pattern). Default to
+      today if not provided.
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of top invoked mocks to return
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/invocations/top
+    query:
+      day: "{{day}}"
+      limit: "{{limit}}"
+- key: get_invocation_stats_by_service
+  name: Get invocation statistics for Service
+  params:
+  - name: service_name
+    type: text
+    description: Name of service to get statistics for
+  - name: service_version
+    type: text
+    description: Version of service to get statistics for
+  - name: day
+    type: text
+    optional: true
+    description: >-
+      The day to get statistics for (formatted with yyyyMMdd pattern). Default to
+      today if not provided.
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/invocations/{{service_name}}/{{service_version}}
+    query:
+      day: "{{day}}"
+- key: get_latest_test_results
+  name: Get latest tests results
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of days to consider for test results to return. Default is 7 (one week)
+  folder: Microcks API v1.7/metrics
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /metrics/tests/latest
+    query:
+      limit: "{{limit}}"
+- key: get_resources_by_service
+  name: Get Resources by Service
+  params:
+  - name: service_id
+    type: text
+    description: Unique identifier of the Service or API the resources are attached to
+  folder: Microcks API v1.7
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /resources/service/{{service_id}}
+- key: get_resource
+  name: Get Resource
+  params:
+  - name: name
+    type: text
+    description: Unique name/business identifier of the Service or API resource
+  folder: Microcks API v1.7
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /resources/{{name}}
+- key: get_secrets
+  name: Get Secrets
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /secrets
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_secret
+  name: Create a new Secret
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, name. Optional: caCertPem, id, password, token, tokenHeader, username."
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets
+    body: "{{body}}"
+- key: get_secrets_counter
+  name: Get the Secrets counter
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /secrets/count
+- key: get_secret
+  name: Get Secret
+  description: Retrieve a Secret
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Secret to manage
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /secrets/{{id}}
+- key: update_secret
+  name: Update Secret
+  description: Update a Secret
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Secret to manage
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /secrets/{{id}}
+- key: delete_secret
+  name: Delete Secret
+  description: Delete a Secret
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Secret to manage
+  folder: Microcks API v1.7/config
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /secrets/{{id}}
+- key: get_services
+  name: Get Services and APIs
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /services
+  records: /operations
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_services_counter
+  name: Get the Services counter
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /services/count
+- key: get_services_labels
+  name: Get the already used labels for Services
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /services/labels
+- key: get_service
+  name: Get Service
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Service to managed
+  - name: messages
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include details on services messages into result. Default is false
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /services/{{id}}
+    query:
+      messages: "{{messages}}"
+- key: delete_service
+  name: Delete Service
+  description: Delete a Service
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Service to managed
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /services/{{id}}
+- key: update_service_metadata
+  name: Update Service Metadata
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Service to managed
+  - name: body
+    type: json
+    description: "JSON body. Required: createdOn, lastUpdate. Optional: annotations, labels."
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /services/{{id}}/metadata
+    body: "{{body}}"
+- key: override_service_operation
+  name: Override Service Operation
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of Service to managed
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultDelay, dispatcher, dispatcherRules, parameterConstraints."
+  - name: operation_name
+    type: text
+    description: Name of operation to update
+  folder: Microcks API v1.7/mock
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /services/{{id}}/operation
+    query:
+      operationName: "{{operation_name}}"
+    body: "{{body}}"
+- key: create_test
+  name: Create a new Test
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: runnerType, serviceId, testEndpoint, timeout. Optional: filteredOperations, operationHeaders, secretName."
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tests
+    body: "{{body}}"
+- key: get_test_results_by_service
+  name: Get TestResults by Service
+  params:
+  - name: service_id
+    type: text
+    description: Unique identifier of Service to manage TestResults for
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /tests/service/{{service_id}}
+- key: get_test_results_by_service_counter
+  name: Get the TestResults for Service counter
+  params:
+  - name: service_id
+    type: text
+    description: Unique identifier of Service to manage TestResults for
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /tests/service/{{service_id}}/count
+- key: get_test_result
+  name: Get TestResult
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of TestResult to manage
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /tests/{{id}}
+- key: get_events_by_test_case
+  name: Get events for TestCase
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of TestResult to manage
+  - name: test_case_id
+    type: text
+    description: Unique identifier of TetsCaseResult to manage
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /tests/{{id}}/events/{{test_case_id}}
+- key: get_messages_by_test_case
+  name: Get messages for TestCase
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of TestResult to manage
+  - name: test_case_id
+    type: text
+    description: Unique identifier of TetsCaseResult to manage
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  request:
+    method: get
+    path: /tests/{{id}}/messages/{{test_case_id}}
+- key: report_test_case_result
+  name: Report and create a new TestCaseResult
+  description: Report a TestCaseResult (typically used by a Test runner)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of TestResult to manage
+  - name: operation_name
+    type: text
+    description: Name of related operation for this TestCase
+  folder: Microcks API v1.7/test
+  connector: microcks_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tests/{{id}}/testCaseResult
+    body:
+      operationName: "{{operation_name}}"

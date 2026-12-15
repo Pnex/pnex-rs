@@ -1,0 +1,144 @@
+key: amazonaws_com_ebs
+name: amazonaws.com:ebs
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_ebs
+  kind: rest
+  host: ebs.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: start_snapshot
+  name: StartSnapshot
+  description: >-
+    <p>Creates a new Amazon EBS snapshot. The new snapshot enters the
+    <code>pending</code> state after the request completes. </p> <p>After creating the snapshot,
+    use <a
+    href="https://docs.aws.amazon.com/ebs/latest/APIReference/API_PutSnapshotBlock.html"> PutSnapshotBlock</a> to write blocks of data to the snapshot.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: VolumeSize. Optional: ClientToken, Description, Encrypted, KmsKeyArn, ParentSnapshotId, Tags, Timeout."
+  folder: Amazon Elastic Block Store
+  connector: amazonaws_com_ebs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /snapshots
+    body: "{{body}}"
+- key: list_changed_blocks
+  name: ListChangedBlocks
+  description: >-
+    Returns information about the blocks that are different between two Amazon
+    Elastic Block Store snapshots of the same volume/snapshot lineage.
+  params:
+  - name: second_snapshot_id
+    type: text
+    description: >-
+      <p>The ID of the second snapshot to use for the comparison.</p> <important>
+      <p>The <code>SecondSnapshotId</code> parameter must be specified with a
+      <code>FirstSnapshotID</code> parameter; otherwise, an error occurs.</p> </important>
+  - name: first_snapshot_id
+    type: text
+    optional: true
+    description: >-
+      <p>The ID of the first snapshot to use for the comparison.</p> <important>
+      <p>The <code>FirstSnapshotID</code> parameter must be specified with a
+      <code>SecondSnapshotId</code> parameter; otherwise, an error occurs.</p> </important>
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token to request the next page of results.</p> <p>If you specify
+      <b>NextToken</b>, then <b>StartingBlockIndex</b> is ignored.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of blocks to be returned by the request.</p> <p>Even if
+      additional blocks can be retrieved from the snapshot, the request can return less
+      blocks than <b>MaxResults</b> or an empty array of blocks.</p> <p>To retrieve the
+      next set of blocks from the snapshot, make another reques…
+  - name: starting_block_index
+    type: integer
+    optional: true
+    description: >-
+      <p>The block index from which the comparison should start.</p> <p>The list in
+      the response will start from this block index or the next valid block index in the
+      snapshots.</p> <p>If you specify <b>NextToken</b>, then
+      <b>StartingBlockIndex</b> is ignored.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elastic Block Store
+  connector: amazonaws_com_ebs
+  kind: http
+  request:
+    method: get
+    path: /snapshots/{{second_snapshot_id}}/changedblocks
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token}}"
+      firstSnapshotId: "{{first_snapshot_id}}"
+      maxResults: "{{max_results}}"
+      pageToken: "{{page_token}}"
+      startingBlockIndex: "{{starting_block_index}}"
+- key: list_snapshot_blocks
+  name: ListSnapshotBlocks
+  description: Returns information about the blocks in an Amazon Elastic Block Store snapshot.
+  params:
+  - name: snapshot_id
+    type: text
+    description: The ID of the snapshot from which to get block indexes and block tokens.
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token to request the next page of results.</p> <p>If you specify
+      <b>NextToken</b>, then <b>StartingBlockIndex</b> is ignored.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of blocks to be returned by the request.</p> <p>Even if
+      additional blocks can be retrieved from the snapshot, the request can return less
+      blocks than <b>MaxResults</b> or an empty array of blocks.</p> <p>To retrieve the
+      next set of blocks from the snapshot, make another reques…
+  - name: starting_block_index
+    type: integer
+    optional: true
+    description: >-
+      <p>The block index from which the list should start. The list in the response
+      will start from this block index or the next valid block index in the
+      snapshot.</p> <p>If you specify <b>NextToken</b>, then <b>StartingBlockIndex</b> is
+      ignored.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elastic Block Store
+  connector: amazonaws_com_ebs
+  kind: http
+  request:
+    method: get
+    path: /snapshots/{{snapshot_id}}/blocks
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token}}"
+      maxResults: "{{max_results}}"
+      pageToken: "{{page_token}}"
+      startingBlockIndex: "{{starting_block_index}}"

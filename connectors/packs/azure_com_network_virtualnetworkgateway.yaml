@@ -1,0 +1,1221 @@
+key: azure_com_network_virtualnetworkgateway
+name: azure.com:network-virtualNetworkGateway
+version: "0.1.0"
+connectors:
+- name: azure_com_network_virtualnetworkgateway
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: virtual_network_gateway_connections_list
+  name: VirtualNetworkGatewayConnections_List
+  description: >-
+    The List VirtualNetworkGatewayConnections operation retrieves all the virtual
+    network gateways connections created.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_gateway_connections_get
+  name: VirtualNetworkGatewayConnections_Get
+  description: Gets the specified virtual network gateway connection by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_create_or_update
+  name: VirtualNetworkGatewayConnections_CreateOrUpdate
+  description: >-
+    Creates or updates a virtual network gateway connection in the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateway_connections_update_tags
+  name: VirtualNetworkGatewayConnections_UpdateTags
+  description: Updates a virtual network gateway connection tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateway_connections_delete
+  name: VirtualNetworkGatewayConnections_Delete
+  description: Deletes the specified virtual network Gateway connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_get_shared_key
+  name: VirtualNetworkGatewayConnections_GetSharedKey
+  description: >-
+    The Get VirtualNetworkGatewayConnectionSharedKey operation retrieves
+    information about the specified virtual network gateway connection shared key through
+    Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The virtual network gateway connection shared key name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/sharedkey
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_set_shared_key
+  name: VirtualNetworkGatewayConnections_SetSharedKey
+  description: >-
+    The Put VirtualNetworkGatewayConnectionSharedKey operation sets the virtual
+    network gateway connection shared key for passed virtual network gateway connection
+    in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The virtual network gateway connection name.
+  - name: body
+    type: json
+    description: "JSON body. Required: value. Optional: id."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/sharedkey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateway_connections_reset_shared_key
+  name: VirtualNetworkGatewayConnections_ResetSharedKey
+  description: >-
+    The VirtualNetworkGatewayConnectionResetSharedKey operation resets the virtual
+    network gateway connection shared key for passed virtual network gateway
+    connection in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The virtual network gateway connection reset shared key Name.
+  - name: key_length
+    type: integer
+    description: >-
+      The virtual network connection reset shared key length, should between 1 and
+      128.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/sharedkey/reset
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyLength: "{{key_length}}"
+- key: virtual_network_gateway_connections_start_packet_capture
+  name: VirtualNetworkGatewayConnections_StartPacketCapture
+  description: >-
+    Starts packet capture on virtual network gateway connection in the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filterData."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/startPacketCapture
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateway_connections_stop_packet_capture
+  name: VirtualNetworkGatewayConnections_StopPacketCapture
+  description: >-
+    Stops packet capture on virtual network gateway connection in the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway Connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: sasUrl."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/stopPacketCapture
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_vpn_device_configuration_script
+  name: VirtualNetworkGateways_VpnDeviceConfigurationScript
+  description: Gets a xml format representation for vpn device configuration script.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: >-
+      The name of the virtual network gateway connection for which the configuration
+      script is generated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: deviceFamily, firmwareVersion, vendor."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/vpndeviceconfigurationscript
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: local_network_gateways_list
+  name: LocalNetworkGateways_List
+  description: Gets all the local network gateways in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: local_network_gateways_get
+  name: LocalNetworkGateways_Get
+  description: Gets the specified local network gateway in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: local_network_gateways_create_or_update
+  name: LocalNetworkGateways_CreateOrUpdate
+  description: Creates or updates a local network gateway in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: local_network_gateways_update_tags
+  name: LocalNetworkGateways_UpdateTags
+  description: Updates a local network gateway tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: local_network_gateways_delete
+  name: LocalNetworkGateways_Delete
+  description: Deletes the specified local network gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_list
+  name: VirtualNetworkGateways_List
+  description: Gets all virtual network gateways by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_gateways_get
+  name: VirtualNetworkGateways_Get
+  description: Gets the specified virtual network gateway by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_create_or_update
+  name: VirtualNetworkGateways_CreateOrUpdate
+  description: Creates or updates a virtual network gateway in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_update_tags
+  name: VirtualNetworkGateways_UpdateTags
+  description: Updates a virtual network gateway tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_delete
+  name: VirtualNetworkGateways_Delete
+  description: Deletes the specified virtual network gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_list_connections
+  name: VirtualNetworkGateways_ListConnections
+  description: Gets all the connections in a virtual network gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_gateways_generatevpnclientpackage
+  name: VirtualNetworkGateways_Generatevpnclientpackage
+  description: >-
+    Generates VPN client package for P2S client of the virtual network gateway in
+    the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authenticationMethod, clientRootCertificates, processorArchitecture, radiusServerAuthCertificate."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/generatevpnclientpackage
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_generate_vpn_profile
+  name: VirtualNetworkGateways_GenerateVpnProfile
+  description: >-
+    Generates VPN profile for P2S client of the virtual network gateway in the
+    specified resource group. Used for IKEV2 and radius based authentication.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authenticationMethod, clientRootCertificates, processorArchitecture, radiusServerAuthCertificate."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/generatevpnprofile
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_get_advertised_routes
+  name: VirtualNetworkGateways_GetAdvertisedRoutes
+  description: >-
+    This operation retrieves a list of routes the virtual network gateway is
+    advertising to the specified peer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: peer
+    type: text
+    description: The IP address of the peer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/getAdvertisedRoutes
+    query:
+      api-version: "{{api_version}}"
+      peer: "{{peer}}"
+- key: virtual_network_gateways_get_bgp_peer_status
+  name: VirtualNetworkGateways_GetBgpPeerStatus
+  description: The GetBgpPeerStatus operation retrieves the status of all BGP peers.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: peer
+    type: text
+    optional: true
+    description: The IP address of the peer to retrieve the status of.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/getBgpPeerStatus
+    query:
+      api-version: "{{api_version}}"
+      peer: "{{peer}}"
+- key: virtual_network_gateways_get_learned_routes
+  name: VirtualNetworkGateways_GetLearnedRoutes
+  description: >-
+    This operation retrieves a list of routes the virtual network gateway has
+    learned, including routes learned from BGP peers.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/getLearnedRoutes
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_get_vpnclient_connection_health
+  name: VirtualNetworkGateways_GetVpnclientConnectionHealth
+  description: >-
+    Get VPN client connection health detail per P2S client connection of the
+    virtual network gateway in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/getVpnClientConnectionHealth
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_get_vpnclient_ipsec_parameters
+  name: VirtualNetworkGateways_GetVpnclientIpsecParameters
+  description: >-
+    The Get VpnclientIpsecParameters operation retrieves information about the
+    vpnclient ipsec policy for P2S client of virtual network gateway in the specified
+    resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The virtual network gateway name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/getvpnclientipsecparameters
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_get_vpn_profile_package_url
+  name: VirtualNetworkGateways_GetVpnProfilePackageUrl
+  description: >-
+    Gets pre-generated VPN profile for P2S client of the virtual network gateway in
+    the specified resource group. The profile needs to be generated first using
+    generateVpnProfile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/getvpnprofilepackageurl
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_reset
+  name: VirtualNetworkGateways_Reset
+  description: >-
+    Resets the primary of the virtual network gateway in the specified resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: gateway_vip
+    type: text
+    optional: true
+    description: >-
+      Virtual network gateway vip address supplied to the begin reset of the
+      active-active feature enabled gateway.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/reset
+    query:
+      api-version: "{{api_version}}"
+      gatewayVip: "{{gateway_vip}}"
+- key: virtual_network_gateways_reset_vpn_client_shared_key
+  name: VirtualNetworkGateways_ResetVpnClientSharedKey
+  description: >-
+    Resets the VPN client shared key of the virtual network gateway in the
+    specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/resetvpnclientsharedkey
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_set_vpnclient_ipsec_parameters
+  name: VirtualNetworkGateways_SetVpnclientIpsecParameters
+  description: >-
+    The Set VpnclientIpsecParameters operation sets the vpnclient ipsec policy for
+    P2S client of virtual network gateway in the specified resource group through
+    Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: dh_group
+    type: choice
+    values:
+    - None
+    - DHGroup1
+    - DHGroup2
+    - DHGroup14
+    - DHGroup2048
+    - ECP256
+    - ECP384
+    - DHGroup24
+    description: The DH Groups used in IKE Phase 1 for initial SA.
+  - name: ike_encryption
+    type: choice
+    values:
+    - DES
+    - DES3
+    - AES128
+    - AES192
+    - AES256
+    - GCMAES256
+    - GCMAES128
+    description: The IKE encryption algorithm (IKE phase 2).
+  - name: ike_integrity
+    type: choice
+    values:
+    - MD5
+    - SHA1
+    - SHA256
+    - SHA384
+    - GCMAES256
+    - GCMAES128
+    description: The IKE integrity algorithm (IKE phase 2).
+  - name: ipsec_encryption
+    type: choice
+    values:
+    - None
+    - DES
+    - DES3
+    - AES128
+    - AES192
+    - AES256
+    - GCMAES128
+    - GCMAES192
+    - GCMAES256
+    description: The IPSec encryption algorithm (IKE phase 1).
+  - name: ipsec_integrity
+    type: choice
+    values:
+    - MD5
+    - SHA1
+    - SHA256
+    - GCMAES128
+    - GCMAES192
+    - GCMAES256
+    description: The IPSec integrity algorithm (IKE phase 1).
+  - name: pfs_group
+    type: choice
+    values:
+    - None
+    - PFS1
+    - PFS2
+    - PFS2048
+    - ECP256
+    - ECP384
+    - PFS24
+    - PFS14
+    - PFSMM
+    description: The Pfs Groups used in IKE Phase 2 for new child SA.
+  - name: sa_data_size_kilobytes
+    type: integer
+    description: >-
+      The IPSec Security Association (also called Quick Mode or Phase 2 SA) payload
+      size in KB for P2S client..
+  - name: sa_life_time_seconds
+    type: integer
+    description: >-
+      The IPSec Security Association (also called Quick Mode or Phase 2 SA) lifetime
+      in seconds for P2S client.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/setvpnclientipsecparameters
+    query:
+      api-version: "{{api_version}}"
+    body:
+      dhGroup: "{{dh_group}}"
+      ikeEncryption: "{{ike_encryption}}"
+      ikeIntegrity: "{{ike_integrity}}"
+      ipsecEncryption: "{{ipsec_encryption}}"
+      ipsecIntegrity: "{{ipsec_integrity}}"
+      pfsGroup: "{{pfs_group}}"
+      saDataSizeKilobytes: "{{sa_data_size_kilobytes}}"
+      saLifeTimeSeconds: "{{sa_life_time_seconds}}"
+- key: virtual_network_gateways_start_packet_capture
+  name: VirtualNetworkGateways_StartPacketCapture
+  description: >-
+    Starts packet capture on virtual network gateway in the specified resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filterData."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/startPacketCapture
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_stop_packet_capture
+  name: VirtualNetworkGateways_StopPacketCapture
+  description: Stops packet capture on virtual network gateway in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: sasUrl."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/stopPacketCapture
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_supported_vpn_devices
+  name: VirtualNetworkGateways_SupportedVpnDevices
+  description: Gets a xml format representation for supported vpn devices.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network_virtualnetworkgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/supportedvpndevices
+    query:
+      api-version: "{{api_version}}"

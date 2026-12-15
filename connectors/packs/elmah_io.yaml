@@ -1,0 +1,376 @@
+key: elmah_io
+name: elmah.io
+version: "0.1.0"
+connectors:
+- name: elmah_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: deployments_get_all
+  name: Fetch a list of deployments.
+  description: "Required permission: `deployments_read`"
+  folder: elmah.io API/Deployments
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/deployments
+- key: deployments_create
+  name: Create a new deployment.
+  description: "Required permission: `deployments_write`"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: version. Optional: created, description, logId, userEmail, userName."
+  folder: elmah.io API/Deployments
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/deployments
+    body: "{{body}}"
+- key: deployments_get
+  name: Fetch a deployment by its ID.
+  description: "Required permission: `deployments_read`"
+  params:
+  - name: id
+    type: text
+    description: The ID of the deployment to fetch.
+  folder: elmah.io API/Deployments
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/deployments/{{id}}
+- key: deployments_delete
+  name: Delete a deployment by its ID.
+  description: "This endpoint doesn't clear the version number of messages already annotated with this deployment version.<br/><br/>Required permission: `deployments_delete`"
+  params:
+  - name: id
+    type: text
+    description: The ID of the deployment to delete.
+  folder: elmah.io API/Deployments
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/deployments/{{id}}
+- key: heartbeats_create
+  name: Create a new heartbeat.
+  description: "Required permission: `heartbeats_write`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the heartbeat check.
+  - name: id
+    type: text
+    description: The ID of the heartbeat check.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: application, reason, result, took, version."
+  folder: elmah.io API/Heartbeats
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/heartbeats/{{log_id}}/{{id}}
+    body: "{{body}}"
+- key: logs_get_all
+  name: Fetch a list of logs.
+  description: "Required permission: `logs_read`"
+  folder: elmah.io API/Logs
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/logs
+- key: logs_create
+  name: Create a new log.
+  description: "Required permission: `logs_write`"
+  params:
+  - name: name
+    type: text
+    description: Name of the new log.
+  folder: elmah.io API/Logs
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/logs
+    body:
+      name: "{{name}}"
+- key: logs_get
+  name: Fetch a log by its ID.
+  description: "Required permission: `logs_read`"
+  params:
+  - name: id
+    type: text
+    description: The ID of the log to fetch.
+  folder: elmah.io API/Logs
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{id}}
+- key: logs_diagnose
+  name: Help diagnose logging problems.
+  description: "Required permission: `messages_write`"
+  params:
+  - name: id
+    type: text
+    description: The ID of the log to diagnose.
+  folder: elmah.io API/Logs
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{id}}/_diagnose
+- key: logs_disable
+  name: Disable a log by its ID.
+  description: "Required permission: `logs_write`"
+  params:
+  - name: id
+    type: text
+    description: The ID of the log to disable.
+  folder: elmah.io API/Logs
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/logs/{{id}}/_disable
+- key: logs_enable
+  name: Enable a log by its ID.
+  description: "Required permission: `logs_write`"
+  params:
+  - name: id
+    type: text
+    description: The ID of the log to enable.
+  folder: elmah.io API/Logs
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/logs/{{id}}/_enable
+- key: messages_get_all
+  name: Fetch messages from a log.
+  description: "Required permission: `messages_read`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the messages.
+  - name: page_index
+    type: integer
+    optional: true
+    description: The page number of the result.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of messages to load (max 100) or 15 if not set.
+  - name: query
+    type: text
+    optional: true
+    description: A full-text or Lucene query to limit the messages by.
+  - name: from
+    type: timestamp
+    optional: true
+    description: A start date and time to search from (not included).
+  - name: to
+    type: timestamp
+    optional: true
+    description: An end date and time to search to (not included).
+  - name: include_headers
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include headers like server variables and cookies in the result (slower).
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/messages/{{log_id}}
+    query:
+      from: "{{from}}"
+      includeHeaders: "{{include_headers}}"
+      pageIndex: "{{page_index}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+      to: "{{to}}"
+- key: messages_create
+  name: Create a new message.
+  description: "Required permission: `messages_write`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log which should contain the new message.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: application, breadcrumbs, category, code, cookies, correlationId, data, dateTime, detail, form, hostname, method, queryString, serverVariables, severity, source, statusCode, title, titleTemplate, type, url, user, version."
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/messages/{{log_id}}
+    body: "{{body}}"
+- key: messages_delete_all
+  name: Deletes a list of messages by logid and query.
+  description: "Required permission: `messages_delete`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the message.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: from, query, to."
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/messages/{{log_id}}
+    body: "{{body}}"
+- key: messages_create_bulk
+  name: Create one or more new messages.
+  description: "Required permission: `messages_write`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log which should contain the new messages.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/messages/{{log_id}}/_bulk
+    body: "{{body}}"
+- key: messages_fix_all
+  name: Mark a list of messages as fixed by logid and query.
+  description: "Required permission: `messages_write`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the messages.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: from, query, to."
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/messages/{{log_id}}/_fix
+    body: "{{body}}"
+- key: messages_get
+  name: Fetch a message by its ID.
+  description: "Required permission: `messages_read`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the message.
+  - name: id
+    type: text
+    description: The ID of the message to fetch.
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/messages/{{log_id}}/{{id}}
+  records: /data
+- key: messages_delete
+  name: Delete a message by its ID.
+  description: "Required permission: `messages_delete`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the message.
+  - name: id
+    type: text
+    description: The ID of the message to delete.
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/messages/{{log_id}}/{{id}}
+- key: messages_fix
+  name: Fix a message by its ID.
+  description: "Required permission: `messages_write`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the message.
+  - name: id
+    type: text
+    description: The ID of the message to fix.
+  - name: mark_all_as_fixed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, all instances of the log message are set to fixed.
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/messages/{{log_id}}/{{id}}/_fix
+    query:
+      markAllAsFixed: "{{mark_all_as_fixed}}"
+- key: messages_hide
+  name: Hide a message by its ID.
+  description: "Required permission: `messages_write`"
+  params:
+  - name: log_id
+    type: text
+    description: The ID of the log containing the message.
+  - name: id
+    type: text
+    description: The ID of the message to hide.
+  folder: elmah.io API/Messages
+  connector: elmah_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/messages/{{log_id}}/{{id}}/_hide
+- key: uptime_checks_get_all
+  name: >-
+    Fetch a list of uptime checks. Currently in closed beta. Get in contact to get
+    access to this endpoint.
+  description: "Required permission: `uptimechecks_read`"
+  folder: elmah.io API/UptimeChecks
+  connector: elmah_io
+  kind: http
+  request:
+    method: get
+    path: /v3/uptimechecks

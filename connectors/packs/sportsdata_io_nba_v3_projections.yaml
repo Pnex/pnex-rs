@@ -1,0 +1,204 @@
+key: sportsdata_io_nba_v3_projections
+name: sportsdata.io:nba-v3-projections
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nba_v3_projections
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/nba/projections
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: depth_charts
+  name: Depth Charts
+  description: This endpoint provides a depth chart for each NBA team.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DepthCharts
+- key: dfs_slates_by_date
+  name: DFS Slates by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-DEC-01</code>, <code>2018-FEB-15</code>."
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByDate/{{date}}
+- key: injured_players
+  name: Injured Players
+  description: >-
+    This endpoint provides all currently injured NBA players, along with injury
+    details.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuredPlayers
+- key: projected_player_game_stats_by_date_winjuries_dfs_salaries
+  name: Projected Player Game Stats by Date (w/ Injuries, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2015-JUL-31</code>, <code>2015-SEP-01</code>."
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByDate/{{date}}
+- key: projected_player_game_stats_by_player_winjuries_dfs_salaries
+  name: Projected Player Game Stats by Player (w/ Injuries, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s).<br>Examples: <code>2015-JUL-31</code>, <code>2015-SEP-01</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>20000571</code>.
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByPlayer/{{date}}/{{playerid}}
+- key: projected_player_season_stats
+  name: Projected Player Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2019</code>, etc."
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonProjectionStats/{{season}}
+- key: projected_player_season_stats_by_player
+  name: Projected Player Season Stats by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2019</code>, etc."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>20000571</code>.
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonProjectionStatsByPlayer/{{season}}/{{playerid}}
+- key: projected_player_season_stats_by_team
+  name: Projected Player Season Stats by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2019</code>, etc."
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>MIA</code>, <code>PHI</code>."
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonProjectionStatsByTeam/{{season}}/{{team}}
+- key: starting_lineups_by_date
+  name: Starting Lineups by Date
+  description: >-
+    This endpoint provides the projected & confirmed starting lineups for NBA games
+    on a given date.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br> Examples: <code>2021-OCT-12</code>, <code>2021-DEC-09</code>."
+  folder: NBA v3 Projections
+  connector: sportsdata_io_nba_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/StartingLineupsByDate/{{date}}

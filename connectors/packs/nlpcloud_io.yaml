@@ -1,0 +1,70 @@
+key: nlpcloud_io
+name: nlpcloud.io
+version: "0.1.0"
+connectors:
+- name: nlpcloud_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: read_root_v1_en_core_web_sm_get
+  name: Read Root
+  folder: NLPCloud
+  connector: nlpcloud_io
+  kind: http
+  request:
+    method: get
+    path: /v1/en_core_web_sm/
+- key: read_dependencies_v1_en_core_web_sm_dependencies_post
+  name: Read Dependencies
+  params:
+  - name: text
+    type: text
+  folder: NLPCloud
+  connector: nlpcloud_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/en_core_web_sm/dependencies
+    body:
+      text: "{{text}}"
+- key: read_entities_v1_en_core_web_sm_entities_post
+  name: Read Entities
+  params:
+  - name: text
+    type: text
+  folder: NLPCloud
+  connector: nlpcloud_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/en_core_web_sm/entities
+    body:
+      text: "{{text}}"
+- key: read_sentence_dependencies_v1_en_core_web_sm_sentence_dependenci
+  name: Read Sentence Dependencies
+  params:
+  - name: text
+    type: text
+  folder: NLPCloud
+  connector: nlpcloud_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/en_core_web_sm/sentence-dependencies
+    body:
+      text: "{{text}}"
+- key: read_version_v1_en_core_web_sm_version_get
+  name: Read Version
+  folder: NLPCloud
+  connector: nlpcloud_io
+  kind: http
+  request:
+    method: get
+    path: /v1/en_core_web_sm/version

@@ -1,0 +1,458 @@
+key: mon_voyage_pas_cher_com
+name: mon-voyage-pas-cher.com
+version: "0.1.0"
+connectors:
+- name: mon_voyage_pas_cher_com
+  kind: rest
+  host: api.mon-voyage-pas-cher.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_airport
+  name: Search airports by country / Search nearby airports / Search an airport
+  description: >-
+    This webservice is providing you the ability to retrieve a list of airports
+    matching your search criterias.<br />The 3 mains search criterias are<br />- by
+    country code, this will list all airports for a given country.<br />- by
+    latitude/longitude with a radius in km. You can actually combine those 2 criterias, and
+    search for example the closest airport in the USA of Vancoucer, Canada.<br />- The
+    last way to use the API is by searching directly with a IATA CODE in the location
+    parameter, this w…
+  params:
+  - name: language
+    type: choice
+    values:
+    - en
+    - fr
+    - de
+    - es
+    description: the language code of the language you want the content to be returned
+  - name: location
+    type: text
+    optional: true
+    description: >-
+      The location you want to search for. Either a latitude/longitude point or a
+      letter airport IATA CODE ( ex. LHR ) if you want the detail for only one single
+      airport.
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      Radius in km for a lat/long search, will be ignore if a IATA is passed in
+      location parameter code is passed
+  - name: countrycode
+    type: text
+    optional: true
+    description: >-
+      Filter - The country ISO code 2 letters, provided by the GET /countries. If
+      passed the results will be filtered to this country only, regardless if you passed a
+      lat/long and a large radius
+  - name: top_airports
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter the results to only the top and large airports airports.
+  folder: Mon-voyage-pas-cher.com Public API/Geography APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /airports
+    query:
+      countrycode: "{{countrycode}}"
+      language: "{{language}}"
+      location: "{{location}}"
+      radius: "{{radius}}"
+      top_airports: "{{top_airports}}"
+  records: /data
+- key: get_cities
+  name: Search all cities from lat/long or countrycode
+  description: >-
+    Search cities according to given criterias. Either lat/long + radius or country
+    code. A limit can be given but cannot exceed 50 results.<br /> A significant
+    city will be defined according to the pourcent of population within a country.
+  params:
+  - name: language
+    type: choice
+    values:
+    - en
+    - fr
+    - de
+    - es
+    description: the language code of the language you want the content to be returned
+  - name: sort
+    type: choice
+    values:
+    - distance,desc
+    - distance,asc
+    - population,desc
+    - population,asc
+    - elevation,desc
+    - elevation,asc
+    - name,desc
+    - name,asc
+    - timezone,asc
+    - timezone,desc
+    description: >-
+      The order you want the result ordered. Default is population while when
+      entering a lat/long, you can order the results by distance from requested lat/long point
+  - name: countrycode
+    type: text
+    optional: true
+    description: if you want to limit the result to one country
+  - name: location
+    type: text
+    optional: true
+    description: The Lat/Long of the location your are seeking cities ( ex. 45.4478988,3.23456)
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      Radius in km for a lat/long search. Default is 20km and there is no maximum,
+      but need to be combined with limit. code is passed
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Mon-voyage-pas-cher.com Public API/Geography APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /cities/findcitiesfromlatlong
+    query:
+      countrycode: "{{countrycode}}"
+      language: "{{language}}"
+      location: "{{location}}"
+      radius: "{{radius}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_autocomplete
+  name: Retrieve cities informations from a string / build an autocomplete
+  description: Search cities from a string parameters.
+  params:
+  - name: q
+    type: text
+    description: the string you want to search
+  - name: language
+    type: choice
+    values:
+    - en
+    - fr
+    - de
+    - es
+    description: the language code of the language you want the content to be returned
+  - name: sort
+    type: choice
+    values:
+    - population,desc
+    - population,asc
+    - elevation,desc
+    - elevation,asc
+    - name,desc
+    - name,asc
+    - timezone,asc
+    - timezone,desc
+    - match_score,desc
+    - match_score,asc
+    description: >-
+      The order you want the result ordered. Default is population while when
+      entering a lat/long, you can order the results by distance from requested lat/long point
+  - name: countrycode
+    type: text
+    optional: true
+    description: if you want to limit the result to one country
+  folder: Mon-voyage-pas-cher.com Public API/Geography APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /cities/findcitiesfromtext
+    query:
+      countrycode: "{{countrycode}}"
+      language: "{{language}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+- key: get_significant_cities
+  name: Search significant cities from lat/long or countrycode
+  description: >-
+    Search cities according to given criterias. Either lat/long + radius or country
+    code. A limit can be given but cannot exceed 50 results.<br /> A significant
+    city will be defined according to the pourcent of population within a country.
+  params:
+  - name: language
+    type: choice
+    values:
+    - en
+    - fr
+    - de
+    - es
+    description: the language code of the language you want the content to be returned
+  - name: sort
+    type: choice
+    values:
+    - distance,desc
+    - distance,asc
+    - population,desc
+    - population,asc
+    - elevation,desc
+    - elevation,asc
+    - name,desc
+    - name,asc
+    - timezone,asc
+    - timezone,desc
+    description: >-
+      The order you want the result ordered. Default is population while when
+      entering a lat/long, you can order the results by distance from requested lat/long point
+  - name: pourcent
+    type: number
+    optional: true
+    description: The pourcent of population the cities need to be in order to appear in results
+  - name: countrycode
+    type: text
+    optional: true
+    description: if you want to limit the result to one country
+  - name: location
+    type: text
+    optional: true
+    description: The Lat/Long of the location your are seeking cities ( ex. 45.4478988,3.23456)
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      Radius in km for a lat/long search. Default is 20km and there is no maximum,
+      but need to be combined with limit. code is passed
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Mon-voyage-pas-cher.com Public API/Geography APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /cities/significant
+    query:
+      countrycode: "{{countrycode}}"
+      language: "{{language}}"
+      location: "{{location}}"
+      pourcent: "{{pourcent}}"
+      radius: "{{radius}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_continents
+  name: Search all continents or one specific continent
+  description: >-
+    This webservice is providing you the ability to retrieve all informations about
+    continents
+  params:
+  - name: language
+    type: choice
+    values:
+    - en
+    - fr
+    - de
+    - es
+    description: The language code of the language you want the content to be returned
+  - name: continentcode
+    type: text
+    optional: true
+    description: >-
+      The code of the continent you want to retrieve, this parameter is not required
+      if you want ot retrieve all continents at once
+  folder: Mon-voyage-pas-cher.com Public API/Geography APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /continents
+    query:
+      continentcode: "{{continentcode}}"
+      language: "{{language}}"
+  records: /data
+- key: get_countries
+  name: Search all countries or one specific country
+  description: >-
+    This webservice is providing you the ability to retrieve a list of countries
+    matching your search criterias.<br />The 2 mains ways to search use this API are<br
+    />- by countrycode, it will only returns you one country<br />- without the
+    countrycode parameter which will return the full list of countries
+  params:
+  - name: language
+    type: choice
+    values:
+    - en
+    - fr
+    - de
+    - es
+    description: the language code of the language you want the content to be returned
+  - name: countrycode
+    type: text
+    optional: true
+    description: The code of the country you want to retrieve
+  folder: Mon-voyage-pas-cher.com Public API/Geography APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /countries
+    query:
+      countrycode: "{{countrycode}}"
+      language: "{{language}}"
+  records: /data
+- key: get_distance
+  name: Calculate distance between lats/longs
+  description: >-
+    This webservice is providing you the ability to calculate the distance between
+    2 lat/long points, it returns you the value in km or miles
+  params:
+  - name: location_a
+    type: text
+    description: >-
+      The location as a latitude / longitude point ( ex. 67.85572,20.22513 ) of
+      location point A
+  - name: location_b
+    type: text
+    description: >-
+      The location as a latitude / longitude point ( ex. 67.85572,20.22513 ) of
+      location point B
+  - name: unit
+    type: choice
+    values:
+    - kms
+    - miles
+    optional: true
+    description: >-
+      The unit of length you want the elevation returned either meters or feet
+      returned
+  folder: Mon-voyage-pas-cher.com Public API/Services APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /distance
+    query:
+      locationA: "{{location_a}}"
+      locationB: "{{location_b}}"
+      unit: "{{unit}}"
+- key: get_elevation
+  name: Search elevation informations from lat/long
+  description: >-
+    This webservice is providing you the ability to retrieve the elevation in
+    meters or feet of ONE or MULTIPLE given latitude/longitude point(s). <br />If you use
+    MULTIPLE lat/long point, the maximum number of point you can send in one request
+    is 256. Be aware that if MULTIPLE mode, the results are de-deplicated if you are
+    sending the same latitude/longitude point multiple times.<br />If your workload
+    is a batch of millions of lat/long point, You will also get better throughput if
+    you send around…
+  params:
+  - name: locations
+    type: text
+    description: >-
+      The location as a latitude / longitude point ( ex. 67.85572,20.22513 ) or a
+      list of coordinates separated using the pipe ('|') character. The maximum number of
+      coordinates you can send at one time is 20 ( ex.
+      67.85572,20.22513|27.85572,20.22513 )
+  - name: unit
+    type: choice
+    values:
+    - meters
+    - feet
+    optional: true
+    description: >-
+      The unit of length you want the elevation returned either meters or feet
+      returned
+  folder: Mon-voyage-pas-cher.com Public API/Services APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /elevation
+    query:
+      locations: "{{locations}}"
+      unit: "{{unit}}"
+  records: /data
+- key: get_ping
+  name: getPing
+  description: >-
+    Returns a ping. In case you need a health check in your system. Cannot be
+    called /ping as AWS is using this route for their health check. This webservice
+    doesn't have CORS enable, as it's supposed to be call server to server and not from a
+    webpage ( it won't work over the tester)
+  folder: Mon-voyage-pas-cher.com Public API/Utilities APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /pong
+- key: get_sun
+  name: Search position of sun from lat/long and date
+  description: >-
+    This webservice is providing you the ability to retrieve the time of each
+    phases of the sunlight cycle. Sunset, sunrise, sunriseEnd, golden hour, solarNoon,
+    dawn, dusk and more for a given location and date. If the date if not provided, the
+    response provided return informations for today at UTC time.
+  params:
+  - name: location
+    type: text
+    description: Here you can send either a latitude / longitude
+  - name: date
+    type: date
+    optional: true
+    description: >-
+      The date for what you will get the data ( full-date notation as defined by RFC
+      3339, section 5.6, for example, 2017-07-21 ), if not provided as parameter, today
+      is going to be used
+  folder: Mon-voyage-pas-cher.com Public API/Services APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /sun_positions
+    query:
+      date: "{{date}}"
+      location: "{{location}}"
+- key: get_timezone
+  name: Search timezone and time informations from lat/long
+  description: >-
+    This webservice is providing you the ability to retrieve the tz database time
+    zones ( https://en.wikipedia.org/wiki/List_of_tz_database_time_zones ) from a
+    given location ( )latitude and longitude or IATA code ). It also returns you the
+    current time at the provided location.
+  params:
+  - name: location
+    type: text
+    description: >-
+      Here you can send either a latitude / longitude ( ex. 67.85572,20.22513 ) or a
+      IATA Code ( ex. LHR for London Heathrow)
+  folder: Mon-voyage-pas-cher.com Public API/Services APIs
+  connector: mon_voyage_pas_cher_com
+  kind: http
+  request:
+    method: get
+    path: /timezone
+    query:
+      location: "{{location}}"

@@ -1,0 +1,93 @@
+key: npr_org_identity
+name: npr.org:identity
+version: "0.1.0"
+connectors:
+- name: npr_org_identity
+  kind: rest
+  host: identity.api.npr.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_following
+  name: Update the following status of the logged-in user for a particular aggregation
+  description: >-
+    After a successful call, this returns a User document with an updated list of
+    affiliations.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: following, href, id. Optional: daysSinceLastListen, notif_following, notif_rated, rating, title."
+  folder: NPR Identity Service/identity
+  connector: npr_org_identity
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/following
+    body: "{{body}}"
+- key: update_stations
+  name: Update the logged-in user's favorite station(s)
+  description: >-
+    Right now, only the primary station can be changed. Previously selected
+    stations will not be deleted, but the new station will be moved to first in the array.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: NPR Identity Service/identity
+  connector: npr_org_identity
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/stations
+    body: "{{body}}"
+- key: get_user
+  name: Get the latest state information about the logged-in user
+  description: >-
+    After a successful login, the client should send a `GET` call approximately
+    once an hour to refresh the user data.
+  folder: NPR Identity Service/identity
+  connector: npr_org_identity
+  kind: http
+  request:
+    method: get
+    path: /v2/user
+  records: /items
+- key: delete_user
+  name: Delete the user's account
+  description: >-
+    Use with caution as some steps are irreverisble. Initiates the user account
+    deletion process, including removal of all user PII and account access.
+  folder: NPR Identity Service/identity
+  connector: npr_org_identity
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/user
+- key: inherit_from_temp_user
+  name: >-
+    Copy listening data from a temporary user account to the logged-in user's
+    account
+  description: >-
+    This can and should only be used by clients who have access to the
+    `temporary_user` grant type. Third-party developers do not have access to this grant type by
+    default, and will not need this endpoint.
+  params:
+  - name: temp_user
+    type: integer
+    description: The temporary user's ID before the user registered or logged in
+  folder: NPR Identity Service/identity
+  connector: npr_org_identity
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/user/inherit
+    query:
+      temp_user: "{{temp_user}}"

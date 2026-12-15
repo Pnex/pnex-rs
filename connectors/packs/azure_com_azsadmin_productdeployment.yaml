@@ -1,0 +1,221 @@
+key: azure_com_azsadmin_productdeployment
+name: azure.com:azsadmin-ProductDeployment
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_productdeployment
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: product_deployments_list
+  name: ProductDeployments_List
+  description: Invokes bootstrap action on the product deployment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: product_deployments_get
+  name: ProductDeployments_Get
+  description: Invokes bootstrap action on the product deployment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: product_deployments_boot_strap
+  name: ProductDeployments_BootStrap
+  description: Invokes bootstrap action on the product deployment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}/bootstrap
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: product_deployments_deploy
+  name: ProductDeployments_Deploy
+  description: Invokes deploy action on the product
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: parameters, version."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}/deploy
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: product_deployments_lock
+  name: ProductDeployments_Lock
+  description: locks the product subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}/lock
+    query:
+      api-version: "{{api_version}}"
+- key: product_deployments_remove
+  name: ProductDeployments_Remove
+  description: Invokes remove action on the product deployment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}/remove
+    query:
+      api-version: "{{api_version}}"
+- key: product_deployments_rotate_secrets
+  name: ProductDeployments_RotateSecrets
+  description: Invokes rotate secrets action on the product deployment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}/rotateSecrets
+    query:
+      api-version: "{{api_version}}"
+- key: product_deployments_unlock
+  name: ProductDeployments_Unlock
+  description: Unlocks the product subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: product_id
+    type: text
+    description: The product identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: duration."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/ProductDeployments
+  connector: azure_com_azsadmin_productdeployment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Deployment.Admin/locations/global/productDeployments/{{product_id}}/unlock
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

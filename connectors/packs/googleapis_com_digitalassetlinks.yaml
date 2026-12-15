@@ -1,0 +1,278 @@
+key: googleapis_com_digitalassetlinks
+name: googleapis.com:digitalassetlinks
+version: "0.1.0"
+connectors:
+- name: googleapis_com_digitalassetlinks
+  kind: rest
+  host: digitalassetlinks.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: digitalassetlinks_assetlinks_bulk_check
+  name: digitalassetlinks.assetlinks.bulkCheck
+  description: >-
+    Send a bundle of statement checks in a single RPC to minimize latency and
+    service load. Statements need not be all for the same source and/or target. We
+    recommend using this method when you need to check more than one statement in a short
+    period of time.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowGoogleInternalDataSources, defaultRelation, defaultSource, defaultTarget, skipCacheLookup, statements."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Digital Asset Links API/assetlinks
+  connector: googleapis_com_digitalassetlinks
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/assetlinks:bulkCheck
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: digitalassetlinks_assetlinks_check
+  name: digitalassetlinks.assetlinks.check
+  description: >-
+    Determines whether the specified (directional) relationship exists between the
+    specified source and target assets. The relation describes the intent of the link
+    between the two assets as claimed by the source asset. An example for such
+    relationships is the delegation of privileges or permissions. This command is most
+    often used by infrastructure systems to check preconditions for an action. For
+    example, a client may want to know if it is OK to send a web URL to a particular
+    mobile app instead.…
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: relation
+    type: text
+    optional: true
+    description: >-
+      Query string for the relation. We identify relations with strings of the format
+      `/`, where `` must be one of a set of pre-defined purpose categories, and `` is
+      a free-form lowercase alphanumeric string that describes the specific use case of
+      the statement. Refer to [our API documentation](/digital-…
+  - name: source_android_app_certificate_sha256_fingerprint
+    type: text
+    optional: true
+    description: "The uppercase SHA-265 fingerprint of the certificate. From the PEM certificate, it can be acquired like this: $ keytool -printcert -file $CERTFILE | grep SHA256: SHA256: 14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83: \\ 42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5 or like this: $ openssl x509 -…"
+  folder: Digital Asset Links API/assetlinks
+  connector: googleapis_com_digitalassetlinks
+  kind: http
+  request:
+    method: get
+    path: /v1/assetlinks:check
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      relation: "{{relation}}"
+      source.androidApp.certificate.sha256Fingerprint: "{{source_android_app_certificate_sha256_fingerprint}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /errorCode
+- key: digitalassetlinks_statements_list
+  name: digitalassetlinks.statements.list
+  description: >-
+    Retrieves a list of all statements from a given source that match the specified
+    target and statement string. The API guarantees that all statements with secure
+    source assets, such as HTTPS websites or Android apps, have been made in a secure
+    way by the owner of those assets, as described in the [Digital Asset Links
+    technical design
+    specification](https://github.com/google/digitalassetlinks/blob/master/well-known/details.md). Specifically, you should consider that for insecure
+    websites (that is,…
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: relation
+    type: text
+    optional: true
+    description: "Use only associations that match the specified relation. See the [`Statement`](#Statement) message for a detailed definition of relation strings. For a query to match a statement, one of the following must be true: * both the query's and the statement's relation strings match exactly, or * the quer…"
+  - name: source_android_app_certificate_sha256_fingerprint
+    type: text
+    optional: true
+    description: "The uppercase SHA-265 fingerprint of the certificate. From the PEM certificate, it can be acquired like this: $ keytool -printcert -file $CERTFILE | grep SHA256: SHA256: 14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83: \\ 42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5 or like this: $ openssl x509 -…"
+  folder: Digital Asset Links API/statements
+  connector: googleapis_com_digitalassetlinks
+  kind: http
+  request:
+    method: get
+    path: /v1/statements:list
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      relation: "{{relation}}"
+      source.androidApp.certificate.sha256Fingerprint: "{{source_android_app_certificate_sha256_fingerprint}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"

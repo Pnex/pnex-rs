@@ -1,0 +1,611 @@
+key: amazonaws_com_dataexchange
+name: amazonaws.com:dataexchange
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_dataexchange
+  kind: rest
+  host: dataexchange.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: This operation lists the tags on the resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: An Amazon Resource Name (ARN) that uniquely identifies an AWS resource.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: This operation tags a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: An Amazon Resource Name (ARN) that uniquely identifies an AWS resource.
+  - name: tags
+    type: json
+    description: A label that consists of a customer-defined key and an optional value.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: list_data_sets
+  name: ListDataSets
+  description: >-
+    This operation lists your data sets. When listing by origin OWNED, results are
+    sorted by CreatedAt in descending order. When listing by origin ENTITLED, there
+    is no order and the maxResults parameter is ignored.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results returned by a single call.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token value retrieved from a previous call to access the next page of
+      results.
+  - name: origin
+    type: text
+    optional: true
+    description: >-
+      A property that defines the data set as OWNED by the account (for providers) or
+      ENTITLED to the account (for subscribers).
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/data-sets
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      origin: "{{origin}}"
+- key: create_data_set
+  name: CreateDataSet
+  description: This operation creates a data set.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AssetType, Description, Name. Optional: Tags."
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data-sets
+    body: "{{body}}"
+- key: get_data_set
+  name: GetDataSet
+  description: This operation returns information about a data set.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/data-sets/{{data_set_id}}
+- key: update_data_set
+  name: UpdateDataSet
+  description: This operation updates a data set.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/data-sets/{{data_set_id}}
+    body: "{{body}}"
+- key: delete_data_set
+  name: DeleteDataSet
+  description: This operation deletes a data set.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/data-sets/{{data_set_id}}
+- key: list_data_set_revisions
+  name: ListDataSetRevisions
+  description: >-
+    This operation lists a data set's revisions sorted by CreatedAt in descending
+    order.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results returned by a single call.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token value retrieved from a previous call to access the next page of
+      results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/data-sets/{{data_set_id}}/revisions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_revision
+  name: CreateRevision
+  description: This operation creates a revision for a data set.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comment, Tags."
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data-sets/{{data_set_id}}/revisions
+    body: "{{body}}"
+- key: get_revision
+  name: GetRevision
+  description: This operation returns information about a revision.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}
+- key: update_revision
+  name: UpdateRevision
+  description: This operation updates a revision.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comment, Finalized."
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}
+    body: "{{body}}"
+- key: delete_revision
+  name: DeleteRevision
+  description: This operation deletes a revision.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}
+- key: list_revision_assets
+  name: ListRevisionAssets
+  description: >-
+    This operation lists a revision's assets sorted alphabetically in descending
+    order.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results returned by a single call.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token value retrieved from a previous call to access the next page of
+      results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}/assets
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_asset
+  name: GetAsset
+  description: This operation returns information about an asset.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  - name: asset_id
+    type: text
+    description: The unique identifier for an asset.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}/assets/{{asset_id}}
+- key: update_asset
+  name: UpdateAsset
+  description: This operation updates an asset.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  - name: asset_id
+    type: text
+    description: The unique identifier for an asset.
+  - name: name
+    type: text
+    description: >-
+      The name of the asset. When importing from Amazon S3, the Amazon S3 object key
+      is used as the asset name. When exporting to Amazon S3, the asset name is used as
+      default target Amazon S3 object key. When importing from Amazon API Gateway API,
+      the API name is used as the asset name. When importing fr…
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}/assets/{{asset_id}}
+    body:
+      Name: "{{name}}"
+- key: delete_asset
+  name: DeleteAsset
+  description: This operation deletes an asset.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  - name: asset_id
+    type: text
+    description: The unique identifier for an asset.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}/assets/{{asset_id}}
+- key: revoke_revision
+  name: RevokeRevision
+  description: This operation revokes subscribers' access to a revision.
+  params:
+  - name: data_set_id
+    type: text
+    description: The unique identifier for a data set.
+  - name: revision_id
+    type: text
+    description: The unique identifier for a revision.
+  - name: revocation_comment
+    type: text
+    description: >-
+      A required comment to inform subscribers of the reason their access to the
+      revision was revoked.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data-sets/{{data_set_id}}/revisions/{{revision_id}}/revoke
+    body:
+      RevocationComment: "{{revocation_comment}}"
+- key: list_event_actions
+  name: ListEventActions
+  description: This operation lists your event actions.
+  params:
+  - name: event_source_id
+    type: text
+    optional: true
+    description: The unique identifier for the event source.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results returned by a single call.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token value retrieved from a previous call to access the next page of
+      results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/event-actions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      eventSourceId: "{{event_source_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_event_action
+  name: CreateEventAction
+  description: This operation creates an event action.
+  params:
+  - name: action
+    type: json
+    description: What occurs after a certain event.
+  - name: event
+    type: json
+    description: What occurs to start an action.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/event-actions
+    body:
+      Action: "{{action}}"
+      Event: "{{event}}"
+- key: get_event_action
+  name: GetEventAction
+  description: This operation retrieves information about an event action.
+  params:
+  - name: event_action_id
+    type: text
+    description: The unique identifier for the event action.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/event-actions/{{event_action_id}}
+- key: update_event_action
+  name: UpdateEventAction
+  description: This operation updates the event action.
+  params:
+  - name: event_action_id
+    type: text
+    description: The unique identifier for the event action.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Action."
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/event-actions/{{event_action_id}}
+    body: "{{body}}"
+- key: delete_event_action
+  name: DeleteEventAction
+  description: This operation deletes the event action.
+  params:
+  - name: event_action_id
+    type: text
+    description: The unique identifier for the event action.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/event-actions/{{event_action_id}}
+- key: list_jobs
+  name: ListJobs
+  description: This operation lists your jobs sorted by CreatedAt in descending order.
+  params:
+  - name: data_set_id
+    type: text
+    optional: true
+    description: The unique identifier for a data set.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results returned by a single call.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token value retrieved from a previous call to access the next page of
+      results.
+  - name: revision_id
+    type: text
+    optional: true
+    description: The unique identifier for a revision.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/jobs
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      dataSetId: "{{data_set_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      revisionId: "{{revision_id}}"
+- key: create_job
+  name: CreateJob
+  description: This operation creates a job.
+  params:
+  - name: details
+    type: json
+    description: The details for the request.
+  - name: type
+    type: choice
+    values:
+    - IMPORT_ASSETS_FROM_S3
+    - IMPORT_ASSET_FROM_SIGNED_URL
+    - EXPORT_ASSETS_TO_S3
+    - EXPORT_ASSET_TO_SIGNED_URL
+    - EXPORT_REVISIONS_TO_S3
+    - IMPORT_ASSETS_FROM_REDSHIFT_DATA_SHARES
+    - IMPORT_ASSET_FROM_API_GATEWAY_API
+    - CREATE_S3_DATA_ACCESS_FROM_S3_BUCKET
+    - IMPORT_ASSETS_FROM_LAKE_FORMATION_TAG_POLICY
+    description: The type of job to be created.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/jobs
+    body:
+      Details: "{{details}}"
+      Type: "{{type}}"
+- key: get_job
+  name: GetJob
+  description: This operation returns information about a job.
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier for a job.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  request:
+    method: get
+    path: /v1/jobs/{{job_id}}
+- key: start_job
+  name: StartJob
+  description: This operation starts a job.
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier for a job.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/jobs/{{job_id}}
+- key: cancel_job
+  name: CancelJob
+  description: >-
+    This operation cancels a job. Jobs can be cancelled only when they are in the
+    WAITING state.
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier for a job.
+  folder: AWS Data Exchange
+  connector: amazonaws_com_dataexchange
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/jobs/{{job_id}}

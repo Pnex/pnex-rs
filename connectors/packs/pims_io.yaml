@@ -1,0 +1,945 @@
+key: pims_io
+name: pims.io
+version: "0.1.0"
+connectors:
+- name: pims_io
+  kind: rest
+  host: demo.pims.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: basic
+queries:
+- key: fetch_all_categories
+  name: Find all categories
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the categories whose label/short label contains this value.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the categories which are not ignored. If set to
+      `true`, show all categories.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - order
+    - -order
+    optional: true
+    description: Sort the categories in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Categories
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+      sort: "{{sort}}"
+- key: fetch_one_category
+  name: Get one category by ID
+  params:
+  - name: category_id
+    type: integer
+    description: ID of the targeted category.
+  folder: Pims/Categories
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category_id}}
+- key: fetch_all_channels
+  name: Find all channels
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the channels whose label contains this value.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the channels which are not ignored. If set to
+      `true`, show all channels.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - order
+    - -order
+    optional: true
+    description: Sort the channels in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Channels
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+      sort: "{{sort}}"
+- key: fetch_one_channel
+  name: Get one channel by ID
+  params:
+  - name: channel_id
+    type: integer
+    description: ID of the targeted channel.
+  folder: Pims/Channels
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}
+- key: fetch_all_events
+  name: Find all events
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the events whose label contains this value.
+  - name: from_datetime
+    type: date
+    optional: true
+    description: Find only the events starting after this date.
+  - name: to_datetime
+    type: date
+    optional: true
+    description: Find only the events starting before this date.
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Find only the events whose venue city (or metropolitan area) contains this
+      value.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - datetime
+    - -datetime
+    - venue_label
+    - -venue_label
+    - city
+    - -city
+    optional: true
+    description: Sort the events in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Events
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      city: "{{city}}"
+      from_datetime: "{{from_datetime}}"
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_datetime: "{{to_datetime}}"
+- key: fetch_one_event
+  name: Get one event by ID
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  folder: Pims/Events
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}
+- key: fetch_all_events_capacities
+  name: Find all capacities for one event
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories which are not ignored. If
+      set to `true`, show everything.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - -date
+    optional: true
+    description: Sort the capacities in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Capacities
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/capacities
+    query:
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+      sort: "{{sort}}"
+- key: fetch_one_event_capacity
+  name: Get one capacity by ID
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: capacity_id
+    type: integer
+    description: ID of the targeted capacity.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories which are not ignored. If
+      set to `true`, show everything.
+  folder: Pims/Capacities
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/capacities/{{capacity_id}}
+    query:
+      show_ignored: "{{show_ignored}}"
+- key: fetch_all_events_categories
+  name: Find all categories for one event
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories/[event-]price ranges which
+      are not ignored. If set to `true`, show everything.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Categories
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/categories
+    query:
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+- key: fetch_one_event_category
+  name: Get one event category by ID
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: category_id
+    type: number
+    description: ID of the targeted event category.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the embedded [event-]price ranges which are not
+      ignored. If set to `true`, show everything.
+  folder: Pims/Categories
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/categories/{{category_id}}
+    query:
+      show_ignored: "{{show_ignored}}"
+- key: fetch_all_events_channels
+  name: Find all channels for one event
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]channels which are not ignored. If set
+      to `true`, show everything.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Channels
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/channels
+    query:
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+- key: fetch_one_event_channel
+  name: Get one event channel by ID
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: channel_id
+    type: integer
+    description: ID of the targeted event channel.
+  folder: Pims/Channels
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/channels/{{channel_id}}
+- key: fetch_all_events_promotions
+  name: Find all promotions for one event
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: label
+    type: text
+    optional: true
+    description: Find only the promotions whose label contains this value.
+  - name: from_date
+    type: date
+    optional: true
+    description: Find only the promotions starting after this date.
+  - name: to_date
+    type: date
+    optional: true
+    description: Find only the promotions ending before this date.
+  - name: type
+    type: text
+    optional: true
+    description: Find only the promotions whose type is equal to this value.
+  - name: family
+    type: text
+    optional: true
+    description: Find only the promotions whose family is equal to this value.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - -date
+    - total_cost
+    - -total_cost
+    optional: true
+    description: Sort the promotions in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Promotions
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/promotions
+    query:
+      family: "{{family}}"
+      from_date: "{{from_date}}"
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_date: "{{to_date}}"
+      type: "{{type}}"
+- key: fetch_all_ticket_counts
+  name: Find all ticket counts for one event
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: from_date
+    type: date
+    optional: true
+    description: Find only the ticket counts after this date.
+  - name: to_date
+    type: date
+    optional: true
+    description: Find only the ticket counts before this date.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories/[event-]price
+      ranges/[event]channels which are not ignored. If set to `true`, show everything.
+  - name: show_not_approved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the approved ticket counts. If set to `true`, show
+      all the ticket counts.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - -date
+    optional: true
+    description: Sort the ticket counts in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Counts
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/ticket-counts
+    query:
+      from_date: "{{from_date}}"
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+      show_not_approved: "{{show_not_approved}}"
+      sort: "{{sort}}"
+      to_date: "{{to_date}}"
+- key: fetch_all_detailed_ticket_counts
+  name: Find all detailed ticket counts for one event
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: from_date
+    type: date
+    optional: true
+    description: Find only the ticket counts after this date.
+  - name: to_date
+    type: date
+    optional: true
+    description: Find only the ticket counts before this date.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories/[event-]price
+      ranges/[event]channels which are not ignored. If set to `true`, show everything.
+  - name: show_not_approved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the approved ticket counts. If set to `true`, show
+      all the ticket counts.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - -date
+    optional: true
+    description: Sort the ticket counts in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Counts
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/ticket-counts/detailed
+    query:
+      from_date: "{{from_date}}"
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+      show_not_approved: "{{show_not_approved}}"
+      sort: "{{sort}}"
+      to_date: "{{to_date}}"
+- key: fetch_one_detailed_ticket_count
+  name: Get one detailed ticket count by ID
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: ticket_count_id
+    type: integer
+    description: ID of the targeted ticket count.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories/[event-]price
+      ranges/[event]channels which are not ignored. If set to `true`, show everything.
+  folder: Pims/Counts
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/ticket-counts/detailed/{{ticket_count_id}}
+    query:
+      show_ignored: "{{show_ignored}}"
+- key: fetch_one_ticket_count
+  name: Get one ticket count by ID
+  params:
+  - name: event_id
+    type: integer
+    description: ID of the targeted event.
+  - name: ticket_count_id
+    type: integer
+    description: ID of the targeted ticket count.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the [event-]categories/[event-]price
+      ranges/[event]channels which are not ignored. If set to `true`, show everything.
+  folder: Pims/Counts
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}/ticket-counts/{{ticket_count_id}}
+    query:
+      show_ignored: "{{show_ignored}}"
+- key: fetch_all_price_ranges
+  name: Find all price ranges
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the price ranges whose label contains this value.
+  - name: show_ignored
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, show only the price ranges which are not ignored. If set to
+      `true`, show all price ranges.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - order
+    - -order
+    optional: true
+    description: Sort the price ranges in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Price ranges
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /price-ranges
+    query:
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      show_ignored: "{{show_ignored}}"
+      sort: "{{sort}}"
+- key: fetch_one_price_range
+  name: Get one price range by ID
+  params:
+  - name: price_range_id
+    type: integer
+    description: ID of the targeted price range.
+  folder: Pims/Price ranges
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /price-ranges/{{price_range_id}}
+- key: fetch_all_promotions
+  name: Find all promotions
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the promotions whose label contains this value.
+  - name: from_date
+    type: date
+    optional: true
+    description: Find only the promotions starting after this date.
+  - name: to_date
+    type: date
+    optional: true
+    description: Find only the promotions ending before this date.
+  - name: type
+    type: text
+    optional: true
+    description: Find only the promotions whose type is equal to this value.
+  - name: family
+    type: text
+    optional: true
+    description: Find only the promotions whose family is equal to this value.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - -date
+    - total_cost
+    - -total_cost
+    optional: true
+    description: Sort the promotions in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Promotions
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /promotions
+    query:
+      family: "{{family}}"
+      from_date: "{{from_date}}"
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_date: "{{to_date}}"
+      type: "{{type}}"
+- key: fetch_one_promotion
+  name: Get one promotion by ID
+  params:
+  - name: promotion_id
+    type: integer
+    description: ID of the targeted promotion.
+  folder: Pims/Promotions
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /promotions/{{promotion_id}}
+- key: fetch_all_series
+  name: Find all series
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the venues whose label contains this value.
+  - name: from_date
+    type: date
+    optional: true
+    description: Find only the series starting after this date.
+  - name: to_date
+    type: date
+    optional: true
+    description: Find only the series ending before this date.
+  - name: type
+    type: choice
+    values:
+    - TOU
+    - LGS
+    optional: true
+    description: Find only the series whose type is equal to this value.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - first_date
+    - -first_date
+    - last_date
+    - -last_date
+    optional: true
+    description: Sort the series in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Series
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /series
+    query:
+      from_date: "{{from_date}}"
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_date: "{{to_date}}"
+      type: "{{type}}"
+- key: fetch_one_series
+  name: Get one series by ID
+  params:
+  - name: series_id
+    type: integer
+    description: ID of the targeted series.
+  folder: Pims/Series
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /series/{{series_id}}
+- key: fetch_all_series_events
+  name: Find all events for one series
+  params:
+  - name: series_id
+    type: integer
+    description: ID of the targeted series.
+  - name: from_datetime
+    type: date
+    optional: true
+    description: Find only the events starting after this date.
+  - name: to_datetime
+    type: date
+    optional: true
+    description: Find only the events starting before this date.
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Find only the events whose venue city (or metropolitan area) contains this
+      value.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - datetime
+    - -datetime
+    - venue_label
+    - -venue_label
+    - city
+    - -city
+    optional: true
+    description: Sort the events in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Events
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /series/{{series_id}}/events
+    query:
+      city: "{{city}}"
+      from_datetime: "{{from_datetime}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_datetime: "{{to_datetime}}"
+- key: fetch_all_series_promotions
+  name: Find all promotions for one series
+  params:
+  - name: series_id
+    type: integer
+    description: ID of the targeted series.
+  - name: label
+    type: text
+    optional: true
+    description: Find only the promotions whose label contains this value.
+  - name: from_date
+    type: date
+    optional: true
+    description: Find only the promotions starting after this date.
+  - name: to_date
+    type: date
+    optional: true
+    description: Find only the promotions ending before this date.
+  - name: type
+    type: text
+    optional: true
+    description: Find only the promotions whose type is equal to this value.
+  - name: family
+    type: text
+    optional: true
+    description: Find only the promotions whose family is equal to this value.
+  - name: sort
+    type: choice
+    values:
+    - date
+    - -date
+    - total_cost
+    - -total_cost
+    optional: true
+    description: Sort the promotions in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Promotions
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /series/{{series_id}}/promotions
+    query:
+      family: "{{family}}"
+      from_date: "{{from_date}}"
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_date: "{{to_date}}"
+      type: "{{type}}"
+- key: fetch_all_venues
+  name: Find all venues
+  params:
+  - name: label
+    type: text
+    optional: true
+    description: Find only the venues whose label contains this value.
+  - name: city
+    type: text
+    optional: true
+    description: Find only the venues whose city contains this value.
+  - name: country_code
+    type: text
+    optional: true
+    description: Find only the venues whose country_code is equal to this value.
+  - name: type
+    type: choice
+    values:
+    - SAL
+    - FES
+    optional: true
+    description: Find only the venues whose type is equal to this value.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - city
+    - -city
+    - country
+    - -country
+    optional: true
+    description: Sort the venues in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Venues
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /venues
+    query:
+      city: "{{city}}"
+      country_code: "{{country_code}}"
+      label: "{{label}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+- key: fetch_one_venue
+  name: Get one venue by ID
+  params:
+  - name: venue_id
+    type: integer
+    description: ID of the targeted venue.
+  folder: Pims/Venues
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /venues/{{venue_id}}
+- key: fetch_all_venues_events
+  name: Find all events for one venue
+  params:
+  - name: venue_id
+    type: integer
+    description: ID of the targeted venue.
+  - name: from_datetime
+    type: date
+    optional: true
+    description: Find only the events starting after this date.
+  - name: to_datetime
+    type: date
+    optional: true
+    description: Find only the events starting before this date.
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Find only the events whose venue city (or metropolitan area) contains this
+      value.
+  - name: sort
+    type: choice
+    values:
+    - label
+    - -label
+    - datetime
+    - -datetime
+    - venue_label
+    - -venue_label
+    - city
+    - -city
+    optional: true
+    description: Sort the events in the corresponding order.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Pagination size, i.e. maximum number of items to be displayed in the response.
+  folder: Pims/Events
+  connector: pims_io
+  kind: http
+  request:
+    method: get
+    path: /venues/{{venue_id}}/events
+    query:
+      city: "{{city}}"
+      from_datetime: "{{from_datetime}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      to_datetime: "{{to_datetime}}"

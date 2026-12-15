@@ -1,0 +1,27 @@
+key: easypdfserver_com
+name: easypdfserver.com
+version: "0.1.0"
+connectors:
+- name: easypdfserver_com
+  kind: rest
+  host: api.easypdfserver.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_make_pdf
+  name: Generate a PDF from HTML or URL.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: key. Optional: html, url."
+  folder: EasyPDFServer
+  connector: easypdfserver_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /make-pdf
+    body: "{{body}}"

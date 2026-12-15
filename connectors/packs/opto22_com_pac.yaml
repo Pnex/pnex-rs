@@ -1,0 +1,901 @@
+key: opto22_com_pac
+name: opto22.com:pac
+version: "0.1.0"
+connectors:
+- name: opto22_com_pac
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: basic
+queries:
+- key: read_device_details
+  name: readDeviceDetails
+  description: >-
+    Returns controller's type; firmware version; both mac addresses; and uptime in
+    seconds
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device
+- key: read_strategy_details
+  name: readStrategyDetails
+  description: >-
+    Returns the name, date, time, and CRC of the strategy currently in the
+    controller, and the number of charts currently running. Empty strings and a 0 will be
+    returned when there is no strategy.
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy
+- key: read_analog_inputs
+  name: readAnalogInputs
+  description: >-
+    Returns the name and engineering units (EU) for all analog input points in the
+    strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/analogInputs
+- key: read_analog_input_eu
+  name: readAnalogInputEu
+  description: Reads the value in engineering units (EU) of the specified analog input
+  params:
+  - name: io_name
+    type: text
+    description: Name of the analog input point to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/analogInputs/{{io_name}}/eu
+- key: read_analog_outputs
+  name: readAnalogOutputs
+  description: >-
+    Returns the name and engineering units (EU) for all analog output points in the
+    strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/analogOutputs
+- key: read_analog_output_eu
+  name: readAnalogOutputEu
+  description: Reads the value in engineering units (EU) of the specified analog output
+  params:
+  - name: io_name
+    type: text
+    description: Name of analog output point to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/analogOutputs/{{io_name}}/eu
+- key: write_analog_output_eu
+  name: writeAnalogOutputEu
+  description: Sets the value of the specified analog output point
+  params:
+  - name: io_name
+    type: text
+    description: Name of the analog output point to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/ios/analogOutputs/{{io_name}}/eu
+    body: "{{body}}"
+- key: read_digital_inputs
+  name: readDigitalInputs
+  description: >-
+    Returns the name and state (true = on, false = off) of all digital input points
+    in the strategy. If there is no strategy in the controller, or the strategy
+    includes no digital inputs, the returned array will be empty.
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/digitalInputs
+- key: read_digital_input_state
+  name: readDigitalInputState
+  description: Returns the specified digital input point's state (true = on, false = off)
+  params:
+  - name: io_name
+    type: text
+    description: Name of the digital input point to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/digitalInputs/{{io_name}}/state
+- key: read_digital_outputs
+  name: readDigitalOutputs
+  description: >-
+    Returns the name and state (true = on, false = off) of all digital output
+    points in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/digitalOutputs
+- key: read_digital_output_state
+  name: readDigitalOutputState
+  description: Returns the specified digital output point's state (true = on, false = off)
+  params:
+  - name: io_name
+    type: text
+    description: Name of the digit output point to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/ios/digitalOutputs/{{io_name}}/state
+- key: write_digital_output_state
+  name: writeDigitalOutputState
+  description: Sets the value of the specified digital output point
+  params:
+  - name: io_name
+    type: text
+    description: Name of the digital output point to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/ios/digitalOutputs/{{io_name}}/state
+    body: "{{body}}"
+- key: read_float_tables
+  name: readFloatTables
+  description: Returns an array of the name and length of all the float tables in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/floats
+- key: read_float_table
+  name: readFloatTable
+  description: "Read table elements #### Examples #### * Read all elements in a table named ftable: https://1.2.3.4/api/v1/device/strategy/tables/floats/ftable * Read elements 5 and up in a table named ftable starting with index 5: https://1.2.3.4/api/v1/device/strategy/tables/floats/ftable?startIndex=5 * Read 3 consecutive elements in a table named ftable starting with the element at index 10: https://1.2.3.4/api/v1/device/strategy/tables/floats/ftable?startIndex=10&numElements=3"
+  params:
+  - name: table_name
+    type: text
+    description: >-
+      Name of float table to read; starting index and number of elements may be
+      specified (defaults to all elements)
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to read (default is 0)
+  - name: num_elements
+    type: integer
+    optional: true
+    description: >-
+      Number of elements to read (default is number of elements in the table minus
+      startIndex)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/floats/{{table_name}}
+    query:
+      numElements: "{{num_elements}}"
+      startIndex: "{{start_index}}"
+- key: write_float_table
+  name: writeFloatTable
+  description: "Write table elements #### Examples #### * Write the values (1.5, 2.4, 3.5) to 3 consecutive elements in a table named ftable starting with the element at index 10:POST to https://1.2.3.4/api/v1/device/strategy/tables/floats/ftable?startIndex=10 with body of the POST request set to [ 1.5, 2.4, 3.5 ]"
+  params:
+  - name: table_name
+    type: text
+    description: Name of float table to write; starting index may be specified
+  - name: body
+    type: json
+    description: JSON body.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to write (default is 0)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/floats/{{table_name}}
+    query:
+      startIndex: "{{start_index}}"
+    body: "{{body}}"
+- key: read_float_table_element
+  name: readFloatTableElement
+  description: Read specified table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of float table to read
+  - name: index
+    type: integer
+    description: Index of element to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/floats/{{table_name}}/{{index}}
+- key: write_float_table_element
+  name: writeFloatTableElement
+  description: Write specified table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of float table to write
+  - name: index
+    type: integer
+    description: Index of element to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/floats/{{table_name}}/{{index}}
+    body: "{{body}}"
+- key: read_int32_tables
+  name: readInt32Tables
+  description: >-
+    Returns an array of the name and length of all the integer32 tables in the
+    strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int32s
+- key: read_int32_table
+  name: readInt32Table
+  description: "\"Read a range of table elements from the specified integer32 table\" #### Examples #### * Read all elements in a table named itable: https://1.2.3.4/api/v1/device/strategy/tables/int32s/itable * Read elements 5 and up in a table named itable starting with index 5: https://1.2.3.4/api/v1/device/strategy/tables/int32s/itable?startIndex=5 * Read 3 consecutive elements in a table named itable starting with the element at index 10: https://1.2.3.4/api/v1/device/strategy/tables/int32s/itable?startInde…"
+  params:
+  - name: table_name
+    type: text
+    description: >-
+      Name of integer32 table to read; starting index and number of elements may be
+      specified (defaults to all elements)
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to read (default is 0)
+  - name: num_elements
+    type: integer
+    optional: true
+    description: >-
+      Number of elements to read (default is number of elements in the table minus
+      startIndex)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int32s/{{table_name}}
+    query:
+      numElements: "{{num_elements}}"
+      startIndex: "{{start_index}}"
+- key: write_int32_table
+  name: writeInt32Table
+  description: "\"Write a range of table elements\" #### Examples #### * Write the values (1, 2, 3) to 3 consecutive elements in a table named itable starting with the element at index 10:POST to https://1.2.3.4/api/v1/device/strategy/tables/int32s/itable?startIndex=10 with body of the POST request set to [ 1, 2, 3 ]"
+  params:
+  - name: table_name
+    type: text
+    description: Name of integer32 table to write; starting index may be specified
+  - name: body
+    type: json
+    description: JSON body.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to write (default is 0)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/int32s/{{table_name}}
+    query:
+      startIndex: "{{start_index}}"
+    body: "{{body}}"
+- key: read_int32_table_element
+  name: readInt32TableElement
+  description: Read specified integer32 table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of the integer32 table to read
+  - name: index
+    type: integer
+    description: Index of element to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int32s/{{table_name}}/{{index}}
+- key: write_int32_table_element
+  name: writeInt32TableElement
+  description: Write specified integer32 table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of the integer32 table to write
+  - name: index
+    type: integer
+    description: Index of element to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/int32s/{{table_name}}/{{index}}
+    body: "{{body}}"
+- key: read_int64_tables
+  name: readInt64Tables
+  description: >-
+    Returns an array of the name and length of all the integer64 tables in the
+    strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int64s
+- key: read_int64_table
+  name: readInt64Table
+  description: "\"Read a range of table elements from the specified integer64 table\" #### Examples #### * Read all elements in a table named i64table: https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64table * Read elements 5 and up in a table named i64table starting with index 5: https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64table?startIndex=5 * Read 3 consecutive elements in a table named i64table starting with the element at index 10: https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64tab…"
+  params:
+  - name: table_name
+    type: text
+    description: >-
+      Name of the integer64 table to read; starting index and number of elements may
+      be specified (defaults to all elements)
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to read (default is 0)
+  - name: num_elements
+    type: integer
+    optional: true
+    description: >-
+      Number of elements to read (default is number of elements in the table minus
+      startIndex)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int64s/{{table_name}}
+    query:
+      numElements: "{{num_elements}}"
+      startIndex: "{{start_index}}"
+- key: write_int64_table
+  name: writeInt64Table
+  description: "\"Write a range of table elements\" #### Examples #### * Write the values (1, 2, 3) to 3 consecutive elements in a table named i64table starting with the element at index 10:POST to https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64table?startIndex=10 with body of the POST request set to [ 1, 2, 3 ]"
+  params:
+  - name: table_name
+    type: text
+    description: Name of integer64 table to write; starting index may be specified
+  - name: body
+    type: json
+    description: JSON body.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to write; default is 0
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/int64s/{{table_name}}
+    query:
+      startIndex: "{{start_index}}"
+    body: "{{body}}"
+- key: read_int64_table_as_string
+  name: readInt64TableAsString
+  description: "\"Read a range of table elements from the specified integer64 table\" #### Examples #### * Read all elements in a table named i64table: https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64table/_string * Read elements 5 and up in a table named i64table starting with index 5: https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64table/_string?startIndex=5 * Read 3 consecutive elements in a table named i64table starting with the element at index 10: https://1.2.3.4/api/v1/device/strategy/tabl…"
+  params:
+  - name: table_name
+    type: text
+    description: >-
+      Name of the integer64 table to read; starting index and number of elements may
+      be specified (defaults to all elements)
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to read (default is 0)
+  - name: num_elements
+    type: integer
+    optional: true
+    description: >-
+      Number of elements to read (default is number of elements in the table minus
+      startIndex)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int64s/{{table_name}}/_string
+    query:
+      numElements: "{{num_elements}}"
+      startIndex: "{{start_index}}"
+- key: write_int64_table_as_string
+  name: writeInt64TableAsString
+  description: "\"Write a range of table elements\" #### Examples #### * Write the values (1, 2, 3) to 3 consecutive elements in a table named i64table starting with the element at index 10:POST to https://1.2.3.4/api/v1/device/strategy/tables/int64s/i64table/_string?startIndex=10 with body of the POST request set to [ \"1\", \"2\", \"3\" ]"
+  params:
+  - name: table_name
+    type: text
+    description: Name of integer64 table to write; starting index may be specified
+  - name: body
+    type: json
+    description: JSON body.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to write; default is 0.
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/int64s/{{table_name}}/_string
+    query:
+      startIndex: "{{start_index}}"
+    body: "{{body}}"
+- key: read_int64_table_element
+  name: readInt64TableElement
+  description: Read specified integer64 table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of integer64 table to read
+  - name: index
+    type: integer
+    description: Index of element to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int64s/{{table_name}}/{{index}}
+- key: write_int64_table_element
+  name: writeInt64TableElement
+  description: Write specified integer64 table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of the integer64 table to write
+  - name: index
+    type: integer
+    description: Index of element to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/int64s/{{table_name}}/{{index}}
+    body: "{{body}}"
+- key: read_int64_table_element_as_string
+  name: readInt64TableElementAsString
+  description: Read specified integer64 table element as string
+  params:
+  - name: table_name
+    type: text
+    description: Name of integer64 table to read
+  - name: index
+    type: integer
+    description: Index of element to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/int64s/{{table_name}}/{{index}}/_string
+- key: write_int64_table_element_as_string
+  name: writeInt64TableElementAsString
+  description: Write specified integer64 table element as string
+  params:
+  - name: table_name
+    type: text
+    description: Name of the integer64 table to write
+  - name: index
+    type: integer
+    description: Index of element to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/int64s/{{table_name}}/{{index}}/_string
+    body: "{{body}}"
+- key: read_string_tables
+  name: readStringTables
+  description: Returns an array of the name and length of all the string tables in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/strings
+- key: read_string_table
+  name: readStringTable
+  description: "\"Read a range of table elements from the specified string table\" #### Examples #### * Read all elements in a table named strTable: https://1.2.3.4/api/v1/device/strategy/tables/strings/strTable * Read elements 5 and up in a table named i64table starting with index 5: https://1.2.3.4/api/v1/device/strategy/tables/strings/strTable?startIndex=5 * Read 3 consecutive elements in a table named i64table starting with the element at index 10: https://1.2.3.4/api/v1/device/strategy/tables/strings/strTab…"
+  params:
+  - name: table_name
+    type: text
+    description: >-
+      Name of string table to read; starting index and number of elements may be
+      specified (defaults to all elements)
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to read (default is 0)
+  - name: num_elements
+    type: integer
+    optional: true
+    description: >-
+      Number of elements to read (default is number of elements in the table minus
+      startIndex)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/strings/{{table_name}}
+    query:
+      numElements: "{{num_elements}}"
+      startIndex: "{{start_index}}"
+- key: write_string_table
+  name: writeStringTable
+  description: "\"Write a range of table elements\" #### Examples #### * Write the values (\"first\", \"second\", \"third\") to 3 consecutive elements in a table named strTable starting with the element at index 10:POST to https://1.2.3.4/api/v1/device/strategy/tables/strings/strtable?startIndex=10 with body of the POST request set to [ \"first\", \"second\", \"third\" ]"
+  params:
+  - name: table_name
+    type: text
+    description: Name of string table to write; starting index may be specified
+  - name: body
+    type: json
+    description: JSON body.
+  - name: start_index
+    type: integer
+    optional: true
+    description: Index of first element to write (default is 0)
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/strings/{{table_name}}
+    query:
+      startIndex: "{{start_index}}"
+    body: "{{body}}"
+- key: read_string_table_element
+  name: readStringTableElement
+  description: Read specified table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of string table to read
+  - name: index
+    type: integer
+    description: Index of element to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/tables/strings/{{table_name}}/{{index}}
+- key: write_string_table_element
+  name: writeStringTableElement
+  description: Write specified table element
+  params:
+  - name: table_name
+    type: text
+    description: Name of string table to write
+  - name: index
+    type: integer
+    description: Index of element to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/tables/strings/{{table_name}}/{{index}}
+    body: "{{body}}"
+- key: read_down_timer_vars
+  name: readDownTimerVars
+  description: Returns the name and current value of all down timers in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/downTimers
+- key: read_down_timer_value
+  name: readDownTimerValue
+  description: Returns current value of the specified down timer
+  params:
+  - name: down_timer_name
+    type: text
+    description: Name of the down timer variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/downTimers/{{down_timer_name}}/value
+- key: read_float_vars
+  name: readFloatVars
+  description: >-
+    Returns the name and value of all (single-precision) float variables in the
+    strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/floats
+- key: read_float_var
+  name: readFloatVar
+  description: Returns value of the specified float variable
+  params:
+  - name: float_name
+    type: text
+    description: Name of float variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/floats/{{float_name}}
+- key: write_float_var
+  name: writeFloatVar
+  description: Sets the value of a float variable
+  params:
+  - name: float_name
+    type: text
+    description: Name of the float variable to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/vars/floats/{{float_name}}
+    body: "{{body}}"
+- key: read_int32_vars
+  name: readInt32Vars
+  description: Returns the name and value of all integer32 variables in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/int32s
+- key: read_int32_var
+  name: readInt32Var
+  description: Returns value of the specified integer32 variable
+  params:
+  - name: int32_name
+    type: text
+    description: Name of integer32 variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/int32s/{{int32_name}}
+- key: write_int32_var
+  name: writeInt32Var
+  description: Sets the value of an integer32 variable
+  params:
+  - name: int32_name
+    type: text
+    description: Name of integer32 variable to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/vars/int32s/{{int32_name}}
+    body: "{{body}}"
+- key: read_int64_vars
+  name: readInt64Vars
+  description: Returns the name and value of all integer64 variables in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/int64s
+- key: read_int64_vars_as_strings
+  name: readInt64VarsAsStrings
+  description: >-
+    Returns the name and value as a string of all integer64 variables in the
+    strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/int64s/_string
+- key: read_int64_var
+  name: readInt64Var
+  description: Returns value of the specified integer64 variable
+  params:
+  - name: int64_name
+    type: text
+    description: Name of integer64 variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/int64s/{{int64_name}}
+- key: write_int64_var
+  name: writeInt64Var
+  description: Sets the value of an integer64 variable
+  params:
+  - name: int64_name
+    type: text
+    description: Name of integer64 variable to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/vars/int64s/{{int64_name}}
+    body: "{{body}}"
+- key: read_int64_var_as_string
+  name: readInt64VarAsString
+  description: Returns value of the specified integer64 variable as a string
+  params:
+  - name: int64_name
+    type: text
+    description: Name of integer64 variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/int64s/{{int64_name}}/_string
+- key: write_int64_var_as_string
+  name: writeInt64VarAsString
+  description: Sets the value of an integer64 variable as a string
+  params:
+  - name: int64_name
+    type: text
+    description: Name of integer64 variable to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/vars/int64s/{{int64_name}}/_string
+    body: "{{body}}"
+- key: read_string_vars
+  name: readStringVars
+  description: Returns the name and value of all string variables in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/strings
+- key: read_string_var
+  name: readStringVar
+  description: Returns value of the specified string
+  params:
+  - name: string_name
+    type: text
+    description: Name of string variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/strings/{{string_name}}
+- key: write_string_var
+  name: writeStringVar
+  description: Sets the value of a string variable
+  params:
+  - name: string_name
+    type: text
+    description: Name of string variable to write
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/strategy/vars/strings/{{string_name}}
+    body: "{{body}}"
+- key: read_up_timer_vars
+  name: readUpTimerVars
+  description: Returns the name and current value of all up timers in the strategy
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/upTimers
+- key: read_up_timer_value
+  name: readUpTimerValue
+  description: Returns current value of the specified up timer
+  params:
+  - name: up_timer_name
+    type: text
+    description: Name of the up timer variable to read
+  folder: PAC Control REST API/all
+  connector: opto22_com_pac
+  kind: http
+  request:
+    method: get
+    path: /device/strategy/vars/upTimers/{{up_timer_name}}/value

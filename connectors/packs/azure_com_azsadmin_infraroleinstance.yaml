@@ -1,0 +1,195 @@
+key: azure_com_azsadmin_infraroleinstance
+name: azure.com:azsadmin-InfraRoleInstance
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_infraroleinstance
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: infra_role_instances_list
+  name: InfraRoleInstances_List
+  description: Returns a list of all infrastructure role instances at a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/InfraRoleInstances
+  connector: azure_com_azsadmin_infraroleinstance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/infraRoleInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: infra_role_instances_get
+  name: InfraRoleInstances_Get
+  description: Return the requested infrastructure role instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: infra_role_instance
+    type: text
+    description: Name of an infrastructure role instance.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/InfraRoleInstances
+  connector: azure_com_azsadmin_infraroleinstance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/infraRoleInstances/{{infra_role_instance}}
+    query:
+      api-version: "{{api_version}}"
+- key: infra_role_instances_power_off
+  name: InfraRoleInstances_PowerOff
+  description: Power off an infrastructure role instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: infra_role_instance
+    type: text
+    description: Name of an infrastructure role instance.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/InfraRoleInstances
+  connector: azure_com_azsadmin_infraroleinstance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/infraRoleInstances/{{infra_role_instance}}/PowerOff
+    query:
+      api-version: "{{api_version}}"
+- key: infra_role_instances_power_on
+  name: InfraRoleInstances_PowerOn
+  description: Power on an infrastructure role instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: infra_role_instance
+    type: text
+    description: Name of an infrastructure role instance.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/InfraRoleInstances
+  connector: azure_com_azsadmin_infraroleinstance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/infraRoleInstances/{{infra_role_instance}}/PowerOn
+    query:
+      api-version: "{{api_version}}"
+- key: infra_role_instances_reboot
+  name: InfraRoleInstances_Reboot
+  description: Reboot an infrastructure role instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: infra_role_instance
+    type: text
+    description: Name of an infrastructure role instance.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/InfraRoleInstances
+  connector: azure_com_azsadmin_infraroleinstance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/infraRoleInstances/{{infra_role_instance}}/Reboot
+    query:
+      api-version: "{{api_version}}"
+- key: infra_role_instances_shutdown
+  name: InfraRoleInstances_Shutdown
+  description: Shut down an infrastructure role instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: infra_role_instance
+    type: text
+    description: Name of an infrastructure role instance.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/InfraRoleInstances
+  connector: azure_com_azsadmin_infraroleinstance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/infraRoleInstances/{{infra_role_instance}}/Shutdown
+    query:
+      api-version: "{{api_version}}"

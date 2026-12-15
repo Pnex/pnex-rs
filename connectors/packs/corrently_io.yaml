@@ -1,0 +1,527 @@
+key: corrently_io
+name: corrently.io
+version: "0.1.0"
+connectors:
+- name: corrently_io
+  kind: rest
+  host: api.corrently.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2.0
+    auth: none
+queries:
+- key: easee_sessions
+  name: >-
+    Returns lastSession info for all easee wallboxes (chargers) given user has
+    access to.
+  description: Refer to easee.cloud API for details.
+  params:
+  - name: username
+    type: text
+    optional: true
+    description: Username as used on easy.cloud
+  - name: password
+    type: text
+    optional: true
+    description: Password as used on easy.cloud
+  folder: Corrently.io/easee
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /alternative/easee/lastSessions
+    query:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: ocpp_sessions
+  name: Last Session Info
+  description: >-
+    Returns lastSession info of OCCP Cloud service for clearing in corrently
+    ecosystem. Might be tested via [OCPP cloud simulator](https://ocpp.corrently.cloud).
+    Last session Info of managed EV charging stations connected to the correnty
+    ecosystem.
+  folder: Corrently.io/OCPP
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /alternative/ocpp/lastSessions
+- key: om_activities
+  name: >-
+    Public shared smart meters installed in Germany and available for subservices
+    and exploration.
+  description: >-
+    Provides a list of available meterrs in the OpenMETER project (
+    https://www.openmeter.de/ ) which grants access for analytics as data discovery.
+  folder: Corrently.io/OpenMETER
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /alternative/openmeter/activities
+- key: om_meters
+  name: >-
+    Public shared smart meters installed in Germany and available for subservices
+    and exploration. (om_meters)
+  description: >-
+    Provides a list of available meterrs in the OpenMETER project (
+    https://www.openmeter.de/ ) which grants access for analytics as data discovery.
+  folder: Corrently.io/OpenMETER
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /alternative/openmeter/meters
+- key: om_readings
+  name: >-
+    Public shared smart meters installed in Germany and available for subservices
+    and exploration. (om_readings)
+  description: >-
+    Provides a list of available meterrs in the OpenMETER project (
+    https://www.openmeter.de/ ) which grants access for analytics as data discovery.
+  folder: Corrently.io/OpenMETER
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /alternative/openmeter/readings
+- key: gsi_besthour
+  name: Get best hour (with most regional green energy) in a given timeframe.
+  description: >-
+    Simple Wrapper around the GreenPowerIndex for easy integration into almost any
+    SmartHome system that allows access to a JSON/REST Service This endpoint is
+    designed to indicate if a device should be turned on or off. (Switch state).
+  params:
+  - name: zip
+    type: text
+    optional: true
+    description: Zipcode (Postleitzahl) of a city in Germany.
+  - name: key
+    type: text
+    optional: true
+    description: Any valid Stromkonto account (address).
+  - name: timeframe
+    type: integer
+    optional: true
+    description: Number of hours to check (default 24 hours from now).
+  - name: hours
+    type: integer
+    optional: true
+    description: How many hours in row do you need the device turned on?
+  folder: Corrently.io/GreenPowerIndex (GrünstromIndex)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /gsi/bestHour
+    query:
+      hours: "{{hours}}"
+      key: "{{key}}"
+      timeframe: "{{timeframe}}"
+      zip: "{{zip}}"
+- key: gsi_dispatch
+  name: Dispatch (Green Energy Distribution Schedule)
+  description: "Dispatch of green energy has two aspects to consider: - Availability of gerneration facility (depends on weather and installed capacity) - Demand of energy Using the green power index (GrünstromIndex) we have received a tool to automate distribution of energy in order to prevent redispatch situations. Doing this alows to opimize resource usage (tactical) and leverage data for investment planning (strategic)."
+  params:
+  - name: zip
+    type: text
+    optional: true
+    description: Zipcode (Postleitzahl) of a city in Germany.
+  - name: key
+    type: text
+    optional: true
+    description: Any valid Stromkonto account (address).
+  folder: Corrently.io/GreenPowerIndex (GrünstromIndex)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /gsi/dispatch
+    query:
+      key: "{{key}}"
+      zip: "{{zip}}"
+- key: gsi_marketdata
+  name: Marketdata
+  description: >-
+    Compatible to awattar (https://api.awattar.de/v1/marketdata) API interface but
+    data comes from GreenPowerIndex instead of EPEXSpot.
+  params:
+  - name: zip
+    type: text
+    optional: true
+    description: Zipcode (Postleitzahl) of a city in Germany.
+  folder: Corrently.io/GreenPowerIndex (GrünstromIndex)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /gsi/marketdata
+    query:
+      zip: "{{zip}}"
+  records: /data
+- key: gsi_prediction
+  name: Prediction
+  description: >-
+    Retrieval the GreenPowerIndex (GrünstromIndex) for a given city (by zipcode) in
+    Germany.
+  params:
+  - name: zip
+    type: text
+    optional: true
+    description: Zipcode (Postleitzahl) of a city in Germany.
+  - name: key
+    type: text
+    optional: true
+    description: Any valid Stromkonto account (address).
+  folder: Corrently.io/GreenPowerIndex (GrünstromIndex)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /gsi/prediction
+    query:
+      key: "{{key}}"
+      zip: "{{zip}}"
+  records: /forecast
+- key: metering_get
+  name: Meter Reading
+  description: Retrieves a metered reading using account (Stromkonto).
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Account/Address (Stromkonto) to retrieve reading for.
+  folder: Corrently.io/Metering (Decorator)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /metering/reading
+    query:
+      account: "{{account}}"
+- key: metering_post
+  name: Meter Reading (metering_post)
+  description: >-
+    Post meter reading and get it decorated. Best practice is to first create a new
+    Stromkonto with the register method and choose a nice secret to protect updates.
+    Now regularly send updates to get readings (consumption) split into green power
+    (1.8.1) and grey power (1.8.2).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: 1.8.0, account, energy, secret, value, zip."
+  folder: Corrently.io/Metering (Decorator)
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metering/reading
+    body: "{{body}}"
+- key: quittung_comit
+  name: >-
+    Finishs a collection of data and finalizes receipt. Use this method after
+    collecting all data via quittung/prepare
+  description: >-
+    Uses collected fields or provided fields to create a final receipt
+    (Strom-Quittung).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: account."
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quittung/commit
+    body: "{{body}}"
+- key: quittung_create
+  name: Create a receipt for an energy delivery (only valid in Germany).
+  description: >-
+    Creates a full featured receipt (Quittung) for an energy delivery as it appears
+    on a charging session or similar events. Allows to embed receipt generation
+    directly into external services.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quittung/create
+    body: "{{body}}"
+- key: quittung_prepare
+  name: Allows to collect data with several requests (or a single) for a receipt.
+  description: >-
+    During the first call an account parameter will be returned within the result
+    object. Any other parameter will be set inside the preperation. If account is put
+    into body/request in following requests, the existing collection will be
+    extended/updated with the provided body parameters/values.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: account."
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quittung/prepare
+    body: "{{body}}"
+- key: quittung_tse
+  name: >-
+    Retrieve TSE (Technische Sicherheitseinrichtung) Data for a given receipt
+    (Strom-Quittung).
+  description: >-
+    Allows to retrieve all relevant data assiciated to a TSE service call. E.q.
+    Input parameters, public key and signature.
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Quittung Identifier (serialnumber generated during receipt generation process)
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quittung/tse
+    query:
+      account: "{{account}}"
+- key: quittung_tsedata
+  name: >-
+    Retrieve TSE (Technische Sicherheitseinrichtung) raw data only for a given
+    receipt (Strom-Quittung).
+  description: Allows to retrieve input string for a signing process.
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Quittung Identifier (serialnumber generated during receipt generation process)
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quittung/tsedata
+    query:
+      account: "{{account}}"
+- key: quittung_tsesignature
+  name: >-
+    Retrieve TSE (Technische Sicherheitseinrichtung) Signature only for a given
+    receipt (Strom-Quittung).
+  description: Allows to retrieve digital signature for a given receipt.
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Quittung Identifier (serialnumber generated during receipt generation process)
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quittung/tsesignature
+    query:
+      account: "{{account}}"
+- key: quittung_zugferd
+  name: Retrieve Zugferd XML for a given receipt (Strom-Quittung).
+  description: Allows to retrieve XML of the zugferd invoice.
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Quittung Identifier (serialnumber generated during receipt generation process)
+  folder: Corrently.io/Strom-Quittung
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /quittung/zugferd
+    query:
+      account: "{{account}}"
+- key: stromkonto_balances
+  name: Balances
+  description: >-
+    Stromkonto represents a core component of the Corrently Ecosystem. It is a
+    ledger for green energy related transactions and gets heavily used by the public
+    Web-UI on www.stromkonto.net . Beside of some decoration and reformating operations
+    all data is backed by the [Energychain
+    blockchain](https://github.com/energychain/) to provide consensus of balances and transactions. Use this API Endppoint if
+    you prefere not to work with low level Distributed Ledger Technology (Blockchain).
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Ethereum style address referencing a valid account (AKA Stromkonto).
+  folder: Corrently.io/Stromkonto (Ledger)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /stromkonto/balances
+    query:
+      account: "{{account}}"
+- key: stromkonto_choices
+  name: Selectable Choices for customer
+  description: Signable choices (contract changes) for customer.
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: >-
+      Ethereum style address referencing a valid account alias (never use Stromkonto
+      directly!).
+  folder: Corrently.io/Stromkonto (Ledger)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /stromkonto/choices
+    query:
+      account: "{{account}}"
+- key: stromkonto_login
+  name: Login (via Mail)
+  description: >-
+    Sends a mail to a given email address to login this user. This function makes
+    life a bit easier in order to not having to deal with private key protection on
+    the user side as a shared key is used to sign transactions onbehalf of a particular
+    account. However viewing consensus information (balances) are public and *might
+    move* from account to account without prior notification. Best practice for third
+    party uses is to always start a session with the login RESP call and only create
+    a user in case…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: Corrently.io/Stromkonto (Ledger)
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stromkonto/login
+    body: "{{body}}"
+- key: prepare_transaction
+  name: Prepare Transaction
+  description: "Prepares and inques a transaction (transfer) between two accounts (Stromkonten). This might be used to send any balanced entity. Using this endpoint will only prepare the transaction and enques it for signing and countersigning. This is done from within the user UI using validation process. Note: This API method does not validate any transations. In other words authentication, authorization, validation and actual transfer of value is done using a smart contract during processing in the energy b…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: account, signature, to, value, variation."
+  folder: Corrently.io/Stromkonto (Ledger)
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stromkonto/prepareTransaction
+    body: "{{body}}"
+- key: stromkonto_register
+  name: Register (new Stromkonto)
+  description: >-
+    Calling this method with an unregistered (new) email will create a new account
+    (Stromkonto) with all balances having a value of `0` and no transaction history.
+    In addition some basic properties like region and zipcode are set to allow
+    further operation of account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, first_name, last_name, zipcode."
+  folder: Corrently.io/Stromkonto (Ledger)
+  connector: corrently_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stromkonto/register
+    body: "{{body}}"
+- key: tariffcomponents
+  name: Energy Tariff price components
+  description: "Provides insides into the different cost components of energy for a private household. Sample Request: https://api.corrently.io/v2.0/tariff/components?email=demo%40corrently.io&zip=69168&kwha=3300"
+  params:
+  - name: zipcode
+    type: text
+    optional: true
+    description: Zipcode (Postzleitzahl) of a city in Germany.
+  - name: email
+    type: text
+    optional: true
+    description: >-
+      Valid email address to assign request to (pre offer generation). Ensure GDPR
+      (DSGVO) at any time
+  - name: kwha
+    type: integer
+    optional: true
+    description: Total amount of energy in kilo-watt-hours per year. (sample 2100)
+  - name: milliseconds
+    type: integer
+    optional: true
+    description: If provided all results will be scaled to this timeframe
+  - name: wh
+    type: integer
+    optional: true
+    description: >-
+      If provided together with milliseconds, a cost component stament for a
+      particular event (like charging a car) will be created.
+  folder: Corrently.io/Tariff (Price API)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /tariff/components
+    query:
+      email: "{{email}}"
+      kwha: "{{kwha}}"
+      milliseconds: "{{milliseconds}}"
+      wh: "{{wh}}"
+      zipcode: "{{zipcode}}"
+  records: /components
+- key: tariff_slph0
+  name: Energy Tariff information
+  description: >-
+    Provides pricing data for private households with standard load profiles
+    (Standardlastprofil H0).
+  params:
+  - name: zipcode
+    type: text
+    optional: true
+    description: Zipcode (Postzleitzahl) of a city in Germany.
+  folder: Corrently.io/Tariff (Price API)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /tariff/slph0
+    query:
+      zipcode: "{{zipcode}}"
+- key: wimstatus
+  name: WiM Proess Informtion
+  description: >-
+    Access to status information of an existing metering change and allocation
+    process.
+  params:
+  - name: vid
+    type: text
+    optional: true
+    description: VID key of the process.
+  folder: Corrently.io/WiM (Wechselprozesse im Messwesen Strom - Status API)
+  connector: corrently_io
+  kind: http
+  request:
+    method: get
+    path: /wim/status
+    query:
+      vid: "{{vid}}"

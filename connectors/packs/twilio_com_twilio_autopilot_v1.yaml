@@ -1,0 +1,1139 @@
+key: twilio_com_twilio_autopilot_v1
+name: twilio.com:twilio_autopilot_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_autopilot_v1
+  kind: rest
+  host: autopilot.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_assistant
+  name: ListAssistant
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /assistants
+- key: create_assistant
+  name: CreateAssistant
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants
+- key: update_restore_assistant
+  name: UpdateRestoreAssistant
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/Restore
+- key: fetch_defaults
+  name: FetchDefaults
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Defaults
+- key: update_defaults
+  name: UpdateDefaults
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Defaults
+- key: fetch_dialogue
+  name: FetchDialogue
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Dialogue resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Dialogues/{{sid}}
+- key: list_field_type
+  name: ListFieldType
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /field_types
+- key: create_field_type
+  name: CreateFieldType
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the new resource.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes
+- key: list_field_value
+  name: ListFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the FieldType associated with the resources to read.
+  - name: field_type_sid
+    type: text
+    description: The SID of the Field Type associated with the Field Value to read.
+  - name: language
+    type: text
+    optional: true
+    description: "The [ISO language-country](https://docs.oracle.com/cd/E13214_01/wli/docs92/xref/xqisocodes.html) tag that specifies the language of the value. Currently supported tags: `en-US`"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues
+    query:
+      Language: "{{language}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /field_values
+- key: create_field_value
+  name: CreateFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the FieldType associated with the new resource.
+  - name: field_type_sid
+    type: text
+    description: The SID of the Field Type associated with the Field Value.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues
+- key: fetch_field_value
+  name: FetchFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the FieldType associated with the resource to fetch.
+  - name: field_type_sid
+    type: text
+    description: The SID of the Field Type associated with the Field Value to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FieldValue resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues/{{sid}}
+- key: delete_field_value
+  name: DeleteFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the FieldType associated with the resources to delete.
+  - name: field_type_sid
+    type: text
+    description: The SID of the Field Type associated with the Field Value to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FieldValue resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues/{{sid}}
+- key: fetch_field_type
+  name: FetchFieldType
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FieldType resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes/{{sid}}
+- key: update_field_type
+  name: UpdateFieldType
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FieldType resource to
+      update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes/{{sid}}
+- key: delete_field_type
+  name: DeleteFieldType
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FieldType resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/FieldTypes/{{sid}}
+- key: list_model_build
+  name: ListModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/ModelBuilds
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /model_builds
+- key: create_model_build
+  name: CreateModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the new resource.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/ModelBuilds
+- key: fetch_model_build
+  name: FetchModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the ModelBuild resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/ModelBuilds/{{sid}}
+- key: update_model_build
+  name: UpdateModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the ModelBuild resource to
+      update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/ModelBuilds/{{sid}}
+- key: delete_model_build
+  name: DeleteModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the ModelBuild resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/ModelBuilds/{{sid}}
+- key: list_query
+  name: ListQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to read.
+  - name: language
+    type: text
+    optional: true
+    description: "The [ISO language-country](https://docs.oracle.com/cd/E13214_01/wli/docs92/xref/xqisocodes.html) string that specifies the language used by the Query resources to read. For example: `en-US`."
+  - name: model_build
+    type: text
+    optional: true
+    description: >-
+      The SID or unique name of the [Model
+      Build](https://www.twilio.com/docs/autopilot/api/model-build) to be queried.
+  - name: status
+    type: text
+    optional: true
+    description: "The status of the resources to read. Can be: `pending-review`, `reviewed`, or `discarded`"
+  - name: dialogue_sid
+    type: text
+    optional: true
+    description: The SID of the [Dialogue](https://www.twilio.com/docs/autopilot/api/dialogue).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Queries
+    query:
+      DialogueSid: "{{dialogue_sid}}"
+      Language: "{{language}}"
+      ModelBuild: "{{model_build}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /queries
+- key: create_query
+  name: CreateQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the new resource.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Queries
+- key: fetch_query
+  name: FetchQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Query resource to fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Queries/{{sid}}
+- key: update_query
+  name: UpdateQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Query resource to
+      update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Queries/{{sid}}
+- key: delete_query
+  name: DeleteQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Query resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/Queries/{{sid}}
+- key: fetch_style_sheet
+  name: FetchStyleSheet
+  description: Returns Style sheet JSON object for the Assistant
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/StyleSheet
+- key: update_style_sheet
+  name: UpdateStyleSheet
+  description: Updates the style sheet for an Assistant identified by `assistant_sid`.
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/StyleSheet
+- key: list_task
+  name: ListTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /tasks
+- key: create_task
+  name: CreateTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the new resource.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Tasks
+- key: fetch_task
+  name: FetchTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Task resource to fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{sid}}
+- key: update_task
+  name: UpdateTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to update.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Task resource to update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{sid}}
+- key: delete_task
+  name: DeleteTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to delete.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Task resource to delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{sid}}
+- key: fetch_task_actions
+  name: FetchTaskActions
+  description: Returns JSON actions for the Task.
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task for which the task actions to fetch were defined.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) for which
+      the task actions to fetch were defined.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Actions
+- key: update_task_actions
+  name: UpdateTaskActions
+  description: Updates the actions of an Task identified by {TaskSid} or {TaskUniqueName}.
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task for which the task actions to update were defined.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) for which
+      the task actions to update were defined.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Actions
+- key: list_field
+  name: ListField
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resources to read.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) resource
+      associated with the Field resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /fields
+- key: create_field
+  name: CreateField
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the new resource.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) resource
+      associated with the new Field resource.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields
+- key: fetch_field
+  name: FetchField
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resource to fetch.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) resource
+      associated with the Field resource to fetch.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Field resource to fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields/{{sid}}
+- key: delete_field
+  name: DeleteField
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resources to delete.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) resource
+      associated with the Field resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Field resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields/{{sid}}
+- key: list_sample
+  name: ListSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resources to read.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task)
+      associated with the Sample resources to read.
+  - name: language
+    type: text
+    optional: true
+    description: "The [ISO language-country](https://docs.oracle.com/cd/E13214_01/wli/docs92/xref/xqisocodes.html) string that specifies the language used for the sample. For example: `en-US`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples
+    query:
+      Language: "{{language}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /samples
+- key: create_sample
+  name: CreateSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the new resource.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task)
+      associated with the Sample resource to create.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples
+- key: fetch_sample
+  name: FetchSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resource to fetch.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task)
+      associated with the Sample resource to create.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Sample resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples/{{sid}}
+- key: update_sample
+  name: UpdateSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resource to update.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task)
+      associated with the Sample resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Sample resource to
+      update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples/{{sid}}
+- key: delete_sample
+  name: DeleteSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the Task associated with the resources to delete.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task)
+      associated with the Sample resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Sample resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples/{{sid}}
+- key: fetch_task_statistics
+  name: FetchTaskStatistics
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the [Task](https://www.twilio.com/docs/autopilot/api/task) that is
+      associated with the resource to fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Statistics
+- key: list_webhook
+  name: ListWebhook
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Webhooks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /webhooks
+- key: create_webhook
+  name: CreateWebhook
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the new resource.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Webhooks
+- key: fetch_webhook
+  name: FetchWebhook
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Webhook resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{assistant_sid}}/Webhooks/{{sid}}
+- key: update_webhook
+  name: UpdateWebhook
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Webhook resource to
+      update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{assistant_sid}}/Webhooks/{{sid}}
+- key: delete_webhook
+  name: DeleteWebhook
+  params:
+  - name: assistant_sid
+    type: text
+    description: >-
+      The SID of the [Assistant](https://www.twilio.com/docs/autopilot/api/assistant)
+      that is the parent of the resources to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Webhook resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{assistant_sid}}/Webhooks/{{sid}}
+- key: fetch_assistant
+  name: FetchAssistant
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Assistant resource to
+      fetch.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Assistants/{{sid}}
+- key: update_assistant
+  name: UpdateAssistant
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Assistant resource to
+      update.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Assistants/{{sid}}
+- key: delete_assistant
+  name: DeleteAssistant
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Assistant resource to
+      delete.
+  folder: Twilio - Autopilot
+  connector: twilio_com_twilio_autopilot_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Assistants/{{sid}}

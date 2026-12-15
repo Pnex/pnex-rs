@@ -1,0 +1,146 @@
+key: twilio_com_twilio_fax_v1
+name: twilio.com:twilio_fax_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_fax_v1
+  kind: rest
+  host: fax.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_fax
+  name: ListFax
+  description: Retrieve a list of all faxes.
+  params:
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Retrieve only those faxes sent from this phone number, specified in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      Retrieve only those faxes sent to this phone number, specified in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format.
+  - name: date_created_on_or_before
+    type: timestamp
+    optional: true
+    description: >-
+      Retrieve only those faxes with a `date_created` that is before or equal to this
+      value, specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Retrieve only those faxes with a `date_created` that is later than this value,
+      specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  folder: Twilio - Fax
+  connector: twilio_com_twilio_fax_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Faxes
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedOnOrBefore: "{{date_created_on_or_before}}"
+      From: "{{from}}"
+      PageSize: "{{page_size}}"
+      To: "{{to}}"
+  records: /faxes
+- key: list_fax_media
+  name: ListFaxMedia
+  description: Retrieve a list of all fax media instances for the specified fax.
+  params:
+  - name: fax_sid
+    type: text
+    description: The SID of the fax with the FaxMedia resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  folder: Twilio - Fax
+  connector: twilio_com_twilio_fax_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Faxes/{{fax_sid}}/Media
+    query:
+      PageSize: "{{page_size}}"
+  records: /media
+- key: fetch_fax_media
+  name: FetchFaxMedia
+  description: Fetch a specific fax media instance.
+  params:
+  - name: fax_sid
+    type: text
+    description: The SID of the fax with the FaxMedia resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FaxMedia resource to
+      fetch.
+  folder: Twilio - Fax
+  connector: twilio_com_twilio_fax_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Faxes/{{fax_sid}}/Media/{{sid}}
+- key: delete_fax_media
+  name: DeleteFaxMedia
+  description: Delete a specific fax media instance.
+  params:
+  - name: fax_sid
+    type: text
+    description: The SID of the fax with the FaxMedia resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the FaxMedia resource to
+      delete.
+  folder: Twilio - Fax
+  connector: twilio_com_twilio_fax_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Faxes/{{fax_sid}}/Media/{{sid}}
+- key: fetch_fax
+  name: FetchFax
+  description: Fetch a specific fax.
+  params:
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Fax resource to fetch.
+  folder: Twilio - Fax
+  connector: twilio_com_twilio_fax_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Faxes/{{sid}}
+- key: delete_fax
+  name: DeleteFax
+  description: Delete a specific fax and its associated media.
+  params:
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Fax resource to delete.
+  folder: Twilio - Fax
+  connector: twilio_com_twilio_fax_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Faxes/{{sid}}

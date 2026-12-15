@@ -1,0 +1,955 @@
+key: thebluealliance_com
+name: thebluealliance.com
+version: "0.1.0"
+connectors:
+- name: thebluealliance_com
+  kind: rest
+  host: www.thebluealliance.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v3
+    auth: header
+    header_name: X-TBA-Auth-Key
+queries:
+- key: get_district_events
+  name: getDistrictEvents
+  description: Gets a list of events in the given district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/events
+- key: get_district_events_keys
+  name: getDistrictEventsKeys
+  description: Gets a list of event keys for events in the given district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/events/keys
+- key: get_district_events_simple
+  name: getDistrictEventsSimple
+  description: Gets a short-form list of events in the given district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/events/simple
+- key: get_district_rankings
+  name: getDistrictRankings
+  description: Gets a list of team district rankings for the given district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/rankings
+- key: get_district_teams
+  name: getDistrictTeams
+  description: Gets a list of `Team` objects that competed in events in the given district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/teams
+- key: get_district_teams_keys
+  name: getDistrictTeamsKeys
+  description: Gets a list of `Team` objects that competed in events in the given district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/teams/keys
+- key: get_district_teams_simple
+  name: getDistrictTeamsSimple
+  description: >-
+    Gets a short-form list of `Team` objects that competed in events in the given
+    district.
+  params:
+  - name: district_key
+    type: text
+    description: TBA District Key, eg `2016fim`
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /district/{{district_key}}/teams/simple
+- key: get_districts_by_year
+  name: getDistrictsByYear
+  description: >-
+    Gets a list of districts and their corresponding district key, for the given
+    year.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/district
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /districts/{{year}}
+- key: get_event
+  name: getEvent
+  description: Gets an Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}
+- key: get_event_alliances
+  name: getEventAlliances
+  description: Gets a list of Elimination Alliances for the given Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/alliances
+- key: get_event_awards
+  name: getEventAwards
+  description: Gets a list of awards from the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/awards
+- key: get_event_district_points
+  name: getEventDistrictPoints
+  description: Gets a list of team rankings for the Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/district_points
+- key: get_event_insights
+  name: getEventInsights
+  description: Gets a set of Event-specific insights for the given Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/insights
+- key: get_event_matches
+  name: getEventMatches
+  description: Gets a list of matches for the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/matches
+- key: get_event_matches_keys
+  name: getEventMatchesKeys
+  description: Gets a list of match keys for the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/matches/keys
+- key: get_event_matches_simple
+  name: getEventMatchesSimple
+  description: Gets a short-form list of matches for the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/matches/simple
+- key: get_event_match_timeseries
+  name: getEventMatchTimeseries
+  description: >-
+    Gets an array of Match Keys for the given event key that have timeseries data.
+    Returns an empty array if no matches have timeseries data. *WARNING:* This is
+    *not* official data, and is subject to a significant possibility of error, or
+    missing data. Do not rely on this data for any purpose. In fact, pretend we made it up.
+    *WARNING:* This endpoint and corresponding data models are under *active
+    development* and may change at any time, including in breaking ways.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/matches/timeseries
+- key: get_event_oprs
+  name: getEventOPRs
+  description: Gets a set of Event OPRs (including OPR, DPR, and CCWM) for the given Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/oprs
+- key: get_event_predictions
+  name: getEventPredictions
+  description: >-
+    Gets information on TBA-generated predictions for the given Event. Contains
+    year-specific information. *WARNING* This endpoint is currently under development
+    and may change at any time.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/predictions
+- key: get_event_rankings
+  name: getEventRankings
+  description: Gets a list of team rankings for the Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/rankings
+  records: /rankings
+- key: get_event_simple
+  name: getEventSimple
+  description: Gets a short-form Event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/simple
+- key: get_event_teams
+  name: getEventTeams
+  description: Gets a list of `Team` objects that competed in the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/teams
+- key: get_event_teams_keys
+  name: getEventTeamsKeys
+  description: Gets a list of `Team` keys that competed in the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/teams/keys
+- key: get_event_teams_simple
+  name: getEventTeamsSimple
+  description: Gets a short-form list of `Team` objects that competed in the given event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/teams/simple
+- key: get_event_teams_statuses
+  name: getEventTeamsStatuses
+  description: >-
+    Gets a key-value list of the event statuses for teams competing at the given
+    event.
+  params:
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /event/{{event_key}}/teams/statuses
+- key: get_events_by_year
+  name: getEventsByYear
+  description: Gets a list of events in the given year.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{year}}
+- key: get_events_by_year_keys
+  name: getEventsByYearKeys
+  description: Gets a list of event keys in the given year.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{year}}/keys
+- key: get_events_by_year_simple
+  name: getEventsByYearSimple
+  description: Gets a short-form list of events in the given year.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/event
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{year}}/simple
+- key: get_match
+  name: getMatch
+  description: Gets a `Match` object for the given match key.
+  params:
+  - name: match_key
+    type: text
+    description: TBA Match Key, eg `2016nytr_qm1`
+  folder: The Blue Alliance API v3/match
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /match/{{match_key}}
+- key: get_match_simple
+  name: getMatchSimple
+  description: Gets a short-form `Match` object for the given match key.
+  params:
+  - name: match_key
+    type: text
+    description: TBA Match Key, eg `2016nytr_qm1`
+  folder: The Blue Alliance API v3/match
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /match/{{match_key}}/simple
+- key: get_match_timeseries
+  name: getMatchTimeseries
+  description: >-
+    Gets an array of game-specific Match Timeseries objects for the given match key
+    or an empty array if not available. *WARNING:* This is *not* official data, and
+    is subject to a significant possibility of error, or missing data. Do not rely on
+    this data for any purpose. In fact, pretend we made it up. *WARNING:* This
+    endpoint and corresponding data models are under *active development* and may change
+    at any time, including in breaking ways.
+  params:
+  - name: match_key
+    type: text
+    description: TBA Match Key, eg `2016nytr_qm1`
+  folder: The Blue Alliance API v3/match
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /match/{{match_key}}/timeseries
+- key: get_match_zebra
+  name: getMatchZebra
+  description: Gets Zebra MotionWorks data for a Match for the given match key.
+  params:
+  - name: match_key
+    type: text
+    description: TBA Match Key, eg `2016nytr_qm1`
+  folder: The Blue Alliance API v3/match
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /match/{{match_key}}/zebra_motionworks
+  records: /times
+- key: get_status
+  name: getStatus
+  description: Returns API status, and TBA status information.
+  folder: The Blue Alliance API v3/TBA
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /status
+  records: /down_events
+- key: get_team
+  name: getTeam
+  description: Gets a `Team` object for the team referenced by the given key.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}
+- key: get_team_awards
+  name: getTeamAwards
+  description: Gets a list of awards the given team has won.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/awards
+- key: get_team_awards_by_year
+  name: getTeamAwardsByYear
+  description: Gets a list of awards the given team has won in a given year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/awards/{{year}}
+- key: get_team_districts
+  name: getTeamDistricts
+  description: >-
+    Gets an array of districts representing each year the team was in a district.
+    Will return an empty array if the team was never in a district.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/districts
+- key: get_team_event_awards
+  name: getTeamEventAwards
+  description: Gets a list of awards the given team won at the given event.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/event/{{event_key}}/awards
+- key: get_team_event_matches
+  name: getTeamEventMatches
+  description: Gets a list of matches for the given team and event.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/event/{{event_key}}/matches
+- key: get_team_event_matches_keys
+  name: getTeamEventMatchesKeys
+  description: Gets a list of match keys for matches for the given team and event.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/event/{{event_key}}/matches/keys
+- key: get_team_event_matches_simple
+  name: getTeamEventMatchesSimple
+  description: Gets a short-form list of matches for the given team and event.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/event/{{event_key}}/matches/simple
+- key: get_team_event_status
+  name: getTeamEventStatus
+  description: Gets the competition rank and status of the team at the given event.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: event_key
+    type: text
+    description: TBA Event Key, eg `2016nytr`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/event/{{event_key}}/status
+- key: get_team_events
+  name: getTeamEvents
+  description: Gets a list of all events this team has competed at.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events
+- key: get_team_events_keys
+  name: getTeamEventsKeys
+  description: Gets a list of the event keys for all events this team has competed at.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events/keys
+- key: get_team_events_simple
+  name: getTeamEventsSimple
+  description: Gets a short-form list of all events this team has competed at.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events/simple
+- key: get_team_events_by_year
+  name: getTeamEventsByYear
+  description: Gets a list of events this team has competed at in the given year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events/{{year}}
+- key: get_team_events_by_year_keys
+  name: getTeamEventsByYearKeys
+  description: >-
+    Gets a list of the event keys for events this team has competed at in the given
+    year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events/{{year}}/keys
+- key: get_team_events_by_year_simple
+  name: getTeamEventsByYearSimple
+  description: Gets a short-form list of events this team has competed at in the given year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events/{{year}}/simple
+- key: get_team_events_statuses_by_year
+  name: getTeamEventsStatusesByYear
+  description: >-
+    Gets a key-value list of the event statuses for events this team has competed
+    at in the given year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/list
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/events/{{year}}/statuses
+- key: get_team_matches_by_year
+  name: getTeamMatchesByYear
+  description: Gets a list of matches for the given team and year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/matches/{{year}}
+- key: get_team_matches_by_year_keys
+  name: getTeamMatchesByYearKeys
+  description: Gets a list of match keys for matches for the given team and year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/matches/{{year}}/keys
+- key: get_team_matches_by_year_simple
+  name: getTeamMatchesByYearSimple
+  description: Gets a short-form list of matches for the given team and year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/matches/{{year}}/simple
+- key: get_team_media_by_tag
+  name: getTeamMediaByTag
+  description: Gets a list of Media (videos / pictures) for the given team and tag.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: media_tag
+    type: text
+    description: Media Tag which describes the Media.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/media/tag/{{media_tag}}
+- key: get_team_media_by_tag_year
+  name: getTeamMediaByTagYear
+  description: Gets a list of Media (videos / pictures) for the given team, tag and year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: media_tag
+    type: text
+    description: Media Tag which describes the Media.
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/media/tag/{{media_tag}}/{{year}}
+- key: get_team_media_by_year
+  name: getTeamMediaByYear
+  description: Gets a list of Media (videos / pictures) for the given team and year.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/media/{{year}}
+- key: get_team_robots
+  name: getTeamRobots
+  description: >-
+    Gets a list of year and robot name pairs for each year that a robot name was
+    provided. Will return an empty array if the team has never named a robot.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/robots
+- key: get_team_simple
+  name: getTeamSimple
+  description: Gets a `Team_Simple` object for the team referenced by the given key.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/simple
+- key: get_team_social_media
+  name: getTeamSocialMedia
+  description: Gets a list of Media (social media) for the given team.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/social_media
+- key: get_team_years_participated
+  name: getTeamYearsParticipated
+  description: Gets a list of years in which the team participated in at least one competition.
+  params:
+  - name: team_key
+    type: text
+    description: TBA Team Key, eg `frc254`
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /team/{{team_key}}/years_participated
+- key: get_teams
+  name: getTeams
+  description: Gets a list of `Team` objects, paginated in groups of 500.
+  params:
+  - name: page_num
+    type: integer
+    description: Page number of results to return, zero-indexed
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{page_num}}
+- key: get_teams_keys
+  name: getTeamsKeys
+  description: >-
+    Gets a list of Team keys, paginated in groups of 500. (Note, each page will not
+    have 500 teams, but will include the teams within that range of 500.)
+  params:
+  - name: page_num
+    type: integer
+    description: Page number of results to return, zero-indexed
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{page_num}}/keys
+- key: get_teams_simple
+  name: getTeamsSimple
+  description: Gets a list of short form `Team_Simple` objects, paginated in groups of 500.
+  params:
+  - name: page_num
+    type: integer
+    description: Page number of results to return, zero-indexed
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{page_num}}/simple
+- key: get_teams_by_year
+  name: getTeamsByYear
+  description: >-
+    Gets a list of `Team` objects that competed in the given year, paginated in
+    groups of 500.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  - name: page_num
+    type: integer
+    description: Page number of results to return, zero-indexed
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{year}}/{{page_num}}
+- key: get_teams_by_year_keys
+  name: getTeamsByYearKeys
+  description: >-
+    Gets a list Team Keys that competed in the given year, paginated in groups of
+    500.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  - name: page_num
+    type: integer
+    description: Page number of results to return, zero-indexed
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{year}}/{{page_num}}/keys
+- key: get_teams_by_year_simple
+  name: getTeamsByYearSimple
+  description: >-
+    Gets a list of short form `Team_Simple` objects that competed in the given
+    year, paginated in groups of 500.
+  params:
+  - name: year
+    type: integer
+    description: Competition Year (or Season). Must be 4 digits.
+  - name: page_num
+    type: integer
+    description: Page number of results to return, zero-indexed
+  folder: The Blue Alliance API v3/team
+  connector: thebluealliance_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{year}}/{{page_num}}/simple

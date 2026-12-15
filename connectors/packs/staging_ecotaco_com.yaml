@@ -1,0 +1,265 @@
+key: staging_ecotaco_com
+name: staging-ecotaco.com
+version: "0.1.0"
+connectors:
+- name: staging_ecotaco_com
+  kind: rest
+  host: api.staging-ecotaco.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: retrieve_the_version_api
+  name: Retrieve the version API
+  folder: api.ecota.co v2/EcoTa.co API Root
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_current_user
+  name: Get current user
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /accounts
+- key: create_a_new_account_with_an_application_key
+  name: Create a new account with an application key
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+- key: update_user
+  name: Update User
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts
+- key: forget_password_with_email
+  name: Forget password with email
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/password
+- key: payment_methods
+  name: Payment Methods
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/payment_methods
+- key: settings
+  name: Settings
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/settings
+- key: login_with_email_password_and_application_key
+  name: Login with email, password and application key
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/sign_in
+- key: update_password
+  name: Update Password
+  folder: api.ecota.co v2/Accounts
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/update_password
+- key: get_autocomplete_places
+  name: Get autocomplete places
+  description: "For searching places just send the following attributes :"
+  folder: api.ecota.co v2/Adresses
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /addresses/places_autocomplete
+- key: get_autocomplete_places_details
+  name: Get autocomplete places details
+  folder: api.ecota.co v2/Adresses
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /addresses/places_details
+- key: list_all_catchement_areas
+  name: List all catchement areas
+  folder: api.ecota.co v2/Catchement Areas
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /catchement_areas
+- key: get_a_catchement_area
+  name: Get a Catchement Area
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of the Catchement Area
+  folder: api.ecota.co v2/Catchement Areas
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /catchement_areas/{{id}}
+- key: list_all_credit_cards_for_the_current_user
+  name: List all CreditCards for the current User
+  folder: api.ecota.co v2/CreditCards
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /credit_cards
+- key: get_a_credit_card
+  name: Get a CreditCard
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of the Credit Card
+  folder: api.ecota.co v2/CreditCards
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /credit_cards/{{id}}
+- key: list_all_products
+  name: List all products
+  folder: api.ecota.co v2/Products
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /products
+- key: get_a_product
+  name: Get a Product
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of the Product
+  folder: api.ecota.co v2/Products
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}
+- key: get_all_promotional_codes_for_user
+  name: Get all promotional codes for user
+  folder: api.ecota.co v2/Promotional Codes
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /promotional_codes
+- key: add_a_promotional_code
+  name: Add a promotional code
+  folder: api.ecota.co v2/Promotional Codes
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /promotional_codes
+- key: get_a_ride
+  name: Get a ride
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of Ride
+  folder: api.ecota.co v2/Rides
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /rides/{{id}}
+- key: cancel_a_ride
+  name: Cancel a Ride
+  description: "**Must be authenticate**"
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of Ride
+  folder: api.ecota.co v2/Rides
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /rides/{{id}}/cancel
+- key: cancel_fee_of_a_ride
+  name: Cancel fee of a Ride
+  description: "**Must be authenticate**"
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of Ride
+  folder: api.ecota.co v2/Rides
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /rides/{{id}}/cancel_fees
+- key: estimate_a_ride
+  name: Estimate a ride
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of Ride
+  folder: api.ecota.co v2/Rides
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /rides/{{id}}/estimate
+- key: reserve_a_ride
+  name: Reserve a ride
+  description: >-
+    To book, the ride must belong to the connected user. The ride must have a main
+    passenger at least, the booking user id and the payment hash must be set.
+  params:
+  - name: id
+    type: number
+    description: Numeric `id` of Ride
+  folder: api.ecota.co v2/Rides
+  connector: staging_ecotaco_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rides/{{id}}/reserve
+- key: retrieve_the_entry_point_on_version
+  name: Retrieve the Entry Point on Version
+  params:
+  - name: version
+    type: text
+    description: Ecotaco API version
+  folder: api.ecota.co v2/EcoTa.co API Root
+  connector: staging_ecotaco_com
+  kind: http
+  request:
+    method: get
+    path: /{{version}}

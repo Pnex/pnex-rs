@@ -1,0 +1,2688 @@
+key: gov_bc_ca_router
+name: gov.bc.ca:router
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_router
+  kind: rest
+  host: router.api.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: apikey
+queries:
+- key: get_directions_output_format
+  name: >-
+    Get the directions, path, distance and travel time between a series of
+    geographic points
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between given start and end points
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /directions.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: post_directions_output_format
+  name: >-
+    Get the directions, path, distance and travel time between a series of
+    geographic points (post_directions_output_format)
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between given start and end points
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /directions.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: get_distance_output_format
+  name: Get distance and travel time between two geographic points
+  description: >-
+    Represents the distance and time of the shortest or fastest path between given
+    start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /distance.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: post_distance_output_format
+  name: >-
+    Get distance and travel time between two geographic points
+    (post_distance_output_format)
+  description: >-
+    Represents the distance and time of the shortest or fastest path between given
+    start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /distance.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: get_distance_between_pairs_output_format
+  name: Get distance and travel time between each pair of geographic points
+  description: >-
+    Represents the distance and time of the shortest or fastest paths between all
+    pairs of fromPoints and toPoints. The number of fromPoints times the number of
+    toPoints should not exceed 100 or the request will time out.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - html
+    description: Format of representation
+  - name: from_points
+    type: text
+    description: >-
+      A comma-separated list of origin points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#fromPoints target='_blank'>fromPoints</a>
+  - name: to_points
+    type: text
+    description: >-
+      A comma-separated list of destination points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#toPoints target='_blank'>toPoints</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  - name: max_pairs
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of pairs to return for each toPoint. Pairs are ordered by
+      distance/time from fromPoint. For example, given 1 fromPoint, and 10 toPoints, and
+      maxPairs=1 , return the nearest toPoint to the fromPoint. Given 3 fromPoints and
+      10 toPoints, maxPairs=3 means return the 3 nearest toPoint…
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /distance/betweenPairs.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      fromPoints: "{{from_points}}"
+      maxPairs: "{{max_pairs}}"
+      outputSRS: "{{output_srs}}"
+      routeDescription: "{{route_description}}"
+      toPoints: "{{to_points}}"
+- key: post_distance_between_pairs_output_format
+  name: >-
+    Get distance and travel time between each pair of geographic points
+    (post_distance_between_pairs_output_format)
+  description: >-
+    Represents the distance and time of the shortest or fastest paths between all
+    pairs of fromPoints and toPoints. The number of fromPoints times the number of
+    toPoints should not exceed 100 or the request will time out.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - html
+    description: Format of representation
+  - name: from_points
+    type: text
+    description: >-
+      A comma-separated list of origin points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#fromPoints target='_blank'>fromPoints</a>
+  - name: to_points
+    type: text
+    description: >-
+      A comma-separated list of destination points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#toPoints target='_blank'>toPoints</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  - name: max_pairs
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of pairs to return for each toPoint. Pairs are ordered by
+      distance/time from fromPoint. For example, given 1 fromPoint, and 10 toPoints, and
+      maxPairs=1 , return the nearest toPoint to the fromPoint. Given 3 fromPoints and
+      10 toPoints, maxPairs=3 means return the 3 nearest toPoint…
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /distance/betweenPairs.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      fromPoints: "{{from_points}}"
+      maxPairs: "{{max_pairs}}"
+      outputSRS: "{{output_srs}}"
+      routeDescription: "{{route_description}}"
+      toPoints: "{{to_points}}"
+- key: get_optimal_directions_output_format
+  name: >-
+    Get the directions, optimal path, distance and travel time between a start
+    point and a series of end points which are reordered to minimize total dis…
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between a start point and a series of end points which
+    are reordered to minimize distance/time
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /optimalDirections.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: post_optimal_directions_output_format
+  name: >-
+    Get the directions, optimal path, distance and travel time between a start
+    point and one or more end points which are reordered to minimize total dis…
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between a start point and one or more end points which
+    are reordered to minimize distance or time.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /optimalDirections.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: get_optimal_route_output_format
+  name: >-
+    Get the optimal path, distance and travel time between a start point and a
+    series of end points which are reordered to minimize total distance or tim…
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between a start point and a series of end points which are reordered to minimize
+    distance or time
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /optimalRoute.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: post_optimal_route_output_format
+  name: >-
+    Get the path, distance and travel time between a start point and a series of
+    end points which are reordered to minimize total distance or time.
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between a start point and a series of end points which are reordered to minimize
+    total distance or time.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /optimalRoute.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: get_route_output_format
+  name: Get the path, distance and travel time between a series of geographic points
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between given start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br> Module names include:<br> sc – ferry schedules; disabled by default; disabled
+      by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – road e…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /route.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: post_route_output_format
+  name: >-
+    Get the path, distance and travel time between a series of geographic points
+    (post_route_output_format)
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between given start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /route.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: get_truck_directions_output_format
+  name: >-
+    Get the directions, path, distance and travel time between a series of
+    geographic points for a commercial vehicle
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between given start and end points for a commercial
+    vehicle
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /truck/directions.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: post_truck_directions_output_format
+  name: >-
+    Get the directions, path, distance and travel time between a series of
+    geographic points (post_truck_directions_output_format)
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between given start and end points
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /truck/directions.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: get_truck_distance_output_format
+  name: >-
+    Get distance and travel time between two geographic points for a commercial
+    vehicle
+  description: >-
+    Represents the distance and time of the shortest or fastest path between given
+    start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /truck/distance.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: post_truck_distance_output_format
+  name: >-
+    Get distance and travel time between two geographic points
+    (post_truck_distance_output_format)
+  description: >-
+    Represents the distance and time of the shortest or fastest path between given
+    start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /truck/distance.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+- key: get_truck_distance_between_pairs_output_format
+  name: >-
+    Get distance and travel time between each pair of geographic points for a
+    commercial vehicle
+  description: >-
+    Represents the distance and time of the shortest or fastest paths between all
+    pairs of fromPoints and toPoints for a commercial vehicle. The number of
+    fromPoints times the number of toPoints should not exceed 100 or the request will time out.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - html
+    description: Format of representation
+  - name: from_points
+    type: text
+    description: >-
+      A comma-separated list of origin points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#fromPoints target='_blank'>fromPoints</a>
+  - name: to_points
+    type: text
+    description: >-
+      A comma-separated list of destination points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#toPoints target='_blank'>toPoints</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  - name: max_pairs
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of pairs to return for each toPoint. Pairs are ordered by
+      distance/time from fromPoint. For example, given 1 fromPoint, and 10 toPoints, and
+      maxPairs=1 , return the nearest toPoint to the fromPoint. Given 3 fromPoints and
+      10 toPoints, maxPairs=3 means return the 3 nearest toPoint…
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /truck/distance/betweenPairs.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      fromPoints: "{{from_points}}"
+      maxPairs: "{{max_pairs}}"
+      outputSRS: "{{output_srs}}"
+      routeDescription: "{{route_description}}"
+      toPoints: "{{to_points}}"
+- key: post_truck_distance_between_pairs_output_format
+  name: >-
+    Get distance and travel time between each pair of geographic points
+    (post_truck_distance_between_pairs_output_format)
+  description: >-
+    Represents the distance and time of the shortest or fastest paths between all
+    pairs of fromPoints and toPoints. The number of fromPoints times the number of
+    toPoints should not exceed 100 or the request will time out.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - html
+    description: Format of representation
+  - name: from_points
+    type: text
+    description: >-
+      A comma-separated list of origin points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#fromPoints target='_blank'>fromPoints</a>
+  - name: to_points
+    type: text
+    description: >-
+      A comma-separated list of destination points. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#toPoints target='_blank'>toPoints</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  - name: max_pairs
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of pairs to return for each toPoint. Pairs are ordered by
+      distance/time from fromPoint. For example, given 1 fromPoint, and 10 toPoints, and
+      maxPairs=1 , return the nearest toPoint to the fromPoint. Given 3 fromPoints and
+      10 toPoints, maxPairs=3 means return the 3 nearest toPoint…
+  folder: BC Route Planner REST API/distance
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /truck/distance/betweenPairs.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      fromPoints: "{{from_points}}"
+      maxPairs: "{{max_pairs}}"
+      outputSRS: "{{output_srs}}"
+      routeDescription: "{{route_description}}"
+      toPoints: "{{to_points}}"
+- key: get_truck_optimal_directions_output_format
+  name: >-
+    Get the directions, optimal path, distance and travel time between a start
+    point and a series of end points which are reordered to minimize total dis…
+    (get_truck_optimal_directions_output_format)
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between a start point and a series of end points which
+    are reordered to minimize distance/time for a commercial vehicle.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /truck/optimalDirections.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: post_truck_optimal_directions_output_format
+  name: >-
+    Get the directions, optimal path, distance and travel time between a start
+    point and one or more end points which are reordered to minimize total dis…
+    (post_truck_optimal_directions_output_format)
+  description: >-
+    Represents the turn-by-turn directions, geometry, distance, and time of the
+    shortest path or fastest path between a start point and one or more end points which
+    are reordered to minimize distance or time.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/directions
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /truck/optimalDirections.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: get_truck_optimal_route_output_format
+  name: >-
+    Get the optimal path, distance and travel time between a start point and a
+    series of end points which are reordered to minimize total distance or tim…
+    (get_truck_optimal_route_output_format)
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between a start point and a series of end points which are reordered to minimize
+    distance or time for a commercial vehicle.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /truck/optimalRoute.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: post_truck_optimal_route_output_format
+  name: >-
+    Get the path, distance and travel time between a start point and a series of
+    end points which are reordered to minimize total distance or time.
+    (post_truck_optimal_route_output_format)
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between a start point and a series of end points which are reordered to minimize
+    total distance or time.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start and end
+      points.Default is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /truck/optimalRoute.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: get_truck_route_output_format
+  name: >-
+    Get the path, distance and travel time between a series of geographic points
+    for a commercial vehicle
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between given start and end points for a commercial vehicle.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br> Module names include:<br> sc – ferry schedules; disabled by default; disabled
+      by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – road e…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  request:
+    method: get
+    path: /truck/route.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"
+- key: post_truck_route_output_format
+  name: >-
+    Get the path, distance and travel time between a series of geographic points
+    (post_truck_route_output_format)
+  description: >-
+    Represents the geometry, distance, and time of the shortest or fastest path
+    between given start and end points.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - kml
+    - html
+    description: Format of representation
+  - name: points
+    type: text
+    description: >-
+      A list of any number of route points in start to end order. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#points
+      target='_blank'>points</a>
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries. See <a
+      href=https://github.com/bcgov/ols-router/blob/gh-pages/glossary.md#outputSRS target="_blank">outputSRS</a>
+  - name: criteria
+    type: choice
+    values:
+    - shortest
+    - fastest
+    optional: true
+    description: Routing criteria to optimize (e.g., shortest, fastest). Default is shortest.
+  - name: distance_unit
+    type: choice
+    values:
+    - km
+    - mi
+    optional: true
+    description: distance unit of measure (e.g., km, mi). Default is km.
+  - name: round_trip
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, route ends at start point. Default is false.
+  - name: departure
+    type: timestamp
+    optional: true
+    description: >-
+      departure date and time in internet timestamp notation as defined in RFC 3339,
+      section 5.6 (e.g., 2019-02-28T11:36:00-08:00);<br> Ignored if time-dependency
+      modules are disabled
+  - name: correct_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, route starts and ends on same side of road as start/end point.Default
+      is false.
+  - name: truck_route_multiplier
+    type: integer
+    optional: true
+    description: >-
+      The truck route multiplier value is used to multiply the cost of using roads
+      that are not truck routes.
+  - name: partition
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values to identify sections of the route that
+      correspond to truck route sections and non-truck route sections, ferry sections and
+      non-ferry sections, and locality names. The response includes a partitions attribute,
+      which is an array of objects, each of which has an index…
+  - name: disable
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of time-related modules to disable (e.g.,
+      sc,tf,ev,td).<br><br>Module names include:<br> sc – ferry schedules; disabled by default;
+      disabled by default and only suitable for demos<br>tf – historic traffic congestion;
+      disabled by default and only suitable for demos<br>ev – roa…
+  - name: route_description
+    type: text
+    optional: true
+    description: >-
+      Route description (e.g., Shortest route from 1002 Johnson St, Victoria to 1105
+      Royal Ave,New Westminster)
+  folder: BC Route Planner REST API/route
+  connector: gov_bc_ca_router
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /truck/route.{{output_format}}
+    query:
+      correctSide: "{{correct_side}}"
+      criteria: "{{criteria}}"
+      departure: "{{departure}}"
+      disable: "{{disable}}"
+      distanceUnit: "{{distance_unit}}"
+      outputSRS: "{{output_srs}}"
+      partition: "{{partition}}"
+      points: "{{points}}"
+      roundTrip: "{{round_trip}}"
+      routeDescription: "{{route_description}}"
+      truckRouteMultiplier: "{{truck_route_multiplier}}"

@@ -1,0 +1,256 @@
+key: fungenerators_com_random_facts
+name: fungenerators.com:random-facts
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_random_facts
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_fact
+  name: get_fact
+  description: Get a Fact belonging to the id.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: ID of the fact to fetch
+  folder: Facts API/Random Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact
+    query:
+      id: "{{id}}"
+- key: put_fact
+  name: put_fact
+  description: Add a Fact entry to the database (private collection).
+  params:
+  - name: fact
+    type: text
+    description: Fact Text
+  - name: category
+    type: text
+    description: Category of the fact
+  - name: subcategory
+    type: text
+    description: Sub Category of the fact
+  - name: tags
+    type: text
+    description: Tags
+  folder: Facts API/Private Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fact
+    query:
+      category: "{{category}}"
+      fact: "{{fact}}"
+      subcategory: "{{subcategory}}"
+      tags: "{{tags}}"
+- key: delete_fact
+  name: delete_fact
+  description: Delete a Fact entry identified by the id.
+  params:
+  - name: id
+    type: text
+    description: Fact ID
+  folder: Facts API/Private Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fact
+    query:
+      id: "{{id}}"
+- key: get_fact_categories
+  name: get_fact_categories
+  description: Get a random Fact.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: start
+  folder: Facts API/Random Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/categories
+    query:
+      start: "{{start}}"
+- key: get_fact_fod
+  name: get_fact_fod
+  description: Get fact of the day for the given category.
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Category to get the fact of the day from. Must be one from the list returned
+      from /fact/fod/categories
+  folder: Facts API/Fact of the day
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/fod
+    query:
+      category: "{{category}}"
+- key: get_fact_fod_categories
+  name: get_fact_fod_categories
+  description: Get the list of supported fact of the day categories.
+  folder: Facts API/Fact of the day
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/fod/categories
+- key: get_fact_numbers
+  name: get_fact_numbers
+  description: Get a random fact about a number
+  params:
+  - name: number
+    type: integer
+    description: Number value
+  folder: Facts API/Number Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/numbers
+    query:
+      number: "{{number}}"
+- key: get_fact_onthisday_born
+  name: get_fact_onthisday_born
+  description: >-
+    Returns a random ( famous/ relatively famous ) person born on a given day and
+    month
+  params:
+  - name: month
+    type: text
+    optional: true
+    description: Optional month (1-12). Defaults to current month
+  - name: day
+    type: text
+    optional: true
+    description: >-
+      Optional day of the month (1- 28/30/31 based on the month). Defaults to current
+      day of the month.
+  folder: Facts API/On this day
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/onthisday/born
+    query:
+      day: "{{day}}"
+      month: "{{month}}"
+- key: get_fact_onthisday_died
+  name: get_fact_onthisday_died
+  description: >-
+    Returns a random ( famous/ relatively famous ) person died on a given day and
+    month
+  params:
+  - name: month
+    type: text
+    optional: true
+    description: Optional month (1-12). Defaults to current month
+  - name: day
+    type: text
+    optional: true
+    description: >-
+      Optional day of the month (1- 28/30/31 based on the month). Defaults to current
+      day of the month.
+  folder: Facts API/On this day
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/onthisday/died
+    query:
+      day: "{{day}}"
+      month: "{{month}}"
+- key: get_fact_onthisday_event
+  name: get_fact_onthisday_event
+  description: >-
+    Returns a random ( famous/ relatively famous ) historic event on a given day
+    and month
+  params:
+  - name: month
+    type: text
+    optional: true
+    description: Optional month (1-12). Defaults to current month
+  - name: day
+    type: text
+    optional: true
+    description: >-
+      Optional day of the month (1- 28/30/31 based on the month). Defaults to current
+      day of the month.
+  folder: Facts API/On this day
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/onthisday/event
+    query:
+      day: "{{day}}"
+      month: "{{month}}"
+- key: get_fact_random
+  name: get_fact_random
+  description: Get a random Fact for a given category(optional) and subcategory(optional).
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: Category to get the fact from
+  - name: subcategory
+    type: text
+    optional: true
+    description: Sub Category to get the fact from
+  folder: Facts API/Random Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/random
+    query:
+      category: "{{category}}"
+      subcategory: "{{subcategory}}"
+- key: get_fact_search
+  name: get_fact_search
+  description: >-
+    Search for random Fact which has the text in the query, for a given
+    category(optional) and subcategory(optional).
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Text to search for in the facts
+  - name: category
+    type: text
+    optional: true
+    description: Category to get the fact from
+  - name: subcategory
+    type: text
+    optional: true
+    description: Sub Category to get the fact from
+  folder: Facts API/Random Facts
+  connector: fungenerators_com_random_facts
+  kind: http
+  request:
+    method: get
+    path: /fact/search
+    query:
+      category: "{{category}}"
+      query: "{{query}}"
+      subcategory: "{{subcategory}}"

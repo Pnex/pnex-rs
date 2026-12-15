@@ -1,0 +1,4202 @@
+key: vocadb_net
+name: vocadb.net
+version: "0.1.0"
+connectors:
+- name: vocadb_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_activity_entries
+  name: get_api_activity_entries
+  params:
+  - name: before
+    type: timestamp
+    optional: true
+  - name: since
+    type: timestamp
+    optional: true
+  - name: user_id
+    type: integer
+    optional: true
+  - name: edit_event
+    type: choice
+    values:
+    - Created
+    - Updated
+    - Deleted
+    - Restored
+    optional: true
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - ArchivedVersion
+    - Entry
+    optional: true
+  - name: entry_fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Description
+    - MainPicture
+    - Names
+    - PVs
+    - Tags
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: sort_rule
+    type: choice
+    values:
+    - CreateDateDescending
+    - CreateDate
+    optional: true
+  folder: VocaDbWeb/ActivityEntryApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/activityEntries
+    query:
+      before: "{{before}}"
+      editEvent: "{{edit_event}}"
+      entryFields: "{{entry_fields}}"
+      entryType: "{{entry_type}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      maxResults: "{{max_results}}"
+      since: "{{since}}"
+      sortRule: "{{sort_rule}}"
+      userId: "{{user_id}}"
+  records: /items
+- key: get_api_albums
+  name: get_api_albums
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: disc_types
+    type: choice
+    values:
+    - Unknown
+    - Album
+    - Single
+    - EP
+    - SplitAlbum
+    - Compilation
+    - Video
+    - Artbook
+    - Game
+    - Fanmade
+    - Instrumental
+    - Other
+    optional: true
+  - name: tag_name
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: artist_id
+    type: text
+    optional: true
+  - name: artist_participation_status
+    type: choice
+    values:
+    - Everything
+    - OnlyMainAlbums
+    - OnlyCollaborations
+    optional: true
+  - name: child_voicebanks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: include_members
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: barcode
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums
+    query:
+      "artistId[]": "{{artist_id}}"
+      artistParticipationStatus: "{{artist_participation_status}}"
+      barcode: "{{barcode}}"
+      childTags: "{{child_tags}}"
+      childVoicebanks: "{{child_voicebanks}}"
+      discTypes: "{{disc_types}}"
+      includeMembers: "{{include_members}}"
+      query: "{{query}}"
+      "tagId[]": "{{tag_id}}"
+      "tagName[]": "{{tag_name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_albums_comments_comment_id
+  name: post_api_albums_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/albums/comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_albums_comments_comment_id
+  name: delete_api_albums_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/albums/comments/{{comment_id}}
+- key: get_api_albums_names
+  name: get_api_albums_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/names
+    query:
+      maxResults: "{{max_results}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: get_api_albums_new
+  name: get_api_albums_new
+  params:
+  - name: language_preference
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Artists
+    - Description
+    - Discs
+    - Identifiers
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - Tracks
+    - WebLinks
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/new
+    query:
+      fields: "{{fields}}"
+      languagePreference: "{{language_preference}}"
+- key: get_api_albums_top
+  name: get_api_albums_top
+  params:
+  - name: ignore_ids
+    type: text
+    optional: true
+  - name: language_preference
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Artists
+    - Description
+    - Discs
+    - Identifiers
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - Tracks
+    - WebLinks
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/top
+    query:
+      fields: "{{fields}}"
+      "ignoreIds[]": "{{ignore_ids}}"
+      languagePreference: "{{language_preference}}"
+- key: get_api_albums_id
+  name: get_api_albums_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Artists
+    - Description
+    - Discs
+    - Identifiers
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - Tracks
+    - WebLinks
+    optional: true
+  - name: song_fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/{{id}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+      songFields: "{{song_fields}}"
+- key: delete_api_albums_id
+  name: delete_api_albums_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/albums/{{id}}
+    query:
+      notes: "{{notes}}"
+- key: get_api_albums_id_comments
+  name: get_api_albums_id_comments
+  params:
+  - name: id
+    type: integer
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/{{id}}/comments
+- key: post_api_albums_id_comments
+  name: post_api_albums_id_comments
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/albums/{{id}}/comments
+    body: "{{body}}"
+- key: get_api_albums_id_reviews
+  name: get_api_albums_id_reviews
+  params:
+  - name: id
+    type: integer
+  - name: language_code
+    type: text
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/{{id}}/reviews
+    query:
+      languageCode: "{{language_code}}"
+- key: post_api_albums_id_reviews
+  name: post_api_albums_id_reviews
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: albumId, date, id, languageCode, text, title, user."
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/albums/{{id}}/reviews
+    body: "{{body}}"
+- key: delete_api_albums_id_reviews_review_id
+  name: delete_api_albums_id_reviews_review_id
+  params:
+  - name: id
+    type: text
+  - name: review_id
+    type: integer
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/albums/{{id}}/reviews/{{review_id}}
+- key: get_api_albums_id_tracks
+  name: get_api_albums_id_tracks
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/{{id}}/tracks
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: get_api_albums_id_tracks_fields
+  name: get_api_albums_id_tracks_fields
+  params:
+  - name: id
+    type: integer
+  - name: field
+    type: text
+    optional: true
+  - name: disc_number
+    type: integer
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/{{id}}/tracks/fields
+    query:
+      discNumber: "{{disc_number}}"
+      "field[]": "{{field}}"
+      lang: "{{lang}}"
+- key: get_api_albums_id_user_collections
+  name: get_api_albums_id_user_collections
+  params:
+  - name: id
+    type: integer
+  - name: language_preference
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/AlbumApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/albums/{{id}}/user-collections
+    query:
+      languagePreference: "{{language_preference}}"
+- key: get_api_artists
+  name: get_api_artists
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: artist_types
+    type: text
+    optional: true
+  - name: allow_base_voicebanks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: tag_name
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: followed_by_user_id
+    type: integer
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - Draft
+    - Finished
+    - Approved
+    - Locked
+    optional: true
+  - name: advanced_filters
+    type: text
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/artists
+    query:
+      advancedFilters: "{{advanced_filters}}"
+      allowBaseVoicebanks: "{{allow_base_voicebanks}}"
+      artistTypes: "{{artist_types}}"
+      childTags: "{{child_tags}}"
+      followedByUserId: "{{followed_by_user_id}}"
+      getTotalCount: "{{get_total_count}}"
+      query: "{{query}}"
+      status: "{{status}}"
+      "tagId[]": "{{tag_id}}"
+      "tagName[]": "{{tag_name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_artists_comments_comment_id
+  name: post_api_artists_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/artists/comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_artists_comments_comment_id
+  name: delete_api_artists_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/artists/comments/{{comment_id}}
+- key: get_api_artists_names
+  name: get_api_artists_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/artists/names
+    query:
+      maxResults: "{{max_results}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: get_api_artists_id
+  name: get_api_artists_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - ArtistLinks
+    - ArtistLinksReverse
+    - BaseVoicebank
+    - Description
+    - MainPicture
+    - Names
+    - Tags
+    - WebLinks
+    optional: true
+  - name: relations
+    type: choice
+    values:
+    - None
+    - LatestAlbums
+    - LatestEvents
+    - LatestSongs
+    - PopularAlbums
+    - PopularSongs
+    - All
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/artists/{{id}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+      relations: "{{relations}}"
+- key: delete_api_artists_id
+  name: delete_api_artists_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/artists/{{id}}
+    query:
+      notes: "{{notes}}"
+- key: get_api_artists_id_comments
+  name: get_api_artists_id_comments
+  params:
+  - name: id
+    type: integer
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/artists/{{id}}/comments
+- key: post_api_artists_id_comments
+  name: post_api_artists_id_comments
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/ArtistApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/artists/{{id}}/comments
+    body: "{{body}}"
+- key: get_api_comments
+  name: get_api_comments
+  params:
+  - name: before
+    type: timestamp
+    optional: true
+  - name: since
+    type: timestamp
+    optional: true
+  - name: user_id
+    type: integer
+    optional: true
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - Entry
+    optional: true
+  - name: entry_fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Description
+    - MainPicture
+    - Names
+    - PVs
+    - Tags
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: sort_rule
+    type: choice
+    values:
+    - CreateDateDescending
+    - CreateDate
+    optional: true
+  folder: VocaDbWeb/CommentApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/comments
+    query:
+      before: "{{before}}"
+      entryFields: "{{entry_fields}}"
+      entryType: "{{entry_type}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      maxResults: "{{max_results}}"
+      since: "{{since}}"
+      sortRule: "{{sort_rule}}"
+      userId: "{{user_id}}"
+  records: /items
+- key: get_api_comments_entry_type_comments
+  name: get_api_comments_entry_type_comments
+  params:
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+  - name: entry_id
+    type: integer
+    optional: true
+  folder: VocaDbWeb/CommentApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/comments/{{entry_type}}-comments
+    query:
+      entryId: "{{entry_id}}"
+  records: /items
+- key: post_api_comments_entry_type_comments
+  name: post_api_comments_entry_type_comments
+  params:
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/CommentApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/comments/{{entry_type}}-comments
+    body: "{{body}}"
+- key: post_api_comments_entry_type_comments_comment_id
+  name: post_api_comments_entry_type_comments_comment_id
+  params:
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/CommentApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/comments/{{entry_type}}-comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_comments_entry_type_comments_comment_id
+  name: delete_api_comments_entry_type_comments_comment_id
+  params:
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/CommentApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/comments/{{entry_type}}-comments/{{comment_id}}
+- key: post_api_discussions_comments_comment_id
+  name: post_api_discussions_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/discussions/comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_discussions_comments_comment_id
+  name: delete_api_discussions_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/discussions/comments/{{comment_id}}
+- key: get_api_discussions_folders
+  name: get_api_discussions_folders
+  params:
+  - name: fields
+    type: choice
+    values:
+    - None
+    - LastTopic
+    - TopicCount
+    optional: true
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/discussions/folders
+    query:
+      fields: "{{fields}}"
+- key: post_api_discussions_folders
+  name: post_api_discussions_folders
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, id, lastTopicAuthor, lastTopicDate, name, topicCount."
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/discussions/folders
+    body: "{{body}}"
+- key: get_api_discussions_folders_folder_id_topics
+  name: get_api_discussions_folders_folder_id_topics
+  params:
+  - name: folder_id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - Comments
+    - CommentCount
+    - Content
+    - LastComment
+    - All
+    optional: true
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/discussions/folders/{{folder_id}}/topics
+    query:
+      fields: "{{fields}}"
+- key: post_api_discussions_folders_folder_id_topics
+  name: post_api_discussions_folders_folder_id_topics
+  params:
+  - name: folder_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, commentCount, comments, content, created, folderId, id, lastComment, locked, name."
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/discussions/folders/{{folder_id}}/topics
+    body: "{{body}}"
+- key: get_api_discussions_topics
+  name: get_api_discussions_topics
+  params:
+  - name: folder_id
+    type: integer
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - None
+    - Name
+    - DateCreated
+    - LastCommentDate
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - Comments
+    - CommentCount
+    - Content
+    - LastComment
+    - All
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/discussions/topics
+    query:
+      fields: "{{fields}}"
+      folderId: "{{folder_id}}"
+      getTotalCount: "{{get_total_count}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_discussions_topics_topic_id
+  name: get_api_discussions_topics_topic_id
+  params:
+  - name: topic_id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - Comments
+    - CommentCount
+    - Content
+    - LastComment
+    - All
+    optional: true
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/discussions/topics/{{topic_id}}
+    query:
+      fields: "{{fields}}"
+- key: post_api_discussions_topics_topic_id
+  name: post_api_discussions_topics_topic_id
+  params:
+  - name: topic_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, commentCount, comments, content, created, folderId, id, lastComment, locked, name."
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/discussions/topics/{{topic_id}}
+    body: "{{body}}"
+- key: delete_api_discussions_topics_topic_id
+  name: delete_api_discussions_topics_topic_id
+  params:
+  - name: topic_id
+    type: integer
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/discussions/topics/{{topic_id}}
+- key: post_api_discussions_topics_topic_id_comments
+  name: post_api_discussions_topics_topic_id_comments
+  params:
+  - name: topic_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/DiscussionApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/discussions/topics/{{topic_id}}/comments
+    body: "{{body}}"
+- key: get_api_entries
+  name: get_api_entries
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: tag_name
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: entry_types
+    type: choice
+    values:
+    - Nothing
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - Draft
+    - Finished
+    - Approved
+    - Locked
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - None
+    - Name
+    - AdditionDate
+    - ActivityDate
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Description
+    - MainPicture
+    - Names
+    - PVs
+    - Tags
+    - WebLinks
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/EntryApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/entries
+    query:
+      childTags: "{{child_tags}}"
+      entryTypes: "{{entry_types}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      "tagId[]": "{{tag_id}}"
+      "tagName[]": "{{tag_name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_entries_names
+  name: get_api_entries_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/EntryApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/entries/names
+    query:
+      maxResults: "{{max_results}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: get_api_entry_types_entry_type_sub_type_tag
+  name: get_api_entry_types_entry_type_sub_type_tag
+  params:
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+  - name: sub_type
+    type: text
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - AliasedTo
+    - Description
+    - MainPicture
+    - Names
+    - Parent
+    - RelatedTags
+    - TranslatedDescription
+    - WebLinks
+    optional: true
+  folder: VocaDbWeb/EntryTypesApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/entry-types/{{entry_type}}/{{sub_type}}/tag
+    query:
+      fields: "{{fields}}"
+- key: get_api_pvs_for_songs
+  name: get_api_pvs_for_songs
+  params:
+  - name: name
+    type: text
+    optional: true
+  - name: author
+    type: text
+    optional: true
+  - name: service
+    type: choice
+    values:
+    - NicoNicoDouga
+    - Youtube
+    - SoundCloud
+    - Vimeo
+    - Piapro
+    - Bilibili
+    - File
+    - LocalFile
+    - Creofuga
+    - Bandcamp
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/PVApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/pvs/for-songs
+    query:
+      author: "{{author}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      service: "{{service}}"
+  records: /items
+- key: get_api_release_event_series
+  name: get_api_release_event_series
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Description
+    - Events
+    - MainPicture
+    - Names
+    - WebLinks
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/ReleaseEventSeriesApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEventSeries
+    query:
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_release_event_series_id
+  name: get_api_release_event_series_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Description
+    - Events
+    - MainPicture
+    - Names
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/ReleaseEventSeriesApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEventSeries/{{id}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: delete_api_release_event_series_id
+  name: delete_api_release_event_series_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VocaDbWeb/ReleaseEventSeriesApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/releaseEventSeries/{{id}}
+    query:
+      hardDelete: "{{hard_delete}}"
+      notes: "{{notes}}"
+- key: get_api_release_event_series_id_for_edit
+  name: get_api_release_event_series_id_for_edit
+  params:
+  - name: id
+    type: integer
+  folder: VocaDbWeb/ReleaseEventSeriesApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEventSeries/{{id}}/for-edit
+- key: get_api_release_events
+  name: get_api_release_events
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: series_id
+    type: integer
+    optional: true
+  - name: after_date
+    type: timestamp
+    optional: true
+  - name: before_date
+    type: timestamp
+    optional: true
+  - name: category
+    type: choice
+    values:
+    - Unspecified
+    - AlbumRelease
+    - Anniversary
+    - Club
+    - Concert
+    - Contest
+    - Convention
+    - Other
+    - Festival
+    optional: true
+  - name: user_collection_id
+    type: integer
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: artist_id
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEvents
+    query:
+      afterDate: "{{after_date}}"
+      "artistId[]": "{{artist_id}}"
+      beforeDate: "{{before_date}}"
+      category: "{{category}}"
+      childTags: "{{child_tags}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+      seriesId: "{{series_id}}"
+      "tagId[]": "{{tag_id}}"
+      userCollectionId: "{{user_collection_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_release_events_names
+  name: get_api_release_events_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEvents/names
+    query:
+      maxResults: "{{max_results}}"
+      query: "{{query}}"
+- key: get_api_release_events_event_id_albums
+  name: get_api_release_events_event_id_albums
+  params:
+  - name: event_id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Artists
+    - Description
+    - Discs
+    - Identifiers
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - Tracks
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEvents/{{event_id}}/albums
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: get_api_release_events_event_id_published_songs
+  name: get_api_release_events_event_id_published_songs
+  params:
+  - name: event_id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEvents/{{event_id}}/published-songs
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: post_api_release_events_event_id_reports
+  name: post_api_release_events_event_id_reports
+  params:
+  - name: event_id
+    type: integer
+  - name: report_type
+    type: choice
+    values:
+    - InvalidInfo
+    - Duplicate
+    - Inappropriate
+    - Other
+    optional: true
+  - name: notes
+    type: text
+    optional: true
+  - name: version_number
+    type: integer
+    optional: true
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/releaseEvents/{{event_id}}/reports
+    query:
+      notes: "{{notes}}"
+      reportType: "{{report_type}}"
+      versionNumber: "{{version_number}}"
+- key: get_api_release_events_id
+  name: get_api_release_events_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Artists
+    - Description
+    - MainPicture
+    - Names
+    - Series
+    - SongList
+    - Tags
+    - Venue
+    - WebLinks
+    - PVs
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/releaseEvents/{{id}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: delete_api_release_events_id
+  name: delete_api_release_events_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VocaDbWeb/ReleaseEventApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/releaseEvents/{{id}}
+    query:
+      hardDelete: "{{hard_delete}}"
+      notes: "{{notes}}"
+- key: get_api_resources_culture_code
+  name: get_api_resources_culture_code
+  params:
+  - name: culture_code
+    type: text
+  - name: set_names
+    type: text
+    optional: true
+  folder: VocaDbWeb/ResourcesApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/resources/{{culture_code}}
+    query:
+      "setNames[]": "{{set_names}}"
+- key: post_api_song_lists
+  name: post_api_song_lists
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deleted, description, eventDate, featuredCategory, id, mainPicture, name, songLinks, status, updateNotes."
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/songLists
+    body: "{{body}}"
+- key: post_api_song_lists_comments_comment_id
+  name: post_api_song_lists_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/songLists/comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_song_lists_comments_comment_id
+  name: delete_api_song_lists_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/songLists/comments/{{comment_id}}
+- key: get_api_song_lists_featured
+  name: get_api_song_lists_featured
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: featured_category
+    type: choice
+    values:
+    - Nothing
+    - Concerts
+    - VocaloidRanking
+    - Pools
+    - Other
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - None
+    - Name
+    - Date
+    - CreateDate
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - Description
+    - Events
+    - MainPicture
+    - Tags
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songLists/featured
+    query:
+      childTags: "{{child_tags}}"
+      featuredCategory: "{{featured_category}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      "tagId[]": "{{tag_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_song_lists_featured_names
+  name: get_api_song_lists_featured_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: featured_category
+    type: choice
+    values:
+    - Nothing
+    - Concerts
+    - VocaloidRanking
+    - Pools
+    - Other
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songLists/featured/names
+    query:
+      featuredCategory: "{{featured_category}}"
+      maxResults: "{{max_results}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: delete_api_song_lists_id
+  name: delete_api_song_lists_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/songLists/{{id}}
+    query:
+      hardDelete: "{{hard_delete}}"
+      notes: "{{notes}}"
+- key: get_api_song_lists_list_id_comments
+  name: get_api_song_lists_list_id_comments
+  params:
+  - name: list_id
+    type: integer
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songLists/{{list_id}}/comments
+  records: /items
+- key: post_api_song_lists_list_id_comments
+  name: post_api_song_lists_list_id_comments
+  params:
+  - name: list_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/songLists/{{list_id}}/comments
+    body: "{{body}}"
+- key: get_api_song_lists_list_id_songs
+  name: get_api_song_lists_list_id_songs
+  params:
+  - name: list_id
+    type: integer
+  - name: query
+    type: text
+    optional: true
+  - name: song_types
+    type: text
+    optional: true
+  - name: pv_services
+    type: choice
+    values:
+    - Nothing
+    - NicoNicoDouga
+    - Youtube
+    - SoundCloud
+    - Vimeo
+    - Piapro
+    - Bilibili
+    - File
+    - LocalFile
+    - Creofuga
+    - Bandcamp
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: artist_id
+    type: text
+    optional: true
+  - name: child_voicebanks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: advanced_filters
+    type: text
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - None
+    - Name
+    - AdditionDate
+    - PublishDate
+    - FavoritedTimes
+    - RatingScore
+    - TagUsageCount
+    - SongType
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/SongListApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songLists/{{list_id}}/songs
+    query:
+      advancedFilters: "{{advanced_filters}}"
+      "artistId[]": "{{artist_id}}"
+      childVoicebanks: "{{child_voicebanks}}"
+      getTotalCount: "{{get_total_count}}"
+      pvServices: "{{pv_services}}"
+      query: "{{query}}"
+      songTypes: "{{song_types}}"
+      sort: "{{sort}}"
+      "tagId[]": "{{tag_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_songs
+  name: get_api_songs
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: song_types
+    type: text
+    optional: true
+  - name: after_date
+    type: timestamp
+    optional: true
+  - name: before_date
+    type: timestamp
+    optional: true
+  - name: tag_name
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: unify_types_and_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: artist_id
+    type: text
+    optional: true
+  - name: artist_participation_status
+    type: choice
+    values:
+    - Everything
+    - OnlyMainAlbums
+    - OnlyCollaborations
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs
+    query:
+      afterDate: "{{after_date}}"
+      "artistId[]": "{{artist_id}}"
+      artistParticipationStatus: "{{artist_participation_status}}"
+      beforeDate: "{{before_date}}"
+      childTags: "{{child_tags}}"
+      query: "{{query}}"
+      songTypes: "{{song_types}}"
+      "tagId[]": "{{tag_id}}"
+      "tagName[]": "{{tag_name}}"
+      unifyTypesAndTags: "{{unify_types_and_tags}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_songs_by_pv
+  name: get_api_songs_by_pv
+  params:
+  - name: pv_service
+    type: choice
+    values:
+    - NicoNicoDouga
+    - Youtube
+    - SoundCloud
+    - Vimeo
+    - Piapro
+    - Bilibili
+    - File
+    - LocalFile
+    - Creofuga
+    - Bandcamp
+    optional: true
+  - name: pv_id
+    type: text
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/byPv
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+      pvId: "{{pv_id}}"
+      pvService: "{{pv_service}}"
+- key: post_api_songs_comments_comment_id
+  name: post_api_songs_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/songs/comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_songs_comments_comment_id
+  name: delete_api_songs_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/songs/comments/{{comment_id}}
+- key: get_api_songs_highlighted
+  name: get_api_songs_highlighted
+  params:
+  - name: language_preference
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/highlighted
+    query:
+      fields: "{{fields}}"
+      languagePreference: "{{language_preference}}"
+- key: get_api_songs_lyrics_lyrics_id
+  name: get_api_songs_lyrics_lyrics_id
+  params:
+  - name: lyrics_id
+    type: integer
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/lyrics/{{lyrics_id}}
+- key: get_api_songs_names
+  name: get_api_songs_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/names
+    query:
+      maxResults: "{{max_results}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: get_api_songs_top_rated
+  name: get_api_songs_top_rated
+  params:
+  - name: duration_hours
+    type: integer
+    optional: true
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: filter_by
+    type: choice
+    values:
+    - CreateDate
+    - PublishDate
+    - Popularity
+    optional: true
+  - name: vocalist
+    type: choice
+    values:
+    - Nothing
+    - Vocaloid
+    - UTAU
+    - Other
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: language_preference
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/top-rated
+    query:
+      durationHours: "{{duration_hours}}"
+      fields: "{{fields}}"
+      filterBy: "{{filter_by}}"
+      languagePreference: "{{language_preference}}"
+      maxResults: "{{max_results}}"
+      startDate: "{{start_date}}"
+      vocalist: "{{vocalist}}"
+- key: get_api_songs_id
+  name: get_api_songs_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/{{id}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: delete_api_songs_id
+  name: delete_api_songs_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/songs/{{id}}
+    query:
+      notes: "{{notes}}"
+- key: get_api_songs_id_comments
+  name: get_api_songs_id_comments
+  params:
+  - name: id
+    type: integer
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/{{id}}/comments
+- key: post_api_songs_id_comments
+  name: post_api_songs_id_comments
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/songs/{{id}}/comments
+    body: "{{body}}"
+- key: get_api_songs_id_derived
+  name: get_api_songs_id_derived
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/{{id}}/derived
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: get_api_songs_id_ratings
+  name: get_api_songs_id_ratings
+  params:
+  - name: id
+    type: integer
+  - name: user_fields
+    type: choice
+    values:
+    - None
+    - KnownLanguages
+    - MainPicture
+    - OldUsernames
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/{{id}}/ratings
+    query:
+      lang: "{{lang}}"
+      userFields: "{{user_fields}}"
+- key: post_api_songs_id_ratings
+  name: post_api_songs_id_ratings
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rating."
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/songs/{{id}}/ratings
+    body: "{{body}}"
+- key: get_api_songs_id_related
+  name: get_api_songs_id_related
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Albums
+    - Artists
+    - Lyrics
+    - MainPicture
+    - Names
+    - PVs
+    - ReleaseEvent
+    - Tags
+    - ThumbUrl
+    - WebLinks
+    - Bpm
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/SongApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/songs/{{id}}/related
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: get_api_tags
+  name: get_api_tags
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: allow_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: category_name
+    type: text
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - Nothing
+    - Name
+    - AdditionDate
+    - UsageCount
+    optional: true
+  - name: prefer_accurate_matches
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - AliasedTo
+    - Description
+    - MainPicture
+    - Names
+    - Parent
+    - RelatedTags
+    - TranslatedDescription
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: target
+    type: choice
+    values:
+    - Nothing
+    - Album
+    - Artist
+    - AlbumArtist
+    - Event
+    - Song
+    - AlbumSong
+    - ArtistSong
+    - SongList
+    - All
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags
+    query:
+      allowChildren: "{{allow_children}}"
+      categoryName: "{{category_name}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      nameMatchMode: "{{name_match_mode}}"
+      preferAccurateMatches: "{{prefer_accurate_matches}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      target: "{{target}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_tags
+  name: post_api_tags
+  params:
+  - name: name
+    type: text
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tags
+    query:
+      name: "{{name}}"
+- key: get_api_tags_by_name_name
+  name: get_api_tags_by_name_name
+  params:
+  - name: name
+    type: text
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - AliasedTo
+    - Description
+    - MainPicture
+    - Names
+    - Parent
+    - RelatedTags
+    - TranslatedDescription
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/byName/{{name}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: get_api_tags_category_names
+  name: get_api_tags_category_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/categoryNames
+    query:
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: post_api_tags_comments_comment_id
+  name: post_api_tags_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tags/comments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_tags_comments_comment_id
+  name: delete_api_tags_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/tags/comments/{{comment_id}}
+- key: get_api_tags_names
+  name: get_api_tags_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: allow_aliases
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/names
+    query:
+      allowAliases: "{{allow_aliases}}"
+      maxResults: "{{max_results}}"
+      query: "{{query}}"
+- key: get_api_tags_top
+  name: get_api_tags_top
+  params:
+  - name: category_name
+    type: text
+    optional: true
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/top
+    query:
+      categoryName: "{{category_name}}"
+      entryType: "{{entry_type}}"
+      lang: "{{lang}}"
+      maxResults: "{{max_results}}"
+- key: get_api_tags_id
+  name: get_api_tags_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - AliasedTo
+    - Description
+    - MainPicture
+    - Names
+    - Parent
+    - RelatedTags
+    - TranslatedDescription
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/{{id}}
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: delete_api_tags_id
+  name: delete_api_tags_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/tags/{{id}}
+    query:
+      hardDelete: "{{hard_delete}}"
+      notes: "{{notes}}"
+- key: get_api_tags_tag_id_children
+  name: get_api_tags_tag_id_children
+  params:
+  - name: tag_id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - AliasedTo
+    - Description
+    - MainPicture
+    - Names
+    - Parent
+    - RelatedTags
+    - TranslatedDescription
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/{{tag_id}}/children
+    query:
+      fields: "{{fields}}"
+      lang: "{{lang}}"
+- key: get_api_tags_tag_id_comments
+  name: get_api_tags_tag_id_comments
+  params:
+  - name: tag_id
+    type: integer
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/tags/{{tag_id}}/comments
+  records: /items
+- key: post_api_tags_tag_id_comments
+  name: post_api_tags_tag_id_comments
+  params:
+  - name: tag_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tags/{{tag_id}}/comments
+    body: "{{body}}"
+- key: post_api_tags_tag_id_reports
+  name: post_api_tags_tag_id_reports
+  params:
+  - name: tag_id
+    type: integer
+  - name: report_type
+    type: choice
+    values:
+    - InvalidInfo
+    - Duplicate
+    - Inappropriate
+    - Other
+    optional: true
+  - name: notes
+    type: text
+    optional: true
+  - name: version_number
+    type: integer
+    optional: true
+  folder: VocaDbWeb/TagApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tags/{{tag_id}}/reports
+    query:
+      notes: "{{notes}}"
+      reportType: "{{report_type}}"
+      versionNumber: "{{version_number}}"
+- key: get_api_users
+  name: get_api_users
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: groups
+    type: choice
+    values:
+    - Nothing
+    - Limited
+    - Regular
+    - Trusted
+    - Moderator
+    - Admin
+    optional: true
+  - name: join_date_after
+    type: timestamp
+    optional: true
+  - name: join_date_before
+    type: timestamp
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - RegisterDate
+    - Name
+    - Group
+    optional: true
+  - name: include_disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: only_verified
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: knows_language
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users
+    query:
+      getTotalCount: "{{get_total_count}}"
+      groups: "{{groups}}"
+      includeDisabled: "{{include_disabled}}"
+      joinDateAfter: "{{join_date_after}}"
+      joinDateBefore: "{{join_date_before}}"
+      knowsLanguage: "{{knows_language}}"
+      nameMatchMode: "{{name_match_mode}}"
+      onlyVerified: "{{only_verified}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_users_current
+  name: get_api_users_current
+  params:
+  - name: fields
+    type: choice
+    values:
+    - None
+    - KnownLanguages
+    - MainPicture
+    - OldUsernames
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/current
+    query:
+      fields: "{{fields}}"
+- key: get_api_users_current_album_collection_statuses_album_id
+  name: get_api_users_current_album_collection_statuses_album_id
+  params:
+  - name: album_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/current/album-collection-statuses/{{album_id}}
+- key: post_api_users_current_albums_album_id
+  name: post_api_users_current_albums_album_id
+  params:
+  - name: album_id
+    type: integer
+  - name: collection_status
+    type: choice
+    values:
+    - Nothing
+    - Wishlisted
+    - Ordered
+    - Owned
+    optional: true
+  - name: media_type
+    type: choice
+    values:
+    - PhysicalDisc
+    - DigitalDownload
+    - Other
+    optional: true
+  - name: rating
+    type: integer
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/current/albums/{{album_id}}
+    query:
+      collectionStatus: "{{collection_status}}"
+      mediaType: "{{media_type}}"
+      rating: "{{rating}}"
+- key: get_api_users_current_followed_artists_artist_id
+  name: get_api_users_current_followed_artists_artist_id
+  params:
+  - name: artist_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/current/followedArtists/{{artist_id}}
+- key: post_api_users_current_followed_tags_tag_id
+  name: post_api_users_current_followed_tags_tag_id
+  params:
+  - name: tag_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/current/followedTags/{{tag_id}}
+- key: delete_api_users_current_followed_tags_tag_id
+  name: delete_api_users_current_followed_tags_tag_id
+  params:
+  - name: tag_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/users/current/followedTags/{{tag_id}}
+- key: get_api_users_current_rated_songs_song_id
+  name: get_api_users_current_rated_songs_song_id
+  params:
+  - name: song_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/current/ratedSongs/{{song_id}}
+- key: post_api_users_current_refresh_entry_edit
+  name: post_api_users_current_refresh_entry_edit
+  params:
+  - name: entry_type
+    type: choice
+    values:
+    - Undefined
+    - Album
+    - Artist
+    - DiscussionTopic
+    - PV
+    - ReleaseEvent
+    - ReleaseEventSeries
+    - Song
+    - SongList
+    - Tag
+    - User
+    - Venue
+    optional: true
+  - name: entry_id
+    type: integer
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/current/refreshEntryEdit
+    query:
+      entryId: "{{entry_id}}"
+      entryType: "{{entry_type}}"
+- key: post_api_users_current_song_tags_song_id
+  name: post_api_users_current_song_tags_song_id
+  params:
+  - name: song_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/current/songTags/{{song_id}}
+- key: get_api_users_messages_message_id
+  name: get_api_users_messages_message_id
+  params:
+  - name: message_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/messages/{{message_id}}
+- key: get_api_users_names
+  name: get_api_users_names
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: include_disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/names
+    query:
+      includeDisabled: "{{include_disabled}}"
+      maxResults: "{{max_results}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+- key: post_api_users_profile_comments_comment_id
+  name: post_api_users_profile_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/profileComments/{{comment_id}}
+    body: "{{body}}"
+- key: delete_api_users_profile_comments_comment_id
+  name: delete_api_users_profile_comments_comment_id
+  params:
+  - name: comment_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/users/profileComments/{{comment_id}}
+- key: get_api_users_id
+  name: get_api_users_id
+  params:
+  - name: id
+    type: integer
+  - name: fields
+    type: choice
+    values:
+    - None
+    - KnownLanguages
+    - MainPicture
+    - OldUsernames
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: get_api_users_id_album_collection_statuses_album_id
+  name: get_api_users_id_album_collection_statuses_album_id
+  params:
+  - name: id
+    type: integer
+  - name: album_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/album-collection-statuses/{{album_id}}
+- key: get_api_users_id_albums
+  name: get_api_users_id_albums
+  params:
+  - name: id
+    type: integer
+  - name: query
+    type: text
+    optional: true
+  - name: tag_id
+    type: integer
+    optional: true
+  - name: tag
+    type: text
+    optional: true
+  - name: artist_id
+    type: integer
+    optional: true
+  - name: purchase_statuses
+    type: choice
+    values:
+    - Nothing
+    - Wishlisted
+    - Ordered
+    - Owned
+    - All
+    optional: true
+  - name: release_event_id
+    type: integer
+    optional: true
+  - name: album_types
+    type: choice
+    values:
+    - Unknown
+    - Album
+    - Single
+    - EP
+    - SplitAlbum
+    - Compilation
+    - Video
+    - Artbook
+    - Game
+    - Fanmade
+    - Instrumental
+    - Other
+    optional: true
+  - name: advanced_filters
+    type: text
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/albums
+    query:
+      advancedFilters: "{{advanced_filters}}"
+      albumTypes: "{{album_types}}"
+      artistId: "{{artist_id}}"
+      getTotalCount: "{{get_total_count}}"
+      purchaseStatuses: "{{purchase_statuses}}"
+      query: "{{query}}"
+      releaseEventId: "{{release_event_id}}"
+      tag: "{{tag}}"
+      tagId: "{{tag_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_users_id_events
+  name: get_api_users_id_events
+  params:
+  - name: id
+    type: integer
+  - name: relationship_type
+    type: choice
+    values:
+    - Interested
+    - Attending
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/events
+    query:
+      relationshipType: "{{relationship_type}}"
+- key: get_api_users_id_followed_artists
+  name: get_api_users_id_followed_artists
+  params:
+  - name: id
+    type: integer
+  - name: query
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: artist_type
+    type: choice
+    values:
+    - Unknown
+    - Circle
+    - Label
+    - Producer
+    - Animator
+    - Illustrator
+    - Lyricist
+    - Vocaloid
+    - UTAU
+    - CeVIO
+    - OtherVoiceSynthesizer
+    - OtherVocalist
+    - OtherGroup
+    - OtherIndividual
+    - Utaite
+    - Band
+    - Vocalist
+    - Character
+    - SynthesizerV
+    - CoverArtist
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - None
+    - Name
+    - AdditionDate
+    - AdditionDateAsc
+    - ReleaseDate
+    - SongCount
+    - SongRating
+    - FollowerCount
+    - ArtistType
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - ArtistLinks
+    - ArtistLinksReverse
+    - BaseVoicebank
+    - Description
+    - MainPicture
+    - Names
+    - Tags
+    - WebLinks
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/followedArtists
+    query:
+      artistType: "{{artist_type}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      "tagId[]": "{{tag_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_users_id_followed_artists_artist_id
+  name: get_api_users_id_followed_artists_artist_id
+  params:
+  - name: id
+    type: integer
+  - name: artist_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/followedArtists/{{artist_id}}
+- key: get_api_users_id_messages
+  name: get_api_users_id_messages
+  params:
+  - name: id
+    type: integer
+  - name: inbox
+    type: choice
+    values:
+    - Nothing
+    - Received
+    - Sent
+    - Notifications
+    optional: true
+  - name: unread
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: another_user_id
+    type: integer
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/messages
+    query:
+      anotherUserId: "{{another_user_id}}"
+      getTotalCount: "{{get_total_count}}"
+      inbox: "{{inbox}}"
+      unread: "{{unread}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_users_id_messages
+  name: post_api_users_id_messages
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body, createdFormatted, highPriority, id, inbox, read, receiver, sender, subject."
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/{{id}}/messages
+    body: "{{body}}"
+- key: delete_api_users_id_messages
+  name: delete_api_users_id_messages
+  params:
+  - name: id
+    type: integer
+  - name: message_id
+    type: text
+    optional: true
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/users/{{id}}/messages
+    query:
+      messageId: "{{message_id}}"
+- key: get_api_users_id_profile_comments
+  name: get_api_users_id_profile_comments
+  params:
+  - name: id
+    type: integer
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/profileComments
+    query:
+      getTotalCount: "{{get_total_count}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_users_id_profile_comments
+  name: post_api_users_id_profile_comments
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: author, authorName, created, entry, id, message."
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/{{id}}/profileComments
+    body: "{{body}}"
+- key: get_api_users_id_rated_songs
+  name: get_api_users_id_rated_songs
+  params:
+  - name: id
+    type: integer
+  - name: query
+    type: text
+    optional: true
+  - name: tag_name
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: artist_id
+    type: text
+    optional: true
+  - name: child_voicebanks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: artist_grouping
+    type: choice
+    values:
+    - And
+    - Or
+    optional: true
+  - name: rating
+    type: choice
+    values:
+    - Nothing
+    - Dislike
+    - Like
+    - Favorite
+    optional: true
+  - name: song_list_id
+    type: integer
+    optional: true
+  - name: group_by_rating
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/ratedSongs
+    query:
+      artistGrouping: "{{artist_grouping}}"
+      "artistId[]": "{{artist_id}}"
+      childVoicebanks: "{{child_voicebanks}}"
+      groupByRating: "{{group_by_rating}}"
+      query: "{{query}}"
+      rating: "{{rating}}"
+      songListId: "{{song_list_id}}"
+      "tagId[]": "{{tag_id}}"
+      tagName: "{{tag_name}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_users_id_rated_songs_song_id
+  name: get_api_users_id_rated_songs_song_id
+  params:
+  - name: id
+    type: integer
+  - name: song_id
+    type: integer
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/ratedSongs/{{song_id}}
+- key: post_api_users_id_reports
+  name: post_api_users_id_reports
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: reason, reportType."
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/{{id}}/reports
+    body: "{{body}}"
+- key: post_api_users_id_settings_setting_name
+  name: post_api_users_id_settings_setting_name
+  params:
+  - name: id
+    type: integer
+  - name: setting_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/users/{{id}}/settings/{{setting_name}}
+    body: "{{body}}"
+- key: get_api_users_id_song_lists
+  name: get_api_users_id_song_lists
+  params:
+  - name: id
+    type: integer
+  - name: query
+    type: text
+    optional: true
+  - name: tag_id
+    type: text
+    optional: true
+  - name: child_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - None
+    - Name
+    - Date
+    - CreateDate
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - Description
+    - Events
+    - MainPicture
+    - Tags
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/UserApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}/songLists
+    query:
+      childTags: "{{child_tags}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      "tagId[]": "{{tag_id}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_venues
+  name: get_api_venues
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: fields
+    type: choice
+    values:
+    - None
+    - AdditionalNames
+    - Description
+    - Events
+    - Names
+    - WebLinks
+    optional: true
+  - name: get_total_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: name_match_mode
+    type: choice
+    values:
+    - Auto
+    - Partial
+    - StartsWith
+    - Exact
+    - Words
+    optional: true
+  - name: lang
+    type: choice
+    values:
+    - Default
+    - Japanese
+    - Romaji
+    - English
+    optional: true
+  - name: sort_rule
+    type: choice
+    values:
+    - None
+    - Name
+    - Distance
+    optional: true
+  - name: latitude
+    type: number
+    optional: true
+  - name: longitude
+    type: number
+    optional: true
+  - name: radius
+    type: number
+    optional: true
+  - name: distance_unit
+    type: choice
+    values:
+    - Kilometers
+    - Miles
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VocaDbWeb/VenueApi
+  connector: vocadb_net
+  kind: http
+  request:
+    method: get
+    path: /api/venues
+    query:
+      distanceUnit: "{{distance_unit}}"
+      fields: "{{fields}}"
+      getTotalCount: "{{get_total_count}}"
+      lang: "{{lang}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      nameMatchMode: "{{name_match_mode}}"
+      query: "{{query}}"
+      radius: "{{radius}}"
+      sortRule: "{{sort_rule}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: start
+    size_param: maxResults
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_api_venues_id
+  name: delete_api_venues_id
+  params:
+  - name: id
+    type: integer
+  - name: notes
+    type: text
+    optional: true
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: VocaDbWeb/VenueApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/venues/{{id}}
+    query:
+      hardDelete: "{{hard_delete}}"
+      notes: "{{notes}}"
+- key: post_api_venues_id_reports
+  name: post_api_venues_id_reports
+  params:
+  - name: id
+    type: integer
+  - name: report_type
+    type: choice
+    values:
+    - InvalidInfo
+    - Duplicate
+    - Inappropriate
+    - Other
+    optional: true
+  - name: notes
+    type: text
+    optional: true
+  - name: version_number
+    type: integer
+    optional: true
+  folder: VocaDbWeb/VenueApi
+  connector: vocadb_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/venues/{{id}}/reports
+    query:
+      notes: "{{notes}}"
+      reportType: "{{report_type}}"
+      versionNumber: "{{version_number}}"

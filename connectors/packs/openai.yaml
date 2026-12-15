@@ -1,0 +1,325 @@
+key: openai
+name: OpenAI
+version: "0.1.0"
+connectors:
+- name: openai
+  kind: rest
+  host: api.openai.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: create_answer
+  name: Answers the specified question using the provided documents and examples.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: examples, examples_context, model, question. Optional: documents, expand, file, logit_bias, logprobs, max_rerank, max_tokens, n, return_metadata, return_prompt, search_model, stop, temperature, user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /answers
+    body: "{{body}}"
+- key: create_chat_completion
+  name: Creates a completion for the chat message
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: messages, model. Optional: frequency_penalty, logit_bias, max_tokens, n, presence_penalty, stop, stream, temperature, top_p, user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chat/completions
+    body: "{{body}}"
+- key: create_classification
+  name: Classifies the specified `query` using provided examples.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: model, query. Optional: examples, expand, file, labels, logit_bias, logprobs, max_examples, return_metadata, return_prompt, search_model, temperature, user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classifications
+    body: "{{body}}"
+- key: create_completion
+  name: Creates a completion for the provided prompt and parameters
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: model. Optional: best_of, echo, frequency_penalty, logit_bias, logprobs, max_tokens, n, presence_penalty, prompt, stop, stream, suffix, temperature, top_p, user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /completions
+    body: "{{body}}"
+- key: create_edit
+  name: Creates a new edit for the provided input, instruction, and parameters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: instruction, model. Optional: input, n, temperature, top_p."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /edits
+    body: "{{body}}"
+- key: create_embedding
+  name: Creates an embedding vector representing the input text.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: input, model. Optional: user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /embeddings
+    body: "{{body}}"
+- key: list_engines
+  name: >-
+    Lists the currently available (non-finetuned) models, and provides basic
+    information about each one such as the owner and availability.
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /engines
+  records: /data
+- key: retrieve_engine
+  name: >-
+    Retrieves a model instance, providing basic information about it such as the
+    owner and availability.
+  params:
+  - name: engine_id
+    type: text
+    description: The ID of the engine to use for this request
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /engines/{{engine_id}}
+- key: create_search
+  name: >-
+    The search endpoint computes similarity scores between provided query and
+    documents. Documents can be passed directly to the API if there are no more…
+  params:
+  - name: engine_id
+    type: text
+    description: >-
+      The ID of the engine to use for this request. You can select one of `ada`,
+      `babbage`, `curie`, or `davinci`.
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: documents, file, max_rerank, return_metadata, user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /engines/{{engine_id}}/search
+    body: "{{body}}"
+- key: list_files
+  name: Returns a list of files that belong to the user's organization.
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /files
+  records: /data
+- key: retrieve_file
+  name: Returns information about a specific file.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file to use for this request
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}
+- key: delete_file
+  name: Delete a file.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file to use for this request
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}
+- key: download_file
+  name: Returns the contents of the specified file
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file to use for this request
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/content
+- key: list_fine_tunes
+  name: List your organization's fine-tuning jobs
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /fine-tunes
+  records: /data
+- key: create_fine_tune
+  name: Creates a job that fine-tunes a specified model from a given dataset.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: training_file. Optional: batch_size, classification_betas, classification_n_classes, classification_positive_class, compute_classification_metrics, learning_rate_multiplier, model, n_epochs, prompt_loss_weight, suffix, validation_file."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fine-tunes
+    body: "{{body}}"
+- key: retrieve_fine_tune
+  name: Gets info about the fine-tune job.
+  params:
+  - name: fine_tune_id
+    type: text
+    description: The ID of the fine-tune job
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /fine-tunes/{{fine_tune_id}}
+- key: cancel_fine_tune
+  name: Immediately cancel a fine-tune job.
+  params:
+  - name: fine_tune_id
+    type: text
+    description: The ID of the fine-tune job to cancel
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fine-tunes/{{fine_tune_id}}/cancel
+- key: list_fine_tune_events
+  name: Get fine-grained status updates for a fine-tune job.
+  params:
+  - name: fine_tune_id
+    type: text
+    description: The ID of the fine-tune job to get events for.
+  - name: stream
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Whether to stream events for the fine-tune job. If set to true, events will be sent as data-only [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format) as they become available. The stream will terminate with a `data: […"
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /fine-tunes/{{fine_tune_id}}/events
+    query:
+      stream: "{{stream}}"
+  records: /data
+- key: create_image
+  name: Creates an image given a prompt.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: prompt. Optional: n, response_format, size, user."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/generations
+    body: "{{body}}"
+- key: list_models
+  name: >-
+    Lists the currently available models, and provides basic information about each
+    one such as the owner and availability.
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /models
+  records: /data
+- key: retrieve_model
+  name: >-
+    Retrieves a model instance, providing basic information about the model such as
+    the owner and permissioning.
+  params:
+  - name: model
+    type: text
+    description: The ID of the model to use for this request
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  request:
+    method: get
+    path: /models/{{model}}
+- key: delete_model
+  name: Delete a fine-tuned model. You must have the Owner role in your organization.
+  params:
+  - name: model
+    type: text
+    description: The model to delete
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /models/{{model}}
+- key: create_moderation
+  name: Classifies if text violates OpenAI's Content Policy
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: input. Optional: model."
+  folder: OpenAI API/OpenAI
+  connector: openai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderations
+    body: "{{body}}"

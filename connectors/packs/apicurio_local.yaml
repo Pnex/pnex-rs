@@ -1,0 +1,1540 @@
+key: apicurio_local
+name: apicurio.local
+version: "0.1.0"
+connectors:
+- name: apicurio_local
+  kind: rest
+  host: apicurio.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list_artifact_types
+  name: List artifact types
+  description: Gets a list of all the configured artifact types.
+  folder: Apicurio Registry API [v2]/Artifact Type
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/artifactTypes
+- key: list_config_properties
+  name: List all configuration properties
+  description: >-
+    Returns a list of all configuration properties that have been set. The list is
+    not paged.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/config/properties
+- key: get_config_property
+  name: Get configuration property value
+  description: Returns the value of a single configuration property.
+  params:
+  - name: property_name
+    type: text
+    description: The name of a configuration property.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/config/properties/{{property_name}}
+- key: update_config_property
+  name: Update a configuration property
+  description: Updates the value of a single configuration property.
+  params:
+  - name: property_name
+    type: text
+    description: The name of a configuration property.
+  - name: value
+    type: text
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/config/properties/{{property_name}}
+    body:
+      value: "{{value}}"
+- key: reset_config_property
+  name: Reset a configuration property
+  description: >-
+    Resets the value of a single configuration property. This will return the
+    property to its default value (see external documentation for supported properties and
+    their default values).
+  params:
+  - name: property_name
+    type: text
+    description: The name of a configuration property.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/config/properties/{{property_name}}
+- key: export_data
+  name: Export registry data
+  description: Exports registry data as a ZIP archive.
+  params:
+  - name: for_browser
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the operation is done for a browser. If true, the response will be
+      a JSON payload with a property called `href`. This `href` will be a single-use,
+      naked download link suitable for use by a web browser to download the content.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/export
+    query:
+      forBrowser: "{{for_browser}}"
+- key: list_log_configurations
+  name: List logging configurations
+  description: >-
+    List all of the configured logging levels. These override the default logging
+    configuration.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/loggers
+- key: get_log_configuration
+  name: Get a single logger configuration
+  description: >-
+    Returns the configured logger configuration for the provided logger name, if no
+    logger configuration is persisted it will return the current default log
+    configuration in the system.
+  params:
+  - name: logger
+    type: text
+    description: The name of a single logger.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/loggers/{{logger}}
+- key: set_log_configuration
+  name: Set a logger's configuration
+  description: >-
+    Configures the logger referenced by the provided logger name with the given
+    configuration.
+  params:
+  - name: logger
+    type: text
+    description: The name of a single logger.
+  - name: level
+    type: choice
+    values:
+    - DEBUG
+    - TRACE
+    - WARN
+    - ERROR
+    - SEVERE
+    - WARNING
+    - INFO
+    - CONFIG
+    - FINE
+    - FINER
+    - FINEST
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/loggers/{{logger}}
+    body:
+      level: "{{level}}"
+- key: remove_log_configuration
+  name: Removes logger configuration
+  description: Removes the configured logger configuration (if any) for the given logger.
+  params:
+  - name: logger
+    type: text
+    description: The name of a single logger.
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/loggers/{{logger}}
+- key: list_role_mappings
+  name: List all role mappings
+  description: Gets a list of all role mappings configured in the registry (if any).
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/roleMappings
+- key: create_role_mapping
+  name: Create a new role mapping
+  description: Creates a new mapping between a user/principal and a role.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: principalId, role. Optional: principalName."
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/roleMappings
+    body: "{{body}}"
+- key: get_role_mapping
+  name: Return a single role mapping
+  description: Gets the details of a single role mapping (by `principalId`).
+  params:
+  - name: principal_id
+    type: text
+    description: Unique id of a principal (typically either a user or service account).
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/roleMappings/{{principal_id}}
+- key: update_role_mapping
+  name: Update a role mapping
+  description: Updates a single role mapping for one user/principal.
+  params:
+  - name: principal_id
+    type: text
+    description: Unique id of a principal (typically either a user or service account).
+  - name: role
+    type: choice
+    values:
+    - READ_ONLY
+    - DEVELOPER
+    - ADMIN
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/roleMappings/{{principal_id}}
+    body:
+      role: "{{role}}"
+- key: delete_role_mapping
+  name: Delete a role mapping
+  description: Deletes a single role mapping, effectively denying access to a user/principal.
+  params:
+  - name: principal_id
+    type: text
+    description: Unique id of a principal (typically either a user or service account).
+  folder: Apicurio Registry API [v2]/Admin
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/roleMappings/{{principal_id}}
+- key: list_global_rules
+  name: List global rules
+  description: Gets a list of all the currently configured global rules (if any).
+  folder: Apicurio Registry API [v2]/Global rules
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/rules
+- key: create_global_rule
+  name: Create global rule
+  description: Adds a rule to the list of globally configured rules.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: config. Optional: type."
+  folder: Apicurio Registry API [v2]/Global rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/rules
+    body: "{{body}}"
+- key: delete_all_global_rules
+  name: Delete all global rules
+  description: Deletes all globally configured rules.
+  folder: Apicurio Registry API [v2]/Global rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/rules
+- key: get_global_rule_config
+  name: Get global rule configuration
+  description: Returns information about the named globally configured rule.
+  params:
+  - name: rule
+    type: choice
+    values:
+    - VALIDITY
+    - COMPATIBILITY
+    description: The unique name/type of a rule.
+  folder: Apicurio Registry API [v2]/Global rules
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /admin/rules/{{rule}}
+- key: update_global_rule_config
+  name: Update global rule configuration
+  description: Updates the configuration for a globally configured rule.
+  params:
+  - name: rule
+    type: choice
+    values:
+    - VALIDITY
+    - COMPATIBILITY
+    description: The unique name/type of a rule.
+  - name: body
+    type: json
+    description: "JSON body. Required: config. Optional: type."
+  folder: Apicurio Registry API [v2]/Global rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/rules/{{rule}}
+    body: "{{body}}"
+- key: delete_global_rule
+  name: Delete global rule
+  description: >-
+    Deletes a single global rule. If this is the only rule configured, this is the
+    same as deleting **all** rules.
+  params:
+  - name: rule
+    type: choice
+    values:
+    - VALIDITY
+    - COMPATIBILITY
+    description: The unique name/type of a rule.
+  folder: Apicurio Registry API [v2]/Global rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/rules/{{rule}}
+- key: list_groups
+  name: List groups
+  description: Returns a list of all groups. This list is paged.
+  params:
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order, ascending (`asc`) or descending (`desc`).
+  - name: orderby
+    type: choice
+    values:
+    - name
+    - createdOn
+    optional: true
+    description: "The field to sort by. Can be one of:"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Apicurio Registry API [v2]/Groups
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      order: "{{order}}"
+      orderby: "{{orderby}}"
+  records: /groups
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_group
+  name: Create a new group
+  description: Creates a new group.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: description, properties."
+  folder: Apicurio Registry API [v2]/Groups
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    body: "{{body}}"
+- key: get_group_by_id
+  name: Get a group by the specified ID.
+  description: Returns a group using the specified id.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  folder: Apicurio Registry API [v2]/Groups
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}
+- key: delete_group_by_id
+  name: Delete a group by the specified ID.
+  description: Deletes a group by identifier.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  folder: Apicurio Registry API [v2]/Groups
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}
+- key: list_artifacts_in_group
+  name: List artifacts in group
+  description: Returns a list of all artifacts in the group. This list is paged.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order, ascending (`asc`) or descending (`desc`).
+  - name: orderby
+    type: choice
+    values:
+    - name
+    - createdOn
+    optional: true
+    description: "The field to sort by. Can be one of:"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts
+    query:
+      order: "{{order}}"
+      orderby: "{{orderby}}"
+  records: /artifacts
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_artifact
+  name: Create artifact
+  description: >-
+    Creates a new artifact by posting the artifact content. The body of the request
+    should be the raw content of the artifact. This is typically in JSON format for
+    *most* of the supported types, but may be in another format for a few (for
+    example, `PROTOBUF`).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: content
+    type: text
+    description: >-
+      Raw content of the artifact or a valid (and accessible) URL where the content
+      can be found.
+  - name: references
+    type: json
+    description: Collection of references to other artifacts.
+  - name: if_exists
+    type: choice
+    values:
+    - FAIL
+    - UPDATE
+    - RETURN
+    - RETURN_OR_UPDATE
+    optional: true
+    description: >-
+      Set this option to instruct the server on what to do if the artifact already
+      exists.
+  - name: canonical
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Used only when the `ifExists` query parameter is set to `RETURN_OR_UPDATE`,
+      this parameter can be set to `true` to indicate that the server should
+      "canonicalize" the content when searching for a matching version. The canonicalization
+      algorithm is unique to each artifact type, but typically involves…
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/artifacts
+    query:
+      canonical: "{{canonical}}"
+      ifExists: "{{if_exists}}"
+    body:
+      content: "{{content}}"
+      references: "{{references}}"
+- key: delete_artifacts_in_group
+  name: Delete artifacts in group
+  description: Deletes all of the artifacts that exist in a given group.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/artifacts
+- key: get_latest_artifact
+  name: Get latest artifact
+  description: >-
+    Returns the latest version of the artifact in its raw form. The `Content-Type`
+    of the response depends on the artifact type. In most cases, this is
+    `application/json`, but for some types it may be different (for example, `PROTOBUF`).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: dereference
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Allows the user to specify if the content should be dereferenced when being
+      returned
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}
+    query:
+      dereference: "{{dereference}}"
+- key: update_artifact
+  name: Update artifact
+  description: >-
+    Updates an artifact by uploading new content. The body of the request can be
+    the raw content of the artifact or a JSON object containing both the raw content
+    and a set of references to other artifacts.. This is typically in JSON format for
+    *most* of the supported types, but may be in another format for a few (for
+    example, `PROTOBUF`). The type of the content should be compatible with the artifact's
+    type (it would be an error to update an `AVRO` artifact with new `OPENAPI`
+    content, for example).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: content
+    type: text
+    description: >-
+      Raw content of the artifact or a valid (and accessible) URL where the content
+      can be found.
+  - name: references
+    type: json
+    description: Collection of references to other artifacts.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}
+    body:
+      content: "{{content}}"
+      references: "{{references}}"
+- key: delete_artifact
+  name: Delete artifact
+  description: "Deletes an artifact completely, resulting in all versions of the artifact also being deleted. This may fail for one of the following reasons:"
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}
+- key: get_artifact_meta_data
+  name: Get artifact metadata
+  description: >-
+    Gets the metadata for an artifact in the registry. The returned metadata
+    includes both generated (read-only) and editable metadata (such as name and
+    description).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/meta
+- key: get_artifact_version_meta_data_by_content
+  name: Get artifact version metadata by content
+  description: >-
+    Gets the metadata for an artifact that matches the raw content. Searches the
+    registry for a version of the given artifact matching the content provided in the
+    body of the POST.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: canonical
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Parameter that can be set to `true` to indicate that the server should
+      "canonicalize" the content when searching for a matching version. Canonicalization is
+      unique to each artifact type, but typically involves removing any extra whitespace
+      and formatting the content in a consistent manner.
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/meta
+    query:
+      canonical: "{{canonical}}"
+    body: "{{body}}"
+- key: update_artifact_meta_data
+  name: Update artifact metadata
+  description: >-
+    Updates the editable parts of the artifact's metadata. Not all metadata fields
+    can be updated. For example, `createdOn` and `createdBy` are both read-only
+    properties.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, labels, name, properties."
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/meta
+    body: "{{body}}"
+- key: get_artifact_owner
+  name: Get artifact owner
+  description: Gets the owner of an artifact in the registry.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/owner
+- key: update_artifact_owner
+  name: Update artifact owner
+  description: Changes the ownership of an artifact.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: owner."
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/owner
+    body: "{{body}}"
+- key: list_artifact_rules
+  name: List artifact rules
+  description: >-
+    Returns a list of all rules configured for the artifact. The set of rules
+    determines how the content of an artifact can evolve over time. If no rules are
+    configured for an artifact, the set of globally configured rules are used. If no global
+    rules are defined, there are no restrictions on content evolution.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/rules
+- key: create_artifact_rule
+  name: Create artifact rule
+  description: >-
+    Adds a rule to the list of rules that get applied to the artifact when adding
+    new versions. All configured rules must pass to successfully add a new artifact
+    version.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: config. Optional: type."
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/rules
+    body: "{{body}}"
+- key: delete_artifact_rules
+  name: Delete artifact rules
+  description: >-
+    Deletes all of the rules configured for the artifact. After this is done, the
+    global rules apply to the artifact again.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/rules
+- key: get_artifact_rule_config
+  name: Get artifact rule configuration
+  description: >-
+    Returns information about a single rule configured for an artifact. This is
+    useful when you want to know what the current configuration settings are for a
+    specific rule.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: rule
+    type: choice
+    values:
+    - VALIDITY
+    - COMPATIBILITY
+    description: The unique name/type of a rule.
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/rules/{{rule}}
+- key: update_artifact_rule_config
+  name: Update artifact rule configuration
+  description: >-
+    Updates the configuration of a single rule for the artifact. The configuration
+    data is specific to each rule type, so the configuration of the `COMPATIBILITY`
+    rule is in a different format from the configuration of the `VALIDITY` rule.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: rule
+    type: choice
+    values:
+    - VALIDITY
+    - COMPATIBILITY
+    description: The unique name/type of a rule.
+  - name: body
+    type: json
+    description: "JSON body. Required: config. Optional: type."
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/rules/{{rule}}
+    body: "{{body}}"
+- key: delete_artifact_rule
+  name: Delete artifact rule
+  description: >-
+    Deletes a rule from the artifact. This results in the rule no longer applying
+    for this artifact. If this is the only rule configured for the artifact, this is
+    the same as deleting **all** rules, and the globally configured rules now apply to
+    this artifact.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: rule
+    type: choice
+    values:
+    - VALIDITY
+    - COMPATIBILITY
+    description: The unique name/type of a rule.
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/rules/{{rule}}
+- key: update_artifact_state
+  name: Update artifact state
+  description: >-
+    Updates the state of the artifact. For example, you can use this to mark the
+    latest version of an artifact as `DEPRECATED`. The operation changes the state of
+    the latest version of the artifact. If multiple versions exist, only the most
+    recent is changed.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: state
+    type: choice
+    values:
+    - ENABLED
+    - DISABLED
+    - DEPRECATED
+    description: "Describes the state of an artifact or artifact version. The following states are possible:"
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/state
+    body:
+      state: "{{state}}"
+- key: test_update_artifact
+  name: Test update artifact
+  description: >-
+    Tests whether an update to the artifact's content *would* succeed for the
+    provided content. Ultimately, this applies any rules configured for the artifact
+    against the given content to determine whether the rules would pass or fail, but
+    without actually updating the artifact content.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Apicurio Registry API [v2]/Artifact rules
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/test
+    body: "{{body}}"
+- key: list_artifact_versions
+  name: List artifact versions
+  description: Returns a list of all versions of the artifact. The result set is paged.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Apicurio Registry API [v2]/Versions
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions
+  records: /versions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_artifact_version
+  name: Create artifact version
+  description: >-
+    Creates a new version of the artifact by uploading new content. The configured
+    rules for the artifact are applied, and if they all pass, the new content is
+    added as the most recent version of the artifact. If any of the rules fail, an error
+    is returned.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: content
+    type: text
+    description: >-
+      Raw content of the artifact or a valid (and accessible) URL where the content
+      can be found.
+  - name: references
+    type: json
+    description: Collection of references to other artifacts.
+  folder: Apicurio Registry API [v2]/Versions
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions
+    body:
+      content: "{{content}}"
+      references: "{{references}}"
+- key: get_artifact_version
+  name: Get artifact version
+  description: >-
+    Retrieves a single version of the artifact content. Both the `artifactId` and
+    the unique `version` number must be provided. The `Content-Type` of the response
+    depends on the artifact type. In most cases, this is `application/json`, but for
+    some types it may be different (for example, `PROTOBUF`).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: version
+    type: text
+    description: The unique identifier of a specific version of the artifact content.
+  - name: dereference
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Allows the user to specify if the content should be dereferenced when being
+      returned
+  folder: Apicurio Registry API [v2]/Versions
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions/{{version}}
+    query:
+      dereference: "{{dereference}}"
+- key: get_artifact_version_meta_data
+  name: Get artifact version metadata
+  description: >-
+    Retrieves the metadata for a single version of the artifact. The version
+    metadata is a subset of the artifact metadata and only includes the metadata that is
+    specific to the version (for example, this doesn't include `modifiedOn`).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: version
+    type: text
+    description: The unique identifier of a specific version of the artifact content.
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions/{{version}}/meta
+- key: update_artifact_version_meta_data
+  name: Update artifact version metadata
+  description: >-
+    Updates the user-editable portion of the artifact version's metadata. Only some
+    of the metadata fields are editable by the user. For example, `description` is
+    editable, but `createdOn` is not.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: version
+    type: text
+    description: The unique identifier of a specific version of the artifact content.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, labels, name, properties."
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions/{{version}}/meta
+    body: "{{body}}"
+- key: delete_artifact_version_meta_data
+  name: Delete artifact version metadata
+  description: >-
+    Deletes the user-editable metadata properties of the artifact version. Any
+    properties that are not user-editable are preserved.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: version
+    type: text
+    description: The unique identifier of a specific version of the artifact content.
+  folder: Apicurio Registry API [v2]/Metadata
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions/{{version}}/meta
+- key: get_artifact_version_references
+  name: Get artifact version (get_artifact_version_references)
+  description: >-
+    Retrieves a single version of the artifact content. Both the `artifactId` and
+    the unique `version` number must be provided. The `Content-Type` of the response
+    depends on the artifact type. In most cases, this is `application/json`, but for
+    some types it may be different (for example, `PROTOBUF`).
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: version
+    type: text
+    description: The unique identifier of a specific version of the artifact content.
+  folder: Apicurio Registry API [v2]/Versions
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions/{{version}}/references
+- key: update_artifact_version_state
+  name: Update artifact version state
+  description: >-
+    Updates the state of a specific version of an artifact. For example, you can
+    use this operation to disable a specific version.
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The artifact group ID. Must be a string provided by the client, representing
+      the name of the grouping of artifacts.
+  - name: artifact_id
+    type: text
+    description: >-
+      The artifact ID. Can be a string (client-provided) or UUID (server-generated),
+      representing the unique artifact identifier.
+  - name: version
+    type: text
+    description: The unique identifier of a specific version of the artifact content.
+  - name: state
+    type: choice
+    values:
+    - ENABLED
+    - DISABLED
+    - DEPRECATED
+    description: "Describes the state of an artifact or artifact version. The following states are possible:"
+  folder: Apicurio Registry API [v2]/Versions
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}/artifacts/{{artifact_id}}/versions/{{version}}/state
+    body:
+      state: "{{state}}"
+- key: get_content_by_hash
+  name: Get artifact content by SHA-256 hash
+  description: >-
+    Gets the content for an artifact version in the registry using the SHA-256 hash
+    of the content. This content hash may be shared by multiple artifact versions in
+    the case where the artifact versions have identical content.
+  params:
+  - name: content_hash
+    type: text
+    description: SHA-256 content hash for a single artifact content.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /ids/contentHashes/{{content_hash}}/
+- key: references_by_content_hash
+  name: List artifact references by hash
+  description: >-
+    Returns a list containing all the artifact references using the artifact
+    content hash.
+  params:
+  - name: content_hash
+    type: text
+    description: SHA-256 content hash for a single artifact content.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /ids/contentHashes/{{content_hash}}/references
+- key: get_content_by_id
+  name: Get artifact content by ID
+  description: >-
+    Gets the content for an artifact version in the registry using the unique
+    content identifier for that content. This content ID may be shared by multiple
+    artifact versions in the case where the artifact versions are identical.
+  params:
+  - name: content_id
+    type: integer
+    description: Global identifier for a single artifact content.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /ids/contentIds/{{content_id}}/
+- key: references_by_content_id
+  name: List artifact references by content ID
+  description: >-
+    Returns a list containing all the artifact references using the artifact
+    content ID.
+  params:
+  - name: content_id
+    type: integer
+    description: Global identifier for a single artifact content.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /ids/contentIds/{{content_id}}/references
+- key: get_content_by_global_id
+  name: Get artifact by global ID
+  description: >-
+    Gets the content for an artifact version in the registry using its globally
+    unique identifier.
+  params:
+  - name: global_id
+    type: integer
+    description: Global identifier for an artifact version.
+  - name: dereference
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Allows the user to specify if the content should be dereferenced when being
+      returned
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /ids/globalIds/{{global_id}}
+    query:
+      dereference: "{{dereference}}"
+- key: references_by_global_id
+  name: List artifact references by global ID
+  description: >-
+    Returns a list containing all the artifact references using the artifact global
+    ID.
+  params:
+  - name: global_id
+    type: integer
+    description: Global identifier for an artifact version.
+  folder: Apicurio Registry API [v2]/Artifacts
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /ids/globalIds/{{global_id}}/references
+- key: search_artifacts
+  name: Search for artifacts
+  description: >-
+    Returns a paginated list of all artifacts that match the provided filter
+    criteria.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by artifact name.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order, ascending (`asc`) or descending (`desc`).
+  - name: orderby
+    type: choice
+    values:
+    - name
+    - createdOn
+    optional: true
+    description: "The field to sort by. Can be one of:"
+  - name: labels
+    type: text
+    optional: true
+    description: >-
+      Filter by label. Include one or more label to only return artifacts containing
+      all of the specified labels.
+  - name: properties
+    type: text
+    optional: true
+    description: >-
+      Filter by one or more name/value property. Separate each name/value pair using
+      a colon. For example `properties=foo:bar` will return only artifacts with a
+      custom property named `foo` and value `bar`.
+  - name: description
+    type: text
+    optional: true
+    description: Filter by description.
+  - name: group
+    type: text
+    optional: true
+    description: Filter by artifact group.
+  - name: global_id
+    type: integer
+    optional: true
+    description: Filter by globalId.
+  - name: content_id
+    type: integer
+    optional: true
+    description: Filter by contentId.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Apicurio Registry API [v2]/Search
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /search/artifacts
+    query:
+      contentId: "{{content_id}}"
+      description: "{{description}}"
+      globalId: "{{global_id}}"
+      group: "{{group}}"
+      labels: "{{labels}}"
+      name: "{{name}}"
+      order: "{{order}}"
+      orderby: "{{orderby}}"
+      properties: "{{properties}}"
+  records: /artifacts
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_artifacts_by_content
+  name: Search for artifacts by content
+  description: >-
+    Returns a paginated list of all artifacts with at least one version that
+    matches the posted content.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: canonical
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Parameter that can be set to `true` to indicate that the server should
+      "canonicalize" the content when searching for matching artifacts. Canonicalization is
+      unique to each artifact type, but typically involves removing any extra whitespace
+      and formatting the content in a consistent manner. Must be…
+  - name: artifact_type
+    type: text
+    optional: true
+    description: >-
+      Indicates the type of artifact represented by the content being used for the
+      search. This is only needed when using the `canonical` query parameter, so that the
+      server knows how to canonicalize the content prior to searching for matching
+      artifacts.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The number of artifacts to skip before starting to collect the result set.
+      Defaults to 0.
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of artifacts to return. Defaults to 20.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order, ascending (`asc`) or descending (`desc`).
+  - name: orderby
+    type: choice
+    values:
+    - name
+    - createdOn
+    optional: true
+    description: "The field to sort by. Can be one of:"
+  folder: Apicurio Registry API [v2]/Search
+  connector: apicurio_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/artifacts
+    query:
+      artifactType: "{{artifact_type}}"
+      canonical: "{{canonical}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      orderby: "{{orderby}}"
+    body: "{{body}}"
+- key: get_system_info
+  name: Get system information
+  description: >-
+    This operation retrieves information about the running registry system, such as
+    the version of the software and when it was built.
+  folder: Apicurio Registry API [v2]/System
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /system/info
+- key: get_resource_limits
+  name: Get resource limits information
+  description: >-
+    This operation retrieves the list of limitations on used resources, that are
+    applied on the current instance of Registry.
+  folder: Apicurio Registry API [v2]/System
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /system/limits
+- key: get_current_user_info
+  name: Get current user
+  description: Returns information about the currently authenticated user.
+  folder: Apicurio Registry API [v2]/Users
+  connector: apicurio_local
+  kind: http
+  request:
+    method: get
+    path: /users/me

@@ -1,0 +1,594 @@
+key: azure_com_privatedns
+name: azure.com:privatedns
+version: "0.1.0"
+connectors:
+- name: azure_com_privatedns
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: private_zones_list
+  name: PrivateZones_List
+  description: Lists the Private DNS zones in all resource groups in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/PrivateZones
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/privateDnsZones
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_zones_list_by_resource_group
+  name: PrivateZones_ListByResourceGroup
+  description: Lists the Private DNS zones within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/PrivateZones
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_zones_get
+  name: PrivateZones_Get
+  description: >-
+    Gets a Private DNS zone. Retrieves the zone properties, but not the virtual
+    networks links or the record sets within the zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/PrivateZones
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_zones_create_or_update
+  name: PrivateZones_CreateOrUpdate
+  description: >-
+    Creates or updates a Private DNS zone. Does not modify Links to virtual
+    networks or DNS records within the zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/PrivateZones
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_zones_update
+  name: PrivateZones_Update
+  description: >-
+    Updates a Private DNS zone. Does not modify virtual network links or DNS
+    records within the zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/PrivateZones
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_zones_delete
+  name: PrivateZones_Delete
+  description: "Deletes a Private DNS zone. WARNING: All DNS records in the zone will also be deleted. This operation cannot be undone. Private DNS zone cannot be deleted unless all virtual network links to it are removed."
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/PrivateZones
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: record_sets_list
+  name: RecordSets_List
+  description: Lists all record sets in a Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/RecordSets
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/ALL
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_links_list
+  name: VirtualNetworkLinks_List
+  description: Lists the virtual network links to the specified Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/VirtualNetworkLinks
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/virtualNetworkLinks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_links_get
+  name: VirtualNetworkLinks_Get
+  description: Gets a virtual network link to the specified Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: virtual_network_link_name
+    type: text
+    description: The name of the virtual network link.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/VirtualNetworkLinks
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/virtualNetworkLinks/{{virtual_network_link_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_links_create_or_update
+  name: VirtualNetworkLinks_CreateOrUpdate
+  description: Creates or updates a virtual network link to the specified Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: virtual_network_link_name
+    type: text
+    description: The name of the virtual network link.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/VirtualNetworkLinks
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/virtualNetworkLinks/{{virtual_network_link_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_links_update
+  name: VirtualNetworkLinks_Update
+  description: Updates a virtual network link to the specified Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: virtual_network_link_name
+    type: text
+    description: The name of the virtual network link.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/VirtualNetworkLinks
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/virtualNetworkLinks/{{virtual_network_link_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_links_delete
+  name: VirtualNetworkLinks_Delete
+  description: "Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation cannot be undone."
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: virtual_network_link_name
+    type: text
+    description: The name of the virtual network link.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/VirtualNetworkLinks
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/virtualNetworkLinks/{{virtual_network_link_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: record_sets_list_by_type
+  name: RecordSets_ListByType
+  description: Lists the record sets of a specified type in a Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: The type of record sets to enumerate.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/RecordSets
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/{{record_type}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: record_sets_get
+  name: RecordSets_Get
+  description: Gets a record set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: The type of DNS record in this record set.
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/RecordSets
+  connector: azure_com_privatedns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: record_sets_create_or_update
+  name: RecordSets_CreateOrUpdate
+  description: Creates or updates a record set within a Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: >-
+      The type of DNS record in this record set. Record sets of type SOA can be
+      updated but not created (they are created when the Private DNS zone is created).
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/RecordSets
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: record_sets_update
+  name: RecordSets_Update
+  description: Updates a record set within a Private DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: The type of DNS record in this record set.
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/RecordSets
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: record_sets_delete
+  name: RecordSets_Delete
+  description: Deletes a record set from a Private DNS zone. This operation cannot be undone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: private_zone_name
+    type: text
+    description: The name of the Private DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: >-
+      The type of DNS record in this record set. Record sets of type SOA cannot be
+      deleted (they are deleted when the Private DNS zone is deleted).
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PrivateDnsManagementClient/RecordSets
+  connector: azure_com_privatedns
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateDnsZones/{{private_zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,2954 @@
+key: vercel
+name: Vercel
+version: "0.1.0"
+connectors:
+- name: vercel
+  kind: rest
+  host: api.vercel.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_edge_configs
+  name: Get Edge Configs
+  description: Returns all Edge Configs.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /edge-config
+    query:
+      teamId: "{{team_id}}"
+- key: create_edge_config
+  name: Create an Edge Config
+  description: Creates an Edge Config.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: slug. Optional: items."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /edge-config
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_edge_config
+  name: Get an Edge Config
+  description: Returns an Edge Config.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /edge-config/{{edge_config_id}}
+    query:
+      teamId: "{{team_id}}"
+- key: update_edge_config
+  name: Update an Edge Config
+  description: Updates an Edge Config.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: slug
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /edge-config/{{edge_config_id}}
+    query:
+      teamId: "{{team_id}}"
+    body:
+      slug: "{{slug}}"
+- key: delete_edge_config
+  name: Delete an Edge Config
+  description: Delete an Edge Config by id.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /edge-config/{{edge_config_id}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_edge_config_item
+  name: Get an Edge Config item
+  description: Returns a specific Edge Config Item.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: edge_config_item_key
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /edge-config/{{edge_config_id}}/item/{{edge_config_item_key}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_edge_config_items
+  name: Get Edge Config items
+  description: Returns all items of an Edge Config.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /edge-config/{{edge_config_id}}/items
+    query:
+      teamId: "{{team_id}}"
+- key: patcht_edge_config_items
+  name: Update Edge Config items in batch
+  description: Update multiple Edge Config Items in batch.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: items
+    type: json
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /edge-config/{{edge_config_id}}/items
+    query:
+      teamId: "{{team_id}}"
+    body:
+      items: "{{items}}"
+- key: create_edge_config_token
+  name: Create an Edge Config token
+  description: Adds a token to an existing Edge Config.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: label
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /edge-config/{{edge_config_id}}/token
+    query:
+      teamId: "{{team_id}}"
+    body:
+      label: "{{label}}"
+- key: get_edge_config_token
+  name: Get Edge Config token meta data
+  description: Return meta data about an Edge Config token.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: token
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /edge-config/{{edge_config_id}}/token/{{token}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_edge_config_tokens
+  name: Get all tokens of an Edge Config
+  description: Returns all tokens of an Edge Config.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /edge-config/{{edge_config_id}}/tokens
+    query:
+      teamId: "{{team_id}}"
+- key: delete_edge_config_tokens
+  name: Delete one or more Edge Config tokens
+  description: Deletes one or more tokens of an existing Edge Config.
+  params:
+  - name: edge_config_id
+    type: text
+  - name: tokens
+    type: json
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/edge-config
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /edge-config/{{edge_config_id}}/tokens
+    query:
+      teamId: "{{team_id}}"
+    body:
+      tokens: "{{tokens}}"
+- key: email_login
+  name: Login with email
+  description: >-
+    Request a new login for a user to get a token. This will respond with a
+    verification token and send an email to confirm the request. Once confirmed you can use
+    the verification token to get an authentication token.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email. Optional: tokenName."
+  folder: Vercel API/authentication
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registration
+    body: "{{body}}"
+- key: verify_token
+  name: Verify a login request to get an authentication token
+  description: >-
+    Verify the user accepted the login request and get a authentication token. The
+    user email address and the token received after requesting the login must be
+    added to the URL as a query string with the names `email` and `token`.
+  params:
+  - name: token
+    type: text
+    description: The token returned when the login was requested.
+  - name: email
+    type: text
+    optional: true
+    description: Email to verify the login.
+  - name: token_name
+    type: text
+    optional: true
+    description: >-
+      The desired name for the token. It will be displayed on the user account
+      details.
+  - name: sso_user_id
+    type: text
+    optional: true
+    description: >-
+      The SAML Profile ID, when connecting a SAML Profile to a Team member for the
+      first time.
+  folder: Vercel API/authentication
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /registration/verify
+    query:
+      email: "{{email}}"
+      ssoUserId: "{{sso_user_id}}"
+      token: "{{token}}"
+      tokenName: "{{token_name}}"
+- key: get_all_checks
+  name: Retrieve a list of all checks
+  description: List all of the checks created for a deployment.
+  params:
+  - name: deployment_id
+    type: text
+    description: The deployment to get all checks for
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/checks
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/deployments/{{deployment_id}}/checks
+    query:
+      teamId: "{{team_id}}"
+  records: /checks
+- key: create_check
+  name: Creates a new Check
+  description: >-
+    Creates a new check. This endpoint must be called with an OAuth2 or it will
+    produce a 400 error.
+  params:
+  - name: deployment_id
+    type: text
+    description: The deployment to create the check for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: blocking, name. Optional: detailsUrl, externalId, path, rerequestable."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/checks
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/deployments/{{deployment_id}}/checks
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_check
+  name: Get a single check
+  description: Return a detailed response for a single check.
+  params:
+  - name: deployment_id
+    type: text
+    description: The deployment to get the check for.
+  - name: check_id
+    type: text
+    description: The check to fetch
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/checks
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/deployments/{{deployment_id}}/checks/{{check_id}}
+    query:
+      teamId: "{{team_id}}"
+- key: update_check
+  name: Update a check
+  description: >-
+    Update an existing check. This endpoint must be called with an OAuth2 or it
+    will produce a 400 error.
+  params:
+  - name: deployment_id
+    type: text
+    description: The deployment to update the check for.
+  - name: check_id
+    type: text
+    description: The check being updated
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conclusion, detailsUrl, externalId, name, output, path, status."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/checks
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/deployments/{{deployment_id}}/checks/{{check_id}}
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: rerequest_check
+  name: Rerequest a check
+  description: Rerequest a selected check that has failed.
+  params:
+  - name: deployment_id
+    type: text
+    description: The deployment to rerun the check for.
+  - name: check_id
+    type: text
+    description: The check to rerun
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/checks
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/deployments/{{deployment_id}}/checks/{{check_id}}/rerequest
+    query:
+      teamId: "{{team_id}}"
+- key: update_record
+  name: Update an existing DNS record
+  description: Updates an existing DNS record for a domain name.
+  params:
+  - name: record_id
+    type: text
+    description: The id of the DNS record
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: mxPriority, name, srv, ttl, type, value."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/dns
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/domains/records/{{record_id}}
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_configuration
+  name: Retrieve an integration configuration
+  description: >-
+    Allows to retrieve a the configuration with the provided id in case it exists.
+    The authenticated user or team must be the owner of the config in order to access
+    it.
+  params:
+  - name: id
+    type: text
+    description: ID of the configuration to check
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/integrations
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/integrations/configuration/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: delete_configuration
+  name: Delete an integration configuration
+  description: >-
+    Allows to remove the configuration with the `id` provided in the parameters.
+    The configuration and all of its resources will be removed. This includes Webhooks,
+    LogDrains and Project Env variables.
+  params:
+  - name: id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/integrations
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/integrations/configuration/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_configurations
+  name: Get configurations for the authenticated user or team
+  description: >-
+    Allows to retrieve all configurations for an authenticated integration. When
+    the `project` view is used, configurations generated for the authorization flow
+    will be filtered out of the results.
+  params:
+  - name: view
+    type: choice
+    values:
+    - account
+    - project
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/integrations
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/integrations/configurations
+    query:
+      teamId: "{{team_id}}"
+      view: "{{view}}"
+- key: git_namespaces
+  name: List git namespaces by provider
+  description: >-
+    Lists git namespaces for a supported provider. Supported providers are
+    `github`, `gitlab` and `bitbucket`. If the provider is not provided, it will try to
+    obtain it from the user that authenticated the request.
+  params:
+  - name: provider
+    type: choice
+    values:
+    - github
+    - gitlab
+    - bitbucket
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/integrations
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/integrations/git-namespaces
+    query:
+      provider: "{{provider}}"
+      teamId: "{{team_id}}"
+- key: delete_integration_log_drain
+  name: Deletes the Integration log drain with the provided `id`
+  description: >-
+    Deletes the Integration log drain with the provided `id`. When using an OAuth2
+    Token, the log drain can be deleted only if the integration owns it.
+  params:
+  - name: id
+    type: text
+    description: ID of the log drain to be deleted
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/integrations/log-drains/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_v1_integrations_search_repo
+  name: List git repositories linked to namespace by provider
+  description: >-
+    Lists git repositories linked to a namespace `id` for a supported provider. A
+    specific namespace `id` can be obtained via the `git-namespaces` endpoint.
+    Supported providers are `github`, `gitlab` and `bitbucket`. If the provider or namespace
+    is not provided, it will try to obtain it from the user that authenticated the
+    request.
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: namespace_id
+    type: text
+    optional: true
+  - name: provider
+    type: choice
+    values:
+    - github
+    - gitlab
+    - bitbucket
+    optional: true
+  - name: installation_id
+    type: text
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/integrations
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/integrations/search-repo
+    query:
+      installationId: "{{installation_id}}"
+      namespaceId: "{{namespace_id}}"
+      provider: "{{provider}}"
+      query: "{{query}}"
+      teamId: "{{team_id}}"
+  records: /repos
+- key: get_configurable_log_drains
+  name: Retrieves a list of Configurable Log Drains
+  description: >-
+    Retrieves a list of Configurable Log Drains. This endpoint must be called with
+    a team AccessToken (integration OAuth2 clients are not allowed). Only log drains
+    owned by the authenticated team can be accessed.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/log-drains
+    query:
+      projectId: "{{project_id}}"
+      teamId: "{{team_id}}"
+- key: create_configurable_log_drain
+  name: Creates a Configurable Log Drain
+  description: >-
+    Creates a configurable log drain. This endpoint must be called with a team
+    AccessToken (integration OAuth2 clients are not allowed)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: deliveryFormat, sources, url. Optional: branch, environment, headers, projectIds."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/log-drains
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_configurable_log_drain
+  name: Retrieves a Configurable Log Drain
+  description: >-
+    Retrieves a Configurable Log Drain. This endpoint must be called with a team
+    AccessToken (integration OAuth2 clients are not allowed). Only log drains owned by
+    the authenticated team can be accessed.
+  params:
+  - name: id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/log-drains/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: delete_configurable_log_drain
+  name: Deletes a Configurable Log Drain
+  description: >-
+    Deletes a Configurable Log Drain. This endpoint must be called with a team
+    AccessToken (integration OAuth2 clients are not allowed). Only log drains owned by
+    the authenticated team can be deleted.
+  params:
+  - name: id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/log-drains/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_project_env
+  name: Retrieve the decrypted value of an environment variable of a project by id
+  description: Retrieve the environment variable for a given project.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: id
+    type: text
+    description: The unique ID for the environment variable to get the decrypted value.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/projects/{{id_or_name}}/env/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: create_team
+  name: Create a Team
+  description: >-
+    Create a new Team under your account. You need to send a POST request with the
+    desired Team slug, and optionally the Team name.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: slug. Optional: name."
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams
+    body: "{{body}}"
+- key: delete_team
+  name: Delete a Team
+  description: >-
+    Delete a team under your account. You need to send a `DELETE` request with the
+    desired team `id`. An optional array of reasons for deletion may also be sent.
+  params:
+  - name: team_id
+    type: text
+    description: The Team identifier or slug to perform the request on behalf of.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: reasons."
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/teams/{{team_id}}
+    body: "{{body}}"
+- key: delete_team_invite_code
+  name: Delete a Team invite code
+  description: Delete an active Team invite code.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: invite_id
+    type: text
+    description: The Team invite code ID.
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/teams/{{team_id}}/invites/{{invite_id}}
+- key: invite_user_to_team
+  name: Invite a user
+  description: >-
+    Invite a user to join the team specified in the URL. The authenticated user
+    needs to be an `OWNER` in order to successfully invoke this endpoint. The user can
+    be specified with an email or an ID. If both email and ID are provided, ID will
+    take priority.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, role, uid."
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/{{team_id}}/members
+    body: "{{body}}"
+- key: join_team
+  name: Join a team
+  description: Join a team with a provided invite code or team ID.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inviteCode, teamId."
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/{{team_id}}/members/teams/join
+    body: "{{body}}"
+- key: update_team_member
+  name: Update a Team Member
+  description: >-
+    Update the membership of a Team Member on the Team specified by `teamId`, such
+    as changing the _role_ of the member, or confirming a request to join the Team
+    for an unconfirmed member. The authenticated user must be an `OWNER` of the Team.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: uid
+    type: text
+    description: The ID of the member.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: confirmed, joinedFrom, role."
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/teams/{{team_id}}/members/{{uid}}
+    body: "{{body}}"
+- key: remove_team_member
+  name: Remove a Team Member
+  description: >-
+    Remove a Team Member from the Team, or dismiss a user that requested access, or
+    leave a team.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: uid
+    type: text
+    description: The user ID of the member.
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/teams/{{team_id}}/members/{{uid}}
+- key: request_access_to_team
+  name: Request access to a team
+  description: >-
+    Request access to a team as a member. An owner has to approve the request. Only
+    10 users can request access to a team at the same time.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: joined_from
+    type: json
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/{{team_id}}/request
+    body:
+      joinedFrom: "{{joined_from}}"
+- key: get_team_access_request
+  name: Get access request status
+  description: >-
+    Check the status of a join request. It'll respond with a 404 if the request has
+    been declined. If no `userId` path segment was provided, this endpoint will
+    instead return the status of the authenticated user.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: user_id
+    type: text
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team_id}}/request/{{user_id}}
+- key: request_delete
+  name: Delete User Account
+  description: >-
+    Initiates the deletion process for the currently authenticated User, by sending
+    a deletion confirmation email. The email contains a link that the user needs to
+    visit in order to proceed with the deletion process.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: reasons."
+  folder: Vercel API/user
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/user
+    body: "{{body}}"
+- key: get_webhooks
+  name: Get a list of webhooks
+  description: Get a list of webhooks
+  params:
+  - name: project_id
+    type: text
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/webhooks
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/webhooks
+    query:
+      projectId: "{{project_id}}"
+      teamId: "{{team_id}}"
+- key: create_webhook
+  name: Creates a webhook
+  description: Creates a webhook
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: events, url. Optional: projectIds."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/webhooks
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/webhooks
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_webhook
+  name: Get a webhook
+  description: Get a webhook
+  params:
+  - name: id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/webhooks
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v1/webhooks/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: delete_webhook
+  name: Deletes a webhook
+  description: Deletes a webhook
+  params:
+  - name: id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/webhooks
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/webhooks/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: create_project_env
+  name: Create one or more environment variables
+  description: >-
+    Create one ore more environment variables for a project by passing its `key`,
+    `value`, `type` and `target` and by specifying the project by either passing the
+    project `id` or `name` in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v10/projects/{{id_or_name}}/env
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: list_deployment_builds
+  name: List Deployment Builds
+  description: Retrieves the list of builds given their deployment's unique identifier.
+  params:
+  - name: deployment_id
+    type: text
+    description: The deployment unique identifier
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v11/deployments/{{deployment_id}}/builds
+    query:
+      teamId: "{{team_id}}"
+  records: /builds
+- key: cancel_deployment
+  name: Cancel a deployment
+  description: >-
+    This endpoint allows you to cancel a deployment which is currently building, by
+    supplying its `id` in the URL.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the deployment.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v12/deployments/{{id}}/cancel
+    query:
+      teamId: "{{team_id}}"
+- key: create_deployment
+  name: Create a new deployment
+  description: >-
+    Create a new deployment with all the required and intended data. If the
+    deployment is not a git deployment, all files must be provided with the request, either
+    referenced or inlined. Additionally, a deployment id can be specified to redeploy
+    a previous deployment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: $schema, alias, build, buildCommand, builds, cleanUrls, crons, deploymentId, devCommand, env, files, framework, functions, git, gitMetadata, gitSource, headers, ignoreCommand, installCommand, meta, monorepoManager, outputDirectory, project, projectSettings, public, redirects, regions, rewrites, routes, target, trailingSlash, withLatestCommit."
+  - name: force_new
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: Forces a new deployment even if there is a previous similar deployment
+  - name: skip_auto_detection_confirmation
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      Allows to skip framework detection so the API would not fail to ask for
+      confirmation
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v13/deployments
+    query:
+      forceNew: "{{force_new}}"
+      skipAutoDetectionConfirmation: "{{skip_auto_detection_confirmation}}"
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_deployment
+  name: Get a deployment by ID or URL
+  description: >-
+    Retrieves information for a deployment either by supplying its ID (`id`
+    property) or Hostname (`url` property). Additional details will be included when the
+    authenticated user is an owner of the deployment.
+  params:
+  - name: id_or_url
+    type: text
+    description: The unique identifier or hostname of the deployment.
+  - name: with_git_repo_info
+    type: text
+    optional: true
+    description: Whether to add in gitRepo information.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v13/deployments/{{id_or_url}}
+    query:
+      teamId: "{{team_id}}"
+      withGitRepoInfo: "{{with_git_repo_info}}"
+- key: delete_deployment
+  name: Delete a Deployment
+  description: >-
+    This API allows you to delete a deployment, either by supplying its `id` in the
+    URL or the `url` of the deployment as a query parameter. You can obtain the ID,
+    for example, by listing all deployments.
+  params:
+  - name: id
+    type: text
+    description: The ID of the deployment to be deleted
+  - name: url
+    type: text
+    optional: true
+    description: A Deployment or Alias URL. In case it is passed, the ID will be ignored
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v13/deployments/{{id}}
+    query:
+      teamId: "{{team_id}}"
+      url: "{{url}}"
+- key: delete_alias
+  name: Delete an Alias
+  description: Delete an Alias with the specified ID.
+  params:
+  - name: alias_id
+    type: text
+    description: The ID or alias that will be removed
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/aliases
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/aliases/{{alias_id}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_deployment_events
+  name: Get deployment events
+  description: >-
+    Get the build logs of a deployment by deployment ID and build ID. It can work
+    as an infinite stream of logs or as a JSON endpoint depending on the input
+    parameters.
+  params:
+  - name: id_or_url
+    type: text
+    description: The unique identifier or hostname of the deployment.
+  - name: direction
+    type: choice
+    values:
+    - backward
+    - forward
+    optional: true
+    description: Order of the returned events based on the timestamp.
+  - name: follow
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: When enabled, this endpoint will return live events as they happen.
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of events to return. Provide `-1` to return all available logs.
+  - name: name
+    type: text
+    optional: true
+    description: Deployment build ID.
+  - name: since
+    type: number
+    optional: true
+    description: Timestamp for when build logs should be pulled from.
+  - name: until
+    type: number
+    optional: true
+    description: Timestamp for when the build logs should be pulled up until.
+  - name: status_code
+    type: text
+    optional: true
+    description: HTTP status code range to filter events by.
+  - name: delimiter
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+  - name: builds
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/deployments/{{id_or_url}}/events
+    query:
+      builds: "{{builds}}"
+      delimiter: "{{delimiter}}"
+      direction: "{{direction}}"
+      follow: "{{follow}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      since: "{{since}}"
+      statusCode: "{{status_code}}"
+      teamId: "{{team_id}}"
+      until: "{{until}}"
+- key: list_deployment_aliases
+  name: List Deployment Aliases
+  description: >-
+    Retrieves all Aliases for the Deployment with the given ID. The authenticated
+    User must own the deployment.
+  params:
+  - name: id
+    type: text
+    description: The ID of the deployment the aliases should be listed for
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/aliases
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/deployments/{{id}}/aliases
+    query:
+      teamId: "{{team_id}}"
+  records: /aliases
+- key: assign_alias
+  name: Assign an Alias
+  description: >-
+    Creates a new alias for the deployment with the given deployment ID. The
+    authenticated user must own this deployment. If the desired alias is already assigned
+    to another deployment, then it will be removed from the old deployment and
+    assigned to the new one.
+  params:
+  - name: id
+    type: text
+    description: The ID of the deployment the aliases should be listed for
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alias, redirect."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/aliases
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/deployments/{{id}}/aliases
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: create_record
+  name: Create a DNS record
+  description: Creates a DNS record for a domain.
+  params:
+  - name: domain
+    type: text
+    description: The domain used to create the DNS record.
+  - name: type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - ALIAS
+    - CAA
+    - CNAME
+    - MX
+    - SRV
+    - TXT
+    - NS
+    description: The type of record, it could be one of the valid DNS records.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/dns
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/domains/{{domain}}/records
+    query:
+      teamId: "{{team_id}}"
+    body:
+      type: "{{type}}"
+- key: remove_record
+  name: Delete a DNS record
+  description: Removes an existing DNS record from a domain name.
+  params:
+  - name: domain
+    type: text
+  - name: record_id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/dns
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/domains/{{domain}}/records/{{record_id}}
+    query:
+      teamId: "{{team_id}}"
+- key: upload_file
+  name: Upload Deployment Files
+  description: >-
+    Before you create a deployment you need to upload the required files for that
+    deployment. To do it, you need to first upload each file to this endpoint. Once
+    that's completed, you can create a new deployment with the uploaded files. The file
+    content must be placed inside the body of the request. In the case of a
+    successful response you'll receive a status code 200 with an empty body.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/files
+    query:
+      teamId: "{{team_id}}"
+- key: get_integration_log_drains
+  name: Retrieves a list of Integration log drains
+  description: >-
+    Retrieves a list of all Integration log drains that are defined for the
+    authorized account. When using an OAuth2 token, the list is limited to log drains
+    created by the authenticated integration.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/integrations/log-drains
+    query:
+      teamId: "{{team_id}}"
+- key: create_log_drain
+  name: Creates a new Integration Log Drain
+  description: >-
+    Creates an Integration log drain. This endpoint must be called with an OAuth2
+    client (integration), since log drains are tied to integrations. If it is called
+    with a different token type it will produce a 400 error.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, url. Optional: branch, deliveryFormat, environment, headers, projectIds, secret, sources."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/logDrains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/integrations/log-drains
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: delete_secret
+  name: Delete a secret
+  description: This deletes the user's secret defined in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The name or the unique identifier to which the secret belongs to.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/secrets
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/secrets/{{id_or_name}}
+    query:
+      teamId: "{{team_id}}"
+- key: create_secret
+  name: Create a new secret
+  description: Allows to create a new secret.
+  params:
+  - name: name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, value. Optional: decryptable, projectId."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/secrets
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/secrets/{{name}}
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: rename_secret
+  name: Change secret name
+  description: >-
+    Enables to edit the name of a user's secret. The name has to be unique to that
+    user's secrets.
+  params:
+  - name: name
+    type: text
+    description: The name of the secret.
+  - name: name_2
+    type: text
+    description: The name of the new secret.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/secrets
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/secrets/{{name}}
+    query:
+      teamId: "{{team_id}}"
+    body:
+      name: "{{name_2}}"
+- key: get_teams
+  name: List all teams
+  description: Get a paginated list of all the Teams the authenticated User is a member of.
+  params:
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of Teams which may be returned.
+  - name: since
+    type: number
+    optional: true
+    description: Timestamp (in milliseconds) to only include Teams created since then.
+  - name: until
+    type: number
+    optional: true
+    description: Timestamp (in milliseconds) to only include Teams created until then.
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/teams
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+      until: "{{until}}"
+  records: /teams
+- key: get_team
+  name: Get a Team
+  description: Get information for the Team specified by the `teamId` parameter.
+  params:
+  - name: team_id
+    type: text
+    description: The Team identifier or slug to perform the request on behalf of.
+  - name: slug
+    type: text
+    optional: true
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/teams/{{team_id}}
+    query:
+      slug: "{{slug}}"
+- key: patch_team
+  name: Update a Team
+  description: >-
+    Update the information of a Team specified by the `teamId` parameter. The
+    request body should contain the information that will be updated on the Team.
+  params:
+  - name: team_id
+    type: text
+    description: The Team identifier or slug to perform the request on behalf of.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: avatar, description, emailDomain, enablePreviewFeedback, migrateExistingEnvVariablesToSensitive, name, previewDeploymentSuffix, regenerateInviteCode, remoteCaching, saml, sensitiveEnvironmentVariablePolicy, slug."
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/teams/{{team_id}}
+    body: "{{body}}"
+- key: get_team_members
+  name: List team members
+  description: Get a paginated list of team members for the provided team.
+  params:
+  - name: team_id
+    type: text
+    description: Automatically added
+  - name: limit
+    type: number
+    optional: true
+    description: Limit how many teams should be returned
+  - name: since
+    type: number
+    optional: true
+    description: Timestamp in milliseconds to only include members added since then.
+  - name: until
+    type: number
+    optional: true
+    description: Timestamp in milliseconds to only include members added until then.
+  - name: search
+    type: text
+    optional: true
+    description: Search team members by their name, username, and email.
+  - name: role
+    type: choice
+    values:
+    - OWNER
+    - MEMBER
+    - DEVELOPER
+    - VIEWER
+    optional: true
+    description: Only return members with the specified team role.
+  - name: exclude_project
+    type: text
+    optional: true
+    description: Exclude members who belong to the specified project.
+  folder: Vercel API/teams
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/teams/{{team_id}}/members
+    query:
+      excludeProject: "{{exclude_project}}"
+      limit: "{{limit}}"
+      role: "{{role}}"
+      search: "{{search}}"
+      since: "{{since}}"
+      until: "{{until}}"
+  records: /members
+- key: get_auth_user
+  name: Get the User
+  description: Retrieves information related to the currently authenticated User.
+  folder: Vercel API/user
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v2/user
+- key: list_user_events
+  name: List User Events
+  description: >-
+    Retrieves a list of "events" generated by the User on Vercel. Events are
+    generated when the User performs a particular action, such as logging in, creating a
+    deployment, and joining a Team (just to name a few). When the `teamId` parameter is
+    supplied, then the events that are returned will be in relation to the Team that
+    was specified.
+  params:
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of items which may be returned.
+  - name: since
+    type: text
+    optional: true
+    description: Timestamp to only include items created since then.
+  - name: until
+    type: text
+    optional: true
+    description: Timestamp to only include items created until then.
+  - name: types
+    type: text
+    optional: true
+    description: Comma-delimited list of event \"types\" to filter the results by.
+  - name: user_id
+    type: text
+    optional: true
+    description: >-
+      When retrieving events for a Team, the `userId` parameter may be specified to
+      filter events generated by a specific member of the Team.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/user
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v3/events
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+      teamId: "{{team_id}}"
+      types: "{{types}}"
+      until: "{{until}}"
+      userId: "{{user_id}}"
+  records: /events
+- key: get_secrets
+  name: List secrets
+  description: >-
+    Retrieves the active Vercel secrets for the authenticated user. By default it
+    returns 20 secrets. The rest can be retrieved using the pagination options. The
+    body will contain an entry for each secret.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter out secrets based on comma separated secret ids.
+  - name: project_id
+    type: text
+    optional: true
+    description: Filter out secrets that belong to a project.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/secrets
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v3/secrets
+    query:
+      id: "{{id}}"
+      projectId: "{{project_id}}"
+      teamId: "{{team_id}}"
+  records: /secrets
+- key: get_secret
+  name: Get a single secret
+  description: >-
+    Retrieves the information for a specific secret by passing either the secret id
+    or name in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The name or the unique identifier to which the secret belongs to.
+  - name: decrypt
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to try to decrypt the value of the secret. Only works if `decryptable`
+      has been set to `true` when the secret was created.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/secrets
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v3/secrets/{{id_or_name}}
+    query:
+      decrypt: "{{decrypt}}"
+      teamId: "{{team_id}}"
+- key: create_auth_token
+  name: Create an Auth Token
+  description: >-
+    Creates and returns a new authentication token for the currently authenticated
+    User. The `bearerToken` property is only provided once, in the response body, so
+    be sure to save it on the client for use with API requests.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/authentication
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/user/tokens
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: delete_auth_token
+  name: Delete an authentication token
+  description: >-
+    Invalidate an authentication token, such that it will no longer be valid for
+    future HTTP requests.
+  params:
+  - name: token_id
+    type: text
+    description: >-
+      The identifier of the token to invalidate. The special value \"current\" may be
+      supplied, which invalidates the token that the HTTP request was authenticated
+      with.
+  folder: Vercel API/authentication
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/user/tokens/{{token_id}}
+- key: list_aliases
+  name: List aliases
+  description: >-
+    Retrieves a list of aliases for the authenticated User or Team. When `domain`
+    is provided, only aliases for that domain will be returned. When `projectId` is
+    provided, it will only return the given project aliases.
+  params:
+  - name: domain
+    type: text
+    optional: true
+    description: Get only aliases of the given domain name
+  - name: from
+    type: number
+    optional: true
+    description: Get only aliases created after the provided timestamp
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of aliases to list from a request
+  - name: project_id
+    type: text
+    optional: true
+    description: Filter aliases from the given `projectId`
+  - name: since
+    type: number
+    optional: true
+    description: Get aliases created after this JavaScript timestamp
+  - name: until
+    type: number
+    optional: true
+    description: Get aliases created before this JavaScript timestamp
+  - name: rollback_deployment_id
+    type: text
+    optional: true
+    description: Get aliases that would be rolled back for the given deployment
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/aliases
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v4/aliases
+    query:
+      domain: "{{domain}}"
+      from: "{{from}}"
+      limit: "{{limit}}"
+      projectId: "{{project_id}}"
+      rollbackDeploymentId: "{{rollback_deployment_id}}"
+      since: "{{since}}"
+      teamId: "{{team_id}}"
+      until: "{{until}}"
+  records: /aliases
+- key: get_alias
+  name: Get an Alias
+  description: Retrieves an Alias for the given host name or alias ID.
+  params:
+  - name: id_or_alias
+    type: text
+    description: The alias or alias ID to be retrieved
+  - name: from
+    type: number
+    optional: true
+    description: Get the alias only if it was created after the provided timestamp
+  - name: project_id
+    type: text
+    optional: true
+    description: Get the alias only if it is assigned to the provided project ID
+  - name: since
+    type: number
+    optional: true
+    description: Get the alias only if it was created after this JavaScript timestamp
+  - name: until
+    type: number
+    optional: true
+    description: Get the alias only if it was created before this JavaScript timestamp
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/aliases
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v4/aliases/{{id_or_alias}}
+    query:
+      from: "{{from}}"
+      projectId: "{{project_id}}"
+      since: "{{since}}"
+      teamId: "{{team_id}}"
+      until: "{{until}}"
+- key: create_or_transfer_domain
+  name: Register or transfer-in a new Domain
+  description: >-
+    This endpoint is used for registering a new domain name with Vercel for the
+    authenticating user, and also for initiating a domain transfer request from an
+    external Registrar to Vercel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: method."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/domains
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: buy_domain
+  name: Purchase a domain
+  description: Allows to purchase the specified domain.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: expectedPrice, renew."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/domains/buy
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: check_domain_price
+  name: Check the price for a domain
+  description: Check the price to purchase a domain and how long a single purchase period is.
+  params:
+  - name: name
+    type: text
+    description: The name of the domain for which the price needs to be checked.
+  - name: type
+    type: choice
+    values:
+    - new
+    - renewal
+    optional: true
+    description: In which status of the domain the price needs to be checked.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v4/domains/price
+    query:
+      name: "{{name}}"
+      teamId: "{{team_id}}"
+      type: "{{type}}"
+- key: check_domain_status
+  name: Check a Domain Availability
+  description: Check if a domain name is available for purchase.
+  params:
+  - name: name
+    type: text
+    description: The name of the domain for which we would like to check the status.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v4/domains/status
+    query:
+      name: "{{name}}"
+      teamId: "{{team_id}}"
+- key: get_records
+  name: List existing DNS records
+  description: >-
+    Retrieves a list of DNS records created for a domain name. By default it
+    returns 20 records if no limit is provided. The rest can be retrieved using the
+    pagination options.
+  params:
+  - name: domain
+    type: text
+  - name: limit
+    type: text
+    optional: true
+    description: Maximum number of records to list from a request.
+  - name: since
+    type: text
+    optional: true
+    description: Get records created after this JavaScript timestamp.
+  - name: until
+    type: text
+    optional: true
+    description: Get records created before this JavaScript timestamp.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/dns
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v4/domains/{{domain}}/records
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+      teamId: "{{team_id}}"
+      until: "{{until}}"
+- key: get_domains
+  name: List all the domains
+  description: >-
+    Retrieves a list of domains registered for the authenticating user. By default
+    it returns the last 20 domains if no limit is provided.
+  params:
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of domains to list from a request.
+  - name: since
+    type: number
+    optional: true
+    description: Get domains created after this JavaScript timestamp.
+  - name: until
+    type: number
+    optional: true
+    description: Get domains created before this JavaScript timestamp.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v5/domains
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+      teamId: "{{team_id}}"
+      until: "{{until}}"
+  records: /domains
+- key: get_domain
+  name: Get Information for a Single Domain
+  description: Get information for a single domain in an account or team.
+  params:
+  - name: domain
+    type: text
+    description: The name of the domain.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v5/domains/{{domain}}
+    query:
+      teamId: "{{team_id}}"
+- key: list_auth_tokens
+  name: List Auth Tokens
+  description: Retrieve a list of the current User's authentication tokens.
+  folder: Vercel API/authentication
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v5/user/tokens
+  records: /tokens
+- key: get_auth_token
+  name: Get Auth Token Metadata
+  description: >-
+    Retrieve metadata about an authentication token belonging to the currently
+    authenticated User.
+  params:
+  - name: token_id
+    type: text
+    description: >-
+      The identifier of the token to retrieve. The special value \"current\" may be
+      supplied, which returns the metadata for the token that the current HTTP request
+      is authenticated with.
+  folder: Vercel API/authentication
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v5/user/tokens/{{token_id}}
+- key: get_deployments
+  name: List deployments
+  description: >-
+    List deployments under the account corresponding to the API token. If a
+    deployment hasn't finished uploading (is incomplete), the `url` property will have a
+    value of `null`.
+  params:
+  - name: app
+    type: text
+    optional: true
+    description: Name of the deployment.
+  - name: from
+    type: number
+    optional: true
+    description: "Gets the deployment created after this Date timestamp. (default: current time)"
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of deployments to list from a request.
+  - name: project_id
+    type: text
+    optional: true
+    description: Filter deployments from the given `projectId`.
+  - name: target
+    type: choice
+    values:
+    - production
+    - preview
+    optional: true
+    description: Filter deployments based on the environment.
+  - name: to
+    type: number
+    optional: true
+    description: "Gets the deployment created before this Date timestamp. (default: current time)"
+  - name: users
+    type: text
+    optional: true
+    description: Filter out deployments based on users who have created the deployment.
+  - name: since
+    type: number
+    optional: true
+    description: Get Deployments created after this JavaScript timestamp.
+  - name: until
+    type: number
+    optional: true
+    description: Get Deployments created before this JavaScript timestamp.
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      Filter deployments based on their state (`BUILDING`, `ERROR`, `INITIALIZING`,
+      `QUEUED`, `READY`, `CANCELED`)
+  - name: rollback_candidate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter deployments based on their rollback candidacy
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v6/deployments
+    query:
+      app: "{{app}}"
+      from: "{{from}}"
+      limit: "{{limit}}"
+      projectId: "{{project_id}}"
+      rollbackCandidate: "{{rollback_candidate}}"
+      since: "{{since}}"
+      state: "{{state}}"
+      target: "{{target}}"
+      teamId: "{{team_id}}"
+      to: "{{to}}"
+      until: "{{until}}"
+      users: "{{users}}"
+  records: /deployments
+- key: list_deployment_files
+  name: List Deployment Files
+  description: >-
+    Allows to retrieve the file structure of a deployment by supplying the
+    deployment unique identifier.
+  params:
+  - name: id
+    type: text
+    description: The unique deployment identifier
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v6/deployments/{{id}}/files
+    query:
+      teamId: "{{team_id}}"
+- key: get_deployment_file_contents
+  name: Get Deployment File Contents
+  description: >-
+    Allows to retrieve the content of a file by supplying the file identifier and
+    the deployment unique identifier. The response body will contain the raw content
+    of the file.
+  params:
+  - name: id
+    type: text
+    description: The unique deployment identifier
+  - name: file_id
+    type: text
+    description: The unique file identifier
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/deployments
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v6/deployments/{{id}}/files/{{file_id}}
+    query:
+      teamId: "{{team_id}}"
+- key: delete_domain
+  name: Remove a domain by name
+  description: >-
+    Delete a previously registered domain name from Vercel. Deleting a domain will
+    automatically remove any associated aliases.
+  params:
+  - name: domain
+    type: text
+    description: The name of the domain.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v6/domains/{{domain}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_domain_config
+  name: Get a Domain's configuration
+  description: Get a Domain's configuration.
+  params:
+  - name: domain
+    type: text
+    description: The name of the domain.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/domains
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v6/domains/{{domain}}/config
+    query:
+      teamId: "{{team_id}}"
+  records: /acceptedChallenges
+- key: issue_cert
+  name: Issue a new cert
+  description: Issue a new cert
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cns."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/certs
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v7/certs
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: upload_cert
+  name: Upload a cert
+  description: Upload a cert
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: ca, cert, key. Optional: skipValidation."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/certs
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v7/certs
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_cert_by_id
+  name: Get cert by id
+  description: Get cert by id
+  params:
+  - name: id
+    type: text
+    description: The cert id
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/certs
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v7/certs/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: remove_cert
+  name: Remove cert
+  description: Remove cert
+  params:
+  - name: id
+    type: text
+    description: The cert id to remove
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/certs
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v7/certs/{{id}}
+    query:
+      teamId: "{{team_id}}"
+- key: artifact_query
+  name: Query information about an artifact
+  description: Query information about an array of artifacts.
+  params:
+  - name: hashes
+    type: json
+    description: artifact hashes
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/artifacts
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v8/artifacts
+    query:
+      teamId: "{{team_id}}"
+    body:
+      hashes: "{{hashes}}"
+- key: record_events
+  name: Record an artifacts cache usage event
+  description: >-
+    Records an artifacts cache usage event. The body of this request is an array of
+    cache usage events. The supported event types are `HIT` and `MISS`. The source
+    is either `LOCAL` the cache event was on the users filesystem cache or `REMOTE` if
+    the cache event is for a remote cache. When the event is a `HIT` the request
+    also accepts a number `duration` which is the time taken to generate the artifact in
+    the cache.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/artifacts
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v8/artifacts/events
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: status
+  name: Get status of Remote Caching for this principal
+  description: >-
+    Check the status of Remote Caching for this principal. Returns a JSON-encoded
+    status indicating if Remote Caching is enabled, disabled, or disabled due to usage
+    limits.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/artifacts
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v8/artifacts/status
+    query:
+      teamId: "{{team_id}}"
+- key: download_artifact
+  name: Download a cache artifact
+  description: >-
+    Downloads a cache artifact indentified by its `hash` specified on the request
+    path. The artifact is downloaded as an octet-stream. The client should verify the
+    content-length header and response body.
+  params:
+  - name: hash
+    type: text
+    description: The artifact hash
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/artifacts
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v8/artifacts/{{hash}}
+    query:
+      teamId: "{{team_id}}"
+- key: upload_artifact
+  name: Upload a cache artifact
+  description: >-
+    Uploads a cache artifact identified by the `hash` specified on the path. The
+    cache artifact can then be downloaded with the provided `hash`.
+  params:
+  - name: hash
+    type: text
+    description: The artifact hash
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/artifacts
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v8/artifacts/{{hash}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_projects
+  name: Retrieve a list of projects
+  description: >-
+    Allows to retrieve the list of projects of the authenticated user. The list
+    will be paginated and the provided query parameters allow filtering the returned
+    projects.
+  params:
+  - name: from
+    type: text
+    optional: true
+    description: Query only projects updated after the given timestamp
+  - name: git_fork_protection
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: >-
+      Specifies whether PRs from Git forks should require a team member's
+      authorization before it can be deployed
+  - name: limit
+    type: text
+    optional: true
+    description: Limit the number of projects returned
+  - name: search
+    type: text
+    optional: true
+    description: Search projects by the name field
+  - name: repo
+    type: text
+    optional: true
+    description: Filter results by repo. Also used for project count
+  - name: repo_id
+    type: text
+    optional: true
+    description: Filter results by Repository ID.
+  - name: repo_url
+    type: text
+    optional: true
+    description: Filter results by Repository URL.
+  - name: exclude_repos
+    type: text
+    optional: true
+    description: Filter results by excluding those projects that belong to a repo
+  - name: edge_config_id
+    type: text
+    optional: true
+    description: Filter results by connected Edge Config ID
+  - name: edge_config_token_id
+    type: text
+    optional: true
+    description: Filter results by connected Edge Config Token ID
+  - name: connect_configuration_id
+    type: text
+    optional: true
+    description: Filter results by linked Connect configuration ID
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v9/projects
+    query:
+      connectConfigurationId: "{{connect_configuration_id}}"
+      edgeConfigId: "{{edge_config_id}}"
+      edgeConfigTokenId: "{{edge_config_token_id}}"
+      excludeRepos: "{{exclude_repos}}"
+      from: "{{from}}"
+      gitForkProtection: "{{git_fork_protection}}"
+      limit: "{{limit}}"
+      repo: "{{repo}}"
+      repoId: "{{repo_id}}"
+      repoUrl: "{{repo_url}}"
+      search: "{{search}}"
+      teamId: "{{team_id}}"
+  records: /projects
+- key: create_project
+  name: Create a new project
+  description: >-
+    Allows to create a new project with the provided configuration. It only
+    requires the project `name` but more configuration can be provided to override the
+    defaults.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: buildCommand, commandForIgnoringBuildStep, devCommand, environmentVariables, framework, gitRepository, installCommand, outputDirectory, publicSource, rootDirectory, serverlessFunctionRegion, skipGitConnectDuringLink."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v9/projects
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_project
+  name: Find a project by id or name
+  description: >-
+    Get the information for a specific project by passing either the project `id`
+    or `name` in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v9/projects/{{id_or_name}}
+    query:
+      teamId: "{{team_id}}"
+- key: update_project
+  name: Update an existing project
+  description: Update the fields of a project using either its `name` or `id`.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoExposeSystemEnvs, buildCommand, commandForIgnoringBuildStep, devCommand, directoryListing, enablePreviewFeedback, framework, gitForkProtection, installCommand, name, nodeVersion, outputDirectory, passwordProtection, publicSource, rootDirectory, serverlessFunctionRegion, skipGitConnectDuringLink, sourceFilesOutsideRootDirectory, ssoProtection."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v9/projects/{{id_or_name}}
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: delete_project
+  name: Delete a Project
+  description: >-
+    Delete a specific project by passing either the project `id` or `name` in the
+    URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v9/projects/{{id_or_name}}
+    query:
+      teamId: "{{team_id}}"
+- key: get_project_domains
+  name: Retrieve project domains by project by id or name
+  description: >-
+    Retrieve the domains associated with a given project by passing either the
+    project `id` or `name` in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: production
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters only production domains when set to `true`.
+  - name: git_branch
+    type: text
+    optional: true
+    description: Filters domains based on specific branch.
+  - name: redirects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Excludes redirect project domains when \"false\". Includes redirect project
+      domains when \"true\" (default).
+  - name: redirect
+    type: text
+    optional: true
+    description: Filters domains based on their redirect target.
+  - name: verified
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters domains based on their verification status.
+  - name: limit
+    type: number
+    optional: true
+    description: Maximum number of domains to list from a request (max 100).
+  - name: since
+    type: number
+    optional: true
+    description: Get domains created after this JavaScript timestamp.
+  - name: until
+    type: number
+    optional: true
+    description: Get domains created before this JavaScript timestamp.
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Domains sort order by createdAt
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v9/projects/{{id_or_name}}/domains
+    query:
+      gitBranch: "{{git_branch}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+      production: "{{production}}"
+      redirect: "{{redirect}}"
+      redirects: "{{redirects}}"
+      since: "{{since}}"
+      teamId: "{{team_id}}"
+      until: "{{until}}"
+      verified: "{{verified}}"
+  records: /domains
+- key: add_project_domain
+  name: Add a domain to a project
+  description: >-
+    Add a domain to the project by passing its domain name and by specifying the
+    project by either passing the project `id` or `name` in the URL. If the domain is
+    not yet verified to be used on this project, the request will return `verified =
+    false`, and the domain will need to be verified according to the `verification`
+    challenge via `POST /projects/:idOrName/domains/:domain/verify`. If the domain
+    already exists on the project, the request will fail with a `400` status code.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: gitBranch, redirect, redirectStatusCode."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v9/projects/{{id_or_name}}/domains
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: get_project_domain
+  name: Get a project domain
+  description: Get project domain by project id/name and domain name.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: domain
+    type: text
+    description: The project domain name
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v9/projects/{{id_or_name}}/domains/{{domain}}
+    query:
+      teamId: "{{team_id}}"
+- key: update_project_domain
+  name: Update a project domain
+  description: >-
+    Update a project domain's configuration, including the name, git branch and
+    redirect of the domain.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: domain
+    type: text
+    description: The project domain name
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: gitBranch, redirect, redirectStatusCode."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v9/projects/{{id_or_name}}/domains/{{domain}}
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: remove_project_domain
+  name: Remove a domain from a project
+  description: >-
+    Remove a domain from a project by passing the domain name and by specifying the
+    project by either passing the project `id` or `name` in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: domain
+    type: text
+    description: The project domain name
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v9/projects/{{id_or_name}}/domains/{{domain}}
+    query:
+      teamId: "{{team_id}}"
+- key: verify_project_domain
+  name: Verify project domain
+  description: >-
+    Attempts to verify a project domain with `verified = false` by checking the
+    correctness of the project domain's `verification` challenge.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: domain
+    type: text
+    description: The domain name you want to verify
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v9/projects/{{id_or_name}}/domains/{{domain}}/verify
+    query:
+      teamId: "{{team_id}}"
+- key: filter_project_envs
+  name: Retrieve the environment variables of a project by id or name
+  description: >-
+    Retrieve the environment variables for a given project by passing either the
+    project `id` or `name` in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: git_branch
+    type: text
+    optional: true
+    description: If defined, the git branch of the environment variable to filter the results
+  - name: decrypt
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, the environment variable value will be decrypted
+  - name: source
+    type: text
+    optional: true
+    description: The source that is calling the endpoint.
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  request:
+    method: get
+    path: /v9/projects/{{id_or_name}}/env
+    query:
+      decrypt: "{{decrypt}}"
+      gitBranch: "{{git_branch}}"
+      source: "{{source}}"
+      teamId: "{{team_id}}"
+- key: edit_project_env
+  name: Edit an environment variable
+  description: >-
+    Edit a specific environment variable for a given project by passing the
+    environment variable identifier and either passing the project `id` or `name` in the URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: id
+    type: text
+    description: The unique environment variable identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: gitBranch, key, target, type, value."
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v9/projects/{{id_or_name}}/env/{{id}}
+    query:
+      teamId: "{{team_id}}"
+    body: "{{body}}"
+- key: remove_project_env
+  name: Remove an environment variable
+  description: >-
+    Delete a specific environment variable for a given project by passing the
+    environment variable identifier and either passing the project `id` or `name` in the
+    URL.
+  params:
+  - name: id_or_name
+    type: text
+    description: The unique project identifier or the project name
+  - name: id
+    type: text
+    description: The unique environment variable identifier
+  - name: team_id
+    type: text
+    optional: true
+    description: The Team identifier or slug to perform the request on behalf of.
+  folder: Vercel API/projects
+  connector: vercel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v9/projects/{{id_or_name}}/env/{{id}}
+    query:
+      teamId: "{{team_id}}"

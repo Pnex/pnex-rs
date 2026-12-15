@@ -1,0 +1,126 @@
+key: apisetu_gov_in_labourbih
+name: apisetu.gov.in:labourbih
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_labourbih
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /labourbih/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: alimw
+  name: Application for License for Inter State Migrant Workmen
+  description: API to verify Application for License for Inter State Migrant Workmen.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alimw/certificate
+    body: "{{body}}"
+- key: alsbl
+  name: Application/ License for Boilers
+  description: API to verify Application/ License for Boilers.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alsbl/certificate
+    body: "{{body}}"
+- key: alsfc
+  name: Application/ License for Factory
+  description: API to verify Application/ License for Factory.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alsfc/certificate
+    body: "{{body}}"
+- key: apptu
+  name: Application realted to Trade Unions
+  description: API to verify Application realted to Trade Unions.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apptu/certificate
+    body: "{{body}}"
+- key: clcer
+  name: Registration Certificate for Contract Labour License
+  description: API to verify Registration Certificate for Contract Labour License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clcer/certificate
+    body: "{{body}}"
+- key: noocl
+  name: Notice of Closure
+  description: API to verify Notice of Closure.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /noocl/certificate
+    body: "{{body}}"
+- key: srcer
+  name: Registration Certificate of Shops And Commercial Establishment
+  description: API to verify Registration Certificate of Shops And Commercial Establishment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Labour Resource Department, Bihar/APIs
+  connector: apisetu_gov_in_labourbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /srcer/certificate
+    body: "{{body}}"

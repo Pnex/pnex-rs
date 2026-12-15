@@ -1,0 +1,3268 @@
+key: influxdata_com
+name: influxdata.com
+version: "0.1.0"
+connectors:
+- name: influxdata_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: basic
+queries:
+- key: get_routes
+  name: List all top level routes
+  folder: Influx OSS API Service/Routes
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_authorizations
+  name: List all authorizations
+  params:
+  - name: user_id
+    type: text
+    optional: true
+    description: Only show authorizations that belong to a user ID.
+  - name: user
+    type: text
+    optional: true
+    description: Only show authorizations that belong to a user name.
+  - name: org_id
+    type: text
+    optional: true
+    description: Only show authorizations that belong to an organization ID.
+  - name: org
+    type: text
+    optional: true
+    description: Only show authorizations that belong to a organization name.
+  folder: Influx OSS API Service/Authorizations
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /authorizations
+    query:
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+      user: "{{user}}"
+      userID: "{{user_id}}"
+  records: /authorizations
+- key: post_authorizations
+  name: Create an authorization
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: orgID, permissions. Optional: description, status, userID."
+  folder: Influx OSS API Service/Authorizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorizations
+    body: "{{body}}"
+- key: get_authorizations_id
+  name: Retrieve an authorization
+  params:
+  - name: auth_id
+    type: text
+    description: The ID of the authorization to get.
+  folder: Influx OSS API Service/Authorizations
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /authorizations/{{auth_id}}
+- key: patch_authorizations_id
+  name: Update an authorization to be active or inactive
+  params:
+  - name: auth_id
+    type: text
+    description: The ID of the authorization to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, status."
+  folder: Influx OSS API Service/Authorizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /authorizations/{{auth_id}}
+    body: "{{body}}"
+- key: delete_authorizations_id
+  name: Delete an authorization
+  params:
+  - name: auth_id
+    type: text
+    description: The ID of the authorization to delete.
+  folder: Influx OSS API Service/Authorizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /authorizations/{{auth_id}}
+- key: get_buckets
+  name: List all buckets
+  params:
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      The last resource ID from which to seek from (but not including). This is to be
+      used instead of `offset`.
+  - name: org
+    type: text
+    optional: true
+    description: The name of the organization.
+  - name: org_id
+    type: text
+    optional: true
+    description: The organization ID.
+  - name: name
+    type: text
+    optional: true
+    description: Only returns buckets with a specific name.
+  - name: id
+    type: text
+    optional: true
+    description: Only returns buckets with a specific ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /buckets
+    query:
+      after: "{{after}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+  records: /buckets
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_buckets
+  name: Create a bucket
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, orgID, retentionRules. Optional: description, rp, schemaType."
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets
+    body: "{{body}}"
+- key: get_buckets_id
+  name: Retrieve a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}
+- key: patch_buckets_id
+  name: Update a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, retentionRules."
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /buckets/{{bucket_id}}
+    body: "{{body}}"
+- key: delete_buckets_id
+  name: Delete a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The ID of the bucket to delete.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_id}}
+- key: get_buckets_idlabels
+  name: List all labels for a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/labels
+  records: /labels
+- key: post_buckets_idlabels
+  name: Add a label to a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_id}}/labels
+    body: "{{body}}"
+- key: delete_buckets_idlabels_id
+  name: Delete a label from a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: label_id
+    type: text
+    description: The ID of the label to delete.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_id}}/labels/{{label_id}}
+- key: get_buckets_idmembers
+  name: List all users with member privileges for a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/members
+  records: /users
+- key: post_buckets_idmembers
+  name: Add a member to a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_id}}/members
+    body: "{{body}}"
+- key: delete_buckets_idmembers_id
+  name: Remove a member from a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: user_id
+    type: text
+    description: The ID of the member to remove.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_id}}/members/{{user_id}}
+- key: get_buckets_idowners
+  name: List all owners of a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/owners
+  records: /users
+- key: post_buckets_idowners
+  name: Add an owner to a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_id}}/owners
+    body: "{{body}}"
+- key: delete_buckets_idowners_id
+  name: Remove an owner from a bucket
+  params:
+  - name: bucket_id
+    type: text
+    description: The bucket ID.
+  - name: user_id
+    type: text
+    description: The ID of the owner to remove.
+  folder: Influx OSS API Service/Buckets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_id}}/owners/{{user_id}}
+- key: get_checks
+  name: List all checks
+  params:
+  - name: org_id
+    type: text
+    description: Only show checks that belong to a specific organization ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /checks
+    query:
+      orgID: "{{org_id}}"
+  records: /checks
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_check
+  name: Add new check
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checks
+    body: "{{body}}"
+- key: get_checks_id
+  name: Retrieve a check
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /checks/{{check_id}}
+- key: put_checks_id
+  name: Update a check
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /checks/{{check_id}}
+    body: "{{body}}"
+- key: patch_checks_id
+  name: Update a check (patch_checks_id)
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, status."
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /checks/{{check_id}}
+    body: "{{body}}"
+- key: delete_checks_id
+  name: Delete a check
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /checks/{{check_id}}
+- key: get_checks_idlabels
+  name: List all labels for a check
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /checks/{{check_id}}/labels
+  records: /labels
+- key: post_checks_idlabels
+  name: Add a label to a check
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checks/{{check_id}}/labels
+    body: "{{body}}"
+- key: delete_checks_idlabels_id
+  name: Delete label from a check
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  - name: label_id
+    type: text
+    description: The ID of the label to delete.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /checks/{{check_id}}/labels/{{label_id}}
+- key: get_checks_idquery
+  name: Retrieve a check query
+  params:
+  - name: check_id
+    type: text
+    description: The check ID.
+  folder: Influx OSS API Service/Checks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /checks/{{check_id}}/query
+- key: get_dashboards
+  name: List all dashboards
+  params:
+  - name: descending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: owner
+    type: text
+    optional: true
+    description: A user identifier. Returns only dashboards where this user has the `owner` role.
+  - name: sort_by
+    type: choice
+    values:
+    - ID
+    - CreatedAt
+    - UpdatedAt
+    optional: true
+    description: The column to sort by.
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      A list of dashboard identifiers. Returns only the listed dashboards. If both
+      `id` and `owner` are specified, only `id` is used.
+  - name: org_id
+    type: text
+    optional: true
+    description: The identifier of the organization.
+  - name: org
+    type: text
+    optional: true
+    description: The name of the organization.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dashboards
+    query:
+      descending: "{{descending}}"
+      id: "{{id}}"
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+      owner: "{{owner}}"
+      sortBy: "{{sort_by}}"
+  records: /dashboards
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_dashboards
+  name: Create a dashboard
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, orgID. Optional: description."
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards
+    body: "{{body}}"
+- key: get_dashboards_id
+  name: Retrieve a Dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  - name: include
+    type: choice
+    values:
+    - properties
+    optional: true
+    description: Includes the cell view properties in the response if set to `properties`
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dashboards/{{dashboard_id}}
+    query:
+      include: "{{include}}"
+- key: patch_dashboards_id
+  name: Update a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: cells, description, name."
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dashboards/{{dashboard_id}}
+    body: "{{body}}"
+- key: delete_dashboards_id
+  name: Delete a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/{{dashboard_id}}
+- key: post_dashboards_idcells
+  name: Create a dashboard cell
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: h, name, usingView, w, x, y."
+  folder: Influx OSS API Service/Cells
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/{{dashboard_id}}/cells
+    body: "{{body}}"
+- key: put_dashboards_idcells
+  name: Replace cells in a dashboard
+  description: >-
+    Replaces all cells in a dashboard. This is used primarily to update the
+    positional information of all cells.
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/Cells
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /dashboards/{{dashboard_id}}/cells
+    body: "{{body}}"
+- key: patch_dashboards_idcells_id
+  name: Update the non-positional information related to a cell
+  description: >-
+    Updates the non positional information related to a cell. Updates to a single
+    cell's positional data could cause grid conflicts.
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  - name: cell_id
+    type: text
+    description: The ID of the cell to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: h, w, x, y."
+  folder: Influx OSS API Service/Cells
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dashboards/{{dashboard_id}}/cells/{{cell_id}}
+    body: "{{body}}"
+- key: delete_dashboards_idcells_id
+  name: Delete a dashboard cell
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to delete.
+  - name: cell_id
+    type: text
+    description: The ID of the cell to delete.
+  folder: Influx OSS API Service/Cells
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/{{dashboard_id}}/cells/{{cell_id}}
+- key: get_dashboards_idcells_idview
+  name: Retrieve the view for a cell
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: cell_id
+    type: text
+    description: The cell ID.
+  folder: Influx OSS API Service/Cells
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dashboards/{{dashboard_id}}/cells/{{cell_id}}/view
+- key: patch_dashboards_idcells_idview
+  name: Update the view for a cell
+  params:
+  - name: dashboard_id
+    type: text
+    description: The ID of the dashboard to update.
+  - name: cell_id
+    type: text
+    description: The ID of the cell to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, properties. Optional: id, links."
+  folder: Influx OSS API Service/Cells
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dashboards/{{dashboard_id}}/cells/{{cell_id}}/view
+    body: "{{body}}"
+- key: get_dashboards_idlabels
+  name: List all labels for a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dashboards/{{dashboard_id}}/labels
+  records: /labels
+- key: post_dashboards_idlabels
+  name: Add a label to a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/{{dashboard_id}}/labels
+    body: "{{body}}"
+- key: delete_dashboards_idlabels_id
+  name: Delete a label from a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: label_id
+    type: text
+    description: The ID of the label to delete.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/{{dashboard_id}}/labels/{{label_id}}
+- key: get_dashboards_idmembers
+  name: List all dashboard members
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dashboards/{{dashboard_id}}/members
+  records: /users
+- key: post_dashboards_idmembers
+  name: Add a member to a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/{{dashboard_id}}/members
+    body: "{{body}}"
+- key: delete_dashboards_idmembers_id
+  name: Remove a member from a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: user_id
+    type: text
+    description: The ID of the member to remove.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/{{dashboard_id}}/members/{{user_id}}
+- key: get_dashboards_idowners
+  name: List all dashboard owners
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dashboards/{{dashboard_id}}/owners
+  records: /users
+- key: post_dashboards_idowners
+  name: Add an owner to a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/{{dashboard_id}}/owners
+    body: "{{body}}"
+- key: delete_dashboards_idowners_id
+  name: Remove an owner from a dashboard
+  params:
+  - name: dashboard_id
+    type: text
+    description: The dashboard ID.
+  - name: user_id
+    type: text
+    description: The ID of the owner to remove.
+  folder: Influx OSS API Service/Dashboards
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/{{dashboard_id}}/owners/{{user_id}}
+- key: get_dbrps
+  name: List all database retention policy mappings
+  params:
+  - name: org_id
+    type: text
+    description: Specifies the organization ID to filter on
+  - name: id
+    type: text
+    optional: true
+    description: Specifies the mapping ID to filter on
+  - name: bucket_id
+    type: text
+    optional: true
+    description: Specifies the bucket ID to filter on
+  - name: default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies filtering on default
+  - name: db
+    type: text
+    optional: true
+    description: Specifies the database to filter on
+  - name: rp
+    type: text
+    optional: true
+    description: Specifies the retention policy to filter on
+  folder: Influx OSS API Service/DBRPs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dbrps
+    query:
+      bucketID: "{{bucket_id}}"
+      db: "{{db}}"
+      default: "{{default}}"
+      id: "{{id}}"
+      orgID: "{{org_id}}"
+      rp: "{{rp}}"
+  records: /content
+- key: post_dbrp
+  name: Add a database retention policy mapping
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: bucketID, database, default, id, links, org, orgID, retention_policy."
+  folder: Influx OSS API Service/DBRPs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dbrps
+    body: "{{body}}"
+- key: get_dbrps_id
+  name: Retrieve a database retention policy mapping
+  params:
+  - name: dbrp_id
+    type: text
+    description: The database retention policy mapping ID
+  - name: org_id
+    type: text
+    description: Specifies the organization ID of the mapping
+  folder: Influx OSS API Service/DBRPs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /dbrps/{{dbrp_id}}
+    query:
+      orgID: "{{org_id}}"
+- key: patch_dbrpid
+  name: Update a database retention policy mapping
+  params:
+  - name: dbrp_id
+    type: text
+    description: The database retention policy mapping.
+  - name: body
+    type: json
+    description: "JSON body. Optional: database, default, links, retention_policy."
+  - name: org_id
+    type: text
+    description: Specifies the organization ID of the mapping
+  folder: Influx OSS API Service/DBRPs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dbrps/{{dbrp_id}}
+    query:
+      orgID: "{{org_id}}"
+    body: "{{body}}"
+- key: delete_dbrpid
+  name: Delete a database retention policy
+  params:
+  - name: dbrp_id
+    type: text
+    description: The database retention policy mapping
+  - name: org_id
+    type: text
+    description: Specifies the organization ID of the mapping
+  folder: Influx OSS API Service/DBRPs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dbrps/{{dbrp_id}}
+    query:
+      orgID: "{{org_id}}"
+- key: post_delete
+  name: Delete time series data from InfluxDB
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: start, stop. Optional: predicate."
+  - name: org
+    type: text
+    optional: true
+    description: Specifies the organization to delete data from.
+  - name: bucket
+    type: text
+    optional: true
+    description: Specifies the bucket to delete data from.
+  - name: org_id
+    type: text
+    optional: true
+    description: Specifies the organization ID of the resource.
+  - name: bucket_id
+    type: text
+    optional: true
+    description: Specifies the bucket ID to delete data from.
+  folder: Influx OSS API Service/Delete
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /delete
+    query:
+      bucket: "{{bucket}}"
+      bucketID: "{{bucket_id}}"
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+    body: "{{body}}"
+- key: get_documents_templates
+  name: List all templates
+  params:
+  - name: org
+    type: text
+    optional: true
+    description: Specifies the name of the organization of the template.
+  - name: org_id
+    type: text
+    optional: true
+    description: Specifies the organization ID of the template.
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /documents/templates
+    query:
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+  records: /documents
+- key: post_documents_templates
+  name: Create a template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, meta. Optional: labels, org, orgID."
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/templates
+    body: "{{body}}"
+- key: get_documents_templates_id
+  name: Retrieve a template
+  params:
+  - name: template_id
+    type: text
+    description: The template ID.
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /documents/templates/{{template_id}}
+- key: put_documents_templates_id
+  name: Update a template
+  params:
+  - name: template_id
+    type: text
+    description: The template ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, meta."
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /documents/templates/{{template_id}}
+    body: "{{body}}"
+- key: delete_documents_templates_id
+  name: Delete a template
+  params:
+  - name: template_id
+    type: text
+    description: The template ID.
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/templates/{{template_id}}
+- key: get_documents_templates_idlabels
+  name: List all labels for a template
+  params:
+  - name: template_id
+    type: text
+    description: The template ID.
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /documents/templates/{{template_id}}/labels
+  records: /labels
+- key: post_documents_templates_idlabels
+  name: Add a label to a template
+  params:
+  - name: template_id
+    type: text
+    description: The template ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/templates/{{template_id}}/labels
+    body: "{{body}}"
+- key: delete_documents_templates_idlabels_id
+  name: Delete a label from a template
+  params:
+  - name: template_id
+    type: text
+    description: The template ID.
+  - name: label_id
+    type: text
+    description: The label ID.
+  folder: Influx OSS API Service/Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/templates/{{template_id}}/labels/{{label_id}}
+- key: get_flags
+  name: Return the feature flags for the currently authenticated user
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /flags
+- key: get_health
+  name: Get the health of an instance
+  folder: Influx OSS API Service/Health
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /health
+  records: /checks
+- key: get_labels
+  name: List all labels
+  params:
+  - name: org_id
+    type: text
+    optional: true
+    description: The organization ID.
+  folder: Influx OSS API Service/Labels
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /labels
+    query:
+      orgID: "{{org_id}}"
+  records: /labels
+- key: post_labels
+  name: Create a label
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, orgID. Optional: properties."
+  folder: Influx OSS API Service/Labels
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /labels
+    body: "{{body}}"
+- key: get_labels_id
+  name: Retrieve a label
+  params:
+  - name: label_id
+    type: text
+    description: The ID of the label to update.
+  folder: Influx OSS API Service/Labels
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /labels/{{label_id}}
+- key: patch_labels_id
+  name: Update a label
+  params:
+  - name: label_id
+    type: text
+    description: The ID of the label to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, properties."
+  folder: Influx OSS API Service/Labels
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /labels/{{label_id}}
+    body: "{{body}}"
+- key: delete_labels_id
+  name: Delete a label
+  params:
+  - name: label_id
+    type: text
+    description: The ID of the label to delete.
+  folder: Influx OSS API Service/Labels
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /labels/{{label_id}}
+- key: get_me
+  name: Retrieve the currently authenticated user
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: put_me_password
+  name: Update a password
+  params:
+  - name: password
+    type: text
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/password
+    body:
+      password: "{{password}}"
+- key: get_notification_endpoints
+  name: List all notification endpoints
+  params:
+  - name: org_id
+    type: text
+    description: Only show notification endpoints that belong to specific organization ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationEndpoints
+    query:
+      orgID: "{{org_id}}"
+  records: /notificationEndpoints
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_notification_endpoint
+  name: Add a notification endpoint
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notificationEndpoints
+    body: "{{body}}"
+- key: get_notification_endpoints_id
+  name: Retrieve a notification endpoint
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationEndpoints/{{endpoint_id}}
+- key: put_notification_endpoints_id
+  name: Update a notification endpoint
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notificationEndpoints/{{endpoint_id}}
+    body: "{{body}}"
+- key: patch_notification_endpoints_id
+  name: Update a notification endpoint (patch_notification_endpoints_id)
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, status."
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /notificationEndpoints/{{endpoint_id}}
+    body: "{{body}}"
+- key: delete_notification_endpoints_id
+  name: Delete a notification endpoint
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notificationEndpoints/{{endpoint_id}}
+- key: get_notification_endpoints_idlabels
+  name: List all labels for a notification endpoint
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationEndpoints/{{endpoint_id}}/labels
+  records: /labels
+- key: post_notification_endpoint_idlabels
+  name: Add a label to a notification endpoint
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notificationEndpoints/{{endpoint_id}}/labels
+    body: "{{body}}"
+- key: delete_notification_endpoints_idlabels_id
+  name: Delete a label from a notification endpoint
+  params:
+  - name: endpoint_id
+    type: text
+    description: The notification endpoint ID.
+  - name: label_id
+    type: text
+    description: The ID of the label to delete.
+  folder: Influx OSS API Service/NotificationEndpoints
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notificationEndpoints/{{endpoint_id}}/labels/{{label_id}}
+- key: get_notification_rules
+  name: List all notification rules
+  params:
+  - name: org_id
+    type: text
+    description: Only show notification rules that belong to a specific organization ID.
+  - name: check_id
+    type: text
+    optional: true
+    description: Only show notifications that belong to the specific check ID.
+  - name: tag
+    type: text
+    optional: true
+    description: >-
+      Only return notification rules that "would match" statuses which contain the
+      tag key value pairs provided.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationRules
+    query:
+      checkID: "{{check_id}}"
+      orgID: "{{org_id}}"
+      tag: "{{tag}}"
+  records: /notificationRules
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_notification_rule
+  name: Add a notification rule
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notificationRules
+    body: "{{body}}"
+- key: get_notification_rules_id
+  name: Retrieve a notification rule
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationRules/{{rule_id}}
+- key: put_notification_rules_id
+  name: Update a notification rule
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notificationRules/{{rule_id}}
+    body: "{{body}}"
+- key: patch_notification_rules_id
+  name: Update a notification rule (patch_notification_rules_id)
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, status."
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /notificationRules/{{rule_id}}
+    body: "{{body}}"
+- key: delete_notification_rules_id
+  name: Delete a notification rule
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notificationRules/{{rule_id}}
+- key: get_notification_rules_idlabels
+  name: List all labels for a notification rule
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationRules/{{rule_id}}/labels
+  records: /labels
+- key: post_notification_rule_idlabels
+  name: Add a label to a notification rule
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notificationRules/{{rule_id}}/labels
+    body: "{{body}}"
+- key: delete_notification_rules_idlabels_id
+  name: Delete label from a notification rule
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  - name: label_id
+    type: text
+    description: The ID of the label to delete.
+  folder: Influx OSS API Service/NotificationRules
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notificationRules/{{rule_id}}/labels/{{label_id}}
+- key: get_notification_rules_idquery
+  name: Retrieve a notification rule query
+  params:
+  - name: rule_id
+    type: text
+    description: The notification rule ID.
+  folder: Influx OSS API Service/Rules
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /notificationRules/{{rule_id}}/query
+- key: get_orgs
+  name: List all organizations
+  params:
+  - name: descending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: org
+    type: text
+    optional: true
+    description: Filter organizations to a specific organization name.
+  - name: org_id
+    type: text
+    optional: true
+    description: Filter organizations to a specific organization ID.
+  - name: user_id
+    type: text
+    optional: true
+    description: Filter organizations to a specific user ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /orgs
+    query:
+      descending: "{{descending}}"
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+      userID: "{{user_id}}"
+  records: /orgs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_orgs
+  name: Create an organization
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description."
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs
+    body: "{{body}}"
+- key: get_orgs_id
+  name: Retrieve an organization
+  params:
+  - name: org_id
+    type: text
+    description: The ID of the organization to get.
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}
+- key: patch_orgs_id
+  name: Update an organization
+  params:
+  - name: org_id
+    type: text
+    description: The ID of the organization to get.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgs/{{org_id}}
+    body: "{{body}}"
+- key: delete_orgs_id
+  name: Delete an organization
+  params:
+  - name: org_id
+    type: text
+    description: The ID of the organization to delete.
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgs/{{org_id}}
+- key: get_orgs_idmembers
+  name: List all members of an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/members
+  records: /users
+- key: post_orgs_idmembers
+  name: Add a member to an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs/{{org_id}}/members
+    body: "{{body}}"
+- key: delete_orgs_idmembers_id
+  name: Remove a member from an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: user_id
+    type: text
+    description: The ID of the member to remove.
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgs/{{org_id}}/members/{{user_id}}
+- key: get_orgs_idowners
+  name: List all owners of an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/owners
+  records: /users
+- key: post_orgs_idowners
+  name: Add an owner to an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs/{{org_id}}/owners
+    body: "{{body}}"
+- key: delete_orgs_idowners_id
+  name: Remove an owner from an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: user_id
+    type: text
+    description: The ID of the owner to remove.
+  folder: Influx OSS API Service/Organizations
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgs/{{org_id}}/owners/{{user_id}}
+- key: get_orgs_idsecrets
+  name: List all secret keys for an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  folder: Influx OSS API Service/Secrets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/secrets
+  records: /secrets
+- key: patch_orgs_idsecrets
+  name: Update secrets in an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Influx OSS API Service/Secrets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgs/{{org_id}}/secrets
+    body: "{{body}}"
+- key: post_orgs_idsecrets
+  name: Delete secrets from an organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: secrets."
+  folder: Influx OSS API Service/Secrets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs/{{org_id}}/secrets/delete
+    body: "{{body}}"
+- key: post_query
+  name: Query InfluxDB
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      Specifies the name of the organization executing the query. Takes either the ID
+      or Name interchangeably. If both `orgID` and `org` are specified, `org` takes
+      precedence.
+  - name: org_id
+    type: text
+    optional: true
+    description: >-
+      Specifies the ID of the organization executing the query. If both `orgID` and
+      `org` are specified, `org` takes precedence.
+  folder: Influx OSS API Service/Query
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query
+    query:
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+    body: "{{body}}"
+- key: post_query_analyze
+  name: Analyze an InfluxQL or Flux query
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: query. Optional: dialect, extern, now, params, type."
+  folder: Influx OSS API Service/Query
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query/analyze
+    body: "{{body}}"
+- key: post_query_ast
+  name: Generate an Abstract Syntax Tree (AST) from a query
+  description: Analyzes flux query and generates a query specification.
+  params:
+  - name: query
+    type: text
+    description: Flux query script to be analyzed
+  folder: Influx OSS API Service/Query
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query/ast
+    body:
+      query: "{{query}}"
+- key: get_query_suggestions
+  name: Retrieve query suggestions
+  folder: Influx OSS API Service/Query
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /query/suggestions
+  records: /funcs
+- key: get_query_suggestions_name
+  name: Retrieve query suggestions for a branching suggestion
+  params:
+  - name: name
+    type: text
+    description: The name of the branching suggestion.
+  folder: Influx OSS API Service/Query
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /query/suggestions/{{name}}
+- key: get_ready
+  name: Get the readiness of an instance at startup
+  folder: Influx OSS API Service/Ready
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /ready
+- key: get_scrapers
+  name: List all scraper targets
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Specifies the name of the scraper target.
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      List of scraper target IDs to return. If both `id` and `owner` are specified,
+      only `id` is used.
+  - name: org_id
+    type: text
+    optional: true
+    description: Specifies the organization ID of the scraper target.
+  - name: org
+    type: text
+    optional: true
+    description: Specifies the organization name of the scraper target.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /scrapers
+    query:
+      id: "{{id}}"
+      name: "{{name}}"
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+  records: /configurations
+- key: post_scrapers
+  name: Create a scraper target
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: allowInsecure, bucketID, name, orgID, type, url."
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrapers
+    body: "{{body}}"
+- key: get_scrapers_id
+  name: Retrieve a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The identifier of the scraper target.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /scrapers/{{scraper_target_id}}
+- key: patch_scrapers_id
+  name: Update a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The identifier of the scraper target.
+  - name: body
+    type: json
+    description: "JSON body. Optional: allowInsecure, bucketID, name, orgID, type, url."
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /scrapers/{{scraper_target_id}}
+    body: "{{body}}"
+- key: delete_scrapers_id
+  name: Delete a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The identifier of the scraper target.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scrapers/{{scraper_target_id}}
+- key: get_scrapers_idlabels
+  name: List all labels for a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /scrapers/{{scraper_target_id}}/labels
+  records: /labels
+- key: post_scrapers_idlabels
+  name: Add a label to a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrapers/{{scraper_target_id}}/labels
+    body: "{{body}}"
+- key: delete_scrapers_idlabels_id
+  name: Delete a label from a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  - name: label_id
+    type: text
+    description: The label ID.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scrapers/{{scraper_target_id}}/labels/{{label_id}}
+- key: get_scrapers_idmembers
+  name: List all users with member privileges for a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /scrapers/{{scraper_target_id}}/members
+  records: /users
+- key: post_scrapers_idmembers
+  name: Add a member to a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrapers/{{scraper_target_id}}/members
+    body: "{{body}}"
+- key: delete_scrapers_idmembers_id
+  name: Remove a member from a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  - name: user_id
+    type: text
+    description: The ID of member to remove.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scrapers/{{scraper_target_id}}/members/{{user_id}}
+- key: get_scrapers_idowners
+  name: List all owners of a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /scrapers/{{scraper_target_id}}/owners
+  records: /users
+- key: post_scrapers_idowners
+  name: Add an owner to a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrapers/{{scraper_target_id}}/owners
+    body: "{{body}}"
+- key: delete_scrapers_idowners_id
+  name: Remove an owner from a scraper target
+  params:
+  - name: scraper_target_id
+    type: text
+    description: The scraper target ID.
+  - name: user_id
+    type: text
+    description: The ID of owner to remove.
+  folder: Influx OSS API Service/Scraper Targets
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scrapers/{{scraper_target_id}}/owners/{{user_id}}
+- key: get_setup
+  name: Check if database has default user, org, bucket
+  description: Returns `true` if no default user, organization, or bucket has been created.
+  folder: Influx OSS API Service/Setup
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /setup
+- key: post_setup
+  name: Set up initial user, org and bucket
+  description: Post an onboarding request to set up initial user, org and bucket.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: bucket, org, username. Optional: password, retentionPeriodHrs, retentionPeriodSeconds, token."
+  folder: Influx OSS API Service/Setup
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup
+    body: "{{body}}"
+- key: post_signin
+  name: Exchange basic auth credentials for session
+  folder: Influx OSS API Service
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signin
+- key: post_signout
+  name: Expire the current session
+  folder: Influx OSS API Service
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signout
+- key: get_sources
+  name: List all sources
+  params:
+  - name: org
+    type: text
+    optional: true
+    description: The name of the organization.
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /sources
+    query:
+      org: "{{org}}"
+  records: /sources
+- key: post_sources
+  name: Create a source
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: default, defaultRP, id, insecureSkipVerify, languages, links, metaUrl, name, orgID, password, sharedSecret, telegraf, token, type, url, username."
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sources
+    body: "{{body}}"
+- key: get_sources_id
+  name: Retrieve a source
+  params:
+  - name: source_id
+    type: text
+    description: The source ID.
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{source_id}}
+- key: patch_sources_id
+  name: Update a Source
+  params:
+  - name: source_id
+    type: text
+    description: The source ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: default, defaultRP, id, insecureSkipVerify, languages, links, metaUrl, name, orgID, password, sharedSecret, telegraf, token, type, url, username."
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sources/{{source_id}}
+    body: "{{body}}"
+- key: delete_sources_id
+  name: Delete a source
+  params:
+  - name: source_id
+    type: text
+    description: The source ID.
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sources/{{source_id}}
+- key: get_sources_idbuckets
+  name: Get buckets in a source
+  params:
+  - name: source_id
+    type: text
+    description: The source ID.
+  - name: org
+    type: text
+    optional: true
+    description: The name of the organization.
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{source_id}}/buckets
+    query:
+      org: "{{org}}"
+  records: /buckets
+- key: get_sources_idhealth
+  name: Get the health of a source
+  params:
+  - name: source_id
+    type: text
+    description: The source ID.
+  folder: Influx OSS API Service/Sources
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{source_id}}/health
+  records: /checks
+- key: list_stacks
+  name: List all installed InfluxDB templates
+  params:
+  - name: org_id
+    type: text
+    description: The organization id of the stacks
+  - name: name
+    type: text
+    optional: true
+    description: A collection of names to filter the list by.
+  - name: stack_id
+    type: text
+    optional: true
+    description: A collection of stackIDs to filter the list by.
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /stacks
+    query:
+      name: "{{name}}"
+      orgID: "{{org_id}}"
+      stackID: "{{stack_id}}"
+  records: /stacks
+- key: create_stack
+  name: Create a new stack
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, orgID, urls."
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stacks
+    body: "{{body}}"
+- key: read_stack
+  name: Retrieve a stack
+  params:
+  - name: stack_id
+    type: text
+    description: Theidentifier of the stack.
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /stacks/{{stack_id}}
+- key: update_stack
+  name: Update an InfluxDB Stack
+  params:
+  - name: stack_id
+    type: text
+    description: Theidentifier of the stack.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalResources, description, name, templateURLs."
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /stacks/{{stack_id}}
+    body: "{{body}}"
+- key: delete_stack
+  name: Delete a stack and associated resources
+  params:
+  - name: stack_id
+    type: text
+    description: Theidentifier of the stack.
+  - name: org_id
+    type: text
+    description: The identifier of the organization.
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stacks/{{stack_id}}
+    query:
+      orgID: "{{org_id}}"
+- key: uninstall_stack
+  name: Uninstall an InfluxDB Stack
+  params:
+  - name: stack_id
+    type: text
+    description: The stack id
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stacks/{{stack_id}}/uninstall
+- key: get_tasks
+  name: List all tasks
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Returns task with a specific name.
+  - name: after
+    type: text
+    optional: true
+    description: Return tasks after a specified ID.
+  - name: user
+    type: text
+    optional: true
+    description: Filter tasks to a specific user ID.
+  - name: org
+    type: text
+    optional: true
+    description: Filter tasks to a specific organization name.
+  - name: org_id
+    type: text
+    optional: true
+    description: Filter tasks to a specific organization ID.
+  - name: status
+    type: choice
+    values:
+    - active
+    - inactive
+    optional: true
+    description: Filter tasks by a status--"inactive" or "active".
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of tasks to return
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+      status: "{{status}}"
+      user: "{{user}}"
+  records: /tasks
+- key: post_tasks
+  name: Create a new task
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: flux. Optional: description, org, orgID, status."
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks
+    body: "{{body}}"
+- key: get_tasks_id
+  name: Retrieve a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}
+- key: patch_tasks_id
+  name: Update a task
+  description: Update a task. This will cancel all queued runs.
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: cron, description, every, flux, name, offset, status."
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tasks/{{task_id}}
+    body: "{{body}}"
+- key: delete_tasks_id
+  name: Delete a task
+  description: Deletes a task and all associated records
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the task to delete.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}
+- key: get_tasks_idlabels
+  name: List all labels for a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/labels
+  records: /labels
+- key: post_tasks_idlabels
+  name: Add a label to a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/labels
+    body: "{{body}}"
+- key: delete_tasks_idlabels_id
+  name: Delete a label from a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: label_id
+    type: text
+    description: The label ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/labels/{{label_id}}
+- key: get_tasks_idlogs
+  name: Retrieve all logs for a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/logs
+  records: /events
+- key: get_tasks_idmembers
+  name: List all task members
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/members
+  records: /users
+- key: post_tasks_idmembers
+  name: Add a member to a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/members
+    body: "{{body}}"
+- key: delete_tasks_idmembers_id
+  name: Remove a member from a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: user_id
+    type: text
+    description: The ID of the member to remove.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/members/{{user_id}}
+- key: get_tasks_idowners
+  name: List all owners of a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/owners
+  records: /users
+- key: post_tasks_idowners
+  name: Add an owner to a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/owners
+    body: "{{body}}"
+- key: delete_tasks_idowners_id
+  name: Remove an owner from a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: user_id
+    type: text
+    description: The ID of the owner to remove.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/owners/{{user_id}}
+- key: get_tasks_idruns
+  name: List runs for a task
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the task to get runs for.
+  - name: after
+    type: text
+    optional: true
+    description: Returns runs after a specific ID.
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of runs to return
+  - name: after_time
+    type: timestamp
+    optional: true
+    description: Filter runs to those scheduled after this time, RFC3339
+  - name: before_time
+    type: timestamp
+    optional: true
+    description: Filter runs to those scheduled before this time, RFC3339
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/runs
+    query:
+      after: "{{after}}"
+      afterTime: "{{after_time}}"
+      beforeTime: "{{before_time}}"
+      limit: "{{limit}}"
+  records: /runs
+- key: post_tasks_idruns
+  name: Manually start a task run, overriding the current schedule
+  params:
+  - name: task_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: scheduledFor."
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/runs
+    body: "{{body}}"
+- key: get_tasks_idruns_id
+  name: Retrieve a single run for a task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: run_id
+    type: text
+    description: The run ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/runs/{{run_id}}
+- key: delete_tasks_idruns_id
+  name: Cancel a running task
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: run_id
+    type: text
+    description: The run ID.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/runs/{{run_id}}
+- key: get_tasks_idruns_idlogs
+  name: Retrieve all logs for a run
+  params:
+  - name: task_id
+    type: text
+    description: ID of task to get logs for.
+  - name: run_id
+    type: text
+    description: ID of run to get logs for.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/runs/{{run_id}}/logs
+  records: /events
+- key: post_tasks_idruns_idretry
+  name: Retry a task run
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: run_id
+    type: text
+    description: The run ID.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Influx OSS API Service/Tasks
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/runs/{{run_id}}/retry
+    body: "{{body}}"
+- key: get_telegraf_plugins
+  name: List all Telegraf plugins
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: The type of plugin desired.
+  folder: Influx OSS API Service/Telegraf Plugins
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /telegraf/plugins
+    query:
+      type: "{{type}}"
+  records: /plugins
+- key: get_telegrafs
+  name: List all Telegraf configurations
+  params:
+  - name: org_id
+    type: text
+    optional: true
+    description: The organization ID the Telegraf config belongs to.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /telegrafs
+    query:
+      orgID: "{{org_id}}"
+  records: /configurations
+- key: post_telegrafs
+  name: Create a Telegraf configuration
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, description, metadata, name, orgID."
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /telegrafs
+    body: "{{body}}"
+- key: get_telegrafs_id
+  name: Retrieve a Telegraf configuration
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf configuration ID.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /telegrafs/{{telegraf_id}}
+- key: put_telegrafs_id
+  name: Update a Telegraf configuration
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, description, metadata, name, orgID."
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /telegrafs/{{telegraf_id}}
+    body: "{{body}}"
+- key: delete_telegrafs_id
+  name: Delete a Telegraf configuration
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf configuration ID.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /telegrafs/{{telegraf_id}}
+- key: get_telegrafs_idlabels
+  name: List all labels for a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /telegrafs/{{telegraf_id}}/labels
+  records: /labels
+- key: post_telegrafs_idlabels
+  name: Add a label to a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /telegrafs/{{telegraf_id}}/labels
+    body: "{{body}}"
+- key: delete_telegrafs_idlabels_id
+  name: Delete a label from a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  - name: label_id
+    type: text
+    description: The label ID.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /telegrafs/{{telegraf_id}}/labels/{{label_id}}
+- key: get_telegrafs_idmembers
+  name: List all users with member privileges for a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /telegrafs/{{telegraf_id}}/members
+  records: /users
+- key: post_telegrafs_idmembers
+  name: Add a member to a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /telegrafs/{{telegraf_id}}/members
+    body: "{{body}}"
+- key: delete_telegrafs_idmembers_id
+  name: Remove a member from a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  - name: user_id
+    type: text
+    description: The ID of the member to remove.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /telegrafs/{{telegraf_id}}/members/{{user_id}}
+- key: get_telegrafs_idowners
+  name: List all owners of a Telegraf configuration
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf configuration ID.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /telegrafs/{{telegraf_id}}/owners
+  records: /users
+- key: post_telegrafs_idowners
+  name: Add an owner to a Telegraf configuration
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf configuration ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: name."
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /telegrafs/{{telegraf_id}}/owners
+    body: "{{body}}"
+- key: delete_telegrafs_idowners_id
+  name: Remove an owner from a Telegraf config
+  params:
+  - name: telegraf_id
+    type: text
+    description: The Telegraf config ID.
+  - name: user_id
+    type: text
+    description: The ID of the owner to remove.
+  folder: Influx OSS API Service/Telegrafs
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /telegrafs/{{telegraf_id}}/owners/{{user_id}}
+- key: apply_template
+  name: Apply or dry-run an InfluxDB Template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: actions, dryRun, envRefs, orgID, remotes, secrets, stackID, template, templates."
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/apply
+    body: "{{body}}"
+- key: export_template
+  name: Export a new Influx Template
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Influx OSS API Service/InfluxDB Templates
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/export
+    body: "{{body}}"
+- key: get_users
+  name: List all users
+  params:
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      The last resource ID from which to seek from (but not including). This is to be
+      used instead of `offset`.
+  - name: name
+    type: text
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      after: "{{after}}"
+      id: "{{id}}"
+      name: "{{name}}"
+  records: /users
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users
+  name: Create a user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: id, oauthID, status."
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_users_id
+  name: Retrieve a user
+  params:
+  - name: user_id
+    type: text
+    description: The user ID.
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: patch_users_id
+  name: Update a user
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: id, oauthID, status."
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: delete_users_id
+  name: Delete a user
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user to delete.
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: post_users_idpassword
+  name: Update a password (post_users_idpassword)
+  params:
+  - name: user_id
+    type: text
+    description: The user ID.
+  - name: password
+    type: text
+  folder: Influx OSS API Service/Users
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/password
+    body:
+      password: "{{password}}"
+- key: get_variables
+  name: List all variables
+  params:
+  - name: org
+    type: text
+    optional: true
+    description: The name of the organization.
+  - name: org_id
+    type: text
+    optional: true
+    description: The organization ID.
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /variables
+    query:
+      org: "{{org}}"
+      orgID: "{{org_id}}"
+  records: /variables
+- key: post_variables
+  name: Create a variable
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: arguments, name, orgID. Optional: createdAt, description, id, labels, links, selected, updatedAt."
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /variables
+    body: "{{body}}"
+- key: get_variables_id
+  name: Retrieve a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /variables/{{variable_id}}
+- key: put_variables_id
+  name: Replace a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: arguments, name, orgID. Optional: createdAt, description, id, labels, links, selected, updatedAt."
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /variables/{{variable_id}}
+    body: "{{body}}"
+- key: patch_variables_id
+  name: Update a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: arguments, name, orgID. Optional: createdAt, description, id, labels, links, selected, updatedAt."
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /variables/{{variable_id}}
+    body: "{{body}}"
+- key: delete_variables_id
+  name: Delete a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /variables/{{variable_id}}
+- key: get_variables_idlabels
+  name: List all labels for a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  request:
+    method: get
+    path: /variables/{{variable_id}}/labels
+  records: /labels
+- key: post_variables_idlabels
+  name: Add a label to a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labelID."
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /variables/{{variable_id}}/labels
+    body: "{{body}}"
+- key: delete_variables_idlabels_id
+  name: Delete a label from a variable
+  params:
+  - name: variable_id
+    type: text
+    description: The variable ID.
+  - name: label_id
+    type: text
+    description: The label ID to delete.
+  folder: Influx OSS API Service/Variables
+  connector: influxdata_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /variables/{{variable_id}}/labels/{{label_id}}

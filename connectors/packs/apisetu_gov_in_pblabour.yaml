@@ -1,0 +1,62 @@
+key: apisetu_gov_in_pblabour
+name: apisetu.gov.in:pblabour
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_pblabour
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /pblabour/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: alsfc
+  name: Application/ License for Factory
+  description: API to verify Application/ License for Factory.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Labour, Govt of Punjab, Punjab/APIs
+  connector: apisetu_gov_in_pblabour
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alsfc/certificate
+    body: "{{body}}"
+- key: clcer
+  name: Registration Certificate for Contract Labour License
+  description: API to verify Registration Certificate for Contract Labour License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Labour, Govt of Punjab, Punjab/APIs
+  connector: apisetu_gov_in_pblabour
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clcer/certificate
+    body: "{{body}}"
+- key: srcer
+  name: Registration Certificate of Shops And Commercial Establishment
+  description: API to verify Registration Certificate of Shops And Commercial Establishment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Labour, Govt of Punjab, Punjab/APIs
+  connector: apisetu_gov_in_pblabour
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /srcer/certificate
+    body: "{{body}}"

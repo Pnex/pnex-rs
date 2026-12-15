@@ -1,0 +1,77 @@
+key: azure_com_azsadmin_resourcehealth
+name: azure.com:azsadmin-ResourceHealth
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_resourcehealth
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: resource_healths_list
+  name: ResourceHealths_List
+  description: Returns a list of each resource's health under a service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: service_registration_id
+    type: text
+    description: Service registration ID.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/Resources
+  connector: azure_com_azsadmin_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/serviceHealths/{{service_registration_id}}/resourceHealths
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_healths_get
+  name: ResourceHealths_Get
+  description: Returns the requested health information about a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: service_registration_id
+    type: text
+    description: Service registration ID.
+  - name: resource_registration_id
+    type: text
+    description: Resource registration ID.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/Resources
+  connector: azure_com_azsadmin_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/serviceHealths/{{service_registration_id}}/resourceHealths/{{resource_registration_id}}
+    query:
+      api-version: "{{api_version}}"

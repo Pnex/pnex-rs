@@ -1,0 +1,553 @@
+key: vtex_local_subscriptions_api_v2
+name: vtex.local:Subscriptions-API-(v2)
+version: "0.1.0"
+connectors:
+- name: vtex_local_subscriptions_api_v2
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: getreportstatusby_id
+  name: Get report status by ID
+  description: Retrieves the Subscription's report status, filtering by its reportId.
+  params:
+  - name: report_id
+    type: text
+    description: Report ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Report
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /report/reportStatus/{{report_id}}
+- key: requestreportbydate
+  name: Retrieve Subscription report by date
+  description: Retrieves a report with the subscriptions created at the date interval requested
+  params:
+  - name: requester_email
+    type: text
+    description: Email that the report will be sent to
+  - name: begin_date
+    type: integer
+    description: begin date of report interval, use format yyyyMMdd
+  - name: end_date
+    type: integer
+    description: end date of report interval, use format yyyyMMdd
+  folder: Subscriptions API (v2 - DEPRECATED)/Report
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /report/subscriptionsByDate
+    query:
+      beginDate: "{{begin_date}}"
+      endDate: "{{end_date}}"
+      requesterEmail: "{{requester_email}}"
+- key: requestreportby_status
+  name: Retrieve Subscription report by Status
+  description: >-
+    Retrieves Subscriptions' reports, filtering by status. The report will be sent
+    by email, to the address inserted in the API's path.
+  params:
+  - name: requester_email
+    type: text
+    description: Email that the report will be sent to
+  - name: status
+    type: integer
+    description: "Binary OR of the following status: 1 - ACTIVE; 2 - PAUSED; 4 - CANCELED; 8 - EXPIRED"
+  folder: Subscriptions API (v2 - DEPRECATED)/Report
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /report/subscriptionsByStatus
+    query:
+      requesterEmail: "{{requester_email}}"
+      status: "{{status}}"
+- key: requestreportbyorderdate
+  name: Retrieve Subscription report by order date
+  description: >-
+    Retrieves a report regarding the Subscriptions created during the date interval
+    of orders.
+  params:
+  - name: requester_email
+    type: text
+    description: Email that the report will be sent to
+  - name: begin_date
+    type: integer
+    description: begin date of report interval, use format yyyyMMdd
+  - name: end_date
+    type: integer
+    description: end date of report interval, use format yyyyMMdd
+  folder: Subscriptions API (v2 - DEPRECATED)/Report
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /report/subscriptionsOrderByDate
+    query:
+      beginDate: "{{begin_date}}"
+      endDate: "{{end_date}}"
+      requesterEmail: "{{requester_email}}"
+- key: requestreportbyschedule
+  name: Retrieve Subscription report by schedule
+  description: >-
+    Retrieves a report regarding the Subscriptions scheduled to execute at the date
+    interval requested
+  params:
+  - name: requester_email
+    type: text
+    description: Email that the report will be sent to
+  - name: begin_date
+    type: integer
+    description: begin date of report interval, use format yyyyMMdd
+  - name: end_date
+    type: integer
+    description: end date of report interval, use format yyyyMMdd
+  folder: Subscriptions API (v2 - DEPRECATED)/Report
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /report/subscriptionsScheduled
+    query:
+      beginDate: "{{begin_date}}"
+      endDate: "{{end_date}}"
+      requesterEmail: "{{requester_email}}"
+- key: requestreportbyupdate
+  name: Request report by update
+  description: >-
+    Retrieves a report regarding Subscriptions updated in the date interval chosen.
+    The report will be sent by email, to the address inserted in the API's path.
+  params:
+  - name: requester_email
+    type: text
+    description: Email that the report will be sent to
+  - name: begin_date
+    type: integer
+    description: begin date of report interval, use format yyyyMMdd
+  - name: end_date
+    type: integer
+    description: end date of report interval, use format yyyyMMdd
+  folder: Subscriptions API (v2 - DEPRECATED)/Report
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /report/subscriptionsUpdated
+    query:
+      beginDate: "{{begin_date}}"
+      endDate: "{{end_date}}"
+      requesterEmail: "{{requester_email}}"
+- key: get_settings
+  name: Get Subscriptions Settings
+  description: Lists the current Subscriptions settings in your store.
+  folder: Subscriptions API (v2 - DEPRECATED)/Settings
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /settings
+- key: edit_settings
+  name: Edit Subscriptions settings
+  description: Edits Subscriptions settings in your store.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: defaultSla, deliveryChannels, executionHourInUtc, isMultipleInstallmentsEnabledOnCreation, isMultipleInstallmentsEnabledOnUpdate, isUsingV3, manualPriceAllowed, onMigrationProcess, orderCustomDataAppId, postponeExpiration, randomIdGeneration, slaOption, useItemPriceFromOriginalOrder, workflowVersion."
+  folder: Subscriptions API (v2 - DEPRECATED)/Settings
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings
+    body: "{{body}}"
+- key: getsubscriptionstocustomer
+  name: Retrieve customer's subscriptions
+  description: >-
+    Retrieves details of a given customer's subscriptions, searching by that
+    customer's `customerId`.
+  params:
+  - name: customer_id
+    type: text
+    description: Customer ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      customerId: "{{customer_id}}"
+- key: get_allsubscriptiongroup
+  name: List All subscription groups
+  description: Retrieves all subscription groups in your store.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group
+- key: getsubscriptiongrouplist
+  name: Get subscription group list
+  description: Retrieves a list of Subscription groups in your store.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/list
+- key: get_nextpurchase
+  name: Get Next purchase
+  description: >-
+    Lists details of a given subscription group's next purchase, filtering by
+    dateStr.
+  params:
+  - name: date_str
+    type: text
+    description: >-
+      Reference date that retrieves all next purchases, starting from the dateStr
+      inserted. Must be in the format of {{yyyyMMdd}}
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/nextPurchase/{{date_str}}
+- key: get_simulatebysubscription_group
+  name: Get Simulation by subscription-group
+  description: Retrieves Subscription simulations, filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/simulate/{{group_id}}
+- key: get_subscriptionbygroup_id
+  name: Get Subscription by groupId
+  description: Lists Subscription details, filtering by `groupId`.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}
+- key: update_subscriptionbygroup_id
+  name: Update Subscription by groupId
+  description: Updates a Subscription by `groupId`.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  - name: is_skipped
+    type: json
+  - name: item
+    type: json
+  - name: metadata
+    type: json
+  - name: plan
+    type: json
+  - name: purchase_settings
+    type: json
+  - name: shipping_address
+    type: json
+  - name: status
+    type: text
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions-group/{{group_id}}
+    body:
+      isSkipped: "{{is_skipped}}"
+      item: "{{item}}"
+      metadata: "{{metadata}}"
+      plan: "{{plan}}"
+      purchaseSettings: "{{purchase_settings}}"
+      shippingAddress: "{{shipping_address}}"
+      status: "{{status}}"
+- key: additemsubscription_group_id
+  name: Add Subscription item by groupId
+  description: Adds an SKU to a given Subscription, filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  - name: endpoint
+    type: text
+  - name: price_at_subscription_date
+    type: integer
+  - name: quantity
+    type: integer
+  - name: selling_price
+    type: integer
+  - name: sku
+    type: json
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions-group/{{group_id}}/additem
+    body:
+      endpoint: "{{endpoint}}"
+      priceAtSubscriptionDate: "{{price_at_subscription_date}}"
+      quantity: "{{quantity}}"
+      sellingPrice: "{{selling_price}}"
+      sku: "{{sku}}"
+- key: getaddressesbygroup_id
+  name: Get addresses by groupId
+  description: Lists addresses linked to a given Subscription group, filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}/addresses
+- key: insert_addressesbygroup_id
+  name: Insert Addresses by groupId
+  description: Insert address information of a given Subscription group, filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: additionalComponents, addressId, addressName, addressType, city, complement, country, formattedAddress, geoCoordinate, neighborhood, number, postalCode, receiverName, reference, state, street."
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions-group/{{group_id}}/addresses
+    body: "{{body}}"
+- key: cancel_subscriptionbygroup_id
+  name: Cancel Subscription by groupId
+  description: Cancels Subscription by `groupId`
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions-group/{{group_id}}/cancel
+- key: get_configsubscriptionsgroup
+  name: List Subscription group's Configuration
+  description: >-
+    Retrieves details about a given subscription group's configuration, filtering
+    by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}/config
+- key: get_conversation_messagebygroup_id
+  name: Get Conversation Message by groupId
+  description: Retrieves the conversation of a given Subscription group, filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}/conversation-message
+- key: getfrequencyoptionsbygroup_id
+  name: Get frequency options by groupId
+  description: Lists frequency options of a given Subscription group, filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}/frequency-options
+- key: getpayment_systembygroup_id
+  name: Get payment System by groupId
+  description: >-
+    Retrieves payment system's information of a given Subscription group, filtering
+    by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}/payment-systems
+- key: getwillcreatebygroup_id
+  name: List 'Will create' by groupId
+  description: Retrieves Subscription groups listed as 'will create', filtering by groupId.
+  params:
+  - name: group_id
+    type: text
+    description: Group ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions-group/{{group_id}}/will-create
+- key: retrysubscriptionbygroup_id
+  name: Retry subscription by groupId
+  description: >-
+    Permits the retry of a Subscription group, via API, filtering by groupId and
+    instanceId.
+  params:
+  - name: groupid
+    type: text
+    description: Group ID.
+  - name: instance_id
+    type: text
+    description: Instance ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscription Group
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions-group/{{groupid}}/instances/{{instance_id}}/retry
+- key: get_subscription_list
+  name: Get Subscription List
+  description: Retrieves a list of Subscriptions linked to your store.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/list
+- key: getsubscriptionby_id
+  name: Retrieve subscription by ID
+  description: Lists Subscription's details, searching by `subscriptionId`.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}
+- key: update_subscriptionsby_subscription_id
+  name: Update Subscriptions by SubscriptionId
+  description: >-
+    Update, add or alter information of a given Subscription, filtering by
+    `subscriptionId`.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  - name: is_skipped
+    type: json
+  - name: item
+    type: json
+  - name: metadata
+    type: json
+  - name: plan
+    type: json
+  - name: purchase_settings
+    type: json
+  - name: shipping_address
+    type: json
+  - name: status
+    type: text
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions/{{subscription_id}}
+    body:
+      isSkipped: "{{is_skipped}}"
+      item: "{{item}}"
+      metadata: "{{metadata}}"
+      plan: "{{plan}}"
+      purchaseSettings: "{{purchase_settings}}"
+      shippingAddress: "{{shipping_address}}"
+      status: "{{status}}"
+- key: insert_addressesfor_subscription
+  name: Insert Addresses for Subscription
+  description: Inserts address's information to complement the Subscription details.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/addresses
+    body: "{{body}}"
+- key: cancel_subscriptionsby_subscription_id
+  name: Cancel Subscriptions by SubscriptionId
+  description: >-
+    Cancels all Subscriptions of a subscription group. This operation does not have
+    a rollback. Once cancelled, it cannot be re-activated
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions/{{subscription_id}}/cancel
+- key: getfrequencyoptionsbysubscription_id
+  name: Get frequency options by subscriptionId
+  description: Lists frequency options for the Subscription, filtering by `subscriptionId`.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  folder: Subscriptions API (v2 - DEPRECATED)/Subscriptions
+  connector: vtex_local_subscriptions_api_v2
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/frequency-options

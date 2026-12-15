@@ -1,0 +1,92 @@
+key: nexmo_com_application_v2
+name: nexmo.com:application.v2
+version: "0.1.0"
+connectors:
+- name: nexmo_com_application_v2
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2/applications
+    auth: basic
+queries:
+- key: list_application
+  name: List available applications
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Application API
+  connector: nexmo_com_application_v2
+  kind: http
+  request:
+    method: get
+    path: /
+  records: /_embedded/applications
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_application
+  name: Create an application
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: capabilities, keys, privacy."
+  folder: Application API
+  connector: nexmo_com_application_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"
+- key: get_application
+  name: Get an application
+  params:
+  - name: id
+    type: text
+    description: The ID of the application
+  folder: Application API
+  connector: nexmo_com_application_v2
+  kind: http
+  request:
+    method: get
+    path: /{{id}}
+- key: update_application
+  name: Update an application
+  params:
+  - name: id
+    type: text
+    description: The ID of the application
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: capabilities, keys, privacy."
+  folder: Application API
+  connector: nexmo_com_application_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{id}}
+    body: "{{body}}"
+- key: delete_application
+  name: Delete an application
+  description: Deleting an application **cannot be undone**.
+  params:
+  - name: id
+    type: text
+    description: The ID of the application
+  folder: Application API
+  connector: nexmo_com_application_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{id}}

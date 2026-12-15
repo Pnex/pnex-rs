@@ -1,0 +1,30 @@
+key: apisetu_gov_in_maxlifeinsurance
+name: apisetu.gov.in:maxlifeinsurance
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_maxlifeinsurance
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /maxlifeinsurance/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: licer
+  name: Insurance Policy - Life
+  description: API to verify Insurance Policy - Life.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Max Life Insurance Co. Ltd./APIs
+  connector: apisetu_gov_in_maxlifeinsurance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licer/certificate
+    body: "{{body}}"

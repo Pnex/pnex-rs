@@ -1,0 +1,54 @@
+key: bandsintown_com
+name: bandsintown.com
+version: "0.1.0"
+connectors:
+- name: bandsintown_com
+  kind: rest
+  host: rest.bandsintown.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: artist
+  name: Get artist information
+  description: Get artist information
+  params:
+  - name: artistname
+    type: text
+    description: "The name of the artist. If it contains one of the special characters below, please be sure to replace it by the corresponding code: for / use %252F, for ? use %253F, for * use %252A, and for \" use %27C"
+  - name: app_id
+    type: text
+    description: The application ID assigned to you by Bandsintown
+  folder: Bandsintown API/artist information
+  connector: bandsintown_com
+  kind: http
+  request:
+    method: get
+    path: /artists/{{artistname}}
+    query:
+      app_id: "{{app_id}}"
+- key: artist_events
+  name: Get upcoming, past, or all artist events, or events within a date range
+  description: artist events
+  params:
+  - name: artistname
+    type: text
+    description: "The name of the artist. If it contains one of the special characters below, please be sure to replace it by the corresponding code: for / use %252F, for ? use %253F, for * use %252A, and for \" use %27C"
+  - name: app_id
+    type: text
+    description: The application ID assigned to you by Bandsintown
+  - name: date
+    type: text
+    optional: true
+    description: "Can be one of the following values: \"upcoming\", \"past\", \"all\", or a date range e.g. \"2015-05-05,2017-05-05\". If not specified, only upcoming shows are returned"
+  folder: Bandsintown API/artist events
+  connector: bandsintown_com
+  kind: http
+  request:
+    method: get
+    path: /artists/{{artistname}}/events
+    query:
+      app_id: "{{app_id}}"
+      date: "{{date}}"

@@ -1,0 +1,525 @@
+key: sakari_io
+name: sakari.io
+version: "0.1.0"
+connectors:
+- name: sakari_io
+  kind: rest
+  host: api.sakari.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: auth_token
+  name: Get token for accessing APIs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_id, client_secret, grant_type."
+  folder: Sakari/authentication
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/token
+    body: "{{body}}"
+- key: campaigns_fetch_all
+  name: Fetch campaigns
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name or part of
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Sakari/campaigns
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/campaigns
+    query:
+      name: "{{name}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: campaigns_create
+  name: Create campaign
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters, template, trigger."
+  folder: Sakari/campaigns
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/accounts/{{account_id}}/campaigns
+    body: "{{body}}"
+- key: campaigns_fetch
+  name: Fetch campaign by ID
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: campaign_id
+    type: text
+    description: ID of campaign to return
+  folder: Sakari/campaigns
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/campaigns/{{campaign_id}}
+- key: campaigns_update
+  name: Updates a campaign
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: campaign_id
+    type: text
+    description: ID of campaign
+  folder: Sakari/campaigns
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/accounts/{{account_id}}/campaigns/{{campaign_id}}
+- key: campaigns_remove
+  name: Deletes a campaign
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: campaign_id
+    type: text
+    description: Campaign id to delete
+  folder: Sakari/campaigns
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/accounts/{{account_id}}/campaigns/{{campaign_id}}
+- key: contacts_fetch_all
+  name: Fetch contacts
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: first_name
+    type: text
+    optional: true
+    description: Filter by first name or part of
+  - name: last_name
+    type: text
+    optional: true
+    description: Filter by last name or part of
+  - name: mobile
+    type: text
+    optional: true
+    description: Filter by mobile or part of
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email or part of
+  - name: tags
+    type: text
+    optional: true
+    description: Filter by tag(s)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Sakari/contacts
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/contacts
+    query:
+      email: "{{email}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      mobile: "{{mobile}}"
+      tags: "{{tags}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: contacts_create
+  name: Create contact
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attributes, email, firstName, id, lastName, mobile, tags."
+  - name: merge_strategy
+    type: choice
+    values:
+    - append
+    - core
+    - remove
+    optional: true
+    description: Determines how existing contacts with matching mobile numbers are treated
+  folder: Sakari/contacts
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/accounts/{{account_id}}/contacts
+    query:
+      mergeStrategy: "{{merge_strategy}}"
+    body: "{{body}}"
+- key: contacts_fetch
+  name: Fetch contact by ID
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: contact_id
+    type: text
+    description: ID of contact to return
+  folder: Sakari/contacts
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/contacts/{{contact_id}}
+- key: contacts_update
+  name: Updates a contact
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: contact_id
+    type: text
+    description: ID of contact
+  folder: Sakari/contacts
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/accounts/{{account_id}}/contacts/{{contact_id}}
+- key: contacts_remove
+  name: Deletes a contact
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: contact_id
+    type: text
+    description: Contact id to delete
+  folder: Sakari/contacts
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/accounts/{{account_id}}/contacts/{{contact_id}}
+- key: conversations_fetch_all
+  name: Fetch conversations
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Sakari/conversations
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/conversations
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: conversations_fetch
+  name: Fetch conversation by ID
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: conversation_id
+    type: text
+    description: ID of template to return
+  folder: Sakari/conversations
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/conversations/{{conversation_id}}
+- key: conversations_close
+  name: Closes a conversation
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: conversation_id
+    type: text
+    description: ID of conversation
+  folder: Sakari/conversations
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/accounts/{{account_id}}/conversations/{{conversation_id}}/close
+- key: messages_fetch_all
+  name: Fetch messages
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: contact_id
+    type: text
+    optional: true
+    description: ID of contact
+  - name: conversation_id
+    type: text
+    optional: true
+    description: ID of conversation
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Sakari/messages
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/messages
+    query:
+      contactId: "{{contact_id}}"
+      conversationId: "{{conversation_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: messages_send
+  name: Send Messages
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contacts, conversationStrategy, conversations, filters, media, phoneNumberFilter, template, type."
+  folder: Sakari/messages
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/accounts/{{account_id}}/messages
+    body: "{{body}}"
+- key: messages_fetch
+  name: Fetch message by id
+  description: Returns a single messag
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: message_id
+    type: text
+    description: ID of message to return
+  folder: Sakari/messages
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/messages/{{message_id}}
+- key: templates_fetch_all
+  name: Fetch templates
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name or part of
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Sakari/templates
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/templates
+    query:
+      name: "{{name}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: templates_create
+  name: Create template
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, template, type."
+  folder: Sakari/templates
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/accounts/{{account_id}}/templates
+    body: "{{body}}"
+- key: templates_fetch
+  name: Fetch template by ID
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: template_id
+    type: text
+    description: ID of template to return
+  folder: Sakari/templates
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/templates/{{template_id}}
+- key: templates_update
+  name: Updates a template
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: template_id
+    type: text
+    description: ID of template
+  folder: Sakari/templates
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/accounts/{{account_id}}/templates/{{template_id}}
+- key: templates_remove
+  name: Deletes a template
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: template_id
+    type: text
+    description: Template id to delete
+  folder: Sakari/templates
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/accounts/{{account_id}}/templates/{{template_id}}
+- key: webhooks_fetch_all
+  name: Fetch active webhooks
+  description: >-
+    When messages are acknowledge by carriers, a notification is sent to the
+    specified URL
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  folder: Sakari/webhooks
+  connector: sakari_io
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{account_id}}/webhooks
+  records: /data
+- key: webhooks_subscribe
+  name: Subscribe to message events
+  description: >-
+    When messages are acknowledge by carriers, a notification is sent to the
+    specified URL
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: body
+    type: json
+    description: "JSON body. Optional: eventTypes, url."
+  folder: Sakari/webhooks
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/accounts/{{account_id}}/webhooks
+    body: "{{body}}"
+- key: webhooks_unsubscribe
+  name: Unsubscribe to message events
+  description: Delete subscription for receiving notifications
+  params:
+  - name: account_id
+    type: text
+    description: Account to apply operations to
+  - name: url
+    type: text
+    description: Account to apply operations to
+  folder: Sakari/webhooks
+  connector: sakari_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/accounts/{{account_id}}/webhooks/{{url}}

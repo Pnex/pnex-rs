@@ -1,0 +1,30 @@
+key: apisetu_gov_in_tbse
+name: apisetu.gov.in:tbse
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_tbse
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /tbse/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: hscer
+  name: Class XII Marksheet
+  description: API to verify Class XII Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Tripura State Board of Secondary Education, Tripura/APIs
+  connector: apisetu_gov_in_tbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hscer/certificate
+    body: "{{body}}"

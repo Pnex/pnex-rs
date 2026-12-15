@@ -1,0 +1,121 @@
+key: nativeads_com
+name: nativeads.com
+version: "0.1.0"
+connectors:
+- name: nativeads_com
+  kind: rest
+  host: api.nativeads.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_publisher_reports_daily
+  name: get_publisher_reports_daily
+  description: Returns publisher statistics split by date
+  params:
+  - name: token
+    type: text
+    description: Native Ads Publisher API authentication token
+  - name: start_date
+    type: date
+    description: start date in format YYYY-MM-DD
+  - name: end_date
+    type: date
+    description: end date in format YYYY-MM-DD
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Native Ads Publisher API/reports
+  connector: nativeads_com
+  kind: http
+  request:
+    method: get
+    path: /publisher/reports/daily
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+      token: "{{token}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_publisher_reports_website
+  name: get_publisher_reports_website
+  description: Returns publisher statistics split by website
+  params:
+  - name: token
+    type: text
+    description: Native Ads Publisher API authentication token
+  - name: start_date
+    type: date
+    description: start date in format YYYY-MM-DD
+  - name: end_date
+    type: date
+    description: end date in format YYYY-MM-DD
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Native Ads Publisher API/reports
+  connector: nativeads_com
+  kind: http
+  request:
+    method: get
+    path: /publisher/reports/website
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+      token: "{{token}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_publisher_reports_widget
+  name: get_publisher_reports_widget
+  description: Returns publisher statistics split by widget
+  params:
+  - name: token
+    type: text
+    description: Native Ads Publisher API authentication token
+  - name: start_date
+    type: date
+    description: start date in format YYYY-MM-DD
+  - name: end_date
+    type: date
+    description: end date in format YYYY-MM-DD
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Native Ads Publisher API/reports
+  connector: nativeads_com
+  kind: http
+  request:
+    method: get
+    path: /publisher/reports/widget
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+      token: "{{token}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

@@ -1,0 +1,30 @@
+key: adyen_com_balancecontrolservice
+name: adyen.com:BalanceControlService
+version: "0.1.0"
+connectors:
+- name: adyen_com_balancecontrolservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/servlet/BalanceControl/v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_balance_transfer
+  name: Start a balance transfer
+  description: "Starts a balance transfer request between merchant accounts. The following conditions must be met before you can successfully transfer balances:"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, fromMerchant, toMerchant, type. Optional: description, reference."
+  folder: Adyen Balance Control API/General
+  connector: adyen_com_balancecontrolservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /balanceTransfer
+    body: "{{body}}"

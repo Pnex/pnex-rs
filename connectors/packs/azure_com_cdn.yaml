@@ -1,0 +1,1123 @@
+key: azure_com_cdn
+name: azure.com:cdn
+version: "0.1.0"
+connectors:
+- name: azure_com_cdn
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: check_name_availability
+  name: CheckNameAvailability
+  description: >-
+    Check the availability of a resource name. This is needed for resources where
+    name is globally unique, such as a CDN endpoint.
+  params:
+  - name: name
+    type: text
+    description: The resource name to validate.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Cdn/Profiles/Endpoints
+    description: Type of CDN resource used in CheckNameAvailability.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CheckNameAvailability
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Cdn/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: edge_nodes_list
+  name: EdgeNodes_List
+  description: >-
+    Edgenodes are the global Point of Presence (POP) locations used to deliver CDN
+    content to end users.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Edgenodes
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Cdn/edgenodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available CDN REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Operations
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Cdn/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: check_name_availability_with_subscription
+  name: CheckNameAvailabilityWithSubscription
+  description: >-
+    Check the availability of a resource name. This is needed for resources where
+    name is globally unique, such as a CDN endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: name
+    type: text
+    description: The resource name to validate.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Cdn/Profiles/Endpoints
+    description: Type of CDN resource used in CheckNameAvailability.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CheckNameAvailabilityWithSubscription
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Cdn/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: resource_usage_list
+  name: ResourceUsage_List
+  description: >-
+    Check the quota and actual usage of the CDN profiles under the given
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CheckResourceUsage
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Cdn/checkResourceUsage
+    query:
+      api-version: "{{api_version}}"
+- key: profiles_list
+  name: Profiles_List
+  description: Lists all of the CDN profiles within an Azure subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Cdn/profiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: validate_probe
+  name: ValidateProbe
+  description: >-
+    Check if the probe path is a valid path and the file can be accessed. Probe
+    path is the path to a file hosted on the origin server to help accelerate the
+    delivery of dynamic content via the CDN endpoint. This path is relative to the origin
+    path specified in the endpoint configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: probe_url
+    type: text
+    description: The probe URL to validate.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/ValidateProbe
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Cdn/validateProbe
+    query:
+      api-version: "{{api_version}}"
+    body:
+      probeURL: "{{probe_url}}"
+- key: profiles_list_by_resource_group
+  name: Profiles_ListByResourceGroup
+  description: Lists all of the CDN profiles within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: profiles_get
+  name: Profiles_Get
+  description: >-
+    Gets a CDN profile with the specified profile name under the specified
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: profiles_create
+  name: Profiles_Create
+  description: >-
+    Creates a new CDN profile with a profile name under the specified subscription
+    and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: profiles_update
+  name: Profiles_Update
+  description: >-
+    Updates an existing CDN profile with the specified profile name under the
+    specified subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: profiles_delete
+  name: Profiles_Delete
+  description: >-
+    Deletes an existing CDN profile with the specified parameters. Deleting a
+    profile will result in the deletion of all of the sub-resources including endpoints,
+    origins and custom domains.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: profiles_list_resource_usage
+  name: Profiles_ListResourceUsage
+  description: Checks the quota and actual usage of endpoints under the given CDN profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/checkResourceUsage
+    query:
+      api-version: "{{api_version}}"
+- key: endpoints_list_by_profile
+  name: Endpoints_ListByProfile
+  description: Lists existing CDN endpoints.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: endpoints_get
+  name: Endpoints_Get
+  description: >-
+    Gets an existing CDN endpoint with the specified endpoint name under the
+    specified subscription, resource group and profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: endpoints_create
+  name: Endpoints_Create
+  description: >-
+    Creates a new CDN endpoint with the specified endpoint name under the specified
+    subscription, resource group and profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_update
+  name: Endpoints_Update
+  description: >-
+    Updates an existing CDN endpoint with the specified endpoint name under the
+    specified subscription, resource group and profile. Only tags and Origin HostHeader
+    can be updated after creating an endpoint. To update origins, use the Update
+    Origin operation. To update custom domains, use the Update Custom Domain operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_delete
+  name: Endpoints_Delete
+  description: >-
+    Deletes an existing CDN endpoint with the specified endpoint name under the
+    specified subscription, resource group and profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: endpoints_list_resource_usage
+  name: Endpoints_ListResourceUsage
+  description: >-
+    Checks the quota and usage of geo filters and custom domains under the given
+    endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/checkResourceUsage
+    query:
+      api-version: "{{api_version}}"
+- key: custom_domains_list_by_endpoint
+  name: CustomDomains_ListByEndpoint
+  description: Lists all of the existing custom domains within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CustomDomains
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/customDomains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: custom_domains_get
+  name: CustomDomains_Get
+  description: Gets an existing custom domain within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: custom_domain_name
+    type: text
+    description: Name of the custom domain within an endpoint.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CustomDomains
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/customDomains/{{custom_domain_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: custom_domains_create
+  name: CustomDomains_Create
+  description: Creates a new custom domain within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: custom_domain_name
+    type: text
+    description: Name of the custom domain within an endpoint.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CustomDomains
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/customDomains/{{custom_domain_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: custom_domains_delete
+  name: CustomDomains_Delete
+  description: Deletes an existing custom domain within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: custom_domain_name
+    type: text
+    description: Name of the custom domain within an endpoint.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CustomDomains
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/customDomains/{{custom_domain_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: custom_domains_disable_custom_https
+  name: CustomDomains_DisableCustomHttps
+  description: Disable https delivery of the custom domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: custom_domain_name
+    type: text
+    description: Name of the custom domain within an endpoint.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CustomDomains
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/customDomains/{{custom_domain_name}}/disableCustomHttps
+    query:
+      api-version: "{{api_version}}"
+- key: custom_domains_enable_custom_https
+  name: CustomDomains_EnableCustomHttps
+  description: Enable https delivery of the custom domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: custom_domain_name
+    type: text
+    description: Name of the custom domain within an endpoint.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: certificateSource, protocolType. Optional: minimumTlsVersion."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/CustomDomains
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/customDomains/{{custom_domain_name}}/enableCustomHttps
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_load_content
+  name: Endpoints_LoadContent
+  description: Pre-loads a content to CDN. Available for Verizon Profiles.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: content_paths
+    type: json
+    description: >-
+      The path to the content to be loaded. Path should be a relative file URL of the
+      origin.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/load
+    query:
+      api-version: "{{api_version}}"
+    body:
+      contentPaths: "{{content_paths}}"
+- key: origins_list_by_endpoint
+  name: Origins_ListByEndpoint
+  description: Lists all of the existing origins within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Origins
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/origins
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: origins_get
+  name: Origins_Get
+  description: Gets an existing origin within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: origin_name
+    type: text
+    description: Name of the origin which is unique within the endpoint.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Origins
+  connector: azure_com_cdn
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/origins/{{origin_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: origins_update
+  name: Origins_Update
+  description: Updates an existing origin within an endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: origin_name
+    type: text
+    description: Name of the origin which is unique within the endpoint.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Origins
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/origins/{{origin_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_purge_content
+  name: Endpoints_PurgeContent
+  description: Removes a content from CDN.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: content_paths
+    type: json
+    description: >-
+      The path to the content to be purged. Can describe a file path or a wild card
+      directory.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/purge
+    query:
+      api-version: "{{api_version}}"
+    body:
+      contentPaths: "{{content_paths}}"
+- key: endpoints_start
+  name: Endpoints_Start
+  description: Starts an existing CDN endpoint that is on a stopped state.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: endpoints_stop
+  name: Endpoints_Stop
+  description: Stops an existing running CDN endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: endpoints_validate_custom_domain
+  name: Endpoints_ValidateCustomDomain
+  description: >-
+    Validates the custom domain mapping to ensure it maps to the correct CDN
+    endpoint in DNS.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint under the profile which is unique globally.
+  - name: host_name
+    type: text
+    description: The host name of the custom domain. Must be a domain name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Endpoints
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/endpoints/{{endpoint_name}}/validateCustomDomain
+    query:
+      api-version: "{{api_version}}"
+    body:
+      hostName: "{{host_name}}"
+- key: profiles_generate_sso_uri
+  name: Profiles_GenerateSsoUri
+  description: >-
+    Generates a dynamic SSO URI used to sign in to the CDN supplemental portal.
+    Supplemental portal is used to configure advanced feature capabilities that are not
+    yet available in the Azure portal, such as core reports in a standard profile;
+    rules engine, advanced HTTP reports, and real-time stats and alerts in a premium
+    profile. The SSO URI changes approximately every 10 minutes.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/generateSsoUri
+    query:
+      api-version: "{{api_version}}"
+- key: profiles_list_supported_optimization_types
+  name: Profiles_ListSupportedOptimizationTypes
+  description: >-
+    Gets the supported optimization types for the current profile. A user can
+    create an endpoint with an optimization type from the listed values.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: Name of the CDN profile which is unique within the resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-02.
+  folder: CdnManagementClient/Profiles
+  connector: azure_com_cdn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cdn/profiles/{{profile_name}}/getSupportedOptimizationTypes
+    query:
+      api-version: "{{api_version}}"

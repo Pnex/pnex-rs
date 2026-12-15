@@ -1,0 +1,30 @@
+key: apisetu_gov_in_keralapsc
+name: apisetu.gov.in:keralapsc
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_keralapsc
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /keralapsc/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: otcer
+  name: OTV Certificate
+  description: API to verify OTV Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: KERALA PUBLIC SERVICE COMMISSION, Kerala/APIs
+  connector: apisetu_gov_in_keralapsc
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /otcer/certificate
+    body: "{{body}}"

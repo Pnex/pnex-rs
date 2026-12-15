@@ -1,0 +1,178 @@
+key: azure_com_web_certificates
+name: azure.com:web-Certificates
+version: "0.1.0"
+connectors:
+- name: azure_com_web_certificates
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: certificates_list
+  name: Get all certificates for a subscription.
+  description: Get all certificates for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Certificates API Client/Certificates
+  connector: azure_com_web_certificates
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/certificates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: certificates_list_by_resource_group
+  name: Get all certificates in a resource group.
+  description: Get all certificates in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Certificates API Client/Certificates
+  connector: azure_com_web_certificates
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/certificates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: certificates_get
+  name: Get a certificate.
+  description: Get a certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Certificates API Client/Certificates
+  connector: azure_com_web_certificates
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: certificates_create_or_update
+  name: Create or update a certificate.
+  description: Create or update a certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Certificates API Client/Certificates
+  connector: azure_com_web_certificates
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: certificates_update
+  name: Create or update a certificate. (certificates_update)
+  description: Create or update a certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Certificates API Client/Certificates
+  connector: azure_com_web_certificates
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: certificates_delete
+  name: Delete a certificate.
+  description: Delete a certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Certificates API Client/Certificates
+  connector: azure_com_web_certificates
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,30 @@
+key: apisetu_gov_in_geetanjaliuniv
+name: apisetu.gov.in:geetanjaliuniv
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_geetanjaliuniv
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /geetanjaliuniv/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: dgcer
+  name: Degree/ Diploma Certificate
+  description: API to verify Degree/ Diploma Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Geetanjali University, Udaipur/APIs
+  connector: apisetu_gov_in_geetanjaliuniv
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dgcer/certificate
+    body: "{{body}}"

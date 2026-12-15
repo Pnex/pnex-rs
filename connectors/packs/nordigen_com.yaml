@@ -1,0 +1,498 @@
+key: nordigen_com
+name: nordigen.com
+version: "0.1.0"
+connectors:
+- name: nordigen_com
+  kind: rest
+  host: ob.nordigen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: retrieve_account_transactions_v2
+  name: retrieve account transactions v2
+  description: Access account premium transactions.
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this account.
+  - name: country
+    type: text
+    optional: true
+    description: ISO 3166 two-character country code
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  folder: Nordigen Account Information Services API/premium
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/premium/{{id}}/transactions/
+    query:
+      country: "{{country}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+- key: retrieve_account_metadata
+  name: retrieve account metadata
+  description: Access account metadata.
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this account.
+  folder: Nordigen Account Information Services API/accounts
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{id}}/
+- key: accounts_balances_retrieve
+  name: accounts_balances_retrieve
+  description: Access account balances.
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this account.
+  folder: Nordigen Account Information Services API/accounts
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{id}}/balances/
+- key: accounts_details_retrieve
+  name: accounts_details_retrieve
+  description: Access account details.
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this account.
+  folder: Nordigen Account Information Services API/accounts
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{id}}/details/
+- key: accounts_transactions_retrieve
+  name: accounts_transactions_retrieve
+  description: Access account transactions.
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this account.
+  - name: date_from
+    type: date
+    optional: true
+  - name: date_to
+    type: date
+    optional: true
+  folder: Nordigen Account Information Services API/accounts
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/accounts/{{id}}/transactions/
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+- key: retrieve_all_euas_for_an_end_user_v2
+  name: retrieve all EUAs for an end user v2
+  description: Retrieve all end user agreements belonging to the company
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Nordigen Account Information Services API/agreements
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agreements/enduser/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_eua_v2
+  name: create EUA v2
+  description: Create an end user agreement
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: institution_id. Optional: access_scope, access_valid_for_days, max_historical_days."
+  folder: Nordigen Account Information Services API/agreements
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/agreements/enduser/
+    body: "{{body}}"
+- key: retrieve_eua_by_id_v2
+  name: retrieve EUA by id v2
+  description: Retrieve end user agreement by ID
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this end user agreement.
+  folder: Nordigen Account Information Services API/agreements
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agreements/enduser/{{id}}/
+  records: /access_scope
+- key: delete_eua_by_id_v2
+  name: delete EUA by id v2
+  description: Delete an end user agreement
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this end user agreement.
+  folder: Nordigen Account Information Services API/agreements
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/agreements/enduser/{{id}}/
+- key: accept_eua
+  name: accept EUA
+  description: Accept an end-user agreement via the API
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this end user agreement.
+  - name: ip_address
+    type: text
+  - name: user_agent
+    type: text
+  folder: Nordigen Account Information Services API/agreements
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/agreements/enduser/{{id}}/accept/
+    body:
+      ip_address: "{{ip_address}}"
+      user_agent: "{{user_agent}}"
+- key: retrieve_all_supported_institutions_in_a_given_country
+  name: retrieve all supported Institutions in a given country
+  description: List all available institutions
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: ISO 3166 two-character country code
+  - name: payments_enabled
+    type: text
+    optional: true
+    description: Boolean value, indicating if payments are enabled
+  folder: Nordigen Account Information Services API/institutions
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/institutions/
+    query:
+      country: "{{country}}"
+      payments_enabled: "{{payments_enabled}}"
+- key: retrieve_institution
+  name: retrieve institution
+  description: Get details about a specific Institution
+  params:
+  - name: id
+    type: text
+  folder: Nordigen Account Information Services API/institutions
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/institutions/{{id}}/
+  records: /countries
+- key: list_payments
+  name: list payments
+  description: Retrieve all payments belonging to the company
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/payments/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_payment
+  name: create payment
+  description: Create payment
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: creditor_account, instructed_amount, redirect. Optional: custom_payment_id, debtor_account, description, institution_id, payment_product, periodic_payment, requested_execution_date."
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/payments/
+    body: "{{body}}"
+- key: retrieve_all_payment_creditor_accounts
+  name: retrieve all payment creditor accounts
+  description: Retrieve all payment creditor accounts
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/payments/account/
+- key: payments_creditors_list
+  name: payments_creditors_list
+  description: API endpoints related to creditor accounts.
+  params:
+  - name: account
+    type: text
+    optional: true
+  - name: address_country
+    type: text
+    optional: true
+  - name: agent
+    type: text
+    optional: true
+  - name: currency
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/payments/creditors/
+    query:
+      account: "{{account}}"
+      address_country: "{{address_country}}"
+      agent: "{{agent}}"
+      currency: "{{currency}}"
+      name: "{{name}}"
+      type: "{{type}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: payments_creditors_create
+  name: payments_creditors_create
+  description: API endpoints related to creditor accounts.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account, currency, name. Optional: address_country, address_street, agent, agent_name, institution_id, post_code, type."
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/payments/creditors/
+    body: "{{body}}"
+- key: payments_creditors_retrieve
+  name: payments_creditors_retrieve
+  description: API endpoints related to creditor accounts.
+  params:
+  - name: id
+    type: uuid
+    description: Unique entry ID
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/payments/creditors/{{id}}/
+- key: payments_creditors_destroy
+  name: payments_creditors_destroy
+  description: API endpoints related to creditor accounts.
+  params:
+  - name: id
+    type: uuid
+    description: Unique entry ID
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/payments/creditors/{{id}}/
+- key: list_minimum_required_fields_for_institution
+  name: list minimum required fields for institution
+  description: List minimum required fields for institution
+  params:
+  - name: institution_id
+    type: text
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/payments/fields/{{institution_id}}/
+- key: retrieve_payment
+  name: retrieve payment
+  description: Retrieve payment
+  params:
+  - name: id
+    type: uuid
+    description: Unique entry ID
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/payments/{{id}}/
+- key: delete_periodic_payment
+  name: delete periodic payment
+  description: Delete periodic payment
+  params:
+  - name: id
+    type: uuid
+    description: Unique entry ID
+  folder: Nordigen Account Information Services API/payments
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/payments/{{id}}/
+- key: retrieve_all_requisitions
+  name: retrieve all requisitions
+  description: Retrieve all requisitions belonging to the company
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Nordigen Account Information Services API/requisitions
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/requisitions/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: requisition_created
+  name: requisition created
+  description: Create a new requisition
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: institution_id, redirect. Optional: account_selection, agreement, redirect_immediate, reference, ssn, user_language."
+  folder: Nordigen Account Information Services API/requisitions
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/requisitions/
+    body: "{{body}}"
+- key: requisition_by_id
+  name: requisition by id
+  description: Retrieve a requisition by ID
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this requisition.
+  folder: Nordigen Account Information Services API/requisitions
+  connector: nordigen_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/requisitions/{{id}}/
+- key: delete_requisition_by_id_v2
+  name: delete requisition by id v2
+  description: Delete requisition and its end user agreement
+  params:
+  - name: id
+    type: uuid
+    description: A UUID string identifying this requisition.
+  folder: Nordigen Account Information Services API/requisitions
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/requisitions/{{id}}/
+- key: jwt_obtain
+  name: JWT Obtain
+  description: Obtain JWT pair
+  params:
+  - name: secret_id
+    type: text
+    description: Secret id from /user-secrets/
+  - name: secret_key
+    type: text
+    description: Secret key from /user-secrets/
+  folder: Nordigen Account Information Services API/token
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/token/new/
+    body:
+      secret_id: "{{secret_id}}"
+      secret_key: "{{secret_key}}"
+- key: jwt_refresh
+  name: JWT Refresh
+  description: Refresh access token
+  params:
+  - name: refresh
+    type: text
+  folder: Nordigen Account Information Services API/token
+  connector: nordigen_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/token/refresh/
+    body:
+      refresh: "{{refresh}}"

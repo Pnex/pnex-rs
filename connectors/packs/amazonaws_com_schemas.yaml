@@ -1,0 +1,638 @@
+key: amazonaws_com_schemas
+name: amazonaws.com:schemas
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_schemas
+  kind: rest
+  host: schemas.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Get tags for resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Add tags to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: tags
+    type: json
+    description: Key-value pairs associated with a resource.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: get_discovered_schema
+  name: GetDiscoveredSchema
+  description: Get the discovered schema that was generated based on sampled events.
+  params:
+  - name: events
+    type: json
+    description: >-
+      An array of strings where each string is a JSON event. These are the events
+      that were used to generate the schema. The array includes a single type of event and
+      has a maximum size of 10 events.
+  - name: type
+    type: choice
+    values:
+    - OpenApi3
+    - JSONSchemaDraft4
+    description: The type of event.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/discover
+    body:
+      Events: "{{events}}"
+      Type: "{{type}}"
+- key: list_discoverers
+  name: ListDiscoverers
+  description: List the discoverers.
+  params:
+  - name: discoverer_id_prefix
+    type: text
+    optional: true
+    description: >-
+      Specifying this limits the results to only those discoverer IDs that start with
+      the specified prefix.
+  - name: limit
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results to return. To request the
+      first page, leave NextToken empty. The token will expire in 24 hours, and cannot be
+      shared with other accounts.
+  - name: source_arn_prefix
+    type: text
+    optional: true
+    description: >-
+      Specifying this limits the results to only those ARNs that start with the
+      specified prefix.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/discoverers
+    query:
+      Limit: "{{limit_2}}"
+      NextToken: "{{next_token_2}}"
+      discovererIdPrefix: "{{discoverer_id_prefix}}"
+      limit: "{{limit}}"
+      nextToken: "{{next_token}}"
+      sourceArnPrefix: "{{source_arn_prefix}}"
+- key: create_discoverer
+  name: CreateDiscoverer
+  description: Creates a discoverer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: SourceArn. Optional: CrossAccount, Description, tags."
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/discoverers
+    body: "{{body}}"
+- key: describe_discoverer
+  name: DescribeDiscoverer
+  description: Describes the discoverer.
+  params:
+  - name: discoverer_id
+    type: text
+    description: The ID of the discoverer.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/discoverers/id/{{discoverer_id}}
+- key: update_discoverer
+  name: UpdateDiscoverer
+  description: Updates the discoverer
+  params:
+  - name: discoverer_id
+    type: text
+    description: The ID of the discoverer.
+  - name: body
+    type: json
+    description: "JSON body. Optional: CrossAccount, Description."
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/discoverers/id/{{discoverer_id}}
+    body: "{{body}}"
+- key: delete_discoverer
+  name: DeleteDiscoverer
+  description: Deletes a discoverer.
+  params:
+  - name: discoverer_id
+    type: text
+    description: The ID of the discoverer.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/discoverers/id/{{discoverer_id}}
+- key: start_discoverer
+  name: StartDiscoverer
+  description: Starts the discoverer
+  params:
+  - name: discoverer_id
+    type: text
+    description: The ID of the discoverer.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/discoverers/id/{{discoverer_id}}/start
+- key: stop_discoverer
+  name: StopDiscoverer
+  description: Stops the discoverer
+  params:
+  - name: discoverer_id
+    type: text
+    description: The ID of the discoverer.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/discoverers/id/{{discoverer_id}}/stop
+- key: get_resource_policy
+  name: GetResourcePolicy
+  description: Retrieves the resource-based policy attached to a given registry.
+  params:
+  - name: registry_name
+    type: text
+    optional: true
+    description: The name of the registry.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/policy
+    query:
+      registryName: "{{registry_name}}"
+- key: put_resource_policy
+  name: PutResourcePolicy
+  description: The name of the policy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Policy. Optional: RevisionId."
+  - name: registry_name
+    type: text
+    optional: true
+    description: The name of the registry.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/policy
+    query:
+      registryName: "{{registry_name}}"
+    body: "{{body}}"
+- key: delete_resource_policy
+  name: DeleteResourcePolicy
+  description: Delete the resource-based policy attached to the specified registry.
+  params:
+  - name: registry_name
+    type: text
+    optional: true
+    description: The name of the registry.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/policy
+    query:
+      registryName: "{{registry_name}}"
+- key: list_registries
+  name: ListRegistries
+  description: List the registries.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results to return. To request the
+      first page, leave NextToken empty. The token will expire in 24 hours, and cannot be
+      shared with other accounts.
+  - name: registry_name_prefix
+    type: text
+    optional: true
+    description: >-
+      Specifying this limits the results to only those registry names that start with
+      the specified prefix.
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Can be set to Local or AWS to limit responses to your custom registries, or the
+      ones provided by AWS.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/registries
+    query:
+      Limit: "{{limit_2}}"
+      NextToken: "{{next_token_2}}"
+      limit: "{{limit}}"
+      nextToken: "{{next_token}}"
+      registryNamePrefix: "{{registry_name_prefix}}"
+      scope: "{{scope}}"
+- key: describe_registry
+  name: DescribeRegistry
+  description: Describes the registry.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/registries/name/{{registry_name}}
+- key: create_registry
+  name: CreateRegistry
+  description: Creates a registry.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, tags."
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registries/name/{{registry_name}}
+    body: "{{body}}"
+- key: update_registry
+  name: UpdateRegistry
+  description: Updates a registry.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description."
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/registries/name/{{registry_name}}
+    body: "{{body}}"
+- key: delete_registry
+  name: DeleteRegistry
+  description: Deletes a Registry.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/registries/name/{{registry_name}}
+- key: list_schemas
+  name: ListSchemas
+  description: List the schemas.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: limit
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results to return. To request the
+      first page, leave NextToken empty. The token will expire in 24 hours, and cannot be
+      shared with other accounts.
+  - name: schema_name_prefix
+    type: text
+    optional: true
+    description: >-
+      Specifying this limits the results to only those schema names that start with
+      the specified prefix.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/registries/name/{{registry_name}}/schemas
+    query:
+      Limit: "{{limit_2}}"
+      NextToken: "{{next_token_2}}"
+      limit: "{{limit}}"
+      nextToken: "{{next_token}}"
+      schemaNamePrefix: "{{schema_name_prefix}}"
+- key: describe_schema
+  name: DescribeSchema
+  description: Retrieve the schema definition.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: schema_version
+    type: text
+    optional: true
+    description: Specifying this limits the results to only this schema version.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}
+    query:
+      schemaVersion: "{{schema_version}}"
+- key: create_schema
+  name: CreateSchema
+  description: >-
+    <p>Creates a schema definition.</p> <note><p>Inactive schemas will be deleted
+    after two years.</p></note>
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: body
+    type: json
+    description: "JSON body. Required: Content, Type. Optional: Description, tags."
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}
+    body: "{{body}}"
+- key: update_schema
+  name: UpdateSchema
+  description: >-
+    <p>Updates the schema definition</p> <note><p>Inactive schemas will be deleted
+    after two years.</p></note>
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientTokenId, Content, Description, Type."
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}
+    body: "{{body}}"
+- key: delete_schema
+  name: DeleteSchema
+  description: Delete a schema definition.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}
+- key: describe_code_binding
+  name: DescribeCodeBinding
+  description: Describe the code binding URI.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: language
+    type: text
+    description: The language of the code binding.
+  - name: schema_version
+    type: text
+    optional: true
+    description: Specifying this limits the results to only this schema version.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}/language/{{language}}
+    query:
+      schemaVersion: "{{schema_version}}"
+- key: put_code_binding
+  name: PutCodeBinding
+  description: Put code binding URI
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: language
+    type: text
+    description: The language of the code binding.
+  - name: schema_version
+    type: text
+    optional: true
+    description: Specifying this limits the results to only this schema version.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}/language/{{language}}
+    query:
+      schemaVersion: "{{schema_version}}"
+- key: get_code_binding_source
+  name: GetCodeBindingSource
+  description: Get the code binding source URI.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: language
+    type: text
+    description: The language of the code binding.
+  - name: schema_version
+    type: text
+    optional: true
+    description: Specifying this limits the results to only this schema version.
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}/language/{{language}}/source
+    query:
+      schemaVersion: "{{schema_version}}"
+- key: delete_schema_version
+  name: DeleteSchemaVersion
+  description: Delete the schema version definition
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: schema_version
+    type: text
+    description: The version number of the schema
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}/version/{{schema_version}}
+- key: list_schema_versions
+  name: ListSchemaVersions
+  description: Provides a list of the schema versions and related information.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of the registry.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: limit
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results to return. To request the
+      first page, leave NextToken empty. The token will expire in 24 hours, and cannot be
+      shared with other accounts.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Schemas
+  connector: amazonaws_com_schemas
+  kind: http
+  request:
+    method: get
+    path: /v1/registries/name/{{registry_name}}/schemas/name/{{schema_name}}/versions
+    query:
+      Limit: "{{limit_2}}"
+      NextToken: "{{next_token_2}}"
+      limit: "{{limit}}"
+      nextToken: "{{next_token}}"

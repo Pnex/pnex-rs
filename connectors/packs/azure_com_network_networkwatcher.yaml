@@ -1,0 +1,773 @@
+key: azure_com_network_networkwatcher
+name: azure.com:network-networkWatcher
+version: "0.1.0"
+connectors:
+- name: azure_com_network_networkwatcher
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: network_watchers_list_all
+  name: NetworkWatchers_ListAll
+  description: Gets all network watchers by subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/networkWatchers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_watchers_list
+  name: NetworkWatchers_List
+  description: Gets all network watchers by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_watchers_get
+  name: NetworkWatchers_Get
+  description: Gets the specified network watcher by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_watchers_create_or_update
+  name: NetworkWatchers_CreateOrUpdate
+  description: Creates or updates a network watcher in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_update_tags
+  name: NetworkWatchers_UpdateTags
+  description: Updates a network watcher tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_delete
+  name: NetworkWatchers_Delete
+  description: Deletes the specified network watcher resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_watchers_list_available_providers
+  name: NetworkWatchers_ListAvailableProviders
+  description: Lists all available internet service providers for a specified Azure region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the network watcher resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: azureLocations, city, country, state."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/availableProvidersList
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_get_azure_reachability_report
+  name: NetworkWatchers_GetAzureReachabilityReport
+  description: >-
+    Gets the relative latency score for internet service providers from a specified
+    location to Azure regions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the network watcher resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: endTime, providerLocation, startTime. Optional: azureLocations, providers."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/azureReachabilityReport
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_set_flow_log_configuration
+  name: NetworkWatchers_SetFlowLogConfiguration
+  description: Configures flow log and traffic analytics (optional) on a specified resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the network watcher resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties, targetResourceId. Optional: flowAnalyticsConfiguration."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/configureFlowLog
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_check_connectivity
+  name: NetworkWatchers_CheckConnectivity
+  description: >-
+    Verifies the possibility of establishing a direct TCP connection from a virtual
+    machine to a given endpoint including another VM or an arbitrary remote server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the network watcher resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: destination, source. Optional: protocol, protocolConfiguration."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectivityCheck
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_verify_ipflow
+  name: NetworkWatchers_VerifyIPFlow
+  description: >-
+    Verify IP flow from the specified VM to a location given the currently
+    configured NSG rules.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: body
+    type: json
+    description: "JSON body. Required: direction, localIPAddress, localPort, protocol, remoteIPAddress, remotePort, targetResourceId. Optional: targetNicResourceId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/ipFlowVerify
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_get_network_configuration_diagnostic
+  name: NetworkWatchers_GetNetworkConfigurationDiagnostic
+  description: >-
+    Gets Network Configuration Diagnostic data to help customers understand and
+    debug network behavior. It provides detailed information on what security rules were
+    applied to a specified traffic flow and the result of evaluating these rules.
+    Customers must provide details of a flow like source, destination, protocol, etc.
+    The API returns whether traffic was allowed or denied, the rules evaluated for the
+    specified flow and the evaluation results.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: body
+    type: json
+    description: "JSON body. Required: profiles, targetResourceId. Optional: verbosityLevel."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/networkConfigurationDiagnostic
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_get_next_hop
+  name: NetworkWatchers_GetNextHop
+  description: Gets the next hop from the specified VM.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: body
+    type: json
+    description: "JSON body. Required: destinationIPAddress, sourceIPAddress, targetResourceId. Optional: targetNicResourceId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/nextHop
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: packet_captures_list
+  name: PacketCaptures_List
+  description: Lists all packet capture sessions within the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PacketCaptures
+  connector: azure_com_network_networkwatcher
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/packetCaptures
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: packet_captures_get
+  name: PacketCaptures_Get
+  description: Gets a packet capture session by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: packet_capture_name
+    type: text
+    description: The name of the packet capture session.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PacketCaptures
+  connector: azure_com_network_networkwatcher
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/packetCaptures/{{packet_capture_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: packet_captures_create
+  name: PacketCaptures_Create
+  description: Create and start a packet capture on the specified VM.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: packet_capture_name
+    type: text
+    description: The name of the packet capture session.
+  - name: properties
+    type: json
+    description: Parameters that define the create packet capture operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PacketCaptures
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/packetCaptures/{{packet_capture_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: packet_captures_delete
+  name: PacketCaptures_Delete
+  description: Deletes the specified packet capture session.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: packet_capture_name
+    type: text
+    description: The name of the packet capture session.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PacketCaptures
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/packetCaptures/{{packet_capture_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: packet_captures_get_status
+  name: PacketCaptures_GetStatus
+  description: Query the status of a running packet capture session.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: packet_capture_name
+    type: text
+    description: The name given to the packet capture session.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PacketCaptures
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/packetCaptures/{{packet_capture_name}}/queryStatus
+    query:
+      api-version: "{{api_version}}"
+- key: packet_captures_stop
+  name: PacketCaptures_Stop
+  description: Stops a specified packet capture session.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: packet_capture_name
+    type: text
+    description: The name of the packet capture session.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PacketCaptures
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/packetCaptures/{{packet_capture_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: network_watchers_get_flow_log_status
+  name: NetworkWatchers_GetFlowLogStatus
+  description: >-
+    Queries status of flow log and traffic analytics (optional) on a specified
+    resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the network watcher resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: target_resource_id
+    type: text
+    description: >-
+      The target resource where getting the flow log and traffic analytics (optional)
+      status.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/queryFlowLogStatus
+    query:
+      api-version: "{{api_version}}"
+    body:
+      targetResourceId: "{{target_resource_id}}"
+- key: network_watchers_get_troubleshooting_result
+  name: NetworkWatchers_GetTroubleshootingResult
+  description: Get the last completed troubleshooting result on a specified resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: target_resource_id
+    type: text
+    description: The target resource ID to query the troubleshooting result.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/queryTroubleshootResult
+    query:
+      api-version: "{{api_version}}"
+    body:
+      targetResourceId: "{{target_resource_id}}"
+- key: network_watchers_get_vmsecurity_rules
+  name: NetworkWatchers_GetVMSecurityRules
+  description: Gets the configured and effective security group rules on the specified VM.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: target_resource_id
+    type: text
+    description: ID of the target VM.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/securityGroupView
+    query:
+      api-version: "{{api_version}}"
+    body:
+      targetResourceId: "{{target_resource_id}}"
+- key: network_watchers_get_topology
+  name: NetworkWatchers_GetTopology
+  description: Gets the current network topology by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetResourceGroupName, targetSubnet, targetVirtualNetwork."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/topology
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_watchers_get_troubleshooting
+  name: NetworkWatchers_GetTroubleshooting
+  description: Initiate troubleshooting on a specified resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher resource.
+  - name: properties
+    type: json
+    description: Storage location provided for troubleshoot.
+  - name: target_resource_id
+    type: text
+    description: The target resource to troubleshoot.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkWatchers
+  connector: azure_com_network_networkwatcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/troubleshoot
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+      targetResourceId: "{{target_resource_id}}"

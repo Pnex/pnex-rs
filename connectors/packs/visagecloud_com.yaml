@@ -1,0 +1,1548 @@
+key: visagecloud_com
+name: visagecloud.com
+version: "0.1.0"
+connectors:
+- name: visagecloud_com
+  kind: rest
+  host: visagecloud.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_account_by_access_key_using_get
+  name: Get account information by accessKey and secretKey
+  params:
+  - name: access_key
+    type: text
+    description: accessKey
+  - name: secret_key
+    type: text
+    description: secretKey
+  folder: VisageCloud/account-controller
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/account/account
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_billing_per_account_using_get
+  name: Get billing information by accessKey and secretKey
+  params:
+  - name: access_key
+    type: text
+    description: accessKey
+  - name: secret_key
+    type: text
+    description: secretKey
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: startDateTime
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: endDateTime
+  - name: date_template
+    type: text
+    optional: true
+    description: dateTemplate
+  folder: VisageCloud/account-controller
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/account/billing
+    query:
+      accessKey: "{{access_key}}"
+      dateTemplate: "{{date_template}}"
+      endDateTime: "{{end_date_time}}"
+      secretKey: "{{secret_key}}"
+      startDateTime: "{{start_date_time}}"
+- key: change_password_using_post
+  name: Change password for an account using old password
+  params:
+  - name: email
+    type: text
+    description: email
+  - name: old_password
+    type: text
+    description: oldPassword
+  - name: new_password
+    type: text
+    description: newPassword
+  folder: VisageCloud/account-controller
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/account/changePassword
+    query:
+      email: "{{email}}"
+      newPassword: "{{new_password}}"
+      oldPassword: "{{old_password}}"
+- key: login_with_email_using_post
+  name: Get account information including accessKey and secretKey by email and password
+  params:
+  - name: email
+    type: text
+    description: email
+  - name: password
+    type: text
+    description: password
+  folder: VisageCloud/account-controller
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/account/login
+    query:
+      email: "{{email}}"
+      password: "{{password}}"
+- key: compare_faces_using_get
+  name: >-
+    Compare several faces identified by faceHash, without depending on mapping
+    faces to profiles
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: face_hashes
+    type: text
+    description: The IDs of the faces which you want compared, comma-separated
+  - name: show_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show details
+  folder: VisageCloud/Analysis
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/analysis/compare
+    query:
+      accessKey: "{{access_key}}"
+      faceHashes: "{{face_hashes}}"
+      secretKey: "{{secret_key}}"
+      showDetails: "{{show_details}}"
+- key: retrive_latest_using_get
+  name: Retrieve the last *count* operations per current account
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: count
+    type: integer
+    optional: true
+    description: How many records to retrieve at a time
+  folder: VisageCloud/Analysis
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/analysis/listLatest
+    query:
+      accessKey: "{{access_key}}"
+      count: "{{count}}"
+      secretKey: "{{secret_key}}"
+- key: retrieve_analysis_using_get
+  name: >-
+    Retrieve a complete analysis object including both detection and recognition
+    information
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: analysis_id
+    type: text
+    description: The ID of the analysis for which the data will be retrieved
+  folder: VisageCloud/Analysis
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/analysis/retrieve
+    query:
+      accessKey: "{{access_key}}"
+      analysisId: "{{analysis_id}}"
+      secretKey: "{{secret_key}}"
+- key: counter_using_post
+  name: Count individuals in streams or collections
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: collection_ids
+    type: text
+    optional: true
+    description: Collection ids
+  - name: stream_ids
+    type: text
+    optional: true
+    description: Stream Ids
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: startDateTime
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: endDateTime
+  - name: visit_duration
+    type: integer
+    optional: true
+    description: visitDuration
+  - name: max_iterations
+    type: integer
+    optional: true
+    description: maxIterations
+  - name: max_batch_iterations
+    type: integer
+    optional: true
+    description: maxBatchIterations
+  - name: min_neighbors_merged_per_iteration
+    type: integer
+    optional: true
+    description: minNeighborsMergedPerIteration
+  - name: merging_step
+    type: number
+    optional: true
+    description: mergingStep
+  - name: shuffling
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: shuffling
+  folder: VisageCloud/Analytics for presence and audience
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/analytics/counting
+    query:
+      accessKey: "{{access_key}}"
+      collectionIds: "{{collection_ids}}"
+      endDateTime: "{{end_date_time}}"
+      maxBatchIterations: "{{max_batch_iterations}}"
+      maxIterations: "{{max_iterations}}"
+      mergingStep: "{{merging_step}}"
+      minNeighborsMergedPerIteration: "{{min_neighbors_merged_per_iteration}}"
+      secretKey: "{{secret_key}}"
+      shuffling: "{{shuffling}}"
+      startDateTime: "{{start_date_time}}"
+      streamIds: "{{stream_ids}}"
+      visitDuration: "{{visit_duration}}"
+- key: presence_timeseries_using_post
+  name: >-
+    Show audience (based on number of occurrences of each person) breakdown per
+    declared attribute (age, gender).
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: attributes
+    type: text
+    description: attributes
+  - name: stream_ids
+    type: text
+    optional: true
+    description: Stream Ids
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: startDateTime
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: endDateTime
+  - name: step
+    type: integer
+    optional: true
+    description: step
+  folder: VisageCloud/Analytics for presence and audience
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/analytics/presence/timeseries
+    query:
+      accessKey: "{{access_key}}"
+      attributes: "{{attributes}}"
+      endDateTime: "{{end_date_time}}"
+      secretKey: "{{secret_key}}"
+      startDateTime: "{{start_date_time}}"
+      step: "{{step}}"
+      streamIds: "{{stream_ids}}"
+- key: presence_total_using_post
+  name: >-
+    Show presence (based on number of occurences of each face) breakdown per
+    declared attribute (age, gender)
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: stream_ids
+    type: text
+    description: Stream Ids
+  - name: attributes
+    type: text
+    description: attributes
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: startDateTime
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: endDateTime
+  folder: VisageCloud/Analytics for presence and audience
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/analytics/presence/total
+    query:
+      accessKey: "{{access_key}}"
+      attributes: "{{attributes}}"
+      endDateTime: "{{end_date_time}}"
+      secretKey: "{{secret_key}}"
+      startDateTime: "{{start_date_time}}"
+      streamIds: "{{stream_ids}}"
+- key: get_classifer_full_using_get
+  name: Get classifier full
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: id
+    type: text
+    description: The id of the classifier that you want the status for
+  folder: VisageCloud/Classifier
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/classifier/svm
+    query:
+      accessKey: "{{access_key}}"
+      id: "{{id}}"
+      secretKey: "{{secret_key}}"
+- key: add_svmclassifier_using_post
+  name: Create new SVM classifier with given name
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: name
+    type: text
+    description: The name of the SVM classifier that will be created
+  - name: collection_ids
+    type: text
+    description: Collection ids
+  - name: classification_attribute_name
+    type: text
+    description: Classification attribute name
+  - name: preprocessor
+    type: text
+    optional: true
+    description: Preprocessor
+  - name: consider_view_points
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Consider view point
+  - name: seed
+    type: integer
+    optional: true
+    description: Seed for divididing training and evaluation sets
+  - name: training_ratio
+    type: number
+    optional: true
+    description: Training ratio
+  - name: probability_parameter
+    type: integer
+    optional: true
+    description: Probability parameter
+  - name: gamma_parameter
+    type: number
+    optional: true
+    description: Gamma parameter
+  - name: nu_parameter
+    type: number
+    optional: true
+    description: Nu parameter
+  folder: VisageCloud/Classifier
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/classifier/svm
+    query:
+      accessKey: "{{access_key}}"
+      classificationAttributeName: "{{classification_attribute_name}}"
+      collectionIds: "{{collection_ids}}"
+      considerViewPoints: "{{consider_view_points}}"
+      gammaParameter: "{{gamma_parameter}}"
+      name: "{{name}}"
+      nuParameter: "{{nu_parameter}}"
+      preprocessor: "{{preprocessor}}"
+      probabilityParameter: "{{probability_parameter}}"
+      secretKey: "{{secret_key}}"
+      seed: "{{seed}}"
+      trainingRatio: "{{training_ratio}}"
+- key: remove_classifer_using_delete
+  name: Delete existing classifier
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: id
+    type: text
+    description: The id of the classifier that will be removed
+  folder: VisageCloud/Classifier
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/classifier/svm
+    query:
+      accessKey: "{{access_key}}"
+      id: "{{id}}"
+      secretKey: "{{secret_key}}"
+- key: get_classifer_status_using_get
+  name: Get classifer status
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: id
+    type: text
+    description: The id of the classifier that you want the status for
+  folder: VisageCloud/Classifier
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/classifier/svm/status
+    query:
+      accessKey: "{{access_key}}"
+      id: "{{id}}"
+      secretKey: "{{secret_key}}"
+- key: get_all_collections_using_get
+  name: Retrieve all collections
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/collection/
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_all_collections2_using_get
+  name: Retrieve all collections (get_all_collections2_using_get)
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/collection/all
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_collection2_using_get
+  name: Retrieve existing collection content
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: The id of the collection for which the data will be retrieved
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/collection/collection
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      secretKey: "{{secret_key}}"
+- key: add_collection2_using_post
+  name: Create new empty collection with given name
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: collection_name
+    type: text
+    description: The name of the collection that will be created
+  - name: preload
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defined whether to preload collection
+  - name: evictable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defined whether the collection can be evicted
+  - name: purposes
+    type: choice
+    values:
+    - FEATURES
+    - LANDMARKS
+    - ATTRIBUTES
+    optional: true
+    description: The newly declared purposes of the collection
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/collection/collection
+    query:
+      accessKey: "{{access_key}}"
+      collectionName: "{{collection_name}}"
+      evictable: "{{evictable}}"
+      preload: "{{preload}}"
+      purposes: "{{purposes}}"
+      secretKey: "{{secret_key}}"
+- key: delete_collection2_using_delete
+  name: Delete existing collection with associated profiles and faces.
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: The id of the collection that will be removed
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/collection/collection
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      secretKey: "{{secret_key}}"
+- key: repurpose_collection_using_put
+  name: Change purpose of existing collection
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: The id of the collection for which the data will be retrieved
+  - name: purposes
+    type: choice
+    values:
+    - FEATURES
+    - LANDMARKS
+    - ATTRIBUTES
+    description: The newly declared purposes of the collection
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest/v1.1/collection/purpose
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      purposes: "{{purposes}}"
+      secretKey: "{{secret_key}}"
+- key: get_collection_using_get
+  name: Retrieve existing collection content (get_collection_using_get)
+  params:
+  - name: id
+    type: text
+    description: The id of the collection for which the data will be retrieved
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/collection/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: update_collection2_using_post
+  name: Update an existing collection with a given id
+  params:
+  - name: id
+    type: text
+    description: The id of the collection that will be updated
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: name
+    type: text
+    optional: true
+    description: The name of the collection that will be updated
+  - name: purposes
+    type: choice
+    values:
+    - FEATURES
+    - LANDMARKS
+    - ATTRIBUTES
+    optional: true
+    description: The newly declared purposes of the collection
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/collection/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      name: "{{name}}"
+      purposes: "{{purposes}}"
+      secretKey: "{{secret_key}}"
+- key: update_collection_using_patch
+  name: Update an existing collection with a given id (update_collection_using_patch)
+  params:
+  - name: id
+    type: text
+    description: The id of the collection that will be updated
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: name
+    type: text
+    optional: true
+    description: The name of the collection that will be updated
+  - name: purposes
+    type: choice
+    values:
+    - FEATURES
+    - LANDMARKS
+    - ATTRIBUTES
+    optional: true
+    description: The newly declared purposes of the collection
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rest/v1.1/collection/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      name: "{{name}}"
+      purposes: "{{purposes}}"
+      secretKey: "{{secret_key}}"
+- key: delete_collection_using_delete
+  name: >-
+    Delete existing collection with associated profiles and faces.
+    (delete_collection_using_delete)
+  params:
+  - name: id
+    type: text
+    description: The id of the collection that will be removed
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/collection/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_all_collection_profiles_using_get
+  name: Gets all the profiles associated to a collection
+  params:
+  - name: id
+    type: text
+    description: The collection that contains the profile
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  folder: VisageCloud/Collection
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/collection/{{id}}/profile
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_classification_attributes_from_profile_using_get
+  name: Gets classification attributes from a profile
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: profile_id
+    type: text
+    description: The profile associated with the classification attributes
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/profile/classificationAttributes
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: map_classification_attributes_to_profile_using_put
+  name: Maps classification attributes to a profile
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: profile_id
+    type: text
+    description: The profile associated with the classification attributes
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  - name: classification_attributes
+    type: text
+    description: Comma separated key:value classification attributes
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest/v1.1/profile/classificationAttributes
+    query:
+      accessKey: "{{access_key}}"
+      classificationAttributes: "{{classification_attributes}}"
+      collectionId: "{{collection_id}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: remove_classification_attributes_from_profile_using_delete
+  name: Removes classification attributes from a profile
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: profile_id
+    type: text
+    description: The profile associated with the classification attributes
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/profile/classificationAttributes
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: get_profile_enrollment_status_using_get
+  name: "Gets the enrollment status of a profile: information on whether it is suitable for authentication."
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: profile_id
+    type: text
+    description: The profile that contains the faces
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/profile/enrollmentStatus
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: get_faces_from_profile_using_get
+  name: Gets all the faceHashes associated to a profile
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: profile_id
+    type: text
+    description: The profile that contains the faces
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/profile/map
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: map_faces_to_profile_using_post
+  name: >-
+    Adds (maps) a list of faces, identified by faceHashes, to a profile, identified
+    by profileId
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: face_hashes
+    type: text
+    description: Comma separated face hashes, that will be associated to a profile
+  - name: profile_id
+    type: text
+    description: The profile that will store the face
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/profile/map
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      faceHashes: "{{face_hashes}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: remove_faces_from_profile_using_delete
+  name: >-
+    Removes (unmaps) a list of faces, identified by faceHashes, from a profile,
+    identified by profileId
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: face_hashes
+    type: text
+    description: Comma separated face hashes, that will be removed from a profile
+  - name: profile_id
+    type: text
+    description: The profile that contains the face
+  - name: collection_id
+    type: text
+    description: The collection that contains the profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/profile/map
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      faceHashes: "{{face_hashes}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: add_profile_using_post
+  name: Creates a new profile with no faces associated to it (empty profile)
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: Uniquely identified collection that can store multiple profiles
+  - name: external_id
+    type: text
+    optional: true
+    description: >-
+      External reference to additional information you don’t want to share with
+      VisageCloud
+  - name: screen_name
+    type: text
+    optional: true
+    description: Human-readable label for the profile
+  - name: labels
+    type: text
+    optional: true
+    description: Allows you to do finer filtering in face recognition
+  - name: classification_attributes
+    type: text
+    optional: true
+    description: Comma separated key:value classification attributes
+  - name: details
+    type: text
+    optional: true
+    description: Comma separated key:value details of profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/profile/profile
+    query:
+      accessKey: "{{access_key}}"
+      classificationAttributes: "{{classification_attributes}}"
+      collectionId: "{{collection_id}}"
+      details: "{{details}}"
+      externalId: "{{external_id}}"
+      labels: "{{labels}}"
+      screenName: "{{screen_name}}"
+      secretKey: "{{secret_key}}"
+- key: delete_profile2_using_delete
+  name: Deletes a profile and unmaps all its faces
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: Uniquely identified collection that can store multiple profiles
+  - name: profile_id
+    type: text
+    description: The profile id (provide this if you don't have the externalId
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/profile/profile
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      profileId: "{{profile_id}}"
+      secretKey: "{{secret_key}}"
+- key: get_profile_using_get
+  name: Retrieves a profile
+  params:
+  - name: id
+    type: text
+    description: The profile id (provide this if you don't have the externalId
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: Uniquely identified collection that can store multiple profiles
+  - name: with_faces
+    type: text
+    optional: true
+    description: Retrieves the profile with all its associated faces
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/profile/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      secretKey: "{{secret_key}}"
+      withFaces: "{{with_faces}}"
+- key: update_profile_using_patch
+  name: Update an existing profile with a given id
+  params:
+  - name: id
+    type: text
+    description: The id of the profile that will be updated
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: Uniquely identified collection that can store multiple profiles
+  - name: external_id
+    type: text
+    optional: true
+    description: >-
+      External reference to additional information you don’t want to share with
+      VisageCloud
+  - name: screen_name
+    type: text
+    optional: true
+    description: Human-readable label for the profile
+  - name: labels
+    type: text
+    optional: true
+    description: Allows you to do finer filtering in face recognition
+  - name: classification_attributes
+    type: text
+    optional: true
+    description: Comma separated key:value classification attributes
+  - name: details
+    type: text
+    optional: true
+    description: Comma separated key:value details of profile
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rest/v1.1/profile/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      classificationAttributes: "{{classification_attributes}}"
+      collectionId: "{{collection_id}}"
+      details: "{{details}}"
+      externalId: "{{external_id}}"
+      labels: "{{labels}}"
+      screenName: "{{screen_name}}"
+      secretKey: "{{secret_key}}"
+- key: delete_profile_using_delete
+  name: Deletes a profile and unmaps all its faces (delete_profile_using_delete)
+  params:
+  - name: id
+    type: text
+    description: The profile id (provide this if you don't have the externalId
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: collection_id
+    type: text
+    description: Uniquely identified collection that can store multiple profiles
+  folder: VisageCloud/Profile
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/profile/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      collectionId: "{{collection_id}}"
+      secretKey: "{{secret_key}}"
+- key: streams_by_account_using_get
+  name: Show status of all streams from account
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/stream/all
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_last_nattedance_using_get
+  name: Get last N recognized individuals from stream
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: stream_ids
+    type: text
+    optional: true
+    description: The id of the stream for which the frames will be retrieved
+  - name: count
+    type: integer
+    optional: true
+    description: How many frames to retrieve at a time
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/stream/attendance
+    query:
+      accessKey: "{{access_key}}"
+      count: "{{count}}"
+      secretKey: "{{secret_key}}"
+      streamIds: "{{stream_ids}}"
+- key: cleanup_stream_using_patch
+  name: Cleanup frames older than specified timeframe
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: stream_id
+    type: text
+    description: The id of the stream that will be stopped
+  - name: interval
+    type: integer
+    description: Frames older than interval (seconds) will be cleaned up
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rest/v1.1/stream/cleanup
+    query:
+      accessKey: "{{access_key}}"
+      interval: "{{interval}}"
+      secretKey: "{{secret_key}}"
+      streamId: "{{stream_id}}"
+- key: get_last_nframes_using_get
+  name: Get last processed N frames from stream
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey or readOnlyKey provided by VisageCloud
+  - name: stream_id
+    type: text
+    description: The id of the stream for which the frames will be retrieved
+  - name: count
+    type: integer
+    optional: true
+    description: How many frames to retrieve at a time
+  - name: collection_id
+    type: text
+    optional: true
+    description: The collection id you want to run recognition against
+  - name: labels
+    type: text
+    optional: true
+    description: Labels associated with the given picture or picture URL
+  - name: attribute_filters
+    type: choice
+    values:
+    - NO_FILTER
+    - GENDER_FILTER
+    - AGE_GROUP_FILTER
+    optional: true
+    description: Filters that will be applied on the recognition operation
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/stream/frames
+    query:
+      accessKey: "{{access_key}}"
+      attributeFilters: "{{attribute_filters}}"
+      collectionId: "{{collection_id}}"
+      count: "{{count}}"
+      labels: "{{labels}}"
+      secretKey: "{{secret_key}}"
+      streamId: "{{stream_id}}"
+- key: start_stream_using_patch
+  name: Start existing stream
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: stream_id
+    type: text
+    description: The id of the stream that will be started
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rest/v1.1/stream/start
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+      streamId: "{{stream_id}}"
+- key: stop_stream_using_patch
+  name: Stop existing stream
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: stream_id
+    type: text
+    description: The id of the stream that will be stopped
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rest/v1.1/stream/stop
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+      streamId: "{{stream_id}}"
+- key: add_stream_using_post
+  name: Create new stream with given name
+  params:
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: name
+    type: text
+    description: The name of the stream that will be created
+  - name: url
+    type: text
+    description: The url of the stream
+  - name: method
+    type: choice
+    values:
+    - WEBRTC_PULL
+    - WEBRTC_PUSH
+    - INGESTION_ENDPOINT
+    optional: true
+    description: Streaming method
+  - name: username
+    type: text
+    optional: true
+    description: Username
+  - name: password
+    type: text
+    optional: true
+    description: Password
+  - name: skip_frames_with_no_faces
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want the original picture to be stored for
+      later retrieval
+  - name: retention_time
+    type: integer
+    optional: true
+    description: Number of seconds for frames to be kept. Default is 605000s (7 days)
+  - name: store_original_frames
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want the original picture to be stored for
+      later retrieval
+  - name: store_attendance_faces
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want to store permanently store faces
+      clippings of the recognized faces
+  - name: store_attendance_frames
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want to store permanently store frames
+      with a recognized face in them
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest/v1.1/stream/stream
+    query:
+      accessKey: "{{access_key}}"
+      method: "{{method}}"
+      name: "{{name}}"
+      password: "{{password}}"
+      retentionTime: "{{retention_time}}"
+      secretKey: "{{secret_key}}"
+      skipFramesWithNoFaces: "{{skip_frames_with_no_faces}}"
+      storeAttendanceFaces: "{{store_attendance_faces}}"
+      storeAttendanceFrames: "{{store_attendance_frames}}"
+      storeOriginalFrames: "{{store_original_frames}}"
+      url: "{{url}}"
+      username: "{{username}}"
+- key: remove_stream_using_delete
+  name: Delete existing stream
+  params:
+  - name: id
+    type: text
+    description: The id of the stream that will be removed
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest/v1.1/stream/{{id}}
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: get_stream_using_get
+  name: Get an existing stream with a given ID
+  params:
+  - name: stream_id
+    type: text
+    description: The id of the stream for which the data will be retrieved
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1.1/stream/{{stream_id}}
+    query:
+      accessKey: "{{access_key}}"
+      secretKey: "{{secret_key}}"
+- key: update_stream_using_patch
+  name: Update an existing stream with a given ID
+  params:
+  - name: stream_id
+    type: text
+    description: The id of the stream that will be updated
+  - name: access_key
+    type: text
+    description: The accessKey provided by VisageCloud
+  - name: secret_key
+    type: text
+    description: The secretKey provided by VisageCloud
+  - name: name
+    type: text
+    optional: true
+    description: The name of the stream that will be updated
+  - name: url
+    type: text
+    optional: true
+    description: The url of the stream
+  - name: method
+    type: choice
+    values:
+    - WEBRTC_PULL
+    - WEBRTC_PUSH
+    - INGESTION_ENDPOINT
+    optional: true
+    description: Streaming method
+  - name: username
+    type: text
+    optional: true
+    description: Username
+  - name: password
+    type: text
+    optional: true
+    description: Password
+  - name: skip_frames_with_no_faces
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want the original picture to be stored for
+      later retrieval
+  - name: retention_time
+    type: integer
+    optional: true
+    description: Number of seconds for frames to be kept
+  - name: store_original_frames
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want the original picture to be stored for
+      later retrieval
+  - name: store_attendance_faces
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether you want to store permanently store faces
+      clippings of the recognized faces
+  folder: VisageCloud/Stream
+  connector: visagecloud_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rest/v1.1/stream/{{stream_id}}
+    query:
+      accessKey: "{{access_key}}"
+      method: "{{method}}"
+      name: "{{name}}"
+      password: "{{password}}"
+      retentionTime: "{{retention_time}}"
+      secretKey: "{{secret_key}}"
+      skipFramesWithNoFaces: "{{skip_frames_with_no_faces}}"
+      storeAttendanceFaces: "{{store_attendance_faces}}"
+      storeOriginalFrames: "{{store_original_frames}}"
+      url: "{{url}}"
+      username: "{{username}}"

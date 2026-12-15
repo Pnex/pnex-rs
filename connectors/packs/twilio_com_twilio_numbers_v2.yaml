@@ -1,0 +1,689 @@
+key: twilio_com_twilio_numbers_v2
+name: twilio.com:twilio_numbers_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_numbers_v2
+  kind: rest
+  host: numbers.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_bundle
+  name: ListBundle
+  description: Retrieve a list of all Bundles for an account.
+  params:
+  - name: status
+    type: choice
+    values:
+    - draft
+    - pending-review
+    - in-review
+    - twilio-rejected
+    - twilio-approved
+    - provisionally-approved
+    optional: true
+    description: >-
+      The verification status of the Bundle resource. Please refer to [Bundle
+      Statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles#bundle-statuses) for more details.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: >-
+      The string that you assigned to describe the resource. The column can contain
+      255 variable characters.
+  - name: regulation_sid
+    type: text
+    optional: true
+    description: >-
+      The unique string of a [Regulation
+      resource](https://www.twilio.com/docs/phone-numbers/regulatory/api/regulations) that is associated to the Bundle resource.
+  - name: iso_country
+    type: text
+    optional: true
+    description: >-
+      The 2-digit [ISO country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) of the Bundle's phone number country ownership request.
+  - name: number_type
+    type: text
+    optional: true
+    description: >-
+      The type of phone number of the Bundle's ownership request. Can be `local`,
+      `mobile`, `national`, or `tollfree`.
+  - name: has_valid_until_date
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates that the Bundle is a valid Bundle until a specified expiration date.
+  - name: sort_by
+    type: choice
+    values:
+    - valid-until
+    - date-updated
+    optional: true
+    description: Can be `valid-until` or `date-updated`. Defaults to `date-created`.
+  - name: sort_direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Default is `DESC`. Can be `ASC` or `DESC`.
+  - name: valid_until_date
+    type: timestamp
+    optional: true
+    description: >-
+      Date to filter Bundles having their `valid_until_date` before or after the
+      specified date. Can be `ValidUntilDate>=` or `ValidUntilDate<=`. Both can be used in
+      conjunction as well. [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) is the
+      acceptable date format.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles
+    query:
+      FriendlyName: "{{friendly_name}}"
+      HasValidUntilDate: "{{has_valid_until_date}}"
+      IsoCountry: "{{iso_country}}"
+      NumberType: "{{number_type}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      RegulationSid: "{{regulation_sid}}"
+      SortBy: "{{sort_by}}"
+      SortDirection: "{{sort_direction}}"
+      Status: "{{status}}"
+      ValidUntilDate: "{{valid_until_date}}"
+  records: /results
+- key: create_bundle
+  name: CreateBundle
+  description: Create a new Bundle.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/Bundles
+- key: list_bundle_copy
+  name: ListBundleCopy
+  description: Retrieve a list of all Bundles Copies for a Bundle.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/Copies
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_bundle_copy
+  name: CreateBundleCopy
+  description: >-
+    Creates a new copy of a Bundle. It will internally create copies of all the
+    bundle items (identities and documents) of the original bundle
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that identifies the Bundle to be copied.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/Copies
+- key: list_evaluation
+  name: ListEvaluation
+  description: Retrieve a list of Evaluations associated to the Bundle resource.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that identifies the Bundle resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/Evaluations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_evaluation
+  name: CreateEvaluation
+  description: Creates an evaluation for a bundle
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that identifies the Bundle resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/Evaluations
+- key: fetch_evaluation
+  name: FetchEvaluation
+  description: Fetch specific Evaluation Instance.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  - name: sid
+    type: text
+    description: The unique string that identifies the Evaluation resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/Evaluations/{{sid}}
+  records: /results
+- key: list_item_assignment
+  name: ListItemAssignment
+  description: Retrieve a list of all Assigned Items for an account.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/ItemAssignments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_item_assignment
+  name: CreateItemAssignment
+  description: Create a new Assigned Item.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/ItemAssignments
+- key: fetch_item_assignment
+  name: FetchItemAssignment
+  description: Fetch specific Assigned Item Instance.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Identity resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/ItemAssignments/{{sid}}
+- key: delete_item_assignment
+  name: DeleteItemAssignment
+  description: Remove an Assignment Item Instance.
+  params:
+  - name: bundle_sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Identity resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/ItemAssignments/{{sid}}
+- key: create_replace_items
+  name: CreateReplaceItems
+  description: >-
+    Replaces all bundle items in the target bundle (specified in the path) with all
+    the bundle items of the source bundle (specified by the from_bundle_sid body
+    param)
+  params:
+  - name: bundle_sid
+    type: text
+    description: >-
+      The unique string that identifies the Bundle where the item assignments are
+      going to be replaced.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/Bundles/{{bundle_sid}}/ReplaceItems
+- key: fetch_bundle
+  name: FetchBundle
+  description: Fetch a specific Bundle instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Bundles/{{sid}}
+- key: update_bundle
+  name: UpdateBundle
+  description: Updates a Bundle in an account.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/Bundles/{{sid}}
+- key: delete_bundle
+  name: DeleteBundle
+  description: Delete a specific Bundle.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Bundle resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/RegulatoryCompliance/Bundles/{{sid}}
+- key: list_end_user_type
+  name: ListEndUserType
+  description: Retrieve a list of all End-User Types.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/EndUserTypes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /end_user_types
+- key: fetch_end_user_type
+  name: FetchEndUserType
+  description: Fetch a specific End-User Type Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that identifies the End-User Type resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/EndUserTypes/{{sid}}
+- key: list_end_user
+  name: ListEndUser
+  description: Retrieve a list of all End User for an account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/EndUsers
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_end_user
+  name: CreateEndUser
+  description: Create a new End User.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/EndUsers
+- key: fetch_end_user
+  name: FetchEndUser
+  description: Fetch specific End User Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify the End User resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/EndUsers/{{sid}}
+- key: update_end_user
+  name: UpdateEndUser
+  description: Update an existing End User.
+  params:
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify the End User resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/EndUsers/{{sid}}
+- key: delete_end_user
+  name: DeleteEndUser
+  description: Delete a specific End User.
+  params:
+  - name: sid
+    type: text
+    description: The unique string created by Twilio to identify the End User resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/RegulatoryCompliance/EndUsers/{{sid}}
+- key: list_regulation
+  name: ListRegulation
+  description: Retrieve a list of all Regulations.
+  params:
+  - name: end_user_type
+    type: choice
+    values:
+    - individual
+    - business
+    optional: true
+    description: >-
+      The type of End User the regulation requires - can be `individual` or
+      `business`.
+  - name: iso_country
+    type: text
+    optional: true
+    description: The ISO country code of the phone number's country.
+  - name: number_type
+    type: text
+    optional: true
+    description: The type of phone number that the regulatory requiremnt is restricting.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Regulations
+    query:
+      EndUserType: "{{end_user_type}}"
+      IsoCountry: "{{iso_country}}"
+      NumberType: "{{number_type}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: fetch_regulation
+  name: FetchRegulation
+  description: Fetch specific Regulation Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that identifies the Regulation resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/Regulations/{{sid}}
+- key: list_supporting_document_type
+  name: ListSupportingDocumentType
+  description: Retrieve a list of all Supporting Document Types.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/SupportingDocumentTypes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /supporting_document_types
+- key: fetch_supporting_document_type
+  name: FetchSupportingDocumentType
+  description: Fetch a specific Supporting Document Type Instance.
+  params:
+  - name: sid
+    type: text
+    description: The unique string that identifies the Supporting Document Type resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/SupportingDocumentTypes/{{sid}}
+- key: list_supporting_document
+  name: ListSupportingDocument
+  description: Retrieve a list of all Supporting Document for an account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/SupportingDocuments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /results
+- key: create_supporting_document
+  name: CreateSupportingDocument
+  description: Create a new Supporting Document.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/SupportingDocuments
+- key: fetch_supporting_document
+  name: FetchSupportingDocument
+  description: Fetch specific Supporting Document Instance.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify the Supporting Document
+      resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/RegulatoryCompliance/SupportingDocuments/{{sid}}
+- key: update_supporting_document
+  name: UpdateSupportingDocument
+  description: Update an existing Supporting Document.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify the Supporting Document
+      resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/RegulatoryCompliance/SupportingDocuments/{{sid}}
+- key: delete_supporting_document
+  name: DeleteSupportingDocument
+  description: Delete a specific Supporting Document.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string created by Twilio to identify the Supporting Document
+      resource.
+  folder: Twilio - Numbers
+  connector: twilio_com_twilio_numbers_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/RegulatoryCompliance/SupportingDocuments/{{sid}}

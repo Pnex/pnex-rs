@@ -1,0 +1,96 @@
+key: ote_godaddy_com_orders
+name: ote-godaddy.com:orders
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_orders
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list
+  name: >-
+    Retrieve a list of orders for the authenticated shopper. Only one filter may be
+    used at a time
+  description: >-
+    <strong>API Resellers</strong><ul><li>This endpoint does not support
+    subaccounts and therefore API Resellers should not supply an X-Shopper-Id header</li></ul>
+  params:
+  - name: period_start
+    type: text
+    optional: true
+    description: Start of range indicating what time-frame should be returned. Inclusive
+  - name: period_end
+    type: text
+    optional: true
+    description: End of range indicating what time-frame should be returned. Inclusive
+  - name: domain
+    type: text
+    optional: true
+    description: Domain name to use as the filter of results
+  - name: product_group_id
+    type: integer
+    optional: true
+    description: Product group id to use as the filter of results
+  - name: payment_profile_id
+    type: integer
+    optional: true
+    description: Payment profile id to use as the filter of results
+  - name: parent_order_id
+    type: text
+    optional: true
+    description: Parent order id to use as the filter of results
+  - name: sort
+    type: choice
+    values:
+    - createdAt
+    - -createdAt
+    - orderId
+    - -orderId
+    - pricing.total
+    - -pricing.total
+    optional: true
+    description: Property name that will be used to sort results. '-' indicates descending
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  connector: ote_godaddy_com_orders
+  kind: http
+  request:
+    method: get
+    path: /v1/orders
+    query:
+      domain: "{{domain}}"
+      parentOrderId: "{{parent_order_id}}"
+      paymentProfileId: "{{payment_profile_id}}"
+      periodEnd: "{{period_end}}"
+      periodStart: "{{period_start}}"
+      productGroupId: "{{product_group_id}}"
+      sort: "{{sort}}"
+  records: /orders
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get
+  name: Retrieve details for specified order
+  description: >-
+    <strong>API Resellers</strong><ul><li>This endpoint does not support
+    subaccounts and therefore API Resellers should not supply an X-Shopper-Id header</li></ul>
+  params:
+  - name: order_id
+    type: text
+    description: Order id whose details are to be retrieved
+  connector: ote_godaddy_com_orders
+  kind: http
+  request:
+    method: get
+    path: /v1/orders/{{order_id}}
+  records: /items

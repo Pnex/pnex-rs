@@ -1,0 +1,28 @@
+key: quicksold_co_uk
+name: quicksold.co.uk
+version: "0.1.0"
+connectors:
+- name: quicksold_co_uk
+  kind: rest
+  host: quicksold.co.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: wgs84_to_osgb36_using_get
+  name: wgs84ToOsgb36
+  params:
+  - name: latitude
+    type: text
+    description: latitude
+  - name: longitude
+    type: text
+    description: longitude
+  folder: Quicksold REST API/WGS84 To OSGB36
+  connector: quicksold_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/wgs84ToOsgb36/{{latitude}}/{{longitude}}

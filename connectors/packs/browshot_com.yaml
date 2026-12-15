@@ -1,0 +1,440 @@
+key: browshot_com
+name: browshot.com
+version: "0.1.0"
+connectors:
+- name: browshot_com
+  kind: rest
+  host: api.browshot.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_account_info
+  name: Get information about your account
+  description: Get information about your account.
+  params:
+  - name: details
+    type: integer
+    optional: true
+    description: level of information returned
+  folder: Browshot API/Account
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /account/info
+    query:
+      details: "{{details}}"
+- key: get_batch_info
+  name: Get the batch status
+  description: Get the status of a batch requested through the API or through the dashboard.
+  params:
+  - name: id
+    type: integer
+    description: batch ID
+  folder: Browshot API/Batch
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /batch/info
+    query:
+      id: "{{id}}"
+  records: /urls
+- key: get_browser_info
+  name: Get information about a browser
+  description: Get information about a browser.
+  params:
+  - name: id
+    type: integer
+    description: browser ID
+  folder: Browshot API/Browser
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /browser/info
+    query:
+      id: "{{id}}"
+- key: get_browsers_info
+  name: Get all browsers
+  description: Get all browsers.
+  folder: Browshot API/Browser
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /browser/list
+- key: get_instance_info
+  name: Get information about an instance
+  description: Get information about an instance.
+  params:
+  - name: id
+    type: integer
+    description: instance ID
+  folder: Browshot API/Instance
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /instance/info
+    query:
+      id: "{{id}}"
+- key: get_instances_info
+  name: Get all instances
+  description: Get all instances.
+  folder: Browshot API/Instance
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /instance/list
+- key: create_screenshot
+  name: Request a screenshot
+  description: Screenshots requests to private and shared instances require a positive balance.
+  params:
+  - name: url
+    type: text
+    description: URL of the page to get a screenshot for
+  - name: instance_id
+    type: integer
+    description: instance ID to use
+  - name: size
+    type: choice
+    values:
+    - screen
+    - page
+    optional: true
+    description: screenshot size - "screen" (default) or "page"
+  - name: cache
+    type: integer
+    optional: true
+    description: >-
+      use a previous screenshot (same URL, same instance) if it was done within
+      <cache_value> seconds. The default value is 24hours. Specify cache=0 if you want a new
+      screenshot.
+  - name: delay
+    type: integer
+    optional: true
+    description: >-
+      number of seconds to wait after the page has loaded. This is used to let
+      JavaScript run longer before taking the screenshot. Use delay=0 to take screenshots
+      faster.
+  - name: flash_delay
+    type: integer
+    optional: true
+    description: >-
+      number of seconds to wait after the page has loaded if Flash elements are
+      present. Use flash_delay=0 to take screenshots faster.
+  - name: screen_width
+    type: integer
+    optional: true
+    description: width of the browser window. For desktop browsers only.
+  - name: screen_height
+    type: integer
+    optional: true
+    description: "height of the browser window. For desktop browsers only. (Note: full-page screenshots can have a height of up to 15,000px)"
+  - name: priority
+    type: integer
+    optional: true
+    description: assign priority to the screenshot (for private instances only)
+  - name: referer
+    type: text
+    optional: true
+    description: use a custom referrer header - paid screenshots only
+  - name: post_data
+    type: text
+    optional: true
+    description: >-
+      send a POST requests with post_data, useful for filling out forms - paid
+      screenshots only
+  - name: cookie
+    type: text
+    optional: true
+    description: >-
+      set a cookie for the URL requested (see Custom POST Data, Referer and Cookie)
+      Cookies should be separated by a ; - paid screenshots only
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/create
+    query:
+      cache: "{{cache}}"
+      cookie: "{{cookie}}"
+      delay: "{{delay}}"
+      flash_delay: "{{flash_delay}}"
+      instance_id: "{{instance_id}}"
+      post_data: "{{post_data}}"
+      priority: "{{priority}}"
+      referer: "{{referer}}"
+      screen_height: "{{screen_height}}"
+      screen_width: "{{screen_width}}"
+      size: "{{size}}"
+      url: "{{url}}"
+- key: delete_screenshot
+  name: Delete screenshot data
+  description: >-
+    You can delete details of your screenshots to remove any confidential
+    information.
+  params:
+  - name: id
+    type: integer
+    description: screenshot ID
+  - name: data
+    type: text
+    optional: true
+    description: "data to remove. You can specify multiple of them (separated by a ,): *image* (image files), *url* (url requested), *metadata* (time added, time finished, post data, cookie and referer used for the screenshot), *all* (all data and files)"
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/delete
+    query:
+      data: "{{data}}"
+      id: "{{id}}"
+- key: host_screenshot
+  name: Host thumbnails on your own S3 account or on Browshot.
+  description: You can host screenshots and thumbnails on your own S3 account or on Browshot.
+  params:
+  - name: id
+    type: integer
+    description: screenshot ID
+  - name: hosting
+    type: choice
+    values:
+    - s3
+    - browshot
+    description: "hosting option: s3 or browshot"
+  - name: width
+    type: integer
+    optional: true
+    description: width of the thumbnail
+  - name: height
+    type: integer
+    optional: true
+    description: height of the thumbnail
+  - name: scale
+    type: number
+    optional: true
+    description: scale of the thumbnail
+  - name: bucket
+    type: text
+    optional: true
+    description: S3 bucket to upload the screenshot or thumbnail - required with hosting=s3
+  - name: file
+    type: text
+    optional: true
+    description: file name to use - optional, used with hosting=s3
+  - name: headers
+    type: text
+    optional: true
+    description: HTTP headers to add to your S3 object - optional, used with hosting=s3
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/host
+    query:
+      bucket: "{{bucket}}"
+      file: "{{file}}"
+      headers: "{{headers}}"
+      height: "{{height}}"
+      hosting: "{{hosting}}"
+      id: "{{id}}"
+      scale: "{{scale}}"
+      width: "{{width}}"
+- key: get_screenshot_info
+  name: Query screenshot status
+  description: >-
+    Once a screenshot has been requested, its status must be checked until it is
+    either "error" or "finished".
+  params:
+  - name: id
+    type: integer
+    description: screenshot ID received from /api/v1/screenshot/create
+  - name: details
+    type: integer
+    optional: true
+    description: level of details about the screenshot and the page
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/info
+    query:
+      details: "{{details}}"
+      id: "{{id}}"
+- key: get_multiple_screenshots_info
+  name: Get information about screenshots
+  description: Get information about the last 100 screenshots requested.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum number of screenshots' information to return
+  - name: status
+    type: choice
+    values:
+    - error
+    - finished
+    - in_process
+    optional: true
+    description: get list of screenshot in a given status (error, finished, in_process)
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/list
+    query:
+      limit: "{{limit}}"
+      status: "{{status}}"
+- key: create_multiple_screenshots
+  name: Request multiple screenshots
+  description: >-
+    Request multiple screenshots in one API call. The API call accepts all the
+    parameters supported by screenshot/create. You can specify up to 10 URLs and 10
+    instances for a total of 100 screenshots in one API call.
+  params:
+  - name: url
+    type: text
+    description: >-
+      URL of the page to get a screenshot for. You can specify multiple url
+      parameters (up to 10).
+  - name: instance_id
+    type: integer
+    description: instance ID to use. You can specify multiple instance_id parameters (up to 10).
+  - name: size
+    type: choice
+    values:
+    - screen
+    - page
+    optional: true
+    description: screenshot size - "screen" (default) or "page"
+  - name: cache
+    type: integer
+    optional: true
+    description: >-
+      use a previous screenshot (same URL, same instance) if it was done within
+      <cache_value> seconds. The default value is 24hours. Specify cache=0 if you want a new
+      screenshot.
+  - name: delay
+    type: integer
+    optional: true
+    description: >-
+      number of seconds to wait after the page has loaded. This is used to let
+      JavaScript run longer before taking the screenshot. Use delay=0 to take screenshots
+      faster.
+  - name: flash_delay
+    type: integer
+    optional: true
+    description: >-
+      number of seconds to wait after the page has loaded if Flash elements are
+      present. Use flash_delay=0 to take screenshots faster.
+  - name: screen_width
+    type: integer
+    optional: true
+    description: width of the browser window. For desktop browsers only.
+  - name: screen_height
+    type: integer
+    optional: true
+    description: "height of the browser window. For desktop browsers only. (Note: full-page screenshots can have a height of up to 15,000px)"
+  - name: priority
+    type: integer
+    optional: true
+    description: assign priority to the screenshot (for private instances only)
+  - name: referer
+    type: text
+    optional: true
+    description: use a custom referrer header - paid screenshots only
+  - name: post_data
+    type: text
+    optional: true
+    description: >-
+      send a POST requests with post_data, useful for filling out forms - paid
+      screenshots only
+  - name: cookie
+    type: text
+    optional: true
+    description: >-
+      set a cookie for the URL requested (see Custom POST Data, Referer and Cookie)
+      Cookies should be separated by a ; - paid screenshots only
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/multiple
+    query:
+      cache: "{{cache}}"
+      cookie: "{{cookie}}"
+      delay: "{{delay}}"
+      flash_delay: "{{flash_delay}}"
+      instance_id: "{{instance_id}}"
+      post_data: "{{post_data}}"
+      priority: "{{priority}}"
+      referer: "{{referer}}"
+      screen_height: "{{screen_height}}"
+      screen_width: "{{screen_width}}"
+      size: "{{size}}"
+      url: "{{url}}"
+- key: search_screenshot
+  name: Search for screenshots
+  description: Search for screenshots of a specific URL.
+  params:
+  - name: url
+    type: text
+    description: look for a string matching the URL requested
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum number of screenshots' information to return
+  - name: status
+    type: choice
+    values:
+    - error
+    - finished
+    - in_process
+    optional: true
+    description: get list of screenshot in a given status (error, finished, in_process)
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/search
+    query:
+      limit: "{{limit}}"
+      status: "{{status}}"
+      url: "{{url}}"
+- key: share_screenshot
+  name: Share a screenshot
+  description: >-
+    You can make your screenshots public, add notes, and share it with your friends
+    and colleagues. Only screenshots which are successfully completed can be
+    shared.n the thumbnail. You can take a 1024x768 screenshot, crop it to 768x768, and get
+    it scaled down to 300x300.
+  params:
+  - name: id
+    type: integer
+    description: screenshot ID
+  - name: note
+    type: text
+    optional: true
+    description: note to add on the sharing page
+  folder: Browshot API/Screenshot
+  connector: browshot_com
+  kind: http
+  request:
+    method: get
+    path: /screenshot/share
+    query:
+      id: "{{id}}"
+      note: "{{note}}"

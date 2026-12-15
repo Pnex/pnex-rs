@@ -1,0 +1,576 @@
+key: docker_com_hub
+name: docker.com:hub
+version: "0.1.0"
+connectors:
+- name: docker_com_hub
+  kind: rest
+  host: hub.docker.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v2_access_tokens
+  name: Get a list of personal access tokens
+  description: Returns a paginated list of personal access tokens.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Docker HUB API/access-tokens
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/access-tokens
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v2_access_tokens
+  name: Create a personal access token
+  description: Creates and returns a personal access token.
+  params:
+  - name: scopes
+    type: json
+    description: "Valid scopes: \"repo:admin\", \"repo:write\", \"repo:read\", \"repo:public_read\""
+  - name: token_label
+    type: text
+    description: Friendly name for you to identify the token.
+  folder: Docker HUB API/access-tokens
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/access-tokens
+    body:
+      scopes: "{{scopes}}"
+      token_label: "{{token_label}}"
+- key: get_v2_access_tokens_uuid
+  name: Get a personal access token
+  description: Returns a personal access token by UUID.
+  params:
+  - name: uuid
+    type: text
+  folder: Docker HUB API/access-tokens
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/access-tokens/{{uuid}}
+- key: patch_v2_access_tokens_uuid
+  name: Update a personal access token
+  description: >-
+    Updates a personal access token partially. You can either update the token's
+    label or enable/disable it.
+  params:
+  - name: uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_active, token_label."
+  folder: Docker HUB API/access-tokens
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/access-tokens/{{uuid}}
+    body: "{{body}}"
+- key: delete_v2_access_tokens_uuid
+  name: Delete a personal access token
+  description: Deletes a personal access token permanently. This cannot be undone.
+  params:
+  - name: uuid
+    type: text
+  folder: Docker HUB API/access-tokens
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/access-tokens/{{uuid}}
+- key: audit_logs_get_audit_logs
+  name: Returns list of audit log events.
+  description: Get audit log events for a given namespace.
+  params:
+  - name: account
+    type: text
+    description: Namespace to query audit logs for.
+  - name: action
+    type: text
+    optional: true
+    description: >-
+      action name one of ["repo.tag.push", ...]. Optional parameter to filter
+      specific audit log actions.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      name. Optional parameter to filter audit log events to a specific name. For
+      repository events, this is the name of the repository. For organization events, this
+      is the name of the organization. For team member events, this is the username of
+      the team member.
+  - name: actor
+    type: text
+    optional: true
+    description: >-
+      actor name. Optional parameter to filter audit log events to the specific user
+      who triggered the event.
+  - name: from
+    type: timestamp
+    optional: true
+    description: Start of the time window you wish to query audit events for.
+  - name: to
+    type: timestamp
+    optional: true
+    description: End of the time window you wish to query audit events for.
+  - name: page
+    type: integer
+    optional: true
+    description: page - specify page number. Page number to get.
+  - name: page_size
+    type: integer
+    optional: true
+    description: page_size - specify page size. Number of events to return per page.
+  folder: Docker HUB API/audit-logs
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/auditlogs/{{account}}
+    query:
+      action: "{{action}}"
+      actor: "{{actor}}"
+      from: "{{from}}"
+      name: "{{name}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      to: "{{to}}"
+- key: audit_logs_get_audit_actions
+  name: Returns list of audit log actions.
+  description: >-
+    Get audit log actions for a namespace to be used as a filter for querying audit
+    events.
+  params:
+  - name: account
+    type: text
+    description: Namespace to query audit log actions for.
+  folder: Docker HUB API/audit-logs
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/auditlogs/{{account}}/actions
+- key: post_namespaces_delete_images
+  name: Delete images
+  description: >-
+    Deletes one or more images within a namespace. This is currently limited to a
+    single repository.
+  params:
+  - name: namespace
+    type: text
+    description: Namespace of the repository.
+  - name: body
+    type: json
+    description: "JSON body. Optional: active_from, dry_run, ignore_warnings, manifests."
+  folder: Docker HUB API/images
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/namespaces/{{namespace}}/delete-images
+    body: "{{body}}"
+- key: get_namespaces_repositories_images
+  name: Get details of repository's images
+  description: Gets details on the images in a repository.
+  params:
+  - name: namespace
+    type: text
+    description: Namespace of the repository.
+  - name: repository
+    type: text
+    description: Name of the repository.
+  - name: status
+    type: choice
+    values:
+    - active
+    - inactive
+    optional: true
+    description: Filters to only show images of this status.
+  - name: currently_tagged
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filters to only show images with: - `true`: at least 1 current tag. - `false`: no current tags."
+  - name: ordering
+    type: choice
+    values:
+    - last_activity
+    - -last_activity
+    - digest
+    - -digest
+    optional: true
+    description: Orders the results by this property.
+  - name: active_from
+    type: text
+    optional: true
+    description: >-
+      Sets the time from which an image must have been pushed or pulled to be counted
+      as active.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Docker HUB API/images
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/namespaces/{{namespace}}/repositories/{{repository}}/images
+    query:
+      active_from: "{{active_from}}"
+      currently_tagged: "{{currently_tagged}}"
+      ordering: "{{ordering}}"
+      status: "{{status}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_namespaces_repositories_images_summary
+  name: Get summary of repository's images
+  description: >-
+    Gets the number of images in a repository and the number of images counted as
+    active and inactive.
+  params:
+  - name: namespace
+    type: text
+    description: Namespace of the repository.
+  - name: repository
+    type: text
+    description: Name of the repository.
+  - name: active_from
+    type: text
+    optional: true
+    description: >-
+      Sets the time from which an image must have been pushed or pulled to be counted
+      as active.
+  folder: Docker HUB API/images
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/namespaces/{{namespace}}/repositories/{{repository}}/images-summary
+    query:
+      active_from: "{{active_from}}"
+- key: get_namespaces_repositories_images_tags
+  name: Get image's tags
+  description: Gets current and historical tags for an image.
+  params:
+  - name: namespace
+    type: text
+    description: Namespace of the repository.
+  - name: repository
+    type: text
+    description: Name of the repository.
+  - name: digest
+    type: text
+    description: Digest of the image.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Docker HUB API/images
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/namespaces/{{namespace}}/repositories/{{repository}}/images/{{digest}}/tags
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_namespaces_namespace_repositories_repository_tags
+  name: List repository tags
+  params:
+  - name: namespace
+    type: text
+  - name: repository
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Docker HUB API/repositories
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/namespaces/{{namespace}}/repositories/{{repository}}/tags
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_namespaces_namespace_repositories_repository_tags_tag
+  name: Read repository tag
+  params:
+  - name: namespace
+    type: text
+  - name: repository
+    type: text
+  - name: tag
+    type: text
+  folder: Docker HUB API/repositories
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/namespaces/{{namespace}}/repositories/{{repository}}/tags/{{tag}}
+- key: get_v2_orgs_name_settings
+  name: Get organization settings
+  description: Returns organization settings by name.
+  params:
+  - name: name
+    type: text
+    description: Name of the organization.
+  folder: Docker HUB API/org-settings
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/orgs/{{name}}/settings
+- key: put_v2_orgs_name_settings
+  name: Update organization settings
+  description: >-
+    Updates an organization's settings. Some settings are only used when the
+    organization is on a business plan.
+  params:
+  - name: name
+    type: text
+    description: Name of the organization.
+  - name: restricted_images
+    type: json
+  folder: Docker HUB API/org-settings
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/orgs/{{name}}/settings
+    body:
+      restricted_images: "{{restricted_images}}"
+- key: get_v2_scim_2_0_resource_types
+  name: List resource types
+  description: Returns all resource types supported for the SCIM configuration.
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/ResourceTypes
+- key: get_v2_scim_2_0_resource_types_name
+  name: Get a resource type
+  description: Returns a resource type by name.
+  params:
+  - name: name
+    type: text
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/ResourceTypes/{{name}}
+- key: get_v2_scim_2_0_schemas
+  name: List schemas
+  description: Returns all schemas supported for the SCIM configuration.
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/Schemas
+- key: get_v2_scim_2_0_schemas_id
+  name: Get a schema
+  description: Returns a schema by ID.
+  params:
+  - name: id
+    type: text
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/Schemas/{{id}}
+- key: get_v2_scim_2_0_service_provider_config
+  name: Get service provider config
+  description: Returns a service provider config for Docker's configuration.
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/ServiceProviderConfig
+- key: get_v2_scim_2_0_users
+  name: List users
+  description: >-
+    List users, returns paginated users for an organization. Use `startIndex` and
+    `count` query parameters to receive paginated results.
+  params:
+  - name: start_index
+    type: integer
+    optional: true
+  - name: count
+    type: integer
+    optional: true
+  - name: filter
+    type: text
+    optional: true
+  - name: attributes
+    type: text
+    optional: true
+    description: Comma delimited list of attributes to limit to in the response.
+  - name: sort_order
+    type: choice
+    values:
+    - ascending
+    - descending
+    optional: true
+  - name: sort_by
+    type: text
+    optional: true
+    description: User attribute to sort by.
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/Users
+    query:
+      attributes: "{{attributes}}"
+      count: "{{count}}"
+      filter: "{{filter}}"
+      sortBy: "{{sort_by}}"
+      sortOrder: "{{sort_order}}"
+      startIndex: "{{start_index}}"
+- key: post_v2_scim_2_0_users
+  name: Create user
+  description: >-
+    Creates a user. If the user already exists by email, they are assigned to the
+    organization on the "company" team.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: schemas, userName. Optional: name."
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/scim/2.0/Users
+    body: "{{body}}"
+- key: get_v2_scim_2_0_users_id
+  name: Get a user
+  description: Returns a user by ID.
+  params:
+  - name: id
+    type: text
+    description: The user ID.
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  request:
+    method: get
+    path: /v2/scim/2.0/Users/{{id}}
+- key: put_v2_scim_2_0_users_id
+  name: Update a user
+  description: >-
+    Updates a user. Use this route to change the user's name, activate, and
+    deactivate the user.
+  params:
+  - name: id
+    type: text
+    description: The user ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: schemas. Optional: enabled, name."
+  folder: Docker HUB API/scim
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/scim/2.0/Users/{{id}}
+    body: "{{body}}"
+- key: post_users2_falogin
+  name: Second factor authentication.
+  description: >-
+    When user has 2FA enabled, this is the second call to perform after
+    `/v2/users/login` call.
+  params:
+  - name: code
+    type: text
+    description: The Time-based One-Time Password of the Docker Hub account to authenticate with.
+  - name: login_2fa_token
+    type: text
+    description: The intermediate 2FA token returned from `/v2/users/login` API.
+  folder: Docker HUB API/authentication
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/2fa-login
+    body:
+      code: "{{code}}"
+      login_2fa_token: "{{login_2fa_token}}"
+- key: post_users_login
+  name: Create an authentication token
+  description: >-
+    Creates and returns a bearer token in JWT format that you can use to
+    authenticate with Docker Hub APIs.
+  params:
+  - name: password
+    type: text
+    description: >-
+      The password or personal access token (PAT) of the Docker Hub account to
+      authenticate with.
+  - name: username
+    type: text
+    description: The username of the Docker Hub account to authenticate with.
+  folder: Docker HUB API/authentication
+  connector: docker_com_hub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/login
+    body:
+      password: "{{password}}"
+      username: "{{username}}"

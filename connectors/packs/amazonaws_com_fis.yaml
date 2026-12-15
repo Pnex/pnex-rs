@@ -1,0 +1,286 @@
+key: amazonaws_com_fis
+name: amazonaws.com:fis
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_fis
+  kind: rest
+  host: fis.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_actions
+  name: ListActions
+  description: Lists the available FIS actions.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return with a single call. To retrieve the
+      remaining results, make another call with the returned <code>nextToken</code> value.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /actions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_action
+  name: GetAction
+  description: Gets information about the specified FIS action.
+  params:
+  - name: id
+    type: text
+    description: The ID of the action.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /actions/{{id}}
+- key: list_experiment_templates
+  name: ListExperimentTemplates
+  description: Lists your experiment templates.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return with a single call. To retrieve the
+      remaining results, make another call with the returned <code>nextToken</code> value.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /experimentTemplates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_experiment_template
+  name: CreateExperimentTemplate
+  description: "<p>Creates an experiment template. </p> <p>An experiment template includes the following components:</p> <ul> <li> <p> <b>Targets</b>: A target can be a specific resource in your Amazon Web Services environment, or one or more resources that match criteria that you specify, for example, resources that have specific tags.</p> </li> <li> <p> <b>Actions</b>: The actions to carry out on the target. You can specify multiple actions, the duration of each action, and when to start each action during a…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actions, clientToken, description, roleArn, stopConditions. Optional: logConfiguration, tags, targets."
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /experimentTemplates
+    body: "{{body}}"
+- key: get_experiment_template
+  name: GetExperimentTemplate
+  description: Gets information about the specified experiment template.
+  params:
+  - name: id
+    type: text
+    description: The ID of the experiment template.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /experimentTemplates/{{id}}
+- key: update_experiment_template
+  name: UpdateExperimentTemplate
+  description: Updates the specified experiment template.
+  params:
+  - name: id
+    type: text
+    description: The ID of the experiment template.
+  - name: body
+    type: json
+    description: "JSON body. Optional: actions, description, logConfiguration, roleArn, stopConditions, targets."
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /experimentTemplates/{{id}}
+    body: "{{body}}"
+- key: delete_experiment_template
+  name: DeleteExperimentTemplate
+  description: Deletes the specified experiment template.
+  params:
+  - name: id
+    type: text
+    description: The ID of the experiment template.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /experimentTemplates/{{id}}
+- key: list_experiments
+  name: ListExperiments
+  description: Lists your experiments.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return with a single call. To retrieve the
+      remaining results, make another call with the returned <code>nextToken</code> value.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /experiments
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: start_experiment
+  name: StartExperiment
+  description: Starts running an experiment from the specified experiment template.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, experimentTemplateId. Optional: tags."
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /experiments
+    body: "{{body}}"
+- key: get_experiment
+  name: GetExperiment
+  description: Gets information about the specified experiment.
+  params:
+  - name: id
+    type: text
+    description: The ID of the experiment.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /experiments/{{id}}
+- key: stop_experiment
+  name: StopExperiment
+  description: Stops the specified experiment.
+  params:
+  - name: id
+    type: text
+    description: The ID of the experiment.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /experiments/{{id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Applies the specified tags to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: The tags for the resource.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: untag_resource
+  name: UntagResource
+  description: Removes the specified tags from the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tag_keys
+    type: text
+    optional: true
+    description: The tag keys to remove.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{resource_arn}}
+    query:
+      tagKeys: "{{tag_keys}}"
+- key: list_target_resource_types
+  name: ListTargetResourceTypes
+  description: Lists the target resource types.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return with a single call. To retrieve the
+      remaining results, make another call with the returned <code>nextToken</code> value.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /targetResourceTypes
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_target_resource_type
+  name: GetTargetResourceType
+  description: Gets information about the specified resource type.
+  params:
+  - name: resource_type
+    type: text
+    description: The resource type.
+  folder: AWS Fault Injection Simulator
+  connector: amazonaws_com_fis
+  kind: http
+  request:
+    method: get
+    path: /targetResourceTypes/{{resource_type}}

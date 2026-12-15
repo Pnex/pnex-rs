@@ -1,0 +1,1201 @@
+key: daniweb_com
+name: daniweb.com
+version: "0.1.0"
+connectors:
+- name: daniweb_com
+  kind: rest
+  host: www.daniweb.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /connect/api/v4
+    auth: none
+queries:
+- key: get_apps
+  name: get_apps
+  description: Fetch all Daniapps that are currently in production mode.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/apps
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /apps
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_apps_id
+  name: get_apps_id
+  description: Fetch an array of Daniapps that are currently in production mode.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/apps
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /apps/{{id}}
+  records: /data
+- key: get_audiences
+  name: get_audiences
+  description: >-
+    Fetch all Daniapp audience segments that comprise the current access token's
+    bubble.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/audiences
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /audiences
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_audiences_id
+  name: get_audiences_id
+  description: >-
+    Fetch an array of Daniapp audience segments that comprise the current access
+    token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/audiences
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /audiences/{{id}}
+  records: /data
+- key: post_audiences_id_memberships
+  name: post_audiences_id_memberships
+  description: >-
+    Create a membership record for the OAuth'ed end-user based on the current
+    audience segment/bubble combination.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/audiences
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audiences/{{id}}/memberships
+- key: get_autocompletes
+  name: get_autocompletes
+  description: "Retrieve an array of names and locations, filtered by category, that begin with the query string passed in. Ideally used for search autocomplete dropdowns, as the search functionality filters against name and location. The four potential categories are: `conversations` for names of users you are in existing conversations with; `matches` for names of users you have previously skipped over; `people` for names of all other users; `locations` for locations of users. Only users and their locations w…"
+  params:
+  - name: query
+    type: text
+    optional: true
+  folder: DaniWeb Connect API/autocompletes
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /autocompletes
+    query:
+      query: "{{query}}"
+- key: post_conversations_schedules
+  name: post_conversations_schedules
+  description: >-
+    Paginated report of information about messages contributed by conversation and
+    date. Only conversations that exist within the current access token's bubble are
+    considered in the calculations. Optionally roll up all conversations to retrieve
+    one record per date. Optionally specify a date formatted as YYYY-MM-DD to
+    retrieve information just from the single date, along with additional navigational
+    information, which is useful when generating a transcript for a single day and wanting
+    to reference t…
+  folder: DaniWeb Connect API/conversations
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/schedules
+- key: get_conversations_statuses
+  name: get_conversations_statuses
+  description: "Retrieve conversations that you are participating in with users who exists within the same bubble, along with your current relationship with the conversations. The user_a / user_b properties of the conversation are populated with as much data as is available if the user is not you. If the user is you, only the id field is populated. There is a separate status endpoint to retrieve relationship information for individual conversations. Optionally filter: 'new' to only show conversations with mess…"
+  params:
+  - name: filter
+    type: choice
+    values:
+    - new
+    - introductions
+    - unreplied
+    - notifications
+    optional: true
+  - name: include_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: bubbled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/conversations
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /conversations/statuses
+    query:
+      bubbled: "{{bubbled}}"
+      filter: "{{filter}}"
+      include_archived: "{{include_archived}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_conversations_id
+  name: get_conversations_id
+  description: >-
+    Fetch an array of conversations. You can only retrieve conversations with users
+    who exist within the current access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/conversations
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{id}}
+  records: /data
+- key: get_conversations_id_messages
+  name: get_conversations_id_messages
+  description: >-
+    Retrieve the last {limit} messages in the conversation, provided the
+    conversations exist within the current access token's bubble. If a timeout is 0 or greater,
+    the batch is sorted oldest first. Otherwise, if timeout is a negative number,
+    the transcript is paginated and sorted newest first. Specify a timeout for long
+    polling (which delays the server sending back results for up to n seconds or until
+    results are available, whichever comes first), or default to 0 for immediate
+    results. Optionally…
+  params:
+  - name: id
+    type: integer
+  - name: gt_message_id
+    type: integer
+    optional: true
+  - name: exclude_self
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  - name: bubbled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: record_seen
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: timeout
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/conversations
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{id}}/messages
+    query:
+      bubbled: "{{bubbled}}"
+      date: "{{date}}"
+      exclude_self: "{{exclude_self}}"
+      gt_message_id: "{{gt_message_id}}"
+      record_seen: "{{record_seen}}"
+      timeout: "{{timeout}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_conversations_id_schedules
+  name: post_conversations_id_schedules
+  description: >-
+    Paginated report of information about messages contributed by conversation and
+    date. Only conversations that exist within the current access token's bubble are
+    considered in the calculations. Optionally roll up all conversations to retrieve
+    one record per date. Optionally specify a date formatted as YYYY-MM-DD to
+    retrieve information just from the single date, along with additional navigational
+    information, which is useful when generating a transcript for a single day and wanting
+    to reference t…
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/conversations
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{id}}/schedules
+- key: get_conversations_id_statuses
+  name: get_conversations_id_statuses
+  description: >-
+    Status information about your current relationship with one or more
+    conversations you participating in, provided the conversations exist within the current
+    access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/conversations
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{id}}/statuses
+  records: /data
+- key: get_groups
+  name: get_groups
+  description: >-
+    Fetch an array of all groups that were created by users existing within the
+    current access token's bubble. The groups must be either Public or you must be a
+    member of them. Unlisted and Private groups that you are not a member of are not
+    listed.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_groups_messages_metadata_filters
+  name: post_groups_messages_metadata_filters
+  description: >-
+    Paginated listing of messages filtered by arbitrary metadata criteria. Messages
+    must match on all key/value pairs passed in. Messages may only match on one
+    value of an array passed in. However, messages are sorted based on how many distinct
+    values they match on (most matches first).
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/messages/metadata/filters
+- key: get_groups_messages_id
+  name: get_groups_messages_id
+  description: >-
+    Fetch an array of group messages. You can only retrieve messages authored by
+    you or by users existing within the current access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/messages/{{id}}
+  records: /data
+- key: delete_groups_messages_id
+  name: delete_groups_messages_id
+  description: >-
+    Delete an array of group messages. You must be the owner or moderator of the
+    group.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/messages/{{id}}
+- key: get_groups_messages_id_metadata
+  name: get_groups_messages_id_metadata
+  description: >-
+    Retrieve all key/value pairs attached to the current message that you have
+    access to, so long as the user who created the group exists within the current access
+    token's bubble. This includes all public metadata, bubbled metadata that was
+    created by an access token existing within the current bubble, user metadata that
+    was created by you, or private metadata created by you from an access token
+    existing within the current bubble.
+  params:
+  - name: id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/messages/{{id}}/metadata
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_groups_messages_id_metadata
+  name: post_groups_messages_id_metadata
+  description: "Attach one-to-many key/value pairs of metadata to a group message, so long as the user who authored the message exists within the current access token's bubble and you are a member of their group. A key is unique for each author/bubble combination. Attaching metadata with an existing key that was previously created by you, from within the same bubble, overwrites the key with the new value or set of values. The privacy setting allows you to specify who will have access to the metadata: Public me…"
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/messages/{{id}}/metadata
+- key: get_groups_messages_id_metadata_collections
+  name: get_groups_messages_id_metadata_collections
+  description: >-
+    Retrieve all key/value pairs attached to the current message that you have
+    access to, so long as the user who created the group exists within the current access
+    token's bubble. This includes all public metadata, bubbled metadata that was
+    created by an access token existing within the current bubble, user metadata that
+    was created by you, or private metadata created by you from an access token
+    existing within the current bubble. Metadata will be grouped by key.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/messages/{{id}}/metadata/collections
+- key: post_groups_schedules
+  name: post_groups_schedules
+  description: >-
+    Paginated report of information about messages contributed by group and date.
+    Only groups you're a member of and group messages authored by users the current
+    access token has access to are considered in the calculations. Optionally roll up
+    all groups to retrieve one record per date. Optionally specify a date formatted as
+    YYYY-MM-DD to retrieve information just from the single date, along with
+    additional navigational information, which is useful when generating a transcript for a
+    single day and…
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/schedules
+- key: get_groups_statuses
+  name: get_groups_statuses
+  description: >-
+    Retrieve groups that were created by users within the current access token's
+    bubble, along with your current relationship with the groups. The groups must be
+    either Public or you must be a member of them. Unlisted and Private groups that you
+    are not a member of are not listed. Optionally only retrieve groups that you are
+    a member of.
+  params:
+  - name: existing_membership
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/statuses
+    query:
+      existing_membership: "{{existing_membership}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_groups_id
+  name: get_groups_id
+  description: >-
+    Fetch an array of groups. You can only retrieve groups created by users
+    existing within the current access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}
+  records: /data
+- key: patch_groups_id
+  name: patch_groups_id
+  description: Modify a group you previously created.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /groups/{{id}}
+- key: get_groups_id_memberships
+  name: get_groups_id_memberships
+  description: >-
+    Fetch an array of users who are members of specific groups that you are also a
+    member of. You can only retrieve users existing within the current access token's
+    bubble.
+  params:
+  - name: id
+    type: text
+  - name: moderators_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/memberships
+    query:
+      moderators_only: "{{moderators_only}}"
+      offset: "{{offset}}"
+  records: /data
+- key: post_groups_id_memberships
+  name: post_groups_id_memberships
+  description: >-
+    Join a group that was created by a user who exists within the current access
+    token's bubble, or join other users into a group that you created. If you are the
+    group owner, you can pass in a user_id to create membership records for a user you
+    are in a conversation with. The user must exist within the current access
+    token's bubble. If the group is private, you must successfully pass in its passphrase
+    in order to join. You can obtain the passphrase from the group's owner.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{id}}/memberships
+- key: delete_groups_id_memberships
+  name: delete_groups_id_memberships
+  description: >-
+    Leave a group that you are a member of and that was created by a user who
+    exists within the current access token's bubble.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{id}}/memberships
+- key: get_groups_id_messages
+  name: get_groups_id_messages
+  description: >-
+    Retrieve the last {limit} messages in the group, for messages authored by users
+    within the current access token's bubble. If a timeout is 0 or greater, the
+    batch is sorted oldest first. Otherwise, if timeout is a negative number, the
+    transcript is paginated and sorted newest first. Specify a timeout for long polling
+    (which delays the server sending back results for up to n seconds or until results
+    are available, whichever comes first), or default to 0 for immediate results.
+    Optionally record yo…
+  params:
+  - name: id
+    type: integer
+  - name: gt_message_id
+    type: integer
+    optional: true
+  - name: exclude_self
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  - name: bubbled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: record_seen
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: timeout
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/messages
+    query:
+      bubbled: "{{bubbled}}"
+      date: "{{date}}"
+      exclude_self: "{{exclude_self}}"
+      gt_message_id: "{{gt_message_id}}"
+      include_deleted: "{{include_deleted}}"
+      record_seen: "{{record_seen}}"
+      timeout: "{{timeout}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_groups_id_schedules
+  name: post_groups_id_schedules
+  description: >-
+    Paginated report of information about group messages contributed by
+    conversation and date. Only groups you're a member of and group messages authored by users
+    existing within the current access token's bubble are considered in the
+    calculations. Optionally roll up all groups to retrieve one record per date. Optionally
+    specify a date formatted as YYYY-MM-DD to retrieve information just from the single
+    date, along with additional navigational information, which is useful when
+    generating a transcri…
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{id}}/schedules
+- key: get_groups_id_statuses
+  name: get_groups_id_statuses
+  description: >-
+    Status information about your current relationship with one or more groups you
+    are a member of, provided the users who created the groups exist within the
+    current access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/groups
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/statuses
+  records: /data
+- key: get_industries
+  name: get_industries
+  folder: DaniWeb Connect API/industries
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /industries
+  records: /data
+- key: get_markdown_emoticons
+  name: get_markdown_emoticons
+  folder: DaniWeb Connect API/markdown
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /markdown/emoticons
+  records: /data
+- key: post_messages_metadata_filters
+  name: post_messages_metadata_filters
+  description: >-
+    Paginated listing of messages filtered by arbitrary metadata criteria. Messages
+    must match on all key/value pairs passed in. Messages may only match on one
+    value of an array passed in. However, messages are sorted based on how many distinct
+    values they match on (most matches first).
+  folder: DaniWeb Connect API/messages
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/metadata/filters
+- key: get_messages_id
+  name: get_messages_id
+  description: >-
+    Fetch an array of messages. You can only retrieve messages authored by you or
+    by users who exist within the current access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/messages
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}
+  records: /data
+- key: get_messages_id_metadata
+  name: get_messages_id_metadata
+  description: >-
+    Retrieve all key/value pairs attached to the current message that you have
+    access to, so long as the user who authored the message exists within the current
+    access token's bubble. This includes all public metadata, bubbled metadata that was
+    created by an access token existing within the current bubble, user metadata that
+    was created by you, or private metadata created by you from an access token
+    existing within the current bubble.
+  params:
+  - name: id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/messages
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}/metadata
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_messages_id_metadata
+  name: post_messages_id_metadata
+  description: "Attach one-to-many key/value pairs of metadata to a message, so long as the user who authored the message exists within the current access token's bubble. A key is unique for each author/bubble combination. Attaching metadata with an existing key that was previously created by you, from within the same bubble, overwrites the key with the new value or set of values. The privacy setting allows you to specify who will have access to the metadata: Public metadata by you or the other user in the mes…"
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/messages
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{id}}/metadata
+- key: get_messages_id_metadata_collections
+  name: get_messages_id_metadata_collections
+  description: >-
+    Retrieve all key/value pairs attached to the current message that you have
+    access to, so long as the user who authored the message exists within the current
+    access token's bubble. This includes all public metadata, bubbled metadata that was
+    created by an access token existing within the current bubble, user metadata that
+    was created by you, or private metadata created by you from an access token
+    existing within the current bubble. Metadata will be grouped by key.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/messages
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}/metadata/collections
+- key: delete_positions_id
+  name: delete_positions_id
+  description: Remove an item from the OAuth'ed end user's Curriculum Vitae.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/positions
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /positions/{{id}}
+- key: get_users
+  name: get_users
+  description: >-
+    Fetch an array of users that you've been matched with, connected with, skipped,
+    or muted. You can only retrieve users existing within the current access token's
+    bubble. This report may be limited to the last ~500-1000 users you've
+    communicated with within the access token's bubble. Matches are always ordered by synergy,
+    and the order_by parameter is ignored. You can only retrieve bubbled users when
+    retrieving matches, and the bubbled parameter is ignored otherwise. Your 100 best
+    algorithmic mat…
+  params:
+  - name: filter
+    type: choice
+    values:
+    - connections
+    - matches
+    - skipped
+    - muted
+    optional: true
+  - name: order_by
+    type: choice
+    values:
+    - id
+    - last_activity
+    - first_name
+    - last_name
+    - industry
+    optional: true
+  - name: bubbled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      bubbled: "{{bubbled}}"
+      filter: "{{filter}}"
+      order_by: "{{order_by}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users_invites
+  name: post_users_invites
+  description: >-
+    Invite users to into your current access token's bubble by having Dazah send
+    out email invitations on your behalf. The invitation sends users to begin the OAuth
+    flow for the current application (based on the settings specified in the
+    application's profile), and therefore they will be redirected to the application upon
+    signing up / logging in. Upon doing so, if they aren't already, they will
+    automatically be connected with you as well. If your current access token does not escape
+    the bubble, the…
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/invites
+- key: post_users_metadata_filters
+  name: post_users_metadata_filters
+  description: >-
+    Paginated listing of users filtered by arbitrary metadata criteria. Users must
+    match on all key/value pairs passed in. Users may only match on one value of an
+    array passed in. However, users are sorted based on how many distinct values they
+    match on (most matches first).
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/metadata/filters
+- key: get_users_nearby
+  name: get_users_nearby
+  description: >-
+    Fetch an array of users that are geographically close to a set of coordinates.
+    You can only retrieve users existing within the current access token's bubble.
+  params:
+  - name: latitude
+    type: number
+    optional: true
+  - name: longitude
+    type: number
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/nearby
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users_searches
+  name: post_users_searches
+  description: >-
+    Filter and perform a weighted search against user profile fields, CV fields,
+    and metadata by specifying a string to search on for each individual field. By
+    default, results are filtered such that all words in the string must exist, unless
+    you seprate the words with OR. To perform a weighted search (as opposed to
+    filtering), specify the weight (from 0-100) the search algorithm should assign to the
+    field. You can optionally exclude users who you are already in or not in
+    conversations with, exclud…
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/searches
+- key: get_users_id
+  name: get_users_id
+  description: >-
+    Fetch an array of users. You can only retrieve users existing within the
+    current access token's bubble.
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+  records: /data
+- key: get_users_id_groups
+  name: get_users_id_groups
+  description: >-
+    You can only retrieve groups that were created by users existing within the
+    current access token's bubble.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/groups
+  records: /data
+- key: get_users_id_groups_messages
+  name: get_users_id_groups_messages
+  description: >-
+    Paginated transcript of group messages authored by an individual user who
+    exists within the current access token's bubble. Messages are sorted oldest to newest.
+  params:
+  - name: id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/groups/messages
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users_id_messages
+  name: post_users_id_messages
+  description: >-
+    Initiate a conversation with a user who exists within the current access
+    token's bubble by sending them an introductory message. If you aren't already in a
+    conversation with them, this endpoint meets them first, and then sends the message.
+    Note that if you aren't in an existing conversation, you still must meet the
+    criteria to meet them, meaning the user must currently be free for you to meet. You
+    will receive an error message unless it is currently free for you to meet the user.
+    You can use th…
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/messages
+- key: get_users_id_metadata
+  name: get_users_id_metadata
+  description: >-
+    Retrieve all key/value pairs attached to the current user that you have access
+    to, so long as the user exists within the current access token's bubble. This
+    includes all public metadata, bubbled metadata that was created by an access token
+    existing within the current bubble, user metadata that was created by you, or
+    private metadata created by you from an access token existing within the current
+    bubble. You will receive an error message unless either the current access token is
+    bubbled, the use…
+  params:
+  - name: id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/metadata
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users_id_metadata
+  name: post_users_id_metadata
+  description: "Attach one-to-many key/value pairs of metadata to a user, so long as the user exists within the current access token's bubble. You can set one key at a time, with one or many values. A key is unique for each author/bubble combination. Attaching metadata with an existing key that was previously created by you, from within the same bubble, overwrites the key with the new value or set of values. The privacy setting allows you to specify who will have access to the metadata: Public metadata by anyo…"
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/metadata
+- key: get_users_id_metadata_collections
+  name: get_users_id_metadata_collections
+  description: >-
+    Retrieve all key/value pairs attached to the current user that you have access
+    to, so long as the user exists within the current access token's bubble. This
+    includes all public metadata, bubbled metadata that was created by an access token
+    existing within the current bubble, user metadata that was created by you, or
+    private metadata created by you from an access token existing within the current
+    bubble. You will receive an error message unless either the current access token is
+    bubbled, the use…
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/metadata/collections
+- key: get_users_id_positions
+  name: get_users_id_positions
+  description: >-
+    Retrieve the CV of a user who exists within the current access token's bubble.
+    You will receive an error message unless either the current access token is
+    bubbled, the user is an algorithmic match for you and you have not reached your quota
+    of new introductions for the day, or you have paid to meet them. You can only
+    record CV data to your own account. However, any app that you have OAuth'ed against
+    can do so. By default, you will receive CV data that all apps have recorded for
+    the user. Option…
+  params:
+  - name: id
+    type: integer
+  - name: bubbled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/positions
+    query:
+      bubbled: "{{bubbled}}"
+  records: /data
+- key: get_users_id_synergies
+  name: get_users_id_synergies
+  description: >-
+    Determine your match relationship with one or more users who exist within the
+    current access token's bubble. Under some conditions, the price to meet the user
+    will be $0. However, if this is not the case, the PayPal URL payment method will
+    be provided along with the price to meet the user. The PayPal API can be leveraged
+    to send payments programatically, provided the parameters passed in remain the
+    same to ensure that the payment is correctly recorded. Once the payment has been
+    recorded via Pay…
+  params:
+  - name: id
+    type: text
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/synergies
+  records: /data
+- key: patch_users_id_synergies
+  name: patch_users_id_synergies
+  description: >-
+    Skip, mute or unmute a user you've been matched with. Skipped matches are only
+    presented as algorithmic matches after all other candidates have been exhausted.
+    You cannot be matched with or meet muted users. You can only skip, mute or unmute
+    users existing within the same bubble.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{id}}/synergies
+- key: get_users_2
+  name: get_users_2
+  description: >-
+    Retrieve the currently OAuth'ed end-user, based on the access token being used,
+    including private information and settings such as their email address.
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /users/~
+- key: patch_users
+  name: patch_users
+  description: >-
+    Update the OAuth'ed end user's account profile. At this time, for anti-spam
+    reasons, restrictions preclude the ability to update email address and some other
+    settings via the API.
+  folder: DaniWeb Connect API/users
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/~
+- key: get_webhooks
+  name: get_webhooks
+  description: Fetch a listing of all webhooks owned by the current user/bubble combination.
+  folder: DaniWeb Connect API/webhooks
+  connector: daniweb_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+  records: /data
+- key: delete_webhooks_id
+  name: delete_webhooks_id
+  description: >-
+    Delete a webhook that was previously registered by the current user/bubble
+    combination.
+  params:
+  - name: id
+    type: integer
+  folder: DaniWeb Connect API/webhooks
+  connector: daniweb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id}}

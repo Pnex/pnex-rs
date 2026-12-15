@@ -1,0 +1,60 @@
+key: import_io_schedule
+name: import.io:schedule
+version: "0.1.0"
+connectors:
+- name: import_io_schedule
+  kind: rest
+  host: schedule.import.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_extractor
+  name: Get the list of schedules for all your extractors
+  folder: import.io/schedule.import.io
+  connector: import_io_schedule
+  kind: http
+  request:
+    method: get
+    path: /extractor
+- key: post_extractor
+  name: Schedule and extractor to run at a specific time
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: extractorId, interval. Optional: startTimestamp."
+  folder: import.io/schedule.import.io
+  connector: import_io_schedule
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /extractor
+    body: "{{body}}"
+- key: get_extractor_extractor_id
+  name: Get the schedule of a particular extractor
+  params:
+  - name: extractor_id
+    type: text
+    description: the id of the extractor with a schedule
+  folder: import.io/schedule.import.io
+  connector: import_io_schedule
+  kind: http
+  request:
+    method: get
+    path: /extractor/{{extractor_id}}/
+- key: delete_extractor_extractor_id
+  name: Delete an existing schedule
+  params:
+  - name: extractor_id
+    type: text
+    description: the id of the extractor with a schedule
+  folder: import.io/schedule.import.io
+  connector: import_io_schedule
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /extractor/{{extractor_id}}/

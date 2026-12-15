@@ -1,0 +1,128 @@
+key: sportsdata_io_nascar_v2
+name: sportsdata.io:nascar-v2
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nascar_v2
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /nascar/v2
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: driver_race_projections_entry_list
+  name: Driver Race Projections (Entry List)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: raceid
+    type: text
+    description: Unique FantasyData Race ID. Example:<code>1</code>, <code>2</code>, etc.
+  folder: NASCAR v2
+  connector: sportsdata_io_nascar_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DriverRaceProjections/{{raceid}}
+- key: driver_details
+  name: Driver Details
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: driverid
+    type: text
+    description: Unique FantasyData Driver ID. Example:<code>80000268</code>.
+  folder: NASCAR v2
+  connector: sportsdata_io_nascar_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/driver/{{driverid}}
+- key: drivers
+  name: Drivers
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NASCAR v2
+  connector: sportsdata_io_nascar_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/drivers
+- key: race_results
+  name: Race Results
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: raceid
+    type: text
+    description: Unique FantasyData Race ID. Example:<code>1</code>, <code>2</code>, etc.
+  folder: NASCAR v2
+  connector: sportsdata_io_nascar_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/raceresult/{{raceid}}
+- key: races_schedule
+  name: Races / Schedule
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2015</code>, <code>2016</code>."
+  folder: NASCAR v2
+  connector: sportsdata_io_nascar_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/races/{{season}}
+- key: series
+  name: Series
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NASCAR v2
+  connector: sportsdata_io_nascar_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/series

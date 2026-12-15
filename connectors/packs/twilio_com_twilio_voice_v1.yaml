@@ -1,0 +1,605 @@
+key: twilio_com_twilio_voice_v1
+name: twilio.com:twilio_voice_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_voice_v1
+  kind: rest
+  host: voice.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: delete_archived_call
+  name: DeleteArchivedCall
+  description: "Delete an archived call record from Bulk Export. Note: this does not also delete the record from the Voice API."
+  params:
+  - name: date
+    type: date
+    description: The date of the Call in UTC.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided Call SID that uniquely identifies the Call resource to
+      delete
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Archives/{{date}}/Calls/{{sid}}
+- key: list_byoc_trunk
+  name: ListByocTrunk
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ByocTrunks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /byoc_trunks
+- key: create_byoc_trunk
+  name: CreateByocTrunk
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ByocTrunks
+- key: fetch_byoc_trunk
+  name: FetchByocTrunk
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the BYOC Trunk resource to
+      fetch.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ByocTrunks/{{sid}}
+- key: update_byoc_trunk
+  name: UpdateByocTrunk
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the BYOC Trunk resource to
+      update.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ByocTrunks/{{sid}}
+- key: delete_byoc_trunk
+  name: DeleteByocTrunk
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the BYOC Trunk resource to
+      delete.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/ByocTrunks/{{sid}}
+- key: list_connection_policy
+  name: ListConnectionPolicy
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ConnectionPolicies
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /connection_policies
+- key: create_connection_policy
+  name: CreateConnectionPolicy
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ConnectionPolicies
+- key: list_connection_policy_target
+  name: ListConnectionPolicyTarget
+  params:
+  - name: connection_policy_sid
+    type: text
+    description: The SID of the Connection Policy from which to read the Targets.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ConnectionPolicies/{{connection_policy_sid}}/Targets
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /targets
+- key: create_connection_policy_target
+  name: CreateConnectionPolicyTarget
+  params:
+  - name: connection_policy_sid
+    type: text
+    description: The SID of the Connection Policy that owns the Target.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ConnectionPolicies/{{connection_policy_sid}}/Targets
+- key: fetch_connection_policy_target
+  name: FetchConnectionPolicyTarget
+  params:
+  - name: connection_policy_sid
+    type: text
+    description: The SID of the Connection Policy that owns the Target.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Target resource to fetch.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ConnectionPolicies/{{connection_policy_sid}}/Targets/{{sid}}
+- key: update_connection_policy_target
+  name: UpdateConnectionPolicyTarget
+  params:
+  - name: connection_policy_sid
+    type: text
+    description: The SID of the Connection Policy that owns the Target.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Target resource to update.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ConnectionPolicies/{{connection_policy_sid}}/Targets/{{sid}}
+- key: delete_connection_policy_target
+  name: DeleteConnectionPolicyTarget
+  params:
+  - name: connection_policy_sid
+    type: text
+    description: The SID of the Connection Policy that owns the Target.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Target resource to delete.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/ConnectionPolicies/{{connection_policy_sid}}/Targets/{{sid}}
+- key: fetch_connection_policy
+  name: FetchConnectionPolicy
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the Connection Policy resource to
+      fetch.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ConnectionPolicies/{{sid}}
+- key: update_connection_policy
+  name: UpdateConnectionPolicy
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the Connection Policy resource to
+      update.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ConnectionPolicies/{{sid}}
+- key: delete_connection_policy
+  name: DeleteConnectionPolicy
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the Connection Policy resource to
+      delete.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/ConnectionPolicies/{{sid}}
+- key: create_dialing_permissions_country_bulk_update
+  name: CreateDialingPermissionsCountryBulkUpdate
+  description: >-
+    Create a bulk update request to change voice dialing country permissions of one
+    or more countries identified by the corresponding [ISO country
+    code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/DialingPermissions/BulkCountryUpdates
+- key: list_dialing_permissions_country
+  name: ListDialingPermissionsCountry
+  description: Retrieve all voice dialing country permissions for this account
+  params:
+  - name: iso_code
+    type: text
+    optional: true
+    description: >-
+      Filter to retrieve the country permissions by specifying the [ISO country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)
+  - name: continent
+    type: text
+    optional: true
+    description: Filter to retrieve the country permissions by specifying the continent
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      Filter the results by specified [country
+      codes](https://www.itu.int/itudoc/itu-t/ob-lists/icc/e164_763.html)
+  - name: low_risk_numbers_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filter to retrieve the country permissions with dialing to low-risk numbers enabled. Can be: `true` or `false`."
+  - name: high_risk_special_numbers_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filter to retrieve the country permissions with dialing to high-risk special service numbers enabled. Can be: `true` or `false`"
+  - name: high_risk_tollfraud_numbers_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filter to retrieve the country permissions with dialing to high-risk [toll fraud](https://www.twilio.com/learn/voice-and-video/toll-fraud) numbers enabled. Can be: `true` or `false`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/DialingPermissions/Countries
+    query:
+      Continent: "{{continent}}"
+      CountryCode: "{{country_code}}"
+      HighRiskSpecialNumbersEnabled: "{{high_risk_special_numbers_enabled}}"
+      HighRiskTollfraudNumbersEnabled: "{{high_risk_tollfraud_numbers_enabled}}"
+      IsoCode: "{{iso_code}}"
+      LowRiskNumbersEnabled: "{{low_risk_numbers_enabled}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /content
+- key: fetch_dialing_permissions_country
+  name: FetchDialingPermissionsCountry
+  description: >-
+    Retrieve voice dialing country permissions identified by the given ISO country
+    code
+  params:
+  - name: iso_code
+    type: text
+    description: >-
+      The [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) of the
+      DialingPermissions Country resource to fetch
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/DialingPermissions/Countries/{{iso_code}}
+- key: list_dialing_permissions_hrs_prefixes
+  name: ListDialingPermissionsHrsPrefixes
+  description: >-
+    Fetch the high-risk special services prefixes from the country resource
+    corresponding to the [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)
+  params:
+  - name: iso_code
+    type: text
+    description: >-
+      The [ISO 3166-1 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)
+      to identify the country permissions from which high-risk special service number
+      prefixes are fetched
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/DialingPermissions/Countries/{{iso_code}}/HighRiskSpecialPrefixes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /content
+- key: list_ip_record
+  name: ListIpRecord
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/IpRecords
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /ip_records
+- key: create_ip_record
+  name: CreateIpRecord
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/IpRecords
+- key: fetch_ip_record
+  name: FetchIpRecord
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the IP Record resource to
+      fetch.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/IpRecords/{{sid}}
+- key: update_ip_record
+  name: UpdateIpRecord
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the IP Record resource to
+      update.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/IpRecords/{{sid}}
+- key: delete_ip_record
+  name: DeleteIpRecord
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the IP Record resource to
+      delete.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/IpRecords/{{sid}}
+- key: fetch_dialing_permissions_settings
+  name: FetchDialingPermissionsSettings
+  description: Retrieve voice dialing permissions inheritance for the sub-account
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Settings
+- key: update_dialing_permissions_settings
+  name: UpdateDialingPermissionsSettings
+  description: Update voice dialing permissions inheritance for the sub-account
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Settings
+- key: list_source_ip_mapping
+  name: ListSourceIpMapping
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SourceIpMappings
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /source_ip_mappings
+- key: create_source_ip_mapping
+  name: CreateSourceIpMapping
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SourceIpMappings
+- key: fetch_source_ip_mapping
+  name: FetchSourceIpMapping
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the IP Record resource to
+      fetch.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SourceIpMappings/{{sid}}
+- key: update_source_ip_mapping
+  name: UpdateSourceIpMapping
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the IP Record resource to
+      update.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SourceIpMappings/{{sid}}
+- key: delete_source_ip_mapping
+  name: DeleteSourceIpMapping
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the IP Record resource to
+      delete.
+  folder: Twilio - Voice
+  connector: twilio_com_twilio_voice_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/SourceIpMappings/{{sid}}

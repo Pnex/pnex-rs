@@ -1,0 +1,87 @@
+key: azure_com_hdinsight_locations
+name: azure.com:hdinsight-locations
+version: "0.1.0"
+connectors:
+- name: azure_com_hdinsight_locations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: locations_list_billing_specs
+  name: Locations_ListBillingSpecs
+  description: Lists the billingSpecs for the specified subscription and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The Azure location (region) for which to make the request.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Regions
+  connector: azure_com_hdinsight_locations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.HDInsight/locations/{{location}}/billingSpecs
+    query:
+      api-version: "{{api_version}}"
+- key: locations_get_capabilities
+  name: Locations_GetCapabilities
+  description: Gets the capabilities for the specified location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The Azure location (region) for which to make the request.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Regions
+  connector: azure_com_hdinsight_locations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.HDInsight/locations/{{location}}/capabilities
+    query:
+      api-version: "{{api_version}}"
+  records: /features
+- key: locations_list_usages
+  name: Locations_ListUsages
+  description: Lists the usages for the specified location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The Azure location (region) for which to make the request.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Regions
+  connector: azure_com_hdinsight_locations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.HDInsight/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

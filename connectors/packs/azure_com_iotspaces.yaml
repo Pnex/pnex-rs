@@ -1,0 +1,227 @@
+key: azure_com_iotspaces
+name: azure.com:iotspaces
+version: "0.1.0"
+connectors:
+- name: azure_com_iotspaces
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available IoTSpaces service REST API operations.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Proxy
+  connector: azure_com_iotspaces
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.IoTSpaces/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: io_tspaces_list
+  name: IoTSpaces_List
+  description: Get all the IoTSpaces instances in a subscription.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Collection
+  connector: azure_com_iotspaces
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.IoTSpaces/Graph
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: io_tspaces_check_name_availability
+  name: IoTSpaces_CheckNameAvailability
+  description: Check if an IoTSpaces instance name is available.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: name
+    type: text
+    description: The name of the IoTSpaces service instance to check.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Proxy
+  connector: azure_com_iotspaces
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.IoTSpaces/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+- key: io_tspaces_list_by_resource_group
+  name: IoTSpaces_ListByResourceGroup
+  description: Get all the IoTSpaces instances in a resource group.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoTSpaces instance.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Collection
+  connector: azure_com_iotspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTSpaces/Graph
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: io_tspaces_get
+  name: IoTSpaces_Get
+  description: Get the metadata of a IoTSpaces instance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoTSpaces instance.
+  - name: resource_name
+    type: text
+    description: The name of the IoTSpaces instance.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Resource
+  connector: azure_com_iotspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTSpaces/Graph/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: io_tspaces_create_or_update
+  name: IoTSpaces_CreateOrUpdate
+  description: >-
+    Create or update the metadata of an IoTSpaces instance. The usual pattern to
+    modify a property is to retrieve the IoTSpaces instance metadata and security
+    metadata, and then combine them with the modified values in a new body to update the
+    IoTSpaces instance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoTSpaces instance.
+  - name: resource_name
+    type: text
+    description: The name of the IoTSpaces instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Resource
+  connector: azure_com_iotspaces
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTSpaces/Graph/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: io_tspaces_update
+  name: IoTSpaces_Update
+  description: Update the metadata of a IoTSpaces instance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoTSpaces instance.
+  - name: resource_name
+    type: text
+    description: The name of the IoTSpaces instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Resource
+  connector: azure_com_iotspaces
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTSpaces/Graph/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: io_tspaces_delete
+  name: IoTSpaces_Delete
+  description: Delete an IoTSpaces instance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoTSpaces instance.
+  - name: resource_name
+    type: text
+    description: The name of the IoTSpaces instance.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-10-01-preview
+    description: The version of the API.
+  folder: IoTSpacesClient/Resource
+  connector: azure_com_iotspaces
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTSpaces/Graph/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

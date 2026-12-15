@@ -1,0 +1,965 @@
+key: amazonaws_com_mediatailor
+name: amazonaws.com:mediatailor
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mediatailor
+  kind: rest
+  host: api.mediatailor.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: describe_channel
+  name: DescribeChannel
+  description: >-
+    Describes a channel. For information about MediaTailor channels, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-channels.html">Working with channels</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /channel/{{channel_name}}
+- key: create_channel
+  name: CreateChannel
+  description: >-
+    Creates a channel. For information about MediaTailor channels, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-channels.html">Working with channels</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  - name: body
+    type: json
+    description: "JSON body. Required: Outputs, PlaybackMode. Optional: FillerSlate, Tier, tags."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channel/{{channel_name}}
+    body: "{{body}}"
+- key: update_channel
+  name: UpdateChannel
+  description: >-
+    Updates a channel. For information about MediaTailor channels, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-channels.html">Working with channels</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  - name: body
+    type: json
+    description: "JSON body. Required: Outputs. Optional: FillerSlate."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channel/{{channel_name}}
+    body: "{{body}}"
+- key: delete_channel
+  name: DeleteChannel
+  description: >-
+    Deletes a channel. For information about MediaTailor channels, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-channels.html">Working with channels</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channel/{{channel_name}}
+- key: get_channel_policy
+  name: GetChannelPolicy
+  description: >-
+    Returns the channel's IAM policy. IAM policies are used to control access to
+    your channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel associated with this Channel Policy.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /channel/{{channel_name}}/policy
+- key: put_channel_policy
+  name: PutChannelPolicy
+  description: >-
+    Creates an IAM policy for the channel. IAM policies are used to control access
+    to your channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The channel name associated with this Channel Policy.
+  - name: policy
+    type: text
+    description: Adds an IAM role that determines the permissions of your channel.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channel/{{channel_name}}/policy
+    body:
+      Policy: "{{policy}}"
+- key: delete_channel_policy
+  name: DeleteChannelPolicy
+  description: The channel policy to delete.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel associated with this channel policy.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channel/{{channel_name}}/policy
+- key: describe_program
+  name: DescribeProgram
+  description: >-
+    Describes a program within a channel. For information about programs, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-programs.html">Working with programs</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel associated with this Program.
+  - name: program_name
+    type: text
+    description: The name of the program.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /channel/{{channel_name}}/program/{{program_name}}
+- key: create_program
+  name: CreateProgram
+  description: >-
+    Creates a program within a channel. For information about programs, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-programs.html">Working with programs</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel for this Program.
+  - name: program_name
+    type: text
+    description: The name of the Program.
+  - name: body
+    type: json
+    description: "JSON body. Required: ScheduleConfiguration, SourceLocationName. Optional: AdBreaks, LiveSourceName, VodSourceName."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channel/{{channel_name}}/program/{{program_name}}
+    body: "{{body}}"
+- key: update_program
+  name: UpdateProgram
+  description: Updates a program within a channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel for this Program.
+  - name: program_name
+    type: text
+    description: The name of the Program.
+  - name: body
+    type: json
+    description: "JSON body. Required: ScheduleConfiguration. Optional: AdBreaks."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channel/{{channel_name}}/program/{{program_name}}
+    body: "{{body}}"
+- key: delete_program
+  name: DeleteProgram
+  description: >-
+    Deletes a program within a channel. For information about programs, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-programs.html">Working with programs</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  - name: program_name
+    type: text
+    description: The name of the program.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channel/{{channel_name}}/program/{{program_name}}
+- key: get_channel_schedule
+  name: GetChannelSchedule
+  description: Retrieves information about your channel's schedule.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel associated with this Channel Schedule.
+  - name: duration_minutes
+    type: text
+    optional: true
+    description: The duration in minutes of the channel schedule.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of channel schedules that you want MediaTailor to return in
+      response to the current request. If there are more than <code>MaxResults</code>
+      channel schedules, use the value of <code>NextToken</code> in the response to get
+      the next page of results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>(Optional) If the playback configuration has more than
+      <code>MaxResults</code> channel schedules, use <code>NextToken</code> to get the second and subsequent
+      pages of results.</p> <p>For the first <code>GetChannelScheduleRequest</code>
+      request, omit this value.</p> <p>For the second and subseque…
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /channel/{{channel_name}}/schedule
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      durationMinutes: "{{duration_minutes}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: start_channel
+  name: StartChannel
+  description: >-
+    Starts a channel. For information about MediaTailor channels, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-channels.html">Working with channels</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channel/{{channel_name}}/start
+- key: stop_channel
+  name: StopChannel
+  description: >-
+    Stops a channel. For information about MediaTailor channels, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-channels.html">Working with channels</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channel/{{channel_name}}/stop
+- key: list_channels
+  name: ListChannels
+  description: >-
+    Retrieves information about the channels that are associated with the current
+    AWS account.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of channels that you want MediaTailor to return in response
+      to the current request. If there are more than <code>MaxResults</code> channels,
+      use the value of <code>NextToken</code> in the response to get the next page of
+      results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token returned by the list request when results exceed the maximum
+      allowed. Use the token to fetch the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: configure_logs_for_channel
+  name: ConfigureLogsForChannel
+  description: Configures Amazon CloudWatch log settings for a channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel.
+  - name: log_types
+    type: json
+    description: The types of logs to collect.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configureLogs/channel
+    body:
+      ChannelName: "{{channel_name}}"
+      LogTypes: "{{log_types}}"
+- key: configure_logs_for_playback_configuration
+  name: ConfigureLogsForPlaybackConfiguration
+  description: Amazon CloudWatch log settings for a playback configuration.
+  params:
+  - name: percent_enabled
+    type: integer
+    description: >-
+      <p>The percentage of session logs that MediaTailor sends to your Cloudwatch
+      Logs account. For example, if your playback configuration has 1000 sessions and
+      percentEnabled is set to <code>60</code>, MediaTailor sends logs for 600 of the
+      sessions to CloudWatch Logs. MediaTailor decides at random whic…
+  - name: playback_configuration_name
+    type: text
+    description: The name of the playback configuration.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configureLogs/playbackConfiguration
+    body:
+      PercentEnabled: "{{percent_enabled}}"
+      PlaybackConfigurationName: "{{playback_configuration_name}}"
+- key: put_playback_configuration
+  name: PutPlaybackConfiguration
+  description: >-
+    Creates a playback configuration. For information about MediaTailor
+    configurations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/configurations.html">Working with configurations in AWS Elemental MediaTailor</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: AdDecisionServerUrl, AvailSuppression, Bumper, CdnConfiguration, ConfigurationAliases, DashConfiguration, LivePreRollConfiguration, ManifestProcessingRules, PersonalizationThresholdSeconds, SlateAdUrl, TranscodeProfileName, VideoContentSourceUrl, tags."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /playbackConfiguration
+    body: "{{body}}"
+- key: get_playback_configuration
+  name: GetPlaybackConfiguration
+  description: >-
+    Retrieves a playback configuration. For information about MediaTailor
+    configurations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/configurations.html">Working with configurations in AWS Elemental MediaTailor</a>.
+  params:
+  - name: name
+    type: text
+    description: The identifier for the playback configuration.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /playbackConfiguration/{{name}}
+- key: delete_playback_configuration
+  name: DeletePlaybackConfiguration
+  description: >-
+    Deletes a playback configuration. For information about MediaTailor
+    configurations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/configurations.html">Working with configurations in AWS Elemental MediaTailor</a>.
+  params:
+  - name: name
+    type: text
+    description: The name of the playback configuration.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /playbackConfiguration/{{name}}
+- key: list_playback_configurations
+  name: ListPlaybackConfigurations
+  description: >-
+    Retrieves existing playback configurations. For information about MediaTailor
+    configurations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/configurations.html">Working with Configurations in AWS Elemental MediaTailor</a>.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of playback configurations that you want MediaTailor to
+      return in response to the current request. If there are more than
+      <code>MaxResults</code> playback configurations, use the value of <code>NextToken</code> in the
+      response to get the next page of results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token returned by the list request when results exceed the maximum
+      allowed. Use the token to fetch the next page of results.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /playbackConfigurations
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: list_prefetch_schedules
+  name: ListPrefetchSchedules
+  description: Lists the prefetch schedules for a playback configuration.
+  params:
+  - name: playback_configuration_name
+    type: text
+    description: Retrieves the prefetch schedule(s) for a specific playback configuration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, StreamId."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prefetchSchedule/{{playback_configuration_name}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_prefetch_schedule
+  name: GetPrefetchSchedule
+  description: >-
+    Retrieves a prefetch schedule for a playback configuration. A prefetch schedule
+    allows you to tell MediaTailor to fetch and prepare certain ads before an ad
+    break happens. For more information about ad prefetching, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/prefetching-ads.html">Using ad
+    prefetching</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: playback_configuration_name
+    type: text
+    description: >-
+      Returns information about the prefetch schedule for a specific playback
+      configuration. If you call <code>GetPrefetchSchedule</code> on an expired prefetch
+      schedule, MediaTailor returns an HTTP 404 status code.
+  - name: name
+    type: text
+    description: >-
+      The name of the prefetch schedule. The name must be unique among all prefetch
+      schedules that are associated with the specified playback configuration.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /prefetchSchedule/{{playback_configuration_name}}/{{name}}
+- key: create_prefetch_schedule
+  name: CreatePrefetchSchedule
+  description: >-
+    Creates a prefetch schedule for a playback configuration. A prefetch schedule
+    allows you to tell MediaTailor to fetch and prepare certain ads before an ad break
+    happens. For more information about ad prefetching, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/prefetching-ads.html">Using ad prefetching</a>
+    in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: playback_configuration_name
+    type: text
+    description: The name to assign to the playback configuration.
+  - name: name
+    type: text
+    description: The name to assign to the schedule request.
+  - name: body
+    type: json
+    description: "JSON body. Required: Consumption, Retrieval. Optional: StreamId."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prefetchSchedule/{{playback_configuration_name}}/{{name}}
+    body: "{{body}}"
+- key: delete_prefetch_schedule
+  name: DeletePrefetchSchedule
+  description: >-
+    Deletes a prefetch schedule for a specific playback configuration. If you call
+    <code>DeletePrefetchSchedule</code> on an expired prefetch schedule, MediaTailor
+    returns an HTTP 404 status code. For more information about ad prefetching, see
+    <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/prefetching-ads.html">Using ad prefetching</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: playback_configuration_name
+    type: text
+    description: The name of the playback configuration for this prefetch schedule.
+  - name: name
+    type: text
+    description: >-
+      The name of the prefetch schedule. If the action is successful, the service
+      sends back an HTTP 204 response with an empty HTTP body.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /prefetchSchedule/{{playback_configuration_name}}/{{name}}
+- key: describe_source_location
+  name: DescribeSourceLocation
+  description: >-
+    Describes a source location. A source location is a container for sources. For
+    more information about source locations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-source-locations.html">Working with
+    source locations</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /sourceLocation/{{source_location_name}}
+- key: create_source_location
+  name: CreateSourceLocation
+  description: >-
+    Creates a source location. A source location is a container for sources. For
+    more information about source locations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-source-locations.html">Working with source
+    locations</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name associated with the source location.
+  - name: body
+    type: json
+    description: "JSON body. Required: HttpConfiguration. Optional: AccessConfiguration, DefaultSegmentDeliveryConfiguration, SegmentDeliveryConfigurations, tags."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sourceLocation/{{source_location_name}}
+    body: "{{body}}"
+- key: update_source_location
+  name: UpdateSourceLocation
+  description: >-
+    Updates a source location. A source location is a container for sources. For
+    more information about source locations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-source-locations.html">Working with source
+    locations</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location.
+  - name: body
+    type: json
+    description: "JSON body. Required: HttpConfiguration. Optional: AccessConfiguration, DefaultSegmentDeliveryConfiguration, SegmentDeliveryConfigurations."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sourceLocation/{{source_location_name}}
+    body: "{{body}}"
+- key: delete_source_location
+  name: DeleteSourceLocation
+  description: >-
+    Deletes a source location. A source location is a container for sources. For
+    more information about source locations, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/channel-assembly-source-locations.html">Working with source
+    locations</a> in the <i>MediaTailor User Guide</i>.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sourceLocation/{{source_location_name}}
+- key: describe_live_source
+  name: DescribeLiveSource
+  description: The live source to describe.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this Live Source.
+  - name: live_source_name
+    type: text
+    description: The name of the live source.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /sourceLocation/{{source_location_name}}/liveSource/{{live_source_name}}
+- key: create_live_source
+  name: CreateLiveSource
+  description: The live source configuration.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location.
+  - name: live_source_name
+    type: text
+    description: The name of the live source.
+  - name: body
+    type: json
+    description: "JSON body. Required: HttpPackageConfigurations. Optional: tags."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sourceLocation/{{source_location_name}}/liveSource/{{live_source_name}}
+    body: "{{body}}"
+- key: update_live_source
+  name: UpdateLiveSource
+  description: Updates a live source's configuration.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this Live Source.
+  - name: live_source_name
+    type: text
+    description: The name of the live source.
+  - name: http_package_configurations
+    type: json
+    description: The VOD source's HTTP package configuration settings.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sourceLocation/{{source_location_name}}/liveSource/{{live_source_name}}
+    body:
+      HttpPackageConfigurations: "{{http_package_configurations}}"
+- key: delete_live_source
+  name: DeleteLiveSource
+  description: The live source to delete.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this Live Source.
+  - name: live_source_name
+    type: text
+    description: The name of the live source.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sourceLocation/{{source_location_name}}/liveSource/{{live_source_name}}
+- key: list_live_sources
+  name: ListLiveSources
+  description: >-
+    Lists the live sources contained in a source location. A source represents a
+    piece of content.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this Live Sources list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of live sources that you want MediaTailor to return in
+      response to the current request. If there are more than <code>MaxResults</code> live
+      sources, use the value of <code>NextToken</code> in the response to get the next
+      page of results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token returned by the list request when results exceed the maximum
+      allowed. Use the token to fetch the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /sourceLocation/{{source_location_name}}/liveSources
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_vod_source
+  name: DescribeVodSource
+  description: >-
+    Provides details about a specific video on demand (VOD) source in a specific
+    source location.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this VOD Source.
+  - name: vod_source_name
+    type: text
+    description: The name of the VOD Source.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /sourceLocation/{{source_location_name}}/vodSource/{{vod_source_name}}
+- key: create_vod_source
+  name: CreateVodSource
+  description: The VOD source configuration parameters.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location for this VOD source.
+  - name: vod_source_name
+    type: text
+    description: The name associated with the VOD source.&gt;
+  - name: body
+    type: json
+    description: "JSON body. Required: HttpPackageConfigurations. Optional: tags."
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sourceLocation/{{source_location_name}}/vodSource/{{vod_source_name}}
+    body: "{{body}}"
+- key: update_vod_source
+  name: UpdateVodSource
+  description: Updates a VOD source's configuration.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this VOD Source.
+  - name: vod_source_name
+    type: text
+    description: The name of the VOD source.
+  - name: http_package_configurations
+    type: json
+    description: The VOD source's HTTP package configuration settings.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sourceLocation/{{source_location_name}}/vodSource/{{vod_source_name}}
+    body:
+      HttpPackageConfigurations: "{{http_package_configurations}}"
+- key: delete_vod_source
+  name: DeleteVodSource
+  description: The video on demand (VOD) source to delete.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this VOD Source.
+  - name: vod_source_name
+    type: text
+    description: The name of the VOD source.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sourceLocation/{{source_location_name}}/vodSource/{{vod_source_name}}
+- key: list_vod_sources
+  name: ListVodSources
+  description: >-
+    Lists the VOD sources contained in a source location. A source represents a
+    piece of content.
+  params:
+  - name: source_location_name
+    type: text
+    description: The name of the source location associated with this VOD Source list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of VOD sources that you want MediaTailor to return in
+      response to the current request. If there are more than <code>MaxResults</code> VOD
+      sources, use the value of <code>NextToken</code> in the response to get the next
+      page of results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token returned by the list request when results exceed the maximum
+      allowed. Use the token to fetch the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /sourceLocation/{{source_location_name}}/vodSources
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_source_locations
+  name: ListSourceLocations
+  description: >-
+    Lists the source locations for a channel. A source location defines the host
+    server URL, and contains a list of sources.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of source locations that you want MediaTailor to return in
+      response to the current request. If there are more than <code>MaxResults</code>
+      source locations, use the value of <code>NextToken</code> in the response to get
+      the next page of results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token returned by the list request when results exceed the maximum
+      allowed. Use the token to fetch the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /sourceLocations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    A list of tags that are associated with this resource. Tags are key-value pairs
+    that you can associate with Amazon resources to help with organization, access
+    control, and cost tracking. For more information, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html">Tagging AWS Elemental MediaTailor
+    Resources</a>.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) associated with this resource.
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    The resource to tag. Tags are key-value pairs that you can associate with
+    Amazon resources to help with organization, access control, and cost tracking. For
+    more information, see <a
+    href="https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html">Tagging AWS Elemental MediaTailor Resources</a>.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) associated with the resource.
+  - name: tags
+    type: json
+    description: >-
+      The tags to assign to the resource. Tags are key-value pairs that you can
+      associate with Amazon resources to help with organization, access control, and cost
+      tracking. For more information, see <a
+      href="https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html">Tagging AWS Elemental MediaTailo…
+  folder: AWS MediaTailor
+  connector: amazonaws_com_mediatailor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

@@ -1,0 +1,2434 @@
+key: osf_io
+name: osf.io
+version: "0.1.0"
+connectors:
+- name: osf_io
+  kind: rest
+  host: api.test.osf.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: base_read
+  name: Root
+  description: "#### Returns A JSON object with `meta` and `links` keys."
+  folder: OSF APIv2 Documentation/Base
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /
+- key: logs_actions
+  name: Actions
+  description: "A log can have one of many actions. The complete list of loggable actions (in the format {identifier}: {description}) is as follows: * `project_created`: A Node is created * `project_registered`: A Node is registered * `project_deleted`: A Node is deleted * `created_from`: A Node is created using an existing Node as a template * `pointer_created`: A Pointer is created * `pointer_forked`: A Pointer is forked * `pointer_removed`: A Pointer is removed * `node_removed`: A component is deleted * `no…"
+  folder: OSF APIv2 Documentation/Logs
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /actions/
+- key: addons_list
+  name: List all addons
+  description: "A paginated list of addons configurable with the OSF, for read purposes only. #### Returns Returns a JSON object containing `data` and `links` keys."
+  folder: OSF APIv2 Documentation/Addons
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /addons/
+- key: citations_styles_list
+  name: List all citation styles
+  description: "A paginated list of all standard citation styles available for rendering citations. #### Returns Returns a JSON object containing `data` and `links` keys."
+  folder: OSF APIv2 Documentation/Citations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /citations/styles/
+- key: citations_styles_read
+  name: Retrieve a citation style
+  description: "Retrieves the details of a citation style. #### Returns Returns a JSON object with a `data` key containing the representation of the requested citation style, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: style_id
+    type: text
+    description: The unique identifier of the citation style.
+  folder: OSF APIv2 Documentation/Citations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /citations/styles/{{style_id}}/
+- key: collections_list
+  name: List all Collections
+  description: "Retrieves a list collections, either public or related to the user #### Permissions Anonymous users are able to see all public collections at this endpoint. Logged in users will only be able to see their own content."
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/
+- key: collections_create
+  name: Create a Collection
+  description: "Retrieves a list collections, either public or related to the user #### Permissions Anonymous users are able to see all public collections at this endpoint. Logged in users will only be able to see their own content."
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/
+    body: "{{body}}"
+- key: collections_detail
+  name: Retrieve a Collection
+  description: Retrieves a collection, if the user has appropriate permissions.
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/
+- key: collections_delete
+  name: Delete a Collection
+  description: "Deletes a collection, if the user has appropriate permissions. #### Permissions Users must have write permissions on a collection in order to delete it #### Returns Nothing is returned in the body"
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_id}}/
+- key: collections_metadata_registrations_list
+  name: Retrieve a list of collected metadata for a collection
+  description: "List of user created metadata for entities within a collection. #### Permissions In order to view this metadata it must be public or a user must have read permissions for collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/collected_metadata/
+- key: collections_add_metadata
+  name: Add Metadata or Subjects to a Entity in a Collection
+  description: "List of user created metadata for entities within a collection. #### Permissions To edit this collection a user must have collections write permissions #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_id}}/collected_metadata/
+    body: "{{body}}"
+- key: collections_metadata_detail
+  name: Add Metadata or Subjects to an Entity in a Collection
+  description: "List of user created metadata for entities within a collection. #### Permissions To edit this collection a user must have collections write permissions #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: cgm_id
+    type: text
+    description: A short id for that piece of metadata
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_id}}/collected_metadata/{{cgm_id}}
+    body: "{{body}}"
+- key: collections_metadata_delete
+  name: Delete Collection Metadata from entitiy
+  description: "#### Permissions Only a user with collection admin permissions can delete collected metadata #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: cgm_id
+    type: text
+    description: A short id for that piece of metadata
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_id}}/collected_metadata/{{cgm_id}}
+- key: collections_metadata_subjects_relationships
+  name: Retrieve subject metadata for a specific piece of metadata in a collection
+  description: "#### Permissions This is public for a logged out user when an entity is public. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: cgm_id
+    type: text
+    description: A short id for that piece of metadata
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: >-
+      /collections/{{collection_id}}/collected_metadata/{{cgm_id}}/relationships/subjects/
+- key: collections_metadata_subjects_relationships_update
+  name: Update subjects for a specific piece of metadata in a collection
+  description: "#### Permissions This is editable for a user with a write permission for this collection."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: cgm_id
+    type: text
+    description: A short id for that piece of metadata
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /collections/{{collection_id}}/collected_metadata/{{cgm_id}}/relationships/subjects/
+    body: "{{body}}"
+- key: collections_collected_metadata
+  name: Retrieve subject data for a specific piece of metadata info for a collection
+  description: "#### Permissions In order to view these subject it must be a public collection or a user must have read permissions for collection."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: cgm_id
+    type: text
+    description: A short id for that piece of metadata
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/collected_metadata/{{cgm_id}}/subjects/
+- key: collections_linked_nodes_list
+  name: List All Linked Nodes for a Collection
+  description: "List of all nodes linked to the given collection. #### Permissions This returns all public nodes associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/linked_nodes
+- key: collections_linked_nodes_relationships_create
+  name: Give a Sparse List of Node Ids
+  description: "List of all the node ids linked to the given collection. #### Permissions This returns all public nodes associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/linked_nodes/relationships/
+- key: collections_linked_nodes_relationships
+  name: Link Nodes to Collection
+  description: "This endpoint allow users to a add a node to a collection by issuing a POST request. #### Permissions This returns all public nodes associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_id}}/linked_nodes/relationships/
+    body: "{{body}}"
+- key: collections_linked_nodes_relationships_delete
+  name: Remove Nodes From Collection
+  description: "This removes associated nodes from a collection #### Permissions Any user with write permissions on this collection should be to remove nodes from this collection. #### Returns Nothing in the response body."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_id}}/linked_nodes/relationships/
+    body: "{{body}}"
+- key: collections_linked_preprints_list
+  name: List All Linked Preprints for a Collection
+  description: "List of all preprints linked to the given collection. #### Permissions This returns all public preprints associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/linked_preprints/
+- key: collections_linked_registrations_list
+  name: List All Linked Registrations for a Collection
+  description: "List of all registrations linked to the given collection. #### Permissions This returns all public registrations associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/linked_registrations/
+- key: collections_linked_registrations_relationships_create
+  name: Give a Sparse List of Registrations Ids
+  description: "List of all the registration ids linked to the given collection. #### Permissions This returns all public registrations associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/linked_registrations/relationships/
+- key: collections_linked_registrations_relationships
+  name: Link Registrations to Collection
+  description: "This endpoint allow users to a add a registration to a collection by issuing a POST request. #### Permissions This returns all public registrations associated with this collection. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_id}}/linked_registrations/relationships/
+    body: "{{body}}"
+- key: collections_linked_registrations_relationships_delete
+  name: Remove Registrations From Collection
+  description: "This removes associated registrations from a collection #### Permissions Any user with write permissions on this collection should be to remove registrations from this collection. #### Returns Nothing in the response body."
+  params:
+  - name: collection_id
+    type: text
+    description: A short id for that collection
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Collections
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_id}}/linked_registrations/relationships/
+    body: "{{body}}"
+- key: comments_read
+  name: Retrieve a comment
+  description: "Retrieves the details of a comment #### Returns Returns a JSON object with a `data` key containing the representation of the requested comment, if the request was successful."
+  params:
+  - name: comment_id
+    type: text
+    description: The unique identifier of the comment you wish to retrieve.
+  folder: OSF APIv2 Documentation/Comments
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /comments/{{comment_id}}/
+- key: comments_put
+  name: Update a comment
+  description: "Updates the specified comment by setting the values of the parameters passed. Any parameters not provided will be left unchanged. #### Returns Returns JSON with a `data` key containing the new representation of the updated comment, if the request is successful."
+  params:
+  - name: comment_id
+    type: text
+    description: The unique identifier of the comment you wish to update.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Comments
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /comments/{{comment_id}}/
+    body: "{{body}}"
+- key: comments_delete
+  name: Delete a comment
+  description: "Deletes a comment. This action can be undone by setting deleted to False in a comment update request. #### Returns If the request is successful, no content is returned."
+  params:
+  - name: comment_id
+    type: text
+    description: The unique identifier of the comment you wish to delete.
+  folder: OSF APIv2 Documentation/Comments
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /comments/{{comment_id}}/
+- key: draft_registrations_read
+  name: Retrieve a list of Draft Registrations
+  description: "Retrieve a list of all currently available Draft Registrations for that user. #### Permissions Only Draft Registration contributors may view draft registrations. #### Returns Returns a JSON object with a `data` key containing the representation of the requested draft registration, if the request is successful."
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /draft_registrations/
+- key: draft_registrations_create
+  name: Create a Draft Registration
+  description: >-
+    This creates a Draft Registration that can be used to edit and register
+    research. Draft Registrations contain Registration questions that will become part of
+    the Registration. A Registration is a frozen version of the project that can never
+    be deleted, but can be withdrawn and have it's metadata edited. A Draft
+    Registration created by this endpoint will not have a Project linked with it by default,
+    but if the user includes a `branched_from` attribute in their Draft Registration
+    creation payload…
+  params:
+  - name: attributes
+    type: json
+    description: The properties of the Draft Registration entity.
+  - name: id
+    type: text
+    description: The unique identifier of the draft registration entity.
+  - name: links
+    type: json
+    description: URLs to alternative representations of the draft registration entity.
+  - name: relationships
+    type: json
+    description: >-
+      URLs to other entities or entity collections that have a relationship to the
+      draft registration entity.
+  - name: type
+    type: text
+    description: The type identifier of the draft registration entity (`draft_registrations`).
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /draft_registrations/
+    body:
+      attributes: "{{attributes}}"
+      id: "{{id}}"
+      links: "{{links}}"
+      relationships: "{{relationships}}"
+      type: "{{type}}"
+- key: get_draft_registrations_draft_id
+  name: Retrieve a Draft Registration
+  description: >-
+    Retrieve the details of a given Draft Registration Draft Registrations contain
+    Registration questions that will become part of the Registration. A Registration
+    is a frozen version of the project that can never be deleted, but can be
+    withdrawn and have it's metadata edited.
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /draft_registrations/{{draft_id}}/
+- key: patch_draft_registrations_draft_id
+  name: Update a Draft Registration
+  description: "Updates a Draft Registration by setting the values of the attributes specified in the request body. Any unspecified attributes will be left unchanged. Note this will not register or change the machine state of a Draft Registration, it can only edit the Draft Registration's attributes prior to its registration. #### Permissions Only draft registration contributors may view draft registrations and only draft registration contributors with WRITE or ADMIN permissions may update draft registrations.…"
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /draft_registrations/{{draft_id}}/
+    body: "{{body}}"
+- key: delete_draft_registrations_draft_id
+  name: Delete a draft registration
+  description: "Permanently deletes a draft registration. A draft that has already been registered cannot be deleted. #### Permissions Only draft registration contributors with ADMIN permissions may delete draft registrations #### Returns If the request is successful, no content is returned. If the request is unsuccessful, a JSON object with an `errors` key containing information about the failure will be returned. Refer to the [list of error codes]() to understand why this request may have failed."
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /draft_registrations/{{draft_id}}/
+- key: draft_registration_contributors_list
+  name: Retreive a list Contributors from a Draft Registration
+  description: >-
+    Retrieves the details of all given Contributors for a Draft Registration.
+    Contributors are users who can make changes to the Draft Registration. Contributors
+    are categorized as either "bibliographic" or "non-bibliographic". From a
+    permissions standpoint, both are the same, but bibliographic contributors are included in
+    citations and are listed on the project overview page on the OSF, while
+    non-bibliographic contributors are not.
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the Draft Registration.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /draft_registrations/{{draft_id}}/contributors/
+- key: draft_registration_contributors_create
+  name: Add a contributor to a Draft Registration
+  description: "Adds a contributor to a Draft Registration, contributors can view, edit, register or delete a Draft Registration depending on their permissions. Contributors are categorized as either \"bibliographic\" or \"non-bibliographic\" contributors. From a permissions standpoint, both are the same, but bibliographic contributors are included in citations and are listed on the project overview page on the OSF, while non-bibliographic contributors are not. #### Permissions Only project administrators can add…"
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the Draft Registration.
+  - name: body
+    type: json
+    description: "JSON body. Required: relationships, type. Optional: attributes, id, links."
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /draft_registrations/{{draft_id}}/contributors/
+    body: "{{body}}"
+- key: get_draft_registrations_draft_id_contributors_user_id
+  name: Retreive a Contributor from a Draft Registration
+  description: Retrieves the details of a given contributor.
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the Draft Registration.
+  - name: user_id
+    type: text
+    description: The unique identifier of the Contributor.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /draft_registrations/{{draft_id}}/contributors/{{user_id}}/
+- key: get_draft_registrations_draft_id_institutions
+  name: Retrieve Institutions afilliated with a Draft Registration
+  description: >-
+    Once a properly authenticated user has marked their registration as affiliated
+    with an institution, that institution and any others added will appear in this
+    list.
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /draft_registrations/{{draft_id}}/institutions/
+- key: nodes_draft_registrations_subjects
+  name: Retrieve Subjects associated with a Draft Registration
+  description: >-
+    This retrieves a list of subjects associated with a Draft Registration.
+    Subjects are formatted here in a flat paginated list, but are hierarchical and nested by
+    specificity of subject matter.
+  params:
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /draft_registrations/{{draft_id}}/subjects/
+- key: files_detail
+  name: Retrieve a file
+  description: "Retrieves the details of a file (or folder) #### Returns Returns a JSON object with a `data` key containing the representation of the requested file, if the request was successful."
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier of the file you wish to retrieve.
+  folder: OSF APIv2 Documentation/Files
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/
+- key: files_patch
+  name: Update a file
+  description: "Updates the specified file by setting the values of the parameters passed. Any parameters not provided will be left unchanged. #### Returns Returns JSON with a `data` key containing the new representation of the updated file, if the request is successful."
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier of the file you wish to update.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Files
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{file_id}}/
+    body: "{{body}}"
+- key: files_versions
+  name: List all file versions
+  description: "A paginated list of all file versions. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier of the file from which you want to retrieve versions.
+  folder: OSF APIv2 Documentation/Files
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/versions/
+- key: files_version_detail
+  name: Retrieve a file version
+  description: "Retrieves the details of a file version #### Returns"
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier of the file from which you want to retrieve versions.
+  - name: version_id
+    type: text
+    description: The file version number you want to retrieve.
+  folder: OSF APIv2 Documentation/Files
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/versions/{{version_id}}/
+- key: institutions_list
+  name: List all institutions
+  description: "A paginated list of all verified institutions. #### Returns Returns a JSON object containing `data` and `links` keys."
+  folder: OSF APIv2 Documentation/Institutions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /institutions/
+- key: institutions_detail
+  name: Retrieve an institution
+  description: "Retrieves the details of an institution #### Returns Returns a JSON object with a `data` key containing the representation of the requested institution, if the request was successful."
+  params:
+  - name: institution_id
+    type: text
+    description: The unique identifier of the institution you wish to retrieve.
+  folder: OSF APIv2 Documentation/Institutions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{institution_id}}/
+- key: institutions_node_list
+  name: List all affiliated nodes
+  description: "A paginated list of all nodes affiliated with an institution. #### Versioning As of version `2.2`, affiliated components (in addition to affiliated top-level projects) are returned from this endpoint. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: institution_id
+    type: text
+    description: The unique identifier of the institution you wish to retrieve.
+  folder: OSF APIv2 Documentation/Institutions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{institution_id}}/nodes/
+- key: institutions_registration_list
+  name: List all affiliated registrations
+  description: "A paginated list of all registrations affiliated with an institution. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: institution_id
+    type: text
+    description: The unique identifier of the institution you wish to retrieve.
+  folder: OSF APIv2 Documentation/Institutions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{institution_id}}/registrations/
+- key: institutions_users_list
+  name: List all affiliated users
+  description: "A paginated list of all users affiliated with an institution. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: institution_id
+    type: text
+    description: The unique identifier of the institution you wish to retrieve.
+  folder: OSF APIv2 Documentation/Institutions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{institution_id}}/users/
+- key: licenses_read
+  name: Retrieve a license
+  description: "Retrieves the details of a license. #### Returns Returns a JSON object with a `data` key containing the representation of the requested license, if the request is successful."
+  params:
+  - name: license_id
+    type: text
+    description: The unique identifier of the license.
+  folder: OSF APIv2 Documentation/Licenses
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /license/{{license_id}}/
+- key: license_list
+  name: List all licenses
+  description: "A paginated list of licenses. The returned licenses are sorted by their name. #### Returns Returns a JSON object containing `data` and `links` keys. The `data` key contains an array of 10 licenses. Each resource in the array is a separate license object and contains the full representation of the license, meaning additional requests to a license's detail view are not necessary."
+  folder: OSF APIv2 Documentation/Licenses
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /licenses/
+- key: logs_read
+  name: Retrieve a log
+  description: "Retrieves the details of a log. A log is permanent immutable record of a node's history. A log is created when a user performs one of many actions. See the [actions](#Logs_logs_actions) section for more details. #### Returns Returns a JSON object with a `data` key containing the representation of the requested log, if the request was successful."
+  params:
+  - name: log_id
+    type: text
+    description: The unique identifier of the log you wish to retrieve.
+  folder: OSF APIv2 Documentation/Logs
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /logs/{{log_id}}/
+- key: nodes_list
+  name: List all nodes
+  description: A paginated list of nodes, representing projects and components, on the OSF.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/
+- key: nodes_create
+  name: Create a node
+  description: Creates a new node.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: attributes, type. Optional: id, links, relationships."
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/
+    body: "{{body}}"
+- key: nodes_read
+  name: Retrieve a node
+  description: "Retrieves the details of a given node (project or component). #### Permissions Only project contributors may retrieve the details of a private node. Attempting to retreive a private node for which you are not a contributor will result in a **403 Forbidden** response."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/
+- key: nodes_partial_update
+  name: Update a node
+  description: >-
+    Updates a node by setting the values of the attributes specified in the request
+    body. Any unspecified attributes will be left unchanged.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /nodes/{{node_id}}/
+    body: "{{body}}"
+- key: nodes_delete
+  name: Delete a node
+  description: "Permanently deletes a node. This action cannot be undone. #### Permissions Only project administrators may delete a node. Attempting to delete a node for which you are not an administrator will result in a **403 Forbidden** response. #### Returns If the request is successful, no content is returned."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodes/{{node_id}}/
+- key: nodes_addons_list
+  name: List all addons (nodes_addons_list)
+  description: "A paginated list of addons connected to the given node or project. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/addons/
+- key: nodes_addon_read
+  name: Retrieve an addon
+  description: "Retrieve details of an individual addon connected to this node. #### Permissions NodeSettings that are attached to public nodes will give read-only access to everyone. Private nodes require explicit read permission. Write and admin access are the same for public and private nodes. Administrators on a parent node have implicit read permissions for all child nodes. Any users with write or admin access to the node are able to deauthorize an enabled addon, but only the addon authorizer is able to c…"
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: provider
+    type: text
+    description: The unique identifier of the addon.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/addons/{{provider}}/
+- key: nodes_node_addon_update
+  name: Update an addon
+  description: >-
+    Updates a node addon by setting the values of the attributes specified in the
+    request body. Any unspecified attributes will be left unchanged.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: provider
+    type: text
+    description: The unique identifier of the addon.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /nodes/{{node_id}}/addons/{{provider}}/
+    body: "{{body}}"
+- key: nodes_addons_folders_list
+  name: List all addon folders
+  description: "A paginated list of folders retrieved from the associated third-party (provider) service. #### Permissions Folders are visible only to the user that authorized the addon. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: provider
+    type: text
+    description: The unique identifier of the provider
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/addons/{{provider}}/folders/
+- key: nodes_children_list
+  name: List all child nodes
+  description: >-
+    A paginated list of the next level child nodes for the given node. The returned
+    nodes are sorted by their `date_modified`, with the most recently updated child
+    nodes appearing first.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/children/
+- key: nodes_children_create
+  name: Create a child node
+  description: Creates a new child node.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: body
+    type: json
+    description: "JSON body. Required: attributes, type. Optional: id, links, relationships."
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/children/
+    body: "{{body}}"
+- key: nodes_citation_list
+  name: Retrieve citation details
+  description: "The citation details for a node, in CSL format. #### Returns Returns a JSON object with a `data` key that contains the representation of the details necessary for the node citation."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/citation/
+- key: nodes_citation_read
+  name: Retrieve a styled citation
+  description: "The citation for a node in a specific style. #### Returns Returns a JSON object with a `data` key that contains the representation of the node citation, in the requested style."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: style_id
+    type: text
+    description: The unique identifier of the citation style.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/citation/{{style_id}}/
+- key: nodes_comments_list
+  name: List all comments
+  description: A paginated list of comments related to a given node.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/comments/
+- key: nodes_comment_create
+  name: Create a comment
+  description: >-
+    Create a comment on a given node overview page or a reply to a comment on that
+    node.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node you want to comment on.
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: attributes, links, relationships, type."
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/comments/
+    body: "{{body}}"
+- key: nodes_contributors_list
+  name: List all contributors
+  description: A paginated list of the node's contributors, sorted by their index.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/contributors/
+- key: nodes_contributors_create
+  name: Create a contributor
+  description: >-
+    Adds a contributor to a node, effectively creating a relationship between the
+    node and a user.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: body
+    type: json
+    description: "JSON body. Required: relationships, type. Optional: attributes, id, links."
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/contributors/
+    body: "{{body}}"
+- key: nodes_contributors_read
+  name: Retrieve a contributor
+  description: Retrieves the details of a given contributor.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/contributors/{{user_id}}/
+- key: nodes_contributors_partial_update
+  name: Update a contributor
+  description: >-
+    Updates a contributor by setting the values of the attributes specified in the
+    request body. Any unspecified attributes will be left unchanged.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  - name: body
+    type: json
+    description: "JSON body. Required: relationships, type. Optional: attributes, id, links."
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /nodes/{{node_id}}/contributors/{{user_id}}/
+    body: "{{body}}"
+- key: nodes_contributors_delete
+  name: Delete a contributor
+  description: >-
+    Removes a contributor from a node. This request only removes the relationship
+    between the node and the user, it does not delete the user itself.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodes/{{node_id}}/contributors/{{user_id}}/
+- key: nodes_draft_registrations_list
+  name: List all draft registrations
+  description: A paginated list of all of the draft registrations of a given node.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/draft_registrations/
+- key: nodes_draft_registrations_create
+  name: Create a draft registration based on your current project Node.
+  description: >-
+    Initiate a draft registration of the current node. Draft Registrations contain
+    Registration questions that will become part of the Registration. A Registration
+    is a frozen version of the project that can never be deleted, but can be
+    withdrawn and have it's metadata edited.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: attributes
+    type: json
+    description: The properties of the Draft Registration entity.
+  - name: id
+    type: text
+    description: The unique identifier of the draft registration entity.
+  - name: links
+    type: json
+    description: URLs to alternative representations of the draft registration entity.
+  - name: relationships
+    type: json
+    description: >-
+      URLs to other entities or entity collections that have a relationship to the
+      draft registration entity.
+  - name: type
+    type: text
+    description: The type identifier of the draft registration entity (`draft_registrations`).
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/draft_registrations/
+    body:
+      attributes: "{{attributes}}"
+      id: "{{id}}"
+      links: "{{links}}"
+      relationships: "{{relationships}}"
+      type: "{{type}}"
+- key: nodes_draft_registrations_read
+  name: Retrieve a Draft Registration (nodes_draft_registrations_read)
+  description: >-
+    Retrieve the details of a given draft registration. Draft Registrations contain
+    Registration questions that will become part of the Registration. A Registration
+    is a frozen version of the project that can never be deleted, but can be
+    withdrawn and have it's metadata edited.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  folder: OSF APIv2 Documentation/Draft Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/draft_registrations/{{draft_id}}/
+- key: nodes_draft_registrations_partial_update
+  name: Update a draft registration
+  description: >-
+    Updates a draft registration by setting the values of the attributes specified
+    in the request body. Any unspecified attributes will be left unchanged.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  - name: attributes
+    type: json
+    description: The properties of the Draft Registration entity.
+  - name: id
+    type: text
+    description: The unique identifier of the draft registration entity.
+  - name: links
+    type: json
+    description: URLs to alternative representations of the draft registration entity.
+  - name: relationships
+    type: json
+    description: >-
+      URLs to other entities or entity collections that have a relationship to the
+      draft registration entity.
+  - name: type
+    type: text
+    description: The type identifier of the draft registration entity (`draft_registrations`).
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /nodes/{{node_id}}/draft_registrations/{{draft_id}}/
+    body:
+      attributes: "{{attributes}}"
+      id: "{{id}}"
+      links: "{{links}}"
+      relationships: "{{relationships}}"
+      type: "{{type}}"
+- key: nodes_draft_registrations_delete
+  name: Delete a draft registration (nodes_draft_registrations_delete)
+  description: "Permanently deletes a draft registration. A draft that has already been registered cannot be deleted. #### Permissions Only project administrators may delete draft registrations. #### Returns If the request is successful, no content is returned."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: draft_id
+    type: text
+    description: The unique identifier of the draft registration.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodes/{{node_id}}/draft_registrations/{{draft_id}}/
+- key: nodes_providers_list
+  name: List all storage providers
+  description: List of all storage providers that are configured for this node
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/files/
+- key: nodes_providers_read
+  name: Retrieve a storage provider
+  description: "Retrieves the details of a storage provider enabled on this node. #### Returns Returns a JSON object with a `data` key containing the representation of the requested file object, if the request is successful."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: provider
+    type: text
+    description: The unique identifier of the storage provider.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/files/providers/{{provider}}/
+- key: nodes_files_list
+  name: List all node files
+  description: "List of all the files/folders that are attached to your project for a given storage provider. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: provider
+    type: text
+    description: The unique identifier of the storage provider.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/files/{{provider}}/
+- key: nodes_files_read
+  name: Retrieve a file (nodes_files_read)
+  description: "Retrieves the details of a file attached to given node (project or component) for the given storage provider. #### Returns Returns a JSON object with a `data` key containing the representation of the requested file object, if the request is successful."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: provider
+    type: text
+    description: The unique identifier of the storage provider.
+  - name: path
+    type: text
+    description: The unique identifier of the file path.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/files/{{provider}}/{{path}}/
+- key: nodes_forks_list
+  name: List all forks of this node
+  description: >-
+    A paginated list of the current node's forks. The returned fork nodes are
+    sorted by their `forked_date`, with the most recently forked nodes appearing first.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/forks/
+- key: nodes_forks_create
+  name: Create a fork of this node
+  description: Creates a fork of the given node.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: body
+    type: json
+    description: "JSON body. Required: attributes, type. Optional: id, links, relationships."
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/forks/
+    body: "{{body}}"
+- key: nodes_identifiers_list
+  name: List all identifiers
+  description: "List all identifiers associated with a given node. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/identifiers/
+- key: nodes_institutions_list
+  name: List all institutions (nodes_institutions_list)
+  description: "List of all institutions affiliated with this node. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/institutions/
+- key: nodes_linked_nodes_list
+  name: List all linked nodes
+  description: "List of all nodes linked to the given node. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/linked_nodes/
+- key: nodes_logs_list
+  name: List all logs
+  description: A paginated list of all logs associated with a given node.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/logs/
+- key: nodes_preprints_list
+  name: List all preprints
+  description: >-
+    A paginated list of preprints related to a given node. The returned preprints
+    are sorted by their creation date, with the most recent preprints appearing first.
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/preprints/
+- key: nodes_registrations_list
+  name: List all registrations
+  description: "List of all registrations of the given node. #### Returns"
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/registrations/
+- key: nodes_view_only_links_list
+  name: List all view only links
+  description: "List of view only links on a node. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/view_only_links/
+- key: nodes_view_only_links_read
+  name: Retrieve a view only link
+  description: "Retrieves the details of a view only link on a node. #### Returns Returns a JSON object with a `data` key containing the representation of the requested view only link, if the request is successful."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  - name: link_id
+    type: text
+    description: The unique identifier of the view only link.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/view_only_links/{{link_id}}/
+- key: nodes_wikis_list
+  name: List all wikis
+  description: "List of wiki pages on a node. #### Returns Paginated list of the node's current wiki page versions ordered by their date_modified. Each resource contains the full representation of the wiki, meaning additional requests to an individual wiki's detail view are not necessary."
+  params:
+  - name: node_id
+    type: text
+    description: The unique identifier of the node.
+  folder: OSF APIv2 Documentation/Nodes
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/wikis/
+- key: preprint_provider_list
+  name: List all preprint providers
+  description: "A paginated list of all preprint providers. The returned preprint providers are sorted by their creation date, with the most recent preprints appearing first. #### Returns Returns a JSON object containing `data` and `links` keys."
+  folder: OSF APIv2 Documentation/Preprint Providers
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprint_providers/
+- key: preprint_provider_detail
+  name: Retrieve a preprint provider
+  description: "Retrieves the details of a preprint provider. #### Returns Returns a JSON object with a `data` key containing the representation of the requested preprint provider, if the request is successful."
+  params:
+  - name: preprint_provider_id
+    type: text
+    description: The unique identifier of the preprint provider.
+  folder: OSF APIv2 Documentation/Preprint Providers
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprint_providers/{{preprint_provider_id}}/
+- key: preprint_provider_licenses_list
+  name: List all licenses (preprint_provider_licenses_list)
+  description: "A paginated list of the licenses allowed by a preprint provider. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: preprint_provider_id
+    type: text
+    description: The unique identifier of the preprint provider.
+  folder: OSF APIv2 Documentation/Preprint Providers
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprint_providers/{{preprint_provider_id}}/licenses/
+- key: preprint_providers_preprints_list
+  name: List all preprints (preprint_providers_preprints_list)
+  description: "A paginated list of preprints from the specified preprint provider. The returned preprints are sorted by their creation date, with the most recent preprints appearing first. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: preprint_provider_id
+    type: text
+    description: The unique identifier of the preprint provider.
+  folder: OSF APIv2 Documentation/Preprint Providers
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprint_providers/{{preprint_provider_id}}/preprints/
+- key: preprint_provider_taxonomies_list
+  name: List all taxonomies
+  description: "A paginated list of the taxonomies for a preprint provider. The returned preprint providers taxonomies are sorted by their creation date, with the most recent preprints appearing first. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: preprint_provider_id
+    type: text
+    description: The unique identifier of the preprint provider.
+  folder: OSF APIv2 Documentation/Preprint Providers
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprint_providers/{{preprint_provider_id}}/taxonomies/
+- key: preprints_list
+  name: List all preprints (preprints_list)
+  description: "A paginated list of preprints from all preprint providers. The returned preprints are sorted by their creation date, with the most recent preprints appearing first. #### Returns Returns a JSON object containing `data` and `links` keys."
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/
+- key: preprints_create
+  name: Create a preprint
+  description: "Creates a new preprint. #### Returns Returns a JSON object with a `data` key containing the representation of the created preprint, if the request is successful."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: relationships, type. Optional: attributes, id, links."
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /preprints/
+    body: "{{body}}"
+- key: preprints_read
+  name: Retrieve a preprint
+  description: "Retrieves the details of a preprint. #### Returns Returns a JSON object with a `data` key containing the representation of the requested preprint, if the request is successful."
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the preprint.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/{{preprint_id}}/
+- key: preprints_partial_update
+  name: Update a preprint
+  description: "Updates the specified preprint by setting the values of the parameters passed. Any parameters not provided will be left unchanged. #### Returns Returns a JSON object with a `data` key containing the new representation of the updated preprint, if the request is successful."
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the preprint.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /preprints/{{preprint_id}}/
+    body: "{{body}}"
+- key: preprints_bibliographic_contributors_list
+  name: List all Bibliographic Contributors
+  description: >-
+    A paginated list of the Preprint's Bibliographic Contributors, sorted by their
+    index. Contributors are users who can make changes to the Preprint. Contributors
+    with WRITE permissions may edit preprint details, and ADMIN Contributors may add
+    or remove other Contributors.
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the preprint.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/{{preprint_id}}/bibliographic_contributors/
+- key: preprints_citation_list
+  name: Retrieve citation details (preprints_citation_list)
+  description: "The citation details for a preprint, in CSL format. #### Returns Returns a JSON object with a `data` key that contains the representation of the details necessary for the preprint citation."
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the preprint whose citation you wish to retrieve.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/{{preprint_id}}/citation/
+- key: preprints_citation_read
+  name: Retrieve a styled citation (preprints_citation_read)
+  description: "The citation for a preprint in a specific style. #### Returns Returns a JSON object with a `data` key that contains the representation of the preprint citation, in the requested style."
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the preprint.
+  - name: style_id
+    type: text
+    description: The unique identifier of the citation style.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/{{preprint_id}}/citation/{{style_id}}/
+- key: preprints_contributors_list
+  name: List all Contributors for a Preprint
+  description: A paginated list of the Preprint's Contributors, sorted by their index.
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the preprint.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/{{preprint_id}}/contributors/
+- key: preprints_contributors_create
+  name: Create a Contributor
+  description: >-
+    Adds a contributor to a Preprint, effectively creating a relationship between
+    the Preprint and a user.
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the Preprint.
+  - name: body
+    type: json
+    description: "JSON body. Required: relationships, type. Optional: attributes, id, links."
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /preprints/{{preprint_id}}/contributors/
+    body: "{{body}}"
+- key: preprints_contributor_read
+  name: Retrieve a contributor (preprints_contributor_read)
+  description: >-
+    Retrieves the details of a contributor on this Preprint. Contributors are
+    categorized as either "bibliographic" or "non-bibliographic". From a permissions
+    standpoint, both are the same, but bibliographic contributors are included in
+    citations and are listed on the project overview page on the OSF, while non-bibliographic
+    contributors are not.
+  params:
+  - name: preprint_id
+    type: text
+    description: The unique identifier of the Preprint.
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Preprints
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /preprints/{{preprint_id}}/contributors/{{user_id}}/
+- key: registrations_list
+  name: List all registrations (registrations_list)
+  description: A paginated list of registrations on the OSF to which the user has access.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/
+- key: registrations_read
+  name: Retrieve a registration
+  description: "Retrieve the details of a given registration. #### Permissions Only project contributors may retrieve the details of a registration that is embargoed, or has not yet been made public. Attempting to retrieve a private registration for which you are not a contributor will result in a **403 Forbidden** response."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/
+- key: registrations_partial_update
+  name: Update a registration
+  description: Updates a registration's privacy from **private** to **public**.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: attributes
+    type: json
+    description: The properties of the registration entity.
+  - name: id
+    type: text
+    description: The unique identifier of the registration.
+  - name: links
+    type: json
+    description: URLs to alternative representations of the registrations entity.
+  - name: relationships
+    type: json
+    description: >-
+      URLs to other entities or entity collections that have a relationship to the
+      registration entity.
+  - name: type
+    type: text
+    description: The type identifier of the registration entity (`registrations`).
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /registrations/{{registration_id}}/
+    body:
+      attributes: "{{attributes}}"
+      id: "{{id}}"
+      links: "{{links}}"
+      relationships: "{{relationships}}"
+      type: "{{type}}"
+- key: registrations_children_list
+  name: List all child registrations
+  description: A paginated list of children of a registration.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/children/
+- key: registrations_citations_list
+  name: List all citation styles (registrations_citations_list)
+  description: A paginated list of the registration's alternative citation styles
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/citations/
+- key: registrations_citation_read
+  name: Retrieve a citation
+  description: "Retrieves the citation style details for a registration, in CSL format. #### Returns Returns a JSON object with a `data` key that contains the representation of the details necessary for the citation style."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: citation_id
+    type: text
+    description: The unique identifier of the citation.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/citations/{{citation_id}}/
+- key: registrations_comments_list
+  name: List all comments (registrations_comments_list)
+  description: A paginated list of the registration's comments.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/comments/
+- key: registrations_contributors_list
+  name: List all contributors (registrations_contributors_list)
+  description: >-
+    A paginated list of all contributors on this registration. The returned
+    contributors are sorted by their index.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/contributors/
+- key: registrations_contributors_read
+  name: Retrieve a contributor (registrations_contributors_read)
+  description: Retrieves the details of a contributor on this registration.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/contributors/{{user_id}}/
+- key: registrations_providers_list
+  name: List all storage providers (registrations_providers_list)
+  description: A paginated list of storage providers enabled on the registration
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/files/
+- key: registrations_files_list
+  name: List all files
+  description: List of all the registration's files/folders for a given storage provider.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: provider
+    type: text
+    description: The unique identifier of the storage provider.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/files/{{provider}}/
+- key: registrations_files_read
+  name: Retrieve a file (registrations_files_read)
+  description: "Retrieves the details of a registration file for the given storage provider. #### Returns Returns a JSON object with a `data` key containing the representation of the requested registration file object, if the request is successful."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: provider
+    type: text
+    description: The unique identifier of the storage provider.
+  - name: path
+    type: text
+    description: The unique identifier of the file path.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/files/{{provider}}/{{path}}/
+- key: registrations_forks_list
+  name: List all forks
+  description: A paginated list of the registration’s forks
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/forks/
+- key: registrations_forks_create
+  name: Create a fork
+  description: Creates a fork of the given registration.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: attributes
+    type: json
+    description: The properties of the registration entity.
+  - name: id
+    type: text
+    description: The unique identifier of the registration.
+  - name: links
+    type: json
+    description: URLs to alternative representations of the registrations entity.
+  - name: relationships
+    type: json
+    description: >-
+      URLs to other entities or entity collections that have a relationship to the
+      registration entity.
+  - name: type
+    type: text
+    description: The type identifier of the registration entity (`registrations`).
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registrations/{{registration_id}}/forks/
+    body:
+      attributes: "{{attributes}}"
+      id: "{{id}}"
+      links: "{{links}}"
+      relationships: "{{relationships}}"
+      type: "{{type}}"
+- key: registrations_identifiers_list
+  name: List all identifiers (registrations_identifiers_list)
+  description: "A paginated list of the registration's identifiers. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/identifiers/
+- key: registrations_institutions_list
+  name: List all institutions (registrations_institutions_list)
+  description: "A paginated list of institutions affiliated with the registration. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/institutions/
+- key: registrations_linked_nodes_list
+  name: List all linked nodes (registrations_linked_nodes_list)
+  description: "List of all nodes linked to the registration. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/linked_nodes/
+- key: registrations_logs_list
+  name: List all logs (registrations_logs_list)
+  description: A paginated list of the registration's logs.
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/logs/
+- key: registrations_view_only_links_list
+  name: List all view only links (registrations_view_only_links_list)
+  description: "A paginated list of view only links created for this registration. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/view_only_links/
+- key: registrations_view_only_links_read
+  name: Retrieve a view only link (registrations_view_only_links_read)
+  description: "Retrieves the details of a view only link created from this registration. #### Returns Returns a JSON object with a `data` key containing the representation of the requested view only link, if the request is successful."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  - name: link_id
+    type: text
+    description: The unique identifier of the view only link.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/view_only_links/{{link_id}}/
+- key: registrations_wikis_list
+  name: List all wikis (registrations_wikis_list)
+  description: "A paginated list of the registration's wiki pages #### Returns A list of all registration's current wiki page versions ordered by their date_modified. Each resource contains the full representation of the wiki, meaning additional requests to an individual wiki's detail view are not necessary."
+  params:
+  - name: registration_id
+    type: text
+    description: The unique identifier of the registration.
+  folder: OSF APIv2 Documentation/Registrations
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /registrations/{{registration_id}}/wikis/
+- key: schema_responses_list
+  name: List all Schema Responses
+  description: "This retrieves a paginated list of all active Schema Responses that are public. #### Returns Returns a JSON object containing `data` and `links` keys. The `data` key contains an array of 10 Schema Responses. Each resource in the array is a separate Registration Schemas object. The `links` key contains a dictionary of links that can be used for [pagination](#tag/Pagination). #### Errors This request should never return an error."
+  folder: OSF APIv2 Documentation/Schema Responses
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schema_responses/
+- key: schema_response_ppost
+  name: Create a new Schema Response
+  description: "This endpoint creates a new Schema Response with an `in_progress` state. A new response can only be created if the current schema response is in an `approved` state. #### Returns Returns a JSON object with a `data` key containing an updated representation of the requested Schema Response, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Cod…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: attributes, type. Optional: id, links, relationships."
+  folder: OSF APIv2 Documentation/Schema Responses
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema_responses/
+    body: "{{body}}"
+- key: schema_responses_read
+  name: Retrieve a Schema Response
+  description: "This retrieves a single Schema response using it's id. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Schema Response, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  folder: OSF APIv2 Documentation/Schema Responses
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schema_responses/{{schema_response_id}}
+- key: schema_response_patch
+  name: Update a Registration's Schema Response
+  description: "Patching to this endpoint allows one to directly edit the revision responses on the Schema Response of a Registration if that Schema Response is in an `in_progress` state. #### Returns Returns a JSON object with a `data` key containing an updated representation of the requested Schema Response, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Err…"
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  - name: body
+    type: json
+    description: "JSON body. Required: attributes, type. Optional: id, links, relationships."
+  folder: OSF APIv2 Documentation/Schema Responses
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /schema_responses/{{schema_response_id}}
+    body: "{{body}}"
+- key: schema_response_delete
+  name: Delete a Incomplete Schema Response
+  description: "This endpoint deletes a new Schema Response. Schema Responses can only be deleted in the `in_progress` state. Once a Schema Response is transitioned to an `approved` it is immutable and another Schema Response must be created to update the Schema Response for that registration. #### Returns Returns a JSON object with a `data` key containing an updated representation of the requested Schema Response, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key contai…"
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  folder: OSF APIv2 Documentation/Schema Responses
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /schema_responses/{{schema_response_id}}
+- key: schema_response_action_read
+  name: Retrieve a list of Schema Response Actions for a Schema Response
+  description: "This retrieves a paginated list of all Schema Response Actions created for a Schema Response. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Schema Response Actions, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  folder: OSF APIv2 Documentation/Schema Response Actions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schema_responses/{{schema_response_id}}/actions/
+- key: post_schema_responses_schema_response_id_actions
+  name: Create a new Schema Response Action
+  description: "This creates a new Schema Response Action in order to trigger a state transition for a Schema Response. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Schema Response Actions, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  folder: OSF APIv2 Documentation/Schema Response Actions
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schema_responses/{{schema_response_id}}/actions/
+- key: get_schema_responses_schema_response_id_actions_schema_response_
+  name: A Schema Response Action from a Schema Response
+  description: "Retrieves a Schema Response Action by it's ID. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Schema Response Actions, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: schema_response_id
+    type: text
+    description: The unique identifier of the Schema Response example `61b9cd62eb66180215222669`.
+  - name: schema_response_action_id
+    type: text
+    description: >-
+      The unique identifier of the Schema Response Action example
+      `61b9eae1a7d8ac025c4c46d3`.
+  folder: OSF APIv2 Documentation/Schema Response Actions
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schema_responses/{{schema_response_id}}/actions/{{schema_response_action_id}}
+- key: schema_response_blocks_read
+  name: Retrieve a list of Registration Schema Blocks for a Schema Response
+  description: "This returns a list of all the Registration Schema Blocks are contained in Registration Schema. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Registration Schemas, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  folder: OSF APIv2 Documentation/Registration Schema Blocks
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schema_responses/{{schema_response_id}}/schema_blocks/
+- key: get_schema_responses_schema_response_id_schema_blocks_schema_res
+  name: Retrieve a Registration Schema Block
+  description: "This returns a Registration Schema Block by it's ID. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Registration Schemas, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer to the [list of error codes](#tag/Errors-and-Error-Codes) to understand why this request may have failed."
+  params:
+  - name: schema_response_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  - name: schema_response_block_id
+    type: text
+    description: >-
+      The unique identifier of the Schema Response Block example
+      `61b79f9eadbb5701424a2d5e`.
+  folder: OSF APIv2 Documentation/Registration Schema Blocks
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: >-
+      /schema_responses/{{schema_response_id}}/schema_blocks/{{schema_response_block_id}}
+- key: registration_schemas_list
+  name: Retrieve a list of Registration Schemas
+  description: "Retrieve a paginated list of all active Registration Schemas. Registration Schemas describe the supplemental questions that accompany a registration. Registration Schemas are read-only for API users. #### Returns Returns a JSON object containing `data` and `links` keys. The `data` key contains an array of 10 Registration Schemas. Each resource in the array is a separate Registration Schemas object. The `links` key contains a dictionary of links that can be used for [pagination](#tag/Pagination)…"
+  folder: OSF APIv2 Documentation/Registration Schemas
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schemas/registrations/
+- key: registration_schema_read
+  name: Retrieve a Registration Schema
+  description: "Retrieves the details of a given Registration Schema. Registration Schemas defines the desired supplemental information that should accompany be included in a Registration. Registration Schemas are Read-only to API users. #### Returns Returns a JSON object with a `data` key containing the representation of the requested Registration Schemas, if the request is successful. #### Errors If the request is unsuccessful, an `errors` key containing information about the failure will be returned. Refer…"
+  params:
+  - name: registration_schema_id
+    type: text
+    description: >-
+      The unique identifier of the Registration Schema example
+      `6176c9d45e01f100091d4f94`.
+  folder: OSF APIv2 Documentation/Registration Schemas
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /schemas/registrations/{{registration_schema_id}}
+- key: taxonomies_list
+  name: List all taxonomies (taxonomies_list)
+  description: "A paginated list of all [bepress disciplines taxonomies](https://www.bepress.com/wp-content/uploads/2016/12/Digital-Commons-Disciplines-taxonomy-2017-01.pdf). Note: this API endpoint is under active development, and is subject to change in the future. #### Returns Returns a JSON object containing `data` and `links` keys."
+  folder: OSF APIv2 Documentation/Taxonomies
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /taxonomies/
+- key: taxonomies_read
+  name: Retrieve a taxonomy
+  description: "Retrieves the details of a taxonomy. #### Returns"
+  params:
+  - name: taxonomy_id
+    type: text
+    description: The unique identifier of the taxonomy.
+  folder: OSF APIv2 Documentation/Taxonomies
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /taxonomies/{{taxonomy_id}}/
+- key: users_list
+  name: List all users
+  description: >-
+    A paginated list of all users registered on the OSF. The returned users are
+    sorted by their `date_registered`, with the most recently registered users appearing
+    first.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/
+- key: users_read
+  name: Retrieve a user
+  description: Retrieves the details of a given users.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/
+- key: users_partial_update
+  name: Update a user
+  description: >-
+    Updates a user by setting the values of the attributes specified in the request
+    body. Any unspecified attributes will be left unchanged.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  - name: attributes
+    type: json
+    description: The properties of the user entity.
+  - name: id
+    type: text
+    description: The unique identifier of the user entity.
+  - name: links
+    type: json
+    description: URLs to alternative representations of the user entity.
+  - name: relationships
+    type: json
+    description: >-
+      URLs to other entities or entity collections that have a relationship to the
+      user entity.
+  - name: type
+    type: text
+    description: The type identifier of the user entity (`users`).
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}/
+    body:
+      attributes: "{{attributes}}"
+      id: "{{id}}"
+      links: "{{links}}"
+      relationships: "{{relationships}}"
+      type: "{{type}}"
+- key: users_addons_list
+  name: List all user addons
+  description: A paginated list of authorized user addons
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/addons/
+- key: users_addons_read
+  name: Retrieve a user addon
+  description: Retrieves the details of an authorized user addon
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  - name: provider
+    type: text
+    description: The unique identifier of the addon provider.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/addons/{{provider}}/
+- key: users_addon_accounts_list
+  name: List all addon accounts
+  description: A paginated list of addon accounts authorized by this user.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  - name: provider
+    type: text
+    description: The unique identifier of the addon provider.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/addons/{{provider}}/accounts/
+- key: users_addon_accounts_read
+  name: Retrieve an addon account
+  description: Retrieves the details of an addon account
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  - name: provider
+    type: text
+    description: The unique identifier of the addon provider.
+  - name: account_id
+    type: text
+    description: The unique identifier of the addon account.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/addons/{{provider}}/accounts/{{account_id}}/
+- key: users_institutions_list
+  name: List all institutions (users_institutions_list)
+  description: "A paginated list of institutions that the user is affiliated with. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/institutions/
+- key: users_nodes_list
+  name: List all nodes (users_nodes_list)
+  description: >-
+    A paginated list of nodes that the user is a contributor to. The returned nodes
+    are sorted by their `date_modified`, with the most recently updated nodes
+    appearing first.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/nodes/
+- key: users_preprints_list
+  name: List all preprints (users_preprints_list)
+  description: "A paginated list of preprints that the user contributes to. The returned preprints are sorted by their creation date, with the most recent preprints appearing first. #### Returns Returns a JSON object containing `data` and `links` keys."
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/preprints/
+- key: users_registrations_list
+  name: List all registrations (users_registrations_list)
+  description: >-
+    A paginated list of registrations that the user is a contributor to. The
+    returned registrations are sorted by their `date_modified`, with the most recently
+    updated registrations appearing first.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user.
+  folder: OSF APIv2 Documentation/Users
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/registrations/
+- key: view_only_links_read
+  name: Retrieve a view only link (view_only_links_read)
+  description: "Retrieves details about a specific view only link. #### Permissions Only project administrators may retrieve the details of a view only link. Attempting to retrieve a view only link without appropriate permissions will result in a 403 Forbidden response. #### Returns Returns a JSON object with a `data` key containing the representation of the requested view only link, if the request is successful. If the request is unsuccessful, an `errors` key containing information about the failure will be r…"
+  params:
+  - name: link_id
+    type: text
+    description: The unique identifier of the view only link.
+  folder: OSF APIv2 Documentation/View Only Links
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /view_only_links/{{link_id}}/
+- key: view_only_links_node_list
+  name: List all nodes (view_only_links_node_list)
+  description: "The list of nodes which this view only link gives read-only access to. #### Permissions Only project administrators may retrieve the nodes of a view only link. Attempting to retrieve a view only link without appropriate permissions will result in a 403 Forbidden response. #### Returns Returns a JSON object containing `data` and `links` keys. The `data` key contains an array of up to 10 nodes. Each resource in the array is a separate node object and contains the full representation of the node,…"
+  params:
+  - name: link_id
+    type: text
+    description: The unique identifier of the view only link.
+  folder: OSF APIv2 Documentation/View Only Links
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /view_only_links/{{link_id}}/nodes/
+- key: wiki_read
+  name: Retrieve a Wiki
+  description: "Retrieves the details about a specific wiki. A wiki is a collection of markdown text pages that can be used to describe the project or dataset of contained in the attached node. #### Returns Returns a JSON object with a `data` key containing the representation of the requested wiki, if the request was successful."
+  params:
+  - name: wiki_id
+    type: text
+    description: The unique identifier of the wiki.
+  folder: OSF APIv2 Documentation/Wikis
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /wikis/{{wiki_id}}/
+- key: wiki_content
+  name: Retrieve the Content of a Wiki
+  description: "Retrieves the plaintext content of a wiki in markdown format. #### Returns Returns `text/markdown` of the wiki content itself. If the request is unsuccessful, plaintext with the error message will be displayed."
+  params:
+  - name: wiki_id
+    type: text
+    description: The unique identifier of the wiki.
+  folder: OSF APIv2 Documentation/Wikis
+  connector: osf_io
+  kind: http
+  request:
+    method: get
+    path: /wikis/{{wiki_id}}/content/

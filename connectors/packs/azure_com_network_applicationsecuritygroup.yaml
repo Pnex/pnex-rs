@@ -1,0 +1,179 @@
+key: azure_com_network_applicationsecuritygroup
+name: azure.com:network-applicationSecurityGroup
+version: "0.1.0"
+connectors:
+- name: azure_com_network_applicationsecuritygroup
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: application_security_groups_list_all
+  name: ApplicationSecurityGroups_ListAll
+  description: Gets all application security groups in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ApplicationSecurityGroups
+  connector: azure_com_network_applicationsecuritygroup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_security_groups_list
+  name: ApplicationSecurityGroups_List
+  description: Gets all the application security groups in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ApplicationSecurityGroups
+  connector: azure_com_network_applicationsecuritygroup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_security_groups_get
+  name: ApplicationSecurityGroups_Get
+  description: Gets information about the specified application security group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_security_group_name
+    type: text
+    description: The name of the application security group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ApplicationSecurityGroups
+  connector: azure_com_network_applicationsecuritygroup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationSecurityGroups/{{application_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_security_groups_create_or_update
+  name: ApplicationSecurityGroups_CreateOrUpdate
+  description: Creates or updates an application security group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_security_group_name
+    type: text
+    description: The name of the application security group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ApplicationSecurityGroups
+  connector: azure_com_network_applicationsecuritygroup
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationSecurityGroups/{{application_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_security_groups_update_tags
+  name: ApplicationSecurityGroups_UpdateTags
+  description: Updates an application security group's tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_security_group_name
+    type: text
+    description: The name of the application security group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/applicationSecurityGroups
+  connector: azure_com_network_applicationsecuritygroup
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationSecurityGroups/{{application_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_security_groups_delete
+  name: ApplicationSecurityGroups_Delete
+  description: Deletes the specified application security group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_security_group_name
+    type: text
+    description: The name of the application security group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ApplicationSecurityGroups
+  connector: azure_com_network_applicationsecuritygroup
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationSecurityGroups/{{application_security_group_name}}
+    query:
+      api-version: "{{api_version}}"

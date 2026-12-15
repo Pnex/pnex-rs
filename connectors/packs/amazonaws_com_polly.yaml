@@ -1,0 +1,285 @@
+key: amazonaws_com_polly
+name: amazonaws.com:polly
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_polly
+  kind: rest
+  host: polly.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_lexicons
+  name: ListLexicons
+  description: >-
+    Returns a list of pronunciation lexicons stored in an Amazon Web Services
+    Region. For more information, see <a
+    href="https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html">Managing Lexicons</a>.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An opaque pagination token returned from previous <code>ListLexicons</code>
+      operation. If present, indicates where to continue the list of lexicons.
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  request:
+    method: get
+    path: /v1/lexicons
+    query:
+      NextToken: "{{next_token}}"
+- key: get_lexicon
+  name: GetLexicon
+  description: >-
+    Returns the content of the specified pronunciation lexicon stored in an Amazon
+    Web Services Region. For more information, see <a
+    href="https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html">Managing Lexicons</a>.
+  params:
+  - name: lexicon_name
+    type: text
+    description: Name of the lexicon.
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  request:
+    method: get
+    path: /v1/lexicons/{{lexicon_name}}
+- key: put_lexicon
+  name: PutLexicon
+  description: >-
+    <p>Stores a pronunciation lexicon in an Amazon Web Services Region. If a
+    lexicon with the same name already exists in the region, it is overwritten by the new
+    lexicon. Lexicon operations have eventual consistency, therefore, it might take
+    some time before the lexicon is available to the SynthesizeSpeech operation.</p>
+    <p>For more information, see <a
+    href="https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html">Managing Lexicons</a>.</p>
+  params:
+  - name: lexicon_name
+    type: text
+    description: >-
+      Name of the lexicon. The name must follow the regular express format
+      [0-9A-Za-z]{1,20}. That is, the name is a case-sensitive alphanumeric string up to 20
+      characters long.
+  - name: content
+    type: text
+    description: Content of the PLS lexicon as string data.
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/lexicons/{{lexicon_name}}
+    body:
+      Content: "{{content}}"
+- key: delete_lexicon
+  name: DeleteLexicon
+  description: >-
+    <p>Deletes the specified pronunciation lexicon stored in an Amazon Web Services
+    Region. A lexicon which has been deleted is not available for speech synthesis,
+    nor is it possible to retrieve it using either the <code>GetLexicon</code> or
+    <code>ListLexicon</code> APIs.</p> <p>For more information, see <a
+    href="https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html">Managing
+    Lexicons</a>.</p>
+  params:
+  - name: lexicon_name
+    type: text
+    description: The name of the lexicon to delete. Must be an existing lexicon in the region.
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/lexicons/{{lexicon_name}}
+- key: synthesize_speech
+  name: SynthesizeSpeech
+  description: >-
+    Synthesizes UTF-8 input, plain text or SSML, to a stream of bytes. SSML input
+    must be valid, well-formed SSML. Some alphabets might not be available with all
+    the voices (for example, Cyrillic might not be read at all by English voices)
+    unless phoneme mapping is used. For more information, see <a
+    href="https://docs.aws.amazon.com/polly/latest/dg/how-text-to-speech-works.html">How it Works</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: OutputFormat, Text, VoiceId. Optional: Engine, LanguageCode, LexiconNames, SampleRate, SpeechMarkTypes, TextType."
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/speech
+    body: "{{body}}"
+- key: list_speech_synthesis_tasks
+  name: ListSpeechSynthesisTasks
+  description: >-
+    Returns a list of SpeechSynthesisTask objects ordered by their creation date.
+    This operation can filter the tasks by their status, for example, allowing users
+    to list only tasks that are completed.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of speech synthesis tasks returned in a List operation.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The pagination token to use in the next request to continue the listing of
+      speech synthesis tasks.
+  - name: status
+    type: choice
+    values:
+    - scheduled
+    - inProgress
+    - completed
+    - failed
+    optional: true
+    description: Status of the speech synthesis tasks returned in a List operation
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  request:
+    method: get
+    path: /v1/synthesisTasks
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      Status: "{{status}}"
+- key: start_speech_synthesis_task
+  name: StartSpeechSynthesisTask
+  description: >-
+    Allows the creation of an asynchronous synthesis task, by starting a new
+    <code>SpeechSynthesisTask</code>. This operation requires all the standard information
+    needed for speech synthesis, plus the name of an Amazon S3 bucket for the service
+    to store the output of the synthesis task and two optional parameters
+    (<code>OutputS3KeyPrefix</code> and <code>SnsTopicArn</code>). Once the synthesis task is
+    created, this operation will return a <code>SpeechSynthesisTask</code> object,
+    which will include…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: OutputFormat, OutputS3BucketName, Text, VoiceId. Optional: Engine, LanguageCode, LexiconNames, OutputS3KeyPrefix, SampleRate, SnsTopicArn, SpeechMarkTypes, TextType."
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/synthesisTasks
+    body: "{{body}}"
+- key: get_speech_synthesis_task
+  name: GetSpeechSynthesisTask
+  description: >-
+    Retrieves a specific SpeechSynthesisTask object based on its TaskID. This
+    object contains information about the given speech synthesis task, including the
+    status of the task, and a link to the S3 bucket containing the output of the task.
+  params:
+  - name: task_id
+    type: text
+    description: The Amazon Polly generated identifier for a speech synthesis task.
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  request:
+    method: get
+    path: /v1/synthesisTasks/{{task_id}}
+- key: describe_voices
+  name: DescribeVoices
+  description: >-
+    <p>Returns the list of voices that are available for use when requesting speech
+    synthesis. Each voice speaks a specified language, is either male or female, and
+    is identified by an ID, which is the ASCII version of the voice name. </p>
+    <p>When synthesizing speech ( <code>SynthesizeSpeech</code> ), you provide the voice
+    ID for the voice you want from the list of voices returned by
+    <code>DescribeVoices</code>.</p> <p>For example, you want your news reader application to read news
+    in a specific la…
+  params:
+  - name: engine
+    type: choice
+    values:
+    - standard
+    - neural
+    optional: true
+    description: >-
+      Specifies the engine (<code>standard</code> or <code>neural</code>) used by
+      Amazon Polly when processing input text for speech synthesis.
+  - name: language_code
+    type: choice
+    values:
+    - arb
+    - cmn-CN
+    - cy-GB
+    - da-DK
+    - de-DE
+    - en-AU
+    - en-GB
+    - en-GB-WLS
+    - en-IN
+    - en-US
+    - es-ES
+    - es-MX
+    - es-US
+    - fr-CA
+    - fr-FR
+    - is-IS
+    - it-IT
+    - ja-JP
+    - hi-IN
+    - ko-KR
+    - nb-NO
+    - nl-NL
+    - pl-PL
+    - pt-BR
+    - pt-PT
+    - ro-RO
+    - ru-RU
+    - sv-SE
+    - tr-TR
+    - en-NZ
+    - en-ZA
+    - ca-ES
+    - de-AT
+    - yue-CN
+    - ar-AE
+    - fi-FI
+    optional: true
+    description: >-
+      The language identification tag (ISO 639 code for the language name-ISO 3166
+      country code) for filtering the list of voices returned. If you don't specify this
+      optional parameter, all available voices are returned.
+  - name: include_additional_language_codes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean value indicating whether to return any bilingual voices that use the
+      specified language as an additional language. For instance, if you request all
+      languages that use US English (es-US), and there is an Italian voice that speaks both
+      Italian (it-IT) and US English, that voice will be includ…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An opaque pagination token returned from the previous
+      <code>DescribeVoices</code> operation. If present, this indicates where to continue the listing.
+  folder: Amazon Polly
+  connector: amazonaws_com_polly
+  kind: http
+  request:
+    method: get
+    path: /v1/voices
+    query:
+      Engine: "{{engine}}"
+      IncludeAdditionalLanguageCodes: "{{include_additional_language_codes}}"
+      LanguageCode: "{{language_code}}"
+      NextToken: "{{next_token}}"

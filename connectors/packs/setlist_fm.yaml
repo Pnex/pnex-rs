@@ -1,0 +1,385 @@
+key: setlist_fm
+name: setlist.fm
+version: "0.1.0"
+connectors:
+- name: setlist_fm
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /rest
+    auth: none
+queries:
+- key: resource_1_0_artist_mbid_get_artist_get
+  name: '.'
+  description: <p> Returns an artist for a given Musicbrainz MBID </p>
+  params:
+  - name: mbid
+    type: text
+    description: a Musicbrainz MBID, e.g. 0bfba3d3-6a04-4779-bb0a-df07df5b0558
+  folder: setlist.fm API/1.0 artist {mbid}
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/artist/{{mbid}}
+- key: resource_1_0_artist_mbid_setlists_get_artist_setlists_get
+  name: . (resource_1_0_artist_mbid_setlists_get_artist_setlists_get)
+  description: <p> Get a list of an artist's setlists. </p>
+  params:
+  - name: mbid
+    type: text
+    description: the Musicbrainz MBID of the artist
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page
+  folder: setlist.fm API/1.0 artist {mbid} setlists
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/artist/{{mbid}}/setlists
+    query:
+      p: "{{p}}"
+  records: /setlist
+- key: resource_1_0_city_geo_id_get_city_get
+  name: Get a city by its unique geoId.
+  description: Get a city by its unique geoId.
+  params:
+  - name: geo_id
+    type: text
+    description: the city's geoId
+  folder: setlist.fm API/1.0 city {geoId}
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/city/{{geo_id}}
+- key: resource_1_0_search_artists_get_artists_get
+  name: Search for artists.
+  description: Search for artists.
+  params:
+  - name: artist_mbid
+    type: text
+    optional: true
+    description: the artist's Musicbrainz Identifier (mbid)
+  - name: artist_name
+    type: text
+    optional: true
+    description: the artist's name
+  - name: artist_tmid
+    type: integer
+    optional: true
+    description: the artist's Ticketmaster Identifier (tmid)
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page you'd like to have
+  - name: sort
+    type: text
+    optional: true
+    description: the sort of the result, either sortName (default) or relevance
+  folder: setlist.fm API/1.0 search artists
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/search/artists
+    query:
+      artistMbid: "{{artist_mbid}}"
+      artistName: "{{artist_name}}"
+      artistTmid: "{{artist_tmid}}"
+      p: "{{p}}"
+      sort: "{{sort}}"
+  records: /artist
+- key: resource_1_0_search_cities_get_cities_get
+  name: Search for a city.
+  description: Search for a city.
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: the city's country
+  - name: name
+    type: text
+    optional: true
+    description: name of the city
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page you'd like to have
+  - name: state
+    type: text
+    optional: true
+    description: state the city lies in
+  - name: state_code
+    type: text
+    optional: true
+    description: state code the city lies in
+  folder: setlist.fm API/1.0 search cities
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/search/cities
+    query:
+      country: "{{country}}"
+      name: "{{name}}"
+      p: "{{p}}"
+      state: "{{state}}"
+      stateCode: "{{state_code}}"
+  records: /cities
+- key: resource_1_0_search_countries_get_countries_get
+  name: Get a complete list of all supported countries.
+  description: Get a complete list of all supported countries.
+  folder: setlist.fm API/1.0 search countries
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/search/countries
+  records: /country
+- key: resource_1_0_search_setlists_get_setlists_get
+  name: Search for setlists.
+  description: Search for setlists.
+  params:
+  - name: artist_mbid
+    type: text
+    optional: true
+    description: the artist's Musicbrainz Identifier (mbid)
+  - name: artist_name
+    type: text
+    optional: true
+    description: the artist's name
+  - name: artist_tmid
+    type: integer
+    optional: true
+    description: the artist's Ticketmaster Identifier (tmid)
+  - name: city_id
+    type: text
+    optional: true
+    description: the city's geoId
+  - name: city_name
+    type: text
+    optional: true
+    description: the name of the city
+  - name: country_code
+    type: text
+    optional: true
+    description: the country code
+  - name: date
+    type: text
+    optional: true
+    description: the date of the event (format dd-MM-yyyy)
+  - name: last_fm
+    type: integer
+    optional: true
+    description: the event's Last.fm Event ID (deprecated)
+  - name: last_updated
+    type: text
+    optional: true
+    description: >-
+      the date and time (UTC) when this setlist was last updated (format
+      yyyyMMddHHmmss) - either edited or reverted. search will return setlists that were updated on
+      or after this date
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page
+  - name: state
+    type: text
+    optional: true
+    description: the state
+  - name: state_code
+    type: text
+    optional: true
+    description: the state code
+  folder: setlist.fm API/1.0 search setlists
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/search/setlists
+    query:
+      artistMbid: "{{artist_mbid}}"
+      artistName: "{{artist_name}}"
+      artistTmid: "{{artist_tmid}}"
+      cityId: "{{city_id}}"
+      cityName: "{{city_name}}"
+      countryCode: "{{country_code}}"
+      date: "{{date}}"
+      lastFm: "{{last_fm}}"
+      lastUpdated: "{{last_updated}}"
+      p: "{{p}}"
+      state: "{{state}}"
+      stateCode: "{{state_code}}"
+  records: /setlist
+- key: resource_1_0_search_venues_get_venues_get
+  name: Search for venues.
+  description: Search for venues.
+  params:
+  - name: city_id
+    type: text
+    optional: true
+    description: the city's geoId
+  - name: city_name
+    type: text
+    optional: true
+    description: name of the city where the venue is located
+  - name: country
+    type: text
+    optional: true
+    description: the city's country
+  - name: name
+    type: text
+    optional: true
+    description: name of the venue
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page you'd like to have
+  - name: state
+    type: text
+    optional: true
+    description: the city's state
+  - name: state_code
+    type: text
+    optional: true
+    description: the city's state code
+  folder: setlist.fm API/1.0 search venues
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/search/venues
+    query:
+      cityId: "{{city_id}}"
+      cityName: "{{city_name}}"
+      country: "{{country}}"
+      name: "{{name}}"
+      p: "{{p}}"
+      state: "{{state}}"
+      stateCode: "{{state_code}}"
+  records: /venue
+- key: resource_1_0_setlist_version_version_id_get_setlist_version_get
+  name: . (resource_1_0_setlist_version_version_id_get_setlist_version_get)
+  description: >-
+    <p> Returns a setlist for the given versionId. The setlist returned isn't
+    necessarily the most recent version. E.g. if you pass the versionId of a setlist that
+    got edited since you last accessed it, you'll get the same version as last time.
+    </p>
+  params:
+  - name: version_id
+    type: text
+    description: the version id
+  folder: setlist.fm API/1.0 setlist version {versionId}
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/setlist/version/{{version_id}}
+- key: resource_1_0_setlist_setlist_id_get_setlist_get
+  name: . (resource_1_0_setlist_setlist_id_get_setlist_get)
+  description: >-
+    <p> Returns the current version of a setlist. E.g. if you pass the id of a
+    setlist that got edited since you last accessed it, you'll get the current version.
+    </p>
+  params:
+  - name: setlist_id
+    type: text
+    description: the setlist id
+  folder: setlist.fm API/1.0 setlist {setlistId}
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/setlist/{{setlist_id}}
+- key: resource_1_0_user_user_id_get_user_get
+  name: Get a user by userId.
+  description: Get a user by userId. (deprecated)
+  params:
+  - name: user_id
+    type: text
+    description: the user's userId
+  folder: setlist.fm API/1.0 user {userId}
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/user/{{user_id}}
+- key: resource_1_0_user_user_id_attended_get_user_attended_setlists_ge
+  name: . (resource_1_0_user_user_id_attended_get_user_attended_setlists_ge)
+  description: <p> Get a list of setlists of concerts attended by a user. </p>
+  params:
+  - name: user_id
+    type: text
+    description: the user's userId
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page
+  folder: setlist.fm API/1.0 user {userId} attended
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/user/{{user_id}}/attended
+    query:
+      p: "{{p}}"
+  records: /setlist
+- key: resource_1_0_user_user_id_edited_get_user_edited_setlists_get
+  name: . (resource_1_0_user_user_id_edited_get_user_edited_setlists_get)
+  description: >-
+    <p> Get a list of setlists of concerts edited by a user. The list contains the
+    current version, not the version edited. </p>
+  params:
+  - name: user_id
+    type: text
+    description: the user's userId
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page
+  folder: setlist.fm API/1.0 user {userId} edited
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/user/{{user_id}}/edited
+    query:
+      p: "{{p}}"
+  records: /setlist
+- key: resource_1_0_venue_venue_id_get_venue_get
+  name: Get a venue by its unique id.
+  description: Get a venue by its unique id.
+  params:
+  - name: venue_id
+    type: text
+    description: the venue's id
+  folder: setlist.fm API/1.0 venue {venueId}
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/venue/{{venue_id}}
+- key: resource_1_0_venue_venue_id_setlists_get_venue_setlists_get
+  name: . (resource_1_0_venue_venue_id_setlists_get_venue_setlists_get)
+  description: <p> Get setlists for a specific venue. </p>
+  params:
+  - name: venue_id
+    type: text
+    description: the id of the venue
+  - name: p
+    type: integer
+    optional: true
+    description: the number of the result page
+  folder: setlist.fm API/1.0 venue {venueId} setlists
+  connector: setlist_fm
+  kind: http
+  request:
+    method: get
+    path: /1.0/venue/{{venue_id}}/setlists
+    query:
+      p: "{{p}}"
+  records: /setlist

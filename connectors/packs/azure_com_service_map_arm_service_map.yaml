@@ -1,0 +1,1092 @@
+key: azure_com_service_map_arm_service_map
+name: azure.com:service-map-arm-service-map
+version: "0.1.0"
+connectors:
+- name: azure_com_service_map_arm_service_map
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: client_groups_get
+  name: ClientGroups_Get
+  description: Retrieves the specified client group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: client_group_name
+    type: text
+    description: Client Group resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Client Groups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/clientGroups/{{client_group_name}}
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: client_groups_list_members
+  name: ClientGroups_ListMembers
+  description: Returns the members of the client group during the specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: client_group_name
+    type: text
+    description: Client Group resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Client Groups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/clientGroups/{{client_group_name}}/members
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: client_groups_get_members_count
+  name: ClientGroups_GetMembersCount
+  description: Returns the approximate number of members in the client group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: client_group_name
+    type: text
+    description: Client Group resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Client Groups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/clientGroups/{{client_group_name}}/membersCount
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: maps_generate
+  name: Maps_Generate
+  description: Generates the specified map.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: endTime, startTime."
+  - name: api_version
+    type: text
+    description: API version.
+  folder: Service Map/Maps
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/generateMap
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_groups_list_by_workspace
+  name: MachineGroups_ListByWorkspace
+  description: Returns all machine groups during the specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/MachineGroups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machineGroups
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: machine_groups_create
+  name: MachineGroups_Create
+  description: Creates a new machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version.
+  folder: Service Map/MachineGroups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machineGroups
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_groups_get
+  name: MachineGroups_Get
+  description: >-
+    Returns the specified machine group as it existed during the specified time
+    interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_group_name
+    type: text
+    description: Machine Group resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/MachineGroups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machineGroups/{{machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: machine_groups_update
+  name: MachineGroups_Update
+  description: Updates a machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_group_name
+    type: text
+    description: Machine Group resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version.
+  folder: Service Map/MachineGroups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machineGroups/{{machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_groups_delete
+  name: MachineGroups_Delete
+  description: Deletes the specified Machine Group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_group_name
+    type: text
+    description: Machine Group resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  folder: Service Map/MachineGroups
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machineGroups/{{machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machines_list_by_workspace
+  name: Machines_ListByWorkspace
+  description: >-
+    Returns a collection of machines matching the specified conditions. The
+    returned collection represents either machines that are active/live during the specified
+    interval of time (`live=true` and `startTime`/`endTime` are specified) or that
+    are known to have existed at or some time prior to the specified point in time
+    (`live=false` and `timestamp` is specified).
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to return live resources (true) or inventory resources
+      (false). Defaults to **true**. When retrieving live resources, the start time
+      (`startTime`) and end time (`endTime`) of the desired interval should be included. When
+      retrieving inventory resources, an optional timestamp (`time…
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying a time instance relative to which to evaluate each
+      machine resource. Only applies when `live=false`. When not specified, the
+      service uses DateTime.UtcNow.
+  folder: Service Map/Machines
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      live: "{{live}}"
+      startTime: "{{start_time}}"
+      timestamp: "{{timestamp}}"
+  records: /value
+- key: machines_get
+  name: Machines_Get
+  description: Returns the specified machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying a time instance relative to which to evaluate the
+      machine resource. When not specified, the service uses DateTime.UtcNow.
+  folder: Service Map/Machines
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}
+    query:
+      api-version: "{{api_version}}"
+      timestamp: "{{timestamp}}"
+- key: machines_list_connections
+  name: Machines_ListConnections
+  description: >-
+    Returns a collection of connections terminating or originating at the specified
+    machine
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Machines
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: machines_get_liveness
+  name: Machines_GetLiveness
+  description: Obtains the liveness status of the machine during the specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Machines
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/liveness
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: machines_list_machine_group_membership
+  name: Machines_ListMachineGroupMembership
+  description: >-
+    Returns a collection of machine groups this machine belongs to during the
+    specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Machines
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/machineGroups
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: machines_list_ports
+  name: Machines_ListPorts
+  description: >-
+    Returns a collection of live ports on the specified machine during the
+    specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Machines
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/ports
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: ports_get
+  name: Ports_Get
+  description: >-
+    Returns the specified port. The port must be live during the specified time
+    interval. If the port is not live during the interval, status 404 (Not Found) is
+    returned.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: port_name
+    type: text
+    description: Port resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Ports
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/ports/{{port_name}}
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: ports_list_accepting_processes
+  name: Ports_ListAcceptingProcesses
+  description: Returns a collection of processes accepting on the specified port
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: port_name
+    type: text
+    description: Port resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Ports
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/ports/{{port_name}}/acceptingProcesses
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: ports_list_connections
+  name: Ports_ListConnections
+  description: Returns a collection of connections established via the specified port.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: port_name
+    type: text
+    description: Port resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Ports
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/ports/{{port_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: ports_get_liveness
+  name: Ports_GetLiveness
+  description: Obtains the liveness status of the port during the specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: port_name
+    type: text
+    description: Port resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Ports
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/ports/{{port_name}}/liveness
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: machines_list_processes
+  name: Machines_ListProcesses
+  description: >-
+    Returns a collection of processes on the specified machine matching the
+    specified conditions. The returned collection represents either processes that are
+    active/live during the specified interval of time (`live=true` and
+    `startTime`/`endTime` are specified) or that are known to have existed at or some time prior to the
+    specified point in time (`live=false` and `timestamp` is specified).
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to return live resources (true) or inventory resources
+      (false). Defaults to **true**. When retrieving live resources, the start time
+      (`startTime`) and end time (`endTime`) of the desired interval should be included. When
+      retrieving inventory resources, an optional timestamp (`time…
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying a time instance relative to which to evaluate all
+      process resource. Only applies when `live=false`. When not specified, the service
+      uses DateTime.UtcNow.
+  folder: Service Map/Processes
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/processes
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      live: "{{live}}"
+      startTime: "{{start_time}}"
+      timestamp: "{{timestamp}}"
+  records: /value
+- key: processes_get
+  name: Processes_Get
+  description: Returns the specified process.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: process_name
+    type: text
+    description: Process resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying a time instance relative to which to evaluate a
+      resource. When not specified, the service uses DateTime.UtcNow.
+  folder: Service Map/Processes
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/processes/{{process_name}}
+    query:
+      api-version: "{{api_version}}"
+      timestamp: "{{timestamp}}"
+- key: processes_list_accepting_ports
+  name: Processes_ListAcceptingPorts
+  description: Returns a collection of ports on which this process is accepting
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: process_name
+    type: text
+    description: Process resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Processes
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/processes/{{process_name}}/acceptingPorts
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: processes_list_connections
+  name: Processes_ListConnections
+  description: >-
+    Returns a collection of connections terminating or originating at the specified
+    process
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: process_name
+    type: text
+    description: Process resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Processes
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/processes/{{process_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+  records: /value
+- key: processes_get_liveness
+  name: Processes_GetLiveness
+  description: Obtains the liveness status of the process during the specified time interval.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: machine_name
+    type: text
+    description: Machine resource name.
+  - name: process_name
+    type: text
+    description: Process resource name.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Processes
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/machines/{{machine_name}}/processes/{{process_name}}/liveness
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+- key: summaries_get_machines
+  name: Summaries_GetMachines
+  description: Returns summary information about the machines in the workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name within the specified subscriptionId.
+  - name: workspace_name
+    type: text
+    description: OMS workspace containing the resources of interest.
+  - name: api_version
+    type: text
+    description: API version.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the start time of an interval. When not specified
+      the service uses DateTime.UtcNow - 10m
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      UTC date and time specifying the end time of an interval. When not specified
+      the service uses DateTime.UtcNow
+  folder: Service Map/Summaries
+  connector: azure_com_service_map_arm_service_map
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/features/serviceMap/summaries/machines
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"

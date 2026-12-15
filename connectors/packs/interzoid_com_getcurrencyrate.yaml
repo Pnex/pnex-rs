@@ -1,0 +1,35 @@
+key: interzoid_com_getcurrencyrate
+name: interzoid.com:getcurrencyrate
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getcurrencyrate
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getcurrencyrate
+  name: Gets a foreign currency rate for one US Dollar
+  description: >-
+    Use a currency symbol (EUR, GBP, CNY, JPY, AUD, etc.) to obtain a live currency
+    foreign exchange rate for one US Dollar. See the API home page for list of all
+    supported currencies.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: symbol
+    type: text
+    description: Currency symbol to retrieve current rate for
+  folder: Interzoid Get Currency Rate API/Currency Rates
+  connector: interzoid_com_getcurrencyrate
+  kind: http
+  request:
+    method: get
+    path: /getcurrencyrate
+    query:
+      license: "{{license}}"
+      symbol: "{{symbol}}"

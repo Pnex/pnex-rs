@@ -1,0 +1,353 @@
+key: departureboard_io
+name: departureboard.io
+version: "0.1.0"
+connectors:
+- name: departureboard_io
+  kind: rest
+  host: api.departureboard.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2.0
+    auth: none
+queries:
+- key: get_arrivals_and_departures_by_crs
+  name: >-
+    getArrivalsAndDeparturesByCRS is used to get a list of services arriving to and
+    departing from a UK train station by the CRS (Computer Reservation Sy…
+  params:
+  - name: crs
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) for the Station you wish to get departure
+      and arrival information for, e.g. KGX for London Kings Cross.
+  - name: api_key
+    type: text
+    description: >-
+      The National Rail OpenLDBWS API Key to use for looking up service information.
+      You must register with National Rail to obtain this key and whitelist it with us.
+      See https://api.departureboard.io/docs/registration for more information.
+  - name: num_services
+    type: integer
+    optional: true
+    description: >-
+      The number of arriving and departing services to return. This is a maximum
+      value, less may be returned if there is not a sufficient amount of services arriving
+      to or departing from this station within the time window specified.
+  - name: time_offset
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the arrival and departure information by.
+      For example, a value of 20 will not show services arriving to or departing from
+      the station within the next 20 minutes.
+  - name: time_window
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the arrival and departure information by.
+      For example, a value of 20 will not show services arriving to or departing from
+      the selected station within the next 20 minutes.
+  - name: service_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should the response contain information on the calling points for each service?
+      If set to false, calling points will not be returned.
+  - name: filter_station
+    type: text
+    optional: true
+    description: >-
+      The CRS (Computer Reservation System) code to filter the results by. When
+      setting this you must also set the filterType parameter. For example, performing a
+      lookup for PAD (London Paddington) and setting filterStation to RED (Reading) and
+      filterType to from, will only show services arriving to Lond…
+  - name: filter_type
+    type: text
+    optional: true
+    description: >-
+      Determines if the filterStation parameter should be applied for services
+      arriving to, or leaving from the selected station. Required if filterStation is set.
+  folder: departureboard.io API/Departures & Arrivals
+  connector: departureboard_io
+  kind: http
+  request:
+    method: get
+    path: /getArrivalsAndDeparturesByCRS/{{crs}}
+    query:
+      apiKey: "{{api_key}}"
+      filterStation: "{{filter_station}}"
+      filterType: "{{filter_type}}"
+      numServices: "{{num_services}}"
+      serviceDetails: "{{service_details}}"
+      timeOffset: "{{time_offset}}"
+      timeWindow: "{{time_window}}"
+- key: get_arrivals_by_crs
+  name: >-
+    getArrivalsByCRS is used to get a list of services arriving to a UK train
+    station by the CRS (Computer Reservation System) code. This will typically…
+  params:
+  - name: crs
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) for the Station you wish to get arrival
+      information for, e.g. KGX for London Kings Cross.
+  - name: api_key
+    type: text
+    description: >-
+      The National Rail OpenLDBWS API Key to use for looking up service information.
+      You must register with National Rail to obtain this key and whitelist it with us.
+      See https://api.departureboard.io/docs/registration for more information.
+  - name: num_services
+    type: integer
+    optional: true
+    description: >-
+      The number of arriving train services to return. This is a maximum value, less
+      may be returned if there is not a sufficient amount of services running to this
+      station within the time window specified.
+  - name: time_offset
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the arrival information by. For example, a
+      value of 20 will not show services arriving within the next 20 minutes.
+  - name: time_window
+    type: integer
+    optional: true
+    description: >-
+      The time window to show train services for in minutes. For example, a value of
+      60 will show services arriving to the station in the next 60 minutes.
+  - name: service_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should the response contain information on the calling points for each service?
+      If set to false, calling points will not be returned.
+  - name: filter_station
+    type: text
+    optional: true
+    description: >-
+      The CRS (Computer Reservation System) code to filter the results by. For
+      example, performing a lookup for PAD (London Paddington) and setting filterStation to
+      RED (Reading), will only show services arriving to Paddington that stopped at
+      Reading.
+  folder: departureboard.io API/Departures & Arrivals
+  connector: departureboard_io
+  kind: http
+  request:
+    method: get
+    path: /getArrivalsByCRS/{{crs}}
+    query:
+      apiKey: "{{api_key}}"
+      filterStation: "{{filter_station}}"
+      numServices: "{{num_services}}"
+      serviceDetails: "{{service_details}}"
+      timeOffset: "{{time_offset}}"
+      timeWindow: "{{time_window}}"
+- key: get_departures_by_crs
+  name: >-
+    getDeparturesByCRS is used to get a list of services departing from a UK train
+    station by the CRS (Computer Reservation System) code. This will typic…
+  params:
+  - name: crs
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) for the station you wish to get departure
+      information for, e.g. KGX for London Kings Cross.
+  - name: api_key
+    type: text
+    description: >-
+      The National Rail OpenLDBWS API Key to use for looking up service information.
+      You must register with National Rail to obtain this key and whitelist it with us.
+      See https://api.departureboard.io/docs/registration for more information.
+  - name: num_services
+    type: integer
+    optional: true
+    description: >-
+      The number of departing services to return. This is a maximum value, less may
+      be returned if there is not a sufficient amount of services running from the
+      selected station within the time window specified.
+  - name: time_offset
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the departure information by. For example,
+      a value of 20 will not show services departing within the next 20 minutes.
+  - name: time_window
+    type: integer
+    optional: true
+    description: >-
+      The time window to show services for in minutes. For example, a value of 60
+      will show services departing the station in the next 60 minutes.
+  - name: service_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should the response contain information on the calling points for each service?
+      If set to false, calling points will not be returned.
+  - name: filter_station
+    type: text
+    optional: true
+    description: >-
+      The CRS (Computer Reservation System) code to filter the results by. For
+      example, performing a lookup for PAD (London Paddington) and setting filterStation to
+      RED (Reading), will only show services departing from Paddington that stop at
+      Reading.
+  folder: departureboard.io API/Departures & Arrivals
+  connector: departureboard_io
+  kind: http
+  request:
+    method: get
+    path: /getDeparturesByCRS/{{crs}}
+    query:
+      apiKey: "{{api_key}}"
+      filterStation: "{{filter_station}}"
+      numServices: "{{num_services}}"
+      serviceDetails: "{{service_details}}"
+      timeOffset: "{{time_offset}}"
+      timeWindow: "{{time_window}}"
+- key: get_fastest_departures_by_crs
+  name: >-
+    getFastestDeparturesByCRS is used to get the fastest next service running
+    between two stations. Multiple destinations can be specified. This will typ…
+  params:
+  - name: crs
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) for the station you wish to get departure
+      information for, e.g. KGX for London Kings Cross.
+  - name: api_key
+    type: text
+    description: >-
+      The National Rail OpenLDBWS API Key to use for looking up service information.
+      You must register with National Rail to obtain this key and whitelist it with us.
+      See https://api.departureboard.io/docs/registration for more information.
+  - name: filter_list
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) codes to show the fastest departing
+      services to. Up to 20 destination stations can be specified. These should be split by
+      a comma, for example HAY,EAL,PAD.
+  - name: time_offset
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the departure information by. For example,
+      a value of 20 will show the fastest services departing after 20 minutes.
+  - name: time_window
+    type: integer
+    optional: true
+    description: >-
+      The time window to show train services for in minutes. For example, a value of
+      60 will show the fastest services departing the station in the next 60 minutes.
+  - name: service_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should the response contain information on the calling points for each service?
+      If set to false, calling points will not be returned.
+  folder: departureboard.io API/Fastest and Next Departures
+  connector: departureboard_io
+  kind: http
+  request:
+    method: get
+    path: /getFastestDeparturesByCRS/{{crs}}
+    query:
+      apiKey: "{{api_key}}"
+      filterList: "{{filter_list}}"
+      serviceDetails: "{{service_details}}"
+      timeOffset: "{{time_offset}}"
+      timeWindow: "{{time_window}}"
+- key: get_next_departures_by_crs
+  name: >-
+    getNextDeparturesByCRS is used to get the next service running between two
+    stations. Multiple destinations can be specified. This will typically retu…
+  params:
+  - name: crs
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) for the station you wish to get departure
+      information for, e.g. KGX for London Kings Cross.
+  - name: api_key
+    type: text
+    description: >-
+      The National Rail OpenLDBWS API Key to use for looking up service information.
+      You must register with National Rail to obtain this key and whitelist it with us.
+      See https://api.departureboard.io/docs/registration for more information.
+  - name: filter_list
+    type: text
+    description: >-
+      The CRS (Computer Reservation System) codes to show departing services to. Up
+      to 20 destination stations can be specified. These should be split by a comma, for
+      example HAY,EAL,PAD.
+  - name: time_offset
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the arrival and departure information by.
+      For example, a value of 20 will not show services arriving to or departing from
+      the station within the next 20 minutes.
+  - name: time_window
+    type: integer
+    optional: true
+    description: >-
+      The time window in minutes to offset the arrival and departure information by.
+      For example, a value of 20 will not show services arriving to or departing from
+      the selected station within the next 20 minutes.
+  - name: service_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Should the response contain information on the calling points for each service?
+      If set to false, calling points will not be returned.
+  folder: departureboard.io API/Fastest and Next Departures
+  connector: departureboard_io
+  kind: http
+  request:
+    method: get
+    path: /getNextDeparturesByCRS/{{crs}}
+    query:
+      apiKey: "{{api_key}}"
+      filterList: "{{filter_list}}"
+      serviceDetails: "{{service_details}}"
+      timeOffset: "{{time_offset}}"
+      timeWindow: "{{time_window}}"
+- key: get_service_details_by_id
+  name: >-
+    getServiceDetailsByID is used to get information on a service, by the Service
+    ID. This will typically return a train service, but will also return a…
+  params:
+  - name: service_id
+    type: text
+    description: >-
+      The Service ID for the Train Service you wish to look up in the URL Safe
+      format. For example "qsec4O8LW7k8ITcOt_ir4Q--".
+  - name: api_key
+    type: text
+    description: >-
+      The National Rail OpenLDBWS API Key to use for looking up service information.
+      You must register with National Rail to obtain this key and whitelist it with us.
+      See https://api.departureboard.io/docs/registration for more information.
+  folder: departureboard.io API/Service Information
+  connector: departureboard_io
+  kind: http
+  request:
+    method: get
+    path: /getServiceDetailsByID/{{service_id}}
+    query:
+      apiKey: "{{api_key}}"

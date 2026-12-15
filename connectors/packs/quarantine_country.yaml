@@ -1,0 +1,123 @@
+key: quarantine_country
+name: quarantine.country
+version: "0.1.0"
+connectors:
+- name: quarantine_country
+  kind: rest
+  host: api.quarantine.country
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_spots_day
+  name: Resolve change chart by day
+  params:
+  - name: region
+    type: text
+    description: Region short name
+  - name: date
+    type: text
+    optional: true
+    description: Date to query spots on
+  folder: Coronavirus API/spot
+  connector: quarantine_country
+  kind: http
+  request:
+    method: get
+    path: /spots/day
+    query:
+      date: "{{date}}"
+      region: "{{region}}"
+- key: get_spots_month
+  name: Resolve change chart for week
+  params:
+  - name: region
+    type: text
+    description: Region short name
+  - name: date
+    type: text
+    optional: true
+    description: Date to query spots on
+  folder: Coronavirus API/spot
+  connector: quarantine_country
+  kind: http
+  request:
+    method: get
+    path: /spots/month
+    query:
+      date: "{{date}}"
+      region: "{{region}}"
+- key: get_spots_week
+  name: Resolve change chart for week (get_spots_week)
+  params:
+  - name: region
+    type: text
+    description: Region short name
+  - name: date
+    type: text
+    optional: true
+    description: Date to query spots on
+  folder: Coronavirus API/spot
+  connector: quarantine_country
+  kind: http
+  request:
+    method: get
+    path: /spots/week
+    query:
+      date: "{{date}}"
+      region: "{{region}}"
+- key: get_spots_year
+  name: Resolve change chart for week (get_spots_year)
+  params:
+  - name: region
+    type: text
+    description: Region short name
+  - name: date
+    type: text
+    optional: true
+    description: Date to query spots on
+  folder: Coronavirus API/spot
+  connector: quarantine_country
+  kind: http
+  request:
+    method: get
+    path: /spots/year
+    query:
+      date: "{{date}}"
+      region: "{{region}}"
+- key: get_summary_latest
+  name: Get latest coronavirus situation report
+  params:
+  - name: date
+    type: text
+    optional: true
+    description: Date of the report
+  folder: Coronavirus API/summary
+  connector: quarantine_country
+  kind: http
+  request:
+    method: get
+    path: /summary/latest
+    query:
+      date: "{{date}}"
+- key: get_summary_region
+  name: Resolve report for region
+  params:
+  - name: region
+    type: text
+    description: Region short name
+  - name: date
+    type: text
+    optional: true
+    description: Date of the report
+  folder: Coronavirus API/summary
+  connector: quarantine_country
+  kind: http
+  request:
+    method: get
+    path: /summary/region
+    query:
+      date: "{{date}}"
+      region: "{{region}}"

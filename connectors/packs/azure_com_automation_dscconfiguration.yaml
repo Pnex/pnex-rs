@@ -1,0 +1,173 @@
+key: azure_com_automation_dscconfiguration
+name: azure.com:automation-dscConfiguration
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_dscconfiguration
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: dsc_configuration_list_by_automation_account
+  name: DscConfiguration_ListByAutomationAccount
+  description: Retrieve a list of configurations.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscConfiguration
+  connector: azure_com_automation_dscconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/configurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dsc_configuration_get
+  name: DscConfiguration_Get
+  description: Retrieve the configuration identified by configuration name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: configuration_name
+    type: text
+    description: The configuration name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscConfiguration
+  connector: azure_com_automation_dscconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/configurations/{{configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dsc_configuration_create_or_update
+  name: DscConfiguration_CreateOrUpdate
+  description: Create the configuration identified by configuration name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: configuration_name
+    type: text
+    description: The create or update parameters for configuration.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location, name, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscConfiguration
+  connector: azure_com_automation_dscconfiguration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/configurations/{{configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dsc_configuration_update
+  name: DscConfiguration_Update
+  description: Create the configuration identified by configuration name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: configuration_name
+    type: text
+    description: The create or update parameters for configuration.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscConfiguration
+  connector: azure_com_automation_dscconfiguration
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/configurations/{{configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dsc_configuration_delete
+  name: DscConfiguration_Delete
+  description: Delete the dsc configuration identified by configuration name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: configuration_name
+    type: text
+    description: The configuration name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscConfiguration
+  connector: azure_com_automation_dscconfiguration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/configurations/{{configuration_name}}
+    query:
+      api-version: "{{api_version}}"

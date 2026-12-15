@@ -1,0 +1,35 @@
+key: who_hosts_this_com
+name: who-hosts-this.com
+version: "0.1.0"
+connectors:
+- name: who_hosts_this_com
+  kind: rest
+  host: www.who-hosts-this.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /APIEndpoint
+    auth: none
+queries:
+- key: get_detect
+  name: Discover the hosting provider for a web site
+  params:
+  - name: url
+    type: text
+    description: The url of the page to check
+  folder: Who Hosts This API/hosting
+  connector: who_hosts_this_com
+  kind: http
+  request:
+    method: get
+    path: /Detect
+    query:
+      url: "{{url}}"
+- key: get_status
+  name: View usage details for the current billing period
+  folder: Who Hosts This API
+  connector: who_hosts_this_com
+  kind: http
+  request:
+    method: get
+    path: /Status

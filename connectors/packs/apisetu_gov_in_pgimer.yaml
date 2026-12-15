@@ -1,0 +1,30 @@
+key: apisetu_gov_in_pgimer
+name: apisetu.gov.in:pgimer
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_pgimer
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /pgimer/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: labrp
+  name: Clinical Laboratory Report
+  description: API to verify Clinical Laboratory Report.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: PGIMER, Chandigarh/APIs
+  connector: apisetu_gov_in_pgimer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /labrp/certificate
+    body: "{{body}}"

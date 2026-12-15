@@ -1,0 +1,3505 @@
+key: amazonaws_com_quicksight
+name: amazonaws.com:quicksight
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_quicksight
+  kind: rest
+  host: quicksight.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: describe_account_subscription
+  name: DescribeAccountSubscription
+  description: >-
+    Use the DescribeAccountSubscription operation to receive a description of an
+    Amazon QuickSight account's subscription. A successful API call returns an
+    <code>AccountInfo</code> object that includes an account's name, subscription status,
+    authentication type, edition, and notification email address.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account ID associated with your Amazon QuickSight
+      account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /account/{{aws_account_id}}
+- key: create_account_subscription
+  name: CreateAccountSubscription
+  description: >-
+    <p>Creates an Amazon QuickSight account, or subscribes to Amazon QuickSight
+    Q.</p> <p>The Amazon Web Services Region for the account is derived from what is
+    configured in the CLI or SDK. This operation isn't supported in the US East (Ohio)
+    Region, South America (Sao Paulo) Region, or Asia Pacific (Singapore) Region. </p>
+    <p>Before you use this operation, make sure that you can connect to an existing
+    Amazon Web Services account. If you don't have an Amazon Web Services account,
+    see <a href="http…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account ID of the account that you're using to create
+      your Amazon QuickSight account.
+  - name: body
+    type: json
+    description: "JSON body. Required: AccountName, AuthenticationMethod, Edition, NotificationEmail. Optional: ActiveDirectoryName, AdminGroup, AuthorGroup, ContactNumber, DirectoryId, EmailAddress, FirstName, LastName, ReaderGroup, Realm."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/{{aws_account_id}}
+    body: "{{body}}"
+- key: delete_account_subscription
+  name: DeleteAccountSubscription
+  description: >-
+    Use the <code>DeleteAccountSubscription</code> operation to delete an Amazon
+    QuickSight account. This operation will result in an error message if you have
+    configured your account termination protection settings to <code>True</code>. To
+    change this setting and delete your account, call the
+    <code>UpdateAccountSettings</code> API and set the value of the <code>TerminationProtectionEnabled</code>
+    parameter to <code>False</code>, then make another call to the
+    <code>DeleteAccountSubscription</code>…
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID of the account that you want to delete.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/{{aws_account_id}}
+- key: create_namespace
+  name: CreateNamespace
+  description: >-
+    <p>(Enterprise edition only) Creates a new namespace for you to use with Amazon
+    QuickSight.</p> <p>A namespace allows you to isolate the Amazon QuickSight users
+    and groups that are registered for that namespace. Users that access the
+    namespace can share assets only with other users or groups in the same namespace. They
+    can't see users and groups in other namespaces. You can create a namespace after
+    your Amazon Web Services account is subscribed to Amazon QuickSight. The namespace
+    must be unique…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that you want to create the Amazon
+      QuickSight namespace in.
+  - name: body
+    type: json
+    description: "JSON body. Required: IdentityStore, Namespace. Optional: Tags."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}
+    body: "{{body}}"
+- key: list_analyses
+  name: ListAnalyses
+  description: >-
+    Lists Amazon QuickSight analyses that exist in the specified Amazon Web
+    Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the analyses.
+  - name: next_token
+    type: text
+    optional: true
+    description: A pagination token that can be used in a subsequent request.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/analyses
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: describe_analysis
+  name: DescribeAnalysis
+  description: Provides a summary of the metadata for an analysis.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the analysis. You must
+      be using the Amazon Web Services account that the analysis is in.
+  - name: analysis_id
+    type: text
+    description: >-
+      The ID of the analysis that you're describing. The ID is part of the URL of the
+      analysis.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}
+- key: create_analysis
+  name: CreateAnalysis
+  description: >-
+    Creates an analysis in Amazon QuickSight. Analyses can be created either from a
+    template or from an <code>AnalysisDefinition</code>.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account where you are creating an analysis.
+  - name: analysis_id
+    type: text
+    description: >-
+      The ID for the analysis that you're creating. This ID displays in the URL of
+      the analysis.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: Definition, Parameters, Permissions, SourceEntity, Tags, ThemeArn."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}
+    body: "{{body}}"
+- key: update_analysis
+  name: UpdateAnalysis
+  description: Updates an analysis in Amazon QuickSight
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the analysis that
+      you're updating.
+  - name: analysis_id
+    type: text
+    description: >-
+      The ID for the analysis that you're updating. This ID displays in the URL of
+      the analysis.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: Definition, Parameters, SourceEntity, ThemeArn."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}
+    body: "{{body}}"
+- key: delete_analysis
+  name: DeleteAnalysis
+  description: >-
+    <p>Deletes an analysis from Amazon QuickSight. You can optionally include a
+    recovery window during which you can restore the analysis. If you don't specify a
+    recovery window value, the operation defaults to 30 days. Amazon QuickSight
+    attaches a <code>DeletionTime</code> stamp to the response that specifies the end of the
+    recovery window. At the end of the recovery window, Amazon QuickSight deletes
+    the analysis permanently.</p> <p>At any time before recovery window ends, you can
+    use the <code>Re…
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account where you want to delete an analysis.
+  - name: analysis_id
+    type: text
+    description: The ID of the analysis that you're deleting.
+  - name: recovery_window_in_days
+    type: integer
+    optional: true
+    description: >-
+      A value that specifies the number of days that Amazon QuickSight waits before
+      it deletes the analysis. You can't use this parameter with the
+      <code>ForceDeleteWithoutRecovery</code> option in the same API call. The default value is 30.
+  - name: force_delete_without_recovery
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      This option defaults to the value <code>NoForceDeleteWithoutRecovery</code>. To
+      immediately delete the analysis, add the <code>ForceDeleteWithoutRecovery</code>
+      option. You can't restore an analysis after it's deleted.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}
+    query:
+      force-delete-without-recovery: "{{force_delete_without_recovery}}"
+      recovery-window-in-days: "{{recovery_window_in_days}}"
+- key: describe_analysis_definition
+  name: DescribeAnalysisDefinition
+  description: >-
+    <p>Provides a detailed description of the definition of an analysis.</p> <note>
+    <p>If you do not need to know details about the content of an Analysis, for
+    instance if you are trying to check the status of a recently created or updated
+    Analysis, use the <a
+    href="https://docs.aws.amazon.com/quicksight/latest/APIReference/API_DescribeAnalysis.html"> <code>DescribeAnalysis</code> </a> instead. </p>
+    </note>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the analysis. You must
+      be using the Amazon Web Services account that the analysis is in.
+  - name: analysis_id
+    type: text
+    description: >-
+      The ID of the analysis that you're describing. The ID is part of the URL of the
+      analysis.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}/definition
+- key: describe_analysis_permissions
+  name: DescribeAnalysisPermissions
+  description: Provides the read and write permissions for an analysis.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the analysis whose
+      permissions you're describing. You must be using the Amazon Web Services account that
+      the analysis is in.
+  - name: analysis_id
+    type: text
+    description: >-
+      The ID of the analysis whose permissions you're describing. The ID is part of
+      the analysis URL.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}/permissions
+- key: update_analysis_permissions
+  name: UpdateAnalysisPermissions
+  description: Updates the read and write permissions for an analysis.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the analysis whose
+      permissions you're updating. You must be using the Amazon Web Services account that
+      the analysis is in.
+  - name: analysis_id
+    type: text
+    description: >-
+      The ID of the analysis whose permissions you're updating. The ID is part of the
+      analysis URL.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/analyses/{{analysis_id}}/permissions
+    body: "{{body}}"
+- key: describe_account_customization
+  name: DescribeAccountCustomization
+  description: >-
+    <p>Describes the customizations associated with the provided Amazon Web
+    Services account and Amazon Amazon QuickSight namespace in an Amazon Web Services
+    Region. The Amazon QuickSight console evaluates which customizations to apply by
+    running this API operation with the <code>Resolved</code> flag included. </p> <p>To
+    determine what customizations display when you run this command, it can help to
+    visualize the relationship of the entities involved. </p> <ul> <li> <p> <code>Amazon
+    Web Services ac…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that you want to describe Amazon
+      QuickSight customizations for.
+  - name: namespace
+    type: text
+    optional: true
+    description: >-
+      The Amazon QuickSight namespace that you want to describe Amazon QuickSight
+      customizations for.
+  - name: resolved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      The <code>Resolved</code> flag works with the other parameters to determine
+      which view of Amazon QuickSight customizations is returned. You can add this flag to
+      your command to use the same view that Amazon QuickSight uses to identify which
+      customizations to apply to the console. Omit this flag, or…
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/customizations
+    query:
+      namespace: "{{namespace}}"
+      resolved: "{{resolved}}"
+- key: create_account_customization
+  name: CreateAccountCustomization
+  description: >-
+    <p>Creates Amazon QuickSight customizations for the current Amazon Web Services
+    Region. Currently, you can add a custom default theme by using the
+    <code>CreateAccountCustomization</code> or <code>UpdateAccountCustomization</code> API
+    operation. To further customize Amazon QuickSight by removing Amazon QuickSight sample
+    assets and videos for all new users, see <a
+    href="https://docs.aws.amazon.com/quicksight/latest/user/customizing-quicksight.html">Customizing Amazon QuickSight</a>
+    in the <i>Amaz…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that you want to customize Amazon
+      QuickSight for.
+  - name: body
+    type: json
+    description: "JSON body. Required: AccountCustomization. Optional: Tags."
+  - name: namespace
+    type: text
+    optional: true
+    description: The Amazon QuickSight namespace that you want to add customizations to.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/customizations
+    query:
+      namespace: "{{namespace}}"
+    body: "{{body}}"
+- key: update_account_customization
+  name: UpdateAccountCustomization
+  description: >-
+    <p>Updates Amazon QuickSight customizations for the current Amazon Web Services
+    Region. Currently, the only customization that you can use is a theme.</p>
+    <p>You can use customizations for your Amazon Web Services account or, if you specify
+    a namespace, for a Amazon QuickSight namespace instead. Customizations that apply
+    to a namespace override customizations that apply to an Amazon Web Services
+    account. To find out which customizations apply, use the
+    <code>DescribeAccountCustomization</code> A…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that you want to update Amazon
+      QuickSight customizations for.
+  - name: account_customization
+    type: json
+    description: >-
+      The Amazon QuickSight customizations associated with your Amazon Web Services
+      account or a QuickSight namespace in a specific Amazon Web Services Region.
+  - name: namespace
+    type: text
+    optional: true
+    description: The namespace that you want to update Amazon QuickSight customizations for.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/customizations
+    query:
+      namespace: "{{namespace}}"
+    body:
+      AccountCustomization: "{{account_customization}}"
+- key: delete_account_customization
+  name: DeleteAccountCustomization
+  description: >-
+    Deletes all Amazon QuickSight customizations in this Amazon Web Services Region
+    for the specified Amazon Web Services account and Amazon QuickSight namespace.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that you want to delete Amazon
+      QuickSight customizations from in this Amazon Web Services Region.
+  - name: namespace
+    type: text
+    optional: true
+    description: The Amazon QuickSight namespace that you're deleting the customizations from.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/customizations
+    query:
+      namespace: "{{namespace}}"
+- key: list_dashboards
+  name: ListDashboards
+  description: Lists dashboards in an Amazon Web Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboards that
+      you're listing.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/dashboards
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: describe_dashboard
+  name: DescribeDashboard
+  description: Provides a summary for a dashboard.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're describing.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      The version number for the dashboard. If a version number isn't passed, the
+      latest published dashboard version is described.
+  - name: alias_name
+    type: text
+    optional: true
+    description: The alias name.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}
+    query:
+      alias-name: "{{alias_name}}"
+      version-number: "{{version_number}}"
+- key: create_dashboard
+  name: CreateDashboard
+  description: >-
+    <p>Creates a dashboard from either a template or directly with a
+    <code>DashboardDefinition</code>. To first create a template, see the <code> <a
+    href="https://docs.aws.amazon.com/quicksight/latest/APIReference/API_CreateTemplate.html">CreateTemplate</a> </code> API operation.</p> <p>A dashboard is an entity in Amazon QuickSight that identifies Amazon QuickSight reports, created from analyses. You can share Amazon QuickSight dashboards. With the right permissions, you can create scheduled email…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account where you want to create the
+      dashboard.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard, also added to the IAM policy.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: DashboardPublishOptions, Definition, Parameters, Permissions, SourceEntity, Tags, ThemeArn, VersionDescription."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}
+    body: "{{body}}"
+- key: update_dashboard
+  name: UpdateDashboard
+  description: >-
+    <p>Updates a dashboard in an Amazon Web Services account.</p> <note>
+    <p>Updating a Dashboard creates a new dashboard version but does not immediately publish
+    the new version. You can update the published version of a dashboard by using the
+    <code> <a
+    href="https://docs.aws.amazon.com/quicksight/latest/APIReference/API_UpdateDashboardPublishedVersion.html">UpdateDashboardPublishedVersion</a> </code>
+    API operation.</p> </note>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're updating.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: DashboardPublishOptions, Definition, Parameters, SourceEntity, ThemeArn, VersionDescription."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}
+    body: "{{body}}"
+- key: delete_dashboard
+  name: DeleteDashboard
+  description: Deletes a dashboard.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're deleting.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      The version number of the dashboard. If the version number property is
+      provided, only the specified version of the dashboard is deleted.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}
+    query:
+      version-number: "{{version_number}}"
+- key: describe_dashboard_definition
+  name: DescribeDashboardDefinition
+  description: >-
+    <p>Provides a detailed description of the definition of a dashboard.</p> <note>
+    <p>If you do not need to know details about the content of a dashboard, for
+    instance if you are trying to check the status of a recently created or updated
+    dashboard, use the <a
+    href="https://docs.aws.amazon.com/quicksight/latest/APIReference/API_DescribeDashboard.html"> <code>DescribeDashboard</code> </a> instead. </p>
+    </note>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're describing.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      The version number for the dashboard. If a version number isn't passed, the
+      latest published dashboard version is described.
+  - name: alias_name
+    type: text
+    optional: true
+    description: The alias name.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}/definition
+    query:
+      alias-name: "{{alias_name}}"
+      version-number: "{{version_number}}"
+- key: describe_dashboard_permissions
+  name: DescribeDashboardPermissions
+  description: Describes read and write permissions for a dashboard.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're describing permissions for.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard, also added to the IAM policy.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}/permissions
+- key: update_dashboard_permissions
+  name: UpdateDashboardPermissions
+  description: Updates read and write permissions on a dashboard.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard whose
+      permissions you're updating.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantLinkPermissions, GrantPermissions, RevokeLinkPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}/permissions
+    body: "{{body}}"
+- key: list_dashboard_versions
+  name: ListDashboardVersions
+  description: Lists all the versions of the dashboards in the Amazon QuickSight subscription.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're listing versions for.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}/versions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: update_dashboard_published_version
+  name: UpdateDashboardPublishedVersion
+  description: Updates the published version of a dashboard.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the dashboard that
+      you're updating.
+  - name: dashboard_id
+    type: text
+    description: The ID for the dashboard.
+  - name: version_number
+    type: integer
+    description: The version number of the dashboard.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /accounts/{{aws_account_id}}/dashboards/{{dashboard_id}}/versions/{{version_number}}
+- key: list_data_sets
+  name: ListDataSets
+  description: >-
+    <p>Lists all of the datasets belonging to the current Amazon Web Services
+    account in an Amazon Web Services Region.</p> <p>The permissions resource is
+    <code>arn:aws:quicksight:region:aws-account-id:dataset/*</code>.</p>
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sets
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: create_data_set
+  name: CreateDataSet
+  description: >-
+    Creates a dataset. This operation doesn't support datasets that include
+    uploaded files as a source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: DataSetId, ImportMode, Name, PhysicalTableMap. Optional: ColumnGroups, ColumnLevelPermissionRules, DataSetUsageConfiguration, FieldFolders, LogicalTableMap, Permissions, RowLevelPermissionDataSet, RowLevelPermissionTagConfiguration, Tags."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/data-sets
+    body: "{{body}}"
+- key: describe_data_set
+  name: DescribeDataSet
+  description: >-
+    Describes a dataset. This operation doesn't support datasets that include
+    uploaded files as a source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: >-
+      The ID for the dataset that you want to create. This ID is unique per Amazon
+      Web Services Region for each Amazon Web Services account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}
+- key: update_data_set
+  name: UpdateDataSet
+  description: >-
+    Updates a dataset. This operation doesn't support datasets that include
+    uploaded files as a source. Partial updates are not supported by this operation.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: >-
+      The ID for the dataset that you want to update. This ID is unique per Amazon
+      Web Services Region for each Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Required: ImportMode, Name, PhysicalTableMap. Optional: ColumnGroups, ColumnLevelPermissionRules, DataSetUsageConfiguration, FieldFolders, LogicalTableMap, RowLevelPermissionDataSet, RowLevelPermissionTagConfiguration."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}
+    body: "{{body}}"
+- key: delete_data_set
+  name: DeleteDataSet
+  description: Deletes a dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: >-
+      The ID for the dataset that you want to create. This ID is unique per Amazon
+      Web Services Region for each Amazon Web Services account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}
+- key: list_ingestions
+  name: ListIngestions
+  description: Lists the history of SPICE ingestions for a dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset used in the ingestion.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/ingestions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: describe_ingestion
+  name: DescribeIngestion
+  description: Describes a SPICE ingestion.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset used in the ingestion.
+  - name: ingestion_id
+    type: text
+    description: An ID for the ingestion.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/ingestions/{{ingestion_id}}
+- key: create_ingestion
+  name: CreateIngestion
+  description: >-
+    <p>Creates and starts a new SPICE ingestion for a dataset. You can manually
+    refresh datasets in an Enterprise edition account 32 times in a 24-hour period. You
+    can manually refresh datasets in a Standard edition account 8 times in a 24-hour
+    period. Each 24-hour period is measured starting 24 hours before the current date
+    and time.</p> <p>Any ingestions operating on tagged datasets inherit the same
+    tags automatically for use in access control. For an example, see <a
+    href="http://aws.amazon.com/p…
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset used in the ingestion.
+  - name: ingestion_id
+    type: text
+    description: An ID for the ingestion.
+  - name: body
+    type: json
+    description: "JSON body. Optional: IngestionType."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/ingestions/{{ingestion_id}}
+    body: "{{body}}"
+- key: cancel_ingestion
+  name: CancelIngestion
+  description: Cancels an ongoing ingestion of data into SPICE.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset used in the ingestion.
+  - name: ingestion_id
+    type: text
+    description: An ID for the ingestion.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/ingestions/{{ingestion_id}}
+- key: describe_data_set_permissions
+  name: DescribeDataSetPermissions
+  description: >-
+    <p>Describes the permissions on a dataset.</p> <p>The permissions resource is
+    <code>arn:aws:quicksight:region:aws-account-id:dataset/data-set-id</code>.</p>
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: >-
+      The ID for the dataset that you want to create. This ID is unique per Amazon
+      Web Services Region for each Amazon Web Services account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/permissions
+- key: update_data_set_permissions
+  name: UpdateDataSetPermissions
+  description: >-
+    <p>Updates the permissions on a dataset.</p> <p>The permissions resource is
+    <code>arn:aws:quicksight:region:aws-account-id:dataset/data-set-id</code>.</p>
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: >-
+      The ID for the dataset whose permissions you want to update. This ID is unique
+      per Amazon Web Services Region for each Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/permissions
+    body: "{{body}}"
+- key: describe_data_set_refresh_properties
+  name: DescribeDataSetRefreshProperties
+  description: Describes the refresh properties of a dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-properties
+- key: put_data_set_refresh_properties
+  name: PutDataSetRefreshProperties
+  description: Creates or updates the dataset refresh properties for the dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  - name: data_set_refresh_properties
+    type: json
+    description: The refresh properties of a dataset.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-properties
+    body:
+      DataSetRefreshProperties: "{{data_set_refresh_properties}}"
+- key: delete_data_set_refresh_properties
+  name: DeleteDataSetRefreshProperties
+  description: Deletes the dataset refresh properties of the dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-properties
+- key: list_refresh_schedules
+  name: ListRefreshSchedules
+  description: >-
+    Lists the refresh schedules of a dataset. Each dataset can have up to 5
+    schedules.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-schedules
+- key: create_refresh_schedule
+  name: CreateRefreshSchedule
+  description: >-
+    Creates a refresh schedule for a dataset. You can create up to 5 different
+    schedules for a single dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  - name: schedule
+    type: json
+    description: The refresh schedule of a dataset.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-schedules
+    body:
+      Schedule: "{{schedule}}"
+- key: update_refresh_schedule
+  name: UpdateRefreshSchedule
+  description: Updates a refresh schedule for a dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  - name: schedule
+    type: json
+    description: The refresh schedule of a dataset.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-schedules
+    body:
+      Schedule: "{{schedule}}"
+- key: describe_refresh_schedule
+  name: DescribeRefreshSchedule
+  description: Provides a summary of a refresh schedule.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  - name: schedule_id
+    type: text
+    description: The ID of the refresh schedule.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-schedules/{{schedule_id}}
+- key: delete_refresh_schedule
+  name: DeleteRefreshSchedule
+  description: Deletes a refresh schedule from a dataset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_set_id
+    type: text
+    description: The ID of the dataset.
+  - name: schedule_id
+    type: text
+    description: The ID of the refresh schedule.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /accounts/{{aws_account_id}}/data-sets/{{data_set_id}}/refresh-schedules/{{schedule_id}}
+- key: list_data_sources
+  name: ListDataSources
+  description: >-
+    Lists data sources in current Amazon Web Services Region that belong to this
+    Amazon Web Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sources
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: create_data_source
+  name: CreateDataSource
+  description: Creates a data source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: DataSourceId, Name, Type. Optional: Credentials, DataSourceParameters, Permissions, SslProperties, Tags, VpcConnectionProperties."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/data-sources
+    body: "{{body}}"
+- key: describe_data_source
+  name: DescribeDataSource
+  description: Describes a data source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_source_id
+    type: text
+    description: >-
+      The ID of the data source. This ID is unique per Amazon Web Services Region for
+      each Amazon Web Services account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sources/{{data_source_id}}
+- key: update_data_source
+  name: UpdateDataSource
+  description: Updates a data source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_source_id
+    type: text
+    description: >-
+      The ID of the data source. This ID is unique per Amazon Web Services Region for
+      each Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: Credentials, DataSourceParameters, SslProperties, VpcConnectionProperties."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/data-sources/{{data_source_id}}
+    body: "{{body}}"
+- key: delete_data_source
+  name: DeleteDataSource
+  description: >-
+    Deletes the data source permanently. This operation breaks all the datasets
+    that reference the deleted data source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_source_id
+    type: text
+    description: >-
+      The ID of the data source. This ID is unique per Amazon Web Services Region for
+      each Amazon Web Services account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/data-sources/{{data_source_id}}
+- key: describe_data_source_permissions
+  name: DescribeDataSourcePermissions
+  description: Describes the resource permissions for a data source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_source_id
+    type: text
+    description: >-
+      The ID of the data source. This ID is unique per Amazon Web Services Region for
+      each Amazon Web Services account.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/data-sources/{{data_source_id}}/permissions
+- key: update_data_source_permissions
+  name: UpdateDataSourcePermissions
+  description: Updates the permissions to a data source.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: data_source_id
+    type: text
+    description: >-
+      The ID of the data source. This ID is unique per Amazon Web Services Region for
+      each Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/data-sources/{{data_source_id}}/permissions
+    body: "{{body}}"
+- key: generate_embed_url_for_anonymous_user
+  name: GenerateEmbedUrlForAnonymousUser
+  description: >-
+    <p>Generates an embed URL that you can use to embed an Amazon QuickSight
+    dashboard or visual in your website, without having to register any reader users.
+    Before you use this action, make sure that you have configured the dashboards and
+    permissions.</p> <p>The following rules apply to the generated URL:</p> <ul> <li>
+    <p>It contains a temporary bearer token. It is valid for 5 minutes after it is
+    generated. Once redeemed within this period, it cannot be re-used again.</p> </li>
+    <li> <p>The URL va…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that contains the dashboard that
+      you're embedding.
+  - name: body
+    type: json
+    description: "JSON body. Required: AuthorizedResourceArns, ExperienceConfiguration, Namespace. Optional: AllowedDomains, SessionLifetimeInMinutes, SessionTags."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/embed-url/anonymous-user
+    body: "{{body}}"
+- key: generate_embed_url_for_registered_user
+  name: GenerateEmbedUrlForRegisteredUser
+  description: >-
+    <p>Generates an embed URL that you can use to embed an Amazon QuickSight
+    experience in your website. This action can be used for any type of user registered in
+    an Amazon QuickSight account. Before you use this action, make sure that you have
+    configured the relevant Amazon QuickSight resource and permissions.</p> <p>The
+    following rules apply to the generated URL:</p> <ul> <li> <p>It contains a
+    temporary bearer token. It is valid for 5 minutes after it is generated. Once redeemed
+    within this peri…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that contains the dashboard that
+      you're embedding.
+  - name: body
+    type: json
+    description: "JSON body. Required: ExperienceConfiguration, UserArn. Optional: AllowedDomains, SessionLifetimeInMinutes."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/embed-url/registered-user
+    body: "{{body}}"
+- key: list_folders
+  name: ListFolders
+  description: Lists all folders in an account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/folders
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: describe_folder
+  name: DescribeFolder
+  description: Describes a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}
+- key: create_folder
+  name: CreateFolder
+  description: Creates an empty shared folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account where you want to create the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: body
+    type: json
+    description: "JSON body. Optional: FolderType, Name, ParentFolderArn, Permissions, Tags."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}
+    body: "{{body}}"
+- key: update_folder
+  name: UpdateFolder
+  description: Updates the name of a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder to update.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: name
+    type: text
+    description: The name of the folder.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}
+    body:
+      Name: "{{name}}"
+- key: delete_folder
+  name: DeleteFolder
+  description: Deletes an empty folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}
+- key: list_folder_members
+  name: ListFolderMembers
+  description: >-
+    List all assets (<code>DASHBOARD</code>, <code>ANALYSIS</code>, and
+    <code>DATASET</code>) in a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}/members
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: create_folder_membership
+  name: CreateFolderMembership
+  description: Adds an asset, such as a dashboard, analysis, or dataset into a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: member_type
+    type: choice
+    values:
+    - DASHBOARD
+    - ANALYSIS
+    - DATASET
+    description: >-
+      The type of the member, including <code>DASHBOARD</code>,
+      <code>ANALYSIS</code>, and <code>DATASET</code>.
+  - name: member_id
+    type: text
+    description: The ID of the asset (the dashboard, analysis, or dataset).
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /accounts/{{aws_account_id}}/folders/{{folder_id}}/members/{{member_type}}/{{member_id}}
+- key: delete_folder_membership
+  name: DeleteFolderMembership
+  description: Removes an asset, such as a dashboard, analysis, or dataset, from a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The Folder ID.
+  - name: member_type
+    type: choice
+    values:
+    - DASHBOARD
+    - ANALYSIS
+    - DATASET
+    description: >-
+      The type of the member, including <code>DASHBOARD</code>,
+      <code>ANALYSIS</code>, and <code>DATASET</code>
+  - name: member_id
+    type: text
+    description: >-
+      The ID of the asset (the dashboard, analysis, or dataset) that you want to
+      delete.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /accounts/{{aws_account_id}}/folders/{{folder_id}}/members/{{member_type}}/{{member_id}}
+- key: describe_folder_permissions
+  name: DescribeFolderPermissions
+  description: Describes permissions for a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}/permissions
+- key: update_folder_permissions
+  name: UpdateFolderPermissions
+  description: Updates permissions of a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder to update.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}/permissions
+    body: "{{body}}"
+- key: describe_folder_resolved_permissions
+  name: DescribeFolderResolvedPermissions
+  description: >-
+    Describes the folder resolved permissions. Permissions consists of both folder
+    direct permissions and the inherited permissions from the ancestor folders.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/folders/{{folder_id}}/resolved-permissions
+- key: describe_ip_restriction
+  name: DescribeIpRestriction
+  description: Provides a summary and status of IP rules.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the IP rules.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/ip-restriction
+- key: update_ip_restriction
+  name: UpdateIpRestriction
+  description: >-
+    Updates the content and status of IP rules. To use this operation, you need to
+    provide the entire map of rules. You can use the
+    <code>DescribeIpRestriction</code> operation to get the current rule map.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the IP rules.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Enabled, IpRestrictionRuleMap."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/ip-restriction
+    body: "{{body}}"
+- key: delete_iampolicy_assignment
+  name: DeleteIAMPolicyAssignment
+  description: Deletes an existing IAM policy assignment.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account ID where you want to delete the IAM policy
+      assignment.
+  - name: namespace
+    type: text
+    description: The namespace that contains the assignment.
+  - name: assignment_name
+    type: text
+    description: The name of the assignment.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /accounts/{{aws_account_id}}/namespace/{{namespace}}/iam-policy-assignments/{{assignment_name}}
+- key: list_namespaces
+  name: ListNamespaces
+  description: >-
+    Lists the namespaces for the specified Amazon Web Services account. This
+    operation doesn't list deleted namespaces.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that contains the Amazon QuickSight
+      namespaces that you want to list.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A unique pagination token that can be used in a subsequent request. You will
+      receive a pagination token in the response body of a previous
+      <code>ListNameSpaces</code> API call if there is more data that can be returned. To receive the data,
+      make another <code>ListNamespaces</code> API call with the…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: describe_namespace
+  name: DescribeNamespace
+  description: Describes the current namespace.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that contains the Amazon QuickSight
+      namespace that you want to describe.
+  - name: namespace
+    type: text
+    description: The namespace that you want to describe.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}
+- key: delete_namespace
+  name: DeleteNamespace
+  description: >-
+    Deletes a namespace and the users and groups that are associated with the
+    namespace. This is an asynchronous process. Assets including dashboards, analyses,
+    datasets and data sources are not deleted. To delete these assets, you use the API
+    operations for the relevant asset.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that you want to delete the Amazon
+      QuickSight namespace from.
+  - name: namespace
+    type: text
+    description: The namespace that you want to delete.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}
+- key: list_groups
+  name: ListGroups
+  description: Lists all user groups in Amazon QuickSight.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace that you want a list of groups from.
+  - name: next_token
+    type: text
+    optional: true
+    description: A pagination token that can be used in a subsequent request.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: create_group
+  name: CreateGroup
+  description: >-
+    <p>Use the <code>CreateGroup</code> operation to create a group in Amazon
+    QuickSight. You can create up to 10,000 groups in a namespace. If you want to create
+    more than 10,000 groups in a namespace, contact AWS Support.</p> <p>The
+    permissions resource is
+    <code>arn:aws:quicksight:&lt;your-region&gt;:<i>&lt;relevant-aws-account-id&gt;</i>:group/default/<i>&lt;group-name&gt;</i> </code>.</p> <p>The
+    response is a group object.</p>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace that you want the group to be a part of.
+  - name: body
+    type: json
+    description: "JSON body. Required: GroupName. Optional: Description."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups
+    body: "{{body}}"
+- key: search_groups
+  name: SearchGroups
+  description: >-
+    Use the <code>SearchGroups</code> operation to search groups in a specified
+    Amazon QuickSight namespace using the supplied filters.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace that you want to search.
+  - name: filters
+    type: json
+    description: The structure for the search filters that you want to apply to your search.
+  - name: next_token
+    type: text
+    optional: true
+    description: A pagination token that can be used in a subsequent request.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return from this request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups-search
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+    body:
+      Filters: "{{filters}}"
+- key: describe_group
+  name: DescribeGroup
+  description: Returns an Amazon QuickSight group's description and Amazon Resource Name (ARN).
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace of the group that you want described.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to describe.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}
+- key: update_group
+  name: UpdateGroup
+  description: Changes a group description.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace of the group that you want to update.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}
+    body: "{{body}}"
+- key: delete_group
+  name: DeleteGroup
+  description: Removes a user group from Amazon QuickSight.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace of the group that you want to delete.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to delete.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}
+- key: list_group_memberships
+  name: ListGroupMemberships
+  description: Lists member users in a group.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace of the group that you want a list of users from.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to see a membership list of.
+  - name: next_token
+    type: text
+    optional: true
+    description: A pagination token that can be used in a subsequent request.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return from this request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}/members
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: describe_group_membership
+  name: DescribeGroupMembership
+  description: >-
+    Use the <code>DescribeGroupMembership</code> operation to determine if a user
+    is a member of the specified group. If the user exists and is a member of the
+    specified group, an associated <code>GroupMember</code> object is returned.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace that includes the group you are searching within.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to search.
+  - name: member_name
+    type: text
+    description: The user name of the user that you want to search for.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}/members/{{member_name}}
+- key: create_group_membership
+  name: CreateGroupMembership
+  description: Adds an Amazon QuickSight user to an Amazon QuickSight group.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace that you want the user to be a part of.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to add the user to.
+  - name: member_name
+    type: text
+    description: The name of the user that you want to add to the group membership.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}/members/{{member_name}}
+- key: delete_group_membership
+  name: DeleteGroupMembership
+  description: Removes a user from a group so that the user is no longer a member of the group.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace of the group that you want to remove a user from.
+  - name: group_name
+    type: text
+    description: The name of the group that you want to delete the user from.
+  - name: member_name
+    type: text
+    description: The name of the user that you want to delete from the group membership.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/groups/{{group_name}}/members/{{member_name}}
+- key: create_iampolicy_assignment
+  name: CreateIAMPolicyAssignment
+  description: >-
+    Creates an assignment with one specified IAM policy, identified by its Amazon
+    Resource Name (ARN). This policy assignment is attached to the specified groups or
+    users of Amazon QuickSight. Assignment names are unique per Amazon Web Services
+    account. To avoid overwriting rules in other namespaces, use assignment names
+    that are unique.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account where you want to assign an IAM
+      policy to Amazon QuickSight users or groups.
+  - name: namespace
+    type: text
+    description: The namespace that contains the assignment.
+  - name: body
+    type: json
+    description: "JSON body. Required: AssignmentName, AssignmentStatus. Optional: Identities, PolicyArn."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/iam-policy-assignments/
+    body: "{{body}}"
+- key: describe_iampolicy_assignment
+  name: DescribeIAMPolicyAssignment
+  description: >-
+    Describes an existing IAM policy assignment, as specified by the assignment
+    name.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the assignment that you
+      want to describe.
+  - name: namespace
+    type: text
+    description: The namespace that contains the assignment.
+  - name: assignment_name
+    type: text
+    description: The name of the assignment, also called a rule.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/iam-policy-assignments/{{assignment_name}}
+- key: update_iampolicy_assignment
+  name: UpdateIAMPolicyAssignment
+  description: >-
+    Updates an existing IAM policy assignment. This operation updates only the
+    optional parameter or parameters that are specified in the request. This overwrites
+    all of the users included in <code>Identities</code>.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the IAM policy
+      assignment.
+  - name: namespace
+    type: text
+    description: The namespace of the assignment.
+  - name: assignment_name
+    type: text
+    description: >-
+      The name of the assignment, also called a rule. This name must be unique within
+      an Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AssignmentStatus, Identities, PolicyArn."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/iam-policy-assignments/{{assignment_name}}
+    body: "{{body}}"
+- key: delete_user_by_principal_id
+  name: DeleteUserByPrincipalId
+  description: Deletes a user identified by its principal ID.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the user is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: principal_id
+    type: text
+    description: The principal ID of the user.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/user-principals/{{principal_id}}
+- key: list_users
+  name: ListUsers
+  description: Returns a list of all of the Amazon QuickSight users belonging to this account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the user is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: next_token
+    type: text
+    optional: true
+    description: A pagination token that can be used in a subsequent request.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return from this request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: register_user
+  name: RegisterUser
+  description: >-
+    Creates an Amazon QuickSight user whose identity is associated with the
+    Identity and Access Management (IAM) identity or role specified in the request. When you
+    register a new user from the Amazon QuickSight API, Amazon QuickSight generates
+    a registration URL. The user accesses this registration URL to create their
+    account. Amazon QuickSight doesn't send a registration email to users who are
+    registered from the Amazon QuickSight API. If you want new users to receive a
+    registration email, then a…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the user is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: body
+    type: json
+    description: "JSON body. Required: Email, IdentityType, UserRole. Optional: CustomFederationProviderUrl, CustomPermissionsName, ExternalLoginFederationProviderType, ExternalLoginId, IamArn, SessionName, UserName."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users
+    body: "{{body}}"
+- key: describe_user
+  name: DescribeUser
+  description: Returns information about a user, given the user name.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the user is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: user_name
+    type: text
+    description: The name of the user that you want to describe.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users/{{user_name}}
+- key: update_user
+  name: UpdateUser
+  description: Updates an Amazon QuickSight user.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the user is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: user_name
+    type: text
+    description: The Amazon QuickSight user name that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: Email, Role. Optional: CustomFederationProviderUrl, CustomPermissionsName, ExternalLoginFederationProviderType, ExternalLoginId, UnapplyCustomPermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users/{{user_name}}
+    body: "{{body}}"
+- key: delete_user
+  name: DeleteUser
+  description: >-
+    Deletes the Amazon QuickSight user that is associated with the identity of the
+    IAM user or role that's making the call. The IAM user isn't deleted as a result
+    of this call.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the user is in. Currently, you
+      use the ID for the Amazon Web Services account that contains your Amazon
+      QuickSight account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: user_name
+    type: text
+    description: The name of the user that you want to delete.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users/{{user_name}}
+- key: list_user_groups
+  name: ListUserGroups
+  description: >-
+    Lists the Amazon QuickSight groups that an Amazon QuickSight user is a member
+    of.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account ID that the user is in. Currently, you use the
+      ID for the Amazon Web Services account that contains your Amazon QuickSight
+      account.
+  - name: namespace
+    type: text
+    description: The namespace. Currently, you should set this to <code>default</code>.
+  - name: user_name
+    type: text
+    description: The Amazon QuickSight user name that you want to list group memberships for.
+  - name: next_token
+    type: text
+    optional: true
+    description: A pagination token that can be used in a subsequent request.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return from this request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users/{{user_name}}/groups
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: list_iampolicy_assignments_for_user
+  name: ListIAMPolicyAssignmentsForUser
+  description: >-
+    Lists all the IAM policy assignments, including the Amazon Resource Names
+    (ARNs) for the IAM policies assigned to the specified user and group or groups that
+    the user belongs to.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the assignments.
+  - name: namespace
+    type: text
+    description: The namespace of the assignment.
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: >-
+      /accounts/{{aws_account_id}}/namespaces/{{namespace}}/users/{{user_name}}/iam-policy-assignments
+    query:
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: update_public_sharing_settings
+  name: UpdatePublicSharingSettings
+  description: >-
+    <p>Use the <code>UpdatePublicSharingSettings</code> operation to turn on or
+    turn off the public sharing settings of an Amazon QuickSight dashboard.</p> <p>To
+    use this operation, turn on session capacity pricing for your Amazon QuickSight
+    account.</p> <p>Before you can turn on public sharing on your account, make sure to
+    give public sharing permissions to an administrative user in the Identity and
+    Access Management (IAM) console. For more information on using IAM with Amazon
+    QuickSight, see <a h…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account ID associated with your Amazon QuickSight
+      subscription.
+  - name: body
+    type: json
+    description: "JSON body. Optional: PublicSharingEnabled."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/public-sharing-settings
+    body: "{{body}}"
+- key: restore_analysis
+  name: RestoreAnalysis
+  description: Restores an analysis.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the analysis.
+  - name: analysis_id
+    type: text
+    description: The ID of the analysis that you're restoring.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/restore/analyses/{{analysis_id}}
+- key: search_analyses
+  name: SearchAnalyses
+  description: >-
+    <p>Searches for analyses that belong to the user specified in the filter.</p>
+    <note> <p>This operation is eventually consistent. The results are best effort and
+    may not reflect very recent updates and changes.</p> </note>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the analyses that
+      you're searching for.
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/search/analyses
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_dashboards
+  name: SearchDashboards
+  description: >-
+    <p>Searches for dashboards that belong to a user. </p> <note> <p>This operation
+    is eventually consistent. The results are best effort and may not reflect very
+    recent updates and changes.</p> </note>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the user whose
+      dashboards you're searching for.
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/search/dashboards
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_data_sets
+  name: SearchDataSets
+  description: >-
+    Use the <code>SearchDataSets</code> operation to search for datasets that
+    belong to an account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/search/data-sets
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_data_sources
+  name: SearchDataSources
+  description: >-
+    Use the <code>SearchDataSources</code> operation to search for data sources
+    that belong to an account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The Amazon Web Services account ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/search/data-sources
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_folders
+  name: SearchFolders
+  description: Searches the subfolders in a folder.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID for the Amazon Web Services account that contains the folder.
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: MaxResults, NextToken."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/search/folders
+    body: "{{body}}"
+- key: get_session_embed_url
+  name: GetSessionEmbedUrl
+  description: >-
+    <p>Generates a session URL and authorization code that you can use to embed the
+    Amazon Amazon QuickSight console in your web server code. Use
+    <code>GetSessionEmbedUrl</code> where you want to provide an authoring portal that allows users to
+    create data sources, datasets, analyses, and dashboards. The users who access an
+    embedded Amazon QuickSight console need belong to the author or admin security
+    cohort. If you want to restrict permissions to some of these features, add a custom
+    permissions pr…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account associated with your Amazon
+      QuickSight subscription.
+  - name: entry_point
+    type: text
+    optional: true
+    description: >-
+      <p>The URL you use to access the embedded session. The entry point URL is
+      constrained to the following paths:</p> <ul> <li> <p> <code>/start</code> </p> </li>
+      <li> <p> <code>/start/analyses</code> </p> </li> <li> <p>
+      <code>/start/dashboards</code> </p> </li> <li> <p> <code>/start/favorites</code> <…
+  - name: session_lifetime
+    type: integer
+    optional: true
+    description: >-
+      How many minutes the session is valid. The session lifetime must be 15-600
+      minutes.
+  - name: user_arn
+    type: text
+    optional: true
+    description: >-
+      <p>The Amazon QuickSight user's Amazon Resource Name (ARN), for use with
+      <code>QUICKSIGHT</code> identity type. You can use this for any type of Amazon
+      QuickSight users in your account (readers, authors, or admins). They need to be
+      authenticated as one of the following:</p> <ol> <li> <p>Active Dire…
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/session-embed-url
+    query:
+      entry-point: "{{entry_point}}"
+      session-lifetime: "{{session_lifetime}}"
+      user-arn: "{{user_arn}}"
+- key: describe_account_settings
+  name: DescribeAccountSettings
+  description: >-
+    Describes the settings that were used when your Amazon QuickSight subscription
+    was first created in this Amazon Web Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that contains the settings that you
+      want to list.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/settings
+- key: update_account_settings
+  name: UpdateAccountSettings
+  description: Updates the Amazon QuickSight settings in your Amazon Web Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that contains the Amazon QuickSight
+      settings that you want to list.
+  - name: body
+    type: json
+    description: "JSON body. Required: DefaultNamespace. Optional: NotificationEmail, TerminationProtectionEnabled."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/settings
+    body: "{{body}}"
+- key: list_templates
+  name: ListTemplates
+  description: Lists all the templates in the current Amazon QuickSight account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the templates that
+      you're listing.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_result
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token_2}}"
+      max-result: "{{max_result}}"
+      next-token: "{{next_token}}"
+- key: describe_template
+  name: DescribeTemplate
+  description: Describes a template's metadata.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template that
+      you're describing.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      (Optional) The number for the version to describe. If a
+      <code>VersionNumber</code> parameter value isn't provided, the latest version of the template is
+      described.
+  - name: alias_name
+    type: text
+    optional: true
+    description: >-
+      The alias of the template that you want to describe. If you name a specific
+      alias, you describe the version that the alias points to. You can specify the latest
+      version of the template by providing the keyword <code>$LATEST</code> in the
+      <code>AliasName</code> parameter. The keyword <code>$PUBLISHE…
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}
+    query:
+      alias-name: "{{alias_name}}"
+      version-number: "{{version_number}}"
+- key: create_template
+  name: CreateTemplate
+  description: >-
+    <p>Creates a template either from a <code>TemplateDefinition</code> or from an
+    existing Amazon QuickSight analysis or template. You can use the resulting
+    template to create additional dashboards, templates, or analyses.</p> <p>A
+    <i>template</i> is an entity in Amazon QuickSight that encapsulates the metadata required to
+    create an analysis and that you can use to create s dashboard. A template adds a
+    layer of abstraction by using placeholders to replace the dataset associated with
+    the analysis.…
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID for the Amazon Web Services account that the group is in. You use the ID
+      for the Amazon Web Services account that contains your Amazon QuickSight account.
+  - name: template_id
+    type: text
+    description: >-
+      An ID for the template that you want to create. This template is unique per
+      Amazon Web Services Region; in each Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Definition, Name, Permissions, SourceEntity, Tags, VersionDescription."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}
+    body: "{{body}}"
+- key: update_template
+  name: UpdateTemplate
+  description: >-
+    Updates a template from an existing Amazon QuickSight analysis or another
+    template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template that
+      you're updating.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Definition, Name, SourceEntity, VersionDescription."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}
+    body: "{{body}}"
+- key: delete_template
+  name: DeleteTemplate
+  description: Deletes a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template that
+      you're deleting.
+  - name: template_id
+    type: text
+    description: An ID for the template you want to delete.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      Specifies the version of the template that you want to delete. If you don't
+      provide a version number, <code>DeleteTemplate</code> deletes all versions of the
+      template.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}
+    query:
+      version-number: "{{version_number}}"
+- key: list_template_aliases
+  name: ListTemplateAliases
+  description: Lists all the aliases of a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template aliases
+      that you're listing.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_result
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/aliases
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token_2}}"
+      max-result: "{{max_result}}"
+      next-token: "{{next_token}}"
+- key: describe_template_alias
+  name: DescribeTemplateAlias
+  description: Describes the template alias for a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template alias that
+      you're describing.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: alias_name
+    type: text
+    description: >-
+      The name of the template alias that you want to describe. If you name a
+      specific alias, you describe the version that the alias points to. You can specify the
+      latest version of the template by providing the keyword <code>$LATEST</code> in
+      the <code>AliasName</code> parameter. The keyword <code>$PUB…
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/aliases/{{alias_name}}
+- key: create_template_alias
+  name: CreateTemplateAlias
+  description: Creates a template alias for a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template that you
+      creating an alias for.
+  - name: template_id
+    type: text
+    description: An ID for the template.
+  - name: alias_name
+    type: text
+    description: >-
+      The name that you want to give to the template alias that you're creating.
+      Don't start the alias name with the <code>$</code> character. Alias names that start
+      with <code>$</code> are reserved by Amazon QuickSight.
+  - name: template_version_number
+    type: integer
+    description: The version number of the template.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/aliases/{{alias_name}}
+    body:
+      TemplateVersionNumber: "{{template_version_number}}"
+- key: update_template_alias
+  name: UpdateTemplateAlias
+  description: Updates the template alias of a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template alias that
+      you're updating.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: alias_name
+    type: text
+    description: >-
+      The alias of the template that you want to update. If you name a specific
+      alias, you update the version that the alias points to. You can specify the latest
+      version of the template by providing the keyword <code>$LATEST</code> in the
+      <code>AliasName</code> parameter. The keyword <code>$PUBLISHED</c…
+  - name: template_version_number
+    type: integer
+    description: The version number of the template.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/aliases/{{alias_name}}
+    body:
+      TemplateVersionNumber: "{{template_version_number}}"
+- key: delete_template_alias
+  name: DeleteTemplateAlias
+  description: >-
+    Deletes the item that the specified template alias points to. If you provide a
+    specific alias, you delete the version of the template that the alias points to.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the item to delete.
+  - name: template_id
+    type: text
+    description: The ID for the template that the specified alias is for.
+  - name: alias_name
+    type: text
+    description: >-
+      The name for the template alias. To delete a specific alias, you delete the
+      version that the alias points to. You can specify the alias name, or specify the
+      latest version of the template by providing the keyword <code>$LATEST</code> in the
+      <code>AliasName</code> parameter.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/aliases/{{alias_name}}
+- key: describe_template_definition
+  name: DescribeTemplateDefinition
+  description: >-
+    <p>Provides a detailed description of the definition of a template.</p> <note>
+    <p>If you do not need to know details about the content of a template, for
+    instance if you are trying to check the status of a recently created or updated
+    template, use the <a
+    href="https://docs.aws.amazon.com/quicksight/latest/APIReference/API_DescribeTemplate.html"> <code>DescribeTemplate</code> </a> instead. </p> </note>
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template. You must
+      be using the Amazon Web Services account that the template is in.
+  - name: template_id
+    type: text
+    description: The ID of the template that you're describing.
+  - name: version_number
+    type: integer
+    optional: true
+    description: The version number of the template.
+  - name: alias_name
+    type: text
+    optional: true
+    description: >-
+      The alias of the template that you want to describe. If you name a specific
+      alias, you describe the version that the alias points to. You can specify the latest
+      version of the template by providing the keyword <code>$LATEST</code> in the
+      <code>AliasName</code> parameter. The keyword <code>$PUBLISHE…
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/definition
+    query:
+      alias-name: "{{alias_name}}"
+      version-number: "{{version_number}}"
+- key: describe_template_permissions
+  name: DescribeTemplatePermissions
+  description: Describes read and write permissions on a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the template that
+      you're describing.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/permissions
+- key: update_template_permissions
+  name: UpdateTemplatePermissions
+  description: Updates the resource permissions for a template.
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the template.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/permissions
+    body: "{{body}}"
+- key: list_template_versions
+  name: ListTemplateVersions
+  description: >-
+    Lists all the versions of the templates in the current Amazon QuickSight
+    account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the templates that
+      you're listing.
+  - name: template_id
+    type: text
+    description: The ID for the template.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/templates/{{template_id}}/versions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: list_themes
+  name: ListThemes
+  description: Lists all the themes in the current Amazon Web Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the themes that you're
+      listing.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: type
+    type: choice
+    values:
+    - QUICKSIGHT
+    - CUSTOM
+    - ALL
+    optional: true
+    description: >-
+      <p>The type of themes that you want to list. Valid options include the
+      following:</p> <ul> <li> <p> <code>ALL (default)</code>- Display all existing themes.</p>
+      </li> <li> <p> <code>CUSTOM</code> - Display only the themes created by people
+      using Amazon QuickSight.</p> </li> <li> <p> <code>QUICKSIGH…
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/themes
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+      type: "{{type}}"
+- key: describe_theme
+  name: DescribeTheme
+  description: Describes a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme that you're
+      describing.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      The version number for the version to describe. If a <code>VersionNumber</code>
+      parameter value isn't provided, the latest version of the theme is described.
+  - name: alias_name
+    type: text
+    optional: true
+    description: >-
+      The alias of the theme that you want to describe. If you name a specific alias,
+      you describe the version that the alias points to. You can specify the latest
+      version of the theme by providing the keyword <code>$LATEST</code> in the
+      <code>AliasName</code> parameter. The keyword <code>$PUBLISHED</cod…
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}
+    query:
+      alias-name: "{{alias_name}}"
+      version-number: "{{version_number}}"
+- key: create_theme
+  name: CreateTheme
+  description: >-
+    <p>Creates a theme.</p> <p>A <i>theme</i> is set of configuration options for
+    color and layout. Themes apply to analyses and dashboards. For more information,
+    see <a
+    href="https://docs.aws.amazon.com/quicksight/latest/user/themes-in-quicksight.html">Using Themes in Amazon QuickSight</a> in the <i>Amazon QuickSight User
+    Guide</i>.</p>
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account where you want to store the new theme.
+  - name: theme_id
+    type: text
+    description: >-
+      An ID for the theme that you want to create. The theme ID is unique per Amazon
+      Web Services Region in each Amazon Web Services account.
+  - name: body
+    type: json
+    description: "JSON body. Required: BaseThemeId, Configuration, Name. Optional: Permissions, Tags, VersionDescription."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}
+    body: "{{body}}"
+- key: update_theme
+  name: UpdateTheme
+  description: Updates a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme that you're
+      updating.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: body
+    type: json
+    description: "JSON body. Required: BaseThemeId. Optional: Configuration, Name, VersionDescription."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}
+    body: "{{body}}"
+- key: delete_theme
+  name: DeleteTheme
+  description: Deletes a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme that you're
+      deleting.
+  - name: theme_id
+    type: text
+    description: An ID for the theme that you want to delete.
+  - name: version_number
+    type: integer
+    optional: true
+    description: >-
+      <p>The version of the theme that you want to delete. </p> <p> <b>Note:</b> If
+      you don't provide a version number, you're using this call to
+      <code>DeleteTheme</code> to delete all versions of the theme.</p>
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}
+    query:
+      version-number: "{{version_number}}"
+- key: list_theme_aliases
+  name: ListThemeAliases
+  description: Lists all the aliases of a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme aliases that
+      you're listing.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_result
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/aliases
+    query:
+      max-result: "{{max_result}}"
+      next-token: "{{next_token}}"
+- key: describe_theme_alias
+  name: DescribeThemeAlias
+  description: Describes the alias for a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme alias that
+      you're describing.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: alias_name
+    type: text
+    description: The name of the theme alias that you want to describe.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/aliases/{{alias_name}}
+- key: create_theme_alias
+  name: CreateThemeAlias
+  description: Creates a theme alias for a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme for the new
+      theme alias.
+  - name: theme_id
+    type: text
+    description: An ID for the theme alias.
+  - name: alias_name
+    type: text
+    description: >-
+      The name that you want to give to the theme alias that you are creating. The
+      alias name can't begin with a <code>$</code>. Alias names that start with
+      <code>$</code> are reserved by Amazon QuickSight.
+  - name: theme_version_number
+    type: integer
+    description: The version number of the theme.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/aliases/{{alias_name}}
+    body:
+      ThemeVersionNumber: "{{theme_version_number}}"
+- key: update_theme_alias
+  name: UpdateThemeAlias
+  description: Updates an alias of a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme alias that
+      you're updating.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: alias_name
+    type: text
+    description: The name of the theme alias that you want to update.
+  - name: theme_version_number
+    type: integer
+    description: The version number of the theme that the alias should reference.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/aliases/{{alias_name}}
+    body:
+      ThemeVersionNumber: "{{theme_version_number}}"
+- key: delete_theme_alias
+  name: DeleteThemeAlias
+  description: >-
+    Deletes the version of the theme that the specified theme alias points to. If
+    you provide a specific alias, you delete the version of the theme that the alias
+    points to.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme alias to
+      delete.
+  - name: theme_id
+    type: text
+    description: The ID for the theme that the specified alias is for.
+  - name: alias_name
+    type: text
+    description: The unique name for the theme alias to delete.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/aliases/{{alias_name}}
+- key: describe_theme_permissions
+  name: DescribeThemePermissions
+  description: Describes the read and write permissions for a theme.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the theme that you're
+      describing.
+  - name: theme_id
+    type: text
+    description: The ID for the theme that you want to describe permissions for.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/permissions
+- key: update_theme_permissions
+  name: UpdateThemePermissions
+  description: "<p>Updates the resource permissions for a theme. Permissions apply to the action to grant or revoke permissions on, for example <code>\"quicksight:DescribeTheme\"</code>.</p> <p>Theme permissions apply in groupings. Valid groupings include the following for the three levels of permissions, which are user, owner, or no permissions: </p> <ul> <li> <p>User</p> <ul> <li> <p> <code>\"quicksight:DescribeTheme\"</code> </p> </li> <li> <p> <code>\"quicksight:DescribeThemeAlias\"</code> </p> </li> <li> <p> <c…"
+  params:
+  - name: aws_account_id
+    type: text
+    description: The ID of the Amazon Web Services account that contains the theme.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GrantPermissions, RevokePermissions."
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/permissions
+    body: "{{body}}"
+- key: list_theme_versions
+  name: ListThemeVersions
+  description: Lists all the versions of the themes in the current Amazon Web Services account.
+  params:
+  - name: aws_account_id
+    type: text
+    description: >-
+      The ID of the Amazon Web Services account that contains the themes that you're
+      listing.
+  - name: theme_id
+    type: text
+    description: The ID for the theme.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results, or null if there are no more results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{aws_account_id}}/themes/{{theme_id}}/versions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      max-results: "{{max_results}}"
+      next-token: "{{next_token}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags assigned to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource that you want a list of tags for.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  request:
+    method: get
+    path: /resources/{{resource_arn}}/tags
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Assigns one or more tags (key-value pairs) to the specified Amazon
+    QuickSight resource. </p> <p>Tags can help you organize and categorize your resources. You
+    can also use them to scope user permissions, by granting a user permission to
+    access or change only resources with certain tag values. You can use the
+    <code>TagResource</code> operation with a resource that already has tags. If you specify a
+    new tag key for the resource, this tag is appended to the list of tags associated
+    with the resou…
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource that you want to tag.
+  - name: tags
+    type: json
+    description: >-
+      Contains a map of the key-value pairs for the resource tag or tags assigned to
+      the resource.
+  folder: Amazon QuickSight
+  connector: amazonaws_com_quicksight
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /resources/{{resource_arn}}/tags
+    body:
+      Tags: "{{tags}}"

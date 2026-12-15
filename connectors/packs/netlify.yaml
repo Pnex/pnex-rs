@@ -1,0 +1,2030 @@
+key: netlify
+name: Netlify
+version: "0.1.0"
+connectors:
+- name: netlify
+  kind: rest
+  host: api.netlify.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: list_accounts_for_user
+  name: listAccountsForUser
+  folder: Netlify's API documentation/accountMembership
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /accounts
+- key: create_account
+  name: createAccount
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, type_id. Optional: extra_seats_block, payment_method_id, period."
+  folder: Netlify's API documentation/accountMembership
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body: "{{body}}"
+- key: list_account_types_for_user
+  name: listAccountTypesForUser
+  folder: Netlify's API documentation/accountType
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /accounts/types
+- key: get_account
+  name: getAccount
+  params:
+  - name: account_id
+    type: text
+  folder: Netlify's API documentation/accountMembership
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}
+- key: update_account
+  name: updateAccount
+  params:
+  - name: account_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billing_details, billing_email, billing_name, extra_seats_block, name, slug, type_id."
+  folder: Netlify's API documentation/accountMembership
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{account_id}}
+    body: "{{body}}"
+- key: cancel_account
+  name: cancelAccount
+  params:
+  - name: account_id
+    type: text
+  folder: Netlify's API documentation/accountMembership
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{account_id}}
+- key: list_account_audit_events
+  name: listAccountAuditEvents
+  params:
+  - name: account_id
+    type: text
+  - name: query
+    type: text
+    optional: true
+  - name: log_type
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/auditLog
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/audit
+    query:
+      log_type: "{{log_type}}"
+      query: "{{query}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_env_vars
+  name: getEnvVars
+  description: >-
+    Returns all environment variables for an account or site. An account
+    corresponds to a team in the Netlify UI. To use this endpoint, your site must no longer be
+    using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic environment variables experience</a>. Migrate now with the Netlify
+    UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: context_name
+    type: choice
+    values:
+    - all
+    - dev
+    - branch-deploy
+    - deploy-preview
+    - production
+    optional: true
+    description: Filter by deploy context
+  - name: scope
+    type: choice
+    values:
+    - builds
+    - functions
+    - runtime
+    - post-processing
+    optional: true
+    description: Filter by scope
+  - name: site_id
+    type: text
+    optional: true
+    description: If specified, only return environment variables set on this site
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/env
+    query:
+      context_name: "{{context_name}}"
+      scope: "{{scope}}"
+      site_id: "{{site_id}}"
+- key: create_env_vars
+  name: createEnvVars
+  description: >-
+    Creates new environment variables. Granular scopes are available on Pro plans
+    and above. To use this endpoint, your site must no longer be using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic
+    environment variables experience</a>. Migrate now with the Netlify UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: site_id
+    type: text
+    optional: true
+    description: >-
+      If provided, create an environment variable on the site level, not the account
+      level
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{account_id}}/env
+    query:
+      site_id: "{{site_id}}"
+    body: "{{body}}"
+- key: get_env_var
+  name: getEnvVar
+  description: >-
+    Returns an individual environment variable. To use this endpoint, your site
+    must no longer be using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic environment variables experience</a>. Migrate now
+    with the Netlify UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: key
+    type: text
+    description: The environment variable key (case-sensitive)
+  - name: site_id
+    type: text
+    optional: true
+    description: >-
+      If provided, return the environment variable for a specific site (no merging is
+      performed)
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/env/{{key}}
+    query:
+      site_id: "{{site_id}}"
+  records: /values
+- key: update_env_var
+  name: updateEnvVar
+  description: >-
+    Updates an existing environment variable and all of its values. Existing values
+    will be replaced by values provided. To use this endpoint, your site must no
+    longer be using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic environment variables experience</a>. Migrate now with the
+    Netlify UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: key
+    type: text
+    description: The existing environment variable key name (case-sensitive)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: key, scopes, values."
+  - name: site_id
+    type: text
+    optional: true
+    description: If provided, update an environment variable set on this site
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{account_id}}/env/{{key}}
+    query:
+      site_id: "{{site_id}}"
+    body: "{{body}}"
+- key: set_env_var_value
+  name: setEnvVarValue
+  description: >-
+    Updates or creates a new value for an existing environment variable. To use
+    this endpoint, your site must no longer be using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic environment variables
+    experience</a>. Migrate now with the Netlify UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: key
+    type: text
+    description: The existing environment variable key name (case-sensitive)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: context, value."
+  - name: site_id
+    type: text
+    optional: true
+    description: If provided, update an environment variable set on this site
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accounts/{{account_id}}/env/{{key}}
+    query:
+      site_id: "{{site_id}}"
+    body: "{{body}}"
+- key: delete_env_var
+  name: deleteEnvVar
+  description: >-
+    Deletes an environment variable. To use this endpoint, your site must no longer
+    be using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic environment variables experience</a>. Migrate now with the
+    Netlify UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: key
+    type: text
+    description: The environment variable key (case-sensitive)
+  - name: site_id
+    type: text
+    optional: true
+    description: If provided, delete the environment variable from this site
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{account_id}}/env/{{key}}
+    query:
+      site_id: "{{site_id}}"
+- key: delete_env_var_value
+  name: deleteEnvVarValue
+  description: >-
+    Deletes a specific environment variable value. To use this endpoint, your site
+    must no longer be using the <a
+    href="https://docs.netlify.com/environment-variables/classic-experience/">classic environment variables experience</a>. Migrate now
+    with the Netlify UI.
+  params:
+  - name: account_id
+    type: text
+    description: Scope response to account_id
+  - name: key
+    type: text
+    description: The environment variable key name (case-sensitive)
+  - name: id
+    type: text
+    description: The environment variable value's ID
+  - name: site_id
+    type: text
+    optional: true
+    description: If provided, delete the value from an environment variable on this site
+  folder: Netlify's API documentation/environmentVariables
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{account_id}}/env/{{key}}/value/{{id}}
+    query:
+      site_id: "{{site_id}}"
+- key: list_payment_methods_for_user
+  name: listPaymentMethodsForUser
+  folder: Netlify's API documentation/paymentMethod
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /billing/payment_methods
+- key: get_site_build
+  name: getSiteBuild
+  params:
+  - name: build_id
+    type: text
+  folder: Netlify's API documentation/build
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /builds/{{build_id}}
+- key: update_site_build_log
+  name: updateSiteBuildLog
+  params:
+  - name: build_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: error, message, section."
+  folder: Netlify's API documentation/buildLogMsg
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /builds/{{build_id}}/log
+    body: "{{body}}"
+- key: notify_build_start
+  name: notifyBuildStart
+  params:
+  - name: build_id
+    type: text
+  folder: Netlify's API documentation/build
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /builds/{{build_id}}/start
+- key: list_deploy_keys
+  name: listDeployKeys
+  folder: Netlify's API documentation/deployKey
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /deploy_keys
+- key: create_deploy_key
+  name: createDeployKey
+  folder: Netlify's API documentation/deployKey
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deploy_keys
+- key: get_deploy_key
+  name: getDeployKey
+  params:
+  - name: key_id
+    type: text
+  folder: Netlify's API documentation/deployKey
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /deploy_keys/{{key_id}}
+- key: delete_deploy_key
+  name: deleteDeployKey
+  params:
+  - name: key_id
+    type: text
+  folder: Netlify's API documentation/deployKey
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /deploy_keys/{{key_id}}
+- key: get_deploy
+  name: getDeploy
+  params:
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /deploys/{{deploy_id}}
+- key: delete_deploy
+  name: deleteDeploy
+  params:
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /deploys/{{deploy_id}}
+- key: cancel_site_deploy
+  name: cancelSiteDeploy
+  params:
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deploys/{{deploy_id}}/cancel
+- key: upload_deploy_file
+  name: uploadDeployFile
+  params:
+  - name: deploy_id
+    type: text
+  - name: path
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  - name: size
+    type: integer
+    optional: true
+  folder: Netlify's API documentation/file
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /deploys/{{deploy_id}}/files/{{path}}
+    query:
+      size: "{{size}}"
+    body: "{{body}}"
+- key: upload_deploy_function
+  name: uploadDeployFunction
+  params:
+  - name: deploy_id
+    type: text
+  - name: name
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  - name: runtime
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    optional: true
+  folder: Netlify's API documentation/function
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /deploys/{{deploy_id}}/functions/{{name}}
+    query:
+      runtime: "{{runtime}}"
+      size: "{{size}}"
+    body: "{{body}}"
+- key: lock_deploy
+  name: lockDeploy
+  params:
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deploys/{{deploy_id}}/lock
+- key: create_plugin_run
+  name: createPluginRun
+  description: This is an internal-only endpoint.
+  params:
+  - name: deploy_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: package, reporting_event, state, summary, text, title, version."
+  folder: Netlify's API documentation/x-internal
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deploys/{{deploy_id}}/plugin_runs
+    body: "{{body}}"
+- key: unlock_deploy
+  name: unlockDeploy
+  params:
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deploys/{{deploy_id}}/unlock
+- key: get_dns_zones
+  name: getDnsZones
+  params:
+  - name: account_slug
+    type: text
+    optional: true
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /dns_zones
+    query:
+      account_slug: "{{account_slug}}"
+- key: create_dns_zone
+  name: createDnsZone
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_slug, name, site_id."
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dns_zones
+    body: "{{body}}"
+- key: get_dns_zone
+  name: getDnsZone
+  params:
+  - name: zone_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /dns_zones/{{zone_id}}
+  records: /records
+- key: delete_dns_zone
+  name: deleteDnsZone
+  params:
+  - name: zone_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dns_zones/{{zone_id}}
+- key: get_dns_records
+  name: getDnsRecords
+  params:
+  - name: zone_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /dns_zones/{{zone_id}}/dns_records
+- key: create_dns_record
+  name: createDnsRecord
+  params:
+  - name: zone_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: flag, hostname, port, priority, tag, ttl, type, value, weight."
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dns_zones/{{zone_id}}/dns_records
+    body: "{{body}}"
+- key: get_individual_dns_record
+  name: getIndividualDnsRecord
+  params:
+  - name: zone_id
+    type: text
+  - name: dns_record_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /dns_zones/{{zone_id}}/dns_records/{{dns_record_id}}
+- key: delete_dns_record
+  name: deleteDnsRecord
+  params:
+  - name: zone_id
+    type: text
+  - name: dns_record_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dns_zones/{{zone_id}}/dns_records/{{dns_record_id}}
+- key: transfer_dns_zone
+  name: transferDnsZone
+  params:
+  - name: zone_id
+    type: text
+  - name: account_id
+    type: text
+    description: the account of the dns zone
+  - name: transfer_account_id
+    type: text
+    description: the account you want to transfer the dns zone to
+  - name: transfer_user_id
+    type: text
+    description: the user you want to transfer the dns zone to
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /dns_zones/{{zone_id}}/transfer
+    query:
+      account_id: "{{account_id}}"
+      transfer_account_id: "{{transfer_account_id}}"
+      transfer_user_id: "{{transfer_user_id}}"
+- key: list_form_submissions
+  name: listFormSubmissions
+  params:
+  - name: form_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/submission
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /forms/{{form_id}}/submissions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_hooks_by_site_id
+  name: listHooksBySiteId
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/hook
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /hooks
+    query:
+      site_id: "{{site_id}}"
+- key: create_hook_by_site_id
+  name: createHookBySiteId
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, data, disabled, event, id, site_id, type, updated_at."
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/hook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hooks
+    query:
+      site_id: "{{site_id}}"
+    body: "{{body}}"
+- key: list_hook_types
+  name: listHookTypes
+  folder: Netlify's API documentation/hookType
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /hooks/types
+- key: get_hook
+  name: getHook
+  params:
+  - name: hook_id
+    type: text
+  folder: Netlify's API documentation/hook
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /hooks/{{hook_id}}
+- key: update_hook
+  name: updateHook
+  params:
+  - name: hook_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, data, disabled, event, id, site_id, type, updated_at."
+  folder: Netlify's API documentation/hook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /hooks/{{hook_id}}
+    body: "{{body}}"
+- key: delete_hook
+  name: deleteHook
+  params:
+  - name: hook_id
+    type: text
+  folder: Netlify's API documentation/hook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /hooks/{{hook_id}}
+- key: enable_hook
+  name: enableHook
+  params:
+  - name: hook_id
+    type: text
+  folder: Netlify's API documentation/hook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hooks/{{hook_id}}/enable
+- key: create_ticket
+  name: createTicket
+  params:
+  - name: client_id
+    type: text
+  folder: Netlify's API documentation/ticket
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/tickets
+    query:
+      client_id: "{{client_id}}"
+- key: show_ticket
+  name: showTicket
+  params:
+  - name: ticket_id
+    type: text
+  folder: Netlify's API documentation/ticket
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /oauth/tickets/{{ticket_id}}
+- key: exchange_ticket
+  name: exchangeTicket
+  params:
+  - name: ticket_id
+    type: text
+  folder: Netlify's API documentation/accessToken
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/tickets/{{ticket_id}}/exchange
+- key: get_services
+  name: getServices
+  params:
+  - name: search
+    type: text
+    optional: true
+  folder: Netlify's API documentation/service
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /services/
+    query:
+      search: "{{search}}"
+- key: show_service
+  name: showService
+  params:
+  - name: addon_name
+    type: text
+  folder: Netlify's API documentation/service
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /services/{{addon_name}}
+- key: show_service_manifest
+  name: showServiceManifest
+  params:
+  - name: addon_name
+    type: text
+  folder: Netlify's API documentation/service
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /services/{{addon_name}}/manifest
+- key: list_sites
+  name: listSites
+  description: "**Note:** Environment variable keys and values will soon be moved from `build_settings.env` and `repo.env` to a new endpoint. Please use [getEnvVars](#tag/environmentVariables/operation/getEnvVars) to retrieve site environment variables."
+  params:
+  - name: name
+    type: text
+    optional: true
+  - name: filter
+    type: choice
+    values:
+    - all
+    - owner
+    - guest
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites
+    query:
+      filter: "{{filter}}"
+      name: "{{name}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_site
+  name: createSite
+  description: "**Note:** Environment variable keys and values will soon be moved from `build_settings.env` and `repo.env` to a new endpoint. Please use [createEnvVars](#tag/environmentVariables/operation/createEnvVars) to create environment variables for a site."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_name, account_slug, admin_url, build_image, build_settings, capabilities, created_at, custom_domain, default_hooks_data, deploy_hook, deploy_url, domain_aliases, force_ssl, git_provider, id, id_domain, managed_dns, name, notification_email, password, plan, prerender, processing_settings, published_deploy, repo, screenshot_url, session_id, ssl, ssl_url, state, updated_at, url, user_id."
+  - name: configure_dns
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites
+    query:
+      configure_dns: "{{configure_dns}}"
+    body: "{{body}}"
+- key: get_site
+  name: getSite
+  description: "**Note:** Environment variable keys and values will soon be moved from `build_settings.env` and `repo.env` to a new endpoint. Please use [getEnvVars](#tag/environmentVariables/operation/getEnvVars) to retrieve site environment variables."
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}
+- key: update_site
+  name: updateSite
+  description: "**Note:** Environment variable keys and values will soon be moved from `build_settings.env` and `repo.env` to a new endpoint. Please use [updateEnvVar](#tag/environmentVariables/operation/updateEnvVar) to update a site's environment variables."
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_name, account_slug, admin_url, build_image, build_settings, capabilities, created_at, custom_domain, default_hooks_data, deploy_hook, deploy_url, domain_aliases, force_ssl, git_provider, id, id_domain, managed_dns, name, notification_email, password, plan, prerender, processing_settings, published_deploy, repo, screenshot_url, session_id, ssl, ssl_url, state, updated_at, url, user_id."
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sites/{{site_id}}
+    body: "{{body}}"
+- key: delete_site
+  name: deleteSite
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}
+- key: list_site_assets
+  name: listSiteAssets
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/asset
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/assets
+- key: create_site_asset
+  name: createSiteAsset
+  params:
+  - name: site_id
+    type: text
+  - name: name
+    type: text
+  - name: size
+    type: integer
+  - name: content_type
+    type: text
+  - name: visibility
+    type: text
+    optional: true
+  folder: Netlify's API documentation/asset
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/assets
+    query:
+      content_type: "{{content_type}}"
+      name: "{{name}}"
+      size: "{{size}}"
+      visibility: "{{visibility}}"
+- key: get_site_asset_info
+  name: getSiteAssetInfo
+  params:
+  - name: site_id
+    type: text
+  - name: asset_id
+    type: text
+  folder: Netlify's API documentation/asset
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/assets/{{asset_id}}
+- key: update_site_asset
+  name: updateSiteAsset
+  params:
+  - name: site_id
+    type: text
+  - name: asset_id
+    type: text
+  - name: state
+    type: text
+  folder: Netlify's API documentation/asset
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/assets/{{asset_id}}
+    query:
+      state: "{{state}}"
+- key: delete_site_asset
+  name: deleteSiteAsset
+  params:
+  - name: site_id
+    type: text
+  - name: asset_id
+    type: text
+  folder: Netlify's API documentation/asset
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}/assets/{{asset_id}}
+- key: get_site_asset_public_signature
+  name: getSiteAssetPublicSignature
+  params:
+  - name: site_id
+    type: text
+  - name: asset_id
+    type: text
+  folder: Netlify's API documentation/assetPublicSignature
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/assets/{{asset_id}}/public_signature
+- key: list_site_build_hooks
+  name: listSiteBuildHooks
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/buildHook
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/build_hooks
+- key: create_site_build_hook
+  name: createSiteBuildHook
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: branch, title."
+  folder: Netlify's API documentation/buildHook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/build_hooks
+    body: "{{body}}"
+- key: get_site_build_hook
+  name: getSiteBuildHook
+  params:
+  - name: site_id
+    type: text
+  - name: id
+    type: text
+  folder: Netlify's API documentation/buildHook
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/build_hooks/{{id}}
+- key: update_site_build_hook
+  name: updateSiteBuildHook
+  params:
+  - name: site_id
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: branch, title."
+  folder: Netlify's API documentation/buildHook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/build_hooks/{{id}}
+    body: "{{body}}"
+- key: delete_site_build_hook
+  name: deleteSiteBuildHook
+  params:
+  - name: site_id
+    type: text
+  - name: id
+    type: text
+  folder: Netlify's API documentation/buildHook
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}/build_hooks/{{id}}
+- key: list_site_builds
+  name: listSiteBuilds
+  params:
+  - name: site_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/build
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/builds
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_site_build
+  name: createSiteBuild
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clear_cache, image."
+  folder: Netlify's API documentation/build
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/builds
+    body: "{{body}}"
+- key: list_site_deployed_branches
+  name: listSiteDeployedBranches
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/deployedBranch
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/deployed-branches
+- key: list_site_deploys
+  name: listSiteDeploys
+  params:
+  - name: site_id
+    type: text
+  - name: deploy_previews
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: production
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: state
+    type: choice
+    values:
+    - new
+    - pending_review
+    - accepted
+    - rejected
+    - enqueued
+    - building
+    - uploading
+    - uploaded
+    - preparing
+    - prepared
+    - processing
+    - ready
+    - error
+    - retrying
+    optional: true
+  - name: branch
+    type: text
+    optional: true
+  - name: latest_published
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/deploys
+    query:
+      branch: "{{branch}}"
+      deploy-previews: "{{deploy_previews}}"
+      latest-published: "{{latest_published}}"
+      production: "{{production}}"
+      state: "{{state}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_site_deploy
+  name: createSiteDeploy
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: async, branch, draft, files, framework, function_schedules, functions, functions_config."
+  - name: deploy_previews
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: production
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: state
+    type: choice
+    values:
+    - new
+    - pending_review
+    - accepted
+    - rejected
+    - enqueued
+    - building
+    - uploading
+    - uploaded
+    - preparing
+    - prepared
+    - processing
+    - ready
+    - error
+    - retrying
+    optional: true
+  - name: branch
+    type: text
+    optional: true
+  - name: latest_published
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: title
+    type: text
+    optional: true
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/deploys
+    query:
+      branch: "{{branch}}"
+      deploy-previews: "{{deploy_previews}}"
+      latest-published: "{{latest_published}}"
+      production: "{{production}}"
+      state: "{{state}}"
+      title: "{{title}}"
+    body: "{{body}}"
+- key: get_site_deploy
+  name: getSiteDeploy
+  params:
+  - name: site_id
+    type: text
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/deploys/{{deploy_id}}
+- key: update_site_deploy
+  name: updateSiteDeploy
+  params:
+  - name: site_id
+    type: text
+  - name: deploy_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: async, branch, draft, files, framework, function_schedules, functions, functions_config."
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/deploys/{{deploy_id}}
+    body: "{{body}}"
+- key: delete_site_deploy
+  name: deleteSiteDeploy
+  params:
+  - name: site_id
+    type: text
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}/deploys/{{deploy_id}}
+- key: restore_site_deploy
+  name: restoreSiteDeploy
+  params:
+  - name: site_id
+    type: text
+  - name: deploy_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/deploys/{{deploy_id}}/restore
+- key: get_dnsfor_site
+  name: getDNSForSite
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/dns
+- key: configure_dnsfor_site
+  name: configureDNSForSite
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/dnsZone
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/dns
+- key: list_site_files
+  name: listSiteFiles
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/file
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/files
+- key: get_site_file_by_path_name
+  name: getSiteFileByPathName
+  params:
+  - name: site_id
+    type: text
+  - name: file_path
+    type: text
+  folder: Netlify's API documentation/file
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/files/{{file_path}}
+- key: list_site_forms
+  name: listSiteForms
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/form
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/forms
+- key: delete_site_form
+  name: deleteSiteForm
+  params:
+  - name: site_id
+    type: text
+  - name: form_id
+    type: text
+  folder: Netlify's API documentation/form
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}/forms/{{form_id}}
+- key: get_site_metadata
+  name: getSiteMetadata
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/metadata
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/metadata
+- key: update_site_metadata
+  name: updateSiteMetadata
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Netlify's API documentation/metadata
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/metadata
+    body: "{{body}}"
+- key: get_latest_plugin_runs
+  name: getLatestPluginRuns
+  description: This is an internal-only endpoint.
+  params:
+  - name: site_id
+    type: text
+  - name: packages
+    type: text
+  - name: state
+    type: text
+    optional: true
+  folder: Netlify's API documentation/x-internal
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/plugin_runs/latest
+    query:
+      packages: "{{packages}}"
+      state: "{{state}}"
+- key: update_plugin
+  name: updatePlugin
+  description: This is an internal-only endpoint.
+  params:
+  - name: site_id
+    type: text
+  - name: package
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: pinned_version."
+  folder: Netlify's API documentation/x-internal
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/plugins/{{package}}
+    body: "{{body}}"
+- key: rollback_site_deploy
+  name: rollbackSiteDeploy
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/deploy
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/rollback
+- key: list_service_instances_for_site
+  name: listServiceInstancesForSite
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/serviceInstance
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/service-instances
+- key: create_service_instance
+  name: createServiceInstance
+  params:
+  - name: site_id
+    type: text
+  - name: addon
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Netlify's API documentation/serviceInstance
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/services/{{addon}}/instances
+    body: "{{body}}"
+- key: show_service_instance
+  name: showServiceInstance
+  params:
+  - name: site_id
+    type: text
+  - name: addon
+    type: text
+  - name: instance_id
+    type: text
+  folder: Netlify's API documentation/serviceInstance
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/services/{{addon}}/instances/{{instance_id}}
+- key: update_service_instance
+  name: updateServiceInstance
+  params:
+  - name: site_id
+    type: text
+  - name: addon
+    type: text
+  - name: instance_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Netlify's API documentation/serviceInstance
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/services/{{addon}}/instances/{{instance_id}}
+    body: "{{body}}"
+- key: delete_service_instance
+  name: deleteServiceInstance
+  params:
+  - name: site_id
+    type: text
+  - name: addon
+    type: text
+  - name: instance_id
+    type: text
+  folder: Netlify's API documentation/serviceInstance
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}/services/{{addon}}/instances/{{instance_id}}
+- key: list_site_snippets
+  name: listSiteSnippets
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/snippet
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/snippets
+- key: create_site_snippet
+  name: createSiteSnippet
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: general, general_position, goal, goal_position, id, site_id, title."
+  folder: Netlify's API documentation/snippet
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/snippets
+    body: "{{body}}"
+- key: get_site_snippet
+  name: getSiteSnippet
+  params:
+  - name: site_id
+    type: text
+  - name: snippet_id
+    type: text
+  folder: Netlify's API documentation/snippet
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/snippets/{{snippet_id}}
+- key: update_site_snippet
+  name: updateSiteSnippet
+  params:
+  - name: site_id
+    type: text
+  - name: snippet_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: general, general_position, goal, goal_position, id, site_id, title."
+  folder: Netlify's API documentation/snippet
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/snippets/{{snippet_id}}
+    body: "{{body}}"
+- key: delete_site_snippet
+  name: deleteSiteSnippet
+  params:
+  - name: site_id
+    type: text
+  - name: snippet_id
+    type: text
+  folder: Netlify's API documentation/snippet
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}/snippets/{{snippet_id}}
+- key: show_site_tlscertificate
+  name: showSiteTLSCertificate
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/sniCertificate
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/ssl
+  records: /domains
+- key: provision_site_tlscertificate
+  name: provisionSiteTLSCertificate
+  params:
+  - name: site_id
+    type: text
+  - name: certificate
+    type: text
+    optional: true
+  - name: key
+    type: text
+    optional: true
+  - name: ca_certificates
+    type: text
+    optional: true
+  folder: Netlify's API documentation/sniCertificate
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/ssl
+    query:
+      ca_certificates: "{{ca_certificates}}"
+      certificate: "{{certificate}}"
+      key: "{{key}}"
+- key: list_site_submissions
+  name: listSiteSubmissions
+  params:
+  - name: site_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/submission
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/submissions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_split_tests
+  name: getSplitTests
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/splitTest
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/traffic_splits
+- key: create_split_test
+  name: createSplitTest
+  params:
+  - name: site_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: branch_tests."
+  folder: Netlify's API documentation/splitTest
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/traffic_splits
+    body: "{{body}}"
+- key: get_split_test
+  name: getSplitTest
+  params:
+  - name: site_id
+    type: text
+  - name: split_test_id
+    type: text
+  folder: Netlify's API documentation/splitTest
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}/traffic_splits/{{split_test_id}}
+- key: update_split_test
+  name: updateSplitTest
+  params:
+  - name: site_id
+    type: text
+  - name: split_test_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: branch_tests."
+  folder: Netlify's API documentation/splitTest
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/traffic_splits/{{split_test_id}}
+    body: "{{body}}"
+- key: enable_split_test
+  name: enableSplitTest
+  params:
+  - name: site_id
+    type: text
+  - name: split_test_id
+    type: text
+  folder: Netlify's API documentation/splitTest
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/traffic_splits/{{split_test_id}}/publish
+- key: disable_split_test
+  name: disableSplitTest
+  params:
+  - name: site_id
+    type: text
+  - name: split_test_id
+    type: text
+  folder: Netlify's API documentation/splitTest
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{site_id}}/traffic_splits/{{split_test_id}}/unpublish
+- key: unlink_site_repo
+  name: unlinkSiteRepo
+  description: "[Beta] Unlinks the repo from the site."
+  params:
+  - name: site_id
+    type: text
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/unlink_repo
+- key: list_form_submission
+  name: listFormSubmission
+  params:
+  - name: submission_id
+    type: text
+  - name: query
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/submission
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /submissions/{{submission_id}}
+    query:
+      query: "{{query}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_submission
+  name: deleteSubmission
+  params:
+  - name: submission_id
+    type: text
+  folder: Netlify's API documentation/submission
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /submissions/{{submission_id}}
+- key: get_current_user
+  name: getCurrentUser
+  folder: Netlify's API documentation/user
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: get_account_build_status
+  name: getAccountBuildStatus
+  params:
+  - name: account_id
+    type: text
+  folder: Netlify's API documentation/build
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /{{account_id}}/builds/status
+- key: list_members_for_account
+  name: listMembersForAccount
+  params:
+  - name: account_slug
+    type: text
+  folder: Netlify's API documentation/member
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /{{account_slug}}/members
+- key: add_member_to_account
+  name: addMemberToAccount
+  params:
+  - name: account_slug
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, role."
+  folder: Netlify's API documentation/member
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{account_slug}}/members
+    body: "{{body}}"
+- key: get_account_member
+  name: getAccountMember
+  params:
+  - name: account_slug
+    type: text
+  - name: member_id
+    type: text
+  folder: Netlify's API documentation/member
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /{{account_slug}}/members/{{member_id}}
+- key: update_account_member
+  name: updateAccountMember
+  params:
+  - name: account_slug
+    type: text
+  - name: member_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: role, site_access, site_ids."
+  folder: Netlify's API documentation/member
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{account_slug}}/members/{{member_id}}
+    body: "{{body}}"
+- key: remove_account_member
+  name: removeAccountMember
+  params:
+  - name: account_slug
+    type: text
+  - name: member_id
+    type: text
+  folder: Netlify's API documentation/member
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{account_slug}}/members/{{member_id}}
+- key: list_sites_for_account
+  name: listSitesForAccount
+  description: "**Note:** Environment variable keys and values will soon be moved from `build_settings.env` and `repo.env` to a new endpoint. Please use [getEnvVars](#tag/environmentVariables/operation/getEnvVars) to retrieve site environment variables."
+  params:
+  - name: account_slug
+    type: text
+  - name: name
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  request:
+    method: get
+    path: /{{account_slug}}/sites
+    query:
+      name: "{{name}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_site_in_team
+  name: createSiteInTeam
+  description: "**Note:** Environment variable keys and values will soon be moved from `build_settings.env` and `repo.env` to a new endpoint. Please use [createEnvVars](#tag/environmentVariables/operation/createEnvVars) to create environment variables for a site."
+  params:
+  - name: account_slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: account_name, account_slug, admin_url, build_image, build_settings, capabilities, created_at, custom_domain, default_hooks_data, deploy_hook, deploy_url, domain_aliases, force_ssl, git_provider, id, id_domain, managed_dns, name, notification_email, password, plan, prerender, processing_settings, published_deploy, repo, screenshot_url, session_id, ssl, ssl_url, state, updated_at, url, user_id."
+  - name: configure_dns
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Netlify's API documentation/site
+  connector: netlify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{account_slug}}/sites
+    query:
+      configure_dns: "{{configure_dns}}"
+    body: "{{body}}"

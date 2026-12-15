@@ -1,0 +1,176 @@
+key: adyen_com_fundservice
+name: adyen.com:FundService
+version: "0.1.0"
+connectors:
+- name: adyen_com_fundservice
+  kind: rest
+  host: cal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /cal/services/Fund/v6
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_account_holder_balance
+  name: Get the balances of an account holder
+  description: "Returns the account balances of an account holder. An account's balances are organized according by currencies. This mean that an account may have multiple balances: one for each currency."
+  params:
+  - name: account_holder_code
+    type: text
+    description: The code of the Account Holder of which to retrieve the balance.
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accountHolderBalance
+    body:
+      accountHolderCode: "{{account_holder_code}}"
+- key: post_account_holder_transaction_list
+  name: Get a list of transactions
+  description: >-
+    Returns a list of transactions for an account holder's accounts. You can
+    specify the accounts and transaction statuses to be included on the list. The call
+    returns a maximum of 50 transactions for each account. To retrieve all transactions,
+    you must make another call with the 'page' value incremented. Transactions are
+    listed in chronological order, with the most recent transaction first.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode. Optional: transactionListsPerAccount, transactionStatuses."
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accountHolderTransactionList
+    body: "{{body}}"
+- key: post_debit_account_holder
+  name: Send a direct debit request
+  description: >-
+    Sends a direct debit request to an account holder's bank account. If the direct
+    debit is successful, the funds are settled in the accounts specified in the
+    split instructions. Adyen sends the result of the direct debit in a
+    [`DIRECT_DEBIT_INITIATED`](https://docs.adyen.com/api-explorer/#/NotificationService/latest/post/DIRECT_DEBIT_INITIATED) notification webhook.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderCode, amount, bankAccountUUID, merchantAccount, splits. Optional: description."
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /debitAccountHolder
+    body: "{{body}}"
+- key: post_payout_account_holder
+  name: Pay out from an account to the account holder
+  description: >-
+    Pays out a specified amount from an account to the bank account of account
+    holder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountCode, accountHolderCode. Optional: amount, bankAccountUUID, description, merchantReference, payoutMethodCode, payoutSpeed."
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payoutAccountHolder
+    body: "{{body}}"
+- key: post_refund_funds_transfer
+  name: Refund a funds transfer
+  description: >-
+    Refunds funds transferred from one account to another. Both accounts must be in
+    the same platform, but can have different account holders.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, originalReference. Optional: merchantReference."
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /refundFundsTransfer
+    body: "{{body}}"
+- key: post_refund_not_paid_out_transfers
+  name: Refund all transactions of an account since the most recent payout
+  description: >-
+    Refunds all the transactions of an account that have taken place since the most
+    recent payout. This request is on a account basis (as opposed to a payment
+    basis), so only the portion of the payment that was made to the specified account is
+    refunded. The commissions, fees, and payments to other accounts remain in the
+    accounts to which they were sent as designated by the original payment's split
+    details.
+  params:
+  - name: account_code
+    type: text
+    description: The code of the account from which to perform the refund(s).
+  - name: account_holder_code
+    type: text
+    description: >-
+      The code of the Account Holder which owns the account from which to perform the
+      refund(s).
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /refundNotPaidOutTransfers
+    body:
+      accountCode: "{{account_code}}"
+      accountHolderCode: "{{account_holder_code}}"
+- key: post_setup_beneficiary
+  name: Designate a beneficiary account and transfer the benefactor's current balance
+  description: >-
+    Defines a benefactor and a beneficiary relationship between two accounts. At
+    the time of benefactor/beneficiary setup, the funds in the benefactor account are
+    transferred to the beneficiary account, and any further payments to the benefactor
+    account are automatically sent to the beneficiary account. A series of
+    benefactor/beneficiaries may not exceed four beneficiaries and may not have a cycle in it.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: destinationAccountCode, sourceAccountCode. Optional: merchantReference."
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setupBeneficiary
+    body: "{{body}}"
+- key: post_transfer_funds
+  name: Transfer funds between platform accounts
+  description: >-
+    Transfers funds from one account to another account. Both accounts must be in
+    the same platform, but can have different account holders. The transfer must
+    include a transfer code, which should be determined by the platform, in compliance
+    with local regulations.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, destinationAccountCode, sourceAccountCode, transferCode. Optional: merchantReference."
+  folder: Fund API/General
+  connector: adyen_com_fundservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transferFunds
+    body: "{{body}}"

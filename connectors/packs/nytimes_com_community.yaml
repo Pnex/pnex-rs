@@ -1,0 +1,63 @@
+key: nytimes_com_community
+name: nytimes.com:community
+version: "0.1.0"
+connectors:
+- name: nytimes_com_community
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/community/v3
+    auth: none
+queries:
+- key: get_user_content_by_date_json
+  name: Comments by Date
+  params:
+  - name: date
+    type: text
+    optional: true
+  folder: Community API
+  connector: nytimes_com_community
+  kind: http
+  request:
+    method: get
+    path: /user-content/by-date.json
+    query:
+      date: "{{date}}"
+- key: get_user_content_recent_json
+  name: Recent User Comments
+  folder: Community API
+  connector: nytimes_com_community
+  kind: http
+  request:
+    method: get
+    path: /user-content/recent.json
+- key: get_user_content_url_json
+  name: Comments by URL
+  params:
+  - name: url
+    type: text
+    optional: true
+  folder: Community API
+  connector: nytimes_com_community
+  kind: http
+  request:
+    method: get
+    path: /user-content/url.json
+    query:
+      url: "{{url}}"
+- key: get_user_content_user_json
+  name: Comments by User
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+  folder: Community API
+  connector: nytimes_com_community
+  kind: http
+  request:
+    method: get
+    path: /user-content/user.json
+    query:
+      userID: "{{user_id}}"

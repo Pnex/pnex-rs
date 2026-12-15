@@ -1,0 +1,133 @@
+key: apispot_io
+name: apispot.io
+version: "0.1.0"
+connectors:
+- name: apispot_io
+  kind: rest
+  host: localhost
+  port: 5000
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-API-KEY
+queries:
+- key: get_batches
+  name: getBatches
+  description: Get your batches
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  request:
+    method: get
+    path: /batch
+  records: /batches
+- key: create_batch
+  name: createBatch
+  description: >-
+    Create batch. Batch is then being processed until all provided items have been
+    completed. At any time it can be `get` to provide current status with results
+    optionally.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domains, operation. Optional: options."
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch
+    body: "{{body}}"
+- key: get_batch
+  name: getBatch
+  description: Get batch
+  params:
+  - name: id
+    type: text
+    description: Batch ID
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  request:
+    method: get
+    path: /batch/{{id}}
+  records: /results
+- key: delete_batch
+  name: deleteBatch
+  description: Delete batch
+  params:
+  - name: id
+    type: text
+    description: Batch ID
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /batch/{{id}}
+- key: query_db
+  name: queryDb
+  description: Query domain database
+  params:
+  - name: query
+    type: text
+    description: Query (contact name, dns, domain etc)
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  request:
+    method: get
+    path: /db
+    query:
+      query: "{{query}}"
+- key: check_domain
+  name: checkDomain
+  description: Check domain availability
+  params:
+  - name: domain
+    type: text
+    description: Domain
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain}}/check
+- key: domain_rank
+  name: domainRank
+  description: Check domain rank (authority).
+  params:
+  - name: domain
+    type: text
+    description: Domain
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain}}/rank
+- key: whois
+  name: whois
+  description: WHOIS query for a domain
+  params:
+  - name: domain
+    type: text
+    description: Domain
+  - name: format
+    type: choice
+    values:
+    - raw
+    - formatted
+    - json
+    optional: true
+  folder: Bulk WHOIS API
+  connector: apispot_io
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain}}/whois
+    query:
+      format: "{{format}}"

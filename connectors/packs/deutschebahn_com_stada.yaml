@@ -1,0 +1,137 @@
+key: deutschebahn_com_stada
+name: deutschebahn.com:stada
+version: "0.1.0"
+connectors:
+- name: deutschebahn_com_stada
+  kind: rest
+  host: api.deutschebahn.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /stada/v2
+    auth: none
+queries:
+- key: get_stations
+  name: This operation provides the master data for german railway stations.
+  description: >-
+    Get a QueryResult object containing station objects from the database applying
+    to the parameters described below.
+  params:
+  - name: searchstring
+    type: text
+    optional: true
+    description: >-
+      String to search for a station name. The wildcards * (indicating an arbitrary
+      number of characters) and ? (indicating one single character) can be used in the
+      search pattern. A comma separated list of station names is also supported (e.g.
+      searchstring=hamburg*,berlin*).
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Filter by station category. Category ranges are supported as well as lists of
+      categories (e.g. category=2-4 or category=1,3-5). The category must be between 1
+      and 7 otherwise a parameter exception is returned.
+  - name: federalstate
+    type: text
+    optional: true
+    description: >-
+      Filter by German federal state. Lists of federal states are also supported
+      (e.g. federalstate=bayern,hamburg). Wildcards are not allowed here.
+  - name: eva
+    type: integer
+    optional: true
+    description: Filter by EVA number. Wildcards are not allowed here.
+  - name: ril
+    type: text
+    optional: true
+    description: Filter by Ril100-identifier. Wildcards are not allowed here.
+  - name: logicaloperator
+    type: text
+    optional: true
+    description: "Logical operator to combine query parameters (default=AND). See above for further details. Allowed values: or, and"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Stationsdatenbereitstellung
+  connector: deutschebahn_com_stada
+  kind: http
+  request:
+    method: get
+    path: /stations
+    query:
+      category: "{{category}}"
+      eva: "{{eva}}"
+      federalstate: "{{federalstate}}"
+      logicaloperator: "{{logicaloperator}}"
+      ril: "{{ril}}"
+      searchstring: "{{searchstring}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_stations_id
+  name: >-
+    This operation provides the master data for a german railway station selected
+    by its station-id.
+  description: Get a QueryResult object containing one station object specified by its id.
+  params:
+  - name: id
+    type: integer
+    description: Station ID (Bahnhofsnummer)
+  folder: Stationsdatenbereitstellung
+  connector: deutschebahn_com_stada
+  kind: http
+  request:
+    method: get
+    path: /stations/{{id}}
+  records: /result
+- key: get_szentralen
+  name: This operation provides the master data for 3-S-Zentralen.
+  description: >-
+    Get a QueryResult object containing SZentralen objects from the database
+    applying to the parameters described below. QueryResult is a container providing the
+    following information about the query result. 1. the total number of hits 2. the
+    maximum number of hits to be returned in that QueryResult object 3. the offset of
+    the first hit returned in that QueryResult object with respect to all hits
+    returned by the query 4. the result objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Stationsdatenbereitstellung
+  connector: deutschebahn_com_stada
+  kind: http
+  request:
+    method: get
+    path: /szentralen
+  records: /result
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_szentralen_id
+  name: This operation provides the master data for 3-S-Zentralen select by its id.
+  description: Get a QueryResult object containing one SZentralen object specified by its id.
+  params:
+  - name: id
+    type: integer
+    description: id of the 3-S-Zentrale.
+  folder: Stationsdatenbereitstellung
+  connector: deutschebahn_com_stada
+  kind: http
+  request:
+    method: get
+    path: /szentralen/{{id}}
+  records: /result

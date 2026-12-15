@@ -1,0 +1,991 @@
+key: contribly_com
+name: contribly.com
+version: "0.1.0"
+connectors:
+- name: contribly_com
+  kind: rest
+  host: api.contribly.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /1
+    auth: none
+queries:
+- key: get_artifact_formats
+  name: Artifact formats
+  description: List the available artifact formats
+  folder: Contribly/info
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /artifact-formats
+- key: get_assignments
+  name: List assignments
+  params:
+  - name: owned_by
+    type: text
+    optional: true
+    description: Restrict results to assignments owned by this user.
+  - name: q
+    type: text
+    optional: true
+    description: Restrict results to assignments whose name or description matches this keyword.
+  - name: url_words
+    type: text
+    optional: true
+    description: Select an assignment by urlWords.
+  - name: open
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Select open or closed assignments
+  - name: always_open
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Select assignments with no closing date.
+  - name: tag
+    type: text
+    optional: true
+    description: Restrict results to assignments which are tagged with this tag.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Restrict results to the assignment (or potentially assignments) with this exact
+      name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contribly/assignment
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /assignments
+    query:
+      alwaysOpen: "{{always_open}}"
+      name: "{{name}}"
+      open: "{{open}}"
+      ownedBy: "{{owned_by}}"
+      q: "{{q}}"
+      tag: "{{tag}}"
+      urlWords: "{{url_words}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_assignments
+  name: Create a new assignment
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: allowsAnonymousContributions, cover, description, embargo, ends, featured, id, mediaRequired, moderator, receiptMessage, starts, tags, urlWords."
+  folder: Contribly/assignment
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assignments
+    body: "{{body}}"
+- key: get_assignments_id
+  name: Get a single assigment by id
+  params:
+  - name: id
+    type: text
+    description: Id of the assignment to return
+  folder: Contribly/assignment
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /assignments/{{id}}
+- key: delete_assignments_id
+  name: Delete this assignment and all of it's contributions
+  params:
+  - name: id
+    type: text
+    description: Id of the assignment to return
+  folder: Contribly/assignment
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assignments/{{id}}
+- key: get_change_log
+  name: Recent changes
+  description: The Contribly change log.
+  folder: Contribly/info
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /change-log
+- key: get_contribution_refinement_types
+  name: List valid contribution refinement types
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /contribution-refinement-types
+- key: get_contribution_refinements
+  name: List contribution refinement options
+  description: >-
+    Given a contribution list query determine the available filter options. Can be
+    used to generate the UI to refinement a filter.
+  params:
+  - name: assignment
+    type: text
+    optional: true
+    description: Restrict results to contributions submitted to this assignment.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions which have a publicly visible location within
+      the given country (specified by two letter country code).
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created before this date time.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created after this date time.
+  - name: geohash
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which have specified a location which falls
+      within this geohash (or comma seperated list of multiple geohashes)
+  - name: has_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results to contributions which have a publicly visible location.
+  - name: lat_long
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions with location near this latitude and longitude
+      (comma seperated lat/long pair). Also see radius
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      When limiting result by location with the latLong parameter, specify the radius
+      in kilometers.
+  - name: media_type
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which include a media file of the given type
+      (ie. image / video)
+  - name: owned_by
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which are fall under the jurisdiction by this
+      user.
+  - name: q
+    type: text
+    optional: true
+    description: Restrict results to contributions whose headline text matches this keyword.
+  - name: url_words
+    type: text
+    optional: true
+    description: Locate a specific contribution by URL words
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /contribution-refinements
+    query:
+      assignment: "{{assignment}}"
+      country: "{{country}}"
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      geohash: "{{geohash}}"
+      hasLocation: "{{has_location}}"
+      latLong: "{{lat_long}}"
+      mediaType: "{{media_type}}"
+      ownedBy: "{{owned_by}}"
+      q: "{{q}}"
+      radius: "{{radius}}"
+      urlWords: "{{url_words}}"
+- key: get_contributions
+  name: List contributions
+  description: Retrieve contributions.
+  params:
+  - name: assignment
+    type: text
+    optional: true
+    description: Restrict results to contributions submitted to this assignment.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions which have a publicly visible location within
+      the given country (specified by two letter country code).
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created before this date time.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created after this date time.
+  - name: created_day
+    type: date
+    optional: true
+    description: Limit results to contributions created on this day.
+  - name: created_month
+    type: text
+    optional: true
+    description: Limit results to contributions created during this month.
+  - name: geohash
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which have specified a location which falls
+      within this geohash (or comma seperated list of multiple geohashes)
+  - name: has_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results to contributions which have a publicly visible location.
+  - name: lat_long
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions with location near this latitude and longitude
+      (comma seperated lat/long pair). Also see radius
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      When limiting result by location with the latLong parameter, specify the radius
+      in kilometers.
+  - name: media_type
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which include a media file of the given type
+      (ie. image / video)
+  - name: owned_by
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which are fall under the jurisdiction by this
+      user.
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /contributions
+    query:
+      assignment: "{{assignment}}"
+      country: "{{country}}"
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      createdDay: "{{created_day}}"
+      createdMonth: "{{created_month}}"
+      geohash: "{{geohash}}"
+      hasLocation: "{{has_location}}"
+      latLong: "{{lat_long}}"
+      mediaType: "{{media_type}}"
+      ownedBy: "{{owned_by}}"
+      radius: "{{radius}}"
+- key: post_contributions
+  name: Create a new contribution
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignment, attribution, body, created, headline, id, mediaUsages, moderationHistory, place, urlWords, via."
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contributions
+    body: "{{body}}"
+- key: get_contributions_id
+  name: Get a single contribution by id
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution to return
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /contributions/{{id}}
+- key: delete_contributions_id
+  name: Delete this contribution
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution to delete
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contributions/{{id}}
+- key: post_contributions_id_flag
+  name: Raise a flag against this contribution
+  description: >-
+    Allows end users to bring potential issues with publicly visible content to the
+    attention of moderators.
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution to flag
+  - name: body
+    type: json
+    description: "JSON body. Optional: date, email, id, notes, type."
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contributions/{{id}}/flag
+    body: "{{body}}"
+- key: post_contributions_id_like
+  name: Allows a user to mark a contribution as liked
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contributions/{{id}}/like
+- key: get_contributions_id_likes
+  name: List users who have liked this contributions
+  description: Returns a list of user ids of users who have liked this conribution
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /contributions/{{id}}/likes
+- key: post_contributions_id_moderate
+  name: Perform a moderation action on this contribution
+  description: Allows the contribution to approved of rejected.
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution to moderate
+  - name: body
+    type: json
+    description: "JSON body. Optional: action, notes."
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contributions/{{id}}/moderate
+    body: "{{body}}"
+- key: get_credentials
+  name: List the credentials associated with the authenticated user.
+  folder: Contribly/auth
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /credentials
+- key: get_event_types
+  name: Event types
+  description: List available notification event types
+  folder: Contribly/info
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /event-types
+- key: post_export
+  name: Export contributions.
+  description: >-
+    Begin an export job. Returns a export job which can be polled to follow the
+    progress of an export.
+  params:
+  - name: assignment
+    type: text
+    optional: true
+    description: Restrict results to contributions submitted to this assignment.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions which have a publicly visible location within
+      the given country (specified by two letter country code).
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created before this date time.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created after this date time.
+  - name: geohash
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which have specified a location which falls
+      within this geohash (or comma seperated list of multiple geohashes)
+  - name: has_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results to contributions which have a publicly visible location.
+  - name: lat_long
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions with location near this latitude and longitude
+      (comma seperated lat/long pair). Also see radius
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      When limiting result by location with the latLong parameter, specify the radius
+      in kilometers.
+  - name: media_type
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which include a media file of the given type
+      (ie. image / video)
+  - name: owned_by
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which are fall under the jurisdiction by this
+      user.
+  - name: q
+    type: text
+    optional: true
+    description: Restrict results to contributions whose headline text matches this keyword.
+  - name: url_words
+    type: text
+    optional: true
+    description: Locate a specific contribution by URL words
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /export
+    query:
+      assignment: "{{assignment}}"
+      country: "{{country}}"
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      geohash: "{{geohash}}"
+      hasLocation: "{{has_location}}"
+      latLong: "{{lat_long}}"
+      mediaType: "{{media_type}}"
+      ownedBy: "{{owned_by}}"
+      q: "{{q}}"
+      radius: "{{radius}}"
+      urlWords: "{{url_words}}"
+- key: post_export_summary
+  name: Export contributions preflight summary.
+  description: Provide a preflight summary of an export request.
+  params:
+  - name: assignment
+    type: text
+    optional: true
+    description: Restrict results to contributions submitted to this assignment.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions which have a publicly visible location within
+      the given country (specified by two letter country code).
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created before this date time.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Limit results to contributions created after this date time.
+  - name: geohash
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which have specified a location which falls
+      within this geohash (or comma seperated list of multiple geohashes)
+  - name: has_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results to contributions which have a publicly visible location.
+  - name: lat_long
+    type: text
+    optional: true
+    description: >-
+      Limit results to contributions with location near this latitude and longitude
+      (comma seperated lat/long pair). Also see radius
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      When limiting result by location with the latLong parameter, specify the radius
+      in kilometers.
+  - name: media_type
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which include a media file of the given type
+      (ie. image / video)
+  - name: owned_by
+    type: text
+    optional: true
+    description: >-
+      Restrict results to contributions which are fall under the jurisdiction by this
+      user.
+  - name: q
+    type: text
+    optional: true
+    description: Restrict results to contributions whose headline text matches this keyword.
+  - name: url_words
+    type: text
+    optional: true
+    description: Locate a specific contribution by URL words
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /export-summary
+    query:
+      assignment: "{{assignment}}"
+      country: "{{country}}"
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      geohash: "{{geohash}}"
+      hasLocation: "{{has_location}}"
+      latLong: "{{lat_long}}"
+      mediaType: "{{media_type}}"
+      ownedBy: "{{owned_by}}"
+      q: "{{q}}"
+      radius: "{{radius}}"
+      urlWords: "{{url_words}}"
+- key: get_exports_id
+  name: Get a single export job; poll to follow export progress.
+  params:
+  - name: id
+    type: text
+    description: Id of the export job to return
+  folder: Contribly/contribution
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /exports/{{id}}
+- key: get_form_responses
+  name: List form responses
+  params:
+  - name: user
+    type: text
+    optional: true
+    description: Restrict results to responses submitted by this user.
+  - name: form
+    type: text
+    optional: true
+    description: Restrict results to responses submitted to this form.
+  - name: contribution
+    type: text
+    optional: true
+    description: Restrict results to responses relating to this contribution.
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /form-responses
+    query:
+      contribution: "{{contribution}}"
+      form: "{{form}}"
+      user: "{{user}}"
+- key: post_form_responses
+  name: Submit a response to a form
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: contribution, form, responses."
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /form-responses
+    body: "{{body}}"
+- key: get_form_responses_id
+  name: Get a single form response by id
+  params:
+  - name: id
+    type: text
+    description: Id of the assignment to return
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /form-responses/{{id}}
+- key: get_forms
+  name: List forms
+  params:
+  - name: owned_by
+    type: text
+    description: Restrict results to forms owned by this user.
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /forms
+    query:
+      ownedBy: "{{owned_by}}"
+- key: post_forms
+  name: Create a form
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: callToAction, cssUrl, fields, heading, name, noCss, tags."
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forms
+    body: "{{body}}"
+- key: get_forms_id
+  name: Get a single form by id
+  params:
+  - name: id
+    type: text
+    description: Id of the form to return
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /forms/{{id}}
+- key: delete_forms_id
+  name: Delete this form and all of it's responses.
+  params:
+  - name: id
+    type: text
+    description: Id of the form to delete
+  folder: Contribly/form
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /forms/{{id}}
+- key: post_media
+  name: Submit a new media file
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Contribly/media
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /media
+    body: "{{body}}"
+- key: get_notifications_contributions_id_preview
+  name: get_notifications_contributions_id_preview
+  params:
+  - name: id
+    type: text
+    description: Id of the contribution to preview a notification for
+  - name: message
+    type: text
+    description: Type of message to preview.
+  folder: Contribly/notifications
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /notifications/contributions/{{id}}/preview
+    query:
+      message: "{{message}}"
+- key: get_scopes
+  name: Scopes
+  description: List available token scopes
+  folder: Contribly/auth
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /scopes
+- key: get_subscription_types
+  name: Subscription types
+  description: List available subscription types
+  folder: Contribly/subscriptions
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /subscription-types
+- key: delete_subscriptions_id
+  name: Delete a subscription.
+  params:
+  - name: id
+    type: text
+    description: Id of the subscription to delete
+  folder: Contribly/subscriptions
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{id}}
+- key: get_tags
+  name: List tags
+  description: Retrieve tags.
+  params:
+  - name: owned_by
+    type: text
+    optional: true
+    description: Restrict results to those owned by this user.
+  - name: tag_set
+    type: text
+    optional: true
+    description: Restrict results to tags belonging to this tag set.
+  - name: url_words
+    type: text
+    optional: true
+    description: >-
+      Restrict results by urlWords. Should be used with ownedBy when searching for
+      one of your own tags.
+  folder: Contribly/tag
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /tags
+    query:
+      ownedBy: "{{owned_by}}"
+      tagSet: "{{tag_set}}"
+      urlWords: "{{url_words}}"
+- key: post_tags
+  name: Create a new tag
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: colour, tagSet, urlWords."
+  folder: Contribly/tag
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body: "{{body}}"
+- key: get_tags_id
+  name: Retrieve a single tag by id
+  params:
+  - name: id
+    type: text
+    description: Id of the tag to return
+  folder: Contribly/tag
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{id}}
+- key: get_tagsets
+  name: List tag sets
+  description: Retrieve tag sets.
+  params:
+  - name: owned_by
+    type: text
+    optional: true
+    description: Restrict results to those owned by this user.
+  - name: url_words
+    type: text
+    optional: true
+    description: >-
+      Restrict results by urlWords. Should be used with ownedBy when searching for
+      one of your own tag sets.
+  folder: Contribly/tag
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /tagsets
+    query:
+      ownedBy: "{{owned_by}}"
+      urlWords: "{{url_words}}"
+- key: post_tagsets
+  name: Create a new tag set
+  params:
+  - name: name
+    type: text
+  - name: url_words
+    type: text
+  folder: Contribly/tag
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tagsets
+    body:
+      name: "{{name}}"
+      urlWords: "{{url_words}}"
+- key: get_tagsets_id
+  name: Retrieve a single tag set by id
+  params:
+  - name: id
+    type: text
+    description: Id of the tag set to return
+  folder: Contribly/tag
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /tagsets/{{id}}
+- key: get_users
+  name: List users
+  params:
+  - name: assignment
+    type: text
+    optional: true
+    description: Restrict results to the users who have contributed to this assignment.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Restrict results to the users who have submitted a contribution with a public
+      location located within this country.
+  - name: minimum_contributions
+    type: number
+    optional: true
+    description: >-
+      Restrict results to the users who have submitted at least this many
+      contributions.
+  - name: linked_profile
+    type: text
+    optional: true
+    description: Restrict results to the users who a linked profile of this type.
+  - name: owned_by
+    type: text
+    optional: true
+    description: Restrict results to the users who are owned by of this owner.
+  - name: submitted_before
+    type: timestamp
+    optional: true
+    description: >-
+      Limit results to users who have submitted at least one contribution before this
+      date time.
+  - name: submitted_after
+    type: timestamp
+    optional: true
+    description: >-
+      Limit results to users who have submitted at least one contribution after this
+      date time.
+  - name: username
+    type: text
+    optional: true
+    description: Restrict results to the user with this username.
+  folder: Contribly/user
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      assignment: "{{assignment}}"
+      country: "{{country}}"
+      linkedProfile: "{{linked_profile}}"
+      minimumContributions: "{{minimum_contributions}}"
+      ownedBy: "{{owned_by}}"
+      submittedAfter: "{{submitted_after}}"
+      submittedBefore: "{{submitted_before}}"
+      username: "{{username}}"
+- key: get_users_id
+  name: Retrieve a single user by id
+  params:
+  - name: id
+    type: text
+    description: Id of the user to return
+  folder: Contribly/user
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: get_users_id_linked_type
+  name: Retrieve a users linked profile by type
+  params:
+  - name: id
+    type: text
+    description: Id of the user to return
+  - name: type
+    type: text
+    description: Type of the linked profile to fetch
+  folder: Contribly/user
+  connector: contribly_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/linked/{{type}}
+- key: post_verify
+  name: Verify token and return details of the owning user
+  folder: Contribly/auth
+  connector: contribly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verify

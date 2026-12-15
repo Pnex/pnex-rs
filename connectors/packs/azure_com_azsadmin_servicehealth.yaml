@@ -1,0 +1,71 @@
+key: azure_com_azsadmin_servicehealth
+name: azure.com:azsadmin-ServiceHealth
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_servicehealth
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: service_healths_list
+  name: ServiceHealths_List
+  description: Returns the list of all resource provider health states.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/ServiceHealths
+  connector: azure_com_azsadmin_servicehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/serviceHealths
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_healths_get
+  name: ServiceHealths_Get
+  description: Returns the requested service health object.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: service_health
+    type: text
+    description: Service Health name.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/ServiceHealths
+  connector: azure_com_azsadmin_servicehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}/serviceHealths/{{service_health}}
+    query:
+      api-version: "{{api_version}}"

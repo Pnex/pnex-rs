@@ -1,0 +1,78 @@
+key: azure_com_apimanagement_apimnetworkstatus
+name: azure.com:apimanagement-apimnetworkstatus
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimnetworkstatus
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: network_status_list_by_location
+  name: NetworkStatus_ListByLocation
+  description: >-
+    Gets the Connectivity Status to the external resources on which the Api
+    Management service depends from inside the Cloud Service. This also returns the DNS
+    Servers as visible to the CloudService.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: location_name
+    type: text
+    description: >-
+      Location in which the API Management service is deployed. This is one of the
+      Azure Regions like West US, East US, South Central US.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/NetworkStatus
+  connector: azure_com_apimanagement_apimnetworkstatus
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/locations/{{location_name}}/networkstatus
+    query:
+      api-version: "{{api_version}}"
+- key: network_status_list_by_service
+  name: NetworkStatus_ListByService
+  description: >-
+    Gets the Connectivity Status to the external resources on which the Api
+    Management service depends from inside the Cloud Service. This also returns the DNS
+    Servers as visible to the CloudService.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/NetworkStatus
+  connector: azure_com_apimanagement_apimnetworkstatus
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/networkstatus
+    query:
+      api-version: "{{api_version}}"

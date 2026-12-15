@@ -1,0 +1,206 @@
+key: amazonaws_com_mwaa
+name: amazonaws.com:mwaa
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mwaa
+  kind: rest
+  host: airflow.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_cli_token
+  name: CreateCliToken
+  description: >-
+    Creates a CLI token for the Airflow CLI. To learn more, see <a
+    href="https://docs.aws.amazon.com/mwaa/latest/userguide/call-mwaa-apis-cli.html">Creating an
+    Apache Airflow CLI token</a>.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the Amazon MWAA environment. For example,
+      <code>MyMWAAEnvironment</code>.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clitoken/{{name}}
+- key: list_environments
+  name: ListEnvironments
+  description: Lists the Amazon Managed Workflows for Apache Airflow (MWAA) environments.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to retrieve per page. For example, <code>5</code>
+      environments per page.
+  - name: next_token
+    type: text
+    optional: true
+    description: Retrieves the next page of the results.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  request:
+    method: get
+    path: /environments
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: get_environment
+  name: GetEnvironment
+  description: Describes an Amazon Managed Workflows for Apache Airflow (MWAA) environment.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the Amazon MWAA environment. For example,
+      <code>MyMWAAEnvironment</code>.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  request:
+    method: get
+    path: /environments/{{name}}
+- key: create_environment
+  name: CreateEnvironment
+  description: Creates an Amazon Managed Workflows for Apache Airflow (MWAA) environment.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the Amazon MWAA environment. For example,
+      <code>MyMWAAEnvironment</code>.
+  - name: body
+    type: json
+    description: "JSON body. Required: DagS3Path, ExecutionRoleArn, NetworkConfiguration, SourceBucketArn. Optional: AirflowConfigurationOptions, AirflowVersion, EnvironmentClass, KmsKey, LoggingConfiguration, MaxWorkers, MinWorkers, PluginsS3ObjectVersion, PluginsS3Path, RequirementsS3ObjectVersion, RequirementsS3Path, Schedulers, StartupScriptS3ObjectVersion, StartupScriptS3Path, Tags, WebserverAccessMode, WeeklyMaintenanceWindowStart."
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /environments/{{name}}
+    body: "{{body}}"
+- key: update_environment
+  name: UpdateEnvironment
+  description: Updates an Amazon Managed Workflows for Apache Airflow (MWAA) environment.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of your Amazon MWAA environment. For example,
+      <code>MyMWAAEnvironment</code>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AirflowConfigurationOptions, AirflowVersion, DagS3Path, EnvironmentClass, ExecutionRoleArn, LoggingConfiguration, MaxWorkers, MinWorkers, NetworkConfiguration, PluginsS3ObjectVersion, PluginsS3Path, RequirementsS3ObjectVersion, RequirementsS3Path, Schedulers, SourceBucketArn, StartupScriptS3ObjectVersion, StartupScriptS3Path, WebserverAccessMode, WeeklyMaintenanceWindowStart."
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /environments/{{name}}
+    body: "{{body}}"
+- key: delete_environment
+  name: DeleteEnvironment
+  description: Deletes an Amazon Managed Workflows for Apache Airflow (MWAA) environment.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the Amazon MWAA environment. For example,
+      <code>MyMWAAEnvironment</code>.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /environments/{{name}}
+- key: publish_metrics
+  name: PublishMetrics
+  description: <b>Internal only</b>. Publishes environment health metrics to Amazon CloudWatch.
+  params:
+  - name: environment_name
+    type: text
+    description: <b>Internal only</b>. The name of the environment.
+  - name: metric_data
+    type: json
+    description: >-
+      <b>Internal only</b>. Publishes metrics to Amazon CloudWatch. To learn more
+      about the metrics published to Amazon CloudWatch, see <a
+      href="https://docs.aws.amazon.com/mwaa/latest/userguide/cw-metrics.html">Amazon MWAA performance metrics in
+      Amazon CloudWatch</a>.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metrics/environments/{{environment_name}}
+    body:
+      MetricData: "{{metric_data}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: "Lists the key-value tag pairs associated to the Amazon Managed Workflows for Apache Airflow (MWAA) environment. For example, <code>\"Environment\": \"Staging\"</code>."
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Amazon MWAA environment. For example,
+      <code>arn:aws:airflow:us-east-1:123456789012:environment/MyMWAAEnvironment</code>.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Associates key-value tag pairs to your Amazon Managed Workflows for Apache
+    Airflow (MWAA) environment.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Amazon MWAA environment. For example,
+      <code>arn:aws:airflow:us-east-1:123456789012:environment/MyMWAAEnvironment</code>.
+  - name: tags
+    type: json
+    description: "The key-value tag pairs you want to associate to your environment. For example, <code>\"Environment\": \"Staging\"</code>. For more information, see <a href=\"https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html\">Tagging Amazon Web Services resources</a>."
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"
+- key: create_web_login_token
+  name: CreateWebLoginToken
+  description: >-
+    Creates a web login token for the Airflow Web UI. To learn more, see <a
+    href="https://docs.aws.amazon.com/mwaa/latest/userguide/call-mwaa-apis-web.html">Creating an Apache Airflow web login token</a>.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the Amazon MWAA environment. For example,
+      <code>MyMWAAEnvironment</code>.
+  folder: AmazonMWAA
+  connector: amazonaws_com_mwaa
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webtoken/{{name}}

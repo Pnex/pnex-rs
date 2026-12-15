@@ -1,0 +1,46 @@
+key: apisetu_gov_in_mbose
+name: apisetu.gov.in:mbose
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_mbose
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /mbose/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: hscer
+  name: Class XII Marksheet
+  description: API to verify Class XII Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Meghalaya Board of School Education, Tura, Meghalaya/APIs
+  connector: apisetu_gov_in_mbose
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hscer/certificate
+    body: "{{body}}"
+- key: sscer
+  name: Class X Marksheet
+  description: API to verify Class X Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Meghalaya Board of School Education, Tura, Meghalaya/APIs
+  connector: apisetu_gov_in_mbose
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sscer/certificate
+    body: "{{body}}"

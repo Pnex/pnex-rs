@@ -1,0 +1,42 @@
+key: rapidapi_com_ecowetter
+name: rapidapi.com:ecowetter
+version: "0.1.0"
+connectors:
+- name: rapidapi_com_ecowetter
+  kind: rest
+  host: api.ecowetter.de
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_public_history
+  name: Wetter 2021 für Berlin, Reichstag
+  description: >-
+    Abfrage der Wettervorhersage für einen Ort, der entweder durch Angabe eines
+    Suchbegriffs mit dem Parameter `q` oder durch Geo-Koordinaten in den Parametern
+    `lat` und `lon` spezifiziert wird.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Ortssuche mit Freitext
+  - name: from
+    type: text
+    optional: true
+    description: Startdatum der Abfrage im Format (JJJJ-MM-DD)
+  - name: to
+    type: text
+    optional: true
+    description: Enddatum der Abfrage im Format (JJJJ-MM-DD)
+  folder: Historische Daten/default
+  connector: rapidapi_com_ecowetter
+  kind: http
+  request:
+    method: get
+    path: /public/history
+    query:
+      from: "{{from}}"
+      q: "{{q}}"
+      to: "{{to}}"

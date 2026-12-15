@@ -1,0 +1,361 @@
+key: azure_com_powerbidedicated
+name: azure.com:powerbidedicated
+version: "0.1.0"
+connectors:
+- name: azure_com_powerbidedicated
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available PowerBIDedicated REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Operations
+  connector: azure_com_powerbidedicated
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.PowerBIDedicated/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: capacities_list
+  name: Capacities_List
+  description: Lists all the Dedicated capacities for the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PowerBIDedicated/capacities
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: capacities_check_name_availability
+  name: Capacities_CheckNameAvailability
+  description: Check the name availability in the target location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The region name which the operation will lookup into.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PowerBIDedicated/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: capacities_list_skus
+  name: Capacities_ListSkus
+  description: Lists eligible SKUs for PowerBI Dedicated resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated
+  connector: azure_com_powerbidedicated
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.PowerBIDedicated/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: capacities_list_by_resource_group
+  name: Capacities_ListByResourceGroup
+  description: Gets all the Dedicated capacities for the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: capacities_get_details
+  name: Capacities_GetDetails
+  description: Gets details about the specified dedicated capacity.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the dedicated capacity. It must be a minimum of 3 characters, and a
+      maximum of 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: capacities_create
+  name: Capacities_Create
+  description: >-
+    Provisions the specified Dedicated capacity based on the configuration
+    specified in the request.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the Dedicated capacity. It must be a minimum of 3 characters, and a
+      maximum of 63.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: capacities_update
+  name: Capacities_Update
+  description: Updates the current state of the specified Dedicated capacity.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the Dedicated capacity. It must be at least 3 characters in length,
+      and no more than 63.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, sku, tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: capacities_delete
+  name: Capacities_Delete
+  description: Deletes the specified Dedicated capacity.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the Dedicated capacity. It must be at least 3 characters in length,
+      and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: capacities_resume
+  name: Capacities_Resume
+  description: Resumes operation of the specified Dedicated capacity instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the Dedicated capacity. It must be at least 3 characters in length,
+      and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}/resume
+    query:
+      api-version: "{{api_version}}"
+- key: capacities_list_skus_for_capacity
+  name: Capacities_ListSkusForCapacity
+  description: Lists eligible SKUs for a PowerBI Dedicated resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the Dedicated capacity. It must be at least 3 characters in length,
+      and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: capacities_suspend
+  name: Capacities_Suspend
+  description: Suspends operation of the specified dedicated capacity instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given PowerBIDedicated capacity
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: dedicated_capacity_name
+    type: text
+    description: >-
+      The name of the Dedicated capacity. It must be at least 3 characters in length,
+      and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PowerBIDedicated/Capacities
+  connector: azure_com_powerbidedicated
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PowerBIDedicated/capacities/{{dedicated_capacity_name}}/suspend
+    query:
+      api-version: "{{api_version}}"

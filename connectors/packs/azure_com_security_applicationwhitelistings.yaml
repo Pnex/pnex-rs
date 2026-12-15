@@ -1,0 +1,108 @@
+key: azure_com_security_applicationwhitelistings
+name: azure.com:security-applicationWhitelistings
+version: "0.1.0"
+connectors:
+- name: azure_com_security_applicationwhitelistings
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: adaptive_application_controls_list
+  name: AdaptiveApplicationControls_List
+  description: Gets a list of application control VM/server groups for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  - name: include_path_recommendations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the policy rules
+  - name: summary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return output in a summarized form
+  folder: Security Center/applicationWhitelistings
+  connector: azure_com_security_applicationwhitelistings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/applicationWhitelistings
+    query:
+      api-version: "{{api_version}}"
+      includePathRecommendations: "{{include_path_recommendations}}"
+      summary: "{{summary}}"
+  records: /value
+- key: adaptive_application_controls_get
+  name: AdaptiveApplicationControls_Get
+  description: Gets an application control VM/server group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: group_name
+    type: text
+    description: Name of an application control VM/server group
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/applicationWhitelistings
+  connector: azure_com_security_applicationwhitelistings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/applicationWhitelistings/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: adaptive_application_controls_put
+  name: AdaptiveApplicationControls_Put
+  description: Update an application control VM/server group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: group_name
+    type: text
+    description: Name of an application control VM/server group
+  - name: body
+    type: json
+    description: "JSON body. Optional: enforcementMode, pathRecommendations, protectionMode, vmRecommendations."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/applicationWhitelistings
+  connector: azure_com_security_applicationwhitelistings
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/applicationWhitelistings/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

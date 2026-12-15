@@ -1,0 +1,184 @@
+key: azure_com_applicationinsights_workbooks_api
+name: azure.com:applicationinsights-workbooks_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_workbooks_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: workbooks_list_by_resource_group
+  name: Workbooks_ListByResourceGroup
+  description: Get all Workbooks defined within a specified resource group and category.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: category
+    type: choice
+    values:
+    - workbook
+    - TSG
+    - performance
+    - retention
+    description: Category of workbook to return.
+  - name: source_id
+    type: text
+    description: Azure Resource Id that will fetch all related workbooks.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: tags
+    type: text
+    optional: true
+    description: Tags presents on each workbook returned.
+  - name: can_fetch_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag indicating whether or not to return the full content for each applicable
+      workbook. If false, only return summary content for workbooks.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooks_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooks
+    query:
+      api-version: "{{api_version}}"
+      canFetchContent: "{{can_fetch_content}}"
+      category: "{{category}}"
+      sourceId: "{{source_id}}"
+      tags: "{{tags}}"
+  records: /value
+- key: workbooks_get
+  name: Workbooks_Get
+  description: Get a single workbook by its resourceName.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooks_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooks/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workbooks_create_or_update
+  name: Workbooks_CreateOrUpdate
+  description: Create a new workbook.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: source_id
+    type: text
+    description: Azure Resource Id that will fetch all related workbooks.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooks_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooks/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+      sourceId: "{{source_id}}"
+    body: "{{body}}"
+- key: workbooks_update
+  name: Workbooks_Update
+  description: Updates a workbook that has already been added.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: kind, properties, tags."
+  - name: source_id
+    type: text
+    description: Azure Resource Id that will fetch all related workbooks.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooks_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooks/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+      sourceId: "{{source_id}}"
+    body: "{{body}}"
+- key: workbooks_delete
+  name: Workbooks_Delete
+  description: Delete a workbook.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooks_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooks/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

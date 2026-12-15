@@ -1,0 +1,163 @@
+key: amazonaws_com_sms_voice
+name: amazonaws.com:sms-voice
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_sms_voice
+  kind: rest
+  host: sms-voice.pinpoint.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_configuration_sets
+  name: ListConfigurationSets
+  description: >-
+    List all of the configuration sets associated with your Amazon Pinpoint account
+    in the current region.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A token returned from a previous call to the API that indicates the position in
+      the list of results.
+  - name: page_size
+    type: text
+    optional: true
+    description: Used to specify the number of items that should be returned in the response.
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  request:
+    method: get
+    path: /v1/sms-voice/configuration-sets
+    query:
+      NextToken: "{{next_token}}"
+      PageSize: "{{page_size}}"
+- key: create_configuration_set
+  name: CreateConfigurationSet
+  description: >-
+    Create a new configuration set. After you create the configuration set, you can
+    add one or more event destinations to it.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ConfigurationSetName."
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/sms-voice/configuration-sets
+    body: "{{body}}"
+- key: delete_configuration_set
+  name: DeleteConfigurationSet
+  description: Deletes an existing configuration set.
+  params:
+  - name: configuration_set_name
+    type: text
+    description: ConfigurationSetName
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/sms-voice/configuration-sets/{{configuration_set_name}}
+- key: get_configuration_set_event_destinations
+  name: GetConfigurationSetEventDestinations
+  description: >-
+    Obtain information about an event destination, including the types of events it
+    reports, the Amazon Resource Name (ARN) of the destination, and the name of the
+    event destination.
+  params:
+  - name: configuration_set_name
+    type: text
+    description: ConfigurationSetName
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  request:
+    method: get
+    path: /v1/sms-voice/configuration-sets/{{configuration_set_name}}/event-destinations
+  records: /EventDestinations
+- key: create_configuration_set_event_destination
+  name: CreateConfigurationSetEventDestination
+  description: Create a new event destination in a configuration set.
+  params:
+  - name: configuration_set_name
+    type: text
+    description: ConfigurationSetName
+  - name: body
+    type: json
+    description: "JSON body. Optional: EventDestination, EventDestinationName."
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/sms-voice/configuration-sets/{{configuration_set_name}}/event-destinations
+    body: "{{body}}"
+- key: update_configuration_set_event_destination
+  name: UpdateConfigurationSetEventDestination
+  description: >-
+    Update an event destination in a configuration set. An event destination is a
+    location that you publish information about your voice calls to. For example, you
+    can log an event to an Amazon CloudWatch destination when a call fails.
+  params:
+  - name: configuration_set_name
+    type: text
+    description: ConfigurationSetName
+  - name: event_destination_name
+    type: text
+    description: EventDestinationName
+  - name: body
+    type: json
+    description: "JSON body. Optional: EventDestination."
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /v1/sms-voice/configuration-sets/{{configuration_set_name}}/event-destinations/{{event_destination_name}}
+    body: "{{body}}"
+- key: delete_configuration_set_event_destination
+  name: DeleteConfigurationSetEventDestination
+  description: Deletes an event destination in a configuration set.
+  params:
+  - name: configuration_set_name
+    type: text
+    description: ConfigurationSetName
+  - name: event_destination_name
+    type: text
+    description: EventDestinationName
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/sms-voice/configuration-sets/{{configuration_set_name}}/event-destinations/{{event_destination_name}}
+- key: send_voice_message
+  name: SendVoiceMessage
+  description: Create a new voice message and send it to a recipient's phone number.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CallerId, ConfigurationSetName, Content, DestinationPhoneNumber, OriginationPhoneNumber."
+  folder: Amazon Pinpoint SMS and Voice Service
+  connector: amazonaws_com_sms_voice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/sms-voice/voice/message
+    body: "{{body}}"

@@ -1,0 +1,696 @@
+key: azure_com_servicefabric_application
+name: azure.com:servicefabric-application
+version: "0.1.0"
+connectors:
+- name: azure_com_servicefabric_application
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Lists all of the available Service Fabric resource provider API operations.
+  description: Get the list of available Service Fabric resource provider API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the Service Fabric resource provider API
+  folder: ServiceFabricManagementClient/Operations
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ServiceFabric/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_types_list
+  name: >-
+    Gets the list of application type name resources created in the specified
+    Service Fabric cluster resource.
+  description: >-
+    Gets all application type name resources created or in the process of being
+    created in the Service Fabric cluster resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationType
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_types_get
+  name: Gets a Service Fabric application type name resource.
+  description: >-
+    Get a Service Fabric application type name resource created or in the process
+    of being created in the Service Fabric cluster resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationType
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_types_create
+  name: Creates or updates a Service Fabric application type name resource.
+  description: >-
+    Create or update a Service Fabric application type name resource with the
+    specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationType
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_types_delete
+  name: Deletes a Service Fabric application type name resource.
+  description: Delete a Service Fabric application type name resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationType
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_type_versions_list
+  name: >-
+    Gets the list of application type version resources created in the specified
+    Service Fabric application type name resource.
+  description: >-
+    Gets all application type version resources created or in the process of being
+    created in the Service Fabric application type name resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationTypeVersion
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_type_versions_get
+  name: Gets a Service Fabric application type version resource.
+  description: >-
+    Get a Service Fabric application type version resource created or in the
+    process of being created in the Service Fabric application type name resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: version
+    type: text
+    description: The application type version.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationTypeVersion
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}/versions/{{version}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_type_versions_create
+  name: Creates or updates a Service Fabric application type version resource.
+  description: >-
+    Create or update a Service Fabric application type version resource with the
+    specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: version
+    type: text
+    description: The application type version.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationTypeVersion
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}/versions/{{version}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_type_versions_delete
+  name: Deletes a Service Fabric application type version resource.
+  description: >-
+    Delete a Service Fabric application type version resource with the specified
+    name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_type_name
+    type: text
+    description: The name of the application type name resource.
+  - name: version
+    type: text
+    description: The application type version.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ApplicationTypeVersion
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applicationTypes/{{application_type_name}}/versions/{{version}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_list
+  name: >-
+    Gets the list of application resources created in the specified Service Fabric
+    cluster resource.
+  description: >-
+    Gets all application resources created or in the process of being created in
+    the Service Fabric cluster resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Application
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: applications_get
+  name: Gets a Service Fabric application resource.
+  description: >-
+    Get a Service Fabric application resource created or in the process of being
+    created in the Service Fabric cluster resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Application
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_create
+  name: Creates or updates a Service Fabric application resource.
+  description: Create or update a Service Fabric application resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Application
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_update
+  name: Updates a Service Fabric application resource.
+  description: Update a Service Fabric application resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Application
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_delete
+  name: Deletes a Service Fabric application resource.
+  description: Delete a Service Fabric application resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Application
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_list
+  name: >-
+    Gets the list of service resources created in the specified Service Fabric
+    application resource.
+  description: >-
+    Gets all service resources created or in the process of being created in the
+    Service Fabric application resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Service
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_get
+  name: Gets a Service Fabric service resource.
+  description: >-
+    Get a Service Fabric service resource created or in the process of being
+    created in the Service Fabric application resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: service_name
+    type: text
+    description: >-
+      The name of the service resource in the format of
+      {applicationName}~{serviceName}.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Service
+  connector: azure_com_servicefabric_application
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_create
+  name: Creates or updates a Service Fabric service resource.
+  description: Create or update a Service Fabric service resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: service_name
+    type: text
+    description: >-
+      The name of the service resource in the format of
+      {applicationName}~{serviceName}.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Service
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_update
+  name: Updates a Service Fabric service resource.
+  description: Update a Service Fabric service resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: service_name
+    type: text
+    description: >-
+      The name of the service resource in the format of
+      {applicationName}~{serviceName}.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Service
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: Deletes a Service Fabric service resource.
+  description: Delete a Service Fabric service resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: application_name
+    type: text
+    description: The name of the application resource.
+  - name: service_name
+    type: text
+    description: >-
+      The name of the service resource in the format of
+      {applicationName}~{serviceName}.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Service
+  connector: azure_com_servicefabric_application
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}/applications/{{application_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,36 @@
+key: azure_com_monitor_vminsightsonboarding_api
+name: azure.com:monitor-vmInsightsOnboarding_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_vminsightsonboarding_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: vminsights_get_onboarding_status
+  name: VMInsights_GetOnboardingStatus
+  description: >-
+    Retrieves the VM Insights onboarding status for the specified resource or
+    resource scope.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified Azure Resource manager identifier of the resource, or
+      scope, whose status to retrieve.
+  - name: api_version
+    type: text
+    description: API version.
+  folder: VM Insights Onboarding/VM Insights Onboarding
+  connector: azure_com_monitor_vminsightsonboarding_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.Insights/vmInsightsOnboardingStatuses/default
+    query:
+      api-version: "{{api_version}}"

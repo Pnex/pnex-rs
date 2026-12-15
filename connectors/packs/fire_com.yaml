@@ -1,0 +1,749 @@
+key: fire_com
+name: fire.com
+version: "0.1.0"
+connectors:
+- name: fire_com
+  kind: rest
+  host: api.fire.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /business
+    auth: bearer
+queries:
+- key: get_accounts
+  name: List all fire.com Accounts
+  description: >-
+    Returns all your fire.com Accounts. Ordered by Alias ascending. Can be
+    paginated.
+  folder: Fire Financial Services Business API/Accounts
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts
+  records: /accounts
+- key: add_account
+  name: Add a new account
+  description: Creates a new fire.com account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acceptFeesAndCharges, accountName, currency."
+  folder: Fire Financial Services Business API/Accounts
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/accounts
+    body: "{{body}}"
+- key: get_account_by_id
+  name: Retrieve the details of a fire.com Account
+  description: You can retrieve the details of a fire.com Account by its `ican`.
+  params:
+  - name: ican
+    type: integer
+    description: The ican of the account to retrieve
+  folder: Fire Financial Services Business API/Accounts
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{ican}}
+- key: get_transactions_by_idv1
+  name: List transactions for an account (v1)
+  description: >-
+    Retrieve a list of transactions against an account. Recommended to use the v3
+    endpoint instead.
+  params:
+  - name: ican
+    type: integer
+    description: The ican of the account to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fire Financial Services Business API/Transactions
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{ican}}/transactions
+  records: /transactions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_transactions_filtered_by_id
+  name: Filtered list of transactions for an account (v1)
+  description: >-
+    Retrieve a filtered list of transactions against an account. Recommended to use
+    the v3 endpoint instead. * `dateRangeFrom` - A millisecond epoch time specifying
+    the date range start date. * `dateRangeTo` - A millisecond epoch time specifying
+    the date range end date. * `searchKeyword` - Search term to filter by from the
+    reference field (`myRef`). * `transactionTypes` - One or more of the transaction
+    types above. This field can be repeated multiple times to allow for multiple
+    transaction types. *…
+  params:
+  - name: ican
+    type: integer
+    description: The ican of the account to retrieve
+  - name: date_range_from
+    type: integer
+    description: A millisecond epoch time specifying the date range start date.
+  - name: date_range_to
+    type: integer
+    description: A millisecond epoch time specifying the date range end date.
+  - name: search_keyword
+    type: text
+    description: Search term to filter by from the reference field (`myRef`).
+  - name: transaction_types
+    type: text
+    description: >-
+      One or more of the transaction types above. This field can be repeated multiple
+      times to allow for multiple transaction types.
+  - name: offset
+    type: integer
+    description: >-
+      The page offset. Defaults to 0. This is the record number that the returned
+      list will start at. E.g. offset = 40 and limit = 20 will return records 40 to 59.
+  folder: Fire Financial Services Business API/Transactions
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts/{{ican}}/transactions/filter
+    query:
+      dateRangeFrom: "{{date_range_from}}"
+      dateRangeTo: "{{date_range_to}}"
+      offset: "{{offset}}"
+      searchKeyword: "{{search_keyword}}"
+      transactionTypes: "{{transaction_types}}"
+  records: /transactions
+- key: create_api_application
+  name: Create a new API Application
+  description: Create a new API Application with specified permissions
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: applicationName, enabled, expiry, ican, numberOfPayeeApprovalsRequired, numberOfPaymentApprovalsRequired, permissions."
+  folder: Fire Financial Services Business API/API
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps
+    body: "{{body}}"
+- key: authenticate
+  name: Authenticate with the API.
+  description: >-
+    Access to the API is by Bearer Tokens. The process is somewhat similar to
+    OAuth2.0, but with some changes to improve security.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientId, clientSecret, grantType, nonce, refreshToken."
+  folder: Fire Financial Services Business API/Authentication
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apps/accesstokens
+    body: "{{body}}"
+- key: get_list_of_aspsps
+  name: Get list of ASPSPs / Banks
+  description: >-
+    Returns all ASPSPs (Account Servicing Payment Service Provider) / banks. The
+    list can be filtered by currency. You will need to enable the
+    `PERM_BUSINESS_GET_ASPSPS` permission to use this endpoint. ***This endpoint is only required if you
+    intend to host the “Select ASPSP / bank” page yourself.***
+  params:
+  - name: currency
+    type: text
+    optional: true
+    description: >-
+      The three letter code for the currency - either `EUR` or `GBP`. Use this to
+      filter the list for banks that can be used to pay in a certain currency.
+  folder: Fire Financial Services Business API/Open Banking
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/aspsps
+    query:
+      currency: "{{currency}}"
+  records: /aspsps
+- key: get_batches
+  name: List batches
+  description: Returns the list of batch with the specified types and statuses.
+  params:
+  - name: batch_status
+    type: choice
+    values:
+    - SUBMITTED
+    - REMOVED
+    - SUCCEEDED
+    - FAILED
+    optional: true
+    description: The status of the batch if internal transfer.
+  - name: batch_types
+    type: choice
+    values:
+    - INTERNAL_TRANSFER
+    - BANK_TRANSFER
+    - NEW_PAYEE
+    optional: true
+    description: The type of the batch. Can be one of the 3 listed enums.
+  - name: order_by
+    type: choice
+    values:
+    - DATE
+    optional: true
+    description: You can order the batches by date. No other options at this time
+  - name: order
+    type: choice
+    values:
+    - DESC
+    - ASC
+    optional: true
+    description: You can order the batches by ascending or descending order.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches
+    query:
+      batchStatus: "{{batch_status}}"
+      batchTypes: "{{batch_types}}"
+      order: "{{order}}"
+      orderBy: "{{order_by}}"
+  records: /items
+- key: create_batch_payment
+  name: Create a new batch of payments
+  description: >-
+    The fire.com API allows businesses to automate payments between their accounts
+    or to third parties across the UK and Europe.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: batchName, callbackUrl, currency, jobNumber, type."
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches
+    body: "{{body}}"
+- key: get_details_single_batch
+  name: Get details of a single Batch
+  description: Returns the details of the batch specified in the API endpoint - {batchUuid}.
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/{{batch_uuid}}
+- key: submit_batch
+  name: Submit a batch for approval
+  description: >-
+    Submits the Batch (for approval in the case of a **BANK_TRANSFER**). If this is
+    an **INTERNAL_TRANSFER** batch, the transfers are immediately queued for
+    processing. If this is a **BANK_TRANSFER** batch, this will trigger requests for
+    approval to the firework mobile apps of authorised users. Once those users approve the
+    batch, it is queued for processing.
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/batches/{{batch_uuid}}
+- key: cancel_batch_payment
+  name: Cancel a batch
+  description: >-
+    Cancels the Batch. You can only cancel a batch before it is submitted for
+    approval (while it is in the OPEN state).
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/batches/{{batch_uuid}}
+- key: get_listof_approvers_for_batch
+  name: List Approvers for a Batch
+  description: Returns a list of approvers for this batch.
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/{{batch_uuid}}/approvals
+  records: /approvals
+- key: get_items_batch_bank_transfer
+  name: List items in a Batch
+  description: Returns a paginated list of items in the specified batch.
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/{{batch_uuid}}/banktransfers
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_bank_transfer_batch_payment
+  name: Add a bank transfer payment to the batch.
+  description: >-
+    There are two ways to process bank transfers - by Payee ID (**Mode 1**) or by
+    Payee Account Details (**Mode 2**).
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches/{{batch_uuid}}/banktransfers
+    body: "{{body}}"
+- key: delete_bank_transfer_batch_payment
+  name: Remove a Payment from the Batch (Bank Transfers)
+  description: >-
+    Removes a Payment from the Batch (Bank Transfers). You can only remove payments
+    before the batch is submitted for approval (while it is in the OPEN state).
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  - name: item_uuid
+    type: text
+    description: The uuid of the item to remove.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/batches/{{batch_uuid}}/banktransfers/{{item_uuid}}
+- key: get_items_batch_internal_trasnfer
+  name: List items in a Batch (get_items_batch_internal_trasnfer)
+  description: Returns a paginated list of items in the specified batch.
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/{{batch_uuid}}/internaltransfers
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_internal_transfer_batch_payment
+  name: Add an internal transfer payment to the batch
+  description: Simply specify the source account, destination account, amount and a reference.
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, icanFrom, icanTo, ref."
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches/{{batch_uuid}}/internaltransfers
+    body: "{{body}}"
+- key: delete_internal_transfer_batch_payment
+  name: Remove a Payment from the Batch (Internal Transfer)
+  description: >-
+    Removes a Payment from the Batch (Internal Transfer). You can only remove
+    payments before the batch is submitted for approval (while it is in the OPEN state).
+  params:
+  - name: batch_uuid
+    type: text
+    description: The uuid of the batch.
+  - name: item_uuid
+    type: text
+    description: The uuid of the item to remove.
+  folder: Fire Financial Services Business API/Payment Batches
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/batches/{{batch_uuid}}/internaltransfers/{{item_uuid}}
+- key: get_listof_cards
+  name: View List of Cards.
+  description: Returns a list of cards related to your fire.com account.
+  folder: Fire Financial Services Business API/Cards
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/cards
+  records: /cards
+- key: create_new_card
+  name: Create a new debit card.
+  description: >-
+    You can create multiple debit cards which can be linked to your fire.com
+    accounts.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acceptFeesAndCharges, addressType, cardPin, eurIcan, gbpIcan, userId."
+  folder: Fire Financial Services Business API/Cards
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/cards
+    body: "{{body}}"
+- key: block_card
+  name: Block a card
+  description: >-
+    Updates status of an existing card to block which prevents any transactions
+    being carried out with that card.
+  params:
+  - name: card_id
+    type: integer
+    description: The cardid of the card to block
+  folder: Fire Financial Services Business API/Cards
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/cards/{{card_id}}/block
+- key: get_listof_card_transactions
+  name: List Card Transactions.
+  description: Returns a list of cards transactions related to your fire.com card.
+  params:
+  - name: card_id
+    type: integer
+    description: The cardid of the card to retrieve the associated transactions
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fire Financial Services Business API/Cards
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/cards/{{card_id}}/transactions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: unblock_card
+  name: Unblock a card
+  description: >-
+    Updates status of an existing card to unblock which means that transactions can
+    be carried out with that card.
+  params:
+  - name: card_id
+    type: integer
+    description: The cardid of the card to unblock
+  folder: Fire Financial Services Business API/Cards
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/cards/{{card_id}}/unblock
+- key: get_direct_debits_for_mandate_uuid
+  name: Get all DD payments associated with a direct debit mandate
+  description: >-
+    Retrieve all direct debit payments associated with a direct debit mandate. The
+    permision needed to access this endpoint is PERM_BUSINESS_GET_DIRECT_DEBITS
+  params:
+  - name: mandate_uuid
+    type: text
+    description: The mandate UUID to retrieve
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/directdebits
+    query:
+      mandateUuid: "{{mandate_uuid}}"
+  records: /directdebits
+- key: get_direct_debit_by_uuid
+  name: Get the details of a direct debit
+  description: >-
+    Retrieve all details of a single direct debit collection/payment, whether
+    successful or not. The permision needed to access this endpoint is
+    **PERM_BUSINESS_GET_DIRECT_DEBIT**
+  params:
+  - name: direct_debit_uuid
+    type: text
+    description: The uuid of the direct debit to retrieve.
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/directdebits/{{direct_debit_uuid}}
+- key: reject_direct_debit
+  name: Reject a direct debit payment
+  description: >-
+    This endpoint allows you to reject a direct debit payment where the status is
+    still set to RECEIVED. Permission name PERM_BUSINESS_POST_DIRECT_DEBIT_REJECT
+  params:
+  - name: direct_debit_uuid
+    type: text
+    description: The uuid of the direct debit to retrieve.
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/directdebits/{{direct_debit_uuid}}/reject
+- key: get_direct_debit_mandates
+  name: List all direct debit mandates
+  description: The permision needed to access this endpoint is PERM_BUSINESS_GET_MANDATES
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/mandates
+  records: /mandates
+- key: get_mandate
+  name: Get direct debit mandate details
+  description: >-
+    Retrieve all details for a direct debit mandate. The permision needed to access
+    this endpoint is PERM_BUSINESS_GET_MANDATE
+  params:
+  - name: mandate_uuid
+    type: text
+    description: The uuid of the mandate to retrieve.
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/mandates/{{mandate_uuid}}
+- key: update_mandate_alias
+  name: Update a direct debit mandate alias
+  description: >-
+    Update Direct Debit Mandate Alias The permision needed to access this endpoint
+    is PERM_BUSINESS_PUT_MANDATE
+  params:
+  - name: mandate_uuid
+    type: text
+    description: The uuid of the mandate to update.
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/mandates/{{mandate_uuid}}
+- key: activate_mandate
+  name: Activate a direct debit mandate
+  description: >-
+    This endpoint can only be used to activate a direct debit mandate when it is in
+    the status REJECT_REQUESTED (even if the account has direct debits disabled).
+    This action will also enable the account for direct debits if it was previously set
+    to be disabled. The permision needed to access this endpoint is
+    PERM_BUSINESS_POST_MANDATE_ACTIVATE
+  params:
+  - name: mandate_uuid
+    type: text
+    description: The uuid of the mandate to activate.
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/mandates/{{mandate_uuid}}/activate
+- key: cancel_mandate_by_uuid
+  name: Cancel a direct debit mandate
+  description: >-
+    This endpoint allows you to cancel a direct debit mandate. The permision needed
+    to access this endpoint is PERM_BUSINESS_POST_MANDATE_CANCEL
+  params:
+  - name: mandate_uuid
+    type: text
+    description: The uuid of the mandate to cancel.
+  folder: Fire Financial Services Business API/Direct Debits
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/mandates/{{mandate_uuid}}/cancel
+- key: get_payees
+  name: List all Payee Bank Accounts
+  description: Returns all your payee bank accounts.
+  folder: Fire Financial Services Business API/Payee Bank Accounts
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payees
+  records: /fundingSources
+- key: new_payment_request
+  name: Create a Fire Open Payment request
+  description: >-
+    Fire Open Payments is a feature of the fire.com business account that leverages
+    Open Banking to allow your customers to pay you via bank transfer and to
+    reconcile those payments as they are received into your fire.com GBP or EUR account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, description, icanTo, myRef, type. Optional: additionalFields, amount, collectFields, expiry, mandatoryFields, maxNumberPayments, orderDetails, returnUrl."
+  folder: Fire Financial Services Business API/Open Banking
+  connector: fire_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/paymentrequests
+    body: "{{body}}"
+- key: get_payment_details
+  name: Get Payment Details
+  description: Returns the details of a specific payment.
+  params:
+  - name: payment_uuid
+    type: text
+    description: The unique id for the transaction.
+  folder: Fire Financial Services Business API/Open Banking
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payments/{{payment_uuid}}
+- key: get_user
+  name: Returns details of a specific fire.com user.
+  description: You can retrieve the details of a specific fire.com user
+  params:
+  - name: user_id
+    type: integer
+    description: Lists a specific User
+  folder: Fire Financial Services Business API/Users
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/user/{{user_id}}
+- key: get_users
+  name: Returns list of all users on your fire.com account
+  description: You can retrieve the details of all fire.com users on your acount.
+  folder: Fire Financial Services Business API/Users
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users
+- key: get_transactions_by_idv3
+  name: List transactions for an account (v3)
+  description: >-
+    Retrieve a list of transactions against an account. Initially, use the optional
+    `limit`, `dateRangeFrom` and `dateRangeTo` query params to limit your query,
+    then use the embedded `next` or `prev` links in the response to get newer or older
+    pages.
+  params:
+  - name: ican
+    type: integer
+    description: The ican of the account to retrieve
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of records to return. Defaults to 10 - max is 200.
+  - name: date_range_from
+    type: integer
+    optional: true
+    description: A millisecond epoch time specifying the date range start date.
+  - name: date_range_to
+    type: integer
+    optional: true
+    description: A millisecond epoch time specifying the date range end date.
+  - name: start_after
+    type: text
+    optional: true
+    description: >-
+      A pointer to the position in the resultset to start from. Used when paging
+      through results using the linked pages.
+  folder: Fire Financial Services Business API/Transactions
+  connector: fire_com
+  kind: http
+  request:
+    method: get
+    path: /v3/accounts/{{ican}}/transactions
+    query:
+      dateRangeFrom: "{{date_range_from}}"
+      dateRangeTo: "{{date_range_to}}"
+      limit: "{{limit}}"
+      startAfter: "{{start_after}}"
+  records: /content

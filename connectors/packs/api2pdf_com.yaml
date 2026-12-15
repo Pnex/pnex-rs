@@ -1,0 +1,150 @@
+key: api2pdf_com
+name: api2pdf.com
+version: "0.1.0"
+connectors:
+- name: api2pdf_com
+  kind: rest
+  host: v2018.api2pdf.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: chrome_from_html_post
+  name: Convert raw HTML to PDF
+  description: "Convert HTML to a PDF using Headless Chrome on AWS Lambda. ### Authorize via Header of Request **Authorization: YOUR-API-KEY**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: html. Optional: fileName, inlinePdf, options."
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/Headless Chrome
+  connector: api2pdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chrome/html
+    body: "{{body}}"
+- key: chrome_from_url_get
+  name: Convert URL to PDF
+  description: "Convert a URL or Web Page to PDF using Headless Chrome on AWS Lambda. This GET request is for convenience and does not support advanced options. Use the POST request for more flexibility. ### Authorize via Query String Parameter **apikey=YOUR-API-KEY** ### Example ``` https://v2018.api2pdf.com/chrome/url?url={UrlToConvert}&apikey={YourApiKey} ```"
+  params:
+  - name: url
+    type: text
+    description: Url of the page to convert to PDF. Must start with http:// or https://.
+  - name: output
+    type: text
+    optional: true
+    description: Specify output=json to receive a JSON output. Defaults to PDF file.
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/Headless Chrome
+  connector: api2pdf_com
+  kind: http
+  request:
+    method: get
+    path: /chrome/url
+    query:
+      output: "{{output}}"
+      url: "{{url}}"
+- key: chrome_from_url_post
+  name: Convert URL to PDF (chrome_from_url_post)
+  description: "Convert a URL or Web Page to PDF using Headless Chrome on AWS Lambda.. ### Authorize via Header of Request **Authorization: YOUR-API-KEY**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: url. Optional: fileName, inlinePdf, options."
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/Headless Chrome
+  connector: api2pdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chrome/url
+    body: "{{body}}"
+- key: libre_convert_post
+  name: Convert office document or image to PDF
+  description: "Convert an office document (Word, Excel, Powerpoint) or an image (jpg, gif, png) to a PDF using LibreOffice on AWS Lambda. ### Authorize via Header of Request **Authorization: YOUR-API-KEY**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: url. Optional: fileName, inlinePdf."
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/LibreOffice
+  connector: api2pdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libreoffice/convert
+    body: "{{body}}"
+- key: merge_post
+  name: Merge multiple PDFs together
+  description: "Merge two or more PDFs together on AWS Lambda. ### Authorize via Header of Request **Authorization: YOUR-API-KEY**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: urls. Optional: fileName, inlinePdf."
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/Merge Combine Pdfs
+  connector: api2pdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /merge
+    body: "{{body}}"
+- key: wkhtmltopdf_from_html_post
+  name: Convert raw HTML to PDF (wkhtmltopdf_from_html_post)
+  description: "Convert HTML to a PDF using WkHtmlToPdf on AWS Lambda. ### Authorize via Header of Request **Authorization: YOUR-API-KEY**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: html. Optional: fileName, inlinePdf, options."
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/wkhtmltopdf
+  connector: api2pdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wkhtmltopdf/html
+    body: "{{body}}"
+- key: wkhtmltopdf_from_url_get
+  name: Convert URL to PDF (wkhtmltopdf_from_url_get)
+  description: "Convert a URL or Web Page to PDF using WkHtmlToPdf on AWS Lambda. This GET request is for convenience and does not support advanced options. Use the POST request for more flexibility. ### Authorize via Query String Parameter **apikey=YOUR-API-KEY** ### Example ``` https://v2018.api2pdf.com/wkhtmltopdf/url?url={UrlToConvert}&apikey={YourApiKey} ```"
+  params:
+  - name: url
+    type: text
+    description: Url of the page to convert to PDF. Must start with http:// or https://.
+  - name: output
+    type: text
+    optional: true
+    description: Specify output=json to receive a JSON output. Defaults to PDF file.
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/wkhtmltopdf
+  connector: api2pdf_com
+  kind: http
+  request:
+    method: get
+    path: /wkhtmltopdf/url
+    query:
+      output: "{{output}}"
+      url: "{{url}}"
+- key: wkhtmltopdf_from_url_post
+  name: Convert URL to PDF (wkhtmltopdf_from_url_post)
+  description: "Convert a URL or Web Page to PDF using WkHtmlToPdf on AWS Lambda.. ### Authorize via Header of Request **Authorization: YOUR-API-KEY**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: url. Optional: fileName, inlinePdf, options."
+  folder: Api2Pdf - PDF Generation, Powered by AWS Lambda/wkhtmltopdf
+  connector: api2pdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wkhtmltopdf/url
+    body: "{{body}}"

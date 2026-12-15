@@ -1,0 +1,30 @@
+key: apisetu_gov_in_jnrmand
+name: apisetu.gov.in:jnrmand
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_jnrmand
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /jnrmand/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: trcer
+  name: Transfer Certificate
+  description: API to verify Transfer Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Jawaharlal Nehru Rajkeeya Mahavidyalaya/APIs
+  connector: apisetu_gov_in_jnrmand
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /trcer/certificate
+    body: "{{body}}"

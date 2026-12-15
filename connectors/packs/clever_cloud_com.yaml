@@ -1,0 +1,4825 @@
+key: clever_cloud_com
+name: clever-cloud.com
+version: "0.1.0"
+connectors:
+- name: clever_cloud_com
+  kind: rest
+  host: api.clever-cloud.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_application_app_id_environment
+  name: get_application_app_id_environment
+  params:
+  - name: app_id
+    type: text
+  - name: token
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /application/{{app_id}}/environment
+    query:
+      token: "{{token}}"
+- key: put_application_app_id_environment
+  name: put_application_app_id_environment
+  params:
+  - name: app_id
+    type: text
+  - name: token
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /application/{{app_id}}/environment
+    query:
+      token: "{{token}}"
+- key: post_authorize
+  name: postAuthorize
+  description: Handled by our API.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorize
+- key: get_events_event_socket
+  name: get_events_event_socket
+  description: "Retrieve events as they come through a websocket connection. To have authorization, you have to send a `{ \"message_type\": \"oauth\", \"authorization\": \"oauth authorization string\" }` message"
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /events/event-socket
+- key: get_github
+  name: getGithub
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github
+- key: get_github_applications
+  name: getGithubApplications
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/applications
+- key: get_github_callback
+  name: getGithubCallback
+  params:
+  - name: code
+    type: text
+    optional: true
+  - name: state
+    type: text
+    optional: true
+  - name: error
+    type: text
+    optional: true
+  - name: error_description
+    type: text
+    optional: true
+  - name: error_uri
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/callback
+    query:
+      code: "{{code}}"
+      error: "{{error}}"
+      error_description: "{{error_description}}"
+      error_uri: "{{error_uri}}"
+      state: "{{state}}"
+- key: get_github_emails
+  name: getGithubEmails
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/emails
+- key: get_github_keys
+  name: getGithubKeys
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/keys
+- key: get_github_link
+  name: getGithubLink
+  params:
+  - name: transaction_id
+    type: text
+    optional: true
+    description: From GET /github
+  - name: redirect_url
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/link
+    query:
+      redirectUrl: "{{redirect_url}}"
+      transactionId: "{{transaction_id}}"
+- key: delete_github_link
+  name: deleteGithubLink
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /github/link
+- key: get_github_login
+  name: getGithubLogin
+  params:
+  - name: redirect_url
+    type: text
+    optional: true
+  - name: from_authorize
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/login
+    query:
+      fromAuthorize: "{{from_authorize}}"
+      redirectUrl: "{{redirect_url}}"
+- key: post_github_redeploy
+  name: postGithubRedeploy
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /github/redeploy
+- key: get_github_signup
+  name: getGithubSignup
+  params:
+  - name: redirect_url
+    type: text
+    optional: true
+  - name: from_authorize
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/signup
+    query:
+      fromAuthorize: "{{from_authorize}}"
+      redirectUrl: "{{redirect_url}}"
+- key: post_github_signup
+  name: postGithubSignup
+  params:
+  - name: transaction_id
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: other_id
+    type: text
+    optional: true
+  - name: other_email
+    type: text
+    optional: true
+  - name: password
+    type: text
+    optional: true
+  - name: auto_link
+    type: text
+    optional: true
+  - name: terms
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /github/signup
+    query:
+      autoLink: "{{auto_link}}"
+      name: "{{name}}"
+      otherEmail: "{{other_email}}"
+      otherId: "{{other_id}}"
+      password: "{{password}}"
+      terms: "{{terms}}"
+      transactionId: "{{transaction_id}}"
+- key: get_github_username
+  name: getGithubUsername
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /github/username
+- key: get_logs_socket_app_id
+  name: get_logs_socket_app_id
+  description: >-
+    WebSocket to get logs for :appID. Optional queryString arg bind_to_es=true to
+    bind WS on log storage and not real time AMQP broker
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs-socket/{{app_id}}
+- key: get_logs_drains
+  name: get_logs_drains
+  description: Fetch all the logs drains (ccadmin dedicated route)
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/drains
+- key: put_logs_drains_drain_id
+  name: put_logs_drains_drain_id
+  description: Fetch all the logs drains (ccadmin dedicated route)
+  params:
+  - name: drain_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /logs/drains/{{drain_id}}
+- key: get_logs_logs_chunked_app_id
+  name: get_logs_logs_chunked_app_id
+  description: Retrieve logs as they come through a chunked, never-ending response
+  params:
+  - name: app_id
+    type: text
+    description: Application Id
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Tell the user-agent to download the body as a file
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/logs-chunked/{{app_id}}
+    query:
+      download: "{{download}}"
+- key: get_logs_logs_socket_app_id
+  name: get_logs_logs_socket_app_id
+  description: "Retrieve logs as they come through a websocket connection. To have authorization, you have to send a `{ \"message_type\": \"oauth\", \"authorization\": \"oauth authorization string\" }` message"
+  params:
+  - name: app_id
+    type: text
+    description: Application Id
+  - name: since
+    type: timestamp
+    optional: true
+    description: Only fetch logs newer than this (ISO-8601 formatted) date
+  - name: filter
+    type: text
+    optional: true
+    description: A pattern to filter with
+  - name: deployment_id
+    type: text
+    optional: true
+    description: Only fetch logs emitted by this deployment
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/logs-socket/{{app_id}}
+    query:
+      deployment_id: "{{deployment_id}}"
+      filter: "{{filter}}"
+      since: "{{since}}"
+- key: get_logs_app_id
+  name: get_logs_app_id
+  description: Fetch the logs for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Application Id
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of lines to return
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Logs order
+  - name: after
+    type: timestamp
+    optional: true
+    description: Lowest bound for logs date, ISO 8601
+  - name: before
+    type: timestamp
+    optional: true
+    description: Highest bounds for logs date, ISO 8601
+  - name: filter
+    type: text
+    optional: true
+    description: A pattern to filter with
+  - name: deployment_id
+    type: text
+    optional: true
+    description: Only fetch logs emitted by this deployment
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/{{app_id}}
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      deployment_id: "{{deployment_id}}"
+      filter: "{{filter}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+- key: get_logs_app_id_drains
+  name: get_logs_app_id_drains
+  description: Fetch the logs drains for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/{{app_id}}/drains
+- key: post_logs_app_id_drains
+  name: post_logs_app_id_drains
+  description: Add a log drain for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /logs/{{app_id}}/drains
+- key: get_logs_app_id_drains_id_or_url
+  name: get_logs_app_id_drains_id_or_url
+  description: Fetch the logs drain by id or url for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/{{app_id}}/drains/:idOrUrl
+- key: delete_logs_app_id_drains_id_or_url
+  name: delete_logs_app_id_drains_id_or_url
+  description: Delete the logs drain by id or url for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /logs/{{app_id}}/drains/:idOrUrl
+- key: get_logs_app_id_sse
+  name: get_logs_app_id_sse
+  description: >-
+    Retrieve logs as they come through a sse connection. To have authorization, you
+    have to add `authorization=oAuthAuthorizationString` as query param.
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /logs/{{app_id}}/sse
+- key: get_newsfeeds_blog
+  name: getNewsfeedsBlog
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /newsfeeds/blog
+- key: get_newsfeed_engineering
+  name: getNewsfeedEngineering
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /newsfeeds/engineering
+- key: get_notifications_emailhooks_owner_id
+  name: get_notifications_emailhooks_owner_id
+  description: list created e-mail hooks
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /notifications/emailhooks/{{owner_id}}
+- key: post_notifications_emailhooks_owner_id
+  name: post_notifications_emailhooks_owner_id
+  description: create a hook for e-mail notifications
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/emailhooks/{{owner_id}}
+- key: put_notifications_emailhooks_owner_id_id
+  name: put_notifications_emailhooks_owner_id_id
+  description: edit an e-mail hook
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/emailhooks/{{owner_id}}/:id
+- key: delete_notifications_emailhooks_owner_id_id
+  name: delete_notifications_emailhooks_owner_id_id
+  description: delete an e-mail hook
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/emailhooks/{{owner_id}}/:id
+- key: get_notifications_info_events
+  name: get_notifications_info_events
+  description: list available events
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /notifications/info/events
+- key: get_notifications_info_webhookformats
+  name: get_notifications_info_webhookformats
+  description: list available webhook formats
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /notifications/info/webhookformats
+- key: get_notifications_webhooks_owner_id
+  name: get_notifications_webhooks_owner_id
+  description: list created hooks
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /notifications/webhooks/{{owner_id}}
+- key: post_notifications_webhooks_owner_id
+  name: post_notifications_webhooks_owner_id
+  description: create a hook for notifications
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/webhooks/{{owner_id}}
+- key: put_notifications_webhooks_owner_id_id
+  name: put_notifications_webhooks_owner_id_id
+  description: edit a hook
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/webhooks/{{owner_id}}/:id
+- key: delete_notifications_webhooks_owner_id_id
+  name: delete_notifications_webhooks_owner_id_id
+  description: delete a hook
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/webhooks/{{owner_id}}/:id
+- key: post_oauth_access_token
+  name: postOauthAccessToken
+  params:
+  - name: oauth_consumer_key
+    type: text
+    optional: true
+  - name: oauth_token
+    type: text
+    optional: true
+  - name: oauth_signature_method
+    type: text
+    optional: true
+  - name: oauth_signature
+    type: text
+    optional: true
+  - name: oauth_timestamp
+    type: text
+    optional: true
+  - name: oauth_nonce
+    type: text
+    optional: true
+  - name: oauth_version
+    type: text
+    optional: true
+  - name: oauth_verifier
+    type: text
+    optional: true
+  - name: oauth_callback
+    type: text
+    optional: true
+  - name: oauth_token_secret
+    type: text
+    optional: true
+  - name: oauth_callback_confirmed
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/access_token
+    query:
+      oauth_callback: "{{oauth_callback}}"
+      oauth_callback_confirmed: "{{oauth_callback_confirmed}}"
+      oauth_consumer_key: "{{oauth_consumer_key}}"
+      oauth_nonce: "{{oauth_nonce}}"
+      oauth_signature: "{{oauth_signature}}"
+      oauth_signature_method: "{{oauth_signature_method}}"
+      oauth_timestamp: "{{oauth_timestamp}}"
+      oauth_token: "{{oauth_token}}"
+      oauth_token_secret: "{{oauth_token_secret}}"
+      oauth_verifier: "{{oauth_verifier}}"
+      oauth_version: "{{oauth_version}}"
+- key: post_oauth_access_token_query
+  name: post_oauth_access_token_query
+  params:
+  - name: oauth_consumer_key
+    type: text
+    optional: true
+  - name: oauth_token
+    type: text
+    optional: true
+  - name: oauth_signature_method
+    type: text
+    optional: true
+  - name: oauth_signature
+    type: text
+    optional: true
+  - name: oauth_timestamp
+    type: text
+    optional: true
+  - name: oauth_nonce
+    type: text
+    optional: true
+  - name: oauth_version
+    type: text
+    optional: true
+  - name: oauth_verifier
+    type: text
+    optional: true
+  - name: oauth_callback
+    type: text
+    optional: true
+  - name: oauth_token_secret
+    type: text
+    optional: true
+  - name: oauth_callback_confirmed
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/access_token_query
+    query:
+      oauth_callback: "{{oauth_callback}}"
+      oauth_callback_confirmed: "{{oauth_callback_confirmed}}"
+      oauth_consumer_key: "{{oauth_consumer_key}}"
+      oauth_nonce: "{{oauth_nonce}}"
+      oauth_signature: "{{oauth_signature}}"
+      oauth_signature_method: "{{oauth_signature_method}}"
+      oauth_timestamp: "{{oauth_timestamp}}"
+      oauth_token: "{{oauth_token}}"
+      oauth_token_secret: "{{oauth_token_secret}}"
+      oauth_verifier: "{{oauth_verifier}}"
+      oauth_version: "{{oauth_version}}"
+- key: get_oauth_authorize
+  name: getOauthAuthorize
+  params:
+  - name: oauth_token
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/authorize
+    query:
+      oauth_token: "{{oauth_token}}"
+- key: post_oauth_authorize
+  name: postOauthAuthorize
+  params:
+  - name: almighty
+    type: text
+    optional: true
+  - name: access_organisations
+    type: text
+    optional: true
+  - name: manage_organisations
+    type: text
+    optional: true
+  - name: manage_organisations_services
+    type: text
+    optional: true
+  - name: manage_organisations_applications
+    type: text
+    optional: true
+  - name: manage_organisations_members
+    type: text
+    optional: true
+  - name: access_organisations_bills
+    type: text
+    optional: true
+  - name: access_organisations_credit_count
+    type: text
+    optional: true
+  - name: access_organisations_consumption_statistics
+    type: text
+    optional: true
+  - name: access_personal_information
+    type: text
+    optional: true
+  - name: manage_personal_information
+    type: text
+    optional: true
+  - name: manage_ssh_keys
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/authorize
+    query:
+      access_organisations: "{{access_organisations}}"
+      access_organisations_bills: "{{access_organisations_bills}}"
+      access_organisations_consumption_statistics: "{{access_organisations_consumption_statistics}}"
+      access_organisations_credit_count: "{{access_organisations_credit_count}}"
+      access_personal_information: "{{access_personal_information}}"
+      almighty: "{{almighty}}"
+      manage_organisations: "{{manage_organisations}}"
+      manage_organisations_applications: "{{manage_organisations_applications}}"
+      manage_organisations_members: "{{manage_organisations_members}}"
+      manage_organisations_services: "{{manage_organisations_services}}"
+      manage_personal_information: "{{manage_personal_information}}"
+      manage_ssh_keys: "{{manage_ssh_keys}}"
+- key: post_oauth_request_token
+  name: postOauthRequestToken
+  params:
+  - name: oauth_consumer_key
+    type: text
+    optional: true
+  - name: oauth_token
+    type: text
+    optional: true
+  - name: oauth_signature_method
+    type: text
+    optional: true
+  - name: oauth_signature
+    type: text
+    optional: true
+  - name: oauth_timestamp
+    type: text
+    optional: true
+  - name: oauth_nonce
+    type: text
+    optional: true
+  - name: oauth_version
+    type: text
+    optional: true
+  - name: oauth_verifier
+    type: text
+    optional: true
+  - name: oauth_callback
+    type: text
+    optional: true
+  - name: oauth_token_secret
+    type: text
+    optional: true
+  - name: oauth_callback_confirmed
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/request_token
+    query:
+      oauth_callback: "{{oauth_callback}}"
+      oauth_callback_confirmed: "{{oauth_callback_confirmed}}"
+      oauth_consumer_key: "{{oauth_consumer_key}}"
+      oauth_nonce: "{{oauth_nonce}}"
+      oauth_signature: "{{oauth_signature}}"
+      oauth_signature_method: "{{oauth_signature_method}}"
+      oauth_timestamp: "{{oauth_timestamp}}"
+      oauth_token: "{{oauth_token}}"
+      oauth_token_secret: "{{oauth_token_secret}}"
+      oauth_verifier: "{{oauth_verifier}}"
+      oauth_version: "{{oauth_version}}"
+- key: post_oauth_request_token_query
+  name: post_oauth_request_token_query
+  params:
+  - name: oauth_consumer_key
+    type: text
+    optional: true
+  - name: oauth_token
+    type: text
+    optional: true
+  - name: oauth_signature_method
+    type: text
+    optional: true
+  - name: oauth_signature
+    type: text
+    optional: true
+  - name: oauth_timestamp
+    type: text
+    optional: true
+  - name: oauth_nonce
+    type: text
+    optional: true
+  - name: oauth_version
+    type: text
+    optional: true
+  - name: oauth_verifier
+    type: text
+    optional: true
+  - name: oauth_callback
+    type: text
+    optional: true
+  - name: oauth_token_secret
+    type: text
+    optional: true
+  - name: oauth_callback_confirmed
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/request_token_query
+    query:
+      oauth_callback: "{{oauth_callback}}"
+      oauth_callback_confirmed: "{{oauth_callback_confirmed}}"
+      oauth_consumer_key: "{{oauth_consumer_key}}"
+      oauth_nonce: "{{oauth_nonce}}"
+      oauth_signature: "{{oauth_signature}}"
+      oauth_signature_method: "{{oauth_signature_method}}"
+      oauth_timestamp: "{{oauth_timestamp}}"
+      oauth_token: "{{oauth_token}}"
+      oauth_token_secret: "{{oauth_token_secret}}"
+      oauth_verifier: "{{oauth_verifier}}"
+      oauth_version: "{{oauth_version}}"
+- key: get_oauth_rights
+  name: getOauthRights
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/rights
+- key: get_openapi_type
+  name: Get the swagger for this API as {type}
+  description: Get the swagger for this API as {type}. Type can be either "yml" or "json".
+  params:
+  - name: type
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /openapi.{{type}}
+- key: get_organisations
+  name: getOrganisations
+  params:
+  - name: user
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations
+    query:
+      user: "{{user}}"
+- key: post_organisations
+  name: postOrganisations
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name. Optional: VAT, address, city, company, country, zipcode."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations
+    body: "{{body}}"
+- key: get_organisations_id
+  name: getOrganisationsId
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}
+- key: put_organisations_id
+  name: putOrganisationsId
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name. Optional: VAT, address, city, company, country, zipcode."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}
+    body: "{{body}}"
+- key: delete_organisations_id
+  name: deleteOrganisationsId
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}
+- key: get_organisations_id_addonproviders
+  name: getOrganisationsIdAddonproviders
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders
+- key: post_organisations_id_addonproviders
+  name: postOrganisationsIdAddonproviders
+  params:
+  - name: id
+    type: text
+  - name: api
+    type: json
+  - name: id_2
+    type: text
+  - name: name
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addonproviders
+    body:
+      api: "{{api}}"
+      id: "{{id_2}}"
+      name: "{{name}}"
+- key: get_organisations_id_addonproviders_provider_id
+  name: getOrganisationsIdAddonprovidersProviderId
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}
+  records: /features
+- key: put_organisations_id_addonproviders_provider_id
+  name: putOrganisationsIdAddonprovidersProviderId
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: api
+    type: json
+  - name: id_2
+    type: text
+  - name: name
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}
+    body:
+      api: "{{api}}"
+      id: "{{id_2}}"
+      name: "{{name}}"
+- key: delete_organisations_id_addonproviders_provider_id
+  name: Remove an add-on provider
+  description: Remove a given add-on provider. providerId must be owned by organisation {id}.
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}
+- key: get_organisations_id_addonproviders_provider_id_features
+  name: getOrganisationsIdAddonprovidersProviderIdFeatures
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/features
+- key: post_organisations_id_addonproviders_provider_id_features
+  name: postOrganisationsIdAddonprovidersProviderIdFeatures
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: name
+    type: text
+  - name: type
+    type: text
+    description: BOOLEAN, INTERVAL, FILESIZE, NUMBER, PERCENTAGE
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/features
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: delete_organisations_id_addonproviders_provider_id_features_feat
+  name: deleteOrganisationsIdAddonprovidersProviderIdFeaturesFeatureId
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: feature_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/features/{{feature_id}}
+- key: get_organisations_id_addonproviders_provider_id_plans
+  name: getOrganisationsIdAddonprovidersProviderIdPlans
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/plans
+- key: post_organisations_id_addonproviders_provider_id_plans
+  name: postOrganisationsIdAddonprovidersProviderIdPlans
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: features
+    type: json
+  - name: name
+    type: text
+  - name: price
+    type: integer
+  - name: slug
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/plans
+    body:
+      features: "{{features}}"
+      name: "{{name}}"
+      price: "{{price}}"
+      slug: "{{slug}}"
+- key: get_organisations_id_addonproviders_provider_id_plans_plan_id
+  name: getOrganisationsIdAddonprovidersProviderIdPlansPlanId
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: plan_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/plans/{{plan_id}}
+  records: /features
+- key: put_organisations_id_addonproviders_provider_id_plans_plan_id
+  name: putOrganisationsIdAddonprovidersProviderIdPlansPlanId
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: plan_id
+    type: text
+  - name: features
+    type: json
+  - name: name
+    type: text
+  - name: price
+    type: integer
+  - name: slug
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/plans/{{plan_id}}
+    body:
+      features: "{{features}}"
+      name: "{{name}}"
+      price: "{{price}}"
+      slug: "{{slug}}"
+- key: delete_organisations_id_addonproviders_provider_id_plans_plan_id
+  name: deleteOrganisationsIdAddonprovidersProviderIdPlansPlanId
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: plan_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/plans/{{plan_id}}
+- key: put_organisations_id_addonproviders_provider_id_plans_plan_id_fe
+  name: putOrganisationsIdAddonprovidersProviderIdPlansPlanIdFeaturesFeatureName
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: plan_id
+    type: text
+  - name: feature_name
+    type: text
+  - name: name
+    type: text
+  - name: type
+    type: text
+  - name: value
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /organisations/{{id}}/addonproviders/{{provider_id}}/plans/{{plan_id}}/features/{{feature_name}}
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+      value: "{{value}}"
+- key: delete_organisations_id_addonproviders_provider_id_plans_plan__2
+  name: deleteOrganisationsIdAddonprovidersProviderIdPlansPlanIdFeaturesFeatureName
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  - name: plan_id
+    type: text
+  - name: feature_name
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organisations/{{id}}/addonproviders/{{provider_id}}/plans/{{plan_id}}/features/{{feature_name}}
+- key: get_organisations_id_addons_addon_id_sso
+  name: getOrganisationsIdAddonsAddonIdSso
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/sso
+- key: get_organisations_id_addonproviders_provider_id_tags
+  name: getOrganisationsIdAddonprovidersProviderIdTags
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/tags
+- key: post_organisations_id_addonproviders_provider_id_testers
+  name: postOrganisationsIdAddonprovidersProviderIdTesters
+  params:
+  - name: id
+    type: text
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addonproviders/{{provider_id}}/testers
+- key: get_organisations_id_addons
+  name: getOrganisationsIdAddons
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons
+- key: post_organisations_id_addons
+  name: postOrganisationsIdAddons
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  - name: payment
+    type: json
+  - name: plan
+    type: text
+  - name: provider_id
+    type: text
+  - name: region
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addons
+    body:
+      name: "{{name}}"
+      payment: "{{payment}}"
+      plan: "{{plan}}"
+      providerId: "{{provider_id}}"
+      region: "{{region}}"
+- key: post_organisations_id_addons_preorders
+  name: post_organisations_id_addons_preorders
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  - name: payment
+    type: json
+  - name: plan
+    type: text
+  - name: provider_id
+    type: text
+  - name: region
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addons/preorders
+    body:
+      name: "{{name}}"
+      payment: "{{payment}}"
+      plan: "{{plan}}"
+      providerId: "{{provider_id}}"
+      region: "{{region}}"
+- key: get_organisations_id_addons_addon_id
+  name: getOrganisationsIdAddonsAddonId
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}
+- key: put_organisations_id_addons_addon_id
+  name: putOrganisationsIdAddonsAddonId
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: name
+    type: text
+  - name: payment
+    type: json
+  - name: plan
+    type: text
+  - name: provider_id
+    type: text
+  - name: region
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/addons/{{addon_id}}
+    body:
+      name: "{{name}}"
+      payment: "{{payment}}"
+      plan: "{{plan}}"
+      providerId: "{{provider_id}}"
+      region: "{{region}}"
+- key: delete_organisations_id_addons_addon_id
+  name: deleteOrganisationsIdAddonsAddonId
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/addons/{{addon_id}}
+- key: get_organisations_id_addons_addon_id_applications
+  name: getOrganisationsIdAddonsAddonIdApplications
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/applications
+- key: get_organisations_id_addons_addon_id_env
+  name: getOrganisationsIdAddonsAddonIdEnv
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/env
+- key: get_organisations_id_addons_addon_id_instances
+  name: List instances for this add-on.
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: deployment_id
+    type: text
+    optional: true
+  - name: with_deleted
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/instances
+    query:
+      deploymentId: "{{deployment_id}}"
+      withDeleted: "{{with_deleted}}"
+- key: get_organisations_id_addons_addon_id_instances_instance_id
+  name: Get a specific instance for {addonId}
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: instance_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/instances/{{instance_id}}
+- key: get_organisations_id_addons_addon_id_migrations
+  name: Get past migrations from add-on.
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/migrations
+- key: post_organisations_id_addons_addon_id_migrations
+  name: Start a new add-on migration
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: planId, region."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/addons/{{addon_id}}/migrations
+    body: "{{body}}"
+- key: get_organisations_id_addons_addon_id_migrations_migration_id
+  name: Get a given migration
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: migration_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/migrations/{{migration_id}}
+- key: get_organisations_id_addons_addon_id_sso_2
+  name: get_organisations_id_addons_addon_id_sso_2
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/sso
+- key: get_organisations_id_addons_addon_id_tags
+  name: getOrganisationsIdAddonsAddonIdTags
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/addons/{{addon_id}}/tags
+- key: put_organisations_id_addons_addon_id_tags_tag
+  name: putOrganisationsIdAddonsAddonIdTagsTag
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: tag
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/addons/{{addon_id}}/tags/{{tag}}
+    body:
+      body: "{{body}}"
+- key: delete_organisations_id_addons_addon_id_tags_tag
+  name: deleteOrganisationsIdAddonsAddonIdTagsTag
+  params:
+  - name: id
+    type: text
+  - name: addon_id
+    type: text
+  - name: tag
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/addons/{{addon_id}}/tags/{{tag}}
+- key: get_organisations_id_applications
+  name: getOrganisationsIdApplications
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications
+- key: post_organisations_id_applications
+  name: postOrganisationsIdApplications
+  description: "Creates an application. If you want to create a Github app, you need to replace the oauthApp field with what you will find here: https://github.com/CleverCloud/doc.clever-cloud.com/issues/179"
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: deploy, enabled, maxInstances, minInstances, name, zone. Optional: archived, cancelOnPush, description, favourite, homogeneous, instanceType, instanceVariant, instanceVersion, maxFlavor, minFlavor, oauthApp, oauthAppId, oauthService, separateBuild, shutdownable, stickySessions, tags."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/applications
+    body: "{{body}}"
+- key: get_organisations_id_applications_app_id
+  name: getOrganisationsIdApplicationsAppId
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}
+- key: put_organisations_id_applications_app_id
+  name: putOrganisationsIdApplicationsAppId
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: deploy, enabled, maxInstances, minInstances, name, zone. Optional: archived, cancelOnPush, description, favourite, homogeneous, instanceType, instanceVariant, instanceVersion, maxFlavor, minFlavor, oauthApp, oauthAppId, oauthService, separateBuild, shutdownable, stickySessions, tags."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}
+    body: "{{body}}"
+- key: delete_organisations_id_applications_app_id
+  name: deleteOrganisationsIdApplicationsAppId
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}
+- key: get_organisations_id_applications_app_id_addons
+  name: getOrganisationsIdApplicationsAppIdAddons
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/addons
+- key: post_organisations_id_applications_app_id_addons
+  name: postOrganisationsIdApplicationsAppIdAddons
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/applications/{{app_id}}/addons
+    body:
+      body: "{{body}}"
+- key: get_organisations_id_applications_app_id_addons_env
+  name: getOrganisationsIdApplicationsAppIdAddonsEnv
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/addons/env
+- key: delete_organisations_id_applications_app_id_addons_addon_id
+  name: deleteOrganisationsIdApplicationsAppIdAddonsAddonId
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/addons/{{addon_id}}
+- key: put_organisations_id_applications_app_id_branch
+  name: put_organisations_id_applications_app_id_branch
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/branch
+- key: get_organisations_id_applications_app_id_branches
+  name: get_organisations_id_applications_app_id_branches
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/branches
+- key: put_organisations_id_applications_app_id_buildflavor
+  name: put_organisations_id_applications_app_id_buildflavor
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/buildflavor
+- key: get_organisations_id_applications_app_id_dependencies
+  name: getOrganisationsIdApplicationsAppIdDependencies
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/dependencies
+- key: get_organisations_id_applications_app_id_dependencies_env
+  name: get_organisations_id_applications_app_id_dependencies_env
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/dependencies/env
+- key: put_organisations_id_applications_app_id_dependencies_dependency
+  name: putOrganisationsIdApplicationsAppIdDependenciesDependencyId
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: dependency_id
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/dependencies/{{dependency_id}}
+    body:
+      body: "{{body}}"
+- key: delete_organisations_id_applications_app_id_dependencies_depende
+  name: deleteOrganisationsIdApplicationsAppIdDependenciesDependencyId
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: dependency_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/dependencies/{{dependency_id}}
+- key: get_organisations_id_applications_app_id_dependents
+  name: getOrganisationsIdApplicationsAppIdDependents
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/dependents
+- key: get_organisations_id_applications_app_id_deployments
+  name: getOrganisationsIdApplicationsAppIdDeployments
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: limit
+    type: text
+    optional: true
+  - name: offset
+    type: text
+    optional: true
+  - name: action
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/deployments
+    query:
+      action: "{{action}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_organisations_id_applications_app_id_deployments_deployment_
+  name: get_organisations_id_applications_app_id_deployments_deployment_
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/deployments/{{deployment_id}}
+- key: delete_organisations_id_applications_app_id_deployments_deployme
+  name: deleteOrganisationsIdApplicationsAppIdDeploymentsDeploymentIdInstances
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organisations/{{id}}/applications/{{app_id}}/deployments/{{deployment_id}}/instances
+- key: get_organisations_id_applications_app_id_env
+  name: getOrganisationsIdApplicationsAppIdEnv
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/env
+- key: put_organisations_id_applications_app_id_env
+  name: putOrganisationsIdApplicationsAppIdEnv
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: name
+    type: text
+  - name: value
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/env
+    body:
+      name: "{{name}}"
+      value: "{{value}}"
+- key: put_organisations_id_applications_app_id_env_env_name
+  name: putOrganisationsIdApplicationsAppIdEnvEnvName
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: env_name
+    type: text
+  - name: name
+    type: text
+  - name: value
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/env/{{env_name}}
+    body:
+      name: "{{name}}"
+      value: "{{value}}"
+- key: delete_organisations_id_applications_app_id_env_env_name
+  name: deleteOrganisationsIdApplicationsAppIdEnvEnvName
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: env_name
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/env/{{env_name}}
+- key: get_organisations_id_applications_app_id_exposed_env
+  name: get_organisations_id_applications_app_id_exposed_env
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/exposed_env
+- key: put_organisations_id_applications_app_id_exposed_env
+  name: put_organisations_id_applications_app_id_exposed_env
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/exposed_env
+- key: get_organisations_id_applications_app_id_instances
+  name: getOrganisationsIdApplicationsAppIdInstances
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/instances
+- key: post_organisations_id_applications_app_id_instances
+  name: postOrganisationsIdApplicationsAppIdInstances
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: commit
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/applications/{{app_id}}/instances
+    query:
+      commit: "{{commit}}"
+- key: delete_organisations_id_applications_app_id_instances
+  name: deleteOrganisationsIdApplicationsAppIdInstances
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/instances
+- key: get_organisations_id_applications_app_id_instances_instance_id
+  name: get_organisations_id_applications_app_id_instances_instance_id
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: instance_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/instances/{{instance_id}}
+- key: get_organisations_id_applications_app_id_tags
+  name: getOrganisationsIdApplicationsAppIdTags
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/tags
+- key: put_organisations_id_applications_app_id_tags_tag
+  name: putOrganisationsIdApplicationsAppIdTagsTag
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: tag
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/tags/{{tag}}
+    body:
+      body: "{{body}}"
+- key: delete_organisations_id_applications_app_id_tags_tag
+  name: deleteOrganisationsIdApplicationsAppIdTagsTag
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: tag
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/tags/{{tag}}
+- key: get_organisations_id_applications_app_id_vhosts
+  name: getOrganisationsIdApplicationsAppIdVhosts
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/vhosts
+- key: get_organisations_id_applications_app_id_vhosts_favourite
+  name: getOrganisationsIdApplicationsAppIdVhostsFavourite
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/applications/{{app_id}}/vhosts/favourite
+- key: put_organisations_id_applications_app_id_vhosts_favourite
+  name: putOrganisationsIdApplicationsAppIdVhostsFavourite
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: fqdn
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/vhosts/favourite
+    body:
+      fqdn: "{{fqdn}}"
+- key: delete_organisations_id_applications_app_id_vhosts_favourite
+  name: deleteOrganisationsIdApplicationsAppIdVhostsFavourite
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/vhosts/favourite
+- key: put_organisations_id_applications_app_id_vhosts_domain
+  name: putOrganisationsIdApplicationsAppIdVhostsDomain
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: domain
+    type: text
+  - name: fqdn
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/applications/{{app_id}}/vhosts/{{domain}}
+    body:
+      fqdn: "{{fqdn}}"
+- key: delete_organisations_id_applications_app_id_vhosts_domain
+  name: deleteOrganisationsIdApplicationsAppIdVhostsDomain
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+  - name: domain
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/applications/{{app_id}}/vhosts/{{domain}}
+- key: put_organisations_id_avatar
+  name: putOrganisationsIdAvatar
+  description: >-
+    If you want to upload an image from your computer, send the image in the body
+    of the request without anything else.
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/avatar
+- key: get_organisations_id_consumers
+  name: getOrganisationsIdConsumers
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/consumers
+- key: post_organisations_id_consumers
+  name: postOrganisationsIdConsumers
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: baseUrl, name, rights, url. Optional: description, picture."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/consumers
+    body: "{{body}}"
+- key: get_organisations_id_consumers_key
+  name: getOrganisationsIdConsumersKey
+  params:
+  - name: id
+    type: text
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/consumers/{{key}}
+- key: put_organisations_id_consumers_key
+  name: putOrganisationsIdConsumersKey
+  params:
+  - name: id
+    type: text
+  - name: key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: baseUrl, name, rights, url. Optional: description, picture."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/consumers/{{key}}
+    body: "{{body}}"
+- key: delete_organisations_id_consumers_key
+  name: deleteOrganisationsIdConsumersKey
+  params:
+  - name: id
+    type: text
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/consumers/{{key}}
+- key: get_organisations_id_consumers_key_secret
+  name: getOrganisationsIdConsumersKeySecret
+  params:
+  - name: id
+    type: text
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/consumers/{{key}}/secret
+- key: get_organisations_id_consumptions
+  name: getOrganisationsIdConsumptions
+  params:
+  - name: id
+    type: text
+  - name: app_id
+    type: text
+    optional: true
+  - name: from
+    type: text
+    optional: true
+  - name: to
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/consumptions
+    query:
+      appId: "{{app_id}}"
+      from: "{{from}}"
+      to: "{{to}}"
+- key: get_organisations_id_credits
+  name: getOrganisationsIdCredits
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/credits
+- key: get_organisations_id_deployments
+  name: getOrganisationsIdDeployments
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/deployments
+  records: /{app_id}
+- key: get_organisations_id_instances
+  name: getOrganisationsIdInstances
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/instances
+- key: get_organisations_id_members
+  name: getOrganisationsIdMembers
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/members
+- key: post_organisations_id_members
+  name: postOrganisationsIdMembers
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: email, role. Optional: job."
+  - name: invitation_key
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/members
+    query:
+      invitationKey: "{{invitation_key}}"
+    body: "{{body}}"
+- key: put_organisations_id_members_user_id
+  name: putOrganisationsIdMembersUserId
+  params:
+  - name: id
+    type: text
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: email, role. Optional: job."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/members/{{user_id}}
+    body: "{{body}}"
+- key: delete_organisations_id_members_user_id
+  name: deleteOrganisationsIdMembersUserId
+  params:
+  - name: id
+    type: text
+  - name: user_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/members/{{user_id}}
+- key: get_organisations_id_payment_info
+  name: getOrganisationsIdPaymentInfo
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payment-info
+- key: get_organisations_id_payments_billings
+  name: getOrganisationsIdPaymentsBillings
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/billings
+- key: post_organisations_id_payments_billings
+  name: postOrganisationsIdPaymentsBillings
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/payments/billings
+- key: get_organisations_id_payments_billings_unpaid
+  name: get_organisations_id_payments_billings_unpaid
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/billings/unpaid
+- key: get_organisations_id_payments_billings_bid
+  name: getOrganisationsIdPaymentsBillingsBid
+  params:
+  - name: id
+    type: text
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/billings/{{bid}}
+- key: put_organisations_id_payments_billings_bid
+  name: putOrganisationsIdPaymentsBillingsBid
+  params:
+  - name: id
+    type: text
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/payments/billings/{{bid}}
+- key: delete_organisations_id_payments_billings_bid
+  name: deleteOrganisationsIdPaymentsBillingsBid
+  params:
+  - name: id
+    type: text
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/payments/billings/{{bid}}
+- key: get_organisations_id_payments_billings_bid_pdf
+  name: getOrganisationsIdPaymentsBillingsBidPdf
+  params:
+  - name: id
+    type: text
+  - name: bid
+    type: text
+  - name: token
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/billings/{{bid}}.pdf
+    query:
+      token: "{{token}}"
+- key: get_organisations_id_payments_full_price_price
+  name: getOrganisationsIdPaymentsFullPricePrice
+  params:
+  - name: id
+    type: text
+  - name: price
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/fullprice/{{price}}
+- key: get_organisations_id_payments_methods
+  name: get_organisations_id_payments_methods
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/methods
+- key: post_organisations_id_payments_methods
+  name: post_organisations_id_payments_methods
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organisations/{{id}}/payments/methods
+    body:
+      body: "{{body}}"
+- key: get_organisations_id_payments_methods_default
+  name: get_organisations_id_payments_methods_default
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/methods/default
+- key: put_organisations_id_payments_methods_default
+  name: put_organisations_id_payments_methods_default
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: token, type. Optional: deviceData."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/payments/methods/default
+    body: "{{body}}"
+- key: delete_organisations_id_payments_methods_m_id
+  name: delete_organisations_id_payments_methods_m_id
+  params:
+  - name: id
+    type: text
+  - name: m_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/payments/methods/{{m_id}}
+- key: get_organisations_id_payments_monthlyinvoice
+  name: get_organisations_id_payments_monthlyinvoice
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/monthlyinvoice
+- key: put_organisations_id_payments_monthlyinvoice_maxcredit
+  name: put_organisations_id_payments_monthlyinvoice_maxcredit
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organisations/{{id}}/payments/monthlyinvoice/maxcredit
+- key: get_organisations_id_payments_recurring
+  name: get_organisations_id_payments_recurring
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}/payments/recurring
+- key: delete_organisations_id_payments_recurring
+  name: deleteOrganisationsIdPaymentsRecurring
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organisations/{{id}}/payments/recurring
+- key: get_password_forgotten
+  name: getPasswordForgotten
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /password_forgotten
+- key: post_password_forgotten
+  name: postPasswordForgotten
+  params:
+  - name: login
+    type: text
+    optional: true
+  - name: drop_tokens
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /password_forgotten
+    query:
+      drop_tokens: "{{drop_tokens}}"
+      login: "{{login}}"
+- key: get_password_forgotten_key
+  name: getPasswordForgottenKey
+  params:
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /password_forgotten/{{key}}
+- key: post_password_forgotten_key
+  name: postPasswordForgottenKey
+  params:
+  - name: key
+    type: text
+  - name: pass
+    type: text
+    optional: true
+  - name: pass2
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /password_forgotten/{{key}}
+    query:
+      pass: "{{pass}}"
+      pass2: "{{pass2}}"
+- key: get_payments_assets_pay_button_token_button_png
+  name: get_payments_assets_pay_button_token_button_png
+  params:
+  - name: token
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /payments/assets/pay_button/{{token}}/button.png
+- key: get_payments_coupons_name
+  name: getPaymentsCouponsName
+  params:
+  - name: name
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /payments/coupons/{{name}}
+- key: get_payments_providers
+  name: getPaymentsProviders
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /payments/providers
+- key: get_payments_tokens_stripe
+  name: getPaymentsTokensStripe
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /payments/tokens/stripe
+- key: post_payments_bid_end_stripe
+  name: post_payments_bid_end_stripe
+  params:
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/{{bid}}/end/stripe
+- key: get_products_addon_providers
+  name: getProductsAddonProviders
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/addonproviders
+- key: get_products_addon_providers_provider_id
+  name: getProductsAddonProvidersProviderId
+  params:
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/addonproviders/{{provider_id}}
+  records: /features
+- key: get_products_addonproviders_provider_id_versions
+  name: get_products_addonproviders_provider_id_versions
+  params:
+  - name: provider_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/addonproviders/{{provider_id}}/versions
+- key: get_products_countries
+  name: getProductsCountries
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/countries
+- key: get_products_countrycodes
+  name: getProductsCountrycodes
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/countrycodes
+- key: get_products_instances
+  name: getProductsInstances
+  params:
+  - name: for
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/instances
+    query:
+      for: "{{for}}"
+- key: get_products_instances_type_version
+  name: getProductsInstancesTypeVersion
+  params:
+  - name: type
+    type: text
+  - name: version
+    type: text
+  - name: for
+    type: text
+    optional: true
+  - name: app
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/instances/{{type}}-{{version}}
+    query:
+      app: "{{app}}"
+      for: "{{for}}"
+- key: get_products_mfa_kinds
+  name: get_products_mfa_kinds
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/mfa_kinds
+- key: get_products_packages
+  name: getProductsPackages
+  params:
+  - name: coupon
+    type: text
+    optional: true
+  - name: orga_id
+    type: text
+    optional: true
+  - name: currency
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/packages
+    query:
+      coupon: "{{coupon}}"
+      currency: "{{currency}}"
+      orgaId: "{{orga_id}}"
+- key: get_products_prices
+  name: getProductsPrices
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/prices
+- key: get_products_zones
+  name: getProductsZones
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /products/zones
+- key: get_self
+  name: get_self
+  description: Get information about yourself
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self
+- key: put_self
+  name: putSelf
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password, terms. Optional: address, city, country, lang, name, phone, zipcode."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self
+    body: "{{body}}"
+- key: delete_self
+  name: deleteSelf
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self
+- key: get_self_addons
+  name: Addon
+  description: Get all the addons
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/addons
+- key: post_self_addons
+  name: postSelfAddons
+  params:
+  - name: name
+    type: text
+  - name: payment
+    type: json
+  - name: plan
+    type: text
+  - name: provider_id
+    type: text
+  - name: region
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/addons
+    body:
+      name: "{{name}}"
+      payment: "{{payment}}"
+      plan: "{{plan}}"
+      providerId: "{{provider_id}}"
+      region: "{{region}}"
+- key: post_self_addons_preorders
+  name: post_self_addons_preorders
+  params:
+  - name: name
+    type: text
+  - name: payment
+    type: json
+  - name: plan
+    type: text
+  - name: provider_id
+    type: text
+  - name: region
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/addons/preorders
+    body:
+      name: "{{name}}"
+      payment: "{{payment}}"
+      plan: "{{plan}}"
+      providerId: "{{provider_id}}"
+      region: "{{region}}"
+- key: get_self_addons_addon_id
+  name: Specific addon
+  description: Get a specific addon
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/addons/{{addon_id}}
+- key: put_self_addons_addon_id
+  name: putSelfAddonsAddonId
+  params:
+  - name: addon_id
+    type: text
+  - name: name
+    type: text
+  - name: payment
+    type: json
+  - name: plan
+    type: text
+  - name: provider_id
+    type: text
+  - name: region
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/addons/{{addon_id}}
+    body:
+      name: "{{name}}"
+      payment: "{{payment}}"
+      plan: "{{plan}}"
+      providerId: "{{provider_id}}"
+      region: "{{region}}"
+- key: delete_self_addons_addon_id
+  name: deleteSelfAddonsAddonId
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/addons/{{addon_id}}
+- key: get_self_addons_addon_id_applications
+  name: getSelfAddonsAddonIdApplications
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/addons/{{addon_id}}/applications
+- key: get_self_addons_addon_id_env
+  name: getSelfAddonsAddonIdEnv
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/addons/{{addon_id}}/env
+- key: put_self_addons_addon_id_plan
+  name: putSelfAddonsAddonIdPlan
+  params:
+  - name: addon_id
+    type: text
+  - name: features
+    type: json
+  - name: name
+    type: text
+  - name: price
+    type: integer
+  - name: slug
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/addons/{{addon_id}}/plan
+    body:
+      features: "{{features}}"
+      name: "{{name}}"
+      price: "{{price}}"
+      slug: "{{slug}}"
+- key: get_self_addons_addon_id_sso
+  name: getSelfAddonsAddonIdSso
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/addons/{{addon_id}}/sso
+- key: get_self_addons_addon_id_tags
+  name: getSelfAddonsAddonIdTags
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/addons/{{addon_id}}/tags
+- key: put_self_addons_addon_id_tags_tag
+  name: putSelfAddonsAddonIdTagsTag
+  params:
+  - name: addon_id
+    type: text
+  - name: tag
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/addons/{{addon_id}}/tags/{{tag}}
+    body:
+      body: "{{body}}"
+- key: delete_self_addons_addon_id_tags_tag
+  name: deleteSelfAddonsAddonIdTagsTag
+  params:
+  - name: addon_id
+    type: text
+  - name: tag
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/addons/{{addon_id}}/tags/{{tag}}
+- key: get_self_applications
+  name: getSelfApplications
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications
+- key: post_self_applications
+  name: postSelfApplications
+  description: "Creates an application. If you want to create a Github app, you need to replace the oauthApp field with what you will find here: https://github.com/CleverCloud/doc.clever-cloud.com/issues/179"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: deploy, enabled, maxInstances, minInstances, name, zone. Optional: archived, cancelOnPush, description, favourite, homogeneous, instanceType, instanceVariant, instanceVersion, maxFlavor, minFlavor, oauthApp, oauthAppId, oauthService, separateBuild, shutdownable, stickySessions, tags."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/applications
+    body: "{{body}}"
+- key: get_self_applications_app_id
+  name: getSelfApplicationsAppId
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}
+- key: put_self_applications_app_id
+  name: putSelfApplicationsAppId
+  params:
+  - name: app_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: deploy, enabled, maxInstances, minInstances, name, zone. Optional: archived, cancelOnPush, description, favourite, homogeneous, instanceType, instanceVariant, instanceVersion, maxFlavor, minFlavor, oauthApp, oauthAppId, oauthService, separateBuild, shutdownable, stickySessions, tags."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}
+    body: "{{body}}"
+- key: delete_self_applications_app_id
+  name: deleteSelfApplicationsAppId
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}
+- key: get_self_applications_app_id_addons
+  name: getSelfApplicationsAppIdAddons
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/addons
+- key: post_self_applications_app_id_addons
+  name: postSelfApplicationsAppIdAddons
+  params:
+  - name: app_id
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/applications/{{app_id}}/addons
+    body:
+      body: "{{body}}"
+- key: get_self_applications_app_id_addons_env
+  name: getSelfApplicationsAppIdAddonsEnv
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/addons/env
+- key: delete_self_applications_app_id_addons_addon_id
+  name: deleteSelfApplicationsAppIdAddonsAddonId
+  params:
+  - name: app_id
+    type: text
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/addons/{{addon_id}}
+- key: put_self_applications_app_id_branch
+  name: put_self_applications_app_id_branch
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/branch
+- key: get_self_applications_app_id_branches
+  name: get_self_applications_app_id_branches
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/branches
+- key: put_self_applications_app_id_buildflavor
+  name: put_self_applications_app_id_buildflavor
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/buildflavor
+- key: get_self_applications_app_id_dependencies
+  name: getSelfApplicationsAppIdDependencies
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/dependencies
+- key: get_self_applications_app_id_dependencies_env
+  name: get_self_applications_app_id_dependencies_env
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/dependencies/env
+- key: get_self_applications_app_id_dependencies_dependency_id
+  name: getSelfApplicationsAppIdDependenciesDependencyId
+  params:
+  - name: app_id
+    type: text
+  - name: dependency_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: deploy, enabled, maxInstances, minInstances, name, zone. Optional: archived, cancelOnPush, description, favourite, homogeneous, instanceType, instanceVariant, instanceVersion, maxFlavor, minFlavor, oauthApp, oauthAppId, oauthService, separateBuild, shutdownable, stickySessions, tags."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/dependencies/{{dependency_id}}
+    body: "{{body}}"
+- key: delete_self_applications_app_id_dependencies_dependency_id
+  name: deleteSelfApplicationsAppIdDependenciesDependencyId
+  params:
+  - name: app_id
+    type: text
+  - name: dependency_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/dependencies/{{dependency_id}}
+- key: get_self_applications_app_id_dependents
+  name: getSelfApplicationsAppIdDependents
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/dependents
+- key: get_self_applications_app_id_deployments
+  name: getSelfApplicationsAppIdDeployments
+  params:
+  - name: app_id
+    type: text
+  - name: limit
+    type: text
+    optional: true
+  - name: offset
+    type: text
+    optional: true
+  - name: action
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/deployments
+    query:
+      action: "{{action}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_self_applications_app_id_deployments_deployment_id
+  name: get_self_applications_app_id_deployments_deployment_id
+  params:
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/deployments/{{deployment_id}}
+- key: delete_self_applications_app_id_deployments_deployment_id_instan
+  name: deleteSelfApplicationsAppIdDeploymentsDeploymentIdInstances
+  params:
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/deployments/{{deployment_id}}/instances
+- key: get_self_applications_app_id_env
+  name: getSelfApplicationsAppIdEnv
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/env
+- key: put_self_applications_app_id_env
+  name: putSelfApplicationsAppIdEnv
+  params:
+  - name: app_id
+    type: text
+  - name: name
+    type: text
+  - name: value
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/env
+    body:
+      name: "{{name}}"
+      value: "{{value}}"
+- key: put_self_applications_app_id_env_env_name
+  name: putSelfApplicationsAppIdEnvEnvName
+  params:
+  - name: app_id
+    type: text
+  - name: env_name
+    type: text
+  - name: name
+    type: text
+  - name: value
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/env/{{env_name}}
+    body:
+      name: "{{name}}"
+      value: "{{value}}"
+- key: delete_self_applications_app_id_env_env_name
+  name: deleteSelfApplicationsAppIdEnvEnvName
+  params:
+  - name: app_id
+    type: text
+  - name: env_name
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/env/{{env_name}}
+- key: get_self_applications_app_id_exposed_env
+  name: get_self_applications_app_id_exposed_env
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/exposed_env
+- key: put_self_applications_app_id_exposed_env
+  name: put_self_applications_app_id_exposed_env
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/exposed_env
+- key: get_self_applications_app_id_instances
+  name: getSelfApplicationsAppIdInstances
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/instances
+- key: post_self_applications_app_id_instances
+  name: postSelfApplicationsAppIdInstances
+  params:
+  - name: app_id
+    type: text
+  - name: commit
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/applications/{{app_id}}/instances
+    query:
+      commit: "{{commit}}"
+- key: delete_self_applications_app_id_instances
+  name: deleteSelfApplicationsAppIdInstances
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/instances
+- key: get_self_applications_app_id_instances_instance_id
+  name: get_self_applications_app_id_instances_instance_id
+  params:
+  - name: app_id
+    type: text
+  - name: instance_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/instances/{{instance_id}}
+- key: get_self_applications_app_id_tags
+  name: getSelfApplicationsAppIdTags
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/tags
+- key: put_self_applications_app_id_tags_tag
+  name: putSelfApplicationsAppIdTagsTag
+  params:
+  - name: app_id
+    type: text
+  - name: tag
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/tags/{{tag}}
+    body:
+      body: "{{body}}"
+- key: delete_self_applications_app_id_tags_tag
+  name: deleteSelfApplicationsAppIdTagsTag
+  params:
+  - name: app_id
+    type: text
+  - name: tag
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/tags/{{tag}}
+- key: get_self_applications_app_id_vhosts
+  name: getSelfApplicationsAppIdVhosts
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/vhosts
+- key: get_self_applications_app_id_vhosts_favourite
+  name: getSelfApplicationsAppIdVhostsFavourite
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/applications/{{app_id}}/vhosts/favourite
+- key: put_self_applications_app_id_vhosts_favourite
+  name: putSelfApplicationsAppIdVhostsFavourite
+  params:
+  - name: app_id
+    type: text
+  - name: fqdn
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/vhosts/favourite
+    body:
+      fqdn: "{{fqdn}}"
+- key: delete_self_applications_app_id_vhosts_favourite
+  name: deleteSelfApplicationsAppIdVhostsFavourite
+  params:
+  - name: app_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/vhosts/favourite
+- key: put_self_applications_app_id_vhosts_domain
+  name: putSelfApplicationsAppIdVhostsDomain
+  params:
+  - name: app_id
+    type: text
+  - name: domain
+    type: text
+  - name: fqdn
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/applications/{{app_id}}/vhosts/{{domain}}
+    body:
+      fqdn: "{{fqdn}}"
+- key: delete_self_applications_app_id_vhosts_domain
+  name: deleteSelfApplicationsAppIdVhostsDomain
+  params:
+  - name: app_id
+    type: text
+  - name: domain
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/applications/{{app_id}}/vhosts/{{domain}}
+- key: put_self_avatar
+  name: putSelfAvatar
+  params:
+  - name: source
+    type: json
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/avatar
+    body:
+      source: "{{source}}"
+- key: put_self_change_password
+  name: putSelfChangePassword
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/change_password
+- key: get_self_cli_tokens
+  name: get_self_cli_tokens
+  params:
+  - name: cli_token
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/cli_tokens
+    query:
+      cli_token: "{{cli_token}}"
+- key: get_self_confirmation_email
+  name: getSelfConfirmationEmail
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/confirmation_email
+- key: get_self_consumers
+  name: getSelfConsumers
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/consumers
+- key: post_self_consumers
+  name: postSelfConsumers
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: baseUrl, name, rights, url. Optional: description, picture."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/consumers
+    body: "{{body}}"
+- key: get_self_consumers_key
+  name: getSelfConsumersKey
+  params:
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/consumers/{{key}}
+- key: put_self_consumers_key
+  name: putSelfConsumersKey
+  params:
+  - name: key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: baseUrl, name, rights, url. Optional: description, picture."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/consumers/{{key}}
+    body: "{{body}}"
+- key: delete_self_consumers_key
+  name: deleteSelfConsumersKey
+  params:
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/consumers/{{key}}
+- key: get_self_consumers_key_secret
+  name: getSelfConsumersKeySecret
+  params:
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/consumers/{{key}}/secret
+- key: get_self_consumptions
+  name: getSelfConsumptions
+  params:
+  - name: app_id
+    type: text
+    optional: true
+  - name: from
+    type: text
+    optional: true
+  - name: to
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/consumptions
+    query:
+      appId: "{{app_id}}"
+      from: "{{from}}"
+      to: "{{to}}"
+- key: get_self_credits
+  name: getSelfCredits
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/credits
+- key: get_self_emails
+  name: getSelfEmails
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/emails
+- key: put_self_emails_email
+  name: putSelfEmailsEmail
+  params:
+  - name: email
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/emails/{{email}}
+    body:
+      body: "{{body}}"
+- key: delete_self_emails_email
+  name: deleteSelfEmailsEmail
+  params:
+  - name: email
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/emails/{{email}}
+- key: get_self_id
+  name: getSelfId
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/id
+- key: get_self_instances
+  name: getSelfInstances
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/instances
+- key: get_self_keys
+  name: getSelfKeys
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/keys
+- key: put_self_keys_key
+  name: putSelfKeysKey
+  params:
+  - name: key
+    type: text
+  - name: body
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/keys/{{key}}
+    body:
+      body: "{{body}}"
+- key: delete_self_keys_key
+  name: deleteSelfKeysKey
+  params:
+  - name: key
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/keys/{{key}}
+- key: post_self_mfa_kind
+  name: post_self_mfa_kind
+  params:
+  - name: kind
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/mfa/{{kind}}
+- key: put_self_mfa_kind
+  name: put_self_mfa_kind
+  params:
+  - name: kind
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/mfa/{{kind}}
+- key: delete_self_mfa_kind
+  name: delete_self_mfa_kind
+  params:
+  - name: kind
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/mfa/{{kind}}
+- key: get_self_mfa_kind_backupcodes
+  name: get_self_mfa_kind_backupcodes
+  params:
+  - name: kind
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/mfa/{{kind}}/backupcodes
+- key: post_self_mfa_kind_confirmation
+  name: post_self_mfa_kind_confirmation
+  params:
+  - name: kind
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/mfa/{{kind}}/confirmation
+- key: get_self_payment_info
+  name: getSelfPaymentInfo
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payment-info
+- key: get_self_payments_billings
+  name: getSelfPaymentsBillings
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/billings
+- key: post_self_payments_billings
+  name: postSelfPaymentsBillings
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/payments/billings
+- key: get_self_payments_billings_bid
+  name: getSelfPaymentsBillingsBid
+  params:
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/billings/{{bid}}
+- key: put_self_payments_billings_bid
+  name: putSelfPaymentsBillingsBid
+  params:
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/payments/billings/{{bid}}
+- key: delete_self_payments_billings_bid
+  name: deleteSelfPaymentsBillingsBid
+  params:
+  - name: bid
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/payments/billings/{{bid}}
+- key: get_self_payments_billings_bid_pdf
+  name: getSelfPaymentsBillingsBidPdf
+  params:
+  - name: bid
+    type: text
+  - name: token
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/billings/{{bid}}.pdf
+    query:
+      token: "{{token}}"
+- key: get_self_payments_fullprice_price
+  name: getSelfPaymentsFullpricePrice
+  params:
+  - name: price
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/fullprice/{{price}}
+- key: get_self_payments_methods
+  name: getSelfPaymentsMethods
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/methods
+- key: post_self_payments_methods
+  name: postSelfPaymentsMethods
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/payments/methods
+- key: get_self_payments_methods_default
+  name: get_self_payments_methods_default
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/methods/default
+- key: put_self_payments_methods_default
+  name: put_self_payments_methods_default
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/payments/methods/default
+- key: delete_self_payments_methods_mid
+  name: deleteSelfPaymentsMethodsMId
+  params:
+  - name: m_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/payments/methods/{{m_id}}
+- key: get_self_payments_monthlyinvoice
+  name: get_self_payments_monthlyinvoice
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/monthlyinvoice
+- key: put_self_payments_monthlyinvoice_maxcredit
+  name: put_self_payments_monthlyinvoice_maxcredit
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/payments/monthlyinvoice/maxcredit
+- key: get_self_payments_recurring
+  name: get_self_payments_recurring
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/recurring
+- key: delete_self_payments_recurring
+  name: deleteSelfPaymentsRecurring
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/payments/recurring
+- key: get_self_payments_tokens_stripe
+  name: get_self_payments_tokens_stripe
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/payments/tokens/stripe
+- key: get_self_tokens
+  name: getSelfTokens
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/tokens
+- key: delete_self_tokens
+  name: deleteSelfTokens
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/tokens
+- key: delete_self_tokens_token
+  name: deleteSelfTokensToken
+  params:
+  - name: token
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/tokens/{{token}}
+- key: get_self_validate_email
+  name: getSelfValidateEmail
+  params:
+  - name: validation_key
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /self/validate_email
+    query:
+      validationKey: "{{validation_key}}"
+- key: get_summary
+  name: getSummary
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /summary
+  records: /organisations
+- key: post_users
+  name: postUsers
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password, terms. Optional: address, city, country, lang, name, phone, zipcode."
+  - name: invitation_key
+    type: text
+    optional: true
+  - name: addon_beta_invitation_key
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: pass
+    type: text
+    optional: true
+  - name: url_next
+    type: text
+    optional: true
+  - name: terms
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    query:
+      addonBetaInvitationKey: "{{addon_beta_invitation_key}}"
+      email: "{{email}}"
+      invitationKey: "{{invitation_key}}"
+      pass: "{{pass}}"
+      terms: "{{terms}}"
+      url_next: "{{url_next}}"
+    body: "{{body}}"
+- key: get_users_id
+  name: getUsersId
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: get_users_id_applications
+  name: getUsersIdApplications
+  params:
+  - name: id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/applications
+- key: get_users_user_id_git_info
+  name: getUsersUserIdGitInfo
+  params:
+  - name: user_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/git-info
+- key: create_matomo
+  name: Create Matomo addon
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/providers/addon-matomo/resources
+    body: "{{body}}"
+- key: delete_matomo
+  name: Delete Matomo addon
+  params:
+  - name: matomo_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/providers/addon-matomo/resources/{{matomo_id}}
+    body: "{{body}}"
+- key: get_v3_logs_app_id
+  name: get_v3_logs_app_id
+  description: Fetch the logs for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{app_id}}
+- key: get_v3_logs_app_id_drains
+  name: get_v3_logs_app_id_drains
+  description: Fetch the logs drains for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{app_id}}/drains
+- key: post_v3_logs_app_id_drains
+  name: post_v3_logs_app_id_drains
+  description: Add a log drain for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/logs/{{app_id}}/drains
+- key: get_v3_logs_app_id_drains_id_or_url
+  name: get_v3_logs_app_id_drains_id_or_url
+  description: Fetch the logs drain by id or url for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{app_id}}/drains/:idOrUrl
+- key: delete_v3_logs_app_id_drains_id_or_url
+  name: delete_v3_logs_app_id_drains_id_or_url
+  description: Delete the logs drain by id or url for a given application
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/logs/{{app_id}}/drains/:idOrUrl
+- key: get_v3_logs_app_id_logs_chunked
+  name: get_v3_logs_app_id_logs_chunked
+  description: Retrieve logs as they come through a chunked, never-ending response
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{app_id}}/logs-chunked
+- key: get_v3_logs_app_id_logs_socket
+  name: get_v3_logs_app_id_logs_socket
+  description: "Retrieve logs as they come through a websocket connection. To have authorization, you have to send a `{ \"message_type\": \"oauth\", \"authorization\": \"oauth authorization string\" }` message"
+  params:
+  - name: app_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v3/logs/{{app_id}}/logs-socket
+- key: get_matomo
+  name: Get Matomo addon
+  params:
+  - name: matomo_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v4/addon-providers/addon-matomo/addons/{{matomo_id}}
+- key: get_matomo_ktoken_validation
+  name: Validate a keycloak token
+  params:
+  - name: keycloak_token
+    type: text
+    optional: true
+    description: Environment variable injected on the app with 'KEYCLOAK_TOKEN' name
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v4/addon-providers/addon-matomo/token/validate
+    query:
+      keycloakToken: "{{keycloak_token}}"
+- key: get_config_provider
+  name: Get Addon provider configuration
+  params:
+  - name: configuration_provider_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v4/addon-providers/config-provider/addons/{{configuration_provider_id}}
+- key: get_config_provider_env
+  name: Get provider's addon environment
+  params:
+  - name: configuration_provider_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v4/addon-providers/config-provider/addons/{{configuration_provider_id}}/env
+- key: update_config_provider_env
+  name: Update provider's addon environment
+  params:
+  - name: configuration_provider_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v4/addon-providers/config-provider/addons/{{configuration_provider_id}}/env
+    body: "{{body}}"
+- key: list_network_groups
+  name: List Network Groups
+  description: Lists Network Groups from an owner.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v4/networkgroups/organisations/{{owner_id}}/networkgroups
+- key: create_network_group
+  name: Create Network Group
+  description: Creates a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/networkgroups/organisations/{{owner_id}}/networkgroups
+    body: "{{body}}"
+- key: get_network_group
+  name: Get Network Group
+  description: Gets details of a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}
+- key: delete_network_group
+  name: Delete Network Group
+  description: Deletes a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}
+    body: "{{body}}"
+- key: create_network_group_external_peer
+  name: Add external peer
+  description: Adds an external peer to a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/external-peers
+    body: "{{body}}"
+- key: delete_network_group_external_peer
+  name: Remove external peer
+  description: Removes an external peer from a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: peer_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/external-peers/{{peer_id}}
+    body: "{{body}}"
+- key: list_network_group_members
+  name: List members
+  description: Lists members in a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/members
+- key: create_network_group_member
+  name: Add member
+  description: Adds a member to a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, role. Optional: job."
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/members
+    body: "{{body}}"
+- key: get_network_group_member
+  name: Get member
+  description: Gets details of a Network Group member.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: member_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/members/{{member_id}}
+- key: delete_network_group_member
+  name: Remove member
+  description: Removes a member from a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: member_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/members/{{member_id}}
+    body: "{{body}}"
+- key: list_network_group_peers
+  name: List peers
+  description: Lists peers in a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/peers
+- key: get_network_group_peer
+  name: Get peer
+  description: Gets details of a Network Group peer.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: peer_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/peers/{{peer_id}}
+- key: delete_network_group_peer
+  name: Remove peer
+  description: Removes a peer from a Network Group.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: peer_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/peers/{{peer_id}}
+    body: "{{body}}"
+- key: get_network_group_wire_guard_configuration
+  name: Get WireGuard® configuration
+  description: Gets the current WireGuard® tunnel configuration file for a Network Group peer.
+  params:
+  - name: owner_id
+    type: text
+    description: Automatically added
+  - name: network_group_id
+    type: text
+    description: Automatically added
+  - name: peer_id
+    type: text
+    description: Automatically added
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v4/networkgroups/organisations/{{owner_id}}/networkgroups/{{network_group_id}}/peers/{{peer_id}}/wireguard/configuration
+- key: get_vendor_apps
+  name: getVendorApps
+  params:
+  - name: offset
+    type: integer
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /vendor/apps
+    query:
+      offset: "{{offset}}"
+- key: get_vendor_apps_addon_id
+  name: getVendorAppsAddonId
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  request:
+    method: get
+    path: /vendor/apps/{{addon_id}}
+- key: put_vendor_apps_addon_id
+  name: putVendorAppsAddonId
+  params:
+  - name: addon_id
+    type: text
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /vendor/apps/{{addon_id}}
+- key: post_vendor_billing_owner_id
+  name: postVendorBillingOwnerId
+  params:
+  - name: addon_id
+    type: text
+  - name: cost
+    type: number
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vendor/apps/{{addon_id}}/consumptions
+    body:
+      cost: "{{cost}}"
+- key: put_vendor_apps_addon_id_migration_callback
+  name: put_vendor_apps_addon_id_migration_callback
+  params:
+  - name: addon_id
+    type: text
+  - name: plan_id
+    type: text
+    optional: true
+  - name: region
+    type: text
+    optional: true
+  folder: Clever-Cloud API/all
+  connector: clever_cloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /vendor/apps/{{addon_id}}/migration_callback
+    query:
+      plan_id: "{{plan_id}}"
+      region: "{{region}}"

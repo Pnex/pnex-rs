@@ -1,0 +1,553 @@
+key: sportsdata_io_cbb_v3_stats
+name: sportsdata.io:cbb-v3-stats
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_cbb_v3_stats
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/cbb/stats
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: are_games_in_progress
+  name: Are Games In Progress
+  description: >-
+    Returns <code>true</code> if there is at least one game being played at the
+    time of the request or <code>false</code> if there are none.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/AreAnyGamesInProgress
+- key: box_score
+  name: Box Score
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: gameid
+    type: text
+    description: >-
+      The GameID of an CBB game. GameIDs can be found in the Games API. Valid entries
+      are <code>14620</code> or <code>16905</code>
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScore/{{gameid}}
+- key: box_scores_by_date
+  name: Box Scores by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScores/{{date}}
+- key: box_scores_by_date_delta
+  name: Box Scores by Date Delta
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  - name: minutes
+    type: text
+    description: "Only returns player statistics that have changed in the last X minutes. You specify how many minutes in time to go back. Valid entries are: <code>1</code> or <code>2</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScoresDelta/{{date}}/{{minutes}}
+- key: current_season
+  name: Current Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeason
+- key: schedules
+  name: Schedules
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018PRE</code>, <code>2018POST</code>, <code>2018STAR</code>, <code>2019</code>, etc."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Games/{{season}}
+- key: games_by_date
+  name: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByDate/{{date}}
+- key: injured_players
+  name: Injured Players
+  description: >-
+    This endpoint provides all currently injured college basketball players, along
+    with injury details.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuredPlayers
+- key: league_hierarchy
+  name: League Hierarchy
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/LeagueHierarchy
+- key: player_details_by_player
+  name: Player Details by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>60003802</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: projected_player_game_stats_by_date
+  name: Projected Player Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByDate/{{date}}
+- key: projected_player_game_stats_by_player
+  name: Projected Player Game Stats by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>60003802</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByPlayer/{{date}}/{{playerid}}
+- key: player_game_stats_by_date
+  name: Player Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameStatsByDate/{{date}}
+- key: player_game_stats_by_player
+  name: Player Game Stats by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>60003802</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameStatsByPlayer/{{date}}/{{playerid}}
+- key: player_game_logs_by_season
+  name: Player Game Logs By Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: Season to get games from. Example <code>2019POST</code>, <code>2020</code>
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID.Example:<code>60008094</code>.
+  - name: numberofgames
+    type: text
+    description: >-
+      How many games to return. Example <code>all</code>, <code>10</code>,
+      <code>25</code>
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameStatsBySeason/{{season}}/{{playerid}}/{{numberofgames}}
+- key: player_season_stats
+  name: Player Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018POST</code>, <code>2019</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStats/{{season}}
+- key: player_season_stats_by_player
+  name: Player Season Stats By Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018POST</code>, <code>2019</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>60003802</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStatsByPlayer/{{season}}/{{playerid}}
+- key: player_season_stats_by_team
+  name: Player Season Stats by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018POST</code>, <code>2019</code>."
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>SF</code>, <code>NYY</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStatsByTeam/{{season}}/{{team}}
+- key: player_details_by_active
+  name: Player Details by Active
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: player_details_by_team
+  name: Player Details by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: team
+    type: text
+    description: "The abbreviation of the requested team. <br>Examples: <code>SF</code>, <code>NYY</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players/{{team}}
+- key: stadiums
+  name: Stadiums
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Stadiums
+- key: team_game_stats_by_date
+  name: Team Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-FEB-27</code>, <code>2017-DEC-01</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsByDate/{{date}}
+- key: team_game_logs_by_season
+  name: Team Game Logs By Season
+  description: Game by game log of total team statistics.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: Season to get games from. Example <code>2019POST</code>, <code>2020</code>
+  - name: teamid
+    type: text
+    description: Unique ID of team. Example <code> 1 </code>
+  - name: numberofgames
+    type: text
+    description: >-
+      How many games to return. Example <code>all</code>, <code>10</code>,
+      <code>25</code>
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsBySeason/{{season}}/{{teamid}}/{{numberofgames}}
+- key: team_season_stats
+  name: Team Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018POST</code>, <code>2019</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamSeasonStats/{{season}}
+- key: tournament_hierarchy
+  name: Tournament Hierarchy
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018POST</code>, <code>2019</code>."
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Tournament/{{season}}
+- key: teams
+  name: Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CBB v3 Stats
+  connector: sportsdata_io_cbb_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/teams

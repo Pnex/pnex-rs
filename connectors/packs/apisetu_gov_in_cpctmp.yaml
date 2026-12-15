@@ -1,0 +1,30 @@
+key: apisetu_gov_in_cpctmp
+name: apisetu.gov.in:cpctmp
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_cpctmp
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /cpctmp/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: skmst
+  name: Skill Marksheet/ Score Card
+  description: API to verify Skill Marksheet/ Score Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: CPCT-MAPIT, Madhya Pradesh/APIs
+  connector: apisetu_gov_in_cpctmp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skmst/certificate
+    body: "{{body}}"

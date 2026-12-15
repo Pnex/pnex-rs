@@ -1,0 +1,110 @@
+key: miataru_com
+name: miataru.com
+version: "0.1.0"
+connectors:
+- name: miataru_com
+  kind: rest
+  host: service.miataru.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_location
+  name: getLocation
+  description: >-
+    To retrieve a specific devices latest known location the /GetLocation method is
+    used. Please note that the MiataruConfig portion is optional.
+    RequestMiataruDeviceID should be the ID of the device the request is sent from (or an identifier
+    like an URL).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: MiataruGetLocation. Optional: MiataruConfig."
+  folder: Miataru/getLocation
+  connector: miataru_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetLocation
+    body: "{{body}}"
+- key: get_location_geo_json
+  name: getLocationGeoJSON
+  description: Retrieves a devices Location in GeoJSON format.
+  params:
+  - name: device_id
+    type: text
+    description: the unique device ID of the device the location is requested from
+  folder: Miataru/getLocation
+  connector: miataru_com
+  kind: http
+  request:
+    method: get
+    path: /GetLocationGeoJSON/{{device_id}}
+- key: get_location_history
+  name: getLocationHistory
+  description: >-
+    Location History is stored on the server only if the client told the server to
+    do so using the “EnableLocationHistory” setting in the Location Update requests.
+    For transitions of enabling/disabling that functionality - Everytime a Location
+    Update is received by the server with “EnableLocationHistory=false” the server
+    removes all stored Location History till that point. There is a server-side setting
+    that controls up to how many Location Updates the server is storing in the
+    Location History befo…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: MiataruGetLocationHistory. Optional: MiataruConfig."
+  folder: Miataru/getLocation
+  connector: miataru_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetLocationHistory
+    body: "{{body}}"
+- key: get_visitor_history
+  name: getVisitorHistory
+  description: >-
+    Visitor History is stored on the server with every request to the location or
+    location history information of a device. There is a server-side setting that
+    controls up to how many Visitors the server is storing in the Visitor History before
+    it removes the oldest one. To request the Visitor History of a particular device
+    the client sends the following POST request to the GetVisitorHistory service URL.
+  params:
+  - name: miataru_get_visitor_history
+    type: json
+  folder: Miataru/getVisitorHistory
+  connector: miataru_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetVisitorHistory
+    body:
+      MiataruGetVisitorHistory: "{{miataru_get_visitor_history}}"
+- key: update_location
+  name: updateLocation
+  description: >-
+    This method is used to update the location of a device. The device does not
+    need to be known already to the Miataru server but it rather creates a unique
+    identifier for itself in the client application. This unique identifier, or device ID
+    is then used to address this particular device.
+  params:
+  - name: miataru_config
+    type: json
+    description: the configuration for this request.
+  - name: miataru_location
+    type: json
+  folder: Miataru/updateLocation
+  connector: miataru_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateLocation
+    body:
+      MiataruConfig: "{{miataru_config}}"
+      MiataruLocation: "{{miataru_location}}"

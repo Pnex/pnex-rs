@@ -1,0 +1,2172 @@
+key: launchdarkly
+name: LaunchDarkly
+version: "0.1.0"
+connectors:
+- name: launchdarkly
+  kind: rest
+  host: app.launchdarkly.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_root
+  name: getRoot
+  description: >-
+    You can issue a GET request to the root resource to find all of the resource
+    categories supported by the API.
+  folder: LaunchDarkly REST API/Root
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_relay_proxy_configs
+  name: Returns a list of relay proxy configurations in the account.
+  folder: LaunchDarkly REST API/Relay proxy configurations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /account/relay-auto-configs
+  records: /items
+- key: post_relay_auto_config
+  name: Create a new relay proxy config.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, policy."
+  folder: LaunchDarkly REST API/Relay proxy configurations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/relay-auto-configs
+    body: "{{body}}"
+- key: get_relay_proxy_config
+  name: Get a single relay proxy configuration by ID.
+  params:
+  - name: id
+    type: text
+    description: The relay proxy configuration ID
+  folder: LaunchDarkly REST API/Relay proxy configurations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /account/relay-auto-configs/{{id}}
+- key: patch_relay_proxy_config
+  name: Modify a relay proxy configuration by ID.
+  params:
+  - name: id
+    type: text
+    description: The relay proxy configuration ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Relay proxy configurations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/relay-auto-configs/{{id}}
+    body: "{{body}}"
+- key: delete_relay_proxy_config
+  name: Delete a relay proxy configuration by ID.
+  params:
+  - name: id
+    type: text
+    description: The relay proxy configuration ID
+  folder: LaunchDarkly REST API/Relay proxy configurations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/relay-auto-configs/{{id}}
+- key: reset_relay_proxy_config
+  name: >-
+    Reset a relay proxy configuration's secret key with an optional expiry time for
+    the old key.
+  params:
+  - name: id
+    type: text
+    description: The relay proxy configuration ID
+  - name: expiry
+    type: integer
+    optional: true
+    description: >-
+      An expiration time for the old relay proxy configuration key, expressed as a
+      Unix epoch time in milliseconds. By default, the relay proxy configuration will
+      expire immediately
+  folder: LaunchDarkly REST API/Relay proxy configurations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/relay-auto-configs/{{id}}/reset
+    query:
+      expiry: "{{expiry}}"
+- key: get_audit_log_entries
+  name: >-
+    Get a list of all audit log entries. The query parameters allow you to restrict
+    the returned results by date ranges, resource specifiers, or a full-t…
+  params:
+  - name: before
+    type: integer
+    optional: true
+    description: >-
+      A timestamp filter, expressed as a Unix epoch time in milliseconds. All entries
+      returned will have before this timestamp.
+  - name: after
+    type: integer
+    optional: true
+    description: >-
+      A timestamp filter, expressed as a Unix epoch time in milliseconds. All entries
+      returned will have occurred after this timestamp.
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Text to search for. You can search for the full or partial name of the resource
+      involved or full or partial email address of the member who made the change.
+  - name: limit
+    type: number
+    optional: true
+    description: A limit on the number of audit log entries to be returned, between 1 and 20.
+  - name: spec
+    type: text
+    optional: true
+    description: A resource specifier, allowing you to filter audit log listings by resource.
+  folder: LaunchDarkly REST API/Audit log
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /auditlog
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      limit: "{{limit}}"
+      q: "{{q}}"
+      spec: "{{spec}}"
+  records: /items
+- key: get_audit_log_entry
+  name: Use this endpoint to fetch a single audit log entry by its resouce ID.
+  params:
+  - name: resource_id
+    type: text
+    description: The resource ID.
+  folder: LaunchDarkly REST API/Audit log
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /auditlog/{{resource_id}}
+- key: get_destinations
+  name: Returns a list of all data export destinations.
+  folder: LaunchDarkly REST API/Data export destinations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /destinations
+  records: /items
+- key: post_destination
+  name: Create a new data export destination
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: "JSON body. Required: config, kind, name. Optional: on."
+  folder: LaunchDarkly REST API/Data export destinations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /destinations/{{project_key}}/{{environment_key}}
+    body: "{{body}}"
+- key: get_destination
+  name: Get a single data export destination by ID
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: destination_id
+    type: text
+    description: The data export destination ID.
+  folder: LaunchDarkly REST API/Data export destinations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /destinations/{{project_key}}/{{environment_key}}/{{destination_id}}
+- key: patch_destination
+  name: Perform a partial update to a data export destination.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: destination_id
+    type: text
+    description: The data export destination ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Data export destinations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /destinations/{{project_key}}/{{environment_key}}/{{destination_id}}
+    body: "{{body}}"
+- key: delete_destination
+  name: Get a single data export destination by ID (delete_destination)
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: destination_id
+    type: text
+    description: The data export destination ID.
+  folder: LaunchDarkly REST API/Data export destinations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /destinations/{{project_key}}/{{environment_key}}/{{destination_id}}
+- key: get_feature_flag_status_across_environments
+  name: Get the status for a particular feature flag across environments
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flag-status/{{project_key}}/{{feature_flag_key}}
+- key: get_feature_flag_statuses
+  name: >-
+    Get a list of statuses for all feature flags. The status includes the last time
+    the feature flag was requested, as well as the state of the flag.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flag-statuses/{{project_key}}/{{environment_key}}
+  records: /items
+- key: get_feature_flag_status
+  name: Get the status for a particular feature flag.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flag-statuses/{{project_key}}/{{environment_key}}/{{feature_flag_key}}
+- key: get_feature_flags
+  name: Get a list of all features in the given project.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: env
+    type: text
+    optional: true
+    description: >-
+      By default, each feature will include configurations for each environment. You
+      can filter environments with the env query parameter. For example, setting
+      env=["production"] will restrict the returned configurations to just your production
+      environment.
+  - name: summary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default in api version >= 1, flags will _not_ include their list of
+      prerequisites, targets or rules. Set summary=0 to include these fields for each flag
+      returned.
+  - name: archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to 1, only archived flags will be included in the list of flags
+      returned. By default, archived flags are not included in the list of flags.
+  - name: filter
+    type: text
+    optional: true
+    description: A comma-separated list of filters. Each filter is of the form field:value.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of fields to sort by. A field prefixed by a - will be
+      sorted in descending order.
+  - name: tag
+    type: text
+    optional: true
+    description: Filter by tag. A tag can be used to group flags across projects.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flags/{{project_key}}
+    query:
+      archived: "{{archived}}"
+      env: "{{env}}"
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+      summary: "{{summary}}"
+      tag: "{{tag}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_feature_flag
+  name: Creates a new feature flag.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: body
+    type: json
+    description: "JSON body. Required: key, name, variations. Optional: clientSideAvailability, defaults, description, includeInSnippet, tags, temporary."
+  - name: clone
+    type: text
+    optional: true
+    description: >-
+      The key of the feature flag to be cloned. The key identifies the flag in your
+      code. For example, setting clone=flagKey will copy the full targeting
+      configuration for all environments (including on/off state) from the original flag to the new
+      flag.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /flags/{{project_key}}
+    query:
+      clone: "{{clone}}"
+    body: "{{body}}"
+- key: get_flags_project_key_environment_key_feature_flag_key_dependent
+  name: Get dependent flags for the flag in the environment specified in path parameters
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flags/{{project_key}}/{{environment_key}}/{{feature_flag_key}}/dependent-flags
+  records: /items
+- key: get_feature_flag
+  name: Get a single feature flag by key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: env
+    type: text
+    optional: true
+    description: >-
+      By default, each feature will include configurations for each environment. You
+      can filter environments with the env query parameter. For example, setting
+      env=["production"] will restrict the returned configurations to just your production
+      environment.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flags/{{project_key}}/{{feature_flag_key}}
+    query:
+      env: "{{env}}"
+- key: patch_feature_flag
+  name: Perform a partial update to a feature.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, patch."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /flags/{{project_key}}/{{feature_flag_key}}
+    body: "{{body}}"
+- key: delete_feature_flag
+  name: >-
+    Delete a feature flag in all environments. Be careful-- only delete feature
+    flags that are no longer being used by your application.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /flags/{{project_key}}/{{feature_flag_key}}
+- key: copy_feature_flag
+  name: >-
+    Copies the feature flag configuration from one environment to the same feature
+    flag in another environment.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, excludedActions, includedActions, source, target."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /flags/{{project_key}}/{{feature_flag_key}}/copy
+    body: "{{body}}"
+- key: get_flags_project_key_feature_flag_key_dependent_flags
+  name: >-
+    Get dependent flags across all environments for the flag specified in the path
+    parameters
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /flags/{{project_key}}/{{feature_flag_key}}/dependent-flags
+  records: /items
+- key: get_expiring_user_targets
+  name: Get expiring user targets for feature flag
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /flags/{{project_key}}/{{feature_flag_key}}/expiring-user-targets/{{environment_key}}
+  records: /items
+- key: patch_expiring_user_targets
+  name: Update, add, or delete expiring user targets on feature flag
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /flags/{{project_key}}/{{feature_flag_key}}/expiring-user-targets/{{environment_key}}
+    body: "{{body}}"
+- key: get_integrations
+  name: >-
+    Get a list of all configured audit log event integrations associated with this
+    account.
+  folder: LaunchDarkly REST API/Integrations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /integrations
+  records: /items
+- key: get_integration_subscriptions
+  name: Get a list of all configured integrations of a given kind.
+  params:
+  - name: integration_key
+    type: text
+    description: The key used to specify the integration kind.
+  folder: LaunchDarkly REST API/Integrations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /integrations/{{integration_key}}
+  records: /items
+- key: post_integration_subscription
+  name: Create a new integration subscription of a given kind.
+  params:
+  - name: integration_key
+    type: text
+    description: The key used to specify the integration kind.
+  - name: body
+    type: json
+    description: "JSON body. Required: config, name. Optional: on, statements, tags."
+  folder: LaunchDarkly REST API/Integrations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /integrations/{{integration_key}}
+    body: "{{body}}"
+- key: get_integration_subscription
+  name: Get a single integration subscription by ID.
+  params:
+  - name: integration_key
+    type: text
+    description: The key used to specify the integration kind.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  folder: LaunchDarkly REST API/Integrations
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /integrations/{{integration_key}}/{{integration_id}}
+- key: patch_integration_subscription
+  name: Modify an integration subscription by ID.
+  params:
+  - name: integration_key
+    type: text
+    description: The key used to specify the integration kind.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Integrations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /integrations/{{integration_key}}/{{integration_id}}
+    body: "{{body}}"
+- key: delete_integration_subscription
+  name: Delete an integration subscription by ID.
+  params:
+  - name: integration_key
+    type: text
+    description: The key used to specify the integration kind.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  folder: LaunchDarkly REST API/Integrations
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /integrations/{{integration_key}}/{{integration_id}}
+- key: get_members
+  name: Returns a list of all members in the account.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: A comma-separated list of filters. Each filter is of the form field:value.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of fields to sort by. A field prefixed by a - will be
+      sorted in descending order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LaunchDarkly REST API/Team members
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /members
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_members
+  name: Invite new members.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Team members
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members
+    body: "{{body}}"
+- key: get_me
+  name: Get the current team member associated with the token
+  folder: LaunchDarkly REST API/Team members
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /members/me
+- key: get_member
+  name: Get a single team member by ID.
+  params:
+  - name: member_id
+    type: text
+    description: The member ID.
+  folder: LaunchDarkly REST API/Team members
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /members/{{member_id}}
+- key: patch_member
+  name: Modify a team member by ID.
+  params:
+  - name: member_id
+    type: text
+    description: The member ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Team members
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /members/{{member_id}}
+    body: "{{body}}"
+- key: delete_member
+  name: Delete a team member by ID.
+  params:
+  - name: member_id
+    type: text
+    description: The member ID.
+  folder: LaunchDarkly REST API/Team members
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /members/{{member_id}}
+- key: get_projects
+  name: Returns a list of all projects in the account.
+  folder: LaunchDarkly REST API/Projects
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /projects
+  records: /items
+- key: post_project
+  name: Create a new project with the given key and name.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: key, name. Optional: defaultClientSideAvailability, environments, includeInSnippetByDefault, tags."
+  folder: LaunchDarkly REST API/Projects
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: get_project
+  name: Fetch a single project by key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  folder: LaunchDarkly REST API/Projects
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_key}}
+- key: patch_project
+  name: Modify a project by ID.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Projects
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_key}}
+    body: "{{body}}"
+- key: delete_project
+  name: >-
+    Delete a project by key. Caution-- deleting a project will delete all
+    associated environments and feature flags. You cannot delete the last project i…
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  folder: LaunchDarkly REST API/Projects
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_key}}
+- key: post_environment
+  name: >-
+    Create a new environment in a specified project with a given name, key, and
+    swatch color.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: body
+    type: json
+    description: "JSON body. Required: color, key, name. Optional: confirmChanges, defaultTrackEvents, defaultTtl, requireComments, secureMode, tags."
+  folder: LaunchDarkly REST API/Environments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_key}}/environments
+    body: "{{body}}"
+- key: get_environment
+  name: Get an environment given a project and key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/Environments
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_key}}/environments/{{environment_key}}
+- key: patch_environment
+  name: >-
+    Modify an environment by ID. If you try to patch the environment by setting
+    both required and requiredApprovalTags, it will result in an error. Users…
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Environments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_key}}/environments/{{environment_key}}
+    body: "{{body}}"
+- key: delete_environment
+  name: Delete an environment in a specific project.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/Environments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_key}}/environments/{{environment_key}}
+- key: reset_environment_sdkkey
+  name: Reset an environment's SDK key with an optional expiry time for the old key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: expiry
+    type: integer
+    optional: true
+    description: >-
+      An expiration time for the old environment SDK key, expressed as a Unix epoch
+      time in milliseconds. By default, the key will expire immediately.
+  folder: LaunchDarkly REST API/Environments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_key}}/environments/{{environment_key}}/apiKey
+    query:
+      expiry: "{{expiry}}"
+- key: reset_environment_mobile_key
+  name: >-
+    Reset an environment's mobile key. The optional expiry for the old key is
+    deprecated for this endpoint, so the old key will always expire immediately.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: expiry
+    type: integer
+    optional: true
+    description: >-
+      The expiry parameter is deprecated for this endpoint, so the old mobile key
+      will always expire immediately. This parameter will be removed in an upcoming major
+      API client version.
+  folder: LaunchDarkly REST API/Environments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_key}}/environments/{{environment_key}}/mobileKey
+    query:
+      expiry: "{{expiry}}"
+- key: get_approval_requests
+  name: Get all approval requests for a feature flag config
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/approval-requests
+  records: /items
+- key: get_approval_request
+  name: Get a single approval request for a feature flag config
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: approval_request_id
+    type: text
+    description: The approval request ID
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/approval-requests/{{approval_request_id}}
+  records: /items
+- key: post_approval_request
+  name: Create an approval request for a feature flag config
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: approval_request_id
+    type: text
+    description: The approval request ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, instructions, notifyMemberIds. Optional: comment, executionDate, operatingOnId."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/approval-requests/{{approval_request_id}}
+    body: "{{body}}"
+- key: delete_approval_request
+  name: Delete an approval request for a feature flag config
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: approval_request_id
+    type: text
+    description: The approval request ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, instructions, notifyMemberIds. Optional: comment, executionDate, operatingOnId."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/approval-requests/{{approval_request_id}}
+    body: "{{body}}"
+- key: post_apply_approval_request
+  name: Apply approval request for a feature flag config
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: approval_request_id
+    type: text
+    description: The approval request ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/approval-requests/{{approval_request_id}}/apply
+    body: "{{body}}"
+- key: post_review_approval_request
+  name: Review approval request for a feature flag config
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: approval_request_id
+    type: text
+    description: The approval request ID
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: comment."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/approval-requests/{{approval_request_id}}/review
+    body: "{{body}}"
+- key: get_flag_config_scheduled_changes
+  name: Get all scheduled workflows for a feature flag by key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/scheduled-changes
+  records: /items
+- key: post_flag_config_scheduled_changes
+  name: Creates a new scheduled change for a feature flag.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, executionDate, instructions."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/scheduled-changes
+    body: "{{body}}"
+- key: get_flag_config_scheduled_changes_conflicts
+  name: >-
+    Lists conflicts between the given instructions and any existing scheduled
+    changes for the feature flag. The actual HTTP verb should be REPORT, not PO…
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: "JSON body. Optional: executionDate, instructions."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/scheduled-changes-conflicts
+    body: "{{body}}"
+- key: get_flag_config_scheduled_change
+  name: Get a scheduled change on a feature flag by id.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: scheduled_change_id
+    type: text
+    description: The id of the scheduled change
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/scheduled-changes/{{scheduled_change_id}}
+- key: patch_flag_config_scheduled_change
+  name: Updates an existing scheduled-change on a feature flag in an environment.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: scheduled_change_id
+    type: text
+    description: The id of the scheduled change
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, instructions."
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/scheduled-changes/{{scheduled_change_id}}
+    body: "{{body}}"
+- key: delete_flag_config_scheduled_changes
+  name: Delete a scheduled change on a feature flag in an environment.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: scheduled_change_id
+    type: text
+    description: The id of the scheduled change
+  folder: LaunchDarkly REST API/Feature flags
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /projects/{{project_key}}/flags/{{feature_flag_key}}/environments/{{environment_key}}/scheduled-changes/{{scheduled_change_id}}
+- key: get_custom_roles
+  name: Return a complete list of custom roles.
+  folder: LaunchDarkly REST API/Custom roles
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /roles
+  records: /items
+- key: post_custom_role
+  name: Create a new custom role.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: key, name, policy. Optional: description."
+  folder: LaunchDarkly REST API/Custom roles
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles
+    body: "{{body}}"
+- key: get_custom_role
+  name: Get one custom role by key.
+  params:
+  - name: custom_role_key
+    type: text
+    description: The custom role key.
+  folder: LaunchDarkly REST API/Custom roles
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /roles/{{custom_role_key}}
+- key: patch_custom_role
+  name: Modify a custom role by key.
+  params:
+  - name: custom_role_key
+    type: text
+    description: The custom role key.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Custom roles
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roles/{{custom_role_key}}
+    body: "{{body}}"
+- key: delete_custom_role
+  name: Delete a custom role by key.
+  params:
+  - name: custom_role_key
+    type: text
+    description: The custom role key.
+  folder: LaunchDarkly REST API/Custom roles
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{custom_role_key}}
+- key: get_user_segments
+  name: Get a list of all user segments in the given project.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: tag
+    type: text
+    optional: true
+    description: Filter by tag. A tag can be used to group flags across projects.
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /segments/{{project_key}}/{{environment_key}}
+    query:
+      tag: "{{tag}}"
+  records: /items
+- key: post_user_segment
+  name: Creates a new user segment.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: "JSON body. Required: key, name. Optional: description, tags, unbounded."
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /segments/{{project_key}}/{{environment_key}}
+    body: "{{body}}"
+- key: get_user_segment
+  name: Get a single user segment by key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_segment_key
+    type: text
+    description: The user segment's key. The key identifies the user segment in your code.
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /segments/{{project_key}}/{{environment_key}}/{{user_segment_key}}
+- key: patch_user_segment
+  name: Perform a partial update to a user segment.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_segment_key
+    type: text
+    description: The user segment's key. The key identifies the user segment in your code.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /segments/{{project_key}}/{{environment_key}}/{{user_segment_key}}
+    body: "{{body}}"
+- key: delete_user_segment
+  name: Delete a user segment.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_segment_key
+    type: text
+    description: The user segment's key. The key identifies the user segment in your code.
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /segments/{{project_key}}/{{environment_key}}/{{user_segment_key}}
+- key: update_big_segment_targets
+  name: Update targets included or excluded in a big segment
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_segment_key
+    type: text
+    description: The user segment's key. The key identifies the user segment in your code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: excluded, included."
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /segments/{{project_key}}/{{environment_key}}/{{user_segment_key}}/users
+    body: "{{body}}"
+- key: get_expiring_user_targets_on_segment
+  name: Get expiring user targets for user segment
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: user_segment_key
+    type: text
+    description: The user segment's key. The key identifies the user segment in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /segments/{{project_key}}/{{user_segment_key}}/expiring-user-targets/{{environment_key}}
+- key: patch_expiring_user_targets_on_segment
+  name: Update, add, or delete expiring user targets on user segment
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: user_segment_key
+    type: text
+    description: The user segment's key. The key identifies the user segment in your code.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/User segments
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /segments/{{project_key}}/{{user_segment_key}}/expiring-user-targets/{{environment_key}}
+    body: "{{body}}"
+- key: get_tokens
+  name: Returns a list of tokens in the account.
+  params:
+  - name: show_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, and the authentication access token has the "Admin" role,
+      personal access tokens for all members will be retrieved.
+  folder: LaunchDarkly REST API/Access tokens
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /tokens
+    query:
+      showAll: "{{show_all}}"
+  records: /items
+- key: post_token
+  name: Create a new token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: customRoleIds, defaultApiVersion, inlineRole, name, role, serviceToken."
+  folder: LaunchDarkly REST API/Access tokens
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tokens
+    body: "{{body}}"
+- key: get_token
+  name: Get a single access token by ID.
+  params:
+  - name: token_id
+    type: text
+    description: The access token ID.
+  folder: LaunchDarkly REST API/Access tokens
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /tokens/{{token_id}}
+- key: patch_token
+  name: Modify an access token by ID.
+  params:
+  - name: token_id
+    type: text
+    description: The access token ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Access tokens
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tokens/{{token_id}}
+    body: "{{body}}"
+- key: delete_token
+  name: Delete an access token by ID.
+  params:
+  - name: token_id
+    type: text
+    description: The access token ID.
+  folder: LaunchDarkly REST API/Access tokens
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tokens/{{token_id}}
+- key: reset_token
+  name: Reset an access token's secret key with an optional expiry time for the old key.
+  params:
+  - name: token_id
+    type: text
+    description: The access token ID.
+  - name: expiry
+    type: integer
+    optional: true
+    description: >-
+      An expiration time for the old token key, expressed as a Unix epoch time in
+      milliseconds. By default, the token will expire immediately.
+  folder: LaunchDarkly REST API/Access tokens
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tokens/{{token_id}}/reset
+    query:
+      expiry: "{{expiry}}"
+- key: get_usage
+  name: Returns of the usage endpoints available.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage
+  records: /series
+- key: get_evaluations
+  name: Get events usage by event id and the feature flag key.
+  params:
+  - name: env_id
+    type: text
+    description: The environment id for the flag evaluations in question.
+  - name: flag_key
+    type: text
+    description: The key of the flag we want metrics for.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/evaluations/{{env_id}}/{{flag_key}}
+- key: get_events
+  name: Get events usage endpoints.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/events
+- key: get_event
+  name: Get events usage by event type.
+  params:
+  - name: type
+    type: text
+    description: The type of event we would like to track.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/events/{{type}}
+- key: get_mau
+  name: Get monthly active user data.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/mau
+- key: get_mauby_category
+  name: Get monthly active user data by category.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/mau/bycategory
+- key: get_streams
+  name: Returns a list of all streams.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/streams
+- key: get_stream
+  name: Get a stream endpoint and return timeseries data.
+  params:
+  - name: source
+    type: text
+    description: The source of where the stream comes from.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/streams/{{source}}
+- key: get_stream_by_sdk
+  name: Get a stream timeseries data by source show sdk version metadata.
+  params:
+  - name: source
+    type: text
+    description: The source of where the stream comes from.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/streams/{{source}}/bysdkversion
+- key: get_stream_sdkversion
+  name: Get a stream timeseries data by source and show all sdk version associated.
+  params:
+  - name: source
+    type: text
+    description: The source of where the stream comes from.
+  folder: LaunchDarkly REST API/Customer Metrics
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /usage/streams/{{source}}/sdkversions
+  records: /sdkVersions
+- key: get_search_users
+  name: >-
+    Search users in LaunchDarkly based on their last active date, or a search
+    query. It should not be used to enumerate all users in LaunchDarkly-- use t…
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: q
+    type: text
+    optional: true
+    description: Search query.
+  - name: after
+    type: integer
+    optional: true
+    description: >-
+      A timestamp filter, expressed as a Unix epoch time in milliseconds. All entries
+      returned will have occurred after this timestamp.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LaunchDarkly REST API/Users
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /user-search/{{project_key}}/{{environment_key}}
+    query:
+      after: "{{after}}"
+      q: "{{q}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users
+  name: >-
+    List all users in the environment. Includes the total count of users. In each
+    page, there will be up to 'limit' users returned (default 20). This is…
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: limit
+    type: integer
+    optional: true
+    description: Pagination limit.
+  - name: h
+    type: text
+    optional: true
+    description: This parameter is required when following "next" links.
+  - name: scroll_id
+    type: text
+    optional: true
+    description: This parameter is required when following "next" links.
+  folder: LaunchDarkly REST API/Users
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /users/{{project_key}}/{{environment_key}}
+    query:
+      h: "{{h}}"
+      limit: "{{limit}}"
+      scrollId: "{{scroll_id}}"
+  records: /items
+- key: get_user
+  name: Get a user by key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  folder: LaunchDarkly REST API/Users
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /users/{{project_key}}/{{environment_key}}/{{user_key}}
+- key: delete_user
+  name: Delete a user by ID.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  folder: LaunchDarkly REST API/Users
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{project_key}}/{{environment_key}}/{{user_key}}
+- key: get_user_flag_settings
+  name: Fetch a single flag setting for a user by key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  folder: LaunchDarkly REST API/User settings
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /users/{{project_key}}/{{environment_key}}/{{user_key}}/flags
+- key: get_user_flag_setting
+  name: Fetch a single flag setting for a user by key. (get_user_flag_setting)
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  folder: LaunchDarkly REST API/User settings
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: >-
+      /users/{{project_key}}/{{environment_key}}/{{user_key}}/flags/{{feature_flag_key}}
+- key: put_flag_setting
+  name: Specifically enable or disable a feature flag for a user based on their key.
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  - name: feature_flag_key
+    type: text
+    description: The feature flag's key. The key identifies the flag in your code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: setting."
+  folder: LaunchDarkly REST API/User settings
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /users/{{project_key}}/{{environment_key}}/{{user_key}}/flags/{{feature_flag_key}}
+    body: "{{body}}"
+- key: get_expiring_user_targets_for_user
+  name: Get expiring dates on flags for user
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  folder: LaunchDarkly REST API/User settings
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /users/{{project_key}}/{{user_key}}/expiring-user-targets/{{environment_key}}
+  records: /items
+- key: patch_expiring_user_targets_for_flags
+  name: Update, add, or delete expiring user targets for a single user on all flags
+  params:
+  - name: project_key
+    type: text
+    description: >-
+      The project key, used to tie the flags together under one project so they can
+      be managed together.
+  - name: user_key
+    type: text
+    description: The user's key.
+  - name: environment_key
+    type: text
+    description: >-
+      The environment key, used to tie together flag configuration and users under
+      one environment so they can be managed together.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/User settings
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{project_key}}/{{user_key}}/expiring-user-targets/{{environment_key}}
+    body: "{{body}}"
+- key: get_webhooks
+  name: Fetch a list of all webhooks.
+  folder: LaunchDarkly REST API/Webhooks
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+  records: /items
+- key: post_webhook
+  name: Create a webhook.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sign, url. Optional: name, on, secret, statements, tags."
+  folder: LaunchDarkly REST API/Webhooks
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    body: "{{body}}"
+- key: get_webhook
+  name: Get a webhook by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: The resource ID.
+  folder: LaunchDarkly REST API/Webhooks
+  connector: launchdarkly
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{resource_id}}
+- key: patch_webhook
+  name: Modify a webhook by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: The resource ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LaunchDarkly REST API/Webhooks
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /webhooks/{{resource_id}}
+    body: "{{body}}"
+- key: delete_webhook
+  name: Delete a webhook by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: The resource ID.
+  folder: LaunchDarkly REST API/Webhooks
+  connector: launchdarkly
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{resource_id}}

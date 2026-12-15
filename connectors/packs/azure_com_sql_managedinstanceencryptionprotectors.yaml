@@ -1,0 +1,143 @@
+key: azure_com_sql_managedinstanceencryptionprotectors
+name: azure.com:sql-ManagedInstanceEncryptionProtectors
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_managedinstanceencryptionprotectors
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: managed_instance_encryption_protectors_list_by_instance
+  name: ManagedInstanceEncryptionProtectors_ListByInstance
+  description: Gets a list of managed instance encryption protectors
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstanceEncryptionProtectors
+  connector: azure_com_sql_managedinstanceencryptionprotectors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/encryptionProtector
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_instance_encryption_protectors_get
+  name: ManagedInstanceEncryptionProtectors_Get
+  description: Gets a managed instance encryption protector.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: encryption_protector_name
+    type: choice
+    values:
+    - current
+    description: The name of the encryption protector to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstanceEncryptionProtectors
+  connector: azure_com_sql_managedinstanceencryptionprotectors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/encryptionProtector/{{encryption_protector_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_instance_encryption_protectors_create_or_update
+  name: ManagedInstanceEncryptionProtectors_CreateOrUpdate
+  description: Updates an existing encryption protector.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: encryption_protector_name
+    type: choice
+    values:
+    - current
+    description: The name of the encryption protector to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstanceEncryptionProtectors
+  connector: azure_com_sql_managedinstanceencryptionprotectors
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/encryptionProtector/{{encryption_protector_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_instance_encryption_protectors_revalidate
+  name: ManagedInstanceEncryptionProtectors_Revalidate
+  description: Revalidates an existing encryption protector.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: encryption_protector_name
+    type: choice
+    values:
+    - current
+    description: The name of the encryption protector to be updated.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstanceEncryptionProtectors
+  connector: azure_com_sql_managedinstanceencryptionprotectors
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/encryptionProtector/{{encryption_protector_name}}/revalidate
+    query:
+      api-version: "{{api_version}}"

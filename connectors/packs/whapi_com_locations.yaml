@@ -1,0 +1,83 @@
+key: whapi_com_locations
+name: whapi.com:locations
+version: "0.1.0"
+connectors:
+- name: whapi_com_locations
+  kind: rest
+  host: sandbox.whapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2/locations
+    auth: header
+    header_name: apiKey
+queries:
+- key: address_lookup
+  name: addressLookup
+  description: >-
+    Retrieves a list of addresses when supplied with a house number or name and a
+    postcode. It is generally used during customer registration to provide a list of
+    possible addresses from where the customer can select their own address details.
+  params:
+  - name: house_num
+    type: text
+    description: House number or name of the address.
+  - name: post_code
+    type: text
+    description: Postcode of the address, no spaces required.
+  folder: Locations/Locations
+  connector: whapi_com_locations
+  kind: http
+  request:
+    method: get
+    path: /address/lookup/
+    query:
+      houseNum: "{{house_num}}"
+      postCode: "{{post_code}}"
+  records: /addresses
+- key: get_countries
+  name: getCountries
+  description: Retrieves a list of countries and its currencies.
+  folder: Locations/Locations
+  connector: whapi_com_locations
+  kind: http
+  request:
+    method: get
+    path: /countries/
+  records: /countries
+- key: get_country
+  name: getCountry
+  description: Retrieves the specified country and its currency.
+  params:
+  - name: country_code
+    type: text
+    description: Code of the country
+  folder: Locations/Locations
+  connector: whapi_com_locations
+  kind: http
+  request:
+    method: get
+    path: /countries/{{country_code}}
+- key: get_currencies
+  name: getCurrencies
+  description: Retreives the list of currencies.
+  folder: Locations/Locations
+  connector: whapi_com_locations
+  kind: http
+  request:
+    method: get
+    path: /currencies/
+  records: /currencies
+- key: get_currency
+  name: getCurrency
+  description: Retreives the specified currency.
+  params:
+  - name: currency_code
+    type: text
+    description: Code of the currency
+  folder: Locations/Locations
+  connector: whapi_com_locations
+  kind: http
+  request:
+    method: get
+    path: /currencies/{{currency_code}}

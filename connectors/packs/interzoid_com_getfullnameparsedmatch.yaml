@@ -1,0 +1,41 @@
+key: interzoid_com_getfullnameparsedmatch
+name: interzoid.com:getfullnameparsedmatch
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getfullnameparsedmatch
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getfullnameparsedmatch
+  name: Gets a similarity key for matching purposes for parsed full name data
+  description: >-
+    Gets a similarity key for matching purposes for parsed full name data, where
+    the first name and last name are split into separate fields in the source data
+    rather than combined.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: firstname
+    type: text
+    description: First name from which to generate similarity key
+  - name: lastname
+    type: text
+    description: Last name from which to generate similarity key
+  folder: >-
+    Interzoid Get Full Name Parsed Match Similarity Key API/Full Name Parsed
+    Similarity Key
+  connector: interzoid_com_getfullnameparsedmatch
+  kind: http
+  request:
+    method: get
+    path: /getfullnameparsedmatch
+    query:
+      firstname: "{{firstname}}"
+      lastname: "{{lastname}}"
+      license: "{{license}}"

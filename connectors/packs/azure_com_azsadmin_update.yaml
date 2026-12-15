@@ -1,0 +1,29 @@
+key: azure_com_azsadmin_update
+name: azure.com:azsadmin-Update
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_update
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Get the list of support rest operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: UpdateAdminClient/Updates
+  connector: azure_com_azsadmin_update
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Update.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

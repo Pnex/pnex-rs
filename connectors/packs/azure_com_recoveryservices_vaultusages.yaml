@@ -1,0 +1,39 @@
+key: azure_com_recoveryservices_vaultusages
+name: azure.com:recoveryservices-vaultusages
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservices_vaultusages
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: usages_list_by_vaults
+  name: Usages_ListByVaults
+  description: Fetches the usages of the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/VaultUsages
+  connector: azure_com_recoveryservices_vaultusages
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

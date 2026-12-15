@@ -1,0 +1,205 @@
+key: azure_com_marketplaceordering_agreements
+name: azure.com:marketplaceordering-Agreements
+version: "0.1.0"
+connectors:
+- name: azure_com_marketplaceordering_agreements
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.MarketplaceOrdering REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements/Operations
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.MarketplaceOrdering/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: marketplace_agreements_list
+  name: MarketplaceAgreements_List
+  description: List marketplace agreements in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MarketplaceOrdering/agreements
+    query:
+      api-version: "{{api_version}}"
+- key: marketplace_agreements_get_agreement
+  name: MarketplaceAgreements_GetAgreement
+  description: Get marketplace agreement.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: publisher_id
+    type: text
+    description: Publisher identifier string of image being deployed.
+  - name: offer_id
+    type: text
+    description: Offer identifier string of image being deployed.
+  - name: plan_id
+    type: text
+    description: Plan identifier string of image being deployed.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MarketplaceOrdering/agreements/{{publisher_id}}/offers/{{offer_id}}/plans/{{plan_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: marketplace_agreements_cancel
+  name: MarketplaceAgreements_Cancel
+  description: Cancel marketplace terms.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: publisher_id
+    type: text
+    description: Publisher identifier string of image being deployed.
+  - name: offer_id
+    type: text
+    description: Offer identifier string of image being deployed.
+  - name: plan_id
+    type: text
+    description: Plan identifier string of image being deployed.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MarketplaceOrdering/agreements/{{publisher_id}}/offers/{{offer_id}}/plans/{{plan_id}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: marketplace_agreements_sign
+  name: MarketplaceAgreements_Sign
+  description: Sign marketplace terms.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: publisher_id
+    type: text
+    description: Publisher identifier string of image being deployed.
+  - name: offer_id
+    type: text
+    description: Offer identifier string of image being deployed.
+  - name: plan_id
+    type: text
+    description: Plan identifier string of image being deployed.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MarketplaceOrdering/agreements/{{publisher_id}}/offers/{{offer_id}}/plans/{{plan_id}}/sign
+    query:
+      api-version: "{{api_version}}"
+- key: marketplace_agreements_get
+  name: MarketplaceAgreements_Get
+  description: Get marketplace terms.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: offer_type
+    type: choice
+    values:
+    - virtualmachine
+    description: Offer Type, currently only virtualmachine type is supported.
+  - name: publisher_id
+    type: text
+    description: Publisher identifier string of image being deployed.
+  - name: offer_id
+    type: text
+    description: Offer identifier string of image being deployed.
+  - name: plan_id
+    type: text
+    description: Plan identifier string of image being deployed.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MarketplaceOrdering/offerTypes/{{offer_type}}/publishers/{{publisher_id}}/offers/{{offer_id}}/plans/{{plan_id}}/agreements/current
+    query:
+      api-version: "{{api_version}}"
+- key: marketplace_agreements_create
+  name: MarketplaceAgreements_Create
+  description: Save marketplace terms.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: offer_type
+    type: choice
+    values:
+    - virtualmachine
+    description: Offer Type, currently only virtualmachine type is supported.
+  - name: publisher_id
+    type: text
+    description: Publisher identifier string of image being deployed.
+  - name: offer_id
+    type: text
+    description: Offer identifier string of image being deployed.
+  - name: plan_id
+    type: text
+    description: Plan identifier string of image being deployed.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: MarketplaceOrdering.Agreements
+  connector: azure_com_marketplaceordering_agreements
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MarketplaceOrdering/offerTypes/{{offer_type}}/publishers/{{publisher_id}}/offers/{{offer_id}}/plans/{{plan_id}}/agreements/current
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

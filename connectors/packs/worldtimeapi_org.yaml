@@ -1,0 +1,79 @@
+key: worldtimeapi_org
+name: worldtimeapi.org
+version: "0.1.0"
+connectors:
+- name: worldtimeapi_org
+  kind: rest
+  host: worldtimeapi.org
+  port: 80
+  tls: false
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_ip
+  name: "request the current time based on the ip of the request. note: this is a \"best guess\" obtained from open-source data."
+  folder: World Time API
+  connector: worldtimeapi_org
+  kind: http
+  request:
+    method: get
+    path: /ip
+- key: get_ip_ipv4
+  name: "request the current time based on the ip of the request. note: this is a \"best guess\" obtained from open-source data. (get_ip_ipv4)"
+  params:
+  - name: ipv4
+    type: text
+  folder: World Time API
+  connector: worldtimeapi_org
+  kind: http
+  request:
+    method: get
+    path: /ip/{{ipv4}}
+- key: get_timezone
+  name: a listing of all timezones.
+  folder: World Time API
+  connector: worldtimeapi_org
+  kind: http
+  request:
+    method: get
+    path: /timezone
+- key: get_timezone_area
+  name: a listing of all timezones available for that area.
+  params:
+  - name: area
+    type: text
+  folder: World Time API
+  connector: worldtimeapi_org
+  kind: http
+  request:
+    method: get
+    path: /timezone/{{area}}
+- key: get_timezone_area_location
+  name: request the current time for a timezone.
+  params:
+  - name: area
+    type: text
+  - name: location
+    type: text
+  folder: World Time API
+  connector: worldtimeapi_org
+  kind: http
+  request:
+    method: get
+    path: /timezone/{{area}}/{{location}}
+- key: get_timezone_area_location_region
+  name: request the current time for a timezone. (get_timezone_area_location_region)
+  params:
+  - name: area
+    type: text
+  - name: location
+    type: text
+  - name: region
+    type: text
+  folder: World Time API
+  connector: worldtimeapi_org
+  kind: http
+  request:
+    method: get
+    path: /timezone/{{area}}/{{location}}/{{region}}

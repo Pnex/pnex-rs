@@ -1,0 +1,177 @@
+key: azure_com_automation_connection
+name: azure.com:automation-connection
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_connection
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: connection_list_by_automation_account
+  name: Connection_ListByAutomationAccount
+  description: Retrieve a list of connections.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Connection
+  connector: azure_com_automation_connection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: connection_get
+  name: Connection_Get
+  description: Retrieve the connection identified by connection name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_name
+    type: text
+    description: The name of connection.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Connection
+  connector: azure_com_automation_connection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connection_create_or_update
+  name: Connection_CreateOrUpdate
+  description: Create or update a connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_name
+    type: text
+    description: The parameters supplied to the create or update connection operation.
+  - name: name
+    type: text
+    description: Gets or sets the name of the connection.
+  - name: properties
+    type: json
+    description: The properties of the create connection properties
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Connection
+  connector: azure_com_automation_connection
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      properties: "{{properties}}"
+- key: connection_update
+  name: Connection_Update
+  description: Update a connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_name
+    type: text
+    description: The parameters supplied to the update a connection operation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Connection
+  connector: azure_com_automation_connection
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: connection_delete
+  name: Connection_Delete
+  description: Delete the connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_name
+    type: text
+    description: The name of connection.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Connection
+  connector: azure_com_automation_connection
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"

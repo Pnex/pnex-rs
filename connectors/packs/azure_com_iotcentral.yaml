@@ -1,0 +1,253 @@
+key: azure_com_iotcentral
+name: azure.com:iotcentral
+version: "0.1.0"
+connectors:
+- name: azure_com_iotcentral
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available IoT Central application REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Operations
+  connector: azure_com_iotcentral
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.IoTCentral/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: apps_list_by_subscription
+  name: Apps_ListBySubscription
+  description: Get all IoT Central Applications in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.IoTCentral/IoTApps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: apps_list_templates
+  name: Apps_ListTemplates
+  description: Get all available application templates.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.IoTCentral/appTemplates
+    query:
+      api-version: "{{api_version}}"
+- key: apps_check_name_availability
+  name: Apps_CheckNameAvailability
+  description: Check if an IoT Central application name is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: type."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.IoTCentral/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: apps_check_subdomain_availability
+  name: Apps_CheckSubdomainAvailability
+  description: Check if an IoT Central application subdomain is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: type."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.IoTCentral/checkSubdomainAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: apps_list_by_resource_group
+  name: Apps_ListByResourceGroup
+  description: Get all the IoT Central Applications in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT Central application.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTCentral/IoTApps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: apps_get
+  name: Apps_Get
+  description: Get the metadata of an IoT Central application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT Central application.
+  - name: resource_name
+    type: text
+    description: The ARM resource name of the IoT Central application.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTCentral/IoTApps/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: apps_create_or_update
+  name: Apps_CreateOrUpdate
+  description: >-
+    Create or update the metadata of an IoT Central application. The usual pattern
+    to modify a property is to retrieve the IoT Central application metadata and
+    security metadata, and then combine them with the modified values in a new body to
+    update the IoT Central application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT Central application.
+  - name: resource_name
+    type: text
+    description: The ARM resource name of the IoT Central application.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTCentral/IoTApps/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: apps_update
+  name: Apps_Update
+  description: Update the metadata of an IoT Central application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT Central application.
+  - name: resource_name
+    type: text
+    description: The ARM resource name of the IoT Central application.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTCentral/IoTApps/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: apps_delete
+  name: Apps_Delete
+  description: Delete an IoT Central application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT Central application.
+  - name: resource_name
+    type: text
+    description: The ARM resource name of the IoT Central application.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: IotCentralClient/Apps
+  connector: azure_com_iotcentral
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.IoTCentral/IoTApps/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

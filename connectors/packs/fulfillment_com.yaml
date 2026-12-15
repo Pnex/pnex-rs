@@ -1,0 +1,369 @@
+key: fulfillment_com
+name: fulfillment.com
+version: "0.1.0"
+connectors:
+- name: fulfillment_com
+  kind: rest
+  host: api.fulfillment.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_accounting
+  name: List Order Accounting
+  description: Retrieves accounting activity during the queried timespan.
+  params:
+  - name: from_date
+    type: text
+    description: >-
+      Orders invoice date. Date-time in ISO 8601 format for selecting orders after,
+      or at, the specified time
+  - name: to_date
+    type: text
+    description: >-
+      Orders invoice date. Date-time in ISO 8601 format for selecting orders before,
+      or at, the specified time
+  - name: hydrate
+    type: text
+    description: >-
+      Adds additional information to the response, uses a CSV format for multiple
+      values.
+  - name: warehouse_ids
+    type: text
+    optional: true
+    description: A CSV of warehouse id, '123' or '1,2,3'
+  - name: order_ids
+    type: text
+    optional: true
+    description: A CSV of FDC order id, '123' or '1,2,3'
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fulfillment.com APIv2/Accounting
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /accounting
+    query:
+      fromDate: "{{from_date}}"
+      hydrate: "{{hydrate}}"
+      orderIds: "{{order_ids}}"
+      toDate: "{{to_date}}"
+      warehouseIds: "{{warehouse_ids}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_inventory
+  name: List of Item Inventories
+  description: >-
+    Retrieve inventory for one or more items. This API requires elevated
+    permissions, please speak to your success manager.
+  params:
+  - name: merchant_ids
+    type: text
+    optional: true
+    description: A CSV of merchant id, '123' or '1,2,3'
+  - name: warehouse_ids
+    type: text
+    optional: true
+    description: A CSV of warehouse id, '123' or '1,2,3'
+  - name: external_sku_names
+    type: text
+    optional: true
+    description: A CSV of sku reference names, 'skuName1' or 'skuName1,skuName2,skuName3'
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fulfillment.com APIv2/Inventory
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /inventory
+    query:
+      externalSkuNames: "{{external_sku_names}}"
+      merchantIds: "{{merchant_ids}}"
+      warehouseIds: "{{warehouse_ids}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_oauth_access_token
+  name: Generate an Access Token
+  description: >-
+    By default tokens are valid for 7 days while refresh tokens are valid for 30
+    days. If your `grant_type` is "password" include the `username` and `password`, if
+    however your `grant_type` is "refresh_token" the username/password are not
+    required, instead set the `refresh_token`
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Fulfillment.com APIv2/Auth
+  connector: fulfillment_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/access_token
+    body: "{{body}}"
+- key: get_orders
+  name: List of Orders
+  description: Retrieve many orders at once
+  params:
+  - name: from_date
+    type: text
+    description: >-
+      Date-time in ISO 8601 format for selecting orders after, or at, the specified
+      time
+  - name: to_date
+    type: text
+    description: >-
+      Date-time in ISO 8601 format for selecting orders before, or at, the specified
+      time
+  - name: merchant_ids
+    type: text
+    optional: true
+    description: A CSV of merchant id, '123' or '1,2,3'
+  - name: warehouse_ids
+    type: text
+    optional: true
+    description: A CSV of warehouse id, '123' or '1,2,3'
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      A multiplier of the number of items (limit parameter) to skip before returning
+      results
+  - name: limit
+    type: integer
+    optional: true
+    description: The numbers of items to return
+  - name: hydrate
+    type: text
+    optional: true
+    description: >-
+      Adds additional information to the response, uses a CSV format for multiple
+      values.'
+  folder: Fulfillment.com APIv2/Orders
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /orders
+    query:
+      fromDate: "{{from_date}}"
+      hydrate: "{{hydrate}}"
+      limit: "{{limit}}"
+      merchantIds: "{{merchant_ids}}"
+      page: "{{page}}"
+      toDate: "{{to_date}}"
+      warehouseIds: "{{warehouse_ids}}"
+- key: post_orders
+  name: New Order
+  description: >-
+    Error Notes&#58; * When `409 Conflict` is a 'Duplicate Order' the `context`
+    will include the FDC `id`, see samples.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: items, merchantOrderId, recipient, shippingMethod. Optional: integrator, merchantId, notes, warehouse."
+  folder: Fulfillment.com APIv2/Orders
+  connector: fulfillment_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders
+    body: "{{body}}"
+- key: get_order
+  name: Order Details
+  description: >-
+    For the fastest results use the FDC provided `id` however you can use your
+    `merchantOrderId` as the `id`.
+  params:
+  - name: id
+    type: text
+    description: The FDC order Id
+  - name: merchant_id
+    type: integer
+    optional: true
+    description: >-
+      Providing your `merchantId` indicates the `id` is your `merchantOrderId`.
+      Although it is not necessary to provide this it will speed up your results when using
+      your `merchantOrderId` however it will slow your results when using the FDC
+      provided `id`
+  - name: hydrate
+    type: text
+    optional: true
+    description: >-
+      Adds additional information to the response, uses a CSV format for multiple
+      values.'
+  folder: Fulfillment.com APIv2/Orders
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{id}}
+    query:
+      hydrate: "{{hydrate}}"
+      merchantId: "{{merchant_id}}"
+- key: delete_orders_id
+  name: Cancel an Order
+  description: Request an order is canceled to prevent shipment.
+  params:
+  - name: id
+    type: integer
+    description: ID of order that needs to be canceled
+  folder: Fulfillment.com APIv2/Orders
+  connector: fulfillment_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orders/{{id}}
+- key: put_orders_id_ship
+  name: Ship an Order
+  description: >-
+    Note, this API is used to update orders and is reserved for our shipping
+    partners.
+  params:
+  - name: id
+    type: integer
+    description: The FDC order Id
+  - name: body
+    type: json
+    description: "JSON body. Required: trackingNumber. Optional: weightOverride."
+  folder: Fulfillment.com APIv2/Partners
+  connector: fulfillment_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{id}}/ship
+    body: "{{body}}"
+- key: put_orders_id_status
+  name: Update Order Status
+  description: >-
+    Note, this API is used to update orders and is reserved for our shipping
+    partners.
+  params:
+  - name: id
+    type: integer
+    description: The FDC order Id
+  - name: reason
+    type: text
+    description: Human-readable description
+  - name: status
+    type: json
+  folder: Fulfillment.com APIv2/Partners
+  connector: fulfillment_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{id}}/status
+    body:
+      reason: "{{reason}}"
+      status: "{{status}}"
+- key: get_returns
+  name: List Returns
+  description: >-
+    Retrieves summary return activity during the queried timespan. Although return
+    knowledge can be learned from `GET /orders/{id}` it can take an unknown amount of
+    time for an order that is refused or undeliverable to return to an FDC facility.
+    Instead we recommend regularly querying this API.
+  params:
+  - name: from_date
+    type: text
+    description: >-
+      Date-time in ISO 8601 format for selecting orders after, or at, the specified
+      time
+  - name: to_date
+    type: text
+    description: >-
+      Date-time in ISO 8601 format for selecting orders before, or at, the specified
+      time
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Fulfillment.com APIv2/Returns
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /returns
+    query:
+      fromDate: "{{from_date}}"
+      toDate: "{{to_date}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_returns
+  name: Inform us of an RMA
+  description: Inform FDC of an expected return.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: items, recipient, rmaNumber. Optional: merchantOrderId."
+  folder: Fulfillment.com APIv2/Returns
+  connector: fulfillment_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /returns
+    body: "{{body}}"
+- key: get_track
+  name: Tracking
+  description: >-
+    Get uniformed tracking events for any package, this response is carrier
+    independent. Please note, an API Key is required for throttling purposes, please contact
+    your success manager for details.
+  params:
+  - name: tracking_number
+    type: text
+    optional: true
+  folder: Fulfillment.com APIv2/Tracking
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /track
+    query:
+      trackingNumber: "{{tracking_number}}"
+- key: get_users_me
+  name: About Me
+  description: >-
+    Returns the user profile of the access token's owner. This could be useful if
+    managing multiple accounts or confirming validity of a token.
+  folder: Fulfillment.com APIv2/Users
+  connector: fulfillment_com
+  kind: http
+  request:
+    method: get
+    path: /users/me

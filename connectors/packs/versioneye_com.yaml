@@ -1,0 +1,61 @@
+key: versioneye_com
+name: versioneye.com
+version: "0.1.0"
+connectors:
+- name: versioneye_com
+  kind: rest
+  host: www.versioneye.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: apiKey
+queries:
+- key: get_api_v1_scans
+  name: Retrieves all scans
+  params:
+  - name: name
+    type: text
+    optional: true
+  - name: per_page
+    type: text
+    optional: true
+  folder: API V1/Scans
+  connector: versioneye_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/scans
+    query:
+      name: "{{name}}"
+      per_page: "{{per_page}}"
+- key: get_api_v1_scans_id
+  name: Retrieves a project scan result
+  params:
+  - name: id
+    type: text
+  folder: API V1/Scans
+  connector: versioneye_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/scans/{{id}}
+- key: get_api_v1_scans_id_files_file_id
+  name: Retrieves a file object, containing information about dependencies in the file
+  params:
+  - name: id
+    type: text
+  - name: file_id
+    type: text
+  - name: per_page
+    type: text
+    optional: true
+  folder: API V1/Scans
+  connector: versioneye_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/scans/{{id}}/files/{{file_id}}
+    query:
+      per_page: "{{per_page}}"

@@ -1,0 +1,273 @@
+key: giphy
+name: Giphy
+version: "0.1.0"
+connectors:
+- name: giphy
+  kind: rest
+  host: api.giphy.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_gifs_by_id
+  name: Get GIFs by ID
+  description: A multiget version of the get GIF by ID endpoint.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: Filters results by specified GIF IDs, separated by commas.
+  folder: Giphy API/gifs
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /gifs
+    query:
+      ids: "{{ids}}"
+  records: /data
+- key: random_gif
+  name: Random GIF
+  description: >-
+    Returns a random GIF, limited by tag. Excluding the tag parameter will return a
+    random GIF from the GIPHY catalog.
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: Filters results by specified tag.
+  - name: rating
+    type: text
+    optional: true
+    description: Filters results by specified rating.
+  folder: Giphy API/gifs
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /gifs/random
+    query:
+      rating: "{{rating}}"
+      tag: "{{tag}}"
+- key: search_gifs
+  name: Search GIFs
+  description: >-
+    Search all GIPHY GIFs for a word or phrase. Punctuation will be stripped and
+    ignored. Use a plus or url encode for phrases. Example paul+rudd, ryan+gosling or
+    american+psycho.
+  params:
+  - name: q
+    type: text
+    description: Search query term or prhase.
+  - name: rating
+    type: text
+    optional: true
+    description: Filters results by specified rating.
+  - name: lang
+    type: text
+    optional: true
+    description: >-
+      Specify default language for regional content; use a 2-letter ISO 639-1
+      language code.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Giphy API/gifs
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /gifs/search
+    query:
+      lang: "{{lang}}"
+      q: "{{q}}"
+      rating: "{{rating}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translate_gif
+  name: Translate phrase to GIF
+  description: >-
+    The translate API draws on search, but uses the GIPHY `special sauce` to handle
+    translating from one vocabulary to another. In this case, words and phrases to
+    GIF
+  params:
+  - name: s
+    type: text
+    description: Search term.
+  folder: Giphy API/gifs
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /gifs/translate
+    query:
+      s: "{{s}}"
+- key: trending_gifs
+  name: Trending GIFs
+  description: >-
+    Fetch GIFs currently trending online. Hand curated by the GIPHY editorial team.
+    The data returned mirrors the GIFs showcased on the GIPHY homepage. Returns 25
+    results by default.
+  params:
+  - name: rating
+    type: text
+    optional: true
+    description: Filters results by specified rating.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Giphy API/gifs
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /gifs/trending
+    query:
+      rating: "{{rating}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_gif_by_id
+  name: Get GIF by Id
+  description: Returns a GIF given that GIF's unique ID
+  params:
+  - name: gif_id
+    type: integer
+    description: Filters results by specified GIF ID.
+  folder: Giphy API/gifs
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /gifs/{{gif_id}}
+- key: random_sticker
+  name: Random Sticker
+  description: >-
+    Returns a random GIF, limited by tag. Excluding the tag parameter will return a
+    random GIF from the GIPHY catalog.
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: Filters results by specified tag.
+  - name: rating
+    type: text
+    optional: true
+    description: Filters results by specified rating.
+  folder: Giphy API/stickers
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /stickers/random
+    query:
+      rating: "{{rating}}"
+      tag: "{{tag}}"
+- key: search_stickers
+  name: Search Stickers
+  description: >-
+    Replicates the functionality and requirements of the classic GIPHY search, but
+    returns animated stickers rather than GIFs.
+  params:
+  - name: q
+    type: text
+    description: Search query term or prhase.
+  - name: rating
+    type: text
+    optional: true
+    description: Filters results by specified rating.
+  - name: lang
+    type: text
+    optional: true
+    description: >-
+      Specify default language for regional content; use a 2-letter ISO 639-1
+      language code.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Giphy API/stickers
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /stickers/search
+    query:
+      lang: "{{lang}}"
+      q: "{{q}}"
+      rating: "{{rating}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translate_sticker
+  name: Translate phrase to Sticker
+  description: >-
+    The translate API draws on search, but uses the GIPHY `special sauce` to handle
+    translating from one vocabulary to another. In this case, words and phrases to
+    GIFs.
+  params:
+  - name: s
+    type: text
+    description: Search term.
+  folder: Giphy API/stickers
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /stickers/translate
+    query:
+      s: "{{s}}"
+- key: trending_stickers
+  name: Trending Stickers
+  description: >-
+    Fetch Stickers currently trending online. Hand curated by the GIPHY editorial
+    team. Returns 25 results by default.
+  params:
+  - name: rating
+    type: text
+    optional: true
+    description: Filters results by specified rating.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Giphy API/stickers
+  connector: giphy
+  kind: http
+  request:
+    method: get
+    path: /stickers/trending
+    query:
+      rating: "{{rating}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

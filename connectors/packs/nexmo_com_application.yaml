@@ -1,0 +1,126 @@
+key: nexmo_com_application
+name: nexmo.com:application
+version: "0.1.0"
+connectors:
+- name: nexmo_com_application
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1/applications
+    auth: none
+queries:
+- key: retrieve_applications
+  name: Retrieve all Applications
+  description: >-
+    You use a `GET` request to retrieve details of all applications associated with
+    your account.
+  params:
+  - name: api_key
+    type: text
+    description: >-
+      You can find your API key in your [account
+      overview](https://dashboard.nexmo.com/account-overview)
+  - name: api_secret
+    type: text
+    description: >-
+      You can find your API secret in your [account
+      overview](https://dashboard.nexmo.com/account-overview)
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Set the number of items returned on each call to this endpoint. The default is
+      10 records.
+  - name: page_index
+    type: integer
+    optional: true
+    description: Set the offset from the first page. The default value is `0`.
+  folder: Nexmo Application API
+  connector: nexmo_com_application
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+      page_index: "{{page_index}}"
+      page_size: "{{page_size}}"
+  records: /_embedded/applications
+- key: create_application
+  name: Create Application
+  description: You use a `POST` request to create a new application.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: api_key, api_secret, name, type. Optional: answer_method, answer_url, event_method, event_url, inbound_method, inbound_url, status_method, status_url."
+  folder: Nexmo Application API
+  connector: nexmo_com_application
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"
+- key: retrieve_application
+  name: Retrieve Application
+  description: You use a `GET` request to retrieve details about a single application.
+  params:
+  - name: app_id
+    type: text
+    description: The ID allocated to your application by Nexmo.
+  - name: api_key
+    type: text
+    description: >-
+      You can find your API key in your [account
+      overview](https://dashboard.nexmo.com/account-overview)
+  - name: api_secret
+    type: text
+    description: >-
+      You can find your API secret in your [account
+      overview](https://dashboard.nexmo.com/account-overview)
+  folder: Nexmo Application API
+  connector: nexmo_com_application
+  kind: http
+  request:
+    method: get
+    path: /{{app_id}}
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+- key: update_application
+  name: Update Application
+  description: You use a `PUT` request to update an existing application.
+  params:
+  - name: app_id
+    type: text
+    description: The ID allocated to your application by Nexmo.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: api_key, api_secret, name, type. Optional: answer_method, answer_url, event_method, event_url."
+  folder: Nexmo Application API
+  connector: nexmo_com_application
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{app_id}}
+    body: "{{body}}"
+- key: delete_application
+  name: Destroy Application
+  description: You use a `DELETE` request to delete a single application.
+  params:
+  - name: app_id
+    type: text
+    description: The ID allocated to your application by Nexmo.
+  folder: Nexmo Application API
+  connector: nexmo_com_application
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{app_id}}

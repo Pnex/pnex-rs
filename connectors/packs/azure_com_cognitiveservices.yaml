@@ -1,0 +1,414 @@
+key: azure_com_cognitiveservices
+name: azure.com:cognitiveservices
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all the available Cognitive Services account operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/Operations
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CognitiveServices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list
+  name: Accounts_List
+  description: Returns all the resources of a particular type belonging to a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.CognitiveServices/accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: check_domain_availability
+  name: CheckDomainAvailability
+  description: Check whether a domain is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: subdomain_name
+    type: text
+    description: The subdomain name to use.
+  - name: type
+    type: text
+    description: The Type of the resource.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.CognitiveServices/checkDomainAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      subdomainName: "{{subdomain_name}}"
+      type: "{{type}}"
+- key: check_sku_availability
+  name: CheckSkuAvailability
+  description: Check available SKUs.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: location
+    type: text
+    description: Resource location.
+  - name: kind
+    type: text
+    description: Required. Indicates the type of cognitive service account.
+  - name: skus
+    type: json
+    description: The SKU of the resource.
+  - name: type
+    type: text
+    description: The Type of the resource.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.CognitiveServices/locations/{{location}}/checkSkuAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      kind: "{{kind}}"
+      skus: "{{skus}}"
+      type: "{{type}}"
+- key: resource_skus_list
+  name: ResourceSkus_List
+  description: >-
+    Gets the list of Microsoft.CognitiveServices SKUs available for your
+    Subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/Skus
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.CognitiveServices/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list_by_resource_group
+  name: Accounts_ListByResourceGroup
+  description: Returns all the resources of a particular type belonging to a resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_get_properties
+  name: Accounts_GetProperties
+  description: Returns a Cognitive Services account specified by the parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_create
+  name: Accounts_Create
+  description: >-
+    Create Cognitive Services Account. Accounts is a resource group wide resource
+    type. It holds the keys for developer to access intelligent APIs. It's also the
+    resource type for billing.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_update
+  name: Accounts_Update
+  description: Updates a Cognitive Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_delete
+  name: Accounts_Delete
+  description: Deletes a Cognitive Services account from the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_list_keys
+  name: Accounts_ListKeys
+  description: Lists the account keys for the specified Cognitive Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_regenerate_key
+  name: Accounts_RegenerateKey
+  description: >-
+    Regenerates the specified account key for the specified Cognitive Services
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: key_name
+    type: choice
+    values:
+    - Key1
+    - Key2
+    description: key name to generate (Key1|Key2)
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: accounts_list_skus
+  name: Accounts_ListSkus
+  description: List available SKUs for the requested Cognitive Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_get_usages
+  name: Accounts_GetUsages
+  description: Get usages for the requested Cognitive Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: account_name
+    type: text
+    description: The name of Cognitive Services account.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2017-04-18
+  folder: CognitiveServicesManagementClient/CognitiveServicesAccounts
+  connector: azure_com_cognitiveservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CognitiveServices/accounts/{{account_name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,94 @@
+key: uscann_net
+name: uscann.net
+version: "0.1.0"
+connectors:
+- name: uscann_net
+  kind: rest
+  host: apibeta.uscann.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /apiv1
+    auth: none
+queries:
+- key: forgot_password
+  name: forgotPassword
+  params:
+  - name: email
+    type: text
+    description: The email of user
+  folder: Api Documentation/authentication-api-controller
+  connector: uscann_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/forgotPassword
+    body:
+      email: "{{email}}"
+- key: register
+  name: register
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: companyName, email, password, username. Optional: city, companyDescription, country, date1, date2, date3, firstName, lastName, number1, number2, number3, phone, state, storage, streetAddress, string1, string2, string3, zip."
+  folder: Api Documentation/authentication-api-controller
+  connector: uscann_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/register
+    body: "{{body}}"
+- key: set_forgot_password
+  name: validates the mail token and set new password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: activity, token. Optional: password."
+  folder: Api Documentation/authentication-api-controller
+  connector: uscann_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/setForgotPassword
+    body: "{{body}}"
+- key: authenticate_user
+  name: authenticate the user and returns the token
+  params:
+  - name: password
+    type: text
+    description: The user password
+  - name: username
+    type: text
+    description: The name of user
+  folder: Api Documentation/authentication-api-controller
+  connector: uscann_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/token
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: validate_mail_token
+  name: validates the mail token
+  params:
+  - name: activity
+    type: text
+    description: The user activity
+  - name: token
+    type: text
+    description: The token
+  folder: Api Documentation/authentication-api-controller
+  connector: uscann_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication/validateMailToken
+    body:
+      activity: "{{activity}}"
+      token: "{{token}}"

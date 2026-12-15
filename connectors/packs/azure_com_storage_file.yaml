@@ -1,0 +1,323 @@
+key: azure_com_storage_file
+name: azure.com:storage-file
+version: "0.1.0"
+connectors:
+- name: azure_com_storage_file
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: file_services_list
+  name: FileServices_List
+  description: List all file services in storage accounts
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileService
+  connector: azure_com_storage_file
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: file_shares_list
+  name: FileShares_List
+  description: Lists all shares.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileShares
+  connector: azure_com_storage_file
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/default/shares
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: file_shares_get
+  name: FileShares_Get
+  description: Gets properties of a specified share.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: share_name
+    type: text
+    description: >-
+      The name of the file share within the specified storage account. File share
+      names must be between 3 and 63 characters in length and use numbers, lower-case
+      letters and dash (-) only. Every dash (-) character must be immediately preceded and
+      followed by a letter or number.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileShares
+  connector: azure_com_storage_file
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/default/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: file_shares_create
+  name: FileShares_Create
+  description: >-
+    Creates a new share under the specified account as described by request body.
+    The share resource includes metadata and properties for that share. It does not
+    include a list of the files contained by the share.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: share_name
+    type: text
+    description: >-
+      The name of the file share within the specified storage account. File share
+      names must be between 3 and 63 characters in length and use numbers, lower-case
+      letters and dash (-) only. Every dash (-) character must be immediately preceded and
+      followed by a letter or number.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileShares
+  connector: azure_com_storage_file
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/default/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: file_shares_update
+  name: FileShares_Update
+  description: >-
+    Updates share properties as specified in request body. Properties not mentioned
+    in the request will not be changed. Update fails if the specified share does not
+    already exist.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: share_name
+    type: text
+    description: >-
+      The name of the file share within the specified storage account. File share
+      names must be between 3 and 63 characters in length and use numbers, lower-case
+      letters and dash (-) only. Every dash (-) character must be immediately preceded and
+      followed by a letter or number.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileShares
+  connector: azure_com_storage_file
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/default/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: file_shares_delete
+  name: FileShares_Delete
+  description: Deletes specified share under its account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: share_name
+    type: text
+    description: >-
+      The name of the file share within the specified storage account. File share
+      names must be between 3 and 63 characters in length and use numbers, lower-case
+      letters and dash (-) only. Every dash (-) character must be immediately preceded and
+      followed by a letter or number.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileShares
+  connector: azure_com_storage_file
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/default/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: file_services_get_service_properties
+  name: FileServices_GetServiceProperties
+  description: >-
+    Gets the properties of file services in storage accounts, including CORS
+    (Cross-Origin Resource Sharing) rules.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: file_services_name
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the file Service within the specified storage account. File Service
+      Name must be "default"
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileService
+  connector: azure_com_storage_file
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/{{file_services_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: file_services_set_service_properties
+  name: FileServices_SetServiceProperties
+  description: >-
+    Sets the properties of file services in storage accounts, including CORS
+    (Cross-Origin Resource Sharing) rules.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: account_name
+    type: text
+    description: >-
+      The name of the storage account within the specified resource group. Storage
+      account names must be between 3 and 24 characters in length and use numbers and
+      lower-case letters only.
+  - name: file_services_name
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the file Service within the specified storage account. File Service
+      Name must be "default"
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, sku, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: StorageManagementClient/FileService
+  connector: azure_com_storage_file
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Storage/storageAccounts/{{account_name}}/fileServices/{{file_services_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,76 @@
+key: gov_bc_ca_jobposting
+name: gov.bc.ca:jobposting
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_jobposting
+  kind: rest
+  host: workbcjobs.api.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_industries
+  name: Industries
+  description: >-
+    The Industries endpoint returns all the Industries and related sub industries
+    defined in WorkBC's Job Board. The response includes the id and caption for each
+    industry and each sub industry.
+  folder: WorkBC Job Posting API/Job Feed
+  connector: gov_bc_ca_jobposting
+  kind: http
+  request:
+    method: get
+    path: /Industries
+- key: get_job_types
+  name: Job Types
+  description: >-
+    The Job Types endpoint returns details of all of the job types defined in
+    WorkBC's Job Board. The response includes the id and caption.
+  folder: WorkBC Job Posting API/Job Feed
+  connector: gov_bc_ca_jobposting
+  kind: http
+  request:
+    method: get
+    path: /jobTypes
+- key: post_jobs
+  name: Job Feed
+  description: >-
+    The job feed endpoint returns an array of job records that satisfy the supplied
+    criteria.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: city, jobTypes, lastRequestDate, majorProjects, region."
+  folder: WorkBC Job Posting API/Job Feed
+  connector: gov_bc_ca_jobposting
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs
+    body: "{{body}}"
+- key: get_major_projects
+  name: Major Projects
+  description: >-
+    The Major Projects endpoint returns details of all of the major projects
+    defined in WorkBC's Job Board. The response includes the id and caption.
+  folder: WorkBC Job Posting API/Job Feed
+  connector: gov_bc_ca_jobposting
+  kind: http
+  request:
+    method: get
+    path: /majorProjects
+- key: get_regions
+  name: Regions
+  description: >-
+    The Regions endpoint returns details of all of the regions defined in WorkBC's
+    Job Board. The response includes the id and caption.
+  folder: WorkBC Job Posting API/Job Feed
+  connector: gov_bc_ca_jobposting
+  kind: http
+  request:
+    method: get
+    path: /regions

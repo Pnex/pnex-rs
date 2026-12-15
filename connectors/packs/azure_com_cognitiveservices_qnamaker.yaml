@@ -1,0 +1,210 @@
+key: azure_com_cognitiveservices_qnamaker
+name: azure.com:cognitiveservices-QnAMaker
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_qnamaker
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: alterations_get
+  name: Download alterations from runtime.
+  folder: QnAMaker Client/Alterations
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /alterations
+  records: /wordAlterations
+- key: alterations_replace
+  name: Replace alterations data.
+  params:
+  - name: word_alterations
+    type: json
+    description: Collection of word alterations.
+  folder: QnAMaker Client/Alterations
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /alterations
+    body:
+      wordAlterations: "{{word_alterations}}"
+- key: endpoint_settings_get_settings
+  name: Gets endpoint settings for an endpoint.
+  folder: QnAMaker Client
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /endpointSettings
+- key: endpoint_settings_update_settings
+  name: Updates endpoint settings for an endpoint.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeLearning."
+  folder: QnAMaker Client/EndpointKeys
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /endpointSettings
+    body: "{{body}}"
+- key: endpoint_keys_get_keys
+  name: Gets endpoint keys for an endpoint
+  folder: QnAMaker Client
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /endpointkeys
+- key: endpoint_keys_refresh_keys
+  name: Re-generates an endpoint key.
+  params:
+  - name: key_type
+    type: text
+    description: Type of Key
+  folder: QnAMaker Client/EndpointKeys
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /endpointkeys/{{key_type}}
+- key: knowledgebase_list_all
+  name: Gets all knowledgebases for a user.
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /knowledgebases
+  records: /knowledgebases
+- key: knowledgebase_create
+  name: Asynchronous operation to create a new knowledgebase.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: defaultAnswerUsedForExtraction, enableHierarchicalExtraction, files, language, qnaList, urls."
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /knowledgebases/create
+    body: "{{body}}"
+- key: knowledgebase_get_details
+  name: Gets details of a specific knowledgebase.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /knowledgebases/{{kb_id}}
+- key: knowledgebase_publish
+  name: Publishes all changes in test index of a knowledgebase to its prod index.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /knowledgebases/{{kb_id}}
+- key: knowledgebase_replace
+  name: Replace knowledgebase contents.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  - name: qn_alist
+    type: json
+    description: >-
+      List of Q-A (QnADTO) to be added to the knowledgebase. Q-A Ids are assigned by
+      the service and should be omitted.
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /knowledgebases/{{kb_id}}
+    body:
+      qnAList: "{{qn_alist}}"
+- key: knowledgebase_update
+  name: Asynchronous operation to modify a knowledgebase.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, defaultAnswerUsedForExtraction, delete, enableHierarchicalExtraction, update."
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /knowledgebases/{{kb_id}}
+    body: "{{body}}"
+- key: knowledgebase_delete
+  name: Deletes the knowledgebase and all its data.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /knowledgebases/{{kb_id}}
+- key: knowledgebase_download
+  name: Download the knowledgebase.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  - name: environment
+    type: choice
+    values:
+    - Prod
+    - Test
+    description: Specifies whether environment is Test or Prod.
+  folder: QnAMaker Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /knowledgebases/{{kb_id}}/{{environment}}/qna
+  records: /qnaDocuments
+- key: operations_get_details
+  name: Gets details of a specific long running operation.
+  params:
+  - name: operation_id
+    type: text
+    description: Operation id.
+  folder: QnAMaker Client/Operations
+  connector: azure_com_cognitiveservices_qnamaker
+  kind: http
+  request:
+    method: get
+    path: /operations/{{operation_id}}

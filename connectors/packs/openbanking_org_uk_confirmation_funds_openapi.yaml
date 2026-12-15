@@ -1,0 +1,67 @@
+key: openbanking_org_uk_confirmation_funds_openapi
+name: openbanking.org.uk:confirmation-funds-openapi
+version: "0.1.0"
+connectors:
+- name: openbanking_org_uk_confirmation_funds_openapi
+  kind: rest
+  host: openbanking.org.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://authserver.example/token
+queries:
+- key: create_funds_confirmation_consents
+  name: Create Funds Confirmation Consent
+  params:
+  - name: data
+    type: json
+  folder: Confirmation of Funds API Specification/Funds Confirmations
+  connector: openbanking_org_uk_confirmation_funds_openapi
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /funds-confirmation-consents
+    body:
+      Data: "{{data}}"
+- key: get_funds_confirmation_consents_consent_id
+  name: Get Funds Confirmation Consent
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Confirmation of Funds API Specification/Funds Confirmations
+  connector: openbanking_org_uk_confirmation_funds_openapi
+  kind: http
+  request:
+    method: get
+    path: /funds-confirmation-consents/{{consent_id}}
+- key: delete_funds_confirmation_consents_consent_id
+  name: Delete Funds Confirmation Consent
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Confirmation of Funds API Specification/Funds Confirmations
+  connector: openbanking_org_uk_confirmation_funds_openapi
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /funds-confirmation-consents/{{consent_id}}
+- key: create_funds_confirmations
+  name: Create Funds Confirmation
+  params:
+  - name: data
+    type: json
+  folder: Confirmation of Funds API Specification/Funds Confirmations
+  connector: openbanking_org_uk_confirmation_funds_openapi
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /funds-confirmations
+    body:
+      Data: "{{data}}"

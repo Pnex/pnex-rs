@@ -1,0 +1,247 @@
+key: parliament_uk_statutoryinstruments
+name: parliament.uk:statutoryinstruments
+version: "0.1.0"
+connectors:
+- name: parliament_uk_statutoryinstruments
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_business_item_by_id
+  name: Returns business item by ID.
+  params:
+  - name: id
+    type: text
+    description: Business item with the ID specified
+  - name: laid_paper
+    type: choice
+    values:
+    - StatutoryInstrument
+    - ProposedNegative
+    optional: true
+    description: Business item by laid paper type
+  folder: Statutory Instruments API/BusinessItem
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/BusinessItem/{{id}}
+    query:
+      LaidPaper: "{{laid_paper}}"
+- key: get_laying_bodies
+  name: Returns all laying bodies.
+  folder: Statutory Instruments API/LayingBody
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/LayingBody
+  records: /items
+- key: get_procedures_v1
+  name: Returns all procedures.
+  folder: Statutory Instruments API/Procedure
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Procedure
+  records: /items
+- key: get_procedures_by_id_v1
+  name: Returns procedure by ID.
+  params:
+  - name: id
+    type: text
+    description: Procedure with the ID specified
+  folder: Statutory Instruments API/Procedure
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Procedure/{{id}}
+- key: get_proposed_negative_statutory_instruments
+  name: Returns a list of proposed negative statutory instruments.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Proposed negative statutory instruments with the name provided
+  - name: recommended_for_procedure_change
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Proposed negative statutory instruments recommended for procedure change
+  - name: department_id
+    type: integer
+    optional: true
+    description: Proposed negative statutory instruments with the department ID specified
+  - name: laying_body_id
+    type: text
+    optional: true
+    description: Proposed negative statutory instruments with the laying body ID specified
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20
+  folder: Statutory Instruments API/ProposedNegativeStatutoryInstrument
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/ProposedNegativeStatutoryInstrument
+    query:
+      DepartmentId: "{{department_id}}"
+      LayingBodyId: "{{laying_body_id}}"
+      Name: "{{name}}"
+      RecommendedForProcedureChange: "{{recommended_for_procedure_change}}"
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_proposed_negative_statutory_instrument_by_id
+  name: Returns proposed negative statutory instrument by ID.
+  params:
+  - name: id
+    type: text
+    description: Proposed negative statutory instrument with the ID specified
+  folder: Statutory Instruments API/ProposedNegativeStatutoryInstrument
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/ProposedNegativeStatutoryInstrument/{{id}}
+- key: get_business_items_by_proposed_negative_statutory_instrument_id
+  name: Returns business items belonging to a proposed negative statutory instrument.
+  params:
+  - name: id
+    type: text
+    description: >-
+      Business items belonging to proposed negative statutory instrument with the ID
+      specified
+  folder: Statutory Instruments API/ProposedNegativeStatutoryInstrument
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/ProposedNegativeStatutoryInstrument/{{id}}/BusinessItems
+  records: /items
+- key: get_statutory_instruments
+  name: Returns a list of statutory instruments.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Statutory instruments with the name specified
+  - name: statutory_instrument_type
+    type: choice
+    values:
+    - DraftAffirmative
+    - DraftNegative
+    - MadeAffirmative
+    - MadeNegative
+    optional: true
+    description: Statutory instruments where the statutory instrument type is the type provided
+  - name: scheduled_debate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Statutory instrument which contains a scheduled debate
+  - name: motion_to_stop
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Statutory instruments which contains a motion to stop
+  - name: concerns_raised_by_committee
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Statutory instruments which contains concerns raised by committee
+  - name: parliamentary_process_concluded
+    type: choice
+    values:
+    - NotConcluded
+    - Concluded
+    optional: true
+    description: >-
+      Statutory instruments where the parliamentary process is concluded or
+      notconcluded
+  - name: department_id
+    type: integer
+    optional: true
+    description: Statutory instruments with the department ID specified
+  - name: laying_body_id
+    type: text
+    optional: true
+    description: Statutory instruments with the laying body ID specified
+  - name: house
+    type: choice
+    values:
+    - Commons
+    - Lords
+    optional: true
+    description: Statutory instruments laid in the house specified
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20
+  folder: Statutory Instruments API/StatutoryInstrument
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/StatutoryInstrument
+    query:
+      ConcernsRaisedByCommittee: "{{concerns_raised_by_committee}}"
+      DepartmentId: "{{department_id}}"
+      House: "{{house}}"
+      LayingBodyId: "{{laying_body_id}}"
+      MotionToStop: "{{motion_to_stop}}"
+      Name: "{{name}}"
+      ParliamentaryProcessConcluded: "{{parliamentary_process_concluded}}"
+      ScheduledDebate: "{{scheduled_debate}}"
+      Skip: "{{skip}}"
+      StatutoryInstrumentType: "{{statutory_instrument_type}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_statutory_instrument_by_id
+  name: Returns a statutory instrument by ID.
+  params:
+  - name: id
+    type: text
+    description: Statutory instrument with the ID specified
+  folder: Statutory Instruments API/StatutoryInstrument
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/StatutoryInstrument/{{id}}
+- key: get_business_items_by_statutory_instrument_id
+  name: Returns business items belonging to statutory instrument with ID.
+  params:
+  - name: id
+    type: text
+    description: Business items belonging to statutory instrument with the ID specified
+  folder: Statutory Instruments API/StatutoryInstrument
+  connector: parliament_uk_statutoryinstruments
+  kind: http
+  request:
+    method: get
+    path: /api/v1/StatutoryInstrument/{{id}}/BusinessItems
+  records: /items

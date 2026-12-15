@@ -1,0 +1,53 @@
+key: amadeus_com_amadeus_hotel_name_autocomplete
+name: amadeus.com:amadeus-hotel-name-autocomplete
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_hotel_name_autocomplete
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: gethotels
+  name: Returns a list of hotels matching a given keyword.
+  params:
+  - name: keyword
+    type: text
+    description: Location query keyword
+  - name: sub_type
+    type: text
+    description: >-
+      Category of search - To enter several values, repeat the query parameter Use
+      HOTEL_LEISURE to target aggregators or HOTEL_GDS to target directly the chains
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      The country in which you search the subType. Country Code in [ISO 3166-1
+      alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format
+  - name: lang
+    type: text
+    optional: true
+    description: >-
+      The language in which you want the results in following [ISO
+      639-1](https://fr.wikipedia.org/wiki/Liste_des_codes_ISO_639-1).
+  - name: max
+    type: integer
+    optional: true
+    description: The number of results requested from 1 to 20
+  folder: Hotel Name Autocomplete/Search
+  connector: amadeus_com_amadeus_hotel_name_autocomplete
+  kind: http
+  request:
+    method: get
+    path: /reference-data/locations/hotel
+    query:
+      countryCode: "{{country_code}}"
+      keyword: "{{keyword}}"
+      lang: "{{lang}}"
+      max: "{{max}}"
+      subType: "{{sub_type}}"
+  records: /data

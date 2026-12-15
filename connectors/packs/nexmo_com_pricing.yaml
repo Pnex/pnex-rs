@@ -1,0 +1,91 @@
+key: nexmo_com_pricing
+name: nexmo.com:pricing
+version: "0.1.0"
+connectors:
+- name: nexmo_com_pricing
+  kind: rest
+  host: rest.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /account
+    auth: none
+queries:
+- key: retrieve_pricing_all_countries
+  name: Retrieve outbound pricing for all countries.
+  description: Retrieves the pricing information for all countries.
+  params:
+  - name: type
+    type: text
+    description: "The type of service you wish to retrieve data about: either `sms`, `sms-transit` or `voice`."
+  - name: api_key
+    type: text
+    description: Your Nexmo API key.
+  - name: api_secret
+    type: text
+    description: Your Nexmo API secret.
+  folder: Pricing API/Pricing
+  connector: nexmo_com_pricing
+  kind: http
+  request:
+    method: get
+    path: /get-full-pricing/outbound/{{type}}
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+- key: retrieve_prefix_pricing
+  name: Retrieve outbound pricing for a specific dialing prefix.
+  description: Retrieves the pricing information based on the dialing prefix.
+  params:
+  - name: type
+    type: text
+    description: "The type of service you wish to retrieve data about: either `sms`, `sms-transit` or `voice`."
+  - name: api_key
+    type: text
+    description: Your Nexmo API key.
+  - name: api_secret
+    type: text
+    description: Your Nexmo API secret.
+  - name: prefix
+    type: text
+    description: >-
+      The numerical dialing prefix to look up pricing for. Examples include 44, 1 and
+      so on.
+  folder: Pricing API/Pricing
+  connector: nexmo_com_pricing
+  kind: http
+  request:
+    method: get
+    path: /get-prefix-pricing/outbound/{{type}}
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+      prefix: "{{prefix}}"
+- key: retrieve_pricing_country
+  name: Retrieve outbound pricing for a specific country.
+  description: Retrieves the pricing information based on the specified country.
+  params:
+  - name: type
+    type: text
+    description: "The type of service you wish to retrieve data about: either `sms`, `sms-transit` or `voice`."
+  - name: api_key
+    type: text
+    description: Your Nexmo API key.
+  - name: api_secret
+    type: text
+    description: Your Nexmo API secret.
+  - name: country
+    type: text
+    description: >-
+      A two letter [country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).
+      For example, `CA`.
+  folder: Pricing API/Pricing
+  connector: nexmo_com_pricing
+  kind: http
+  request:
+    method: get
+    path: /get-pricing/outbound/{{type}}
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+      country: "{{country}}"

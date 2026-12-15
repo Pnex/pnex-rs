@@ -1,0 +1,366 @@
+key: azure_com_servicefabric_cluster
+name: azure.com:servicefabric-cluster
+version: "0.1.0"
+connectors:
+- name: azure_com_servicefabric_cluster
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Lists all of the available Service Fabric resource provider API operations.
+  description: Get the list of available Service Fabric resource provider API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the Service Fabric resource provider API
+  folder: ServiceFabricManagementClient/Operations
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ServiceFabric/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list
+  name: >-
+    Gets the list of Service Fabric cluster resources created in the specified
+    subscription.
+  description: >-
+    Gets all Service Fabric cluster resources created or in the process of being
+    created in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Cluster
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabric/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cluster_versions_list
+  name: >-
+    Gets the list of Service Fabric cluster code versions available for the
+    specified location.
+  description: >-
+    Gets all available code versions for Service Fabric cluster resources by
+    location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: location
+    type: text
+    description: >-
+      The location for the cluster code versions. This is different from cluster
+      location.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ClusterVersion
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabric/locations/{{location}}/clusterVersions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cluster_versions_get
+  name: >-
+    Gets information about a Service Fabric cluster code version available in the
+    specified location.
+  description: Gets information about an available Service Fabric cluster code version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: location
+    type: text
+    description: >-
+      The location for the cluster code versions. This is different from cluster
+      location.
+  - name: cluster_version
+    type: text
+    description: The cluster code version.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ClusterVersion
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabric/locations/{{location}}/clusterVersions/{{cluster_version}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cluster_versions_list_by_environment
+  name: >-
+    Gets the list of Service Fabric cluster code versions available for the
+    specified environment.
+  description: >-
+    Gets all available code versions for Service Fabric cluster resources by
+    environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: location
+    type: text
+    description: >-
+      The location for the cluster code versions. This is different from cluster
+      location.
+  - name: environment
+    type: choice
+    values:
+    - Windows
+    - Linux
+    description: The operating system of the cluster. The default means all.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ClusterVersion
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabric/locations/{{location}}/environments/{{environment}}/clusterVersions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cluster_versions_get_by_environment
+  name: >-
+    Gets information about a Service Fabric cluster code version available for the
+    specified environment.
+  description: >-
+    Gets information about an available Service Fabric cluster code version by
+    environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: location
+    type: text
+    description: >-
+      The location for the cluster code versions. This is different from cluster
+      location.
+  - name: environment
+    type: choice
+    values:
+    - Windows
+    - Linux
+    description: The operating system of the cluster. The default means all.
+  - name: cluster_version
+    type: text
+    description: The cluster code version.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/ClusterVersion
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabric/locations/{{location}}/environments/{{environment}}/clusterVersions/{{cluster_version}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_get
+  name: Gets a Service Fabric cluster resource.
+  description: >-
+    Get a Service Fabric cluster resource created or in the process of being
+    created in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Cluster
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_create
+  name: Creates or updates a Service Fabric cluster resource.
+  description: Create or update a Service Fabric cluster resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Cluster
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_update
+  name: Updates the configuration of a Service Fabric cluster resource.
+  description: >-
+    Update the configuration of a Service Fabric cluster resource with the
+    specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Cluster
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_delete
+  name: Deletes a Service Fabric cluster resource.
+  description: Delete a Service Fabric cluster resource with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Cluster
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_list_by_resource_group
+  name: >-
+    Gets the list of Service Fabric cluster resources created in the specified
+    resource group.
+  description: >-
+    Gets all Service Fabric cluster resources created or in the process of being
+    created in the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-03-01-preview
+    description: >-
+      The version of the Service Fabric resource provider API. This is a required
+      parameter and it's value must be "2019-03-01-preview" for this specification.
+  folder: ServiceFabricManagementClient/Cluster
+  connector: azure_com_servicefabric_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.ServiceFabric/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value

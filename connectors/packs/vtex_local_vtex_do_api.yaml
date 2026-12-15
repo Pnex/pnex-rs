@@ -1,0 +1,234 @@
+key: vtex_local_vtex_do_api
+name: vtex.local:VTEX-Do-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_vtex_do_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_notesbyorder_id
+  name: Get Notes by orderId
+  description: Retrieves notes related to a specific `orderId`.
+  params:
+  - name: target_id
+    type: text
+    description: ID of the order.
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of notes per page. Maximum: 30."
+  - name: page
+    type: integer
+    optional: true
+    description: Number of the page to be retrieved.
+  - name: reason
+    type: text
+    optional: true
+    description: >-
+      This parameter is relevant only for PII-compliant accounts. When sending
+      requests to this endpoint, PII-compliant accounts can use this parameter to declare the
+      reason for requesting unmasked data. Otherwise, this endpoint will return masked
+      PII data.
+  folder: VTEX Do API/Note
+  connector: vtex_local_vtex_do_api
+  kind: http
+  request:
+    method: get
+    path: /notes
+    query:
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      reason: "{{reason}}"
+      target.id: "{{target_id}}"
+- key: new_note
+  name: Create Note
+  description: "This endpoint creates a new note in VTEX DO. Be aware of the following limitations:"
+  params:
+  - name: description
+    type: text
+    description: "Note description. Maximum number of characters: 2000."
+  - name: domain
+    type: text
+    description: Note domain.
+  - name: target
+    type: json
+    description: Target.
+  folder: VTEX Do API/Note
+  connector: vtex_local_vtex_do_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notes
+    body:
+      description: "{{description}}"
+      domain: "{{domain}}"
+      target: "{{target}}"
+- key: get_note
+  name: Retrieve Note
+  description: Retrieves a given note in VTEX DO, filtering by `noteId`.
+  params:
+  - name: note_id
+    type: text
+    description: Note's ID.
+  - name: reason
+    type: text
+    optional: true
+    description: >-
+      This parameter is relevant only for PII-compliant accounts. When sending
+      requests to this endpoint, PII-compliant accounts can use this parameter to declare the
+      reason for requesting unmasked data. Otherwise, this endpoint will return masked
+      PII data.
+  folder: VTEX Do API/Note
+  connector: vtex_local_vtex_do_api
+  kind: http
+  request:
+    method: get
+    path: /notes/{{note_id}}
+    query:
+      reason: "{{reason}}"
+- key: listtasksbyassignee
+  name: List tasks
+  description: "This endpoint allows you to filter tasks. You can choose between the following filtering options: - **Assignees:** using `assignee.email` and `status`. Example: `https://{{accountName}}.{{environment}}.com.br/api/do/tasks?assignee.email={{person@email.com}}&status={{open}}`. - **Targets:** using `targetId` and `status`. Example: `https://{{accountName}}.{{environment}}.com.br/api/do/tasks?target.id={{name}}&status={{open}}`. - **Paged tasks:** using `page`, `perPage` and `status`. Example: `htt…"
+  params:
+  - name: assignee_email
+    type: text
+    optional: true
+    description: >-
+      If you wish to list tasks by assignee, insert the desired assignee's email and
+      status.
+  - name: target_id
+    type: text
+    optional: true
+    description: If you wish to list tasks by target, insert the desired `targetId` and `status`.
+  - name: context
+    type: text
+    optional: true
+    description: >-
+      If you wish to list tasks by context, insert the desired context, `page`,
+      `perPage` and `status`.
+  - name: page
+    type: text
+    optional: true
+    description: If you wish to list tasks by context, also insert the desired `page`.
+  - name: per_page
+    type: text
+    optional: true
+    description: If you wish to list tasks by context, also insert the desired `perPage` value.
+  - name: status
+    type: text
+    optional: true
+    description: If you wish to list tasks by context, also insert the desired `status`.
+  folder: VTEX Do API/Task
+  connector: vtex_local_vtex_do_api
+  kind: http
+  request:
+    method: get
+    path: /tasks
+    query:
+      assignee.email: "{{assignee_email}}"
+      context: "{{context}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      status: "{{status}}"
+      target.id: "{{target_id}}"
+- key: new_task
+  name: Create Task
+  description: Creates a new task in VTEX DO.
+  params:
+  - name: assignee
+    type: json
+  - name: context
+    type: text
+  - name: description
+    type: text
+  - name: domain
+    type: text
+  - name: due_date
+    type: text
+  - name: followers
+    type: json
+  - name: name
+    type: text
+  - name: parent_task_id
+    type: text
+  - name: priority
+    type: text
+  - name: surrogate_key
+    type: text
+  - name: target
+    type: json
+  folder: VTEX Do API/Task
+  connector: vtex_local_vtex_do_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks
+    body:
+      assignee: "{{assignee}}"
+      context: "{{context}}"
+      description: "{{description}}"
+      domain: "{{domain}}"
+      dueDate: "{{due_date}}"
+      followers: "{{followers}}"
+      name: "{{name}}"
+      parentTaskId: "{{parent_task_id}}"
+      priority: "{{priority}}"
+      surrogateKey: "{{surrogate_key}}"
+      target: "{{target}}"
+- key: get_task
+  name: Retrieve Task
+  description: Retrieves a given task, filtering by `taskId`.
+  params:
+  - name: task_id
+    type: text
+    description: Task ID.
+  folder: VTEX Do API/Task
+  connector: vtex_local_vtex_do_api
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}
+- key: edit_task
+  name: Update Task
+  description: Updates a given task's status, for example, filtering by `taskId`.
+  params:
+  - name: task_id
+    type: text
+    description: Task ID.
+  - name: status
+    type: text
+  folder: VTEX Do API/Task
+  connector: vtex_local_vtex_do_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}
+    body:
+      status: "{{status}}"
+- key: add_comment
+  name: Add Comment on a Task
+  description: Adds a comment to a given task, filtering by `taskId`.
+  params:
+  - name: task_id
+    type: text
+    description: Task ID.
+  - name: text
+    type: text
+  folder: VTEX Do API/Task
+  connector: vtex_local_vtex_do_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/comments
+    body:
+      text: "{{text}}"

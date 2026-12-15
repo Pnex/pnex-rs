@@ -1,0 +1,30 @@
+key: apisetu_gov_in_igrmaharashtra
+name: apisetu.gov.in:igrmaharashtra
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_igrmaharashtra
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /igrmaharashtra/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: llcer
+  name: Leave and License Certificate
+  description: API to verify Leave and License Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Registration & Stamps, Maharashtra/APIs
+  connector: apisetu_gov_in_igrmaharashtra
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /llcer/certificate
+    body: "{{body}}"

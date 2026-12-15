@@ -1,0 +1,231 @@
+key: polygon_io
+name: polygon.io
+version: "0.1.0"
+connectors:
+- name: polygon_io
+  kind: rest
+  host: api.polygon.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v1_companies
+  name: Available Companies
+  description: >-
+    Get a list of the traded companies that polygon.io streams. Company includes
+    some details about the company which we hope to add more to soon.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Which field to sort by. For desc place a `-` in front of the field name. eg
+      `?sort=-marketcap`
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Polygon/Stocks
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/companies
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: perpage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v1_currencies
+  name: Available Currencies
+  description: Get a list of the currencies that polygon.io streams.
+  folder: Polygon/Currencies
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/currencies
+- key: get_v1_historic_agg_size_symbol_date
+  name: Historic Aggregates
+  description: Get historic aggregations for a symbol.
+  params:
+  - name: size
+    type: choice
+    values:
+    - second
+    - minute
+    description: Size of the aggregation. `second` or `minute`
+  - name: symbol
+    type: text
+    description: Symbol of the company to retrieve
+  - name: date
+    type: date
+    description: Date/Day of the historic ticks to retreive
+  - name: offset
+    type: integer
+    optional: true
+    description: Timestamp offset, used for pagination
+  - name: limit
+    type: integer
+    optional: true
+    description: "Limit the size of response, max: 10000"
+  folder: Polygon/Stocks
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/historic/agg/{{size}}/{{symbol}}/{{date}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_v1_historic_forex_from_to_date
+  name: Historic Forex Ticks
+  description: >-
+    Get historic ticks for a currency pair. Example for **USD/JPY** the from would
+    be **USD** and to would be **JPY**. The date formatted like **2017-6-22**
+  params:
+  - name: from
+    type: text
+    description: From Symbol of the currency pair
+  - name: to
+    type: text
+    description: To Symbol of the currency pair
+  - name: date
+    type: date
+    description: Date/Day of the historic ticks to retreive
+  - name: offset
+    type: integer
+    optional: true
+    description: Timestamp offset, used for pagination
+  - name: limit
+    type: integer
+    optional: true
+    description: "Limit the size of response, max: 10000"
+  folder: Polygon/Currencies
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/historic/forex/{{from}}/{{to}}/{{date}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_v1_historic_quotes_symbol_date
+  name: Historic Quotes
+  description: Get historic quotes for a symbol.
+  params:
+  - name: symbol
+    type: text
+    description: Symbol of the company to retrieve
+  - name: date
+    type: date
+    description: Date/Day of the historic ticks to retreive
+  - name: offset
+    type: integer
+    optional: true
+    description: Timestamp offset, used for pagination
+  - name: limit
+    type: integer
+    optional: true
+    description: "Limit the size of response, max: 10000"
+  folder: Polygon/Stocks
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/historic/quotes/{{symbol}}/{{date}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_v1_historic_trades_symbol_date
+  name: Historic Trades
+  description: Get historic trades for a symbol.
+  params:
+  - name: symbol
+    type: text
+    description: Symbol of the company to retrieve
+  - name: date
+    type: date
+    description: Date/Day of the historic ticks to retreive
+  - name: offset
+    type: integer
+    optional: true
+    description: Timestamp offset, used for pagination
+  - name: limit
+    type: integer
+    optional: true
+    description: "Limit the size of response, max: 10000"
+  folder: Polygon/Stocks
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/historic/trades/{{symbol}}/{{date}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_v1_last_currencies_from_to
+  name: Last Trade for a Currency Pair
+  description: Get Last Trade Tick for a Currency Pair.
+  params:
+  - name: from
+    type: text
+    description: From Symbol of the pair
+  - name: to
+    type: text
+    description: To Symbol of the pair
+  folder: Polygon/Currencies
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/last/currencies/{{from}}/{{to}}
+- key: get_v1_last_stocks_symbol
+  name: Last Trade for a Symbol
+  description: Get the last trade for a given stock.
+  params:
+  - name: symbol
+    type: text
+    description: Symbol of the stock to get
+  folder: Polygon/Stocks
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/last/stocks/{{symbol}}
+- key: get_v1_last_quote_currencies_from_to
+  name: Last Quote for a Currency Pair
+  description: Get Last Quote Tick for a Currency Pair.
+  params:
+  - name: from
+    type: text
+    description: From Symbol of the pair
+  - name: to
+    type: text
+    description: To Symbol of the pair
+  folder: Polygon/Currencies
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/last_quote/currencies/{{from}}/{{to}}
+- key: get_v1_last_quote_stocks_symbol
+  name: Last Quote for a Symbol
+  description: Get the last quote tick for a given stock.
+  params:
+  - name: symbol
+    type: text
+    description: Symbol of the stock to get
+  folder: Polygon/Stocks
+  connector: polygon_io
+  kind: http
+  request:
+    method: get
+    path: /v1/last_quote/stocks/{{symbol}}

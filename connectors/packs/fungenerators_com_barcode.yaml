@@ -1,0 +1,79 @@
+key: fungenerators_com_barcode
+name: fungenerators.com:barcode
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_barcode
+  kind: rest
+  host: api.fungenerators.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: post_barcode_decode
+  name: post_barcode_decode
+  description: Decode a Barcode image and return the cotents if successful
+  folder: Barcode API/Barcode
+  connector: fungenerators_com_barcode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /barcode/decode
+- key: get_barcode_decode_types
+  name: get_barcode_decode_types
+  description: Get the supported barcode types for the decoding process.
+  folder: Barcode API/Barcode
+  connector: fungenerators_com_barcode
+  kind: http
+  request:
+    method: get
+    path: /barcode/decode/types
+- key: get_barcode_encode
+  name: get_barcode_encode
+  description: Get a Bar Code image for the given barcode number
+  params:
+  - name: number
+    type: text
+    description: Barcode number
+  - name: barcodeformat
+    type: text
+    optional: true
+    description: >-
+      Barcode format default C39. Valid values are the keys to those returned from
+      /barcode/encode/types.
+  - name: outputformat
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/html/jpg/svg
+  - name: widthfactor
+    type: integer
+    optional: true
+    description: Width factor of the image
+  - name: totalheight
+    type: integer
+    optional: true
+    description: Total height of the image
+  folder: Barcode API/Barcode
+  connector: fungenerators_com_barcode
+  kind: http
+  request:
+    method: get
+    path: /barcode/encode
+    query:
+      barcodeformat: "{{barcodeformat}}"
+      number: "{{number}}"
+      outputformat: "{{outputformat}}"
+      totalheight: "{{totalheight}}"
+      widthfactor: "{{widthfactor}}"
+- key: get_barcode_encode_types
+  name: get_barcode_encode_types
+  description: Get the supported barcode types for encoding / image generation.
+  folder: Barcode API/Barcode
+  connector: fungenerators_com_barcode
+  kind: http
+  request:
+    method: get
+    path: /barcode/encode/types

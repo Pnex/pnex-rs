@@ -1,0 +1,91 @@
+key: azure_com_security_subassessments
+name: azure.com:security-subAssessments
+version: "0.1.0"
+connectors:
+- name: azure_com_security_subassessments
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: sub_assessments_list
+  name: SubAssessments_List
+  description: Get security sub-assessments on all your scanned resources inside a scope
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: assessment_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/SubAssessments
+  connector: azure_com_security_subassessments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Security/assessments/{{assessment_name}}/subAssessments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sub_assessments_get
+  name: SubAssessments_Get
+  description: Get a security sub-assessment on your scanned resource
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: assessment_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: sub_assessment_name
+    type: text
+    description: The Sub-Assessment Key - Unique key for the sub-assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/SubAssessments
+  connector: azure_com_security_subassessments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Security/assessments/{{assessment_name}}/subAssessments/{{sub_assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sub_assessments_list_all
+  name: SubAssessments_ListAll
+  description: >-
+    Get security sub-assessments on all your scanned resources inside a
+    subscription scope
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/SubAssessments
+  connector: azure_com_security_subassessments
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/subAssessments
+    query:
+      api-version: "{{api_version}}"
+  records: /value

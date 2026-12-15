@@ -1,0 +1,408 @@
+key: codat_io_commerce
+name: codat.io:commerce
+version: "0.1.0"
+connectors:
+- name: codat_io_commerce
+  kind: rest
+  host: api.codat.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_customers
+  name: List customers
+  description: List all commerce customers for the given company and data connection
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Customers
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-customers
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: list_disputes
+  name: List disputes
+  description: List commerce disputes
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Disputes
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-disputes
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: get_company_info
+  name: Get company info
+  description: Retrieve information about the company, as seen in the commerce platform.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  folder: Commerce API/Company info
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-info
+- key: list_locations
+  name: List locations
+  description: Retrieve a list of locations as seen in the commerce platform.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  folder: Commerce API/Locations
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-locations
+  records: /results
+- key: list_orders
+  name: List orders
+  description: Get a list of orders placed or held on the linked commerce platform
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Orders
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-orders
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: list_payment_methods
+  name: List payment methods
+  description: >-
+    Retrieve a list of payment methods, such as card, cash or other online payment
+    methods, as held in the linked commerce platform.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Payments
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-paymentMethods
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: list_payments
+  name: List payments
+  description: List commerce payments for the given company & data connection.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Payments
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-payments
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: list_product_categories
+  name: List product categories
+  description: >-
+    Product categories are used to classify a group of products together, either by
+    type (eg "Furniture"), or sometimes by tax profile.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Products
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-productCategories
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: list_products
+  name: List products
+  description: >-
+    The Products data type provides the company's product inventory, and includes
+    the price and quantity of all products, and product variants, available for sale.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Products
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-products
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: get_tax_components
+  name: List tax components
+  description: >-
+    This endpoint returns a lits of tax rates from the commerce platform, including
+    tax rate names and values. This supports the mapping of tax rates from the
+    commerce platform to the accounting platform.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  folder: Commerce API/Tax components
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-taxComponents
+  records: /taxComponents
+- key: list_transactions
+  name: List transactions
+  description: >-
+    Details of all financial transactions recorded in the commerce or point of sale
+    system are added to the Transactions data type. For example, payments, service
+    charges, and fees.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Commerce API/Transactions
+  connector: codat_io_commerce
+  kind: http
+  request:
+    method: get
+    path: >-
+      /companies/{{company_id}}/connections/{{connection_id}}/data/commerce-transactions
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results

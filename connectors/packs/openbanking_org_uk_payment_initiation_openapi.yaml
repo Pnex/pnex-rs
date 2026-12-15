@@ -1,0 +1,338 @@
+key: openbanking_org_uk_payment_initiation_openapi
+name: openbanking.org.uk:payment-initiation-openapi
+version: "0.1.0"
+connectors:
+- name: openbanking_org_uk_payment_initiation_openapi
+  kind: rest
+  host: openbanking.org.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://authserver.example/token
+queries:
+- key: get_domestic_payment_consents_consent_id
+  name: Get Domestic Payment Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/Domestic Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-payment-consents/{{consent_id}}
+- key: get_domestic_payment_consents_consent_id_funds_confirmation
+  name: Get Domestic Payment Consents Funds Confirmation
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/Domestic Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-payment-consents/{{consent_id}}/funds-confirmation
+- key: get_domestic_payments_domestic_payment_id
+  name: Get Domestic Payments
+  params:
+  - name: domestic_payment_id
+    type: text
+    description: DomesticPaymentId
+  folder: Payment Initiation API/Domestic Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-payments/{{domestic_payment_id}}
+- key: get_domestic_payments_domestic_payment_id_payment_details
+  name: Get Payment Details
+  params:
+  - name: domestic_payment_id
+    type: text
+    description: DomesticPaymentId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-payments/{{domestic_payment_id}}/payment-details
+- key: get_domestic_scheduled_payment_consents_consent_id
+  name: Get Domestic Scheduled Payment Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/Domestic Scheduled Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-scheduled-payment-consents/{{consent_id}}
+- key: get_domestic_scheduled_payments_domestic_scheduled_payment_id
+  name: Get Domestic Scheduled Payments
+  params:
+  - name: domestic_scheduled_payment_id
+    type: text
+    description: DomesticScheduledPaymentId
+  folder: Payment Initiation API/Domestic Scheduled Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-scheduled-payments/{{domestic_scheduled_payment_id}}
+- key: get_domestic_scheduled_payments_domestic_scheduled_payment_id_pa
+  name: >-
+    Get Payment Details
+    (get_domestic_scheduled_payments_domestic_scheduled_payment_id_pa)
+  params:
+  - name: domestic_scheduled_payment_id
+    type: text
+    description: DomesticScheduledPaymentId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-scheduled-payments/{{domestic_scheduled_payment_id}}/payment-details
+- key: get_domestic_standing_order_consents_consent_id
+  name: Get Domestic Standing Order Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/Domestic Standing Orders
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-standing-order-consents/{{consent_id}}
+- key: get_domestic_standing_orders_domestic_standing_order_id
+  name: Get Domestic Standing Orders
+  params:
+  - name: domestic_standing_order_id
+    type: text
+    description: DomesticStandingOrderId
+  folder: Payment Initiation API/Domestic Standing Orders
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-standing-orders/{{domestic_standing_order_id}}
+- key: get_domestic_standing_orders_domestic_standing_order_id_payment_
+  name: >-
+    Get Payment Details
+    (get_domestic_standing_orders_domestic_standing_order_id_payment_)
+  params:
+  - name: domestic_standing_order_id
+    type: text
+    description: DomesticStandingOrderId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /domestic-standing-orders/{{domestic_standing_order_id}}/payment-details
+- key: get_file_payment_consents_consent_id
+  name: Get File Payment Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/File Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /file-payment-consents/{{consent_id}}
+- key: get_file_payment_consents_consent_id_file
+  name: Get File Payment Consents (get_file_payment_consents_consent_id_file)
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/File Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /file-payment-consents/{{consent_id}}/file
+- key: get_file_payments_file_payment_id
+  name: Get File Payments
+  params:
+  - name: file_payment_id
+    type: text
+    description: FilePaymentId
+  folder: Payment Initiation API/File Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /file-payments/{{file_payment_id}}
+- key: get_file_payments_file_payment_id_payment_details
+  name: Get Payment Details (get_file_payments_file_payment_id_payment_details)
+  params:
+  - name: file_payment_id
+    type: text
+    description: FilePaymentId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /file-payments/{{file_payment_id}}/payment-details
+- key: get_file_payments_file_payment_id_report_file
+  name: Get File Payments (get_file_payments_file_payment_id_report_file)
+  params:
+  - name: file_payment_id
+    type: text
+    description: FilePaymentId
+  folder: Payment Initiation API/File Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /file-payments/{{file_payment_id}}/report-file
+- key: get_international_payment_consents_consent_id
+  name: Get International Payment Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/International Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-payment-consents/{{consent_id}}
+- key: get_international_payment_consents_consent_id_funds_confirmation
+  name: Get International Payment Consents Funds Confirmation
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/International Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-payment-consents/{{consent_id}}/funds-confirmation
+- key: get_international_payments_international_payment_id
+  name: Get International Payments
+  params:
+  - name: international_payment_id
+    type: text
+    description: InternationalPaymentId
+  folder: Payment Initiation API/International Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-payments/{{international_payment_id}}
+- key: get_international_payments_international_payment_id_payment_deta
+  name: >-
+    Get Payment Details
+    (get_international_payments_international_payment_id_payment_deta)
+  params:
+  - name: international_payment_id
+    type: text
+    description: InternationalPaymentId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-payments/{{international_payment_id}}/payment-details
+- key: get_international_scheduled_payment_consents_consent_id
+  name: Get International Scheduled Payment Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/International Scheduled Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-scheduled-payment-consents/{{consent_id}}
+- key: get_international_scheduled_payment_consents_consent_id_funds_co
+  name: Get International Scheduled Payment Consents Funds Confirmation
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/International Scheduled Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-scheduled-payment-consents/{{consent_id}}/funds-confirmation
+- key: get_international_scheduled_payments_international_scheduled_pay
+  name: Get International Scheduled Payments
+  params:
+  - name: international_scheduled_payment_id
+    type: text
+    description: InternationalScheduledPaymentId
+  folder: Payment Initiation API/International Scheduled Payments
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-scheduled-payments/{{international_scheduled_payment_id}}
+- key: get_international_scheduled_payments_international_scheduled_p_2
+  name: >-
+    Get Payment Details
+    (get_international_scheduled_payments_international_scheduled_p_2)
+  params:
+  - name: international_scheduled_payment_id
+    type: text
+    description: InternationalScheduledPaymentId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: >-
+      /international-scheduled-payments/{{international_scheduled_payment_id}}/payment-details
+- key: get_international_standing_order_consents_consent_id
+  name: Get International Standing Order Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Payment Initiation API/International Standing Orders
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-standing-order-consents/{{consent_id}}
+- key: get_international_standing_orders_international_standing_order_p
+  name: Get International Standing Orders
+  params:
+  - name: international_standing_order_payment_id
+    type: text
+    description: InternationalStandingOrderPaymentId
+  folder: Payment Initiation API/International Standing Orders
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: /international-standing-orders/{{international_standing_order_payment_id}}
+- key: get_international_standing_orders_international_standing_order_2
+  name: >-
+    Get Payment Details
+    (get_international_standing_orders_international_standing_order_2)
+  params:
+  - name: international_standing_order_payment_id
+    type: text
+    description: InternationalStandingOrderPaymentId
+  folder: Payment Initiation API/Payment Details
+  connector: openbanking_org_uk_payment_initiation_openapi
+  kind: http
+  request:
+    method: get
+    path: >-
+      /international-standing-orders/{{international_standing_order_payment_id}}/payment-details

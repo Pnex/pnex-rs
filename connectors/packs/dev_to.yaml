@@ -1,0 +1,854 @@
+key: dev_to
+name: dev.to
+version: "0.1.0"
+connectors:
+- name: dev_to
+  kind: rest
+  host: dev.to
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: api-key
+queries:
+- key: post_admin_users_create
+  name: Invite a User
+  description: >-
+    This endpoint allows the client to trigger an invitation to the provided email
+    address.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, name."
+  folder: Forem API V1/users
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/admin/users
+    body: "{{body}}"
+- key: get_articles
+  name: Published articles
+  description: This endpoint allows the client to retrieve a list of articles.
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: >-
+      Using this parameter will retrieve articles that contain the requested tag.
+      Articles will be ordered by descending popularity.This parameter can be used in
+      conjuction with `top`.
+  - name: tags
+    type: text
+    optional: true
+    description: >-
+      Using this parameter will retrieve articles with any of the comma-separated
+      tags. Articles will be ordered by descending popularity.
+  - name: tags_exclude
+    type: text
+    optional: true
+    description: >-
+      Using this parameter will retrieve articles that do _not_ contain _any_ of
+      comma-separated tags. Articles will be ordered by descending popularity.
+  - name: username
+    type: text
+    optional: true
+    description: >-
+      Using this parameter will retrieve articles belonging to a User or Organization
+      ordered by descending publication date. If `state=all` the number of items
+      returned will be `1000` instead of the default `30`. This parameter can be used in
+      conjuction with `state`.
+  - name: state
+    type: choice
+    values:
+    - fresh
+    - rising
+    - all
+    optional: true
+    description: >-
+      Using this parameter will allow the client to check which articles are fresh or
+      rising. If `state=fresh` the server will return fresh articles. If
+      `state=rising` the server will return rising articles. This param can be used in conjuction
+      with `username`, only if set to `all`.
+  - name: top
+    type: integer
+    optional: true
+    description: >-
+      Using this parameter will allow the client to return the most popular articles
+      in the last `N` days. `top` indicates the number of days since publication of the
+      articles returned. This param can be used in conjuction with `tag`.
+  - name: collection_id
+    type: integer
+    optional: true
+    description: >-
+      Adding this will allow the client to return the list of articles belonging to
+      the requested collection, ordered by ascending publication date.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles
+    query:
+      collection_id: "{{collection_id}}"
+      state: "{{state}}"
+      tag: "{{tag}}"
+      tags: "{{tags}}"
+      tags_exclude: "{{tags_exclude}}"
+      top: "{{top}}"
+      username: "{{username}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_article
+  name: Publish article
+  description: This endpoint allows the client to create a new article.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: article."
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/articles
+    body: "{{body}}"
+- key: get_latest_articles
+  name: Published articles sorted by published date
+  description: >-
+    This endpoint allows the client to retrieve a list of articles. ordered by
+    descending publish date.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/latest
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_articles
+  name: User's articles
+  description: >-
+    This endpoint allows the client to retrieve a list of published articles on
+    behalf of an authenticated user.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/me
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_all_articles
+  name: User's all articles
+  description: >-
+    This endpoint allows the client to retrieve a list of all articles on behalf of
+    an authenticated user.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/me/all
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_published_articles
+  name: User's published articles
+  description: >-
+    This endpoint allows the client to retrieve a list of published articles on
+    behalf of an authenticated user.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/me/published
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_unpublished_articles
+  name: User's unpublished articles
+  description: >-
+    This endpoint allows the client to retrieve a list of unpublished articles on
+    behalf of an authenticated user.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/me/unpublished
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_article_by_id
+  name: Published article by id
+  description: >-
+    This endpoint allows the client to retrieve a single published article given
+    its `id`.
+  params:
+  - name: id
+    type: integer
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/{{id}}
+- key: update_article
+  name: Update an article by id
+  description: This endpoint allows the client to update an existing article.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the user to unpublish.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: article."
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/articles/{{id}}
+    body: "{{body}}"
+- key: unpublish_article
+  name: Unpublish an article
+  description: This endpoint allows the client to unpublish an article.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the article to unpublish.
+  - name: note
+    type: text
+    optional: true
+    description: Content for the note that's created along with unpublishing
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/articles/{{id}}/unpublish
+    query:
+      note: "{{note}}"
+- key: get_article_by_path
+  name: Published article by path
+  description: >-
+    This endpoint allows the client to retrieve a single published article given
+    its `path`.
+  params:
+  - name: username
+    type: text
+  - name: slug
+    type: text
+  folder: Forem API V1/articles
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/articles/{{username}}/{{slug}}
+- key: get_comments_by_article_id
+  name: Comments
+  description: >-
+    This endpoint allows the client to retrieve all comments belonging to an
+    article or podcast episode as threaded conversations.
+  params:
+  - name: a_id
+    type: text
+    optional: true
+    description: Article identifier.
+  - name: p_id
+    type: text
+    optional: true
+    description: Podcast Episode identifier.
+  folder: Forem API V1/comments
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/comments
+    query:
+      a_id: "{{a_id}}"
+      p_id: "{{p_id}}"
+- key: get_comment_by_id
+  name: Comment by id
+  description: >-
+    This endpoint allows the client to retrieve a comment as well as his
+    descendants comments.
+  params:
+  - name: id
+    type: integer
+    description: Comment identifier.
+  folder: Forem API V1/comments
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/comments/{{id}}
+- key: get_api_display_ads
+  name: display ads
+  description: This endpoint allows the client to retrieve a list of all display ads.
+  folder: Forem API V1/display ads
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/display_ads
+- key: post_api_display_ads
+  name: display ads (post_api_display_ads)
+  description: This endpoint allows the client to create a new display ad.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body_markdown, name, placement_area. Optional: approved, creator_id, display_to, organization_id, published, tag_list, type_of."
+  folder: Forem API V1/display ads
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/display_ads
+    body: "{{body}}"
+- key: get_api_display_ads_id
+  name: display ad
+  description: This endpoint allows the client to retrieve a single display ad, via its id.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the user to unpublish.
+  folder: Forem API V1/display ads
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/display_ads/{{id}}
+- key: put_api_display_ads_id
+  name: display ads (put_api_display_ads_id)
+  description: >-
+    This endpoint allows the client to update the attributes of a single display
+    ad, via its id.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the user to unpublish.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body_markdown, name, placement_area. Optional: approved, creator_id, display_to, organization_id, published, tag_list."
+  folder: Forem API V1/display ads
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/display_ads/{{id}}
+    body: "{{body}}"
+- key: put_api_display_ads_id_unpublish
+  name: unpublish
+  description: >-
+    This endpoint allows the client to remove a display ad from rotation by
+    un-publishing it.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the user to unpublish.
+  folder: Forem API V1/display ads
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/display_ads/{{id}}/unpublish
+- key: get_followers
+  name: Followers
+  description: >-
+    This endpoint allows the client to retrieve a list of the followers they have.
+    "Followers" are users that are following other users on the website. It supports
+    pagination, each page will contain 80 followers by default.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Default is 'created_at'. Specifies the sort order for the created_at param of
+      the follow relationship. To sort by newest followers first (descending order)
+      specify ?sort=-created_at.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/followers
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/followers/users
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_followed_tags
+  name: Followed Tags
+  description: This endpoint allows the client to retrieve a list of the tags they follow.
+  folder: Forem API V1/followed_tags
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/follows/tags
+- key: get_organization
+  name: An organization
+  description: >-
+    This endpoint allows the client to retrieve a single organization by their
+    username
+  params:
+  - name: username
+    type: text
+  folder: Forem API V1/organizations
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/organizations/{{username}}
+- key: get_org_articles
+  name: Organization's Articles
+  description: >-
+    This endpoint allows the client to retrieve a list of Articles belonging to the
+    organization
+  params:
+  - name: username
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/organizations
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/organizations/{{username}}/articles
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_org_users
+  name: Organization's users
+  description: >-
+    This endpoint allows the client to retrieve a list of users belonging to the
+    organization
+  params:
+  - name: username
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/organizations
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/organizations/{{username}}/users
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_pages
+  name: show details for all pages
+  description: This endpoint allows the client to retrieve details for all Page objects.
+  folder: Forem API V1/pages
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/pages
+- key: post_api_pages
+  name: pages
+  description: This endpoint allows the client to create a new page.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body_json, body_markdown, description, is_top_level_path, slug, template, title."
+  folder: Forem API V1/pages
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pages
+    body: "{{body}}"
+- key: get_api_pages_id
+  name: show details for a page
+  description: >-
+    This endpoint allows the client to retrieve details for a single Page object,
+    specified by ID.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the page.
+  folder: Forem API V1/pages
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/pages/{{id}}
+- key: put_api_pages_id
+  name: update details for a page
+  description: >-
+    This endpoint allows the client to retrieve details for a single Page object,
+    specified by ID.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the page.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, slug, template, title. Optional: body_json, body_markdown, is_top_level_path, social_image."
+  folder: Forem API V1/pages
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/pages/{{id}}
+    body: "{{body}}"
+- key: delete_api_pages_id
+  name: remove a page
+  description: This endpoint allows the client to delete a single Page object, specified by ID.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the page.
+  folder: Forem API V1/pages
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/pages/{{id}}
+- key: get_podcast_episodes
+  name: Podcast Episodes
+  description: >-
+    This endpoint allows the client to retrieve a list of podcast episodes.
+    "Podcast episodes" are episodes belonging to podcasts. It will only return active
+    (reachable) podcast episodes that belong to published podcasts available on the
+    platform, ordered by descending publication date. It supports pagination, each page will
+    contain 30 articles by default.
+  params:
+  - name: username
+    type: text
+    optional: true
+    description: Using this parameter will retrieve episodes belonging to a specific podcast.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/podcast_episodes
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/podcast_episodes
+    query:
+      username: "{{username}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_profile_image
+  name: A Users or organizations profile image
+  description: >-
+    This endpoint allows the client to retrieve a user or organization profile
+    image information by its corresponding username.
+  params:
+  - name: username
+    type: text
+    description: The parameter is the username of the user or the username of the organization.
+  folder: Forem API V1/profile images
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/profile_images/{{username}}
+- key: post_api_reactions
+  name: create reaction
+  description: "This endpoint allows the client to create a reaction to a specified reactable (eg, Article, Comment, or User). For examples: * \"Like\"ing an Article will create a new \"like\" Reaction from the user for that Articles * \"Like\"ing that Article a second time will return the previous \"like\""
+  params:
+  - name: category
+    type: choice
+    values:
+    - like
+    - unicorn
+    - exploding_head
+    - raised_hands
+    - fire
+  - name: reactable_id
+    type: integer
+  - name: reactable_type
+    type: choice
+    values:
+    - Comment
+    - Article
+    - User
+  folder: Forem API V1/reactions
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/reactions
+    query:
+      category: "{{category}}"
+      reactable_id: "{{reactable_id}}"
+      reactable_type: "{{reactable_type}}"
+- key: post_api_reactions_toggle
+  name: toggle reaction
+  description: "This endpoint allows the client to toggle the user's reaction to a specified reactable (eg, Article, Comment, or User). For examples: * \"Like\"ing an Article will create a new \"like\" Reaction from the user for that Articles * \"Like\"ing that Article a second time will remove the \"like\" from the user"
+  params:
+  - name: category
+    type: choice
+    values:
+    - like
+    - unicorn
+    - exploding_head
+    - raised_hands
+    - fire
+  - name: reactable_id
+    type: integer
+  - name: reactable_type
+    type: choice
+    values:
+    - Comment
+    - Article
+    - User
+  folder: Forem API V1/reactions
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/reactions/toggle
+    query:
+      category: "{{category}}"
+      reactable_id: "{{reactable_id}}"
+      reactable_type: "{{reactable_type}}"
+- key: get_readinglist
+  name: Readinglist
+  description: >-
+    This endpoint allows the client to retrieve a list of articles that were saved
+    to a Users readinglist. It supports pagination, each page will contain `30`
+    articles by default
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/readinglist
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/readinglist
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tags
+  name: Tags
+  description: >-
+    This endpoint allows the client to retrieve a list of tags that can be used to
+    tag articles.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/tags
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/tags
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_me
+  name: The authenticated user
+  description: >-
+    This endpoint allows the client to retrieve information about the authenticated
+    user
+  folder: Forem API V1/users
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/users/me
+- key: get_user
+  name: A User
+  description: >-
+    This endpoint allows the client to retrieve a single user, either by id or by
+    the user's username.
+  params:
+  - name: id
+    type: text
+  folder: Forem API V1/users
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}
+- key: suspend_user
+  name: Suspend a User
+  description: This endpoint allows the client to suspend a user.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the user to suspend.
+  folder: Forem API V1/users
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/users/{{id}}/suspend
+- key: unpublish_user
+  name: Unpublish a User's Articles and Comments
+  description: >-
+    This endpoint allows the client to unpublish all of the articles and comments
+    created by a user.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the user to unpublish.
+  folder: Forem API V1/users
+  connector: dev_to
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/users/{{id}}/unpublish
+- key: videos
+  name: Articles with a video
+  description: >-
+    This endpoint allows the client to retrieve a list of articles that are
+    uploaded with a video.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Forem API V1/videos
+  connector: dev_to
+  kind: http
+  request:
+    method: get
+    path: /api/videos
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

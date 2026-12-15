@@ -1,0 +1,195 @@
+key: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+name: azure.com:EnterpriseKnowledgeGraph-EnterpriseKnowledgeGraphSwagger
+version: "0.1.0"
+connectors:
+- name: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all the available EnterpriseKnowledgeGraph services operations.
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/Operations
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EnterpriseKnowledgeGraph/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: enterprise_knowledge_graph_list
+  name: EnterpriseKnowledgeGraph_List
+  description: Returns all the resources of a particular type belonging to a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/EnterpriseKnowledgeGraph
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.EnterpriseKnowledgeGraph/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: enterprise_knowledge_graph_list_by_resource_group
+  name: EnterpriseKnowledgeGraph_ListByResourceGroup
+  description: Returns all the resources of a particular type belonging to a resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the EnterpriseKnowledgeGraph resource group in the user
+      subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/EnterpriseKnowledgeGraph
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EnterpriseKnowledgeGraph/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: enterprise_knowledge_graph_get
+  name: EnterpriseKnowledgeGraph_Get
+  description: Returns a EnterpriseKnowledgeGraph service specified by the parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the EnterpriseKnowledgeGraph resource group in the user
+      subscription.
+  - name: resource_name
+    type: text
+    description: The name of the EnterpriseKnowledgeGraph resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/EnterpriseKnowledgeGraph
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EnterpriseKnowledgeGraph/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: enterprise_knowledge_graph_create
+  name: EnterpriseKnowledgeGraph_Create
+  description: >-
+    Creates a EnterpriseKnowledgeGraph Service. EnterpriseKnowledgeGraph Service is
+    a resource group wide resource type.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the EnterpriseKnowledgeGraph resource group in the user
+      subscription.
+  - name: resource_name
+    type: text
+    description: The name of the EnterpriseKnowledgeGraph resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/EnterpriseKnowledgeGraph
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EnterpriseKnowledgeGraph/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: enterprise_knowledge_graph_update
+  name: EnterpriseKnowledgeGraph_Update
+  description: Updates a EnterpriseKnowledgeGraph Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the EnterpriseKnowledgeGraph resource group in the user
+      subscription.
+  - name: resource_name
+    type: text
+    description: The name of the EnterpriseKnowledgeGraph resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/EnterpriseKnowledgeGraph
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EnterpriseKnowledgeGraph/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: enterprise_knowledge_graph_delete
+  name: EnterpriseKnowledgeGraph_Delete
+  description: Deletes a EnterpriseKnowledgeGraph Service from the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the EnterpriseKnowledgeGraph resource group in the user
+      subscription.
+  - name: resource_name
+    type: text
+    description: The name of the EnterpriseKnowledgeGraph resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Enterprise Knowledge Graph Service/EnterpriseKnowledgeGraph
+  connector: azure_com_enterpriseknowledgegraph_enterpriseknowledgegraphswagg
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EnterpriseKnowledgeGraph/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

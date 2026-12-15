@@ -1,0 +1,118 @@
+key: magick_nu
+name: magick.nu
+version: "0.1.0"
+connectors:
+- name: magick_nu
+  kind: rest
+  host: devui.magick.nu
+  port: 80
+  tls: false
+  rest:
+    base_path: /rest
+    auth: none
+queries:
+- key: get_strategies_strategy_id_strategy_id
+  name: Get Strategy by ID
+  params:
+  - name: strategy_id
+    type: text
+  folder: Tradeworks/strategies
+  connector: magick_nu
+  kind: http
+  request:
+    method: get
+    path: /strategies/strategyId/{{strategy_id}}
+- key: get_strategies_templates
+  name: Get all Template Strategies
+  folder: Tradeworks/strategies
+  connector: magick_nu
+  kind: http
+  request:
+    method: get
+    path: /strategies/templates
+- key: post_trading_accounts
+  name: Add a Trading Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: brokerServer, magickUsername, password, username."
+  folder: Tradeworks/tradingAccounts
+  connector: magick_nu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tradingAccounts
+    body: "{{body}}"
+- key: put_trading_accounts_password_username_brokerserver_mt4username
+  name: Update MT4 Account Password
+  params:
+  - name: username
+    type: text
+  - name: brokerserver
+    type: text
+  - name: mt4username
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: newPassword, oldPassword."
+  folder: Tradeworks/tradingAccounts
+  connector: magick_nu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tradingAccounts/password/{{username}}/{{brokerserver}}/{{mt4username}}
+    body: "{{body}}"
+- key: post_users
+  name: Create a new Tradeworks User
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: affiliateId, email, firstName, lastName, password, subscriptionType, username."
+  folder: Tradeworks/users
+  connector: magick_nu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_users_email_email
+  name: Check if email is available
+  params:
+  - name: email
+    type: text
+  folder: Tradeworks/users
+  connector: magick_nu
+  kind: http
+  request:
+    method: get
+    path: /users/email/{{email}}
+- key: put_users_password_username
+  name: Update user's password
+  params:
+  - name: username
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: newPassword, oldPassword."
+  folder: Tradeworks/users
+  connector: magick_nu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/password/{{username}}
+    body: "{{body}}"
+- key: get_users_username_username
+  name: Check if username is available
+  params:
+  - name: username
+    type: text
+  folder: Tradeworks/users
+  connector: magick_nu
+  kind: http
+  request:
+    method: get
+    path: /users/username/{{username}}

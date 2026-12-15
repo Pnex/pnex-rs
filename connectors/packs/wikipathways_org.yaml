@@ -1,0 +1,869 @@
+key: wikipathways_org
+name: wikipathways.org
+version: "0.1.0"
+connectors:
+- name: wikipathways_org
+  kind: rest
+  host: webservice.wikipathways.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_create_pathway
+  name: post_create_pathway
+  description: "createPathwayCreate a new pathway on the wiki with the given GPML code.<br>Note: To create/modify pathways via the web service, you need to have an account with web service write permissions. Please contact us to request write access for the web service."
+  params:
+  - name: gpml
+    type: text
+    description: The GPML code for the new pathway
+  - name: auth
+    type: text
+    description: The authentication info
+  - name: username
+    type: text
+    description: The user name
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createPathway
+    query:
+      auth: "{{auth}}"
+      format: "{{format}}"
+      gpml: "{{gpml}}"
+      username: "{{username}}"
+- key: get_find_interactions
+  name: get_find_interactions
+  description: findInteractionsFind interactions defined in WikiPathways pathways.
+  params:
+  - name: query
+    type: text
+    description: The name of an entity to find interactions for (e.g. 'P53')
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Search
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /findInteractions
+    query:
+      format: "{{format}}"
+      query: "{{query}}"
+- key: get_find_pathways_by_literature
+  name: get_find_pathways_by_literature
+  description: findPathwaysByLiterature
+  params:
+  - name: query
+    type: text
+    description: The query, can be a pubmed id, author name or title keyword.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Search
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /findPathwaysByLiterature
+    query:
+      format: "{{format}}"
+      query: "{{query}}"
+- key: get_find_pathways_by_text
+  name: get_find_pathways_by_text
+  description: findPathwaysByText
+  params:
+  - name: query
+    type: text
+    description: The query, e.g. 'apoptosis'
+  - name: species
+    type: text
+    optional: true
+    description: Optional, limit the query by species. Leave
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /findPathwaysByText
+    query:
+      format: "{{format}}"
+      query: "{{query}}"
+      species: "{{species}}"
+- key: get_find_pathways_by_xref
+  name: get_find_pathways_by_xref
+  description: findPathwaysByXref
+  params:
+  - name: ids
+    type: text
+    description: string
+  - name: codes
+    type: text
+    optional: true
+    description: string
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /findPathwaysByXref
+    query:
+      codes: "{{codes}}"
+      format: "{{format}}"
+      ids: "{{ids}}"
+- key: get_get_colored_pathway
+  name: get_get_colored_pathway
+  description: getColoredPathwayGet a colored image version of the pathway.
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: revision
+    type: text
+    description: The revision of the pathway (use '0' for most recent)
+  - name: graph_id
+    type: text
+    description: string
+  - name: color
+    type: text
+    description: string
+  - name: file_type
+    type: text
+    description: The image type (One of 'svg', 'pdf' or 'png').
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getColoredPathway
+    query:
+      color: "{{color}}"
+      fileType: "{{file_type}}"
+      format: "{{format}}"
+      graphId: "{{graph_id}}"
+      pwId: "{{pw_id}}"
+      revision: "{{revision}}"
+- key: get_get_curation_tag_history
+  name: get_get_curation_tag_history
+  description: getCurationTagHistory
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: timestamp
+    type: text
+    optional: true
+    description: Only include history from after the given date
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getCurationTagHistory
+    query:
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      timestamp: "{{timestamp}}"
+- key: get_get_curation_tags
+  name: get_get_curation_tags
+  description: >-
+    getCurationTagsGet all curation tags for the given tag name. Use this method if
+    you want to find all pathways that are tagged with a specific curation tag.
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getCurationTags
+    query:
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+- key: get_get_curation_tags_by_name
+  name: get_get_curation_tags_by_name
+  description: >-
+    getCurationTagsByNameGet all curation tags for the given tag name. Use this
+    method if you want to find all pathways that are tagged with a specific curation tag.
+  params:
+  - name: tag_name
+    type: text
+    description: The tag name
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getCurationTagsByName
+    query:
+      format: "{{format}}"
+      tagName: "{{tag_name}}"
+- key: get_get_ontology_terms_by_pathway
+  name: get_get_ontology_terms_by_pathway
+  description: getOntologyTermsByPathway
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Pathway information
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getOntologyTermsByPathway
+    query:
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+- key: get_get_pathway
+  name: get_get_pathway
+  description: getPathway
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: revision
+    type: integer
+    optional: true
+    description: The revision number of the pathway (use 0 for most recent)
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Pathway information
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getPathway
+    query:
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      revision: "{{revision}}"
+- key: get_get_pathway_as
+  name: get_get_pathway_as
+  description: getPathwayAsDownload a pathway in the specified file format.
+  params:
+  - name: file_type
+    type: text
+    description: The file type to convert to, e.g.
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: revision
+    type: integer
+    optional: true
+    description: The revision number of the pathway (use 0 for most recent)
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Download
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getPathwayAs
+    query:
+      fileType: "{{file_type}}"
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      revision: "{{revision}}"
+- key: get_get_pathway_history
+  name: get_get_pathway_history
+  description: getPathwayHistoryGet the revision history of a pathway.
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: timestamp
+    type: text
+    description: Limit by time, only history items after the given
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/History
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getPathwayHistory
+    query:
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      timestamp: "{{timestamp}}"
+- key: get_get_pathway_info
+  name: get_get_pathway_info
+  description: >-
+    getPathwayInfoGet some general info about the pathway, such as the name,
+    species, without downloading the GPML.
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Pathway information
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getPathwayInfo
+    query:
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+- key: get_get_pathways_by_ontology_term
+  name: get_get_pathways_by_ontology_term
+  description: getPathwaysByOntologyTerm
+  params:
+  - name: term
+    type: text
+    description: The Ontology term
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Pathway list
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getPathwaysByOntologyTerm
+    query:
+      format: "{{format}}"
+      term: "{{term}}"
+- key: get_get_pathways_by_parent_ontology_term
+  name: get_get_pathways_by_parent_ontology_term
+  description: getPathwaysByParentOntologyTerm
+  params:
+  - name: term
+    type: text
+    description: The Ontology term
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Pathway list
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getPathwaysByParentOntologyTerm
+    query:
+      format: "{{format}}"
+      term: "{{term}}"
+- key: get_get_recent_changes
+  name: get_get_recent_changes
+  description: "getRecentChangesGet the recently changed pathways.<br>Note: the recent changes table only retains items for a limited time (2 months), so there is no guarantee that you will get all changes when the timestamp points to a date that is more than 2 months in the past."
+  params:
+  - name: timestamp
+    type: text
+    description: Get the changes after this time
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/History
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getRecentChanges
+    query:
+      format: "{{format}}"
+      timestamp: "{{timestamp}}"
+- key: get_get_user_by_orcid
+  name: get_get_user_by_orcid
+  description: getUserByOrcid
+  params:
+  - name: orcid
+    type: text
+    description: string
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/User management
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getUserByOrcid
+    query:
+      format: "{{format}}"
+      orcid: "{{orcid}}"
+- key: get_get_xref_list
+  name: get_get_xref_list
+  description: getXrefList
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier.
+  - name: code
+    type: text
+    description: The database code to translate to (e.g. 'S' for UniProt).
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Download
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /getXrefList
+    query:
+      code: "{{code}}"
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+- key: get_list_organisms
+  name: get_list_organisms
+  description: listOrganisms
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Organism list
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /listOrganisms
+    query:
+      format: "{{format}}"
+- key: get_list_pathways
+  name: get_list_pathways
+  description: listPathways
+  params:
+  - name: organism
+    type: text
+    optional: true
+    description: The organism to filter by (optional)
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Pathway list
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /listPathways
+    query:
+      format: "{{format}}"
+      organism: "{{organism}}"
+- key: get_login
+  name: get_login
+  description: >-
+    loginStart a logged in session, using an existing WikiPathways account. This
+    function will return an authentication code that can be used to excecute methods
+    that need authentication (e.g. updatePathway).
+  params:
+  - name: name
+    type: text
+    description: >-
+      The
+      usernameset_include_path(get_include_path().PATH_SEPARATOR.realpath('../includes').PATH_SEPARATOR.realpath('../').PATH_SEPARATOR);
+  - name: pass
+    type: text
+    description: The password
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/User management
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /login
+    query:
+      format: "{{format}}"
+      name: "{{name}}"
+      pass: "{{pass}}"
+- key: get_remove_curation_tag
+  name: get_remove_curation_tag
+  description: removeCurationTagRemove a curation tag from a pathway.
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: tag_name
+    type: text
+    description: The name of the tag to apply
+  - name: auth
+    type: text
+    description: The authentication data
+  - name: username
+    type: text
+    description: The user name
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /removeCurationTag
+    query:
+      auth: "{{auth}}"
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      tagName: "{{tag_name}}"
+      username: "{{username}}"
+- key: get_remove_ontology_tag
+  name: get_remove_ontology_tag
+  description: removeOntologyTag
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: term_id
+    type: text
+    description: The ontology term identifier in the ontology
+  - name: auth
+    type: text
+    description: The authentication key
+  - name: user
+    type: text
+    description: The username
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Write (create update delete)
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /removeOntologyTag
+    query:
+      auth: "{{auth}}"
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      termId: "{{term_id}}"
+      user: "{{user}}"
+- key: get_save_curation_tag
+  name: get_save_curation_tag
+  description: saveCurationTag
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: tag_name
+    type: text
+    description: The name of the tag to apply
+  - name: text
+    type: text
+    description: string
+  - name: revision
+    type: integer
+    description: The revision this tag applies to
+  - name: auth
+    type: text
+    description: The authentication key
+  - name: username
+    type: text
+    description: The user name
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/All functions
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /saveCurationTag
+    query:
+      auth: "{{auth}}"
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      revision: "{{revision}}"
+      tagName: "{{tag_name}}"
+      text: "{{text}}"
+      username: "{{username}}"
+- key: get_save_ontology_tag
+  name: get_save_ontology_tag
+  description: saveOntologyTag
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: term
+    type: text
+    description: The ontology term to apply
+  - name: term_id
+    type: text
+    description: The identifier of the term in the ontology
+  - name: auth
+    type: text
+    description: The authentication key
+  - name: user
+    type: text
+    description: The username
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Write (create update delete)
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /saveOntologyTag
+    query:
+      auth: "{{auth}}"
+      format: "{{format}}"
+      pwId: "{{pw_id}}"
+      term: "{{term}}"
+      termId: "{{term_id}}"
+      user: "{{user}}"
+- key: get_update_pathway
+  name: get_update_pathway
+  description: "updatePathwayUpdate a pathway on the wiki with the given GPML code.<br>Note: To create/modify pathways via the web service, you need to have an account with web service write permissions. Please contact us to request write access for the web service."
+  params:
+  - name: pw_id
+    type: text
+    description: The pathway identifier
+  - name: description
+    type: text
+    description: A description of the modifications
+  - name: gpml
+    type: text
+    description: The updated GPML code
+  - name: revision
+    type: integer
+    description: The revision the GPML code is based on
+  - name: auth
+    type: text
+    description: The authentication key
+  - name: username
+    type: text
+    description: The username
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    - html
+    - dump
+    - jpg
+    - pdf
+    optional: true
+  folder: WikiPathways Webservices/Write (create update delete)
+  connector: wikipathways_org
+  kind: http
+  request:
+    method: get
+    path: /updatePathway
+    query:
+      auth: "{{auth}}"
+      description: "{{description}}"
+      format: "{{format}}"
+      gpml: "{{gpml}}"
+      pwId: "{{pw_id}}"
+      revision: "{{revision}}"
+      username: "{{username}}"

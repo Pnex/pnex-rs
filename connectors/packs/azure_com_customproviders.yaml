@@ -1,0 +1,289 @@
+key: azure_com_customproviders
+name: azure.com:customproviders
+version: "0.1.0"
+connectors:
+- name: azure_com_customproviders
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: The list of operations provided by Microsoft CustomProviders.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/Operations
+  connector: azure_com_customproviders
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CustomProviders/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: custom_resource_provider_list_by_subscription
+  name: CustomResourceProvider_ListBySubscription
+  description: Gets all the custom resource providers within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/CustomResourceProvider
+  connector: azure_com_customproviders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.CustomProviders/resourceProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: custom_resource_provider_list_by_resource_group
+  name: CustomResourceProvider_ListByResourceGroup
+  description: Gets all the custom resource providers within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/CustomResourceProvider
+  connector: azure_com_customproviders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomProviders/resourceProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: custom_resource_provider_get
+  name: CustomResourceProvider_Get
+  description: Gets the custom resource provider manifest.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_name
+    type: text
+    description: The name of the resource provider.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/CustomResourceProvider
+  connector: azure_com_customproviders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomProviders/resourceProviders/{{resource_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: custom_resource_provider_create_or_update
+  name: CustomResourceProvider_CreateOrUpdate
+  description: Creates or updates the custom resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_name
+    type: text
+    description: The name of the resource provider.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/CustomResourceProvider
+  connector: azure_com_customproviders
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomProviders/resourceProviders/{{resource_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: custom_resource_provider_update
+  name: CustomResourceProvider_Update
+  description: >-
+    Updates an existing custom resource provider. The only value that can be
+    updated via PATCH currently is the tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_name
+    type: text
+    description: The name of the resource provider.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/CustomResourceProvider
+  connector: azure_com_customproviders
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomProviders/resourceProviders/{{resource_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: custom_resource_provider_delete
+  name: CustomResourceProvider_Delete
+  description: Deletes the custom resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_name
+    type: text
+    description: The name of the resource provider.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/CustomResourceProvider
+  connector: azure_com_customproviders
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomProviders/resourceProviders/{{resource_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: associations_list_all
+  name: Associations_ListAll
+  description: Gets all association for the given scope.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the association.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/Associations
+  connector: azure_com_customproviders
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.CustomProviders/associations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: associations_get
+  name: Associations_Get
+  description: Get an association.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the association.
+  - name: association_name
+    type: text
+    description: The name of the association.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/Associations
+  connector: azure_com_customproviders
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.CustomProviders/associations/{{association_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: associations_create_or_update
+  name: Associations_CreateOrUpdate
+  description: Create or update an association.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the association. The scope can be any valid REST resource
+      instance. For example, use
+      '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}/providers/Microsoft.Compute/virtualMachines/{vm-name}' for a virtual
+      machine resource.
+  - name: association_name
+    type: text
+    description: The name of the association.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/Associations
+  connector: azure_com_customproviders
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.CustomProviders/associations/{{association_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: associations_delete
+  name: Associations_Delete
+  description: Delete an association.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the association.
+  - name: association_name
+    type: text
+    description: The name of the association.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: customproviders/Associations
+  connector: azure_com_customproviders
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.CustomProviders/associations/{{association_name}}
+    query:
+      api-version: "{{api_version}}"

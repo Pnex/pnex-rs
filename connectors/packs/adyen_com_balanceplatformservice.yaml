@@ -1,0 +1,577 @@
+key: adyen_com_balanceplatformservice
+name: adyen.com:BalancePlatformService
+version: "0.1.0"
+connectors:
+- name: adyen_com_balanceplatformservice
+  kind: rest
+  host: balanceplatform-api-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bcl/v2
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_account_holders
+  name: Create an account holder
+  description: >-
+    Creates an account holder linked to a [legal
+    entity](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/legalEntities).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: legalEntityId. Optional: balancePlatform, capabilities, contactDetails, description, reference, timeZone."
+  folder: Configuration API/Account holders
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accountHolders
+    body: "{{body}}"
+- key: get_account_holders_id
+  name: Get an account holder
+  description: Returns an account holder.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the account holder.
+  folder: Configuration API/Account holders
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /accountHolders/{{id}}
+- key: patch_account_holders_id
+  name: Update an account holder
+  description: >-
+    Updates an account holder. When updating an account holder resource, if a
+    parameter is not provided in the request, it is left unchanged.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the account holder.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id, legalEntityId. Optional: balancePlatform, capabilities, contactDetails, description, primaryBalanceAccount, reference, status, timeZone, verificationDeadlines."
+  folder: Configuration API/Account holders
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accountHolders/{{id}}
+    body: "{{body}}"
+- key: get_account_holders_id_balance_accounts
+  name: Get all balance accounts of an account holder
+  description: >-
+    Returns a paginated list of the balance accounts associated with an account
+    holder. To fetch multiple pages, use the query parameters.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the account holder.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Configuration API/Account holders
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /accountHolders/{{id}}/balanceAccounts
+  records: /balanceAccounts
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_balance_accounts
+  name: Create a balance account
+  description: Creates a balance account that holds the funds of the associated account holder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accountHolderId. Optional: defaultCurrencyCode, description, reference, timeZone."
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /balanceAccounts
+    body: "{{body}}"
+- key: get_balance_accounts_balance_account_id_sweeps
+  name: Get all sweeps for a balance account
+  description: Returns a list of the sweeps configured for a balance account.
+  params:
+  - name: balance_account_id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /balanceAccounts/{{balance_account_id}}/sweeps
+  records: /sweeps
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_balance_accounts_balance_account_id_sweeps
+  name: Create a sweep
+  description: Creates a sweep that results in moving funds from or to a balance account.
+  params:
+  - name: balance_account_id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: counterparty, currency, id, schedule. Optional: category, description, priorities, reason, status, sweepAmount, targetAmount, triggerAmount, type."
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /balanceAccounts/{{balance_account_id}}/sweeps
+    body: "{{body}}"
+- key: get_balance_accounts_balance_account_id_sweeps_sweep_id
+  name: Get a sweep
+  description: Returns a sweep.
+  params:
+  - name: balance_account_id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: sweep_id
+    type: text
+    description: The unique identifier of the sweep.
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /balanceAccounts/{{balance_account_id}}/sweeps/{{sweep_id}}
+- key: patch_balance_accounts_balance_account_id_sweeps_sweep_id
+  name: Update a sweep
+  description: >-
+    Updates a sweep. When updating a sweep resource, note that if a request
+    parameter is not provided, the parameter is left unchanged.
+  params:
+  - name: balance_account_id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: sweep_id
+    type: text
+    description: The unique identifier of the sweep.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: counterparty, currency, id, schedule. Optional: category, description, priorities, reason, status, sweepAmount, targetAmount, triggerAmount, type."
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /balanceAccounts/{{balance_account_id}}/sweeps/{{sweep_id}}
+    body: "{{body}}"
+- key: delete_balance_accounts_balance_account_id_sweeps_sweep_id
+  name: Delete a sweep
+  description: Deletes a sweep for a balance account.
+  params:
+  - name: balance_account_id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: sweep_id
+    type: text
+    description: The unique identifier of the sweep.
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /balanceAccounts/{{balance_account_id}}/sweeps/{{sweep_id}}
+- key: get_balance_accounts_id
+  name: Get a balance account
+  description: >-
+    Returns a balance account and its balances for the default currency and other
+    currencies with a non-zero balance.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the balance account.
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /balanceAccounts/{{id}}
+- key: patch_balance_accounts_id
+  name: Update a balance account
+  description: Updates a balance account.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountHolderId, defaultCurrencyCode, description, reference, status, timeZone."
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /balanceAccounts/{{id}}
+    body: "{{body}}"
+- key: get_balance_accounts_id_payment_instruments
+  name: Get all payment instruments for a balance account
+  description: >-
+    Returns a paginated list of the payment instruments associated with a balance
+    account.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the balance account.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Configuration API/Balance accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /balanceAccounts/{{id}}/paymentInstruments
+  records: /paymentInstruments
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_balance_platforms_id
+  name: Get a balance platform
+  description: Returns a balance platform.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the balance platform.
+  folder: Configuration API/Platform
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /balancePlatforms/{{id}}
+- key: get_balance_platforms_id_account_holders
+  name: Get all account holders under a balance platform
+  description: >-
+    Returns a paginated list of all the account holders that belong to the balance
+    platform. To fetch multiple pages, use the query parameters.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the balance platform.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Configuration API/Platform
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /balancePlatforms/{{id}}/accountHolders
+  records: /accountHolders
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_grant_accounts_id
+  name: Get a grant account
+  description: >-
+    Returns the details of the [grant
+    account](https://docs.adyen.com/marketplaces-and-platforms/capital#grant-account).
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the grant account.
+  folder: Configuration API/Grant accounts
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /grantAccounts/{{id}}
+- key: get_grant_offers
+  name: Get all available grant offers
+  description: >-
+    Returns a list of all [grant
+    offers](https://docs.adyen.com/marketplaces-and-platforms/capital#grant-offers) available for `accountHolderId` specified as a
+    query parameter.
+  params:
+  - name: account_holder_id
+    type: text
+    description: The unique identifier of the grant account.
+  folder: Configuration API/Grant offers
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /grantOffers
+    query:
+      accountHolderId: "{{account_holder_id}}"
+  records: /grantOffers
+- key: get_grant_offers_grant_offer_id
+  name: Get a grant offer
+  description: Returns the details of a single grant offer.
+  params:
+  - name: grant_offer_id
+    type: text
+    description: The unique identifier of the grant offer.
+  folder: Configuration API/Grant offers
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /grantOffers/{{grant_offer_id}}
+- key: post_payment_instrument_groups
+  name: Create a payment instrument group
+  description: >-
+    Creates a payment instrument group to associate and group payment instrument
+    resources together. You can apply a transaction rule to a payment instrument group.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: balancePlatform, txVariant. Optional: description, properties, reference."
+  folder: Configuration API/Payment instrument groups
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /paymentInstrumentGroups
+    body: "{{body}}"
+- key: get_payment_instrument_groups_id
+  name: Get a payment instrument group
+  description: Returns the details of a payment instrument group.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the payment instrument group.
+  folder: Configuration API/Payment instrument groups
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /paymentInstrumentGroups/{{id}}
+- key: get_payment_instrument_groups_id_transaction_rules
+  name: Get all transaction rules for a payment instrument group
+  description: >-
+    Returns a list of all the transaction rules associated with a payment
+    instrument group.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the payment instrument group.
+  folder: Configuration API/Payment instrument groups
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /paymentInstrumentGroups/{{id}}/transactionRules
+  records: /transactionRules
+- key: post_payment_instruments
+  name: Create a payment instrument
+  description: >-
+    Creates a payment instrument to issue a physical card, a virtual card, or a
+    business account to your user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: balanceAccountId, issuingCountryCode, type. Optional: card, description, paymentInstrumentGroupId, reference, status, statusReason."
+  folder: Configuration API/Payment instruments
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /paymentInstruments
+    body: "{{body}}"
+- key: get_payment_instruments_id
+  name: Get a payment instrument
+  description: Returns the details of a payment instrument.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the payment instrument.
+  folder: Configuration API/Payment instruments
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /paymentInstruments/{{id}}
+- key: patch_payment_instruments_id
+  name: Update a payment instrument
+  description: >-
+    Updates a payment instrument. Once a payment instrument is already active, you
+    can only update its status. However, for cards created with **inactive** status,
+    you can still update the balance account associated with the card.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the payment instrument.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: balanceAccountId, card, status, statusComment, statusReason."
+  folder: Configuration API/Payment instruments
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /paymentInstruments/{{id}}
+    body: "{{body}}"
+- key: get_payment_instruments_id_reveal
+  name: Get the PAN of a payment instrument
+  description: Returns the primary account number (PAN) of a payment instrument.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the payment instrument.
+  folder: Configuration API/Payment instruments
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /paymentInstruments/{{id}}/reveal
+- key: get_payment_instruments_id_transaction_rules
+  name: Get all transaction rules for a payment instrument
+  description: Returns a list of transaction rules associated with a payment instrument.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the payment instrument.
+  folder: Configuration API/Payment instruments
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /paymentInstruments/{{id}}/transactionRules
+  records: /transactionRules
+- key: post_transaction_rules
+  name: Create a transaction rule
+  description: >-
+    Creates a [transaction rule](https://docs.adyen.com/issuing/transaction-rules).
+    When your user makes a transaction with their Adyen-issued card, the transaction
+    is allowed or declined based on the conditions and outcome defined in the
+    transaction rule. You can apply the transaction rule to several cards, such as all the
+    cards in your platform, or to a specific card. For use cases, see
+    [examples](https://docs.adyen.com/issuing/transaction-rules/examples).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, entityKey, interval, reference, ruleRestrictions, type. Optional: aggregationLevel, endDate, outcomeType, requestType, score, startDate, status."
+  folder: Configuration API/Transaction rules
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactionRules
+    body: "{{body}}"
+- key: get_transaction_rules_transaction_rule_id
+  name: Get a transaction rule
+  description: Returns the details of a transaction rule.
+  params:
+  - name: transaction_rule_id
+    type: text
+    description: The unique identifier of the transaction rule.
+  folder: Configuration API/Transaction rules
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  request:
+    method: get
+    path: /transactionRules/{{transaction_rule_id}}
+- key: patch_transaction_rules_transaction_rule_id
+  name: Update a transaction rule
+  description: Updates a transaction rule.
+  params:
+  - name: transaction_rule_id
+    type: text
+    description: The unique identifier of the transaction rule.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, entityKey, interval, reference, ruleRestrictions, type. Optional: aggregationLevel, endDate, outcomeType, requestType, score, startDate, status."
+  folder: Configuration API/Transaction rules
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transactionRules/{{transaction_rule_id}}
+    body: "{{body}}"
+- key: delete_transaction_rules_transaction_rule_id
+  name: Delete a transaction rule
+  description: Deletes a transaction rule.
+  params:
+  - name: transaction_rule_id
+    type: text
+    description: The unique identifier of the transaction rule.
+  folder: Configuration API/Transaction rules
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactionRules/{{transaction_rule_id}}
+- key: post_validate_bank_account_identification
+  name: Validate a bank account
+  description: >-
+    Validates bank account identification details. You can use this endpoint to
+    validate bank account details before you [make a
+    transfer](https://docs.adyen.com/api-explorer/transfers/latest/post/transfers) or [create a transfer
+    instrument](https://docs.adyen.com/api-explorer/legalentity/latest/post/transferInstruments).
+  params:
+  - name: account_identification
+    type: json
+    description: Bank account identification.
+  folder: Configuration API/Bank account validation
+  connector: adyen_com_balanceplatformservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /validateBankAccountIdentification
+    body:
+      accountIdentification: "{{account_identification}}"

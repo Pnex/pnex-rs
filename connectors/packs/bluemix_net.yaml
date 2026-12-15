@@ -1,0 +1,25 @@
+key: bluemix_net
+name: bluemix.net
+version: "0.1.0"
+connectors:
+- name: bluemix_net
+  kind: rest
+  host: containers-api.ng.bluemix.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /v3
+    auth: none
+queries:
+- key: get_containers_version
+  name: List latest API version
+  description: >-
+    This endpoint retrieves a list of all microservices that are used in the IBM
+    Containers service with their current build version. This method does not require
+    authentication.
+  folder: IBM Containers API/API info
+  connector: bluemix_net
+  kind: http
+  request:
+    method: get
+    path: /containers/version

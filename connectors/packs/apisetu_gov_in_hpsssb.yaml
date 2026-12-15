@@ -1,0 +1,30 @@
+key: apisetu_gov_in_hpsssb
+name: apisetu.gov.in:hpsssb
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hpsssb
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hpsssb/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: adcrd
+  name: Admit Card
+  description: API to verify Admit Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: HP Staff Selection Commission - HPSSC - Himachal Pradesh, H…/APIs
+  connector: apisetu_gov_in_hpsssb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /adcrd/certificate
+    body: "{{body}}"

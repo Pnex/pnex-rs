@@ -1,0 +1,471 @@
+key: azure_com_storage_datalakestorage
+name: azure.com:storage-DataLakeStorage
+version: "0.1.0"
+connectors:
+- name: azure_com_storage_datalakestorage
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: filesystem_list
+  name: List Filesystems
+  description: List filesystems and their properties in given account.
+  params:
+  - name: resource
+    type: choice
+    values:
+    - account
+    description: The value must be "account" for all account operations.
+  - name: prefix
+    type: text
+    optional: true
+    description: Filters results to filesystems within the specified prefix.
+  - name: continuation
+    type: text
+    optional: true
+    description: >-
+      The number of filesystems returned with each invocation is limited. If the
+      number of filesystems to be returned exceeds this limit, a continuation token is
+      returned in the response header x-ms-continuation. When a continuation token is
+      returned in the response, it must be specified in a subsequent…
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      An optional value that specifies the maximum number of items to return. If
+      omitted or greater than 5,000, the response will include up to 5,000 items.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  folder: Azure Data Lake Storage/Account Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      continuation: "{{continuation}}"
+      maxResults: "{{max_results}}"
+      prefix: "{{prefix}}"
+      resource: "{{resource}}"
+      timeout: "{{timeout}}"
+  records: /filesystems
+- key: path_list
+  name: List Paths
+  description: List filesystem paths and their properties.
+  params:
+  - name: filesystem
+    type: text
+    description: >-
+      The filesystem identifier. The value must start and end with a letter or number
+      and must contain only letters, numbers, and the dash (-) character. Consecutive
+      dashes are not permitted. All letters must be lowercase. The value must have
+      between 3 and 63 characters.
+  - name: resource
+    type: choice
+    values:
+    - filesystem
+    description: The value must be "filesystem" for all filesystem operations.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: >-
+      If "true", all paths are listed; otherwise, only paths at the root of the
+      filesystem are listed. If "directory" is specified, the list will only include paths
+      that share the same root.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  - name: directory
+    type: text
+    optional: true
+    description: >-
+      Filters results to paths within the specified directory. An error occurs if the
+      directory does not exist.
+  - name: continuation
+    type: text
+    optional: true
+    description: >-
+      The number of paths returned with each invocation is limited. If the number of
+      paths to be returned exceeds this limit, a continuation token is returned in the
+      response header x-ms-continuation. When a continuation token is returned in the
+      response, it must be specified in a subsequent invocation o…
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      An optional value that specifies the maximum number of items to return. If
+      omitted or greater than 5,000, the response will include up to 5,000 items.
+  - name: upn
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Valid only when Hierarchical Namespace is enabled for the account. If
+      "true", the user identity values returned in the owner and group fields of each
+      list entry will be transformed from Azure Active Directory Object IDs to User
+      Principal Names. If "false", the values will be returned as A…
+  folder: Azure Data Lake Storage/Filesystem Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  request:
+    method: get
+    path: /{{filesystem}}
+    query:
+      continuation: "{{continuation}}"
+      directory: "{{directory}}"
+      maxResults: "{{max_results}}"
+      recursive: "{{recursive}}"
+      resource: "{{resource}}"
+      timeout: "{{timeout}}"
+      upn: "{{upn}}"
+- key: filesystem_create
+  name: Create Filesystem
+  description: >-
+    Create a filesystem rooted at the specified location. If the filesystem already
+    exists, the operation fails. This operation does not support conditional HTTP
+    requests.
+  params:
+  - name: filesystem
+    type: text
+    description: >-
+      The filesystem identifier. The value must start and end with a letter or number
+      and must contain only letters, numbers, and the dash (-) character. Consecutive
+      dashes are not permitted. All letters must be lowercase. The value must have
+      between 3 and 63 characters.
+  - name: resource
+    type: choice
+    values:
+    - filesystem
+    description: The value must be "filesystem" for all filesystem operations.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  folder: Azure Data Lake Storage/Filesystem Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{filesystem}}
+    query:
+      resource: "{{resource}}"
+      timeout: "{{timeout}}"
+- key: filesystem_set_properties
+  name: Set Filesystem Properties
+  description: >-
+    Set properties for the filesystem. This operation supports conditional HTTP
+    requests. For more information, see [Specifying Conditional Headers for Blob Service
+    Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).
+  params:
+  - name: filesystem
+    type: text
+    description: >-
+      The filesystem identifier. The value must start and end with a letter or number
+      and must contain only letters, numbers, and the dash (-) character. Consecutive
+      dashes are not permitted. All letters must be lowercase. The value must have
+      between 3 and 63 characters.
+  - name: resource
+    type: choice
+    values:
+    - filesystem
+    description: The value must be "filesystem" for all filesystem operations.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  folder: Azure Data Lake Storage/Filesystem Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{filesystem}}
+    query:
+      resource: "{{resource}}"
+      timeout: "{{timeout}}"
+- key: filesystem_delete
+  name: Delete Filesystem
+  description: >-
+    Marks the filesystem for deletion. When a filesystem is deleted, a filesystem
+    with the same identifier cannot be created for at least 30 seconds. While the
+    filesystem is being deleted, attempts to create a filesystem with the same identifier
+    will fail with status code 409 (Conflict), with the service returning additional
+    error information indicating that the filesystem is being deleted. All other
+    operations, including operations on any files or directories within the filesystem,
+    will fail with…
+  params:
+  - name: filesystem
+    type: text
+    description: >-
+      The filesystem identifier. The value must start and end with a letter or number
+      and must contain only letters, numbers, and the dash (-) character. Consecutive
+      dashes are not permitted. All letters must be lowercase. The value must have
+      between 3 and 63 characters.
+  - name: resource
+    type: choice
+    values:
+    - filesystem
+    description: The value must be "filesystem" for all filesystem operations.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  folder: Azure Data Lake Storage/Filesystem Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{filesystem}}
+    query:
+      resource: "{{resource}}"
+      timeout: "{{timeout}}"
+- key: path_read
+  name: Read File
+  description: >-
+    Read the contents of a file. For read operations, range requests are supported.
+    This operation supports conditional HTTP requests. For more information, see
+    [Specifying Conditional Headers for Blob Service
+    Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).
+  params:
+  - name: filesystem
+    type: text
+    description: The filesystem identifier.
+  - name: path
+    type: text
+    description: The file or directory path.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  folder: Azure Data Lake Storage/File and Directory Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  request:
+    method: get
+    path: /{{filesystem}}/{{path}}
+    query:
+      timeout: "{{timeout}}"
+- key: path_create
+  name: Create File | Create Directory | Rename File | Rename Directory
+  description: >-
+    Create or rename a file or directory. By default, the destination is
+    overwritten and if the destination already exists and has a lease the lease is broken. This
+    operation supports conditional HTTP requests. For more information, see
+    [Specifying Conditional Headers for Blob Service
+    Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations). To fail if the destination already exists, use a conditional request with If-None-Matc…
+  params:
+  - name: filesystem
+    type: text
+    description: The filesystem identifier.
+  - name: path
+    type: text
+    description: The file or directory path.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  - name: resource
+    type: choice
+    values:
+    - directory
+    - file
+    optional: true
+    description: >-
+      Required only for Create File and Create Directory. The value must be "file" or
+      "directory".
+  - name: continuation
+    type: text
+    optional: true
+    description: >-
+      Optional. When renaming a directory, the number of paths that are renamed with
+      each invocation is limited. If the number of paths to be renamed exceeds this
+      limit, a continuation token is returned in this response header. When a continuation
+      token is returned in the response, it must be specified i…
+  - name: mode
+    type: choice
+    values:
+    - legacy
+    - posix
+    optional: true
+    description: >-
+      Optional. Valid only when namespace is enabled. This parameter determines the
+      behavior of the rename operation. The value must be "legacy" or "posix", and the
+      default value will be "posix".
+  folder: Azure Data Lake Storage/File and Directory Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{filesystem}}/{{path}}
+    query:
+      continuation: "{{continuation}}"
+      mode: "{{mode}}"
+      resource: "{{resource}}"
+      timeout: "{{timeout}}"
+- key: path_update
+  name: Append Data | Flush Data | Set Properties | Set Access Control
+  description: >-
+    Uploads data to be appended to a file, flushes (writes) previously uploaded
+    data to a file, sets properties for a file or directory, or sets access control for
+    a file or directory. Data can only be appended to a file. This operation supports
+    conditional HTTP requests. For more information, see [Specifying Conditional
+    Headers for Blob Service
+    Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).
+  params:
+  - name: filesystem
+    type: text
+    description: The filesystem identifier.
+  - name: path
+    type: text
+    description: The file or directory path.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: action
+    type: choice
+    values:
+    - append
+    - flush
+    - setProperties
+    - setAccessControl
+    description: >-
+      The action must be "append" to upload data to be appended to a file, "flush" to
+      flush previously uploaded data to a file, "setProperties" to set the properties
+      of a file or directory, or "setAccessControl" to set the owner, group,
+      permissions, or access control list for a file or directory. Note th…
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  - name: position
+    type: integer
+    optional: true
+    description: >-
+      This parameter allows the caller to upload data in parallel and control the
+      order in which it is appended to the file. It is required when uploading data to be
+      appended to the file and when flushing previously uploaded data to the file. The
+      value must be the position where the data is to be appende…
+  - name: retain_uncommitted_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Valid only for flush operations. If "true", uncommitted data is retained after
+      the flush operation completes; otherwise, the uncommitted data is deleted after
+      the flush operation. The default is false. Data at offsets less than the specified
+      position are written to the file when flush succeeds, but…
+  - name: close
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Azure Storage Events allow applications to receive notifications when files
+      change. When Azure Storage Events are enabled, a file changed event is raised. This
+      event has a property indicating whether this is the final change to distinguish
+      the difference between an intermediate flush to a file stre…
+  folder: Azure Data Lake Storage/File and Directory Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{filesystem}}/{{path}}
+    query:
+      action: "{{action}}"
+      close: "{{close}}"
+      position: "{{position}}"
+      retainUncommittedData: "{{retain_uncommitted_data}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: path_delete
+  name: Delete File | Delete Directory
+  description: >-
+    Delete the file or directory. This operation supports conditional HTTP
+    requests. For more information, see [Specifying Conditional Headers for Blob Service
+    Operations](https://docs.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations).
+  params:
+  - name: filesystem
+    type: text
+    description: The filesystem identifier.
+  - name: path
+    type: text
+    description: The file or directory path.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      An optional operation timeout value in seconds. The period begins when the
+      request is received by the service. If the timeout value elapses before the operation
+      completes, the operation fails.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Required and valid only when the resource is a directory. If "true", all paths
+      beneath the directory will be deleted. If "false" and the directory is non-empty,
+      an error occurs.
+  - name: continuation
+    type: text
+    optional: true
+    description: >-
+      Optional. When deleting a directory, the number of paths that are deleted with
+      each invocation is limited. If the number of paths to be deleted exceeds this
+      limit, a continuation token is returned in this response header. When a continuation
+      token is returned in the response, it must be specified i…
+  folder: Azure Data Lake Storage/File and Directory Operations
+  connector: azure_com_storage_datalakestorage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{filesystem}}/{{path}}
+    query:
+      continuation: "{{continuation}}"
+      recursive: "{{recursive}}"
+      timeout: "{{timeout}}"

@@ -1,0 +1,302 @@
+key: azure_com_network_firewallpolicy
+name: azure.com:network-firewallPolicy
+version: "0.1.0"
+connectors:
+- name: azure_com_network_firewallpolicy
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: firewall_policies_list_all
+  name: FirewallPolicies_ListAll
+  description: Gets all the Firewall Policies in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicies
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/firewallPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_policies_list
+  name: FirewallPolicies_List
+  description: Lists all Firewall Policies in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicies
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_policies_get
+  name: FirewallPolicies_Get
+  description: Gets the specified Firewall Policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicies
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_policies_create_or_update
+  name: FirewallPolicies_CreateOrUpdate
+  description: Creates or updates the specified Firewall Policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicies
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: firewall_policies_update_tags
+  name: FirewallPolicies_UpdateTags
+  description: Updates a Firewall Policy Tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the Firewall Policy.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy being updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicies
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: firewall_policies_delete
+  name: FirewallPolicies_Delete
+  description: Deletes the specified Firewall Policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicies
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_policy_rule_groups_list
+  name: FirewallPolicyRuleGroups_List
+  description: Lists all FirewallPolicyRuleGroups in a FirewallPolicy resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicyRuleGroups
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}/ruleGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_policy_rule_groups_get
+  name: FirewallPolicyRuleGroups_Get
+  description: Gets the specified FirewallPolicyRuleGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: rule_group_name
+    type: text
+    description: The name of the FirewallPolicyRuleGroup.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicyRuleGroups
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}/ruleGroups/{{rule_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_policy_rule_groups_create_or_update
+  name: FirewallPolicyRuleGroups_CreateOrUpdate
+  description: Creates or updates the specified FirewallPolicyRuleGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: rule_group_name
+    type: text
+    description: The name of the FirewallPolicyRuleGroup.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicyRuleGroups
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}/ruleGroups/{{rule_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: firewall_policy_rule_groups_delete
+  name: FirewallPolicyRuleGroups_Delete
+  description: Deletes the specified FirewallPolicyRuleGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: firewall_policy_name
+    type: text
+    description: The name of the Firewall Policy.
+  - name: rule_group_name
+    type: text
+    description: The name of the FirewallPolicyRuleGroup.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/FirewallPolicyRuleGroups
+  connector: azure_com_network_firewallpolicy
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/firewallPolicies/{{firewall_policy_name}}/ruleGroups/{{rule_group_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,2758 @@
+key: figshare_com
+name: figshare.com
+version: "0.1.0"
+connectors:
+- name: figshare_com
+  kind: rest
+  host: api.figshare.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: private_account
+  name: Private Account information
+  description: Account information for token/personal token
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: private_articles_list
+  name: Private Articles
+  description: Get Own Articles
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_article_create
+  name: Create new Article
+  description: Create a new Article by sending article information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: authors, categories, categories_by_source_id, custom_fields, custom_fields_list, defined_type, description, doi, funding, funding_list, group_id, handle, is_metadata_record, keywords, license, metadata_reason, references, resource_doi, resource_title, tags, timeline."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles
+    body: "{{body}}"
+- key: account_article_report
+  name: Account Article Report
+  description: >-
+    Return status on all reports generated for the account from the oauth
+    credentials
+  params:
+  - name: group_id
+    type: integer
+    optional: true
+    description: A group ID to filter by
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/export
+    query:
+      group_id: "{{group_id}}"
+- key: account_article_report_generate
+  name: Initiate a new Report
+  description: >-
+    Initiate a new Article Report for this Account. There is a limit of 1 report
+    per day.
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/export
+- key: private_articles_search
+  name: Private Articles search
+  description: Returns a list of private articles filtered by the search parameters
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: doi, group, handle, institution, item_type, limit, modified_since, offset, order, order_direction, page, page_size, project_id, published_since, resource_doi, resource_id, search_for."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/search
+    body: "{{body}}"
+- key: private_article_details
+  name: Article details
+  description: View a private article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}
+- key: private_article_update
+  name: Update article
+  description: >-
+    Updating an article by passing body parameters; request can also be made with
+    the PATCH method.
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: authors, categories, categories_by_source_id, custom_fields, custom_fields_list, defined_type, description, doi, funding, funding_list, group_id, handle, is_metadata_record, keywords, license, metadata_reason, references, resource_doi, resource_title, tags, timeline, title."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}
+    body: "{{body}}"
+- key: private_article_delete
+  name: Delete article
+  description: Delete an article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}
+- key: private_article_authors_list
+  name: List article authors
+  description: List article authors
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/authors
+- key: private_article_authors_add
+  name: Add article authors
+  description: >-
+    Associate new authors with the article. This will add new authors to the list
+    of already associated authors
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: authors
+    type: json
+    description: "List of authors to be associated with the article. The list can contain the following fields: id, name, first_name, last_name, email, orcid_id. If an id is supplied, it will take priority and everything else will be ignored. No more than 10 authors. For adding more authors use the specific authors…"
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/authors
+    body:
+      authors: "{{authors}}"
+- key: private_article_authors_replace
+  name: Replace article authors
+  description: >-
+    Associate new authors with the article. This will remove all already associated
+    authors and add these new ones
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: authors
+    type: json
+    description: "List of authors to be associated with the article. The list can contain the following fields: id, name, first_name, last_name, email, orcid_id. If an id is supplied, it will take priority and everything else will be ignored. No more than 10 authors. For adding more authors use the specific authors…"
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/authors
+    body:
+      authors: "{{authors}}"
+- key: private_article_author_delete
+  name: Delete article author
+  description: De-associate author from article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: author_id
+    type: integer
+    description: Article Author unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}/authors/{{author_id}}
+- key: private_article_categories_list
+  name: List article categories
+  description: List article categories
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/categories
+- key: private_article_categories_add
+  name: Add article categories
+  description: >-
+    Associate new categories with the article. This will add new categories to the
+    list of already associated categories
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: categories
+    type: json
+    description: List of category ids
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/categories
+    body:
+      categories: "{{categories}}"
+- key: private_article_categories_replace
+  name: Replace article categories
+  description: >-
+    Associate new categories with the article. This will remove all already
+    associated categories and add these new ones
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: categories
+    type: json
+    description: List of category ids
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/categories
+    body:
+      categories: "{{categories}}"
+- key: private_article_category_delete
+  name: Delete article category
+  description: De-associate category from article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: category_id
+    type: integer
+    description: Category unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}/categories/{{category_id}}
+- key: private_article_confidentiality_details
+  name: Article confidentiality details
+  description: >-
+    View confidentiality settings. The confidentiality feature is now deprecated.
+    This has been replaced by the new extended embargo functionality and all items
+    that used to be confidential have now been migrated to items with a permanent
+    embargo on files. All API endpoints related to this functionality will remain for
+    backwards compatibility, but will now be attached to the new extended embargo
+    workflows.
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/confidentiality
+- key: private_article_confidentiality_update
+  name: Update article confidentiality
+  description: >-
+    Update confidentiality settings. The confidentiality feature is now deprecated.
+    This has been replaced by the new extended embargo functionality and all items
+    that used to be confidential have now been migrated to items with a permanent
+    embargo on files. All API endpoints related to this functionality will remain for
+    backwards compatibility, but will now be attached to the new extended embargo
+    workflows.
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: reason
+    type: text
+    description: Reason for confidentiality
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/confidentiality
+    body:
+      reason: "{{reason}}"
+- key: private_article_confidentiality_delete
+  name: Delete article confidentiality
+  description: >-
+    Delete confidentiality settings. The confidentiality feature is now deprecated.
+    This has been replaced by the new extended embargo functionality and all items
+    that used to be confidential have now been migrated to items with a permanent
+    embargo on files. All API endpoints related to this functionality will remain for
+    backwards compatibility, but will now be attached to the new extended embargo
+    workflows.
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}/confidentiality
+- key: private_article_embargo_details
+  name: Article Embargo Details
+  description: View a private article embargo details
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/embargo
+  records: /embargo_options
+- key: private_article_embargo_update
+  name: Update Article Embargo
+  description: "Note: setting an article under whole embargo does not imply that the article will be published when the embargo will expire. You must explicitly call the publish endpoint to enable this functionality."
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: embargo_date, embargo_type, is_embargoed. Optional: embargo_options, embargo_reason, embargo_title."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/embargo
+    body: "{{body}}"
+- key: private_article_embargo_delete
+  name: Delete Article Embargo
+  description: Will lift the embargo for the specified article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}/embargo
+- key: private_article_files_list
+  name: List article files
+  description: List private files
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/files
+- key: private_article_upload_initiate
+  name: Initiate Upload
+  description: >-
+    Initiate a new file upload within the article. Either use the link property to
+    point to an existing file that resides elsewhere and will not be uploaded to
+    Figshare or use the other 3 parameters (md5, name, size).
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: link, md5, name, size."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/files
+    body: "{{body}}"
+- key: private_article_file
+  name: Single File
+  description: View details of file for specified article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: file_id
+    type: integer
+    description: File unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/files/{{file_id}}
+- key: private_article_upload_complete
+  name: Complete Upload
+  description: Complete file upload
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: file_id
+    type: integer
+    description: File unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/files/{{file_id}}
+- key: private_article_file_delete
+  name: File Delete
+  description: Complete file upload
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: file_id
+    type: integer
+    description: File unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}/files/{{file_id}}
+- key: private_article_private_link
+  name: List private links
+  description: List private links
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/articles/{{article_id}}/private_links
+- key: private_article_private_link_create
+  name: Create private link
+  description: Create new private link for this article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: expires_date, read_only."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/private_links
+    body: "{{body}}"
+- key: private_article_private_link_update
+  name: Update private link
+  description: Update existing private link for this article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: link_id
+    type: text
+    description: Private link token
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: expires_date, read_only."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/private_links/{{link_id}}
+    body: "{{body}}"
+- key: private_article_private_link_delete
+  name: Disable private link
+  description: Disable/delete private link for this article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: link_id
+    type: text
+    description: Private link token
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/articles/{{article_id}}/private_links/{{link_id}}
+- key: private_article_publish
+  name: Private Article Publish
+  description: "- If the whole article is under embargo, it will not be published immediately, but when the embargo expires or is lifted. - When an article is published, a new public version will be generated. Any further updates to the article will affect the private article data. In order to make these changes publicly visible, an explicit publish operation is needed."
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/publish
+- key: private_article_reserve_doi
+  name: Private Article Reserve DOI
+  description: Reserve DOI for article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/reserve_doi
+- key: private_article_reserve_handle
+  name: Private Article Reserve Handle
+  description: Reserve Handle for article
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/reserve_handle
+- key: private_article_resource
+  name: Private Article Resource
+  description: Edit article resource data.
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: doi, id, link, status, title, version."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/articles/{{article_id}}/resource
+    body: "{{body}}"
+- key: article_version_update
+  name: Update article version
+  description: >-
+    Updating an article version by passing body parameters; request can also be
+    made with the PATCH method.
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: version_id
+    type: integer
+    description: Article version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: authors, categories, categories_by_source_id, custom_fields, custom_fields_list, defined_type, description, doi, funding, funding_list, group_id, handle, is_metadata_record, keywords, license, metadata_reason, references, resource_doi, resource_title, tags, timeline, title."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/versions/{{version_id}}/
+    body: "{{body}}"
+- key: article_version_update_thumb
+  name: Update article version thumbnail
+  description: >-
+    For a given public article version update the article thumbnail by choosing one
+    of the associated files
+  params:
+  - name: article_id
+    type: integer
+    description: Article unique identifier
+  - name: version_id
+    type: integer
+    description: Article version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: file_id."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/articles/{{article_id}}/versions/{{version_id}}/update_thumb
+    body: "{{body}}"
+- key: private_authors_search
+  name: Search Authors
+  description: Search for authors
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: group_id, institution_id, is_active, is_public, limit, offset, orcid, order, order_direction, page, page_size, search_for."
+  folder: Figshare API/authors
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/authors/search
+    body: "{{body}}"
+- key: private_author_details
+  name: Author details
+  description: View author details
+  params:
+  - name: author_id
+    type: integer
+    description: Author unique identifier
+  folder: Figshare API/authors
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/authors/{{author_id}}
+- key: private_categories_list
+  name: Private Account Categories
+  description: List institution categories (including parent Categories)
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/categories
+- key: private_collections_list
+  name: Private Collections List
+  description: List private collections
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: order
+    type: choice
+    values:
+    - published_date
+    - modified_date
+    - views
+    - shares
+    - cites
+    optional: true
+    description: The field by which to order. Default varies by endpoint/resource.
+  - name: order_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/collections
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      order_direction: "{{order_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_collection_create
+  name: Create collection
+  description: Create a new Collection by sending collection information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: articles, authors, categories, categories_by_source_id, custom_fields, custom_fields_list, description, doi, funding, funding_list, group_id, handle, keywords, references, resource_doi, resource_id, resource_link, resource_title, resource_version, tags, timeline."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections
+    body: "{{body}}"
+- key: private_collections_search
+  name: Private Collections Search
+  description: Returns a list of private Collections
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: doi, group, handle, institution, limit, modified_since, offset, order, order_direction, page, page_size, published_since, resource_doi, resource_id, search_for."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/search
+    body: "{{body}}"
+- key: private_collection_details
+  name: Collection details
+  description: View a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/collections/{{collection_id}}
+- key: private_collection_update
+  name: Update collection
+  description: Update collection details; request can also be made with the PATCH method.
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: articles, authors, categories, categories_by_source_id, custom_fields, custom_fields_list, description, doi, funding, funding_list, group_id, handle, keywords, references, resource_doi, resource_id, resource_link, resource_title, resource_version, tags, timeline, title."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/collections/{{collection_id}}
+    body: "{{body}}"
+- key: private_collection_delete
+  name: Delete collection
+  description: Delete n collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/collections/{{collection_id}}
+- key: private_collection_articles_list
+  name: List collection articles
+  description: List collection articles
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/collections/{{collection_id}}/articles
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_collection_articles_add
+  name: Add collection articles
+  description: >-
+    Associate new articles with the collection. This will add new articles to the
+    list of already associated articles
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: articles
+    type: json
+    description: List of article ids
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/articles
+    body:
+      articles: "{{articles}}"
+- key: private_collection_articles_replace
+  name: Replace collection articles
+  description: >-
+    Associate new articles with the collection. This will remove all already
+    associated articles and add these new ones
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: articles
+    type: json
+    description: List of article ids
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/collections/{{collection_id}}/articles
+    body:
+      articles: "{{articles}}"
+- key: private_collection_article_delete
+  name: Delete collection article
+  description: De-associate article from collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: article_id
+    type: integer
+    description: Collection article unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/collections/{{collection_id}}/articles/{{article_id}}
+- key: private_collection_authors_list
+  name: List collection authors
+  description: List collection authors
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/collections/{{collection_id}}/authors
+- key: private_collection_authors_add
+  name: Add collection authors
+  description: >-
+    Associate new authors with the collection. This will add new authors to the
+    list of already associated authors
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: authors
+    type: json
+    description: "List of authors to be associated with the article. The list can contain the following fields: id, name, first_name, last_name, email, orcid_id. If an id is supplied, it will take priority and everything else will be ignored. No more than 10 authors. For adding more authors use the specific authors…"
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/authors
+    body:
+      authors: "{{authors}}"
+- key: private_collection_authors_replace
+  name: Replace collection authors
+  description: >-
+    Associate new authors with the collection. This will remove all already
+    associated authors and add these new ones
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: authors
+    type: json
+    description: "List of authors to be associated with the article. The list can contain the following fields: id, name, first_name, last_name, email, orcid_id. If an id is supplied, it will take priority and everything else will be ignored. No more than 10 authors. For adding more authors use the specific authors…"
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/collections/{{collection_id}}/authors
+    body:
+      authors: "{{authors}}"
+- key: private_collection_author_delete
+  name: Delete collection author
+  description: Delete collection author
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: author_id
+    type: integer
+    description: Collection Author unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/collections/{{collection_id}}/authors/{{author_id}}
+- key: private_collection_categories_list
+  name: List collection categories
+  description: List collection categories
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/collections/{{collection_id}}/categories
+- key: private_collection_categories_add
+  name: Add collection categories
+  description: >-
+    Associate new categories with the collection. This will add new categories to
+    the list of already associated categories
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: categories
+    type: json
+    description: List of category ids
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/categories
+    body:
+      categories: "{{categories}}"
+- key: private_collection_categories_replace
+  name: Replace collection categories
+  description: >-
+    Associate new categories with the collection. This will remove all already
+    associated categories and add these new ones
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: categories
+    type: json
+    description: List of category ids
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/collections/{{collection_id}}/categories
+    body:
+      categories: "{{categories}}"
+- key: private_collection_category_delete
+  name: Delete collection category
+  description: De-associate category from collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: category_id
+    type: integer
+    description: Collection category unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/collections/{{collection_id}}/categories/{{category_id}}
+- key: private_collection_private_links_list
+  name: List collection private links
+  description: List article private links
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/collections/{{collection_id}}/private_links
+- key: private_collection_private_link_create
+  name: Create collection private link
+  description: Create new private link
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: expires_date, read_only."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/private_links
+    body: "{{body}}"
+- key: private_collection_private_link_update
+  name: Update collection private link
+  description: Update existing private link for this collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: link_id
+    type: text
+    description: Private link token
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: expires_date, read_only."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/collections/{{collection_id}}/private_links/{{link_id}}
+    body: "{{body}}"
+- key: private_collection_private_link_delete
+  name: Disable private link (private_collection_private_link_delete)
+  description: Disable/delete private link for this collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: link_id
+    type: text
+    description: Private link token
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/collections/{{collection_id}}/private_links/{{link_id}}
+- key: private_collection_publish
+  name: Private Collection Publish
+  description: >-
+    When a collection is published, a new public version will be generated. Any
+    further updates to the collection will affect the private collection data. In order
+    to make these changes publicly visible, an explicit publish operation is needed.
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/publish
+- key: private_collection_reserve_doi
+  name: Private Collection Reserve DOI
+  description: Reserve DOI for collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/reserve_doi
+- key: private_collection_reserve_handle
+  name: Private Collection Reserve Handle
+  description: Reserve Handle for collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/reserve_handle
+- key: private_collection_resource
+  name: Private Collection Resource
+  description: Edit collection resource data.
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: doi, id, link, status, title, version."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/collections/{{collection_id}}/resource
+    body: "{{body}}"
+- key: private_funding_search
+  name: Search Funding
+  description: Search for fundings
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: search_for."
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/funding/search
+    body: "{{body}}"
+- key: private_institution_details
+  name: Private Account Institutions
+  description: Account institution details
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution
+- key: private_institution_accounts_list
+  name: Private Account Institution Accounts
+  description: >-
+    Returns the accounts for which the account has administrative privileges
+    (assigned and inherited).
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: is_active
+    type: integer
+    optional: true
+    description: Filter by active status
+  - name: institution_user_id
+    type: text
+    optional: true
+    description: Filter by institution_user_id
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email
+  - name: id_lte
+    type: integer
+    optional: true
+    description: Retrieve accounts with an ID lower or equal to the specified value
+  - name: id_gte
+    type: integer
+    optional: true
+    description: Retrieve accounts with an ID greater or equal to the specified value
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/accounts
+    query:
+      email: "{{email}}"
+      id_gte: "{{id_gte}}"
+      id_lte: "{{id_lte}}"
+      institution_user_id: "{{institution_user_id}}"
+      is_active: "{{is_active}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_institution_accounts_create
+  name: Create new Institution Account
+  description: Create a new Account by sending account information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, first_name. Optional: group_id, institution_user_id, is_active, last_name, quota, symplectic_user_id."
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/institution/accounts
+    body: "{{body}}"
+- key: private_institution_accounts_search
+  name: Private Account Institution Accounts Search
+  description: >-
+    Returns the accounts for which the account has administrative privileges
+    (assigned and inherited).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, institution_user_id, is_active, limit, offset, page, page_size, search_for."
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/institution/accounts/search
+    body: "{{body}}"
+- key: private_institution_accounts_update
+  name: Update Institution Account
+  description: Update Institution Account
+  params:
+  - name: account_id
+    type: integer
+    description: Account identifier the user is associated to
+  - name: group_id
+    type: integer
+    description: >-
+      Not applicable to regular users. This field is reserved to
+      institutions/publishers with access to assign to specific groups
+  - name: is_active
+    type: json
+    description: Is account active
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/institution/accounts/{{account_id}}
+    body:
+      group_id: "{{group_id}}"
+      is_active: "{{is_active}}"
+- key: private_institution_articles
+  name: Private Institution Articles
+  description: Get Articles from own institution. User must be administrator of the institution
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: order
+    type: choice
+    values:
+    - published_date
+    - modified_date
+    - views
+    - shares
+    - downloads
+    - cites
+    optional: true
+    description: The field by which to order. Default varies by endpoint/resource.
+  - name: order_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: published_since
+    type: text
+    optional: true
+    description: >-
+      Filter by article publishing date. Will only return articles published after
+      the date. date(ISO 8601) YYYY-MM-DD
+  - name: modified_since
+    type: text
+    optional: true
+    description: >-
+      Filter by article modified date. Will only return articles published after the
+      date. date(ISO 8601) YYYY-MM-DD
+  - name: status
+    type: integer
+    optional: true
+    description: only return collections with this status
+  - name: resource_doi
+    type: text
+    optional: true
+    description: only return collections with this resource_doi
+  - name: item_type
+    type: integer
+    optional: true
+    description: "Only return articles with the respective type. Mapping for item_type is: 1 - Figure, 2 - Media, 3 - Dataset, 5 - Poster, 6 - Journal contribution, 7 - Presentation, 8 - Thesis, 9 - Software, 11 - Online resource, 12 - Preprint, 13 - Book, 14 - Conference contribution, 15 - Chapter, 16 - Peer review…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/articles
+    query:
+      item_type: "{{item_type}}"
+      limit: "{{limit}}"
+      modified_since: "{{modified_since}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      order_direction: "{{order_direction}}"
+      published_since: "{{published_since}}"
+      resource_doi: "{{resource_doi}}"
+      status: "{{status}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: custom_fields_list
+  name: Private account institution group custom fields
+  description: >-
+    Returns the custom fields in the group the user belongs to, or the ones in the
+    group specified, if the user has access.
+  params:
+  - name: group_id
+    type: integer
+    optional: true
+    description: Group_id
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/custom_fields
+    query:
+      group_id: "{{group_id}}"
+- key: custom_fields_upload
+  name: Custom fields values files upload
+  description: >-
+    Uploads a CSV containing values for a specific custom field of type
+    <b>dropdown_large_list</b>. More details in the <a href="#custom_fields">Custom Fields
+    section</a>
+  params:
+  - name: custom_field_id
+    type: integer
+    description: Custom field identifier
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/institution/custom_fields/{{custom_field_id}}/items/upload
+- key: private_institution_embargo_options_details
+  name: Private Account Institution embargo options
+  description: Account institution embargo options details
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/embargo_options
+- key: private_institution_groups_list
+  name: Private Account Institution Groups
+  description: >-
+    Returns the groups for which the account has administrative privileges
+    (assigned and inherited).
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/groups
+- key: private_group_embargo_options_details
+  name: Private Account Institution Group Embargo Options
+  description: Account institution group embargo options details
+  params:
+  - name: group_id
+    type: integer
+    description: Group identifier
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/groups/{{group_id}}/embargo_options
+- key: account_institution_curation
+  name: Institution Curation Review
+  description: Retrieve a certain curation review by its ID
+  params:
+  - name: curation_id
+    type: integer
+    description: ID of the curation
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/review/{{curation_id}}
+- key: account_institution_curation_comments
+  name: Institution Curation Review Comments
+  description: Retrieve a certain curation review's comments.
+  params:
+  - name: curation_id
+    type: integer
+    description: ID of the curation
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/review/{{curation_id}}/comments
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: post_account_institution_review_curation_id_comments
+  name: POST Institution Curation Review Comment
+  description: Add a new comment to the review.
+  params:
+  - name: curation_id
+    type: integer
+    description: ID of the curation
+  - name: text
+    type: text
+    description: The contents/value of the comment
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/institution/review/{{curation_id}}/comments
+    body:
+      text: "{{text}}"
+- key: account_institution_curations
+  name: Institution Curation Reviews
+  description: Retrieve a list of curation reviews for this institution
+  params:
+  - name: group_id
+    type: integer
+    optional: true
+    description: Filter by the group ID
+  - name: article_id
+    type: integer
+    optional: true
+    description: Retrieve the reviews for this article
+  - name: status
+    type: choice
+    values:
+    - pending
+    - approved
+    - rejected
+    - closed
+    optional: true
+    description: Filter by the status of the review
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/reviews
+    query:
+      article_id: "{{article_id}}"
+      group_id: "{{group_id}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      status: "{{status}}"
+- key: private_institution_roles_list
+  name: Private Account Institution Roles
+  description: Returns the roles available for groups and the institution group.
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/roles
+- key: private_institution_account_group_roles
+  name: List Institution Account Group Roles
+  description: List Institution Account Group Roles
+  params:
+  - name: account_id
+    type: integer
+    description: Account identifier the user is associated to
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/roles/{{account_id}}
+- key: private_institution_account_group_roles_create
+  name: Add Institution Account Group Roles
+  description: Add Institution Account Group Roles
+  params:
+  - name: account_id
+    type: integer
+    description: Account identifier the user is associated to
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/institution/roles/{{account_id}}
+    body: "{{body}}"
+- key: private_institution_account_group_role_delete
+  name: Delete Institution Account Group Role
+  description: Delete Institution Account Group Role
+  params:
+  - name: account_id
+    type: integer
+    description: Account identifier for which to remove the role
+  - name: group_id
+    type: integer
+    description: Group identifier for which to remove the role
+  - name: role_id
+    type: integer
+    description: Role identifier
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/institution/roles/{{account_id}}/{{group_id}}/{{role_id}}
+- key: private_account_institution_user
+  name: Private Account Institution User
+  description: Retrieve institution user information using the account_id
+  params:
+  - name: account_id
+    type: integer
+    description: Account identifier the user is associated to
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/institution/users/{{account_id}}
+- key: private_licenses_list
+  name: Private Account Licenses
+  description: >-
+    This is a private endpoint that requires OAuth. It will return a list with
+    figshare public licenses AND licenses defined for account's institution.
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/licenses
+- key: private_projects_list
+  name: Private Projects
+  description: List private projects
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: order
+    type: choice
+    values:
+    - published_date
+    - modified_date
+    - views
+    optional: true
+    description: The field by which to order.
+  - name: order_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: storage
+    type: choice
+    values:
+    - group
+    - individual
+    optional: true
+    description: only return collections from this institution
+  - name: roles
+    type: text
+    optional: true
+    description: "Any combination of owner, collaborator, viewer separated by comma. Examples: \"owner\" or \"owner,collaborator\"."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      order_direction: "{{order_direction}}"
+      roles: "{{roles}}"
+      storage: "{{storage}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_project_create
+  name: Create project
+  description: Create a new project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: custom_fields, custom_fields_list, description, funding, funding_list, group_id."
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects
+    body: "{{body}}"
+- key: private_projects_search
+  name: Private Projects search
+  description: Search inside the private projects
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: group, institution, limit, modified_since, offset, order, order_direction, page, page_size, published_since, search_for."
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects/search
+    body: "{{body}}"
+- key: private_project_details
+  name: View project details
+  description: View a private project
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}
+- key: private_project_update
+  name: Update project
+  description: >-
+    Updating an project by passing body parameters; request can also be made with
+    the PATCH method.
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_fields, custom_fields_list, description, funding, funding_list, title."
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/projects/{{project_id}}
+    body: "{{body}}"
+- key: private_project_delete
+  name: Delete project
+  description: "A project can be deleted only if: - it is not public - it does not have public articles."
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/projects/{{project_id}}
+- key: private_project_articles_list
+  name: List project articles
+  description: List project articles
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/articles
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_project_articles_create
+  name: Create project article
+  description: Create a new Article and associate it with this project
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: authors, categories, categories_by_source_id, custom_fields, custom_fields_list, defined_type, description, doi, funding, funding_list, handle, keywords, license, references, resource_doi, resource_title, tags, timeline."
+  - name: page
+    type: integer
+    optional: true
+    description: Page number. Used for pagination with page_size
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of results included on a page. Used for pagination with page
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects/{{project_id}}/articles
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+    body: "{{body}}"
+- key: private_project_article_details
+  name: Project article details
+  description: Project article details
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: article_id
+    type: integer
+    description: Project Article unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/articles/{{article_id}}
+- key: private_project_article_delete
+  name: Delete project article
+  description: Delete project article
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: article_id
+    type: integer
+    description: Project Article unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/projects/{{project_id}}/articles/{{article_id}}
+- key: private_project_article_files
+  name: Project article list files
+  description: List article files
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: article_id
+    type: integer
+    description: Project Article unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/articles/{{article_id}}/files
+- key: private_project_article_file
+  name: Project article file details
+  description: Project article file details
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: article_id
+    type: integer
+    description: Project Article unique identifier
+  - name: file_id
+    type: integer
+    description: File unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/articles/{{article_id}}/files/{{file_id}}
+- key: private_project_collaborators_list
+  name: List project collaborators
+  description: List Project collaborators and invited users
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/collaborators
+- key: private_project_collaborators_invite
+  name: Invite project collaborators
+  description: Invite users to collaborate on project or view the project
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: role_name. Optional: comment, email, user_id."
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects/{{project_id}}/collaborators
+    body: "{{body}}"
+- key: private_project_collaborator_delete
+  name: Remove project collaborator
+  description: Remove project collaborator
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: user_id
+    type: integer
+    description: User unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/projects/{{project_id}}/collaborators/{{user_id}}
+- key: private_project_leave
+  name: Private Project Leave
+  description: "Please note: project's owner cannot leave the project."
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects/{{project_id}}/leave
+- key: private_project_notes_list
+  name: List project notes
+  description: List project notes
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/notes
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: private_project_notes_create
+  name: Create project note
+  description: Create a new project note
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: text
+    type: text
+    description: Text of the note
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects/{{project_id}}/notes
+    body:
+      text: "{{text}}"
+- key: private_project_note
+  name: Project note details
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: note_id
+    type: integer
+    description: Note unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /account/projects/{{project_id}}/notes/{{note_id}}
+- key: private_project_note_update
+  name: Update project note
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: note_id
+    type: integer
+    description: Note unique identifier
+  - name: text
+    type: text
+    description: Text of the note
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/projects/{{project_id}}/notes/{{note_id}}
+    body:
+      text: "{{text}}"
+- key: private_project_note_delete
+  name: Delete project note
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  - name: note_id
+    type: integer
+    description: Note unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/projects/{{project_id}}/notes/{{note_id}}
+- key: private_project_publish
+  name: Private Project Publish
+  description: Publish a project. Possible after all items inside it are public
+  params:
+  - name: project_id
+    type: integer
+    description: Project unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/projects/{{project_id}}/publish
+- key: articles_list
+  name: Public Articles
+  description: Returns a list of public articles
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: order
+    type: choice
+    values:
+    - published_date
+    - modified_date
+    - views
+    - shares
+    - downloads
+    - cites
+    optional: true
+    description: The field by which to order. Default varies by endpoint/resource.
+  - name: order_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: institution
+    type: integer
+    optional: true
+    description: only return articles from this institution
+  - name: published_since
+    type: text
+    optional: true
+    description: >-
+      Filter by article publishing date. Will only return articles published after
+      the date. date(ISO 8601) YYYY-MM-DD
+  - name: modified_since
+    type: text
+    optional: true
+    description: >-
+      Filter by article modified date. Will only return articles published after the
+      date. date(ISO 8601) YYYY-MM-DD
+  - name: group
+    type: integer
+    optional: true
+    description: only return articles from this group
+  - name: resource_doi
+    type: text
+    optional: true
+    description: only return articles with this resource_doi
+  - name: item_type
+    type: integer
+    optional: true
+    description: "Only return articles with the respective type. Mapping for item_type is: 1 - Figure, 2 - Media, 3 - Dataset, 5 - Poster, 6 - Journal contribution, 7 - Presentation, 8 - Thesis, 9 - Software, 11 - Online resource, 12 - Preprint, 13 - Book, 14 - Conference contribution, 15 - Chapter, 16 - Peer review…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles
+    query:
+      group: "{{group}}"
+      institution: "{{institution}}"
+      item_type: "{{item_type}}"
+      limit: "{{limit}}"
+      modified_since: "{{modified_since}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      order_direction: "{{order_direction}}"
+      published_since: "{{published_since}}"
+      resource_doi: "{{resource_doi}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: articles_search
+  name: Public Articles Search
+  description: Returns a list of public articles, filtered by the search parameters
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: doi, group, handle, institution, item_type, limit, modified_since, offset, order, order_direction, page, page_size, project_id, published_since, resource_doi, search_for."
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /articles/search
+    body: "{{body}}"
+- key: article_details
+  name: View article details
+  description: View an article
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}
+- key: article_files
+  name: List article files (article_files)
+  description: Files list for article
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/files
+- key: article_file_details
+  name: Article file details
+  description: File by id
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  - name: file_id
+    type: integer
+    description: File Unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/files/{{file_id}}
+- key: article_versions
+  name: List article versions
+  description: List public article versions
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/versions
+- key: article_version_details
+  name: Article details for version
+  description: Article with specified version
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  - name: v_number
+    type: integer
+    description: Article Version Number
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/versions/{{v_number}}
+- key: article_version_confidentiality
+  name: Public Article Confidentiality for article version
+  description: >-
+    Confidentiality for article version. The confidentiality feature is now
+    deprecated. This has been replaced by the new extended embargo functionality and all
+    items that used to be confidential have now been migrated to items with a permanent
+    embargo on files. All API endpoints related to this functionality will remain for
+    backwards compatibility, but will now be attached to the new extended embargo
+    workflows.
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  - name: v_number
+    type: integer
+    description: Version Number
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/versions/{{v_number}}/confidentiality
+- key: article_version_embargo
+  name: Public Article Embargo for article version
+  description: Embargo for article version
+  params:
+  - name: article_id
+    type: integer
+    description: Article Unique identifier
+  - name: v_number
+    type: integer
+    description: Version Number
+  folder: Figshare API/articles
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/versions/{{v_number}}/embargo
+  records: /embargo_options
+- key: categories_list
+  name: Public Categories
+  description: Returns a list of public categories
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /categories
+- key: collections_list
+  name: Public Collections
+  description: Returns a list of public collections
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: order
+    type: choice
+    values:
+    - published_date
+    - modified_date
+    - views
+    - shares
+    - cites
+    optional: true
+    description: The field by which to order. Default varies by endpoint/resource.
+  - name: order_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: institution
+    type: integer
+    optional: true
+    description: only return collections from this institution
+  - name: published_since
+    type: text
+    optional: true
+    description: >-
+      Filter by collection publishing date. Will only return collections published
+      after the date. date(ISO 8601) YYYY-MM-DD
+  - name: modified_since
+    type: text
+    optional: true
+    description: >-
+      Filter by collection modified date. Will only return collections published
+      after the date. date(ISO 8601) YYYY-MM-DD
+  - name: group
+    type: integer
+    optional: true
+    description: only return collections from this group
+  - name: resource_doi
+    type: text
+    optional: true
+    description: only return collections with this resource_doi
+  - name: doi
+    type: text
+    optional: true
+    description: only return collections with this doi
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /collections
+    query:
+      doi: "{{doi}}"
+      group: "{{group}}"
+      institution: "{{institution}}"
+      limit: "{{limit}}"
+      modified_since: "{{modified_since}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      order_direction: "{{order_direction}}"
+      published_since: "{{published_since}}"
+      resource_doi: "{{resource_doi}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: collections_search
+  name: Public Collections Search
+  description: Returns a list of public collections
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: doi, group, handle, institution, limit, modified_since, offset, order, order_direction, page, page_size, published_since, resource_doi, search_for."
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/search
+    body: "{{body}}"
+- key: collection_details
+  name: Collection details (collection_details)
+  description: View a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}
+- key: collection_articles
+  name: Public Collection Articles
+  description: Returns a list of public collection articles
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/articles
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: collection_versions
+  name: Collection Versions list
+  description: Returns a list of public collection Versions
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/versions
+- key: collection_version_details
+  name: Collection Version details
+  description: View details for a certain version of a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection Unique identifier
+  - name: version_id
+    type: integer
+    description: Version Number
+  folder: Figshare API/collections
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/versions/{{version_id}}
+- key: file_download
+  name: Public File Download
+  description: Starts the download of a file
+  params:
+  - name: file_id
+    type: integer
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /file/download/{{file_id}}
+- key: institution_hrfeed_upload
+  name: Private Institution HRfeed Upload
+  description: More info in the <a href="#hr_feed">HR Feed section</a>
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /institution/hrfeed/upload
+- key: institution_articles
+  name: Public Licenses
+  description: Returns a list of articles belonging to the institution
+  params:
+  - name: institution_string_id
+    type: text
+  - name: resource_id
+    type: text
+  - name: filename
+    type: text
+  folder: Figshare API/institutions
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{institution_string_id}}/articles/filter-by
+    query:
+      filename: "{{filename}}"
+      resource_id: "{{resource_id}}"
+- key: item_types_list
+  name: Item Types
+  description: >-
+    Returns the list of Item Types of the requested group. If no user is
+    authenticated, returns the item types available for Figshare.
+  params:
+  - name: group_id
+    type: integer
+    optional: true
+    description: Identifier of the group for which the item types are requested
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /item_types
+    query:
+      group_id: "{{group_id}}"
+- key: licenses_list
+  name: Public Licenses (licenses_list)
+  description: Returns a list of public licenses
+  folder: Figshare API/other
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /licenses
+- key: projects_list
+  name: Public Projects
+  description: Returns a list of public projects
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results included on a page. Used for pagination with query
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      Where to start the listing(the offset of the first result). Used for pagination
+      with limit
+  - name: order
+    type: choice
+    values:
+    - published_date
+    - modified_date
+    - views
+    optional: true
+    description: The field by which to order. Default varies by endpoint/resource.
+  - name: order_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: institution
+    type: integer
+    optional: true
+    description: only return collections from this institution
+  - name: published_since
+    type: text
+    optional: true
+    description: >-
+      Filter by article publishing date. Will only return articles published after
+      the date. date(ISO 8601) YYYY-MM-DD
+  - name: group
+    type: integer
+    optional: true
+    description: only return collections from this group
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      group: "{{group}}"
+      institution: "{{institution}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+      order_direction: "{{order_direction}}"
+      published_since: "{{published_since}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: projects_search
+  name: Public Projects Search
+  description: Returns a list of public articles
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: group, institution, limit, modified_since, offset, order, order_direction, page, page_size, published_since, search_for."
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/search
+    body: "{{body}}"
+- key: project_details
+  name: Public Project
+  description: View a project
+  params:
+  - name: project_id
+    type: integer
+    description: Project Unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}
+- key: project_articles
+  name: Public Project Articles
+  description: List articles in project
+  params:
+  - name: project_id
+    type: integer
+    description: Project Unique identifier
+  folder: Figshare API/projects
+  connector: figshare_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/articles

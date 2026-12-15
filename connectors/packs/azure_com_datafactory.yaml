@@ -1,0 +1,2311 @@
+key: azure_com_datafactory
+name: azure.com:datafactory
+version: "0.1.0"
+connectors:
+- name: azure_com_datafactory
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists the available Azure Data Factory API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/operations
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataFactory/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: factories_list
+  name: Factories_List
+  description: Lists factories under the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DataFactory/factories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: factories_configure_factory_repo
+  name: Factories_ConfigureFactoryRepo
+  description: Updates a factory's repo information.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: location_id
+    type: text
+    description: The location identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: factoryResourceId, repoConfiguration."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataFactory/locations/{{location_id}}/configureFactoryRepo
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: exposure_control_get_feature_value
+  name: ExposureControl_GetFeatureValue
+  description: Get exposure control feature for specific location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: location_id
+    type: text
+    description: The location identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureName, featureType."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/exposureControl
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataFactory/locations/{{location_id}}/getFeatureValue
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: factories_list_by_resource_group
+  name: Factories_ListByResourceGroup
+  description: Lists factories.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: factories_get
+  name: Factories_Get
+  description: Gets a factory.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: factories_create_or_update
+  name: Factories_CreateOrUpdate
+  description: Creates or updates a factory.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, identity, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: factories_update
+  name: Factories_Update
+  description: Updates a factory.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, tags."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: factories_delete
+  name: Factories_Delete
+  description: Deletes a factory.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_flow_debug_session_add_data_flow
+  name: DataFlowDebugSession_AddDataFlow
+  description: Add a data flow into debug session.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dataFlow, datasets, debugSettings, linkedServices, sessionId, staging."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlowDebugSession
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/addDataFlowToDebugSession
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_flow_debug_session_create
+  name: DataFlowDebugSession_Create
+  description: Creates a data flow debug session.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: computeType, coreCount, integrationRuntime, timeToLive."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlowDebugSession
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/createDataFlowDebugSession
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_flows_list_by_factory
+  name: DataFlows_ListByFactory
+  description: Lists data flows.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlows
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/dataflows
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_flows_get
+  name: DataFlows_Get
+  description: Gets a data flow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: data_flow_name
+    type: text
+    description: The data flow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlows
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/dataflows/{{data_flow_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_flows_create_or_update
+  name: DataFlows_CreateOrUpdate
+  description: Creates or updates a data flow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: data_flow_name
+    type: text
+    description: The data flow name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlows
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/dataflows/{{data_flow_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_flows_delete
+  name: DataFlows_Delete
+  description: Deletes a data flow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: data_flow_name
+    type: text
+    description: The data flow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlows
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/dataflows/{{data_flow_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: datasets_list_by_factory
+  name: Datasets_ListByFactory
+  description: Lists datasets.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/datasets
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/datasets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: datasets_get
+  name: Datasets_Get
+  description: Gets a dataset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: dataset_name
+    type: text
+    description: The dataset name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/datasets
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/datasets/{{dataset_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: datasets_create_or_update
+  name: Datasets_CreateOrUpdate
+  description: Creates or updates a dataset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: dataset_name
+    type: text
+    description: The dataset name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/datasets
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/datasets/{{dataset_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: datasets_delete
+  name: Datasets_Delete
+  description: Deletes a dataset.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: dataset_name
+    type: text
+    description: The dataset name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/datasets
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/datasets/{{dataset_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_flow_debug_session_delete
+  name: DataFlowDebugSession_Delete
+  description: Deletes a data flow debug session.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: sessionId."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlowDebugSession
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/deleteDataFlowDebugSession
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_flow_debug_session_execute_command
+  name: DataFlowDebugSession_ExecuteCommand
+  description: Execute a data flow debug command.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: command, commandPayload, sessionId."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlowDebugSession
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/executeDataFlowDebugCommand
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: factories_get_data_plane_access
+  name: Factories_GetDataPlaneAccess
+  description: Get Data Plane access.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessResourcePath, expireTime, permissions, profileName, startTime."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/getDataPlaneAccess
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: exposure_control_get_feature_value_by_factory
+  name: ExposureControl_GetFeatureValueByFactory
+  description: Get exposure control feature for specific factory.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureName, featureType."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/exposureControl
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/getFeatureValue
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: factories_get_git_hub_access_token
+  name: Factories_GetGitHubAccessToken
+  description: Get GitHub Access Token.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Required: gitHubAccessCode, gitHubAccessTokenBaseUrl. Optional: gitHubClientId."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/factories
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/getGitHubAccessToken
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtimes_list_by_factory
+  name: IntegrationRuntimes_ListByFactory
+  description: Lists integration runtimes.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_runtimes_get
+  name: IntegrationRuntimes_Get
+  description: Gets an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_create_or_update
+  name: IntegrationRuntimes_CreateOrUpdate
+  description: Creates or updates an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtimes_update
+  name: IntegrationRuntimes_Update
+  description: Updates an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoUpdate, updateDelayOffset."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtimes_delete
+  name: IntegrationRuntimes_Delete
+  description: Deletes an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_get_connection_info
+  name: IntegrationRuntimes_GetConnectionInfo
+  description: >-
+    Gets the on-premises integration runtime connection information for encrypting
+    the on-premises data source credentials.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/getConnectionInfo
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtime_object_metadata_get
+  name: IntegrationRuntimeObjectMetadata_Get
+  description: >-
+    Get a SSIS integration runtime object metadata by specified path. The return is
+    pageable metadata list.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: metadataPath."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimeObjectMetadata
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/getObjectMetadata
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtimes_get_status
+  name: IntegrationRuntimes_GetStatus
+  description: Gets detailed status information for an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/getStatus
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_create_linked_integration_runtime
+  name: IntegrationRuntimes_CreateLinkedIntegrationRuntime
+  description: Create a linked integration runtime entry in a shared integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dataFactoryLocation, dataFactoryName, name, subscriptionId."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/linkedIntegrationRuntime
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtimes_list_auth_keys
+  name: IntegrationRuntimes_ListAuthKeys
+  description: Retrieves the authentication keys for an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/listAuthKeys
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_get_monitoring_data
+  name: IntegrationRuntimes_GetMonitoringData
+  description: >-
+    Get the integration runtime monitoring data, which includes the monitor data
+    for all the nodes under this integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/monitoringData
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtime_nodes_get
+  name: IntegrationRuntimeNodes_Get
+  description: Gets a self-hosted integration runtime node.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: node_name
+    type: text
+    description: The integration runtime node name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimeNodes
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtime_nodes_update
+  name: IntegrationRuntimeNodes_Update
+  description: Updates a self-hosted integration runtime node.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: node_name
+    type: text
+    description: The integration runtime node name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: concurrentJobsLimit."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimeNodes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtime_nodes_delete
+  name: IntegrationRuntimeNodes_Delete
+  description: Deletes a self-hosted integration runtime node.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: node_name
+    type: text
+    description: The integration runtime node name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimeNodes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtime_nodes_get_ip_address
+  name: IntegrationRuntimeNodes_GetIpAddress
+  description: Get the IP address of self-hosted integration runtime node.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: node_name
+    type: text
+    description: The integration runtime node name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimeNodes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/nodes/{{node_name}}/ipAddress
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtime_object_metadata_refresh
+  name: IntegrationRuntimeObjectMetadata_Refresh
+  description: Refresh a SSIS integration runtime object metadata.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimeObjectMetadata
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/refreshObjectMetadata
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_regenerate_auth_key
+  name: IntegrationRuntimes_RegenerateAuthKey
+  description: Regenerates the authentication key for an integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyName."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/regenerateAuthKey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_runtimes_remove_links
+  name: IntegrationRuntimes_RemoveLinks
+  description: >-
+    Remove all linked integration runtimes under specific data factory in a
+    self-hosted integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: factory_name_2
+    type: text
+    description: The data factory name for linked integration runtime.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/removeLinks
+    query:
+      api-version: "{{api_version}}"
+    body:
+      factoryName: "{{factory_name_2}}"
+- key: integration_runtimes_start
+  name: IntegrationRuntimes_Start
+  description: Starts a ManagedReserved type integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_stop
+  name: IntegrationRuntimes_Stop
+  description: Stops a ManagedReserved type integration runtime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_sync_credentials
+  name: IntegrationRuntimes_SyncCredentials
+  description: >-
+    Force the integration runtime to synchronize credentials across integration
+    runtime nodes, and this will override the credentials across all worker nodes with
+    those available on the dispatcher node. If you already have the latest credential
+    backup file, you should manually import it (preferred) on any self-hosted
+    integration runtime node than using this API directly.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/syncCredentials
+    query:
+      api-version: "{{api_version}}"
+- key: integration_runtimes_upgrade
+  name: IntegrationRuntimes_Upgrade
+  description: Upgrade self-hosted integration runtime to latest version if availability.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: integration_runtime_name
+    type: text
+    description: The integration runtime name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/integrationRuntimes
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/integrationRuntimes/{{integration_runtime_name}}/upgrade
+    query:
+      api-version: "{{api_version}}"
+- key: linked_services_list_by_factory
+  name: LinkedServices_ListByFactory
+  description: Lists linked services.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/linkedServices
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/linkedservices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: linked_services_get
+  name: LinkedServices_Get
+  description: Gets a linked service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: linked_service_name
+    type: text
+    description: The linked service name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/linkedServices
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/linkedservices/{{linked_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: linked_services_create_or_update
+  name: LinkedServices_CreateOrUpdate
+  description: Creates or updates a linked service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: linked_service_name
+    type: text
+    description: The linked service name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/linkedServices
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/linkedservices/{{linked_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: linked_services_delete
+  name: LinkedServices_Delete
+  description: Deletes a linked service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: linked_service_name
+    type: text
+    description: The linked service name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/linkedServices
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/linkedservices/{{linked_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pipeline_runs_get
+  name: PipelineRuns_Get
+  description: Get a pipeline run by its run ID.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: run_id
+    type: text
+    description: The pipeline run identifier.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/pipelineruns
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelineruns/{{run_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: pipeline_runs_cancel
+  name: PipelineRuns_Cancel
+  description: Cancel a pipeline run by its run ID.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: run_id
+    type: text
+    description: The pipeline run identifier.
+  - name: api_version
+    type: text
+    description: The API version.
+  - name: is_recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, cancel all the Child pipelines that are triggered by the current
+      pipeline.
+  folder: DataFactoryManagementClient/pipelineruns
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelineruns/{{run_id}}/cancel
+    query:
+      api-version: "{{api_version}}"
+      isRecursive: "{{is_recursive}}"
+- key: activity_runs_query_by_pipeline_run
+  name: ActivityRuns_QueryByPipelineRun
+  description: Query activity runs based on input filter conditions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: run_id
+    type: text
+    description: The pipeline run identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: lastUpdatedAfter, lastUpdatedBefore. Optional: continuationToken, filters, orderBy."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/activityruns
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelineruns/{{run_id}}/queryActivityruns
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pipelines_list_by_factory
+  name: Pipelines_ListByFactory
+  description: Lists pipelines.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/pipelines
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pipelines_get
+  name: Pipelines_Get
+  description: Gets a pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: pipeline_name
+    type: text
+    description: The pipeline name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/pipelines
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pipelines_create_or_update
+  name: Pipelines_CreateOrUpdate
+  description: Creates or updates a pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: pipeline_name
+    type: text
+    description: The pipeline name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/pipelines
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pipelines_delete
+  name: Pipelines_Delete
+  description: Deletes a pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: pipeline_name
+    type: text
+    description: The pipeline name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/pipelines
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pipelines_create_run
+  name: Pipelines_CreateRun
+  description: Creates a run of a pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: pipeline_name
+    type: text
+    description: The pipeline name.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: api_version
+    type: text
+    description: The API version.
+  - name: reference_pipeline_run_id
+    type: text
+    optional: true
+    description: >-
+      The pipeline run identifier. If run ID is specified the parameters of the
+      specified run will be used to create a new run.
+  - name: is_recovery
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Recovery mode flag. If recovery mode is set to true, the specified referenced
+      pipeline run and the new run will be grouped under the same groupId.
+  - name: start_activity_name
+    type: text
+    optional: true
+    description: >-
+      In recovery mode, the rerun will start from this activity. If not specified,
+      all activities will run.
+  folder: DataFactoryManagementClient/pipelines
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/pipelines/{{pipeline_name}}/createRun
+    query:
+      api-version: "{{api_version}}"
+      isRecovery: "{{is_recovery}}"
+      referencePipelineRunId: "{{reference_pipeline_run_id}}"
+      startActivityName: "{{start_activity_name}}"
+    body: "{{body}}"
+- key: data_flow_debug_session_query_by_factory
+  name: DataFlowDebugSession_QueryByFactory
+  description: Query all active data flow debug sessions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/dataFlowDebugSession
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/queryDataFlowDebugSessions
+    query:
+      api-version: "{{api_version}}"
+- key: pipeline_runs_query_by_factory
+  name: PipelineRuns_QueryByFactory
+  description: Query pipeline runs in the factory based on input filter conditions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Required: lastUpdatedAfter, lastUpdatedBefore. Optional: continuationToken, filters, orderBy."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/pipelineruns
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/queryPipelineRuns
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: trigger_runs_query_by_factory
+  name: TriggerRuns_QueryByFactory
+  description: Query trigger runs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: body
+    type: json
+    description: "JSON body. Required: lastUpdatedAfter, lastUpdatedBefore. Optional: continuationToken, filters, orderBy."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggerruns
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/queryTriggerRuns
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: triggers_list_by_factory
+  name: Triggers_ListByFactory
+  description: Lists triggers.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: triggers_get
+  name: Triggers_Get
+  description: Gets a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/trigger
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_create_or_update
+  name: Triggers_CreateOrUpdate
+  description: Creates or updates a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: etag, id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: triggers_delete
+  name: Triggers_Delete
+  description: Deletes a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_get_event_subscription_status
+  name: Triggers_GetEventSubscriptionStatus
+  description: Get a trigger's event subscription status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/getEventSubscriptionStatus
+    query:
+      api-version: "{{api_version}}"
+- key: rerun_triggers_list_by_trigger
+  name: RerunTriggers_ListByTrigger
+  description: Lists rerun triggers by an original trigger name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/rerunTriggers
+  connector: azure_com_datafactory
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/rerunTriggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: rerun_triggers_create
+  name: RerunTriggers_Create
+  description: Creates a rerun trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: rerun_trigger_name
+    type: text
+    description: The rerun trigger name.
+  - name: end_time
+    type: timestamp
+    description: >-
+      The end time for the time period for which restatement is initiated. Only UTC
+      time is currently supported.
+  - name: max_concurrency
+    type: integer
+    description: >-
+      The max number of parallel time windows (ready for execution) for which a rerun
+      is triggered.
+  - name: start_time
+    type: timestamp
+    description: >-
+      The start time for the time period for which restatement is initiated. Only UTC
+      time is currently supported.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/rerunTriggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/rerunTriggers/{{rerun_trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      endTime: "{{end_time}}"
+      maxConcurrency: "{{max_concurrency}}"
+      startTime: "{{start_time}}"
+- key: rerun_triggers_cancel
+  name: RerunTriggers_Cancel
+  description: Cancels a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: rerun_trigger_name
+    type: text
+    description: The rerun trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/rerunTriggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/rerunTriggers/{{rerun_trigger_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: rerun_triggers_start
+  name: RerunTriggers_Start
+  description: Starts a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: rerun_trigger_name
+    type: text
+    description: The rerun trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/rerunTriggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/rerunTriggers/{{rerun_trigger_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: rerun_triggers_stop
+  name: RerunTriggers_Stop
+  description: Stops a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: rerun_trigger_name
+    type: text
+    description: The rerun trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/rerunTriggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/rerunTriggers/{{rerun_trigger_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_start
+  name: Triggers_Start
+  description: Starts a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_stop
+  name: Triggers_Stop
+  description: Stops a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_subscribe_to_events
+  name: Triggers_SubscribeToEvents
+  description: Subscribe event trigger to events.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/subscribeToEvents
+    query:
+      api-version: "{{api_version}}"
+- key: trigger_runs_rerun
+  name: TriggerRuns_Rerun
+  description: Rerun single trigger instance by runId.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: run_id
+    type: text
+    description: The pipeline run identifier.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggerruns
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/triggerRuns/{{run_id}}/rerun
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_unsubscribe_from_events
+  name: Triggers_UnsubscribeFromEvents
+  description: Unsubscribe event trigger from events.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: factory_name
+    type: text
+    description: The factory name.
+  - name: trigger_name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataFactoryManagementClient/triggers
+  connector: azure_com_datafactory
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataFactory/factories/{{factory_name}}/triggers/{{trigger_name}}/unsubscribeFromEvents
+    query:
+      api-version: "{{api_version}}"

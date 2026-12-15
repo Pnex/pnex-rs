@@ -1,0 +1,83 @@
+key: mermade_org_uk
+name: mermade.org.uk
+version: "0.1.0"
+connectors:
+- name: mermade_org_uk
+  kind: rest
+  host: mermade.org.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_badge
+  name: >-
+    Return a redirect to a badge svg file depending on a source definition's
+    validity
+  params:
+  - name: url
+    type: text
+    description: The URL to retrieve the OpenAPI 3.0.x definition from
+  folder: Swagger2OpenAPI Converter/validation
+  connector: mermade_org_uk
+  kind: http
+  request:
+    method: get
+    path: /badge
+    query:
+      url: "{{url}}"
+- key: convert_url
+  name: Convert a Swagger 2.0 definition to OpenAPI 3.0.x from a URL
+  params:
+  - name: url
+    type: text
+    description: The URL to retrieve the OpenAPI 2.0 definition from
+  folder: Swagger2OpenAPI Converter/conversion
+  connector: mermade_org_uk
+  kind: http
+  request:
+    method: get
+    path: /convert
+    query:
+      url: "{{url}}"
+- key: convert
+  name: Convert a Swagger 2.0 definition passed in the body to OpenAPI 3.0.x
+  folder: Swagger2OpenAPI Converter/conversion
+  connector: mermade_org_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert
+- key: get_status
+  name: Get the status of the API
+  folder: Swagger2OpenAPI Converter/metadata
+  connector: mermade_org_uk
+  kind: http
+  request:
+    method: get
+    path: /status
+- key: validate_url
+  name: Validate an OpenAPI 3.0.x definition
+  params:
+  - name: url
+    type: text
+    description: The URL to retrieve the OpenAPI 3.0.x definition from
+  folder: Swagger2OpenAPI Converter/validation
+  connector: mermade_org_uk
+  kind: http
+  request:
+    method: get
+    path: /validate
+    query:
+      url: "{{url}}"
+- key: validate
+  name: Validate an OpenAPI 3.0.x definition supplied in the body of the request
+  folder: Swagger2OpenAPI Converter/validation
+  connector: mermade_org_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /validate

@@ -1,0 +1,187 @@
+key: mastercard_com_match
+name: mastercard.com:MATCH
+version: "0.1.0"
+connectors:
+- name: mastercard_com_match
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_fraud_merchant_v3_add_merchant
+  name: >-
+    Used by Acquirers to add a terminated a merchant in the MATCH system. Merchant
+    information, and up to five principal owners per merchant, can be prov…
+  description: >-
+    Used by Acquirers to add a terminated a merchant in the MATCH system. Merchant
+    information, and up to five principal owners per merchant, can be provided by an
+    acquiring bank as part of the listing.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AddMerchantRequest."
+  folder: MATCH API/Add Terminated Merchant
+  connector: mastercard_com_match
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fraud/merchant/v3/add-merchant
+    body: "{{body}}"
+- key: post_fraud_merchant_v3_common_contact_details
+  name: >-
+    Returns the contact information for the acquirer id requested. When MATCH
+    returns a possible merchant match, this resource assists users by retrievin…
+  description: >-
+    Returns the contact information for the acquirer id requested. When MATCH
+    returns a possible merchant match, this resource assists users by retrieving the
+    contact information associated with the Acquirer ID/ICA that added the merchant to
+    MATCH.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContactRequest."
+  folder: MATCH API/Acquirer Contact Request
+  connector: mastercard_com_match
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fraud/merchant/v3/common/contact-details
+    body: "{{body}}"
+- key: post_fraud_merchant_v3_retro_retro_inquiry_details
+  name: >-
+    Returns detailed information about Merchants, URLs and up to five principal
+    owners, that have been terminated by an acquiring bank after the inquiry…
+  description: >-
+    Returns detailed information about Merchants, URLs and up to five principal
+    owners, that have been terminated by an acquiring bank after the inquiry was made.
+    This MATCH resource assists acquirer's ability to consider the merchants
+    terminated after the inquiry was made. If an initial inquiry does not result in a possible
+    match, it is still possible that the merchant listing could appear sometime in
+    the next 360 days. This may occur when another acquirer enters the merchant into
+    the MATCH databa…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: RetroInquiryRequest."
+  - name: acquirer_id
+    type: text
+    description: >-
+      The Member ICA number which is used to validate that the application has
+      permission to hit the MATCH database. This number must be obtained from a participating
+      MATCH acquiring bank or entity before a developer can access the MATCH resource.
+  folder: MATCH API/Retroactive Inquiry Details Request
+  connector: mastercard_com_match
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fraud/merchant/v3/retro/retro-inquiry-details
+    query:
+      AcquirerId: "{{acquirer_id}}"
+    body: "{{body}}"
+- key: post_fraud_merchant_v3_retro_retro_list
+  name: >-
+    Returns the summary of Retro matches for the given Acquirer Id. This resource
+    will return the summary of Retroactive Inquiry matches for the given Ac…
+  description: >-
+    Returns the summary of Retro matches for the given Acquirer Id. This resource
+    will return the summary of Retroactive Inquiry matches for the given Acquirer
+    ID/ICA. If an initial inquiry does not result in a possible match, it is still
+    possible that the merchant listing could appear sometime in the next 360 days. This may
+    occur when another acquirer enters the merchant into the MATCH database. The
+    system will automatically continue to search the MATCH system for 360 days. To view
+    these notificat…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: RetroRequest."
+  folder: MATCH API/Retroactive Inquiry Request
+  connector: mastercard_com_match
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fraud/merchant/v3/retro/retro-list
+    body: "{{body}}"
+- key: post_fraud_merchant_v3_termination_inquiry
+  name: >-
+    Returns information on merchants that have been terminated and merchants that
+    have inquired upon. Provides the acquiring bank with information, such…
+  description: >-
+    Returns information on merchants that have been terminated and merchants which
+    have been inquired upon. MATCH can provide the acquiring bank with information,
+    such as, if a Merchant or individual has been terminated by another acquirer
+    already, the reason for termination, the history of fraudulent or risky business
+    practices that led to that termination and the inquiry that was made already on the
+    Merchant or individual by own or another acquiring bank (If opted)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: TerminationInquiryRequest."
+  - name: page_offset
+    type: number
+    description: >-
+      The zero-based offset to start at. The actual start position is this value +1.
+      An offset of 10 starts at item 11. Combined with the PageLength option this
+      allows pagination to be supported through the service requests.
+  - name: page_length
+    type: number
+    description: The maximum number of items to retrieve within the current "page" of results.
+  folder: MATCH API/TerminationInquiryRequest
+  connector: mastercard_com_match
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fraud/merchant/v3/termination-inquiry
+    query:
+      PageLength: "{{page_length}}"
+      PageOffset: "{{page_offset}}"
+    body: "{{body}}"
+- key: get_fraud_merchant_v3_termination_inquiry_irn
+  name: >-
+    Returns information about Merchants, URLs and up to five principal owners, that
+    have been terminated by an acquiring bank from a previous inquiry. Th…
+  description: >-
+    Returns information about Merchants, URLs and up to five principal owners, that
+    have been terminated by an acquiring bank from a previous inquiry. The Inquiry
+    History Results resource displays the inquiry with the option to view either;
+    Possible Merchant Matches or Possible Inquiry Matches.
+  params:
+  - name: irn
+    type: text
+    description: >-
+      Inquiry Reference Number (IRN) A unique identifier generated by the MATCH
+      system that is returned in the original, previously submitted POST request (contained
+      within the "TerminationInquiry.Ref" response node). This unique identifier should
+      be present as a URL parameter within all GET requests.
+  - name: page_offset
+    type: number
+    description: >-
+      The zero-based offset to start at. The actual start position is this value +1.
+      An offset of 10 starts at item 11. Combined with the PageLength option this
+      allows pagination to be supported through the service requests.
+  - name: page_length
+    type: number
+    description: The maximum number of items to retrieve within the current "page" of results.
+  - name: acquirer_id
+    type: text
+    description: >-
+      The Member ICA number which is used to validate that the application has
+      permission to hit the MATCH database. This number must be obtained from a participating
+      MATCH acquiring bank or entity before a developer can access the MATCH resource.
+  folder: MATCH API/Termination Inquiry History Request
+  connector: mastercard_com_match
+  kind: http
+  request:
+    method: get
+    path: /fraud/merchant/v3/termination-inquiry/{{irn}}
+    query:
+      AcquirerId: "{{acquirer_id}}"
+      PageLength: "{{page_length}}"
+      PageOffset: "{{page_offset}}"

@@ -1,0 +1,298 @@
+key: schooldigger_com
+name: schooldigger.com
+version: "0.1.0"
+connectors:
+- name: schooldigger_com
+  kind: rest
+  host: api.schooldigger.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: districts_get_all_districts
+  name: Returns a list of districts
+  description: >-
+    Search the SchoolDigger database for districts. You may use any combination of
+    criteria as query parameters.
+  params:
+  - name: st
+    type: text
+    description: Two character state (e.g. 'CA') - required
+  - name: app_id
+    type: text
+    description: Your API app id
+  - name: app_key
+    type: text
+    description: Your API app key
+  - name: q
+    type: text
+    optional: true
+    description: "Search term - note: will match district name or city (optional)"
+  - name: city
+    type: text
+    optional: true
+    description: Search for districts in this city (optional)
+  - name: zip
+    type: text
+    optional: true
+    description: Search for districts in this 5-digit zip code (optional)
+  - name: near_latitude
+    type: number
+    optional: true
+    description: >-
+      Search for districts within (distanceMiles) of (nearLatitude)/(nearLongitude)
+      (e.g. 44.982560) (optional) (Pro, Enterprise API levels only. Enterprise API level
+      will flag districts that include lat/long in its attendance boundary.)
+  - name: near_longitude
+    type: number
+    optional: true
+    description: >-
+      Search for districts within (distanceMiles) of (nearLatitude)/(nearLongitude)
+      (e.g. -124.289185) (optional) (Pro, Enterprise API levels only. Enterprise API
+      level will flag districts that include lat/long in its attendance boundary.)
+  - name: boundary_address
+    type: text
+    optional: true
+    description: "Full U.S. address: flag returned districts that include this address in its attendance boundary. Example: '123 Main St. AnyTown CA 90001' (optional) (Enterprise API level only)"
+  - name: distance_miles
+    type: integer
+    optional: true
+    description: >-
+      Search for districts within (distanceMiles) of (nearLatitude)/(nearLongitude)
+      (Default 50 miles) (optional) (Pro, Enterprise API levels only)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SchoolDigger API V1/Districts
+  connector: schooldigger_com
+  kind: http
+  request:
+    method: get
+    path: /v1/districts
+    query:
+      appID: "{{app_id}}"
+      appKey: "{{app_key}}"
+      boundaryAddress: "{{boundary_address}}"
+      city: "{{city}}"
+      distanceMiles: "{{distance_miles}}"
+      nearLatitude: "{{near_latitude}}"
+      nearLongitude: "{{near_longitude}}"
+      q: "{{q}}"
+      st: "{{st}}"
+      zip: "{{zip}}"
+  records: /districtList
+  paging:
+    paging: page
+    page_param: page
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: districts_get_district
+  name: Returns a detailed record for one district
+  description: Retrieve a single district record from the SchoolDigger database
+  params:
+  - name: id
+    type: text
+    description: The 7 digit District ID (e.g. 0642150)
+  - name: app_id
+    type: text
+    description: Your API app id
+  - name: app_key
+    type: text
+    description: Your API app key
+  folder: SchoolDigger API V1/Districts
+  connector: schooldigger_com
+  kind: http
+  request:
+    method: get
+    path: /v1/districts/{{id}}
+    query:
+      appID: "{{app_id}}"
+      appKey: "{{app_key}}"
+- key: rankings_get_rank_district
+  name: Returns a SchoolDigger district ranking list
+  params:
+  - name: st
+    type: text
+    description: Two character state (e.g. 'CA')
+  - name: app_id
+    type: text
+    description: Your API app id
+  - name: app_key
+    type: text
+    description: Your API app key
+  - name: year
+    type: integer
+    optional: true
+    description: The ranking year (leave blank for most recent year)
+  - name: page
+    type: integer
+    optional: true
+    description: "Page number to retrieve (optional, default: 1)"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of districts to retrieve on a page (50 max) (optional, default: 10)"
+  folder: SchoolDigger API V1/Rankings
+  connector: schooldigger_com
+  kind: http
+  request:
+    method: get
+    path: /v1/rankings/districts/{{st}}
+    query:
+      appID: "{{app_id}}"
+      appKey: "{{app_key}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      year: "{{year}}"
+- key: rankings_get_rank
+  name: Returns a SchoolDigger school ranking list
+  params:
+  - name: st
+    type: text
+    description: Two character state (e.g. 'CA')
+  - name: app_id
+    type: text
+    description: Your API app id
+  - name: app_key
+    type: text
+    description: Your API app key
+  - name: year
+    type: integer
+    optional: true
+    description: The ranking year (leave blank for most recent year)
+  - name: level
+    type: text
+    optional: true
+    description: "Level of ranking: 'Elementary', 'Middle', or 'High'"
+  - name: page
+    type: integer
+    optional: true
+    description: "Page number to retrieve (optional, default: 1)"
+  - name: per_page
+    type: integer
+    optional: true
+    description: "Number of schools to retrieve on a page (50 max) (optional, default: 10)"
+  folder: SchoolDigger API V1/Rankings
+  connector: schooldigger_com
+  kind: http
+  request:
+    method: get
+    path: /v1/rankings/schools/{{st}}
+    query:
+      appID: "{{app_id}}"
+      appKey: "{{app_key}}"
+      level: "{{level}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      year: "{{year}}"
+- key: schools_get_all_schools
+  name: Returns a list of schools
+  description: >-
+    Search the SchoolDigger database for schools. You may use any combination of
+    criteria as query parameters.
+  params:
+  - name: st
+    type: text
+    description: Two character state (e.g. 'CA') - required
+  - name: app_id
+    type: text
+    description: Your API app id
+  - name: app_key
+    type: text
+    description: Your API app key
+  - name: q
+    type: text
+    optional: true
+    description: "Search term - note: will match school name or city (optional)"
+  - name: q_search_school_name_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      For parameter 'q', only search school names instead of school and city
+      (optional)
+  - name: district_id
+    type: text
+    optional: true
+    description: Search for schools within this district (7 digit district id) (optional)
+  - name: level
+    type: text
+    optional: true
+    description: "Search for schools at this level. Valid values: 'Elementary', 'Middle', 'High', 'Alt', 'Public', 'Private' (optional). 'Public' returns all Elementary, Middle, High and Alternative schools"
+  - name: city
+    type: text
+    optional: true
+    description: Search for schools in this city (optional)
+  - name: zip
+    type: text
+    optional: true
+    description: Search for schools in this 5-digit zip code (optional)
+  - name: is_magnet
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      True = return only magnet schools, False = return only non-magnet schools
+      (optional) (Pro, Enterprise API levels only)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SchoolDigger API V1/Schools
+  connector: schooldigger_com
+  kind: http
+  request:
+    method: get
+    path: /v1/schools
+    query:
+      appID: "{{app_id}}"
+      appKey: "{{app_key}}"
+      city: "{{city}}"
+      districtID: "{{district_id}}"
+      isMagnet: "{{is_magnet}}"
+      level: "{{level}}"
+      q: "{{q}}"
+      qSearchSchoolNameOnly: "{{q_search_school_name_only}}"
+      st: "{{st}}"
+      zip: "{{zip}}"
+  records: /schoolList
+  paging:
+    paging: page
+    page_param: page
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: schools_get_school10
+  name: Returns a detailed record for one school
+  description: Retrieve a school record from the SchoolDigger database
+  params:
+  - name: id
+    type: text
+    description: The 12 digit School ID (e.g. 064215006903)
+  - name: app_id
+    type: text
+    description: Your API app id
+  - name: app_key
+    type: text
+    description: Your API app key
+  folder: SchoolDigger API V1/Schools
+  connector: schooldigger_com
+  kind: http
+  request:
+    method: get
+    path: /v1/schools/{{id}}
+    query:
+      appID: "{{app_id}}"
+      appKey: "{{app_key}}"

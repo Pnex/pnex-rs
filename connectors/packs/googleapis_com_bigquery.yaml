@@ -1,0 +1,2595 @@
+key: googleapis_com_bigquery
+name: googleapis.com:bigquery
+version: "0.1.0"
+connectors:
+- name: googleapis_com_bigquery
+  kind: rest
+  host: bigquery.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bigquery/v2
+    auth: none
+queries:
+- key: bigquery_projects_list
+  name: bigquery.projects.list
+  description: Lists all projects to which you have been granted any project role.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/projects
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /projects
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_datasets_list
+  name: bigquery.datasets.list
+  description: >-
+    Lists all datasets in the specified project to which you have been granted the
+    READER dataset role.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the datasets to be listed
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to list all datasets, including hidden ones
+  - name: filter
+    type: text
+    optional: true
+    description: "An expression for filtering the results of the request by label. The syntax is \"labels.<name>[:<value>]\". Multiple filters can be ANDed together by connecting with a space. Example: \"labels.department:receiving labels.active\". See Filtering datasets using labels for details."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/datasets
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets
+    query:
+      all: "{{all}}"
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /datasets
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_datasets_insert
+  name: bigquery.datasets.insert
+  description: Creates a new empty dataset.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the new dataset
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: access, creationTime, datasetReference, defaultCollation, defaultEncryptionConfiguration, defaultPartitionExpirationMs, defaultRoundingMode, defaultTableExpirationMs, description, etag, friendlyName, id, isCaseInsensitive, kind, labels, lastModifiedTime, location, maxTimeTravelHours, satisfiesPzs, selfLink, storageBillingModel, tags."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/datasets
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/datasets
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_datasets_get
+  name: bigquery.datasets.get
+  description: Returns the dataset specified by datasetID.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the requested dataset
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the requested dataset
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/datasets
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_datasets_update
+  name: bigquery.datasets.update
+  description: >-
+    Updates information in an existing dataset. The update method replaces the
+    entire dataset resource, whereas the patch method only replaces fields that are
+    provided in the submitted dataset resource.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the dataset being updated
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the dataset being updated
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: access, creationTime, datasetReference, defaultCollation, defaultEncryptionConfiguration, defaultPartitionExpirationMs, defaultRoundingMode, defaultTableExpirationMs, description, etag, friendlyName, id, isCaseInsensitive, kind, labels, lastModifiedTime, location, maxTimeTravelHours, satisfiesPzs, selfLink, storageBillingModel, tags."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/datasets
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_datasets_patch
+  name: bigquery.datasets.patch
+  description: >-
+    Updates information in an existing dataset. The update method replaces the
+    entire dataset resource, whereas the patch method only replaces fields that are
+    provided in the submitted dataset resource. This method supports patch semantics.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the dataset being updated
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the dataset being updated
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: access, creationTime, datasetReference, defaultCollation, defaultEncryptionConfiguration, defaultPartitionExpirationMs, defaultRoundingMode, defaultTableExpirationMs, description, etag, friendlyName, id, isCaseInsensitive, kind, labels, lastModifiedTime, location, maxTimeTravelHours, satisfiesPzs, selfLink, storageBillingModel, tags."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/datasets
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_datasets_delete
+  name: bigquery.datasets.delete
+  description: >-
+    Deletes the dataset specified by the datasetId value. Before you can delete a
+    dataset, you must delete all its tables, either manually or by specifying
+    deleteContents. Immediately after deletion, you can create another dataset with the same
+    name.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the dataset being deleted
+  - name: dataset_id
+    type: text
+    description: Dataset ID of dataset being deleted
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: delete_contents
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If True, delete all the tables in the dataset. If False and the dataset
+      contains tables, the request will fail. Default is False
+  folder: BigQuery API/datasets
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}
+    query:
+      alt: "{{alt}}"
+      deleteContents: "{{delete_contents}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_models_list
+  name: bigquery.models.list
+  description: >-
+    Lists all models in the specified dataset. Requires the READER dataset role.
+    After retrieving the list of models, you can get information about a particular
+    model by calling the models.get method.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the models to list.
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the models to list.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/models
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/models
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /models
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_models_get
+  name: bigquery.models.get
+  description: Gets the specified model resource by model ID.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the requested model.
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the requested model.
+  - name: model_id
+    type: text
+    description: Required. Model ID of the requested model.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/models
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/models/{{model_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_models_patch
+  name: bigquery.models.patch
+  description: Patch specific fields in the specified model.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the model to patch.
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the model to patch.
+  - name: model_id
+    type: text
+    description: Required. Model ID of the model to patch.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bestTrialId, creationTime, defaultTrialId, description, encryptionConfiguration, etag, expirationTime, featureColumns, friendlyName, hparamSearchSpaces, hparamTrials, labelColumns, labels, lastModifiedTime, location, modelReference, modelType, optimalTrialIds, trainingRuns."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/models
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/models/{{model_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_models_delete
+  name: bigquery.models.delete
+  description: Deletes the model specified by modelId from the dataset.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the model to delete.
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the model to delete.
+  - name: model_id
+    type: text
+    description: Required. Model ID of the model to delete.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/models
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/models/{{model_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_routines_list
+  name: bigquery.routines.list
+  description: Lists all routines in the specified dataset. Requires the READER dataset role.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the routines to list
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the routines to list
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: filter
+    type: text
+    optional: true
+    description: "If set, then only the Routines matching this filter are returned. The current supported form is either \"routine_type:\" or \"routineType:\", where is a RoutineType enum. Example: \"routineType:SCALAR_FUNCTION\"."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/routines
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/routines
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /routines
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_routines_insert
+  name: bigquery.routines.insert
+  description: Creates a new routine in the dataset.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the new routine
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the new routine
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: arguments, creationTime, definitionBody, description, determinismLevel, etag, importedLibraries, language, lastModifiedTime, remoteFunctionOptions, returnTableType, returnType, routineReference, routineType, sparkOptions, strictMode."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/routines
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/routines
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_routines_get
+  name: bigquery.routines.get
+  description: Gets the specified routine resource by routine ID.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the requested routine
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the requested routine
+  - name: routine_id
+    type: text
+    description: Required. Routine ID of the requested routine
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: read_mask
+    type: text
+    optional: true
+    description: >-
+      If set, only the Routine fields in the field mask are returned in the response.
+      If unset, all Routine fields are returned.
+  folder: BigQuery API/routines
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/routines/{{routine_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      readMask: "{{read_mask}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_routines_update
+  name: bigquery.routines.update
+  description: >-
+    Updates information in an existing routine. The update method replaces the
+    entire Routine resource.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the routine to update
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the routine to update
+  - name: routine_id
+    type: text
+    description: Required. Routine ID of the routine to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: arguments, creationTime, definitionBody, description, determinismLevel, etag, importedLibraries, language, lastModifiedTime, remoteFunctionOptions, returnTableType, returnType, routineReference, routineType, sparkOptions, strictMode."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/routines
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/routines/{{routine_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_routines_delete
+  name: bigquery.routines.delete
+  description: Deletes the routine specified by routineId from the dataset.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the routine to delete
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of the routine to delete
+  - name: routine_id
+    type: text
+    description: Required. Routine ID of the routine to delete
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/routines
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/routines/{{routine_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_tables_list
+  name: bigquery.tables.list
+  description: Lists all tables in the specified dataset. Requires the READER dataset role.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the tables to list
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the tables to list
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /tables
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_tables_insert
+  name: bigquery.tables.insert
+  description: Creates a new, empty table in the dataset.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the new table
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the new table
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cloneDefinition, clustering, creationTime, defaultCollation, defaultRoundingMode, description, encryptionConfiguration, etag, expirationTime, externalDataConfiguration, friendlyName, id, kind, labels, lastModifiedTime, location, materializedView, maxStaleness, model, numBytes, numLongTermBytes, numPhysicalBytes, numRows, num_active_logical_bytes, num_active_physical_bytes, num_long_term_logical_bytes, num_long_term_physical_bytes, num_partitions, num_time_travel_physical_bytes, num_total_logical_bytes, num_total_physical_bytes, rangePartitioning, requirePartitionFilter, schema, selfLink, snapshotDefinition, streamingBuffer, tableReference, timePartitioning, type, view."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_tables_get
+  name: bigquery.tables.get
+  description: >-
+    Gets the specified table resource by table ID. This method does not return the
+    data in the table, it only returns the table resource, which describes the
+    structure of this table.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the requested table
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the requested table
+  - name: table_id
+    type: text
+    description: Table ID of the requested table
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: selected_fields
+    type: text
+    optional: true
+    description: >-
+      List of fields to return (comma-separated). If unspecified, all fields are
+      returned
+  - name: view
+    type: choice
+    values:
+    - BASIC
+    - FULL
+    - STORAGE_STATS
+    - TABLE_METADATA_VIEW_UNSPECIFIED
+    optional: true
+    description: >-
+      Specifies the view that determines which table information is returned. By
+      default, basic table information and storage statistics (STORAGE_STATS) are returned.
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      selectedFields: "{{selected_fields}}"
+      userIp: "{{user_ip}}"
+      view: "{{view}}"
+- key: bigquery_tables_update
+  name: bigquery.tables.update
+  description: >-
+    Updates information in an existing table. The update method replaces the entire
+    table resource, whereas the patch method only replaces fields that are provided
+    in the submitted table resource.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the table to update
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the table to update
+  - name: table_id
+    type: text
+    description: Table ID of the table to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cloneDefinition, clustering, creationTime, defaultCollation, defaultRoundingMode, description, encryptionConfiguration, etag, expirationTime, externalDataConfiguration, friendlyName, id, kind, labels, lastModifiedTime, location, materializedView, maxStaleness, model, numBytes, numLongTermBytes, numPhysicalBytes, numRows, num_active_logical_bytes, num_active_physical_bytes, num_long_term_logical_bytes, num_long_term_physical_bytes, num_partitions, num_time_travel_physical_bytes, num_total_logical_bytes, num_total_physical_bytes, rangePartitioning, requirePartitionFilter, schema, selfLink, snapshotDefinition, streamingBuffer, tableReference, timePartitioning, type, view."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: autodetect_schema
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true will autodetect schema, else will keep original schema
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}
+    query:
+      alt: "{{alt}}"
+      autodetect_schema: "{{autodetect_schema}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_tables_patch
+  name: bigquery.tables.patch
+  description: >-
+    Updates information in an existing table. The update method replaces the entire
+    table resource, whereas the patch method only replaces fields that are provided
+    in the submitted table resource. This method supports patch semantics.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the table to update
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the table to update
+  - name: table_id
+    type: text
+    description: Table ID of the table to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cloneDefinition, clustering, creationTime, defaultCollation, defaultRoundingMode, description, encryptionConfiguration, etag, expirationTime, externalDataConfiguration, friendlyName, id, kind, labels, lastModifiedTime, location, materializedView, maxStaleness, model, numBytes, numLongTermBytes, numPhysicalBytes, numRows, num_active_logical_bytes, num_active_physical_bytes, num_long_term_logical_bytes, num_long_term_physical_bytes, num_partitions, num_time_travel_physical_bytes, num_total_logical_bytes, num_total_physical_bytes, rangePartitioning, requirePartitionFilter, schema, selfLink, snapshotDefinition, streamingBuffer, tableReference, timePartitioning, type, view."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: autodetect_schema
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true will autodetect schema, else will keep original schema
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}
+    query:
+      alt: "{{alt}}"
+      autodetect_schema: "{{autodetect_schema}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_tables_delete
+  name: bigquery.tables.delete
+  description: >-
+    Deletes the table specified by tableId from the dataset. If the table contains
+    data, all the data will be deleted.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the table to delete
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the table to delete
+  - name: table_id
+    type: text
+    description: Table ID of the table to delete
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_tabledata_list
+  name: bigquery.tabledata.list
+  description: >-
+    Retrieves table data from a specified set of rows. Requires the READER dataset
+    role.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the table to read
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the table to read
+  - name: table_id
+    type: text
+    description: Table ID of the table to read
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  - name: page_token
+    type: text
+    optional: true
+    description: Page token, returned by a previous call, identifying the result set
+  folder: BigQuery API/tabledata
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}/data
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /rows
+- key: bigquery_tabledata_insert_all
+  name: bigquery.tabledata.insertAll
+  description: >-
+    Streams data into BigQuery one record at a time without needing to run a load
+    job. Requires the WRITER dataset role.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the destination table.
+  - name: dataset_id
+    type: text
+    description: Dataset ID of the destination table.
+  - name: table_id
+    type: text
+    description: Table ID of the destination table.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ignoreUnknownValues, kind, rows, skipInvalidRows, templateSuffix."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/tabledata
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}/insertAll
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_row_access_policies_list
+  name: bigquery.rowAccessPolicies.list
+  description: Lists all row access policies on the specified table.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the row access policies to list.
+  - name: dataset_id
+    type: text
+    description: Required. Dataset ID of row access policies to list.
+  - name: table_id
+    type: text
+    description: Required. Table ID of the table to list row access policies.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/rowAccessPolicies
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /projects/{{project_id}}/datasets/{{dataset_id}}/tables/{{table_id}}/rowAccessPolicies
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /rowAccessPolicies
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_jobs_list
+  name: bigquery.jobs.list
+  description: >-
+    Lists all jobs that you started in the specified project. Job information is
+    available for a six month period after creation. The job list is sorted in reverse
+    chronological order, by job creation time. Requires the Can View project role, or
+    the Is Owner project role if you set the allUsers property.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the jobs to list
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: all_users
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to display jobs owned by all users in the project. Default false
+  - name: max_creation_time
+    type: text
+    optional: true
+    description: >-
+      Max value for job creation time, in milliseconds since the POSIX epoch. If set,
+      only jobs created before or at this timestamp are returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/jobs
+    query:
+      allUsers: "{{all_users}}"
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxCreationTime: "{{max_creation_time}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /jobs
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: bigquery_jobs_insert
+  name: bigquery.jobs.insert
+  description: Starts a new asynchronous job. Requires the Can View project role.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the project that will be billed for the job
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/jobs
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_jobs_get
+  name: bigquery.jobs.get
+  description: >-
+    Returns information about a specific job. Job information is available for a
+    six month period after creation. Requires that you're the person who ran the job,
+    or have the Is Owner project role.
+  params:
+  - name: project_id
+    type: text
+    description: "[Required] Project ID of the requested job"
+  - name: job_id
+    type: text
+    description: "[Required] Job ID of the requested job"
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: location
+    type: text
+    optional: true
+    description: >-
+      The geographic location of the job. Required except for US and EU. See details
+      at https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/jobs/{{job_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      location: "{{location}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_jobs_cancel
+  name: bigquery.jobs.cancel
+  description: >-
+    Requests that a job be cancelled. This call will return immediately, and the
+    client will need to poll for the job status to see if the cancel completed
+    successfully. Cancelled jobs may still incur costs.
+  params:
+  - name: project_id
+    type: text
+    description: "[Required] Project ID of the job to cancel"
+  - name: job_id
+    type: text
+    description: "[Required] Job ID of the job to cancel"
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: location
+    type: text
+    optional: true
+    description: >-
+      The geographic location of the job. Required except for US and EU. See details
+      at https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/jobs/{{job_id}}/cancel
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      location: "{{location}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_jobs_delete
+  name: bigquery.jobs.delete
+  description: >-
+    Requests the deletion of the metadata of a job. This call returns when the
+    job's metadata is deleted.
+  params:
+  - name: project_id
+    type: text
+    description: Required. Project ID of the job for which metadata is to be deleted.
+  - name: job_id
+    type: text
+    description: >-
+      Required. Job ID of the job for which metadata is to be deleted. If this is a
+      parent job which has child jobs, the metadata from all child jobs will be deleted
+      as well. Direct deletion of the metadata of child jobs is not allowed.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: location
+    type: text
+    optional: true
+    description: "The geographic location of the job. Required. See details at: https://cloud.google.com/bigquery/docs/locations#specifying_your_location."
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/jobs/{{job_id}}/delete
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      location: "{{location}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_jobs_query
+  name: bigquery.jobs.query
+  description: >-
+    Runs a BigQuery SQL query synchronously and returns query results if the query
+    completes within a specified timeout.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID of the project billed for the query
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: connectionProperties, continuous, createSession, defaultDataset, dryRun, kind, labels, location, maxResults, maximumBytesBilled, parameterMode, preserveNulls, query, queryParameters, requestId, timeoutMs, useLegacySql, useQueryCache."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/queries
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_jobs_get_query_results
+  name: bigquery.jobs.getQueryResults
+  description: Retrieves the results of a query job.
+  params:
+  - name: project_id
+    type: text
+    description: "[Required] Project ID of the query job"
+  - name: job_id
+    type: text
+    description: "[Required] Job ID of the query job"
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: location
+    type: text
+    optional: true
+    description: >-
+      The geographic location where the job should run. Required except for US and
+      EU. See details at
+      https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results to read
+  - name: page_token
+    type: text
+    optional: true
+    description: Page token, returned by a previous call, to request the next page of results
+  folder: BigQuery API/jobs
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/queries/{{job_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      location: "{{location}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /rows
+- key: bigquery_projects_get_service_account
+  name: bigquery.projects.getServiceAccount
+  description: >-
+    Returns the email address of the service account for your project used for
+    interactions with Google Cloud KMS.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID for which the service account is requested.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/projects
+  connector: googleapis_com_bigquery
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/serviceAccount
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: bigquery_tables_get_iam_policy
+  name: bigquery.tables.getIamPolicy
+  description: >-
+    Gets the access control policy for a resource. Returns an empty policy if the
+    resource exists and does not have a policy set.
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: options."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{resource}}:getIamPolicy
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_tables_set_iam_policy
+  name: bigquery.tables.setIamPolicy
+  description: >-
+    Sets the access control policy on the specified resource. Replaces any existing
+    policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and `PERMISSION_DENIED`
+    errors.
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: policy, updateMask."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{resource}}:setIamPolicy
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: bigquery_tables_test_iam_permissions
+  name: bigquery.tables.testIamPermissions
+  description: "Returns permissions that a caller has on the specified resource. If the resource does not exist, this will return an empty set of permissions, not a `NOT_FOUND` error. Note: This operation is designed to be used for building permission-aware UIs and command-line tools, not for authorization checking. This operation may \"fail open\" without warning."
+  params:
+  - name: resource
+    type: text
+    description: "REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: permissions."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: BigQuery API/tables
+  connector: googleapis_com_bigquery
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{resource}}:testIamPermissions
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"

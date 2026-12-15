@@ -1,0 +1,821 @@
+key: azure_com_iothub
+name: azure.com:iothub
+version: "0.1.0"
+connectors:
+- name: azure_com_iothub
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available IoT Hub REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/Operations
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Devices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_list_by_subscription
+  name: Get all the IoT hubs in a subscription
+  description: Get all the IoT hubs in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Devices/IotHubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_check_name_availability
+  name: Check if an IoT hub name is available
+  description: Check if an IoT hub name is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: name
+    type: text
+    description: The name of the IoT hub to check.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Devices/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+- key: resource_provider_common_get_subscription_quota
+  name: Get the number of iot hubs in the subscription
+  description: Get the number of free and paid iot hubs in the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Devices/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_list_by_resource_group
+  name: Get all the IoT hubs in a resource group
+  description: Get all the IoT hubs in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_manual_failover
+  name: Manual Failover Fail over
+  description: Perform manual fail over of given hub
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: resource group which Iot Hub belongs to
+  - name: iot_hub_name
+    type: text
+    description: IotHub to fail over
+  - name: failover_region
+    type: text
+    description: Region the hub will be failed over to
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{iot_hub_name}}/failover
+    query:
+      api-version: "{{api_version}}"
+    body:
+      failoverRegion: "{{failover_region}}"
+- key: iot_hub_resource_test_all_routes
+  name: Test all routes
+  description: Test all routes configured in this Iot Hub
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: resource group which Iot Hub belongs to
+  - name: iot_hub_name
+    type: text
+    description: IotHub to be tested
+  - name: body
+    type: json
+    description: "JSON body. Optional: message, routingSource, twin."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{iot_hub_name}}/routing/routes/$testall
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_hub_resource_test_route
+  name: Test the new route
+  description: Test the new route for this Iot Hub
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: resource group which Iot Hub belongs to
+  - name: iot_hub_name
+    type: text
+    description: IotHub to be tested
+  - name: body
+    type: json
+    description: "JSON body. Required: route. Optional: message, twin."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{iot_hub_name}}/routing/routes/$testnew
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_hub_resource_get_endpoint_health
+  name: Get the health for routing endpoints
+  description: Get the health for routing endpoints.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+  - name: iot_hub_name
+    type: text
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{iot_hub_name}}/routingEndpointsHealth
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_get
+  name: Get the non-security related metadata of an IoT hub
+  description: Get the non-security related metadata of an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_create_or_update
+  name: Create or update the metadata of an IoT hub.
+  description: >-
+    Create or update the metadata of an Iot hub. The usual pattern to modify a
+    property is to retrieve the IoT hub metadata and security metadata, and then combine
+    them with the modified values in a new body to update the IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/PUT
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_hub_resource_update
+  name: Update an existing IoT Hubs tags.
+  description: >-
+    Update an existing IoT Hub tags. to update other fields use the CreateOrUpdate
+    method
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: resource_name
+    type: text
+    description: Name of iot hub to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/PATCH
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_hub_resource_delete
+  name: Delete an IoT hub
+  description: Delete an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/DELETE
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_get_keys_for_key_name
+  name: "Get a shared access policy by name from an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-security"
+  description: "Get a shared access policy by name from an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-security."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: key_name
+    type: text
+    description: The name of the shared access policy.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/IotHubKeys/{{key_name}}/listkeys
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_get_stats
+  name: Get the statistics from an IoT hub
+  description: Get the statistics from an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/IotHubStats
+    query:
+      api-version: "{{api_version}}"
+- key: certificates_list_by_iot_hub
+  name: Get the certificate list.
+  description: Returns the list of certificates.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/Certificates
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/certificates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: certificates_get
+  name: Get the certificate.
+  description: Returns the certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: certificate_name
+    type: text
+    description: The name of the certificate
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/Certificates
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: certificates_create_or_update
+  name: Upload the certificate to the IoT hub.
+  description: Adds new or replaces existing certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: certificate_name
+    type: text
+    description: The name of the certificate
+  - name: body
+    type: json
+    description: "JSON body. Optional: certificate."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/Certificates
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_hub_resource_list_event_hub_consumer_groups
+  name: >-
+    Get a list of the consumer groups in the Event Hub-compatible device-to-cloud
+    endpoint in an IoT hub
+  description: >-
+    Get a list of the consumer groups in the Event Hub-compatible device-to-cloud
+    endpoint in an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: event_hub_endpoint_name
+    type: text
+    description: The name of the Event Hub-compatible endpoint.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/eventHubEndpoints/{{event_hub_endpoint_name}}/ConsumerGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_get_event_hub_consumer_group
+  name: >-
+    Get a consumer group from the Event Hub-compatible device-to-cloud endpoint for
+    an IoT hub
+  description: >-
+    Get a consumer group from the Event Hub-compatible device-to-cloud endpoint for
+    an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: event_hub_endpoint_name
+    type: text
+    description: The name of the Event Hub-compatible endpoint in the IoT hub.
+  - name: name
+    type: text
+    description: The name of the consumer group to retrieve.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/eventHubEndpoints/{{event_hub_endpoint_name}}/ConsumerGroups/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_create_event_hub_consumer_group
+  name: Add a consumer group to an Event Hub-compatible endpoint in an IoT hub
+  description: Add a consumer group to an Event Hub-compatible endpoint in an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: event_hub_endpoint_name
+    type: text
+    description: The name of the Event Hub-compatible endpoint in the IoT hub.
+  - name: name
+    type: text
+    description: The name of the consumer group to add.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/PUT
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/eventHubEndpoints/{{event_hub_endpoint_name}}/ConsumerGroups/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_delete_event_hub_consumer_group
+  name: Delete a consumer group from an Event Hub-compatible endpoint in an IoT hub
+  description: Delete a consumer group from an Event Hub-compatible endpoint in an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: event_hub_endpoint_name
+    type: text
+    description: The name of the Event Hub-compatible endpoint in the IoT hub.
+  - name: name
+    type: text
+    description: The name of the consumer group to delete.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/DELETE
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/eventHubEndpoints/{{event_hub_endpoint_name}}/ConsumerGroups/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_export_devices
+  name: "Exports all the device identities in the IoT hub identity registry to an Azure Storage blob container. For more information, see: https://docs.micros…"
+  description: "Exports all the device identities in the IoT hub identity registry to an Azure Storage blob container. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-identity-registry#import-and-export-device-identities."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: exclude_keys
+    type: json
+    description: The value indicating whether keys should be excluded during export.
+  - name: export_blob_container_uri
+    type: text
+    description: The export blob container URI.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/exportDevices
+    query:
+      api-version: "{{api_version}}"
+    body:
+      excludeKeys: "{{exclude_keys}}"
+      exportBlobContainerUri: "{{export_blob_container_uri}}"
+- key: iot_hub_resource_import_devices
+  name: "Import, update, or delete device identities in the IoT hub identity registry from a blob. For more information, see: https://docs.microsoft.com/azure…"
+  description: "Import, update, or delete device identities in the IoT hub identity registry from a blob. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-identity-registry#import-and-export-device-identities."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: input_blob_container_uri
+    type: text
+    description: The input blob container URI.
+  - name: output_blob_container_uri
+    type: text
+    description: The output blob container URI.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/importDevices
+    query:
+      api-version: "{{api_version}}"
+    body:
+      inputBlobContainerUri: "{{input_blob_container_uri}}"
+      outputBlobContainerUri: "{{output_blob_container_uri}}"
+- key: iot_hub_resource_list_jobs
+  name: "Get a list of all the jobs in an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-identity-registry"
+  description: "Get a list of all the jobs in an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-identity-registry."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_get_job
+  name: "Get the details of a job from an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-identity-registry"
+  description: "Get the details of a job from an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-identity-registry."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: job_id
+    type: text
+    description: The job identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/jobs/{{job_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_list_keys
+  name: "Get the security metadata for an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-security"
+  description: "Get the security metadata for an IoT hub. For more information, see: https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-security."
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/POST
+  connector: azure_com_iothub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/listkeys
+    query:
+      api-version: "{{api_version}}"
+- key: iot_hub_resource_get_quota_metrics
+  name: Get the quota metrics for an IoT hub
+  description: Get the quota metrics for an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/quotaMetrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_hub_resource_get_valid_skus
+  name: Get the list of valid SKUs for an IoT hub
+  description: Get the list of valid SKUs for an IoT hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the IoT hub.
+  - name: resource_name
+    type: text
+    description: The name of the IoT hub.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotHubClient/GET
+  connector: azure_com_iothub
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/IotHubs/{{resource_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value

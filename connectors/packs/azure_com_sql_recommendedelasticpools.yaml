@@ -1,0 +1,102 @@
+key: azure_com_sql_recommendedelasticpools
+name: azure.com:sql-recommendedElasticPools
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_recommendedelasticpools
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: recommended_elastic_pools_list_by_server
+  name: RecommendedElasticPools_ListByServer
+  description: Returns recommended elastic pools.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/RecommendedElasticPools
+  connector: azure_com_sql_recommendedelasticpools
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/recommendedElasticPools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: recommended_elastic_pools_get
+  name: RecommendedElasticPools_Get
+  description: Gets a recommended elastic pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: recommended_elastic_pool_name
+    type: text
+    description: The name of the recommended elastic pool to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/RecommendedElasticPools
+  connector: azure_com_sql_recommendedelasticpools
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/recommendedElasticPools/{{recommended_elastic_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: recommended_elastic_pools_list_metrics
+  name: RecommendedElasticPools_ListMetrics
+  description: Returns recommended elastic pool metrics.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: recommended_elastic_pool_name
+    type: text
+    description: The name of the recommended elastic pool to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/RecommendedElasticPools
+  connector: azure_com_sql_recommendedelasticpools
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/recommendedElasticPools/{{recommended_elastic_pool_name}}/metrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value

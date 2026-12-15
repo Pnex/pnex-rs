@@ -1,0 +1,717 @@
+key: zalando_com
+name: zalando.com
+version: "0.1.0"
+connectors:
+- name: zalando_com
+  kind: rest
+  host: api.zalando.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_article_reviews
+  name: Get Article Reviews
+  description: Zalando API Article Reviews Schema
+  params:
+  - name: article_id
+    type: text
+    optional: true
+    description: >-
+      Article IDs. A list of config SKUs for which the article reviews will be
+      returned. Required if articleModelId is empty.
+  - name: article_model_id
+    type: text
+    optional: true
+    description: >-
+      Article model IDs. A list of model SKUs for which the article reviews will be
+      returned. Required if articleId is empty.
+  - name: min_star_rating
+    type: text
+    optional: true
+    description: To get reviews with minimum star rating.
+  - name: max_star_rating
+    type: text
+    optional: true
+    description: To get reviews with maximum star rating.
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - best
+    - worst
+    - most_helpful
+    optional: true
+    description: "articles are sorted on reviews provided by customers (eg: best)"
+  - name: page
+    type: text
+    optional: true
+    description: to request with required page number or pagination
+  - name: page_size
+    type: text
+    optional: true
+    description: to request with required page size in a page
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /article-reviews
+    query:
+      articleId: "{{article_id}}"
+      articleModelId: "{{article_model_id}}"
+      fields: "{{fields}}"
+      maxStarRating: "{{max_star_rating}}"
+      minStarRating: "{{min_star_rating}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      sort: "{{sort}}"
+  records: /content
+- key: get_article_reviews_summaries
+  name: Get Article Reviews Summaries
+  description: Zalando API Article Reviews Summaries Schema
+  params:
+  - name: article_model_id
+    type: text
+    description: >-
+      Article model IDs. A list of model SKUs for which the article review summaries
+      will be returned.
+  - name: page
+    type: text
+    optional: true
+    description: to request with required page number or pagination
+  - name: page_size
+    type: text
+    optional: true
+    description: to request with required page size in a page
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /article-reviews-summaries
+    query:
+      articleModelId: "{{article_model_id}}"
+      fields: "{{fields}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /content
+- key: get_article_reviews_summaries_article_model_id
+  name: Get Article Reviews Summaries by articleModelId
+  description: Zalando API ArticleReviewsSummaries Schema
+  params:
+  - name: article_model_id
+    type: text
+    description: To get unique reviews summary from article model Id.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /article-reviews-summaries/{{article_model_id}}
+    query:
+      fields: "{{fields}}"
+- key: get_article_reviews_review_id
+  name: Get Article Reviews by reviewId
+  description: Zalando API ArticleReviews Schema
+  params:
+  - name: review_id
+    type: text
+    description: To get unique review by review Id.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /article-reviews/{{review_id}}
+    query:
+      fields: "{{fields}}"
+- key: get_articles
+  name: Search for Articles
+  description: >-
+    Search for articles based on various different possible filter like e.g. the
+    `brandFamily`, the `catagory` or a specific `color`. See [Filters](https://todo)
+    for a list of all available filter options.
+  params:
+  - name: article_id
+    type: text
+    optional: true
+    description: The `articleIds` to use use for filtering.
+  - name: article_model_id
+    type: text
+    optional: true
+    description: filters by article ModelId
+  - name: article_unit_id
+    type: text
+    optional: true
+    description: filters by article's unit id
+  - name: activation_date
+    type: text
+    optional: true
+    description: period or time the articles are activated for selling in the shop
+  - name: age_group
+    type: text
+    optional: true
+    description: "filters by age group (eg: kids)"
+  - name: assortment_area
+    type: text
+    optional: true
+    description: "filters by classification of articles (eg: maternity)"
+  - name: brand
+    type: text
+    optional: true
+    description: "filters by brand key given by user (eg: SA5)"
+  - name: brandfamily
+    type: text
+    optional: true
+    description: "filters by brand family key (eg: nike)"
+  - name: category
+    type: text
+    optional: true
+    description: "filters by category (eg: Socks, Rain Coats)"
+  - name: color
+    type: text
+    optional: true
+    description: "filters by color (eg: red, blue)"
+  - name: den
+    type: text
+    optional: true
+    description: filters by den
+  - name: filling
+    type: text
+    optional: true
+    description: "filters by different kinds of garment filling materials (eg: satin, wolle)"
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles
+    query:
+      activationDate: "{{activation_date}}"
+      ageGroup: "{{age_group}}"
+      articleId: "{{article_id}}"
+      articleModelId: "{{article_model_id}}"
+      articleUnitId: "{{article_unit_id}}"
+      assortmentArea: "{{assortment_area}}"
+      brand: "{{brand}}"
+      brandfamily: "{{brandfamily}}"
+      category: "{{category}}"
+      color: "{{color}}"
+      den: "{{den}}"
+      filling: "{{filling}}"
+  records: /content
+- key: get_articles_article_id
+  name: Get Article by articleId
+  description: Zalando API Article Schema
+  params:
+  - name: article_id
+    type: text
+    description: To get unique article for article Id.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}
+    query:
+      fields: "{{fields}}"
+- key: get_articles_article_id_media
+  name: Get Article media by articleId
+  description: Zalando API Article Schema
+  params:
+  - name: article_id
+    type: text
+    description: To get unique article for article Id media.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/media
+    query:
+      fields: "{{fields}}"
+  records: /images
+- key: get_articles_article_id_reviews
+  name: Get Article reviews by articleId
+  description: Zalando API Article Schema
+  params:
+  - name: article_id
+    type: text
+    description: To get unique article for article Id reviews.
+  - name: min_star_rating
+    type: text
+    optional: true
+    description: To get reviews with minimum star rating.
+  - name: max_star_rating
+    type: text
+    optional: true
+    description: To get reviews with maximum star rating.
+  - name: sort
+    type: choice
+    values:
+    - newest
+    - best
+    - worst
+    - most_helpful
+    optional: true
+    description: "articles are sorted on reviews provided by customers (eg: best)"
+  - name: page
+    type: text
+    optional: true
+    description: to request with required page number or pagination
+  - name: page_size
+    type: text
+    optional: true
+    description: to request with required page size in a page
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/reviews
+    query:
+      fields: "{{fields}}"
+      maxStarRating: "{{max_star_rating}}"
+      minStarRating: "{{min_star_rating}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      sort: "{{sort}}"
+  records: /content
+- key: get_articles_article_id_reviews_summary
+  name: Get Article reviews summary by articleId
+  description: Zalando API Article Schema
+  params:
+  - name: article_id
+    type: text
+    description: To get unique article for article Id reviews summary.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/reviews-summary
+    query:
+      fields: "{{fields}}"
+- key: get_articles_article_id_units
+  name: Get Article units by articleId
+  description: Zalando API Article Schema
+  params:
+  - name: article_id
+    type: text
+    description: To get unique article for article Id units.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/units
+    query:
+      fields: "{{fields}}"
+- key: get_articles_article_id_units_unit_id
+  name: Get Article units by articleId snd unitId
+  description: Zalando API Article Schema
+  params:
+  - name: article_id
+    type: text
+    description: To get unique article for article Id.
+  - name: unit_id
+    type: text
+    description: To get unique article for article Id unit.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/articles
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{article_id}}/units/{{unit_id}}
+    query:
+      fields: "{{fields}}"
+- key: get_brands
+  name: Shop Brands
+  description: Zalando API Brands Schema
+  params:
+  - name: key
+    type: text
+    optional: true
+    description: Request Brand by key
+  - name: name
+    type: text
+    optional: true
+    description: Request Brand by name
+  - name: brand_family_name
+    type: text
+    optional: true
+    description: Request Brand by brandFamilyName
+  - name: brand_family_key
+    type: text
+    optional: true
+    description: Request Brand by brandFamilyKey
+  - name: page
+    type: text
+    optional: true
+    description: to request with required page number or pagination
+  - name: page_size
+    type: text
+    optional: true
+    description: to request with required page size in a page
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/brands
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /brands
+    query:
+      brandFamilyKey: "{{brand_family_key}}"
+      brandFamilyName: "{{brand_family_name}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      name: "{{name}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /content
+- key: get_brands_key
+  name: Get Single Brand by Key
+  description: Zalando API Brand Schema
+  params:
+  - name: key
+    type: text
+    description: To get unique Brand by key.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/brands
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /brands/{{key}}
+    query:
+      fields: "{{fields}}"
+- key: get_categories
+  name: Shop Categories
+  description: Zalando API Categories Schema
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Request Categories by names
+  - name: type
+    type: text
+    optional: true
+    description: Request Categories by type
+  - name: outlet
+    type: text
+    optional: true
+    description: Request Categories by outlet
+  - name: hidden
+    type: text
+    optional: true
+    description: Request Categories by hidden
+  - name: target_group
+    type: text
+    optional: true
+    description: Request Categories by target group
+  - name: key
+    type: text
+    optional: true
+    description: Request Categories by keys
+  - name: parent_key
+    type: text
+    optional: true
+    description: Request Categories by parent keys
+  - name: child_key
+    type: text
+    optional: true
+    description: Request Categories by child keys
+  - name: suggested_filter
+    type: text
+    optional: true
+    description: Request Categories by suggested filters
+  - name: page
+    type: text
+    optional: true
+    description: to request with required page number or pagination
+  - name: page_size
+    type: text
+    optional: true
+    description: to request with required page size in a page
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/categories
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      childKey: "{{child_key}}"
+      fields: "{{fields}}"
+      hidden: "{{hidden}}"
+      key: "{{key}}"
+      name: "{{name}}"
+      outlet: "{{outlet}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      parentKey: "{{parent_key}}"
+      suggestedFilter: "{{suggested_filter}}"
+      targetGroup: "{{target_group}}"
+      type: "{{type}}"
+  records: /content
+- key: get_categories_key
+  name: Get Single Category by Key
+  description: Zalando API Category Schema
+  params:
+  - name: key
+    type: text
+    description: To get unique Category by key.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/categories
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{key}}
+    query:
+      fields: "{{fields}}"
+- key: get_domains
+  name: Shop Domains
+  description: Zalando API Domains Schema
+  folder: Zalando Shop/domains
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+- key: get_facets
+  name: Shop Facets
+  description: Zalando API Facets Schema
+  params:
+  - name: age_group
+    type: text
+    optional: true
+    description: "filters by age group (eg: kids)"
+  - name: article_id
+    type: text
+    optional: true
+    description: The `articleIds` to use use for filtering.
+  - name: activation_date
+    type: text
+    optional: true
+    description: period or time the articles are activated for selling in the shop
+  - name: article_model_id
+    type: text
+    optional: true
+    description: filters by article ModelId
+  - name: assortment_area
+    type: text
+    optional: true
+    description: "filters by classification of articles (eg: maternity)"
+  - name: brand
+    type: text
+    optional: true
+    description: "filters by brand key given by user (eg: SA5)"
+  - name: brandfamily
+    type: text
+    optional: true
+    description: "filters by brand family key (eg: nike)"
+  - name: category
+    type: text
+    optional: true
+    description: "filters by category (eg: Socks, Rain Coats)"
+  - name: color
+    type: text
+    optional: true
+    description: "filters by color (eg: red, blue)"
+  - name: den
+    type: text
+    optional: true
+    description: filters by den
+  - name: filling
+    type: text
+    optional: true
+    description: "filters by different kinds of garment filling materials (eg: satin, wolle)"
+  - name: gender
+    type: text
+    optional: true
+    description: filters by gender
+  folder: Zalando Shop/facets
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /facets
+    query:
+      activationDate: "{{activation_date}}"
+      ageGroup: "{{age_group}}"
+      articleId: "{{article_id}}"
+      articleModelId: "{{article_model_id}}"
+      assortmentArea: "{{assortment_area}}"
+      brand: "{{brand}}"
+      brandfamily: "{{brandfamily}}"
+      category: "{{category}}"
+      color: "{{color}}"
+      den: "{{den}}"
+      filling: "{{filling}}"
+      gender: "{{gender}}"
+- key: get_filters
+  name: Shop Filters
+  description: Zalando API Filters Schema
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/filters
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /filters
+    query:
+      fields: "{{fields}}"
+- key: get_filters_filter_name
+  name: Get Single Filter by filterName
+  description: Zalando API Filters Schema
+  params:
+  - name: filter_name
+    type: text
+    description: To get Filter by filterName.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/filters
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /filters/{{filter_name}}
+    query:
+      fields: "{{fields}}"
+  records: /values
+- key: get_recommendations_article_ids
+  name: Get Recommendations by articleId
+  description: Zalando API Recommendations Schema
+  params:
+  - name: article_ids
+    type: text
+    description: To get Recommendations by articleIds.
+  - name: max_results
+    type: text
+    optional: true
+    description: To get maximum results of Recommendations by articleId.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma separated list of fields that should be returned. Fields of subobjects
+      are specified with dots as separator. Fields of objects within lists are specified
+      in the same way.
+  folder: Zalando Shop/recommendations
+  connector: zalando_com
+  kind: http
+  request:
+    method: get
+    path: /recommendations/{{article_ids}}
+    query:
+      fields: "{{fields}}"
+      maxResults: "{{max_results}}"

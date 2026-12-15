@@ -1,0 +1,232 @@
+key: fungenerators_com_qrcode
+name: fungenerators.com:qrcode
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_qrcode
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_qrcode_business_card
+  name: get_qrcode_business_card
+  description: Get a QR Code image for a business card aka VCARD
+  params:
+  - name: firstname
+    type: text
+    description: First Name
+  - name: lastname
+    type: text
+    description: Last Name
+  - name: email
+    type: text
+    description: Email id
+  - name: middlename
+    type: text
+    optional: true
+    description: Middle Name
+  - name: company
+    type: text
+    optional: true
+    description: Company Name
+  - name: phone_work
+    type: text
+    optional: true
+    description: Work Phone Number
+  - name: phone_home
+    type: text
+    optional: true
+    description: Home Phone Number
+  - name: phone_cell
+    type: text
+    optional: true
+    description: Cell Phone Number
+  - name: street1
+    type: text
+    optional: true
+    description: Street Address
+  - name: street2
+    type: text
+    optional: true
+    description: Street Address 2
+  - name: city
+    type: text
+    optional: true
+    description: City
+  - name: zip
+    type: text
+    optional: true
+    description: Zip Code
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/business_card
+    query:
+      city: "{{city}}"
+      company: "{{company}}"
+      email: "{{email}}"
+      firstname: "{{firstname}}"
+      lastname: "{{lastname}}"
+      middlename: "{{middlename}}"
+      phone_cell: "{{phone_cell}}"
+      phone_home: "{{phone_home}}"
+      phone_work: "{{phone_work}}"
+      street1: "{{street1}}"
+      street2: "{{street2}}"
+      zip: "{{zip}}"
+- key: get_qrcode_email
+  name: get_qrcode_email
+  description: Get a QR Code image for an email
+  params:
+  - name: email
+    type: text
+    description: Email id to send the email to
+  - name: subject
+    type: text
+    optional: true
+    description: Subject of the email(optional)
+  - name: body
+    type: text
+    optional: true
+    description: Body of the email(optional)
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/png/eps/raw/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/email
+    query:
+      body: "{{body}}"
+      email: "{{email}}"
+      format: "{{format}}"
+      subject: "{{subject}}"
+- key: get_qrcode_phone
+  name: get_qrcode_phone
+  description: Get a QR Code image for a phone number
+  params:
+  - name: number
+    type: text
+    description: Phone Number
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/eps/raw/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/phone
+    query:
+      format: "{{format}}"
+      number: "{{number}}"
+- key: get_qrcode_raw
+  name: get_qrcode_raw
+  description: Get a QR Code image for a block of raw data
+  params:
+  - name: rawtext
+    type: text
+    description: Raw Text value
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/eps/raw/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/raw
+    query:
+      format: "{{format}}"
+      rawtext: "{{rawtext}}"
+- key: get_qrcode_skype
+  name: get_qrcode_skype
+  description: Get a QR Code image for a skype user
+  params:
+  - name: username
+    type: text
+    description: Skype User name
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/eps/raw/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/skype
+    query:
+      format: "{{format}}"
+      username: "{{username}}"
+- key: get_qrcode_sms
+  name: get_qrcode_sms
+  description: Get a QR Code image for a Phone number for SMS messaging
+  params:
+  - name: number
+    type: text
+    description: Phone Number to SMS
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/eps/raw/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/sms
+    query:
+      format: "{{format}}"
+      number: "{{number}}"
+- key: get_qrcode_text
+  name: get_qrcode_text
+  description: Get a QR Code image for a block of text
+  params:
+  - name: text
+    type: text
+    description: Text value
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/eps/raw/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/text
+    query:
+      format: "{{format}}"
+      text: "{{text}}"
+- key: get_qrcode_url
+  name: get_qrcode_url
+  description: Get a QR Code image for a url
+  params:
+  - name: url
+    type: text
+    description: URL value
+  - name: format
+    type: text
+    optional: true
+    description: Output image format. Must be one of png/raw/eps/svg
+  folder: Fun Generators API/QR Code
+  connector: fungenerators_com_qrcode
+  kind: http
+  request:
+    method: get
+    path: /qrcode/url
+    query:
+      format: "{{format}}"
+      url: "{{url}}"

@@ -1,0 +1,89 @@
+key: ote_godaddy_com_countries
+name: ote-godaddy.com:countries
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_countries
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_countries
+  name: Retrieves summary country information for the provided marketId and filters
+  description: Authorization is not required
+  params:
+  - name: market_id
+    type: text
+    description: >-
+      MarketId in which the request is being made, and for which responses should be
+      localized
+  - name: region_type_id
+    type: integer
+    optional: true
+    description: Restrict countries to this region type; required if regionName is supplied
+  - name: region_name
+    type: text
+    optional: true
+    description: Restrict countries to this region name; required if regionTypeId is supplied
+  - name: sort
+    type: choice
+    values:
+    - key
+    - label
+    optional: true
+    description: The term to sort the result countries by.
+  - name: order
+    type: choice
+    values:
+    - ascending
+    - descending
+    optional: true
+    description: The direction to sort the result countries by.
+  connector: ote_godaddy_com_countries
+  kind: http
+  request:
+    method: get
+    path: /v1/countries
+    query:
+      marketId: "{{market_id}}"
+      order: "{{order}}"
+      regionName: "{{region_name}}"
+      regionTypeId: "{{region_type_id}}"
+      sort: "{{sort}}"
+- key: get_country
+  name: Retrieves country and summary state information for provided countryKey
+  description: Authorization is not required
+  params:
+  - name: country_key
+    type: text
+    description: The country key
+  - name: market_id
+    type: text
+    description: >-
+      MarketId in which the request is being made, and for which responses should be
+      localized
+  - name: sort
+    type: choice
+    values:
+    - key
+    - label
+    optional: true
+    description: The term to sort the result country states by.
+  - name: order
+    type: choice
+    values:
+    - ascending
+    - descending
+    optional: true
+    description: The direction to sort the result country states by.
+  connector: ote_godaddy_com_countries
+  kind: http
+  request:
+    method: get
+    path: /v1/countries/{{country_key}}
+    query:
+      marketId: "{{market_id}}"
+      order: "{{order}}"
+      sort: "{{sort}}"

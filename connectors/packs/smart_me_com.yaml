@@ -1,0 +1,966 @@
+key: smart_me_com
+name: smart-me.com
+version: "0.1.0"
+connectors:
+- name: smart_me_com
+  kind: rest
+  host: smart-me.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: access_token_put
+  name: Creates a Access Token to write on a Card (e.g. NFC)
+  description: Creates a Access Token to write on a Card (e.g. NFC)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CardId, UserId."
+  folder: smart-me/AccessToken
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/AccessToken
+    body: "{{body}}"
+- key: account_login
+  name: Account_Login
+  folder: smart-me/Account
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Account/login
+- key: post_api_account_login
+  name: post_api_account_login
+  folder: smart-me/Account
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Account/login
+- key: actions_post
+  name: Set an action for the specified device.
+  description: Set an action for the specified device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Actions, DeviceID."
+  folder: smart-me/Actions
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Actions
+    body: "{{body}}"
+- key: actions_get
+  name: Gets all available Actions of a Device
+  description: Gets all available Actions of a Device
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  folder: smart-me/Actions
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Actions/{{id}}
+- key: additional_device_information_get
+  name: Gets the additional information (e.g. Firmware Version) about a device.
+  description: Gets the additional information (e.g. Firmware Version) about a device.
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  folder: smart-me/AdditionalDeviceInformation
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/AdditionalDeviceInformation/{{id}}
+- key: custom_device_get
+  name: Gets all Custom Devices
+  description: Gets all Devices
+  folder: smart-me/CustomDevice
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/CustomDevice
+- key: custom_device_post
+  name: Creates or updates a Custom Device or updates it's values.
+  description: >-
+    Creates or updates a Custom Device or updates it's values. A Custom Device can
+    be any device that like to add some measurement values to the smart-me Cloud.
+    Only use a custom device for all non meters. For a new device leave the ID empty. To
+    create a device you have to set the DeviceEnergyType. To update values, add the
+    ID of the device and the values you like to set. (See the Data Type Model for
+    more Information)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Name, Serial, ValueDate, Values."
+  folder: smart-me/CustomDevice
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/CustomDevice
+    body: "{{body}}"
+- key: get_api_custom_device_id
+  name: Gets a Custom Device by it's ID
+  description: Gets a Device by it's ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  folder: smart-me/CustomDevice
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/CustomDevice/{{id}}
+  records: /Values
+- key: device_by_serial_get
+  name: Gets a Device by it's Serial Number. The Serial is the part before the "-".
+  description: Gets a Device by it's Serial Number. The Serial is the part before the "-".
+  params:
+  - name: serial
+    type: integer
+    description: The Serial Number of the device
+  folder: smart-me/DeviceBySerial
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/DeviceBySerial
+    query:
+      serial: "{{serial}}"
+- key: devices_get
+  name: Gets all Devices
+  description: Gets all Devices
+  folder: smart-me/Devices
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Devices
+- key: devices_post
+  name: Creates or updates a Device or updates it's values.
+  description: >-
+    Creates or updates a Device or updates it's values. For a new device leave the
+    ID empty. To create a device you have to set the DeviceEnergyType. To update
+    values, add the ID of the device and the values you like to set. (See the Data Type
+    Model for more Information)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActivePower, CounterReading, CounterReadingExport, CounterReadingExportT1, CounterReadingExportT2, CounterReadingT1, CounterReadingT2, Current, CurrentL1, CurrentL2, CurrentL3, DeviceEnergyType, DigitalInput1, Id, MeterSubType, Name, PowerFactor, PowerFactorL1, PowerFactorL2, PowerFactorL3, Serial, Temperature, ValueDate, Voltage, VoltageL1, VoltageL2, VoltageL3."
+  folder: smart-me/Devices
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Devices
+    body: "{{body}}"
+- key: get_api_devices_id
+  name: Gets a Device by it's ID
+  description: Gets a Device by it's ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  folder: smart-me/Devices
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Devices/{{id}}
+- key: devices_put
+  name: >-
+    Updates the On/Off Switch on a device. For new implementations please use the
+    "actions" command
+  description: >-
+    Updates the On/Off Switch on a device For new implementations please use the
+    "actions" command
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  - name: switch_state
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: The new state of the switch
+  - name: switch_number
+    type: integer
+    optional: true
+    description: The number of the switch if there are multiple (1 for L1, 3 for L3)
+  folder: smart-me/Devices
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/Devices/{{id}}
+    query:
+      switchNumber: "{{switch_number}}"
+      switchState: "{{switch_state}}"
+- key: devices_by_energy_get
+  name: Gets all Devices for an Energy Type
+  description: Gets all Devices for an Energy Type
+  params:
+  - name: meter_energy_type
+    type: choice
+    values:
+    - MeterTypeUnknown
+    - MeterTypeElectricity
+    - MeterTypeWater
+    - MeterTypeGas
+    - MeterTypeHeat
+    - MeterTypeHCA
+    - MeterTypeAllMeters
+    - MeterTypeTemperature
+    - MeterTypeMBusGateway
+    - MeterTypeRS485Gateway
+    - MeterTypeCustomDevice
+    - MeterTypeCompressedAir
+    - MeterTypeSolarLog
+    - MeterTypeVirtualMeter
+    - MeterTypeWMBusGateway
+  folder: smart-me/DevicesByEnergy
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/DevicesByEnergy
+    query:
+      meterEnergyType: "{{meter_energy_type}}"
+- key: devices_by_sub_type_get
+  name: Gets all Devices by it's Sub Type (e.g. E-Charging Station)
+  description: Gets all Devices by it's Sub Type (e.g. E-Charging Station)
+  params:
+  - name: meter_sub_type
+    type: choice
+    values:
+    - MeterSubTypeUnknown
+    - MeterSubTypeCold
+    - MeterSubTypeHeat
+    - MeterSubTypeChargingStation
+    - MeterSubTypeElectricity
+    - MeterSubTypeWater
+    - MeterSubTypeGas
+    - MeterSubTypeElectricityHeat
+    - MeterSubTypeTemperature
+    - MeterSubTypeVirtualBattery
+  folder: smart-me/DevicesBySubType
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/DevicesBySubType
+    query:
+      meterSubType: "{{meter_sub_type}}"
+- key: fast_send_device_values_get
+  name: >-
+    Force a device to send the data every second (if supported). This for about
+    30s. Don't use this call to force a device to send the data every second…
+  params:
+  - name: id
+    type: text
+  folder: smart-me/FastSendDeviceValues
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/FastSendDeviceValues/{{id}}
+- key: folder_get
+  name: Gets the Values for a folder or a meter
+  description: Gets the Values for a folder or a meter
+  params:
+  - name: id
+    type: text
+  folder: smart-me/Folder
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Folder/{{id}}
+- key: folder_menu_get
+  name: Gets the folder menu items (each item might contain child items)
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: "(optional) Filter for the folders and meters: all: load everything assigned: load only folders and meters that are assigend to a folder unassigend: load only meters that are not assigend to a folder user: load only folder and all users assigned to this folders subuserlist: load all subusers as a li…"
+  folder: smart-me/FolderMenu
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/FolderMenu
+    query:
+      filter: "{{filter}}"
+  records: /Items
+- key: folder_menu_post
+  name: Creates and updates the folder menu items
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BrowserTimeZoneName, BrowserUtcTime, Items."
+  folder: smart-me/FolderMenu
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/FolderMenu
+    body: "{{body}}"
+- key: health_get
+  name: >-
+    A method returning HTTP 200 OK when queried. It is used by Kubernetes probes to
+    determine whether the app is healthy.
+  folder: smart-me/Health
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Health
+- key: mbus_post
+  name: "M-BUS API: Adds data of a M-BUS Meter to the smart-me Cloud. Just send us the M-BUS Telegram (RSP_UD) and we will do the Rest."
+  description: "M-BUS API: Adds data of a M-BUS Meter to the smart-me Cloud. Just send us the M-BUS Telegram (RSP_UD) and we will do the Rest."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Date, Telegram."
+  folder: smart-me/MBus
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/MBus
+    body: "{{body}}"
+- key: meter_folder_information_post
+  name: Sets the Name of a Meter or a Folder
+  description: Sets the Name of a Meter or a Folder
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Id, Name."
+  folder: smart-me/MeterFolderInformation
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/MeterFolderInformation
+    body: "{{body}}"
+- key: meter_folder_information_get
+  name: "Beta: Gets the General Information for a Meter or a Folder"
+  description: "Beta: Gets the General Information for a Meter or a Folder"
+  params:
+  - name: id
+    type: text
+  folder: smart-me/MeterFolderInformation
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/MeterFolderInformation/{{id}}
+- key: meter_values_get
+  name: >-
+    Gets the Values for a Meter at a given Date. The first Value found before the
+    given Date is returned.
+  description: >-
+    Gets the Values for a Meter at a given Date. The first Value found before the
+    given Date is returned.
+  params:
+  - name: id
+    type: text
+  - name: date
+    type: timestamp
+  folder: smart-me/MeterValues
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/MeterValues/{{id}}
+    query:
+      date: "{{date}}"
+- key: register_for_realtime_api_get
+  name: Gets all registrations for the Realtime API.
+  description: Gets all registrations for the Realtime API.
+  folder: smart-me/RegisterForRealtimeApi
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/RegisterForRealtimeApi
+- key: register_for_realtime_api_post
+  name: >-
+    Creates a new registration for the realtime API. The Realtime API sends you the
+    data of the registred devices as soon as we have them on the cloud. M…
+  description: "Creates a new registration for the realtime API. The Realtime API sends you the data of the registred devices as soon as we have them on the cloud. More Information about the realtime API: https://www.smart-me.com/Description/api/realtimeapi.aspx"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiUrl, BasicAuthPassword, BasicAuthUsername, Id, MeterId, RegistrationType, SerialNumber."
+  folder: smart-me/RegisterForRealtimeApi
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/RegisterForRealtimeApi
+    body: "{{body}}"
+- key: register_for_realtime_api_delete
+  name: Deletes a realtime API registration.
+  description: Deletes a realtime API registration.
+  params:
+  - name: id
+    type: text
+    description: The ID of the realtime API registration
+  folder: smart-me/RegisterForRealtimeApi
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/RegisterForRealtimeApi/{{id}}
+- key: smart_me_device_configuration_post
+  name: Sets the configuration of a smart-me device. The device needs to be online.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DeviceEncryptionKey, DevicePinCode, DnsUpdateState, EnableModbusTcp, Id, InputConfiguration, OutputConfiguration, ShowReactiveEnergy, SwitchConfiguration, UploadInterval."
+  folder: smart-me/SmartMeDeviceConfiguration
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/SmartMeDeviceConfiguration
+    body: "{{body}}"
+- key: smart_me_device_configuration_get
+  name: Gets the configuration of a smart-me device.
+  params:
+  - name: id
+    type: text
+  folder: smart-me/SmartMeDeviceConfiguration
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/SmartMeDeviceConfiguration/{{id}}
+- key: sub_user_post
+  name: Creates or updates a subuser. To create a new user set no ID (empty)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccessEndDate, AccessTimeStartDate, Email, Id, NewPassword, PermissionLevel, Username."
+  folder: smart-me/SubUser
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/SubUser
+    body: "{{body}}"
+- key: sub_user_get
+  name: Get a sub user. The user must be assigend to the user that makes this call.
+  params:
+  - name: id
+    type: text
+  folder: smart-me/SubUser
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/SubUser/{{id}}
+- key: sub_user_delete
+  name: Delete a subuser
+  params:
+  - name: id
+    type: text
+  folder: smart-me/SubUser
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/SubUser/{{id}}
+- key: user_get
+  name: Gets the informations for the user.
+  description: Gets the informations for the user.
+  folder: smart-me/User
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/User
+- key: user_delete
+  name: Triggers user account deletion.
+  folder: smart-me/User
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/User
+- key: values_get
+  name: Gets all (last) values of a device
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  folder: smart-me/Values
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/Values/{{id}}
+  records: /Values
+- key: values_in_past_get
+  name: >-
+    Gets all (last) values of a device The first Value found before the given Date
+    is returned.
+  description: >-
+    Gets the Values for a device at a given Date. The first Value found before the
+    given Date is returned.
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  - name: date
+    type: timestamp
+    description: the date of the value
+  folder: smart-me/ValuesInPast
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/ValuesInPast/{{id}}
+    query:
+      date: "{{date}}"
+  records: /Values
+- key: values_in_past_multiple_get
+  name: >-
+    Gets multiple values of a device. This call needs a smart-me professional
+    licence.
+  params:
+  - name: id
+    type: text
+    description: The ID of the device
+  - name: start_date
+    type: timestamp
+    description: The date when the first value should start
+  - name: end_date
+    type: timestamp
+    description: The date when the last value should start
+  - name: interval
+    type: integer
+    description: >-
+      The interval in minutes betwenn the values. 0 means as fast as possible. Only
+      1000 values can be get in one call.
+  folder: smart-me/ValuesInPastMultiple
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/ValuesInPastMultiple/{{id}}
+    query:
+      endDate: "{{end_date}}"
+      interval: "{{interval}}"
+      startDate: "{{start_date}}"
+- key: virtual_billing_meter_active_get
+  name: "Beta: Gets all active virtual meters"
+  description: "Beta: Gets all active virtual meters."
+  folder: smart-me/VirtualBillingMeterActive
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualBillingMeterActive
+- key: virtual_billing_meter_active_post
+  name: "Beta: Virtual Meter API: Activates a Meter and add the Consumption to a Virtual Meter assosiated with the User."
+  description: "Beta: Virtual Meter API: Activates a Meter and add the Consumption to a Virtual Meter assosiated with the User."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: SerialNumber."
+  folder: smart-me/VirtualBillingMeterActive
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/VirtualBillingMeterActive
+    body: "{{body}}"
+- key: virtual_billing_meter_deactivate_post
+  name: "Beta: Virtual Meter API: Deactivates a Virtual Meter."
+  description: "Beta: Virtual Meter API: Deactivates a Virtual Meter."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ID."
+  folder: smart-me/VirtualBillingMeterDeactivate
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/VirtualBillingMeterDeactivate
+    body: "{{body}}"
+- key: virtual_billing_meters_get
+  name: "Beta: Gets all Meters available to activate as a Virtual Meter."
+  description: "Beta: Gets all Meters available to activate as a Virtual Meter."
+  folder: smart-me/VirtualBillingMeters
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualBillingMeters
+- key: virtual_meter_calculate_formula_get
+  name: Calculates a virtual meter from a formula. A meter is coded as ID("METERID")
+  description: "Calculates a virtual meter from a formula. A meter is coded as ID(\"METERID\") Ariphmetical operators: () parentheses; + plus (a + b); - minus (a - b); * multiplycation symbol (a * b); / divide symbol (a / b); Example: (ID(\"63ac09cb-4e5f-4f3e-bd27-ad8c30bdfc0c\") + ID(\"0209555e-9dc4-4e84-a166-a864488b4b12\")) * 2"
+  params:
+  - name: formula
+    type: text
+  folder: smart-me/VirtualMeterCalculateFormula
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualMeterCalculateFormula
+    query:
+      formula: "{{formula}}"
+- key: virtual_tariff_get
+  name: Gets all Virtual Tariffs of a user
+  description: Gets all Virtual Tariffs of a user
+  folder: smart-me/VirtualTariff
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualTariff
+- key: get_api_virtual_tariff_id
+  name: Gets all virtual tariffs of a folder
+  description: Gets all virtual tariffs of a folder
+  params:
+  - name: id
+    type: text
+    description: The ID of the Folder
+  folder: smart-me/VirtualTariff
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualTariff/{{id}}
+- key: virtual_tariff_consumption_get
+  name: Gets the consumption of a folder with a virtuall tariffs.
+  description: Gets the consumption of a folder with a virtuall tariffs.
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the Folder
+  - name: start_date
+    type: timestamp
+    description: The start date (UTC)
+  - name: end_date
+    type: timestamp
+    description: The end date (UTC)
+  folder: smart-me/VirtualTariffConsumption
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualTariffConsumption
+    query:
+      endDate: "{{end_date}}"
+      folderId: "{{folder_id}}"
+      startDate: "{{start_date}}"
+- key: virtual_tariffs_for_property_get
+  name: Gets all Virtual Tariffs for a property (folder)
+  description: Gets all Virtual Tariffs for a property (folder)
+  params:
+  - name: id
+    type: text
+  folder: smart-me/VirtualTariffsForProperty
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualTariffsForProperty/{{id}}
+- key: virtual_tariffs_status_for_property_get
+  name: Gets the calculation status for a virtual tariff property
+  params:
+  - name: id
+    type: text
+  folder: smart-me/VirtualTariffsStatusForProperty
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/VirtualTariffsStatusForProperty/{{id}}
+- key: folder_assign_post
+  name: >-
+    Assign a folder (source) or meter to another folder (target). Can be used to
+    create a folder structure.
+  params:
+  - name: source
+    type: text
+    description: The ID of the meter or folder that should be assign
+  - name: target
+    type: text
+    description: The ID of the meter or folder that should be the parent
+  folder: smart-me/FolderAssign
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/folder/assign
+    query:
+      source: "{{source}}"
+      target: "{{target}}"
+- key: folder_settings_get
+  name: Gets the settings of a folder or meter
+  params:
+  - name: id
+    type: text
+  folder: smart-me/FolderSettings
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/folder/settings/{{id}}
+- key: folder_settings_post
+  name: Add or edit a folder or a meter. To add a new folder use and empty ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the folder or meter to edit. Use and empty ID to add a new folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Enable, FolderType, Name, ParentFolderId, SerialNumber, UseableForVirtualBillingMeters, ValueCorrection, ValueCorrectionParentFolder, VisualizationName."
+  folder: smart-me/FolderSettings
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/folder/settings/{{id}}
+    body: "{{body}}"
+- key: folder_settings_delete
+  name: Deletes a folder
+  params:
+  - name: id
+    type: text
+    description: The ID of the folder
+  folder: smart-me/FolderSettings
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/folder/settings/{{id}}
+- key: user_to_folder_assign_post
+  name: Assign a user to a folder
+  params:
+  - name: source
+    type: text
+    description: The ID of the user that should be assign
+  - name: target
+    type: text
+    description: The ID of the folder that should be the parent
+  - name: old_folder
+    type: text
+    description: The ID of the old folder (in case of a drag and drop to a new folder)
+  folder: smart-me/UserToFolderAssign
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/folder/user/assign
+    query:
+      oldFolder: "{{old_folder}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: user_to_folder_assign_delete
+  name: Deletes a user to folder assignement
+  params:
+  - name: source
+    type: text
+    description: The ID of the user that should be de-assign
+  - name: target
+    type: text
+    description: The ID of the folder
+  folder: smart-me/UserToFolderAssign
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/folder/user/assign
+    query:
+      source: "{{source}}"
+      target: "{{target}}"
+- key: oauth_authorize
+  name: OAuth_Authorize
+  params:
+  - name: client_id
+    type: text
+  - name: redirect_uri
+    type: text
+  - name: state
+    type: text
+  - name: scope
+    type: text
+    optional: true
+  - name: client_secret
+    type: text
+    optional: true
+  folder: smart-me/OAuth
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/oauth/authorize
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"
+      redirect_uri: "{{redirect_uri}}"
+      scope: "{{scope}}"
+      state: "{{state}}"
+- key: post_api_oauth_authorize
+  name: post_api_oauth_authorize
+  params:
+  - name: client_id
+    type: text
+  - name: redirect_uri
+    type: text
+  - name: state
+    type: text
+  - name: scope
+    type: text
+    optional: true
+  - name: client_secret
+    type: text
+    optional: true
+  folder: smart-me/OAuth
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/oauth/authorize
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"
+      redirect_uri: "{{redirect_uri}}"
+      scope: "{{scope}}"
+      state: "{{state}}"
+- key: pico_get
+  name: Gets all pico charging stations for this user
+  folder: smart-me/Pico
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/pico
+- key: pico_charging_get
+  name: Gets the active charging data of a pico station
+  params:
+  - name: id
+    type: text
+  folder: smart-me/PicoCharging
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/pico/charging/{{id}}
+- key: pico_charging_history_get
+  name: Gets the last charging history for a pico station
+  params:
+  - name: id
+    type: text
+  folder: smart-me/PicoChargingHistory
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/pico/history/{{id}}
+- key: get_api_pico_loadmanagementgroup
+  name: "GET: api/pico/loadmanagementgroup Returns all available load management groups"
+  folder: smart-me/PicoLoadmanagementGroup
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/pico/loadmanagementgroup
+- key: pico_loadmanagement_set_dynamic_current_post
+  name: Sets the dynamic current of a load management group or a single station.
+  params:
+  - name: serial
+    type: integer
+    description: The serial number can be any pico serial in the group (e.g. 700001)
+  - name: current
+    type: integer
+    description: The dynamic current of the group (in mA)
+  folder: smart-me/PicoLoadmanagementSetDynamicCurrent
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pico/loadmanagementgroup/current/{{serial}}
+    query:
+      current: "{{current}}"
+- key: pico_loadmanagement_group_get
+  name: "GET: api/pico/loadmanagementgroup Returns a pico load management group by it's id"
+  params:
+  - name: id
+    type: text
+  folder: smart-me/PicoLoadmanagementGroup
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/pico/loadmanagementgroup/{{id}}
+- key: pico_settings_get
+  name: "GET: api/pico/settings Returns the settings of a pico charging station."
+  params:
+  - name: id
+    type: text
+  folder: smart-me/PicoSettings
+  connector: smart_me_com
+  kind: http
+  request:
+    method: get
+    path: /api/pico/settings/{{id}}
+- key: pico_enable_fix_cable_lock_post
+  name: >-
+    Try to fix lock the cable of a pico. The pico must be online and a cable
+    (without car) needs to be connected. Otherwise this will fail.
+  params:
+  - name: id
+    type: text
+    description: The ID of the pico
+  folder: smart-me/PicoEnableFixCableLock
+  connector: smart_me_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pico/tryenablecablelock/{{id}}

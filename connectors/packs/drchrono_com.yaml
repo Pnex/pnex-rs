@@ -1,0 +1,7028 @@
+key: drchrono_com
+name: drchrono.com
+version: "0.1.0"
+connectors:
+- name: drchrono_com
+  kind: rest
+  host: app.drchrono.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: allergies_list
+  name: allergies_list
+  description: Retrieve or search patient allergies
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/allergies
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: allergies_create
+  name: allergies_create
+  description: Create patient allergy
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/allergies
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: allergies_read
+  name: allergies_read
+  description: Retrieve an existing patient allergy
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/allergies/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: allergies_update
+  name: allergies_update
+  description: Update an existing patient allergy
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/allergies/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: allergies_partial_update
+  name: allergies_partial_update
+  description: Update an existing patient allergy
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/allergies/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: amendments_list
+  name: amendments_list
+  description: >-
+    Retrieve or search patient amendments. You can only interact with amendments
+    created by your API application
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: appointment
+    type: integer
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/amendments
+    query:
+      appointment: "{{appointment}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: amendments_create
+  name: amendments_create
+  description: Create patient amendments to a patient's clinical records
+  params:
+  - name: appointment
+    type: integer
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/amendments
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: amendments_read
+  name: amendments_read
+  description: >-
+    Retrieve an existing patient amendment, you can only interact with amendments
+    created by your API application
+  params:
+  - name: id
+    type: text
+  - name: appointment
+    type: integer
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/amendments/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: amendments_update
+  name: amendments_update
+  description: >-
+    Update an existing patient amendment, you can only interact with amendments
+    created by your API application
+  params:
+  - name: id
+    type: text
+  - name: appointment
+    type: integer
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/amendments/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: amendments_partial_update
+  name: amendments_partial_update
+  description: >-
+    Update an existing patient amendment, you can only interact with amendments
+    created by your API application
+  params:
+  - name: id
+    type: text
+  - name: appointment
+    type: integer
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/amendments/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: amendments_delete
+  name: amendments_delete
+  description: >-
+    Delete an existing patient amendment, you can only interact with amendments
+    created by your API application
+  params:
+  - name: id
+    type: text
+  - name: appointment
+    type: integer
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/amendments/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: appointment_profiles_list
+  name: appointment_profiles_list
+  description: Retrieve or search appointment profiles for a doctor's calendar
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/appointment_profiles
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: appointment_profiles_create
+  name: appointment_profiles_create
+  description: Create appointment profiles for a doctor's calendar
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/appointment_profiles
+    query:
+      doctor: "{{doctor}}"
+- key: appointment_profiles_read
+  name: appointment_profiles_read
+  description: Retrieve an existing appointment profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/appointment_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: appointment_profiles_update
+  name: appointment_profiles_update
+  description: Update an existing appointment profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/appointment_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: appointment_profiles_partial_update
+  name: appointment_profiles_partial_update
+  description: Update an existing appointment profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/appointment_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: appointment_profiles_delete
+  name: appointment_profiles_delete
+  description: Delete an existing appointment profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/appointment_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: appointment_templates_list
+  name: appointment_templates_list
+  description: Retrieve or search appointment templates for a doctor's calendar
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: profile
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/appointment_templates
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      page_size: "{{page_size}}"
+      profile: "{{profile}}"
+  records: /data
+- key: appointment_templates_create
+  name: appointment_templates_create
+  description: Create appointment templates for a doctor's calendar
+  params:
+  - name: profile
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/appointment_templates
+    query:
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      profile: "{{profile}}"
+- key: appointment_templates_read
+  name: appointment_templates_read
+  description: Retrieve an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: profile
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/appointment_templates/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      profile: "{{profile}}"
+- key: appointment_templates_update
+  name: appointment_templates_update
+  description: Update an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: profile
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/appointment_templates/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      profile: "{{profile}}"
+- key: appointment_templates_partial_update
+  name: appointment_templates_partial_update
+  description: Update an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: profile
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/appointment_templates/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      profile: "{{profile}}"
+- key: appointment_templates_delete
+  name: appointment_templates_delete
+  description: Delete an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: profile
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/appointment_templates/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      profile: "{{profile}}"
+- key: appointments_list
+  name: appointments_list
+  description: >-
+    Retrieve or search appointment or breaks. <b>Note:</b> Either `since`, `date`
+    or `date_range` parameter must be specified.
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: status
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/appointments
+    query:
+      cursor: "{{cursor}}"
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+      status: "{{status}}"
+  records: /data
+- key: appointments_create
+  name: appointments_create
+  description: Create a new appointment or break on doctor's calendar
+  params:
+  - name: status
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/appointments
+    query:
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: appointments_read
+  name: appointments_read
+  description: Retrieve an existing appointment or break
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/appointments/{{id}}
+    query:
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: appointments_update
+  name: appointments_update
+  description: Update an existing appointment or break
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/appointments/{{id}}
+    query:
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: appointments_partial_update
+  name: appointments_partial_update
+  description: Update an existing appointment or break
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/appointments/{{id}}
+    query:
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: appointments_delete
+  name: appointments_delete
+  description: Delete an existing appointment or break
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/appointments/{{id}}
+    query:
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: billing_profiles_list
+  name: billing_profiles_list
+  description: Retrieve or search billing profiles
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/billing_profiles
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: billing_profiles_read
+  name: billing_profiles_read
+  description: Retrieve an existing billing profiles
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/billing_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: care_plans_list
+  name: care_plans_list
+  description: Retrieve or search care plans
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: plan_type
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/care_plans
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      plan_type: "{{plan_type}}"
+  records: /data
+- key: care_plans_read
+  name: care_plans_read
+  description: Retrieve an existing care plan
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: plan_type
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/care_plans/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      plan_type: "{{plan_type}}"
+- key: care_team_members_list
+  name: care_team_members_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/care_team_members
+    query:
+      appointment: "{{appointment}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: care_team_members_read
+  name: care_team_members_read
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/care_team_members/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: claim_billing_notes_list
+  name: claim_billing_notes_list
+  description: Retrieve or search billing notes
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: appointment
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/claim_billing_notes
+    query:
+      appointment: "{{appointment}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: claim_billing_notes_create
+  name: claim_billing_notes_create
+  description: Create a new billing note
+  params:
+  - name: appointment
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/claim_billing_notes
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+- key: claim_billing_notes_read
+  name: claim_billing_notes_read
+  description: Retrieve an existing billing note
+  params:
+  - name: id
+    type: text
+  - name: appointment
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/claim_billing_notes/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+- key: clinical_note_field_types_list
+  name: clinical_note_field_types_list
+  description: Retrieve or search clinical note field types
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_note_field_types
+    query:
+      clinical_note_template: "{{clinical_note_template}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: clinical_note_field_types_read
+  name: clinical_note_field_types_read
+  description: Retrieve an existing clinial note field type
+  params:
+  - name: id
+    type: text
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_note_field_types/{{id}}
+    query:
+      clinical_note_template: "{{clinical_note_template}}"
+      doctor: "{{doctor}}"
+- key: clinical_note_field_values_list
+  name: clinical_note_field_values_list
+  description: Retrieve or search clinical note field values
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: clinical_note_field
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_note_field_values
+    query:
+      appointment: "{{appointment}}"
+      clinical_note_field: "{{clinical_note_field}}"
+      clinical_note_template: "{{clinical_note_template}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: clinical_note_field_values_create
+  name: clinical_note_field_values_create
+  description: Create clinical note field value
+  params:
+  - name: clinical_note_field
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/clinical_note_field_values
+    query:
+      appointment: "{{appointment}}"
+      clinical_note_field: "{{clinical_note_field}}"
+      clinical_note_template: "{{clinical_note_template}}"
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: clinical_note_field_values_read
+  name: clinical_note_field_values_read
+  description: Retrieve an existing clinical note field value
+  params:
+  - name: id
+    type: text
+  - name: clinical_note_field
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_note_field_values/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      clinical_note_field: "{{clinical_note_field}}"
+      clinical_note_template: "{{clinical_note_template}}"
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: clinical_note_field_values_update
+  name: clinical_note_field_values_update
+  description: Update an existing clinical note field value
+  params:
+  - name: id
+    type: text
+  - name: clinical_note_field
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/clinical_note_field_values/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      clinical_note_field: "{{clinical_note_field}}"
+      clinical_note_template: "{{clinical_note_template}}"
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: clinical_note_field_values_partial_update
+  name: clinical_note_field_values_partial_update
+  description: Update an existing clinical note field value
+  params:
+  - name: id
+    type: text
+  - name: clinical_note_field
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: clinical_note_template
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/clinical_note_field_values/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      clinical_note_field: "{{clinical_note_field}}"
+      clinical_note_template: "{{clinical_note_template}}"
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: clinical_note_templates_list
+  name: clinical_note_templates_list
+  description: Retrieve or search clinical note templates
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_note_templates
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: clinical_note_templates_read
+  name: clinical_note_templates_read
+  description: Retrieve an existing clinical note tempalte
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_note_templates/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: clinical_notes_list
+  name: clinical_notes_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_notes
+    query:
+      cursor: "{{cursor}}"
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: clinical_notes_read
+  name: clinical_notes_read
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/clinical_notes/{{id}}
+    query:
+      date: "{{date}}"
+      date_range: "{{date_range}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: comm_logs_list
+  name: comm_logs_list
+  description: Retrieve or search communicatioin (phone call) logs
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/comm_logs
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: comm_logs_create
+  name: comm_logs_create
+  description: Create communication (phone call) logs
+  params:
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/comm_logs
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: comm_logs_read
+  name: comm_logs_read
+  description: Retrieve an existing communication (phone call) logs
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/comm_logs/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: comm_logs_update
+  name: comm_logs_update
+  description: Update an existing communication (phone call) logs
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/comm_logs/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: comm_logs_partial_update
+  name: comm_logs_partial_update
+  description: Update an existing communication (phone call) logs
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/comm_logs/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: consent_forms_list
+  name: consent_forms_list
+  description: Retrieve or search patient consent forms
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/consent_forms
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: consent_forms_create
+  name: consent_forms_create
+  description: Create a patient consent form
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/consent_forms
+    query:
+      doctor: "{{doctor}}"
+- key: consent_forms_read
+  name: consent_forms_read
+  description: Retrieve an existing patient consent form
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/consent_forms/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: consent_forms_update
+  name: consent_forms_update
+  description: Update an existing patient consent form
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/consent_forms/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: consent_forms_partial_update
+  name: consent_forms_partial_update
+  description: Update an existing patient consent form
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/consent_forms/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: consent_forms_apply_to_appointment
+  name: consent_forms_apply_to_appointment
+  description: Assign (apply) a consent form to appointment
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/consent_forms/{{id}}/apply_to_appointment
+    query:
+      doctor: "{{doctor}}"
+- key: consent_forms_unapply_from_appointment
+  name: consent_forms_unapply_from_appointment
+  description: Unassign (unapply) a consent form from appointment
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/consent_forms/{{id}}/unapply_from_appointment
+    query:
+      doctor: "{{doctor}}"
+- key: custom_appointment_fields_list
+  name: custom_appointment_fields_list
+  description: Retrieve or search custom appointment fields
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_appointment_fields
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: custom_appointment_fields_create
+  name: custom_appointment_fields_create
+  description: Create custom appointment fields
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/custom_appointment_fields
+    query:
+      doctor: "{{doctor}}"
+- key: custom_appointment_fields_read
+  name: custom_appointment_fields_read
+  description: Retrieve an existing custom appointment field
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_appointment_fields/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: custom_appointment_fields_update
+  name: custom_appointment_fields_update
+  description: Update an existing custom appointment field
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/custom_appointment_fields/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: custom_appointment_fields_partial_update
+  name: custom_appointment_fields_partial_update
+  description: Update an existing custom appointment field
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/custom_appointment_fields/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: custom_demographics_list
+  name: custom_demographics_list
+  description: Retrieve or search custom demographics fields
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_demographics
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: custom_demographics_create
+  name: custom_demographics_create
+  description: Create custom demographics fields
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/custom_demographics
+    query:
+      doctor: "{{doctor}}"
+- key: custom_demographics_read
+  name: custom_demographics_read
+  description: Retrieve an existing custom demographics field
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_demographics/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: custom_demographics_update
+  name: custom_demographics_update
+  description: Update an existing custom demographics field
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/custom_demographics/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: custom_demographics_partial_update
+  name: custom_demographics_partial_update
+  description: Update an existing custom demographics field
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/custom_demographics/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: custom_insurance_plan_names_list
+  name: custom_insurance_plan_names_list
+  description: Retrieve or search custom insurance plan names
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: user
+    type: integer
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_insurance_plan_names
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      name: "{{name}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+      user: "{{user}}"
+  records: /data
+- key: custom_insurance_plan_names_read
+  name: custom_insurance_plan_names_read
+  description: Retrieve an existing custom insurance plan name
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: user
+    type: integer
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_insurance_plan_names/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      name: "{{name}}"
+      since: "{{since}}"
+      user: "{{user}}"
+- key: custom_vitals_list
+  name: custom_vitals_list
+  description: Retrieve or search custom vital types
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_vitals
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: custom_vitals_read
+  name: custom_vitals_read
+  description: Retrieve an existing custom vital type
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/custom_vitals/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: doctors_list
+  name: doctors_list
+  description: Retrieve or search doctors within practice group
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/doctors
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: doctors_read
+  name: doctors_read
+  description: Retrieve an existing dcotor
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/doctors/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: documents_list
+  name: documents_list
+  description: Retrieve or search documents
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/documents
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: documents_create
+  name: documents_create
+  description: Create documents
+  params:
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/documents
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: documents_read
+  name: documents_read
+  description: Retrieve an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: documents_update
+  name: documents_update
+  description: Update an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: documents_partial_update
+  name: documents_partial_update
+  description: Update an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: documents_delete
+  name: documents_delete
+  description: Delete an existing appointment template
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: eligibility_checks_list
+  name: eligibility_checks_list
+  description: Retrieve or search past eligibility checks for patient
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: appointment
+    type: integer
+    optional: true
+  - name: appointment_date
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: query_date_range
+    type: text
+    optional: true
+  - name: appointment_date_range
+    type: text
+    optional: true
+  - name: query_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/eligibility_checks
+    query:
+      appointment: "{{appointment}}"
+      appointment_date: "{{appointment_date}}"
+      appointment_date_range: "{{appointment_date_range}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      query_date: "{{query_date}}"
+      query_date_range: "{{query_date_range}}"
+  records: /data
+- key: eligibility_checks_read
+  name: eligibility_checks_read
+  description: Retrieve an existing past eligibility check
+  params:
+  - name: id
+    type: text
+  - name: appointment
+    type: integer
+    optional: true
+  - name: appointment_date
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: query_date_range
+    type: text
+    optional: true
+  - name: appointment_date_range
+    type: text
+    optional: true
+  - name: query_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/eligibility_checks/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      appointment_date: "{{appointment_date}}"
+      appointment_date_range: "{{appointment_date_range}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      query_date: "{{query_date}}"
+      query_date_range: "{{query_date_range}}"
+- key: eobs_list
+  name: eobs_list
+  description: Retrieve or search EOB objects
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/eobs
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: eobs_create
+  name: eobs_create
+  description: Create EOB object
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/eobs
+    query:
+      doctor: "{{doctor}}"
+- key: eobs_read
+  name: eobs_read
+  description: Retrieve an existing EOB object
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/eobs/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: fee_schedules_list
+  name: fee_schedules_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: code
+    type: text
+    optional: true
+  - name: code_type
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: payer_id
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/fee_schedules
+    query:
+      code: "{{code}}"
+      code_type: "{{code_type}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      payer_id: "{{payer_id}}"
+      since: "{{since}}"
+  records: /data
+- key: fee_schedules_read
+  name: fee_schedules_read
+  params:
+  - name: id
+    type: text
+  - name: code
+    type: text
+    optional: true
+  - name: code_type
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: payer_id
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/fee_schedules/{{id}}
+    query:
+      code: "{{code}}"
+      code_type: "{{code_type}}"
+      doctor: "{{doctor}}"
+      payer_id: "{{payer_id}}"
+      since: "{{since}}"
+- key: implantable_devices_list
+  name: implantable_devices_list
+  description: Retrieve or search implantable devices
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: mu_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: mu_date_range
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/implantable_devices
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      mu_date: "{{mu_date}}"
+      mu_date_range: "{{mu_date_range}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: implantable_devices_read
+  name: implantable_devices_read
+  description: Retrieve an existing implantable device
+  params:
+  - name: id
+    type: text
+  - name: mu_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: mu_date_range
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/implantable_devices/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      mu_date: "{{mu_date}}"
+      mu_date_range: "{{mu_date_range}}"
+      patient: "{{patient}}"
+- key: insurances_list
+  name: insurances_list
+  params:
+  - name: payer_type
+    type: text
+    description: One of `"emdeon"`, `"gateway"`, `"ihcfa"`
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: term
+    type: text
+    optional: true
+    description: Search term, which can be either a partial name, partial ID or the state.
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/insurances
+    query:
+      cursor: "{{cursor}}"
+      page_size: "{{page_size}}"
+      payer_type: "{{payer_type}}"
+      term: "{{term}}"
+  records: /data
+- key: insurances_read
+  name: insurances_read
+  params:
+  - name: id
+    type: text
+  - name: payer_type
+    type: text
+    description: One of `"emdeon"`, `"gateway"`, `"ihcfa"`
+  - name: term
+    type: text
+    optional: true
+    description: Search term, which can be either a partial name, partial ID or the state.
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/insurances/{{id}}
+    query:
+      payer_type: "{{payer_type}}"
+      term: "{{term}}"
+- key: inventory_categories_list
+  name: inventory_categories_list
+  description: Retrieve or search inventory categories
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/inventory_categories
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: inventory_categories_read
+  name: inventory_categories_read
+  description: Retrieve an existing inventory category
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/inventory_categories/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: inventory_vaccines_list
+  name: inventory_vaccines_list
+  description: Retrieve or search vaccine inventories
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: status
+    type: text
+    optional: true
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/inventory_vaccines
+    query:
+      cursor: "{{cursor}}"
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+      status: "{{status}}"
+  records: /data
+- key: inventory_vaccines_create
+  name: inventory_vaccines_create
+  description: Create vaccine inventory
+  params:
+  - name: status
+    type: text
+    optional: true
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/inventory_vaccines
+    query:
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: inventory_vaccines_read
+  name: inventory_vaccines_read
+  description: Retrieve an existing vaccine inventory
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: text
+    optional: true
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/inventory_vaccines/{{id}}
+    query:
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: lab_documents_list
+  name: lab_documents_list
+  description: Retrieve or search lab order documents
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_documents
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: lab_documents_create
+  name: lab_documents_create
+  description: "Create lab order documents. An example lab workflow is as following:"
+  params:
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/lab_documents
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_documents_read
+  name: lab_documents_read
+  description: Retrieve an existing lab order document
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_documents_update
+  name: lab_documents_update
+  description: Update an existing lab order document
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/lab_documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_documents_partial_update
+  name: lab_documents_partial_update
+  description: Update an existing lab order document
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/lab_documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_documents_delete
+  name: lab_documents_delete
+  description: Delete an existing lab order document
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/lab_documents/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_orders_list
+  name: lab_orders_list
+  description: Retrieve or search lab orders
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_orders
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: lab_orders_create
+  name: lab_orders_create
+  description: "Create lab orders. An example lab workflow is as following:"
+  params:
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/lab_orders
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_orders_read
+  name: lab_orders_read
+  description: Retrieve an existing lab order
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_orders/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_orders_update
+  name: lab_orders_update
+  description: Update an existing lab order
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/lab_orders/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_orders_partial_update
+  name: lab_orders_partial_update
+  description: Update an existing lab order
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/lab_orders/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_orders_delete
+  name: lab_orders_delete
+  description: Delete an existing lab order
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/lab_orders/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      since: "{{since}}"
+- key: lab_orders_summary_list
+  name: lab_orders_summary_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_orders_summary
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: lab_orders_summary_read
+  name: lab_orders_summary_read
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_orders_summary/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: lab_results_list
+  name: lab_results_list
+  description: Retrieve or search lab results
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_results
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: lab_results_create
+  name: lab_results_create
+  description: "Create lab results. An example lab workflow is as following:"
+  params:
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/lab_results
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_results_read
+  name: lab_results_read
+  description: Retrieve an existing lab result
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_results_update
+  name: lab_results_update
+  description: Update an existing lab result
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_results_partial_update
+  name: lab_results_partial_update
+  description: Update an existing lab result
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_results_delete
+  name: lab_results_delete
+  description: Delete an existing lab result
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_tests_list
+  name: lab_tests_list
+  description: Retrieve or search lab tests
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_tests
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: lab_tests_create
+  name: lab_tests_create
+  description: "Create lab tests. An example lab workflow is as following:"
+  params:
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/lab_tests
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_tests_read
+  name: lab_tests_read
+  description: Retrieve an existing lab test
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/lab_tests/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_tests_update
+  name: lab_tests_update
+  description: Update an existing lab test
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/lab_tests/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_tests_partial_update
+  name: lab_tests_partial_update
+  description: Update an existing lab test
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/lab_tests/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: lab_tests_delete
+  name: lab_tests_delete
+  description: Delete an existing lab test
+  params:
+  - name: id
+    type: text
+  - name: order
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/lab_tests/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      order: "{{order}}"
+- key: line_items_list
+  name: line_items_list
+  description: Retrieve or search billing line items
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: posted_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/line_items
+    query:
+      appointment: "{{appointment}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      posted_date: "{{posted_date}}"
+      service_date: "{{service_date}}"
+      since: "{{since}}"
+  records: /data
+- key: line_items_create
+  name: line_items_create
+  description: Create billing line item for appointments
+  params:
+  - name: posted_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/line_items
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      posted_date: "{{posted_date}}"
+      service_date: "{{service_date}}"
+      since: "{{since}}"
+- key: line_items_read
+  name: line_items_read
+  description: Retrieve an existing billing line item
+  params:
+  - name: id
+    type: text
+  - name: posted_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/line_items/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      posted_date: "{{posted_date}}"
+      service_date: "{{service_date}}"
+      since: "{{since}}"
+- key: line_items_update
+  name: line_items_update
+  params:
+  - name: id
+    type: text
+  - name: posted_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/line_items/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      posted_date: "{{posted_date}}"
+      service_date: "{{service_date}}"
+      since: "{{since}}"
+- key: line_items_partial_update
+  name: line_items_partial_update
+  params:
+  - name: id
+    type: text
+  - name: posted_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/line_items/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      posted_date: "{{posted_date}}"
+      service_date: "{{service_date}}"
+      since: "{{since}}"
+- key: line_items_delete
+  name: line_items_delete
+  params:
+  - name: id
+    type: text
+  - name: posted_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/line_items/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      patient: "{{patient}}"
+      posted_date: "{{posted_date}}"
+      service_date: "{{service_date}}"
+      since: "{{since}}"
+- key: medications_list
+  name: medications_list
+  description: Retrieve or search patient medications
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/medications
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: medications_create
+  name: medications_create
+  description: Create patient medications
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/medications
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: medications_read
+  name: medications_read
+  description: Retrieve an existing patient medications
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/medications/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: medications_update
+  name: medications_update
+  description: Update an existing patient medications
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/medications/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: medications_partial_update
+  name: medications_partial_update
+  description: Update an existing patient medications
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/medications/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: medications_append_to_pharmacy_note
+  name: medications_append_to_pharmacy_note
+  description: >-
+    Append a message to the "pharmacy_note" section of the prescription, in a new
+    paragraph
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/medications/{{id}}/append_to_pharmacy_note
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: messages_list
+  name: messages_list
+  description: Retrieve or search messages in doctor's message center
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: responsible_user
+    type: integer
+    optional: true
+  - name: updated_since
+    type: text
+    optional: true
+  - name: received_since
+    type: text
+    optional: true
+  - name: owner
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/messages
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      owner: "{{owner}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      received_since: "{{received_since}}"
+      responsible_user: "{{responsible_user}}"
+      type: "{{type}}"
+      updated_since: "{{updated_since}}"
+  records: /data
+- key: messages_create
+  name: messages_create
+  description: Create messages in doctor's message center
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: responsible_user
+    type: integer
+    optional: true
+  - name: updated_since
+    type: text
+    optional: true
+  - name: received_since
+    type: text
+    optional: true
+  - name: owner
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/messages
+    query:
+      doctor: "{{doctor}}"
+      owner: "{{owner}}"
+      patient: "{{patient}}"
+      received_since: "{{received_since}}"
+      responsible_user: "{{responsible_user}}"
+      type: "{{type}}"
+      updated_since: "{{updated_since}}"
+- key: messages_read
+  name: messages_read
+  description: Retrieve an existing message in doctor's message center
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: responsible_user
+    type: integer
+    optional: true
+  - name: updated_since
+    type: text
+    optional: true
+  - name: received_since
+    type: text
+    optional: true
+  - name: owner
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      owner: "{{owner}}"
+      patient: "{{patient}}"
+      received_since: "{{received_since}}"
+      responsible_user: "{{responsible_user}}"
+      type: "{{type}}"
+      updated_since: "{{updated_since}}"
+- key: messages_update
+  name: messages_update
+  description: Update an existing message in doctor's message center
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: responsible_user
+    type: integer
+    optional: true
+  - name: updated_since
+    type: text
+    optional: true
+  - name: received_since
+    type: text
+    optional: true
+  - name: owner
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      owner: "{{owner}}"
+      patient: "{{patient}}"
+      received_since: "{{received_since}}"
+      responsible_user: "{{responsible_user}}"
+      type: "{{type}}"
+      updated_since: "{{updated_since}}"
+- key: messages_partial_update
+  name: messages_partial_update
+  description: Update an existing message in doctor's message center
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: responsible_user
+    type: integer
+    optional: true
+  - name: updated_since
+    type: text
+    optional: true
+  - name: received_since
+    type: text
+    optional: true
+  - name: owner
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      owner: "{{owner}}"
+      patient: "{{patient}}"
+      received_since: "{{received_since}}"
+      responsible_user: "{{responsible_user}}"
+      type: "{{type}}"
+      updated_since: "{{updated_since}}"
+- key: messages_delete
+  name: messages_delete
+  description: Delete an existing message in doctor's message center
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: responsible_user
+    type: integer
+    optional: true
+  - name: updated_since
+    type: text
+    optional: true
+  - name: received_since
+    type: text
+    optional: true
+  - name: owner
+    type: integer
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      owner: "{{owner}}"
+      patient: "{{patient}}"
+      received_since: "{{received_since}}"
+      responsible_user: "{{responsible_user}}"
+      type: "{{type}}"
+      updated_since: "{{updated_since}}"
+- key: offices_list
+  name: offices_list
+  description: Retrieve or search offices
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/offices
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: offices_read
+  name: offices_read
+  description: Retrieve an existing office
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/offices/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: offices_update
+  name: offices_update
+  description: Update an existing office
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/offices/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: offices_partial_update
+  name: offices_partial_update
+  description: Update an existing office
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/offices/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: offices_add_exam_room
+  name: offices_add_exam_room
+  description: Add an exam room to the office
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/offices/{{id}}/add_exam_room
+    query:
+      doctor: "{{doctor}}"
+- key: patient_communications_list
+  name: patient_communications_list
+  description: Retrieve or search patient communications for CQM
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_communications
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: patient_communications_create
+  name: patient_communications_create
+  description: Create patient communication for CQM
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_communications
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_communications_read
+  name: patient_communications_read
+  description: Retrieve an existing patient communication for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_communications/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_communications_update
+  name: patient_communications_update
+  description: Update an existing patient communication for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_communications/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_communications_partial_update
+  name: patient_communications_partial_update
+  description: Update an existing patient communication for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_communications/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_flag_types_list
+  name: patient_flag_types_list
+  description: Retrieve or search patient flag types
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_flag_types
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: patient_flag_types_create
+  name: patient_flag_types_create
+  description: Create patient flag types
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_flag_types
+    query:
+      doctor: "{{doctor}}"
+- key: patient_flag_types_read
+  name: patient_flag_types_read
+  description: Retrieve an existing patient flag type
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_flag_types/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: patient_flag_types_update
+  name: patient_flag_types_update
+  description: Update an existing patient flag type
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_flag_types/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: patient_flag_types_partial_update
+  name: patient_flag_types_partial_update
+  description: Update an existing patient flag type
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_flag_types/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: patient_interventions_list
+  name: patient_interventions_list
+  description: Retrieve or search patient interventions for CQM
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_interventions
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: patient_interventions_create
+  name: patient_interventions_create
+  description: Create patient intervention for CQM
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_interventions
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_interventions_read
+  name: patient_interventions_read
+  description: Retrieve an existing patient intervention for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_interventions/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_interventions_update
+  name: patient_interventions_update
+  description: Update an existing patient intervention for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_interventions/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_interventions_partial_update
+  name: patient_interventions_partial_update
+  description: Update an existing patient intervention for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_interventions/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_lab_results_list
+  name: patient_lab_results_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: ordering_doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_lab_results
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      ordering_doctor: "{{ordering_doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: patient_lab_results_create
+  name: patient_lab_results_create
+  params:
+  - name: ordering_doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_lab_results
+    query:
+      doctor: "{{doctor}}"
+      ordering_doctor: "{{ordering_doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_lab_results_read
+  name: patient_lab_results_read
+  params:
+  - name: id
+    type: text
+  - name: ordering_doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      ordering_doctor: "{{ordering_doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_lab_results_update
+  name: patient_lab_results_update
+  params:
+  - name: id
+    type: text
+  - name: ordering_doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      ordering_doctor: "{{ordering_doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_lab_results_partial_update
+  name: patient_lab_results_partial_update
+  params:
+  - name: id
+    type: text
+  - name: ordering_doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      ordering_doctor: "{{ordering_doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_lab_results_delete
+  name: patient_lab_results_delete
+  params:
+  - name: id
+    type: text
+  - name: ordering_doctor
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/patient_lab_results/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      ordering_doctor: "{{ordering_doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_messages_list
+  name: patient_messages_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_messages
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: patient_messages_create
+  name: patient_messages_create
+  params:
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_messages
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_messages_read
+  name: patient_messages_read
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_messages_update
+  name: patient_messages_update
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_messages_partial_update
+  name: patient_messages_partial_update
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_payment_log_list
+  name: patient_payment_log_list
+  description: Retrieve or search patient payment logs
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_payment_log
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: patient_payment_log_read
+  name: patient_payment_log_read
+  description: Retrieve an existing patient payment log
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: office
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_payment_log/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      office: "{{office}}"
+      since: "{{since}}"
+- key: patient_payments_list
+  name: patient_payments_list
+  description: Retrieve or search patient payments
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_payments
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: patient_payments_create
+  name: patient_payments_create
+  description: Create patient payment
+  params:
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_payments
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_payments_read
+  name: patient_payments_read
+  description: Retrieve an existing patient payment
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_payments/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_physical_exams_list
+  name: patient_physical_exams_list
+  description: Retrieve or search patient physical exams for CQM
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_physical_exams
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: patient_physical_exams_create
+  name: patient_physical_exams_create
+  description: Create patient physical exam for CQM
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_physical_exams
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_physical_exams_read
+  name: patient_physical_exams_read
+  description: Retrieve an existing patient physical exam for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_physical_exams/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_physical_exams_update
+  name: patient_physical_exams_update
+  description: Update an existing patient physical exam for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_physical_exams/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_physical_exams_partial_update
+  name: patient_physical_exams_partial_update
+  description: Update an existing patient physical exam for CQM
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_physical_exams/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_risk_assessments_list
+  name: patient_risk_assessments_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_risk_assessments
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: patient_risk_assessments_create
+  name: patient_risk_assessments_create
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_risk_assessments
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_risk_assessments_read
+  name: patient_risk_assessments_read
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_risk_assessments/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_risk_assessments_update
+  name: patient_risk_assessments_update
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_risk_assessments/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_risk_assessments_partial_update
+  name: patient_risk_assessments_partial_update
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_risk_assessments/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: patient_vaccine_records_list
+  name: patient_vaccine_records_list
+  description: Retrieve or search patient vaccine records
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_vaccine_records
+    query:
+      cursor: "{{cursor}}"
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: patient_vaccine_records_create
+  name: patient_vaccine_records_create
+  description: Create patient vaccine records
+  params:
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patient_vaccine_records
+    query:
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_vaccine_records_read
+  name: patient_vaccine_records_read
+  description: Retrieve an existing patient vaccine records
+  params:
+  - name: id
+    type: text
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patient_vaccine_records/{{id}}
+    query:
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_vaccine_records_update
+  name: patient_vaccine_records_update
+  description: Update an existing patient vaccine records
+  params:
+  - name: id
+    type: text
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patient_vaccine_records/{{id}}
+    query:
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patient_vaccine_records_partial_update
+  name: patient_vaccine_records_partial_update
+  description: Update an existing patient vaccine records
+  params:
+  - name: id
+    type: text
+  - name: cvx_code
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patient_vaccine_records/{{id}}
+    query:
+      cvx_code: "{{cvx_code}}"
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: patients_list
+  name: patients_list
+  description: Retrieve or search patients
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patients
+    query:
+      chart_id: "{{chart_id}}"
+      cursor: "{{cursor}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      page_size: "{{page_size}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+  records: /data
+- key: patients_create
+  name: patients_create
+  description: Create patient
+  params:
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patients
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_read
+  name: patients_read
+  description: Retrieve an existing patient
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patients/{{id}}
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_update
+  name: patients_update
+  description: Update an existing patient
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patients/{{id}}
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_partial_update
+  name: patients_partial_update
+  description: Update an existing patient
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patients/{{id}}
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_delete
+  name: patients_delete
+  description: Delete an existing patient
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/patients/{{id}}
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_onpatient_access_read
+  name: patients_onpatient_access_read
+  description: Retrieve or search existing onpatient access invites
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patients/{{id}}/onpatient_access
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_onpatient_access_create
+  name: patients_onpatient_access_create
+  description: Send new onpatient invite to patient
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patients/{{id}}/onpatient_access
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_onpatient_access_delete
+  name: patients_onpatient_access_delete
+  description: Revoke sent onpatient invites
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: preferred_language
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  - name: race
+    type: text
+    optional: true
+  - name: chart_id
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: ethnicity
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/patients/{{id}}/onpatient_access
+    query:
+      chart_id: "{{chart_id}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      email: "{{email}}"
+      ethnicity: "{{ethnicity}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      preferred_language: "{{preferred_language}}"
+      race: "{{race}}"
+      since: "{{since}}"
+- key: patients_summary_list
+  name: patients_summary_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patients_summary
+    query:
+      cursor: "{{cursor}}"
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: patients_summary_create
+  name: patients_summary_create
+  params:
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/patients_summary
+    query:
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      since: "{{since}}"
+- key: patients_summary_read
+  name: patients_summary_read
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/patients_summary/{{id}}
+    query:
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      since: "{{since}}"
+- key: patients_summary_update
+  name: patients_summary_update
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/patients_summary/{{id}}
+    query:
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      since: "{{since}}"
+- key: patients_summary_partial_update
+  name: patients_summary_partial_update
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/patients_summary/{{id}}
+    query:
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      since: "{{since}}"
+- key: patients_summary_delete
+  name: patients_summary_delete
+  params:
+  - name: id
+    type: text
+  - name: first_name
+    type: text
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: gender
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: date_of_birth
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/patients_summary/{{id}}
+    query:
+      date_of_birth: "{{date_of_birth}}"
+      doctor: "{{doctor}}"
+      first_name: "{{first_name}}"
+      gender: "{{gender}}"
+      last_name: "{{last_name}}"
+      since: "{{since}}"
+- key: prescription_messages_list
+  name: prescription_messages_list
+  description: Retrieve or search prescription messages
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: parent_message
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/prescription_messages
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      parent_message: "{{parent_message}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+  records: /data
+- key: prescription_messages_read
+  name: prescription_messages_read
+  description: Retrieve an existing prescription message
+  params:
+  - name: id
+    type: text
+  - name: parent_message
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/prescription_messages/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      parent_message: "{{parent_message}}"
+      patient: "{{patient}}"
+      since: "{{since}}"
+- key: problems_list
+  name: problems_list
+  description: Retrieve or search patient problems
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/problems
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+  records: /data
+- key: problems_create
+  name: problems_create
+  description: Create patient problems
+  params:
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/problems
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: problems_read
+  name: problems_read
+  description: Retrieve an existing patient problems
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/problems/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: problems_update
+  name: problems_update
+  description: Update an existing patient problems
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/problems/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: problems_partial_update
+  name: problems_partial_update
+  description: Update an existing patient problems
+  params:
+  - name: id
+    type: text
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/problems/{{id}}
+    query:
+      doctor: "{{doctor}}"
+      patient: "{{patient}}"
+- key: procedures_list
+  name: procedures_list
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: mu_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: mu_date_range
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/procedures
+    query:
+      appointment: "{{appointment}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      mu_date: "{{mu_date}}"
+      mu_date_range: "{{mu_date_range}}"
+      page_size: "{{page_size}}"
+      patient: "{{patient}}"
+      service_date: "{{service_date}}"
+  records: /data
+- key: procedures_read
+  name: procedures_read
+  params:
+  - name: id
+    type: text
+  - name: mu_date
+    type: text
+    optional: true
+  - name: patient
+    type: integer
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  - name: mu_date_range
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: service_date
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/procedures/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      mu_date: "{{mu_date}}"
+      mu_date_range: "{{mu_date_range}}"
+      patient: "{{patient}}"
+      service_date: "{{service_date}}"
+- key: reminder_profiles_list
+  name: reminder_profiles_list
+  description: Retrieve or search reminder profiles
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/reminder_profiles
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: reminder_profiles_create
+  name: reminder_profiles_create
+  description: Create reminder profile
+  params:
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/reminder_profiles
+    query:
+      doctor: "{{doctor}}"
+- key: reminder_profiles_read
+  name: reminder_profiles_read
+  description: Retrieve an existing reminder profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/reminder_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: reminder_profiles_update
+  name: reminder_profiles_update
+  description: Update an existing reminder profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/reminder_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: reminder_profiles_partial_update
+  name: reminder_profiles_partial_update
+  description: Update an existing reminder profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/reminder_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: reminder_profiles_delete
+  name: reminder_profiles_delete
+  description: Delete an existing reminder profile
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/reminder_profiles/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: sublabs_list
+  name: sublabs_list
+  description: Retrieve or search sub vendors
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/sublabs
+    query:
+      cursor: "{{cursor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: sublabs_create
+  name: sublabs_create
+  description: Create sub-vendors
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/sublabs
+- key: sublabs_read
+  name: sublabs_read
+  description: Retrieve an existing sub vendor
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this lab vendor location.
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/sublabs/{{id}}
+- key: sublabs_update
+  name: sublabs_update
+  description: Update an existing sub vendor
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this lab vendor location.
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/sublabs/{{id}}
+- key: sublabs_partial_update
+  name: sublabs_partial_update
+  description: Update an existing sub vendor
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this lab vendor location.
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/sublabs/{{id}}
+- key: sublabs_delete
+  name: sublabs_delete
+  description: Delete an existing sub vendor
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this lab vendor location.
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/sublabs/{{id}}
+- key: task_categories_list
+  name: task_categories_list
+  description: Retrieve or search task categories
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_categories
+    query:
+      cursor: "{{cursor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: task_categories_create
+  name: task_categories_create
+  description: Create a task category
+  params:
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/task_categories
+    query:
+      since: "{{since}}"
+- key: task_categories_read
+  name: task_categories_read
+  description: Retrieve an existing task category
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_categories/{{id}}
+    query:
+      since: "{{since}}"
+- key: task_categories_update
+  name: task_categories_update
+  description: Update an existing task category
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/task_categories/{{id}}
+    query:
+      since: "{{since}}"
+- key: task_categories_partial_update
+  name: task_categories_partial_update
+  description: Update an existing task category
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/task_categories/{{id}}
+    query:
+      since: "{{since}}"
+- key: task_notes_list
+  name: task_notes_list
+  description: Retrieve or search task notes
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: task
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_notes
+    query:
+      cursor: "{{cursor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+      task: "{{task}}"
+  records: /data
+- key: task_notes_create
+  name: task_notes_create
+  description: Create a task note
+  params:
+  - name: task
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/task_notes
+    query:
+      since: "{{since}}"
+      task: "{{task}}"
+- key: task_notes_read
+  name: task_notes_read
+  description: Retrieve an existing task note
+  params:
+  - name: id
+    type: text
+  - name: task
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_notes/{{id}}
+    query:
+      since: "{{since}}"
+      task: "{{task}}"
+- key: task_notes_update
+  name: task_notes_update
+  description: Update an existing task note
+  params:
+  - name: id
+    type: text
+  - name: task
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/task_notes/{{id}}
+    query:
+      since: "{{since}}"
+      task: "{{task}}"
+- key: task_notes_partial_update
+  name: task_notes_partial_update
+  description: Update an existing task note
+  params:
+  - name: id
+    type: text
+  - name: task
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/task_notes/{{id}}
+    query:
+      since: "{{since}}"
+      task: "{{task}}"
+- key: task_statuses_list
+  name: task_statuses_list
+  description: Retrieve or search task statuses
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_statuses
+    query:
+      cursor: "{{cursor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+  records: /data
+- key: task_statuses_create
+  name: task_statuses_create
+  description: Create a task status
+  params:
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/task_statuses
+    query:
+      since: "{{since}}"
+- key: task_statuses_read
+  name: task_statuses_read
+  description: Retrieve an existing task status
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_statuses/{{id}}
+    query:
+      since: "{{since}}"
+- key: task_statuses_update
+  name: task_statuses_update
+  description: Update an existing task status
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/task_statuses/{{id}}
+    query:
+      since: "{{since}}"
+- key: task_statuses_partial_update
+  name: task_statuses_partial_update
+  description: Update an existing task status
+  params:
+  - name: id
+    type: text
+  - name: since
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/task_statuses/{{id}}
+    query:
+      since: "{{since}}"
+- key: task_templates_list
+  name: task_templates_list
+  description: Retrieve or search task templates
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: status
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_templates
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      cursor: "{{cursor}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+      status: "{{status}}"
+  records: /data
+- key: task_templates_create
+  name: task_templates_create
+  description: Create a task template
+  params:
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: status
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/task_templates
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: task_templates_read
+  name: task_templates_read
+  description: Retrieve an existing task template
+  params:
+  - name: id
+    type: text
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: status
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/task_templates/{{id}}
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: task_templates_update
+  name: task_templates_update
+  description: Update an existing task template
+  params:
+  - name: id
+    type: text
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: status
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/task_templates/{{id}}
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: task_templates_partial_update
+  name: task_templates_partial_update
+  description: Update an existing task template
+  params:
+  - name: id
+    type: text
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: status
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/task_templates/{{id}}
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: tasks_list
+  name: tasks_list
+  description: Retrieve or search tasks
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: status
+    type: integer
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  - name: due_at_date
+    type: text
+    optional: true
+  - name: due_at_unknown
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: due_at_since
+    type: text
+    optional: true
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: due_at_range
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/tasks
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      cursor: "{{cursor}}"
+      due_at_date: "{{due_at_date}}"
+      due_at_range: "{{due_at_range}}"
+      due_at_since: "{{due_at_since}}"
+      due_at_unknown: "{{due_at_unknown}}"
+      page_size: "{{page_size}}"
+      since: "{{since}}"
+      status: "{{status}}"
+  records: /data
+- key: tasks_create
+  name: tasks_create
+  description: Create a task
+  params:
+  - name: status
+    type: integer
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  - name: due_at_date
+    type: text
+    optional: true
+  - name: due_at_unknown
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: due_at_since
+    type: text
+    optional: true
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: due_at_range
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/tasks
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      due_at_date: "{{due_at_date}}"
+      due_at_range: "{{due_at_range}}"
+      due_at_since: "{{due_at_since}}"
+      due_at_unknown: "{{due_at_unknown}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: tasks_read
+  name: tasks_read
+  description: Retrieve an existing task
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: integer
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  - name: due_at_date
+    type: text
+    optional: true
+  - name: due_at_unknown
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: due_at_since
+    type: text
+    optional: true
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: due_at_range
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/tasks/{{id}}
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      due_at_date: "{{due_at_date}}"
+      due_at_range: "{{due_at_range}}"
+      due_at_since: "{{due_at_since}}"
+      due_at_unknown: "{{due_at_unknown}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: tasks_update
+  name: tasks_update
+  description: Update an existing task
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: integer
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  - name: due_at_date
+    type: text
+    optional: true
+  - name: due_at_unknown
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: due_at_since
+    type: text
+    optional: true
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: due_at_range
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/tasks/{{id}}
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      due_at_date: "{{due_at_date}}"
+      due_at_range: "{{due_at_range}}"
+      due_at_since: "{{due_at_since}}"
+      due_at_unknown: "{{due_at_unknown}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: tasks_partial_update
+  name: tasks_partial_update
+  description: Update an existing task
+  params:
+  - name: id
+    type: text
+  - name: status
+    type: integer
+    optional: true
+  - name: category
+    type: integer
+    optional: true
+  - name: due_at_date
+    type: text
+    optional: true
+  - name: due_at_unknown
+    type: text
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: due_at_since
+    type: text
+    optional: true
+  - name: assignee_user
+    type: integer
+    optional: true
+  - name: assignee_group
+    type: integer
+    optional: true
+  - name: due_at_range
+    type: text
+    optional: true
+  connector: drchrono_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/tasks/{{id}}
+    query:
+      assignee_group: "{{assignee_group}}"
+      assignee_user: "{{assignee_user}}"
+      category: "{{category}}"
+      due_at_date: "{{due_at_date}}"
+      due_at_range: "{{due_at_range}}"
+      due_at_since: "{{due_at_since}}"
+      due_at_unknown: "{{due_at_unknown}}"
+      since: "{{since}}"
+      status: "{{status}}"
+- key: transactions_list
+  name: transactions_list
+  description: Retrieve or search insurance transactions associated with billing line items
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: line_item
+    type: integer
+    optional: true
+  - name: posted_date
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/transactions
+    query:
+      appointment: "{{appointment}}"
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      line_item: "{{line_item}}"
+      page_size: "{{page_size}}"
+      posted_date: "{{posted_date}}"
+      since: "{{since}}"
+  records: /data
+- key: transactions_read
+  name: transactions_read
+  description: Retrieve an existing insurance transaction
+  params:
+  - name: id
+    type: text
+  - name: line_item
+    type: integer
+    optional: true
+  - name: posted_date
+    type: text
+    optional: true
+  - name: appointment
+    type: integer
+    optional: true
+  - name: since
+    type: text
+    optional: true
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/transactions/{{id}}
+    query:
+      appointment: "{{appointment}}"
+      doctor: "{{doctor}}"
+      line_item: "{{line_item}}"
+      posted_date: "{{posted_date}}"
+      since: "{{since}}"
+- key: user_groups_list
+  name: user_groups_list
+  description: Retrieve or search user groups
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/user_groups
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: user_groups_read
+  name: user_groups_read
+  description: Retrieve an existing user group
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/user_groups/{{id}}
+    query:
+      doctor: "{{doctor}}"
+- key: users_list
+  name: users_list
+  description: >-
+    Retrieve or search users, `/api/users/current` can be used to identify logged
+    in user, it will redirect to `/api/users/{current_user_id}`
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: The pagination cursor value.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/users
+    query:
+      cursor: "{{cursor}}"
+      doctor: "{{doctor}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: users_read
+  name: users_read
+  description: >-
+    Retrieve an existing user, `/api/users/current` can be used to identify logged
+    in user, it will redirect to `/api/users/{current_user_id}`
+  params:
+  - name: id
+    type: text
+  - name: doctor
+    type: integer
+    optional: true
+  connector: drchrono_com
+  kind: http
+  request:
+    method: get
+    path: /api/users/{{id}}
+    query:
+      doctor: "{{doctor}}"

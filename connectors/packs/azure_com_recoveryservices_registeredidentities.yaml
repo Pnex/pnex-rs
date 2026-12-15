@@ -1,0 +1,75 @@
+key: azure_com_recoveryservices_registeredidentities
+name: azure.com:recoveryservices-registeredidentities
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservices_registeredidentities
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: vault_certificates_create
+  name: VaultCertificates_Create
+  description: Uploads a certificate for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: certificate_name
+    type: text
+    description: Certificate friendly name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/VaultCertificates
+  connector: azure_com_recoveryservices_registeredidentities
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: registered_identities_delete
+  name: RegisteredIdentities_Delete
+  description: Unregisters the given container from your Recovery Services vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: identity_name
+    type: text
+    description: Name of the protection container to unregister.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/RegisteredIdentities
+  connector: azure_com_recoveryservices_registeredidentities
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/registeredIdentities/{{identity_name}}
+    query:
+      api-version: "{{api_version}}"

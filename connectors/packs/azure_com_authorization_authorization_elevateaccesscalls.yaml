@@ -1,0 +1,29 @@
+key: azure_com_authorization_authorization_elevateaccesscalls
+name: azure.com:authorization-authorization-ElevateAccessCalls
+version: "0.1.0"
+connectors:
+- name: azure_com_authorization_authorization_elevateaccesscalls
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: global_administrator_elevate_access
+  name: GlobalAdministrator_ElevateAccess
+  description: Elevates access for a Global Administrator.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/ElevateAccess
+  connector: azure_com_authorization_authorization_elevateaccesscalls
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Authorization/elevateAccess
+    query:
+      api-version: "{{api_version}}"

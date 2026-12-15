@@ -1,0 +1,25 @@
+key: exchangerate_api_com
+name: exchangerate-api.com
+version: "0.1.0"
+connectors:
+- name: exchangerate_api_com
+  kind: rest
+  host: api.exchangerate-api.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v4
+    auth: none
+queries:
+- key: get_latest_base_currency
+  name: Returns latest exchange rates in parameter-supplied base currency.
+  params:
+  - name: base_currency
+    type: text
+    description: "**Base Currency**. *Example: USD*. You an use any of the ISO 4217 currency codes we support. See https://www.exchangerate-api.com/docs/supported-currencies"
+  folder: ExchangeRate-API
+  connector: exchangerate_api_com
+  kind: http
+  request:
+    method: get
+    path: /latest/{{base_currency}}

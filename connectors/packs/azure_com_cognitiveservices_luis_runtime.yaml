@@ -1,0 +1,139 @@
+key: azure_com_cognitiveservices_luis_runtime
+name: azure.com:cognitiveservices-LUIS-Runtime
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_luis_runtime
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /luis/v2.0/apps
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: prediction_resolve2
+  name: Prediction_Resolve2
+  description: >-
+    Gets predictions for a given utterance, in the form of intents and entities.
+    The current maximum query size is 500 characters.
+  params:
+  - name: app_id
+    type: text
+    description: The LUIS application ID (guid).
+  - name: q
+    type: text
+    description: The utterance to predict.
+  - name: timezone_offset
+    type: number
+    optional: true
+    description: The timezone offset for the location of the request.
+  - name: verbose
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, return all intents instead of just the top scoring intent.
+  - name: staging
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Use the staging endpoint slot.
+  - name: spell_check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable spell checking.
+  - name: bing_spell_check_subscription_key
+    type: text
+    optional: true
+    description: The subscription key to use when enabling bing spell check
+  - name: log
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Log query (default is true)
+  folder: Language Understanding Intelligent Service (LUIS) Endpoint…
+  connector: azure_com_cognitiveservices_luis_runtime
+  kind: http
+  request:
+    method: get
+    path: /{{app_id}}
+    query:
+      bing-spell-check-subscription-key: "{{bing_spell_check_subscription_key}}"
+      log: "{{log}}"
+      q: "{{q}}"
+      spellCheck: "{{spell_check}}"
+      staging: "{{staging}}"
+      timezoneOffset: "{{timezone_offset}}"
+      verbose: "{{verbose}}"
+- key: prediction_resolve
+  name: Prediction_Resolve
+  description: >-
+    Gets predictions for a given utterance, in the form of intents and entities.
+    The current maximum query size is 500 characters.
+  params:
+  - name: app_id
+    type: text
+    description: The LUIS application ID (Guid).
+  - name: body
+    type: json
+    description: JSON body.
+  - name: timezone_offset
+    type: number
+    optional: true
+    description: The timezone offset for the location of the request.
+  - name: verbose
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, return all intents instead of just the top scoring intent.
+  - name: staging
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Use the staging endpoint slot.
+  - name: spell_check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enable spell checking.
+  - name: bing_spell_check_subscription_key
+    type: text
+    optional: true
+    description: The subscription key to use when enabling bing spell check
+  - name: log
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Log query (default is true)
+  folder: Language Understanding Intelligent Service (LUIS) Endpoint…
+  connector: azure_com_cognitiveservices_luis_runtime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{app_id}}
+    query:
+      bing-spell-check-subscription-key: "{{bing_spell_check_subscription_key}}"
+      log: "{{log}}"
+      spellCheck: "{{spell_check}}"
+      staging: "{{staging}}"
+      timezoneOffset: "{{timezone_offset}}"
+      verbose: "{{verbose}}"
+    body: "{{body}}"

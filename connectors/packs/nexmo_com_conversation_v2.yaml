@@ -1,0 +1,168 @@
+key: nexmo_com_conversation_v2
+name: nexmo.com:conversation.v2
+version: "0.1.0"
+connectors:
+- name: nexmo_com_conversation_v2
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v0.2
+    auth: none
+queries:
+- key: get_conversations
+  name: List Conversations
+  description: >-
+    Please note that not all data is available in the list endpoint. Once you've
+    identified the conversation you need to work with, use the [GET
+    /conversations/:id](#get-conversation) endpoint to fetch all of the conversation details
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results returned per page. The default value is `10`. The maximum
+      value is `100`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Show the most (`desc`) / least (`asc`) recently created entries first
+  - name: cursor
+    type: text
+    optional: true
+    description: The cursor to start returning results from.
+  - name: date_start
+    type: text
+    optional: true
+    description: Search for conversations created after this ISO8601 date
+  - name: date_end
+    type: text
+    optional: true
+    description: Search for conversations created before this ISO8601 date
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation_v2
+  kind: http
+  request:
+    method: get
+    path: /conversations
+    query:
+      cursor: "{{cursor}}"
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+- key: get_events
+  name: List Events
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results returned per page. The default value is `10`. The maximum
+      value is `100`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Show the most (`desc`) / least (`asc`) recently created entries first
+  - name: cursor
+    type: text
+    optional: true
+    description: The cursor to start returning results from.
+  - name: start_id
+    type: text
+    optional: true
+    description: The ID to start returning events at
+  - name: end_id
+    type: text
+    optional: true
+    description: The ID to end returning events at
+  - name: event_type
+    type: text
+    optional: true
+    description: The type of event to search for. Does not currently support custom events
+  folder: Conversation API/event
+  connector: nexmo_com_conversation_v2
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/events
+    query:
+      cursor: "{{cursor}}"
+      end_id: "{{end_id}}"
+      event_type: "{{event_type}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+      start_id: "{{start_id}}"
+- key: get_members
+  name: List Members
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results returned per page. The default value is `10`. The maximum
+      value is `100`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Show the most (`desc`) / least (`asc`) recently created entries first
+  - name: cursor
+    type: text
+    optional: true
+    description: The cursor to start returning results from.
+  folder: Conversation API/member
+  connector: nexmo_com_conversation_v2
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/members
+    query:
+      cursor: "{{cursor}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+- key: get_users
+  name: List Users
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results returned per page. The default value is `10`. The maximum
+      value is `100`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Show the most (`desc`) / least (`asc`) recently created entries first
+  - name: cursor
+    type: text
+    optional: true
+    description: The cursor to start returning results from.
+  folder: Conversation API
+  connector: nexmo_com_conversation_v2
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      cursor: "{{cursor}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"

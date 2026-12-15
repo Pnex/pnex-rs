@@ -1,0 +1,249 @@
+key: azure_com_recoveryservicesbackup_bms
+name: azure.com:recoveryservicesbackup-bms
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservicesbackup_bms
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: protection_intent_validate
+  name: >-
+    It will validate followings 1. Vault capacity 2. VM is already protected 3. Any
+    VM related configuration passed in properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: azure_region
+    type: text
+    description: Azure region to hit Api
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, resourceId, resourceType, vaultId."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/ProtectionIntent
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/providers/Microsoft.RecoveryServices/locations/{{azure_region}}/backupPreValidateProtection
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: backup_status_get
+  name: Get the container backup status
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: azure_region
+    type: text
+    description: Azure region to hit Api
+  - name: body
+    type: json
+    description: "JSON body. Optional: poLogicalName, resourceId, resourceType."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupStatus
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/providers/Microsoft.RecoveryServices/locations/{{azure_region}}/backupStatus
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: feature_support_validate
+  name: >-
+    It will validate if given feature with resource properties is supported in
+    service
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: azure_region
+    type: text
+    description: Azure region to hit Api
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureType."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/FeatureSupport
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/providers/Microsoft.RecoveryServices/locations/{{azure_region}}/backupValidateFeatures
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: protection_intent_get
+  name: ProtectionIntent_Get
+  description: >-
+    Provides the details of the protection intent up item. This is an asynchronous
+    operation. To know the status of the operation, call the GetItemOperationResult
+    API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name associated with the backed up item.
+  - name: intent_object_name
+    type: text
+    description: Backed up item name whose details are to be fetched.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/ProtectionIntent
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/backupProtectionIntent/{{intent_object_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: protection_intent_create_or_update
+  name: ProtectionIntent_CreateOrUpdate
+  description: Create Intent for Enabling backup of an item. This is a synchronous operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name associated with the backup item.
+  - name: intent_object_name
+    type: text
+    description: Intent object name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/ProtectionIntent
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/backupProtectionIntent/{{intent_object_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: protection_intent_delete
+  name: ProtectionIntent_Delete
+  description: Used to remove intent from an item
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name associated with the intent.
+  - name: intent_object_name
+    type: text
+    description: Intent to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/ProtectionIntent
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupFabrics/{{fabric_name}}/backupProtectionIntent/{{intent_object_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_protection_intent_list
+  name: BackupProtectionIntent_List
+  description: Provides a pageable list of all intents that are present within a vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupProtectionIntent
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupProtectionIntents
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backup_usage_summaries_list
+  name: BackupUsageSummaries_List
+  description: Fetches the backup management usage summaries of the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupUsageSummaries
+  connector: azure_com_recoveryservicesbackup_bms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupUsageSummaries
+    query:
+      api-version: "{{api_version}}"
+  records: /value

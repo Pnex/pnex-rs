@@ -1,0 +1,322 @@
+key: opentrials_local
+name: opentrials.local
+version: "0.1.0"
+connectors:
+- name: opentrials_local
+  kind: rest
+  host: opentrials.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_condition
+  name: getCondition
+  description: Returns condition details
+  params:
+  - name: id
+    type: text
+    description: ID of the condition
+  folder: OpenTrials API/conditions
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /conditions/{{id}}
+- key: list_document_categories
+  name: listDocumentCategories
+  description: Returns document categories
+  folder: OpenTrials API/document_categories
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /document_categories
+  records: /items
+- key: list_documents
+  name: listDocuments
+  description: Returns documents
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenTrials API/documents
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /documents
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_document
+  name: getDocument
+  description: Returns details of a document
+  params:
+  - name: id
+    type: text
+    description: ID of the document
+  folder: OpenTrials API/documents
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /documents/{{id}}
+- key: list_fdaapplications
+  name: listFDAApplications
+  description: Returns FDA applications
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenTrials API/fda_applications
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /fda_applications
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_fdaapplication
+  name: getFDAApplication
+  description: Returns an FDA application details
+  params:
+  - name: id
+    type: text
+    description: ID of the FDA application
+  folder: OpenTrials API/fda_applications
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /fda_applications/{{id}}
+- key: get_intervention
+  name: getIntervention
+  description: Returns intervention details
+  params:
+  - name: id
+    type: text
+    description: ID of the intervention
+  folder: OpenTrials API/interventions
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /interventions/{{id}}
+- key: get_organisation
+  name: getOrganisation
+  description: Returns organisation details
+  params:
+  - name: id
+    type: text
+    description: ID of the organisation
+  folder: OpenTrials API/organisations
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /organisations/{{id}}
+- key: get_person
+  name: getPerson
+  description: Returns person details
+  params:
+  - name: id
+    type: text
+    description: ID of the person
+  folder: OpenTrials API/persons
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /persons/{{id}}
+- key: get_publication
+  name: getPublication
+  description: Returns publication details
+  params:
+  - name: id
+    type: text
+    description: ID of the publication
+  folder: OpenTrials API/publications
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /publications/{{id}}
+- key: search_trials
+  name: searchTrials
+  description: >-
+    Returns trials based on a search query. By default, it'll search in all of a
+    trial's attributes. - `q` is a [ElasticSearch query
+    string](https://www.elastic.co/guide/en/elasticsearch/reference/2.3/query-dsl-query-string-query.html#query-string-syntax) (e.g. `public_title:(depressive OR depression)`) - `page` can take a value between `1` and `100` - `per_page` can take a value between `10` and `100`
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The search query (follows the [ElasticSearch Query
+      String](https://www.elastic.co/guide/en/elasticsearch/reference/2.3/query-dsl-query-string-query.html#query-string-syntax) syntax)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenTrials API/trials
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      q: "{{q}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: autocomplete
+  name: autocomplete
+  description: >-
+    Autocomplete search feature for supported database entities (`location`). It
+    has the same options as a regular `search` operation, with an extra **required**
+    `in` parameter indicating the entity type to search.
+  params:
+  - name: in
+    type: choice
+    values:
+    - location
+    description: The entity to search for
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenTrials API/search
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /search/autocomplete/{{in}}
+    query:
+      q: "{{q}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_fdadocuments
+  name: searchFDADocuments
+  description: Search the FDA documents
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The search query (follows the [ElasticSearch Query
+      String](https://www.elastic.co/guide/en/elasticsearch/reference/2.3/query-dsl-query-string-query.html#query-string-syntax) syntax)
+  - name: text
+    type: text
+    optional: true
+    description: >-
+      Search query on the documents file's text (follows the [ElasticSearch Simple
+      Query
+      String](https://www.elastic.co/guide/en/elasticsearch/reference/2.3/query-dsl-simple-query-string-query.html#_simple_query_string_syntax) syntax)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenTrials API/search
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /search/fda_documents
+    query:
+      q: "{{q}}"
+      text: "{{text}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list
+  name: list
+  description: Returns list of sources
+  folder: OpenTrials API/sources
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /sources
+- key: get_trial
+  name: getTrial
+  description: Returns a trial's details and related entities (e.g. `conditions`).
+  params:
+  - name: id
+    type: text
+    description: ID of the trial
+  folder: OpenTrials API/trials
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /trials/{{id}}
+  records: /records
+- key: get_records
+  name: getRecords
+  description: Returns a trial's raw records from its sources
+  params:
+  - name: id
+    type: text
+    description: ID of the trial
+  folder: OpenTrials API/trials
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /trials/{{id}}/records
+- key: get_record
+  name: getRecord
+  description: Returns a trial's raw record from its sources
+  params:
+  - name: trial_id
+    type: text
+    description: ID of the trial
+  - name: id
+    type: text
+    description: ID of the trial's record
+  folder: OpenTrials API/trials
+  connector: opentrials_local
+  kind: http
+  request:
+    method: get
+    path: /trials/{{trial_id}}/records/{{id}}

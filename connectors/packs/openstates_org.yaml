@@ -1,0 +1,435 @@
+key: openstates_org
+name: openstates.org
+version: "0.1.0"
+connectors:
+- name: openstates_org
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: bills_search_bills_get
+  name: Bills Search
+  description: Search for bills matching given criteria.
+  params:
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: Filter by jurisdiction name or ID.
+  - name: session
+    type: text
+    optional: true
+    description: Filter by session identifier.
+  - name: chamber
+    type: text
+    optional: true
+    description: Filter by chamber of origination.
+  - name: identifier
+    type: text
+    optional: true
+    description: Filter to only include bills with this identifier.
+  - name: classification
+    type: text
+    optional: true
+    description: Filter by classification, e.g. bill or resolution
+  - name: subject
+    type: text
+    optional: true
+    description: Filter by one or more subjects.
+  - name: updated_since
+    type: text
+    optional: true
+    description: Filter to only include bills with updates since a given date.
+  - name: created_since
+    type: text
+    optional: true
+    description: Filter to only include bills created since a given date.
+  - name: action_since
+    type: text
+    optional: true
+    description: Filter to only include bills with an action since a given date.
+  - name: sponsor
+    type: text
+    optional: true
+    description: Filter to only include bills sponsored by a given name or person ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open States API v3/bills
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /bills
+    query:
+      action_since: "{{action_since}}"
+      chamber: "{{chamber}}"
+      classification: "{{classification}}"
+      created_since: "{{created_since}}"
+      identifier: "{{identifier}}"
+      jurisdiction: "{{jurisdiction}}"
+      session: "{{session}}"
+      sponsor: "{{sponsor}}"
+      subject: "{{subject}}"
+      updated_since: "{{updated_since}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: bill_detail_by_id_bills_ocd_bill_openstates_bill_id_get
+  name: Bill Detail By Id
+  description: Obtain bill information by internal ID in the format ocd-bill/*uuid*.
+  params:
+  - name: openstates_bill_id
+    type: text
+  - name: include
+    type: text
+    optional: true
+  - name: apikey
+    type: text
+    optional: true
+  folder: Open States API v3/bills
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /bills/ocd-bill/{{openstates_bill_id}}
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+- key: bill_detail_bills_jurisdiction_session_bill_id_get
+  name: Bill Detail
+  description: Obtain bill information based on (state, session, bill_id).
+  params:
+  - name: jurisdiction
+    type: text
+  - name: session
+    type: text
+  - name: bill_id
+    type: text
+  - name: include
+    type: text
+    optional: true
+  - name: apikey
+    type: text
+    optional: true
+  folder: Open States API v3/bills
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /bills/{{jurisdiction}}/{{session}}/{{bill_id}}
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+- key: committee_list_committees_get
+  name: Committee List
+  params:
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: Filter by jurisdiction name or ID.
+  - name: classification
+    type: choice
+    values:
+    - committee
+    - subcommittee
+    optional: true
+    description: An enumeration.
+  - name: parent
+    type: text
+    optional: true
+    description: ocd-organization ID of parent committee.
+  - name: include
+    type: text
+    optional: true
+    description: Additional includes for the Committee response.
+  - name: apikey
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open States API v3/committees
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /committees
+    query:
+      apikey: "{{apikey}}"
+      classification: "{{classification}}"
+      include: "{{include}}"
+      jurisdiction: "{{jurisdiction}}"
+      parent: "{{parent}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: committee_detail_committees_committee_id_get
+  name: Committee Detail
+  description: Get details on a single committee by ID.
+  params:
+  - name: committee_id
+    type: text
+  - name: include
+    type: text
+    optional: true
+    description: Additional includes for the Committee response.
+  - name: apikey
+    type: text
+    optional: true
+  folder: Open States API v3/committees
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /committees/{{committee_id}}
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+- key: event_list_events_get
+  name: Event List
+  params:
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: Filter by jurisdiction name or ID.
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return events marked as deleted?
+  - name: before
+    type: text
+    optional: true
+    description: Limit results to those starting before a given datetime.
+  - name: after
+    type: text
+    optional: true
+    description: Limit results to those starting before a given datetime.
+  - name: require_bills
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Limit results to events with associated bills.
+  - name: include
+    type: text
+    optional: true
+    description: Additional includes for the Event response.
+  - name: apikey
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open States API v3/events
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      after: "{{after}}"
+      apikey: "{{apikey}}"
+      before: "{{before}}"
+      deleted: "{{deleted}}"
+      include: "{{include}}"
+      jurisdiction: "{{jurisdiction}}"
+      require_bills: "{{require_bills}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: event_detail_events_event_id_get
+  name: Event Detail
+  description: Get details on a single event by ID.
+  params:
+  - name: event_id
+    type: text
+  - name: include
+    type: text
+    optional: true
+    description: Additional includes for the Event response.
+  - name: apikey
+    type: text
+    optional: true
+  folder: Open States API v3/events
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+- key: jurisdiction_list_jurisdictions_get
+  name: Jurisdiction List
+  description: Get list of supported Jurisdictions, a Jurisdiction is a state or municipality.
+  params:
+  - name: include
+    type: text
+    optional: true
+    description: Additional information to include in response.
+  - name: apikey
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open States API v3/jurisdictions
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /jurisdictions
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: jurisdiction_detail_jurisdictions_jurisdiction_id_get
+  name: Jurisdiction Detail
+  description: Get details on a single Jurisdiction (e.g. state or municipality).
+  params:
+  - name: jurisdiction_id
+    type: text
+  - name: include
+    type: text
+    optional: true
+    description: Additional includes for the Jurisdiction response.
+  - name: apikey
+    type: text
+    optional: true
+  folder: Open States API v3/jurisdictions
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /jurisdictions/{{jurisdiction_id}}
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+- key: metrics_metrics_get
+  name: Metrics
+  description: Endpoint that serves Prometheus metrics.
+  folder: Open States API v3
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /metrics
+- key: people_search_people_get
+  name: People Search
+  description: Get list of people matching selected criteria.
+  params:
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: Filter by jurisdiction name or id.
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name, case-insensitive match.
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id, can be specified multiple times for multiple people.
+  - name: district
+    type: text
+    optional: true
+    description: Filter by district name.
+  - name: include
+    type: text
+    optional: true
+    description: Additional information to include in response.
+  - name: apikey
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open States API v3/people
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /people
+    query:
+      apikey: "{{apikey}}"
+      district: "{{district}}"
+      id: "{{id}}"
+      include: "{{include}}"
+      jurisdiction: "{{jurisdiction}}"
+      name: "{{name}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: people_geo_people_geo_get
+  name: People Geo
+  description: Get list of people currently representing a given location.
+  params:
+  - name: lat
+    type: number
+    description: Latitude of point.
+  - name: lng
+    type: number
+    description: Longitude of point.
+  - name: include
+    type: text
+    optional: true
+    description: Additional information to include in the response.
+  - name: apikey
+    type: text
+    optional: true
+  folder: Open States API v3/people
+  connector: openstates_org
+  kind: http
+  request:
+    method: get
+    path: /people.geo
+    query:
+      apikey: "{{apikey}}"
+      include: "{{include}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+  records: /results

@@ -1,0 +1,140 @@
+key: clearblade_com
+name: clearblade.com
+version: "0.1.0"
+connectors:
+- name: clearblade_com
+  kind: rest
+  host: platform.clearblade.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: auth_dev
+  name: DEVELOPER - Authenticate dev
+  description: "## Description Logs developer into system and returns an Developer Token ## Endpoint Body Values Here are the body values for the two scenarios ### Basic Auth Required Keys - username - password"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, password."
+  folder: ClearBlade API/Developer
+  connector: clearblade_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/auth
+    body: "{{body}}"
+- key: dev_update_collection
+  name: DEVELOPER - Update collection
+  description: >-
+    Creates or deletes a column within an existing collection, or updates an
+    existing database connection in the specified system.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id. Optional: addColumn."
+  folder: ClearBlade API/Developer
+  connector: clearblade_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/collectionmanagement
+    body: "{{body}}"
+- key: get_database_status
+  name: DATABASES - Retrieves all internal and external database statuses
+  description: Returns all the names and internal and external database statuses
+  folder: ClearBlade API/Databases
+  connector: clearblade_com
+  kind: http
+  request:
+    method: get
+    path: /admin/database/status
+- key: reg_dev
+  name: DEVELOPER - Register new dev
+  description: Registers a new developer account with the CB platform.
+  params:
+  - name: email
+    type: text
+    description: Developer's email.
+  - name: fname
+    type: text
+    description: Developer's first name.
+  - name: lname
+    type: text
+    description: Developer's last name.
+  - name: org
+    type: text
+    description: Developer's organization.
+  - name: password
+    type: text
+    description: Developer's password.
+  folder: ClearBlade API/Developer
+  connector: clearblade_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/reg
+    body:
+      email: "{{email}}"
+      fname: "{{fname}}"
+      lname: "{{lname}}"
+      org: "{{org}}"
+      password: "{{password}}"
+- key: apiinfo
+  name: DEVELOPER - Gets the information for the platform
+  description: Returns information about the platform version.
+  folder: ClearBlade API
+  connector: clearblade_com
+  kind: http
+  request:
+    method: get
+    path: /api/about
+- key: auth_device
+  name: DEVICES - Authenticate device
+  description: "## Description Logs device into system and returns an Device Access Token. ## Endpoint Body Values Here are the body values for the two scenarios ### Basic Auth Required Keys - deviceName - activeKey"
+  params:
+  - name: system_key
+    type: text
+    description: System Key that identifies the system the device is a part of.
+  - name: active_key
+    type: text
+  - name: device_name
+    type: text
+  folder: ClearBlade API/Device
+  connector: clearblade_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v/2/devices/{{system_key}}/auth
+    body:
+      activeKey: "{{active_key}}"
+      deviceName: "{{device_name}}"
+- key: payload_webhook_query
+  name: WEBHOOKS - Executes query string payload webhook
+  description: >-
+    Executes the webhook of type Payload, authentication occurs over GET's query
+    string
+  params:
+  - name: system_key
+    type: text
+    description: System Key that identifies the system the messages belong to.
+  - name: webhook_name
+    type: text
+    description: Name that identifies the webhook
+  - name: token
+    type: text
+    description: User authentication and data pushed through webhook
+  folder: ClearBlade API/Webhooks
+  connector: clearblade_com
+  kind: http
+  request:
+    method: get
+    path: /api/v/4/webhook/execute/{{system_key}}/{{webhook_name}}
+    query:
+      token: "{{token}}"

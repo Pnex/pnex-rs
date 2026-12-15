@@ -1,0 +1,41 @@
+key: nsidc_org
+name: nsidc.org
+version: "0.1.0"
+connectors:
+- name: nsidc_org
+  kind: rest
+  host: nsidc.org
+  port: 80
+  tls: false
+  rest:
+    base_path: /api/dataset/2
+    auth: none
+queries:
+- key: id
+  name: Suggest search terms based on a partial query
+  description: >-
+    In NSIDC Search and the Arctic Data Explorer, this endpoint is queried whenever
+    the user types into the search terms box, and the returned suggestions are
+    displayed in a dropdown beneath the search terms box. The q parameter and returned
+    JSON follow the specifications of the OpenSearch Suggestions 1.0 extension.
+  params:
+  - name: q
+    type: text
+    description: Search terms typed into the interface (minimum two characters)
+  - name: source
+    type: choice
+    values:
+    - NSIDC
+    - ADE
+    description: >-
+      Custom parameter for selecting which source to use; the Arctic Data Explorer
+      (ADE) uses data aggregated from many sources, including, but not limited to, NSIDC
+  folder: NSIDC Web Service Documentation Index/SwaggerDocs
+  connector: nsidc_org
+  kind: http
+  request:
+    method: get
+    path: /suggest
+    query:
+      q: "{{q}}"
+      source: "{{source}}"

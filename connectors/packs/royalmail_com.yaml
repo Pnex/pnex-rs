@@ -1,0 +1,266 @@
+key: royalmail_com
+name: royalmail.com
+version: "0.1.0"
+connectors:
+- name: royalmail_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_manifests_async
+  name: Manifest orders
+  description: >-
+    For more information on how to manifest orders using the API, including
+    examples of different use-cases please visit either the <a
+    href="https://help.parcel.royalmail.com/hc/en-gb/articles/360011462338-How-to-import-orders-with-the-Click-Drop-API">Click & Drop API Help Page</a> or <a href="https://support.channelshipper.com/hc/en-gb/articles/360014653117-How-to-import-orders-with-the-ChannelShipper-API">ChannelShipper Help Page</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountBatchNumbers, allOrders, endDateTime, orderIdentifiers, orderReferences, startDateTime."
+  folder: ChannelShipper & Royal Mail Public API/Manifests
+  connector: royalmail_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /manifests
+    body: "{{body}}"
+- key: get_manifest_async
+  name: Retrieve manifest status and documentation
+  params:
+  - name: manifest_guid
+    type: uuid
+    description: GUID of manifest
+  folder: ChannelShipper & Royal Mail Public API/Manifests
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /manifests/{{manifest_guid}}
+- key: retry_manifest_async
+  name: Retry failed manifest
+  description: >-
+    Request will result in a 400 response if called within 30 mins of a previously
+    failed manifest or retry attempt.
+  params:
+  - name: manifest_guid
+    type: uuid
+    description: GUID of manifest
+  folder: ChannelShipper & Royal Mail Public API/Manifests
+  connector: royalmail_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /manifests/{{manifest_guid}}/retry
+- key: get_orders_async
+  name: Retrieve pageable list of orders
+  params:
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: Date and time lower bound for items filtering
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: Date and time upper bound for items filtering
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /orders
+    query:
+      endDateTime: "{{end_date_time}}"
+      startDateTime: "{{start_date_time}}"
+  records: /orders
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: create_orders_async
+  name: Create orders
+  params:
+  - name: items
+    type: json
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders
+    body:
+      items: "{{items}}"
+- key: get_orders_with_details_async
+  name: Retrieve pageable list of orders with details
+  description: >-
+    <b>Reserved for ChannelShipper customers only - please visit <a
+    href="https://channelshipper.com/" target="_self">ChannelShipper.com</a> for more information</b>
+  params:
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: Date and time lower bound for items filtering
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: Date and time upper bound for items filtering
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /orders/full
+    query:
+      endDateTime: "{{end_date_time}}"
+      startDateTime: "{{start_date_time}}"
+  records: /orders
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: update_orders_status_async
+  name: Set order status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: items."
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/status
+    body: "{{body}}"
+- key: get_specific_orders_async
+  name: Retrieve specific orders
+  params:
+  - name: order_identifiers
+    type: text
+    description: >-
+      One or several Order Identifiers or Order References separated by semicolon.
+      Order Identifiers are integer numbers. Order References are strings - each must be
+      percent-encoded and surrounded by double quotation marks.
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_identifiers}}
+- key: delete_orders_async
+  name: Delete orders
+  description: >-
+    <b>Reserved for ChannelShipper customers only - please visit <a
+    href="https://channelshipper.com/" target="_self">ChannelShipper.com</a> for more information</b>
+  params:
+  - name: order_identifiers
+    type: text
+    description: >-
+      One or several Order Identifiers or Order References separated by semicolon.
+      Order Identifiers are integer numbers. Order References are strings - each must be
+      percent-encoded and surrounded by double quotation marks.
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orders/{{order_identifiers}}
+- key: get_specific_orders_with_details_async
+  name: Retrieve details of the specific orders
+  description: >-
+    <b>Reserved for ChannelShipper customers only - please visit <a
+    href="https://channelshipper.com/" target="_self">ChannelShipper.com</a> for more information</b>
+  params:
+  - name: order_identifiers
+    type: text
+    description: >-
+      One or several Order Identifiers or Order References separated by semicolon.
+      Order Identifiers are integer numbers. Order References are strings - each must be
+      percent-encoded and surrounded by double quotation marks.
+  folder: ChannelShipper & Royal Mail Public API/Orders
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_identifiers}}/full
+- key: get_orders_label_async
+  name: Return a single PDF file with generated label and/or associated document(s)
+  description: <b>Reserved for OBA customers only</b>
+  params:
+  - name: order_identifiers
+    type: text
+    description: >-
+      One or several Order Identifiers or Order References separated by semicolon.
+      Order Identifiers are integer numbers. Order References are strings - each must be
+      percent-encoded and surrounded by double quotation marks.
+  - name: document_type
+    type: choice
+    values:
+    - postageLabel
+    - despatchNote
+    - CN22
+    - CN23
+    description: >-
+      Document generation mode. When documentType is set to "postageLabel" the
+      additional parameters below must be used. These additional parameters will be ignored
+      when documentType is not set to "postageLabel"
+  - name: include_returns_label
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include returns label. Required when documentType is set to 'postageLabel'
+  - name: include_cn
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include CN22/CN23 with label. Optional parameter. If this parameter is used the
+      setting will override the default account behaviour specified in the "Label
+      format" setting "Generate customs declarations with orders"
+  folder: ChannelShipper & Royal Mail Public API/Labels
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_identifiers}}/label
+    query:
+      documentType: "{{document_type}}"
+      includeCN: "{{include_cn}}"
+      includeReturnsLabel: "{{include_returns_label}}"
+- key: get_version_async
+  name: Get API version details.
+  folder: ChannelShipper & Royal Mail Public API/Version
+  connector: royalmail_com
+  kind: http
+  request:
+    method: get
+    path: /version

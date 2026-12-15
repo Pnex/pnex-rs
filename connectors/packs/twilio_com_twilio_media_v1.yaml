@@ -1,0 +1,294 @@
+key: twilio_com_twilio_media_v1
+name: twilio.com:twilio_media_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_media_v1
+  kind: rest
+  host: media.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_media_processor
+  name: ListMediaProcessor
+  description: Returns a list of MediaProcessors.
+  params:
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "The sort order of the list by `date_created`. Can be: `asc` (ascending) or `desc` (descending) with `desc` as the default."
+  - name: status
+    type: choice
+    values:
+    - failed
+    - started
+    - ended
+    optional: true
+    description: Status to filter by, with possible values `started`, `ended` or `failed`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/MediaProcessors
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /media_processors
+- key: create_media_processor
+  name: CreateMediaProcessor
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/MediaProcessors
+- key: fetch_media_processor
+  name: FetchMediaProcessor
+  description: Returns a single MediaProcessor resource identified by a SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the MediaProcessor resource to fetch.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/MediaProcessors/{{sid}}
+- key: update_media_processor
+  name: UpdateMediaProcessor
+  description: Updates a MediaProcessor resource identified by a SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the MediaProcessor resource to update.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/MediaProcessors/{{sid}}
+- key: list_media_recording
+  name: ListMediaRecording
+  description: Returns a list of MediaRecordings.
+  params:
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "The sort order of the list by `date_created`. Can be: `asc` (ascending) or `desc` (descending) with `desc` as the default."
+  - name: status
+    type: choice
+    values:
+    - processing
+    - completed
+    - deleted
+    - failed
+    optional: true
+    description: >-
+      Status to filter by, with possible values `processing`, `completed`, `deleted`,
+      or `failed`.
+  - name: processor_sid
+    type: text
+    optional: true
+    description: SID of a MediaProcessor to filter by.
+  - name: source_sid
+    type: text
+    optional: true
+    description: SID of a MediaRecording source to filter by.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/MediaRecordings
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      ProcessorSid: "{{processor_sid}}"
+      SourceSid: "{{source_sid}}"
+      Status: "{{status}}"
+  records: /media_recordings
+- key: fetch_media_recording
+  name: FetchMediaRecording
+  description: Returns a single MediaRecording resource identified by a SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the MediaRecording resource to fetch.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/MediaRecordings/{{sid}}
+- key: delete_media_recording
+  name: DeleteMediaRecording
+  description: Deletes a MediaRecording resource identified by a SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the MediaRecording resource to delete.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/MediaRecordings/{{sid}}
+- key: list_player_streamer
+  name: ListPlayerStreamer
+  description: Returns a list of PlayerStreamers.
+  params:
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "The sort order of the list by `date_created`. Can be: `asc` (ascending) or `desc` (descending) with `desc` as the default."
+  - name: status
+    type: choice
+    values:
+    - created
+    - started
+    - ended
+    - failed
+    optional: true
+    description: >-
+      Status to filter by, with possible values `created`, `started`, `ended`, or
+      `failed`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/PlayerStreamers
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /player_streamers
+- key: create_player_streamer
+  name: CreatePlayerStreamer
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/PlayerStreamers
+- key: fetch_player_streamer
+  name: FetchPlayerStreamer
+  description: Returns a single PlayerStreamer resource identified by a SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the PlayerStreamer resource to fetch.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/PlayerStreamers/{{sid}}
+- key: update_player_streamer
+  name: UpdatePlayerStreamer
+  description: Updates a PlayerStreamer resource identified by a SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the PlayerStreamer resource to update.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/PlayerStreamers/{{sid}}
+- key: fetch_player_streamer_playback_grant
+  name: FetchPlayerStreamerPlaybackGrant
+  description: "**This method is not enabled.** Returns a single PlaybackGrant resource identified by a SID."
+  params:
+  - name: sid
+    type: text
+    description: The SID of the PlayerStreamer resource to fetch.
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/PlayerStreamers/{{sid}}/PlaybackGrant
+- key: create_player_streamer_playback_grant
+  name: CreatePlayerStreamerPlaybackGrant
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string generated to identify the PlayerStreamer resource associated
+      with this PlaybackGrant
+  folder: Twilio - Media
+  connector: twilio_com_twilio_media_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/PlayerStreamers/{{sid}}/PlaybackGrant

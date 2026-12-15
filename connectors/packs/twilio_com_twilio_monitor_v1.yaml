@@ -1,0 +1,157 @@
+key: twilio_com_twilio_monitor_v1
+name: twilio.com:twilio_monitor_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_monitor_v1
+  kind: rest
+  host: monitor.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_alert
+  name: ListAlert
+  params:
+  - name: log_level
+    type: text
+    optional: true
+    description: "Only show alerts for this log-level. Can be: `error`, `warning`, `notice`, or `debug`."
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include alerts that occurred on or after this date and time. Specify the
+      date and time in GMT and format as `YYYY-MM-DD` or `YYYY-MM-DDThh:mm:ssZ`. Queries
+      for alerts older than 30 days are not supported.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include alerts that occurred on or before this date and time. Specify the
+      date and time in GMT and format as `YYYY-MM-DD` or `YYYY-MM-DDThh:mm:ssZ`.
+      Queries for alerts older than 30 days are not supported.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Monitor
+  connector: twilio_com_twilio_monitor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Alerts
+    query:
+      EndDate: "{{end_date}}"
+      LogLevel: "{{log_level}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      StartDate: "{{start_date}}"
+  records: /alerts
+- key: fetch_alert
+  name: FetchAlert
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Alert resource to fetch.
+  folder: Twilio - Monitor
+  connector: twilio_com_twilio_monitor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Alerts/{{sid}}
+- key: list_event
+  name: ListEvent
+  description: Returns a list of events in the account, sorted by event-date.
+  params:
+  - name: actor_sid
+    type: text
+    optional: true
+    description: >-
+      Only include events initiated by this Actor. Useful for auditing actions taken
+      by specific users or API credentials.
+  - name: event_type
+    type: text
+    optional: true
+    description: >-
+      Only include events of this [Event
+      Type](https://www.twilio.com/docs/usage/monitor-events#event-types).
+  - name: resource_sid
+    type: text
+    optional: true
+    description: >-
+      Only include events that refer to this resource. Useful for discovering the
+      history of a specific resource.
+  - name: source_ip_address
+    type: text
+    optional: true
+    description: >-
+      Only include events that originated from this IP address. Useful for tracking
+      suspicious activity originating from the API or the Twilio Console.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include events that occurred on or after this date. Specify the date in
+      GMT and [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include events that occurred on or before this date. Specify the date in
+      GMT and [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Monitor
+  connector: twilio_com_twilio_monitor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Events
+    query:
+      ActorSid: "{{actor_sid}}"
+      EndDate: "{{end_date}}"
+      EventType: "{{event_type}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      ResourceSid: "{{resource_sid}}"
+      SourceIpAddress: "{{source_ip_address}}"
+      StartDate: "{{start_date}}"
+  records: /events
+- key: fetch_event
+  name: FetchEvent
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Event resource to fetch.
+  folder: Twilio - Monitor
+  connector: twilio_com_twilio_monitor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Events/{{sid}}

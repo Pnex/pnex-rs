@@ -1,0 +1,48 @@
+key: paypi_dev
+name: paypi.dev
+version: "0.1.0"
+connectors:
+- name: paypi_dev
+  kind: rest
+  host: ev.apis.paypi.dev
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: post_check_code
+  name: Check verification code
+  description: >-
+    Checks the user's emailed code is valid. If this returns success=true, you can
+    safely assume the user you are interacting with is the owner of that email
+    address.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, email."
+  folder: EmailVerify
+  connector: paypi_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checkCode
+    body: "{{body}}"
+- key: post_send_code
+  name: Send verification code
+  description: >-
+    This request send's a code to the given email address, which should be returned
+    to check it is correct.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: EmailVerify
+  connector: paypi_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendCode
+    body: "{{body}}"

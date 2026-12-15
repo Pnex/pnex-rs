@@ -1,0 +1,81 @@
+key: nexmo_com_conversion
+name: nexmo.com:conversion
+version: "0.1.0"
+connectors:
+- name: nexmo_com_conversion
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /conversions
+    auth: none
+queries:
+- key: sms_conversion
+  name: Tell Nexmo if your SMS message was successful
+  description: >-
+    Send a Conversion API request with information about the SMS message identified
+    by `message-id`. Nexmo uses your conversion data and internal information about
+    `message-id` to help improve our routing of messages in the future.
+  params:
+  - name: message_id
+    type: text
+    description: >-
+      The ID you receive in the response to a request. * From the Verify API - use
+      the `event_id` in the response to Verify Check. * From the SMS API - use the
+      `message-id` * From the Text-To-Speech API - use the `call-id` * From the
+      Text-To-Speech-Prompt API - use the `call-id`
+  - name: delivered
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: "Set to _true_ if your user replied to the message you sent. Otherwise, set to _false_. **Note**: for curl, use 0 and 1."
+  - name: timestamp
+    type: text
+    description: "When the user completed your call-to-action (e.g. visited your website, installed your app) in [UTC±00:00](https://en.wikipedia.org/wiki/UTC%C2%B100:00) format: _yyyy-MM-dd HH:mm:ss_. If you do not set this parameter, Nexmo uses the time it receives this request."
+  folder: Nexmo Conversion API/SMS Conversion
+  connector: nexmo_com_conversion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms
+    query:
+      delivered: "{{delivered}}"
+      message-id: "{{message_id}}"
+      timestamp: "{{timestamp}}"
+- key: voice_conversion
+  name: Tell Nexmo if your voice call was successful
+  description: >-
+    Send a Conversion API request with information about the Call or Text-To-Speech
+    identified by `message-id`. Nexmo uses your conversion data and internal
+    information about `message-id` to help improve our routing of messages in the future.
+  params:
+  - name: message_id
+    type: text
+    description: >-
+      The ID you receive in the response to a request. * From the Verify API - use
+      the `event_id` in the response to Verify Check. * From the SMS API - use the
+      `message-id` * From the Text-To-Speech API - use the `call-id` * From the
+      Text-To-Speech-Prompt API - use the `call-id`
+  - name: delivered
+    type: choice
+    values:
+    - "0"
+    - "1"
+    description: "Set to _true_ if your user replied to the message you sent. Otherwise, set to _false_. **Note**: for curl, use 0 and 1."
+  - name: timestamp
+    type: text
+    description: "When the user completed your call-to-action (e.g. visited your website, installed your app) in [UTC±00:00](https://en.wikipedia.org/wiki/UTC%C2%B100:00) format: _yyyy-MM-dd HH:mm:ss_. If you do not set this parameter, Nexmo uses the time it receives this request."
+  folder: Nexmo Conversion API/Voice Conversion
+  connector: nexmo_com_conversion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voice
+    query:
+      delivered: "{{delivered}}"
+      message-id: "{{message_id}}"
+      timestamp: "{{timestamp}}"

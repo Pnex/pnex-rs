@@ -1,0 +1,1468 @@
+key: bridgedb_org
+name: bridgedb.org
+version: "0.1.0"
+connectors:
+- name: bridgedb_org
+  kind: rest
+  host: webservice.bridgedb.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_organism_attribute_search_query
+  name: get_organism_attribute_search_query
+  description: >-
+    Returns a list of xrefs and associated attributes that contain the query string
+    for a given organism. Results are not restricted to exact matches. Optionally
+    limit results to a specified number per data source, or by the type of attribute.
+    See possible attribute types via /{organism}/attributeSet.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: query
+    type: text
+    description: Text to find in attributes
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results
+  - name: attr_name
+    type: text
+    optional: true
+    description: >-
+      Restrict search by attribute name (case sensitive). Use GET
+      /{organism}/attributeSet to find out which attributes are supported.
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/attributeSearch/{{query}}
+    query:
+      attrName: "{{attr_name}}"
+      limit: "{{limit}}"
+- key: get_organism_attribute_set
+  name: get_organism_attribute_set
+  description: Returns the supported attributes to the given Organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/attributeSet
+- key: get_organism_attributes_system_code_identifier
+  name: get_organism_attributes_system_code_identifier
+  description: >-
+    Returns the attributes for a given identifier, data source, organism.
+    Optionally display only a specified attribute
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: system_code
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    description: System
+  - name: identifier
+    type: text
+    description: Identifier
+  - name: attr_name
+    type: text
+    optional: true
+    description: Type of attribute
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/attributes/{{system_code}}/{{identifier}}
+    query:
+      attrName: "{{attr_name}}"
+- key: get_organism_is_free_search_supported
+  name: get_organism_is_free_search_supported
+  description: >-
+    Returns `true` or `false` based on whether or not /{organism}/search/{query} is
+    supported for a given organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/isFreeSearchSupported
+- key: get_organism_is_mapping_supported_source_system_code_target_syst
+  name: get_organism_is_mapping_supported_source_system_code_target_syst
+  description: >-
+    Returns `true` or `false` based on whether or not
+    /{organism}/xrefs/{systemCode}/{identifier} would possibly return a {targetSystemCode} result given a
+    {sourceSystemCode} query. This function basically combines the results of
+    /{organism}/sourceDataSources and /{organism}/targetDataSources into a single boolean result.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: source_system_code
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    description: "[System code](http://vocabularies.bridgedb.org/#systemCode) for source (input/query) data source"
+  - name: target_system_code
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    description: "[System code](http://vocabularies.bridgedb.org/#systemCode) for target (output/result) data source"
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/isMappingSupported/{{source_system_code}}/{{target_system_code}}
+- key: get_organism_properties
+  name: get_organism_properties
+  description: Returns the list of properties available for a given organism
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/properties
+- key: get_organism_search_query
+  name: get_organism_search_query
+  description: >-
+    Returns a list of xrefs with identifiers that contain the query string for a
+    given organism. Results are not restricted to exact matches. Optionally limit
+    results to a specified number per data source.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: query
+    type: text
+    description: Identifier query
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per data source
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/search/{{query}}
+    query:
+      limit: "{{limit}}"
+- key: get_organism_source_data_sources
+  name: get_organism_source_data_sources
+  description: Returns a list of data sources available as xref sources for a given organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/sourceDataSources
+- key: get_organism_target_data_sources
+  name: get_organism_target_data_sources
+  description: Returns a list of data sources available as xref targets for a given organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/targetDataSources
+- key: get_organism_xref_exists_system_code_identifier
+  name: get_organism_xref_exists_system_code_identifier
+  description: >-
+    Returns `true` or `false` based on whether or not an xref exists in the
+    database given an identifier, data source, and organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: system_code
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    description: >-
+      Source (input) data source [system
+      code](https://bridgedb.github.io/pages/system-codes.html)
+  - name: identifier
+    type: text
+    description: Identifier
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/xrefExists/{{system_code}}/{{identifier}}
+- key: get_organism_xrefs_system_code_identifier
+  name: get_organism_xrefs_system_code_identifier
+  description: >-
+    Returns a list of xrefs that map to a given identifier, data source, and
+    organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: system_code
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    description: >-
+      Source (input) data source [system
+      code](https://bridgedb.github.io/pages/system-codes.html)
+  - name: identifier
+    type: text
+    description: Identifier
+  - name: data_source
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    optional: true
+    description: >-
+      (Optional) Restrict results by data source [system
+      code](https://bridgedb.github.io/pages/system-codes.html)
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  request:
+    method: get
+    path: /{{organism}}/xrefs/{{system_code}}/{{identifier}}
+    query:
+      dataSource: "{{data_source}}"
+- key: post_organism_xrefs_batch
+  name: post_organism_xrefs_batch
+  description: >-
+    Returns a list of xrefs, per identifier, that maps to a given list of
+    identifiers an data source given an organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: body
+    type: json
+    description: JSON body.
+  - name: data_source
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    optional: true
+    description: >-
+      (Optional) Restrict results by data source [system
+      code](https://bridgedb.github.io/pages/system-codes.html)
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{organism}}/xrefsBatch
+    query:
+      dataSource: "{{data_source}}"
+    body: "{{body}}"
+- key: post_organism_xrefs_batch_system_code
+  name: post_organism_xrefs_batch_system_code
+  description: >-
+    Returns a list of xrefs, that maps to a given list of identifiers to a given
+    data source and organism.
+  params:
+  - name: organism
+    type: choice
+    values:
+    - Human
+    - Homo sapiens
+    - Tuberculosis
+    - Mycobacterium tuberculosis
+    - Mosquito
+    - Anopheles gambiae
+    - Zebra fish
+    - Danio rerio
+    - Arabidopsis thaliana
+    - Rice
+    - Oryza sativa
+    - Sea Squirt
+    - Ciona intestinalis
+    - Barley
+    - Hordeum vulgare
+    - Frog
+    - Xenopus tropicalis
+    - Soybean
+    - Glycine max
+    - Fruit fly
+    - Drosophila melanogaster
+    - Horse
+    - Equus caballus
+    - Rhesus Monkey
+    - Macaca mulatta
+    - Wine Grape
+    - Vitis vinifera
+    - Yeast
+    - Saccharomyces cerevisiae
+    - Tomato
+    - Solanum lycopersicum
+    - Rat
+    - Rattus norvegicus
+    - Cow
+    - Bos taurus
+    - Western Balsam Poplar
+    - Populus trichocarpa
+    - Chimpanzee
+    - Pan troglodytes
+    - Indian Rice
+    - Oryza indica
+    - Dog
+    - Canis familiaris
+    - Maize
+    - Zea mays
+    - Pig
+    - Sus scrofa
+    - Worm
+    - Caenorhabditis elegans
+    - Platypus
+    - Ornithorhynchus anatinus
+    - Chicken
+    - Gallus gallus
+    - Fusarium graminearum
+    - Gibberella zeae
+    - Bacillus subtilis
+    - Escherichia coli
+    - Black mold
+    - Aspergillus niger
+    - Mouse
+    - Mus musculus
+    description: >-
+      Organism [Latin name](http://vocabularies.bridgedb.org/#latinName) or [short
+      name](http://vocabularies.bridgedb.org/#shortName).
+  - name: system_code
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    description: >-
+      Source (input) data source [system
+      code](http://vocabularies.bridgedb.org/#systemCode)
+  - name: body
+    type: json
+    description: JSON body.
+  - name: data_source
+    type: choice
+    values:
+    - En
+    - Cs
+    - X
+    - E
+    - Rh
+    - Ck
+    - Eco
+    - Cg
+    - Ch
+    - Il
+    - Uc
+    - Rf
+    - Pd
+    - U
+    - Ma
+    - Lm
+    - Wd
+    - Wi
+    - Cpc
+    - Mb
+    - Rk
+    - Ce
+    - S
+    - L
+    - Wg
+    - Om
+    - T
+    - Mc
+    - Ik
+    - H
+    - Re
+    - Ag
+    - Q
+    - Ca
+    - Up
+    - Cks
+    optional: true
+    description: >-
+      (Optional) Restrict results by data source [system
+      code](https://bridgedb.github.io/pages/system-codes.html)
+  folder: bridgedb webservices/Identifiers (Genes, proteins, metabolites, interactions)
+  connector: bridgedb_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{organism}}/xrefsBatch/{{system_code}}
+    query:
+      dataSource: "{{data_source}}"
+    body: "{{body}}"

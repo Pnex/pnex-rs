@@ -1,0 +1,150 @@
+key: bhagavadgita_io
+name: bhagavadgita.io
+version: "0.1.0"
+connectors:
+- name: bhagavadgita_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_v1_chapters
+  name: Get all the 18 Chapters of the Bhagavad Gita.
+  description: Get a list of all the 18 Chapters of the Bhagavad Gita.<br/>
+  params:
+  - name: access_token
+    type: text
+    description: Your app's access token.
+  - name: language
+    type: choice
+    values:
+    - hi
+    optional: true
+    description: Language to query. Leave blank for english.
+  folder: Bhagavad Gita API/chapter
+  connector: bhagavadgita_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/chapters
+    query:
+      access_token: "{{access_token}}"
+      language: "{{language}}"
+- key: get_api_v1_chapters_chapter_number
+  name: Get a specific chapter from the Bhagavad Gita.
+  description: Get information about a specific chapter from the Bhagavad Gita.<br/>
+  params:
+  - name: chapter_number
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    description: Which Chapter Number to filter?
+  - name: access_token
+    type: text
+    description: Your app's access token.
+  - name: language
+    type: choice
+    values:
+    - hi
+    optional: true
+    description: Language to query. Leave blank for english.
+  folder: Bhagavad Gita API/chapter
+  connector: bhagavadgita_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/chapters/{{chapter_number}}
+    query:
+      access_token: "{{access_token}}"
+      language: "{{language}}"
+- key: get_api_v1_chapters_chapter_number_verses
+  name: Get all the Verses from a Chapter.
+  description: Get a list of all Verses from a particular Chapter.<br/>
+  params:
+  - name: chapter_number
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    description: Which Chapter Number to filter?
+  - name: access_token
+    type: text
+    description: Your app's access token.
+  - name: language
+    type: choice
+    values:
+    - hi
+    optional: true
+    description: Language to query. Leave blank for english.
+  folder: Bhagavad Gita API/verse
+  connector: bhagavadgita_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/chapters/{{chapter_number}}/verses
+    query:
+      access_token: "{{access_token}}"
+      language: "{{language}}"
+- key: get_api_v1_chapters_chapter_number_verses_verse_number
+  name: Get a particular verse from a chapter.
+  description: Get a specific verse from a specific chapter.<br/>
+  params:
+  - name: chapter_number
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    description: Which Chapter Number to filter?
+  - name: verse_number
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    description: Which Verse Number to filter?
+  - name: access_token
+    type: text
+    description: Your app's access token.
+  - name: language
+    type: choice
+    values:
+    - hi
+    optional: true
+    description: Language to query. Leave blank for english.
+  folder: Bhagavad Gita API/verse
+  connector: bhagavadgita_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/chapters/{{chapter_number}}/verses/{{verse_number}}
+    query:
+      access_token: "{{access_token}}"
+      language: "{{language}}"
+- key: get_api_v1_verses
+  name: Get all the Verses.
+  description: Get a list of all Verses.<br/>
+  params:
+  - name: access_token
+    type: text
+    description: Your app's access token.
+  - name: language
+    type: choice
+    values:
+    - hi
+    optional: true
+    description: Language to query. Leave blank for english.
+  folder: Bhagavad Gita API/verse
+  connector: bhagavadgita_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/verses
+    query:
+      access_token: "{{access_token}}"
+      language: "{{language}}"

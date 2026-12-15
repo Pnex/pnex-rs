@@ -1,0 +1,142 @@
+key: azure_com_automation_connectiontype
+name: azure.com:automation-connectionType
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_connectiontype
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: connection_type_list_by_automation_account
+  name: ConnectionType_ListByAutomationAccount
+  description: Retrieve a list of connection types.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/ConnectionType
+  connector: azure_com_automation_connectiontype
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connectionTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: connection_type_get
+  name: ConnectionType_Get
+  description: Retrieve the connection type identified by connection type name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_type_name
+    type: text
+    description: The name of connection type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/ConnectionType
+  connector: azure_com_automation_connectiontype
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connectionTypes/{{connection_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connection_type_create_or_update
+  name: ConnectionType_CreateOrUpdate
+  description: Create a connection type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_type_name
+    type: text
+    description: The parameters supplied to the create or update connection type operation.
+  - name: name
+    type: text
+    description: Gets or sets the name of the connection type.
+  - name: properties
+    type: json
+    description: The properties of the create connection type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/ConnectionType
+  connector: azure_com_automation_connectiontype
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connectionTypes/{{connection_type_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      properties: "{{properties}}"
+- key: connection_type_delete
+  name: ConnectionType_Delete
+  description: Delete the connection type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: connection_type_name
+    type: text
+    description: The name of connection type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/ConnectionType
+  connector: azure_com_automation_connectiontype
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/connectionTypes/{{connection_type_name}}
+    query:
+      api-version: "{{api_version}}"

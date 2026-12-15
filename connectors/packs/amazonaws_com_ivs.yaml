@@ -1,0 +1,584 @@
+key: amazonaws_com_ivs
+name: amazonaws.com:ivs
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_ivs
+  kind: rest
+  host: ivs.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: batch_get_channel
+  name: BatchGetChannel
+  description: Performs <a>GetChannel</a> on multiple ARNs simultaneously.
+  params:
+  - name: arns
+    type: json
+    description: Array of ARNs, one per channel.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /BatchGetChannel
+    body:
+      arns: "{{arns}}"
+- key: batch_get_stream_key
+  name: BatchGetStreamKey
+  description: Performs <a>GetStreamKey</a> on multiple ARNs simultaneously.
+  params:
+  - name: arns
+    type: json
+    description: Array of ARNs, one per stream key.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /BatchGetStreamKey
+    body:
+      arns: "{{arns}}"
+- key: create_channel
+  name: CreateChannel
+  description: Creates a new channel and an associated stream key to start streaming.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorized, insecureIngest, latencyMode, name, recordingConfigurationArn, tags, type."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateChannel
+    body: "{{body}}"
+- key: create_recording_configuration
+  name: CreateRecordingConfiguration
+  description: >-
+    <p>Creates a new recording configuration, used to enable recording to Amazon
+    S3.</p> <p> <b>Known issue:</b> In the us-east-1 region, if you use the Amazon Web
+    Services CLI to create a recording configuration, it returns success even if the
+    S3 bucket is in a different region. In this case, the <code>state</code> of the
+    recording configuration is <code>CREATE_FAILED</code> (instead of
+    <code>ACTIVE</code>). (In other regions, the CLI correctly returns failure if the bucket is in a
+    different regio…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: destinationConfiguration. Optional: name, recordingReconnectWindowSeconds, tags, thumbnailConfiguration."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateRecordingConfiguration
+    body: "{{body}}"
+- key: create_stream_key
+  name: CreateStreamKey
+  description: >-
+    <p>Creates a stream key, used to initiate a stream, for the specified channel
+    ARN.</p> <p>Note that <a>CreateChannel</a> creates a stream key. If you
+    subsequently use CreateStreamKey on the same channel, it will fail because a stream key
+    already exists and there is a limit of 1 stream key per channel. To reset the stream
+    key on a channel, use <a>DeleteStreamKey</a> and then CreateStreamKey.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelArn. Optional: tags."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateStreamKey
+    body: "{{body}}"
+- key: delete_channel
+  name: DeleteChannel
+  description: >-
+    <p>Deletes the specified channel and its associated stream keys.</p> <p>If you
+    try to delete a live channel, you will get an error (409 ConflictException). To
+    delete a channel that is live, call <a>StopStream</a>, wait for the Amazon
+    EventBridge "Stream End" event (to verify that the stream's state is no longer Live),
+    then call DeleteChannel. (See <a
+    href="https://docs.aws.amazon.com/ivs/latest/userguide/eventbridge.html"> Using EventBridge with Amazon IVS</a>.) </p>
+  params:
+  - name: arn
+    type: text
+    description: ARN of the channel to be deleted.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteChannel
+    body:
+      arn: "{{arn}}"
+- key: delete_playback_key_pair
+  name: DeletePlaybackKeyPair
+  description: >-
+    Deletes a specified authorization key pair. This invalidates future viewer
+    tokens generated using the key pair’s <code>privateKey</code>. For more information,
+    see <a
+    href="https://docs.aws.amazon.com/ivs/latest/userguide/private-channels.html">Setting Up Private Channels</a> in the <i>Amazon IVS User Guide</i>.
+  params:
+  - name: arn
+    type: text
+    description: ARN of the key pair to be deleted.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeletePlaybackKeyPair
+    body:
+      arn: "{{arn}}"
+- key: delete_recording_configuration
+  name: DeleteRecordingConfiguration
+  description: >-
+    <p>Deletes the recording configuration for the specified ARN.</p> <p>If you try
+    to delete a recording configuration that is associated with a channel, you will
+    get an error (409 ConflictException). To avoid this, for all channels that
+    reference the recording configuration, first use <a>UpdateChannel</a> to set the
+    <code>recordingConfigurationArn</code> field to an empty string, then use
+    DeleteRecordingConfiguration.</p>
+  params:
+  - name: arn
+    type: text
+    description: ARN of the recording configuration to be deleted.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteRecordingConfiguration
+    body:
+      arn: "{{arn}}"
+- key: delete_stream_key
+  name: DeleteStreamKey
+  description: >-
+    Deletes the stream key for the specified ARN, so it can no longer be used to
+    stream.
+  params:
+  - name: arn
+    type: text
+    description: ARN of the stream key to be deleted.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteStreamKey
+    body:
+      arn: "{{arn}}"
+- key: get_channel
+  name: GetChannel
+  description: >-
+    Gets the channel configuration for the specified channel ARN. See also
+    <a>BatchGetChannel</a>.
+  params:
+  - name: arn
+    type: text
+    description: ARN of the channel for which the configuration is to be retrieved.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetChannel
+    body:
+      arn: "{{arn}}"
+- key: get_playback_key_pair
+  name: GetPlaybackKeyPair
+  description: >-
+    Gets a specified playback authorization key pair and returns the
+    <code>arn</code> and <code>fingerprint</code>. The <code>privateKey</code> held by the caller
+    can be used to generate viewer authorization tokens, to grant viewers access to
+    private channels. For more information, see <a
+    href="https://docs.aws.amazon.com/ivs/latest/userguide/private-channels.html">Setting Up Private Channels</a> in the
+    <i>Amazon IVS User Guide</i>.
+  params:
+  - name: arn
+    type: text
+    description: ARN of the key pair to be returned.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetPlaybackKeyPair
+    body:
+      arn: "{{arn}}"
+- key: get_recording_configuration
+  name: GetRecordingConfiguration
+  description: Gets the recording configuration for the specified ARN.
+  params:
+  - name: arn
+    type: text
+    description: ARN of the recording configuration to be retrieved.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetRecordingConfiguration
+    body:
+      arn: "{{arn}}"
+- key: get_stream
+  name: GetStream
+  description: Gets information about the active (live) stream on a specified channel.
+  params:
+  - name: channel_arn
+    type: text
+    description: Channel ARN for stream to be accessed.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetStream
+    body:
+      channelArn: "{{channel_arn}}"
+- key: get_stream_key
+  name: GetStreamKey
+  description: Gets stream-key information for a specified ARN.
+  params:
+  - name: arn
+    type: text
+    description: ARN for the stream key to be retrieved.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetStreamKey
+    body:
+      arn: "{{arn}}"
+- key: get_stream_session
+  name: GetStreamSession
+  description: Gets metadata on a specified stream.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelArn. Optional: streamId."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetStreamSession
+    body: "{{body}}"
+- key: import_playback_key_pair
+  name: ImportPlaybackKeyPair
+  description: >-
+    Imports the public portion of a new key pair and returns its <code>arn</code>
+    and <code>fingerprint</code>. The <code>privateKey</code> can then be used to
+    generate viewer authorization tokens, to grant viewers access to private channels.
+    For more information, see <a
+    href="https://docs.aws.amazon.com/ivs/latest/userguide/private-channels.html">Setting Up Private Channels</a> in the <i>Amazon IVS User
+    Guide</i>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: publicKeyMaterial. Optional: name, tags."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ImportPlaybackKeyPair
+    body: "{{body}}"
+- key: list_channels
+  name: ListChannels
+  description: >-
+    Gets summary information about all channels in your account, in the Amazon Web
+    Services region where the API request is processed. This list can be filtered to
+    match a specified name or recording-configuration ARN. Filters are mutually
+    exclusive and cannot be used together. If you try to use both filters, you will get an
+    error (409 ConflictException).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filterByName, filterByRecordingConfigurationArn, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListChannels
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_playback_key_pairs
+  name: ListPlaybackKeyPairs
+  description: >-
+    Gets summary information about playback key pairs. For more information, see <a
+    href="https://docs.aws.amazon.com/ivs/latest/userguide/private-channels.html">Setting Up Private Channels</a> in the <i>Amazon IVS User Guide</i>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListPlaybackKeyPairs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_recording_configurations
+  name: ListRecordingConfigurations
+  description: >-
+    Gets summary information about all recording configurations in your account, in
+    the Amazon Web Services region where the API request is processed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListRecordingConfigurations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_stream_keys
+  name: ListStreamKeys
+  description: Gets summary information about stream keys for the specified channel.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListStreamKeys
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_stream_sessions
+  name: ListStreamSessions
+  description: >-
+    Gets a summary of current and previous streams for a specified channel in your
+    account, in the AWS region where the API request is processed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListStreamSessions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_streams
+  name: ListStreams
+  description: >-
+    Gets summary information about live streams in your account, in the Amazon Web
+    Services region where the API request is processed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filterBy, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListStreams
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: put_metadata
+  name: PutMetadata
+  description: >-
+    Inserts metadata into the active stream of the specified channel. At most 5
+    requests per second per channel are allowed, each with a maximum 1 KB payload. (If 5
+    TPS is not sufficient for your needs, we recommend batching your data into a
+    single PutMetadata call.) At most 155 requests per second per account are allowed.
+    Also see <a
+    href="https://docs.aws.amazon.com/ivs/latest/userguide/metadata.html">Embedding Metadata within a Video Stream</a> in the <i>Amazon IVS User Guide</i>.
+  params:
+  - name: channel_arn
+    type: text
+    description: >-
+      ARN of the channel into which metadata is inserted. This channel must have an
+      active stream.
+  - name: metadata
+    type: text
+    description: "Metadata to insert into the stream. Maximum: 1 KB per request."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutMetadata
+    body:
+      channelArn: "{{channel_arn}}"
+      metadata: "{{metadata}}"
+- key: stop_stream
+  name: StopStream
+  description: >-
+    <p>Disconnects the incoming RTMPS stream for the specified channel. Can be used
+    in conjunction with <a>DeleteStreamKey</a> to prevent further streaming to a
+    channel.</p> <note> <p>Many streaming client-software libraries automatically
+    reconnect a dropped RTMPS session, so to stop the stream permanently, you may want to
+    first revoke the <code>streamKey</code> attached to the channel.</p> </note>
+  params:
+  - name: channel_arn
+    type: text
+    description: ARN of the channel for which the stream is to be stopped.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StopStream
+    body:
+      channelArn: "{{channel_arn}}"
+- key: update_channel
+  name: UpdateChannel
+  description: >-
+    Updates a channel's configuration. This does not affect an ongoing stream of
+    this channel. You must stop and restart the stream for the changes to take effect.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: arn. Optional: authorized, insecureIngest, latencyMode, name, recordingConfigurationArn, type."
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateChannel
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Gets information about Amazon Web Services tags for the specified ARN.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource to be retrieved. The ARN must be URL-encoded.
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds or updates tags for the Amazon Web Services resource with the specified
+    ARN.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      ARN of the resource for which tags are to be added or updated. The ARN must be
+      URL-encoded.
+  - name: tags
+    type: json
+    description: >-
+      Array of tags to be added or updated. Array of maps, each of the form
+      <code>string:string (key:value)</code>. See <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html">Tagging Amazon Web Services Resources</a> for more
+      information, including restrictions that apply to tags and "T…
+  folder: Amazon Interactive Video Service
+  connector: amazonaws_com_ivs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

@@ -1,0 +1,185 @@
+key: azure_com_azurestack_registration
+name: azure.com:azurestack-Registration
+version: "0.1.0"
+connectors:
+- name: azure_com_azurestack_registration
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: registrations_list
+  name: Registrations_List
+  description: Returns a list of all registrations.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Azure Stack Azure Bridge Client/Registrations
+  connector: azure_com_azurestack_registration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: registrations_get
+  name: Registrations_Get
+  description: Returns the properties of an Azure Stack registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Azure Stack Azure Bridge Client/Registrations
+  connector: azure_com_azurestack_registration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: registrations_create_or_update
+  name: Registrations_CreateOrUpdate
+  description: Create or update an Azure Stack registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Azure Stack Azure Bridge Client/Registrations
+  connector: azure_com_azurestack_registration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: registrations_update
+  name: Registrations_Update
+  description: Patch an Azure Stack registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Azure Stack Azure Bridge Client/Registrations
+  connector: azure_com_azurestack_registration
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: registrations_delete
+  name: Registrations_Delete
+  description: Delete the requested Azure Stack registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Azure Stack Azure Bridge Client/Registrations
+  connector: azure_com_azurestack_registration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: registrations_get_activation_key
+  name: Registrations_GetActivationKey
+  description: Returns Azure Stack Activation Key.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Azure Stack Azure Bridge Client/Registrations
+  connector: azure_com_azurestack_registration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/getactivationkey
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,210 @@
+key: wmata_com_bus_route
+name: wmata.com:bus-route
+version: "0.1.0"
+connectors:
+- name: wmata_com_bus_route
+  kind: rest
+  host: api.wmata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /Bus.svc
+    auth: header
+    header_name: api_key
+queries:
+- key: p_5476362a281d830c946a3d68
+  name: JSON - Bus Position
+  description: <h4 class="text-primary">Description</h4>
+  params:
+  - name: route_id
+    type: choice
+    values:
+    - "70"
+    optional: true
+    description: "Base bus route, e.g.: 70, 10A."
+  - name: lat
+    type: number
+    optional: true
+    description: Center point Latitude, required if Longitude and Radius are specified.
+  - name: lon
+    type: number
+    optional: true
+    description: Center point Longitude, required if Latitude and Radius are specified.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      Radius (meters) to include in the search area, required if Latitude and
+      Longitude are specified.
+  folder: Bus Route and Stop Methods
+  connector: wmata_com_bus_route
+  kind: http
+  request:
+    method: get
+    path: /json/jBusPositions
+    query:
+      Lat: "{{lat}}"
+      Lon: "{{lon}}"
+      Radius: "{{radius}}"
+      RouteID: "{{route_id}}"
+- key: p_5476362a281d830c946a3d69
+  name: JSON - Path Details
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>For a given date, returns the set
+    of ordered latitude/longitude points along a route variant along with the list of
+    stops served.</p> <h4 class="text-primary">Response Elements</h4> <table
+    class="table table-condensed table-hover"> <thead> <tr> <th
+    class="col-md-3">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr> <td>Direction0/Direction1</td>
+    <td> Structures describing <a href="#Direction">path/stop</a> information.<br>
+    <br> Most routes…
+  params:
+  - name: route_id
+    type: choice
+    values:
+    - "70"
+    description: "Bus route variant, e.g.: 70, 10A, 10Av1."
+  - name: date
+    type: text
+    optional: true
+    description: >-
+      Date in YYYY-MM-DD format for which to retrieve route and stop information.
+      Defaults to today's date unless specified.
+  folder: Bus Route and Stop Methods
+  connector: wmata_com_bus_route
+  kind: http
+  request:
+    method: get
+    path: /json/jRouteDetails
+    query:
+      Date: "{{date}}"
+      RouteID: "{{route_id}}"
+- key: p_5476362a281d830c946a3d6b
+  name: JSON - Schedule
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns schedules for a given
+    route variant for a given date.</p> <h4 class="text-primary">Response Elements</h4>
+    <table class="table table-condensed table-hover"> <thead> <tr> <th
+    class="col-md-3">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr>
+    <td>Direction0/Direction1</td> <td> Arrays containing trip information (<a href=
+    "#Trip">Trip</a>).<br> <br> Most routes will return content in both Direction0 and Direction1
+    elements, though a…
+  params:
+  - name: route_id
+    type: choice
+    values:
+    - "70"
+    description: "Bus route variant, e.g.: 70, 10A, 10Av1, etc."
+  - name: date
+    type: text
+    optional: true
+    description: >-
+      Date in YYYY-MM-DD format for which to retrieve schedule. Defaults to today's
+      date unless specified.
+  - name: including_variations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether or not to include variations if a base route is specified in RouteID.
+      For example, if B30 is specified and IncludingVariations is set to true, data for
+      all variations of B30 such as B30v1, B30v2, etc. will be returned.
+  folder: Bus Route and Stop Methods
+  connector: wmata_com_bus_route
+  kind: http
+  request:
+    method: get
+    path: /json/jRouteSchedule
+    query:
+      Date: "{{date}}"
+      IncludingVariations: "{{including_variations}}"
+      RouteID: "{{route_id}}"
+- key: p_5476362a281d830c946a3d6a
+  name: JSON - Routes
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns a list of all bus route
+    variants (patterns). For example, the 10A and 10Av1 are the same route, but may
+    stop at slightly different locations.</p> <h4 class="text-primary">Response
+    Elements</h4> <table class="table table-condensed table-hover"> <thead> <tr> <th
+    class="col-md-3">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr>
+    <td>Routes</td> <td> Array containing route variant information (<a href=
+    "#Route">Route</a>). </td> </tr>…
+  folder: Bus Route and Stop Methods
+  connector: wmata_com_bus_route
+  kind: http
+  request:
+    method: get
+    path: /json/jRoutes
+- key: p_5476362a281d830c946a3d6c
+  name: JSON - Schedule at Stop
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns a set of buses scheduled
+    at a stop for a given date.</p> <h4 class="text-primary">Response Elements</h4>
+    <table class="table table-condensed table-hover"> <thead> <tr> <th
+    class="col-md-3">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr>
+    <td>ScheduleArrivals</td> <td> Array containing scheduled arrival information (<a href=
+    "#ScheduleArrival">ScheduleArrival</a>). </td> </tr> <tr> <td>Stop</td> <td> Structure
+    describing <a href="…
+  params:
+  - name: stop_id
+    type: choice
+    values:
+    - "1001195"
+    description: 7-digit regional stop ID.
+  - name: date
+    type: text
+    optional: true
+    description: >-
+      Date in YYYY-MM-DD format for which to retrieve schedule. Defaults to today's
+      date unless specified.
+  folder: Bus Route and Stop Methods
+  connector: wmata_com_bus_route
+  kind: http
+  request:
+    method: get
+    path: /json/jStopSchedule
+    query:
+      Date: "{{date}}"
+      StopID: "{{stop_id}}"
+- key: p_5476362a281d830c946a3d6d
+  name: JSON - Stop Search
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns a list of nearby bus stops
+    based on latitude, longitude, and radius. Omit all parameters to retrieve a list
+    of all stops.</p> <h4 class="text-primary">Response Elements</h4> <table
+    class="table table-condensed table-hover"> <thead> <tr> <th
+    class="col-md-3">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr> <td>Stops</td> <td> Array
+    containing stop information (<a href="#Stop">Stop</a>). </td> </tr> <tr> <td
+    colspan="2"> <div class…
+  params:
+  - name: lat
+    type: choice
+    values:
+    - "38.878586"
+    optional: true
+    description: Center point Latitude, required if Longitude and Radius are specified.
+  - name: lon
+    type: choice
+    values:
+    - "-76.989626"
+    optional: true
+    description: Center point Longitude, required if Latitude and Radius are specified.
+  - name: radius
+    type: choice
+    values:
+    - "500"
+    optional: true
+    description: >-
+      Radius (meters) to include in the search area, required if Latitude and
+      Longitude are specified.
+  folder: Bus Route and Stop Methods
+  connector: wmata_com_bus_route
+  kind: http
+  request:
+    method: get
+    path: /json/jStops
+    query:
+      Lat: "{{lat}}"
+      Lon: "{{lon}}"
+      Radius: "{{radius}}"

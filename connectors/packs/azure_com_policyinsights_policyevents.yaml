@@ -1,0 +1,282 @@
+key: azure_com_policyinsights_policyevents
+name: azure.com:policyinsights-policyEvents
+version: "0.1.0"
+connectors:
+- name: azure_com_policyinsights_policyevents
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: policy_events_list_query_results_for_management_group
+  name: PolicyEvents_ListQueryResultsForManagementGroup
+  description: Queries policy events for the resources under the management group.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_name
+    type: text
+    description: Management group name.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_name}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_subscription
+  name: PolicyEvents_ListQueryResultsForSubscription
+  description: Queries policy events for the resources under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_subscription_level_policy_a
+  name: PolicyEvents_ListQueryResultsForSubscriptionLevelPolicyAssignment
+  description: Queries policy events for the subscription level policy assignment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_assignment_name
+    type: text
+    description: Policy assignment name.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policyAssignments/{{policy_assignment_name}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_policy_definition
+  name: PolicyEvents_ListQueryResultsForPolicyDefinition
+  description: Queries policy events for the subscription level policy definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_definition_name
+    type: text
+    description: Policy definition name.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policyDefinitions/{{policy_definition_name}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_policy_set_definition
+  name: PolicyEvents_ListQueryResultsForPolicySetDefinition
+  description: Queries policy events for the subscription level policy set definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_set_definition_name
+    type: text
+    description: Policy set definition name.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policySetDefinitions/{{policy_set_definition_name}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_resource_group
+  name: PolicyEvents_ListQueryResultsForResourceGroup
+  description: Queries policy events for the resources under the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_resource_group_level_policy
+  name: PolicyEvents_ListQueryResultsForResourceGroupLevelPolicyAssignment
+  description: Queries policy events for the resource group level policy assignment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_assignment_name
+    type: text
+    description: Policy assignment name.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{authorization_namespace}}/policyAssignments/{{policy_assignment_name}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_events_list_query_results_for_resource
+  name: PolicyEvents_ListQueryResultsForResource
+  description: Queries policy events for the resource.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: policy_events_resource
+    type: choice
+    values:
+    - default
+    description: >-
+      The name of the virtual resource under PolicyEvents resource type; only
+      "default" is allowed.
+  - name: api_version
+    type: text
+    description: API version to use with the client requests.
+  folder: PolicyEventsClient
+  connector: azure_com_policyinsights_policyevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/policyEvents/{{policy_events_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"

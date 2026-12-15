@@ -1,0 +1,441 @@
+key: twilio_com_twilio_wireless_v1
+name: twilio.com:twilio_wireless_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_wireless_v1
+  kind: rest
+  host: wireless.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_command
+  name: ListCommand
+  description: Retrieve a list of Commands from your account.
+  params:
+  - name: sim
+    type: text
+    optional: true
+    description: >-
+      The `sid` or `unique_name` of the [Sim
+      resources](https://www.twilio.com/docs/wireless/api/sim-resource) to read.
+  - name: status
+    type: choice
+    values:
+    - queued
+    - sent
+    - delivered
+    - received
+    - failed
+    optional: true
+    description: "The status of the resources to read. Can be: `queued`, `sent`, `delivered`, `received`, or `failed`."
+  - name: direction
+    type: choice
+    values:
+    - from_sim
+    - to_sim
+    optional: true
+    description: Only return Commands with this direction value.
+  - name: transport
+    type: choice
+    values:
+    - sms
+    - ip
+    optional: true
+    description: "Only return Commands with this transport value. Can be: `sms` or `ip`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Commands
+    query:
+      Direction: "{{direction}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Sim: "{{sim}}"
+      Status: "{{status}}"
+      Transport: "{{transport}}"
+  records: /commands
+- key: create_command
+  name: CreateCommand
+  description: Send a Command to a Sim.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Commands
+- key: fetch_command
+  name: FetchCommand
+  description: Fetch a Command instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Command resource to fetch.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Commands/{{sid}}
+- key: delete_command
+  name: DeleteCommand
+  description: Delete a Command instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Command resource to delete.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Commands/{{sid}}
+- key: list_rate_plan
+  name: ListRatePlan
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/RatePlans
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /rate_plans
+- key: create_rate_plan
+  name: CreateRatePlan
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/RatePlans
+- key: fetch_rate_plan
+  name: FetchRatePlan
+  params:
+  - name: sid
+    type: text
+    description: The SID of the RatePlan resource to fetch.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/RatePlans/{{sid}}
+- key: update_rate_plan
+  name: UpdateRatePlan
+  params:
+  - name: sid
+    type: text
+    description: The SID of the RatePlan resource to update.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/RatePlans/{{sid}}
+- key: delete_rate_plan
+  name: DeleteRatePlan
+  params:
+  - name: sid
+    type: text
+    description: The SID of the RatePlan resource to delete.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/RatePlans/{{sid}}
+- key: list_sim
+  name: ListSim
+  description: Retrieve a list of Sim resources on your Account.
+  params:
+  - name: status
+    type: choice
+    values:
+    - new
+    - ready
+    - active
+    - suspended
+    - deactivated
+    - canceled
+    - scheduled
+    - updating
+    optional: true
+    description: Only return Sim resources with this status.
+  - name: iccid
+    type: text
+    optional: true
+    description: >-
+      Only return Sim resources with this ICCID. This will return a list with a
+      maximum size of 1.
+  - name: rate_plan
+    type: text
+    optional: true
+    description: >-
+      The SID or unique name of a [RatePlan
+      resource](https://www.twilio.com/docs/wireless/api/rateplan-resource). Only return Sim resources assigned to this RatePlan
+      resource.
+  - name: eid
+    type: text
+    optional: true
+    description: Deprecated.
+  - name: sim_registration_code
+    type: text
+    optional: true
+    description: >-
+      Only return Sim resources with this registration code. This will return a list
+      with a maximum size of 1.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims
+    query:
+      EId: "{{eid}}"
+      Iccid: "{{iccid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      RatePlan: "{{rate_plan}}"
+      SimRegistrationCode: "{{sim_registration_code}}"
+      Status: "{{status}}"
+  records: /sims
+- key: fetch_sim
+  name: FetchSim
+  description: Fetch a Sim resource on your Account.
+  params:
+  - name: sid
+    type: text
+    description: The SID or the `unique_name` of the Sim resource to fetch.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims/{{sid}}
+- key: update_sim
+  name: UpdateSim
+  description: Updates the given properties of a Sim resource on your Account.
+  params:
+  - name: sid
+    type: text
+    description: The SID or the `unique_name` of the Sim resource to update.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sims/{{sid}}
+- key: delete_sim
+  name: DeleteSim
+  description: Delete a Sim resource on your Account.
+  params:
+  - name: sid
+    type: text
+    description: The SID or the `unique_name` of the Sim resource to delete.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Sims/{{sid}}
+- key: list_data_session
+  name: ListDataSession
+  params:
+  - name: sim_sid
+    type: text
+    description: >-
+      The SID of the [Sim
+      resource](https://www.twilio.com/docs/wireless/api/sim-resource) with the Data Sessions to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims/{{sim_sid}}/DataSessions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /data_sessions
+- key: list_usage_record
+  name: ListUsageRecord
+  params:
+  - name: sim_sid
+    type: text
+    description: >-
+      The SID of the [Sim
+      resource](https://www.twilio.com/docs/wireless/api/sim-resource) to read the usage from.
+  - name: end
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that occurred on or before this date, specified in [ISO
+      8601](https://www.iso.org/iso-8601-date-and-time-format.html). The default is the
+      current time.
+  - name: start
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that has occurred on or after this date, specified in [ISO
+      8601](https://www.iso.org/iso-8601-date-and-time-format.html). The default is one
+      month before the `end` parameter value.
+  - name: granularity
+    type: choice
+    values:
+    - hourly
+    - daily
+    - all
+    optional: true
+    description: "How to summarize the usage by time. Can be: `daily`, `hourly`, or `all`. The default is `all`. A value of `all` returns one Usage Record that describes the usage for the entire period."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims/{{sim_sid}}/UsageRecords
+    query:
+      End: "{{end}}"
+      Granularity: "{{granularity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Start: "{{start}}"
+  records: /usage_records
+- key: list_account_usage_record
+  name: ListAccountUsageRecord
+  params:
+  - name: end
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that has occurred on or before this date. Format is [ISO
+      8601](https://www.iso.org/iso-8601-date-and-time-format.html).
+  - name: start
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that has occurred on or after this date. Format is [ISO
+      8601](https://www.iso.org/iso-8601-date-and-time-format.html).
+  - name: granularity
+    type: choice
+    values:
+    - hourly
+    - daily
+    - all
+    optional: true
+    description: "How to summarize the usage by time. Can be: `daily`, `hourly`, or `all`. A value of `all` returns one Usage Record that describes the usage for the entire period."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Wireless
+  connector: twilio_com_twilio_wireless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/UsageRecords
+    query:
+      End: "{{end}}"
+      Granularity: "{{granularity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Start: "{{start}}"
+  records: /usage_records

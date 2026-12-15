@@ -1,0 +1,41 @@
+key: azure_com_apimanagement_apimregions
+name: azure.com:apimanagement-apimregions
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimregions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: region_list_by_service
+  name: Region_ListByService
+  description: Lists all azure regions in which the service exists.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Region
+  connector: azure_com_apimanagement_apimregions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/regions
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,102 @@
+key: stoplight_io
+name: stoplight.io
+version: "0.1.0"
+connectors:
+- name: stoplight_io
+  kind: rest
+  host: api.stoplight.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: post_versions_publish_anon
+  name: Publish Anonymous
+  description: Anonymously publish to API Docs.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: specData, url."
+  folder: Stoplight
+  connector: stoplight_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /versions/publish/anon
+    body: "{{body}}"
+- key: get_versions_version_id_export_format
+  name: Export
+  description: Export a version to your choice of API specification.
+  params:
+  - name: version_id
+    type: text
+    description: This is the unique identifier for the version.
+  - name: format
+    type: choice
+    values:
+    - oas.json
+    - oas.yaml
+    - raml08.yaml
+    - raml10.yaml
+    - stoplight.json
+    - stoplight.yaml
+    description: The specification / format that you want to export.
+  folder: Stoplight/Versions
+  connector: stoplight_io
+  kind: http
+  request:
+    method: get
+    path: /versions/{{version_id}}/export/{{format}}
+- key: put_versions_version_id_import
+  name: Import
+  description: Import the given specification into an existing version.
+  params:
+  - name: version_id
+    type: text
+    description: This is the unique identifier for the version.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: options, specData, url."
+  folder: Stoplight/Versions
+  connector: stoplight_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /versions/{{version_id}}/import
+    body: "{{body}}"
+- key: post_versions_version_id_publish
+  name: Publish
+  description: >-
+    Re-publish an API version in Stoplight. This will re-publish the given API
+    version, with whatever publish settings have already been setup in the app.
+  params:
+  - name: version_id
+    type: text
+    description: This is the unique identifier for the version.
+  folder: Stoplight/Versions
+  connector: stoplight_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /versions/{{version_id}}/publish
+- key: put_versions_version_id_unpublish
+  name: Unpublish
+  description: Unpublish the documentation associated with the given API version.
+  params:
+  - name: version_id
+    type: text
+    description: This is the unique identifier for the version.
+  folder: Stoplight/Versions
+  connector: stoplight_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /versions/{{version_id}}/unpublish

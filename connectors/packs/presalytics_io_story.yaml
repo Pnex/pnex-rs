@@ -1,0 +1,693 @@
+key: presalytics_io_story
+name: presalytics.io:story
+version: "0.1.0"
+connectors:
+- name: presalytics_io_story
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /story
+    auth: bearer
+queries:
+- key: story_get
+  name: "Story: Get List of User Stories"
+  description: >-
+    Returns a list of stories for this user identifie via the access token
+    presentated to the api
+  params:
+  - name: include_relationships
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicate whether the returned object should include child relationships
+  - name: include_outline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Determines whether a repsonse including story objects should include the story
+      outline. Defaults to true. Useful for speeding up processing times.
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      include_outline: "{{include_outline}}"
+      include_relationships: "{{include_relationships}}"
+- key: story_post
+  name: "Story: Upload"
+  description: Upload new story to presalytics api
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: outline."
+  - name: include_outline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Determines whether a repsonse including story objects should include the story
+      outline. Defaults to true. Useful for speeding up processing times.
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    query:
+      include_outline: "{{include_outline}}"
+    body: "{{body}}"
+- key: cache_post
+  name: "Cache: Store Subdocument"
+  description: >-
+    An endpoint for Presalytics Renderers to cache html subdocuments for subsequent
+    retrieval by the browser. Documents Are retrieved via token expire after 1
+    minute.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: current_user_id, nonce, subdocument."
+  folder: Story/Cache
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cache
+    body: "{{body}}"
+- key: collaborators_post
+  name: "Collborators: Bulk Update (Admin Only)"
+  description: Allows for bulk updates on collaborator metadata. Restricted to internal admins
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, lead_id, user_id."
+  folder: Story/Restricted
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collaborators
+    body: "{{body}}"
+- key: get_environment
+  name: "Environment: Get"
+  description: pass rendering metadata to the client-side scripts
+  folder: Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /environment/
+- key: story_post_file_json
+  name: "Story: Upload a File (base64)"
+  description: Upload new story to presalytics api via an Open Office Xml file
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: content_length, file, file_name, mimetype."
+  - name: include_outline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Determines whether a repsonse including story objects should include the story
+      outline. Defaults to true. Useful for speeding up processing times.
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /file/json
+    query:
+      include_outline: "{{include_outline}}"
+    body: "{{body}}"
+- key: spec_no_tags
+  name: "Specification: No tags"
+  description: >-
+    json-formatted version of this spec with the tags removed to help with codegen
+    processes
+  folder: Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /no_tags_spec
+- key: story_outline_schema
+  name: Story Outline Schema
+  description: Json Schema for validating Story Outline objects
+  params:
+  - name: schema_version
+    type: text
+    description: The semanitic version of a schema (e.g. '0.3.1')
+  folder: Story/Schemas
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /outline-schema/{{schema_version}}/story-outline.json
+- key: story_permission_types_get
+  name: "Permissions: List Permission Types"
+  description: Returns a list of possible user permission types
+  folder: Story/Permissions
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /permission_types
+- key: session_id_get
+  name: "Sessions: Get"
+  description: Get session metadata
+  params:
+  - name: session_id
+    type: uuid
+    description: The primary key for a view session
+  - name: include_relationships
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicate whether the returned object should include child relationships
+  folder: Story/Sessions
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /sessions/{{session_id}}
+    query:
+      include_relationships: "{{include_relationships}}"
+- key: session_id_delete
+  name: "Sessions: Delete by Id"
+  description: Remove a session and dependant data.
+  params:
+  - name: session_id
+    type: uuid
+    description: The primary key for a view session
+  folder: Story/Sessions
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sessions/{{session_id}}
+- key: sessions_id_views_get
+  name: "Views: List Session Views"
+  description: Get data for all views in a session
+  params:
+  - name: session_id
+    type: uuid
+    description: The primary key for a view session
+  folder: Story/Views
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /sessions/{{session_id}}/views
+- key: sessions_id_views_post
+  name: "Views: Create A Session View"
+  description: Create a page view object for a viewing session
+  params:
+  - name: session_id
+    type: uuid
+    description: The primary key for a view session
+  - name: body
+    type: json
+    description: "JSON body. Required: endTime, pageNumber, startTime. Optional: activeMSecs, additional."
+  folder: Story/Views
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sessions/{{session_id}}/views
+    body: "{{body}}"
+- key: views_id_get
+  name: "Views: Get View"
+  description: Get view meta data
+  params:
+  - name: view_id
+    type: uuid
+    description: The primary key for a page view within a session
+  folder: Story/Views
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /views/{{view_id}}
+- key: views_id_delete
+  name: "Views: Delete by Id"
+  description: Remove a view and dependant data.
+  params:
+  - name: view_id
+    type: uuid
+    description: The primary key for a page view within a session
+  folder: Story/Views
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /views/{{view_id}}
+- key: story_id_get
+  name: "Story: Get by Id"
+  description: Returns story metadata, inlcuding json object with story outline
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: include_relationships
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicate whether the returned object should include child relationships
+  - name: include_outline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Determines whether a repsonse including story objects should include the story
+      outline. Defaults to true. Useful for speeding up processing times.
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Pull a story object with associated collaborator user, permission, and session
+      data(faster if cached from prior api call)
+  - name: refresh_cache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force the api reload the `Story full` object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}
+    query:
+      full: "{{full}}"
+      include_outline: "{{include_outline}}"
+      include_relationships: "{{include_relationships}}"
+      refresh_cache: "{{refresh_cache}}"
+- key: story_id_put
+  name: "Story: Modify"
+  description: Update story metadata, including story outline
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: "JSON body. Optional: collaborators, created_at, created_by, id, is_public, ooxml_documents, outline, outline_history, revision, title, updated_at, updated_by."
+  - name: include_outline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Determines whether a repsonse including story objects should include the story
+      outline. Defaults to true. Useful for speeding up processing times.
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{id}}
+    query:
+      include_outline: "{{include_outline}}"
+    body: "{{body}}"
+- key: story_id_delete
+  name: "Story: Delete by Id"
+  description: Remove a story and dependant data.
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{id}}
+- key: story_id_analytics
+  name: "Story: View Analytics"
+  description: returns an html document containing session and event metrics for the story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/analytics
+- key: story_id_collaborators_get
+  name: "Story Collaborators: List"
+  description: Gets a list users that can read or edit this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story Collaborators
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/collaborators
+- key: story_id_collaborators_post
+  name: "Story Collaborators: Add New User"
+  description: Add a colloborator to this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: "JSON body. Optional: collaborator_type, user_email, user_id."
+  folder: Story/Story Collaborators
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{id}}/collaborators
+    body: "{{body}}"
+- key: story_id_collaborators_userid_permissiontype_get
+  name: "Permissions: Story Authorization for a User"
+  description: >-
+    Check whether user have certain types of permissions. Use http status codes to
+    understand if permission is granted - 204 = Granted, 403 = Forbidden
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: story_collaborator_userid
+    type: uuid
+    description: The presalytics userid (NOT the Id of the story_collaborator object)
+  - name: permissiontype
+    type: text
+    description: >-
+      the type of permission requested. can be a permission_type object name (e.g.,
+      owner, editor, create, viewer, admin) or a permission type field (e.g., can_edit,
+      can_view, can_add_collaborators, can_delete)
+  folder: Story/Permissions
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/collaborators/authorize/{{story_collaborator_userid}}/{{permissiontype}}
+- key: story_id_collaborators_inactive_post
+  name: "Story Collaborators: Edit Inactive User Permission"
+  description: Edit story permissions for inactive users. Requires admin rights.
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: "JSON body. Optional: action, lead_id, user_id."
+  folder: Story/Story Collaborators
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{id}}/collaborators/inactive
+    body: "{{body}}"
+- key: story_id_collaborators_userid_get
+  name: "Story Collaborators: Access Permissions"
+  description: >-
+    Data to help you understand the access rights of a particular collaborator on
+    this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: story_collaborator_userid
+    type: uuid
+    description: The presalytics userid (NOT the Id of the story_collaborator object)
+  folder: Story/Story Collaborators
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/collaborators/{{story_collaborator_userid}}
+- key: story_id_collaborators_userid_put
+  name: "Story Collaborators: Edit Access Rights"
+  description: Modify a user's access right to this story (e.g., grant edit permissions)
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: story_collaborator_userid
+    type: uuid
+    description: The presalytics userid (NOT the Id of the story_collaborator object)
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, created_at, created_by, email, id, lead_id, name, permission_type, permission_type_id, story_id, updated_at, updated_by, user_id."
+  folder: Story/Story Collaborators
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{id}}/collaborators/{{story_collaborator_userid}}
+    body: "{{body}}"
+- key: story_id_collaborators_userid_delete
+  name: "Story Collaborators: Remove User"
+  description: Remove a collaborator from this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: story_collaborator_userid
+    type: uuid
+    description: The presalytics userid (NOT the Id of the story_collaborator object)
+  folder: Story/Story Collaborators
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{id}}/collaborators/{{story_collaborator_userid}}
+- key: story_id_events_get
+  name: "Events: List Events"
+  description: Get a list of Events available to users of this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Events
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/events
+- key: story_id_events_post
+  name: "Events: Manage Events"
+  description: Add a message to the Story's conversation
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: "JSON body. Optional: action, action_params, name."
+  folder: Story/Events
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{id}}/events
+    body: "{{body}}"
+- key: story_id_file_ooxmlautomationid_delete
+  name: "Story: Delete Subdocument"
+  description: Deletes a subdcoument of this story (e.g., .pptx, .docx, .xlsx)
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: ooxml_automation_id
+    type: uuid
+    description: the id of the ooxml_automation object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{id}}/file/{{ooxml_automation_id}}
+- key: story_id_messages_get
+  name: "Conversation: List Conversation Messages"
+  description: Get a list of messages that have been send in this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Conversation
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/messages
+- key: story_id_messages_post
+  name: "Conversation: Send a Message"
+  description: Add a message to the Story's conversation
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Story/Conversation
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{id}}/messages
+    body: "{{body}}"
+- key: story_id_outline_get
+  name: "Story: Get Story Outline"
+  description: Returns Story's outline
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/outline
+- key: story_id_outline_post
+  name: "Story: Post Story Outline"
+  description: Update a story outline.
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{id}}/outline
+    body: "{{body}}"
+- key: story_id_public
+  name: "Story: Public Link to Story Reveal.js Document"
+  description: >-
+    returns an html document containing a reveal.js epresentation of the story, if
+    the story if set to is_public = True
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/public/
+- key: story_id_reveal
+  name: "Story: Get Story at Reveal.js Document"
+  description: returns an html document containing a reveal.js epresentation of the story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/reveal
+- key: story_id_sessions_get
+  name: "Sessions: List Story Sessions"
+  description: Get a list of sessions asscoaited with this story
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: include_relationships
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicate whether the returned object should include child relationships
+  folder: Story/Sessions
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/sessions
+    query:
+      include_relationships: "{{include_relationships}}"
+- key: story_id_session_post
+  name: "Sessions: Create a Session"
+  description: Create a new session
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  - name: body
+    type: json
+    description: "JSON body. Optional: collaboratorUserId, host."
+  folder: Story/Sessions
+  connector: presalytics_io_story
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{id}}/sessions
+    body: "{{body}}"
+- key: story_id_status_get
+  name: "Story: Get Story Status"
+  description: >-
+    Returns code indicating whether story has active running background and is
+    healthy (e.g., the latest outline is valid)
+  params:
+  - name: id
+    type: uuid
+    description: the id from the story object
+  folder: Story/Story
+  connector: presalytics_io_story
+  kind: http
+  request:
+    method: get
+    path: /{{id}}/status

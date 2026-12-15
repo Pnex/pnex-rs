@@ -1,0 +1,333 @@
+key: azure_com_datalake_analytics_job
+name: azure.com:datalake-analytics-job
+version: "0.1.0"
+connectors:
+- name: azure_com_datalake_analytics_job
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: job_build
+  name: Job_Build
+  description: >-
+    Builds (compiles) the specified job in the specified Data Lake Analytics
+    account for job correctness and validation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: properties, type. Optional: name."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buildJob
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_list
+  name: Job_List
+  description: >-
+    Lists the jobs, if any, associated with the specified Data Lake Analytics
+    account. The response includes a link to the next page of results, if any.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_get
+  name: Job_Get
+  description: Gets the job information for the specified job ID.
+  params:
+  - name: job_identity
+    type: uuid
+    description: JobInfo ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_identity}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_create
+  name: Job_Create
+  description: Submits a job to the specified Data Lake Analytics account.
+  params:
+  - name: job_identity
+    type: uuid
+    description: >-
+      Job identifier. Uniquely identifies the job across all jobs submitted to the
+      service.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, properties, type. Optional: degreeOfParallelism, degreeOfParallelismPercent, logFilePatterns, priority, related."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_identity}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_update
+  name: Job_Update
+  description: >-
+    Updates the job information for the specified job ID. (Only for use internally
+    with Scope job type.)
+  params:
+  - name: job_identity
+    type: uuid
+    description: >-
+      Job identifier. Uniquely identifies the job across all jobs submitted to the
+      service.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: degreeOfParallelism, degreeOfParallelismPercent, priority, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /jobs/{{job_identity}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_cancel
+  name: Job_Cancel
+  description: Cancels the running job specified by the job ID.
+  params:
+  - name: job_identity
+    type: uuid
+    description: >-
+      Job identifier. Uniquely identifies the job across all jobs submitted to the
+      service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{job_identity}}/CancelJob
+    query:
+      api-version: "{{api_version}}"
+- key: job_get_debug_data_path
+  name: Job_GetDebugDataPath
+  description: Gets the job debug data information specified by the job ID.
+  params:
+  - name: job_identity
+    type: uuid
+    description: >-
+      Job identifier. Uniquely identifies the job across all jobs submitted to the
+      service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_identity}}/GetDebugDataPath
+    query:
+      api-version: "{{api_version}}"
+  records: /paths
+- key: job_get_statistics
+  name: Job_GetStatistics
+  description: Gets statistics of the specified job.
+  params:
+  - name: job_identity
+    type: uuid
+    description: Job Information ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_identity}}/GetStatistics
+    query:
+      api-version: "{{api_version}}"
+  records: /stages
+- key: job_yield
+  name: Job_Yield
+  description: >-
+    Pauses the specified job and places it back in the job queue, behind other jobs
+    of equal or higher importance, based on priority. (Only for use internally with
+    Scope job type.)
+  params:
+  - name: job_identity
+    type: uuid
+    description: >-
+      Job identifier. Uniquely identifies the job across all jobs submitted to the
+      service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsJobManagementClient/Job
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{job_identity}}/YieldJob
+    query:
+      api-version: "{{api_version}}"
+- key: pipeline_list
+  name: Pipeline_List
+  description: Lists all pipelines.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The start date for when to get the list of pipelines. The startDateTime and
+      endDateTime can be no more than 30 days apart.
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The end date for when to get the list of pipelines. The startDateTime and
+      endDateTime can be no more than 30 days apart.
+  folder: DataLakeAnalyticsJobManagementClient/Pipeline
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /pipelines
+    query:
+      api-version: "{{api_version}}"
+      endDateTime: "{{end_date_time}}"
+      startDateTime: "{{start_date_time}}"
+  records: /value
+- key: pipeline_get
+  name: Pipeline_Get
+  description: Gets the Pipeline information for the specified pipeline ID.
+  params:
+  - name: pipeline_identity
+    type: uuid
+    description: Pipeline ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The start date for when to get the pipeline and aggregate its data. The
+      startDateTime and endDateTime can be no more than 30 days apart.
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The end date for when to get the pipeline and aggregate its data. The
+      startDateTime and endDateTime can be no more than 30 days apart.
+  folder: DataLakeAnalyticsJobManagementClient/Pipeline
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /pipelines/{{pipeline_identity}}
+    query:
+      api-version: "{{api_version}}"
+      endDateTime: "{{end_date_time}}"
+      startDateTime: "{{start_date_time}}"
+- key: recurrence_list
+  name: Recurrence_List
+  description: Lists all recurrences.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The start date for when to get the list of recurrences. The startDateTime and
+      endDateTime can be no more than 30 days apart.
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The end date for when to get the list of recurrences. The startDateTime and
+      endDateTime can be no more than 30 days apart.
+  folder: DataLakeAnalyticsJobManagementClient/Recurrence
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /recurrences
+    query:
+      api-version: "{{api_version}}"
+      endDateTime: "{{end_date_time}}"
+      startDateTime: "{{start_date_time}}"
+  records: /value
+- key: recurrence_get
+  name: Recurrence_Get
+  description: Gets the recurrence information for the specified recurrence ID.
+  params:
+  - name: recurrence_identity
+    type: uuid
+    description: Recurrence ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: start_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The start date for when to get the recurrence and aggregate its data. The
+      startDateTime and endDateTime can be no more than 30 days apart.
+  - name: end_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The end date for when to get recurrence and aggregate its data. The
+      startDateTime and endDateTime can be no more than 30 days apart.
+  folder: DataLakeAnalyticsJobManagementClient/Recurrence
+  connector: azure_com_datalake_analytics_job
+  kind: http
+  request:
+    method: get
+    path: /recurrences/{{recurrence_identity}}
+    query:
+      api-version: "{{api_version}}"
+      endDateTime: "{{end_date_time}}"
+      startDateTime: "{{start_date_time}}"

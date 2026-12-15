@@ -1,0 +1,67 @@
+key: azure_com_commerce
+name: azure.com:commerce
+version: "0.1.0"
+connectors:
+- name: azure_com_commerce
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: usage_aggregates_list
+  name: UsageAggregates_List
+  description: Query aggregated Azure subscription consumption data for a date range.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      It uniquely identifies Microsoft Azure subscription. The subscription ID forms
+      part of the URI for every service call.
+  - name: reported_start_time
+    type: timestamp
+    description: The start of the time range to retrieve data for.
+  - name: reported_end_time
+    type: timestamp
+    description: The end of the time range to retrieve data for.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: show_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "`True` returns usage data in instance-level detail, `false` causes server-side aggregation with fewer details. For example, if you have 3 website instances, by default you will get 3 line items for website consumption. If you specify showDetails = false, the data will be aggregated as a single line…"
+  - name: aggregation_granularity
+    type: choice
+    values:
+    - Daily
+    - Hourly
+    optional: true
+    description: "`Daily` (default) returns the data in daily granularity, `Hourly` returns the data in hourly granularity."
+  - name: continuation_token
+    type: text
+    optional: true
+    description: >-
+      Used when a continuation token string is provided in the response body of the
+      previous call, enabling paging through a large result set. If not present, the
+      data is retrieved from the beginning of the day/hour (based on the granularity)
+      passed in.
+  folder: UsageManagementClient/UsageAggregates
+  connector: azure_com_commerce
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Commerce/UsageAggregates
+    query:
+      aggregationGranularity: "{{aggregation_granularity}}"
+      api-version: "{{api_version}}"
+      continuationToken: "{{continuation_token}}"
+      reportedEndTime: "{{reported_end_time}}"
+      reportedStartTime: "{{reported_start_time}}"
+      showDetails: "{{show_details}}"
+  records: /value

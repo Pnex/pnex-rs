@@ -1,0 +1,3744 @@
+key: azure_com_cognitiveservices_luis_authoring
+name: azure.com:cognitiveservices-LUIS-Authoring
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_luis_authoring
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: apps_list
+  name: Apps_List
+  description: Lists all of the user's applications.
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: apps_add
+  name: Apps_Add
+  description: Creates a new LUIS app.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: culture, name. Optional: description, domain, initialVersionId, usageScenario."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/
+    body: "{{body}}"
+- key: apps_list_cortana_endpoints
+  name: Apps_ListCortanaEndpoints
+  description: Gets the endpoint URLs for the prebuilt Cortana applications.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/assistants
+  records: /endpointKeys
+- key: apps_list_supported_cultures
+  name: Apps_ListSupportedCultures
+  description: >-
+    Gets a list of supported cultures. Cultures are equivalent to the written
+    language and locale. For example,"en-us" represents the U.S. variation of English.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/cultures
+- key: apps_list_available_custom_prebuilt_domains
+  name: Apps_ListAvailableCustomPrebuiltDomains
+  description: Gets all the available custom prebuilt domains for all cultures.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/customprebuiltdomains
+- key: apps_add_custom_prebuilt_domain
+  name: Apps_AddCustomPrebuiltDomain
+  description: >-
+    Adds a prebuilt domain along with its intent and entity models as a new
+    application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: culture, domainName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/customprebuiltdomains
+    body: "{{body}}"
+- key: apps_list_available_custom_prebuilt_domains_for_culture
+  name: Apps_ListAvailableCustomPrebuiltDomainsForCulture
+  description: Gets all the available prebuilt domains for a specific culture.
+  params:
+  - name: culture
+    type: text
+    description: Culture.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/customprebuiltdomains/{{culture}}
+- key: apps_list_domains
+  name: Apps_ListDomains
+  description: Gets the available application domains.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/domains
+- key: apps_import
+  name: Apps_Import
+  description: >-
+    Imports an application to LUIS, the application's structure is included in the
+    request body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: closedLists, composites, culture, desc, entities, hierarchicals, intents, name, patternAnyEntities, patterns, phraselists, prebuiltEntities, regex_entities, regex_features, utterances, versionId."
+  - name: app_name
+    type: text
+    optional: true
+    description: >-
+      The application name to create. If not specified, the application name will be
+      read from the imported object. If the application name already exists, an error
+      is returned.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/import
+    query:
+      appName: "{{app_name}}"
+    body: "{{body}}"
+- key: apps_list_usage_scenarios
+  name: Apps_ListUsageScenarios
+  description: Gets the application available usage scenarios.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/usagescenarios
+- key: apps_get
+  name: Apps_Get
+  description: Gets the application info.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}
+- key: apps_update
+  name: Apps_Update
+  description: Updates the name or description of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}
+    body: "{{body}}"
+- key: apps_delete
+  name: Apps_Delete
+  description: Deletes an application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: A flag to indicate whether to force an operation.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}
+    query:
+      force: "{{force}}"
+- key: azure_accounts_get_assigned
+  name: apps - Get LUIS Azure accounts assigned to the application
+  description: >-
+    Gets the LUIS Azure accounts assigned to the application for the user using his
+    ARM token.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/azureaccounts
+- key: azure_accounts_assign_to_app
+  name: apps - Assign a LUIS Azure account to an application
+  description: Assigns an Azure account to the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: account_name
+    type: text
+    description: The Azure account name.
+  - name: azure_subscription_id
+    type: text
+    description: The id for the Azure subscription.
+  - name: resource_group
+    type: text
+    description: The Azure resource group name.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/azureaccounts
+    body:
+      accountName: "{{account_name}}"
+      azureSubscriptionId: "{{azure_subscription_id}}"
+      resourceGroup: "{{resource_group}}"
+- key: azure_accounts_remove_from_app
+  name: apps - Removes an assigned LUIS Azure account from an application
+  description: Removes assigned Azure account from the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: account_name
+    type: text
+    description: The Azure account name.
+  - name: azure_subscription_id
+    type: text
+    description: The id for the Azure subscription.
+  - name: resource_group
+    type: text
+    description: The Azure resource group name.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/azureaccounts
+    body:
+      accountName: "{{account_name}}"
+      azureSubscriptionId: "{{azure_subscription_id}}"
+      resourceGroup: "{{resource_group}}"
+- key: apps_list_endpoints
+  name: Apps_ListEndpoints
+  description: Returns the available endpoint deployment regions and URLs.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/endpoints
+- key: permissions_list
+  name: Permissions_List
+  description: Gets the list of user emails that have permissions to access your application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/permissions
+  records: /emails
+- key: permissions_add
+  name: Permissions_Add
+  description: >-
+    Adds a user to the allowed list of users to access this LUIS application. Users
+    are added using their email address.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/permissions
+    body: "{{body}}"
+- key: permissions_update
+  name: Permissions_Update
+  description: >-
+    Replaces the current user access list with the new list sent in the body. If an
+    empty list is sent, all access to other users will be removed.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: emails."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/permissions
+    body: "{{body}}"
+- key: permissions_delete
+  name: Permissions_Delete
+  description: >-
+    Removes a user from the allowed list of users to access this LUIS application.
+    Users are removed using their email address.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/permissions
+    body: "{{body}}"
+- key: apps_publish
+  name: Apps_Publish
+  description: Publishes a specific version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: isStaging, versionId."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/publish
+    body: "{{body}}"
+- key: apps_get_publish_settings
+  name: Apps_GetPublishSettings
+  description: Get the application publish settings including 'UseAllTrainingData'.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/publishsettings
+- key: apps_update_publish_settings
+  name: Apps_UpdatePublishSettings
+  description: Updates the application publish settings including 'UseAllTrainingData'.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: sentimentAnalysis, speech, spellChecker."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/publishsettings
+    body: "{{body}}"
+- key: apps_get_settings
+  name: Apps_GetSettings
+  description: Get the application settings including 'UseAllTrainingData'.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/settings
+- key: apps_update_settings
+  name: Apps_UpdateSettings
+  description: Updates the application settings including 'UseAllTrainingData'.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: public."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/settings
+    body: "{{body}}"
+- key: versions_list
+  name: Versions_List
+  description: Gets a list of versions for this application ID.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: versions_import
+  name: Versions_Import
+  description: Imports a new version into a LUIS application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: closedLists, composites, culture, desc, entities, hierarchicals, intents, name, patternAnyEntities, patterns, phraselists, prebuiltEntities, regex_entities, regex_features, utterances, versionId."
+  - name: version_id
+    type: text
+    optional: true
+    description: >-
+      The new versionId to import. If not specified, the versionId will be read from
+      the imported object.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/import
+    query:
+      versionId: "{{version_id}}"
+    body: "{{body}}"
+- key: versions_get
+  name: Versions_Get
+  description: >-
+    Gets the version information such as date created, last modified date, endpoint
+    URL, count of intents and entities, training and publishing status.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/
+- key: versions_update
+  name: Versions_Update
+  description: Updates the name or description of the application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/
+    body: "{{body}}"
+- key: versions_delete
+  name: Versions_Delete
+  description: Deletes an application version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/
+- key: versions_clone
+  name: Versions_Clone
+  description: Creates a new version from the selected version.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/clone
+    body: "{{body}}"
+- key: model_list_closed_lists
+  name: Model_ListClosedLists
+  description: >-
+    Gets information about all the list entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_closed_list
+  name: Model_AddClosedList
+  description: Adds a list entity model to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, subLists."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists
+    body: "{{body}}"
+- key: model_get_closed_list
+  name: Model_GetClosedList
+  description: Gets information about a list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list model ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+- key: model_update_closed_list
+  name: Model_UpdateClosedList
+  description: Updates the list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, subLists."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+    body: "{{body}}"
+- key: model_patch_closed_list
+  name: Model_PatchClosedList
+  description: >-
+    Adds a batch of sublists to an existing list entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: subLists."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+    body: "{{body}}"
+- key: model_delete_closed_list
+  name: Model_DeleteClosedList
+  description: Deletes a list entity model from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list entity model ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}
+- key: model_add_sub_list
+  name: Model_AddSubList
+  description: Adds a sublist to an existing list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: canonicalForm, list."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}/sublists
+    body: "{{body}}"
+- key: model_update_sub_list
+  name: Model_UpdateSubList
+  description: Updates one of the list entity's sublists in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list entity extractor ID.
+  - name: sub_list_id
+    type: integer
+    description: The sublist ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: canonicalForm, list."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}/sublists/{{sub_list_id}}
+    body: "{{body}}"
+- key: model_delete_sub_list
+  name: Model_DeleteSubList
+  description: >-
+    Deletes a sublist of a specific list entity model from a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: cl_entity_id
+    type: uuid
+    description: The list entity extractor ID.
+  - name: sub_list_id
+    type: integer
+    description: The sublist ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{cl_entity_id}}/sublists/{{sub_list_id}}
+- key: model_list_closed_list_entity_roles
+  name: Get all roles for a list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity Id
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{entity_id}}/roles
+- key: model_create_closed_list_entity_role
+  name: Create a role for a list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_closed_list_entity_role
+  name: Get one role for a given list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{entity_id}}/roles/{{role_id}}
+- key: model_update_closed_list_entity_role
+  name: Update a role for a given list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_closed_list_entity_role
+  name: Delete a role for a given list entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/closedlists/{{entity_id}}/roles/{{role_id}}
+- key: model_list_composite_entities
+  name: Model_ListCompositeEntities
+  description: >-
+    Gets information about all the composite entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_get_composite_entity
+  name: Model_GetCompositeEntity
+  description: Gets information about a composite entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}
+- key: model_update_composite_entity
+  name: Model_UpdateCompositeEntity
+  description: Updates a composite entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}
+    body: "{{body}}"
+- key: model_delete_composite_entity
+  name: Model_DeleteCompositeEntity
+  description: Deletes a composite entity from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}
+- key: model_add_composite_entity_child
+  name: Model_AddCompositeEntityChild
+  description: >-
+    Creates a single child in an existing composite entity model in a version of
+    the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/children
+    body: "{{body}}"
+- key: model_delete_composite_entity_child
+  name: Model_DeleteCompositeEntityChild
+  description: Deletes a composite entity extractor child from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: c_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/children/{{c_child_id}}
+- key: model_list_composite_entity_roles
+  name: Get all roles for a composite entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/roles
+- key: model_create_composite_entity_role
+  name: Create a role for a composite entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_composite_entity_role
+  name: Get one role for a given composite entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/roles/{{role_id}}
+- key: model_update_composite_entity_role
+  name: Update a role for a given composite entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_composite_entity_role
+  name: Delete a role for a given composite entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: c_entity_id
+    type: uuid
+    description: The composite entity extractor ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/compositeentities/{{c_entity_id}}/roles/{{role_id}}
+- key: model_add_custom_prebuilt_domain
+  name: Model_AddCustomPrebuiltDomain
+  description: >-
+    Adds a customizable prebuilt domain along with all of its intent and entity
+    models in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltdomains
+    body: "{{body}}"
+- key: model_delete_custom_prebuilt_domain
+  name: Model_DeleteCustomPrebuiltDomain
+  description: Deletes a prebuilt domain's models in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: domain_name
+    type: text
+    description: Domain name.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltdomains/{{domain_name}}
+- key: model_list_custom_prebuilt_entities
+  name: Model_ListCustomPrebuiltEntities
+  description: Gets all prebuilt entities used in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities
+- key: model_add_custom_prebuilt_entity
+  name: Model_AddCustomPrebuiltEntity
+  description: Adds a prebuilt entity model to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainName, modelName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities
+    body: "{{body}}"
+- key: model_list_custom_prebuilt_entity_roles
+  name: Get all roles for a prebuilt entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity Id
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities/{{entity_id}}/roles
+- key: model_create_custom_prebuilt_entity_role
+  name: Create a role for a prebuilt entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities/{{entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_custom_entity_role
+  name: Get one role for a given prebuilt entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities/{{entity_id}}/roles/{{role_id}}
+- key: model_update_custom_prebuilt_entity_role
+  name: Update a role for a given prebuilt entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities/{{entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_custom_entity_role
+  name: Delete a role for a given prebuilt entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/customprebuiltentities/{{entity_id}}/roles/{{role_id}}
+- key: model_list_custom_prebuilt_intents
+  name: Model_ListCustomPrebuiltIntents
+  description: >-
+    Gets information about customizable prebuilt intents added to a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltintents
+- key: model_add_custom_prebuilt_intent
+  name: Model_AddCustomPrebuiltIntent
+  description: Adds a customizable prebuilt intent model to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainName, modelName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltintents
+    body: "{{body}}"
+- key: model_list_custom_prebuilt_models
+  name: Model_ListCustomPrebuiltModels
+  description: >-
+    Gets all prebuilt intent and entity model information used in a version of this
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/customprebuiltmodels
+- key: model_list_entities
+  name: Model_ListEntities
+  description: >-
+    Gets information about all the simple entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_entity
+  name: Model_AddEntity
+  description: Adds an entity extractor to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities
+    body: "{{body}}"
+- key: model_get_entity
+  name: Model_GetEntity
+  description: Gets information about an entity model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}
+- key: model_update_entity_child
+  name: Model_UpdateEntityChild
+  description: >-
+    Updates the name of an entity extractor or the name and instanceOf model of a
+    child entity extractor.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor or the child entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: instanceOf, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}
+    body: "{{body}}"
+- key: model_delete_entity
+  name: Model_DeleteEntity
+  description: Deletes an entity or a child from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor or the child entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}
+- key: model_add_entity_child
+  name: Model_AddEntityChild
+  description: >-
+    Creates a single child in an existing entity model hierarchy in a version of
+    the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: children, instanceOf, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/children
+    body: "{{body}}"
+- key: model_get_entity_features
+  name: Model_GetEntityFeatures
+  description: >-
+    Gets the information of the features used by the entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/features
+- key: features_add_entity_feature
+  name: Features_AddEntityFeature
+  description: >-
+    Adds a new feature relation to be used by the entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureName, modelName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/features
+    body: "{{body}}"
+- key: model_replace_entity_features
+  name: Model_ReplaceEntityFeatures
+  description: >-
+    Updates the information of the features used by the entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/features
+    body: "{{body}}"
+- key: model_delete_entity_feature
+  name: Model_DeleteEntityFeature
+  description: >-
+    Deletes a relation from the feature relations used by the entity in a version
+    of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureName, modelName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/features
+    body: "{{body}}"
+- key: model_list_entity_roles
+  name: Get all roles for an entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity Id
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/roles
+- key: model_create_entity_role
+  name: Create an entity role in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_entity_role
+  name: Get one role for a given entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/roles/{{role_id}}
+- key: model_update_entity_role
+  name: Update a role for a given entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_entity_role
+  name: Delete an entity role in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/roles/{{role_id}}
+- key: model_list_entity_suggestions
+  name: Model_ListEntitySuggestions
+  description: >-
+    Get suggested example utterances that would improve the accuracy of the entity
+    model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The target entity extractor model to enhance.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/entities/{{entity_id}}/suggest
+    query:
+      take: "{{take}}"
+- key: examples_add
+  name: Examples_Add
+  description: Adds a labeled example utterance in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: entityLabels, intentName, text."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/example
+    body: "{{body}}"
+- key: examples_list
+  name: Examples_List
+  description: Returns example utterances to be reviewed from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/examples
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: examples_batch
+  name: Examples_Batch
+  description: Adds a batch of labeled example utterances to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/examples
+    body: "{{body}}"
+- key: examples_delete
+  name: Examples_Delete
+  description: >-
+    Deletes the labeled example utterances with the specified ID from a version of
+    the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: example_id
+    type: integer
+    description: The example ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/examples/{{example_id}}
+- key: versions_export
+  name: Versions_Export
+  description: Exports a LUIS application to JSON format.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/export
+- key: features_list
+  name: Features_List
+  description: >-
+    Gets all the extraction phraselist and pattern features in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/features
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_list_hierarchical_entities
+  name: Model_ListHierarchicalEntities
+  description: >-
+    Gets information about all the hierarchical entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_get_hierarchical_entity
+  name: Model_GetHierarchicalEntity
+  description: Gets information about a hierarchical entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}
+- key: model_update_hierarchical_entity
+  name: Model_UpdateHierarchicalEntity
+  description: Updates the name of a hierarchical entity model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}
+    body: "{{body}}"
+- key: model_delete_hierarchical_entity
+  name: Model_DeleteHierarchicalEntity
+  description: Deletes a hierarchical entity from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}
+- key: model_get_hierarchical_entity_child
+  name: Model_GetHierarchicalEntityChild
+  description: >-
+    Gets information about the child's model contained in an hierarchical entity
+    child model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: h_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children/{{h_child_id}}
+- key: model_update_hierarchical_entity_child
+  name: Model_UpdateHierarchicalEntityChild
+  description: >-
+    Renames a single child in an existing hierarchical entity model in a version of
+    the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: h_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children/{{h_child_id}}
+    body: "{{body}}"
+- key: model_delete_hierarchical_entity_child
+  name: Model_DeleteHierarchicalEntityChild
+  description: Deletes a hierarchical entity extractor child in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: h_child_id
+    type: uuid
+    description: The hierarchical entity extractor child ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/children/{{h_child_id}}
+- key: model_list_hierarchical_entity_roles
+  name: Get all roles for a hierarchical entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/roles
+- key: model_create_hierarchical_entity_role
+  name: Create a role for an hierarchical entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_hierarchical_entity_role
+  name: Get one role for a given hierarchical entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/roles/{{role_id}}
+- key: model_update_hierarchical_entity_role
+  name: Update a role for a given hierarchical entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_hierarchical_entity_role
+  name: Delete a role for a given hierarchical role in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: h_entity_id
+    type: uuid
+    description: The hierarchical entity extractor ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/hierarchicalentities/{{h_entity_id}}/roles/{{role_id}}
+- key: model_list_intents
+  name: Model_ListIntents
+  description: Gets information about the intent models in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_intent
+  name: Model_AddIntent
+  description: Adds an intent to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents
+    body: "{{body}}"
+- key: model_get_intent
+  name: Model_GetIntent
+  description: Gets information about the intent model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}
+- key: model_update_intent
+  name: Model_UpdateIntent
+  description: Updates the name of an intent in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}
+    body: "{{body}}"
+- key: model_delete_intent
+  name: Model_DeleteIntent
+  description: Deletes an intent from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: delete_utterances
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, deletes the intent's example utterances. If false, moves the example
+      utterances to the None intent. The default value is false.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}
+    query:
+      deleteUtterances: "{{delete_utterances}}"
+- key: model_get_intent_features
+  name: Model_GetIntentFeatures
+  description: >-
+    Gets the information of the features used by the intent in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/features
+- key: features_add_intent_feature
+  name: Features_AddIntentFeature
+  description: >-
+    Adds a new feature relation to be used by the intent in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureName, modelName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/features
+    body: "{{body}}"
+- key: model_replace_intent_features
+  name: Model_ReplaceIntentFeatures
+  description: >-
+    Updates the information of the features used by the intent in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/features
+    body: "{{body}}"
+- key: model_delete_intent_feature
+  name: Model_DeleteIntentFeature
+  description: >-
+    Deletes a relation from the feature relations used by the intent in a version
+    of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureName, modelName."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/features
+    body: "{{body}}"
+- key: pattern_list_intent_patterns
+  name: Returns patterns for the specific intent in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/patternrules
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_list_intent_suggestions
+  name: Model_ListIntentSuggestions
+  description: >-
+    Suggests example utterances that would improve the accuracy of the intent model
+    in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: intent_id
+    type: uuid
+    description: The intent classifier ID.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/intents/{{intent_id}}/suggest
+    query:
+      take: "{{take}}"
+- key: model_list_prebuilt_entities
+  name: Model_ListPrebuiltEntities
+  description: Gets all the available prebuilt entities in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/listprebuilts
+- key: model_list_models
+  name: Model_ListModels
+  description: >-
+    Gets information about all the intent and entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/models
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_examples
+  name: Model_Examples
+  description: >-
+    Gets the example utterances for the given intent or entity model in a version
+    of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: model_id
+    type: text
+    description: The ID (GUID) of the model.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/models/{{model_id}}/examples
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_list_pattern_any_entity_infos
+  name: >-
+    Get information about the Pattern.Any entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_create_pattern_any_entity_model
+  name: Adds a pattern.any entity extractor to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: explicitList, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities
+    body: "{{body}}"
+- key: model_get_pattern_any_entity_info
+  name: Gets information about the Pattern.Any model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}
+- key: model_update_pattern_any_entity_model
+  name: >-
+    Updates the name and explicit (exception) list of a Pattern.Any entity model in
+    a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The Pattern.Any entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: explicitList, name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}
+    body: "{{body}}"
+- key: model_delete_pattern_any_entity_model
+  name: Deletes a Pattern.Any entity extractor from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The Pattern.Any entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}
+- key: model_get_explicit_list
+  name: >-
+    Get the explicit (exception) list of the pattern.any entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The Pattern.Any entity id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/explicitlist
+- key: model_add_explicit_list_item
+  name: >-
+    Add a new exception to the explicit list for the Pattern.Any entity in a
+    version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The Pattern.Any entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: explicitListItem."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/explicitlist
+    body: "{{body}}"
+- key: model_get_explicit_list_item
+  name: >-
+    Get the explicit (exception) list of the pattern.any entity in a version of the
+    application. (model_get_explicit_list_item)
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The Pattern.Any entity Id.
+  - name: item_id
+    type: integer
+    description: The explicit list item Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/explicitlist/{{item_id}}
+- key: model_update_explicit_list_item
+  name: >-
+    Updates an explicit (exception) list item for a Pattern.Any entity in a version
+    of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The Pattern.Any entity extractor ID.
+  - name: item_id
+    type: integer
+    description: The explicit list item ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: explicitListItem."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/explicitlist/{{item_id}}
+    body: "{{body}}"
+- key: model_delete_explicit_list_item
+  name: >-
+    Delete an item from the explicit (exception) list for a Pattern.any entity in a
+    version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The pattern.any entity id.
+  - name: item_id
+    type: integer
+    description: The explicit list item which will be deleted.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/explicitlist/{{item_id}}
+- key: model_list_pattern_any_entity_roles
+  name: Get all roles for a Pattern.any entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity Id
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/roles
+- key: model_create_pattern_any_entity_role
+  name: Create a role for an Pattern.any entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_pattern_any_entity_role
+  name: Get one role for a given Pattern.any entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/roles/{{role_id}}
+- key: model_update_pattern_any_entity_role
+  name: Update a role for a given Pattern.any entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_pattern_any_entity_role
+  name: Delete a role for a given Pattern.any entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/patternanyentities/{{entity_id}}/roles/{{role_id}}
+- key: pattern_add_pattern
+  name: Adds a pattern to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: intent, pattern."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrule
+    body: "{{body}}"
+- key: pattern_list_patterns
+  name: Gets patterns in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrules
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: pattern_batch_add_patterns
+  name: Adds a batch of patterns in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrules
+    body: "{{body}}"
+- key: pattern_update_patterns
+  name: Updates patterns in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrules
+    body: "{{body}}"
+- key: pattern_delete_patterns
+  name: Deletes a list of patterns in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrules
+    body: "{{body}}"
+- key: pattern_update_pattern
+  name: Updates a pattern in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: pattern_id
+    type: uuid
+    description: The pattern ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, intent, pattern."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrules/{{pattern_id}}
+    body: "{{body}}"
+- key: pattern_delete_pattern
+  name: Deletes the pattern with the specified ID from a version of the application..
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: pattern_id
+    type: uuid
+    description: The pattern ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/patternrules/{{pattern_id}}
+- key: features_list_phrase_lists
+  name: Features_ListPhraseLists
+  description: Gets all the phraselist features in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: features_add_phrase_list
+  name: Features_AddPhraseList
+  description: Creates a new phraselist feature in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: enabledForAllModels, isExchangeable, name, phrases."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists
+    body: "{{body}}"
+- key: features_get_phrase_list
+  name: Features_GetPhraseList
+  description: Gets phraselist feature info in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: phraselist_id
+    type: integer
+    description: The ID of the feature to be retrieved.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists/{{phraselist_id}}
+- key: features_update_phrase_list
+  name: Features_UpdatePhraseList
+  description: >-
+    Updates the phrases, the state and the name of the phraselist feature in a
+    version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: phraselist_id
+    type: integer
+    description: The ID of the feature to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabledForAllModels, isActive, isExchangeable, name, phrases."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists/{{phraselist_id}}
+    body: "{{body}}"
+- key: features_delete_phrase_list
+  name: Features_DeletePhraseList
+  description: Deletes a phraselist feature from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: phraselist_id
+    type: integer
+    description: The ID of the feature to be deleted.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/phraselists/{{phraselist_id}}
+- key: model_list_prebuilts
+  name: Model_ListPrebuilts
+  description: >-
+    Gets information about all the prebuilt entities in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_add_prebuilt
+  name: Model_AddPrebuilt
+  description: Adds a list of prebuilt entities to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts
+    body: "{{body}}"
+- key: model_list_prebuilt_entity_roles
+  name: Get a prebuilt entity's roles in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity Id
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{entity_id}}/roles
+- key: model_create_prebuilt_entity_role
+  name: >-
+    Create a role for a prebuilt entity in a version of the application.
+    (model_create_prebuilt_entity_role)
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_prebuilt_entity_role
+  name: Get one role for a given prebuilt entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{entity_id}}/roles/{{role_id}}
+- key: model_update_prebuilt_entity_role
+  name: Update a role for a given prebuilt entity in a version of the application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_prebuilt_entity_role
+  name: Delete a role in a prebuilt entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{entity_id}}/roles/{{role_id}}
+- key: model_get_prebuilt
+  name: Model_GetPrebuilt
+  description: Gets information about a prebuilt entity model in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: prebuilt_id
+    type: uuid
+    description: The prebuilt entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{prebuilt_id}}
+- key: model_delete_prebuilt
+  name: Model_DeletePrebuilt
+  description: Deletes a prebuilt entity extractor from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: prebuilt_id
+    type: uuid
+    description: The prebuilt entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/prebuilts/{{prebuilt_id}}
+- key: model_list_regex_entity_infos
+  name: >-
+    Gets information about the regular expression entity models in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of entries to skip. Default value is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of entries to return. Maximum page size is 500. Default is 100.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: model_create_regex_entity_model
+  name: Adds a regular expression entity model to a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, regexPattern."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities
+    body: "{{body}}"
+- key: model_list_regex_entity_roles
+  name: Get all roles for a regular expression entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity Id
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{entity_id}}/roles
+- key: model_create_regex_entity_role
+  name: Create a role for an regular expression entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{entity_id}}/roles
+    body: "{{body}}"
+- key: model_get_regex_entity_role
+  name: >-
+    Get one role for a given regular expression entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: entity ID.
+  - name: role_id
+    type: uuid
+    description: entity role ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{entity_id}}/roles/{{role_id}}
+- key: model_update_regex_entity_role
+  name: >-
+    Update a role for a given regular expression entity in a version of the
+    application
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{entity_id}}/roles/{{role_id}}
+    body: "{{body}}"
+- key: model_delete_regex_entity_role
+  name: Delete a role for a given regular expression in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: entity_id
+    type: uuid
+    description: The entity ID.
+  - name: role_id
+    type: uuid
+    description: The entity role Id.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{entity_id}}/roles/{{role_id}}
+- key: model_get_regex_entity_entity_info
+  name: >-
+    Gets information about a regular expression entity in a version of the
+    application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: regex_entity_id
+    type: uuid
+    description: The regular expression entity model ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{regex_entity_id}}
+- key: model_update_regex_entity_model
+  name: Updates the regular expression entity in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: regex_entity_id
+    type: uuid
+    description: The regular expression entity extractor ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, regexPattern."
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{regex_entity_id}}
+    body: "{{body}}"
+- key: model_delete_regex_entity_model
+  name: Deletes a regular expression entity from a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: regex_entity_id
+    type: uuid
+    description: The regular expression entity extractor ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/regexentities/{{regex_entity_id}}
+- key: settings_list
+  name: Settings_List
+  description: Gets the settings in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/settings
+- key: settings_update
+  name: Settings_Update
+  description: Updates the settings in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/{{app_id}}/versions/{{version_id}}/settings
+    body: "{{body}}"
+- key: versions_delete_unlabelled_utterance
+  name: Versions_DeleteUnlabelledUtterance
+  description: Deleted an unlabelled utterance in a version of the application.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/versions/{{version_id}}/suggest
+    body: "{{body}}"
+- key: train_get_status
+  name: Train_GetStatus
+  description: >-
+    Gets the training status of all models (intents and entities) for the specified
+    LUIS app. You must call the train API to train the LUIS app before you call this
+    API to get training status. "appID" specifies the LUIS app ID. "versionId"
+    specifies the version number of the LUIS app. For example, "0.1".
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/versions/{{version_id}}/train
+- key: train_train_version
+  name: Train_TrainVersion
+  description: "Sends a training request for a version of a specified LUIS app. This POST request initiates a request asynchronously. To determine whether the training request is successful, submit a GET request to get training status. Note: The application version is not fully trained unless all the models (intents and entities) are trained successfully or are up to date. To verify training success, get the training status at least once after training is complete."
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/versions/{{version_id}}/train
+- key: azure_accounts_list_user_luisaccounts
+  name: user - Get LUIS Azure accounts
+  description: Gets the LUIS Azure accounts for the user using his ARM token.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /azureaccounts
+- key: apps_package_published_application_as_gzip
+  name: package - Gets published LUIS application package in binary stream GZip format
+  description: >-
+    Packages a published LUIS application as a GZip file to be used in the LUIS
+    container.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: slot_name
+    type: text
+    description: The publishing slot name.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /package/{{app_id}}/slot/{{slot_name}}/gzip
+- key: apps_package_trained_application_as_gzip
+  name: package - Gets trained LUIS application package in binary stream GZip format
+  description: Packages trained LUIS application as GZip file to be used in the LUIS container.
+  params:
+  - name: app_id
+    type: uuid
+    description: The application ID.
+  - name: version_id
+    type: text
+    description: The version ID.
+  folder: LUIS Authoring Client
+  connector: azure_com_cognitiveservices_luis_authoring
+  kind: http
+  request:
+    method: get
+    path: /package/{{app_id}}/versions/{{version_id}}/gzip

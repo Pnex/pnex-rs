@@ -1,0 +1,30 @@
+key: apisetu_gov_in_sebaonline
+name: apisetu.gov.in:sebaonline
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_sebaonline
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /sebaonline/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: sscer
+  name: Class X Marksheet
+  description: API to verify Class X Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Assam State Board of Secondary Education, Assam/APIs
+  connector: apisetu_gov_in_sebaonline
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sscer/certificate
+    body: "{{body}}"

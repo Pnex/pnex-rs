@@ -1,0 +1,179 @@
+key: botschaft_local
+name: botschaft.local
+version: "0.1.0"
+connectors:
+- name: botschaft_local
+  kind: rest
+  host: botschaft.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: config_config_get
+  name: Config
+  folder: FastAPI
+  connector: botschaft_local
+  kind: http
+  request:
+    method: get
+    path: /config
+  records: /topics
+- key: discord_get_discord_get
+  name: Discord Get
+  params:
+  - name: channel
+    type: text
+  - name: message
+    type: text
+    optional: true
+  - name: base64_message
+    type: text
+    optional: true
+  folder: FastAPI/discord
+  connector: botschaft_local
+  kind: http
+  request:
+    method: get
+    path: /discord
+    query:
+      base64_message: "{{base64_message}}"
+      channel: "{{channel}}"
+      message: "{{message}}"
+- key: discord_post_discord_post
+  name: Discord Post
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channel. Optional: base64_message, message."
+  folder: FastAPI/discord
+  connector: botschaft_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /discord
+    body: "{{body}}"
+- key: slack_get_slack_get
+  name: Slack Get
+  params:
+  - name: channel
+    type: text
+  - name: message
+    type: text
+    optional: true
+  - name: base64_message
+    type: text
+    optional: true
+  folder: FastAPI/slack
+  connector: botschaft_local
+  kind: http
+  request:
+    method: get
+    path: /slack
+    query:
+      base64_message: "{{base64_message}}"
+      channel: "{{channel}}"
+      message: "{{message}}"
+- key: slack_post_slack_post
+  name: Slack Post
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channel. Optional: base64_message, message."
+  folder: FastAPI/slack
+  connector: botschaft_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /slack
+    body: "{{body}}"
+- key: sns_get_sns_get
+  name: Sns Get
+  params:
+  - name: message
+    type: text
+    optional: true
+  - name: base64_message
+    type: text
+    optional: true
+  folder: FastAPI/sns
+  connector: botschaft_local
+  kind: http
+  request:
+    method: get
+    path: /sns
+    query:
+      base64_message: "{{base64_message}}"
+      message: "{{message}}"
+- key: sns_post_sns_post
+  name: Sns Post
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: base64_message, message."
+  folder: FastAPI/sns
+  connector: botschaft_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sns
+    body: "{{body}}"
+- key: topic_topic_topic_name_get
+  name: Topic
+  params:
+  - name: topic_name
+    type: text
+  - name: message
+    type: text
+    optional: true
+  - name: base64_message
+    type: text
+    optional: true
+  folder: FastAPI
+  connector: botschaft_local
+  kind: http
+  request:
+    method: get
+    path: /topic/{{topic_name}}
+    query:
+      base64_message: "{{base64_message}}"
+      message: "{{message}}"
+- key: twilio_message_get_twilio_get
+  name: Twilio Message Get
+  params:
+  - name: to
+    type: text
+  - name: message
+    type: text
+    optional: true
+  - name: base64_message
+    type: text
+    optional: true
+  folder: FastAPI/twilio
+  connector: botschaft_local
+  kind: http
+  request:
+    method: get
+    path: /twilio
+    query:
+      base64_message: "{{base64_message}}"
+      message: "{{message}}"
+      to: "{{to}}"
+- key: twilio_message_post_twilio_post
+  name: Twilio Message Post
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: to. Optional: base64_message, message."
+  folder: FastAPI/twilio
+  connector: botschaft_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /twilio
+    body: "{{body}}"

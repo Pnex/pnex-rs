@@ -1,0 +1,109 @@
+key: amazonaws_com_codeartifact
+name: amazonaws.com:codeartifact
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_codeartifact
+  kind: rest
+  host: codeartifact.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: put_domain_permissions_policy
+  name: PutDomainPermissionsPolicy
+  description: >-
+    <p> Sets a resource policy on a domain that specifies permissions to access it.
+    </p> <p> When you call <code>PutDomainPermissionsPolicy</code>, the resource
+    policy on the domain is ignored when evaluting permissions. This ensures that the
+    owner of a domain cannot lock themselves out of the domain, which would prevent
+    them from being able to update the resource policy. </p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domain, policyDocument. Optional: domainOwner, policyRevision."
+  folder: CodeArtifact
+  connector: amazonaws_com_codeartifact
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/domain/permissions/policy
+    body: "{{body}}"
+- key: list_domains
+  name: ListDomains
+  description: >-
+    Returns a list of <a
+    href="https://docs.aws.amazon.com/codeartifact/latest/APIReference/API_PackageVersionDescription.html">DomainSummary</a> objects for all
+    domains owned by the Amazon Web Services account that makes this call. Each
+    returned <code>DomainSummary</code> object contains information about a domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: CodeArtifact
+  connector: amazonaws_com_codeartifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_repositories
+  name: ListRepositories
+  description: >-
+    Returns a list of <a
+    href="https://docs.aws.amazon.com/codeartifact/latest/APIReference/API_RepositorySummary.html">RepositorySummary</a> objects. Each
+    <code>RepositorySummary</code> contains information about a repository in the specified
+    Amazon Web Services account and that matches the input parameters.
+  params:
+  - name: repository_prefix
+    type: text
+    optional: true
+    description: >-
+      A prefix used to filter returned repositories. Only repositories with names
+      that start with <code>repositoryPrefix</code> are returned.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: CodeArtifact
+  connector: amazonaws_com_codeartifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/repositories
+    query:
+      max-results: "{{max_results}}"
+      maxResults: "{{max_results_2}}"
+      next-token: "{{next_token}}"
+      nextToken: "{{next_token_2}}"
+      repository-prefix: "{{repository_prefix}}"

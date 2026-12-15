@@ -1,0 +1,102 @@
+key: apideck_com_webhook
+name: apideck.com:webhook
+version: "0.1.0"
+connectors:
+- name: apideck_com_webhook
+  kind: rest
+  host: unify.apideck.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: webhooks_resolve
+  name: Resolve and Execute a connection webhook
+  description: Resolve a webhook based on lookup_id and then execute it
+  params:
+  - name: id
+    type: text
+    description: >-
+      JWT Webhook token that represents the connection lookupId. Signed so we know
+      source came from us
+  - name: service_id
+    type: text
+    description: Service provider ID.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: e
+    type: text
+    optional: true
+    description: The name of downstream event when connector does not supply in body or header
+  folder: Webhook API/Webhooks
+  connector: apideck_com_webhook
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhook/w/{{id}}/{{service_id}}
+    query:
+      e: "{{e}}"
+    body: "{{body}}"
+- key: webhooks_execute
+  name: Execute a webhook
+  description: Execute a webhook
+  params:
+  - name: id
+    type: text
+    description: >-
+      JWT Webhook token that represents the unifiedApi and applicationId associated
+      to the event source.
+  - name: service_id
+    type: text
+    description: Service provider ID.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Webhook API/Webhooks
+  connector: apideck_com_webhook
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhook/webhooks/{{id}}/execute/{{service_id}}
+    body: "{{body}}"
+- key: webhooks_short_execute
+  name: Execute a webhook (webhooks_short_execute)
+  description: Execute a webhook
+  params:
+  - name: id
+    type: text
+    description: >-
+      JWT Webhook token that represents the unifiedApi and applicationId associated
+      to the event source.
+  - name: service_id
+    type: text
+    description: Service provider ID.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: l_id
+    type: text
+    optional: true
+    description: >-
+      Unique identifier to used to look up consumer/connection when receiving
+      connector events from downstream.
+  - name: e
+    type: text
+    optional: true
+    description: The name of downstream event when connector does not supply in body or header
+  folder: Webhook API/Webhooks
+  connector: apideck_com_webhook
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhook/webhooks/{{id}}/x/{{service_id}}
+    query:
+      e: "{{e}}"
+      l_id: "{{l_id}}"
+    body: "{{body}}"

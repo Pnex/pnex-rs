@@ -1,0 +1,30 @@
+key: apisetu_gov_in_revenueassam
+name: apisetu.gov.in:revenueassam
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_revenueassam
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /revenueassam/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: nncer
+  name: Non-Encumbrance Certificate
+  description: API to verify Non-Encumbrance Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Revenue & Disaster Management Department, Assam, Assam/APIs
+  connector: apisetu_gov_in_revenueassam
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nncer/certificate
+    body: "{{body}}"

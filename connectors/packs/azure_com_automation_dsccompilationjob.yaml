@@ -1,0 +1,170 @@
+key: azure_com_automation_dsccompilationjob
+name: azure.com:automation-dscCompilationJob
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_dsccompilationjob
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: dsc_compilation_job_list_by_automation_account
+  name: DscCompilationJob_ListByAutomationAccount
+  description: Retrieve a list of dsc compilation jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscCompilationJob
+  connector: azure_com_automation_dsccompilationjob
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/compilationjobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dsc_compilation_job_get
+  name: DscCompilationJob_Get
+  description: Retrieve the Dsc configuration compilation job identified by job id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: compilation_job_name
+    type: text
+    description: The DSC configuration Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscCompilationJob
+  connector: azure_com_automation_dsccompilationjob
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/compilationjobs/{{compilation_job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dsc_compilation_job_create
+  name: DscCompilationJob_Create
+  description: Creates the Dsc compilation job of the configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: compilation_job_name
+    type: text
+    description: The DSC configuration Id.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location, name, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscCompilationJob
+  connector: azure_com_automation_dsccompilationjob
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/compilationjobs/{{compilation_job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dsc_compilation_job_stream_list_by_job
+  name: DscCompilationJobStream_ListByJob
+  description: Retrieve all the job streams for the compilation Job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_id
+    type: uuid
+    description: The job id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscCompilationJob
+  connector: azure_com_automation_dsccompilationjob
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/compilationjobs/{{job_id}}/streams
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dsc_compilation_job_get_stream
+  name: DscCompilationJob_GetStream
+  description: Retrieve the job stream identified by job stream id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: job_id
+    type: uuid
+    description: The job id.
+  - name: job_stream_id
+    type: text
+    description: The job stream id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscCompilationJob
+  connector: azure_com_automation_dsccompilationjob
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/compilationjobs/{{job_id}}/streams/{{job_stream_id}}
+    query:
+      api-version: "{{api_version}}"

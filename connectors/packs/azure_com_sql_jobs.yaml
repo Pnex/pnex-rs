@@ -1,0 +1,1450 @@
+key: azure_com_sql_jobs
+name: azure.com:sql-jobs
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_jobs
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: job_agents_list_by_server
+  name: JobAgents_ListByServer
+  description: Gets a list of job agents in a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobAgents
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_agents_get
+  name: JobAgents_Get
+  description: Gets a job agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobAgents
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_agents_create_or_update
+  name: JobAgents_CreateOrUpdate
+  description: Creates or updates a job agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent to be created or updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobAgents
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_agents_update
+  name: JobAgents_Update
+  description: Updates a job agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobAgents
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_agents_delete
+  name: JobAgents_Delete
+  description: Deletes a job agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent to be deleted.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobAgents
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_credentials_list_by_agent
+  name: JobCredentials_ListByAgent
+  description: Gets a list of jobs credentials.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobCredentials
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/credentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_credentials_get
+  name: JobCredentials_Get
+  description: Gets a jobs credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: credential_name
+    type: text
+    description: The name of the credential.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobCredentials
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_credentials_create_or_update
+  name: JobCredentials_CreateOrUpdate
+  description: Creates or updates a job credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: credential_name
+    type: text
+    description: The name of the credential.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobCredentials
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_credentials_delete
+  name: JobCredentials_Delete
+  description: Deletes a job credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: credential_name
+    type: text
+    description: The name of the credential.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobCredentials
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_executions_list_by_agent
+  name: JobExecutions_ListByAgent
+  description: Lists all executions in a job agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: create_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created at or after the specified time are
+      included.
+  - name: create_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created before the specified time are
+      included.
+  - name: end_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed at or after the specified time are
+      included.
+  - name: end_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed before the specified time are
+      included.
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If specified, only active or only completed job executions are included.
+  folder: SqlManagementClient/JobExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/executions
+    query:
+      api-version: "{{api_version}}"
+      createTimeMax: "{{create_time_max}}"
+      createTimeMin: "{{create_time_min}}"
+      endTimeMax: "{{end_time_max}}"
+      endTimeMin: "{{end_time_min}}"
+      isActive: "{{is_active}}"
+  records: /value
+- key: jobs_list_by_agent
+  name: Jobs_ListByAgent
+  description: Gets a list of jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/Jobs
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_get
+  name: Jobs_Get
+  description: Gets a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/Jobs
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_create_or_update
+  name: Jobs_CreateOrUpdate
+  description: Creates or updates a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/Jobs
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_delete
+  name: Jobs_Delete
+  description: Deletes a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/Jobs
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_executions_list_by_job
+  name: JobExecutions_ListByJob
+  description: Lists a job's executions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: create_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created at or after the specified time are
+      included.
+  - name: create_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created before the specified time are
+      included.
+  - name: end_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed at or after the specified time are
+      included.
+  - name: end_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed before the specified time are
+      included.
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If specified, only active or only completed job executions are included.
+  folder: SqlManagementClient/JobExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions
+    query:
+      api-version: "{{api_version}}"
+      createTimeMax: "{{create_time_max}}"
+      createTimeMin: "{{create_time_min}}"
+      endTimeMax: "{{end_time_max}}"
+      endTimeMin: "{{end_time_min}}"
+      isActive: "{{is_active}}"
+  records: /value
+- key: job_executions_get
+  name: JobExecutions_Get
+  description: Gets a job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: job_execution_id
+    type: uuid
+    description: The id of the job execution
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_executions_create_or_update
+  name: JobExecutions_CreateOrUpdate
+  description: Creates or updates a job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_execution_id
+    type: uuid
+    description: The job execution id to create the job execution under.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_executions_cancel
+  name: JobExecutions_Cancel
+  description: Requests cancellation of a job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: job_execution_id
+    type: uuid
+    description: The id of the job execution to cancel.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: job_step_executions_list_by_job_execution
+  name: JobStepExecutions_ListByJobExecution
+  description: Lists the step executions of a job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_execution_id
+    type: uuid
+    description: The id of the job execution
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: create_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created at or after the specified time are
+      included.
+  - name: create_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created before the specified time are
+      included.
+  - name: end_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed at or after the specified time are
+      included.
+  - name: end_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed before the specified time are
+      included.
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If specified, only active or only completed job executions are included.
+  folder: SqlManagementClient/JobStepExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}/steps
+    query:
+      api-version: "{{api_version}}"
+      createTimeMax: "{{create_time_max}}"
+      createTimeMin: "{{create_time_min}}"
+      endTimeMax: "{{end_time_max}}"
+      endTimeMin: "{{end_time_min}}"
+      isActive: "{{is_active}}"
+  records: /value
+- key: job_step_executions_get
+  name: JobStepExecutions_Get
+  description: Gets a step execution of a job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_execution_id
+    type: uuid
+    description: The unique id of the job execution
+  - name: step_name
+    type: text
+    description: The name of the step.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobStepExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_target_executions_list_by_step
+  name: JobTargetExecutions_ListByStep
+  description: Lists the target executions of a job step execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_execution_id
+    type: uuid
+    description: The id of the job execution
+  - name: step_name
+    type: text
+    description: The name of the step.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: create_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created at or after the specified time are
+      included.
+  - name: create_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created before the specified time are
+      included.
+  - name: end_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed at or after the specified time are
+      included.
+  - name: end_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed before the specified time are
+      included.
+  folder: SqlManagementClient/JobTargetExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}/steps/{{step_name}}/targets
+    query:
+      api-version: "{{api_version}}"
+      createTimeMax: "{{create_time_max}}"
+      createTimeMin: "{{create_time_min}}"
+      endTimeMax: "{{end_time_max}}"
+      endTimeMin: "{{end_time_min}}"
+  records: /value
+- key: job_target_executions_get
+  name: JobTargetExecutions_Get
+  description: Gets a target execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_execution_id
+    type: uuid
+    description: The unique id of the job execution
+  - name: step_name
+    type: text
+    description: The name of the step.
+  - name: target_id
+    type: uuid
+    description: The target id.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobTargetExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}/steps/{{step_name}}/targets/{{target_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_target_executions_list_by_job_execution
+  name: JobTargetExecutions_ListByJobExecution
+  description: Lists target executions for all steps of a job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_execution_id
+    type: uuid
+    description: The id of the job execution
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  - name: create_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created at or after the specified time are
+      included.
+  - name: create_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions created before the specified time are
+      included.
+  - name: end_time_min
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed at or after the specified time are
+      included.
+  - name: end_time_max
+    type: timestamp
+    optional: true
+    description: >-
+      If specified, only job executions completed before the specified time are
+      included.
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If specified, only active or only completed job executions are included.
+  folder: SqlManagementClient/JobTargetExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/executions/{{job_execution_id}}/targets
+    query:
+      api-version: "{{api_version}}"
+      createTimeMax: "{{create_time_max}}"
+      createTimeMin: "{{create_time_min}}"
+      endTimeMax: "{{end_time_max}}"
+      endTimeMin: "{{end_time_min}}"
+      isActive: "{{is_active}}"
+  records: /value
+- key: job_executions_create
+  name: JobExecutions_Create
+  description: Starts an elastic job execution.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobExecutions
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: job_steps_list_by_job
+  name: JobSteps_ListByJob
+  description: Gets all job steps for a job's current version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobSteps
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/steps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_steps_get
+  name: JobSteps_Get
+  description: Gets a job step in a job's current version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: step_name
+    type: text
+    description: The name of the job step.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobSteps
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_steps_create_or_update
+  name: JobSteps_CreateOrUpdate
+  description: Creates or updates a job step. This will implicitly create a new job version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: step_name
+    type: text
+    description: The name of the job step.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobSteps
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_steps_delete
+  name: JobSteps_Delete
+  description: Deletes a job step. This will implicitly create a new job version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: step_name
+    type: text
+    description: The name of the job step to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobSteps
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_versions_list_by_job
+  name: JobVersions_ListByJob
+  description: Gets all versions of a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobVersions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_versions_get
+  name: JobVersions_Get
+  description: Gets a job version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: job_version
+    type: integer
+    description: The version of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobVersions
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/versions/{{job_version}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_steps_list_by_version
+  name: JobSteps_ListByVersion
+  description: Gets all job steps in the specified job version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job to get.
+  - name: job_version
+    type: integer
+    description: The version of the job to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobSteps
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/versions/{{job_version}}/steps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_steps_get_by_version
+  name: JobSteps_GetByVersion
+  description: Gets the specified version of a job step.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: job_name
+    type: text
+    description: The name of the job.
+  - name: job_version
+    type: integer
+    description: The version of the job to get.
+  - name: step_name
+    type: text
+    description: The name of the job step.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobSteps
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/jobs/{{job_name}}/versions/{{job_version}}/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_target_groups_list_by_agent
+  name: JobTargetGroups_ListByAgent
+  description: Gets all target groups in an agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobTargetGroups
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/targetGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_target_groups_get
+  name: JobTargetGroups_Get
+  description: Gets a target group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: target_group_name
+    type: text
+    description: The name of the target group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobTargetGroups
+  connector: azure_com_sql_jobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/targetGroups/{{target_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_target_groups_create_or_update
+  name: JobTargetGroups_CreateOrUpdate
+  description: Creates or updates a target group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: target_group_name
+    type: text
+    description: The name of the target group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobTargetGroups
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/targetGroups/{{target_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_target_groups_delete
+  name: JobTargetGroups_Delete
+  description: Deletes a target group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: job_agent_name
+    type: text
+    description: The name of the job agent.
+  - name: target_group_name
+    type: text
+    description: The name of the target group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/JobTargetGroups
+  connector: azure_com_sql_jobs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/jobAgents/{{job_agent_name}}/targetGroups/{{target_group_name}}
+    query:
+      api-version: "{{api_version}}"

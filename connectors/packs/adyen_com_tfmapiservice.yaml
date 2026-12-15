@@ -1,0 +1,107 @@
+key: adyen_com_tfmapiservice
+name: adyen.com:TfmAPIService
+version: "0.1.0"
+connectors:
+- name: adyen_com_tfmapiservice
+  kind: rest
+  host: postfmapi-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /postfmapi/terminal/v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_assign_terminals
+  name: Assign terminals
+  description: >-
+    Assigns one or more payment terminals to a merchant account or a store. You can
+    also use this endpoint to reassign terminals between merchant accounts or
+    stores, and to unassign a terminal and return it to company inventory.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: companyAccount, terminals. Optional: merchantAccount, merchantInventory, store."
+  folder: POS Terminal Management API/General
+  connector: adyen_com_tfmapiservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assignTerminals
+    body: "{{body}}"
+- key: post_find_terminal
+  name: Get the account or store of a terminal
+  description: >-
+    Returns the company account, merchant account, or store that a payment terminal
+    is assigned to.
+  params:
+  - name: terminal
+    type: text
+    description: The unique terminal ID in the format `[Device model]-[Serial number]`.
+  folder: POS Terminal Management API/General
+  connector: adyen_com_tfmapiservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /findTerminal
+    body:
+      terminal: "{{terminal}}"
+- key: post_get_stores_under_account
+  name: Get the stores of an account
+  description: >-
+    Returns a list of stores associated with a company account or a merchant
+    account, including the status of each store.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: companyAccount. Optional: merchantAccount."
+  folder: POS Terminal Management API/General
+  connector: adyen_com_tfmapiservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getStoresUnderAccount
+    body: "{{body}}"
+- key: post_get_terminal_details
+  name: Get the details of a terminal
+  description: >-
+    Returns the details of a payment terminal, including where the terminal is
+    assigned to. The response returns the same details that are provided in the terminal
+    list in your Customer Area and in the Terminal Fleet report.
+  params:
+  - name: terminal
+    type: text
+    description: The unique terminal ID in the format `[Device model]-[Serial number]`.
+  folder: POS Terminal Management API/General
+  connector: adyen_com_tfmapiservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getTerminalDetails
+    body:
+      terminal: "{{terminal}}"
+- key: post_get_terminals_under_account
+  name: Get the list of terminals
+  description: >-
+    Returns a list of payment terminals associated with a company account, merchant
+    account, or store. The response shows whether the terminals are in the
+    inventory, or in-store (ready for boarding or already boarded).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: companyAccount. Optional: merchantAccount, store."
+  folder: POS Terminal Management API/General
+  connector: adyen_com_tfmapiservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getTerminalsUnderAccount
+    body: "{{body}}"

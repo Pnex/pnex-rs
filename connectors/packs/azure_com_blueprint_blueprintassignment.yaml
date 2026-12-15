@@ -1,0 +1,127 @@
+key: azure_com_blueprint_blueprintassignment
+name: azure.com:blueprint-blueprintAssignment
+version: "0.1.0"
+connectors:
+- name: azure_com_blueprint_blueprintassignment
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: assignments_list
+  name: Assignments_List
+  description: List blueprint assignments within a subscription.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Assignment
+  connector: azure_com_blueprint_blueprintassignment
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assignments_get
+  name: Assignments_Get
+  description: Get a blueprint assignment.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: assignment_name
+    type: text
+    description: Name of the blueprint assignment.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Assignment
+  connector: azure_com_blueprint_blueprintassignment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments/{{assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assignments_create_or_update
+  name: Assignments_CreateOrUpdate
+  description: Create or update a blueprint assignment.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: assignment_name
+    type: text
+    description: Name of the blueprint assignment.
+  - name: body
+    type: json
+    description: "JSON body. Required: identity, location, properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Assignment
+  connector: azure_com_blueprint_blueprintassignment
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments/{{assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assignments_delete
+  name: Assignments_Delete
+  description: Delete a blueprint assignment.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: assignment_name
+    type: text
+    description: Name of the blueprint assignment.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Assignment
+  connector: azure_com_blueprint_blueprintassignment
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments/{{assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assignments_who_is_blueprint
+  name: Assignments_WhoIsBlueprint
+  description: Get Blueprints service SPN objectId
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: assignment_name
+    type: text
+    description: Name of the blueprint assignment.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient
+  connector: azure_com_blueprint_blueprintassignment
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments/{{assignment_name}}/WhoIsBlueprint
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,21 @@
+key: poemist_com
+name: poemist.com
+version: "0.1.0"
+connectors:
+- name: poemist_com
+  kind: rest
+  host: www.poemist.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: randompoems
+  name: randompoems
+  folder: Poemist API
+  connector: poemist_com
+  kind: http
+  request:
+    method: get
+    path: /randompoems

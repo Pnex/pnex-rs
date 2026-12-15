@@ -1,0 +1,460 @@
+key: enode_io
+name: enode.io
+version: "0.1.0"
+connectors:
+- name: enode_io
+  kind: rest
+  host: api.test.enode.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://link.test.enode.io/oauth2/token
+queries:
+- key: get_chargers
+  name: List Chargers
+  params:
+  - name: field
+    type: text
+    optional: true
+    description: "An optional array of Charger fields that should be included in the response, for example: `?field[]=information&field[]=chargeState`"
+  folder: Enode API/Chargers
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /chargers
+    query:
+      "field[]": "{{field}}"
+- key: get_charger
+  name: Get Charger
+  params:
+  - name: charger_id
+    type: text
+    description: ID of the Charger
+  - name: field
+    type: text
+    optional: true
+    description: "An optional array of Charger fields that should be included in the response, for example: `?field[]=information&field[]=chargeState`"
+  folder: Enode API/Chargers
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /chargers/{{charger_id}}
+    query:
+      "field[]": "{{field}}"
+- key: control_charger_charging
+  name: Control Charging
+  description: Instruct the charger to start or stop charging
+  params:
+  - name: charger_id
+    type: text
+    description: ID of the Charger
+  - name: action
+    type: choice
+    values:
+    - START
+    - STOP
+    description: Charging action to perform
+  folder: Enode API/Chargers
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chargers/{{charger_id}}/charging
+    body:
+      action: "{{action}}"
+- key: get_charginglocations
+  name: List Charging Locations
+  description: Returns a list of Charging Locations registered to the User
+  folder: Enode API/Charging Locations
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /charging-locations
+- key: post_charginglocations
+  name: Create Charging Location
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id. Optional: latitude, longitude, name."
+  folder: Enode API/Charging Locations
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /charging-locations
+    body: "{{body}}"
+- key: get_charginglocations_charginglocationid
+  name: Get Charging Location
+  params:
+  - name: charging_location_id
+    type: text
+    description: ID of the Charging Location
+  folder: Enode API/Charging Locations
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /charging-locations/{{charging_location_id}}
+- key: put_charginglocations_charginglocationid
+  name: Update Charging Location
+  description: Updates a charging location with new configuration
+  params:
+  - name: charging_location_id
+    type: text
+    description: ID of the Charging Location
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id. Optional: latitude, longitude, name."
+  folder: Enode API/Charging Locations
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /charging-locations/{{charging_location_id}}
+    body: "{{body}}"
+- key: delete_charginglocations_charginglocationid
+  name: Delete Charging Location
+  description: Delete a Charging Location
+  params:
+  - name: charging_location_id
+    type: text
+    description: ID of the Charging Location
+  folder: Enode API/Charging Locations
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /charging-locations/{{charging_location_id}}
+- key: get_health_ready
+  name: Check Service Readiness
+  description: >-
+    Gets the combined health status of the service and all functionalities and
+    dependencies.
+  folder: Enode API/Service Health
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /health/ready
+- key: get_health_vendors
+  name: Check Available Vendors
+  description: List the supported vendors and their current status.
+  folder: Enode API/Service Health
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /health/vendors
+- key: get_me
+  name: Get My User
+  description: >-
+    Returns metadata about the authenticated User, including a list of vendors for
+    which the user has provided credentials.
+  folder: Enode API/Me
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /me
+  records: /linkedVendors
+- key: disconnect_vendor
+  name: Disconnect Vendor
+  description: Disconnect a single Vendor from the User's account.
+  params:
+  - name: vendor
+    type: choice
+    values:
+    - TESLA
+    - BMW
+    - AUDI
+    - VOLKSWAGEN
+    - HYUNDAI
+    - PEUGEOT
+    - NISSAN
+    description: Vendor to be unlinked
+  folder: Enode API/Me
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/vendors/{{vendor}}
+- key: get_statistics_charging
+  name: Get User Charging Statistics
+  description: >-
+    Returns a normalized timeseries of statistics about power consumption and price
+    for the User.
+  params:
+  - name: start_date
+    type: date
+    description: Earliest date to include in the response
+  - name: resolution
+    type: choice
+    values:
+    - HOUR
+    - DAY
+    - WEEK
+    - MONTH
+    - YEAR
+    optional: true
+    description: >-
+      The unit of time the data will be cut into before aggregate statistics are
+      applied. For instance if you choose DAY, then each item in the returned array will
+      cover 1 day.
+  - name: end_date
+    type: date
+    optional: true
+    description: Latest date to include in the response (defaults to current date/time)
+  - name: vehicle_id
+    type: text
+    optional: true
+    description: Filter statistics to only include this vehicle
+  - name: charging_location_id
+    type: text
+    optional: true
+    description: Filter statistics to only include this charging location
+  folder: Enode API/Statistics
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /statistics/charging
+    query:
+      chargingLocationId: "{{charging_location_id}}"
+      endDate: "{{end_date}}"
+      resolution: "{{resolution}}"
+      startDate: "{{start_date}}"
+      vehicleId: "{{vehicle_id}}"
+- key: delete_users_userid
+  name: Unlink User
+  description: >-
+    Deletes a User and all of their data permanently, and invalidates any
+    associated sessions, authorization codes, and access/refresh tokens
+  params:
+  - name: user_id
+    type: text
+    description: ID of the User
+  folder: Enode API/User Management
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: delete_users_userid_authorization
+  name: Deauthorize User
+  description: >-
+    Deletes the User's stored vendor authorizations and credentials, invalidates
+    any associated sessions, authorization codes, and access/refresh tokens.
+  params:
+  - name: user_id
+    type: text
+    description: ID of the User
+  folder: Enode API/User Management
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/authorization
+- key: post_users_userid_link
+  name: Link User
+  description: >-
+    Creates an Enode Link session attached to the provided User ID. If this User
+    does not exist, it will be created. The returned `linkState` gives the user
+    short-lived access to Enode Link.
+  params:
+  - name: user_id
+    type: text
+    description: ID of the User
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: forceLanguage, linkMultiple, userImage, userName, vendor."
+  folder: Enode API/User Management
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/link
+    body: "{{body}}"
+- key: get_vehicles
+  name: List Vehicles
+  params:
+  - name: field
+    type: text
+    optional: true
+    description: "An optional array of Vehicle fields that should be included in the response, for example: `?field[]=information&field[]=location`"
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles
+    query:
+      "field[]": "{{field}}"
+- key: get_vehicles_vehicleid
+  name: Get Vehicle
+  params:
+  - name: vehicle_id
+    type: text
+    description: ID of the Vehicle
+  - name: field
+    type: text
+    optional: true
+    description: "An optional array of Vehicle fields that should be included in the response, for example: `?field[]=information&field[]=location`"
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles/{{vehicle_id}}
+    query:
+      "field[]": "{{field}}"
+- key: get_vehicle_chargestate
+  name: Get Vehicle Charge State
+  params:
+  - name: vehicle_id
+    type: text
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles/{{vehicle_id}}/charge-state
+- key: post_vehicles_vehicleid_charging
+  name: Start / Stop Charging
+  description: Instruct the vehicle to start or stop charging.
+  params:
+  - name: vehicle_id
+    type: text
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vehicles/{{vehicle_id}}/charging
+- key: get_vehicles_vehicleid_information
+  name: Get Vehicle Information
+  params:
+  - name: vehicle_id
+    type: text
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles/{{vehicle_id}}/information
+- key: get_vehicles_vehicleid_location
+  name: Get Vehicle Location
+  params:
+  - name: vehicle_id
+    type: text
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles/{{vehicle_id}}/location
+- key: get_vehicles_vehicleid_odometer
+  name: Get Vehicle Odometer
+  params:
+  - name: vehicle_id
+    type: text
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles/{{vehicle_id}}/odometer
+- key: get_vehicles_vehicleid_smartchargingpolicy
+  name: Get Vehicle Smart Charging Policy
+  params:
+  - name: vehicle_id
+    type: text
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  request:
+    method: get
+    path: /vehicles/{{vehicle_id}}/smart-charging-policy
+- key: put_vehicles_vehicleid_smartchargingpolicy
+  name: Update Vehicle Smart Charging Policy
+  description: Updates the Smart Charging settings for a vehicle
+  params:
+  - name: vehicle_id
+    type: text
+    description: ID of the Vehicle
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deadline, isEnabled."
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /vehicles/{{vehicle_id}}/smart-charging-policy
+    body: "{{body}}"
+- key: post_vehicles_vehicleid_watch
+  name: Start Watching Vehicle
+  description: >-
+    Temporarily triggers high-rate updates of the vehicle's properties, and this
+    state expires automatically. This gives you a way to tell us that user may be
+    interacting with your application and are expecting as-fast-as-possible updates on the
+    status of their vehicle in your UI.
+  params:
+  - name: vehicle_id
+    type: text
+    description: ID of the Vehicle
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  folder: Enode API/Vehicles
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vehicles/{{vehicle_id}}/watch
+    body: "{{body}}"
+- key: put_webhooks_firehose
+  name: Update Firehose Webhook
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: secret, url."
+  folder: Enode API/Webhooks 🧪
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/firehose
+    body: "{{body}}"
+- key: post_webhooks_firehose_test
+  name: Test Firehose Webhook
+  description: Trigger a test payload to be sent to your configured Firehose Webhook url.
+  folder: Enode API/Webhooks 🧪
+  connector: enode_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/firehose/test

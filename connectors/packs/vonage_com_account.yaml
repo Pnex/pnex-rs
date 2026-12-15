@@ -1,0 +1,53 @@
+key: vonage_com_account
+name: vonage.com:account
+version: "0.1.0"
+connectors:
+- name: vonage_com_account
+  kind: rest
+  host: api.vonage.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /t/vbc.prod/provisioning
+    auth: bearer
+queries:
+- key: account_ctrl_get_account_services_by_account_id
+  name: Get account data by ID
+  params:
+  - name: account_id
+    type: number
+    description: The Vonage Business Cloud account ID
+  folder: Account API
+  connector: vonage_com_account
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}
+- key: account_ctrl_get_locations_by_account_id
+  name: Get account locations data by account ID
+  params:
+  - name: account_id
+    type: number
+    description: The Vonage Business Cloud account ID
+  folder: Account API
+  connector: vonage_com_account
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}/locations
+  records: /_embedded/data
+- key: account_ctrl_get_location_by_id
+  name: Get location data by account ID and location ID
+  params:
+  - name: account_id
+    type: number
+    description: The Vonage Business Cloud account ID
+  - name: location_id
+    type: number
+    description: The Vonage Business Cloud location ID
+  folder: Account API
+  connector: vonage_com_account
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}/locations/{{location_id}}

@@ -1,0 +1,361 @@
+key: nextcloud
+name: Nextcloud
+version: "0.1.0"
+connectors:
+- name: nextcloud
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: guest_avatar_get_avatar
+  name: Returns a guest avatar image response
+  params:
+  - name: guest_name
+    type: text
+    description: The guest name, e.g. "Albert"
+  - name: size
+    type: choice
+    values:
+    - "64"
+    - "512"
+    description: The desired avatar size, e.g. 64 for 64x64px
+  - name: dark_theme
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return dark avatar
+  folder: core/guest_avatar
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/avatar/guest/{{guest_name}}/{{size}}
+    query:
+      darkTheme: "{{dark_theme}}"
+- key: guest_avatar_get_avatar_dark
+  name: Returns a dark guest avatar image response
+  params:
+  - name: guest_name
+    type: text
+    description: The guest name, e.g. "Albert"
+  - name: size
+    type: choice
+    values:
+    - "64"
+    - "512"
+    description: The desired avatar size, e.g. 64 for 64x64px
+  folder: core/guest_avatar
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/avatar/guest/{{guest_name}}/{{size}}/dark
+- key: avatar_get_avatar
+  name: Get the avatar
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  - name: size
+    type: choice
+    values:
+    - "64"
+    - "512"
+    description: Size of the avatar
+  - name: guest_fallback
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Fallback to guest avatar if not found
+  - name: v
+    type: text
+    optional: true
+    description: >-
+      Avatar version, which lets the response be cached for longer. A stale version
+      still returns the current avatar
+  folder: core/avatar
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/avatar/{{user_id}}/{{size}}
+    query:
+      guestFallback: "{{guest_fallback}}"
+      v: "{{v}}"
+- key: avatar_get_avatar_dark
+  name: Get the dark avatar
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  - name: size
+    type: choice
+    values:
+    - "64"
+    - "512"
+    description: Size of the avatar
+  - name: guest_fallback
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Fallback to guest avatar if not found
+  - name: v
+    type: text
+    optional: true
+    description: >-
+      Avatar version, which lets the response be cached for longer. A stale version
+      still returns the current avatar
+  folder: core/avatar
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/avatar/{{user_id}}/{{size}}/dark
+    query:
+      guestFallback: "{{guest_fallback}}"
+      v: "{{v}}"
+- key: preview_get_mime_icon_url
+  name: Get a preview by mime
+  params:
+  - name: mime
+    type: text
+    optional: true
+    description: Mime type
+  folder: core/preview
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/core/mimeicon
+    query:
+      mime: "{{mime}}"
+- key: preview_get_preview_by_file_id
+  name: Get a preview by file ID
+  params:
+  - name: file_id
+    type: integer
+    description: ID of the file
+  - name: x
+    type: integer
+    optional: true
+    description: Width of the preview. A width of -1 will use the original image width.
+  - name: "y"
+    type: integer
+    optional: true
+    description: Height of the preview. A height of -1 will use the original image height.
+  - name: a
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Preserve the aspect ratio
+  - name: force_icon
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force returning an icon
+  - name: mode
+    type: choice
+    values:
+    - fill
+    - cover
+    optional: true
+    description: How to crop the image
+  - name: mime_fallback
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to fallback to the mime icon if no preview is available
+  folder: core/preview
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/core/preview
+    query:
+      a: "{{a}}"
+      fileId: "{{file_id}}"
+      forceIcon: "{{force_icon}}"
+      mimeFallback: "{{mime_fallback}}"
+      mode: "{{mode}}"
+      x: "{{x}}"
+      "y": "{{y}}"
+- key: preview_get_preview
+  name: Get a preview by file path
+  params:
+  - name: file
+    type: text
+    optional: true
+    description: Path of the file
+  - name: x
+    type: integer
+    optional: true
+    description: Width of the preview. A width of -1 will use the original image width.
+  - name: "y"
+    type: integer
+    optional: true
+    description: Height of the preview. A height of -1 will use the original image height.
+  - name: a
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Preserve the aspect ratio
+  - name: force_icon
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force returning an icon
+  - name: mode
+    type: choice
+    values:
+    - fill
+    - cover
+    optional: true
+    description: How to crop the image
+  - name: mime_fallback
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to fallback to the mime icon if no preview is available
+  folder: core/preview
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/core/preview.png
+    query:
+      a: "{{a}}"
+      file: "{{file}}"
+      forceIcon: "{{force_icon}}"
+      mimeFallback: "{{mime_fallback}}"
+      mode: "{{mode}}"
+      x: "{{x}}"
+      "y": "{{y}}"
+- key: reference_preview
+  name: Get a preview for a reference
+  params:
+  - name: reference_id
+    type: text
+    description: the reference cache key
+  folder: core/reference
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/core/references/preview/{{reference_id}}
+- key: wipe_check_wipe
+  name: Check if the device should be wiped
+  params:
+  - name: token
+    type: text
+    description: App password
+  folder: core/wipe
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /index.php/core/wipe/check
+    body:
+      token: "{{token}}"
+- key: wipe_wipe_done
+  name: Finish the wipe
+  params:
+  - name: token
+    type: text
+    description: App password
+  folder: core/wipe
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /index.php/core/wipe/success
+    body:
+      token: "{{token}}"
+- key: csrf_token_index
+  name: Returns a new CSRF token.
+  folder: core/csrf_token
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/csrftoken
+- key: login_confirm_password
+  name: Confirm the user password
+  params:
+  - name: password
+    type: text
+    description: The password of the user
+  folder: core/login
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /index.php/login/confirm
+    body:
+      password: "{{password}}"
+- key: client_flow_login_v2_init
+  name: Init a login flow
+  folder: core/client_flow_login_v2
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /index.php/login/v2
+- key: client_flow_login_v2_poll
+  name: Poll the login flow credentials
+  params:
+  - name: token
+    type: text
+    description: Token of the flow
+  folder: core/client_flow_login_v2
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /index.php/login/v2/poll
+    body:
+      token: "{{token}}"
+- key: ocm_discovery
+  name: >-
+    generate a OCMProvider with local data and send it as DataResponse. This
+    replaces the old PHP file ocm-provider/index.php
+  folder: core/ocm
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/ocm-provider
+  records: /resourceTypes
+- key: get_status
+  name: get-status
+  folder: core
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /status.php

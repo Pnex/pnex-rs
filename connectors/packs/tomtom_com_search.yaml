@@ -1,0 +1,1259 @@
+key: tomtom_com_search
+name: tomtom.com:search
+version: "0.1.0"
+connectors:
+- name: tomtom_com_search
+  kind: rest
+  host: api.tomtom.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_search_version_number_additional_data_ext
+  name: Additional Data
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: ext
+    type: choice
+    values:
+    - json
+    description: Expected response format.
+  - name: geometries
+    type: text
+    description: >-
+      Comma separated list of geometry UUIDs, previously retrieved from an Search API
+      request.
+  - name: geometries_zoom
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "6"
+    - "7"
+    - "8"
+    - "9"
+    - "10"
+    - "11"
+    - "12"
+    - "13"
+    - "14"
+    - "15"
+    - "16"
+    - "17"
+    - "18"
+    - "19"
+    - "20"
+    - "21"
+    - "22"
+    optional: true
+    description: Defines the precision of the geometries.
+  folder: Search/Additional Data
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/additionalData.{{ext}}
+    query:
+      geometries: "{{geometries}}"
+      geometriesZoom: "{{geometries_zoom}}"
+- key: get_search_version_number_c_s_category_ext
+  name: Low Bandwith Category Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: category
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius <b>and</b> position are set, the results will be constrained to the
+      defined area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  - name: btm_right
+    type: text
+    optional: true
+    description: >-
+      Bottom right position of the bounding box. This is specified as a comma
+      separated string composed of lat., lon.
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/cS/{{category}}.{{ext}}
+    query:
+      btmRight: "{{btm_right}}"
+      countrySet: "{{country_set}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      topLeft: "{{top_left}}"
+      typeahead: "{{typeahead}}"
+- key: get_search_version_number_category_search_query_ext
+  name: Category Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius <b>and</b> position are set, the results will be constrained to the
+      defined area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  - name: btm_right
+    type: text
+    optional: true
+    description: >-
+      Bottom right position of the bounding box. This is specified as a comma
+      separated string composed of lat., lon.
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/categorySearch/{{query}}.{{ext}}
+    query:
+      btmRight: "{{btm_right}}"
+      countrySet: "{{country_set}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      topLeft: "{{top_left}}"
+      typeahead: "{{typeahead}}"
+- key: get_search_version_number_geocode_query_ext
+  name: Geocode
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: store_result
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "storeResult" flag is set, the query will be interpreted as a stored
+      geocode and will be billed according to the terms of use.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius <b>and</b> position are set, the results will be constrained to the
+      defined area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  folder: Search/Geocoding
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/geocode/{{query}}.{{ext}}
+    query:
+      countrySet: "{{country_set}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      storeResult: "{{store_result}}"
+      topLeft: "{{top_left}}"
+      typeahead: "{{typeahead}}"
+- key: get_search_version_number_geometry_filter_ext
+  name: Geometry Filter
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: geometry_list
+    type: text
+    description: >-
+      List of geometries to filter by. Available types are CIRCLE (with the radius
+      expressed in meters) and POLYGON.
+  - name: poi_list
+    type: text
+    description: >-
+      List of POIs to filter. The only required attribute of a POI is position,
+      everything else is optional and will be echoed back when passed in.
+  folder: Search/Filters
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/geometryFilter.{{ext}}
+    query:
+      geometryList: "{{geometry_list}}"
+      poiList: "{{poi_list}}"
+- key: post_search_version_number_geometry_filter_ext
+  name: Geometry Filter (post_search_version_number_geometry_filter_ext)
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: geometryList, poiList."
+  folder: Search/Filters
+  connector: tomtom_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{version_number}}/geometryFilter.{{ext}}
+    body: "{{body}}"
+- key: get_search_version_number_geometry_search_query_ext
+  name: Geometry Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: geometry_list
+    type: text
+    optional: true
+    description: >-
+      List of geometries to filter by. Available types are CIRCLE (with the radius
+      expressed in meters) and POLYGON.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language in which search results should be returned. Should be one of <a
+      href="/search-api/search-api-documentation/supported-languages">supported IETF language
+      tags</a>, case insensitive.
+  - name: extended_postal_codes_for
+    type: text
+    optional: true
+    description: "Indexes for which extended postal codes should be included in the results. Available indexes are: - <b>Addr</b> = Address ranges - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of Interest - <b>Str</b> = Streets - <b>XStr</b> = Cross Streets (intersections)"
+  - name: idx_set
+    type: text
+    optional: true
+    description: "A comma separated list of indexes which should be utilized for the search. Item order does not matter. Available indexes are: - <b>Addr</b> = Address range interpolation (when there is no PAD) - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of interest - <b>Str</b> =…"
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/geometrySearch/{{query}}.{{ext}}
+    query:
+      extendedPostalCodesFor: "{{extended_postal_codes_for}}"
+      geometryList: "{{geometry_list}}"
+      idxSet: "{{idx_set}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+- key: post_search_version_number_geometry_search_query_ext
+  name: Geometry Search (post_search_version_number_geometry_search_query_ext)
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: geometryList."
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language in which search results should be returned. Should be one of <a
+      href="/search-api/search-api-documentation/supported-languages">supported IETF language
+      tags</a>, case insensitive.
+  - name: extended_postal_codes_for
+    type: text
+    optional: true
+    description: "Indexes for which extended postal codes should be included in the results. Available indexes are: - <b>Addr</b> = Address ranges - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of Interest - <b>Str</b> = Streets - <b>XStr</b> = Cross Streets (intersections)"
+  - name: idx_set
+    type: text
+    optional: true
+    description: "A comma separated list of indexes which should be utilized for the search. Item order does not matter. Available indexes are: - <b>Addr</b> = Address range interpolation (when there is no PAD) - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of interest - <b>Str</b> =…"
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{version_number}}/geometrySearch/{{query}}.{{ext}}
+    query:
+      extendedPostalCodesFor: "{{extended_postal_codes_for}}"
+      idxSet: "{{idx_set}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+    body: "{{body}}"
+- key: get_search_version_number_nearby_search_ext
+  name: Nearby Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: lat
+    type: number
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius and position are set, the results will be constrained to the defined
+      area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  - name: btm_right
+    type: text
+    optional: true
+    description: >-
+      Bottom right position of the bounding box. This is specified as a comma
+      separated string composed of lat., lon.
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language in which search results should be returned. Should be one of <a
+      href="/search-api/search-api-documentation/supported-languages">supported IETF language
+      tags</a>, case insensitive.
+  - name: extended_postal_codes_for
+    type: text
+    optional: true
+    description: "Indexes for which extended postal codes should be included in the results. Available indexes are: - <b>Addr</b> = Address ranges - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of Interest - <b>Str</b> = Streets - <b>XStr</b> = Cross Streets (intersections)"
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/nearbySearch/.{{ext}}
+    query:
+      btmRight: "{{btm_right}}"
+      countrySet: "{{country_set}}"
+      extendedPostalCodesFor: "{{extended_postal_codes_for}}"
+      language: "{{language}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      topLeft: "{{top_left}}"
+- key: get_search_version_number_poi_search_query_ext
+  name: Points of Interest Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius <b>and</b> position are set, the results will be constrained to the
+      defined area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  - name: btm_right
+    type: text
+    optional: true
+    description: >-
+      Bottom right position of the bounding box. This is specified as a comma
+      separated string composed of lat., lon.
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/poiSearch/{{query}}.{{ext}}
+    query:
+      btmRight: "{{btm_right}}"
+      countrySet: "{{country_set}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      topLeft: "{{top_left}}"
+      typeahead: "{{typeahead}}"
+- key: get_search_version_number_reverse_geocode_cross_street_position_
+  name: Cross Street lookup
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: position
+    type: text
+    description: This is specified as a comma separated string composed of lat., lon.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of cross-streets to return.
+  - name: spatial_keys
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "spatialKeys" flag is set, the response will also contain a proprietary
+      geospatial keys for a specified location.
+  - name: heading
+    type: number
+    optional: true
+    description: >-
+      The directional heading in degrees, usually similar to the course along a road
+      segment. Entered in degrees, measured clockwise from north (so north is 0, east
+      is 90, etc.)
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance in meters from the specified position for the reverse
+      geocoder to consider.
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language in which search results should be returned. Should be one of <a
+      href="/search-api/search-api-documentation/supported-languages">supported IETF language
+      tags</a>, case insensitive.
+  folder: Search/Reverse Geocoding
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/reverseGeocode/crossStreet/{{position}}.{{ext}}
+    query:
+      heading: "{{heading}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      radius: "{{radius}}"
+      spatialKeys: "{{spatial_keys}}"
+- key: get_search_version_number_reverse_geocode_position_ext
+  name: Reverse Geocode
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: position
+    type: text
+    description: This is specified as a comma separated string composed of lat., lon.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: spatial_keys
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "spatialKeys" flag is set, the response will also contain a proprietary
+      geospatial keys for a specified location.
+  - name: return_speed_limit
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: To enable return of the posted speed limit (where available).
+  - name: heading
+    type: number
+    optional: true
+    description: >-
+      The directional heading in degrees, usually similar to the course along a road
+      segment. Entered in degrees, measured clockwise from north (so north is 0, east
+      is 90, etc.)
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      The maximum distance in meters from the specified position for the reverse
+      geocoder to consider.
+  - name: number
+    type: text
+    optional: true
+    description: >-
+      If a number is sent in along with the request, the response may include the
+      side of the street (Left/Right) and an offset position for that number.
+  - name: return_road_use
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Enables return of the road use array for reverse geocodes at street level.
+  - name: road_use
+    type: text
+    optional: true
+    description: "Restricts reverse geocodes to a certain type of road use. The road use array for reverse geocodes can be one or more of: [\"LimitedAccess\", \"Arterial\", \"Terminal\", \"Ramp\", \"Rotary\", \"LocalStreet\"]."
+  - name: callback
+    type: text
+    optional: true
+    description: Specifies the jsonp callback method.
+  folder: Search/Reverse Geocoding
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/reverseGeocode/{{position}}.{{ext}}
+    query:
+      callback: "{{callback}}"
+      heading: "{{heading}}"
+      number: "{{number}}"
+      radius: "{{radius}}"
+      returnRoadUse: "{{return_road_use}}"
+      returnSpeedLimit: "{{return_speed_limit}}"
+      roadUse: "{{road_use}}"
+      spatialKeys: "{{spatial_keys}}"
+- key: get_search_version_number_routed_filter_position_heading_ext
+  name: Routed Filter
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: position
+    type: text
+    description: This is specified as a comma separated string composed of lat., lon.
+  - name: heading
+    type: number
+    description: >-
+      The directional heading in degrees, usually similar to the course along a road
+      segment. Entered in degrees, measured clockwise from north (so north is 0, east
+      is 90, etc.)
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: poi_list
+    type: text
+    description: >-
+      List of POIs to filter. The only required attribute of a POI is position,
+      everything else is optional and will be echoed back when passed in.
+  - name: routing_timeout
+    type: integer
+    optional: true
+    description: Only return results that arrive from routing engine within this time limit.
+  folder: Search/Filters
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/routedFilter/{{position}}/{{heading}}.{{ext}}
+    query:
+      poiList: "{{poi_list}}"
+      routingTimeout: "{{routing_timeout}}"
+- key: post_search_version_number_routed_filter_position_heading_ext
+  name: Routed Filter (post_search_version_number_routed_filter_position_heading_ext)
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: position
+    type: text
+    description: This is specified as a comma separated string composed of lat., lon.
+  - name: heading
+    type: number
+    description: >-
+      The directional heading in degrees, usually similar to the course along a road
+      segment. Entered in degrees, measured clockwise from north (so north is 0, east
+      is 90, etc.)
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: poiList."
+  - name: routing_timeout
+    type: integer
+    optional: true
+    description: Only return results that arrive from routing engine within this time limit.
+  folder: Search/Filters
+  connector: tomtom_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{version_number}}/routedFilter/{{position}}/{{heading}}.{{ext}}
+    query:
+      routingTimeout: "{{routing_timeout}}"
+    body: "{{body}}"
+- key: get_search_version_number_routed_search_query_position_heading_e
+  name: Routed Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: position
+    type: text
+    description: This is specified as a comma separated string composed of lat., lon.
+  - name: heading
+    type: number
+    description: >-
+      The directional heading in degrees, usually similar to the course along a road
+      segment. Entered in degrees, measured clockwise from north (so north is 0, east
+      is 90, etc.)
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: multiplier
+    type: integer
+    optional: true
+    description: >-
+      Multiplies the limit by N to gather more candidate POIs, which will then be
+      sorted by drive distance, returning only the top candidates according to the limit.
+  - name: routing_timeout
+    type: integer
+    optional: true
+    description: Only return results that arrive from routing engine within this time limit.
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Language in which search results should be returned. Should be one of <a
+      href="/search-api/search-api-documentation/supported-languages">supported IETF language
+      tags</a>, case insensitive.
+  - name: extended_postal_codes_for
+    type: text
+    optional: true
+    description: "Indexes for which extended postal codes should be included in the results. Available indexes are: - <b>Addr</b> = Address ranges - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of Interest - <b>Str</b> = Streets - <b>XStr</b> = Cross Streets (intersections)"
+  - name: idx_set
+    type: text
+    optional: true
+    description: "A comma separated list of indexes which should be utilized for the search. Item order does not matter. Available indexes are: - <b>Addr</b> = Address range interpolation (when there is no PAD) - <b>Geo</b> = Geographies - <b>PAD</b> = Point Addresses - <b>POI</b> = Points of interest - <b>Str</b> =…"
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: >-
+      /search/{{version_number}}/routedSearch/{{query}}/{{position}}/{{heading}}.{{ext}}
+    query:
+      extendedPostalCodesFor: "{{extended_postal_codes_for}}"
+      idxSet: "{{idx_set}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      multiplier: "{{multiplier}}"
+      routingTimeout: "{{routing_timeout}}"
+      typeahead: "{{typeahead}}"
+- key: get_search_version_number_s_query_ext
+  name: Low bandwith Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius <b>and</b> position are set, the results will be constrained to the
+      defined area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  - name: btm_right
+    type: text
+    optional: true
+    description: >-
+      Bottom right position of the bounding box. This is specified as a comma
+      separated string composed of lat., lon.
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/s/{{query}}.{{ext}}
+    query:
+      btmRight: "{{btm_right}}"
+      countrySet: "{{country_set}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      topLeft: "{{top_left}}"
+      typeahead: "{{typeahead}}"
+- key: get_search_version_number_search_query_ext
+  name: Fuzzy Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: typeahead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the "typeahead" flag is set, the query will be interpreted as a partial
+      input and the search will enter <b>predictive</b> mode.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: country_set
+    type: text
+    optional: true
+    description: >-
+      Comma separated string of country codes. This will limit the search to the
+      specified countries.
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude where results should be biased. NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude where results should be biased NOTE: supplying a lat/lon without a radius will return search results biased to that point."
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      If radius <b>and</b> position are set, the results will be constrained to the
+      defined area. The radius parameter is specified in meters.
+  - name: top_left
+    type: text
+    optional: true
+    description: >-
+      Top left position of the bounding box. This is specified as a comma separated
+      string composed of lat., lon.
+  - name: btm_right
+    type: text
+    optional: true
+    description: >-
+      Bottom right position of the bounding box. This is specified as a comma
+      separated string composed of lat., lon.
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/search/{{query}}.{{ext}}
+    query:
+      btmRight: "{{btm_right}}"
+      countrySet: "{{country_set}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      ofs: "{{ofs}}"
+      radius: "{{radius}}"
+      topLeft: "{{top_left}}"
+      typeahead: "{{typeahead}}"
+- key: post_search_version_number_search_along_route_query_ext
+  name: Along Route Search
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: query
+    type: text
+    description: Query string. Must be properly URL encoded.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: route."
+  - name: max_detour_time
+    type: integer
+    description: Maximum detour time
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  folder: Search/Search
+  connector: tomtom_com_search
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/{{version_number}}/searchAlongRoute/{{query}}.{{ext}}
+    query:
+      limit: "{{limit}}"
+      maxDetourTime: "{{max_detour_time}}"
+    body: "{{body}}"
+- key: get_search_version_number_structured_geocode_ext
+  name: Structured Geocode
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "2"
+    description: Service version number. The current value is 2.
+  - name: ext
+    type: choice
+    values:
+    - json
+    - jsonp
+    - js
+    - xml
+    description: Expected response format.
+  - name: country_code
+    type: text
+    description: "2 or 3 letter country code (e.g.: FR, ES)."
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of search results that will be returned.
+  - name: ofs
+    type: integer
+    optional: true
+    description: Starting offset of the returned results within the full result set.
+  - name: street_number
+    type: text
+    optional: true
+    description: The street number for the structured address.
+  - name: street_name
+    type: text
+    optional: true
+    description: The street name for the structured address.
+  - name: cross_street
+    type: text
+    optional: true
+    description: The cross street name for the structured address.
+  - name: municipality
+    type: text
+    optional: true
+    description: The municipality (city/town) for the structured address.
+  - name: municipality_subdivision
+    type: text
+    optional: true
+    description: The municipality subdivision (sub/super city) for the structured address.
+  - name: country_tertiary_subdivision
+    type: text
+    optional: true
+    description: The named area for the structured address.
+  - name: country_secondary_subdivision
+    type: text
+    optional: true
+    description: The county for the structured address.
+  folder: Search/Geocoding
+  connector: tomtom_com_search
+  kind: http
+  request:
+    method: get
+    path: /search/{{version_number}}/structuredGeocode.{{ext}}
+    query:
+      countryCode: "{{country_code}}"
+      countrySecondarySubdivision: "{{country_secondary_subdivision}}"
+      countryTertiarySubdivision: "{{country_tertiary_subdivision}}"
+      crossStreet: "{{cross_street}}"
+      limit: "{{limit}}"
+      municipality: "{{municipality}}"
+      municipalitySubdivision: "{{municipality_subdivision}}"
+      ofs: "{{ofs}}"
+      streetName: "{{street_name}}"
+      streetNumber: "{{street_number}}"

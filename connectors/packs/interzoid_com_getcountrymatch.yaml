@@ -1,0 +1,32 @@
+key: interzoid_com_getcountrymatch
+name: interzoid.com:getcountrymatch
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getcountrymatch
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getcountrymatch
+  name: Gets a similarity key for matching purposes for country name data
+  description: Gets a similarity key to use for matching purposes for country name data
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: country
+    type: text
+    description: Country name from which to generate similarity key
+  folder: Interzoid Get Country Match Similarity Key API/Country Match Similarity Key
+  connector: interzoid_com_getcountrymatch
+  kind: http
+  request:
+    method: get
+    path: /getcountrymatch
+    query:
+      country: "{{country}}"
+      license: "{{license}}"

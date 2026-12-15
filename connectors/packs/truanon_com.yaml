@@ -1,0 +1,55 @@
+key: truanon_com
+name: truanon.com
+version: "0.1.0"
+connectors:
+- name: truanon_com
+  kind: rest
+  host: staging.truanon.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_profile
+  name: Get Profile
+  description: "get_profile Private API: Request confirmed profile data for your unique member ID"
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: This is your unique username or member ID
+  - name: service
+    type: text
+    optional: true
+    description: The service name given to you by TruAnon
+  folder: TruAnon Private API
+  connector: truanon_com
+  kind: http
+  request:
+    method: get
+    path: /api/get_profile
+    query:
+      id: "{{id}}"
+      service: "{{service}}"
+- key: get_token
+  name: Get Token
+  description: "request_token Private API: Request a Proof token to let the member confirm in a popup interface"
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: This is your unique username or member ID
+  - name: service
+    type: text
+    optional: true
+    description: The service name given to you by TruAnon
+  folder: TruAnon Private API
+  connector: truanon_com
+  kind: http
+  request:
+    method: get
+    path: /api/request_token
+    query:
+      id: "{{id}}"
+      service: "{{service}}"

@@ -1,0 +1,101 @@
+key: ote_godaddy_com_abuse
+name: ote-godaddy.com:abuse
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_abuse
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_tickets
+  name: List all abuse tickets ids that match user provided filters
+  params:
+  - name: type
+    type: choice
+    values:
+    - A_RECORD
+    - CHILD_ABUSE
+    - CONTENT
+    - FRAUD_WIRE
+    - IP_BLOCK
+    - MALWARE
+    - NETWORK_ABUSE
+    - PHISHING
+    - SPAM
+    optional: true
+    description: The type of abuse.
+  - name: closed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is this abuse ticket closed?
+  - name: source_domain_or_ip
+    type: text
+    optional: true
+    description: The domain name or ip address the abuse originated from
+  - name: target
+    type: text
+    optional: true
+    description: "The brand/company the abuse is targeting. ie: brand name/bank name"
+  - name: created_start
+    type: text
+    optional: true
+    description: The earliest abuse ticket creation date to pull abuse tickets for
+  - name: created_end
+    type: text
+    optional: true
+    description: The latest abuse ticket creation date to pull abuse tickets for
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  connector: ote_godaddy_com_abuse
+  kind: http
+  request:
+    method: get
+    path: /v1/abuse/tickets
+    query:
+      closed: "{{closed}}"
+      createdEnd: "{{created_end}}"
+      createdStart: "{{created_start}}"
+      sourceDomainOrIp: "{{source_domain_or_ip}}"
+      target: "{{target}}"
+      type: "{{type}}"
+  records: /ticketIds
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_ticket
+  name: Create a new abuse ticket
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: info, infoUrl, intentional, proxy, source, target, type."
+  connector: ote_godaddy_com_abuse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/abuse/tickets
+    body: "{{body}}"
+- key: get_ticket_info
+  name: Return the abuse ticket data for a given ticket id
+  params:
+  - name: ticket_id
+    type: text
+    description: A unique abuse ticket identifier
+  connector: ote_godaddy_com_abuse
+  kind: http
+  request:
+    method: get
+    path: /v1/abuse/tickets/{{ticket_id}}

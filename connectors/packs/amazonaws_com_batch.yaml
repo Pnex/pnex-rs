@@ -1,0 +1,522 @@
+key: amazonaws_com_batch
+name: amazonaws.com:batch
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_batch
+  kind: rest
+  host: batch.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: cancel_job
+  name: CancelJob
+  description: >-
+    <p>Cancels a job in an Batch job queue. Jobs that are in the
+    <code>SUBMITTED</code> or <code>PENDING</code> are canceled. A job in<code>RUNNABLE</code> remains
+    in <code>RUNNABLE</code> until it reaches the head of the job queue. Then the job
+    status is updated to <code>FAILED</code>.</p> <p>Jobs that progressed to the
+    <code>STARTING</code> or <code>RUNNING</code> state aren't canceled. However, the
+    API operation still succeeds, even if no job is canceled. These jobs must be
+    terminated with the <…
+  params:
+  - name: job_id
+    type: text
+    description: The Batch job ID of the job to cancel.
+  - name: reason
+    type: text
+    description: >-
+      A message to attach to the job that explains the reason for canceling it. This
+      message is returned by future <a>DescribeJobs</a> operations on the job. This
+      message is also recorded in the Batch activity logs.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/canceljob
+    body:
+      jobId: "{{job_id}}"
+      reason: "{{reason}}"
+- key: create_compute_environment
+  name: CreateComputeEnvironment
+  description: >-
+    <p>Creates an Batch compute environment. You can create <code>MANAGED</code> or
+    <code>UNMANAGED</code> compute environments. <code>MANAGED</code> compute
+    environments can use Amazon EC2 or Fargate resources. <code>UNMANAGED</code> compute
+    environments can only use EC2 resources.</p> <p>In a managed compute environment,
+    Batch manages the capacity and instance types of the compute resources within the
+    environment. This is based on the compute resource specification that you define
+    or the <a href=…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: computeEnvironmentName, type. Optional: computeResources, eksConfiguration, serviceRole, state, tags, unmanagedvCpus."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/createcomputeenvironment
+    body: "{{body}}"
+- key: create_job_queue
+  name: CreateJobQueue
+  description: >-
+    <p>Creates an Batch job queue. When you create a job queue, you associate one
+    or more compute environments to the queue and assign an order of preference for
+    the compute environments.</p> <p>You also set a priority to the job queue that
+    determines the order that the Batch scheduler places jobs onto its associated compute
+    environments. For example, if a compute environment is associated with more than
+    one job queue, the job queue with a higher priority is given preference for
+    scheduling jobs to…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: computeEnvironmentOrder, jobQueueName, priority. Optional: schedulingPolicyArn, state, tags."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/createjobqueue
+    body: "{{body}}"
+- key: create_scheduling_policy
+  name: CreateSchedulingPolicy
+  description: Creates an Batch scheduling policy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: fairsharePolicy, tags."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/createschedulingpolicy
+    body: "{{body}}"
+- key: delete_compute_environment
+  name: DeleteComputeEnvironment
+  description: >-
+    <p>Deletes an Batch compute environment.</p> <p>Before you can delete a compute
+    environment, you must set its state to <code>DISABLED</code> with the
+    <a>UpdateComputeEnvironment</a> API operation and disassociate it from any job queues with
+    the <a>UpdateJobQueue</a> API operation. Compute environments that use Fargate
+    resources must terminate all active jobs on that compute environment before
+    deleting the compute environment. If this isn't done, the compute environment enters an
+    invalid state.<…
+  params:
+  - name: compute_environment
+    type: text
+    description: The name or Amazon Resource Name (ARN) of the compute environment to delete.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/deletecomputeenvironment
+    body:
+      computeEnvironment: "{{compute_environment}}"
+- key: delete_job_queue
+  name: DeleteJobQueue
+  description: >-
+    <p>Deletes the specified job queue. You must first disable submissions for a
+    queue with the <a>UpdateJobQueue</a> operation. All jobs in the queue are
+    eventually terminated when you delete a job queue. The jobs are terminated at a rate of
+    about 16 jobs each second.</p> <p>It's not necessary to disassociate compute
+    environments from a queue before submitting a <code>DeleteJobQueue</code> request.</p>
+  params:
+  - name: job_queue
+    type: text
+    description: The short name or full Amazon Resource Name (ARN) of the queue to delete.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/deletejobqueue
+    body:
+      jobQueue: "{{job_queue}}"
+- key: delete_scheduling_policy
+  name: DeleteSchedulingPolicy
+  description: >-
+    <p>Deletes the specified scheduling policy.</p> <p>You can't delete a
+    scheduling policy that's used in any job queues.</p>
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the scheduling policy to delete.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/deleteschedulingpolicy
+    body:
+      arn: "{{arn}}"
+- key: deregister_job_definition
+  name: DeregisterJobDefinition
+  description: >-
+    Deregisters an Batch job definition. Job definitions are permanently deleted
+    after 180 days.
+  params:
+  - name: job_definition
+    type: text
+    description: >-
+      The name and revision (<code>name:revision</code>) or full Amazon Resource Name
+      (ARN) of the job definition to deregister.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/deregisterjobdefinition
+    body:
+      jobDefinition: "{{job_definition}}"
+- key: describe_compute_environments
+  name: DescribeComputeEnvironments
+  description: >-
+    <p>Describes one or more of your compute environments.</p> <p>If you're using
+    an unmanaged compute environment, you can use the
+    <code>DescribeComputeEnvironment</code> operation to determine the <code>ecsClusterArn</code> that you launch
+    your Amazon ECS container instances into.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: computeEnvironments, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/describecomputeenvironments
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_job_definitions
+  name: DescribeJobDefinitions
+  description: >-
+    Describes a list of job definitions. You can specify a <code>status</code>
+    (such as <code>ACTIVE</code>) to only return job definitions that match that status.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: jobDefinitionName, jobDefinitions, maxResults, nextToken, status."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/describejobdefinitions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_job_queues
+  name: DescribeJobQueues
+  description: Describes one or more of your job queues.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: jobQueues, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/describejobqueues
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_jobs
+  name: DescribeJobs
+  description: Describes a list of Batch jobs.
+  params:
+  - name: jobs
+    type: json
+    description: A list of up to 100 job IDs.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/describejobs
+    body:
+      jobs: "{{jobs}}"
+- key: describe_scheduling_policies
+  name: DescribeSchedulingPolicies
+  description: Describes one or more of your scheduling policies.
+  params:
+  - name: arns
+    type: json
+    description: A list of up to 100 scheduling policy Amazon Resource Name (ARN) entries.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/describeschedulingpolicies
+    body:
+      arns: "{{arns}}"
+- key: list_jobs
+  name: ListJobs
+  description: >-
+    <p>Returns a list of Batch jobs.</p> <p>You must specify only one of the
+    following items:</p> <ul> <li> <p>A job queue ID to return a list of jobs in that job
+    queue</p> </li> <li> <p>A multi-node parallel job ID to return a list of nodes for
+    that job</p> </li> <li> <p>An array job ID to return a list of the children for
+    that job</p> </li> </ul> <p>You can filter the results by job status with the
+    <code>jobStatus</code> parameter. If you don't specify a status, only
+    <code>RUNNING</code> jobs are…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: arrayJobId, filters, jobQueue, jobStatus, maxResults, multiNodeJobId, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/listjobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_scheduling_policies
+  name: ListSchedulingPolicies
+  description: Returns a list of Batch scheduling policies.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/listschedulingpolicies
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: register_job_definition
+  name: RegisterJobDefinition
+  description: Registers an Batch job definition.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: jobDefinitionName, type. Optional: containerProperties, eksProperties, nodeProperties, parameters, platformCapabilities, propagateTags, retryStrategy, schedulingPriority, tags, timeout."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registerjobdefinition
+    body: "{{body}}"
+- key: submit_job
+  name: SubmitJob
+  description: >-
+    <p>Submits an Batch job from a job definition. Parameters that are specified
+    during <a>SubmitJob</a> override parameters defined in the job definition. vCPU and
+    memory requirements that are specified in the <code>resourceRequirements</code>
+    objects in the job definition are the exception. They can't be overridden this
+    way using the <code>memory</code> and <code>vcpus</code> parameters. Rather, you
+    must specify updates to job definition parameters in a
+    <code>resourceRequirements</code> object th…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: jobDefinition, jobName, jobQueue. Optional: arrayProperties, containerOverrides, dependsOn, eksPropertiesOverride, nodeOverrides, parameters, propagateTags, retryStrategy, schedulingPriorityOverride, shareIdentifier, tags, timeout."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/submitjob
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Lists the tags for an Batch resource. Batch resources that support tags are
+    compute environments, jobs, job definitions, job queues, and scheduling policies.
+    ARNs for child jobs of array and multi-node parallel (MNP) jobs aren't supported.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) that identifies the resource that tags are
+      listed for. Batch resources that support tags are compute environments, jobs, job
+      definitions, job queues, and scheduling policies. ARNs for child jobs of array and
+      multi-node parallel (MNP) jobs aren't supported.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Associates the specified tags to a resource with the specified
+    <code>resourceArn</code>. If existing tags on a resource aren't specified in the request
+    parameters, they aren't changed. When a resource is deleted, the tags that are associated
+    with that resource are deleted as well. Batch resources that support tags are
+    compute environments, jobs, job definitions, job queues, and scheduling policies.
+    ARNs for child jobs of array and multi-node parallel (MNP) jobs aren't supported.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource that tags are added to. Batch
+      resources that support tags are compute environments, jobs, job definitions, job
+      queues, and scheduling policies. ARNs for child jobs of array and multi-node
+      parallel (MNP) jobs aren't supported.
+  - name: tags
+    type: json
+    description: >-
+      The tags that you apply to the resource to help you categorize and organize
+      your resources. Each tag consists of a key and an optional value. For more
+      information, see <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html">Tagging Amazon Web Services Resources</a> in <i>Amazon Web…
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: terminate_job
+  name: TerminateJob
+  description: >-
+    Terminates a job in a job queue. Jobs that are in the <code>STARTING</code> or
+    <code>RUNNING</code> state are terminated, which causes them to transition to
+    <code>FAILED</code>. Jobs that have not progressed to the <code>STARTING</code>
+    state are cancelled.
+  params:
+  - name: job_id
+    type: text
+    description: The Batch job ID of the job to terminate.
+  - name: reason
+    type: text
+    description: >-
+      A message to attach to the job that explains the reason for canceling it. This
+      message is returned by future <a>DescribeJobs</a> operations on the job. This
+      message is also recorded in the Batch activity logs.
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/terminatejob
+    body:
+      jobId: "{{job_id}}"
+      reason: "{{reason}}"
+- key: update_compute_environment
+  name: UpdateComputeEnvironment
+  description: Updates an Batch compute environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: computeEnvironment. Optional: computeResources, serviceRole, state, unmanagedvCpus, updatePolicy."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/updatecomputeenvironment
+    body: "{{body}}"
+- key: update_job_queue
+  name: UpdateJobQueue
+  description: Updates a job queue.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: jobQueue. Optional: computeEnvironmentOrder, priority, schedulingPolicyArn, state."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/updatejobqueue
+    body: "{{body}}"
+- key: update_scheduling_policy
+  name: UpdateSchedulingPolicy
+  description: Updates a scheduling policy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: arn. Optional: fairsharePolicy."
+  folder: AWS Batch
+  connector: amazonaws_com_batch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/updateschedulingpolicy
+    body: "{{body}}"

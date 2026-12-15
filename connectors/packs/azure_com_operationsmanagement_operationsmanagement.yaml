@@ -1,0 +1,446 @@
+key: azure_com_operationsmanagement_operationsmanagement
+name: azure.com:operationsmanagement-OperationsManagement
+version: "0.1.0"
+connectors:
+- name: azure_com_operationsmanagement_operationsmanagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available OperationsManagement Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Operations
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.OperationsManagement/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_associations_list_by_subscription
+  name: Retrieves the ManagementAssociations list for the subscription
+  description: Retrieves the ManagementAssociations list.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementAssociation
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.OperationsManagement/ManagementAssociations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_configurations_list_by_subscription
+  name: Retrieves the ManagementConfigurations list for the subscription
+  description: Retrieves the ManagementConfigurations list.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementConfiguration
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.OperationsManagement/ManagementConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: solutions_list_by_subscription
+  name: Retrieves the solution list for the subscription
+  description: >-
+    Retrieves the solution list. It will retrieve both first party and third party
+    solutions
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Solution
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.OperationsManagement/solutions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_configurations_get
+  name: Retrieve ManagementConfiguration.
+  description: Retrieves the user ManagementConfiguration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: management_configuration_name
+    type: text
+    description: User Management Configuration Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementConfiguration
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/ManagementConfigurations/{{management_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_configurations_create_or_update
+  name: Create/Update ManagementConfiguration.
+  description: Creates or updates the ManagementConfiguration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: management_configuration_name
+    type: text
+    description: User Management Configuration Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementConfiguration
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/ManagementConfigurations/{{management_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_configurations_delete
+  name: Deletes the ManagementConfiguration
+  description: Deletes the ManagementConfiguration in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: management_configuration_name
+    type: text
+    description: User Management Configuration Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementConfiguration
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/ManagementConfigurations/{{management_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: solutions_list_by_resource_group
+  name: >-
+    Retrieves the solution list for the subscription
+    (solutions_list_by_resource_group)
+  description: >-
+    Retrieves the solution list. It will retrieve both first party and third party
+    solutions
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Solution
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/solutions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: solutions_get
+  name: Retrieve solution.
+  description: Retrieves the user solution.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: solution_name
+    type: text
+    description: User Solution Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Solution
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/solutions/{{solution_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: solutions_create_or_update
+  name: Create/Update Solution.
+  description: Creates or updates the Solution.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: solution_name
+    type: text
+    description: User Solution Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, plan, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Solution
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/solutions/{{solution_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: solutions_update
+  name: Patch a Solution.
+  description: Patch a Solution. Only updating tags supported.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: solution_name
+    type: text
+    description: User Solution Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Solution
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/solutions/{{solution_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: solutions_delete
+  name: Deletes the solution
+  description: Deletes the solution in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: solution_name
+    type: text
+    description: User Solution Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/Solution
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationsManagement/solutions/{{solution_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_associations_get
+  name: Retrieve ManagementAssociation.
+  description: Retrieves the user ManagementAssociation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: provider_name
+    type: text
+    description: Provider name for the parent resource.
+  - name: resource_type
+    type: text
+    description: Resource type for the parent resource
+  - name: resource_name
+    type: text
+    description: Parent resource name.
+  - name: management_association_name
+    type: text
+    description: User ManagementAssociation Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementAssociation
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.OperationsManagement/ManagementAssociations/{{management_association_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_associations_create_or_update
+  name: Create/Update ManagementAssociation.
+  description: Creates or updates the ManagementAssociation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: provider_name
+    type: text
+    description: Provider name for the parent resource.
+  - name: resource_type
+    type: text
+    description: Resource type for the parent resource
+  - name: resource_name
+    type: text
+    description: Parent resource name.
+  - name: management_association_name
+    type: text
+    description: User ManagementAssociation Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementAssociation
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.OperationsManagement/ManagementAssociations/{{management_association_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_associations_delete
+  name: Deletes the ManagementAssociation
+  description: Deletes the ManagementAssociation in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: provider_name
+    type: text
+    description: Provider name for the parent resource.
+  - name: resource_type
+    type: text
+    description: Resource type for the parent resource
+  - name: resource_name
+    type: text
+    description: Parent resource name.
+  - name: management_association_name
+    type: text
+    description: User ManagementAssociation Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics - Operations Management/ManagementAssociation
+  connector: azure_com_operationsmanagement_operationsmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.OperationsManagement/ManagementAssociations/{{management_association_name}}
+    query:
+      api-version: "{{api_version}}"

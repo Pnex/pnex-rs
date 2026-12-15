@@ -1,0 +1,1137 @@
+key: naviplancentral_com_plan
+name: naviplancentral.com:plan
+version: "0.1.0"
+connectors:
+- name: naviplancentral_com_plan
+  kind: rest
+  host: demo.uat.naviplancentral.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /plan
+    auth: none
+queries:
+- key: advisors_get
+  name: Retrieve Advisors
+  description: This operation retrieves a list of all of the Advisors in the plan.
+  folder: NaviPlan API/Advisors
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Advisors
+  records: /advisors
+- key: advisors_get_by_householdid_clientid
+  name: Retrieve Advisors for a Client
+  description: This operation retrieves a list of all of the Advisors for the client.
+  params:
+  - name: household_id
+    type: integer
+    description: Integer id of the household
+  - name: client_id
+    type: text
+    description: Guid id of the client.
+  folder: NaviPlan API/Advisors
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Advisors/{{household_id}}/{{client_id}}
+- key: advisors_get_by_id
+  name: Retrieve an Advisor
+  description: This operation retrieves an Advisor from the plan.
+  params:
+  - name: id
+    type: text
+    description: Guid id of the advisor
+  folder: NaviPlan API/Advisors
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Advisors/{{id}}
+- key: assumptions_get_by_planid
+  name: Retrieve plan assumptions
+  description: >-
+    This operation retrieves an object containing all assumptions for the specified
+    plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Assumptions
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Assumptions
+    query:
+      planId: "{{plan_id}}"
+  records: /links
+- key: business_entities_get_by_planid
+  name: Retrieve business entities
+  description: This operation retrieves a list of all of the business entities in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/BusinessEntities
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/BusinessEntities
+    query:
+      planId: "{{plan_id}}"
+- key: business_entities_get_by_id_planid
+  name: Retrieve a business entity
+  description: This operation retrieves a business entity from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of business entity to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/BusinessEntities
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/BusinessEntities/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: calculations_get_by_planid
+  name: Retrieve Monte Carlo results from standalone calc service
+  description: Currently just stubbed out, POC in development
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Calculations
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Calculations/MonteCarlo
+    query:
+      planId: "{{plan_id}}"
+- key: defined_benefit_pensions_get_by_planid
+  name: Retrieve defined benefit pensions
+  description: >-
+    This operation retrieves a list of all of the defined benefit pensions in the
+    plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/DefinedBenefitPensions
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/DefinedBenefitPensions
+    query:
+      planId: "{{plan_id}}"
+- key: defined_benefit_pensions_get_by_id_planid
+  name: Retrieve a definedBenefitPension
+  description: This operation retrieves a defined benefit pension from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of defined benefit pension to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/DefinedBenefitPensions
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/DefinedBenefitPensions/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: eula_accept
+  name: Accepts the EULA
+  folder: NaviPlan API/Eula
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Eula/Accept
+- key: family_get_by_planid
+  name: Retrieve family
+  description: >-
+    This operation retrieves an object containing all familymembers for the
+    specified plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Family
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Family
+    query:
+      planId: "{{plan_id}}"
+  records: /links
+- key: goal_adjustments_get_education_by_id_clientid_planid
+  name: Retrieve the adjustments
+  description: This function retrieves a goal and the adjustments made to it
+  params:
+  - name: id
+    type: integer
+    description: The id of the goal to retrieve adjustments for.
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/GoalAdjustments/Education/{{id}}/Adjustments
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+- key: goal_adjustments_post_education_by_id_goaladjustments_planid
+  name: Perform calculations
+  description: This function returns the posted object and the adjusted calculation values
+  params:
+  - name: id
+    type: integer
+    description: The id of the goal to retrieve adjustments for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: adjustedValues."
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/GoalAdjustments/Education/{{id}}/Calculations
+    query:
+      planId: "{{plan_id}}"
+    body: "{{body}}"
+- key: goal_adjustments_get_goal_success_rates_by_clientid_planid
+  name: Returns a list of goals with their relevant success rates.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/GoalAdjustments/GoalSuccessRates
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /goalSuccessRateResults
+- key: goal_adjustments_get_major_purchase_by_id_clientid_planid
+  name: >-
+    Retrieve the adjustments
+    (goal_adjustments_get_major_purchase_by_id_clientid_planid)
+  description: This function retrieves a goal and the adjustments made to it
+  params:
+  - name: id
+    type: integer
+    description: The id of the goal to retrieve adjustments for.
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/GoalAdjustments/MajorPurchase/{{id}}/Adjustments
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+- key: goal_adjustments_post_major_purchase_by_id_goaladjustments_plani
+  name: >-
+    Perform calculations
+    (goal_adjustments_post_major_purchase_by_id_goaladjustments_plani)
+  description: This function returns the posted object and the adjusted calculation values
+  params:
+  - name: id
+    type: integer
+    description: The id of the goal to retrieve adjustments for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: adjustedValues."
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/GoalAdjustments/MajorPurchase/{{id}}/Calculations
+    query:
+      planId: "{{plan_id}}"
+    body: "{{body}}"
+- key: goal_adjustments_get_goal_adjustment_restrictions_by_clientid_pl
+  name: Returns a list of goal adjustment restrictions.
+  description: This function returns a list of adjustment restrictions for all goals.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/GoalAdjustments/Restrictions
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /educationRestrictions
+- key: goal_adjustments_get_retirement_by_clientid_planid
+  name: Retrieve the adjustments (goal_adjustments_get_retirement_by_clientid_planid)
+  description: >-
+    This function retrieves a goal and the adjustments made to it for a particular
+    client
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/GoalAdjustments/Retirement/Adjustments
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+- key: goal_adjustments_post_retirement_by_goaladjustments_planid
+  name: >-
+    Perform calculations
+    (goal_adjustments_post_retirement_by_goaladjustments_planid)
+  description: This function returns the posted object and the adjusted calculation values
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: adjustedValues."
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/GoalAdjustments/Retirement/Calculations
+    query:
+      planId: "{{plan_id}}"
+    body: "{{body}}"
+- key: goal_adjustments_get_what_are_my_options_by_id_clientid_planid
+  name: Returns WAMO values for current goal
+  params:
+  - name: id
+    type: integer
+    description: The id of the goal to retrieve WAMO values for.
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/GoalAdjustments
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/GoalAdjustments/{{id}}/WhatAreMyOptions
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+- key: goals_get_by_planid
+  name: Retrieve goals
+  description: This operation retrieves a list of all of the goals in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Goals
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Goals
+    query:
+      planId: "{{plan_id}}"
+- key: goals_get_by_id_planid
+  name: Retrieve goals (goals_get_by_id_planid)
+  description: This operation retrieves a goal from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of goal to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Goals
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Goals/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: holding_companies_get_by_planid
+  name: Retrieve holding companies
+  description: This operation retrieves a list of all of the holding companies in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/HoldingCompanies
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/HoldingCompanies
+    query:
+      planId: "{{plan_id}}"
+- key: holding_companies_get_by_id_planid
+  name: Retrieve a holding company
+  description: This operation retrieves a holding company from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of holding company to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/HoldingCompanies
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/HoldingCompanies/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: households_get_by_householdid
+  name: Retrieve all Households associated with the user
+  description: >-
+    This operation retrieves a list of households the current user has access to or
+    one household specified by a householdId parameter
+  params:
+  - name: household_id
+    type: integer
+    optional: true
+    description: The Id of the specific household to retrieve
+  folder: NaviPlan API/Households
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Households
+    query:
+      householdId: "{{household_id}}"
+- key: liabilities_get_by_planid
+  name: Retrieve liabilities
+  description: This operation retrieves a list of all of the liabilities in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Liabilities
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Liabilities
+    query:
+      planId: "{{plan_id}}"
+- key: liabilities_get_by_id_planid
+  name: Retrieve a liability
+  description: This operation retrieves a liability from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of liability to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/Liabilities
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Liabilities/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: lifestyle_assets_get_by_planid
+  name: Retrieve lifestyle assets
+  description: This operation retrieves a list of all of the lifestyle assets in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/LifestyleAssets
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LifestyleAssets
+    query:
+      planId: "{{plan_id}}"
+- key: lifestyle_assets_get_by_id_planid
+  name: Retrieve lifestyle assets (lifestyle_assets_get_by_id_planid)
+  description: This operation retrieves a lifestyle asset from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of lifestyle asset to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/LifestyleAssets
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LifestyleAssets/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: live_plan_get_goals_by_clientid_planid
+  name: Retrieves all goals from the live plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/Goals
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /goals
+- key: live_plan_get_goal_funding_list_by_clientid_planid
+  name: Retrieve a list of funding accounts
+  description: This function retrieves a list of funding accounts for the goals in the plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/Goals/Funding
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /goals
+- key: live_plan_get_what_are_my_options_by_id_clientid_planid
+  name: Retrieve WAMO values for a given goal
+  description: This function retrieves the WAMO values for the specified goal
+  params:
+  - name: id
+    type: integer
+    description: The id of the goal
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/Goals/{{id}}/WhatAreMyOptions
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+- key: live_plan_get_accounts_by_clientid_planid
+  name: Retrieves accounts for a given plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/NetWorth/Accounts
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /accounts
+- key: live_plan_get_liabilities_by_clientid_planid
+  name: Retrieves liabilities for a given plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/NetWorth/Liabilities
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /liabilities
+- key: live_plan_get_lifestyle_assets_by_clientid_planid
+  name: Retrieves lifestyle assets for a given plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/NetWorth/LifestyleAssets
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /lifestyleAssets
+- key: live_plan_get_real_estate_assets_by_clientid_planid
+  name: Retrieves real estate accounts for a given plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/NetWorth/RealEstate
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /realEstateAssets
+- key: live_plan_get_projected_net_worth_by_clientid_planid
+  name: Retrieves net worth projections
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/Projections/NetWorth
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /netWorthProjections
+- key: live_plan_get_projected_needs_vs_abilities_by_id_clientid_planid
+  name: Retrieves needs vs abilities projections
+  params:
+  - name: id
+    type: integer
+  - name: plan_id
+    type: text
+    description: Id of the Plan to retrieve or update data for (e.g. 1001-11-3).
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Id of the client user for the plan. Required if current session user is an
+      advisor. Ignored for client user sessions.
+  folder: NaviPlan API/LivePlan
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/LivePlan/Projections/{{id}}/NeedsVsAbilities
+    query:
+      clientId: "{{client_id}}"
+      planId: "{{plan_id}}"
+  records: /projections
+- key: net_worth_get_by_planid
+  name: Retrieve net worth
+  description: "This operation retrieves an object containing net worth values for specific dates within the plan: * Plan Start Date * Retirement Date * Plan End Date."
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/NetWorth
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/NetWorth
+    query:
+      planId: "{{plan_id}}"
+  records: /links
+- key: password_has_user_set_password
+  name: Determines if the currently logged in user has set their own password
+  folder: NaviPlan API/Password
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Password/HasUserSetPassword
+- key: password_password_requirements
+  name: Gets the password complexity requirements
+  folder: NaviPlan API/Password
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/Password/PasswordRequirements
+- key: password_reset_by_model
+  name: Resets the password for the supplied user name
+  params:
+  - name: locale
+    type: text
+    description: "Supported locales are: \"en-US\", \"en-CA\", and \"fr-CA\""
+  - name: user_name
+    type: text
+  folder: NaviPlan API/Password
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Password/Reset
+    body:
+      locale: "{{locale}}"
+      userName: "{{user_name}}"
+- key: password_set_by_model
+  name: Sets the password for the currently logged in user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: newPassword, oldPassword."
+  folder: NaviPlan API/Password
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Password/Set
+    body: "{{body}}"
+- key: plan_information_get_by_planid
+  name: Retrieve plan information
+  description: This operation retrieves the high level plan information for a given plan
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/PlanInformation
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/PlanInformation
+    query:
+      planId: "{{plan_id}}"
+- key: plan_statuses_get_by_planid
+  name: Retrieve plan data statuses
+  description: >-
+    This operation retrieves the data statuses of the published plan if on demand
+    updates are enabled
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3)
+  folder: NaviPlan API/PlanStatuses
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/PlanStatuses
+    query:
+      planId: "{{plan_id}}"
+  records: /links
+- key: portfolio_accounts_get_by_planid
+  name: Retrieve portfolio accounts
+  description: This operation retrieves a list of all of the portfolio accounts in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/PortfolioAccounts
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/PortfolioAccounts
+    query:
+      planId: "{{plan_id}}"
+- key: portfolio_accounts_get_by_id_planid
+  name: Retrieve a portfolio account
+  description: This operation retrieves a portfolio account from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of portfolio account to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/PortfolioAccounts
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/PortfolioAccounts/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: projected_annual_summary_get_by_planid
+  name: Retrieve projected annual summaries
+  description: >-
+    This operation retrieves an object containing annual summary information for
+    each year of the projected plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedAnnualSummary
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedAnnualSummary
+    query:
+      planId: "{{plan_id}}"
+- key: projected_annual_summary_get_by_id_planid
+  name: Retrieve projected annual summary by id
+  description: >-
+    This operation retrieves an object containing annual summary information for a
+    single specified year of the projected plan.
+  params:
+  - name: id
+    type: integer
+    description: Index into the list of annual projections
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedAnnualSummary
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedAnnualSummary/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: projected_cash_flow_get_by_planid
+  name: Retrieve projected cash flow
+  description: >-
+    This operation retrieves an object containing cash flow information for each
+    year of the projected plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedCashFlow
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedCashFlow
+    query:
+      planId: "{{plan_id}}"
+- key: projected_cash_flow_get_by_id_planid
+  name: Retrieve projected cash flow by id
+  description: >-
+    This operation retrieves an object containing cash flow information for a
+    single specified year of the projected plan.
+  params:
+  - name: id
+    type: integer
+    description: Index into the list of annual projections
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedCashFlow
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedCashFlow/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: projected_goals_get_assets_funding_goals_by_planid
+  name: Retrieve assets funding goals over time
+  description: This operation retrieves the assets funding each goal throughout the plan years
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedGoals
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedGoals/AssetsFundingGoals
+    query:
+      planId: "{{plan_id}}"
+- key: projected_goals_get_needs_vs_abilities_by_planid
+  name: Retrieve needs vs abilities data
+  description: >-
+    This operation retrieves a needs and abilities data for all goals throughout
+    the plan years.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedGoals
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedGoals/NeedsVsAbilities
+    query:
+      planId: "{{plan_id}}"
+- key: projected_net_worth_get_by_planid
+  name: Retrieve projected net worth
+  description: >-
+    This operation retrieves an object containing net worth information for each
+    year of the projected plan. These are EOY numbers.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedNetWorth
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedNetWorth
+    query:
+      planId: "{{plan_id}}"
+- key: projected_net_worth_get_by_id_planid
+  name: Retrieve projected net worth by id
+  description: >-
+    This operation retrieves an object containing net worth information for a
+    single specified year of the projected plan. These are EOY numbers.
+  params:
+  - name: id
+    type: integer
+    description: Index into the list of annual projections
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/ProjectedNetWorth
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectedNetWorth/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: restricted_stocks_get_by_planid
+  name: Retrieve restricted stocks
+  description: This operation retrieves a list of all of the restricted stocks in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/RestrictedStocks
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/RestrictedStocks
+    query:
+      planId: "{{plan_id}}"
+- key: restricted_stocks_get_by_id_planid
+  name: Retrieve a restricted stock
+  description: This operation retrieves a restricted stock from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of restricted stock to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/RestrictedStocks
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/RestrictedStocks/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: service_information_statistics
+  name: This resource can be used to check the status of the service.
+  folder: NaviPlan API/ServiceInformation
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/ServiceInformation/Statistics
+- key: stock_options_get_by_planid
+  name: Retrieve stock options
+  description: This operation retrieves a list of all of the stock options in the plan.
+  params:
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/StockOptions
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/StockOptions
+    query:
+      planId: "{{plan_id}}"
+- key: stock_options_get_by_id_planid
+  name: Retrieve a stock option
+  description: This operation retrieves a stock option from the plan.
+  params:
+  - name: id
+    type: integer
+    description: ID of stock option to retrieve
+  - name: plan_id
+    type: text
+    description: Id of the plan to retrieve data from (e.g. 1001-11-3).
+  folder: NaviPlan API/StockOptions
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/StockOptions/{{id}}
+    query:
+      planId: "{{plan_id}}"
+- key: auth_login_by_model
+  name: Start a session with the DomainProviders user store
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password, username."
+  folder: NaviPlan API/Auth
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/auth/Login
+    body: "{{body}}"
+- key: auth_password_requirements
+  name: Gets the login rules
+  folder: NaviPlan API/Auth
+  connector: naviplancentral_com_plan
+  kind: http
+  request:
+    method: get
+    path: /api/auth/LoginConfiguration
+- key: auth_logout
+  name: Auth_Logout
+  folder: NaviPlan API/Auth
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/auth/Logout
+- key: auth_resume_session
+  name: Validate and extend the duration of a session
+  folder: NaviPlan API/Auth
+  connector: naviplancentral_com_plan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/auth/ResumeSession

@@ -1,0 +1,186 @@
+key: ritekit_com
+name: ritekit.com
+version: "0.1.0"
+connectors:
+- name: ritekit_com
+  kind: rest
+  host: api.ritekit.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: auto_emojify
+  name: Auto-Emojify
+  description: Returns text of the post with emoji added
+  params:
+  - name: text
+    type: text
+    description: Text of the post
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/emoji/auto-emojify
+    query:
+      text: "{{text}}"
+- key: emoji_suggestions
+  name: Emoji Suggestions
+  description: Returns list of emoji suggestions for a given text of the post
+  params:
+  - name: text
+    type: text
+    description: Text of the post
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/emoji/suggestions
+    query:
+      text: "{{text}}"
+- key: list_of_ctas
+  name: List of CTAs
+  description: >-
+    Returns list of available CTA for current user. Requires each user to
+    authenticate with RiteKit
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/link/cta
+- key: shorten_link
+  name: Shorten Link
+  description: Returns a shorten link with a given CTA.
+  params:
+  - name: url
+    type: text
+    description: URL
+  - name: cta
+    type: integer
+    description: cta id
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/link/short-link
+    query:
+      cta: "{{cta}}"
+      url: "{{url}}"
+- key: trending_hashtags
+  name: Trending Hashtags
+  description: Returns list of hashtags currently trending on Twitter
+  params:
+  - name: green
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results only to green hashtags. Hides overused (red) hashtags.
+  - name: latin
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Restrict results only to hashtags with latin characters
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/search/trending
+    query:
+      green: "{{green}}"
+      latin: "{{latin}}"
+- key: auto_hashtag
+  name: Auto-Hashtag
+  description: Returns auto-hashtagged text of the post.
+  params:
+  - name: post
+    type: text
+    description: Text of the post
+  - name: max_hashtags
+    type: integer
+    optional: true
+    description: Max number of hashtags.
+  - name: hashtag_position
+    type: text
+    optional: true
+    description: "Position of hashtags: end => at the end, auto => anywhere"
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/stats/auto-hashtag
+    query:
+      hashtagPosition: "{{hashtag_position}}"
+      maxHashtags: "{{max_hashtags}}"
+      post: "{{post}}"
+- key: hashtag_suggestions
+  name: Hashtag Suggestions
+  description: >-
+    Returns list of hashtag suggestions for a single-word topic or a shorter text
+    up to 1000 characters. Takes into account both semantic relevancy and real-time
+    hashtag popularity.
+  params:
+  - name: text
+    type: text
+    description: Topic
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/stats/hashtag-suggestions
+    query:
+      text: "{{text}}"
+- key: hashtag_history
+  name: Hashtag History
+  description: Returns historical stats for a given hashtag from the last 30 days
+  params:
+  - name: hashtag
+    type: text
+    description: "Hashtag without # mark"
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/stats/history/{{hashtag}}
+- key: hashtag_stats
+  name: Hashtag Stats
+  description: Returns real-time stats for up to 100 hashtags (updated hourly).
+  params:
+  - name: tags
+    type: text
+    description: "Hashtag(s) without # mark"
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v1/stats/multiple-hashtags
+    query:
+      tags: "{{tags}}"
+- key: hashtags_cleaner
+  name: Hashtags cleaner
+  description: Remove banned hashtags before posting to Instagram
+  params:
+  - name: post
+    type: text
+    description: post
+  folder: RiteKit API
+  connector: ritekit_com
+  kind: http
+  request:
+    method: get
+    path: /v2/instagram/hashtags-cleaner
+    query:
+      post: "{{post}}"

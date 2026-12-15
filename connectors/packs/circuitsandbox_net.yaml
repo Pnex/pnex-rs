@@ -1,0 +1,1906 @@
+key: circuitsandbox_net
+name: circuitsandbox.net
+version: "0.1.0"
+connectors:
+- name: circuitsandbox_net
+  kind: rest
+  host: circuitsandbox.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /rest/v2
+    auth: none
+queries:
+- key: get_conversations
+  name: Gets a list of conversations
+  description: "Gets a list of conversations and communities the authenticated user participates in. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: mod_time
+    type: timestamp
+    optional: true
+    description: >-
+      The modification time of the conversation in UTC format. During the query the
+      conversations before (<i>default</i>) or after this timestamp are returned. In
+      case no timestamp is specified the current server time in UTC is used, i.e. the last
+      25 modified conversations are returned
+  - name: direction
+    type: choice
+    values:
+    - BEFORE
+    - AFTER
+    optional: true
+    description: >-
+      The direction of the search based on the modification time. Valid values are
+      either BEFORE (default) or AFTER
+  - name: results
+    type: number
+    optional: true
+    description: >-
+      The maximum number of returned results (default 25). The maximum allowed value
+      is 100.
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations
+    query:
+      direction: "{{direction}}"
+      modTime: "{{mod_time}}"
+      results: "{{results}}"
+- key: get_conversations_by_id
+  name: Gets conversations
+  description: "Gets conversation based on the given IDs. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_ids
+    type: text
+    description: The array of IDs of the conversations which should be retrieved
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/byIds
+    query:
+      convIds: "{{conv_ids}}"
+- key: get_community_conversations
+  name: Gets a list of communities
+  description: "Gets a list of communities. This endpoint can be used to explore the communities the authenticated user could join. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: sort
+    type: choice
+    values:
+    - ALPHABETICALLY
+    - RECENT_ACTIVITY
+    - POPULARITY
+    optional: true
+    description: >-
+      Defines the type of sorting for the community conversations (default is
+      alphabetical)
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: Defines the ordering of the conversations (default is ascending)
+  - name: include_own
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to false only conversations are returned where the user is no member of,
+      otherwise all community conversations are returned
+  - name: start_index
+    type: number
+    optional: true
+    description: >-
+      The index of the conversation that is the first one that has to be returned.
+      E.g. if a request starts with startIndex 40 and results 20 the conversations 40 to
+      60 are returned
+  - name: results
+    type: number
+    optional: true
+    description: >-
+      The maximum number of returned results (default 25). The maximum allowed value
+      is 100.
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/community
+    query:
+      includeOwn: "{{include_own}}"
+      order: "{{order}}"
+      results: "{{results}}"
+      sort: "{{sort}}"
+      startIndex: "{{start_index}}"
+- key: create_community_conversation
+  name: Creates a community conversation
+  description: "Creates a community. Communities are open conversations that anyone in a Circuit domain (tenant) can join without having to be added by another user. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/community
+- key: update_conversation_community
+  name: Updates the information of a community
+  description: "Updates the information of the given community. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which should be updated
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/community/{{conv_id}}
+- key: join_community_conversation
+  name: Adds the authenticated user to a community
+  description: "Adds the authenticated user to the given community (i.e., allows the user to join this community). Contrary to the operation of adding a new participant, this operation can only be performed by a user who is not yet a member of the community. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which the user will join
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/community/{{conv_id}}/join
+- key: remove_participant_community
+  name: Removes participants from a community
+  description: "Removes one or more participants from the given community. The last participant of a community cannot be removed. This operation can only be performed by a user who is already a member of the community. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation from which the participant have to be removed
+  - name: participants
+    type: text
+    description: >-
+      The IDs or the unique email addresses of the Circuit users that have to be
+      removed
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/community/{{conv_id}}/participants
+    query:
+      participants: "{{participants}}"
+- key: get_join_details_multiple
+  name: Gets the conference details for multiple conversations
+  description: "Gets the conference details of the given conversations. Conference details include the URL, which is used to join the conference through a web or mobile application, as well as the dial-in phone numbers and conference PIN, which are used to join the conference by phone. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_ids
+    type: text
+    description: >-
+      An array of IDs of the conversations for which the join details should be
+      returned
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/conversationdetails
+    query:
+      convIds: "{{conv_ids}}"
+- key: get_direct_conversation
+  name: Checks for a 1-to-1 conversation
+  description: "Checks if a 1-to-1 conversation between the authenticated user and the user with the provided userId exists. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: participant
+    type: text
+    description: >-
+      The participant that will be part of this conversation together with the
+      creator, specified by the Circuit user ID or the unique email address
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/direct
+    query:
+      participant: "{{participant}}"
+- key: get_favorite_conversations
+  name: Gets favorite conversations
+  description: "Gets the conversationIds which are marked as favorites. OauthScopes: READ_CONVERSATIONS"
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/favorite
+- key: update_conversation_group
+  name: Updates the information of a group conversation
+  description: "Updates the information of the given group conversation. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which should be updated
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/group/{{conv_id}}
+- key: remove_participant_group
+  name: Removes participants from a group conversation
+  description: "Removes one or more participants from the given group conversation. The last participant of a group conversation cannot be removed. This operation can only be performed on behalf of a user who is already a member of the conversation. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation from which the participant have to be removed
+  - name: participants
+    type: text
+    description: >-
+      The IDs or the unique email addresses of the Circuit users that have to be
+      removed
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/group/{{conv_id}}/participants
+    query:
+      participants: "{{participants}}"
+- key: get_conversations_by_label
+  name: Returns conversations with a certain label
+  description: "Returns conversations with matching labels and paginated OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: label_id
+    type: text
+    description: Id of the label to look for
+  - name: next_page_pointer
+    type: text
+    optional: true
+    description: Pointer to the next page of conversations if there are any
+  - name: page_size
+    type: number
+    optional: true
+    description: Numbers of max conversations per page
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/label/{{label_id}}
+    query:
+      nextPagePointer: "{{next_page_pointer}}"
+      pageSize: "{{page_size}}"
+- key: get_flag_item_conv
+  name: Gets a list of the flagged messages
+  description: "Gets a list of all the messages the authenticated user has flagged. This endpoint should be used carefully in case where the authenticated user has a lot of flagged messages. OauthScopes: READ_CONVERSATIONS"
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/messages/flag
+- key: get_single_conversationtem
+  name: Returns a text item
+  description: "Returns a text item for a given item id OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: item_id
+    type: text
+    description: The ID of the item that will be returned
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/messages/{{item_id}}
+- key: moderate_conversation
+  name: Set conversation moderated
+  description: "Set a conversation in moderatd mode. Moderators can be added and removed OauthScopes: WRITE_CONVERSATIONS, MODERATE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which will be set to moderated state
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/moderate/{{conv_id}}
+- key: resolve_invitation_token
+  name: Resolves an invite token to a conversation
+  description: "Resolves an invite token to a conversation OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: token
+    type: text
+    description: The invite token to resolve
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/resolveinvitetoken
+    query:
+      token: "{{token}}"
+- key: search_conversations
+  name: Performs a conversation search
+  description: "Performs a search for conversation content. A maximum of 100 conversations is returned. If you hit this limit you should refine the search term. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: term
+    type: text
+    description: The search term
+  - name: include_item_ids
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional parameter to specify if a deep or normal search is executed. In a deep
+      search all matching item IDs inside every conversation are returned (up to a
+      maximum of 100). For a normal search only the conversation IDs are returned. Default
+      is a normal search (without item IDs).
+  - name: scope
+    type: choice
+    values:
+    - FILES
+    - PEOPLE
+    - MEMBERS
+    - MESSAGES
+    - SENTBY
+    - ALL
+    - CONVERSATIONS
+    - LABEL
+    - FILTER
+    optional: true
+    description: >-
+      The search scope,
+      FILES||PEOPLE||MEMBERS||MESSAGES||SENTBY||ALL||CONVERSATIONS||LABEL||FILTER
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/search
+    query:
+      includeItemIds: "{{include_item_ids}}"
+      scope: "{{scope}}"
+      term: "{{term}}"
+  records: /matchingConversations
+- key: unmoderate_conversation
+  name: Set conversation unmoderated
+  description: "Set a conversation to unmoderatd mode OauthScopes: WRITE_CONVERSATIONS, MODERATE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which will be set to unmoderated state
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/unmoderate/{{conv_id}}
+- key: get_conversationby_id
+  name: Gets a conversation
+  description: "Gets a conversation based on the given ID. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which should be updated
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conv_id}}
+- key: archive_conversation
+  name: Archives conversation
+  description: "Archives a conversation by muting it OauthScopes: WRITE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which will be archived
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/archive
+- key: undo_archive_conversation
+  name: Unmute conversation
+  description: "The conversation will no longer be archived but active again OauthScopes: WRITE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which will be unmarked as muted
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/archive
+- key: get_join_details
+  name: Gets the conference details of a conversation
+  description: "Gets the conference details of the given conversation. Conference details include the URL, which is used to join the conference through a web or mobile application, as well as the dial-in phone numbers and conference PIN, which are used to join the conference by phone. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation for which the join details should be returned
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conv_id}}/conversationdetails
+  records: /bridgeNumbers
+- key: add_favorite
+  name: Adds a conversation to the favorites
+  description: "Adds a conversation to the favorites. Favorites can be displayed in a separate side tab inside of the Circuit client to have a better overview of important conversations. OauthScopes: WRITE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which will be marked as favorite
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/favorite
+- key: delete_favorite
+  name: Removes a conversation from favorites
+  description: "Removes a conversation from favorites. Favorites can be displayed in a separate side tab inside of the Circuit client to have a better overview of important conversations. OauthScopes: WRITE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation which will be unmarked as favorite
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/favorite
+- key: get_conversation_items
+  name: Gets a list of conversation items
+  description: "Gets a list of conversation items. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the items belong
+  - name: mod_time
+    type: timestamp
+    optional: true
+    description: >-
+      The modification time of the item in UTC format. During the query the items
+      before (default) or after this timestamps are returned. In case no timestamp is
+      specified the current server time in UTC is used, i.e. the last 25 modified items are
+      returned
+  - name: direction
+    type: choice
+    values:
+    - BEFORE
+    - AFTER
+    optional: true
+    description: >-
+      The direction of the search based on the modification time. Valid values are
+      either BEFORE (default) or AFTER
+  - name: results
+    type: number
+    optional: true
+    description: >-
+      The maximum number of returned results (default 25). The maximum allowed value
+      is 100.
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conv_id}}/items
+    query:
+      direction: "{{direction}}"
+      modTime: "{{mod_time}}"
+      results: "{{results}}"
+- key: unassign_label
+  name: Removes a label from a conversation
+  description: "Removes a label from a conversation, you can search and organize your conversations based on these labels OauthScopes: WRITE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation from which the label is removed
+  - name: label_id
+    type: text
+    description: The actual label
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/label/{{label_id}}
+- key: add_text_item
+  name: Adds a message to a conversation
+  description: "Adds a message to the given conversation. This operation can be only performed on behalf of a user who is already a member of the conversation. OauthScopes: WRITE_CONVERSATIONS, CREATE_CONVERSATIONS_CONTENT"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the new item has to be added
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/messages
+- key: get_flag_item
+  name: Gets a list of the flagged messages of a conversation
+  description: "Gets a list of all the flagged messages in the given conversation. OauthScopes: READ_CONVERSATIONS, ORGANIZE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conv_id}}/messages/flag
+- key: add_text_item_with_parent
+  name: Adds a message to an item
+  description: "Adds a message to the existing item. The added message will be a child item of the message with the given itemId. OauthScopes: WRITE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the new item has to be added
+  - name: item_id
+    type: text
+    description: The ID of the item to which the new one has to be added as child
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/messages/{{item_id}}
+- key: update_text_item
+  name: Updates a message
+  description: "Updates the content or subject of the existing message. Only the creator of the message is allowed to perform this operation. OauthScopes: WRITE_CONVERSATIONS, UPDATE_CONVERSATION_CONTENT"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  - name: item_id
+    type: text
+    description: The ID of the item to update
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conv_id}}/messages/{{item_id}}
+- key: delete_text_item
+  name: Deletes a message from a conversation
+  description: "Marks a message in the given conversation as deleted. Deleted messages are still part of the conversation, but their content is no more visible. This operation can only be performed on behalf of the message's creator. OauthScopes: WRITE_CONVERSATIONS, DELETE_CONVERSATIONS_CONTENT"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  - name: item_id
+    type: text
+    description: The ID of the item that will be deleted
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/messages/{{item_id}}
+- key: flag_item
+  name: Adds a flag to a message in a conversation
+  description: "Adds a flag to the given message in the given conversation. OauthScopes: WRITE_CONVERSATIONS, ORGANIZE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  - name: item_id
+    type: text
+    description: The ID of the item that will be flagged
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/messages/{{item_id}}/flag
+- key: un_flag_item
+  name: Removes the flag from a message
+  description: "Removes the flag from a given message that is posted to the given conversation. OauthScopes: WRITE_CONVERSATIONS, ORGANIZE_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  - name: item_id
+    type: text
+    description: The ID of the item that will be flagged
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/messages/{{item_id}}/flag
+- key: like_item
+  name: Adds a "like" to a message
+  description: "Adds a \"like\" to the given message in the given conversation OauthScopes: WRITE_CONVERSATIONS, UPDATE_CONVERSATION_CONTENT"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  - name: item_id
+    type: text
+    description: The ID of the item that will be liked
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/messages/{{item_id}}/like
+- key: unlike_item
+  name: Removes a "like" from a message
+  description: "Removes a \"like\" from the given message in the given conversation OauthScopes: WRITE_CONVERSATIONS, UPDATE_CONVERSATION_CONTENT"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation to which the item belongs
+  - name: item_id
+    type: text
+    description: The ID of the item that will be unliked
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/messages/{{item_id}}/like
+- key: get_participants_by_conv_id
+  name: Performs a list of participants
+  description: "Performs a search for participants. The max number of participants is configurable. If more participants are available a search pointer is returned for consecutive calls. OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The id of the conversation the participants are searched for.
+  - name: page_size
+    type: number
+    description: The page size of the hit list
+  - name: name
+    type: text
+    optional: true
+    description: Part of name to filter the results
+  - name: type
+    type: choice
+    values:
+    - REGULAR
+    - MODERATOR
+    - GUEST
+    - FORMER
+    - BOT
+    optional: true
+    description: Type of participant to filter the results
+  - name: search_pointer
+    type: text
+    optional: true
+    description: Pointer for paged output. Add to consecutive request to get next page
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conv_id}}/participants
+    query:
+      name: "{{name}}"
+      pageSize: "{{page_size}}"
+      searchPointer: "{{search_pointer}}"
+      type: "{{type}}"
+- key: get_pinned_conversations
+  name: Returns pinned topics of a conversation
+  description: "Returns pinned topics of a conversation OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: ID of the conversation
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conv_id}}/pins
+- key: pin_aconversation
+  name: Pins a topic of a conversation
+  description: "Pins a topic of a conversation OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation
+  - name: item_id
+    type: text
+    description: The ID of the topic
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conv_id}}/pins/{{item_id}}
+- key: un_pin_aconversation
+  name: Unpins a topic of a conversation
+  description: "Unpins a topic of a conversation OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: conv_id
+    type: text
+    description: The ID of the conversation
+  - name: item_id
+    type: text
+    description: The ID of the topic
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conv_id}}/pins/{{item_id}}
+- key: get_active_sessions
+  name: Gets a list of active sessions
+  description: "Gets a list of active RTCsessions OauthScopes: CALLS"
+  folder: REST API Version 2/RTC
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /rtc/sessions
+- key: get_spaces
+  name: Get the spaces
+  description: "Get the spaces OauthScopes: READ_SPACE"
+  params:
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: a beautiful timestamp
+  - name: number_of_results
+    type: number
+    optional: true
+    description: the number of results you want
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces
+    query:
+      numberOfResults: "{{number_of_results}}"
+      timestamp: "{{timestamp}}"
+- key: get_directory
+  name: Get the directory
+  description: "Get the directory by a search query in ordered way OauthScopes: READ_SPACE"
+  params:
+  - name: sort_by
+    type: choice
+    values:
+    - LAST_CONTENT
+    - NAME
+    - NUMBER_OF_USERS
+    - CREATION_DATE
+    description: sort the spaces by LAST_CONTENT, NAME, NUMBER_OF_USERS or CREATION_DATE
+  - name: sort_order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    description: ascending or descending
+  - name: filter
+    type: choice
+    values:
+    - NONE
+    - JOINED
+    - REQUESTED
+    - OPEN
+    - CLOSED
+    - NOT_JOINED_REQUESTED
+    description: filter for spaces (JOINED, REQUESTED, OPEN, CLOSED or NOT_JOINED_REQUESTED)
+  - name: query
+    type: text
+    optional: true
+    description: some sort of query
+  - name: page_pointer
+    type: text
+    optional: true
+    description: page pointer, start with nothing and for next query use returned pointer
+  - name: number_of_results
+    type: number
+    optional: true
+    description: number of results to return, 25 by default.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/directory
+    query:
+      filter: "{{filter}}"
+      numberOfResults: "{{number_of_results}}"
+      pagePointer: "{{page_pointer}}"
+      query: "{{query}}"
+      sortBy: "{{sort_by}}"
+      sortOrder: "{{sort_order}}"
+  records: /spaces
+- key: exists_space_name
+  name: Space name exists
+  description: "Find out if a space name already exists for non-secret spaces. OauthScopes: READ_SPACE"
+  params:
+  - name: name
+    type: text
+    description: The name to check for existence.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/exists/{{name}}
+- key: flag_space_item
+  name: flag a space item
+  description: "flag a space item OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: item_id
+    type: text
+    description: the id of the item you want to flag
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/flag/{{item_id}}
+- key: get_flagged_items
+  name: Get flagged items
+  description: "Get flagged items OauthScopes: READ_SPACE"
+  params:
+  - name: search_direction
+    type: choice
+    values:
+    - BEFORE
+    - AFTER
+    description: before or after the time stamp
+  - name: timestamp
+    type: timestamp
+    description: The timestamp according to which you want to retrieve the flagged items
+  - name: search_pointer
+    type: text
+    optional: true
+    description: The searchpointer for the search (initially not set).
+  - name: number_of_results
+    type: number
+    optional: true
+    description: The number of results you want to retrieve.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/flagged
+    query:
+      numberOfResults: "{{number_of_results}}"
+      searchDirection: "{{search_direction}}"
+      searchPointer: "{{search_pointer}}"
+      timestamp: "{{timestamp}}"
+  records: /flaggedItems
+- key: get_spaces_by_ids
+  name: Get the spaces by their ids
+  description: "Get the spaces by their ids OauthScopes: READ_SPACE"
+  params:
+  - name: ids
+    type: text
+    description: an array of ids
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/ids
+    query:
+      ids: "{{ids}}"
+- key: delete_space_item
+  name: deletes a space item
+  description: "deletes a space item OauthScopes: WRITE_SPACE, DELETE_SPACE_CONTENT"
+  params:
+  - name: item_id
+    type: text
+    description: the id of the spaceItem
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/item/{{item_id}}
+- key: like_space_item
+  name: Like a space item
+  description: "Like a space item OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item you want to like
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/like/{{item_id}}
+- key: get_likes
+  name: Get the likes of an item
+  description: "Get the likes of an item OauthScopes: READ_SPACE"
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item to retrieve the likes from
+  - name: search_pointer
+    type: text
+    optional: true
+    description: The searchpointer for the search (initially not set).
+  - name: number_of_results
+    type: number
+    optional: true
+    description: The number of results you want to retrieve.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/likes/{{item_id}}
+    query:
+      numberOfResults: "{{number_of_results}}"
+      searchPointer: "{{search_pointer}}"
+- key: cancel_space_search
+  name: Cancels a space search of a client.
+  description: "Cancels a space search of a client. OauthScopes: WRITE_SPACE, MANAGE_SPACE"
+  params:
+  - name: search_id
+    type: text
+    description: The id of the search to cancel
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/search/cancel/{{search_id}}
+- key: get_recent_searches
+  name: Retrieve recent space searches
+  description: "Retrieve recent space searches for a user. OauthScopes: READ_SPACE"
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/search/recent
+- key: start_basic_spaces_search
+  name: starts a basic search in spaces
+  description: "starts a basic search in spaces OauthScopes: READ_SPACE"
+  params:
+  - name: scope
+    type: choice
+    values:
+    - ALL
+    - SPACES
+    - TOPICBY
+    - FILES
+    - TAGS
+    - LABELS
+    - DATE
+    description: the scope of the search
+  - name: search_term
+    type: text
+    description: the term to search for
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: the starttime
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: the end time
+  - name: priority_spaces
+    type: text
+    optional: true
+    description: list of prioritized spaces
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/search/startBasic
+    query:
+      endTime: "{{end_time}}"
+      prioritySpaces: "{{priority_spaces}}"
+      scope: "{{scope}}"
+      searchTerm: "{{search_term}}"
+      startTime: "{{start_time}}"
+  records: /spaces
+- key: start_detailed_space_search
+  name: starts a detailed search in a space
+  description: "starts a detailed search in a space OauthScopes: READ_SPACE"
+  params:
+  - name: scope
+    type: choice
+    values:
+    - ALL
+    - SPACES
+    - TOPICBY
+    - FILES
+    - TAGS
+    - LABELS
+    - DATE
+    description: the scope of the search
+  - name: search_term
+    type: text
+    description: the term to search for
+  - name: space_id
+    type: text
+    description: missing documentation
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: the starttime
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: the end time
+  - name: search_id
+    type: text
+    optional: true
+    description: missing documentation
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/search/startDetailed
+    query:
+      endTime: "{{end_time}}"
+      scope: "{{scope}}"
+      searchId: "{{search_id}}"
+      searchTerm: "{{search_term}}"
+      spaceId: "{{space_id}}"
+      startTime: "{{start_time}}"
+- key: unflag_space_item
+  name: Unflag a space item
+  description: "Unflag a space item OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: item_id
+    type: text
+    description: the id of the item you want to unflag
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/unflag/{{item_id}}
+- key: unlike_space_item
+  name: Unlike a space item
+  description: "Unlike a space item OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item you want to unlike
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/unlike/{{item_id}}
+- key: update_space
+  name: Update a space
+  description: "Update a space OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: id
+    type: text
+    description: id of the space
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/{{id}}
+- key: delete_space
+  name: Delete a space
+  description: "Delete a space OauthScopes: WRITE_SPACE, MANAGE_SPACE, DELETE_SPACE_CONTENT"
+  params:
+  - name: id
+    type: text
+    description: id of the space
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}
+- key: join_space
+  name: Join a space
+  description: "Join a space OauthScopes: WRITE_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/join
+- key: leave_space
+  name: Leave a space
+  description: "Leave a space OauthScopes: WRITE_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/leave
+- key: get_space_participants
+  name: Get the participants of a space
+  description: "Get the participants of a space OauthScopes: READ_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space.
+  - name: sort_by
+    type: choice
+    values:
+    - DISPLAY_NAME
+    - NAME
+    - FIRST_NAME
+    description: sort the spaces by LAST_CONTENT, NAME, NUMBER_OF_USERS or CREATION_DATE
+  - name: sort_order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    description: ascending or descending
+  - name: filter_type
+    type: choice
+    values:
+    - NONE
+    - ACCESS_TYPE
+    - ROLE
+    - STATE
+    description: filtertype for participants (ACCESS_TYPE, ROLE or STATE)
+  - name: filter_value
+    type: text
+    optional: true
+    description: value for the filter
+  - name: query
+    type: text
+    optional: true
+    description: some sort of query
+  - name: search_pointer
+    type: text
+    optional: true
+    description: The search pointer (leave empty initially).
+  - name: number_of_results
+    type: number
+    optional: true
+    description: number of results to return, 25 by default.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/participants
+    query:
+      filterType: "{{filter_type}}"
+      filterValue: "{{filter_value}}"
+      numberOfResults: "{{number_of_results}}"
+      query: "{{query}}"
+      searchPointer: "{{search_pointer}}"
+      sortBy: "{{sort_by}}"
+      sortOrder: "{{sort_order}}"
+  records: /participants
+- key: get_pending_participants
+  name: Get the pending participants of a space
+  description: "Get the pending participants of a space OauthScopes: WRITE_SPACE, MANAGE_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space.
+  - name: search_pointer
+    type: text
+    optional: true
+    description: The search pointer (leave empty initially).
+  - name: number_of_results
+    type: number
+    optional: true
+    description: number of results to return, 25 by default.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/participants/pending
+    query:
+      numberOfResults: "{{number_of_results}}"
+      searchPointer: "{{search_pointer}}"
+  records: /participants
+- key: get_pinned_topics
+  name: Retrieve pinned topics
+  description: "Retrieve pinned topics of a space OauthScopes: READ_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/pinnedTopics
+- key: search_participants_to_add
+  name: Finds participants to add to add to a space
+  description: "Finds participants to add to a space OauthScopes: WRITE_SPACE, MANAGE_SPACE, ORGANIZE_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space
+  - name: query
+    type: text
+    description: The query
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/searchParticipantsToAdd
+    query:
+      query: "{{query}}"
+- key: search_space_participants
+  name: Get the participants of a space (search_space_participants)
+  description: "Get the participants of a space OauthScopes: READ_SPACE"
+  params:
+  - name: id
+    type: text
+    description: The id of the space.
+  - name: query
+    type: text
+    description: The query to search with. If searchpointer/hasMotre is returned, refine query.
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/searchSpaceParticipants
+    query:
+      query: "{{query}}"
+- key: get_participants_import_data
+  name: missing documentation
+  description: "missing documentation OauthScopes: READ_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: missing documentation
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/participant/import/
+- key: request_space_acces
+  name: request access for a space
+  description: "request access for a space OauthScopes: READ_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/participant/request
+- key: deny_space_acces
+  name: Deny access for a space
+  description: "Deny access for a space OauthScopes: WRITE_SPACE, MANAGE_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: participant_id
+    type: text
+    description: Id of the participant
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/participant/{{participant_id}}/deny
+- key: grant_space_acces
+  name: grant access for a space
+  description: "grant access for a space OauthScopes: WRITE_SPACE, MANAGE_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: participant_id
+    type: text
+    description: Id of the participant
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/participant/{{participant_id}}/grant
+- key: v2_get_topic_with_replies
+  name: Gets space replies and a topic
+  description: "Gets a number of Space replies with a matching topic OauthScopes: READ_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the topic
+  - name: topic_id
+    type: text
+    description: ID of the topic
+  - name: number_of_replies
+    type: number
+    optional: true
+    description: The number of replies
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/topic/{{topic_id}}
+    query:
+      numberOfReplies: "{{number_of_replies}}"
+- key: update_space_topic
+  name: Updates a topic
+  description: "Updates a topic OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: space_id
+    type: text
+    description: ID of the space
+  - name: topic_id
+    type: text
+    description: Id of the topic to update
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/{{space_id}}/topic/{{topic_id}}
+- key: get_space_replies
+  name: Gets space replies
+  description: "Gets a number of Space replies OauthScopes: READ_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the containing space
+  - name: topic_id
+    type: text
+    description: Id of the topic
+  - name: search_direction
+    type: choice
+    values:
+    - BEFORE
+    - AFTER
+    description: Search before or after a certain timestamp
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: Timestamp to start the search from
+  - name: number_of_results
+    type: number
+    optional: true
+    description: The number of results that should be returned
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/topic/{{topic_id}}/reply
+    query:
+      numberOfResults: "{{number_of_results}}"
+      searchDirection: "{{search_direction}}"
+      timestamp: "{{timestamp}}"
+- key: create_reply
+  name: creates a reply to a topic
+  description: "creates a reply to a topic OauthScopes: WRITE_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: ID of the space
+  - name: topic_id
+    type: text
+    description: ID of the topic
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/topic/{{topic_id}}/reply
+- key: update_space_reply
+  name: Updates a space reply
+  description: "Updates a space reply OauthScopes: WRITE_SPACE, UPDATE_SPACE_CONTENT"
+  params:
+  - name: space_id
+    type: text
+    description: ID of the space
+  - name: topic_id
+    type: text
+    description: ID of the topic
+  - name: reply_id
+    type: text
+    description: id of the reply
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/{{space_id}}/topic/{{topic_id}}/reply/{{reply_id}}
+- key: get_space_topics
+  name: Gets space topics
+  description: "Gets a number of Space topics OauthScopes: READ_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: search_direction
+    type: choice
+    values:
+    - BEFORE
+    - AFTER
+    description: Search before or after a certain timestamp
+  - name: timestamp
+    type: timestamp
+    optional: true
+    description: Timestamp to start the search from
+  - name: number_of_results
+    type: number
+    optional: true
+    description: The number of results that should be returned
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/topics
+    query:
+      numberOfResults: "{{number_of_results}}"
+      searchDirection: "{{search_direction}}"
+      timestamp: "{{timestamp}}"
+- key: v2_update_welcome_box_content
+  name: Update content of welcome box
+  description: "Update content of the welcome box of a space OauthScopes: MANAGE_SPACE, WRITE_SPACE"
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: content
+    type: text
+    description: The new content
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/{{space_id}}/welcomebox/{{content}}
+- key: unpin_topic
+  name: Unpin a topic
+  description: "Unpin a topic OauthScopes: WRITE_SPACE, MANAGE_SPACE"
+  params:
+  - name: topic_id
+    type: text
+    description: The id of the topic to unpin
+  folder: REST API Version 2/Spaces
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /spaces/{{topic_id}}/unpin
+- key: v2_get_device_infos
+  name: Get devices infos
+  description: "Get the device infos of the requesting user OauthScopes: READ_USER_PROFILE"
+  folder: REST API Version 2/Telephony
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /telephony/deviceInfos
+- key: v2_get_telephony_conversation_id
+  name: Get telephony conversation id
+  description: "Get telephony conversation id for requesting client OauthScopes: READ_CONVERSATIONS"
+  folder: REST API Version 2/Telephony
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /telephony/telephonyConversationId
+- key: get_journal_entries
+  name: Get journal
+  description: "Get telephony journal OauthScopes: READ_CONVERSATIONS"
+  params:
+  - name: telephony_conversation_id
+    type: text
+    description: The id of the telephony conversation
+  - name: timestamp
+    type: number
+    optional: true
+    description: A timestamp, default = 0
+  - name: number_of_entries
+    type: number
+    optional: true
+    description: The number of entries, between 1 and 100, default = 25
+  - name: direction
+    type: choice
+    values:
+    - AFTER
+    - BEFORE
+    - BOTH
+    optional: true
+    description: The direction (BEFORE||AFTER||BOTH), default = AFTER
+  - name: journal_filter
+    type: choice
+    values:
+    - ALL
+    - MISSED
+    - DIALED
+    - RECEIVED
+    - DIVERTED
+    - VOICEMAILS
+    - UNHERAD_VOICEMAILS
+    optional: true
+    description: >-
+      The filter,
+      ALL||MISSED||DIALED||RECEIVED||DIVERTED||VOICEMAILS||UNHERAD_VOICEMAILS. default = ALL
+  folder: REST API Version 2/Telephony
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /telephony/{{telephony_conversation_id}}/journal
+    query:
+      direction: "{{direction}}"
+      journalFilter: "{{journal_filter}}"
+      numberOfEntries: "{{number_of_entries}}"
+      timestamp: "{{timestamp}}"
+- key: search_user
+  name: Search for users
+  description: "Search for users based on an email address or username OauthScopes: READ_USER"
+  params:
+  - name: name
+    type: text
+    description: Search for a user by name
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      name: "{{name}}"
+- key: get_label
+  name: Returns all user labels
+  description: "Returns all labels of the user that were defined either explicit or implicit via assignment to conversations. OauthScopes: READ_USER_PROFILE, ORGANIZE_CONVERSATIONS"
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/labels
+- key: remove_label
+  name: Remove a user label
+  description: "Remove a label from the list of user labels OauthScopes: WRITE_USER_PROFILE, ORGANIZE_CONVERSATIONS"
+  params:
+  - name: label_id
+    type: text
+    description: The label value to remove, either the unique ID or the label value
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/labels/{{label_id}}
+- key: search_users_list
+  name: Search multiple users.
+  description: "Search multiple users given by id or email address. OauthScopes: READ_USER"
+  params:
+  - name: name
+    type: text
+    description: Multiple email addresses or UUIDs.
+  - name: return_full_user_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Boolean, return full user info?
+  - name: secondary_lookup
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Boolean, lookup secondary email?
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/list
+    query:
+      name: "{{name}}"
+      returnFullUserInfo: "{{return_full_user_info}}"
+      secondaryLookup: "{{secondary_lookup}}"
+- key: get_presence
+  name: Gets the presence status
+  description: "Gets the presence status of the users whose IDs or email addresses are given. OauthScopes: READ_USER"
+  params:
+  - name: user_ids
+    type: text
+    description: >-
+      A list of unique user IDs or email addresses of the users you want to query the
+      presence state for
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/presence
+    query:
+      userIds: "{{user_ids}}"
+- key: get_profile
+  name: Gets the authenticated user's profile information
+  description: "Gets the authenticated user's profile information. OauthScopes: READ_USER_PROFILE"
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/profile
+- key: update_profile
+  name: Updates the user profile
+  description: "Updates the user profile of the authenticated user OauthScopes: WRITE_USER_PROFILE"
+  folder: REST API Version 2/Conversations
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/profile
+- key: get_support_info
+  name: Gets the support information
+  description: "Gets the support information for the tenant of the requesting user OauthScopes: READ_USER_PROFILE"
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/supportinfo
+- key: get_user_by_email_address
+  name: Get user by email
+  description: "Get user by first or secondary email address OauthScopes: READ_USER_PROFILE"
+  params:
+  - name: email_address
+    type: text
+    description: The main or secondary email address of a user.
+  - name: secondary_lookup
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: secondaryLookup enabled (default = false)
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/{{email_address}}/getUserByEmail
+    query:
+      secondaryLookup: "{{secondary_lookup}}"
+- key: get_user_by_id
+  name: Gets the user's profile information
+  description: "Gets the profile information of the user with the given ID. OauthScopes: READ_USER"
+  params:
+  - name: id
+    type: text
+    description: The unique ID or the email address of the user to fetch
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: get_user_presence
+  name: Gets the presence status (get_user_presence)
+  description: "Gets the presence status of the users whose ID or email address is given. OauthScopes: READ_USER"
+  params:
+  - name: id
+    type: text
+    description: The unique ID or the email address of the user to fetch.
+  folder: REST API Version 2/Users
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/presence
+- key: get_web_hook
+  name: Gets a list of webHooks
+  description: "Gets the list of webHooks registered for this user or API. OauthScopes: READ_CONVERSATIONS, READ_USER"
+  folder: REST API Version 2/Outgoing Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+- key: remove_web_hooks
+  name: Removes all webHooks
+  description: "Unregisters all webHooks of the authenticated user OauthScopes: READ_CONVERSATIONS, READ_USER"
+  folder: REST API Version 2/Outgoing Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks
+- key: create_incoming_webhook
+  name: Create a new webhook for existing conversation.
+  description: "Create a new webhook. Conversation must exist and creater has to be participant. OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: conversation_id
+    type: text
+    description: The id of the conversation.
+  - name: name
+    type: text
+    optional: true
+    description: The name of the webhook
+  - name: user_id
+    type: text
+    optional: true
+    description: The id of the user of the webhook
+  - name: description
+    type: text
+    optional: true
+    description: A short description of the webhook
+  folder: REST API Version 2/Incoming Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/incoming/create/{{conversation_id}}
+    query:
+      description: "{{description}}"
+      name: "{{name}}"
+      userId: "{{user_id}}"
+- key: get_incoming_webhook_by_user
+  name: Get all webhooks of a special user.
+  description: "Get all webhooks of a special user. OauthScopes: READ_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: user_id
+    type: text
+    description: The id of the user.
+  - name: pagesize
+    type: number
+    optional: true
+    description: Max number of hooks per request. Default is 25
+  - name: searchpointer
+    type: text
+    optional: true
+    description: Start of search if consequtive call.
+  folder: REST API Version 2/Incoming Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /webhooks/incoming/user/{{user_id}}
+    query:
+      pagesize: "{{pagesize}}"
+      searchpointer: "{{searchpointer}}"
+- key: delete_incoming_webhook
+  name: Delete an existing webhook
+  description: "Delete a new webhook. Webhook must exist OauthScopes: WRITE_CONVERSATIONS, MANAGE_CONVERSATIONS"
+  params:
+  - name: webhook_id
+    type: text
+    description: The id of the webhook
+  folder: REST API Version 2/Incoming Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/incoming/{{webhook_id}}
+- key: update_presence_web_hook
+  name: Updates a Presence WebHook registration
+  description: "Updates a registration of a webHook that has a presence filter. The update can be performed either on the URL and/or the userIds. The new userIds, if any, will override any existing userIds. OauthScopes: READ_USER"
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the webHook to update
+  folder: REST API Version 2/Outgoing Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/presence/{{id}}
+- key: get_web_hook_by_id
+  name: Gets a webHook
+  description: "Gets the registered webHook with the given ID. OauthScopes: READ_CONVERSATIONS, READ_USER"
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the webHook to fetch
+  folder: REST API Version 2/Outgoing Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id}}
+- key: update_web_hook
+  name: Updates a WebHook registration
+  description: "Updates a webHook registration with the given filter and callback URL. OauthScopes: READ_CONVERSATIONS, READ_USER"
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the webHook to update
+  folder: REST API Version 2/Outgoing Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/{{id}}
+- key: remove_web_hook
+  name: Removes a registered webHook
+  description: "Unregisters the webHook with the given ID. OauthScopes: READ_CONVERSATIONS, READ_USER"
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the webHook to remove
+  folder: REST API Version 2/Outgoing Webhooks
+  connector: circuitsandbox_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id}}

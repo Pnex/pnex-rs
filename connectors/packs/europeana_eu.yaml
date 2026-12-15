@@ -1,0 +1,243 @@
+key: europeana_eu
+name: europeana.eu
+version: "0.1.0"
+connectors:
+- name: europeana_eu
+  kind: rest
+  host: api.europeana.eu
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: search_records
+  name: search for records
+  params:
+  - name: query
+    type: text
+    description: query
+  - name: wskey
+    type: text
+    description: wskey
+  - name: boost
+    type: text
+    optional: true
+    description: boost
+  - name: callback
+    type: text
+    optional: true
+    description: callback
+  - name: colourpalette
+    type: text
+    optional: true
+    description: colourpalette
+  - name: cursor
+    type: text
+    optional: true
+    description: cursor
+  - name: facet
+    type: text
+    optional: true
+    description: facet
+  - name: hit_fl
+    type: text
+    optional: true
+    description: hit.fl
+  - name: hit_selectors
+    type: text
+    optional: true
+    description: hit.selectors
+  - name: landingpage
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: landingpage
+  - name: lang
+    type: text
+    optional: true
+    description: lang
+  - name: media
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: media
+  folder: Europeana Search & Record API/Search
+  connector: europeana_eu
+  kind: http
+  request:
+    method: get
+    path: /record/v2/search.json
+    query:
+      boost: "{{boost}}"
+      callback: "{{callback}}"
+      colourpalette: "{{colourpalette}}"
+      cursor: "{{cursor}}"
+      facet: "{{facet}}"
+      hit.fl: "{{hit_fl}}"
+      hit.selectors: "{{hit_selectors}}"
+      landingpage: "{{landingpage}}"
+      lang: "{{lang}}"
+      media: "{{media}}"
+      query: "{{query}}"
+      wskey: "{{wskey}}"
+- key: search_records_post
+  name: search for records post
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: boost, callback, colourPalette, cursor, facet, hit, landingPage, media, profile, qf, reusability, rows, sort, start, textFulltext, theme, thumbnail."
+  - name: wskey
+    type: text
+    description: wskey
+  folder: Europeana Search & Record API/Search
+  connector: europeana_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /record/v2/search.json
+    query:
+      wskey: "{{wskey}}"
+    body: "{{body}}"
+- key: translate_query_using_get
+  name: translate a term to different languages
+  params:
+  - name: language_codes
+    type: text
+    description: languageCodes
+  - name: term
+    type: text
+    description: term
+  - name: wskey
+    type: text
+    description: wskey
+  - name: callback
+    type: text
+    optional: true
+    description: callback
+  - name: profile
+    type: text
+    optional: true
+    description: profile
+  folder: Europeana Search & Record API/Search
+  connector: europeana_eu
+  kind: http
+  request:
+    method: get
+    path: /record/v2/translateQuery.json
+    query:
+      callback: "{{callback}}"
+      languageCodes: "{{language_codes}}"
+      profile: "{{profile}}"
+      term: "{{term}}"
+      wskey: "{{wskey}}"
+- key: get_single_record_json
+  name: get a single record in JSON format
+  params:
+  - name: collection_id
+    type: text
+    description: collectionId
+  - name: record_id
+    type: text
+    description: recordId
+  - name: wskey
+    type: text
+    description: wskey
+  - name: callback
+    type: text
+    optional: true
+    description: callback
+  - name: lang
+    type: text
+    optional: true
+    description: lang
+  - name: profile
+    type: text
+    optional: true
+    description: profile
+  folder: Europeana Search & Record API/Record
+  connector: europeana_eu
+  kind: http
+  request:
+    method: get
+    path: /record/v2/{{collection_id}}/{{record_id}}.json
+    query:
+      callback: "{{callback}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      wskey: "{{wskey}}"
+- key: get_single_record_json_ld
+  name: get single record in JSON LD format
+  params:
+  - name: collection_id
+    type: text
+    description: collectionId
+  - name: record_id
+    type: text
+    description: recordId
+  - name: wskey
+    type: text
+    description: wskey
+  - name: callback
+    type: text
+    optional: true
+    description: callback
+  - name: lang
+    type: text
+    optional: true
+    description: lang
+  - name: profile
+    type: text
+    optional: true
+    description: profile
+  folder: Europeana Search & Record API/Record
+  connector: europeana_eu
+  kind: http
+  request:
+    method: get
+    path: /record/v2/{{collection_id}}/{{record_id}}.jsonld
+    query:
+      callback: "{{callback}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      wskey: "{{wskey}}"
+- key: get_single_record_schema_org
+  name: get single record in Schema.org JSON LD format
+  params:
+  - name: collection_id
+    type: text
+    description: collectionId
+  - name: record_id
+    type: text
+    description: recordId
+  - name: wskey
+    type: text
+    description: wskey
+  - name: callback
+    type: text
+    optional: true
+    description: callback
+  - name: lang
+    type: text
+    optional: true
+    description: lang
+  - name: profile
+    type: text
+    optional: true
+    description: profile
+  folder: Europeana Search & Record API/Record
+  connector: europeana_eu
+  kind: http
+  request:
+    method: get
+    path: /record/v2/{{collection_id}}/{{record_id}}.schema.jsonld
+    query:
+      callback: "{{callback}}"
+      lang: "{{lang}}"
+      profile: "{{profile}}"
+      wskey: "{{wskey}}"

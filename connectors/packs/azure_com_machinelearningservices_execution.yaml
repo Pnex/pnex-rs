@@ -1,0 +1,113 @@
+key: azure_com_machinelearningservices_execution
+name: azure.com:machinelearningservices-execution
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningservices_execution
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: runs_cancel_run_with_uri
+  name: Cancel a run.
+  description: Cancels a run within an experiment.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: run_id
+    type: text
+    description: The id of the run to cancel.
+  folder: Execution Service/Execution
+  connector: azure_com_machinelearningservices_execution
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /execution/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/runId/{{run_id}}/cancel
+- key: runs_start_snapshot_run
+  name: Start a run from a snapshot on a remote compute target.
+  description: >-
+    Starts an experiment run on the remote compute target using the provided
+    definition.json file to define the run. The code for the run is retrieved using the
+    snapshotId in definition.json.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: configuration, parentRunId, runType, snapshotId."
+  - name: run_id
+    type: text
+    optional: true
+    description: A run id. If not supplied a run id will be created automatically.
+  folder: Execution Service/Execution
+  connector: azure_com_machinelearningservices_execution
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /execution/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/snapshotrun
+    query:
+      runId: "{{run_id}}"
+    body: "{{body}}"
+- key: runs_start_local_run
+  name: Start a run on a local machine.
+  description: >-
+    Starts an experiment run using the provided definition.json file to define the
+    run. The source code and configuration is defined in a zip archive in project.zip.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: experiment_name
+    type: text
+    description: The experiment name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: configuration, parentRunId, runType, snapshotId."
+  - name: run_id
+    type: text
+    optional: true
+    description: A run id. If not supplied a run id will be created automatically.
+  folder: Execution Service/Execution
+  connector: azure_com_machinelearningservices_execution
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /execution/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/startlocalrun
+    query:
+      runId: "{{run_id}}"
+    body: "{{body}}"

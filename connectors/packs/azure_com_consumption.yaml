@@ -1,0 +1,583 @@
+key: azure_com_consumption
+name: azure.com:consumption
+version: "0.1.0"
+connectors:
+- name: azure_com_consumption
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: balances_get_for_billing_period_by_billing_account
+  name: Balances_GetForBillingPeriodByBillingAccount
+  description: >-
+    Gets the balances for a scope by billing period and billingAccountId. Balances
+    are available via this API only for May 1, 2014 or later.
+  params:
+  - name: billing_account_id
+    type: text
+    description: BillingAccount ID
+  - name: billing_period_name
+    type: text
+    description: Billing Period Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Balances
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_id}}/providers/Microsoft.Billing/billingPeriods/{{billing_period_name}}/providers/Microsoft.Consumption/balances
+    query:
+      api-version: "{{api_version}}"
+- key: balances_get_by_billing_account
+  name: Balances_GetByBillingAccount
+  description: >-
+    Gets the balances for a scope by billingAccountId. Balances are available via
+    this API only for May 1, 2014 or later.
+  params:
+  - name: billing_account_id
+    type: text
+    description: BillingAccount ID
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Balances
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_id}}/providers/Microsoft.Consumption/balances
+    query:
+      api-version: "{{api_version}}"
+- key: reservations_summaries_list_by_billing_account_id
+  name: ReservationsSummaries_ListByBillingAccountId
+  description: Lists the reservations summaries for daily or monthly grain.
+  params:
+  - name: billing_account_id
+    type: text
+    description: BillingAccount ID
+  - name: grain
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: Can be daily or monthly
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/ReservedInstances
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_id}}/providers/Microsoft.Consumption/reservationSummaries
+    query:
+      api-version: "{{api_version}}"
+      grain: "{{grain}}"
+  records: /value
+- key: reservation_transactions_list_by_billing_account_id
+  name: ReservationTransactions_ListByBillingAccountId
+  description: List of transactions for reserved instances on billing account scope
+  params:
+  - name: billing_account_id
+    type: text
+    description: BillingAccount ID
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/ReservedInstances
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_id}}/providers/Microsoft.Consumption/reservationTransactions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reservation_recommendations_list_by_billing_account_id
+  name: ReservationRecommendations_ListByBillingAccountId
+  description: >-
+    List of recommendations for purchasing reserved instances on billing account
+    scope
+  params:
+  - name: billing_account_id
+    type: text
+    description: BillingAccount ID
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/ReservationRecommendations
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_id}}/providers/microsoft.consumption/ReservationRecommendations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reservations_summaries_list_by_reservation_order
+  name: ReservationsSummaries_ListByReservationOrder
+  description: Lists the reservations summaries for daily or monthly grain.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: grain
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: Can be daily or monthly
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/ReservedInstances
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Capacity/reservationorders/{{reservation_order_id}}/providers/Microsoft.Consumption/reservationSummaries
+    query:
+      api-version: "{{api_version}}"
+      grain: "{{grain}}"
+  records: /value
+- key: reservations_summaries_list_by_reservation_order_and_reservation
+  name: ReservationsSummaries_ListByReservationOrderAndReservation
+  description: Lists the reservations summaries for daily or monthly grain.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: reservation_id
+    type: text
+    description: Id of the reservation
+  - name: grain
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: Can be daily or monthly
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/ReservedInstances
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Capacity/reservationorders/{{reservation_order_id}}/reservations/{{reservation_id}}/providers/Microsoft.Consumption/reservationSummaries
+    query:
+      api-version: "{{api_version}}"
+      grain: "{{grain}}"
+  records: /value
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available consumption REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Operations
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Consumption/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: aggregated_cost_get_for_billing_period_by_management_group
+  name: AggregatedCost_GetForBillingPeriodByManagementGroup
+  description: >-
+    Provides the aggregate cost of a management group and all child management
+    groups by specified billing period
+  params:
+  - name: management_group_id
+    type: text
+    description: Azure Management Group ID.
+  - name: billing_period_name
+    type: text
+    description: Billing Period Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/AggregatedCost
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{management_group_id}}/providers/Microsoft.Billing/billingPeriods/{{billing_period_name}}/Microsoft.Consumption/aggregatedcost
+    query:
+      api-version: "{{api_version}}"
+- key: aggregated_cost_get_by_management_group
+  name: AggregatedCost_GetByManagementGroup
+  description: >-
+    Provides the aggregate cost of a management group and all child management
+    groups by current billing period.
+  params:
+  - name: management_group_id
+    type: text
+    description: Azure Management Group ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/AggregatedCost
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{management_group_id}}/providers/Microsoft.Consumption/aggregatedcost
+    query:
+      api-version: "{{api_version}}"
+- key: price_sheet_get_by_billing_period
+  name: PriceSheet_GetByBillingPeriod
+  description: >-
+    Get the price sheet for a scope by subscriptionId and billing period. Price
+    sheet is available via this API only for May 1, 2014 or later.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: billing_period_name
+    type: text
+    description: Billing Period Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/PriceSheet
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Billing/billingPeriods/{{billing_period_name}}/providers/Microsoft.Consumption/pricesheets/default
+    query:
+      api-version: "{{api_version}}"
+- key: forecasts_list
+  name: Forecasts_List
+  description: Lists the forecast charges by subscriptionId.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Forecasts
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Consumption/forecasts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: price_sheet_get
+  name: PriceSheet_Get
+  description: >-
+    Gets the price sheet for a scope by subscriptionId. Price sheet is available
+    via this API only for May 1, 2014 or later.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/PriceSheet
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Consumption/pricesheets/default
+    query:
+      api-version: "{{api_version}}"
+- key: reservation_recommendations_list
+  name: ReservationRecommendations_List
+  description: List of recommendations for purchasing reserved instances.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/ReservationRecommendations
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Consumption/reservationRecommendations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: budgets_list
+  name: Budgets_List
+  description: Lists all budgets for the defined scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Budgets
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Consumption/budgets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: budgets_get
+  name: Budgets_Get
+  description: Gets the budget for the scope by budget name.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: budget_name
+    type: text
+    description: Budget Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Budgets
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Consumption/budgets/{{budget_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: budgets_create_or_update
+  name: Budgets_CreateOrUpdate
+  description: >-
+    The operation to create or update a budget. Update operation requires latest
+    eTag to be set in the request mandatorily. You may obtain the latest eTag by
+    performing a get operation. Create operation does not require eTag.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: budget_name
+    type: text
+    description: Budget Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Budgets
+  connector: azure_com_consumption
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.Consumption/budgets/{{budget_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: budgets_delete
+  name: Budgets_Delete
+  description: The operation to delete a budget.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: budget_name
+    type: text
+    description: Budget Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Budgets
+  connector: azure_com_consumption
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.Consumption/budgets/{{budget_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: charges_list_by_scope
+  name: Charges_ListByScope
+  description: Lists the charges based for the defined scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with usage details operations. This includes
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}/departments/{departmentId}'
+      for Department scope and
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}/enrollmentAccounts/{enrollmentAccountId}' for Enro…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Charges
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Consumption/charges
+    query:
+      api-version: "{{api_version}}"
+- key: marketplaces_list
+  name: Marketplaces_List
+  description: >-
+    Lists the marketplaces for a scope at the defined scope. Marketplaces are
+    available via this API only for May 1, 2014 or later.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with marketplace operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Acco…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Marketplaces
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Consumption/marketplaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tags_get
+  name: Tags_Get
+  description: Get all available tag keys for the defined scope
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with tags operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account sco…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  folder: ConsumptionManagementClient/Tags
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Consumption/tags
+    query:
+      api-version: "{{api_version}}"
+- key: usage_details_list
+  name: UsageDetails_List
+  description: >-
+    Lists the usage details for the defined scope. Usage details are available via
+    this API only for May 1, 2014 or later.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with usage details operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope,
+      '/providers/Microsoft.Billing/departments/{departmentId}' for Department scope, '…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-06-01.
+  - name: metric
+    type: choice
+    values:
+    - actualcost
+    - amortizedcost
+    - usage
+    optional: true
+    description: Allows to select different type of cost/usage records.
+  folder: ConsumptionManagementClient/UsageDetails
+  connector: azure_com_consumption
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Consumption/usageDetails
+    query:
+      api-version: "{{api_version}}"
+      metric: "{{metric}}"
+  records: /value

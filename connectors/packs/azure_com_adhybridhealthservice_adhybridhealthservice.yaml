@@ -1,0 +1,2037 @@
+key: azure_com_adhybridhealthservice_adhybridhealthservice
+name: azure.com:adhybridhealthservice-ADHybridHealthService
+version: "0.1.0"
+connectors:
+- name: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: adds_services_list
+  name: addsServices_list
+  description: >-
+    Gets the details of Active Directory Domain Service, for a tenant, that are
+    onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: service_type
+    type: text
+    optional: true
+    description: >-
+      The service type for the services onboarded to Azure Active Directory Connect
+      Health. Depending on whether the service is monitoring, ADFS, Sync or ADDS roles,
+      the service type can either be AdFederationService or AadSyncService or
+      AdDomainService.
+  - name: skip_count
+    type: integer
+    optional: true
+    description: >-
+      The skip count, which specifies the number of elements that can be bypassed
+      from a sequence and then return the remaining elements.
+  - name: take_count
+    type: integer
+    optional: true
+    description: >-
+      The take count , which specifies the number of elements that can be returned
+      from a sequence.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/addsservices
+    query:
+      api-version: "{{api_version}}"
+      serviceType: "{{service_type}}"
+      skipCount: "{{skip_count}}"
+      takeCount: "{{take_count}}"
+  records: /value
+- key: adds_services_add
+  name: addsServices_add
+  description: Onboards a service for a given tenant in Azure Active Directory Connect Health.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeAlerts, additionalInformation, createdDate, customNotificationEmails, disabled, displayName, health, id, lastDisabled, lastUpdated, monitoringConfigurationsComputed, monitoringConfigurationsCustomized, notificationEmailEnabled, notificationEmailEnabledForGlobalAdmins, notificationEmails, notificationEmailsEnabledForGlobalAdmins, originalDisabledState, resolvedAlerts, serviceId, serviceName, signature, simpleProperties, tenantId, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.ADHybridHealthService/addsservices
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: adds_services_list_premium_services
+  name: addsServices_listPremiumServices
+  description: >-
+    Gets the details of Active Directory Domain Services for a tenant having Azure
+    AD Premium license and is onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: service_type
+    type: text
+    optional: true
+    description: >-
+      The service type for the services onboarded to Azure Active Directory Connect
+      Health. Depending on whether the service is monitoring, ADFS, Sync or ADDS roles,
+      the service type can either be AdFederationService or AadSyncService or
+      AdDomainService.
+  - name: skip_count
+    type: integer
+    optional: true
+    description: >-
+      The skip count, which specifies the number of elements that can be bypassed
+      from a sequence and then return the remaining elements.
+  - name: take_count
+    type: integer
+    optional: true
+    description: >-
+      The take count , which specifies the number of elements that can be returned
+      from a sequence.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/addsservices/premiumCheck
+    query:
+      api-version: "{{api_version}}"
+      serviceType: "{{service_type}}"
+      skipCount: "{{skip_count}}"
+      takeCount: "{{take_count}}"
+  records: /value
+- key: adds_services_get
+  name: addsServices_get
+  description: >-
+    Gets the details of an Active Directory Domain Service for a tenant having
+    Azure AD Premium license and is onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: adds_services_update
+  name: addsServices_update
+  description: Updates an Active Directory Domain Service properties of an onboarded service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service which needs to be deleted.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeAlerts, additionalInformation, createdDate, customNotificationEmails, disabled, displayName, health, id, lastDisabled, lastUpdated, monitoringConfigurationsComputed, monitoringConfigurationsCustomized, notificationEmailEnabled, notificationEmailEnabledForGlobalAdmins, notificationEmails, notificationEmailsEnabledForGlobalAdmins, originalDisabledState, resolvedAlerts, serviceId, serviceName, signature, simpleProperties, tenantId, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: adds_services_delete
+  name: addsServices_delete
+  description: >-
+    Deletes an Active Directory Domain Service which is onboarded to Azure Active
+    Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service which needs to be deleted.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: confirm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the service will be permanently deleted or disabled. True
+      indicates that the service will be permanently deleted and False indicates that the
+      service will be marked disabled and then deleted after 30 days, if it is not
+      re-registered.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+      confirm: "{{confirm}}"
+- key: ad_domain_service_members_list
+  name: adDomainServiceMembers_list
+  description: >-
+    Gets the details of the servers, for a given Active Directory Domain Service,
+    that are onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: is_groupby_site
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Indicates if the result should be grouped by site or not.
+  - name: next_partition_key
+    type: text
+    description: The next partition key to query for.
+  - name: next_row_key
+    type: text
+    description: The next row key to query for.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: query
+    type: text
+    optional: true
+    description: The custom query.
+  - name: take_count
+    type: integer
+    optional: true
+    description: >-
+      The take count , which specifies the number of elements that can be returned
+      from a sequence.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/addomainservicemembers
+    query:
+      api-version: "{{api_version}}"
+      isGroupbySite: "{{is_groupby_site}}"
+      nextPartitionKey: "{{next_partition_key}}"
+      nextRowKey: "{{next_row_key}}"
+      query: "{{query}}"
+      takeCount: "{{take_count}}"
+  records: /value
+- key: adds_service_members_list
+  name: addsServiceMembers_list
+  description: >-
+    Gets the details of the Active Directory Domain servers, for a given Active
+    Directory Domain Service, that are onboarded to Azure Active Directory Connect
+    Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/addsservicemembers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alerts_list_adds_alerts
+  name: alerts_listAddsAlerts
+  description: Gets the alerts for a given Active Directory Domain Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: state
+    type: text
+    optional: true
+    description: The alert state to query for.
+  - name: from
+    type: timestamp
+    optional: true
+    description: The start date to query for.
+  - name: to
+    type: timestamp
+    optional: true
+    description: The end date till when to query for.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/alerts
+    query:
+      api-version: "{{api_version}}"
+      from: "{{from}}"
+      state: "{{state}}"
+      to: "{{to}}"
+  records: /value
+- key: configuration_list_adds_configurations
+  name: configuration_listAddsConfigurations
+  description: Gets the service configurations.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: grouping
+    type: text
+    optional: true
+    description: The grouping for configurations.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/configuration
+    query:
+      grouping: "{{grouping}}"
+  records: /value
+- key: dimensions_list_adds_dimensions
+  name: dimensions_listAddsDimensions
+  description: Gets the dimensions for a given dimension type in a server.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: dimension
+    type: text
+    description: The dimension type.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/dimensions/{{dimension}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: adds_services_user_preference_get
+  name: addsServicesUserPreference_get
+  description: Gets the user preferences for a given feature.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: feature_name
+    type: text
+    description: The name of the feature.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/features/{{feature_name}}/userpreference
+    query:
+      api-version: "{{api_version}}"
+  records: /metricNames
+- key: adds_services_user_preference_add
+  name: addsServicesUserPreference_add
+  description: Adds the user preferences for a given feature.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: feature_name
+    type: text
+    description: The name of the feature.
+  - name: body
+    type: json
+    description: "JSON body. Optional: metricNames."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/features/{{feature_name}}/userpreference
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: adds_services_user_preference_delete
+  name: addsServicesUserPreference_delete
+  description: Deletes the user preferences for a given feature.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: feature_name
+    type: text
+    description: The name of the feature.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/features/{{feature_name}}/userpreference
+    query:
+      api-version: "{{api_version}}"
+- key: adds_services_get_forest_summary
+  name: addsServices_getForestSummary
+  description: >-
+    Gets the forest summary for a given Active Directory Domain Service, that is
+    onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/forestsummary
+    query:
+      api-version: "{{api_version}}"
+- key: adds_services_list_metric_metadata
+  name: addsServices_listMetricMetadata
+  description: Gets the service related metrics information.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: perf_counter
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if only performance counter metrics are requested.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/metricmetadata
+    query:
+      api-version: "{{api_version}}"
+      perfCounter: "{{perf_counter}}"
+  records: /value
+- key: adds_services_get_metric_metadata
+  name: addsServices_getMetricMetadata
+  description: Gets the service related metric information.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/metricmetadata/{{metric_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: adds_services_get_metric_metadata_for_group
+  name: addsServices_getMetricMetadataForGroup
+  description: Gets the service related metrics for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: group_key
+    type: text
+    optional: true
+    description: The group key
+  - name: from_date
+    type: timestamp
+    optional: true
+    description: The start date.
+  - name: to_date
+    type: timestamp
+    optional: true
+    description: The end date.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/metricmetadata/{{metric_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+      fromDate: "{{from_date}}"
+      groupKey: "{{group_key}}"
+      toDate: "{{to_date}}"
+- key: adds_service_get_metrics
+  name: addsService_getMetrics
+  description: Gets the server related metrics for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: group_key
+    type: text
+    optional: true
+    description: The group key
+  - name: from_date
+    type: timestamp
+    optional: true
+    description: The start date.
+  - name: to_date
+    type: timestamp
+    optional: true
+    description: The end date.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/metrics/{{metric_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+      fromDate: "{{from_date}}"
+      groupKey: "{{group_key}}"
+      toDate: "{{to_date}}"
+- key: adds_services_list_metrics_average
+  name: addsServices_listMetricsAverage
+  description: Gets the average of the metric values for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/metrics/{{metric_name}}/groups/{{group_name}}/average
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: adds_services_list_metrics_sum
+  name: addsServices_listMetricsSum
+  description: Gets the sum of the metric values for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/metrics/{{metric_name}}/groups/{{group_name}}/sum
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: adds_services_list_replication_details
+  name: addsServices_listReplicationDetails
+  description: >-
+    Gets complete domain controller list along with replication details for a given
+    Active Directory Domain Service, that is onboarded to Azure Active Directory
+    Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: with_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if InboundReplicationNeighbor details are required or not.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/replicationdetails
+    query:
+      api-version: "{{api_version}}"
+      withDetails: "{{with_details}}"
+  records: /value
+- key: adds_services_replication_status_get
+  name: addsServicesReplicationStatus_get
+  description: >-
+    Gets Replication status for a given Active Directory Domain Service, that is
+    onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/replicationstatus
+    query:
+      api-version: "{{api_version}}"
+- key: adds_services_list_replication_summary
+  name: addsServices_listReplicationSummary
+  description: >-
+    Gets complete domain controller list along with replication details for a given
+    Active Directory Domain Service, that is onboarded to Azure Active Directory
+    Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: is_groupby_site
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Indicates if the result should be grouped by site or not.
+  - name: query
+    type: text
+    description: The custom query.
+  - name: next_partition_key
+    type: text
+    description: The next partition key to query for.
+  - name: next_row_key
+    type: text
+    description: The next row key to query for.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: take_count
+    type: integer
+    optional: true
+    description: >-
+      The take count , which specifies the number of elements that can be returned
+      from a sequence.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/replicationsummary
+    query:
+      api-version: "{{api_version}}"
+      isGroupbySite: "{{is_groupby_site}}"
+      nextPartitionKey: "{{next_partition_key}}"
+      nextRowKey: "{{next_row_key}}"
+      query: "{{query}}"
+      takeCount: "{{take_count}}"
+  records: /value
+- key: adds_services_service_members_list
+  name: addsServicesServiceMembers_list
+  description: >-
+    Gets the details of the servers, for a given Active Directory Domain Controller
+    service, that are onboarded to Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: dimension_type
+    type: text
+    optional: true
+    description: The server specific dimension.
+  - name: dimension_signature
+    type: text
+    optional: true
+    description: The value of the dimension.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/servicemembers
+    query:
+      api-version: "{{api_version}}"
+      dimensionSignature: "{{dimension_signature}}"
+      dimensionType: "{{dimension_type}}"
+  records: /value
+- key: adds_services_service_members_add
+  name: addsServicesServiceMembers_add
+  description: >-
+    Onboards a server, for a given Active Directory Domain Controller service, to
+    Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service under which the server is to be onboarded.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeAlerts, additionalInformation, createdDate, dimensions, disabled, disabledReason, installedQfes, lastDisabled, lastReboot, lastServerReportedMonitoringLevelChange, lastUpdated, machineId, machineName, monitoringConfigurationsComputed, monitoringConfigurationsCustomized, osName, osVersion, properties, recommendedQfes, resolvedAlerts, role, serverReportedMonitoringLevel, serviceId, serviceMemberId, status, tenantId."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/servicemembers
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: adds_service_members_get
+  name: addsServiceMembers_get
+  description: >-
+    Gets the details of a server, for a given Active Directory Domain Controller
+    service, that are onboarded to Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/servicemembers/{{service_member_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: adds_service_members_delete
+  name: addsServiceMembers_delete
+  description: >-
+    Deletes a Active Directory Domain Controller server that has been onboarded to
+    Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: confirm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the server will be permanently deleted or disabled. True indicates
+      that the server will be permanently deleted and False indicates that the server
+      will be marked disabled and then deleted after 30 days, if it is not
+      re-registered.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/servicemembers/{{service_member_id}}
+    query:
+      api-version: "{{api_version}}"
+      confirm: "{{confirm}}"
+- key: adds_services_list_server_alerts
+  name: addsServices_listServerAlerts
+  description: >-
+    Gets the details of an alert for a given Active Directory Domain Controller
+    service and server combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id for which the alert details needs to be queried.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: state
+    type: text
+    optional: true
+    description: The alert state to query for.
+  - name: from
+    type: timestamp
+    optional: true
+    description: The start date to query for.
+  - name: to
+    type: timestamp
+    optional: true
+    description: The end date till when to query for.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/servicemembers/{{service_member_id}}/alerts
+    query:
+      api-version: "{{api_version}}"
+      from: "{{from}}"
+      state: "{{state}}"
+      to: "{{to}}"
+  records: /value
+- key: adds_service_members_list_credentials
+  name: addsServiceMembers_listCredentials
+  description: >-
+    Gets the credentials of the server which is needed by the agent to connect to
+    Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Adds
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/addsservices/{{service_name}}/servicemembers/{{service_member_id}}/credentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configuration_get
+  name: configuration_get
+  description: Gets the details of a tenant onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Configuration
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/configuration
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_add
+  name: configuration_add
+  description: Onboards a tenant in Azure Active Directory Connect Health.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Configuration
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.ADHybridHealthService/configuration
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_update
+  name: configuration_update
+  description: >-
+    Updates tenant properties for tenants onboarded to Azure Active Directory
+    Connect Health.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadLicense, aadPremium, agentAutoUpdate, alertSuppressionTimeInMins, consentedToMicrosoftDevOps, countryLetterCode, createdDate, devOpsTtl, disabled, disabledReason, globalAdminsEmail, initialDomain, lastDisabled, lastVerified, onboarded, onboardingAllowed, pksCertificate, privatePreviewTenant, tenantId, tenantInQuarantine, tenantName."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Configuration
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.ADHybridHealthService/configuration
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: operations_list
+  name: operations_list
+  description: Lists the available Azure Data Factory API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/operations
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reports_get_dev_ops
+  name: reports_getDevOps
+  description: Checks if the user is enabled for Dev Ops access.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/DevOps
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/reports/DevOps/IsDevOps
+    query:
+      api-version: "{{api_version}}"
+- key: service_members_list_connectors
+  name: serviceMembers_listConnectors
+  description: Gets the connector details for a service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/service/{{service_name}}/servicemembers/{{service_member_id}}/connectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list
+  name: services_list
+  description: >-
+    Gets the details of services, for a tenant, that are onboarded to Azure Active
+    Directory Connect Health.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: service_type
+    type: text
+    optional: true
+    description: >-
+      The service type for the services onboarded to Azure Active Directory Connect
+      Health. Depending on whether the service is monitoring, ADFS, Sync or ADDS roles,
+      the service type can either be AdFederationService or AadSyncService or
+      AdDomainService.
+  - name: skip_count
+    type: integer
+    optional: true
+    description: >-
+      The skip count, which specifies the number of elements that can be bypassed
+      from a sequence and then return the remaining elements.
+  - name: take_count
+    type: integer
+    optional: true
+    description: >-
+      The take count , which specifies the number of elements that can be returned
+      from a sequence.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/services
+    query:
+      api-version: "{{api_version}}"
+      serviceType: "{{service_type}}"
+      skipCount: "{{skip_count}}"
+      takeCount: "{{take_count}}"
+  records: /value
+- key: services_add
+  name: services_add
+  description: Onboards a service for a given tenant in Azure Active Directory Connect Health.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeAlerts, additionalInformation, createdDate, customNotificationEmails, disabled, displayName, health, id, lastDisabled, lastUpdated, monitoringConfigurationsComputed, monitoringConfigurationsCustomized, notificationEmailEnabled, notificationEmailEnabledForGlobalAdmins, notificationEmails, notificationEmailsEnabledForGlobalAdmins, originalDisabledState, resolvedAlerts, serviceId, serviceName, signature, simpleProperties, tenantId, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.ADHybridHealthService/services
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_list_premium
+  name: services_listPremium
+  description: >-
+    Gets the details of services for a tenant having Azure AD Premium license and
+    is onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: service_type
+    type: text
+    optional: true
+    description: >-
+      The service type for the services onboarded to Azure Active Directory Connect
+      Health. Depending on whether the service is monitoring, ADFS, Sync or ADDS roles,
+      the service type can either be AdFederationService or AadSyncService or
+      AdDomainService.
+  - name: skip_count
+    type: integer
+    optional: true
+    description: >-
+      The skip count, which specifies the number of elements that can be bypassed
+      from a sequence and then return the remaining elements.
+  - name: take_count
+    type: integer
+    optional: true
+    description: >-
+      The take count , which specifies the number of elements that can be returned
+      from a sequence.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/services/premiumCheck
+    query:
+      api-version: "{{api_version}}"
+      serviceType: "{{service_type}}"
+      skipCount: "{{skip_count}}"
+      takeCount: "{{take_count}}"
+  records: /value
+- key: services_get
+  name: services_get
+  description: >-
+    Gets the details of a service for a tenant having Azure AD Premium license and
+    is onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_update
+  name: services_update
+  description: Updates the service properties of an onboarded service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service which needs to be deleted.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeAlerts, additionalInformation, createdDate, customNotificationEmails, disabled, displayName, health, id, lastDisabled, lastUpdated, monitoringConfigurationsComputed, monitoringConfigurationsCustomized, notificationEmailEnabled, notificationEmailEnabledForGlobalAdmins, notificationEmails, notificationEmailsEnabledForGlobalAdmins, originalDisabledState, resolvedAlerts, serviceId, serviceName, signature, simpleProperties, tenantId, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.ADHybridHealthService/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: services_delete
+  description: Deletes a service which is onboarded to Azure Active Directory Connect Health.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service which needs to be deleted.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: confirm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the service will be permanently deleted or disabled. True
+      indicates that the service will be permanently deleted and False indicates that the
+      service will be marked disabled and then deleted after 30 days, if it is not
+      re-registered.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.ADHybridHealthService/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+      confirm: "{{confirm}}"
+- key: services_get_tenant_whitelisting
+  name: services_getTenantWhitelisting
+  description: >-
+    Checks if the tenant, to which a service is registered, is whitelisted to use a
+    feature.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: feature_name
+    type: text
+    description: The name of the feature.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/TenantWhitelisting/{{feature_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_list_alerts
+  name: services_listAlerts
+  description: Gets the alerts for a given service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: state
+    type: text
+    optional: true
+    description: The alert state to query for.
+  - name: from
+    type: timestamp
+    optional: true
+    description: The start date to query for.
+  - name: to
+    type: timestamp
+    optional: true
+    description: The end date till when to query for.
+  folder: ADHybridHealthService/Alerts
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/alerts
+    query:
+      api-version: "{{api_version}}"
+      from: "{{from}}"
+      state: "{{state}}"
+      to: "{{to}}"
+  records: /value
+- key: services_get_feature_availibility
+  name: services_getFeatureAvailibility
+  description: Checks if the service has all the pre-requisites met to use a feature.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: feature_name
+    type: text
+    description: The name of the feature.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/checkServiceFeatureAvailibility/{{feature_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_list_export_errors
+  name: services_listExportErrors
+  description: Gets the count of latest AAD export errors.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/exporterrors/counts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_export_errors_v2
+  name: services_listExportErrorsV2
+  description: Gets the categorized export errors.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: error_bucket
+    type: text
+    description: The error category to query for.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/exporterrors/listV2
+    query:
+      api-version: "{{api_version}}"
+      errorBucket: "{{error_bucket}}"
+  records: /value
+- key: services_list_export_status
+  name: services_listExportStatus
+  description: Gets the export status.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/exportstatus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_add_alert_feedback
+  name: services_addAlertFeedback
+  description: Adds an alert feedback submitted by customer.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, consentedToShare, createdDate, feedback, level, serviceMemberId, shortName, state."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Feedback
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/feedbacktype/alerts/feedback
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_list_alert_feedback
+  name: services_listAlertFeedback
+  description: Gets a list of all alert feedback for a given tenant and alert type.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: short_name
+    type: text
+    description: The name of the alert.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Feedback
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/feedbacktype/alerts/{{short_name}}/alertfeedback
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_metric_metadata
+  name: services_listMetricMetadata
+  description: Gets the service related metrics information.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: perf_counter
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if only performance counter metrics are requested.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/metricmetadata
+    query:
+      api-version: "{{api_version}}"
+      perfCounter: "{{perf_counter}}"
+  records: /value
+- key: services_get_metric_metadata
+  name: services_getMetricMetadata
+  description: Gets the service related metrics information.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/metricmetadata/{{metric_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_get_metric_metadata_for_group
+  name: services_getMetricMetadataForGroup
+  description: Gets the service related metrics for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: group_key
+    type: text
+    optional: true
+    description: The group key
+  - name: from_date
+    type: timestamp
+    optional: true
+    description: The start date.
+  - name: to_date
+    type: timestamp
+    optional: true
+    description: The end date.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/metricmetadata/{{metric_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+      fromDate: "{{from_date}}"
+      groupKey: "{{group_key}}"
+      toDate: "{{to_date}}"
+- key: service_get_metrics
+  name: service_getMetrics
+  description: Gets the server related metrics for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: group_key
+    type: text
+    optional: true
+    description: The group key
+  - name: from_date
+    type: timestamp
+    optional: true
+    description: The start date.
+  - name: to_date
+    type: timestamp
+    optional: true
+    description: The end date.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/metrics/{{metric_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+      fromDate: "{{from_date}}"
+      groupKey: "{{group_key}}"
+      toDate: "{{to_date}}"
+- key: services_list_metrics_average
+  name: services_listMetricsAverage
+  description: Gets the average of the metric values for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/metrics/{{metric_name}}/groups/{{group_name}}/average
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_metrics_sum
+  name: services_listMetricsSum
+  description: Gets the sum of the metric values for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/metrics/{{metric_name}}/groups/{{group_name}}/sum
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_update_monitoring_configuration
+  name: services_updateMonitoringConfiguration
+  description: Updates the service level monitoring configuration.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, value."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/monitoringconfiguration
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_list_monitoring_configurations
+  name: services_listMonitoringConfigurations
+  description: Gets the service level monitoring configurations.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Services
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/monitoringconfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_user_bad_password_report
+  name: services_listUserBadPasswordReport
+  description: Gets the bad password login attempt report for an user
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: data_source
+    type: text
+    optional: true
+    description: The source of data, if its test data or customer data.
+  folder: ADHybridHealthService/Reports
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/reports/badpassword/details/user
+    query:
+      api-version: "{{api_version}}"
+      dataSource: "{{data_source}}"
+  records: /value
+- key: services_list_all_risky_ip_download_report
+  name: services_listAllRiskyIpDownloadReport
+  description: Gets all Risky IP report URIs for the last 7 days.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Reports
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/reports/riskyIp/blobUris
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_current_risky_ip_download_report
+  name: services_listCurrentRiskyIpDownloadReport
+  description: >-
+    Initiate the generation of a new Risky IP report. Returns the URI for the new
+    one.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Reports
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/reports/riskyIp/generateBlobUri
+    query:
+      api-version: "{{api_version}}"
+- key: service_members_list
+  name: serviceMembers_list
+  description: >-
+    Gets the details of the servers, for a given service, that are onboarded to
+    Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: dimension_type
+    type: text
+    optional: true
+    description: The server specific dimension.
+  - name: dimension_signature
+    type: text
+    optional: true
+    description: The value of the dimension.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers
+    query:
+      api-version: "{{api_version}}"
+      dimensionSignature: "{{dimension_signature}}"
+      dimensionType: "{{dimension_type}}"
+  records: /value
+- key: service_members_add
+  name: serviceMembers_add
+  description: >-
+    Onboards a server, for a given service, to Azure Active Directory Connect
+    Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service under which the server is to be onboarded.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeAlerts, additionalInformation, createdDate, dimensions, disabled, disabledReason, installedQfes, lastDisabled, lastReboot, lastServerReportedMonitoringLevelChange, lastUpdated, machineId, machineName, monitoringConfigurationsComputed, monitoringConfigurationsCustomized, osName, osVersion, properties, recommendedQfes, resolvedAlerts, role, serverReportedMonitoringLevel, serviceId, serviceMemberId, status, tenantId."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_members_get
+  name: serviceMembers_get
+  description: >-
+    Gets the details of a server, for a given service, that are onboarded to Azure
+    Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_members_delete
+  name: serviceMembers_delete
+  description: >-
+    Deletes a server that has been onboarded to Azure Active Directory Connect
+    Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: confirm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the server will be permanently deleted or disabled. True indicates
+      that the server will be permanently deleted and False indicates that the server
+      will be marked disabled and then deleted after 30 days, if it is not
+      re-registered.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}
+    query:
+      api-version: "{{api_version}}"
+      confirm: "{{confirm}}"
+- key: service_members_list_alerts
+  name: serviceMembers_listAlerts
+  description: Gets the details of an alert for a given service and server combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id for which the alert details needs to be queried.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: state
+    type: text
+    optional: true
+    description: The alert state to query for.
+  - name: from
+    type: timestamp
+    optional: true
+    description: The start date to query for.
+  - name: to
+    type: timestamp
+    optional: true
+    description: The end date till when to query for.
+  folder: ADHybridHealthService/Alerts
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/alerts
+    query:
+      api-version: "{{api_version}}"
+      from: "{{from}}"
+      state: "{{state}}"
+      to: "{{to}}"
+  records: /value
+- key: service_members_list_credentials
+  name: serviceMembers_listCredentials
+  description: >-
+    Gets the credentials of the server which is needed by the agent to connect to
+    Azure Active Directory Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/credentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_members_delete_data
+  name: serviceMembers_deleteData
+  description: >-
+    Deletes the data uploaded by the server to Azure Active Directory Connect
+    Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/data
+    query:
+      api-version: "{{api_version}}"
+- key: service_members_list_data_freshness
+  name: serviceMembers_listDataFreshness
+  description: >-
+    Gets the last time when the server uploaded data to Azure Active Directory
+    Connect Health Service.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/datafreshness
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_members_list_export_status
+  name: serviceMembers_listExportStatus
+  description: Gets the export status.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/exportstatus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_members_list_global_configuration
+  name: serviceMembers_listGlobalConfiguration
+  description: Gets the global configuration.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: text
+    description: The server id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/globalconfiguration
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_members_get_connector_metadata
+  name: serviceMembers_getConnectorMetadata
+  description: Gets the list of connectors and run profile names.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The service member id.
+  - name: metric_name
+    type: text
+    description: The name of the metric.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/metrics/{{metric_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_members_get_metrics
+  name: serviceMembers_getMetrics
+  description: Gets the server related metrics for a given metric and group combination.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: uuid
+    description: The server id.
+  - name: metric_name
+    type: text
+    description: The metric name
+  - name: group_name
+    type: text
+    description: The group name
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  - name: group_key
+    type: text
+    optional: true
+    description: The group key
+  - name: from_date
+    type: timestamp
+    optional: true
+    description: The start date.
+  - name: to_date
+    type: timestamp
+    optional: true
+    description: The end date.
+  folder: ADHybridHealthService/Metrics
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/metrics/{{metric_name}}/groups/{{group_name}}
+    query:
+      api-version: "{{api_version}}"
+      fromDate: "{{from_date}}"
+      groupKey: "{{group_key}}"
+      toDate: "{{to_date}}"
+- key: service_members_get_service_configuration
+  name: serviceMembers_getServiceConfiguration
+  description: Gets the service configuration.
+  params:
+  - name: service_name
+    type: text
+    description: The name of the service.
+  - name: service_member_id
+    type: text
+    description: The server Id.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: ADHybridHealthService/ServiceMembers
+  connector: azure_com_adhybridhealthservice_adhybridhealthservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.ADHybridHealthService/services/{{service_name}}/servicemembers/{{service_member_id}}/serviceconfiguration
+    query:
+      api-version: "{{api_version}}"

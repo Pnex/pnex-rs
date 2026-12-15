@@ -1,0 +1,219 @@
+key: highwaysengland_co_uk
+name: highwaysengland.co.uk
+version: "0.1.0"
+connectors:
+- name: highwaysengland_co_uk
+  kind: rest
+  host: webtris.highwaysengland.co.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: areas_get
+  name: Returns list of areas
+  params:
+  - name: version
+    type: text
+  folder: Highways England API/Areas
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/areas
+  records: /areas
+- key: get_v_version_areas_area_ids
+  name: Returns details of selected area
+  params:
+  - name: version
+    type: text
+  - name: area_ids
+    type: text
+  folder: Highways England API/Areas
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/areas/{{area_ids}}
+- key: quality_get_daily_data_quality_for_site
+  name: Get Site DailyQuality
+  params:
+  - name: version
+    type: text
+  - name: site_id
+    type: text
+  - name: start_date
+    type: text
+    description: The start date of the report in the format ddmmyyyy (i.e 31012016)
+  - name: end_date
+    type: text
+    description: The end date of the report in the format ddmmyyyy (i.e 31012016)
+  folder: Highways England API/Quality
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/quality/daily
+    query:
+      end_date: "{{end_date}}"
+      siteId: "{{site_id}}"
+      start_date: "{{start_date}}"
+  records: /Qualities
+- key: quality_get_overall_data_quality_for_sites
+  name: Get Site OverallQuality
+  params:
+  - name: version
+    type: text
+  - name: sites
+    type: text
+    description: Get site quality by site id delimited by ,
+  - name: start_date
+    type: text
+    description: The start date of the report in the format ddmmyyyy (i.e 31012016)
+  - name: end_date
+    type: text
+    description: The end date of the report in the format ddmmyyyy (i.e 31012016)
+  folder: Highways England API/Quality
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/quality/overall
+    query:
+      end_date: "{{end_date}}"
+      sites: "{{sites}}"
+      start_date: "{{start_date}}"
+- key: reports_index
+  name: Gets the daily report.
+  description: Get's the report.
+  params:
+  - name: version
+    type: text
+  - name: report_type
+    type: text
+    description: Report Type Id (i.e Daily, Monthly, Annual)
+  - name: sites
+    type: text
+    description: Comma separated list of site Ids.
+  - name: start_date
+    type: text
+    description: The start date of the report in the format ddmmyyyy (i.e 31012016)
+  - name: end_date
+    type: text
+    description: The end date of the report in the format ddmmyyyy (i.e 31012016)
+  - name: page
+    type: integer
+    description: The page offset to return.
+  - name: page_size
+    type: integer
+    description: The number of rows to return.
+  - name: report_sub_type_id
+    type: integer
+    optional: true
+  folder: Highways England API/Reports
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/reports/{{report_type}}
+    query:
+      end_date: "{{end_date}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      reportSubTypeId: "{{report_sub_type_id}}"
+      sites: "{{sites}}"
+      start_date: "{{start_date}}"
+- key: get_v_version_reports_start_date_to_end_date_report_type
+  name: >-
+    Gets the daily report.
+    (get_v_version_reports_start_date_to_end_date_report_type)
+  description: Get's the report.
+  params:
+  - name: version
+    type: text
+  - name: start_date
+    type: text
+    description: The start date of the report in the format ddmmyyyy (i.e 31012016)
+  - name: end_date
+    type: text
+    description: The end date of the report in the format ddmmyyyy (i.e 31012016)
+  - name: report_type
+    type: text
+    description: Report Type Id (i.e Daily, Monthly, Annual)
+  - name: sites
+    type: text
+    description: Comma separated list of site Ids.
+  - name: page
+    type: integer
+    description: The page offset to return.
+  - name: page_size
+    type: integer
+    description: The number of rows to return.
+  - name: report_sub_type_id
+    type: integer
+    optional: true
+  folder: Highways England API/Reports
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/reports/{{start_date}}/to/{{end_date}}/{{report_type}}
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      reportSubTypeId: "{{report_sub_type_id}}"
+      sites: "{{sites}}"
+- key: sites_index
+  name: Get a list of sites
+  params:
+  - name: version
+    type: text
+  folder: Highways England API/Sites
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/sites
+  records: /sites
+- key: get_v_version_sites_site_ids
+  name: Get selected sites
+  params:
+  - name: version
+    type: text
+  - name: site_ids
+    type: text
+    description: site id
+  folder: Highways England API/Sites
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/sites/{{site_ids}}
+- key: site_types_index
+  name: Return list of site types
+  params:
+  - name: version
+    type: text
+  folder: Highways England API/SiteTypes
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/sitetypes
+  records: /sitetypes
+- key: site_types_get_sites_for_public_facing_api
+  name: Returns the layer metadata for the LayerId specified.
+  params:
+  - name: version
+    type: text
+  - name: site_type_id
+    type: integer
+    description: 1 = MIDAS, 2 = TAME, 3 = TMU, 4 = TRADS Legacy
+  folder: Highways England API/SiteTypes
+  connector: highwaysengland_co_uk
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/sitetypes/{{site_type_id}}/sites
+  records: /Sites

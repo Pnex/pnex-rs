@@ -1,0 +1,204 @@
+key: azure_com_sql_managedinstances
+name: azure.com:sql-managedInstances
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_managedinstances
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: managed_instances_list
+  name: ManagedInstances_List
+  description: Gets a list of all managed instances in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Sql/managedInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_instances_list_by_instance_pool
+  name: ManagedInstances_ListByInstancePool
+  description: Gets a list of all managed instances in an instance pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: instance_pool_name
+    type: text
+    description: The instance pool name.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/instancePools/{{instance_pool_name}}/managedInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_instances_list_by_resource_group
+  name: ManagedInstances_ListByResourceGroup
+  description: Gets a list of managed instances in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_instances_get
+  name: ManagedInstances_Get
+  description: Gets a managed instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_instances_create_or_update
+  name: ManagedInstances_CreateOrUpdate
+  description: Creates or updates a managed instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, identity, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_instances_update
+  name: ManagedInstances_Update
+  description: Updates a managed instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, sku, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_instances_delete
+  name: ManagedInstances_Delete
+  description: Deletes a managed instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedInstances
+  connector: azure_com_sql_managedinstances
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}
+    query:
+      api-version: "{{api_version}}"

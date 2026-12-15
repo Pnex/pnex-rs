@@ -1,0 +1,1491 @@
+key: azure_com_datashare_datashare
+name: azure.com:datashare-DataShare
+version: "0.1.0"
+connectors:
+- name: azure_com_datashare_datashare
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: consumer_invitations_list_invitations
+  name: List the invitations
+  description: Lists invitations
+  params:
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ConsumerInvitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataShare/ListInvitations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: consumer_invitations_reject_invitation
+  name: Rejects the invitation identified by invitationId
+  description: Reject an invitation
+  params:
+  - name: location
+    type: text
+    description: Location of the invitation
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ConsumerInvitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.DataShare/locations/{{location}}/RejectInvitation
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: consumer_invitations_get
+  name: Gets the invitation identified by invitationId
+  description: Get an invitation
+  params:
+  - name: location
+    type: text
+    description: Location of the invitation
+  - name: invitation_id
+    type: text
+    description: An invitation id
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ConsumerInvitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.DataShare/locations/{{location}}/consumerInvitations/{{invitation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: operations_list
+  name: Lists the available operations
+  description: List of available operations
+  params:
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Operation
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataShare/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list_by_subscription
+  name: List Accounts in a subscription
+  description: List Accounts in Subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Account
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DataShare/accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list_by_resource_group
+  name: List Accounts in a resource group
+  description: List Accounts in ResourceGroup
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Account
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_get
+  name: Get an account under a resource group
+  description: Get an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Account
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_create
+  name: Create an account in the given resource group
+  description: Create an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: body
+    type: json
+    description: "JSON body. Required: identity. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Account
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_update
+  name: Patch a given account
+  description: Patch an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Account
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_delete
+  name: Delete an account
+  description: DeleteAccount
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Account
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: share_subscriptions_list_by_account
+  name: List of available share subscriptions under an account.
+  description: List share subscriptions in an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: share_subscriptions_get
+  name: Get shareSubscription in an account.
+  description: Get a shareSubscription in an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: share_subscriptions_create
+  name: Create shareSubscription in an account.
+  description: Create a shareSubscription in an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: share_subscriptions_delete
+  name: Delete shareSubscription in an account.
+  description: Delete a shareSubscription in an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: consumer_source_data_sets_list_by_share_subscription
+  name: Get source dataSets of a shareSubscription.
+  description: Get source dataSets of a shareSubscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/ConsumerSourceDataSets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: share_subscriptions_synchronize
+  name: Initiate an asynchronous data share job
+  description: Initiate a copy
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of share subscription
+  - name: body
+    type: json
+    description: "JSON body. Optional: synchronizationMode."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/Synchronize
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: share_subscriptions_cancel_synchronization
+  name: Request cancellation of a data share snapshot
+  description: Request to cancel a synchronization.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: body
+    type: json
+    description: "JSON body. Required: synchronizationId. Optional: durationMs, endTime, message, startTime, status, synchronizationMode."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/cancelSynchronization
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_set_mappings_list_by_share_subscription
+  name: List DataSetMappings in a share subscription.
+  description: List DataSetMappings in a share subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the share subscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSetMapping
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/dataSetMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_set_mappings_get
+  name: Get DataSetMapping in a shareSubscription.
+  description: Get a DataSetMapping in a shareSubscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: data_set_mapping_name
+    type: text
+    description: The name of the dataSetMapping.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSetMapping
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/dataSetMappings/{{data_set_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_set_mappings_create
+  name: >-
+    Maps a source data set in the source share to a sink data set in the share
+    subscription. Enables copying the data set from source to destination.
+  description: Create a DataSetMapping
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the share subscription which will hold the data set sink.
+  - name: data_set_mapping_name
+    type: text
+    description: The name of the data set mapping to be created.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSetMapping
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/dataSetMappings/{{data_set_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_set_mappings_delete
+  name: Delete DataSetMapping in a shareSubscription.
+  description: Delete a DataSetMapping in a shareSubscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: data_set_mapping_name
+    type: text
+    description: The name of the dataSetMapping.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSetMapping
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/dataSetMappings/{{data_set_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: share_subscriptions_list_source_share_synchronization_settings
+  name: Get source share synchronization settings for a shareSubscription.
+  description: Get synchronization settings set on a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/listSourceShareSynchronizationSettings
+    query:
+      api-version: "{{api_version}}"
+- key: share_subscriptions_list_synchronization_details
+  name: List data set level details for a share subscription synchronization
+  description: List synchronization details
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the share subscription.
+  - name: body
+    type: json
+    description: "JSON body. Required: synchronizationId. Optional: durationMs, endTime, message, startTime, status, synchronizationMode."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/listSynchronizationDetails
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: share_subscriptions_list_synchronizations
+  name: List Synchronizations in a share subscription.
+  description: List synchronizations of a share subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the share subscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/ShareSubscription
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/listSynchronizations
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_list_by_share_subscription
+  name: List Triggers in a share subscription.
+  description: List Triggers in a share subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the share subscription.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Trigger
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/triggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: triggers_get
+  name: Get Trigger in a shareSubscription.
+  description: Get a Trigger in a shareSubscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: trigger_name
+    type: text
+    description: The name of the trigger.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Trigger
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_create
+  name: This method creates a trigger for a share subscription
+  description: Create a Trigger
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the share subscription which will hold the data set sink.
+  - name: trigger_name
+    type: text
+    description: The name of the trigger.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Trigger
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: triggers_delete
+  name: Delete Trigger in a shareSubscription.
+  description: Delete a Trigger in a shareSubscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_subscription_name
+    type: text
+    description: The name of the shareSubscription.
+  - name: trigger_name
+    type: text
+    description: The name of the trigger.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Trigger
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shareSubscriptions/{{share_subscription_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: shares_list_by_account
+  name: List of available shares under an account.
+  description: List shares in an account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: shares_get
+  name: Get a specified share
+  description: Get a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share to retrieve.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: shares_create
+  name: Create a share in the given account.
+  description: Create a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: shares_delete
+  name: Deletes a share
+  description: Delete a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_sets_list_by_share
+  name: List DataSets in a share.
+  description: List DataSets in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSet
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/dataSets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_sets_get
+  name: Get DataSet in a share.
+  description: Get a DataSet in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: data_set_name
+    type: text
+    description: The name of the dataSet.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSet
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/dataSets/{{data_set_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_sets_create
+  name: Adds a new data set to an existing share or updates it if existing.
+  description: Create a DataSet
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share to add the data set to.
+  - name: data_set_name
+    type: text
+    description: The name of the dataSet.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSet
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/dataSets/{{data_set_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_sets_delete
+  name: Delete DataSet in a share.
+  description: Delete a DataSet in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: data_set_name
+    type: text
+    description: The name of the dataSet.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/DataSet
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/dataSets/{{data_set_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: invitations_list_by_share
+  name: List all Invitations in a share.
+  description: List invitations in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Invitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/invitations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: invitations_get
+  name: Get Invitation in a share.
+  description: Get an invitation in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: invitation_name
+    type: text
+    description: The name of the invitation.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Invitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/invitations/{{invitation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: invitations_create
+  name: Sends a new invitation to a recipient to access a share.
+  description: Create an invitation
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share to send the invitation for.
+  - name: invitation_name
+    type: text
+    description: The name of the invitation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Invitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/invitations/{{invitation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: invitations_delete
+  name: Delete Invitation in a share.
+  description: Delete an invitation in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: invitation_name
+    type: text
+    description: The name of the invitation.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Invitation
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/invitations/{{invitation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: shares_list_synchronization_details
+  name: List data set level details for a share synchronization
+  description: List synchronization details
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: body
+    type: json
+    description: "JSON body. Optional: consumerEmail, consumerName, consumerTenantName, durationMs, endTime, message, startTime, status, synchronizationId, synchronizationMode."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/listSynchronizationDetails
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: shares_list_synchronizations
+  name: List Synchronizations in a share
+  description: List synchronizations of a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/listSynchronizations
+    query:
+      api-version: "{{api_version}}"
+- key: provider_share_subscriptions_list_by_share
+  name: List of available share subscriptions to a provider share.
+  description: List share subscriptions in a provider share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/providerShareSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: provider_share_subscriptions_get_by_share
+  name: Get share subscription in a provider share.
+  description: Get share subscription in a provider share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: provider_share_subscription_id
+    type: text
+    description: To locate shareSubscription
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/providerShareSubscriptions/{{provider_share_subscription_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: provider_share_subscriptions_reinstate
+  name: Reinstate share subscription in a provider share.
+  description: Reinstate share subscription in a provider share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: provider_share_subscription_id
+    type: text
+    description: To locate shareSubscription
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/providerShareSubscriptions/{{provider_share_subscription_id}}/reinstate
+    query:
+      api-version: "{{api_version}}"
+- key: provider_share_subscriptions_revoke
+  name: Revoke share subscription in a provider share.
+  description: Revoke share subscription in a provider share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: provider_share_subscription_id
+    type: text
+    description: To locate shareSubscription
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/Share
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/providerShareSubscriptions/{{provider_share_subscription_id}}/revoke
+    query:
+      api-version: "{{api_version}}"
+- key: synchronization_settings_list_by_share
+  name: List synchronizationSettings in a share.
+  description: List synchronizationSettings in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/SynchronizationSetting
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/synchronizationSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: synchronization_settings_get
+  name: Get synchronizationSetting in a share.
+  description: Get a synchronizationSetting in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: synchronization_setting_name
+    type: text
+    description: The name of the synchronizationSetting.
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/SynchronizationSetting
+  connector: azure_com_datashare_datashare
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/synchronizationSettings/{{synchronization_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: synchronization_settings_create
+  name: >-
+    Adds a new synchronization setting to an existing share or updates it if
+    existing.
+  description: Create or update a synchronizationSetting
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share to add the synchronization setting to.
+  - name: synchronization_setting_name
+    type: text
+    description: The name of the synchronizationSetting.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/SynchronizationSetting
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/synchronizationSettings/{{synchronization_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: synchronization_settings_delete
+  name: Delete synchronizationSetting in a share.
+  description: Delete a synchronizationSetting in a share
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: account_name
+    type: text
+    description: The name of the share account.
+  - name: share_name
+    type: text
+    description: The name of the share.
+  - name: synchronization_setting_name
+    type: text
+    description: The name of the synchronizationSetting .
+  - name: api_version
+    type: text
+    description: The api version to use.
+  folder: DataShareManagementClient/SynchronizationSetting
+  connector: azure_com_datashare_datashare
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataShare/accounts/{{account_name}}/shares/{{share_name}}/synchronizationSettings/{{synchronization_setting_name}}
+    query:
+      api-version: "{{api_version}}"

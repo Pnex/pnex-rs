@@ -1,0 +1,39 @@
+key: import_io_run
+name: import.io:run
+version: "0.1.0"
+connectors:
+- name: import_io_run
+  kind: rest
+  host: run.import.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_extractor_extractor_id_cancel
+  name: Cancel an existing crawl.
+  params:
+  - name: extractor_id
+    type: text
+    description: extractorId
+  folder: import.io/run.import.io
+  connector: import_io_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /extractor/{{extractor_id}}/cancel
+- key: post_extractor_extractor_id_start
+  name: Launch a crawl from an extractor that a user owns.
+  params:
+  - name: extractor_id
+    type: text
+    description: the id of the extractor to start crawling with
+  folder: import.io/run.import.io
+  connector: import_io_run
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /extractor/{{extractor_id}}/start

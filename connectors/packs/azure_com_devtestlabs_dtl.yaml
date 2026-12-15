@@ -1,0 +1,4072 @@
+key: azure_com_devtestlabs_dtl
+name: azure.com:devtestlabs-DTL
+version: "0.1.0"
+connectors:
+- name: azure_com_devtestlabs_dtl
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: provider_operations_list
+  name: ProviderOperations_List
+  description: Result of the request to list REST API operations
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ProviderOperations
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DevTestLab/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: labs_list_by_subscription
+  name: Labs_ListBySubscription
+  description: List labs in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DevTestLab/labs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_get
+  name: Operations_Get
+  description: Get operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: location_name
+    type: text
+    description: The name of the location.
+  - name: name
+    type: text
+    description: The name of the operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Operations
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DevTestLab/locations/{{location_name}}/operations/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: global_schedules_list_by_subscription
+  name: GlobalSchedules_ListBySubscription
+  description: List schedules in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DevTestLab/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: labs_list_by_resource_group
+  name: Labs_ListByResourceGroup
+  description: List labs in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: artifact_sources_list
+  name: ArtifactSources_List
+  description: List artifact sources in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArtifactSources
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: arm_templates_list
+  name: ArmTemplates_List
+  description: List azure resource manager templates in a given artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArmTemplates
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{artifact_source_name}}/armtemplates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: arm_templates_get
+  name: ArmTemplates_Get
+  description: Get azure resource manager template.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: name
+    type: text
+    description: The name of the azure resource manager template.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArmTemplates
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{artifact_source_name}}/armtemplates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: artifacts_list
+  name: Artifacts_List
+  description: List artifacts in a given artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Artifacts
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{artifact_source_name}}/artifacts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: artifacts_get
+  name: Artifacts_Get
+  description: Get artifact.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: name
+    type: text
+    description: The name of the artifact.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Artifacts
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{artifact_source_name}}/artifacts/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: artifacts_generate_arm_template
+  name: Artifacts_GenerateArmTemplate
+  description: >-
+    Generates an ARM template for the given artifact, uploads the required files to
+    a storage account, and validates the generated artifact.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: name
+    type: text
+    description: The name of the artifact.
+  - name: body
+    type: json
+    description: "JSON body. Optional: fileUploadOptions, location, parameters, virtualMachineName."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Artifacts
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{artifact_source_name}}/artifacts/{{name}}/generateArmTemplate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: artifact_sources_get
+  name: ArtifactSources_Get
+  description: Get artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the artifact source.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArtifactSources
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: artifact_sources_create_or_update
+  name: ArtifactSources_CreateOrUpdate
+  description: Create or replace an existing artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the artifact source.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArtifactSources
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: artifact_sources_update
+  name: ArtifactSources_Update
+  description: Allows modifying tags of artifact sources. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the artifact source.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArtifactSources
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: artifact_sources_delete
+  name: ArtifactSources_Delete
+  description: Delete artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the artifact source.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ArtifactSources
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/artifactsources/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: costs_get
+  name: Costs_Get
+  description: Get cost.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the cost.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Costs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/costs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: costs_create_or_update
+  name: Costs_CreateOrUpdate
+  description: Create or replace an existing cost.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the cost.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Costs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/costs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: custom_images_list
+  name: CustomImages_List
+  description: List custom images in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/CustomImages
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/customimages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: custom_images_get
+  name: CustomImages_Get
+  description: Get custom image.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the custom image.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/CustomImages
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/customimages/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: custom_images_create_or_update
+  name: CustomImages_CreateOrUpdate
+  description: >-
+    Create or replace an existing custom image. This operation can take a while to
+    complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the custom image.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/CustomImages
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/customimages/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: custom_images_update
+  name: CustomImages_Update
+  description: Allows modifying tags of custom images. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the custom image.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/CustomImages
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/customimages/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: custom_images_delete
+  name: CustomImages_Delete
+  description: Delete custom image. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the custom image.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/CustomImages
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/customimages/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: formulas_list
+  name: Formulas_List
+  description: List formulas in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Formulas
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/formulas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: formulas_get
+  name: Formulas_Get
+  description: Get formula.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the formula.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Formulas
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/formulas/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: formulas_create_or_update
+  name: Formulas_CreateOrUpdate
+  description: >-
+    Create or replace an existing formula. This operation can take a while to
+    complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the formula.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Formulas
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/formulas/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: formulas_update
+  name: Formulas_Update
+  description: Allows modifying tags of formulas. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the formula.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Formulas
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/formulas/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: formulas_delete
+  name: Formulas_Delete
+  description: Delete formula.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the formula.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Formulas
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/formulas/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_images_list
+  name: GalleryImages_List
+  description: List gallery images in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GalleryImages
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/galleryimages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: notification_channels_list
+  name: NotificationChannels_List
+  description: List notification channels in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/NotificationChannels
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/notificationchannels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: notification_channels_get
+  name: NotificationChannels_Get
+  description: Get notification channel.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the notification channel.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/NotificationChannels
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/notificationchannels/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_channels_create_or_update
+  name: NotificationChannels_CreateOrUpdate
+  description: Create or replace an existing notification channel.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the notification channel.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/NotificationChannels
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/notificationchannels/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_channels_update
+  name: NotificationChannels_Update
+  description: >-
+    Allows modifying tags of notification channels. All other properties will be
+    ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the notification channel.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/NotificationChannels
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/notificationchannels/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_channels_delete
+  name: NotificationChannels_Delete
+  description: Delete notification channel.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the notification channel.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/NotificationChannels
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/notificationchannels/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_channels_notify
+  name: NotificationChannels_Notify
+  description: Send notification to provided channel.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the notification channel.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eventName, jsonPayload."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/NotificationChannels
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/notificationchannels/{{name}}/notify
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_sets_evaluate_policies
+  name: PolicySets_EvaluatePolicies
+  description: Evaluates lab policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the policy set.
+  - name: body
+    type: json
+    description: "JSON body. Optional: policies."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/PolicySets
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/policysets/{{name}}/evaluatePolicies
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policies_list
+  name: Policies_List
+  description: List policies in a given policy set.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: policy_set_name
+    type: text
+    description: The name of the policy set.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Policies
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/policysets/{{policy_set_name}}/policies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policies_get
+  name: Policies_Get
+  description: Get policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: policy_set_name
+    type: text
+    description: The name of the policy set.
+  - name: name
+    type: text
+    description: The name of the policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Policies
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/policysets/{{policy_set_name}}/policies/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policies_create_or_update
+  name: Policies_CreateOrUpdate
+  description: Create or replace an existing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: policy_set_name
+    type: text
+    description: The name of the policy set.
+  - name: name
+    type: text
+    description: The name of the policy.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Policies
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/policysets/{{policy_set_name}}/policies/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policies_update
+  name: Policies_Update
+  description: Allows modifying tags of policies. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: policy_set_name
+    type: text
+    description: The name of the policy set.
+  - name: name
+    type: text
+    description: The name of the policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Policies
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/policysets/{{policy_set_name}}/policies/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policies_delete
+  name: Policies_Delete
+  description: Delete policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: policy_set_name
+    type: text
+    description: The name of the policy set.
+  - name: name
+    type: text
+    description: The name of the policy.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Policies
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/policysets/{{policy_set_name}}/policies/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: schedules_list
+  name: Schedules_List
+  description: List schedules in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: schedules_get
+  name: Schedules_Get
+  description: Get schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: schedules_create_or_update
+  name: Schedules_CreateOrUpdate
+  description: Create or replace an existing schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: schedules_update
+  name: Schedules_Update
+  description: Allows modifying tags of schedules. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: schedules_delete
+  name: Schedules_Delete
+  description: Delete schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: schedules_execute
+  name: Schedules_Execute
+  description: Execute a schedule. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules/{{name}}/execute
+    query:
+      api-version: "{{api_version}}"
+- key: schedules_list_applicable
+  name: Schedules_ListApplicable
+  description: Lists all applicable schedules
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Schedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/schedules/{{name}}/listApplicable
+    query:
+      api-version: "{{api_version}}"
+- key: service_runners_get
+  name: ServiceRunners_Get
+  description: Get service runner.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the service runner.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceRunners
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/servicerunners/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_runners_create_or_update
+  name: ServiceRunners_CreateOrUpdate
+  description: Create or replace an existing service runner.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the service runner.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceRunners
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/servicerunners/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_runners_delete
+  name: ServiceRunners_Delete
+  description: Delete service runner.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the service runner.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceRunners
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/servicerunners/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: users_list
+  name: Users_List
+  description: List user profiles in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Users
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: users_get
+  name: Users_Get
+  description: Get user profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the user profile.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Users
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: users_create_or_update
+  name: Users_CreateOrUpdate
+  description: >-
+    Create or replace an existing user profile. This operation can take a while to
+    complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the user profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Users
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_update
+  name: Users_Update
+  description: Allows modifying tags of user profiles. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the user profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Users
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_delete
+  name: Users_Delete
+  description: Delete user profile. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the user profile.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Users
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: disks_list
+  name: Disks_List
+  description: List disks in a given user profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: disks_get
+  name: Disks_Get
+  description: Get disk.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the disk.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: disks_create_or_update
+  name: Disks_CreateOrUpdate
+  description: Create or replace an existing disk. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the disk.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: disks_update
+  name: Disks_Update
+  description: Allows modifying tags of disks. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the disk.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: disks_delete
+  name: Disks_Delete
+  description: Delete disk. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the disk.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: disks_attach
+  name: Disks_Attach
+  description: >-
+    Attach and create the lease of the disk to the virtual machine. This operation
+    can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the disk.
+  - name: body
+    type: json
+    description: "JSON body. Optional: leasedByLabVmId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks/{{name}}/attach
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: disks_detach
+  name: Disks_Detach
+  description: >-
+    Detach and break the lease of the disk attached to the virtual machine. This
+    operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the disk.
+  - name: body
+    type: json
+    description: "JSON body. Optional: leasedByLabVmId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Disks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/disks/{{name}}/detach
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environments_list
+  name: Environments_List
+  description: List environments in a given user profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Environments
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/environments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: environments_get
+  name: Environments_Get
+  description: Get environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Environments
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/environments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: environments_create_or_update
+  name: Environments_CreateOrUpdate
+  description: >-
+    Create or replace an existing environment. This operation can take a while to
+    complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Environments
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/environments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environments_update
+  name: Environments_Update
+  description: Allows modifying tags of environments. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Environments
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/environments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environments_delete
+  name: Environments_Delete
+  description: Delete environment. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Environments
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/environments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secrets_list
+  name: Secrets_List
+  description: List secrets in a given user profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Secrets
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/secrets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: secrets_get
+  name: Secrets_Get
+  description: Get secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Secrets
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/secrets/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secrets_create_or_update
+  name: Secrets_CreateOrUpdate
+  description: >-
+    Create or replace an existing secret. This operation can take a while to
+    complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the secret.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Secrets
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/secrets/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: secrets_update
+  name: Secrets_Update
+  description: Allows modifying tags of secrets. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the secret.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Secrets
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/secrets/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: secrets_delete
+  name: Secrets_Delete
+  description: Delete secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the secret.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Secrets
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/secrets/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabrics_list
+  name: ServiceFabrics_List
+  description: List service fabrics in a given user profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_fabrics_get
+  name: ServiceFabrics_Get
+  description: Get service fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabrics_create_or_update
+  name: ServiceFabrics_CreateOrUpdate
+  description: >-
+    Create or replace an existing service fabric. This operation can take a while
+    to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_fabrics_update
+  name: ServiceFabrics_Update
+  description: Allows modifying tags of service fabrics. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_fabrics_delete
+  name: ServiceFabrics_Delete
+  description: Delete service fabric. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabrics_list_applicable_schedules
+  name: ServiceFabrics_ListApplicableSchedules
+  description: Lists the applicable start/stop schedules, if any.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}/listApplicableSchedules
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabrics_start
+  name: ServiceFabrics_Start
+  description: Start a service fabric. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabrics_stop
+  name: ServiceFabrics_Stop
+  description: Stop a service fabric This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: name
+    type: text
+    description: The name of the service fabric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabrics
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabric_schedules_list
+  name: ServiceFabricSchedules_List
+  description: List schedules in a given service fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: service_fabric_name
+    type: text
+    description: The name of the service fabric.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabricSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{service_fabric_name}}/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_fabric_schedules_get
+  name: ServiceFabricSchedules_Get
+  description: Get schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: service_fabric_name
+    type: text
+    description: The name of the service fabric.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabricSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{service_fabric_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabric_schedules_create_or_update
+  name: ServiceFabricSchedules_CreateOrUpdate
+  description: Create or replace an existing schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: service_fabric_name
+    type: text
+    description: The name of the service fabric.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabricSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{service_fabric_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_fabric_schedules_update
+  name: ServiceFabricSchedules_Update
+  description: Allows modifying tags of schedules. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: service_fabric_name
+    type: text
+    description: The name of the service fabric.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabricSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{service_fabric_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_fabric_schedules_delete
+  name: ServiceFabricSchedules_Delete
+  description: Delete schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: service_fabric_name
+    type: text
+    description: The name of the service fabric.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabricSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{service_fabric_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_fabric_schedules_execute
+  name: ServiceFabricSchedules_Execute
+  description: Execute a schedule. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user profile.
+  - name: service_fabric_name
+    type: text
+    description: The name of the service fabric.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/ServiceFabricSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/users/{{user_name}}/servicefabrics/{{service_fabric_name}}/schedules/{{name}}/execute
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_list
+  name: VirtualMachines_List
+  description: List virtual machines in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_machines_get
+  name: VirtualMachines_Get
+  description: Get virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_create_or_update
+  name: VirtualMachines_CreateOrUpdate
+  description: >-
+    Create or replace an existing virtual machine. This operation can take a while
+    to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machines_update
+  name: VirtualMachines_Update
+  description: Allows modifying tags of virtual machines. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machines_delete
+  name: VirtualMachines_Delete
+  description: Delete virtual machine. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_add_data_disk
+  name: VirtualMachines_AddDataDisk
+  description: >-
+    Attach a new or existing data disk to virtual machine. This operation can take
+    a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attachNewDataDiskOptions, existingLabDiskId, hostCaching."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/addDataDisk
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machines_apply_artifacts
+  name: VirtualMachines_ApplyArtifacts
+  description: Apply artifacts to virtual machine. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: artifacts."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/applyArtifacts
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machines_claim
+  name: VirtualMachines_Claim
+  description: >-
+    Take ownership of an existing virtual machine This operation can take a while
+    to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/claim
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_detach_data_disk
+  name: VirtualMachines_DetachDataDisk
+  description: >-
+    Detach the specified disk from the virtual machine. This operation can take a
+    while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: existingLabDiskId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/detachDataDisk
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machines_get_rdp_file_contents
+  name: VirtualMachines_GetRdpFileContents
+  description: >-
+    Gets a string that represents the contents of the RDP file for the virtual
+    machine
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/getRdpFileContents
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_list_applicable_schedules
+  name: VirtualMachines_ListApplicableSchedules
+  description: Lists the applicable start/stop schedules, if any.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/listApplicableSchedules
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_redeploy
+  name: VirtualMachines_Redeploy
+  description: Redeploy a virtual machine This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/redeploy
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_resize
+  name: VirtualMachines_Resize
+  description: Resize Virtual Machine. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: size."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/resize
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machines_restart
+  name: VirtualMachines_Restart
+  description: Restart a virtual machine. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/restart
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_start
+  name: VirtualMachines_Start
+  description: Start a virtual machine. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_stop
+  name: VirtualMachines_Stop
+  description: Stop a virtual machine This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_transfer_disks
+  name: VirtualMachines_TransferDisks
+  description: >-
+    Transfers all data disks attached to the virtual machine to be owned by the
+    current user. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/transferDisks
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_un_claim
+  name: VirtualMachines_UnClaim
+  description: >-
+    Release ownership of an existing virtual machine This operation can take a
+    while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachines
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{name}}/unClaim
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machine_schedules_list
+  name: VirtualMachineSchedules_List
+  description: List schedules in a given virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: virtual_machine_name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachineSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{virtual_machine_name}}/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_machine_schedules_get
+  name: VirtualMachineSchedules_Get
+  description: Get schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: virtual_machine_name
+    type: text
+    description: The name of the virtual machine.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachineSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{virtual_machine_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machine_schedules_create_or_update
+  name: VirtualMachineSchedules_CreateOrUpdate
+  description: Create or replace an existing schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: virtual_machine_name
+    type: text
+    description: The name of the virtual machine.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachineSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{virtual_machine_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machine_schedules_update
+  name: VirtualMachineSchedules_Update
+  description: Allows modifying tags of schedules. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: virtual_machine_name
+    type: text
+    description: The name of the virtual machine.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachineSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{virtual_machine_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_machine_schedules_delete
+  name: VirtualMachineSchedules_Delete
+  description: Delete schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: virtual_machine_name
+    type: text
+    description: The name of the virtual machine.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachineSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{virtual_machine_name}}/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machine_schedules_execute
+  name: VirtualMachineSchedules_Execute
+  description: Execute a schedule. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: virtual_machine_name
+    type: text
+    description: The name of the virtual machine.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualMachineSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualmachines/{{virtual_machine_name}}/schedules/{{name}}/execute
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_networks_list
+  name: VirtualNetworks_List
+  description: List virtual networks in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualNetworks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualnetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_networks_get
+  name: VirtualNetworks_Get
+  description: Get virtual network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualNetworks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualnetworks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_networks_create_or_update
+  name: VirtualNetworks_CreateOrUpdate
+  description: >-
+    Create or replace an existing virtual network. This operation can take a while
+    to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualNetworks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualnetworks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_networks_update
+  name: VirtualNetworks_Update
+  description: Allows modifying tags of virtual networks. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualNetworks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualnetworks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_networks_delete
+  name: VirtualNetworks_Delete
+  description: Delete virtual network. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/VirtualNetworks
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{lab_name}}/virtualnetworks/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: labs_get
+  name: Labs_Get
+  description: Get lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: labs_create_or_update
+  name: Labs_CreateOrUpdate
+  description: Create or replace an existing lab. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_update
+  name: Labs_Update
+  description: Allows modifying tags of labs. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_delete
+  name: Labs_Delete
+  description: Delete lab. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: labs_claim_any_vm
+  name: Labs_ClaimAnyVm
+  description: >-
+    Claim a random claimable virtual machine in the lab. This operation can take a
+    while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}/claimAnyVm
+    query:
+      api-version: "{{api_version}}"
+- key: labs_create_environment
+  name: Labs_CreateEnvironment
+  description: Create virtual machines in a lab. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, name, properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}/createEnvironment
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_export_resource_usage
+  name: Labs_ExportResourceUsage
+  description: >-
+    Exports the lab resource usage into a storage account This operation can take a
+    while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: blobStorageAbsoluteSasUri, usageStartDate."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}/exportResourceUsage
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_generate_upload_uri
+  name: Labs_GenerateUploadUri
+  description: Generate a URI for uploading custom disk images to a Lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: blobName."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}/generateUploadUri
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_import_virtual_machine
+  name: Labs_ImportVirtualMachine
+  description: >-
+    Import a virtual machine into a different lab. This operation can take a while
+    to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationVirtualMachineName, sourceVirtualMachineResourceId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}/importVirtualMachine
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_list_vhds
+  name: Labs_ListVhds
+  description: List disk images available for custom image creation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/Labs
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/labs/{{name}}/listVhds
+    query:
+      api-version: "{{api_version}}"
+- key: global_schedules_list_by_resource_group
+  name: GlobalSchedules_ListByResourceGroup
+  description: List schedules in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: global_schedules_get
+  name: GlobalSchedules_Get
+  description: Get schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: global_schedules_create_or_update
+  name: GlobalSchedules_CreateOrUpdate
+  description: Create or replace an existing schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: global_schedules_update
+  name: GlobalSchedules_Update
+  description: Allows modifying tags of schedules. All other properties will be ignored.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: global_schedules_delete
+  name: GlobalSchedules_Delete
+  description: Delete schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: global_schedules_execute
+  name: GlobalSchedules_Execute
+  description: Execute a schedule. This operation can take a while to complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules/{{name}}/execute
+    query:
+      api-version: "{{api_version}}"
+- key: global_schedules_retarget
+  name: GlobalSchedules_Retarget
+  description: >-
+    Updates a schedule's target resource Id. This operation can take a while to
+    complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the schedule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: currentResourceId, targetResourceId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevTestLabsClient/GlobalSchedules
+  connector: azure_com_devtestlabs_dtl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevTestLab/schedules/{{name}}/retarget
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,354 @@
+key: tokenjay_app
+name: tokenjay.app
+version: "0.1.0"
+connectors:
+- name: tokenjay_app
+  kind: rest
+  host: api.tokenjay.app
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_age_usd_info
+  name: Returns state of AgeUSD at this moment
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /ageusd/info
+- key: ergo_pay_create_babel_box_1
+  name: ergoPayCreateBabelBox_1
+  params:
+  - name: box_id
+    type: text
+  folder: TokenJay API services/babel-fee-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /cancelbabel/{{box_id}}
+- key: ergo_pay_create_babel_box
+  name: ergoPayCreateBabelBox
+  params:
+  - name: address
+    type: text
+  - name: token_id
+    type: text
+  - name: erg_amount
+    type: integer
+  - name: token_amount
+    type: integer
+  folder: TokenJay API services/babel-fee-new-offer-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /createbabel/{{address}}
+    query:
+      ergAmount: "{{erg_amount}}"
+      tokenAmount: "{{token_amount}}"
+      tokenId: "{{token_id}}"
+- key: get_babel_fee_overview
+  name: getBabelFeeOverview
+  folder: TokenJay API services/babel-fee-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/babelfee/
+  records: /actions
+- key: get_babel_fee_new_offer
+  name: getBabelFeeNewOffer
+  folder: TokenJay API services/babel-fee-new-offer-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/babelfee/newoffer
+  records: /actions
+- key: do_create_babel_box
+  name: doCreateBabelBox
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: TokenJay API services/babel-fee-new-offer-controller
+  connector: tokenjay_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mosaik/babelfee/newoffer/doit
+    body: "{{body}}"
+- key: replace_token_amount_input_fields
+  name: replaceTokenAmountInputFields
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: TokenJay API services/babel-fee-new-offer-controller
+  connector: tokenjay_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mosaik/babelfee/newoffer/new-input
+    body: "{{body}}"
+- key: check_for_notifications
+  name: checkForNotifications
+  folder: TokenJay API services/babel-fee-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/babelfee/notificationcheck
+- key: main_app_1
+  name: mainApp_1
+  folder: TokenJay API services/box-consolidation-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/boxconsolidation/
+  records: /actions
+- key: ep_consolidate
+  name: epConsolidate
+  params:
+  - name: p2pkaddress
+    type: text
+  folder: TokenJay API services/box-consolidation-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/boxconsolidation/consolidate/{{p2pkaddress}}
+- key: main_app
+  name: mainApp
+  folder: TokenJay API services/token-burn-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/tokenburn
+  records: /actions
+- key: get_burning_transaction
+  name: getBurningTransaction
+  params:
+  - name: uuid
+    type: text
+  folder: TokenJay API services/token-burn-controller
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /mosaik/tokenburn/get/{{uuid}}
+- key: prepare_transaction
+  name: prepareTransaction
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: TokenJay API services/token-burn-controller
+  connector: tokenjay_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mosaik/tokenburn/prepare
+    body: "{{body}}"
+- key: add_payment_request
+  name: >-
+    Creates a new payment request. Will return request id to check for transaction
+    state and ergopay url to show the user as QR code
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: nanoErg, receiverAddress. Optional: message, senderAddress, tokenId, tokenRawAmount."
+  folder: TokenJay API services/paymentPortal
+  connector: tokenjay_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment/addrequest
+    body: "{{body}}"
+- key: get_payment_state
+  name: >-
+    Returns the state of a payment request. Please note that payment requests are
+    purged after some time, so persist the state at your side when needed
+  params:
+  - name: request_id
+    type: text
+  folder: TokenJay API services/paymentPortal
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /payment/state/{{request_id}}
+- key: get_peers_list
+  name: Lists known peers sorted by block height
+  params:
+  - name: unreachable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to show unreachable peers in the list
+  - name: closed_api
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to show peers not open to be connected
+  - name: limit
+    type: integer
+    optional: true
+  folder: TokenJay API services/peerDetection
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /peers/list
+    query:
+      closedApi: "{{closed_api}}"
+      limit: "{{limit}}"
+      unreachable: "{{unreachable}}"
+- key: do_sigma_rsv_exchange
+  name: Builds ErgoPayRequest for SigRSV exchange
+  params:
+  - name: amount
+    type: integer
+  - name: address
+    type: text
+  - name: check_rate
+    type: integer
+    optional: true
+  - name: execution_fee
+    type: integer
+    optional: true
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /sigrsv/exchange/
+    query:
+      address: "{{address}}"
+      amount: "{{amount}}"
+      checkRate: "{{check_rate}}"
+      executionFee: "{{execution_fee}}"
+- key: calc_sigma_rsv_exchange
+  name: Calculates SigRSV exchange
+  params:
+  - name: amount
+    type: integer
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /sigrsv/exchange/{{amount}}/info
+- key: get_sigma_rsv_price
+  name: Lists price and available volume for SigmaRSV
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /sigrsv/price
+- key: do_sigma_usd_exchange
+  name: Builds ErgoPayRequest for SigUSD exchange
+  params:
+  - name: amount
+    type: integer
+  - name: address
+    type: text
+  - name: check_rate
+    type: integer
+    optional: true
+  - name: execution_fee
+    type: integer
+    optional: true
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /sigusd/exchange/
+    query:
+      address: "{{address}}"
+      amount: "{{amount}}"
+      checkRate: "{{check_rate}}"
+      executionFee: "{{execution_fee}}"
+- key: calc_sigma_usd_exchange
+  name: Calculates SigUSD exchange
+  params:
+  - name: amount
+    type: integer
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /sigusd/exchange/{{amount}}/info
+- key: get_sigma_usd_price
+  name: Lists price and available volume for SigmaUSD
+  folder: TokenJay API services/ageUsd
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /sigusd/price
+- key: check_token
+  name: Check a token verification
+  params:
+  - name: token_id
+    type: text
+  - name: token_name
+    type: text
+  folder: TokenJay API services/tokenVerification
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /tokens/check/{{token_id}}/{{token_name}}
+- key: list_blocked
+  name: Lists all blocked tokens
+  folder: TokenJay API services/tokenVerification
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /tokens/listBlocked
+- key: list_genuine
+  name: Lists all genuine tokens known
+  folder: TokenJay API services/tokenVerification
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /tokens/listGenuine
+- key: get_token_prices
+  name: Lists all token prices and available volume
+  folder: TokenJay API services/tokenPrices
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /tokens/prices/all
+- key: get_token_price
+  name: Lists price and available volume for a certain token
+  params:
+  - name: token_id
+    type: text
+  folder: TokenJay API services/tokenPrices
+  connector: tokenjay_app
+  kind: http
+  request:
+    method: get
+    path: /tokens/prices/{{token_id}}

@@ -1,0 +1,1610 @@
+key: etherpad_local
+name: etherpad.local
+version: "0.1.0"
+connectors:
+- name: etherpad_local
+  kind: rest
+  host: etherpad.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: append_chat_message_using_get
+  name: appends a chat message
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  - name: author_id
+    type: text
+    optional: true
+  - name: time
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /appendChatMessage
+    query:
+      authorID: "{{author_id}}"
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+      time: "{{time}}"
+- key: append_chat_message_using_post
+  name: appends a chat message (append_chat_message_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  - name: author_id
+    type: text
+    optional: true
+  - name: time
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /appendChatMessage
+    query:
+      authorID: "{{author_id}}"
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+      time: "{{time}}"
+- key: append_text_using_get
+  name: appendTextUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /appendText
+    query:
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+- key: append_text_using_post
+  name: appendTextUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /appendText
+    query:
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+- key: check_token_using_get
+  name: returns ok when the current api token is valid
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /checkToken
+- key: check_token_using_post
+  name: returns ok when the current api token is valid (check_token_using_post)
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checkToken
+- key: copy_pad_using_get
+  name: copyPadUsingGET
+  params:
+  - name: source_id
+    type: text
+    optional: true
+  - name: destination_id
+    type: text
+    optional: true
+  - name: force
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /copyPad
+    query:
+      destinationID: "{{destination_id}}"
+      force: "{{force}}"
+      sourceID: "{{source_id}}"
+- key: copy_pad_using_post
+  name: copyPadUsingPOST
+  params:
+  - name: source_id
+    type: text
+    optional: true
+  - name: destination_id
+    type: text
+    optional: true
+  - name: force
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /copyPad
+    query:
+      destinationID: "{{destination_id}}"
+      force: "{{force}}"
+      sourceID: "{{source_id}}"
+- key: copy_pad_without_history_using_get
+  name: copyPadWithoutHistoryUsingGET
+  params:
+  - name: source_id
+    type: text
+    optional: true
+  - name: destination_id
+    type: text
+    optional: true
+  - name: force
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /copyPadWithoutHistory
+    query:
+      destinationID: "{{destination_id}}"
+      force: "{{force}}"
+      sourceID: "{{source_id}}"
+- key: copy_pad_without_history_using_post
+  name: copyPadWithoutHistoryUsingPOST
+  params:
+  - name: source_id
+    type: text
+    optional: true
+  - name: destination_id
+    type: text
+    optional: true
+  - name: force
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /copyPadWithoutHistory
+    query:
+      destinationID: "{{destination_id}}"
+      force: "{{force}}"
+      sourceID: "{{source_id}}"
+- key: create_author_using_get
+  name: creates a new author
+  params:
+  - name: name
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createAuthor
+    query:
+      name: "{{name}}"
+- key: create_author_using_post
+  name: creates a new author (create_author_using_post)
+  params:
+  - name: name
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createAuthor
+    query:
+      name: "{{name}}"
+- key: create_author_if_not_exists_for_using_get
+  name: >-
+    this functions helps you to map your application author ids to Etherpad author
+    ids
+  params:
+  - name: author_mapper
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createAuthorIfNotExistsFor
+    query:
+      authorMapper: "{{author_mapper}}"
+      name: "{{name}}"
+- key: create_author_if_not_exists_for_using_post
+  name: >-
+    this functions helps you to map your application author ids to Etherpad author
+    ids (create_author_if_not_exists_for_using_post)
+  params:
+  - name: author_mapper
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createAuthorIfNotExistsFor
+    query:
+      authorMapper: "{{author_mapper}}"
+      name: "{{name}}"
+- key: create_diff_htmlusing_get
+  name: create_diff_htmlusing_get
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: start_rev
+    type: text
+    optional: true
+  - name: end_rev
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createDiffHTML
+    query:
+      endRev: "{{end_rev}}"
+      padID: "{{pad_id}}"
+      startRev: "{{start_rev}}"
+- key: create_diff_htmlusing_post
+  name: create_diff_htmlusing_post
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: start_rev
+    type: text
+    optional: true
+  - name: end_rev
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createDiffHTML
+    query:
+      endRev: "{{end_rev}}"
+      padID: "{{pad_id}}"
+      startRev: "{{start_rev}}"
+- key: create_group_using_get
+  name: creates a new group
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createGroup
+- key: create_group_using_post
+  name: creates a new group (create_group_using_post)
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createGroup
+- key: create_group_if_not_exists_for_using_get
+  name: this functions helps you to map your application group ids to Etherpad group ids
+  params:
+  - name: group_mapper
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createGroupIfNotExistsFor
+    query:
+      groupMapper: "{{group_mapper}}"
+- key: create_group_if_not_exists_for_using_post
+  name: >-
+    this functions helps you to map your application group ids to Etherpad group
+    ids (create_group_if_not_exists_for_using_post)
+  params:
+  - name: group_mapper
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createGroupIfNotExistsFor
+    query:
+      groupMapper: "{{group_mapper}}"
+- key: create_group_pad_using_get
+  name: creates a new pad in this group
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  - name: pad_name
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createGroupPad
+    query:
+      groupID: "{{group_id}}"
+      padName: "{{pad_name}}"
+      text: "{{text}}"
+- key: create_group_pad_using_post
+  name: creates a new pad in this group (create_group_pad_using_post)
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  - name: pad_name
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createGroupPad
+    query:
+      groupID: "{{group_id}}"
+      padName: "{{pad_name}}"
+      text: "{{text}}"
+- key: create_pad_using_get
+  name: createPadUsingGET
+  description: >-
+    creates a new (non-group) pad. Note that if you need to create a group Pad, you
+    should call createGroupPad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createPad
+    query:
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+- key: create_pad_using_post
+  name: createPadUsingPOST
+  description: >-
+    creates a new (non-group) pad. Note that if you need to create a group Pad, you
+    should call createGroupPad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createPad
+    query:
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+- key: create_session_using_get
+  name: creates a new session. validUntil is an unix timestamp in seconds
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  - name: author_id
+    type: text
+    optional: true
+  - name: valid_until
+    type: text
+    optional: true
+  folder: Etherpad API/session
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /createSession
+    query:
+      authorID: "{{author_id}}"
+      groupID: "{{group_id}}"
+      validUntil: "{{valid_until}}"
+- key: create_session_using_post
+  name: >-
+    creates a new session. validUntil is an unix timestamp in seconds
+    (create_session_using_post)
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  - name: author_id
+    type: text
+    optional: true
+  - name: valid_until
+    type: text
+    optional: true
+  folder: Etherpad API/session
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createSession
+    query:
+      authorID: "{{author_id}}"
+      groupID: "{{group_id}}"
+      validUntil: "{{valid_until}}"
+- key: delete_group_using_get
+  name: deletes a group
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /deleteGroup
+    query:
+      groupID: "{{group_id}}"
+- key: delete_group_using_post
+  name: deletes a group (delete_group_using_post)
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteGroup
+    query:
+      groupID: "{{group_id}}"
+- key: delete_pad_using_get
+  name: deletes a pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /deletePad
+    query:
+      padID: "{{pad_id}}"
+- key: delete_pad_using_post
+  name: deletes a pad (delete_pad_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deletePad
+    query:
+      padID: "{{pad_id}}"
+- key: delete_session_using_get
+  name: deletes a session
+  params:
+  - name: session_id
+    type: text
+    optional: true
+  folder: Etherpad API/session
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /deleteSession
+    query:
+      sessionID: "{{session_id}}"
+- key: delete_session_using_post
+  name: deletes a session (delete_session_using_post)
+  params:
+  - name: session_id
+    type: text
+    optional: true
+  folder: Etherpad API/session
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteSession
+    query:
+      sessionID: "{{session_id}}"
+- key: get_attribute_pool_using_get
+  name: getAttributePoolUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getAttributePool
+    query:
+      padID: "{{pad_id}}"
+- key: get_attribute_pool_using_post
+  name: getAttributePoolUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getAttributePool
+    query:
+      padID: "{{pad_id}}"
+- key: get_author_name_using_get
+  name: Returns the Author Name of the author
+  params:
+  - name: author_id
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getAuthorName
+    query:
+      authorID: "{{author_id}}"
+- key: get_author_name_using_post
+  name: Returns the Author Name of the author (get_author_name_using_post)
+  params:
+  - name: author_id
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getAuthorName
+    query:
+      authorID: "{{author_id}}"
+- key: get_chat_head_using_get
+  name: returns the chatHead (chat-message) of the pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getChatHead
+    query:
+      padID: "{{pad_id}}"
+- key: get_chat_head_using_post
+  name: returns the chatHead (chat-message) of the pad (get_chat_head_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getChatHead
+    query:
+      padID: "{{pad_id}}"
+- key: get_chat_history_using_get
+  name: returns the chat history
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: start
+    type: text
+    optional: true
+  - name: end
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getChatHistory
+    query:
+      end: "{{end}}"
+      padID: "{{pad_id}}"
+      start: "{{start}}"
+  records: /data/messages
+- key: get_chat_history_using_post
+  name: returns the chat history (get_chat_history_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: start
+    type: text
+    optional: true
+  - name: end
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getChatHistory
+    query:
+      end: "{{end}}"
+      padID: "{{pad_id}}"
+      start: "{{start}}"
+- key: get_htmlusing_get
+  name: returns the text of a pad formatted as HTML
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getHTML
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: get_htmlusing_post
+  name: returns the text of a pad formatted as HTML (get_htmlusing_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getHTML
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: get_last_edited_using_get
+  name: returns the timestamp of the last revision of the pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getLastEdited
+    query:
+      padID: "{{pad_id}}"
+- key: get_last_edited_using_post
+  name: >-
+    returns the timestamp of the last revision of the pad
+    (get_last_edited_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getLastEdited
+    query:
+      padID: "{{pad_id}}"
+- key: get_pad_idusing_get
+  name: getPadIDUsingGET
+  params:
+  - name: ro_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getPadID
+    query:
+      roID: "{{ro_id}}"
+- key: get_pad_idusing_post
+  name: getPadIDUsingPOST
+  params:
+  - name: ro_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getPadID
+    query:
+      roID: "{{ro_id}}"
+- key: get_public_status_using_get
+  name: return true of false
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getPublicStatus
+    query:
+      padID: "{{pad_id}}"
+- key: get_public_status_using_post
+  name: return true of false (get_public_status_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getPublicStatus
+    query:
+      padID: "{{pad_id}}"
+- key: get_read_only_idusing_get
+  name: returns the read only link of a pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getReadOnlyID
+    query:
+      padID: "{{pad_id}}"
+- key: get_read_only_idusing_post
+  name: returns the read only link of a pad (get_read_only_idusing_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getReadOnlyID
+    query:
+      padID: "{{pad_id}}"
+- key: get_revision_changeset_using_get
+  name: getRevisionChangesetUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getRevisionChangeset
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: get_revision_changeset_using_post
+  name: getRevisionChangesetUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getRevisionChangeset
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: get_revisions_count_using_get
+  name: returns the number of revisions of this pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getRevisionsCount
+    query:
+      padID: "{{pad_id}}"
+- key: get_revisions_count_using_post
+  name: returns the number of revisions of this pad (get_revisions_count_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getRevisionsCount
+    query:
+      padID: "{{pad_id}}"
+- key: get_saved_revisions_count_using_get
+  name: getSavedRevisionsCountUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getSavedRevisionsCount
+    query:
+      padID: "{{pad_id}}"
+- key: get_saved_revisions_count_using_post
+  name: getSavedRevisionsCountUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getSavedRevisionsCount
+    query:
+      padID: "{{pad_id}}"
+- key: get_session_info_using_get
+  name: returns informations about a session
+  params:
+  - name: session_id
+    type: text
+    optional: true
+  folder: Etherpad API/session
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getSessionInfo
+    query:
+      sessionID: "{{session_id}}"
+- key: get_session_info_using_post
+  name: returns informations about a session (get_session_info_using_post)
+  params:
+  - name: session_id
+    type: text
+    optional: true
+  folder: Etherpad API/session
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getSessionInfo
+    query:
+      sessionID: "{{session_id}}"
+- key: get_stats_using_get
+  name: getStatsUsingGET
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getStats
+- key: get_stats_using_post
+  name: getStatsUsingPOST
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getStats
+- key: get_text_using_get
+  name: returns the text of a pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /getText
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: get_text_using_post
+  name: returns the text of a pad (get_text_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getText
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: list_all_groups_using_get
+  name: list_all_groups_using_get
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listAllGroups
+  records: /data/groupIDs
+- key: list_all_groups_using_post
+  name: list_all_groups_using_post
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listAllGroups
+- key: list_all_pads_using_get
+  name: list all the pads
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listAllPads
+  records: /data/padIDs
+- key: list_all_pads_using_post
+  name: list all the pads (list_all_pads_using_post)
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listAllPads
+- key: list_authors_of_pad_using_get
+  name: returns an array of authors who contributed to this pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listAuthorsOfPad
+    query:
+      padID: "{{pad_id}}"
+  records: /data/authorIDs
+- key: list_authors_of_pad_using_post
+  name: >-
+    returns an array of authors who contributed to this pad
+    (list_authors_of_pad_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listAuthorsOfPad
+    query:
+      padID: "{{pad_id}}"
+- key: list_pads_using_get
+  name: returns all pads of this group
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listPads
+    query:
+      groupID: "{{group_id}}"
+  records: /data/padIDs
+- key: list_pads_using_post
+  name: returns all pads of this group (list_pads_using_post)
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listPads
+    query:
+      groupID: "{{group_id}}"
+- key: list_pads_of_author_using_get
+  name: returns an array of all pads this author contributed to
+  params:
+  - name: author_id
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listPadsOfAuthor
+    query:
+      authorID: "{{author_id}}"
+  records: /data/padIDs
+- key: list_pads_of_author_using_post
+  name: >-
+    returns an array of all pads this author contributed to
+    (list_pads_of_author_using_post)
+  params:
+  - name: author_id
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listPadsOfAuthor
+    query:
+      authorID: "{{author_id}}"
+- key: list_saved_revisions_using_get
+  name: listSavedRevisionsUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listSavedRevisions
+    query:
+      padID: "{{pad_id}}"
+- key: list_saved_revisions_using_post
+  name: listSavedRevisionsUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSavedRevisions
+    query:
+      padID: "{{pad_id}}"
+- key: list_sessions_of_author_using_get
+  name: returns all sessions of an author
+  params:
+  - name: author_id
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listSessionsOfAuthor
+    query:
+      authorID: "{{author_id}}"
+  records: /data/sessions
+- key: list_sessions_of_author_using_post
+  name: returns all sessions of an author (list_sessions_of_author_using_post)
+  params:
+  - name: author_id
+    type: text
+    optional: true
+  folder: Etherpad API/author
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSessionsOfAuthor
+    query:
+      authorID: "{{author_id}}"
+- key: list_sessions_of_group_using_get
+  name: list_sessions_of_group_using_get
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /listSessionsOfGroup
+    query:
+      groupID: "{{group_id}}"
+  records: /data/sessions
+- key: list_sessions_of_group_using_post
+  name: list_sessions_of_group_using_post
+  params:
+  - name: group_id
+    type: text
+    optional: true
+  folder: Etherpad API/group
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSessionsOfGroup
+    query:
+      groupID: "{{group_id}}"
+- key: move_pad_using_get
+  name: movePadUsingGET
+  params:
+  - name: source_id
+    type: text
+    optional: true
+  - name: destination_id
+    type: text
+    optional: true
+  - name: force
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /movePad
+    query:
+      destinationID: "{{destination_id}}"
+      force: "{{force}}"
+      sourceID: "{{source_id}}"
+- key: move_pad_using_post
+  name: movePadUsingPOST
+  params:
+  - name: source_id
+    type: text
+    optional: true
+  - name: destination_id
+    type: text
+    optional: true
+  - name: force
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /movePad
+    query:
+      destinationID: "{{destination_id}}"
+      force: "{{force}}"
+      sourceID: "{{source_id}}"
+- key: pad_users_using_get
+  name: returns the list of users that are currently editing this pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /padUsers
+    query:
+      padID: "{{pad_id}}"
+  records: /data/padUsers
+- key: pad_users_using_post
+  name: >-
+    returns the list of users that are currently editing this pad
+    (pad_users_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /padUsers
+    query:
+      padID: "{{pad_id}}"
+- key: pad_users_count_using_get
+  name: returns the number of user that are currently editing this pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /padUsersCount
+    query:
+      padID: "{{pad_id}}"
+- key: pad_users_count_using_post
+  name: >-
+    returns the number of user that are currently editing this pad
+    (pad_users_count_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /padUsersCount
+    query:
+      padID: "{{pad_id}}"
+- key: restore_revision_using_get
+  name: restoreRevisionUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /restoreRevision
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: restore_revision_using_post
+  name: restoreRevisionUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restoreRevision
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: save_revision_using_get
+  name: saveRevisionUsingGET
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /saveRevision
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: save_revision_using_post
+  name: saveRevisionUsingPOST
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: rev
+    type: text
+    optional: true
+  folder: Etherpad API
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /saveRevision
+    query:
+      padID: "{{pad_id}}"
+      rev: "{{rev}}"
+- key: send_clients_message_using_get
+  name: sends a custom message of type msg to the pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: msg
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /sendClientsMessage
+    query:
+      msg: "{{msg}}"
+      padID: "{{pad_id}}"
+- key: send_clients_message_using_post
+  name: sends a custom message of type msg to the pad (send_clients_message_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: msg
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendClientsMessage
+    query:
+      msg: "{{msg}}"
+      padID: "{{pad_id}}"
+- key: set_htmlusing_get
+  name: sets the text of a pad with HTML
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: html
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /setHTML
+    query:
+      html: "{{html}}"
+      padID: "{{pad_id}}"
+- key: set_htmlusing_post
+  name: sets the text of a pad with HTML (set_htmlusing_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: html
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setHTML
+    query:
+      html: "{{html}}"
+      padID: "{{pad_id}}"
+- key: set_public_status_using_get
+  name: sets a boolean for the public status of a pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: public_status
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /setPublicStatus
+    query:
+      padID: "{{pad_id}}"
+      publicStatus: "{{public_status}}"
+- key: set_public_status_using_post
+  name: sets a boolean for the public status of a pad (set_public_status_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: public_status
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setPublicStatus
+    query:
+      padID: "{{pad_id}}"
+      publicStatus: "{{public_status}}"
+- key: set_text_using_get
+  name: sets the text of a pad
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  request:
+    method: get
+    path: /setText
+    query:
+      padID: "{{pad_id}}"
+      text: "{{text}}"
+- key: set_text_using_post
+  name: sets the text of a pad (set_text_using_post)
+  params:
+  - name: pad_id
+    type: text
+    optional: true
+  - name: text
+    type: text
+    optional: true
+  folder: Etherpad API/pad
+  connector: etherpad_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setText
+    query:
+      padID: "{{pad_id}}"
+      text: "{{text}}"

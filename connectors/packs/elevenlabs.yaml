@@ -1,0 +1,267 @@
+key: elevenlabs
+name: Elevenlabs
+version: "0.1.0"
+connectors:
+- name: elevenlabs
+  kind: rest
+  host: api.elevenlabs.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_generated_items_v1_history_get
+  name: Get Generated Items
+  description: Returns metadata about all your generated audio.
+  folder: ElevenLabs API Documentation/history
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/history
+  records: /history
+- key: delete_history_items_v1_history_delete_post
+  name: Delete History Items
+  description: Delete a number of history items by their IDs.
+  params:
+  - name: history_item_ids
+    type: json
+    description: >-
+      A list of history items to remove, you can get IDs of history items and other
+      metadata using the GET https://api.elevenlabs.io/v1/history endpoint.
+  folder: ElevenLabs API Documentation/history
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/history/delete
+    body:
+      history_item_ids: "{{history_item_ids}}"
+- key: download_history_items_v1_history_download_post
+  name: Download History Items
+  description: >-
+    Download one or more history items. If one history item ID is provided, we will
+    return a single audio file. If more than one history item IDs are provided, we
+    will provide the history items packed into a .zip file.
+  params:
+  - name: history_item_ids
+    type: json
+    description: >-
+      A list of history items to download, you can get IDs of history items and other
+      metadata using the GET https://api.elevenlabs.io/v1/history endpoint.
+  folder: ElevenLabs API Documentation/history
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/history/download
+    body:
+      history_item_ids: "{{history_item_ids}}"
+- key: delete_history_item_v1_history_history_item_id_delete
+  name: Delete History Item
+  description: Delete a history item by its ID
+  params:
+  - name: history_item_id
+    type: text
+    description: >-
+      History item ID to be used, you can use GET
+      https://api.elevenlabs.io/v1/history to receive a list of history items and their IDs.
+  folder: ElevenLabs API Documentation/history
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/history/{{history_item_id}}
+- key: text_to_speech_v1_text_to_speech_voice_id_post
+  name: Text To Speech
+  description: Converts text into speech using a voice of your choice and returns audio.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: voice_settings."
+  folder: ElevenLabs API Documentation/text-to-speech
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/text-to-speech/{{voice_id}}
+    body: "{{body}}"
+- key: text_to_speech_v1_text_to_speech_voice_id_stream_post
+  name: Text To Speech (text_to_speech_v1_text_to_speech_voice_id_stream_post)
+  description: >-
+    Converts text into speech using a voice of your choice and returns audio as an
+    audio stream.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: voice_settings."
+  folder: ElevenLabs API Documentation/text-to-speech
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/text-to-speech/{{voice_id}}/stream
+    body: "{{body}}"
+- key: get_user_info_v1_user_get
+  name: Get User Info
+  description: Gets information about the user
+  folder: ElevenLabs API Documentation/user
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/user
+- key: get_user_subscription_info_v1_user_subscription_get
+  name: Get User Subscription Info
+  description: Gets extended information about the users subscription
+  folder: ElevenLabs API Documentation/user
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/user/subscription
+- key: get_voices_v1_voices_get
+  name: Get Voices
+  description: Gets a list of all available voices for a user.
+  folder: ElevenLabs API Documentation/voices
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/voices
+  records: /voices
+- key: get_default_voice_settings_v1_voices_settings_default_get
+  name: Get Default Voice Settings.
+  description: >-
+    Gets the default settings for voices. "similarity_boost" corresponds to"Clarity
+    + Similarity Enhancement" in the web app and "stability" corresponds to
+    "Stability" slider in the web app.
+  folder: ElevenLabs API Documentation/voices
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/voices/settings/default
+- key: get_voice_v1_voices_voice_id_get
+  name: Get Voice
+  description: Returns metadata about a specific voice.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  - name: with_settings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set will return settings information corresponding to the voice, requires
+      authorization.
+  folder: ElevenLabs API Documentation/voices
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/voices/{{voice_id}}
+    query:
+      with_settings: "{{with_settings}}"
+- key: delete_voice_v1_voices_voice_id_delete
+  name: Delete Voice
+  description: Deletes a voice by its ID.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  folder: ElevenLabs API Documentation/voices
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/voices/{{voice_id}}
+- key: delete_sample_v1_voices_voice_id_samples_sample_id_delete
+  name: Delete Sample
+  description: Removes a sample by its ID.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  - name: sample_id
+    type: text
+    description: >-
+      Sample ID to be used, you can use GET
+      https://api.elevenlabs.io/v1/voices/{voice_id} to list all the available samples for a voice.
+  folder: ElevenLabs API Documentation/samples
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/voices/{{voice_id}}/samples/{{sample_id}}
+- key: get_voice_settings_v1_voices_voice_id_settings_get
+  name: Get Voice Settings
+  description: >-
+    Returns the settings for a specific voice. "similarity_boost" corresponds
+    to"Clarity + Similarity Enhancement" in the web app and "stability" corresponds to
+    "Stability" slider in the web app.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  folder: ElevenLabs API Documentation/voices
+  connector: elevenlabs
+  kind: http
+  request:
+    method: get
+    path: /v1/voices/{{voice_id}}/settings
+- key: edit_voice_settings_v1_voices_voice_id_settings_edit_post
+  name: Edit Voice Settings
+  description: >-
+    Edit your settings for a specific voice. "similarity_boost" corresponds
+    to"Clarity + Similarity Enhancement" in the web app and "stability" corresponds to
+    "Stability" slider in the web app.
+  params:
+  - name: voice_id
+    type: text
+    description: >-
+      Voice ID to be used, you can use https://api.elevenlabs.io/v1/voices to list
+      all the available voices.
+  - name: similarity_boost
+    type: number
+  - name: stability
+    type: number
+  folder: ElevenLabs API Documentation/voices
+  connector: elevenlabs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/voices/{{voice_id}}/settings/edit
+    body:
+      similarity_boost: "{{similarity_boost}}"
+      stability: "{{stability}}"

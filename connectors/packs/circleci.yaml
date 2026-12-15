@@ -1,0 +1,446 @@
+key: circleci
+name: Circleci
+version: "0.1.0"
+connectors:
+- name: circleci
+  kind: rest
+  host: circleci.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_me
+  name: get_me
+  description: Provides information about the signed in user.
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: get_project_username_project
+  name: get_project_username_project
+  description: Build summary for each of the last 30 builds for a single git repo.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: filter
+    type: choice
+    values:
+    - completed
+    - successful
+    - failed
+    - running
+    optional: true
+    description: >-
+      Restricts which builds are returned. Set to "completed", "successful",
+      "failed", "running", or defaults to no filter.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}
+    query:
+      filter: "{{filter}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_project_username_project
+  name: post_project_username_project
+  description: Triggers a new build, returns a summary of the build.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: build_parameters, parallel, revision, tag."
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}
+    body: "{{body}}"
+- key: delete_project_username_project_build_cache
+  name: delete_project_username_project_build_cache
+  description: Clears the cache for a project.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /project/{{username}}/{{project}}/build-cache
+- key: get_project_username_project_checkout_key
+  name: get_project_username_project_checkout_key
+  description: Lists checkout keys.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/checkout-key
+- key: post_project_username_project_checkout_key
+  name: post_project_username_project_checkout_key
+  description: Creates a new checkout key. Only usable with a user API token.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}/checkout-key
+    body: "{{body}}"
+- key: get_project_username_project_checkout_key_fingerprint
+  name: get_project_username_project_checkout_key_fingerprint
+  description: Get a checkout key.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: fingerprint
+    type: text
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/checkout-key/{{fingerprint}}
+- key: delete_project_username_project_checkout_key_fingerprint
+  name: delete_project_username_project_checkout_key_fingerprint
+  description: Delete a checkout key.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: fingerprint
+    type: text
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /project/{{username}}/{{project}}/checkout-key/{{fingerprint}}
+- key: get_project_username_project_envvar
+  name: get_project_username_project_envvar
+  description: Lists the environment variables for :project
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/envvar
+- key: post_project_username_project_envvar
+  name: post_project_username_project_envvar
+  description: Creates a new environment variable
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}/envvar
+- key: get_project_username_project_envvar_name
+  name: get_project_username_project_envvar_name
+  description: Gets the hidden value of environment variable :name
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: name
+    type: text
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/envvar/{{name}}
+- key: delete_project_username_project_envvar_name
+  name: delete_project_username_project_envvar_name
+  description: Deletes the environment variable named ':name'
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: name
+    type: text
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /project/{{username}}/{{project}}/envvar/{{name}}
+- key: post_project_username_project_ssh_key
+  name: post_project_username_project_ssh_key
+  description: >-
+    Create an ssh key used to access external systems that require SSH key-based
+    authentication
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: body
+    type: json
+    description: "JSON body. Optional: hostname, private_key."
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}/ssh-key
+    body: "{{body}}"
+- key: post_project_username_project_tree_branch
+  name: post_project_username_project_tree_branch
+  description: >-
+    Triggers a new build, returns a summary of the build. Optional build parameters
+    can be set using an experimental API.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: branch
+    type: text
+    description: The branch name should be url-encoded.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: build_parameters, parallel, revision."
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}/tree/{{branch}}
+    body: "{{body}}"
+- key: get_project_username_project_build_num
+  name: get_project_username_project_build_num
+  description: >-
+    Full details for a single build. The response includes all of the fields from
+    the build summary. This is also the payload for the [notification
+    webhooks](/docs/configuration/#notify), in which case this object is the value to a key named
+    'payload'.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: build_num
+    type: integer
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/{{build_num}}
+- key: get_project_username_project_build_num_artifacts
+  name: get_project_username_project_build_num_artifacts
+  description: List the artifacts produced by a given build.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: build_num
+    type: integer
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/{{build_num}}/artifacts
+- key: post_project_username_project_build_num_cancel
+  name: post_project_username_project_build_num_cancel
+  description: Cancels the build, returns a summary of the build.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: build_num
+    type: integer
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}/{{build_num}}/cancel
+- key: post_project_username_project_build_num_retry
+  name: post_project_username_project_build_num_retry
+  description: Retries the build, returns a summary of the new build.
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: build_num
+    type: integer
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /project/{{username}}/{{project}}/{{build_num}}/retry
+- key: get_project_username_project_build_num_tests
+  name: get_project_username_project_build_num_tests
+  description: "Provides test metadata for a build Note: [Learn how to set up your builds to collect test metadata](https://circleci.com/docs/test-metadata/)"
+  params:
+  - name: username
+    type: text
+    description: XXXXXXXXX
+  - name: project
+    type: text
+    description: XXXXXXXXX
+  - name: build_num
+    type: integer
+    description: XXXXXXXXXX
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /project/{{username}}/{{project}}/{{build_num}}/tests
+  records: /tests
+- key: get_projects
+  name: get_projects
+  description: >-
+    List of all the projects you're following on CircleCI, with build information
+    organized by branch.
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /projects
+- key: get_recent_builds
+  name: get_recent_builds
+  description: Build summary for each of the last 30 recent builds, ordered by build_num.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  request:
+    method: get
+    path: /recent-builds
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_user_heroku_key
+  name: post_user_heroku_key
+  description: Adds your Heroku API key to CircleCI, takes apikey as form param name.
+  folder: CircleCI REST API
+  connector: circleci
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/heroku-key

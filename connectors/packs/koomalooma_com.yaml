@@ -1,0 +1,49 @@
+key: koomalooma_com
+name: koomalooma.com
+version: "0.1.0"
+connectors:
+- name: koomalooma_com
+  kind: rest
+  host: api.koomalooma.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: X-KoomaLooma-JWT
+queries:
+- key: post_users
+  name: Create a User
+  folder: koomalooma Partner API
+  connector: koomalooma_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+- key: post_users_user_id_commitments
+  name: Assign points to a User
+  params:
+  - name: user_id
+    type: text
+    description: user_id of the user to assign points to
+  - name: campaign_id
+    type: text
+  - name: promotion_goal_category
+    type: text
+  - name: promotion_goal_description
+    type: text
+  - name: transaction_value
+    type: text
+  folder: koomalooma Partner API
+  connector: koomalooma_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/commitments
+    body:
+      campaign_id: "{{campaign_id}}"
+      promotion_goal_category: "{{promotion_goal_category}}"
+      promotion_goal_description: "{{promotion_goal_description}}"
+      transaction_value: "{{transaction_value}}"

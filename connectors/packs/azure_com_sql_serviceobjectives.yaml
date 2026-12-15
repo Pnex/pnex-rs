@@ -1,0 +1,71 @@
+key: azure_com_sql_serviceobjectives
+name: azure.com:sql-serviceObjectives
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_serviceobjectives
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: service_objectives_list_by_server
+  name: ServiceObjectives_ListByServer
+  description: Returns database service objectives.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ServiceObjectives
+  connector: azure_com_sql_serviceobjectives
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/serviceObjectives
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_objectives_get
+  name: ServiceObjectives_Get
+  description: Gets a database service objective.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: service_objective_name
+    type: text
+    description: The name of the service objective to retrieve.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ServiceObjectives
+  connector: azure_com_sql_serviceobjectives
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/serviceObjectives/{{service_objective_name}}
+    query:
+      api-version: "{{api_version}}"

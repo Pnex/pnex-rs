@@ -1,0 +1,105 @@
+key: azure_com_azsadmin_tableservices
+name: azure.com:azsadmin-tableServices
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_tableservices
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: table_services_get
+  name: TableServices_Get
+  description: Returns the table service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/TableServices
+  connector: azure_com_azsadmin_tableservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/tableservices/{{service_type}}
+    query:
+      api-version: "{{api_version}}"
+- key: table_services_list_metric_definitions
+  name: TableServices_ListMetricDefinitions
+  description: Returns a list of metric definitions for table service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/TableServices
+  connector: azure_com_azsadmin_tableservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/tableservices/{{service_type}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: table_services_list_metrics
+  name: TableServices_ListMetrics
+  description: Returns a list of metrics for table service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/TableServices
+  connector: azure_com_azsadmin_tableservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/tableservices/{{service_type}}/metrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value

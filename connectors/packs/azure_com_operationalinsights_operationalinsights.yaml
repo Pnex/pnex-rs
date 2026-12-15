@@ -1,0 +1,592 @@
+key: azure_com_operationalinsights_operationalinsights
+name: azure.com:operationalinsights-OperationalInsights
+version: "0.1.0"
+connectors:
+- name: azure_com_operationalinsights_operationalinsights
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available OperationalInsights Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Operations
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.OperationalInsights/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list
+  name: Workspaces_List
+  description: Gets the workspaces in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.OperationalInsights/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list_by_resource_group
+  name: Workspaces_ListByResourceGroup
+  description: Gets workspaces in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_get
+  name: Workspaces_Get
+  description: Gets a workspace instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the workspace.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_create_or_update
+  name: Workspaces_CreateOrUpdate
+  description: Create or update a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the workspace.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_update
+  name: Workspaces_Update
+  description: Updates a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the workspace.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_delete
+  name: Workspaces_Delete
+  description: Deletes a workspace instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the workspace.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_sources_get
+  name: DataSources_Get
+  description: Gets a datasource instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace that contains the datasource.
+  - name: data_source_name
+    type: text
+    description: Name of the datasource
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/DataSources
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/dataSources/{{data_source_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_sources_create_or_update
+  name: DataSources_CreateOrUpdate
+  description: Create or update a data source.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace that will contain the datasource
+  - name: data_source_name
+    type: text
+    description: The name of the datasource resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind, properties. Optional: eTag, id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/DataSources
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/dataSources/{{data_source_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_sources_delete
+  name: DataSources_Delete
+  description: Deletes a data source instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace that contains the datasource.
+  - name: data_source_name
+    type: text
+    description: Name of the datasource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/DataSources
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/dataSources/{{data_source_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_list_intelligence_packs
+  name: Workspaces_ListIntelligencePacks
+  description: >-
+    Lists all the intelligence packs possible and whether they are enabled or
+    disabled for a given workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/intelligencePacks
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_disable_intelligence_pack
+  name: Workspaces_DisableIntelligencePack
+  description: Disables an intelligence pack for a given workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace.
+  - name: intelligence_pack_name
+    type: text
+    description: The name of the intelligence pack to be disabled.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/intelligencePacks/{{intelligence_pack_name}}/Disable
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_enable_intelligence_pack
+  name: Workspaces_EnableIntelligencePack
+  description: Enables an intelligence pack for a given workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace.
+  - name: intelligence_pack_name
+    type: text
+    description: The name of the intelligence pack to be enabled.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/intelligencePacks/{{intelligence_pack_name}}/Enable
+    query:
+      api-version: "{{api_version}}"
+- key: linked_services_list_by_workspace
+  name: LinkedServices_ListByWorkspace
+  description: Gets the linked services instances in a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace that contains the linked services.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/LinkedServices
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/linkedServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: linked_services_get
+  name: LinkedServices_Get
+  description: Gets a linked service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace that contains the linkedServices resource
+  - name: linked_service_name
+    type: text
+    description: Name of the linked service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/LinkedServices
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/linkedServices/{{linked_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: linked_services_create_or_update
+  name: LinkedServices_CreateOrUpdate
+  description: Create or update a linked service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: >-
+      Name of the Log Analytics Workspace that will contain the linkedServices
+      resource
+  - name: linked_service_name
+    type: text
+    description: Name of the linkedServices resource
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/LinkedServices
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/linkedServices/{{linked_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: linked_services_delete
+  name: LinkedServices_Delete
+  description: Deletes a linked service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace that contains the linkedServices resource
+  - name: linked_service_name
+    type: text
+    description: Name of the linked service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/LinkedServices
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/linkedServices/{{linked_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_list_management_groups
+  name: Workspaces_ListManagementGroups
+  description: Gets a list of management groups connected to a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/managementGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_get_shared_keys
+  name: Workspaces_GetSharedKeys
+  description: Gets the shared keys for a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics Workspace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/sharedKeys
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_list_usages
+  name: Workspaces_ListUsages
+  description: Gets a list of usage metrics for a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Workspaces
+  connector: azure_com_operationalinsights_operationalinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,478 @@
+key: adyen_com_legalentityservice
+name: adyen.com:LegalEntityService
+version: "0.1.0"
+connectors:
+- name: adyen_com_legalentityservice
+  kind: rest
+  host: kyc-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /lem/v3
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_business_lines
+  name: Create a business line
+  description: Creates a business line.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: industryCode, legalEntityId, service. Optional: capability, salesChannels, sourceOfFunds, webData, webDataExemption."
+  folder: Legal Entity Management API/Business lines
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /businessLines
+    body: "{{body}}"
+- key: get_business_lines_id
+  name: Get a business line
+  description: Returns the detail of a business line.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the business line.
+  folder: Legal Entity Management API/Business lines
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /businessLines/{{id}}
+- key: patch_business_lines_id
+  name: Update a business line
+  description: Updates a business line.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the business line.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: service. Optional: capability, industryCode, legalEntityId, salesChannels, sourceOfFunds, webData, webDataExemption."
+  folder: Legal Entity Management API/Business lines
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /businessLines/{{id}}
+    body: "{{body}}"
+- key: delete_business_lines_id
+  name: Delete a business line
+  description: Deletes a business line.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the business line to be deleted.
+  folder: Legal Entity Management API/Business lines
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /businessLines/{{id}}
+- key: post_documents
+  name: Upload a document for verification checks
+  description: Uploads a document for verification checks.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attachments, description, owner, type. Optional: attachment, creationDate, expiryDate, fileName, id, issuerCountry, issuerState, modificationDate, number."
+  folder: Legal Entity Management API/Documents
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents
+    body: "{{body}}"
+- key: get_documents_id
+  name: Get a document
+  description: Returns a document.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the document.
+  folder: Legal Entity Management API/Documents
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /documents/{{id}}
+- key: patch_documents_id
+  name: Update a document
+  description: Updates a document.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the document to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attachments, description, owner, type. Optional: attachment, creationDate, expiryDate, fileName, id, issuerCountry, issuerState, modificationDate, number."
+  folder: Legal Entity Management API/Documents
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /documents/{{id}}
+    body: "{{body}}"
+- key: delete_documents_id
+  name: Delete a document
+  description: Deletes a document.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the document to be deleted.
+  folder: Legal Entity Management API/Documents
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/{{id}}
+- key: post_legal_entities
+  name: Create a legal entity
+  description: Creates a legal entity.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: type. Optional: capabilities, entityAssociations, individual, organization, reference, soleProprietorship."
+  folder: Legal Entity Management API/Legal entities
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legalEntities
+    body: "{{body}}"
+- key: get_legal_entities_id
+  name: Get a legal entity
+  description: Returns a legal entity.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  folder: Legal Entity Management API/Legal entities
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /legalEntities/{{id}}
+- key: patch_legal_entities_id
+  name: Update a legal entity
+  description: Updates a legal entity.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: capabilities, entityAssociations, individual, organization, reference, soleProprietorship, type."
+  folder: Legal Entity Management API/Legal entities
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /legalEntities/{{id}}
+    body: "{{body}}"
+- key: get_legal_entities_id_business_lines
+  name: Get all business lines under a legal entity
+  description: Returns the business lines owned by a legal entity.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  folder: Legal Entity Management API/Legal entities
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /legalEntities/{{id}}/businessLines
+  records: /businessLines
+- key: post_legal_entities_id_check_verification_errors
+  name: Check a legal entity's verification errors
+  description: Returns the verification errors for a legal entity and its supporting entities.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  folder: Legal Entity Management API/Legal entities
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legalEntities/{{id}}/checkVerificationErrors
+- key: post_legal_entities_id_onboarding_links
+  name: Get a link to an Adyen-hosted onboarding page
+  description: >-
+    Returns a link to an Adyen-hosted onboarding page where you need to redirect
+    your user.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: locale, redirectUrl, settings, themeId."
+  folder: Legal Entity Management API/Hosted Onboarding
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legalEntities/{{id}}/onboardingLinks
+    body: "{{body}}"
+- key: get_legal_entities_id_pci_questionnaires
+  name: Get PCI questionnaire details
+  description: Get a list of signed PCI questionnaires.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity to get PCI questionnaire information.
+  folder: Legal Entity Management API/PCI questionnaires
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /legalEntities/{{id}}/pciQuestionnaires
+  records: /data
+- key: post_legal_entities_id_pci_questionnaires_generate_pci_templates
+  name: Generate PCI questionnaire
+  description: >-
+    Generates the required PCI questionnaire based on the user's
+    [salesChannel](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/businessLines__reqParam_salesChannels). If multiple questionnaires are required, this request creates a single consodilated document to be signed.
+  params:
+  - name: id
+    type: text
+    description: The legal entity ID of the individual who will sign the PCI questionnaire.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: language."
+  folder: Legal Entity Management API/PCI questionnaires
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legalEntities/{{id}}/pciQuestionnaires/generatePciTemplates
+    body: "{{body}}"
+- key: post_legal_entities_id_pci_questionnaires_sign_pci_templates
+  name: Sign PCI questionnaire
+  description: Signs the required PCI questionnaire.
+  params:
+  - name: id
+    type: text
+    description: The legal entity ID of the individual who signed the PCI questionnaire.
+  - name: pci_template_references
+    type: json
+    description: The array of Adyen-generated unique identifiers for the questionnaires.
+  - name: signed_by
+    type: text
+    description: >-
+      The [legal entity
+      ID](https://docs.adyen.com/api-explorer/#/legalentity/latest/post/legalEntities__resParam_id) of the individual who signs the PCI
+      questionnaire.
+  folder: Legal Entity Management API/PCI questionnaires
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legalEntities/{{id}}/pciQuestionnaires/signPciTemplates
+    body:
+      pciTemplateReferences: "{{pci_template_references}}"
+      signedBy: "{{signed_by}}"
+- key: get_legal_entities_id_pci_questionnaires_pciid
+  name: Get PCI questionnaire
+  description: Returns the signed PCI questionnaire.
+  params:
+  - name: id
+    type: text
+    description: The legal entity ID of the individual who signed the PCI questionnaire.
+  - name: pciid
+    type: text
+    description: The unique identifier of the signed PCI questionnaire.
+  folder: Legal Entity Management API/PCI questionnaires
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /legalEntities/{{id}}/pciQuestionnaires/{{pciid}}
+- key: post_legal_entities_id_terms_of_service
+  name: Get Terms of Service document
+  description: Returns the Terms of Service document for a legal entity.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: language, type."
+  folder: Legal Entity Management API/Terms of Service
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legalEntities/{{id}}/termsOfService
+    body: "{{body}}"
+- key: patch_legal_entities_id_terms_of_service_termsofservicedocumenti
+  name: Accept Terms of Service
+  description: Accepts Terms of Service.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  - name: termsofservicedocumentid
+    type: text
+    description: The unique identifier of the Terms of Service document.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acceptedBy, ipAddress."
+  folder: Legal Entity Management API/Terms of Service
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /legalEntities/{{id}}/termsOfService/{{termsofservicedocumentid}}
+    body: "{{body}}"
+- key: get_legal_entities_id_terms_of_service_acceptance_infos
+  name: Get Terms of Service information for a legal entity
+  description: Returns Terms of Service information for a legal entity.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the legal entity.
+  folder: Legal Entity Management API/Terms of Service
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /legalEntities/{{id}}/termsOfServiceAcceptanceInfos
+  records: /data
+- key: get_themes
+  name: Get a list of hosted onboarding page themes
+  description: Returns a list of hosted onboarding page themes.
+  folder: Legal Entity Management API/Hosted Onboarding
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /themes
+  records: /themes
+- key: get_themes_id
+  name: Get an onboarding link theme
+  description: Returns the details of the theme identified in the path.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the theme
+  folder: Legal Entity Management API/Hosted Onboarding
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /themes/{{id}}
+- key: post_transfer_instruments
+  name: Create a transfer instrument
+  description: Creates a transfer instrument.
+  params:
+  - name: bank_account
+    type: json
+  - name: legal_entity_id
+    type: text
+    description: >-
+      The unique identifier of the [legal
+      entity](https://docs.adyen.com/api-explorer/legalentity/latest/post/legalEntities#responses-200-id) that owns the transfer
+      instrument.
+  - name: type
+    type: choice
+    values:
+    - bankAccount
+    - recurringDetail
+    description: The type of transfer instrument.
+  folder: Legal Entity Management API/Transfer instruments
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transferInstruments
+    body:
+      bankAccount: "{{bank_account}}"
+      legalEntityId: "{{legal_entity_id}}"
+      type: "{{type}}"
+- key: get_transfer_instruments_id
+  name: Get a transfer instrument
+  description: Returns the details of a transfer instrument.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the transfer instrument.
+  folder: Legal Entity Management API/Transfer instruments
+  connector: adyen_com_legalentityservice
+  kind: http
+  request:
+    method: get
+    path: /transferInstruments/{{id}}
+- key: patch_transfer_instruments_id
+  name: Update a transfer instrument
+  description: Updates a transfer instrument.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the transfer instrument.
+  - name: bank_account
+    type: json
+  - name: legal_entity_id
+    type: text
+    description: >-
+      The unique identifier of the [legal
+      entity](https://docs.adyen.com/api-explorer/legalentity/latest/post/legalEntities#responses-200-id) that owns the transfer
+      instrument.
+  - name: type
+    type: choice
+    values:
+    - bankAccount
+    - recurringDetail
+    description: The type of transfer instrument.
+  folder: Legal Entity Management API/Transfer instruments
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transferInstruments/{{id}}
+    body:
+      bankAccount: "{{bank_account}}"
+      legalEntityId: "{{legal_entity_id}}"
+      type: "{{type}}"
+- key: delete_transfer_instruments_id
+  name: Delete a transfer instrument
+  description: Deletes a transfer instrument.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the transfer instrument to be deleted.
+  folder: Legal Entity Management API/Transfer instruments
+  connector: adyen_com_legalentityservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transferInstruments/{{id}}

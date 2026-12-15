@@ -1,0 +1,118 @@
+key: firmalyzer_com
+name: firmalyzer.com
+version: "0.1.0"
+connectors:
+- name: firmalyzer_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: x-api-key
+queries:
+- key: detect_device
+  name: Detect iot device by service banners and mac address
+  description: >-
+    Use device service banners and mac address captured by your network port
+    scanner, vulnerability assessment or asset discovery tools to detect device maker,
+    model and firmware information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ftp_banner, hostname, http_response, https_response, nic_mac, snmp_sysdescr, snmp_sysoid, telnet_banner, upnp_response."
+  folder: IoTVAS API/device
+  connector: firmalyzer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device/detect
+    body: "{{body}}"
+- key: get_accounts
+  name: Get default accounts and password hashes of a firmware
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/accounts
+- key: get_config_issues
+  name: Get default OS configuration issues of a device firmware
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/config-issues
+- key: get_expired_certs
+  name: Get expired digital certificates embedded in a device firmware
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/expired-certs
+- key: get_private_keys
+  name: Get private crypto keys embedded in a device firmware
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/private-keys
+- key: get_risk
+  name: Get iot device firmware risk analysis
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/risk
+  records: /vulnerable_components
+- key: get_weak_certs
+  name: >-
+    Get certificates with weak fingerprinting algorithms that are mebedded in a
+    device firmware
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/weak-certs
+- key: get_weak_keys
+  name: Get weak crypto keys with short length
+  params:
+  - name: firmware_hash
+    type: text
+    description: SHA2 hash of device firmware
+  folder: IoTVAS API/firmware
+  connector: firmalyzer_com
+  kind: http
+  request:
+    method: get
+    path: /firmware/{{firmware_hash}}/weak-keys

@@ -1,0 +1,107 @@
+key: peel_ci_com
+name: peel-ci.com
+version: "0.1.0"
+connectors:
+- name: peel_ci_com
+  kind: rest
+  host: hashtag.peel-ci.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_related_hashtags
+  name: Gets related hashtags for a show.
+  description: >-
+    Returns any official hashtag and any hashtags which were learned within the
+    most recent time window for the show.
+  params:
+  - name: show_id
+    type: text
+    description: Unique ID for a show
+  - name: time_window
+    type: text
+    optional: true
+    description: Time window in seconds (default is 2 hours)
+  folder: Peel Tune-in API/hashtag
+  connector: peel_ci_com
+  kind: http
+  request:
+    method: get
+    path: /hashtag/related
+    query:
+      showID: "{{show_id}}"
+      timeWindow: "{{time_window}}"
+- key: get_trending_shows
+  name: Gets trending shows.
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Number of trending shows (default is 20)
+  - name: time_window
+    type: text
+    optional: true
+    description: Time window in seconds (default is 2 hours)
+  folder: Peel Tune-in API/hashtag
+  connector: peel_ci_com
+  kind: http
+  request:
+    method: get
+    path: /hashtag/trendingShows
+    query:
+      limit: "{{limit}}"
+      timeWindow: "{{time_window}}"
+- key: get_tunein_links
+  name: Gets tunein URLs (links) from either a tweet, hashtags, @mentions, or show ID.
+  description: >-
+    Either use <b>tweet</b>, <b>hashtags</b>, or <b>showID</b> as the parameter.
+    The tunein URLs that match best are returned in order of best match.<br/><br/>A
+    <b>tweet</b> in this context is shorthand for text from a social networking
+    conversation, e.g., it could be from Facebook, Twitter, LinkedIn, etc., and be greater
+    than 140 characters.
+  params:
+  - name: tweet
+    type: text
+    optional: true
+    description: Text from a social networking conversation
+  - name: hashtags
+    type: text
+    optional: true
+    description: Comma separated list of hashtags and @mentions
+  - name: show_id
+    type: text
+    optional: true
+    description: Unique ID for a show
+  folder: Peel Tune-in API/hashtag
+  connector: peel_ci_com
+  kind: http
+  request:
+    method: get
+    path: /hashtag/tuneinlinks
+    query:
+      hashtags: "{{hashtags}}"
+      showID: "{{show_id}}"
+      tweet: "{{tweet}}"
+- key: get_health
+  name: Get health of Tune-in service (which includes its uptime).
+  folder: Peel Tune-in API/health
+  connector: peel_ci_com
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: get_statuses
+  name: Gets the last 100 statuses for this show.
+  description: For Twitter, statuses are synonymous with tweets.
+  params:
+  - name: show_id
+    type: text
+    description: Unique ID for a show
+  folder: Peel Tune-in API/status
+  connector: peel_ci_com
+  kind: http
+  request:
+    method: get
+    path: /status/{{show_id}}

@@ -1,0 +1,424 @@
+key: lyft_com
+name: lyft.com
+version: "0.1.0"
+connectors:
+- name: lyft_com
+  kind: rest
+  host: api.lyft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: oauth2_client_credentials
+    token_url: https://api.lyft.com/oauth/token
+queries:
+- key: get_cost
+  name: Cost estimates
+  description: Estimate the cost of taking a Lyft between two points.
+  params:
+  - name: start_lat
+    type: number
+    description: Latitude of the starting location
+  - name: start_lng
+    type: number
+    description: Longitude of the starting location
+  - name: ride_type
+    type: choice
+    values:
+    - lyft
+    - lyft_line
+    - lyft_plus
+    - lyft_premier
+    - lyft_lux
+    - lyft_luxsuv
+    optional: true
+    description: ID of a ride type
+  - name: end_lat
+    type: number
+    optional: true
+    description: Latitude of the ending location
+  - name: end_lng
+    type: number
+    optional: true
+    description: Longitude of the ending location
+  folder: Lyft/Public
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /cost
+    query:
+      end_lat: "{{end_lat}}"
+      end_lng: "{{end_lng}}"
+      ride_type: "{{ride_type}}"
+      start_lat: "{{start_lat}}"
+      start_lng: "{{start_lng}}"
+  records: /cost_estimates
+- key: get_drivers
+  name: Available drivers nearby
+  description: >-
+    The drivers endpoint returns a list of nearby drivers' lat and lng at a given
+    location.
+  params:
+  - name: lat
+    type: number
+    description: Latitude of a location
+  - name: lng
+    type: number
+    description: Longitude of a location
+  folder: Lyft/Public
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /drivers
+    query:
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+  records: /nearby_drivers
+- key: get_eta
+  name: Pickup ETAs
+  description: The ETA endpoint lets you know how quickly a Lyft driver can come get you
+  params:
+  - name: lat
+    type: number
+    description: Latitude of a location
+  - name: lng
+    type: number
+    description: Longitude of a location
+  - name: destination_lat
+    type: number
+    optional: true
+    description: Latitude of destination location
+  - name: destination_lng
+    type: number
+    optional: true
+    description: Longitude of destination location
+  - name: ride_type
+    type: choice
+    values:
+    - lyft
+    - lyft_line
+    - lyft_plus
+    - lyft_premier
+    - lyft_lux
+    - lyft_luxsuv
+    optional: true
+    description: ID of a ride type
+  folder: Lyft/Public
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /eta
+    query:
+      destination_lat: "{{destination_lat}}"
+      destination_lng: "{{destination_lng}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      ride_type: "{{ride_type}}"
+  records: /eta_estimates
+- key: get_profile
+  name: The user's general info
+  description: >-
+    The v1 of this endpoint returns the user's ID, v2 will return more general info
+    about the user. We require authentication for this endpoint, so we extract the
+    user ID from the access token.
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /profile
+- key: get_rides
+  name: List rides
+  description: Get a list of past & current rides for this passenger.
+  params:
+  - name: start_time
+    type: timestamp
+    description: >-
+      Restrict to rides starting after this point in time. The earliest supported
+      date is 2015-01-01T00:00:00+00:00
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      Restrict to rides starting before this point in time. The earliest supported
+      date is 2015-01-01T00:00:00+00:00
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of rides to return. The default limit is 10 if not
+      specified. The maximum allowed value is 50, an integer greater that 50 will return at most
+      50 results.
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /rides
+    query:
+      end_time: "{{end_time}}"
+      limit: "{{limit}}"
+      start_time: "{{start_time}}"
+  records: /ride_history
+- key: new_ride
+  name: Request a Lyft
+  description: Request a Lyft come pick you up at the given location.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: origin, ride_type. Optional: cost_token, destination, primetime_confirmation_token."
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rides
+    body: "{{body}}"
+- key: get_ride
+  name: Get the ride detail of a given ride ID
+  description: >-
+    Get the status of a ride along with information about the driver, vehicle and
+    price of a given ride ID
+  params:
+  - name: id
+    type: text
+    description: The ID of the ride
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /rides/{{id}}
+- key: cancel_ride
+  name: Cancel a ongoing requested ride
+  description: Cancel a ongoing ride which was requested earlier by providing the ride id.
+  params:
+  - name: id
+    type: text
+    description: The ID of the ride
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cancel_confirmation_token."
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rides/{{id}}/cancel
+    body: "{{body}}"
+- key: set_ride_destination
+  name: Update the destination of the ride
+  description: >-
+    Add or update the ride's destination. Note that the ride must still be active
+    (not droppedOff or canceled), and that destinations on Lyft Line rides can not be
+    changed.
+  params:
+  - name: id
+    type: text
+    description: The ID of the ride
+  - name: body
+    type: json
+    description: "JSON body. Required: lat, lng. Optional: address."
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rides/{{id}}/destination
+    body: "{{body}}"
+- key: set_ride_rating
+  name: Add the passenger's rating, feedback, and tip
+  description: >-
+    Add the passenger's 1 to 5 star rating of the ride, optional written feedback,
+    and optional tip amount in minor units and currency. The ride must already be
+    dropped off, and ratings must be given within 24 hours of drop off. For purposes of
+    display, 5 is considered the default rating. When this endpoint is successfully
+    called, payment processing will begin.
+  params:
+  - name: id
+    type: text
+    description: The ID of the ride
+  - name: body
+    type: json
+    description: "JSON body. Required: rating. Optional: feedback, tip."
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rides/{{id}}/rating
+    body: "{{body}}"
+- key: get_ride_receipt
+  name: Get the receipt of the rides.
+  description: >-
+    Get the receipt information of a processed ride by providing the ride id.
+    Receipts will only be available to view once the payment has been processed. In the
+    case of canceled ride, cancellation penalty is included if applicable.
+  params:
+  - name: id
+    type: text
+    description: The ID of the ride
+  folder: Lyft/User
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /rides/{{id}}/receipt
+- key: get_ride_types
+  name: Types of rides
+  description: >-
+    The ride types endpoint returns information about what kinds of Lyft rides you
+    can request at a given location.
+  params:
+  - name: lat
+    type: number
+    description: Latitude of a location
+  - name: lng
+    type: number
+    description: Longitude of a location
+  - name: ride_type
+    type: choice
+    values:
+    - lyft
+    - lyft_line
+    - lyft_plus
+    - lyft_premier
+    - lyft_lux
+    - lyft_luxsuv
+    optional: true
+    description: ID of a ride type
+  folder: Lyft/Public
+  connector: lyft_com
+  kind: http
+  request:
+    method: get
+    path: /ridetypes
+    query:
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      ride_type: "{{ride_type}}"
+  records: /ride_types
+- key: set_prime_time
+  name: Preset Prime Time percentage
+  description: >-
+    Preset a Prime Time percentage in the region surrounding the specified
+    location. This Prime Time percentage will be applied when requesting cost, or when
+    requesting a ride in sandbox mode.
+  params:
+  - name: lat
+    type: number
+    description: The latitude component of a location
+  - name: lng
+    type: number
+    description: The longitude component of a location
+  - name: primetime_percentage
+    type: text
+    description: The Prime Time to be applied as a string, e.g., '25%'
+  folder: Lyft/Sandbox
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sandbox/primetime
+    body:
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      primetime_percentage: "{{primetime_percentage}}"
+- key: set_ride_status
+  name: Propagate ride through ride status
+  description: Propagate a sandbox-ride through various ride status
+  params:
+  - name: id
+    type: text
+    description: The ID of the ride
+  - name: status
+    type: choice
+    values:
+    - pending
+    - accepted
+    - arrived
+    - pickedUp
+    - droppedOff
+    - canceled
+    - scheduled
+    - unknown
+    description: The status of the ride
+  folder: Lyft/Sandbox
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sandbox/rides/{{id}}
+    body:
+      status: "{{status}}"
+- key: set_ride_types
+  name: Preset types of rides for sandbox
+  description: >-
+    The sandbox-ridetypes endpoint allows you to preset the ridetypes in the region
+    surrounding the specified latitude and longitude to allow testing different
+    scenarios
+  params:
+  - name: lat
+    type: number
+    description: The latitude component of a location
+  - name: lng
+    type: number
+    description: The longitude component of a location
+  - name: ride_types
+    type: json
+  folder: Lyft/Sandbox
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sandbox/ridetypes
+    body:
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      ride_types: "{{ride_types}}"
+- key: set_ride_type_availability
+  name: Driver availability for processing ride request
+  description: >-
+    Set driver availability for the provided ride_type in the city/region
+    surrounding the specified location
+  params:
+  - name: ride_type
+    type: choice
+    values:
+    - lyft
+    - lyft_line
+    - lyft_plus
+    - lyft_premier
+    - lyft_lux
+    - lyft_luxsuv
+  - name: driver_availability
+    type: json
+    description: The availability of driver in a region
+  - name: lat
+    type: number
+    description: The latitude component of a location
+  - name: lng
+    type: number
+    description: The longitude component of a location
+  folder: Lyft/Sandbox
+  connector: lyft_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sandbox/ridetypes/{{ride_type}}
+    body:
+      driver_availability: "{{driver_availability}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"

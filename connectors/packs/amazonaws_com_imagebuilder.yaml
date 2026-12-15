@@ -1,0 +1,809 @@
+key: amazonaws_com_imagebuilder
+name: amazonaws.com:imagebuilder
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_imagebuilder
+  kind: rest
+  host: imagebuilder.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: cancel_image_creation
+  name: CancelImageCreation
+  description: >-
+    CancelImageCreation cancels the creation of Image. This operation can only be
+    used on images in a non-terminal state.
+  params:
+  - name: client_token
+    type: text
+    description: >-
+      Unique, case-sensitive identifier you provide to ensure idempotency of the
+      request. For more information, see <a
+      href="https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html">Ensuring idempotency</a> in the
+      <i>Amazon EC2 API Reference</i>.
+  - name: image_build_version_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the image that you want to cancel creation
+      for.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CancelImageCreation
+    body:
+      clientToken: "{{client_token}}"
+      imageBuildVersionArn: "{{image_build_version_arn}}"
+- key: create_component
+  name: CreateComponent
+  description: >-
+    <p>Creates a new component that can be used to build, validate, test, and
+    assess your image. The component is based on a YAML document that you specify using
+    exactly one of the following methods:</p> <ul> <li> <p>Inline, using the
+    <code>data</code> property in the request body.</p> </li> <li> <p>A URL that points to a
+    YAML document file stored in Amazon S3, using the <code>uri</code> property in the
+    request body.</p> </li> </ul>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, name, platform, semanticVersion. Optional: changeDescription, data, description, kmsKeyId, supportedOsVersions, tags, uri."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateComponent
+    body: "{{body}}"
+- key: create_container_recipe
+  name: CreateContainerRecipe
+  description: >-
+    Creates a new container recipe. Container recipes define how images are
+    configured, tested, and assessed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, components, containerType, name, parentImage, semanticVersion, targetRepository. Optional: description, dockerfileTemplateData, dockerfileTemplateUri, imageOsVersionOverride, instanceConfiguration, kmsKeyId, platformOverride, tags, workingDirectory."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateContainerRecipe
+    body: "{{body}}"
+- key: create_distribution_configuration
+  name: CreateDistributionConfiguration
+  description: >-
+    Creates a new distribution configuration. Distribution configurations define
+    and configure the outputs of your pipeline.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, distributions, name. Optional: description, tags."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateDistributionConfiguration
+    body: "{{body}}"
+- key: create_image
+  name: CreateImage
+  description: >-
+    Creates a new image. This request will create a new image along with all of the
+    configured output resources defined in the distribution configuration. You must
+    specify exactly one recipe for your image, using either a ContainerRecipeArn or
+    an ImageRecipeArn.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, infrastructureConfigurationArn. Optional: containerRecipeArn, distributionConfigurationArn, enhancedImageMetadataEnabled, imageRecipeArn, imageScanningConfiguration, imageTestsConfiguration, tags."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateImage
+    body: "{{body}}"
+- key: create_image_pipeline
+  name: CreateImagePipeline
+  description: >-
+    Creates a new image pipeline. Image pipelines enable you to automate the
+    creation and distribution of images.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, infrastructureConfigurationArn, name. Optional: containerRecipeArn, description, distributionConfigurationArn, enhancedImageMetadataEnabled, imageRecipeArn, imageScanningConfiguration, imageTestsConfiguration, schedule, status, tags."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateImagePipeline
+    body: "{{body}}"
+- key: create_image_recipe
+  name: CreateImageRecipe
+  description: >-
+    Creates a new image recipe. Image recipes define how images are configured,
+    tested, and assessed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, components, name, parentImage, semanticVersion. Optional: additionalInstanceConfiguration, blockDeviceMappings, description, tags, workingDirectory."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateImageRecipe
+    body: "{{body}}"
+- key: create_infrastructure_configuration
+  name: CreateInfrastructureConfiguration
+  description: >-
+    Creates a new infrastructure configuration. An infrastructure configuration
+    defines the environment in which your image will be built and tested.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, instanceProfileName, name. Optional: description, instanceMetadataOptions, instanceTypes, keyPair, logging, resourceTags, securityGroupIds, snsTopicArn, subnetId, tags, terminateInstanceOnFailure."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /CreateInfrastructureConfiguration
+    body: "{{body}}"
+- key: import_component
+  name: ImportComponent
+  description: Imports a component and transforms its data into a component document.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, format, name, platform, semanticVersion, type. Optional: changeDescription, data, description, kmsKeyId, tags, uri."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ImportComponent
+    body: "{{body}}"
+- key: import_vm_image
+  name: ImportVmImage
+  description: >-
+    <p>When you export your virtual machine (VM) from its virtualization
+    environment, that process creates a set of one or more disk container files that act as
+    snapshots of your VM’s environment, settings, and data. The Amazon EC2 API <a
+    href="https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ImportImage.html">ImportImage</a> action uses those files to import your VM and create an AMI. To import using the CLI command, see <a href="https://docs.aws.amazon.com/cli/latest/reference/ec2/impor…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, name, platform, semanticVersion, vmImportTaskId. Optional: description, osVersion, tags."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ImportVmImage
+    body: "{{body}}"
+- key: list_component_build_versions
+  name: ListComponentBuildVersions
+  description: "<p>Returns the list of component build versions for the specified semantic version.</p> <note> <p>The semantic version has four nodes: &lt;major&gt;.&lt;minor&gt;.&lt;patch&gt;/&lt;build&gt;. You can assign values for the first three, and can filter on all of them.</p> <p> <b>Filtering:</b> With semantic versioning, you have the flexibility to use wildcards (x) to specify the most recent versions or nodes when selecting the base image or components for your recipe. When you use a wildcard in an…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: componentVersionArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListComponentBuildVersions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_components
+  name: ListComponents
+  description: "<p>Returns the list of components that can be filtered by name, or by using the listed <code>filters</code> to streamline results. Newly created components can take up to two minutes to appear in the ListComponents API Results.</p> <note> <p>The semantic version has four nodes: &lt;major&gt;.&lt;minor&gt;.&lt;patch&gt;/&lt;build&gt;. You can assign values for the first three, and can filter on all of them.</p> <p> <b>Filtering:</b> With semantic versioning, you have the flexibility to use wildc…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: byName, filters, maxResults, nextToken, owner."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListComponents
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_container_recipes
+  name: ListContainerRecipes
+  description: Returns a list of container recipes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, owner."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListContainerRecipes
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_distribution_configurations
+  name: ListDistributionConfigurations
+  description: Returns a list of distribution configurations.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListDistributionConfigurations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_build_versions
+  name: ListImageBuildVersions
+  description: Returns a list of image build versions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: imageVersionArn. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImageBuildVersions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_packages
+  name: ListImagePackages
+  description: >-
+    List the Packages that are associated with an Image Build Version, as
+    determined by Amazon Web Services Systems Manager Inventory at build time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: imageBuildVersionArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImagePackages
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_pipeline_images
+  name: ListImagePipelineImages
+  description: Returns a list of images created by the specified pipeline.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: imagePipelineArn. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImagePipelineImages
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_pipelines
+  name: ListImagePipelines
+  description: Returns a list of image pipelines.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImagePipelines
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_recipes
+  name: ListImageRecipes
+  description: Returns a list of image recipes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, owner."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImageRecipes
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_scan_finding_aggregations
+  name: ListImageScanFindingAggregations
+  description: >-
+    <p>Returns a list of image scan aggregations for your account. You can filter
+    by the type of key that Image Builder uses to group results. For example, if you
+    want to get a list of findings by severity level for one of your pipelines, you
+    might specify your pipeline with the <code>imagePipelineArn</code> filter. If you
+    don't specify a filter, Image Builder returns an aggregation for your account.</p>
+    <p>To streamline results, you can use the following filters in your request:</p>
+    <ul> <li> <p>…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filter, nextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImageScanFindingAggregations
+    query:
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_image_scan_findings
+  name: ListImageScanFindings
+  description: Returns a list of image scan findings for your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImageScanFindings
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_images
+  name: ListImages
+  description: >-
+    Returns the list of images that you have access to. Newly created images can
+    take up to two minutes to appear in the ListImages API Results.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: byName, filters, includeDeprecated, maxResults, nextToken, owner."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImages
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_infrastructure_configurations
+  name: ListInfrastructureConfigurations
+  description: Returns a list of infrastructure configurations.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListInfrastructureConfigurations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_workflow_executions
+  name: ListWorkflowExecutions
+  description: >-
+    Returns a list of workflow runtime instance metadata objects for a specific
+    image build version.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: imageBuildVersionArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListWorkflowExecutions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_workflow_step_executions
+  name: ListWorkflowStepExecutions
+  description: >-
+    Shows runtime data for each step in a runtime instance of the workflow that you
+    specify in the request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: workflowExecutionId. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListWorkflowStepExecutions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: put_component_policy
+  name: PutComponentPolicy
+  description: >-
+    Applies a policy to a component. We recommend that you call the RAM API <a
+    href="https://docs.aws.amazon.com/ram/latest/APIReference/API_CreateResourceShare.html">CreateResourceShare</a> to share resources. If you call the Image Builder API <code>PutComponentPolicy</code>, you must also call the RAM API <a href="https://docs.aws.amazon.com/ram/latest/APIReference/API_PromoteResourceShareCreatedFromPolicy.html">PromoteResourceShareCreatedFromPolicy</a> in order for the resource to be visible to…
+  params:
+  - name: component_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the component that this policy should be
+      applied to.
+  - name: policy
+    type: text
+    description: The policy to apply.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /PutComponentPolicy
+    body:
+      componentArn: "{{component_arn}}"
+      policy: "{{policy}}"
+- key: put_container_recipe_policy
+  name: PutContainerRecipePolicy
+  description: >-
+    Applies a policy to a container image. We recommend that you call the RAM API
+    CreateResourceShare
+    (https://docs.aws.amazon.com//ram/latest/APIReference/API_CreateResourceShare.html) to share resources. If you call the Image Builder API
+    <code>PutContainerImagePolicy</code>, you must also call the RAM API
+    PromoteResourceShareCreatedFromPolicy
+    (https://docs.aws.amazon.com//ram/latest/APIReference/API_PromoteResourceShareCreatedFromPolicy.html) in order for the resource to be visible
+    to all princip…
+  params:
+  - name: container_recipe_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the container recipe that this policy should
+      be applied to.
+  - name: policy
+    type: text
+    description: The policy to apply to the container recipe.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /PutContainerRecipePolicy
+    body:
+      containerRecipeArn: "{{container_recipe_arn}}"
+      policy: "{{policy}}"
+- key: put_image_policy
+  name: PutImagePolicy
+  description: >-
+    Applies a policy to an image. We recommend that you call the RAM API <a
+    href="https://docs.aws.amazon.com/ram/latest/APIReference/API_CreateResourceShare.html">CreateResourceShare</a> to share resources. If you call the Image Builder API <code>PutImagePolicy</code>, you must also call the RAM API <a href="https://docs.aws.amazon.com/ram/latest/APIReference/API_PromoteResourceShareCreatedFromPolicy.html">PromoteResourceShareCreatedFromPolicy</a> in order for the resource to be visible to all pri…
+  params:
+  - name: image_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the image that this policy should be applied
+      to.
+  - name: policy
+    type: text
+    description: The policy to apply.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /PutImagePolicy
+    body:
+      imageArn: "{{image_arn}}"
+      policy: "{{policy}}"
+- key: put_image_recipe_policy
+  name: PutImageRecipePolicy
+  description: >-
+    Applies a policy to an image recipe. We recommend that you call the RAM API <a
+    href="https://docs.aws.amazon.com/ram/latest/APIReference/API_CreateResourceShare.html">CreateResourceShare</a> to share resources. If you call the Image Builder API <code>PutImageRecipePolicy</code>, you must also call the RAM API <a href="https://docs.aws.amazon.com/ram/latest/APIReference/API_PromoteResourceShareCreatedFromPolicy.html">PromoteResourceShareCreatedFromPolicy</a> in order for the resource to be visib…
+  params:
+  - name: image_recipe_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the image recipe that this policy should be
+      applied to.
+  - name: policy
+    type: text
+    description: The policy to apply.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /PutImageRecipePolicy
+    body:
+      imageRecipeArn: "{{image_recipe_arn}}"
+      policy: "{{policy}}"
+- key: start_image_pipeline_execution
+  name: StartImagePipelineExecution
+  description: Manually triggers a pipeline to create an image.
+  params:
+  - name: client_token
+    type: text
+    description: The idempotency token used to make this request idempotent.
+  - name: image_pipeline_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the image pipeline that you want to manually
+      invoke.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /StartImagePipelineExecution
+    body:
+      clientToken: "{{client_token}}"
+      imagePipelineArn: "{{image_pipeline_arn}}"
+- key: update_distribution_configuration
+  name: UpdateDistributionConfiguration
+  description: >-
+    Updates a new distribution configuration. Distribution configurations define
+    and configure the outputs of your pipeline.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, distributionConfigurationArn, distributions. Optional: description."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /UpdateDistributionConfiguration
+    body: "{{body}}"
+- key: update_image_pipeline
+  name: UpdateImagePipeline
+  description: >-
+    <p>Updates an image pipeline. Image pipelines enable you to automate the
+    creation and distribution of images.</p> <note> <p>UpdateImagePipeline does not support
+    selective updates for the pipeline. You must specify all of the required
+    properties in the update request, not just the properties that have changed.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, imagePipelineArn, infrastructureConfigurationArn. Optional: containerRecipeArn, description, distributionConfigurationArn, enhancedImageMetadataEnabled, imageRecipeArn, imageScanningConfiguration, imageTestsConfiguration, schedule, status."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /UpdateImagePipeline
+    body: "{{body}}"
+- key: update_infrastructure_configuration
+  name: UpdateInfrastructureConfiguration
+  description: >-
+    Updates a new infrastructure configuration. An infrastructure configuration
+    defines the environment in which your image will be built and tested.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, infrastructureConfigurationArn, instanceProfileName. Optional: description, instanceMetadataOptions, instanceTypes, keyPair, logging, resourceTags, securityGroupIds, snsTopicArn, subnetId, terminateInstanceOnFailure."
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /UpdateInfrastructureConfiguration
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns the list of tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource whose tags you want to retrieve.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds a tag to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource that you want to tag.
+  - name: tags
+    type: json
+    description: The tags to apply to the resource.
+  folder: EC2 Image Builder
+  connector: amazonaws_com_imagebuilder
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

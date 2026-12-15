@@ -1,0 +1,46 @@
+key: apisetu_gov_in_hpbose
+name: apisetu.gov.in:hpbose
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hpbose
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hpbose/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: hvcer
+  name: Class XII Provisional Certificate
+  description: API to verify Class XII Provisional Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Board of School Education, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_hpbose
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hvcer/certificate
+    body: "{{body}}"
+- key: svcer
+  name: Class X Provisional Certificate
+  description: API to verify Class X Provisional Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Board of School Education, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_hpbose
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /svcer/certificate
+    body: "{{body}}"

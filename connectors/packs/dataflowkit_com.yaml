@@ -1,0 +1,94 @@
+key: dataflowkit_com
+name: dataflowkit.com
+version: "0.1.0"
+connectors:
+- name: dataflowkit_com
+  kind: rest
+  host: api.dataflowkit.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: url_to_pdf
+  name: Save web page as PDF
+  description: Automate URL to PDF Conversion right in your application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: actions, ignoreHTTPStatusErrCodes, initialCookies, landscape, marginBottom, marginLeft, marginRight, marginTop, output, pageRanges, paperSize, printBackground, printHeaderFooter, proxy, scale, waitDelay."
+  folder: Dataflow Kit Web Scraper/url-to-pdf
+  connector: dataflowkit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert/url/pdf
+    body: "{{body}}"
+- key: url_to_screenshot
+  name: Capture web page Screenshots.
+  description: Automate URL to Screenshot Conversion right in your application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: actions, clipSelector, format, fullPage, height, ignoreHTTPStatusErrCodes, initialCookies, offsetx, offsety, output, printBackground, proxy, quality, scale, waitDelay, width."
+  folder: Dataflow Kit Web Scraper/url-to-screenshot
+  connector: dataflowkit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert/url/screenshot
+    body: "{{body}}"
+- key: fetch
+  name: Download web page content
+  description: Use fetch endpoint to download web pages.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type, url. Optional: actions, ignoreHTTPStatusErrCodes, initialCookies, output, proxy, waitDelay."
+  folder: Dataflow Kit Web Scraper/fetch
+  connector: dataflowkit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fetch
+    body: "{{body}}"
+- key: parse
+  name: Extract structured data from web pages
+  description: >-
+    Dataflow kit uses CSS selectors to find HTML elements in web pages for later
+    data extraction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fields, format, name. Optional: commonParent, paginator, path, request."
+  folder: Dataflow Kit Web Scraper/parse
+  connector: dataflowkit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /parse
+    body: "{{body}}"
+- key: serp
+  name: Collect search results from search engines
+  description: >-
+    To crawl search engine result pages, you can use `/serp` endpoint. SERP
+    collection service extracts a list of organic results, news, images, and more. Specify
+    configuration parameters, such as country or languages, to customize output SERP
+    data. The following search engines are supported
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: format, name, proxy, type, url. Optional: fields, pageNum."
+  folder: Dataflow Kit Web Scraper/serp
+  connector: dataflowkit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /serp
+    body: "{{body}}"

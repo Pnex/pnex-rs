@@ -1,0 +1,294 @@
+key: readme_io
+name: readme.io
+version: "0.1.0"
+connectors:
+- name: readme_io
+  kind: rest
+  host: dash.readme.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: basic
+queries:
+- key: get_project
+  name: Get metadata about the current project
+  description: Returns project data for API key
+  folder: API Endpoints/Projects
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /
+- key: delete_apispecification
+  name: deleteAPISpecification
+  description: Delete an API specification in ReadMe
+  params:
+  - name: id
+    type: text
+    description: >-
+      ID of the API specification. The unique ID for each API can be found by
+      navigating to your **API Definitions** page.
+  folder: API Endpoints/API Specification
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api-specification/{{id}}
+- key: get_changelogs
+  name: Get changelogs
+  description: Returns a list of changelogs associated with the project API key
+  params:
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of items to include in pagination (up to 100, defaults to 10)
+  - name: page
+    type: integer
+    optional: true
+    description: Used to specify further pages (starts at 1)
+  folder: API Endpoints/Changelog
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /changelogs
+    query:
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+- key: create_changelog
+  name: Create changelog
+  description: Create a new changelog inside of this project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: body, title. Optional: hidden, type."
+  folder: API Endpoints/Changelog
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /changelogs
+    body: "{{body}}"
+- key: get_changelog
+  name: Get changelog
+  description: Returns the changelog with this slug
+  params:
+  - name: slug
+    type: text
+    description: Slug of changelog
+  folder: API Endpoints/Changelog
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /changelogs/{{slug}}
+- key: update_changelog
+  name: Update changelog
+  description: Update a changelog with this slug
+  params:
+  - name: slug
+    type: text
+    description: Slug of changelog
+  - name: body
+    type: json
+    description: "JSON body. Required: body, title. Optional: hidden, type."
+  folder: API Endpoints/Changelog
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /changelogs/{{slug}}
+    body: "{{body}}"
+- key: delete_changelog
+  name: Delete changelog
+  description: Delete the changelog with this slug
+  params:
+  - name: slug
+    type: text
+    description: Slug of changelog
+  folder: API Endpoints/Changelog
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /changelogs/{{slug}}
+- key: get_custom_pages
+  name: Get custom pages
+  description: Returns a list of custom pages associated with the project API key
+  params:
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of items to include in pagination (up to 100, defaults to 10)
+  - name: page
+    type: integer
+    optional: true
+    description: Used to specify further pages (starts at 1)
+  folder: API Endpoints/Custom Pages
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /custompages
+    query:
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+- key: create_custom_page
+  name: Create custom page
+  description: Create a new custom page inside of this project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: body, hidden, html, htmlmode."
+  folder: API Endpoints/Custom Pages
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custompages
+    body: "{{body}}"
+- key: get_custom_page
+  name: Get custom page
+  description: Returns the custom page with this slug
+  params:
+  - name: slug
+    type: text
+    description: Slug of custom page
+  folder: API Endpoints/Custom Pages
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /custompages/{{slug}}
+- key: update_custom_page
+  name: Update custom page
+  description: Update a custom page with this slug
+  params:
+  - name: slug
+    type: text
+    description: Slug of custom page
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: body, hidden, html, htmlmode."
+  folder: API Endpoints/Custom Pages
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /custompages/{{slug}}
+    body: "{{body}}"
+- key: delete_custom_page
+  name: Delete custom page
+  description: Delete the custom page with this slug
+  params:
+  - name: slug
+    type: text
+    description: Slug of custom page
+  folder: API Endpoints/Custom Pages
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custompages/{{slug}}
+- key: get_errors
+  name: Get errors
+  description: Returns with all of the error page types for this project
+  folder: API Endpoints/Errors
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /errors
+- key: delete_swagger
+  name: deleteSwagger
+  description: >-
+    DEPRECATED. Instead, use
+    https://docs.readme.com/developers/reference/api-specification#deleteapispecification to delete a Swagger file in ReadMe
+  params:
+  - name: id
+    type: text
+    description: ID of swagger the file
+  folder: API Endpoints/Swagger
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /swagger/{{id}}
+- key: get_versions
+  name: Get versions
+  description: Retrieve a list of versions associated with a project API key
+  folder: API Endpoints/Version
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /version
+- key: create_version
+  name: Create version
+  description: Create a new version
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: from, version. Optional: codename, is_beta, is_deprecated, is_hidden, is_stable."
+  folder: API Endpoints/Version
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /version
+    body: "{{body}}"
+- key: get_version
+  name: Get version
+  description: Returns the version with this version ID
+  params:
+  - name: version_id
+    type: text
+    description: Semver version indentifier
+  folder: API Endpoints/Version
+  connector: readme_io
+  kind: http
+  request:
+    method: get
+    path: /version/{{version_id}}
+- key: update_version
+  name: Update version
+  description: Update an existing version
+  params:
+  - name: version_id
+    type: text
+    description: Semver version indentifier
+  - name: body
+    type: json
+    description: "JSON body. Required: from, version. Optional: codename, is_beta, is_deprecated, is_hidden, is_stable."
+  folder: API Endpoints/Version
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /version/{{version_id}}
+    body: "{{body}}"
+- key: delete_version
+  name: Delete version
+  description: Delete a version
+  params:
+  - name: version_id
+    type: text
+    description: Semver version indentifier
+  folder: API Endpoints/Version
+  connector: readme_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /version/{{version_id}}

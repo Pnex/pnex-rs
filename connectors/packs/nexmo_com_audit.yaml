@@ -1,0 +1,101 @@
+key: nexmo_com_audit
+name: nexmo.com:audit
+version: "0.1.0"
+connectors:
+- name: nexmo_com_audit
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /beta/audit
+    auth: basic
+queries:
+- key: get_events
+  name: Retrieve audit events
+  description: >-
+    Get a series of audit events describing changes made to your Vonage API account
+    over time.
+  params:
+  - name: event_type
+    type: choice
+    values:
+    - USER_STATUS
+    - USER_UPDATE
+    - USER_BILLING_UPDATE
+    - USER_CREATE
+    - USER_LOGIN
+    - USER_LOGOUT
+    - USER_PRODUCT_SEARCH
+    - USER_API_KEYS_UPDATE
+    - ACCOUNT_SECRET_DELETE
+    - ACCOUNT_SECRET_CREATE
+    - ACCOUNT_UPDATE_SPAMMER
+    - ACCOUNT_UPDATE_SETTINGS_API
+    - NUMBER_ASSIGN
+    - NUMBER_UPDATED
+    - NUMBER_RELEASE
+    - NUMBER_LINKED
+    - NUMBER_UNLINKED
+    - APP_CREATE
+    - APP_UPDATE
+    - APP_DELETE
+    - APP_DISABLE
+    - APP_ENABLE
+    - IP_WHITELIST_CREATE
+    - IP_WHITELIST_DELETE
+    - AUTORELOAD_ENABLE
+    - AUTORELOAD_UPDATE
+    - AUTORELOAD_DISABLE
+    optional: true
+    description: Filter results by this event type.
+  - name: date_from
+    type: text
+    optional: true
+    description: Start of time range for audit events. DateTime in ISO-8601 format.
+  - name: date_to
+    type: text
+    optional: true
+    description: End of time range for audit events. DateTime in ISO-8601 format.
+  - name: search_text
+    type: text
+    optional: true
+    description: >-
+      Return only audit events where the JSON object contains this search text. Must
+      be legal text for a JSON attribute value, that is quotes and braces must be
+      escaped.
+  - name: page
+    type: text
+    optional: true
+    description: Page number starting with page 1.
+  - name: size
+    type: integer
+    optional: true
+    description: Number of elements per page.
+  folder: Audit API
+  connector: nexmo_com_audit
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      event_type: "{{event_type}}"
+      page: "{{page}}"
+      search_text: "{{search_text}}"
+      size: "{{size}}"
+  records: /_embedded/events
+- key: get_event
+  name: Retrieve individual audit event
+  description: Get the specified audit event.
+  params:
+  - name: id
+    type: text
+    description: The UUID of the audit event to retrieve
+  folder: Audit API
+  connector: nexmo_com_audit
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}

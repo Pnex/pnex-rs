@@ -1,0 +1,337 @@
+key: azure_com_network_privatelinkservice
+name: azure.com:network-privateLinkService
+version: "0.1.0"
+connectors:
+- name: azure_com_network_privatelinkservice
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: private_link_services_list_auto_approved_private_link_services
+  name: PrivateLinkServices_ListAutoApprovedPrivateLinkServices
+  description: >-
+    Returns all of the private link service ids that can be linked to a Private
+    Endpoint with auto approved in this subscription in this region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location of the domain name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/autoApprovedPrivateLinkServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_services_check_private_link_service_visibility
+  name: PrivateLinkServices_CheckPrivateLinkServiceVisibility
+  description: Checks whether the subscription is visible to private link service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location of the domain name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: privateLinkServiceAlias."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/checkPrivateLinkServiceVisibility
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_link_services_list_by_subscription
+  name: PrivateLinkServices_ListBySubscription
+  description: Gets all private link service in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/privateLinkServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_services_list_auto_approved_private_link_services_b
+  name: PrivateLinkServices_ListAutoApprovedPrivateLinkServicesByResourceGroup
+  description: >-
+    Returns all of the private link service ids that can be linked to a Private
+    Endpoint with auto approved in this subscription in this region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: The location of the domain name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/locations/{{location}}/autoApprovedPrivateLinkServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_services_check_private_link_service_visibility_by_r
+  name: PrivateLinkServices_CheckPrivateLinkServiceVisibilityByResourceGroup
+  description: >-
+    Checks whether the subscription is visible to private link service in the
+    specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: The location of the domain name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: privateLinkServiceAlias."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/locations/{{location}}/checkPrivateLinkServiceVisibility
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_link_services_list
+  name: PrivateLinkServices_List
+  description: Gets all private link services in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateLinkServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_services_get
+  name: PrivateLinkServices_Get
+  description: Gets the specified private link service by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the private link service.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateLinkServices/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_link_services_create_or_update
+  name: PrivateLinkServices_CreateOrUpdate
+  description: Creates or updates an private link service in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the private link service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkService
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateLinkServices/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_link_services_delete
+  name: PrivateLinkServices_Delete
+  description: Deletes the specified private link service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the private link service.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateLinkServices/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_link_services_update_private_endpoint_connection
+  name: PrivateLinkServices_UpdatePrivateEndpointConnection
+  description: >-
+    Approve or reject private end point connection for a private link service in a
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the private link service.
+  - name: pe_connection_name
+    type: text
+    description: The name of the private end point connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateLinkServices/{{service_name}}/privateEndpointConnections/{{pe_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_link_services_delete_private_endpoint_connection
+  name: PrivateLinkServices_DeletePrivateEndpointConnection
+  description: >-
+    Delete private end point connection for a private link service in a
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the private link service.
+  - name: pe_connection_name
+    type: text
+    description: The name of the private end point connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PrivateLinkServices
+  connector: azure_com_network_privatelinkservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/privateLinkServices/{{service_name}}/privateEndpointConnections/{{pe_connection_name}}
+    query:
+      api-version: "{{api_version}}"

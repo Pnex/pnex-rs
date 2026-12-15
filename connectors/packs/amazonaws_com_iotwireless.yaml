@@ -1,0 +1,1655 @@
+key: amazonaws_com_iotwireless
+name: amazonaws.com:iotwireless
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iotwireless
+  kind: rest
+  host: api.iotwireless.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_destinations
+  name: ListDestinations
+  description: Lists the destinations registered to your AWS account.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /destinations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_destination
+  name: CreateDestination
+  description: Creates a new destination that maps a device message to an AWS IoT rule.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Expression, ExpressionType, Name, RoleArn. Optional: ClientRequestToken, Description, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /destinations
+    body: "{{body}}"
+- key: get_destination
+  name: GetDestination
+  description: Gets information about a destination.
+  params:
+  - name: name
+    type: text
+    description: The name of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /destinations/{{name}}
+- key: update_destination
+  name: UpdateDestination
+  description: Updates properties of a destination.
+  params:
+  - name: name
+    type: text
+    description: The new name of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Expression, ExpressionType, RoleArn."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /destinations/{{name}}
+    body: "{{body}}"
+- key: delete_destination
+  name: DeleteDestination
+  description: Deletes a destination.
+  params:
+  - name: name
+    type: text
+    description: The name of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /destinations/{{name}}
+- key: list_device_profiles
+  name: ListDeviceProfiles
+  description: Lists the device profiles registered to your AWS account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: device_profile_type
+    type: choice
+    values:
+    - Sidewalk
+    - LoRaWAN
+    optional: true
+    description: >-
+      A filter to list only device profiles that use this type, which can be
+      <code>LoRaWAN</code> or <code>Sidewalk</code>.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /device-profiles
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      deviceProfileType: "{{device_profile_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_device_profile
+  name: CreateDeviceProfile
+  description: Creates a new device profile.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientRequestToken, LoRaWAN, Name, Sidewalk, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device-profiles
+    body: "{{body}}"
+- key: get_device_profile
+  name: GetDeviceProfile
+  description: Gets information about a device profile.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /device-profiles/{{id}}
+- key: delete_device_profile
+  name: DeleteDeviceProfile
+  description: Deletes a device profile.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /device-profiles/{{id}}
+- key: get_event_configuration_by_resource_types
+  name: GetEventConfigurationByResourceTypes
+  description: Get the event configuration based on resource types.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /event-configurations-resource-types
+- key: update_event_configuration_by_resource_types
+  name: UpdateEventConfigurationByResourceTypes
+  description: Update the event configuration based on resource types.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ConnectionStatus, DeviceRegistrationState, Join, MessageDeliveryStatus, Proximity."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /event-configurations-resource-types
+    body: "{{body}}"
+- key: list_fuota_tasks
+  name: ListFuotaTasks
+  description: Lists the FUOTA tasks registered to your AWS account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /fuota-tasks
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+  records: /FuotaTaskList
+- key: create_fuota_task
+  name: CreateFuotaTask
+  description: Creates a FUOTA task.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FirmwareUpdateImage, FirmwareUpdateRole. Optional: ClientRequestToken, Description, FragmentIntervalMS, FragmentSizeBytes, LoRaWAN, Name, RedundancyPercent, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fuota-tasks
+    body: "{{body}}"
+- key: get_fuota_task
+  name: GetFuotaTask
+  description: Gets information about a FUOTA task.
+  params:
+  - name: id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /fuota-tasks/{{id}}
+- key: start_fuota_task
+  name: StartFuotaTask
+  description: Starts a FUOTA task.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: LoRaWAN."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fuota-tasks/{{id}}
+    body: "{{body}}"
+- key: update_fuota_task
+  name: UpdateFuotaTask
+  description: Updates properties of a FUOTA task.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, FirmwareUpdateImage, FirmwareUpdateRole, FragmentIntervalMS, FragmentSizeBytes, LoRaWAN, Name, RedundancyPercent."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /fuota-tasks/{{id}}
+    body: "{{body}}"
+- key: delete_fuota_task
+  name: DeleteFuotaTask
+  description: Deletes a FUOTA task.
+  params:
+  - name: id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fuota-tasks/{{id}}
+- key: associate_multicast_group_with_fuota_task
+  name: AssociateMulticastGroupWithFuotaTask
+  description: Associate a multicast group with a FUOTA task.
+  params:
+  - name: id
+    type: text
+  - name: multicast_group_id
+    type: text
+    description: The ID of the multicast group.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fuota-tasks/{{id}}/multicast-group
+    body:
+      MulticastGroupId: "{{multicast_group_id}}"
+- key: list_multicast_groups_by_fuota_task
+  name: ListMulticastGroupsByFuotaTask
+  description: List all multicast groups associated with a fuota task.
+  params:
+  - name: id
+    type: text
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /fuota-tasks/{{id}}/multicast-groups
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+  records: /MulticastGroupList
+- key: disassociate_multicast_group_from_fuota_task
+  name: DisassociateMulticastGroupFromFuotaTask
+  description: Disassociates a multicast group from a fuota task.
+  params:
+  - name: id
+    type: text
+  - name: multicast_group_id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fuota-tasks/{{id}}/multicast-groups/{{multicast_group_id}}
+- key: associate_wireless_device_with_fuota_task
+  name: AssociateWirelessDeviceWithFuotaTask
+  description: Associate a wireless device with a FUOTA task.
+  params:
+  - name: id
+    type: text
+  - name: wireless_device_id
+    type: text
+    description: The ID of the wireless device.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fuota-tasks/{{id}}/wireless-device
+    body:
+      WirelessDeviceId: "{{wireless_device_id}}"
+- key: disassociate_wireless_device_from_fuota_task
+  name: DisassociateWirelessDeviceFromFuotaTask
+  description: Disassociates a wireless device from a FUOTA task.
+  params:
+  - name: id
+    type: text
+  - name: wireless_device_id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fuota-tasks/{{id}}/wireless-devices/{{wireless_device_id}}
+- key: get_log_levels_by_resource_types
+  name: GetLogLevelsByResourceTypes
+  description: >-
+    Returns current default log levels or log levels by resource types. Based on
+    resource types, log levels can be for wireless device log options or wireless
+    gateway log options.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /log-levels
+- key: update_log_levels_by_resource_types
+  name: UpdateLogLevelsByResourceTypes
+  description: >-
+    Set default log level, or log levels by resource types. This can be for
+    wireless device log options or wireless gateways log options and is used to control the
+    log messages that'll be displayed in CloudWatch.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DefaultLogLevel, WirelessDeviceLogOptions, WirelessGatewayLogOptions."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /log-levels
+    body: "{{body}}"
+- key: reset_all_resource_log_levels
+  name: ResetAllResourceLogLevels
+  description: >-
+    Removes the log-level overrides for all resources; both wireless devices and
+    wireless gateways.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /log-levels
+- key: list_multicast_groups
+  name: ListMulticastGroups
+  description: Lists the multicast groups registered to your AWS account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /multicast-groups
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+  records: /MulticastGroupList
+- key: create_multicast_group
+  name: CreateMulticastGroup
+  description: Creates a multicast group.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: LoRaWAN. Optional: ClientRequestToken, Description, Name, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /multicast-groups
+    body: "{{body}}"
+- key: get_multicast_group
+  name: GetMulticastGroup
+  description: Gets information about a multicast group.
+  params:
+  - name: id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /multicast-groups/{{id}}
+- key: update_multicast_group
+  name: UpdateMulticastGroup
+  description: Updates properties of a multicast group session.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, LoRaWAN, Name."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /multicast-groups/{{id}}
+    body: "{{body}}"
+- key: delete_multicast_group
+  name: DeleteMulticastGroup
+  description: Deletes a multicast group if it is not in use by a fuota task.
+  params:
+  - name: id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /multicast-groups/{{id}}
+- key: start_bulk_disassociate_wireless_device_from_multicast_group
+  name: StartBulkDisassociateWirelessDeviceFromMulticastGroup
+  description: >-
+    Starts a bulk disassociatin of all qualifying wireless devices from a multicast
+    group.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: QueryString, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /multicast-groups/{{id}}/bulk
+    body: "{{body}}"
+- key: start_bulk_associate_wireless_device_with_multicast_group
+  name: StartBulkAssociateWirelessDeviceWithMulticastGroup
+  description: >-
+    Starts a bulk association of all qualifying wireless devices with a multicast
+    group.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: QueryString, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /multicast-groups/{{id}}/bulk
+    body: "{{body}}"
+- key: send_data_to_multicast_group
+  name: SendDataToMulticastGroup
+  description: Sends the specified data to a multicast group.
+  params:
+  - name: id
+    type: text
+  - name: payload_data
+    type: text
+    description: The binary to be sent to the end device, encoded in base64.
+  - name: wireless_metadata
+    type: json
+    description: Wireless metadata that is to be sent to multicast group.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /multicast-groups/{{id}}/data
+    body:
+      PayloadData: "{{payload_data}}"
+      WirelessMetadata: "{{wireless_metadata}}"
+- key: get_multicast_group_session
+  name: GetMulticastGroupSession
+  description: Gets information about a multicast group session.
+  params:
+  - name: id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /multicast-groups/{{id}}/session
+- key: start_multicast_group_session
+  name: StartMulticastGroupSession
+  description: Starts a multicast group session.
+  params:
+  - name: id
+    type: text
+  - name: lo_ra_wan
+    type: json
+    description: The LoRaWAN information used with the multicast session.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /multicast-groups/{{id}}/session
+    body:
+      LoRaWAN: "{{lo_ra_wan}}"
+- key: cancel_multicast_group_session
+  name: CancelMulticastGroupSession
+  description: Cancels an existing multicast group session.
+  params:
+  - name: id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /multicast-groups/{{id}}/session
+- key: associate_wireless_device_with_multicast_group
+  name: AssociateWirelessDeviceWithMulticastGroup
+  description: Associates a wireless device with a multicast group.
+  params:
+  - name: id
+    type: text
+  - name: wireless_device_id
+    type: text
+    description: The ID of the wireless device.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /multicast-groups/{{id}}/wireless-device
+    body:
+      WirelessDeviceId: "{{wireless_device_id}}"
+- key: disassociate_wireless_device_from_multicast_group
+  name: DisassociateWirelessDeviceFromMulticastGroup
+  description: Disassociates a wireless device from a multicast group.
+  params:
+  - name: id
+    type: text
+  - name: wireless_device_id
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /multicast-groups/{{id}}/wireless-devices/{{wireless_device_id}}
+- key: list_network_analyzer_configurations
+  name: ListNetworkAnalyzerConfigurations
+  description: Lists the network analyzer configurations.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /network-analyzer-configurations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_network_analyzer_configuration
+  name: CreateNetworkAnalyzerConfiguration
+  description: Creates a new network analyzer configuration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ClientRequestToken, Description, Tags, TraceContent, WirelessDevices, WirelessGateways."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /network-analyzer-configurations
+    body: "{{body}}"
+- key: get_network_analyzer_configuration
+  name: GetNetworkAnalyzerConfiguration
+  description: Get network analyzer configuration.
+  params:
+  - name: configuration_name
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /network-analyzer-configurations/{{configuration_name}}
+- key: update_network_analyzer_configuration
+  name: UpdateNetworkAnalyzerConfiguration
+  description: Update network analyzer configuration.
+  params:
+  - name: configuration_name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, TraceContent, WirelessDevicesToAdd, WirelessDevicesToRemove, WirelessGatewaysToAdd, WirelessGatewaysToRemove."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /network-analyzer-configurations/{{configuration_name}}
+    body: "{{body}}"
+- key: delete_network_analyzer_configuration
+  name: DeleteNetworkAnalyzerConfiguration
+  description: Deletes a network analyzer configuration.
+  params:
+  - name: configuration_name
+    type: text
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /network-analyzer-configurations/{{configuration_name}}
+- key: list_partner_accounts
+  name: ListPartnerAccounts
+  description: Lists the partner accounts associated with your AWS account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /partner-accounts
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_aws_account_with_partner_account
+  name: AssociateAwsAccountWithPartnerAccount
+  description: Associates a partner account with your AWS account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Sidewalk. Optional: ClientRequestToken, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partner-accounts
+    body: "{{body}}"
+- key: list_position_configurations
+  name: ListPositionConfigurations
+  description: >-
+    <p>List position configurations for a given resource, such as positioning
+    solvers.</p> <important> <p>This action is no longer supported. Calls to retrieve
+    position information should use the <a
+    href="https://docs.aws.amazon.com/iot-wireless/2020-11-22/apireference/API_GetResourcePosition.html">GetResourcePosition</a>
+    API operation instead.</p> </important>
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - WirelessDevice
+    - WirelessGateway
+    optional: true
+    description: Resource type for which position configurations are listed.
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /position-configurations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      resourceType: "{{resource_type}}"
+- key: get_position_estimate
+  name: GetPositionEstimate
+  description: >-
+    Get estimated position information as a payload in GeoJSON format. The payload
+    measurement data is resolved using solvers that are provided by third-party
+    vendors.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CellTowers, Gnss, Ip, Timestamp, WiFiAccessPoints."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /position-estimate
+    body: "{{body}}"
+- key: get_service_endpoint
+  name: GetServiceEndpoint
+  description: >-
+    Gets the account-specific endpoint for Configuration and Update Server (CUPS)
+    protocol or LoRaWAN Network Server (LNS) connections.
+  params:
+  - name: service_type
+    type: choice
+    values:
+    - CUPS
+    - LNS
+    optional: true
+    description: >-
+      The service type for which to get endpoint information about. Can be
+      <code>CUPS</code> for the Configuration and Update Server endpoint, or <code>LNS</code> for
+      the LoRaWAN Network Server endpoint or <code>CLAIM</code> for the global
+      endpoint.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /service-endpoint
+    query:
+      serviceType: "{{service_type}}"
+- key: list_service_profiles
+  name: ListServiceProfiles
+  description: Lists the service profiles registered to your AWS account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /service-profiles
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_service_profile
+  name: CreateServiceProfile
+  description: Creates a new service profile.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientRequestToken, LoRaWAN, Name, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service-profiles
+    body: "{{body}}"
+- key: get_service_profile
+  name: GetServiceProfile
+  description: Gets information about a service profile.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /service-profiles/{{id}}
+- key: delete_service_profile
+  name: DeleteServiceProfile
+  description: Deletes a service profile.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /service-profiles/{{id}}
+- key: list_wireless_devices
+  name: ListWirelessDevices
+  description: Lists the wireless devices registered to your AWS account.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: destination_name
+    type: text
+    optional: true
+    description: A filter to list only the wireless devices that use this destination.
+  - name: device_profile_id
+    type: text
+    optional: true
+    description: A filter to list only the wireless devices that use this device profile.
+  - name: service_profile_id
+    type: text
+    optional: true
+    description: A filter to list only the wireless devices that use this service profile.
+  - name: wireless_device_type
+    type: choice
+    values:
+    - Sidewalk
+    - LoRaWAN
+    optional: true
+    description: A filter to list only the wireless devices that use this wireless device type.
+  - name: fuota_task_id
+    type: text
+    optional: true
+  - name: multicast_group_id
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-devices
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      destinationName: "{{destination_name}}"
+      deviceProfileId: "{{device_profile_id}}"
+      fuotaTaskId: "{{fuota_task_id}}"
+      maxResults: "{{max_results}}"
+      multicastGroupId: "{{multicast_group_id}}"
+      nextToken: "{{next_token}}"
+      serviceProfileId: "{{service_profile_id}}"
+      wirelessDeviceType: "{{wireless_device_type}}"
+- key: create_wireless_device
+  name: CreateWirelessDevice
+  description: Provisions a wireless device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DestinationName, Type. Optional: ClientRequestToken, Description, LoRaWAN, Name, Positioning, Sidewalk, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless-devices
+    body: "{{body}}"
+- key: deregister_wireless_device
+  name: DeregisterWirelessDevice
+  description: Deregister a wireless device from AWS IoT Wireless.
+  params:
+  - name: identifier
+    type: text
+    description: The identifier of the wireless device to deregister from AWS IoT Wireless.
+  - name: wireless_device_type
+    type: choice
+    values:
+    - Sidewalk
+    - LoRaWAN
+    optional: true
+    description: >-
+      The type of wireless device to deregister from AWS IoT Wireless, which can be
+      <code>LoRaWAN</code> or <code>Sidewalk</code>.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /wireless-devices/{{identifier}}/deregister
+    query:
+      WirelessDeviceType: "{{wireless_device_type}}"
+- key: update_wireless_device
+  name: UpdateWirelessDevice
+  description: Updates properties of a wireless device.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, DestinationName, LoRaWAN, Name, Positioning."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /wireless-devices/{{id}}
+    body: "{{body}}"
+- key: delete_wireless_device
+  name: DeleteWirelessDevice
+  description: Deletes a wireless device.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-devices/{{id}}
+- key: list_queued_messages
+  name: ListQueuedMessages
+  description: List queued messages in the downlink queue.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The ID of a given wireless device which the downlink message packets are being
+      sent.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: wireless_device_type
+    type: choice
+    values:
+    - Sidewalk
+    - LoRaWAN
+    optional: true
+    description: The wireless device type, whic can be either Sidewalk or LoRaWAN.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-devices/{{id}}/data
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      WirelessDeviceType: "{{wireless_device_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: send_data_to_wireless_device
+  name: SendDataToWirelessDevice
+  description: Sends a decrypted application data frame to a device.
+  params:
+  - name: id
+    type: text
+    description: The ID of the wireless device to receive the data.
+  - name: body
+    type: json
+    description: "JSON body. Required: PayloadData, TransmitMode. Optional: WirelessMetadata."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless-devices/{{id}}/data
+    body: "{{body}}"
+- key: get_wireless_device_statistics
+  name: GetWirelessDeviceStatistics
+  description: Gets operating information about a wireless device.
+  params:
+  - name: id
+    type: text
+    description: The ID of the wireless device for which to get the data.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-devices/{{id}}/statistics
+- key: test_wireless_device
+  name: TestWirelessDevice
+  description: >-
+    Simulates a provisioned device by sending an uplink data payload of
+    <code>Hello</code>.
+  params:
+  - name: id
+    type: text
+    description: The ID of the wireless device to test.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless-devices/{{id}}/test
+- key: associate_wireless_device_with_thing
+  name: AssociateWirelessDeviceWithThing
+  description: Associates a wireless device with a thing.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  - name: thing_arn
+    type: text
+    description: The ARN of the thing to associate with the wireless device.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /wireless-devices/{{id}}/thing
+    body:
+      ThingArn: "{{thing_arn}}"
+- key: disassociate_wireless_device_from_thing
+  name: DisassociateWirelessDeviceFromThing
+  description: Disassociates a wireless device from its currently associated thing.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-devices/{{id}}/thing
+- key: list_wireless_gateway_task_definitions
+  name: ListWirelessGatewayTaskDefinitions
+  description: List the wireless gateway tasks definitions registered to your AWS account.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: task_definition_type
+    type: choice
+    values:
+    - UPDATE
+    optional: true
+    description: >-
+      A filter to list only the wireless gateway task definitions that use this task
+      definition type.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateway-task-definitions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      taskDefinitionType: "{{task_definition_type}}"
+- key: create_wireless_gateway_task_definition
+  name: CreateWirelessGatewayTaskDefinition
+  description: Creates a gateway task definition.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AutoCreateTasks. Optional: ClientRequestToken, Name, Tags, Update."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless-gateway-task-definitions
+    body: "{{body}}"
+- key: get_wireless_gateway_task_definition
+  name: GetWirelessGatewayTaskDefinition
+  description: Gets information about a wireless gateway task definition.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateway-task-definitions/{{id}}
+- key: delete_wireless_gateway_task_definition
+  name: DeleteWirelessGatewayTaskDefinition
+  description: >-
+    Deletes a wireless gateway task definition. Deleting this task definition does
+    not affect tasks that are currently in progress.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-gateway-task-definitions/{{id}}
+- key: list_wireless_gateways
+  name: ListWirelessGateways
+  description: Lists the wireless gateways registered to your AWS account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateways
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_wireless_gateway
+  name: CreateWirelessGateway
+  description: Provisions a wireless gateway.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: LoRaWAN. Optional: ClientRequestToken, Description, Name, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless-gateways
+    body: "{{body}}"
+- key: update_wireless_gateway
+  name: UpdateWirelessGateway
+  description: Updates properties of a wireless gateway.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, JoinEuiFilters, MaxEirp, Name, NetIdFilters."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /wireless-gateways/{{id}}
+    body: "{{body}}"
+- key: delete_wireless_gateway
+  name: DeleteWirelessGateway
+  description: Deletes a wireless gateway.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-gateways/{{id}}
+- key: get_wireless_gateway_certificate
+  name: GetWirelessGatewayCertificate
+  description: >-
+    Gets the ID of the certificate that is currently associated with a wireless
+    gateway.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateways/{{id}}/certificate
+- key: associate_wireless_gateway_with_certificate
+  name: AssociateWirelessGatewayWithCertificate
+  description: Associates a wireless gateway with a certificate.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  - name: iot_certificate_id
+    type: text
+    description: The ID of the certificate to associate with the wireless gateway.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /wireless-gateways/{{id}}/certificate
+    body:
+      IotCertificateId: "{{iot_certificate_id}}"
+- key: disassociate_wireless_gateway_from_certificate
+  name: DisassociateWirelessGatewayFromCertificate
+  description: Disassociates a wireless gateway from its currently associated certificate.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-gateways/{{id}}/certificate
+- key: get_wireless_gateway_firmware_information
+  name: GetWirelessGatewayFirmwareInformation
+  description: Gets the firmware version and other information about a wireless gateway.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateways/{{id}}/firmware-information
+- key: get_wireless_gateway_statistics
+  name: GetWirelessGatewayStatistics
+  description: Gets operating information about a wireless gateway.
+  params:
+  - name: id
+    type: text
+    description: The ID of the wireless gateway for which to get the data.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateways/{{id}}/statistics
+- key: get_wireless_gateway_task
+  name: GetWirelessGatewayTask
+  description: Gets information about a wireless gateway task.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to get.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless-gateways/{{id}}/tasks
+- key: create_wireless_gateway_task
+  name: CreateWirelessGatewayTask
+  description: Creates a task for a wireless gateway.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  - name: wireless_gateway_task_definition_id
+    type: text
+    description: The ID of the WirelessGatewayTaskDefinition.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless-gateways/{{id}}/tasks
+    body:
+      WirelessGatewayTaskDefinitionId: "{{wireless_gateway_task_definition_id}}"
+- key: delete_wireless_gateway_task
+  name: DeleteWirelessGatewayTask
+  description: Deletes a wireless gateway task.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to delete.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-gateways/{{id}}/tasks
+- key: associate_wireless_gateway_with_thing
+  name: AssociateWirelessGatewayWithThing
+  description: Associates a wireless gateway with a thing.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  - name: thing_arn
+    type: text
+    description: The ARN of the thing to associate with the wireless gateway.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /wireless-gateways/{{id}}/thing
+    body:
+      ThingArn: "{{thing_arn}}"
+- key: disassociate_wireless_gateway_from_thing
+  name: DisassociateWirelessGatewayFromThing
+  description: Disassociates a wireless gateway from its currently associated thing.
+  params:
+  - name: id
+    type: text
+    description: The ID of the resource to update.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless-gateways/{{id}}/thing
+- key: start_wireless_device_import_task
+  name: StartWirelessDeviceImportTask
+  description: >-
+    Start import task for provisioning Sidewalk devices in bulk using an S3 CSV
+    file.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DestinationName, Sidewalk. Optional: ClientRequestToken, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless_device_import_task
+    body: "{{body}}"
+- key: get_wireless_device_import_task
+  name: GetWirelessDeviceImportTask
+  description: >-
+    Get information about an import task and count of device onboarding summary
+    information for the import task.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the import task for which information is requested.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless_device_import_task/{{id}}
+- key: update_wireless_device_import_task
+  name: UpdateWirelessDeviceImportTask
+  description: Update an import task to add more devices to the task.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the import task to be updated.
+  - name: sidewalk
+    type: json
+    description: Sidewalk object information for updating an import task.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /wireless_device_import_task/{{id}}
+    body:
+      Sidewalk: "{{sidewalk}}"
+- key: delete_wireless_device_import_task
+  name: DeleteWirelessDeviceImportTask
+  description: Delete an import task.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the import task to be deleted.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless_device_import_task/{{id}}
+- key: list_wireless_device_import_tasks
+  name: ListWirelessDeviceImportTasks
+  description: List wireless devices that have been added to an import task.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <code>null</code> to receive the first set of results.
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  request:
+    method: get
+    path: /wireless_device_import_tasks
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: start_single_wireless_device_import_task
+  name: StartSingleWirelessDeviceImportTask
+  description: Start import task for a single wireless device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DestinationName, Sidewalk. Optional: ClientRequestToken, DeviceName, Tags."
+  folder: AWS IoT Wireless
+  connector: amazonaws_com_iotwireless
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless_single_device_import_task
+    body: "{{body}}"

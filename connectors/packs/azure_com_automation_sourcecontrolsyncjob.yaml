@@ -1,0 +1,116 @@
+key: azure_com_automation_sourcecontrolsyncjob
+name: azure.com:automation-sourceControlSyncJob
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_sourcecontrolsyncjob
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: source_control_sync_job_list_by_automation_account
+  name: SourceControlSyncJob_ListByAutomationAccount
+  description: Retrieve a list of source control sync jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: source_control_name
+    type: text
+    description: The source control name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/SourceControlSyncJob
+  connector: azure_com_automation_sourcecontrolsyncjob
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/sourceControls/{{source_control_name}}/sourceControlSyncJobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: source_control_sync_job_get
+  name: SourceControlSyncJob_Get
+  description: Retrieve the source control sync job identified by job id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: source_control_name
+    type: text
+    description: The source control name.
+  - name: source_control_sync_job_id
+    type: uuid
+    description: The source control sync job id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/SourceControlSyncJob
+  connector: azure_com_automation_sourcecontrolsyncjob
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/sourceControls/{{source_control_name}}/sourceControlSyncJobs/{{source_control_sync_job_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: source_control_sync_job_create
+  name: SourceControlSyncJob_Create
+  description: Creates the sync job for a source control.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: source_control_name
+    type: text
+    description: The source control name.
+  - name: source_control_sync_job_id
+    type: uuid
+    description: The source control sync job id.
+  - name: properties
+    type: json
+    description: Definition of create source control sync job properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/SourceControlSyncJob
+  connector: azure_com_automation_sourcecontrolsyncjob
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/sourceControls/{{source_control_name}}/sourceControlSyncJobs/{{source_control_sync_job_id}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"

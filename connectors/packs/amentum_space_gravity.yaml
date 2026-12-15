@@ -1,0 +1,50 @@
+key: amentum_space_gravity
+name: amentum.space:gravity
+version: "0.1.0"
+connectors:
+- name: amentum_space_gravity
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_api_egm2008_endpoints_egm2008_calculate_height
+  name: Calculate the geoid height
+  description: for a given latitude / longitude.
+  params:
+  - name: latitude
+    type: number
+    description: Geographic latitude (-90 to 90 deg).
+  - name: longitude
+    type: number
+    description: Geographic longitude (-180 to 180 deg).
+  folder: Gravity API/egm2008
+  connector: amentum_space_gravity
+  kind: http
+  request:
+    method: get
+    path: /egm2008/geoid_height
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: app_api_egm2008_endpoints_egm2008_calculate_anomaly
+  name: Calculate gravity anomaly values
+  description: for a given latitude / longitude.
+  params:
+  - name: latitude
+    type: number
+    description: Geographic latitude (-90 to 90 deg).
+  - name: longitude
+    type: number
+    description: Geographic longitude (-180 to 180 deg).
+  folder: Gravity API/egm2008
+  connector: amentum_space_gravity
+  kind: http
+  request:
+    method: get
+    path: /egm2008/gravity_anomaly
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"

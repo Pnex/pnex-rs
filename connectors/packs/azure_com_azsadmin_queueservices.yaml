@@ -1,0 +1,105 @@
+key: azure_com_azsadmin_queueservices
+name: azure.com:azsadmin-queueServices
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_queueservices
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: queue_services_get
+  name: QueueServices_Get
+  description: Returns the queue service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/QueueServices
+  connector: azure_com_azsadmin_queueservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/queueservices/{{service_type}}
+    query:
+      api-version: "{{api_version}}"
+- key: queue_services_list_metric_definitions
+  name: QueueServices_ListMetricDefinitions
+  description: Returns a list of metric definitions for queue service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/QueueServices
+  connector: azure_com_azsadmin_queueservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/queueservices/{{service_type}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: queue_services_list_metrics
+  name: QueueServices_ListMetrics
+  description: Returns a list of metrics for the queue service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/QueueServices
+  connector: azure_com_azsadmin_queueservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/queueservices/{{service_type}}/metrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,495 @@
+key: azure_com_databox
+name: azure.com:databox
+version: "0.1.0"
+connectors:
+- name: azure_com_databox
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: This method gets all the operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Operations
+  connector: azure_com_databox
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataBox/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_list
+  name: Jobs_List
+  description: Lists all the jobs available under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DataBox/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_list_available_skus
+  name: Service_ListAvailableSkus
+  description: >-
+    This method provides the list of available skus for the given subscription and
+    location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: location
+    type: text
+    description: The location of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: country, location, transferType. Optional: skuNames."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Service
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataBox/locations/{{location}}/availableSkus
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_region_configuration
+  name: Service_RegionConfiguration
+  description: This API provides configuration details specific to given region/location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: location
+    type: text
+    description: The location of the resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: scheduleAvailabilityRequest, transportAvailabilityRequest."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Service
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataBox/locations/{{location}}/regionConfiguration
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_validate_address
+  name: Service_ValidateAddress
+  description: "[DEPRECATED NOTICE: This operation will soon be removed] This method validates the customer shipping address and provide alternate addresses if any."
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: location
+    type: text
+    description: The location of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: deviceType, shippingAddress, validationType. Optional: transportPreferences."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Service
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataBox/locations/{{location}}/validateAddress
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_validate_inputs
+  name: Service_ValidateInputs
+  description: This method does all necessary pre-job creation validation under subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: location
+    type: text
+    description: The location of the resource
+  - name: individual_request_details
+    type: json
+    description: >-
+      List of request details contain validationType and its request as key and value
+      respectively.
+  - name: validation_category
+    type: choice
+    values:
+    - JobCreationValidation
+    description: Identify the nature of validation.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Service
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataBox/locations/{{location}}/validateInputs
+    query:
+      api-version: "{{api_version}}"
+    body:
+      individualRequestDetails: "{{individual_request_details}}"
+      validationCategory: "{{validation_category}}"
+- key: jobs_list_by_resource_group
+  name: Jobs_ListByResourceGroup
+  description: Lists all the jobs available under the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_get
+  name: Jobs_Get
+  description: Gets information about the specified job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_create
+  name: Jobs_Create
+  description: >-
+    Creates a new job with the specified parameters. Existing job cannot be updated
+    with this API and should instead be updated with the Update job API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties, sku. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_update
+  name: Jobs_Update
+  description: Updates the properties of an existing job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_delete
+  name: Jobs_Delete
+  description: Deletes a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_book_shipment_pick_up
+  name: Jobs_BookShipmentPickUp
+  description: Book shipment pick up.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: end_time
+    type: timestamp
+    description: >-
+      Maximum date before which the pick up should commence, this must be in local
+      time of pick up area.
+  - name: shipment_location
+    type: text
+    description: Shipment Location in the pickup place. Eg.front desk
+  - name: start_time
+    type: timestamp
+    description: >-
+      Minimum date after which the pick up should commence, this must be in local
+      time of pick up area.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}/bookShipmentPickUp
+    query:
+      api-version: "{{api_version}}"
+    body:
+      endTime: "{{end_time}}"
+      shipmentLocation: "{{shipment_location}}"
+      startTime: "{{start_time}}"
+- key: jobs_cancel
+  name: Jobs_Cancel
+  description: CancelJob.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: reason
+    type: text
+    description: Reason for cancellation.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+    body:
+      reason: "{{reason}}"
+- key: jobs_list_credentials
+  name: Jobs_ListCredentials
+  description: This method gets the unencrypted secrets related to the job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job Resource within the specified resource group. job names
+      must be between 3 and 24 characters in length and use any alphanumeric and
+      underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Jobs
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/jobs/{{job_name}}/listCredentials
+    query:
+      api-version: "{{api_version}}"
+- key: service_list_available_skus_by_resource_group
+  name: Service_ListAvailableSkusByResourceGroup
+  description: >-
+    This method provides the list of available skus for the given subscription,
+    resource group and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: location
+    type: text
+    description: The location of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: country, location, transferType. Optional: skuNames."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Service
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/locations/{{location}}/availableSkus
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_validate_inputs_by_resource_group
+  name: Service_ValidateInputsByResourceGroup
+  description: This method does all necessary pre-job creation validation under resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: location
+    type: text
+    description: The location of the resource
+  - name: individual_request_details
+    type: json
+    description: >-
+      List of request details contain validationType and its request as key and value
+      respectively.
+  - name: validation_category
+    type: choice
+    values:
+    - JobCreationValidation
+    description: Identify the nature of validation.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: DataBoxManagementClient/Service
+  connector: azure_com_databox
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBox/locations/{{location}}/validateInputs
+    query:
+      api-version: "{{api_version}}"
+    body:
+      individualRequestDetails: "{{individual_request_details}}"
+      validationCategory: "{{validation_category}}"

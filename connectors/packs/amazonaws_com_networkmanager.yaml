@@ -1,0 +1,2141 @@
+key: amazonaws_com_networkmanager
+name: amazonaws.com:networkmanager
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_networkmanager
+  kind: rest
+  host: networkmanager.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_attachments
+  name: ListAttachments
+  description: Returns a list of core network attachments.
+  params:
+  - name: core_network_id
+    type: text
+    optional: true
+    description: The ID of a core network.
+  - name: attachment_type
+    type: choice
+    values:
+    - CONNECT
+    - SITE_TO_SITE_VPN
+    - VPC
+    - TRANSIT_GATEWAY_ROUTE_TABLE
+    optional: true
+    description: The type of attachment.
+  - name: edge_location
+    type: text
+    optional: true
+    description: The Region where the edge is located.
+  - name: state
+    type: choice
+    values:
+    - REJECTED
+    - PENDING_ATTACHMENT_ACCEPTANCE
+    - CREATING
+    - FAILED
+    - AVAILABLE
+    - UPDATING
+    - PENDING_NETWORK_UPDATE
+    - PENDING_TAG_ACCEPTANCE
+    - DELETING
+    optional: true
+    description: The state of the attachment.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /attachments
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      attachmentType: "{{attachment_type}}"
+      coreNetworkId: "{{core_network_id}}"
+      edgeLocation: "{{edge_location}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      state: "{{state}}"
+- key: delete_attachment
+  name: DeleteAttachment
+  description: Deletes an attachment. Supports all attachment types.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment to delete.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attachments/{{attachment_id}}
+- key: accept_attachment
+  name: AcceptAttachment
+  description: >-
+    <p>Accepts a core network attachment request. </p> <p>Once the attachment
+    request is accepted by a core network owner, the attachment is created and connected
+    to a core network.</p>
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attachments/{{attachment_id}}/accept
+- key: reject_attachment
+  name: RejectAttachment
+  description: Rejects a core network attachment request.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attachments/{{attachment_id}}/reject
+- key: create_connect_attachment
+  name: CreateConnectAttachment
+  description: >-
+    <p>Creates a core network Connect attachment from a specified core network
+    attachment. </p> <p>A core network Connect attachment is a GRE-based tunnel
+    attachment that you can use to establish a connection between a core network and an
+    appliance. A core network Connect attachment uses an existing VPC attachment as the
+    underlying transport mechanism.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CoreNetworkId, EdgeLocation, Options, TransportAttachmentId. Optional: ClientToken, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connect-attachments
+    body: "{{body}}"
+- key: get_connect_attachment
+  name: GetConnectAttachment
+  description: Returns information about a core network Connect attachment.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /connect-attachments/{{attachment_id}}
+- key: list_connect_peers
+  name: ListConnectPeers
+  description: Returns a list of core network Connect peers.
+  params:
+  - name: core_network_id
+    type: text
+    optional: true
+    description: The ID of a core network.
+  - name: connect_attachment_id
+    type: text
+    optional: true
+    description: The ID of the attachment.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /connect-peers
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      connectAttachmentId: "{{connect_attachment_id}}"
+      coreNetworkId: "{{core_network_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_connect_peer
+  name: CreateConnectPeer
+  description: >-
+    Creates a core network Connect peer for a specified core network connect
+    attachment between a core network and an appliance. The peer address and transit
+    gateway address must be the same IP address family (IPv4 or IPv6).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ConnectAttachmentId, InsideCidrBlocks, PeerAddress. Optional: BgpOptions, ClientToken, CoreNetworkAddress, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connect-peers
+    body: "{{body}}"
+- key: get_connect_peer
+  name: GetConnectPeer
+  description: Returns information about a core network Connect peer.
+  params:
+  - name: connect_peer_id
+    type: text
+    description: The ID of the Connect peer.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /connect-peers/{{connect_peer_id}}
+- key: delete_connect_peer
+  name: DeleteConnectPeer
+  description: Deletes a Connect peer.
+  params:
+  - name: connect_peer_id
+    type: text
+    description: The ID of the deleted Connect peer.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /connect-peers/{{connect_peer_id}}
+- key: list_core_networks
+  name: ListCoreNetworks
+  description: Returns a list of owned and shared core networks.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /core-networks
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_core_network
+  name: CreateCoreNetwork
+  description: >-
+    Creates a core network as part of your global network, and optionally, with a
+    core network policy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: GlobalNetworkId. Optional: ClientToken, Description, PolicyDocument, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /core-networks
+    body: "{{body}}"
+- key: get_core_network
+  name: GetCoreNetwork
+  description: Returns information about the LIVE policy for a core network.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /core-networks/{{core_network_id}}
+- key: update_core_network
+  name: UpdateCoreNetwork
+  description: Updates the description of a core network.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /core-networks/{{core_network_id}}
+    body: "{{body}}"
+- key: delete_core_network
+  name: DeleteCoreNetwork
+  description: >-
+    Deletes a core network along with all core network policies. This can only be
+    done if there are no attachments on a core network.
+  params:
+  - name: core_network_id
+    type: text
+    description: The network ID of the deleted core network.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /core-networks/{{core_network_id}}
+- key: get_core_network_change_events
+  name: GetCoreNetworkChangeEvents
+  description: Returns information about a core network change event.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: policy_version_id
+    type: integer
+    description: The ID of the policy version.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /core-networks/{{core_network_id}}/core-network-change-events/{{policy_version_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_core_network_change_set
+  name: GetCoreNetworkChangeSet
+  description: >-
+    Returns a change set between the LIVE core network policy and a submitted
+    policy.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: policy_version_id
+    type: integer
+    description: The ID of the policy version.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /core-networks/{{core_network_id}}/core-network-change-sets/{{policy_version_id}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: execute_core_network_change_set
+  name: ExecuteCoreNetworkChangeSet
+  description: >-
+    Executes a change set on your core network. Deploys changes globally based on
+    the policy submitted..
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: policy_version_id
+    type: integer
+    description: The ID of the policy version.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /core-networks/{{core_network_id}}/core-network-change-sets/{{policy_version_id}}/execute
+- key: get_core_network_policy
+  name: GetCoreNetworkPolicy
+  description: >-
+    Returns details about a core network policy. You can get details about your
+    current live policy or any previous policy version.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: policy_version_id
+    type: integer
+    optional: true
+    description: The ID of a core network policy version.
+  - name: alias
+    type: choice
+    values:
+    - LIVE
+    - LATEST
+    optional: true
+    description: The alias of a core network policy
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /core-networks/{{core_network_id}}/core-network-policy
+    query:
+      alias: "{{alias}}"
+      policyVersionId: "{{policy_version_id}}"
+- key: put_core_network_policy
+  name: PutCoreNetworkPolicy
+  description: >-
+    Creates a new, immutable version of a core network policy. A subsequent change
+    set is created showing the differences between the LIVE policy and the submitted
+    policy.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: body
+    type: json
+    description: "JSON body. Required: PolicyDocument. Optional: ClientToken, Description, LatestVersionId."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /core-networks/{{core_network_id}}/core-network-policy
+    body: "{{body}}"
+- key: list_core_network_policy_versions
+  name: ListCoreNetworkPolicyVersions
+  description: Returns a list of core network policy versions.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /core-networks/{{core_network_id}}/core-network-policy-versions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: delete_core_network_policy_version
+  name: DeleteCoreNetworkPolicyVersion
+  description: >-
+    Deletes a policy version from a core network. You can't delete the current LIVE
+    policy.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network for the deleted policy.
+  - name: policy_version_id
+    type: integer
+    description: The version ID of the deleted policy.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /core-networks/{{core_network_id}}/core-network-policy-versions/{{policy_version_id}}
+- key: restore_core_network_policy_version
+  name: RestoreCoreNetworkPolicyVersion
+  description: >-
+    Restores a previous policy version as a new, immutable version of a core
+    network policy. A subsequent change set is created showing the differences between the
+    LIVE policy and restored policy.
+  params:
+  - name: core_network_id
+    type: text
+    description: The ID of a core network.
+  - name: policy_version_id
+    type: integer
+    description: The ID of the policy version to restore.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /core-networks/{{core_network_id}}/core-network-policy-versions/{{policy_version_id}}/restore
+- key: describe_global_networks
+  name: DescribeGlobalNetworks
+  description: >-
+    Describes one or more global networks. By default, all global networks are
+    described. To describe the objects in your global network, you must use the
+    appropriate <code>Get*</code> action. For example, to list the transit gateways in your
+    global network, use <a>GetTransitGatewayRegistrations</a>.
+  params:
+  - name: global_network_ids
+    type: text
+    optional: true
+    description: The IDs of one or more global networks. The maximum is 10.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      globalNetworkIds: "{{global_network_ids}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_global_network
+  name: CreateGlobalNetwork
+  description: Creates a new, empty global network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks
+    body: "{{body}}"
+- key: update_global_network
+  name: UpdateGlobalNetwork
+  description: >-
+    Updates an existing global network. To remove information for any of the
+    parameters, specify an empty string.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of your global network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /global-networks/{{global_network_id}}
+    body: "{{body}}"
+- key: delete_global_network
+  name: DeleteGlobalNetwork
+  description: >-
+    Deletes an existing global network. You must first delete all global network
+    objects (devices, links, and sites), deregister all transit gateways, and delete
+    any core networks.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /global-networks/{{global_network_id}}
+- key: get_connect_peer_associations
+  name: GetConnectPeerAssociations
+  description: Returns information about a core network Connect peer associations.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: connect_peer_ids
+    type: text
+    optional: true
+    description: The IDs of the Connect peers.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/connect-peer-associations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      connectPeerIds: "{{connect_peer_ids}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_connect_peer
+  name: AssociateConnectPeer
+  description: >-
+    <p>Associates a core network Connect peer with a device and optionally, with a
+    link. </p> <p>If you specify a link, it must be associated with the specified
+    device. You can only associate core network Connect peers that have been created on
+    a core network Connect attachment on a core network. </p>
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of your global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: ConnectPeerId, DeviceId. Optional: LinkId."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/connect-peer-associations
+    body: "{{body}}"
+- key: disassociate_connect_peer
+  name: DisassociateConnectPeer
+  description: Disassociates a core network Connect peer from a device and a link.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: connect_peer_id
+    type: text
+    description: The ID of the Connect peer to disassociate from a device.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /global-networks/{{global_network_id}}/connect-peer-associations/{{connect_peer_id}}
+- key: get_connections
+  name: GetConnections
+  description: Gets information about one or more of your connections in a global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: connection_ids
+    type: text
+    optional: true
+    description: One or more connection IDs.
+  - name: device_id
+    type: text
+    optional: true
+    description: The ID of the device.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/connections
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      connectionIds: "{{connection_ids}}"
+      deviceId: "{{device_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_connection
+  name: CreateConnection
+  description: >-
+    Creates a connection between two devices. The devices can be a physical or
+    virtual appliance that connects to a third-party appliance in a VPC, or a physical
+    appliance that connects to another physical appliance in an on-premises network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: ConnectedDeviceId, DeviceId. Optional: ConnectedLinkId, Description, LinkId, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/connections
+    body: "{{body}}"
+- key: update_connection
+  name: UpdateConnection
+  description: >-
+    Updates the information for an existing connection. To remove information for
+    any of the parameters, specify an empty string.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: connection_id
+    type: text
+    description: The ID of the connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ConnectedLinkId, Description, LinkId."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /global-networks/{{global_network_id}}/connections/{{connection_id}}
+    body: "{{body}}"
+- key: delete_connection
+  name: DeleteConnection
+  description: Deletes the specified connection in your global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: connection_id
+    type: text
+    description: The ID of the connection.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /global-networks/{{global_network_id}}/connections/{{connection_id}}
+- key: get_customer_gateway_associations
+  name: GetCustomerGatewayAssociations
+  description: >-
+    Gets the association information for customer gateways that are associated with
+    devices and links in your global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: customer_gateway_arns
+    type: text
+    optional: true
+    description: One or more customer gateway Amazon Resource Names (ARNs). The maximum is 10.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/customer-gateway-associations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      customerGatewayArns: "{{customer_gateway_arns}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_customer_gateway
+  name: AssociateCustomerGateway
+  description: >-
+    <p>Associates a customer gateway with a device and optionally, with a link. If
+    you specify a link, it must be associated with the specified device. </p> <p>You
+    can only associate customer gateways that are connected to a VPN attachment on a
+    transit gateway or core network registered in your global network. When you
+    register a transit gateway or core network, customer gateways that are connected to
+    the transit gateway are automatically included in the global network. To list
+    customer gateways th…
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: CustomerGatewayArn, DeviceId. Optional: LinkId."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/customer-gateway-associations
+    body: "{{body}}"
+- key: disassociate_customer_gateway
+  name: DisassociateCustomerGateway
+  description: Disassociates a customer gateway from a device and a link.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: customer_gateway_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the customer gateway.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /global-networks/{{global_network_id}}/customer-gateway-associations/{{customer_gateway_arn}}
+- key: get_devices
+  name: GetDevices
+  description: Gets information about one or more of your devices in a global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: device_ids
+    type: text
+    optional: true
+    description: One or more device IDs. The maximum is 10.
+  - name: site_id
+    type: text
+    optional: true
+    description: The ID of the site.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/devices
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      deviceIds: "{{device_ids}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      siteId: "{{site_id}}"
+- key: create_device
+  name: CreateDevice
+  description: >-
+    Creates a new device in a global network. If you specify both a site ID and a
+    location, the location of the site is used for visualization in the Network
+    Manager console.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AWSLocation, Description, Location, Model, SerialNumber, SiteId, Tags, Type, Vendor."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/devices
+    body: "{{body}}"
+- key: update_device
+  name: UpdateDevice
+  description: >-
+    Updates the details for an existing device. To remove information for any of
+    the parameters, specify an empty string.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AWSLocation, Description, Location, Model, SerialNumber, SiteId, Type, Vendor."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /global-networks/{{global_network_id}}/devices/{{device_id}}
+    body: "{{body}}"
+- key: delete_device
+  name: DeleteDevice
+  description: >-
+    Deletes an existing device. You must first disassociate the device from any
+    links and customer gateways.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /global-networks/{{global_network_id}}/devices/{{device_id}}
+- key: get_link_associations
+  name: GetLinkAssociations
+  description: >-
+    Gets the link associations for a device or a link. Either the device ID or the
+    link ID must be specified.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: device_id
+    type: text
+    optional: true
+    description: The ID of the device.
+  - name: link_id
+    type: text
+    optional: true
+    description: The ID of the link.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/link-associations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      deviceId: "{{device_id}}"
+      linkId: "{{link_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_link
+  name: AssociateLink
+  description: >-
+    Associates a link to a device. A device can be associated to multiple links and
+    a link can be associated to multiple devices. The device and link must be in the
+    same global network and the same site.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: link_id
+    type: text
+    description: The ID of the link.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/link-associations
+    body:
+      DeviceId: "{{device_id}}"
+      LinkId: "{{link_id}}"
+- key: get_links
+  name: GetLinks
+  description: >-
+    <p>Gets information about one or more links in a specified global network.</p>
+    <p>If you specify the site ID, you cannot specify the type or provider in the
+    same request. You can specify the type and provider in the same request.</p>
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: link_ids
+    type: text
+    optional: true
+    description: One or more link IDs. The maximum is 10.
+  - name: site_id
+    type: text
+    optional: true
+    description: The ID of the site.
+  - name: type
+    type: text
+    optional: true
+    description: The link type.
+  - name: provider
+    type: text
+    optional: true
+    description: The link provider.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/links
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      linkIds: "{{link_ids}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      provider: "{{provider}}"
+      siteId: "{{site_id}}"
+      type: "{{type}}"
+- key: create_link
+  name: CreateLink
+  description: Creates a new link for a specified site.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: Bandwidth, SiteId. Optional: Description, Provider, Tags, Type."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/links
+    body: "{{body}}"
+- key: update_link
+  name: UpdateLink
+  description: >-
+    Updates the details for an existing link. To remove information for any of the
+    parameters, specify an empty string.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: link_id
+    type: text
+    description: The ID of the link.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Bandwidth, Description, Provider, Type."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /global-networks/{{global_network_id}}/links/{{link_id}}
+    body: "{{body}}"
+- key: delete_link
+  name: DeleteLink
+  description: >-
+    Deletes an existing link. You must first disassociate the link from any devices
+    and customer gateways.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: link_id
+    type: text
+    description: The ID of the link.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /global-networks/{{global_network_id}}/links/{{link_id}}
+- key: get_network_resource_counts
+  name: GetNetworkResourceCounts
+  description: >-
+    Gets the count of network resources, by resource type, for the specified global
+    network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: resource_type
+    type: text
+    optional: true
+    description: >-
+      <p>The resource type.</p> <p>The following are the supported resource types for
+      Direct Connect:</p> <ul> <li> <p> <code>dxcon</code> </p> </li> <li> <p>
+      <code>dx-gateway</code> </p> </li> <li> <p> <code>dx-vif</code> </p> </li> </ul> <p>The
+      following are the supported resource types for Network Man…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/network-resource-count
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      resourceType: "{{resource_type}}"
+- key: get_network_resource_relationships
+  name: GetNetworkResourceRelationships
+  description: Gets the network resource relationships for the specified global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: core_network_id
+    type: text
+    optional: true
+    description: The ID of a core network.
+  - name: registered_gateway_arn
+    type: text
+    optional: true
+    description: The ARN of the registered gateway.
+  - name: aws_region
+    type: text
+    optional: true
+    description: The Amazon Web Services Region.
+  - name: account_id
+    type: text
+    optional: true
+    description: The Amazon Web Services account ID.
+  - name: resource_type
+    type: text
+    optional: true
+    description: >-
+      <p>The resource type.</p> <p>The following are the supported resource types for
+      Direct Connect:</p> <ul> <li> <p> <code>dxcon</code> </p> </li> <li> <p>
+      <code>dx-gateway</code> </p> </li> <li> <p> <code>dx-vif</code> </p> </li> </ul> <p>The
+      following are the supported resource types for Network Man…
+  - name: resource_arn
+    type: text
+    optional: true
+    description: The ARN of the gateway.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/network-resource-relationships
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      accountId: "{{account_id}}"
+      awsRegion: "{{aws_region}}"
+      coreNetworkId: "{{core_network_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      registeredGatewayArn: "{{registered_gateway_arn}}"
+      resourceArn: "{{resource_arn}}"
+      resourceType: "{{resource_type}}"
+- key: get_network_resources
+  name: GetNetworkResources
+  description: >-
+    <p>Describes the network resources for the specified global network.</p> <p>The
+    results include information from the corresponding Describe call for the
+    resource, minus any sensitive information such as pre-shared keys.</p>
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: core_network_id
+    type: text
+    optional: true
+    description: The ID of a core network.
+  - name: registered_gateway_arn
+    type: text
+    optional: true
+    description: The ARN of the gateway.
+  - name: aws_region
+    type: text
+    optional: true
+    description: The Amazon Web Services Region.
+  - name: account_id
+    type: text
+    optional: true
+    description: The Amazon Web Services account ID.
+  - name: resource_type
+    type: text
+    optional: true
+    description: >-
+      <p>The resource type.</p> <p>The following are the supported resource types for
+      Direct Connect:</p> <ul> <li> <p> <code>dxcon</code> - The definition model is
+      <a
+      href="https://docs.aws.amazon.com/directconnect/latest/APIReference/API_Connection.html">Connection</a>.</p> </li> <li> <p> <code>dx-gate…
+  - name: resource_arn
+    type: text
+    optional: true
+    description: The ARN of the resource.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/network-resources
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      accountId: "{{account_id}}"
+      awsRegion: "{{aws_region}}"
+      coreNetworkId: "{{core_network_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      registeredGatewayArn: "{{registered_gateway_arn}}"
+      resourceArn: "{{resource_arn}}"
+      resourceType: "{{resource_type}}"
+- key: update_network_resource_metadata
+  name: UpdateNetworkResourceMetadata
+  description: Updates the resource metadata for the specified global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: metadata
+    type: json
+    description: The resource metadata.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /global-networks/{{global_network_id}}/network-resources/{{resource_arn}}/metadata
+    body:
+      Metadata: "{{metadata}}"
+- key: get_network_routes
+  name: GetNetworkRoutes
+  description: Gets the network routes of the specified global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: RouteTableIdentifier. Optional: DestinationFilters, ExactCidrMatches, LongestPrefixMatches, PrefixListIds, States, SubnetOfMatches, SupernetOfMatches, Types."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/network-routes
+    body: "{{body}}"
+- key: get_network_telemetry
+  name: GetNetworkTelemetry
+  description: Gets the network telemetry of the specified global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: core_network_id
+    type: text
+    optional: true
+    description: The ID of a core network.
+  - name: registered_gateway_arn
+    type: text
+    optional: true
+    description: The ARN of the gateway.
+  - name: aws_region
+    type: text
+    optional: true
+    description: The Amazon Web Services Region.
+  - name: account_id
+    type: text
+    optional: true
+    description: The Amazon Web Services account ID.
+  - name: resource_type
+    type: text
+    optional: true
+    description: >-
+      <p>The resource type.</p> <p>The following are the supported resource types for
+      Direct Connect:</p> <ul> <li> <p> <code>dxcon</code> </p> </li> <li> <p>
+      <code>dx-gateway</code> </p> </li> <li> <p> <code>dx-vif</code> </p> </li> </ul> <p>The
+      following are the supported resource types for Network Man…
+  - name: resource_arn
+    type: text
+    optional: true
+    description: The ARN of the resource.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/network-telemetry
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      accountId: "{{account_id}}"
+      awsRegion: "{{aws_region}}"
+      coreNetworkId: "{{core_network_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      registeredGatewayArn: "{{registered_gateway_arn}}"
+      resourceArn: "{{resource_arn}}"
+      resourceType: "{{resource_type}}"
+- key: start_route_analysis
+  name: StartRouteAnalysis
+  description: >-
+    Starts analyzing the routing path between the specified source and destination.
+    For more information, see <a
+    href="https://docs.aws.amazon.com/vpc/latest/tgw/route-analyzer.html">Route Analyzer</a>.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: Destination, Source. Optional: IncludeReturnPath, UseMiddleboxes."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/route-analyses
+    body: "{{body}}"
+- key: get_route_analysis
+  name: GetRouteAnalysis
+  description: Gets information about the specified route analysis.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: route_analysis_id
+    type: text
+    description: The ID of the route analysis.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/route-analyses/{{route_analysis_id}}
+- key: get_sites
+  name: GetSites
+  description: Gets information about one or more of your sites in a global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: site_ids
+    type: text
+    optional: true
+    description: One or more site IDs. The maximum is 10.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/sites
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      siteIds: "{{site_ids}}"
+- key: create_site
+  name: CreateSite
+  description: Creates a new site in a global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Location, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/sites
+    body: "{{body}}"
+- key: update_site
+  name: UpdateSite
+  description: >-
+    Updates the information for an existing site. To remove information for any of
+    the parameters, specify an empty string.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: site_id
+    type: text
+    description: The ID of your site.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Location."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /global-networks/{{global_network_id}}/sites/{{site_id}}
+    body: "{{body}}"
+- key: delete_site
+  name: DeleteSite
+  description: Deletes an existing site. The site cannot be associated with any device or link.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: site_id
+    type: text
+    description: The ID of the site.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /global-networks/{{global_network_id}}/sites/{{site_id}}
+- key: get_transit_gateway_connect_peer_associations
+  name: GetTransitGatewayConnectPeerAssociations
+  description: >-
+    Gets information about one or more of your transit gateway Connect peer
+    associations in a global network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: transit_gateway_connect_peer_arns
+    type: text
+    optional: true
+    description: One or more transit gateway Connect peer Amazon Resource Names (ARNs).
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/transit-gateway-connect-peer-associations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      transitGatewayConnectPeerArns: "{{transit_gateway_connect_peer_arns}}"
+- key: associate_transit_gateway_connect_peer
+  name: AssociateTransitGatewayConnectPeer
+  description: >-
+    <p>Associates a transit gateway Connect peer with a device, and optionally,
+    with a link. If you specify a link, it must be associated with the specified device.
+    </p> <p>You can only associate transit gateway Connect peers that have been
+    created on a transit gateway that's registered in your global network.</p> <p>You
+    cannot associate a transit gateway Connect peer with more than one device and link.
+    </p>
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: body
+    type: json
+    description: "JSON body. Required: DeviceId, TransitGatewayConnectPeerArn. Optional: LinkId."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/transit-gateway-connect-peer-associations
+    body: "{{body}}"
+- key: disassociate_transit_gateway_connect_peer
+  name: DisassociateTransitGatewayConnectPeer
+  description: Disassociates a transit gateway Connect peer from a device and link.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: transit_gateway_connect_peer_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the transit gateway Connect peer.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /global-networks/{{global_network_id}}/transit-gateway-connect-peer-associations/{{transit_gateway_connect_peer_arn}}
+- key: get_transit_gateway_registrations
+  name: GetTransitGatewayRegistrations
+  description: >-
+    Gets information about the transit gateway registrations in a specified global
+    network.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: transit_gateway_arns
+    type: text
+    optional: true
+    description: >-
+      The Amazon Resource Names (ARNs) of one or more transit gateways. The maximum
+      is 10.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /global-networks/{{global_network_id}}/transit-gateway-registrations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      transitGatewayArns: "{{transit_gateway_arns}}"
+- key: register_transit_gateway
+  name: RegisterTransitGateway
+  description: >-
+    Registers a transit gateway in your global network. Not all Regions support
+    transit gateways for global networks. For a list of the supported Regions, see <a
+    href="https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html#nm-available-regions">Region Availability</a> in the <i>Amazon Web Services Transit Gateways for Global Networks User Guide</i>. The transit gateway can be in any of the supported Amazon Web Services Regions, but it must be owned by the same Amazon…
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: transit_gateway_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the transit gateway.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /global-networks/{{global_network_id}}/transit-gateway-registrations
+    body:
+      TransitGatewayArn: "{{transit_gateway_arn}}"
+- key: deregister_transit_gateway
+  name: DeregisterTransitGateway
+  description: >-
+    Deregisters a transit gateway from your global network. This action does not
+    delete your transit gateway, or modify any of its attachments. This action removes
+    any customer gateway associations.
+  params:
+  - name: global_network_id
+    type: text
+    description: The ID of the global network.
+  - name: transit_gateway_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the transit gateway.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /global-networks/{{global_network_id}}/transit-gateway-registrations/{{transit_gateway_arn}}
+- key: list_organization_service_access_status
+  name: ListOrganizationServiceAccessStatus
+  description: >-
+    Gets the status of the Service Linked Role (SLR) deployment for the accounts in
+    a given Amazon Web Services Organization.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /organizations/service-access
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: start_organization_service_access_update
+  name: StartOrganizationServiceAccessUpdate
+  description: >-
+    Enables the Network Manager service for an Amazon Web Services Organization.
+    This can only be called by a management account within the organization.
+  params:
+  - name: action
+    type: text
+    description: >-
+      The action to take for the update request. This can be either
+      <code>ENABLE</code> or <code>DISABLE</code>.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/service-access
+    body:
+      Action: "{{action}}"
+- key: list_peerings
+  name: ListPeerings
+  description: Lists the peerings for a core network.
+  params:
+  - name: core_network_id
+    type: text
+    optional: true
+    description: The ID of a core network.
+  - name: peering_type
+    type: choice
+    values:
+    - TRANSIT_GATEWAY
+    optional: true
+    description: Returns a list of a peering requests.
+  - name: edge_location
+    type: text
+    optional: true
+    description: Returns a list edge locations for the
+  - name: state
+    type: choice
+    values:
+    - CREATING
+    - FAILED
+    - AVAILABLE
+    - DELETING
+    optional: true
+    description: Returns a list of the peering request states.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next page of results.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /peerings
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      coreNetworkId: "{{core_network_id}}"
+      edgeLocation: "{{edge_location}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      peeringType: "{{peering_type}}"
+      state: "{{state}}"
+- key: delete_peering
+  name: DeletePeering
+  description: Deletes an existing peering connection.
+  params:
+  - name: peering_id
+    type: text
+    description: The ID of the peering connection to delete.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /peerings/{{peering_id}}
+- key: get_resource_policy
+  name: GetResourcePolicy
+  description: Returns information about a resource policy.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /resource-policy/{{resource_arn}}
+- key: put_resource_policy
+  name: PutResourcePolicy
+  description: Creates or updates a resource policy.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource policy.
+  - name: policy_document
+    type: text
+    description: The JSON resource policy document.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /resource-policy/{{resource_arn}}
+    body:
+      PolicyDocument: "{{policy_document}}"
+- key: delete_resource_policy
+  name: DeleteResourcePolicy
+  description: >-
+    Deletes a resource policy for the specified resource. This revokes the access
+    of the principals specified in the resource policy.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the policy to delete.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /resource-policy/{{resource_arn}}
+- key: create_site_to_site_vpn_attachment
+  name: CreateSiteToSiteVpnAttachment
+  description: >-
+    Creates an Amazon Web Services site-to-site VPN attachment on an edge location
+    of a core network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CoreNetworkId, VpnConnectionArn. Optional: ClientToken, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /site-to-site-vpn-attachments
+    body: "{{body}}"
+- key: get_site_to_site_vpn_attachment
+  name: GetSiteToSiteVpnAttachment
+  description: Returns information about a site-to-site VPN attachment.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /site-to-site-vpn-attachments/{{attachment_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for a specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Tags a specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: The tags to apply to the specified resource.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"
+- key: create_transit_gateway_peering
+  name: CreateTransitGatewayPeering
+  description: Creates a transit gateway peering connection.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CoreNetworkId, TransitGatewayArn. Optional: ClientToken, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transit-gateway-peerings
+    body: "{{body}}"
+- key: get_transit_gateway_peering
+  name: GetTransitGatewayPeering
+  description: Returns information about a transit gateway peer.
+  params:
+  - name: peering_id
+    type: text
+    description: The ID of the peering request.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /transit-gateway-peerings/{{peering_id}}
+- key: create_transit_gateway_route_table_attachment
+  name: CreateTransitGatewayRouteTableAttachment
+  description: Creates a transit gateway route table attachment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PeeringId, TransitGatewayRouteTableArn. Optional: ClientToken, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transit-gateway-route-table-attachments
+    body: "{{body}}"
+- key: get_transit_gateway_route_table_attachment
+  name: GetTransitGatewayRouteTableAttachment
+  description: Returns information about a transit gateway route table attachment.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the transit gateway route table attachment.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /transit-gateway-route-table-attachments/{{attachment_id}}
+- key: create_vpc_attachment
+  name: CreateVpcAttachment
+  description: Creates a VPC attachment on an edge location of a core network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CoreNetworkId, SubnetArns, VpcArn. Optional: ClientToken, Options, Tags."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vpc-attachments
+    body: "{{body}}"
+- key: get_vpc_attachment
+  name: GetVpcAttachment
+  description: Returns information about a VPC attachment.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment.
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  request:
+    method: get
+    path: /vpc-attachments/{{attachment_id}}
+- key: update_vpc_attachment
+  name: UpdateVpcAttachment
+  description: Updates a VPC attachment.
+  params:
+  - name: attachment_id
+    type: text
+    description: The ID of the attachment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AddSubnetArns, Options, RemoveSubnetArns."
+  folder: AWS Network Manager
+  connector: amazonaws_com_networkmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /vpc-attachments/{{attachment_id}}
+    body: "{{body}}"

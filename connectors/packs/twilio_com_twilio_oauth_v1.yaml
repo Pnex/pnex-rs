@@ -1,0 +1,66 @@
+key: twilio_com_twilio_oauth_v1
+name: twilio.com:twilio_oauth_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_oauth_v1
+  kind: rest
+  host: oauth.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_openid_discovery
+  name: FetchOpenidDiscovery
+  description: Fetch configuration details about the OpenID Connect Authorization Server
+  folder: Twilio - Oauth
+  connector: twilio_com_twilio_oauth_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/.well-known/openid-configuration
+- key: fetch_certs
+  name: FetchCerts
+  description: Fetches public JWKs
+  folder: Twilio - Oauth
+  connector: twilio_com_twilio_oauth_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/certs
+- key: create_device_code
+  name: CreateDeviceCode
+  description: >-
+    Issues a new Access token (optionally identity_token & refresh_token) in
+    exchange of Oauth grant
+  folder: Twilio - Oauth
+  connector: twilio_com_twilio_oauth_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/device/code
+- key: create_token
+  name: CreateToken
+  description: >-
+    Issues a new Access token (optionally identity_token & refresh_token) in
+    exchange of Oauth grant
+  folder: Twilio - Oauth
+  connector: twilio_com_twilio_oauth_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/token
+- key: fetch_user_info
+  name: FetchUserInfo
+  description: >-
+    Retrieves the consented UserInfo and other claims about the logged-in subject
+    (end-user).
+  folder: Twilio - Oauth
+  connector: twilio_com_twilio_oauth_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/userinfo

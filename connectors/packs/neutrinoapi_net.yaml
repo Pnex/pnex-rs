@@ -1,0 +1,572 @@
+key: neutrinoapi_net
+name: neutrinoapi.net
+version: "0.1.0"
+connectors:
+- name: neutrinoapi_net
+  kind: rest
+  host: neutrinoapi.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: api-key
+queries:
+- key: binlist_download
+  name: BIN List Download
+  description: Download our entire BIN database for direct use on your own systems
+  params:
+  - name: include_iso3
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include ISO 3-letter country codes and ISO 3-letter currency codes in the data.
+      These will be added to columns 10 and 11 respectively
+  - name: include_8digit
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include 8-digit and higher BIN codes. This option includes all 6-digit BINs and
+      all 8-digit and higher BINs (including some 9, 10 and 11 digit BINs where
+      available)
+  folder: Neutrino API/E-commerce
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /bin-list-download
+    query:
+      include-8digit: "{{include_8digit}}"
+      include-iso3: "{{include_iso3}}"
+- key: binlookup
+  name: BIN Lookup
+  description: >-
+    Perform a BIN (Bank Identification Number) or IIN (Issuer Identification
+    Number) lookup
+  params:
+  - name: bin_number
+    type: text
+    description: >-
+      The BIN or IIN number. This is the first 6, 8 or 10 digits of a card number,
+      use 8 (or more) digits for the highest level of accuracy
+  - name: customer_ip
+    type: text
+    optional: true
+    description: >-
+      Pass in the customers IP address and we will return some extra information
+      about them
+  folder: Neutrino API/E-commerce
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /bin-lookup
+    query:
+      bin-number: "{{bin_number}}"
+      customer-ip: "{{customer_ip}}"
+- key: convert
+  name: Convert
+  description: A currency and unit conversion tool
+  params:
+  - name: from_value
+    type: text
+    description: The value to convert from (e.g. 10.95)
+  - name: from_type
+    type: text
+    description: The type of the value to convert from (e.g. USD)
+  - name: to_type
+    type: text
+    description: The type to convert to (e.g. EUR)
+  folder: Neutrino API/E-commerce
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /convert
+    query:
+      from-type: "{{from_type}}"
+      from-value: "{{from_value}}"
+      to-type: "{{to_type}}"
+- key: email_validate
+  name: Email Validate
+  description: Parse, validate and clean an email address
+  params:
+  - name: email
+    type: text
+    description: An email address
+  - name: fix_typos
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Automatically attempt to fix typos in the address
+  folder: Neutrino API/Data Tools
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /email-validate
+    query:
+      email: "{{email}}"
+      fix-typos: "{{fix_typos}}"
+- key: email_verify
+  name: Email Verify
+  description: SMTP based email address verification
+  params:
+  - name: email
+    type: text
+    description: An email address
+  - name: fix_typos
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Automatically attempt to fix typos in the address
+  folder: Neutrino API/Security and Networking
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /email-verify
+    query:
+      email: "{{email}}"
+      fix-typos: "{{fix_typos}}"
+- key: geocode_address
+  name: Geocode Address
+  description: Geocode an address, partial address or just the name of a place
+  params:
+  - name: address
+    type: text
+    optional: true
+    description: >-
+      The full address, partial address or name of a place to try and locate. Comma
+      separated address components are preferred.
+  - name: house_number
+    type: text
+    optional: true
+    description: The house/building number to locate
+  - name: street
+    type: text
+    optional: true
+    description: The street/road name to locate
+  - name: city
+    type: text
+    optional: true
+    description: The city/town name to locate
+  - name: county
+    type: text
+    optional: true
+    description: The county/region name to locate
+  - name: state
+    type: text
+    optional: true
+    description: The state name to locate
+  - name: postal_code
+    type: text
+    optional: true
+    description: The postal code to locate
+  - name: country_code
+    type: text
+    optional: true
+    description: Limit result to this country (the default is no country bias)
+  - name: language_code
+    type: text
+    optional: true
+    description: "The language to display results in, available languages are: <ul> <li>de, en, es, fr, it, pt, ru, zh</li> </ul>"
+  - name: fuzzy_search
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If no matches are found for the given address, start performing a recursive
+      fuzzy search until a geolocation is found. This option is recommended for processing
+      user input or implementing auto-complete. We use a combination of approximate
+      string matching and data cleansing to find possible location…
+  folder: Neutrino API/Geolocation
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /geocode-address
+    query:
+      address: "{{address}}"
+      city: "{{city}}"
+      country-code: "{{country_code}}"
+      county: "{{county}}"
+      fuzzy-search: "{{fuzzy_search}}"
+      house-number: "{{house_number}}"
+      language-code: "{{language_code}}"
+      postal-code: "{{postal_code}}"
+      state: "{{state}}"
+      street: "{{street}}"
+  records: /locations
+- key: geocode_reverse
+  name: Geocode Reverse
+  description: >-
+    Convert a geographic coordinate (latitude and longitude) into a real world
+    address
+  params:
+  - name: latitude
+    type: text
+    description: The location latitude in decimal degrees format
+  - name: longitude
+    type: text
+    description: The location longitude in decimal degrees format
+  - name: language_code
+    type: text
+    optional: true
+    description: "The language to display results in, available languages are: <ul> <li>de, en, es, fr, it, pt, ru</li> </ul>"
+  - name: zoom
+    type: text
+    optional: true
+    description: "The zoom level to respond with: <br> <ul> <li>address - the most precise address available</li> <li>street - the street level</li> <li>city - the city level</li> <li>state - the state level</li> <li>country - the country level</li> </ul>"
+  folder: Neutrino API/Geolocation
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /geocode-reverse
+    query:
+      language-code: "{{language_code}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      zoom: "{{zoom}}"
+- key: hlrlookup
+  name: HLR Lookup
+  description: >-
+    Connect to the global mobile cellular network and retrieve the status of a
+    mobile device
+  params:
+  - name: number
+    type: text
+    description: A phone number
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      ISO 2-letter country code, assume numbers are based in this country. <br>If not
+      set numbers are assumed to be in international format (with or without the
+      leading + sign)
+  folder: Neutrino API/Telephony
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /hlr-lookup
+    query:
+      country-code: "{{country_code}}"
+      number: "{{number}}"
+- key: host_reputation
+  name: Host Reputation
+  description: >-
+    Check the reputation of an IP address, domain name or URL against a
+    comprehensive list of blacklists and blocklists
+  params:
+  - name: host
+    type: text
+    description: >-
+      An IP address, domain name, FQDN or URL. <br>If you supply a domain/URL it will
+      be checked against the URI DNSBL lists
+  - name: list_rating
+    type: integer
+    optional: true
+    description: Only check lists with this rating or better
+  - name: zones
+    type: text
+    optional: true
+    description: >-
+      Only check these DNSBL zones/hosts. Multiple zones can be supplied as
+      comma-separated values
+  folder: Neutrino API/Security and Networking
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /host-reputation
+    query:
+      host: "{{host}}"
+      list-rating: "{{list_rating}}"
+      zones: "{{zones}}"
+  records: /lists
+- key: ipblocklist
+  name: IP Blocklist
+  description: The IP Blocklist API will detect potentially malicious or dangerous IP addresses
+  params:
+  - name: ip
+    type: text
+    description: >-
+      An IPv4 or IPv6 address. Accepts standard IP notation (with or without port
+      number), CIDR notation and IPv6 compressed notation. If multiple IPs are passed
+      using comma-separated values the first non-bogon address on the list will be checked
+  - name: vpn_lookup
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Include public VPN provider IP addresses. <br><b>NOTE</b>: For more advanced VPN detection including the ability to identify private and stealth VPNs use the <a href=\"https://www.neutrinoapi.com/api/ip-probe/\">IP Probe API</a>"
+  folder: Neutrino API/Security and Networking
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /ip-blocklist
+    query:
+      ip: "{{ip}}"
+      vpn-lookup: "{{vpn_lookup}}"
+- key: ipblocklist_download
+  name: IP Blocklist Download
+  description: This API is a direct feed to our IP blocklist data
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: The data format. Can be either CSV or TXT
+  - name: include_vpn
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Include public VPN provider addresses, this option is only available for Tier 3 or higher accounts. Adds any IPs which are solely listed as VPN providers, IPs that are listed on multiple sensors will still be included without enabling this option. <br><b>WARNING</b>: This adds at least an additiona…"
+  - name: cidr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Output IPs using CIDR notation. This option should be preferred but is off by
+      default for backwards compatibility
+  - name: ip6
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Output the IPv6 version of the blocklist, the default is to output IPv4 only.
+      Note that this option enables CIDR notation too as this is the only notation
+      currently supported for IPv6
+  folder: Neutrino API/Security and Networking
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /ip-blocklist-download
+    query:
+      cidr: "{{cidr}}"
+      format: "{{format}}"
+      include-vpn: "{{include_vpn}}"
+      ip6: "{{ip6}}"
+- key: ipinfo
+  name: IP Info
+  description: Get location information about an IP address and do reverse DNS (PTR) lookups
+  params:
+  - name: ip
+    type: text
+    description: IPv4 or IPv6 address
+  - name: reverse_lookup
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Do a reverse DNS (PTR) lookup. This option can add extra delay to the request
+      so only use it if you need it
+  folder: Neutrino API/Geolocation
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /ip-info
+    query:
+      ip: "{{ip}}"
+      reverse-lookup: "{{reverse_lookup}}"
+- key: ipprobe
+  name: IP Probe
+  description: Execute a realtime network probe against an IPv4 or IPv6 address
+  params:
+  - name: ip
+    type: text
+    description: IPv4 or IPv6 address
+  folder: Neutrino API/Security and Networking
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /ip-probe
+    query:
+      ip: "{{ip}}"
+- key: phone_validate
+  name: Phone Validate
+  description: Parse, validate and get location information about a phone number
+  params:
+  - name: number
+    type: text
+    description: >-
+      A phone number. This can be in international format (E.164) or local format. If
+      passing local format you must also set either the 'country-code' OR 'ip' options
+      as well
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      ISO 2-letter country code, assume numbers are based in this country. If not set
+      numbers are assumed to be in international format (with or without the leading +
+      sign)
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      Pass in a users IP address and we will assume numbers are based in the country
+      of the IP address
+  folder: Neutrino API/Data Tools
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /phone-validate
+    query:
+      country-code: "{{country_code}}"
+      ip: "{{ip}}"
+      number: "{{number}}"
+- key: ualookup
+  name: UA Lookup
+  description: >-
+    Parse, validate and get detailed user-agent information from a user agent
+    string or from client hints
+  params:
+  - name: ua
+    type: text
+    description: >-
+      The user-agent string to lookup. For client hints use the 'UA' header or the
+      JSON data directly from 'navigator.userAgentData.brands' or
+      'navigator.userAgentData.getHighEntropyValues()'
+  - name: ua_version
+    type: text
+    optional: true
+    description: >-
+      For client hints this corresponds to the 'UA-Full-Version' header or
+      'uaFullVersion' from NavigatorUAData
+  - name: ua_platform
+    type: text
+    optional: true
+    description: >-
+      For client hints this corresponds to the 'UA-Platform' header or 'platform'
+      from NavigatorUAData
+  - name: ua_platform_version
+    type: text
+    optional: true
+    description: >-
+      For client hints this corresponds to the 'UA-Platform-Version' header or
+      'platformVersion' from NavigatorUAData
+  - name: ua_mobile
+    type: text
+    optional: true
+    description: >-
+      For client hints this corresponds to the 'UA-Mobile' header or 'mobile' from
+      NavigatorUAData
+  - name: device_model
+    type: text
+    optional: true
+    description: "For client hints this corresponds to the 'UA-Model' header or 'model' from NavigatorUAData. <br>You can also use this parameter to lookup a device directly by its model name, model code or hardware code, on android you can get the model name from: https://developer.android.com/reference/android/os/…"
+  - name: device_brand
+    type: text
+    optional: true
+    description: "This parameter is only used in combination with 'device-model' when doing direct device lookups without any user-agent data. Set this to the brand or manufacturer name, this is required for accurate device detection with ambiguous model names. On android you can get the device brand from: https://d…"
+  folder: Neutrino API/Data Tools
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /ua-lookup
+    query:
+      device-brand: "{{device_brand}}"
+      device-model: "{{device_model}}"
+      ua: "{{ua}}"
+      ua-mobile: "{{ua_mobile}}"
+      ua-platform: "{{ua_platform}}"
+      ua-platform-version: "{{ua_platform_version}}"
+      ua-version: "{{ua_version}}"
+- key: urlinfo
+  name: URL Info
+  description: Parse, analyze and retrieve content from the supplied URL
+  params:
+  - name: url
+    type: text
+    description: The URL to probe
+  - name: fetch_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If this URL responds with html, text, json or xml then return the response.
+      This option is useful if you want to perform further processing on the URL content
+      (e.g. with the HTML Extract or HTML Clean APIs)
+  - name: ignore_certificate_errors
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Ignore any TLS/SSL certificate errors and load the URL anyway
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Timeout in seconds. Give up if still trying to load the URL after this number
+      of seconds
+  - name: retry
+    type: integer
+    optional: true
+    description: If the request fails for any reason try again this many times
+  folder: Neutrino API/WWW
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /url-info
+    query:
+      fetch-content: "{{fetch_content}}"
+      ignore-certificate-errors: "{{ignore_certificate_errors}}"
+      retry: "{{retry}}"
+      timeout: "{{timeout}}"
+      url: "{{url}}"
+- key: verify_security_code
+  name: Verify Security Code
+  description: Check if a security code sent via SMS Verify or Phone Verify is valid
+  params:
+  - name: security_code
+    type: text
+    description: The security code to verify
+  - name: limit_by
+    type: text
+    optional: true
+    description: >-
+      If set then enable additional brute-force protection by limiting the number of
+      attempts by the supplied value. This can be set to any unique identifier you
+      would like to limit by, for example a hash of the users email, phone number or IP
+      address. Requests to this API will be ignored after approxima…
+  folder: Neutrino API/Telephony
+  connector: neutrinoapi_net
+  kind: http
+  request:
+    method: get
+    path: /verify-security-code
+    query:
+      limit-by: "{{limit_by}}"
+      security-code: "{{security_code}}"

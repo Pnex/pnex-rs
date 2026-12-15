@@ -1,0 +1,705 @@
+key: whatsapp
+name: Whatsapp
+version: "0.1.0"
+connectors:
+- name: whatsapp
+  kind: rest
+  host: whatsapp.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: request_code
+  name: Request-Code
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: cc, cert, method, phone_number. Optional: pin."
+  folder: WhatsApp Business API/Registration
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account
+    body: "{{body}}"
+- key: set_shards
+  name: Set-Shards
+  params:
+  - name: cc
+    type: text
+  - name: phone_number
+    type: text
+  - name: pin
+    type: text
+  - name: shards
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    - "16"
+    - "32"
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/shards
+    body:
+      cc: "{{cc}}"
+      phone_number: "{{phone_number}}"
+      pin: "{{pin}}"
+      shards: "{{shards}}"
+- key: register_account
+  name: Register-Account
+  params:
+  - name: code
+    type: text
+  folder: WhatsApp Business API/Registration
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/verify
+    body:
+      code: "{{code}}"
+- key: upload_certificate
+  name: Upload-Certificate
+  folder: WhatsApp Business API/Certificates
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/external
+- key: upload_webhook_ca_certificate
+  name: Upload Webhook CA Certificate
+  folder: WhatsApp Business API/Certificates
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/webhooks/ca
+- key: delete_webhook_ca_certificate
+  name: Delete Webhook CA Certificate
+  folder: WhatsApp Business API/Certificates
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/webhooks/ca
+- key: check_contact
+  name: Check-Contact
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: contacts. Optional: blocking."
+  folder: WhatsApp Business API/Contacts
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts
+    body: "{{body}}"
+- key: get_all_groups
+  name: Get-All-Groups
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /groups
+  records: /groups
+- key: create_group
+  name: Create-Group
+  params:
+  - name: subject
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    body:
+      subject: "{{subject}}"
+- key: get_group_info
+  name: Get-Group-Info
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}
+- key: update_group_info
+  name: Update-Group-Info
+  params:
+  - name: group_id
+    type: text
+  - name: subject
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}
+    body:
+      subject: "{{subject}}"
+- key: promote_to_group_admin
+  name: Promote-To-Group-Admin
+  params:
+  - name: group_id
+    type: text
+  - name: wa_ids
+    type: json
+    description: The WhatsApp IDs of the people to be added or removed as group admins
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /groups/{{group_id}}/admins
+    body:
+      wa_ids: "{{wa_ids}}"
+- key: demote_group_admin
+  name: Demote-Group-Admin
+  params:
+  - name: group_id
+    type: text
+  - name: wa_ids
+    type: json
+    description: The WhatsApp IDs of the people to be added or removed as group admins
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/admins
+    body:
+      wa_ids: "{{wa_ids}}"
+- key: get_group_icon_binary
+  name: Get-Group-Icon-Binary
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/icon
+- key: set_group_icon
+  name: Set-Group-Icon
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/icon
+- key: delete_group_icon
+  name: Delete-Group-Icon
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/icon
+- key: get_group_invite
+  name: Get-Group-Invite
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/invite
+- key: delete_group_invite
+  name: Delete-Group-Invite
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/invite
+- key: leave_group
+  name: Leave-Group
+  params:
+  - name: group_id
+    type: text
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/leave
+- key: remove_group_participant
+  name: Remove-Group-Participant
+  params:
+  - name: group_id
+    type: text
+  - name: wa_ids
+    type: json
+  folder: WhatsApp Business API/Groups
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}/participants
+    body:
+      wa_ids: "{{wa_ids}}"
+- key: check_health
+  name: Check-Health
+  folder: WhatsApp Business API/Health
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: download_media
+  name: Download-Media
+  params:
+  - name: media_id
+    type: text
+  folder: WhatsApp Business API/Media
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /media/{{media_id}}
+- key: delete_media
+  name: Delete-Media
+  params:
+  - name: media_id
+    type: text
+  folder: WhatsApp Business API/Media
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /media/{{media_id}}
+- key: send_message
+  name: Send-Message
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: to. Optional: audio, contacts, document, hsm, image, location, preview_url, recipient_type, text, ttl, type, video."
+  folder: WhatsApp Business API/Messages
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages
+    body: "{{body}}"
+- key: mark_message_as_read
+  name: Mark-Message-As-Read
+  params:
+  - name: message_id
+    type: text
+    description: Message ID from Webhook
+  - name: status
+    type: text
+  folder: WhatsApp Business API/Messages
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /messages/{{message_id}}
+    body:
+      status: "{{status}}"
+- key: get_metrics
+  name: Get-Metrics (since v2.21.3)
+  params:
+  - name: format
+    type: text
+    optional: true
+  folder: WhatsApp Business API/Health
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /metrics
+    query:
+      format: "{{format}}"
+- key: enable_two_step
+  name: Enable-Two-Step
+  params:
+  - name: pin
+    type: text
+  folder: WhatsApp Business API/Two-Step Verification
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/account/two-step
+    body:
+      pin: "{{pin}}"
+- key: disable_two_step
+  name: Disable-Two-Step
+  folder: WhatsApp Business API/Two-Step Verification
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/account/two-step
+- key: get_application_settings
+  name: Get-Application-Settings
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /settings/application
+- key: update_application_settings
+  name: Update-Application-Settings
+  description: >-
+    If a field is not present in the request, no change is made to that setting.
+    For example, if on_call_pager is not sent with the request, the existing
+    configuration for on_call_pager is unchanged.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: callback_backoff_delay_ms, callback_persist, heartbeat_interval, max_callback_backoff_delay_ms, media, on_call_pager, pass_through, sent_status, unhealthy_interval, webhooks."
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /settings/application
+    body: "{{body}}"
+- key: reset_application_settings
+  name: Reset-Application-Settings
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/application
+- key: get_media_providers
+  name: Get-Media-Providers
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /settings/application/media/providers
+  records: /errors
+- key: update_media_providers
+  name: Update-Media-Providers
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/application/media/providers
+    body: "{{body}}"
+- key: delete_media_providers
+  name: Delete-Media-Providers
+  params:
+  - name: provider_name
+    type: text
+    description: Provider Name
+  folder: WhatsApp Business API/Application
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/application/media/providers/{{provider_name}}
+- key: backup_settings
+  name: Backup-Settings
+  params:
+  - name: password
+    type: text
+    description: Used to encrypt backup data for security
+  folder: WhatsApp Business API/Backup Restore
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/backup
+    body:
+      password: "{{password}}"
+- key: get_business_profile
+  name: Get-Business-Profile
+  folder: WhatsApp Business API/Business Profile
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /settings/business/profile
+  records: /errors
+- key: update_business_profile
+  name: Update-Business-Profile
+  params:
+  - name: address
+    type: text
+    description: Address of the business Maximum of 256 characters
+  - name: description
+    type: text
+    description: Description of the business Maximum of 256 characters
+  - name: email
+    type: text
+    description: Email address to contact the business Maximum of 128 characters
+  - name: vertical
+    type: text
+    description: Industry of the business Maximum of 128 characters
+  - name: websites
+    type: json
+    description: >-
+      URLs associated with business (e.g., website, Facebook page, Instagram) Maximum
+      of 2 websites with a maximum of 256 characters each
+  folder: WhatsApp Business API/Business Profile
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/business/profile
+    body:
+      address: "{{address}}"
+      description: "{{description}}"
+      email: "{{email}}"
+      vertical: "{{vertical}}"
+      websites: "{{websites}}"
+- key: get_profile_about
+  name: Get-Profile-About
+  folder: WhatsApp Business API/Profile
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /settings/profile/about
+- key: update_profile_about
+  name: Update-Profile-About
+  params:
+  - name: text
+    type: text
+    description: >-
+      Text to display in your profile's About section The max length for the string
+      is 139 characters.
+  folder: WhatsApp Business API/Profile
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /settings/profile/about
+    body:
+      text: "{{text}}"
+- key: get_profile_photo
+  name: Get-Profile-Photo
+  params:
+  - name: format
+    type: text
+    optional: true
+  folder: WhatsApp Business API/Profile
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /settings/profile/photo
+    query:
+      format: "{{format}}"
+- key: update_profile_photo
+  name: Update-Profile-Photo
+  folder: WhatsApp Business API/Profile
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/profile/photo
+- key: delete_profile_photo
+  name: Delete-Profile-Photo
+  folder: WhatsApp Business API
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/profile/photo
+- key: restore_settings
+  name: Restore-Settings
+  params:
+  - name: data
+    type: text
+    description: The data that was returned by the /v1/settings/backup API call
+  - name: password
+    type: text
+    description: >-
+      The password you used in the /v1/settings/backup API call to encrypt the backup
+      data
+  folder: WhatsApp Business API/Backup Restore
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/restore
+    body:
+      data: "{{data}}"
+      password: "{{password}}"
+- key: get_app_stats
+  name: Get-App-Stats
+  params:
+  - name: format
+    type: text
+    optional: true
+  folder: WhatsApp Business API/Health
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /stats/app
+    query:
+      format: "{{format}}"
+- key: get_db_stats
+  name: Get-DB-Stats
+  params:
+  - name: format
+    type: text
+    optional: true
+  folder: WhatsApp Business API/Health
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /stats/db
+    query:
+      format: "{{format}}"
+- key: get_support_info
+  name: Get-Support-Info
+  folder: WhatsApp Business API/Health
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /support
+- key: create_user
+  name: Create-User
+  params:
+  - name: password
+    type: text
+    description: username
+  - name: username
+    type: text
+    description: password
+  folder: WhatsApp Business API/Users
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: login_user
+  name: Login-User
+  params:
+  - name: new_password
+    type: text
+  folder: WhatsApp Business API/Users
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/login
+    body:
+      new_password: "{{new_password}}"
+- key: logout_user
+  name: Logout-User
+  folder: WhatsApp Business API/Users
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/logout
+- key: get_user
+  name: Get-User
+  params:
+  - name: user_username
+    type: text
+  folder: WhatsApp Business API/Users
+  connector: whatsapp
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_username}}
+- key: update_user
+  name: Update-User
+  params:
+  - name: user_username
+    type: text
+  - name: password
+    type: text
+    description: password
+  folder: WhatsApp Business API/Users
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_username}}
+    body:
+      password: "{{password}}"
+- key: delete_user
+  name: Delete-User
+  params:
+  - name: user_username
+    type: text
+  folder: WhatsApp Business API/Users
+  connector: whatsapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_username}}

@@ -1,0 +1,1307 @@
+key: vestorly_com
+name: vestorly.com
+version: "0.1.0"
+connectors:
+- name: vestorly_com
+  kind: rest
+  host: staging.vestorly.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: none
+queries:
+- key: find_advisor_by_id
+  name: findAdvisorByID
+  description: Returns a single advisor given their ID
+  params:
+  - name: id
+    type: text
+    description: Advisor Id to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/advisors
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /advisors/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_article_phrases
+  name: findArticlePhrases
+  description: Returns phrases used in Categories
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  - name: text_search
+    type: text
+    optional: true
+    description: Text to search phrases
+  - name: size
+    type: integer
+    optional: true
+    description: Number of returned phrases
+  - name: from
+    type: integer
+    optional: true
+    description: Number of phrases to skip
+  folder: Vestorly API/article_phrase
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /article_phrases
+    query:
+      access_token: "{{access_token}}"
+      from: "{{from}}"
+      size: "{{size}}"
+      text_search: "{{text_search}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /article_phrases
+- key: find_articles
+  name: findArticles
+  description: Returns all articles
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit on the number of articles to return
+  - name: text_query
+    type: text
+    optional: true
+    description: Search query parameter
+  - name: sort_direction
+    type: text
+    optional: true
+    description: Direction of sort (used with sort_by parameter)
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field on model to sort by
+  folder: Vestorly API/articles
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /articles
+    query:
+      access_token: "{{access_token}}"
+      limit: "{{limit}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      text_query: "{{text_query}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /articles
+- key: find_article_by_id
+  name: findArticleByID
+  description: Returns a single article
+  params:
+  - name: id
+    type: text
+    description: Article Id to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/articles
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /articles/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_custom_feed_filters
+  name: findCustomFeedFilters
+  description: Returns all Categorie's filters
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feed_filters
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /custom_feed_filters
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /custom_feed_filters
+- key: create_custom_feed_filter
+  name: createCustomFeedFilter
+  description: Creates a new Category filter
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: custom_feed_id. Optional: source_ids."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feed_filters
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom_feed_filters
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_custom_feed_filter_by_id
+  name: findCustomFeedFilterByID
+  description: Returns a single Category's filter
+  params:
+  - name: id
+    type: text
+    description: Custom Feed Filter Id to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feed_filters
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /custom_feed_filters/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_custom_feed_filter_by_id
+  name: updateCustomFeedFilterById
+  description: Updates a Category Feed Filter
+  params:
+  - name: id
+    type: text
+    description: id of category filter to update
+  - name: body
+    type: json
+    description: "JSON body. Required: custom_feed_id. Optional: source_ids."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feed_filters
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /custom_feed_filters/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: delete_custom_feed_filter
+  name: deleteCustomFeedFilter
+  description: Deletes the Category's filter
+  params:
+  - name: id
+    type: text
+    description: id of category filter to delete
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feed_filters
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custom_feed_filters/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_custom_feeds
+  name: findCustomFeeds
+  description: Returns all Categories
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feeds
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /custom_feeds
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /custom_feeds
+- key: create_custom_feed
+  name: createCustomFeed
+  description: Creates a new Category
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: label. Optional: custom_feed_filter_id, custom_feed_permission_id, custom_feed_visibility, default, is_auto_curated_newsletter_custom_feed, popularity, premium_content, seed_custom_feed_id, social_posting_id, third_party_articles_custom_feed_id."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom_feeds
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_custom_feed_by_id
+  name: findCustomFeedByID
+  description: Returns a single Category
+  params:
+  - name: id
+    type: text
+    description: Custom Feed Id to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feeds
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /custom_feeds/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_category_by_id
+  name: updateCategoryById
+  description: Updates a Category
+  params:
+  - name: id
+    type: text
+    description: id of category to update
+  - name: body
+    type: json
+    description: "JSON body. Required: label. Optional: custom_feed_filter_id, custom_feed_permission_id, custom_feed_visibility, default, is_auto_curated_newsletter_custom_feed, popularity, premium_content, seed_custom_feed_id, social_posting_id, third_party_articles_custom_feed_id."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /custom_feeds/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: delete_custom_feed
+  name: deleteCustomFeed
+  description: Deletes a new Category
+  params:
+  - name: id
+    type: text
+    description: id of category to delete
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custom_feeds/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_custom_feed_articles
+  name: findCustomFeedArticles
+  description: Returns Articles by Category
+  params:
+  - name: id
+    type: text
+    description: Category Id to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field on model to sort by
+  - name: created_at_gte_days_ago
+    type: text
+    optional: true
+    description: Filter retrieved articles since this date
+  - name: text_query
+    type: text
+    optional: true
+    description: Search query parameter
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vestorly API/custom_feed_articles
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /custom_feeds/{{id}}/articles
+    query:
+      access_token: "{{access_token}}"
+      created_at_gte_days_ago: "{{created_at_gte_days_ago}}"
+      sort_by: "{{sort_by}}"
+      text_query: "{{text_query}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /articles
+  paging:
+    paging: offset
+    page_param: start
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: duplicate_custom_feed
+  name: duplicateCustomFeed
+  description: Duplicates Category
+  params:
+  - name: id
+    type: text
+    description: id of category to duplicate
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom_feeds/{{id}}/duplicates
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_events
+  name: findEvents
+  description: Returns all events
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/events
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /events
+- key: create_event
+  name: createEvent
+  description: Creates a new event in the system
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: original_url, subject_email, type. Optional: advisor_id, created_at, event_content, originator_email, originator_id, parent_event_id, referer, subject_id."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/events
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_event_by_id
+  name: findEventByID
+  description: Returns a single event if the user has access
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of event to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/events
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_groups
+  name: findGroups
+  description: Returns all groups
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/groups
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /groups
+- key: create_group
+  name: createGroup
+  description: Creates a new Group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: _id. Optional: autopublish, is_default, is_hidden, name, new_weekly_mailer_content, newsletter_subject, number_articles_per_group, number_articles_per_newsletter."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/groups
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_group_by_id
+  name: findGroupByID
+  description: Returns a single group if user has access
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of group to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/groups
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_group_by_id
+  name: updateGroupById
+  description: Updates a Group
+  params:
+  - name: id
+    type: text
+    description: id of group to update
+  - name: body
+    type: json
+    description: "JSON body. Required: _id. Optional: autopublish, is_default, is_hidden, name, new_weekly_mailer_content, newsletter_subject, number_articles_per_group, number_articles_per_newsletter."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/groups
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: delete_group
+  name: deleteGroup
+  description: Deletes a Group
+  params:
+  - name: id
+    type: text
+    description: id of group to delete
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/groups
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_member_events
+  name: findMemberEvents
+  description: Returns all MemberEvents
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/member_events
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /member_events
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /member_events
+- key: find_member_reports
+  name: findMemberReports
+  description: Returns all member reports
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/member_reports
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /member_reports
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /member_reports
+- key: find_members
+  name: findMembers
+  description: Returns all members
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vestorly API/members
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /members
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /members
+  paging:
+    paging: offset
+    page_param: start
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_member
+  name: createMember
+  description: Create a new member in the Vestorly Platform
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: _id, email. Optional: address, age, assets, city, data_estimated, education, estimated_location, estimated_zip, family, first_name, gender, genuine_email, high_net_worth, home_market_value, home_owner_status, hometown, household_income, interest_consultation, interest_in_new_advisor, invited_by, invited_on, is_client, is_hidden, last_active_date, last_name, location, marital_status, message, occupation, phone, picture_url, portfolio_size, profile_url, register_ip_addr, signed_up_with, state, subscribed_group_ids, tags, unsubscribed, unsubscribed_date, user_type, zip."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/members
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_member_by_id
+  name: findMemberByID
+  description: Returns a single member
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of member to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/members
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /members/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_member_by_id
+  name: updateMemberByID
+  description: Updates a single member
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of member to fetch
+  - name: body
+    type: json
+    description: "JSON body. Required: _id, email. Optional: address, age, assets, city, data_estimated, education, estimated_location, estimated_zip, family, first_name, gender, genuine_email, high_net_worth, home_market_value, home_owner_status, hometown, household_income, interest_consultation, interest_in_new_advisor, invited_by, invited_on, is_client, is_hidden, last_active_date, last_name, location, marital_status, message, occupation, phone, picture_url, portfolio_size, profile_url, register_ip_addr, signed_up_with, state, subscribed_group_ids, tags, unsubscribed, unsubscribed_date, user_type, zip."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/members
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /members/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_newsletter_settings
+  name: findNewsletterSettings
+  description: Returns all newsletter settings
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/newsletter_settings
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /newsletter_settings
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /newsletter_settings
+- key: find_newsletter_settings_by_id
+  name: findNewsletterSettingsByID
+  description: Returns a single newsletter settings if the user has access
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of newsletter settings to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/newsletter_settings
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /newsletter_settings/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_newsletter_settings_by_id
+  name: updateNewsletterSettingsByID
+  description: Update a single newsletter setting by ID
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of newsletter settings to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: newsletter_setting."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/newsletter_settings
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /newsletter_settings/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_newsletters
+  name: findNewsletters
+  description: Returns all newsletters
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/newsletters
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /newsletters
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /newsletters
+- key: get_newsletter_by_id
+  name: getNewsletterByID
+  description: Get a newsletter by ID
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of event to get
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/newsletters
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /newsletters/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_newsletter_by_id
+  name: updateNewsletterByID
+  description: Updates a newsletter
+  params:
+  - name: id
+    type: text
+    description: Mongo ID of event to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: click_count, is_default, is_sent, total_click_count, unique_click_count."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/newsletters
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /newsletters/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_posts
+  name: findPosts
+  description: Query all posts
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  - name: text_query
+    type: text
+    optional: true
+    description: Filter post by parameters
+  - name: external_url
+    type: text
+    optional: true
+    description: Filter by External URL
+  - name: is_published
+    type: text
+    optional: true
+    description: Filter by is_published boolean
+  folder: Vestorly API/posts
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /posts
+    query:
+      access_token: "{{access_token}}"
+      external_url: "{{external_url}}"
+      is_published: "{{is_published}}"
+      text_query: "{{text_query}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /posts
+- key: create_post
+  name: createPost
+  description: Create a new post in the Vestorly Platform
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title. Optional: advisor_id, approval_status, approval_transactions, article_id, comment, created_at, display_date, display_summary, display_tag, external_url, external_url_source, external_url_type, group_ids, image_height, image_path, image_url, image_width, is_featured, is_mobile_proxy_needed, is_proxy_needed, is_published, is_responsive, logo_url, needs_sanitize, newsletter_ids, post_date, proxy_url, slug, square_logo_url, suitability_score, summary, topic, updated_at, vestorly_url, video, video_id."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/posts
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /posts
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: get_post_by_id
+  name: getPostByID
+  description: Query all posts
+  params:
+  - name: id
+    type: text
+    description: ID of post to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/posts
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /posts/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_post_by_id
+  name: updatePostByID
+  description: Update A Post
+  params:
+  - name: id
+    type: text
+    description: id of post to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: _id, advisor_id, approval_status, approval_transactions, article_id, comment, created_at, display_date, display_summary, display_tag, external_url, external_url_source, external_url_type, group_ids, image_height, image_path, image_url, image_width, is_featured, is_mobile_proxy_needed, is_proxy_needed, is_published, is_responsive, logo_url, needs_sanitize, newsletter_ids, post_date, proxy_url, redirector_link, slug, square_logo_url, suitability_score, summary, title, topic, updated_at, vestorly_url, video, video_id."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/posts
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_seed_custom_feeds
+  name: findSeedCustomFeeds
+  description: Returns all Categories keywords
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/seed_custom_feeds
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /seed_custom_feeds
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /seed_custom_feeds
+- key: create_seed_custom_feed
+  name: createSeedCustomFeed
+  description: Creates a new Category Keyword
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: custom_feed_id. Optional: article_id, not_article_id, not_seeds, seeds, sort_by."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/seed_custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /seed_custom_feeds
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: find_seed_custom_feed_by_id
+  name: findSeedCustomFeedByID
+  description: Returns a single Category keyword
+  params:
+  - name: id
+    type: text
+    description: Seed Custom Feed Id to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/seed_custom_feeds
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /seed_custom_feeds/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_seed_custom_feed_by_id
+  name: updateSeedCustomFeedById
+  description: Updates a Category keywords
+  params:
+  - name: id
+    type: text
+    description: id of seed category to update
+  - name: body
+    type: json
+    description: "JSON body. Required: custom_feed_id. Optional: article_id, not_article_id, not_seeds, seeds, sort_by."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/seed_custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /seed_custom_feeds/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: delete_seed_custom_feed
+  name: deleteSeedCustomFeed
+  description: Deletes a Category keywords
+  params:
+  - name: id
+    type: text
+    description: id of seed category to delete
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/seed_custom_feeds
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /seed_custom_feeds/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: login
+  name: login
+  description: Login To Vestorly Platform
+  params:
+  - name: username
+    type: text
+    description: Username in the vestorly platform
+  - name: password
+    type: text
+    description: Password in Vestorly Platform
+  folder: Vestorly API/sessions
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sessions
+    query:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: logout
+  name: logout
+  description: Logout of the vestorly platform
+  params:
+  - name: id
+    type: text
+    description: ID of pet to session
+  - name: vestorly_auth
+    type: text
+    description: Authenication token
+  folder: Vestorly API/sessions
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sessions/{{id}}
+    query:
+      vestorly_auth: "{{vestorly_auth}}"
+- key: find_sources
+  name: findSources
+  description: Returns all sources
+  params:
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/sources
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /sources
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+  records: /sources
+- key: create_source
+  name: createSource
+  description: Create source
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, rss_publisher, url. Optional: custom_rss_feed, enabled, logo_url."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/sources
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sources
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"
+- key: get_source_by_id
+  name: getSourceByID
+  description: Get Source By ID
+  params:
+  - name: id
+    type: text
+    description: ID of source to fetch
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/sources
+  connector: vestorly_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+- key: update_source_by_id
+  name: updateSourceByID
+  description: Update Source By ID
+  params:
+  - name: id
+    type: text
+    description: ID of source to fetch
+  - name: body
+    type: json
+    description: "JSON body. Required: name, rss_publisher, url. Optional: custom_rss_feed, enabled, logo_url."
+  - name: vestorly_auth
+    type: text
+    description: Vestorly Auth Token
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth Token
+  folder: Vestorly API/sources
+  connector: vestorly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sources/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      vestorly_auth: "{{vestorly_auth}}"
+    body: "{{body}}"

@@ -1,0 +1,633 @@
+key: azure_com_search_searchservice
+name: azure.com:search-searchservice
+version: "0.1.0"
+connectors:
+- name: azure_com_search_searchservice
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: data_sources_list
+  name: DataSources_List
+  description: Lists all datasources available for a search service.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/DataSources
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /datasources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_sources_create
+  name: DataSources_Create
+  description: Creates a new datasource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: container, credentials, name, type. Optional: @odata.etag, dataChangeDetectionPolicy, dataDeletionDetectionPolicy, description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/DataSources
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_sources_get
+  name: DataSources_Get
+  description: Retrieves a datasource definition.
+  params:
+  - name: data_source_name
+    type: text
+    description: The name of the datasource to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/DataSources
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /datasources('{{data_source_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: data_sources_create_or_update
+  name: DataSources_CreateOrUpdate
+  description: Creates a new datasource or updates a datasource if it already exists.
+  params:
+  - name: data_source_name
+    type: text
+    description: The name of the datasource to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Required: container, credentials, name, type. Optional: @odata.etag, dataChangeDetectionPolicy, dataDeletionDetectionPolicy, description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/DataSources
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasources('{{data_source_name}}')
+    query:
+      api-version: "{{api_version}}"
+    headers:
+      Prefer: return=representation
+    body: "{{body}}"
+- key: data_sources_delete
+  name: DataSources_Delete
+  description: Deletes a datasource.
+  params:
+  - name: data_source_name
+    type: text
+    description: The name of the datasource to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/DataSources
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasources('{{data_source_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: indexers_list
+  name: Indexers_List
+  description: Lists all indexers available for a search service.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /indexers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: indexers_create
+  name: Indexers_Create
+  description: Creates a new indexer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dataSourceName, name, targetIndexName. Optional: @odata.etag, description, disabled, fieldMappings, outputFieldMappings, parameters, schedule, skillsetName."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexers
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: indexers_get
+  name: Indexers_Get
+  description: Retrieves an indexer definition.
+  params:
+  - name: indexer_name
+    type: text
+    description: The name of the indexer to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /indexers('{{indexer_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: indexers_create_or_update
+  name: Indexers_CreateOrUpdate
+  description: Creates a new indexer or updates an indexer if it already exists.
+  params:
+  - name: indexer_name
+    type: text
+    description: The name of the indexer to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Required: dataSourceName, name, targetIndexName. Optional: @odata.etag, description, disabled, fieldMappings, outputFieldMappings, parameters, schedule, skillsetName."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexers('{{indexer_name}}')
+    query:
+      api-version: "{{api_version}}"
+    headers:
+      Prefer: return=representation
+    body: "{{body}}"
+- key: indexers_delete
+  name: Indexers_Delete
+  description: Deletes an indexer.
+  params:
+  - name: indexer_name
+    type: text
+    description: The name of the indexer to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexers('{{indexer_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: indexers_reset
+  name: Indexers_Reset
+  description: Resets the change tracking state associated with an indexer.
+  params:
+  - name: indexer_name
+    type: text
+    description: The name of the indexer to reset.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexers('{{indexer_name}}')/search.reset
+    query:
+      api-version: "{{api_version}}"
+- key: indexers_run
+  name: Indexers_Run
+  description: Runs an indexer on-demand.
+  params:
+  - name: indexer_name
+    type: text
+    description: The name of the indexer to run.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexers('{{indexer_name}}')/search.run
+    query:
+      api-version: "{{api_version}}"
+- key: indexers_get_status
+  name: Indexers_GetStatus
+  description: Returns the current status and execution history of an indexer.
+  params:
+  - name: indexer_name
+    type: text
+    description: The name of the indexer for which to retrieve status.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexers
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /indexers('{{indexer_name}}')/search.status
+    query:
+      api-version: "{{api_version}}"
+  records: /executionHistory
+- key: indexes_list
+  name: Indexes_List
+  description: Lists all indexes available for a search service.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /indexes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: indexes_create
+  name: Indexes_Create
+  description: Creates a new search index.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fields, name. Optional: @odata.etag, analyzers, charFilters, corsOptions, defaultScoringProfile, encryptionKey, scoringProfiles, suggesters, tokenFilters, tokenizers."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: indexes_get
+  name: Indexes_Get
+  description: Retrieves an index definition.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the index to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /indexes('{{index_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: indexes_create_or_update
+  name: Indexes_CreateOrUpdate
+  description: Creates a new search index or updates an index if it already exists.
+  params:
+  - name: index_name
+    type: text
+    description: The definition of the index to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Required: fields, name. Optional: @odata.etag, analyzers, charFilters, corsOptions, defaultScoringProfile, encryptionKey, scoringProfiles, suggesters, tokenFilters, tokenizers."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: allow_index_downtime
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Allows new analyzers, tokenizers, token filters, or char filters to be added to
+      an index by taking the index offline for at least a few seconds. This
+      temporarily causes indexing and query requests to fail. Performance and write availability
+      of the index can be impaired for several minutes after the…
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes('{{index_name}}')
+    query:
+      allowIndexDowntime: "{{allow_index_downtime}}"
+      api-version: "{{api_version}}"
+    headers:
+      Prefer: return=representation
+    body: "{{body}}"
+- key: indexes_delete
+  name: Indexes_Delete
+  description: Deletes a search index and all the documents it contains.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the index to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes('{{index_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: indexes_analyze
+  name: Indexes_Analyze
+  description: Shows how an analyzer breaks text into tokens.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the index for which to test an analyzer.
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: analyzer, charFilters, tokenFilters, tokenizer."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes('{{index_name}}')/search.analyze
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: indexes_get_statistics
+  name: Indexes_GetStatistics
+  description: >-
+    Returns statistics for the given index, including a document count and storage
+    usage.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the index for which to retrieve statistics.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Indexes
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /indexes('{{index_name}}')/search.stats
+    query:
+      api-version: "{{api_version}}"
+- key: get_service_statistics
+  name: GetServiceStatistics
+  description: Gets service level statistics for a search service.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Service
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /servicestats
+    query:
+      api-version: "{{api_version}}"
+- key: skillsets_list
+  name: Skillsets_List
+  description: List all skillsets in a search service.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Skillsets
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /skillsets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: skillsets_create
+  name: Skillsets_Create
+  description: Creates a new skillset in a search service.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name, skills. Optional: @odata.etag, cognitiveServices."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Skillsets
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skillsets
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: skillsets_get
+  name: Skillsets_Get
+  description: Retrieves a skillset in a search service.
+  params:
+  - name: skillset_name
+    type: text
+    description: The name of the skillset to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Skillsets
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /skillsets('{{skillset_name}}')
+    query:
+      api-version: "{{api_version}}"
+  records: /skills
+- key: skillsets_create_or_update
+  name: Skillsets_CreateOrUpdate
+  description: >-
+    Creates a new skillset in a search service or updates the skillset if it
+    already exists.
+  params:
+  - name: skillset_name
+    type: text
+    description: The name of the skillset to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name, skills. Optional: @odata.etag, cognitiveServices."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Skillsets
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /skillsets('{{skillset_name}}')
+    query:
+      api-version: "{{api_version}}"
+    headers:
+      Prefer: return=representation
+    body: "{{body}}"
+- key: skillsets_delete
+  name: Skillsets_Delete
+  description: Deletes a skillset in a search service.
+  params:
+  - name: skillset_name
+    type: text
+    description: The name of the skillset to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/Skillsets
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /skillsets('{{skillset_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: synonym_maps_list
+  name: SynonymMaps_List
+  description: Lists all synonym maps available for a search service.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/SynonymMaps
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /synonymmaps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: synonym_maps_create
+  name: SynonymMaps_Create
+  description: Creates a new synonym map.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: format, name, synonyms. Optional: @odata.etag, encryptionKey."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/SynonymMaps
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /synonymmaps
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: synonym_maps_get
+  name: SynonymMaps_Get
+  description: Retrieves a synonym map definition.
+  params:
+  - name: synonym_map_name
+    type: text
+    description: The name of the synonym map to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/SynonymMaps
+  connector: azure_com_search_searchservice
+  kind: http
+  request:
+    method: get
+    path: /synonymmaps('{{synonym_map_name}}')
+    query:
+      api-version: "{{api_version}}"
+- key: synonym_maps_create_or_update
+  name: SynonymMaps_CreateOrUpdate
+  description: Creates a new synonym map or updates a synonym map if it already exists.
+  params:
+  - name: synonym_map_name
+    type: text
+    description: The name of the synonym map to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Required: format, name, synonyms. Optional: @odata.etag, encryptionKey."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/SynonymMaps
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /synonymmaps('{{synonym_map_name}}')
+    query:
+      api-version: "{{api_version}}"
+    headers:
+      Prefer: return=representation
+    body: "{{body}}"
+- key: synonym_maps_delete
+  name: SynonymMaps_Delete
+  description: Deletes a synonym map.
+  params:
+  - name: synonym_map_name
+    type: text
+    description: The name of the synonym map to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SearchServiceClient/SynonymMaps
+  connector: azure_com_search_searchservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /synonymmaps('{{synonym_map_name}}')
+    query:
+      api-version: "{{api_version}}"

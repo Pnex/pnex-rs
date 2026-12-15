@@ -1,0 +1,488 @@
+key: ote_godaddy_com_certificates
+name: ote-godaddy.com:certificates
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_certificates
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: certificate_create
+  name: Create a pending order for certificate
+  description: "<p>Creating a certificate order can be a long running asynchronous operation in the PKI workflow. The PKI API supports 2 options for getting the completion stateful actions for this asynchronous operations: 1) by polling operations -- see /v1/certificates/{certificateId}/actions 2) via WebHook style callback -- see '/v1/certificates/{certificateId}/callback'.</p>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: contact, csr, period, productType. Optional: callbackUrl, commonName, intelVPro, organization, rootType, slotSize, subjectAlternativeNames."
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates
+    body: "{{body}}"
+- key: certificate_validate
+  name: Validate a pending order for certificate
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: contact, csr, period, productType. Optional: callbackUrl, commonName, intelVPro, organization, rootType, slotSize, subjectAlternativeNames."
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/validate
+    body: "{{body}}"
+- key: certificate_get
+  name: Retrieve certificate details
+  description: >-
+    Once the certificate order has been created, this method can be used to check
+    the status of the certificate. This method can also be used to retrieve details of
+    the certificate.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to lookup
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{certificate_id}}
+- key: certificate_action_retrieve
+  name: Retrieve all certificate actions
+  description: >-
+    This method is used to retrieve all stateful actions relating to a certificate
+    lifecycle.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to register for callback
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{certificate_id}}/actions
+- key: certificate_callback_get
+  name: Retrieve system stateful action callback url
+  description: This method is used to retrieve the registered callback url for a certificate.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to register for stateful action callback
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{certificate_id}}/callback
+- key: certificate_callback_replace
+  name: Register of certificate action callback
+  description: >-
+    This method is used to register/replace url for callbacks for stateful actions
+    relating to a certificate lifecycle. The callback url is a Webhook style pattern
+    and will receive POST http requests with json body defined in the
+    CertificateAction model definition for each certificate action. Only one callback URL is allowed
+    to be registered for each certificateId, so it will replace a previous
+    registration.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to register/replace for callback
+  - name: callback_url
+    type: text
+    description: Callback url registered/replaced to receive stateful actions
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/certificates/{{certificate_id}}/callback
+    query:
+      callbackUrl: "{{callback_url}}"
+- key: certificate_callback_delete
+  name: Unregister system callback
+  description: Unregister the callback for a particular certificate.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to unregister callback
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/certificates/{{certificate_id}}/callback
+- key: certificate_cancel
+  name: Cancel a pending certificate
+  description: Use the cancel call to cancel a pending certificate order.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to cancel
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/cancel
+- key: certificate_download
+  name: Download certificate
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to download
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{certificate_id}}/download
+- key: certificate_email_history
+  name: Retrieve email history
+  description: This method can be used to retrieve all emails sent for a certificate.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to retrieve email history
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{certificate_id}}/email/history
+- key: certificate_alternate_email_address
+  name: Add alternate email address
+  description: >-
+    This method adds an alternate email address to a certificate order and re-sends
+    all existing request emails to that address.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to resend emails
+  - name: email_address
+    type: text
+    description: Specific email address to resend email
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/email/resend/{{email_address}}
+- key: certificate_resend_email
+  name: Resend an email
+  description: >-
+    This method can be used to resend emails by providing the certificate id and
+    the email id
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to resend email
+  - name: email_id
+    type: text
+    description: Email id for email to resend
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/email/{{email_id}}/resend
+- key: certificate_resend_email_address
+  name: Resend email to email address
+  description: >-
+    This method can be used to resend emails by providing the certificate id, the
+    email id, and the recipient email address
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to resend emails
+  - name: email_id
+    type: text
+    description: Email id for email to resend
+  - name: email_address
+    type: text
+    description: Specific email address to resend email
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/email/{{email_id}}/resend/{{email_address}}
+- key: certificate_reissue
+  name: Reissue active certificate
+  description: >-
+    <p>Rekeying is the process by which the private and public key is changed for a
+    certificate. It is a simplified reissue,where only the CSR is changed. Reissuing
+    is the process by which domain names are added or removed from a
+    certificate.Once a request is validated and approved, the certificate will be reissued with the
+    new common name and sans specified. Unlimited reissues are available during the
+    lifetime of the certificate.New names added to a certificate that do not share the
+    base domain of…
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to reissue
+  - name: body
+    type: json
+    description: "JSON body. Optional: callbackUrl, commonName, csr, delayExistingRevoke, forceDomainRevetting, rootType, subjectAlternativeNames."
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/reissue
+    body: "{{body}}"
+- key: certificate_renew
+  name: Renew active certificate
+  description: >-
+    Renewal is the process by which the validity of a certificate is extended.
+    Renewal is only available 60 days prior to expiration of the previous certificate and
+    30 days after the expiration of the previous certificate. The renewal supports
+    modifying a set of the original certificate order information. Once a request is
+    validated and approved, the certificate will be issued with extended validity.
+    Since subject alternative names can be removed during a renewal, we require that you
+    provide the su…
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to renew
+  - name: body
+    type: json
+    description: "JSON body. Optional: callbackUrl, commonName, csr, period, rootType, subjectAlternativeNames."
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/renew
+    body: "{{body}}"
+- key: certificate_revoke
+  name: Revoke active certificate
+  description: >-
+    Use revoke call to revoke an active certificate, if the certificate has not
+    been issued a 404 response will be returned.
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to revoke
+  - name: reason
+    type: choice
+    values:
+    - AFFILIATION_CHANGED
+    - CESSATION_OF_OPERATION
+    - KEY_COMPROMISE
+    - PRIVILEGE_WITHDRAWN
+    - SUPERSEDED
+    description: Reason for revocation
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/revoke
+    body:
+      reason: "{{reason}}"
+- key: certificate_siteseal_get
+  name: Get Site seal
+  description: >-
+    <p>This method is used to obtain the site seal information for an issued
+    certificate. A site seal is a graphic that the certificate purchaser can embed on their
+    web site to show their visitors information about their SSL certificate. If a
+    web site visitor clicks on the site seal image, a pop-up page is displayed that
+    contains detailed information about the SSL certificate. The site seal token is used
+    to link the site seal graphic image to the appropriate certificate details
+    pop-up page display…
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id
+  - name: theme
+    type: choice
+    values:
+    - DARK
+    - LIGHT
+    optional: true
+    description: >-
+      This value represents the visual theme of the seal. If seal doesn't exist,
+      default values are used if params not present. If seal does exist, default values
+      will not be used to update unless params present.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Determine locale for text displayed in seal image and verification page. If
+      seal doesn't exist, default values are used if params not present. If seal does
+      exist, default values will not be used to update unless params present.
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{certificate_id}}/siteSeal
+    query:
+      locale: "{{locale}}"
+      theme: "{{theme}}"
+- key: certificate_verifydomaincontrol
+  name: Check Domain Control
+  description: >-
+    Domain control is a means for verifying the domain included in the certificate
+    order. This resource is useful for resellers that control the domains for their
+    customers, and can expedite the verification process. See
+    https://www.godaddy.com/help/verifying-your-domain-ownership-for-ssl-certificate-requests-html-or-dns-7452
+  params:
+  - name: certificate_id
+    type: text
+    description: Certificate id to lookup
+  connector: ote_godaddy_com_certificates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates/{{certificate_id}}/verifyDomainControl
+- key: certificate_get_entitlement
+  name: Search for certificate details by entitlement
+  description: >-
+    Once the certificate order has been created, this method can be used to check
+    the status of the certificate. This method can also be used to retrieve details of
+    the certificates associated to an entitlement.
+  params:
+  - name: entitlement_id
+    type: text
+    description: Entitlement id to lookup
+  - name: latest
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Fetch only the most recent certificate
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v2/certificates
+    query:
+      entitlementId: "{{entitlement_id}}"
+      latest: "{{latest}}"
+- key: certificate_download_entitlement
+  name: Download certificate by entitlement
+  params:
+  - name: entitlement_id
+    type: text
+    description: Entitlement id to download
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v2/certificates/download
+    query:
+      entitlementId: "{{entitlement_id}}"
+- key: get_customer_certificates_by_customer_id
+  name: Retrieve customer's certificates
+  description: >-
+    This method can be used to retrieve a list of certificates for a specified
+    customer. <ul><li>**shopperId** is **not the same** as **customerId**. **shopperId**
+    is a number of max length 10 digits (*ex:* 1234567890) whereas **customerId** is
+    a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: An identifier for a customer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/certificates
+  records: /certificates
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_acme_external_account_binding
+  name: Retrieves the external account binding for the specified customer
+  description: >-
+    Use this endpoint to retrieve a key identifier and Hash-based Message
+    Authentication Code (HMAC) key for Automated Certificate Management Environment (ACME)
+    External Account Binding (EAB). These credentials can be used with an ACME client
+    that supports EAB (ex. CertBot) to automate the issuance request and deployment of
+    DV SSL certificates
+  params:
+  - name: customer_id
+    type: text
+    description: An identifier for a customer
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/certificates/acme/externalAccountBinding
+- key: get_certificate_detail_by_cert_identifier
+  name: Retrieve individual certificate details
+  description: >-
+    Once the certificate order has been created, this method can be used to check
+    the status of the certificate. This method can also be used to retrieve details of
+    the certificate. <ul><li>**shopperId** is **not the same** as **customerId**.
+    **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: An identifier for a customer
+  - name: certificate_id
+    type: text
+    description: Certificate id to lookup
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/certificates/{{certificate_id}}
+- key: get_domain_information_by_certificate_id
+  name: Retrieve domain verification status
+  description: >-
+    This method can be used to retrieve the domain verification status for a
+    certificate request.<ul><li>**shopperId** is **not the same** as **customerId**.
+    **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>"
+  params:
+  - name: customer_id
+    type: text
+    description: An identifier for a customer
+  - name: certificate_id
+    type: text
+    description: Certificate id to lookup
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/customers/{{customer_id}}/certificates/{{certificate_id}}/domainVerifications
+- key: get_domain_details_by_domain
+  name: Retrieve detailed information for supplied domain
+  description: >-
+    Retrieve detailed information for supplied domain, including domain
+    verification details and Certificate Authority Authorization (CAA) verification details.
+    <ul><li>**shopperId** is **not the same** as **customerId**. **shopperId** is a
+    number of max length 10 digits (*ex:* 1234567890) whereas **customerId** is a UUIDv4
+    (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: An identifier for a customer
+  - name: certificate_id
+    type: text
+    description: Certificate id to lookup
+  - name: domain
+    type: text
+    description: A valid domain name in the certificate request
+  connector: ote_godaddy_com_certificates
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/customers/{{customer_id}}/certificates/{{certificate_id}}/domainVerifications/{{domain}}

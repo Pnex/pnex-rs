@@ -1,0 +1,265 @@
+key: azure_com_security_jitnetworkaccesspolicies
+name: azure.com:security-jitNetworkAccessPolicies
+version: "0.1.0"
+connectors:
+- name: azure_com_security_jitnetworkaccesspolicies
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: jit_network_access_policies_list
+  name: JitNetworkAccessPolicies_List
+  description: Policies for protecting resources using Just-in-Time access control.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/jitNetworkAccessPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jit_network_access_policies_list_by_region
+  name: JitNetworkAccessPolicies_ListByRegion
+  description: >-
+    Policies for protecting resources using Just-in-Time access control for the
+    subscription, location
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/jitNetworkAccessPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jit_network_access_policies_list_by_resource_group
+  name: JitNetworkAccessPolicies_ListByResourceGroup
+  description: >-
+    Policies for protecting resources using Just-in-Time access control for the
+    subscription, location
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/jitNetworkAccessPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jit_network_access_policies_list_by_resource_group_and_region
+  name: JitNetworkAccessPolicies_ListByResourceGroupAndRegion
+  description: >-
+    Policies for protecting resources using Just-in-Time access control for the
+    subscription, location
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/jitNetworkAccessPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jit_network_access_policies_get
+  name: JitNetworkAccessPolicies_Get
+  description: >-
+    Policies for protecting resources using Just-in-Time access control for the
+    subscription, location
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: jit_network_access_policy_name
+    type: text
+    description: Name of a Just-in-Time access configuration policy.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/jitNetworkAccessPolicies/{{jit_network_access_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jit_network_access_policies_create_or_update
+  name: JitNetworkAccessPolicies_CreateOrUpdate
+  description: Create a policy for protecting resources using Just-in-Time access control
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: jit_network_access_policy_name
+    type: text
+    description: Name of a Just-in-Time access configuration policy.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, location, name, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/jitNetworkAccessPolicies/{{jit_network_access_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jit_network_access_policies_delete
+  name: JitNetworkAccessPolicies_Delete
+  description: Delete a Just-in-Time access control policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: jit_network_access_policy_name
+    type: text
+    description: Name of a Just-in-Time access configuration policy.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/jitNetworkAccessPolicies/{{jit_network_access_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jit_network_access_policies_initiate
+  name: JitNetworkAccessPolicies_Initiate
+  description: Initiate a JIT access from a specific Just-in-Time policy configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: jit_network_access_policy_name
+    type: text
+    description: Name of a Just-in-Time access configuration policy.
+  - name: jit_network_access_policy_initiate_type
+    type: choice
+    values:
+    - initiate
+    description: Type of the action to do on the Just-in-Time access policy.
+  - name: body
+    type: json
+    description: "JSON body. Required: virtualMachines. Optional: justification."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/JitNetworkAccessPolicies
+  connector: azure_com_security_jitnetworkaccesspolicies
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/jitNetworkAccessPolicies/{{jit_network_access_policy_name}}/{{jit_network_access_policy_initiate_type}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

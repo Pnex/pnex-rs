@@ -1,0 +1,298 @@
+key: okta
+name: Okta
+version: "0.1.0"
+connectors:
+- name: okta
+  kind: rest
+  host: okta.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: find_user
+  name: Find User
+  description: Find User
+  params:
+  - name: q
+    type: text
+    optional: true
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users
+    query:
+      q: "{{q}}"
+- key: create_user_in_group
+  name: Create User in Group
+  description: Create User in Group
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: groupIds, profile."
+  - name: activate
+    type: text
+    optional: true
+  folder: Users (Okta API)/Create User
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users
+    query:
+      activate: "{{activate}}"
+    body: "{{body}}"
+- key: get_current_user
+  name: Get Current User
+  description: Get Current User
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me
+- key: get_user
+  name: Get User
+  description: Get User
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/{{user_id}}
+- key: set_recovery_credential
+  name: Set Recovery Credential
+  description: Set Recovery Credential
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials."
+  folder: Users (Okta API)/Credential Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/users/{{user_id}}
+    body: "{{body}}"
+- key: get_assigned_app_links
+  name: Get Assigned App Links
+  description: Get Assigned App Links
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/{{user_id}}/appLinks
+- key: change_password
+  name: Change Password
+  description: Change Password
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: newPassword, oldPassword."
+  folder: Users (Okta API)/Credential Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/credentials/change_password
+    body: "{{body}}"
+- key: change_recovery_question
+  name: Change Recovery Question
+  description: Change Recovery Question
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password, recovery_question."
+  folder: Users (Okta API)/Credential Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/credentials/change_recovery_question
+    body: "{{body}}"
+- key: forgot_password_one_time_code
+  name: Forgot Password (One Time Code)
+  description: Forgot Password (One Time Code)
+  params:
+  - name: user_id
+    type: text
+  - name: send_email
+    type: text
+    optional: true
+  folder: Users (Okta API)/Credential Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/credentials/forgot_password
+    query:
+      sendEmail: "{{send_email}}"
+- key: get_groups_for_user
+  name: Get Groups for User
+  description: Get Groups for User
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/{{user_id}}/groups
+- key: activate_user
+  name: Activate User
+  description: Activate User
+  params:
+  - name: user_id
+    type: text
+  - name: send_email
+    type: text
+    optional: true
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/activate
+    query:
+      sendEmail: "{{send_email}}"
+- key: deactivate_user
+  name: Deactivate User
+  description: Deactivate User
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/deactivate
+- key: set_temp_password
+  name: Set Temp Password
+  description: Set Temp Password
+  params:
+  - name: user_id
+    type: text
+  - name: temp_password
+    type: text
+    optional: true
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/expire_password
+    query:
+      tempPassword: "{{temp_password}}"
+- key: reset_factors
+  name: Reset Factors
+  description: Reset Factors
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/reset_factors
+- key: reset_password
+  name: Reset Password
+  description: Reset Password
+  params:
+  - name: user_id
+    type: text
+  - name: send_email
+    type: text
+    optional: true
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/reset_password
+    query:
+      sendEmail: "{{send_email}}"
+- key: suspend_user
+  name: Suspend User
+  description: Suspend User
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/suspend
+- key: unlock_user
+  name: Unlock User
+  description: Unlock User
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/unlock
+- key: unsuspend_user
+  name: Unsuspend User
+  description: Unsuspend User
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)/Lifecycle Operations
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/lifecycle/unsuspend
+- key: clear_user_sessions
+  name: Clear User Sessions
+  description: Clear User Sessions
+  params:
+  - name: user_id
+    type: text
+  folder: Users (Okta API)
+  connector: okta
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/{{user_id}}/sessions

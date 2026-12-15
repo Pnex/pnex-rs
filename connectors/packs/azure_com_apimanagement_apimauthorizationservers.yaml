@@ -1,0 +1,137 @@
+key: azure_com_apimanagement_apimauthorizationservers
+name: azure.com:apimanagement-apimauthorizationservers
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimauthorizationservers
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: authorization_server_list_by_service
+  name: AuthorizationServer_ListByService
+  description: Lists a collection of authorization servers defined within a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/AuthorizationServer
+  connector: azure_com_apimanagement_apimauthorizationservers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/authorizationServers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: authorization_server_get
+  name: AuthorizationServer_Get
+  description: Gets the details of the authorization server specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: authsid
+    type: text
+    description: Identifier of the authorization server.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/AuthorizationServer
+  connector: azure_com_apimanagement_apimauthorizationservers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/authorizationServers/{{authsid}}
+    query:
+      api-version: "{{api_version}}"
+- key: authorization_server_create_or_update
+  name: AuthorizationServer_CreateOrUpdate
+  description: Creates new authorization server or updates an existing authorization server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: authsid
+    type: text
+    description: Identifier of the authorization server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/AuthorizationServer
+  connector: azure_com_apimanagement_apimauthorizationservers
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/authorizationServers/{{authsid}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: authorization_server_list_secrets
+  name: AuthorizationServer_ListSecrets
+  description: Gets the client secret details of the authorization server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: authsid
+    type: text
+    description: Identifier of the authorization server.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/AuthorizationServer
+  connector: azure_com_apimanagement_apimauthorizationservers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/authorizationServers/{{authsid}}/listSecrets
+    query:
+      api-version: "{{api_version}}"

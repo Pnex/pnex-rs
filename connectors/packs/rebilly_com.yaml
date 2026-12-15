@@ -1,0 +1,3972 @@
+key: rebilly_com
+name: rebilly.com
+version: "0.1.0"
+connectors:
+- name: rebilly_com
+  kind: rest
+  host: api-sandbox.rebilly.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get3_dsecure_collection
+  name: Retrieve a list of ThreeDSecure entries
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/3D Secure
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /3dsecure
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post3_dsecure
+  name: Create a ThreeDSecure entry
+  description: Create a ThreeDSecure entry.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, currency, customerId, enrolled, enrollmentEci, gatewayAccountId, paymentCardId, websiteId. Optional: _links, cavv, createdTime, eci, id, payerAuthResponseStatus, signatureVerification, xid."
+  folder: Rebilly REST API/3D Secure
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /3dsecure
+    body: "{{body}}"
+- key: get3_dsecure
+  name: Retrieve a ThreeDSecure entry
+  description: Retrieve a ThreeDSecure entry with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/3D Secure
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /3dsecure/{{id}}
+- key: get_aml_entry
+  name: Search PEP/Sanctions/Adverse Media lists
+  description: >-
+    Search multiple PEP/Sanctions/Adverse Media lists with first and last name to
+    find any blocklisted identities. Performs a fuzzy search including soundex. Not
+    all fields are guaranteed to be filled.
+  params:
+  - name: first_name
+    type: text
+    description: First name of individual to search.
+  - name: last_name
+    type: text
+    description: Last name of individual to search.
+  - name: dob
+    type: text
+    optional: true
+    description: Date of birth in format YYYY-MM-DD.
+  - name: country
+    type: text
+    optional: true
+    description: Country of individual as an ISO Alpha-2 code.
+  folder: Rebilly REST API/AML
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /aml
+    query:
+      country: "{{country}}"
+      dob: "{{dob}}"
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+- key: get_attachment_collection
+  name: Retrieve a list of Attachments
+  description: >-
+    Retrieve a list of attachments. You may sort by the id, name, relatedId,
+    relatedType, fileId, createdTime, and updatedTime.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Limit the returned fields to the list specified, separated by comma. Note that
+      id is always returned.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /attachments
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_attachment
+  name: Create an Attachment
+  description: Create an Attachment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fileId, relatedId, relatedType. Optional: _embedded, _links, createdTime, description, id, name, updatedTime."
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attachments
+    body: "{{body}}"
+- key: get_attachment
+  name: Retrieve an Attachment
+  description: Retrieve a Attachment with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /attachments/{{id}}
+- key: put_attachment
+  name: Update the Attachment with predefined ID
+  description: Update the Attachment with predefined ID.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: fileId, relatedId, relatedType. Optional: _embedded, _links, createdTime, description, id, name, updatedTime."
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /attachments/{{id}}
+    body: "{{body}}"
+- key: delete_attachment
+  name: Delete an Attachment
+  description: Delete the Attachment with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attachments/{{id}}
+- key: get_authentication_option
+  name: Read current authentication options
+  description: Read current authentication options.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /authentication-options
+- key: put_authentication_option
+  name: Change authentication options
+  description: Change options.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authTokenTtl, credentialTtl, otpRequired, passwordPattern, resetTokenTtl."
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /authentication-options
+    body: "{{body}}"
+- key: get_authentication_token_collection
+  name: Retrieve a list of auth tokens
+  description: Retrieve a list of auth tokens.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /authentication-tokens
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_authentication_token
+  name: Login
+  description: Login a customer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: credentialId, mode, otpRequired, token."
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication-tokens
+    body: "{{body}}"
+- key: get_authentication_token_verification
+  name: Verify
+  description: Verify an authentication token.
+  params:
+  - name: token
+    type: text
+    description: The token identifier string.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /authentication-tokens/{{token}}
+- key: delete_authentication_token
+  name: Logout a customer
+  description: Logout a customer.
+  params:
+  - name: token
+    type: text
+    description: The token identifier string.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /authentication-tokens/{{token}}
+- key: post_authentication_token_exchange
+  name: Exchange
+  description: Exchange Authentication Token for JWT.
+  params:
+  - name: token
+    type: text
+    description: The token identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, acl, createdTime, customClaims, customerId, expiredTime, id, invalidate, oneTimePassword, token, type, updatedTime."
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication-tokens/{{token}}/exchange
+    body: "{{body}}"
+- key: get_bank_account_collection
+  name: Retrieve a list of bank accounts
+  description: Retrieve a list of Bank Accounts.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Bank Accounts
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /bank-accounts
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_bank_account
+  name: Create a Bank Account
+  description: Create a Bank Account.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Bank Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank-accounts
+    body: "{{body}}"
+- key: get_bank_account
+  name: Retrieve a Bank Account
+  description: Retrieve a Bank Account with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Bank Accounts
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /bank-accounts/{{id}}
+- key: put_bank_account
+  name: Create a Bank Account with predefined ID
+  description: Create or update a BankAccount with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Bank Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bank-accounts/{{id}}
+    body: "{{body}}"
+- key: patch_bank_account
+  name: Update a bank account's values
+  description: Update bank account's values except for the account number and routing. number.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountType, bankName, billingAddress, customFields."
+  folder: Rebilly REST API/Bank Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /bank-accounts/{{id}}
+    body: "{{body}}"
+- key: post_bank_account_deactivation
+  name: Deactivate a Bank Account
+  description: Deactivate a Bank Account.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Bank Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank-accounts/{{id}}/deactivation
+- key: get_blocklist_collection
+  name: Retrieve a list of blocklists
+  description: Retrieve a list of blocklists.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Blocklists
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /blocklists
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_blocklist
+  name: Create a blocklist
+  description: Create a blocklist.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type, value. Optional: _links, createdTime, expirationTime, id, updatedTime."
+  folder: Rebilly REST API/Blocklists
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /blocklists
+    body: "{{body}}"
+- key: get_blocklist
+  name: Retrieve a blocklist
+  description: Retrieve a blocklist with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Blocklists
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /blocklists/{{id}}
+- key: put_blocklist
+  name: Create a blocklist with predefined ID
+  description: Create a blocklist with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: type, value. Optional: _links, createdTime, expirationTime, id, updatedTime."
+  folder: Rebilly REST API/Blocklists
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /blocklists/{{id}}
+    body: "{{body}}"
+- key: delete_blocklist
+  name: Delete a blocklist
+  description: Delete a blocklist with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Blocklists
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /blocklists/{{id}}
+- key: get_coupon_collection
+  name: Retrieve a list of coupons
+  description: Retrieve a list of coupons.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /coupons
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_coupon
+  name: Create a coupon
+  description: Create a coupon.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: discount, issuedTime. Optional: _links, createdTime, description, expiredTime, id, redemptionsCount, restrictions, status, updatedTime."
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /coupons
+    body: "{{body}}"
+- key: get_coupon_redemption_collection
+  name: Retrieve a list of coupon redemptions
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /coupons-redemptions
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_coupon_redemption
+  name: Redeem a coupon
+  description: Redeem a coupon.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, additionalRestrictions, canceledTime, couponId, createdTime, customerId, id."
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /coupons-redemptions
+    body: "{{body}}"
+- key: get_coupon_redemption
+  name: Retrieve a coupon redemption with specified identifier string
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /coupons-redemptions/{{id}}
+- key: post_coupon_redemption_cancellation
+  name: Cancel a coupon redemption
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /coupons-redemptions/{{id}}/cancel
+- key: get_coupon
+  name: Retrieve a coupon
+  description: Retrieve a coupon with specified coupon ID string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /coupons/{{id}}
+- key: put_coupon
+  name: Create or update a coupon with predefined coupon ID
+  description: Create or update a coupon with predefined coupon ID.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: discount, issuedTime. Optional: _links, createdTime, description, expiredTime, id, redemptionsCount, restrictions, status, updatedTime."
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /coupons/{{id}}
+    body: "{{body}}"
+- key: post_coupon_expiration
+  name: Set a coupon's expiration time
+  description: >-
+    Set a coupon's expiry time with the specified coupon ID. The expiredTime of a
+    coupon must be greater than its issuedTime. This cannot be performed on expired
+    coupons.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expired_time
+    type: timestamp
+    description: >-
+      The coupon's expiry time, must be greater than the issued time. Null or empty
+      string will immediately expire the coupon.
+  folder: Rebilly REST API/Coupons
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /coupons/{{id}}/expiration
+    body:
+      expiredTime: "{{expired_time}}"
+- key: get_credential_collection
+  name: Retrieve a list of credentials
+  description: Retrieve a list of credentials.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /credentials
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_credential
+  name: Create a credential
+  description: Create a credential.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: customerId, password, username. Optional: _links, expiredTime, id."
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credentials
+    body: "{{body}}"
+- key: get_credential
+  name: Retrieve a credential
+  description: Retrieve a credential with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /credentials/{{id}}
+- key: put_credential
+  name: Create or update a credential with predefined ID
+  description: Create or update a credential with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: customerId, password, username. Optional: _links, expiredTime, id."
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /credentials/{{id}}
+    body: "{{body}}"
+- key: delete_credential
+  name: Delete a credential
+  description: Delete a credential with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /credentials/{{id}}
+- key: get_custom_field_collection
+  name: Retrieve Custom Fields
+  description: Retrieve a schema of Custom Fields for the given resource type.
+  params:
+  - name: resource
+    type: choice
+    values:
+    - customers
+    - payment-instruments
+    - subscriptions
+    - transactions
+    - websites
+    - products
+    - plans
+    - bump-offers
+    description: The resource type string.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Custom Fields
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /custom-fields/{{resource}}
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_custom_field
+  name: Retrieve a Custom Field
+  description: Retrieve a schema of the given Custom Field for the given resource type.
+  params:
+  - name: resource
+    type: choice
+    values:
+    - customers
+    - payment-instruments
+    - subscriptions
+    - transactions
+    - websites
+    - products
+    - plans
+    - bump-offers
+    description: The resource type string.
+  - name: name
+    type: text
+    description: The custom field's identifier string.
+  folder: Rebilly REST API/Custom Fields
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /custom-fields/{{resource}}/{{name}}
+- key: put_custom_field
+  name: Create or alter a Custom Field
+  description: Create or alter a schema of the given Custom Field for the given resource. type.
+  params:
+  - name: resource
+    type: choice
+    values:
+    - customers
+    - payment-instruments
+    - subscriptions
+    - transactions
+    - websites
+    - products
+    - plans
+    - bump-offers
+    description: The resource type string.
+  - name: name
+    type: text
+    description: The custom field's identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: _links, additionalSchema, description, name."
+  folder: Rebilly REST API/Custom Fields
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /custom-fields/{{resource}}/{{name}}
+    body: "{{body}}"
+- key: get_customer_timeline_custom_event_type_collection
+  name: Retrieve a list of customer timeline custom event types
+  description: Retrieve a list of customer timeline custom event types.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customer-timeline-custom-events
+    query:
+      filter: "{{filter}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_customer_timeline_custom_event_type
+  name: Create Customer Timeline custom event type
+  description: Create Customer Timeline custom event type.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, createdTime, id, updatedTime."
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customer-timeline-custom-events
+    body: "{{body}}"
+- key: get_customer_timeline_custom_event_type
+  name: Retrieve customer timeline custom event type with specified identifier string
+  description: Retrieve customer timeline custom event type.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customer-timeline-custom-events/{{id}}
+- key: get_customer_timeline_event_collection
+  name: Retrieve a list of customer timeline messages for all customers
+  description: Retrieve a list of customer timeline messages for all customers.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customer-timeline-events
+    query:
+      filter: "{{filter}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_customer_collection
+  name: Retrieve a list of customers
+  description: Retrieve a list of customers.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Limit the returned fields to the list specified, separated by comma. Note that
+      id is always returned.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customers
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_customer
+  name: Create a customer (without an ID)
+  description: >-
+    Create a customer without a predefined ID. The customer's primary address will
+    be used as the default address for payment instruments, subscriptions and
+    invoices if none are provided.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: _embedded, _links, averageValue, createdTime, customFields, defaultPaymentInstrument, email, firstName, id, invoiceCount, lastName, lastPaymentTime, lifetimeRevenue, paymentCount, paymentToken, primaryAddress, revision, tags, updatedTime, websiteId."
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers
+    body: "{{body}}"
+- key: get_customer
+  name: Retrieve a customer
+  description: Retrieve a customer with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Limit the returned fields to the list specified, separated by comma. Note that
+      id is always returned.
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+- key: put_customer
+  name: Upsert a customer with predefined ID
+  description: >-
+    Create or update (upsert) a customer with predefined identifier string. Read
+    our guide to [preventing
+    duplicates](https://api-guides.rebilly.com/core-concepts/preventing-duplicates) to understand more.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _embedded, _links, averageValue, createdTime, customFields, defaultPaymentInstrument, email, firstName, id, invoiceCount, lastName, lastPaymentTime, lifetimeRevenue, paymentCount, paymentToken, primaryAddress, revision, tags, updatedTime, websiteId."
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{id}}
+    body: "{{body}}"
+- key: delete_customer
+  name: Merge and delete a customer
+  description: Merge one duplicate customer to another target customer and delete the. former.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: target_customer_id
+    type: text
+    description: The customer identifier to get the data of the deleted duplicate customer.
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{id}}
+    query:
+      targetCustomerId: "{{target_customer_id}}"
+- key: get_customer_lead_source
+  name: Retrieve a customer's Lead Source
+  description: Retrieve a Lead Source of given customer.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/lead-source
+- key: put_customer_lead_source
+  name: Create a Lead Source for a customer
+  description: Create a Lead Source for a customer.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, affiliate, campaign, clickId, content, createdTime, medium, original, path, referrer, salesAgent, source, subAffiliate, term."
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{id}}/lead-source
+    body: "{{body}}"
+- key: delete_customer_lead_source
+  name: Delete a Lead Source for a customer
+  description: Delete a Lead Source that belongs to a certain customer.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customers
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{id}}/lead-source
+- key: get_customer_timeline_collection
+  name: Retrieve a list of customer timeline messages
+  description: Retrieve a list of customer timeline messages.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/timeline
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_customer_timeline
+  name: Create a customer Timeline comment or custom defined event
+  description: Create a customer Timeline comment or custom defined event.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, customData, customEventType, extraData, id, message, occurredTime, triggeredBy, type."
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers/{{id}}/timeline
+    body: "{{body}}"
+- key: get_customer_timeline
+  name: Retrieve a customer Timeline message
+  description: Retrieve a customer message with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Customer Timeline message ID.
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/timeline/{{message_id}}
+- key: delete_customer_timeline
+  name: Delete a Customer Timeline message
+  description: Delete a Customer Timeline message with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Customer Timeline message ID.
+  folder: Rebilly REST API/Customers Timeline
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{id}}/timeline/{{message_id}}
+- key: get_customer_upcoming_invoice_collection
+  name: Retrieve customer's upcoming invoices
+  description: >-
+    Retrieve a list of upcoming invoices from the subscriptions which belong to.
+    the given customer. The endpoint is temporary before upcoming invoices get a
+    complete integration.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/upcoming-invoices
+    query:
+      expand: "{{expand}}"
+- key: post_digital_wallet_validation
+  name: Validate a digital wallet session
+  description: "[FramePay](https://docs.rebilly.com/docs/developer-docs/framepay/) is the recommended way to use when validating a digital wallet session."
+  params:
+  - name: type
+    type: choice
+    values:
+    - Apple Pay
+    description: Type of the digital wallet to validate.
+  folder: Rebilly REST API/Payment Tokens
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /digital-wallets/validation
+    body:
+      type: "{{type}}"
+- key: get_dispute_collection
+  name: Retrieve a list of disputes
+  description: Retrieve a list of disputes.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Disputes
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /disputes
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_dispute
+  name: Create a dispute
+  description: Create a dispute.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, currency, postedTime, reasonCode, status, transactionId, type. Optional: _embedded, _links, acquirerReferenceNumber, caseId, category, createdTime, customerId, deadlineTime, id, rawResponse, resolvedTime, updatedTime."
+  folder: Rebilly REST API/Disputes
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disputes
+    body: "{{body}}"
+- key: get_dispute
+  name: Retrieve a dispute
+  description: Retrieve a dispute with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Disputes
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /disputes/{{id}}
+- key: put_dispute
+  name: Create or update a Dispute with predefined ID
+  description: Create or update a Dispute with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, currency, postedTime, reasonCode, status, transactionId, type. Optional: _embedded, _links, acquirerReferenceNumber, caseId, category, createdTime, customerId, deadlineTime, id, rawResponse, resolvedTime, updatedTime."
+  folder: Rebilly REST API/Disputes
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /disputes/{{id}}
+    body: "{{body}}"
+- key: get_file_collection
+  name: Retrieve a list of files
+  description: Retrieve a list of files.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Limit the returned fields to the list specified, separated by comma. Note that
+      id is always returned.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /files
+    query:
+      expand: "{{expand}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_file
+  name: Create a file
+  description: "Additionally, a file can be sent with:. - multipart/form-data POST request: in this case all property names are the same as the JSON ones (`file` is an uploaded file) - file body request: the file body is sent as the request body, with the appropriate `Content-Type`. No additional properties can be set along the request data"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files
+    body: "{{body}}"
+- key: get_file
+  name: Retrieve a File Record
+  description: Retrieve a File with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /files/{{id}}
+- key: put_file
+  name: Update the File with predefined ID
+  description: >-
+    Update the File with predefined ID. Note that file can be uploaded with POST.
+    only.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, createdTime, description, extension, height, id, isPublic, mime, name, sha1, size, tags, updatedTime, width."
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{id}}
+    body: "{{body}}"
+- key: delete_file
+  name: Delete a File
+  description: Delete the File with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{id}}
+- key: get_file_download
+  name: Download a file
+  description: Download a file.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: image_size
+    type: text
+    optional: true
+    description: >-
+      Resize image to specified size. Supports any sizes from 10x10 to 2000x2000
+      (format `{width}x{height}`). The image will be returned in the original size if the
+      value is invalid. This parameter will be ignored for non-image files.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /files/{{id}}/download
+    query:
+      imageSize: "{{image_size}}"
+- key: get_file_download_extension
+  name: Download image in specific format
+  description: Download image in specific format. Images are converted server-side.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: extension
+    type: choice
+    values:
+    - .png
+    - .jpg
+    - .gif
+    description: File extension which also indicates the desired file format.
+  folder: Rebilly REST API/Files
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /files/{{id}}/download{{extension}}
+- key: get_invoice_collection
+  name: Retrieve a list of invoices
+  description: Retrieve a list of invoices.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /invoices
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_invoice
+  name: Create an invoice
+  description: Create an invoice.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, customerId, websiteId. Optional: _embedded, _links, abandonedTime, amount, amountDue, autopayRetryNumber, autopayScheduledTime, billingAddress, collectionPeriod, createdTime, delinquentCollectionPeriod, deliveryAddress, discountAmount, discounts, dueReminderNumber, dueReminderTime, dueTime, id, invoiceNumber, issuedTime, items, notes, paidTime, paymentFormUrl, poNumber, retryInstruction, revision, shipping, status, subscriptionId, subtotalAmount, tax, transactions, type, updatedTime, voidedTime."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices
+    body: "{{body}}"
+- key: get_invoice
+  name: Retrieve an invoice
+  description: Retrieve an invoice with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{id}}
+    query:
+      expand: "{{expand}}"
+  records: /items
+- key: put_invoice
+  name: Create or update an invoice with predefined ID
+  description: Create or update an invoice with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, customerId, websiteId. Optional: _embedded, _links, abandonedTime, amount, amountDue, autopayRetryNumber, autopayScheduledTime, billingAddress, collectionPeriod, createdTime, delinquentCollectionPeriod, deliveryAddress, discountAmount, discounts, dueReminderNumber, dueReminderTime, dueTime, id, invoiceNumber, issuedTime, items, notes, paidTime, paymentFormUrl, poNumber, retryInstruction, revision, shipping, status, subscriptionId, subtotalAmount, tax, transactions, type, updatedTime, voidedTime."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /invoices/{{id}}
+    body: "{{body}}"
+- key: post_invoice_abandonment
+  name: Abandon an invoice
+  description: Abandon an invoice with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/abandon
+- key: post_invoice_issuance
+  name: Issue an invoice
+  description: Issue an invoice with specified identifier string. It must be in `draft` status.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dueTime, issuedTime."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/issue
+    body: "{{body}}"
+- key: get_invoice_item_collection
+  name: Retrieve invoice items
+  description: Retrieve an invoice items with specified invoice identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{id}}/items
+    query:
+      expand: "{{expand}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_invoice_item
+  name: Create an invoice item
+  description: Create an invoice item.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: type, unitPrice. Optional: _embedded, _links, createdTime, description, discountAmount, id, periodEndTime, periodNumber, periodStartTime, price, productId, quantity, updatedTime."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/items
+    body: "{{body}}"
+- key: post_invoice_recalculation
+  name: Recalculate an invoice
+  description: >-
+    Recalculate an invoice with specified identifier string. It will recalculate
+    shipping rates, taxes, discounts. It is useful when coupon was revoked or customer
+    redeemed coupon after invoice was issued and you want to apply it to this invoice.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/recalculate
+- key: post_invoice_reissuance
+  name: Reissue an invoice
+  description: >-
+    Reissue an invoice with specified identifier string. It must be issued. (status
+    must be `unpaid` or `past-due`).
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dueTime."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/reissue
+    body: "{{body}}"
+- key: get_invoice_timeline_collection
+  name: Retrieve a list of invoice timeline messages
+  description: Retrieve a list of invoice timeline messages.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{id}}/timeline
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_invoice_timeline
+  name: Create an invoice Timeline comment
+  description: Create an invoice Timeline comment.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, extraData, id, message, occurredTime, triggeredBy, type."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/timeline
+    body: "{{body}}"
+- key: get_invoice_timeline
+  name: Retrieve an Invoice Timeline message
+  description: Retrieve a invoice message with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Invoice Timeline message ID.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{id}}/timeline/{{message_id}}
+- key: delete_invoice_timeline
+  name: Delete an Invoice Timeline message
+  description: Delete an Invoice Timeline message with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Invoice Timeline message ID.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoices/{{id}}/timeline/{{message_id}}
+- key: post_invoice_transaction
+  name: Apply a transaction to an invoice
+  description: >-
+    Apply a transaction to an invoice. The invoice must be unpaid. The transaction
+    must have a non-zero unused amount (not fully applied to other invoices).
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: transactionId. Optional: amount."
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/transaction
+    body: "{{body}}"
+- key: get_invoice_transaction_allocation_collection
+  name: Get transaction amounts allocated to an invoice
+  description: Get the precise amounts from a transaction allocated as invoice payments.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /invoices/{{id}}/transaction-allocations
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_invoice_void
+  name: Void an invoice
+  description: Void an invoice with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Invoices
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoices/{{id}}/void
+- key: get_kyc_document_collection
+  name: Retrieve a list of KYC documents
+  description: Retrieve a list of KYC documents.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /kyc-documents
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_kyc_document
+  name: Create a KYC Document
+  description: Create a KYC Document.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kyc-documents
+    body: "{{body}}"
+- key: get_kyc_document
+  name: Retrieve a KYC Document
+  description: Retrieve a KYC document with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /kyc-documents/{{id}}
+- key: put_kyc_document
+  name: Create or update a KYC document with predefined ID
+  description: Create or update a KYC document with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /kyc-documents/{{id}}
+    body: "{{body}}"
+- key: post_kyc_document_acceptance
+  name: Accept a KYC document
+  description: >-
+    Marks that status of the document as `accepted`. Updates the review time and
+    reviewer information. Intended to be used for manual overrides.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kyc-documents/{{id}}/acceptance
+- key: post_kyc_document_matches
+  name: Update a KYC document's documentMatches
+  description: >-
+    Updates a KYC document's documentMatches. Intended to be used for manual
+    overrides.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kyc-documents/{{id}}/matches
+    body: "{{body}}"
+- key: post_kyc_document_rejection
+  name: Reject a KYC document
+  description: >-
+    Marks that status of the document as `rejected`. Updates the review time and
+    reviewer information. Intended to be used for manual overrides.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: message, type."
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kyc-documents/{{id}}/rejection
+    body: "{{body}}"
+- key: post_kyc_document_review
+  name: Review a KYC document
+  description: >-
+    Mark the KYC document as reviewed. Updates the review time and reviewer.
+    information.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kyc-documents/{{id}}/review
+- key: get_kyc_request_collection
+  name: Retrieve a list of KYC requests
+  description: Retrieve a list of KYC requests.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /kyc-requests
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_kyc_request
+  name: Create a KYC Request
+  description: Create a KYC Request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: customerId, documents. Optional: _links, createdTime, expirationTime, id, matchLevel, reason, redirectUrl, updatedTime."
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kyc-requests
+    body: "{{body}}"
+- key: get_kyc_request
+  name: Retrieve a KYC request
+  description: Retrieve a KYC request with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /kyc-requests/{{id}}
+- key: patch_kyc_request
+  name: Update a KYC request
+  description: Update a KYC request.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: customerId, documents. Optional: _links, createdTime, expirationTime, id, matchLevel, reason, redirectUrl, updatedTime."
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /kyc-requests/{{id}}
+    body: "{{body}}"
+- key: delete_kyc_request
+  name: Delete the KYC request
+  description: Delete the KYC request with the predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/KYC Documents
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /kyc-requests/{{id}}
+- key: get_password_token_collection
+  name: Retrieve a list of tokens
+  description: Retrieve a list of tokens.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /password-tokens
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_password_token
+  name: Create a Reset Password Token
+  description: Create a Reset Password Token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: username. Optional: _links, credentialId, expiredTime, token."
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /password-tokens
+    body: "{{body}}"
+- key: get_password_token
+  name: Retrieve a Reset Password Token
+  description: Retrieve a Reset Password Token with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /password-tokens/{{id}}
+- key: delete_password_token
+  name: Delete a Reset Password Token
+  description: Delete a Reset Password Token with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Customer Authentication
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /password-tokens/{{id}}
+- key: get_payment_card_collection
+  name: Retrieve a list of Payment Cards
+  description: Retrieve a list of Payments Cards.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Payment Cards
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /payment-cards
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_payment_card
+  name: Create a Payment Card
+  description: Create a Payment Card.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Payment Cards
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment-cards
+    body: "{{body}}"
+- key: get_payment_card
+  name: Retrieve a Payment Card
+  description: Retrieve a Payment Card with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Payment Cards
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /payment-cards/{{id}}
+- key: put_payment_card
+  name: Create a payment card with predefined ID
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Rebilly REST API/Payment Cards
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /payment-cards/{{id}}
+    body: "{{body}}"
+- key: patch_payment_card
+  name: Update a payment card's values
+  description: Update any of the payment card's values except for the pan.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billingAddress, customFields, cvv, expMonth, expYear, stickyGatewayAccountId."
+  folder: Rebilly REST API/Payment Cards
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /payment-cards/{{id}}
+    body: "{{body}}"
+- key: post_payment_card_deactivation
+  name: Deactivate a Payment Card
+  description: Deactivate a Payment Card.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Payment Cards
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment-cards/{{id}}/deactivation
+- key: get_payment_instrument_collection
+  name: Retrieve a list of payment instruments
+  description: Retrieve a list of payment instruments.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Payment Instruments
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /payment-instruments
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_payment_instrument
+  name: Create a Payment Instrument
+  description: >-
+    Create a payment instrument. If such payment card or bank account payment
+    instrument already exists then updates it instead.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Payment Instruments
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment-instruments
+    body: "{{body}}"
+- key: get_payment_instrument
+  name: Retrieve a Payment Instrument
+  description: Retrieve a payment instrument by ID.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Payment Instruments
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /payment-instruments/{{id}}
+- key: patch_payment_instrument
+  name: Update a Payment Instrument's values
+  description: Update allowed payment instrument's values.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Payment Instruments
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /payment-instruments/{{id}}
+    body: "{{body}}"
+- key: post_payment_instrument_deactivation
+  name: Deactivate a payment instrument
+  description: Deactivate a payment instrument.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Payment Instruments
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment-instruments/{{id}}/deactivation
+- key: post_payout
+  name: Create a credit transaction
+  description: Create a transaction of type `credit`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, currency, customerId, websiteId. Optional: billingAddress, customFields, description, gatewayAccountId, invoiceIds, isMerchantInitiated, isProcessedOutside, notificationUrl, paymentInstruction, paymentInstrument, processedTime, redirectUrl, requestId, riskMetadata."
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payouts
+    body: "{{body}}"
+- key: get_pay_pal_account_collection
+  name: Retrieve a list of PayPal accounts
+  description: Retrieve a list of PayPal Accounts.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/PayPal Accounts
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /paypal-accounts
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_pay_pal_account
+  name: Create a PayPal Account
+  description: Create a PayPal Account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: billingAddress, customerId, method. Optional: _embedded, _links, createdTime, customFields, id, riskMetadata, status, updatedTime, username."
+  folder: Rebilly REST API/PayPal Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /paypal-accounts
+    body: "{{body}}"
+- key: get_pay_pal_account
+  name: Retrieve a PayPal Account
+  description: Retrieve a PayPal Account with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/PayPal Accounts
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /paypal-accounts/{{id}}
+- key: put_pay_pal_account
+  name: Create a PayPal account with predefined ID
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: billingAddress, customerId, method. Optional: _embedded, _links, createdTime, customFields, id, riskMetadata, status, updatedTime, username."
+  folder: Rebilly REST API/PayPal Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /paypal-accounts/{{id}}
+    body: "{{body}}"
+- key: post_pay_pal_account_deactivation
+  name: Deactivate a PayPal Account
+  description: Deactivate a PayPal Account.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/PayPal Accounts
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /paypal-accounts/{{id}}/deactivation
+- key: get_plan_collection
+  name: Retrieve a list of plans
+  description: Retrieve a list of plans.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Plans
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /plans
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_plan
+  name: Create a plan
+  description: Create a plan.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, name, pricing, productId. Optional: _links, createdTime, currencySign, customFields, id, invoiceTimeShift, isTrialOnly, productOptions, recurringInterval, revision, setup, trial, updatedTime."
+  folder: Rebilly REST API/Plans
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plans
+    body: "{{body}}"
+- key: get_plan
+  name: Retrieve a plan
+  description: Retrieve a plan with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Plans
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /plans/{{id}}
+- key: put_plan
+  name: Create or update a Plan with predefined ID
+  description: Create or update a Plan with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, name, pricing, productId. Optional: _links, createdTime, currencySign, customFields, id, invoiceTimeShift, isTrialOnly, productOptions, recurringInterval, revision, setup, trial, updatedTime."
+  folder: Rebilly REST API/Plans
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /plans/{{id}}
+    body: "{{body}}"
+- key: delete_plan
+  name: Delete a Plan
+  description: Delete a Plan with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Plans
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /plans/{{id}}
+- key: get_product_collection
+  name: Retrieve a list of products
+  description: Retrieve a list of products.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Products
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /products
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_product
+  name: Create a Product
+  description: Create a Product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, accountingCode, createdTime, customFields, description, id, options, requiresShipping, taxCategoryId, unitLabel, updatedTime."
+  folder: Rebilly REST API/Products
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products
+    body: "{{body}}"
+- key: get_product
+  name: Retrieve a product
+  description: Retrieve a product with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Products
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}
+- key: put_product
+  name: Create a product with predefined ID
+  description: Create a product with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, accountingCode, createdTime, customFields, description, id, options, requiresShipping, taxCategoryId, unitLabel, updatedTime."
+  folder: Rebilly REST API/Products
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{id}}
+    body: "{{body}}"
+- key: delete_product
+  name: Delete a product
+  description: Delete a product with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Products
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}
+- key: post_ready_to_pay
+  name: Ready to Pay
+  description: Get available payment methods for a specific transaction or a purchase.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: riskMetadata, websiteId. Optional: billingAddress, customerId."
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ready-to-pay
+    body: "{{body}}"
+- key: get_search
+  name: Search merchant data
+  description: >-
+    Search merchant's data to return resources such as customers, invoices, orders,
+    transactions.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The default search. It will search across resources and many fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Search
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_shipping_zone_collection
+  name: Retrieve a list of shipping zones
+  description: Retrieve a list of shipping zones.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Shipping Zones
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /shipping-zones
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_shipping_zone
+  name: Create a Shipping Zone
+  description: Create a Shipping Zone.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, countries, createdTime, id, isDefault, rates, updatedTime."
+  folder: Rebilly REST API/Shipping Zones
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shipping-zones
+    body: "{{body}}"
+- key: get_shipping_zone
+  name: Retrieve a shipping zone
+  description: Retrieve a shipping zone with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Shipping Zones
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /shipping-zones/{{id}}
+- key: put_shipping_zone
+  name: Create a shipping zone with predefined ID
+  description: Create a shipping zone with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, countries, createdTime, id, isDefault, rates, updatedTime."
+  folder: Rebilly REST API/Shipping Zones
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shipping-zones/{{id}}
+    body: "{{body}}"
+- key: delete_shipping_zone
+  name: Delete a shipping zone
+  description: Delete a shipping zone with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Shipping Zones
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shipping-zones/{{id}}
+- key: get_subscription_cancellation_collection
+  name: Retrieve a list of cancellations
+  description: Retrieve a list of cancellations for all subscriptions.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscription-cancellations
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_subscription_cancellation
+  name: Cancel an order
+  description: Cancel an order or preview the cancellation parameters before that.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: churnTime, subscriptionId. Optional: _links, appliedInvoiceId, canceledBy, canceledTime, createdTime, description, id, lineItemSubtotal, lineItems, prorated, proratedInvoiceId, reason, status."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscription-cancellations
+    body: "{{body}}"
+- key: get_subscription_cancellation
+  name: Retrieve an order сancellation
+  description: Retrieve an order сancellation with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscription-cancellations/{{id}}
+- key: put_subscription_cancellation
+  name: Cancel an order (put_subscription_cancellation)
+  description: Cancel a subscription.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: churnTime, subscriptionId. Optional: _links, appliedInvoiceId, canceledBy, canceledTime, createdTime, description, id, lineItemSubtotal, lineItems, prorated, proratedInvoiceId, reason, status."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscription-cancellations/{{id}}
+    body: "{{body}}"
+- key: delete_subscription_cancellation
+  name: Delete a cancellation
+  description: Delete an order's cancellation. Only draft can be deleted.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscription-cancellations/{{id}}
+- key: get_subscription_reactivation_collection
+  name: Retrieve a list of reactivations
+  description: Retrieve a list of reactivations for all subscriptions.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscription-reactivations
+    query:
+      filter: "{{filter}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_subscription_reactivation
+  name: Reactivate an order
+  description: Reactivate a subscription.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: subscriptionId. Optional: _links, cancellationId, createdTime, description, effectiveTime, id, renewalTime."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscription-reactivations
+    body: "{{body}}"
+- key: get_subscription_reactivation
+  name: Retrieve an order reactivation
+  description: Retrieve an order reactivation with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscription-reactivations/{{id}}
+- key: get_subscription_collection
+  name: Retrieve a list of orders
+  description: Retrieve a list of orders.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: expand
+    type: text
+    optional: true
+    description: "Expand a response to get a full related object included inside of the `_embedded` path in the response. To expand multiple objects, it accepts a comma-separated list of objects (example: `expand=recentInvoice,initialInvoice`). Available arguments are: - recentInvoice - initialInvoice - customer - w…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_subscription
+  name: Create an order
+  description: Create an order. Consider using the upsert. operation to accomplish this task.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: orderType."
+  - name: expand
+    type: text
+    optional: true
+    description: "Expand a response to get a full related object included inside of the `_embedded` path in the response. To expand multiple objects, it accepts a comma-separated list of objects (example: `expand=recentInvoice,initialInvoice`). Available arguments are: - recentInvoice - initialInvoice - customer - w…"
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions
+    query:
+      expand: "{{expand}}"
+    body: "{{body}}"
+- key: get_subscription
+  name: Retrieve an order
+  description: Retrieve an order with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: "Expand a response to get a full related object included inside of the `_embedded` path in the response. To expand multiple objects, it accepts a comma-separated list of objects (example: `expand=recentInvoice,initialInvoice`). Available arguments are: - recentInvoice - initialInvoice - customer - w…"
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{id}}
+    query:
+      expand: "{{expand}}"
+- key: put_subscription
+  name: Upsert an order with predefined ID
+  description: Create or update an order with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: orderType."
+  - name: expand
+    type: text
+    optional: true
+    description: "Expand a response to get a full related object included inside of the `_embedded` path in the response. To expand multiple objects, it accepts a comma-separated list of objects (example: `expand=recentInvoice,initialInvoice`). Available arguments are: - recentInvoice - initialInvoice - customer - w…"
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{id}}
+    query:
+      expand: "{{expand}}"
+    body: "{{body}}"
+- key: post_subscription_items_change
+  name: Change an order's items
+  description: >-
+    Change an order's items or quantities and designate when and if there should be
+    pro-rata credits given.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: items, prorated, renewalPolicy. Optional: effectiveTime, keepTrial, preview."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{id}}/change-items
+    body: "{{body}}"
+- key: post_subscription_interim_invoice
+  name: Issue an interim invoice for a subscription order
+  description: >-
+    Issue an interim invoice for a subscription, typically used in conjunction.
+    with plan changes and pro rata adjustments. This process creates an invoice, adds
+    the subscription's line items to the invoice, and issues the invoice, and applies
+    payment to it if a transaction id is supplied.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: transactionId."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{id}}/interim-invoice
+    body: "{{body}}"
+- key: get_subscription_timeline_collection
+  name: Retrieve a list of order timeline messages
+  description: Retrieve a list of order timeline messages.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{id}}/timeline
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_subscription_timeline
+  name: Create an order Timeline comment
+  description: Create an order Timeline comment.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, extraData, id, message, occurredTime, triggeredBy, type."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{id}}/timeline
+    body: "{{body}}"
+- key: get_subscription_timeline
+  name: Retrieve an Order Timeline message
+  description: Retrieve a order message with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Order Timeline message ID.
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{id}}/timeline/{{message_id}}
+- key: delete_subscription_timeline
+  name: Delete an Order Timeline message
+  description: Delete an Order Timeline message with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Order Timeline message ID.
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{id}}/timeline/{{message_id}}
+- key: get_subscription_upcoming_invoice_collection
+  name: Retrieve subscription order's upcoming invoice
+  description: >-
+    Retrieve an upcoming invoice from the specified subscription order. The
+    endpoint is temporary before upcoming invoices get a complete integration.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{id}}/upcoming-invoices
+    query:
+      expand: "{{expand}}"
+- key: post_upcoming_invoice_issuance
+  name: Issue an upcoming invoice for early pay
+  description: Issue an upcoming invoice with specified identifier string for early pay.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: invoice_id
+    type: text
+    description: The Upcoming Invoice ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dueTime, issuedTime."
+  folder: Rebilly REST API/Orders
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{id}}/upcoming-invoices/{{invoice_id}}/issue
+    body: "{{body}}"
+- key: get_tag_collection
+  name: Retrieve a list of tags
+  description: Retrieve a list of tags.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /tags
+    query:
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_tag
+  name: Create a tag
+  description: Create a tag.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, createdTime, id, updatedTime."
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body: "{{body}}"
+- key: get_tag
+  name: Retrieve a tag
+  description: Retrieve a tag.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag}}
+- key: patch_tag
+  name: Update a tag
+  description: Update a tag.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: _links, createdTime, id, updatedTime."
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tags/{{tag}}
+    body: "{{body}}"
+- key: delete_tag
+  name: Delete a tag
+  description: Delete a tag. It's an asynchronous operation.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{tag}}
+- key: post_tag_customer_collection
+  name: Tag a list of customers
+  description: >-
+    Tag a list of customers. If the customer from the list is already tagged it
+    will be ignored. It's an asynchronous operation.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  - name: customer_ids
+    type: json
+    description: The list of customer IDs.
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{tag}}/customers
+    body:
+      customerIds: "{{customer_ids}}"
+- key: delete_tag_customer_collection
+  name: Untag a list of customers
+  description: >-
+    Untag a list of customers. If the customer from the list is already untagged it
+    will be ignored. It's an asynchronous operation.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  - name: customer_ids
+    type: json
+    description: The list of customer IDs.
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{tag}}/customers
+    body:
+      customerIds: "{{customer_ids}}"
+- key: post_tag_customer
+  name: Tag a customer
+  description: Tag a customer.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  - name: customer_id
+    type: text
+    description: The customer identifier string.
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{tag}}/customers/{{customer_id}}
+- key: delete_tag_customer
+  name: Untag a customer
+  description: Untag a customer.
+  params:
+  - name: tag
+    type: text
+    description: The tag name.
+  - name: customer_id
+    type: text
+    description: The customer identifier string.
+  folder: Rebilly REST API/Tags
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{tag}}/customers/{{customer_id}}
+- key: get_token_collection
+  name: Retrieve a list of tokens (get_token_collection)
+  description: Retrieve a list of tokens.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Payment Tokens
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /tokens
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_token
+  name: Create a payment token
+  description: "[FramePay](https://docs.rebilly.com/docs/developer-docs/framepay/) is the recommended way to create a payment token because it minimizes PCI DSS compliance. Once a payment token is created, it can only be used once."
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rebilly REST API/Payment Tokens
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tokens
+    body: "{{body}}"
+- key: get_token
+  name: Retrieve a token
+  description: Retrieve a token with specified identifier string.
+  params:
+  - name: token
+    type: text
+    description: The token identifier string.
+  folder: Rebilly REST API/Payment Tokens
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /tokens/{{token}}
+- key: get_transaction_collection
+  name: Retrieve a list of transactions
+  description: Retrieve a list of transactions.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: q
+    type: text
+    optional: true
+    description: The partial search of the text fields.
+  - name: sort
+    type: text
+    optional: true
+    description: The collection items sort field and order (prefix with "-" for descending sort).
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /transactions
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_transaction
+  name: Create a transaction
+  description: "Create a transaction of type `sale` or `authorize`. This endpoint supports two main styles of transactions: 1. A real-time decision and response. 2. User approval/interaction is required."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, currency, customerId, type, websiteId. Optional: billingAddress, customFields, description, gatewayAccountId, invoiceIds, isMerchantInitiated, isProcessedOutside, notificationUrl, paymentInstruction, paymentInstrument, processedTime, redirectUrl, requestId, riskMetadata."
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions
+    query:
+      expand: "{{expand}}"
+    body: "{{body}}"
+- key: get_transaction
+  name: Retrieve a Transaction
+  description: Retrieve a Transaction with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Expand a response to get a full related object included inside of the
+      `_embedded` path in the response. It accepts a comma-separated list of objects to expand.
+      See the [expand
+      guide](https://api-reference.rebilly.com/#section/Expand-to-include-embedded-objects) for more info.
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{id}}
+    query:
+      expand: "{{expand}}"
+- key: patch_transaction
+  name: Update a transaction
+  description: Update a transaction's custom fields.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields."
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transactions/{{id}}
+    body: "{{body}}"
+- key: post_transaction_query
+  name: Query a Transaction
+  description: >-
+    Query a Transaction with a specified identifier string. The query will contact
+    the gateway account to find the result and amount/currency. The response should
+    be analyzed. If deemed appropriate, the transaction could be updated using the
+    Transaction Update API.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{id}}/query
+- key: post_transaction_refund
+  name: Refund a Transaction
+  description: >-
+    Refund a Transaction with specified identifier string. Note that the refund
+    will be in the same currency as the original transaction.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: amount
+    type: number
+    description: Refund amount.
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{id}}/refund
+    body:
+      amount: "{{amount}}"
+- key: get_transaction_timeline_collection
+  name: Retrieve a list of transaction timeline messages
+  description: Retrieve a list of transaction timeline messages.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The collection items filter requires a special format. Use "," for multiple
+      allowed values. Use ";" for multiple fields. See the [filter
+      guide](https://api-reference.rebilly.com/#section/Using-filter-with-collections) for more options and
+      examples about this format.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{id}}/timeline
+    query:
+      filter: "{{filter}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_transaction_timeline
+  name: Create a transaction Timeline comment
+  description: Create a transaction Timeline comment.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Optional: _links, extraData, id, message, occurredTime, triggeredBy, type."
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{id}}/timeline
+    body: "{{body}}"
+- key: get_transaction_timeline
+  name: Retrieve a transaction Timeline message
+  description: Retrieve a timeline message with specified identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Transaction Timeline message ID.
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{id}}/timeline/{{message_id}}
+- key: delete_transaction_timeline
+  name: Delete a Transaction Timeline message
+  description: Delete a Transaction Timeline message with predefined identifier string.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: message_id
+    type: text
+    description: The Transaction Timeline message ID.
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/{{id}}/timeline/{{message_id}}
+- key: post_transaction_update
+  name: Update a Transaction status
+  description: >-
+    Update a Transaction manually to completed status with given result with
+    optional currency and amount.
+  params:
+  - name: id
+    type: text
+    description: The resource identifier string.
+  - name: body
+    type: json
+    description: "JSON body. Required: result. Optional: amount, currency."
+  folder: Rebilly REST API/Transactions
+  connector: rebilly_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{id}}/update
+    body: "{{body}}"

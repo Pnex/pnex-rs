@@ -1,0 +1,59 @@
+key: azure_com_azsadmin_manifest
+name: azure.com:azsadmin-Manifest
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_manifest
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: manifests_list
+  name: Manifests_List
+  description: Get a list of all manifests.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SubscriptionsManagementClient/Manifests
+  connector: azure_com_azsadmin_manifest
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Subscriptions.Admin/manifests
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: manifests_get
+  name: Manifests_Get
+  description: Get the specified manifest.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: manifest_name
+    type: text
+    description: The manifest name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SubscriptionsManagementClient/Manifests
+  connector: azure_com_azsadmin_manifest
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Subscriptions.Admin/manifests/{{manifest_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,178 @@
+key: azure_com_network_publicipprefix
+name: azure.com:network-publicIpPrefix
+version: "0.1.0"
+connectors:
+- name: azure_com_network_publicipprefix
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: public_ipprefixes_list_all
+  name: PublicIPPrefixes_ListAll
+  description: Gets all the public IP prefixes in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PublicIPPrefixes
+  connector: azure_com_network_publicipprefix
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/publicIPPrefixes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_ipprefixes_list
+  name: PublicIPPrefixes_List
+  description: Gets all public IP prefixes in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PublicIPPrefixes
+  connector: azure_com_network_publicipprefix
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPPrefixes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_ipprefixes_get
+  name: PublicIPPrefixes_Get
+  description: Gets the specified public IP prefix in a specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_prefix_name
+    type: text
+    description: The name of the public IP prefix.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PublicIPPrefixes
+  connector: azure_com_network_publicipprefix
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPPrefixes/{{public_ip_prefix_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: public_ipprefixes_create_or_update
+  name: PublicIPPrefixes_CreateOrUpdate
+  description: Creates or updates a static or dynamic public IP prefix.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_prefix_name
+    type: text
+    description: The name of the public IP prefix.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, sku, tags, type, zones."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PublicIPPrefixes
+  connector: azure_com_network_publicipprefix
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPPrefixes/{{public_ip_prefix_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: public_ipprefixes_update_tags
+  name: PublicIPPrefixes_UpdateTags
+  description: Updates public IP prefix tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_prefix_name
+    type: text
+    description: The name of the public IP prefix.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PublicIPPrefixes
+  connector: azure_com_network_publicipprefix
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPPrefixes/{{public_ip_prefix_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: public_ipprefixes_delete
+  name: PublicIPPrefixes_Delete
+  description: Deletes the specified public IP prefix.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_prefix_name
+    type: text
+    description: The name of the PublicIpPrefix.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PublicIPPrefixes
+  connector: azure_com_network_publicipprefix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPPrefixes/{{public_ip_prefix_name}}
+    query:
+      api-version: "{{api_version}}"

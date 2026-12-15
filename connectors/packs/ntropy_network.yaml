@@ -1,0 +1,41 @@
+key: ntropy_network
+name: ntropy.network
+version: "0.1.0"
+connectors:
+- name: ntropy_network
+  kind: rest
+  host: api.ntropy.network
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_abatch_of_business_transaction_classification_results
+  name: Get a batch of business transaction classification results.
+  description: Get a batch of business transaction classification results.
+  params:
+  - name: id
+    type: text
+    description: (Required) Batch id.
+  folder: Ntropy Transaction API v1/classifier
+  connector: ntropy_network
+  kind: http
+  request:
+    method: get
+    path: /classifier/business/batch/{{id}}
+  records: /results
+- key: get_abatch_of_consumer_transaction_classification_results
+  name: Get a batch of consumer transaction classification results.
+  description: Get a batch of consumer transaction classification results.
+  params:
+  - name: id
+    type: text
+    description: (Required) Batch id.
+  folder: Ntropy Transaction API v1/classifier
+  connector: ntropy_network
+  kind: http
+  request:
+    method: get
+    path: /classifier/consumer/batch/{{id}}
+  records: /results

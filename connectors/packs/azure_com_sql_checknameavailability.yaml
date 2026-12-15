@@ -1,0 +1,43 @@
+key: azure_com_sql_checknameavailability
+name: azure.com:sql-checkNameAvailability
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_checknameavailability
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: servers_check_name_availability
+  name: Servers_CheckNameAvailability
+  description: Determines whether a resource can be created with the specified name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: name
+    type: text
+    description: The name whose availability is to be checked.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Sql/servers
+    description: The type of resource that is used as the scope of the availability check.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/Servers
+  connector: azure_com_sql_checknameavailability
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Sql/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"

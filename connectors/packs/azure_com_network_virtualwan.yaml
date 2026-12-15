@@ -1,0 +1,1436 @@
+key: azure_com_network_virtualwan
+name: azure.com:network-virtualWan
+version: "0.1.0"
+connectors:
+- name: azure_com_network_virtualwan
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: p2s_vpn_gateways_list
+  name: P2sVpnGateways_List
+  description: Lists all the P2SVpnGateways in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/p2svpnGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_hubs_list
+  name: VirtualHubs_List
+  description: Lists all the VirtualHubs in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/virtualHubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_wans_list
+  name: VirtualWans_List
+  description: Lists all the VirtualWANs in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/virtualWans
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_gateways_list
+  name: VpnGateways_List
+  description: Lists all the VpnGateways in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/vpnGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_sites_list
+  name: VpnSites_List
+  description: Lists all the VpnSites in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/vpnSites
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: p2s_vpn_gateways_list_by_resource_group
+  name: P2sVpnGateways_ListByResourceGroup
+  description: Lists all the P2SVpnGateways in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnGateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: p2s_vpn_gateways_get
+  name: P2sVpnGateways_Get
+  description: Retrieves the details of a virtual wan p2s vpn gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: p2s_vpn_gateways_create_or_update
+  name: P2sVpnGateways_CreateOrUpdate
+  description: >-
+    Creates a virtual wan p2s vpn gateway if it doesn't exist else updates the
+    existing gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: p2s_vpn_gateways_update_tags
+  name: P2sVpnGateways_UpdateTags
+  description: Updates virtual wan p2s vpn gateway tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/P2SVpnGateways
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: p2s_vpn_gateways_delete
+  name: P2sVpnGateways_Delete
+  description: Deletes a virtual wan p2s vpn gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: p2s_vpn_gateways_generate_vpn_profile
+  name: P2sVpnGateways_GenerateVpnProfile
+  description: >-
+    Generates VPN profile for P2S client of the P2SVpnGateway in the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gateway_name
+    type: text
+    description: The name of the P2SVpnGateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authenticationMethod."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/P2SVpnGateways
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways/{{gateway_name}}/generatevpnprofile
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: p2s_vpn_gateways_get_p2s_vpn_connection_health
+  name: P2sVpnGateways_GetP2sVpnConnectionHealth
+  description: >-
+    Gets the connection health of P2S clients of the virtual wan P2SVpnGateway in
+    the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gateway_name
+    type: text
+    description: The name of the P2SVpnGateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/P2SVpnGateways
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/p2svpnGateways/{{gateway_name}}/getP2sVpnConnectionHealth
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_hubs_list_by_resource_group
+  name: VirtualHubs_ListByResourceGroup
+  description: Lists all the VirtualHubs in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_hubs_get
+  name: VirtualHubs_Get
+  description: Retrieves the details of a VirtualHub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: virtual_hub_name
+    type: text
+    description: The name of the VirtualHub.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs/{{virtual_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_hubs_create_or_update
+  name: VirtualHubs_CreateOrUpdate
+  description: >-
+    Creates a VirtualHub resource if it doesn't exist else updates the existing
+    VirtualHub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: virtual_hub_name
+    type: text
+    description: The name of the VirtualHub.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs/{{virtual_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_hubs_update_tags
+  name: VirtualHubs_UpdateTags
+  description: Updates VirtualHub tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: virtual_hub_name
+    type: text
+    description: The name of the VirtualHub.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/VirtualWANs
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs/{{virtual_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_hubs_delete
+  name: VirtualHubs_Delete
+  description: Deletes a VirtualHub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: virtual_hub_name
+    type: text
+    description: The name of the VirtualHub.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs/{{virtual_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: hub_virtual_network_connections_list
+  name: HubVirtualNetworkConnections_List
+  description: Retrieves the details of all HubVirtualNetworkConnections.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: virtual_hub_name
+    type: text
+    description: The name of the VirtualHub.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs/{{virtual_hub_name}}/hubVirtualNetworkConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hub_virtual_network_connections_get
+  name: HubVirtualNetworkConnections_Get
+  description: Retrieves the details of a HubVirtualNetworkConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualHub.
+  - name: virtual_hub_name
+    type: text
+    description: The name of the VirtualHub.
+  - name: connection_name
+    type: text
+    description: The name of the vpn connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualHubs/{{virtual_hub_name}}/hubVirtualNetworkConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_wans_list_by_resource_group
+  name: VirtualWans_ListByResourceGroup
+  description: Lists all the VirtualWANs in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_wans_get
+  name: VirtualWans_Get
+  description: Retrieves the details of a VirtualWAN.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: virtual_wanname
+    type: text
+    description: The name of the VirtualWAN being retrieved.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wanname}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_wans_create_or_update
+  name: VirtualWans_CreateOrUpdate
+  description: >-
+    Creates a VirtualWAN resource if it doesn't exist else updates the existing
+    VirtualWAN.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: virtual_wanname
+    type: text
+    description: The name of the VirtualWAN being created or updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wanname}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_wans_update_tags
+  name: VirtualWans_UpdateTags
+  description: Updates a VirtualWAN tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: virtual_wanname
+    type: text
+    description: The name of the VirtualWAN being updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/VirtualWANs
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wanname}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_wans_delete
+  name: VirtualWans_Delete
+  description: Deletes a VirtualWAN.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: virtual_wanname
+    type: text
+    description: The name of the VirtualWAN being deleted.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wanname}}
+    query:
+      api-version: "{{api_version}}"
+- key: supported_security_providers
+  name: SupportedSecurityProviders
+  description: Gives the supported security providers for the virtual wan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: virtual_wanname
+    type: text
+    description: The name of the VirtualWAN for which supported security providers are needed.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wanname}}/supportedSecurityProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /supportedProviders
+- key: vpn_sites_configuration_download
+  name: VpnSitesConfiguration_Download
+  description: >-
+    Gives the sas-url to download the configurations for vpn-sites in a resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: virtual_wanname
+    type: text
+    description: The name of the VirtualWAN for which configuration of all vpn-sites is needed.
+  - name: body
+    type: json
+    description: "JSON body. Required: outputBlobSasUrl. Optional: vpnSites."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wanname}}/vpnConfiguration
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: p2s_vpn_server_configurations_list_by_virtual_wan
+  name: P2sVpnServerConfigurations_ListByVirtualWan
+  description: Retrieves all P2SVpnServerConfigurations for a particular VirtualWan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: virtual_wan_name
+    type: text
+    description: The name of the VirtualWan.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wan_name}}/p2sVpnServerConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: p2s_vpn_server_configurations_get
+  name: P2sVpnServerConfigurations_Get
+  description: Retrieves the details of a P2SVpnServerConfiguration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnServerConfiguration.
+  - name: virtual_wan_name
+    type: text
+    description: The name of the VirtualWan.
+  - name: p2_svpn_server_configuration_name
+    type: text
+    description: The name of the P2SVpnServerConfiguration.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wan_name}}/p2sVpnServerConfigurations/{{p2_svpn_server_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: p2s_vpn_server_configurations_create_or_update
+  name: P2sVpnServerConfigurations_CreateOrUpdate
+  description: >-
+    Creates a P2SVpnServerConfiguration to associate with a VirtualWan if it
+    doesn't exist else updates the existing P2SVpnServerConfiguration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VirtualWan.
+  - name: virtual_wan_name
+    type: text
+    description: The name of the VirtualWan.
+  - name: p2_svpn_server_configuration_name
+    type: text
+    description: The name of the P2SVpnServerConfiguration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wan_name}}/p2sVpnServerConfigurations/{{p2_svpn_server_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: p2s_vpn_server_configurations_delete
+  name: P2sVpnServerConfigurations_Delete
+  description: Deletes a P2SVpnServerConfiguration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the P2SVpnServerConfiguration.
+  - name: virtual_wan_name
+    type: text
+    description: The name of the VirtualWan.
+  - name: p2_svpn_server_configuration_name
+    type: text
+    description: The name of the P2SVpnServerConfiguration.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualWans/{{virtual_wan_name}}/p2sVpnServerConfigurations/{{p2_svpn_server_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_gateways_list_by_resource_group
+  name: VpnGateways_ListByResourceGroup
+  description: Lists all the VpnGateways in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_gateways_get
+  name: VpnGateways_Get
+  description: Retrieves the details of a virtual wan vpn gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_gateways_create_or_update
+  name: VpnGateways_CreateOrUpdate
+  description: >-
+    Creates a virtual wan vpn gateway if it doesn't exist else updates the existing
+    gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vpn_gateways_update_tags
+  name: VpnGateways_UpdateTags
+  description: Updates virtual wan vpn gateway tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/VpnGateways
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vpn_gateways_delete
+  name: VpnGateways_Delete
+  description: Deletes a virtual wan vpn gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_gateways_reset
+  name: VpnGateways_Reset
+  description: Resets the primary of the vpn gateway in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/VpnGateways
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/reset
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_connections_list_by_vpn_gateway
+  name: VpnConnections_ListByVpnGateway
+  description: Retrieves all vpn connections for a particular virtual wan vpn gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/vpnConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_connections_get
+  name: VpnConnections_Get
+  description: Retrieves the details of a vpn connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: connection_name
+    type: text
+    description: The name of the vpn connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/vpnConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_connections_create_or_update
+  name: VpnConnections_CreateOrUpdate
+  description: >-
+    Creates a vpn connection to a scalable vpn gateway if it doesn't exist else
+    updates the existing connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: connection_name
+    type: text
+    description: The name of the connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/vpnConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vpn_connections_delete
+  name: VpnConnections_Delete
+  description: Deletes a vpn connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: connection_name
+    type: text
+    description: The name of the connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/vpnConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_link_connections_list_by_vpn_connection
+  name: VpnLinkConnections_ListByVpnConnection
+  description: >-
+    Retrieves all vpn site link connections for a particular virtual wan vpn
+    gateway vpn connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: connection_name
+    type: text
+    description: The name of the vpn connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/vpnConnections/{{connection_name}}/vpnLinkConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_site_link_connections_get
+  name: VpnSiteLinkConnections_Get
+  description: Retrieves the details of a vpn site link connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnGateway.
+  - name: gateway_name
+    type: text
+    description: The name of the gateway.
+  - name: connection_name
+    type: text
+    description: The name of the vpn connection.
+  - name: link_connection_name
+    type: text
+    description: The name of the vpn connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnGateways/{{gateway_name}}/vpnConnections/{{connection_name}}/vpnLinkConnections/{{link_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_sites_list_by_resource_group
+  name: VpnSites_ListByResourceGroup
+  description: Lists all the vpnSites in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_sites_get
+  name: VpnSites_Get
+  description: Retrieves the details of a VPN site.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: vpn_site_name
+    type: text
+    description: The name of the VpnSite being retrieved.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites/{{vpn_site_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_sites_create_or_update
+  name: VpnSites_CreateOrUpdate
+  description: >-
+    Creates a VpnSite resource if it doesn't exist else updates the existing
+    VpnSite.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: vpn_site_name
+    type: text
+    description: The name of the VpnSite being created or updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites/{{vpn_site_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vpn_sites_update_tags
+  name: VpnSites_UpdateTags
+  description: Updates VpnSite tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: vpn_site_name
+    type: text
+    description: The name of the VpnSite being updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient/VpnSites
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites/{{vpn_site_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vpn_sites_delete
+  name: VpnSites_Delete
+  description: Deletes a VpnSite.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: vpn_site_name
+    type: text
+    description: The name of the VpnSite being deleted.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites/{{vpn_site_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vpn_site_links_list_by_vpn_site
+  name: VpnSiteLinks_ListByVpnSite
+  description: Lists all the vpnSiteLinks in a resource group for a vpn site.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: vpn_site_name
+    type: text
+    description: The name of the VpnSite.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites/{{vpn_site_name}}/vpnSiteLinks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vpn_site_links_get
+  name: VpnSiteLinks_Get
+  description: Retrieves the details of a VPN site link.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the VpnSite.
+  - name: vpn_site_name
+    type: text
+    description: The name of the VpnSite.
+  - name: vpn_site_link_name
+    type: text
+    description: The name of the VpnSiteLink being retrieved.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VirtualWANAsAServiceManagementClient
+  connector: azure_com_network_virtualwan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/vpnSites/{{vpn_site_name}}/vpnSiteLinks/{{vpn_site_link_name}}
+    query:
+      api-version: "{{api_version}}"

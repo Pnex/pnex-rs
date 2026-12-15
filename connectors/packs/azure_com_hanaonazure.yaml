@@ -1,0 +1,443 @@
+key: azure_com_hanaonazure
+name: azure.com:hanaonazure
+version: "0.1.0"
+connectors:
+- name: azure_com_hanaonazure
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Gets a list of SAP HANA management operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.HanaOnAzure/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hana_instances_list
+  name: Gets a list of SAP HANA instances in the specified subscription.
+  description: >-
+    Gets a list of SAP HANA instances in the specified subscription. The operations
+    returns various properties of each SAP HANA on Azure instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.HanaOnAzure/hanaInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sap_monitors_list
+  name: Gets a list of SAP monitors in the specified subscription.
+  description: >-
+    Gets a list of SAP monitors in the specified subscription. The operations
+    returns various properties of each SAP monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.HanaOnAzure/sapMonitors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hana_instances_list_by_resource_group
+  name: >-
+    Gets a list of SAP HANA instances in the specified subscription and the
+    resource group.
+  description: >-
+    Gets a list of SAP HANA instances in the specified subscription and the
+    resource group. The operations returns various properties of each SAP HANA on Azure
+    instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hana_instances_get
+  name: Gets properties of a SAP HANA instance.
+  description: >-
+    Gets properties of a SAP HANA instance for the specified subscription, resource
+    group, and instance name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: hana_instances_create
+  name: Creates a SAP HANA instance.
+  description: >-
+    Creates a SAP HANA instance for the specified subscription, resource group, and
+    instance name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: hana_instances_update
+  name: Patches the Tags field of a SAP HANA instance.
+  description: >-
+    Patches the Tags field of a SAP HANA instance for the specified subscription,
+    resource group, and instance name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: hana_instances_delete
+  name: Deletes a SAP HANA instance.
+  description: >-
+    Deletes a SAP HANA instance with the specified subscription, resource group,
+    and instance name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: hana_instances_restart
+  name: HanaInstances_Restart
+  description: The operation to restart a SAP HANA instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}/restart
+    query:
+      api-version: "{{api_version}}"
+- key: hana_instances_shutdown
+  name: HanaInstances_Shutdown
+  description: The operation to shutdown a SAP HANA instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}/shutdown
+    query:
+      api-version: "{{api_version}}"
+- key: hana_instances_start
+  name: HanaInstances_Start
+  description: The operation to start a SAP HANA instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: hana_instance_name
+    type: text
+    description: Name of the SAP HANA on Azure instance.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/hanaInstances/{{hana_instance_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: sap_monitors_get
+  name: Gets properties of a SAP monitor.
+  description: >-
+    Gets properties of a SAP monitor for the specified subscription, resource
+    group, and resource name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: sap_monitor_name
+    type: text
+    description: Name of the SAP monitor resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/sapMonitors/{{sap_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sap_monitors_create
+  name: Creates a SAP monitor.
+  description: >-
+    Creates a SAP monitor for the specified subscription, resource group, and
+    resource name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: sap_monitor_name
+    type: text
+    description: Name of the SAP monitor resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/sapMonitors/{{sap_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sap_monitors_update
+  name: Patches the Tags field of a SAP monitor.
+  description: >-
+    Patches the Tags field of a SAP monitor for the specified subscription,
+    resource group, and monitor name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: sap_monitor_name
+    type: text
+    description: Name of the SAP monitor resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/sapMonitors/{{sap_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sap_monitors_delete
+  name: Deletes a SAP monitor.
+  description: >-
+    Deletes a SAP monitor with the specified subscription, resource group, and
+    monitor name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: sap_monitor_name
+    type: text
+    description: Name of the SAP monitor resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: HanaManagementClient/HanaOnAzure
+  connector: azure_com_hanaonazure
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HanaOnAzure/sapMonitors/{{sap_monitor_name}}
+    query:
+      api-version: "{{api_version}}"

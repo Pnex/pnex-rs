@@ -1,0 +1,71 @@
+key: facecheck_id
+name: facecheck.id
+version: "0.1.0"
+connectors:
+- name: facecheck_id
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: post_api_delete_pic
+  name: Remove an image from a search request
+  params:
+  - name: id_search
+    type: text
+    optional: true
+  - name: id_pic
+    type: text
+    optional: true
+  folder: Facial Recognition Reverse Image Face Search API/FaceCheckAPI
+  connector: facecheck_id
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/delete_pic
+    query:
+      id_pic: "{{id_pic}}"
+      id_search: "{{id_search}}"
+- key: post_api_info
+  name: >-
+    Returns remaining search credits, search engine online status, and number of
+    indexed faces
+  folder: Facial Recognition Reverse Image Face Search API/FaceCheckAPI
+  connector: facecheck_id
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/info
+- key: post_api_search
+  name: >-
+    Submit a search request to the search engine and get back search results that
+    contain URLs and all images in base64/webp format
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: demo, id_captcha, id_search, status_only, with_progress."
+  folder: Facial Recognition Reverse Image Face Search API/FaceCheckAPI
+  connector: facecheck_id
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/search
+    body: "{{body}}"
+- key: post_api_upload_pic
+  name: >-
+    Upload 1 to 3 images as multipart/form-data, and get back a search request that
+    contains id_search and 1 to 3 preview thumbnails
+  folder: Facial Recognition Reverse Image Face Search API/FaceCheckAPI
+  connector: facecheck_id
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/upload_pic

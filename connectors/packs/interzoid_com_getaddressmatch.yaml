@@ -1,0 +1,32 @@
+key: interzoid_com_getaddressmatch
+name: interzoid.com:getaddressmatch
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getaddressmatch
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getaddressmatch
+  name: Gets a similarity key for matching purposes for address data
+  description: Gets a similarity key for matching purposes for street address data
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: address
+    type: text
+    description: Address from which to generate similarity key
+  folder: Interzoid Get Address Match Similarity Key API/Street Address Similarity Key
+  connector: interzoid_com_getaddressmatch
+  kind: http
+  request:
+    method: get
+    path: /getaddressmatch
+    query:
+      address: "{{address}}"
+      license: "{{license}}"

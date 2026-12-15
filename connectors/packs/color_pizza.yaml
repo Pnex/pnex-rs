@@ -1,0 +1,115 @@
+key: color_pizza
+name: color.pizza
+version: "0.1.0"
+connectors:
+- name: color_pizza
+  kind: rest
+  host: api.color.pizza
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get
+  name: Get all colors of the default color name list
+  params:
+  - name: list
+    type: choice
+    values:
+    - default
+    - bestOf
+    - wikipedia
+    - french
+    - ridgway
+    - risograph
+    - basic
+    - chineseTraditional
+    - html
+    - japaneseTraditional
+    - leCorbusier
+    - nbsIscc
+    - ntc
+    - osxcrayons
+    - ral
+    - sanzoWadaI
+    - thesaurus
+    - werner
+    - windows
+    - x11
+    - xkcd
+    optional: true
+    description: The name of the color name list to use
+  - name: values
+    type: text
+    optional: true
+    description: The hex values of the colors to retrieve without '#'
+  - name: noduplicates
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Allow duplicate names or not
+  folder: Color Name API
+  connector: color_pizza
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      list: "{{list}}"
+      noduplicates: "{{noduplicates}}"
+      values: "{{values}}"
+  records: /colors
+- key: get_lists
+  name: Get all colors of the default color name list (get_lists)
+  folder: Color Name API
+  connector: color_pizza
+  kind: http
+  request:
+    method: get
+    path: /lists/
+  records: /localAvailableColorNameLists
+- key: get_names
+  name: Get all colors of the default color name list (get_names)
+  params:
+  - name: name
+    type: text
+    description: The name of the color to retrieve (min 3 characters)
+  - name: list
+    type: choice
+    values:
+    - default
+    - bestOf
+    - wikipedia
+    - french
+    - ridgway
+    - risograph
+    - basic
+    - chineseTraditional
+    - html
+    - japaneseTraditional
+    - leCorbusier
+    - nbsIscc
+    - ntc
+    - osxcrayons
+    - ral
+    - sanzoWadaI
+    - thesaurus
+    - werner
+    - windows
+    - x11
+    - xkcd
+    optional: true
+    description: The name of the color name list to use
+  folder: Color Name API
+  connector: color_pizza
+  kind: http
+  request:
+    method: get
+    path: /names/
+    query:
+      list: "{{list}}"
+      name: "{{name}}"
+  records: /colors

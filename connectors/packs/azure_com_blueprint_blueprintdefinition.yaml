@@ -1,0 +1,364 @@
+key: azure_com_blueprint_blueprintdefinition
+name: azure.com:blueprint-blueprintDefinition
+version: "0.1.0"
+connectors:
+- name: azure_com_blueprint_blueprintdefinition
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: blueprints_list
+  name: Blueprints_List
+  description: List blueprint definitions.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Blueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blueprints_get
+  name: Blueprints_Get
+  description: Get a blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Blueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: blueprints_create_or_update
+  name: Blueprints_CreateOrUpdate
+  description: Create or update a blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Blueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: blueprints_delete
+  name: Blueprints_Delete
+  description: Delete a blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Blueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: artifacts_list
+  name: Artifacts_List
+  description: List artifacts for a given blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Artifact
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/artifacts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: artifacts_get
+  name: Artifacts_Get
+  description: Get a blueprint artifact.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: artifact_name
+    type: text
+    description: Name of the blueprint artifact.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Artifact
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/artifacts/{{artifact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: artifacts_create_or_update
+  name: Artifacts_CreateOrUpdate
+  description: Create or update blueprint artifact.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: artifact_name
+    type: text
+    description: Name of the blueprint artifact.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Artifact
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/artifacts/{{artifact_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: artifacts_delete
+  name: Artifacts_Delete
+  description: Delete a blueprint artifact.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: artifact_name
+    type: text
+    description: Name of the blueprint artifact.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/Artifact
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/artifacts/{{artifact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: published_blueprints_list
+  name: PublishedBlueprints_List
+  description: List published versions of given blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/PublishedBlueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: published_blueprints_get
+  name: PublishedBlueprints_Get
+  description: Get a published version of a blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: version_id
+    type: text
+    description: Version of the published blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/PublishedBlueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/versions/{{version_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: published_blueprints_create
+  name: PublishedBlueprints_Create
+  description: >-
+    Publish a new version of the blueprint definition with the latest artifacts.
+    Published blueprint definitions are immutable.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: version_id
+    type: text
+    description: Version of the published blueprint definition.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/PublishedBlueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/versions/{{version_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: published_blueprints_delete
+  name: PublishedBlueprints_Delete
+  description: Delete a published version of a blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: version_id
+    type: text
+    description: Version of the published blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/PublishedBlueprint
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/versions/{{version_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: published_artifacts_list
+  name: PublishedArtifacts_List
+  description: List artifacts for a version of a published blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: version_id
+    type: text
+    description: Version of the published blueprint definition.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/PublishedArtifact
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/versions/{{version_id}}/artifacts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: published_artifacts_get
+  name: PublishedArtifacts_Get
+  description: Get an artifact for a published blueprint definition.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: blueprint_name
+    type: text
+    description: Name of the blueprint definition.
+  - name: version_id
+    type: text
+    description: Version of the published blueprint definition.
+  - name: artifact_name
+    type: text
+    description: Name of the blueprint artifact.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/PublishedArtifact
+  connector: azure_com_blueprint_blueprintdefinition
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprints/{{blueprint_name}}/versions/{{version_id}}/artifacts/{{artifact_name}}
+    query:
+      api-version: "{{api_version}}"

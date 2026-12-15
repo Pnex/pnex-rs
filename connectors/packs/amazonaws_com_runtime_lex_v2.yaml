@@ -1,0 +1,139 @@
+key: amazonaws_com_runtime_lex_v2
+name: amazonaws.com:runtime.lex.v2
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_runtime_lex_v2
+  kind: rest
+  host: runtime-v2-lex.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_session
+  name: GetSession
+  description: >-
+    <p>Returns session information for a specified bot, alias, and user.</p> <p>For
+    example, you can use this operation to retrieve session information for a user
+    that has left a long-running session in use.</p> <p>If the bot, alias, or session
+    identifier doesn't exist, Amazon Lex V2 returns a
+    <code>BadRequestException</code>. If the locale doesn't exist or is not enabled for the alias, you receive a
+    <code>BadRequestException</code>.</p>
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that contains the session data.
+  - name: bot_alias_id
+    type: text
+    description: The alias identifier in use for the bot that contains the session data.
+  - name: locale_id
+    type: text
+    description: The locale where the session is in use.
+  - name: session_id
+    type: text
+    description: The identifier of the session to return.
+  folder: Amazon Lex Runtime V2
+  connector: amazonaws_com_runtime_lex_v2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /bots/{{bot_id}}/botAliases/{{bot_alias_id}}/botLocales/{{locale_id}}/sessions/{{session_id}}
+- key: put_session
+  name: PutSession
+  description: >-
+    Creates a new session or modifies an existing session with an Amazon Lex V2
+    bot. Use this operation to enable your application to set the state of the bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that receives the session data.
+  - name: bot_alias_id
+    type: text
+    description: The alias identifier of the bot that receives the session data.
+  - name: locale_id
+    type: text
+    description: The locale where the session is in use.
+  - name: session_id
+    type: text
+    description: The identifier of the session that receives the session data.
+  - name: body
+    type: json
+    description: "JSON body. Required: sessionState. Optional: messages, requestAttributes."
+  folder: Amazon Lex Runtime V2
+  connector: amazonaws_com_runtime_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botAliases/{{bot_alias_id}}/botLocales/{{locale_id}}/sessions/{{session_id}}
+    body: "{{body}}"
+- key: delete_session
+  name: DeleteSession
+  description: >-
+    <p>Removes session information for a specified bot, alias, and user ID. </p>
+    <p>You can use this operation to restart a conversation with a bot. When you remove
+    a session, the entire history of the session is removed so that you can start
+    again.</p> <p>You don't need to delete a session. Sessions have a time limit and
+    will expire. Set the session time limit when you create the bot. The default is 5
+    minutes, but you can specify anything between 1 minute and 24 hours.</p> <p>If you
+    specify a bot…
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that contains the session data.
+  - name: bot_alias_id
+    type: text
+    description: The alias identifier in use for the bot that contains the session data.
+  - name: locale_id
+    type: text
+    description: The locale where the session is in use.
+  - name: session_id
+    type: text
+    description: The identifier of the session to delete.
+  folder: Amazon Lex Runtime V2
+  connector: amazonaws_com_runtime_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /bots/{{bot_id}}/botAliases/{{bot_alias_id}}/botLocales/{{locale_id}}/sessions/{{session_id}}
+- key: recognize_text
+  name: RecognizeText
+  description: >-
+    <p>Sends user input to Amazon Lex V2. Client applications use this API to send
+    requests to Amazon Lex V2 at runtime. Amazon Lex V2 then interprets the user
+    input using the machine learning model that it build for the bot.</p> <p>In response,
+    Amazon Lex V2 returns the next message to convey to the user and an optional
+    response card to display.</p> <p>If the optional post-fulfillment response is
+    specified, the messages are returned as follows. For more information, see <a
+    href="https://docs.aws.a…
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that processes the request.
+  - name: bot_alias_id
+    type: text
+    description: The alias identifier in use for the bot that processes the request.
+  - name: locale_id
+    type: text
+    description: The locale where the session is in use.
+  - name: session_id
+    type: text
+    description: The identifier of the user session that is having the conversation.
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: requestAttributes, sessionState."
+  folder: Amazon Lex Runtime V2
+  connector: amazonaws_com_runtime_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botAliases/{{bot_alias_id}}/botLocales/{{locale_id}}/sessions/{{session_id}}/text
+    body: "{{body}}"

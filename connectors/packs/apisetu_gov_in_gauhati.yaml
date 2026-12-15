@@ -1,0 +1,30 @@
+key: apisetu_gov_in_gauhati
+name: apisetu.gov.in:gauhati
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_gauhati
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /gauhati/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: socer
+  name: Educational/ Exam Registration Certificate
+  description: API to verify Educational/ Exam Registration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Gauhati University/APIs
+  connector: apisetu_gov_in_gauhati
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /socer/certificate
+    body: "{{body}}"

@@ -1,0 +1,32 @@
+key: amadeus_com_amadeus_location_score
+name: amadeus.com:amadeus-location-score
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_location_score
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_category_rated_areas
+  name: GET category rated areas
+  params:
+  - name: latitude
+    type: number
+    description: Latitude in decimal coordinates
+  - name: longitude
+    type: number
+    description: Longitude in decimal coordinates
+  folder: Location Score/category-rated-areas
+  connector: amadeus_com_amadeus_location_score
+  kind: http
+  request:
+    method: get
+    path: /location/analytics/category-rated-areas
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+  records: /data

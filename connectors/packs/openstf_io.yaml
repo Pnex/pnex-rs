@@ -1,0 +1,174 @@
+key: openstf_io
+name: openstf.io
+version: "0.1.0"
+connectors:
+- name: openstf_io
+  kind: rest
+  host: openstf.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: authorization
+queries:
+- key: get_devices
+  name: Device List
+  description: >-
+    The devices endpoint return list of all the STF devices including Disconnected
+    and Offline
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields query parameter takes a comma seperated list of fields. Only listed
+      field will be return in response
+  folder: Smartphone Test Farm/devices
+  connector: openstf_io
+  kind: http
+  request:
+    method: get
+    path: /devices
+    query:
+      fields: "{{fields}}"
+  records: /devices
+- key: get_device_by_serial
+  name: Device Information
+  description: The device enpoint return information about a single device
+  params:
+  - name: serial
+    type: text
+    description: Device Serial
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields query parameter takes a comma seperated list of fields. Only listed
+      field will be return in response
+  folder: Smartphone Test Farm/devices
+  connector: openstf_io
+  kind: http
+  request:
+    method: get
+    path: /devices/{{serial}}
+    query:
+      fields: "{{fields}}"
+- key: get_user
+  name: User Profile
+  description: The User Profile endpoint returns information about current authorized user
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: get_user_access_tokens
+  name: Access Tokens
+  description: The Access Tokens endpoints returns titles of all the valid access tokens
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  request:
+    method: get
+    path: /user/accessTokens
+  records: /tokens
+- key: get_user_devices
+  name: User Devices
+  description: The User Devices endpoint returns device list owner by current authorized user
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields query parameter takes a comma seperated list of fields. Only listed
+      field will be return in response
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  request:
+    method: get
+    path: /user/devices
+    query:
+      fields: "{{fields}}"
+  records: /devices
+- key: add_user_device
+  name: Add a device to a user
+  description: The User Devices endpoint will request stf server for a new device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: serial. Optional: timeout."
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/devices
+    body: "{{body}}"
+- key: get_user_device_by_serial
+  name: User Device
+  description: The devices enpoint return information about device owned by user
+  params:
+  - name: serial
+    type: text
+    description: Device Serial
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields query parameter takes a comma seperated list of fields. Only listed
+      field will be return in response
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  request:
+    method: get
+    path: /user/devices/{{serial}}
+    query:
+      fields: "{{fields}}"
+- key: delete_user_device_by_serial
+  name: Delete User Device
+  description: >-
+    The User Devices endpoint will request for device release from stf server. It
+    will return request accepted if device is being used by current user
+  params:
+  - name: serial
+    type: text
+    description: Device Serial
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/devices/{{serial}}
+- key: remote_connect_user_device_by_serial
+  name: Remote Connect
+  description: The device connect endpoint will request stf server to connect remotely
+  params:
+  - name: serial
+    type: text
+    description: Device Serial
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/devices/{{serial}}/remoteConnect
+- key: remote_disconnect_user_device_by_serial
+  name: Remote Disconnect
+  description: The device connect endpoint will request stf server to disconnect remotely
+  params:
+  - name: serial
+    type: text
+    description: Device Serial
+  folder: Smartphone Test Farm/user
+  connector: openstf_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/devices/{{serial}}/remoteConnect

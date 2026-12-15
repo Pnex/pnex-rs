@@ -1,0 +1,28 @@
+key: betfair_com
+name: betfair.com
+version: "0.1.0"
+connectors:
+- name: betfair_com
+  kind: rest
+  host: stream-api.betfair.com
+  port: 443
+  tls: false
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: post_request
+  name: post_request
+  description: This is a socket protocol delimited by CRLF (not http)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authentication, heartbeat, marketSubscription, opTypes, orderSubscriptionMessage."
+  folder: "Betfair: Exchange Streaming API"
+  connector: betfair_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /request
+    body: "{{body}}"

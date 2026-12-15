@@ -1,0 +1,502 @@
+key: amazonaws_com_finspace_data
+name: amazonaws.com:finspace-data
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_finspace_data
+  kind: rest
+  host: finspace-api.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_changesets
+  name: ListChangesets
+  description: Lists the FinSpace Changesets for a Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier for the FinSpace Dataset to which the Changeset belongs.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results per page.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token that indicates where a results page should begin.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_id}}/changesetsv2
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_changeset
+  name: CreateChangeset
+  description: Creates a new Changeset in a FinSpace Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: >-
+      The unique identifier for the FinSpace Dataset where the Changeset will be
+      created.
+  - name: body
+    type: json
+    description: "JSON body. Required: changeType, formatParams, sourceParams. Optional: clientToken."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset_id}}/changesetsv2
+    body: "{{body}}"
+- key: get_changeset
+  name: GetChangeset
+  description: Get information about a Changeset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier for the FinSpace Dataset where the Changeset is created.
+  - name: changeset_id
+    type: text
+    description: The unique identifier of the Changeset for which to get data.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_id}}/changesetsv2/{{changeset_id}}
+- key: update_changeset
+  name: UpdateChangeset
+  description: Updates a FinSpace Changeset.
+  params:
+  - name: dataset_id
+    type: text
+    description: >-
+      The unique identifier for the FinSpace Dataset in which the Changeset is
+      created.
+  - name: changeset_id
+    type: text
+    description: The unique identifier for the Changeset to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: formatParams, sourceParams. Optional: clientToken."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasets/{{dataset_id}}/changesetsv2/{{changeset_id}}
+    body: "{{body}}"
+- key: list_data_views
+  name: ListDataViews
+  description: Lists all available Dataviews for a Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier of the Dataset for which to retrieve Dataviews.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token that indicates where a results page should begin.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results per page.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_id}}/dataviewsv2
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_data_view
+  name: CreateDataView
+  description: Creates a Dataview for a Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique Dataset identifier that is used to create a Dataview.
+  - name: body
+    type: json
+    description: "JSON body. Required: destinationTypeParams. Optional: asOfTimestamp, autoUpdate, clientToken, partitionColumns, sortColumns."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset_id}}/dataviewsv2
+    body: "{{body}}"
+- key: get_data_view
+  name: GetDataView
+  description: Gets information about a Dataview.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier for the Dataset used in the Dataview.
+  - name: dataview_id
+    type: text
+    description: The unique identifier for the Dataview.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_id}}/dataviewsv2/{{dataview_id}}
+- key: get_external_data_view_access_details
+  name: GetExternalDataViewAccessDetails
+  description: >-
+    <p>Returns the credentials to access the external Dataview from an S3 location.
+    To call this API:</p> <ul> <li> <p>You must retrieve the programmatic
+    credentials.</p> </li> <li> <p>You must be a member of a FinSpace user group, where the
+    dataset that you want to access has <code>Read Dataset Data</code> permissions.</p>
+    </li> </ul>
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier for the Dataset.
+  - name: dataview_id
+    type: text
+    description: The unique identifier for the Dataview that you want to access.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset_id}}/dataviewsv2/{{dataview_id}}/external-access-details
+- key: list_datasets
+  name: ListDatasets
+  description: Lists all of the active Datasets that a user has access to.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: A token that indicates where a results page should begin.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results per page.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /datasetsv2
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_dataset
+  name: CreateDataset
+  description: Creates a new FinSpace Dataset.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: datasetTitle, kind, permissionGroupParams. Optional: alias, clientToken, datasetDescription, ownerInfo, schemaDefinition."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasetsv2
+    body: "{{body}}"
+- key: get_dataset
+  name: GetDataset
+  description: Returns information about a Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier for a Dataset.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /datasetsv2/{{dataset_id}}
+- key: update_dataset
+  name: UpdateDataset
+  description: Updates a FinSpace Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier for the Dataset to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: datasetTitle, kind. Optional: alias, clientToken, datasetDescription, schemaDefinition."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasetsv2/{{dataset_id}}
+    body: "{{body}}"
+- key: delete_dataset
+  name: DeleteDataset
+  description: Deletes a FinSpace Dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: The unique identifier of the Dataset to be deleted.
+  - name: client_token
+    type: text
+    optional: true
+    description: A token that ensures idempotency. This token expires in 10 minutes.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasetsv2/{{dataset_id}}
+    query:
+      clientToken: "{{client_token}}"
+- key: create_permission_group
+  name: CreatePermissionGroup
+  description: >-
+    Creates a group of permissions for various actions that a user can perform in
+    FinSpace.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: applicationPermissions, name. Optional: clientToken, description."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /permission-group
+    body: "{{body}}"
+- key: get_permission_group
+  name: GetPermissionGroup
+  description: Retrieves the details of a specific permission group.
+  params:
+  - name: permission_group_id
+    type: text
+    description: The unique identifier for the permission group.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /permission-group/{{permission_group_id}}
+- key: update_permission_group
+  name: UpdatePermissionGroup
+  description: >-
+    Modifies the details of a permission group. You cannot modify a
+    <code>permissionGroupID</code>.
+  params:
+  - name: permission_group_id
+    type: text
+    description: The unique identifier for the permission group to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: applicationPermissions, clientToken, description, name."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /permission-group/{{permission_group_id}}
+    body: "{{body}}"
+- key: delete_permission_group
+  name: DeletePermissionGroup
+  description: Deletes a permission group. This action is irreversible.
+  params:
+  - name: permission_group_id
+    type: text
+    description: The unique identifier for the permission group that you want to delete.
+  - name: client_token
+    type: text
+    optional: true
+    description: A token that ensures idempotency. This token expires in 10 minutes.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /permission-group/{{permission_group_id}}
+    query:
+      clientToken: "{{client_token}}"
+- key: associate_user_to_permission_group
+  name: AssociateUserToPermissionGroup
+  description: >-
+    Adds a user account to a permission group to grant permissions for actions a
+    user can perform in FinSpace.
+  params:
+  - name: permission_group_id
+    type: text
+    description: The unique identifier for the permission group.
+  - name: user_id
+    type: text
+    description: The unique identifier for the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientToken."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /permission-group/{{permission_group_id}}/users/{{user_id}}
+    body: "{{body}}"
+- key: disassociate_user_from_permission_group
+  name: DisassociateUserFromPermissionGroup
+  description: Removes a user account from a permission group.
+  params:
+  - name: permission_group_id
+    type: text
+    description: The unique identifier for the permission group.
+  - name: user_id
+    type: text
+    description: The unique identifier for the user.
+  - name: client_token
+    type: text
+    optional: true
+    description: A token that ensures idempotency. This token expires in 10 minutes.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /permission-group/{{permission_group_id}}/users/{{user_id}}
+    query:
+      clientToken: "{{client_token}}"
+- key: create_user
+  name: CreateUser
+  description: Creates a new user in FinSpace.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: emailAddress, type. Optional: ApiAccess, apiAccessPrincipalArn, clientToken, firstName, lastName."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user
+    body: "{{body}}"
+- key: get_user
+  name: GetUser
+  description: Retrieves details for a specific user.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user to get data for.
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}
+- key: update_user
+  name: UpdateUser
+  description: >-
+    Modifies the details of the specified user account. You cannot update the
+    <code>userId</code> for a user.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier for the user account to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: apiAccess, apiAccessPrincipalArn, clientToken, firstName, lastName, type."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/{{user_id}}
+    body: "{{body}}"
+- key: disable_user
+  name: DisableUser
+  description: Denies access to the FinSpace web application and API for the specified user.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier for the user account that you want to disable.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientToken."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/{{user_id}}/disable
+    body: "{{body}}"
+- key: enable_user
+  name: EnableUser
+  description: Allows the specified user to access the FinSpace web application and API.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier for the user account that you want to enable.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientToken."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/{{user_id}}/enable
+    body: "{{body}}"
+- key: reset_user_password
+  name: ResetUserPassword
+  description: >-
+    Resets the password for a specified user ID and generates a temporary one. Only
+    a superuser can reset password for other users. Resetting the password
+    immediately invalidates the previous password associated with the user.
+  params:
+  - name: user_id
+    type: text
+    description: The unique identifier of the user that a temporary password is requested for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientToken."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/{{user_id}}/password
+    body: "{{body}}"
+- key: get_working_location
+  name: GetWorkingLocation
+  description: >-
+    A temporary Amazon S3 location, where you can copy your files from a source
+    location to stage or use as a scratch space in FinSpace notebook.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: locationType."
+  folder: FinSpace Public API
+  connector: amazonaws_com_finspace_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workingLocationV1
+    body: "{{body}}"

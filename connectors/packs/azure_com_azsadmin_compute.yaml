@@ -1,0 +1,29 @@
+key: azure_com_azsadmin_compute
+name: azure.com:azsadmin-Compute
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_compute
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Returns the list of supported REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/Compute
+  connector: azure_com_azsadmin_compute
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Compute.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,30 @@
+key: apisetu_gov_in_hsbte
+name: apisetu.gov.in:hsbte
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hsbte
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hsbte/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: dgmst
+  name: Degree/ Diploma Marksheet
+  description: API to verify Degree/ Diploma Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Haryana State Board of Technical Education, Haryana/APIs
+  connector: apisetu_gov_in_hsbte
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dgmst/certificate
+    body: "{{body}}"

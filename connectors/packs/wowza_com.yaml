@@ -1,0 +1,1995 @@
+key: wowza_com
+name: wowza.com
+version: "0.1.0"
+connectors:
+- name: wowza_com
+  kind: rest
+  host: api-sandbox.cloud.wowza.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: wsc-access-key
+queries:
+- key: specs
+  name: Fetch Swagger information
+  description: This operation shows the details of the Swagger specification.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/specs
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/specs
+- key: list_live_streams
+  name: Fetch all live streams
+  description: This operation shows the details of all of your live streams.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /live_streams
+  records: /live_streams
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_live_stream
+  name: Create a live stream
+  description: This operation creates a live stream.
+  params:
+  - name: live_stream
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /live_streams
+    body:
+      live_stream: "{{live_stream}}"
+- key: show_live_stream
+  name: Fetch a live stream
+  description: This operation shows the details of a specific live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /live_streams/{{id}}
+- key: update_live_stream
+  name: Update a live stream
+  description: This operation updates a live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  - name: live_stream
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /live_streams/{{id}}
+    body:
+      live_stream: "{{live_stream}}"
+- key: delete_live_stream
+  name: Delete a live stream
+  description: >-
+    This operation deletes a live stream, including all assigned outputs and
+    targets.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /live_streams/{{id}}
+- key: regenerate_connection_code_live_stream
+  name: Regenerate the connection code for a live stream
+  description: This operation regenerates the connection code of a live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /live_streams/{{id}}/regenerate_connection_code
+- key: reset_live_stream
+  name: Reset a live stream
+  description: This operation resets a live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /live_streams/{{id}}/reset
+- key: start_live_stream
+  name: Start a live stream
+  description: This operation starts a live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /live_streams/{{id}}/start
+- key: show_live_stream_state
+  name: Fetch the state of a live stream
+  description: This operation shows the current state of a live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /live_streams/{{id}}/state
+- key: show_live_stream_stats
+  name: Fetch metrics for an active live stream
+  description: >-
+    This operation returns a hash of metrics keys, each of which identifies a
+    status, text description, unit, and value.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /live_streams/{{id}}/stats
+- key: stop_live_stream
+  name: Stop a live stream
+  description: This operation stops a live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /live_streams/{{id}}/stop
+- key: show_live_stream_thumbnail_url
+  name: Fetch the thumbnail URL of a live stream
+  description: This operation shows the thumbnail URL of a started live stream.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the live stream.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/live_streams
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /live_streams/{{id}}/thumbnail_url
+- key: list_players
+  name: Fetch all players
+  description: This operation shows the details of all of your players.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /players
+  records: /players
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_player
+  name: Fetch a player
+  description: This operation shows details of a specific player.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /players/{{id}}
+- key: update_player
+  name: Update a player
+  description: This operation updates a player.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  - name: player
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /players/{{id}}
+    body:
+      player: "{{player}}"
+- key: request_player_rebuild
+  name: Rebuild player code
+  description: This operation rebuilds the player with the current configuration.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /players/{{id}}/rebuild
+- key: show_player_state
+  name: Fetch the state of a player
+  description: This operation shows the current state of a player.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /players/{{id}}/state
+- key: list_player_urls
+  name: Fetch all player URLs
+  description: This operation shows the details of all player URLs.
+  params:
+  - name: player_id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /players/{{player_id}}/urls
+  records: /urls
+- key: create_player_url
+  name: Create a player URL
+  description: This operation creates a new player URL.
+  params:
+  - name: player_id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  - name: url
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /players/{{player_id}}/urls
+    body:
+      url: "{{url}}"
+- key: show_player_url
+  name: Fetch a player URL
+  description: This operation shows the details of a player URL.
+  params:
+  - name: player_id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player URL.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /players/{{player_id}}/urls/{{id}}
+- key: update_player_url
+  name: Update a player URL
+  description: This operation updates a player URL.
+  params:
+  - name: player_id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player URL.
+  - name: url
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /players/{{player_id}}/urls/{{id}}
+    body:
+      url: "{{url}}"
+- key: delete_player_url
+  name: Delete a player URL
+  description: This operation deletes a player URL.
+  params:
+  - name: player_id
+    type: text
+    description: The unique alphanumeric string that identifies the player.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the player URL.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/players
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /players/{{player_id}}/urls/{{id}}
+- key: list_recordings
+  name: Fetch all recordings
+  description: This operation shows the details of all of your recordings.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/recordings
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /recordings
+  records: /recordings
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_recording
+  name: Fetch a recording
+  description: This operation shows the details of a specific recording.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the recording.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/recordings
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /recordings/{{id}}
+- key: delete_recording
+  name: Delete a recording
+  description: This operation deletes a recording.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the recording.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/recordings
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recordings/{{id}}
+- key: show_recording_state
+  name: Fetch the state of a recording
+  description: This operation shows the current state of a recording.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the recording.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/recordings
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /recordings/{{id}}/state
+- key: list_schedules
+  name: Fetch all schedules
+  description: This operation shows the details of all of your schedules.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /schedules
+  records: /schedules
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_schedule
+  name: Create a schedule
+  description: This operation creates a schedule.
+  params:
+  - name: schedule
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /schedules
+    body:
+      schedule: "{{schedule}}"
+- key: show_schedule
+  name: Fetch a schedule
+  description: This operation shows the details of a specific schedule.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the schedule.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /schedules/{{id}}
+- key: update_schedule
+  name: Update a schedule
+  description: This operation updates a schedule.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the schedule.
+  - name: schedule
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /schedules/{{id}}
+    body:
+      schedule: "{{schedule}}"
+- key: delete_schedule
+  name: Delete a schedule
+  description: This operation deletes a schedule.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the schedule.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /schedules/{{id}}
+- key: disable_schedule
+  name: Disable a schedule
+  description: This operation disables a schedule.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the schedule.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /schedules/{{id}}/disable
+- key: enable_schedule
+  name: Enable a schedule
+  description: This operation enables a schedule.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the schedule.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /schedules/{{id}}/enable
+- key: show_schedule_state
+  name: Fetch the state of a schedule
+  description: This operation shows the current state of a schedule.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the schedule.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/schedules
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /schedules/{{id}}/state
+- key: list_stream_sources
+  name: Fetch all stream sources
+  description: This operation shows the details of all of your stream sources.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_sources
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_sources
+  records: /stream_sources
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_stream_source
+  name: Add a stream source
+  description: This operation adds a stream source.
+  params:
+  - name: stream_source
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_sources
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_sources
+    body:
+      stream_source: "{{stream_source}}"
+- key: add_stream_source
+  name: Deprecated operation
+  description: >-
+    POST /stream_sources/add/ is deprecated. To add a stream source, use POST
+    /stream_sources instead.
+  params:
+  - name: stream_source
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_sources
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_sources/add
+    body:
+      stream_source: "{{stream_source}}"
+- key: show_stream_source
+  name: Fetch a stream source
+  description: This operation shows details of a specific stream source.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream source.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_sources
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_sources/{{id}}
+- key: update_stream_source
+  name: Update a stream source
+  description: This operation updates a stream source.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream source.
+  - name: stream_source
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_sources
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /stream_sources/{{id}}
+    body:
+      stream_source: "{{stream_source}}"
+- key: delete_stream_source
+  name: Delete a stream source
+  description: This operation deletes a stream source.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream source.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_sources
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stream_sources/{{id}}
+- key: list_stream_targets
+  name: Fetch all stream targets
+  description: This operation lists the details of all of your stream targets.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets
+  records: /stream_targets
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_stream_target
+  name: Create a stream target
+  description: "This operation creates a stream target. There are three types of targets that you can create: <strong>CustomStreamTarget</strong> for an an external, third-party destination; <strong>WowzaStreamTarget</strong> for a Wowza CDN target; or <strong>UltraLowLatencyStreamTarget</strong> for an ultra low latency Wowza CDN target. The availability of many parameters depends on the type of target you create."
+  params:
+  - name: stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_targets
+    body:
+      stream_target: "{{stream_target}}"
+- key: add_stream_target
+  name: Deprecated operation (add_stream_target)
+  description: >-
+    POST /stream_targets/add/ is deprecated. To add a stream target, use POST
+    /stream_targets instead.
+  params:
+  - name: stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_targets/add
+    body:
+      stream_target: "{{stream_target}}"
+- key: show_stream_target
+  name: Fetch a stream target
+  description: This operation shows details of a specific stream target.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{id}}
+- key: update_stream_target
+  name: Update a stream target
+  description: This operation updates a stream target.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /stream_targets/{{id}}
+    body:
+      stream_target: "{{stream_target}}"
+- key: delete_stream_target
+  name: Delete a stream target
+  description: This operation deletes a stream target.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stream_targets/{{id}}
+- key: show_stream_target_metrics_current
+  name: Fetch current health metrics for an active Wowza ultra low latency stream target
+  description: >-
+    This operation returns a snapshot of the current connection and throughput
+    details for an active target whose <em>type</em> is
+    <strong>UltraLowLatencyStreamTarget</strong>. The interval for current metrics is 30 seconds from the moment of
+    the query.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{id}}/metrics/current
+- key: show_stream_target_metrics_historic
+  name: Fetch historic health metrics for a Wowza ultra low latency stream target
+  description: >-
+    This operation shows historic connection and throughput details for target
+    whose <em>type</em> is <strong>UltraLowLatencyStreamTarget</strong>.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      The start of the range of time used to aggregate the metrics. Express the value
+      by using the ISO 8601 standard of <strong>YYYY-MM-DDTHH:MM:SSZ</strong> where
+      <strong>HH</strong> is a 24-hour clock in UTC.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      The end of the range of time used to aggregate the metrics. Express the value
+      by using the ISO 8601 standard of <strong>YYYY-MM-DDTHH:MM:SSZ</strong> where
+      <strong>HH</strong> is a 24-hour clock in UTC.
+  - name: interval
+    type: choice
+    values:
+    - second
+    - minute
+    - hour
+    - day
+    - month
+    - "#s"
+    - "#m"
+    - "#h"
+    - "#d"
+    optional: true
+    description: The length of time for a block of metrics. The default is **10m** (10 minutes).
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{id}}/metrics/historic
+    query:
+      from: "{{from}}"
+      interval: "{{interval}}"
+      to: "{{to}}"
+  records: /metrics
+- key: regenerate_connection_code_stream_target
+  name: Regenerate the connection code for a stream target
+  description: This operation regenerates the connection code of a stream target.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /stream_targets/{{id}}/regenerate_connection_code
+- key: show_stream_target_geoblock
+  name: Fetch geo-blocking for a stream target
+  description: >-
+    This operation shows the details of geo-blocking applied to a specific stream
+    target. Only stream targets whose <em>type</em> is
+    <strong>WowzaStreamTarget</strong> can be geo-blocked.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{stream_target_id}}/geoblock
+- key: create_stream_target_geoblock
+  name: Create geo-blocking for a stream target
+  description: >-
+    This operation allows you to block or whitelist viewing of a stream target by
+    geographic location. Only stream targets whose <em>type</em> is
+    <strong>WowzaStreamTarget</strong> can be geo-blocked. For more information see the technical
+    article [How to geo-block stream targets by using the Wowza Streaming Cloud REST
+    API](https://www.wowza.com/docs/how-to-geo-block-stream-targets-by-using-the-wowza-streaming-cloud-rest-api).
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: geoblock
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_targets/{{stream_target_id}}/geoblock
+    body:
+      geoblock: "{{geoblock}}"
+- key: update_stream_target_geoblock
+  name: Update geo-blocking for a stream target
+  description: >-
+    This operation updates the geo-blocking applied to a stream target. Only stream
+    targets whose <em>type</em> is <strong>WowzaStreamTarget</strong> can be
+    geo-blocked.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: geoblock
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /stream_targets/{{stream_target_id}}/geoblock
+    body:
+      geoblock: "{{geoblock}}"
+- key: list_stream_target_properties
+  name: Fetch all properties of a stream target
+  description: >-
+    This operation shows the details of all of the properties assigned to a
+    specific stream target. Properties can be applied to a
+    <strong>CustomStreamTarget</strong> or <strong>WowzaStreamTarget</strong> whose <em>provider</em> is
+    <strong>akamai_cupertino</strong>.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{stream_target_id}}/properties
+  records: /properties
+- key: create_stream_target_property
+  name: Create a property for a stream target
+  description: >-
+    This operation creates a property for a stream target. Properties can be
+    applied to a <strong>CustomStreamTarget</strong> or <strong>WowzaStreamTarget</strong>
+    whose <em>provider</em> is <strong>akamai_cupertino</strong>. For more
+    information see the technical article [How to set advanced properties by using the Wowza
+    Streaming Cloud REST
+    API](https://www.wowza.com/docs/how-to-set-advanced-properties-by-using-the-wowza-streaming-cloud-rest-api).
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: property
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_targets/{{stream_target_id}}/properties
+    body:
+      property: "{{property}}"
+- key: show_stream_target_property
+  name: Fetch a property of a stream target
+  description: >-
+    This operation shows the details of a specific property assigned to a specific
+    stream target. Properties can be applied to a <strong>CustomStreamTarget</strong>
+    or <strong>WowzaStreamTarget</strong> whose <em>provider</em> is
+    <strong>akamai_cupertino</strong>.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: id
+    type: text
+    description: >-
+      The unique string that identifies the stream target property. The string
+      contains the <em>section</em> and the <em>key</em>, connected by a dash. For example,
+      <strong>hls-chunkSize</strong>.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{stream_target_id}}/properties/{{id}}
+- key: delete_stream_target_property
+  name: Delete a stream target property
+  description: This operation removes a property from a stream target.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: id
+    type: text
+    description: >-
+      The unique string that identifies the stream target property. The string
+      contains the <em>section</em> and the <em>key</em>, connected by a dash. For example,
+      <strong>hls-chunkSize</strong>.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stream_targets/{{stream_target_id}}/properties/{{id}}
+- key: show_stream_target_token_auth
+  name: Fetch token authorization for a stream target
+  description: >-
+    This operation shows the details of the token authorization applied to a stream
+    target. Only stream targets whose <em>type</em> is
+    <strong>WowzaStreamTarget</strong> can use token authorization.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /stream_targets/{{stream_target_id}}/token_auth
+- key: create_stream_target_token_auth
+  name: Create token authorization for a stream target
+  description: >-
+    This operation creates token authorization for a stream target. Only stream
+    targets whose <em>type</em> is <strong>WowzaStreamTarget</strong> can use token
+    authorization. For more information see the technical article [How to protect stream
+    targets with token authorization by using the Wowza Streaming Cloud REST
+    API](https://www.wowza.com/docs/how-to-protect-streams-with-token-authorization-by-using-the-wowza-streaming-cloud-rest-api).
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: token_auth
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stream_targets/{{stream_target_id}}/token_auth
+    body:
+      token_auth: "{{token_auth}}"
+- key: update_stream_target_token_auth
+  name: Update token authorization for a stream target
+  description: >-
+    This operation updates the token authorization applied to a stream target. Only
+    stream targets whose <em>type</em> is <strong>WowzaStreamTarget</strong> can use
+    token authorization.
+  params:
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: token_auth
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/stream_targets
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /stream_targets/{{stream_target_id}}/token_auth
+    body:
+      token_auth: "{{token_auth}}"
+- key: list_transcoders
+  name: Fetch all transcoders
+  description: This operation shows the details of all of your transcoders.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders
+  records: /transcoders
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_transcoder
+  name: Create a transcoder
+  description: This operation creates a transcoder.
+  params:
+  - name: transcoder
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transcoders
+    body:
+      transcoder: "{{transcoder}}"
+- key: show_transcoder
+  name: Fetch a transcoder
+  description: This operation shows the details of a specific transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{id}}
+- key: update_transcoder
+  name: Update a transcoder
+  description: This operation updates a transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: transcoder
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transcoders/{{id}}
+    body:
+      transcoder: "{{transcoder}}"
+- key: delete_transcoder
+  name: Delete a transcoder
+  description: >-
+    This operation deletes a transcoder, including all of its assigned output
+    renditions and stream targets.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transcoders/{{id}}
+- key: disable_all_stream_targets_transcoder
+  name: Disable a transcoder's stream targets
+  description: >-
+    This operation disables all of the stream targets assigned to a specific
+    transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transcoders/{{id}}/disable_all_stream_targets
+- key: enable_all_stream_targets_transcoder
+  name: Enable a transcoder's stream targets
+  description: >-
+    This operation enables all of the stream targets assigned to a specific
+    transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transcoders/{{id}}/enable_all_stream_targets
+- key: list_transcoder_recordings
+  name: Fetch a transcoder's recordings
+  description: >-
+    This operation shows the details of all of the recordings for a specific
+    transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{id}}/recordings
+- key: reset_transcoder
+  name: Reset a transcoder
+  description: This operation resets a transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transcoders/{{id}}/reset
+- key: list_transcoder_schedules
+  name: Fetch transcoder's schedules
+  description: >-
+    This operation shows the details of all of the schedules for a specific
+    transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{id}}/schedules
+- key: start_transcoder
+  name: Start a transcoder
+  description: This operation starts a transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transcoders/{{id}}/start
+- key: show_transcoder_state
+  name: Fetch the state and uptime ID of a transcoder
+  description: This operation shows the current state and uptime ID of a transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{id}}/state
+- key: show_transcoder_stats
+  name: Fetch statistics for a current transcoder
+  description: >-
+    This operation responds with a hash of metrics (keys) for a currently running
+    transcoder. Each key has a <strong>status</strong>, <strong>text</strong>
+    (description), <strong>units</strong>, and <strong>value</strong>.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{id}}/stats
+- key: stop_transcoder
+  name: Stop a transcoder
+  description: This operation stops a transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transcoders/{{id}}/stop
+- key: show_transcoder_thumbnail_url
+  name: Fetch the thumbnail URL of a transcoder
+  description: This operation shows the thumbnail URL of a started transcoder.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{id}}/thumbnail_url
+- key: list_transcoder_outputs
+  name: Fetch all outputs of a transcoder
+  description: >-
+    This operation shows the details of all of the output renditions of a specific
+    transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/outputs
+  records: /outputs
+- key: create_transcoder_output
+  name: Create an output
+  description: This operation creates an output rendition for a specific transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transcoders/{{transcoder_id}}/outputs
+    body:
+      output: "{{output}}"
+- key: show_transcoder_output
+  name: Fetch an output
+  description: >-
+    This operation shows the details of a specific output rendition for a specific
+    transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/outputs/{{id}}
+- key: update_transcoder_output
+  name: Update an output
+  description: This operation updates an output rendition.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: output
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transcoders/{{transcoder_id}}/outputs/{{id}}
+    body:
+      output: "{{output}}"
+- key: delete_transcoder_output
+  name: Delete an output
+  description: This operation deletes an output, including all of its assigned targets.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transcoders/{{transcoder_id}}/outputs/{{id}}
+- key: add_stream_target_to_transcoder_output
+  name: Deprecated operation (add_stream_target_to_transcoder_output)
+  description: >-
+    The operation POST /transcoders/{transcoder_id}/outputs/{id}/add_stream_target
+    is deprecated. Use POST
+    /transcoders/{transcoder_id}/outputs/{output_id}/output_stream_targets to add an existing stream target to an output.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: output_stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transcoders/{{transcoder_id}}/outputs/{{id}}/add_stream_target
+    body:
+      output_stream_target: "{{output_stream_target}}"
+- key: remove_stream_target_to_transcoder_output
+  name: Deprecated operation (remove_stream_target_to_transcoder_output)
+  description: >-
+    The operation DELETE
+    /transcoders/{transcoder_id}/outputs/{id}/remove_stream_target is deprecated. Use DELETE
+    /transcoders/{transcoder_id}/outputs/{output_id}/output_stream_targets/{id} to remove a stream target from an output.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: output_stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transcoders/{{transcoder_id}}/outputs/{{id}}/remove_stream_target
+    body:
+      output_stream_target: "{{output_stream_target}}"
+- key: list_transcoder_output_output_stream_targets
+  name: Fetch all output stream targets of an output of a transcoder
+  description: >-
+    This operation shows the details of all of the output stream targets of an
+    output of a transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets
+- key: create_transcoder_output_output_stream_target
+  name: Create an output stream target
+  description: >-
+    This operation creates an output stream target. Targets whose <em>type</em> is
+    <strong>UltraLowLatencyStreamTarget</strong> can't be added to output renditions.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: output_stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets
+    body:
+      output_stream_target: "{{output_stream_target}}"
+- key: show_transcoder_output_output_stream_target
+  name: Fetch an output stream target
+  description: This operation shows the details of an output stream target.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets/{{stream_target_id}}
+- key: update_transcoder_output_output_stream_target
+  name: Update an output stream target
+  description: This operation updates an output stream target.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: output_stream_target
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets/{{stream_target_id}}
+    body:
+      output_stream_target: "{{output_stream_target}}"
+- key: delete_transcoder_output_output_stream_target
+  name: Delete an output stream target
+  description: >-
+    This operation deletes an output stream target, including all of its assigned
+    targets.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets/{{stream_target_id}}
+- key: disable_transcoder_output_output_stream_target
+  name: Disable an output stream target
+  description: This operation disables an output stream target.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets/{{stream_target_id}}/disable
+- key: enable_transcoder_output_output_stream_target
+  name: Enable an output stream target
+  description: This operation enables an output stream target.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets/{{stream_target_id}}/enable
+- key: restart_transcoder_output_output_stream_target
+  name: Restart an output stream target
+  description: This operation restarts an output stream target.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: output_id
+    type: text
+    description: The unique alphanumeric string that identifies the output rendition.
+  - name: stream_target_id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /transcoders/{{transcoder_id}}/outputs/{{output_id}}/output_stream_targets/{{stream_target_id}}/restart
+- key: list_transcoder_properties
+  name: Fetch a transcoder's properties
+  description: This operation shows all of the properties of a specific transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/properties
+  records: /properties
+- key: create_transcoder_property
+  name: Create a property for a transcoder
+  description: >-
+    This operation creates a property for a transcoder. For more information see
+    the technical article [How to set advanced properties by using the Wowza Streaming
+    Cloud REST
+    API](https://www.wowza.com/docs/how-to-set-advanced-properties-by-using-the-wowza-streaming-cloud-rest-api).
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: property
+    type: json
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transcoders/{{transcoder_id}}/properties
+    body:
+      property: "{{property}}"
+- key: show_transcoder_property
+  name: Fetch a property for a transcoder
+  description: >-
+    This operation shows the details of a specific property for a specific
+    transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: >-
+      The unique string that identifies the transcoder property. The string contains
+      the section and the key, connected by a dash. For example,
+      cupertino-cupertinoProgramDateTimeOffset.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/properties/{{id}}
+- key: delete_transcoder_property
+  name: Delete a transcoder's property
+  description: This operation deletes a specific property from a specific transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: >-
+      The unique string that identifies the transcoder property. The string contains
+      the section and the key, connected by a dash. For example,
+      cupertino-cupertinoProgramDateTimeOffset.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transcoders/{{transcoder_id}}/properties/{{id}}
+- key: index_uptimes
+  name: Fetch all uptime records for a transcoder
+  description: >-
+    This operation shows all of the uptime records for a specific transcoder. An
+    <em>uptime record</em> identifies a specific transcoding session.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/uptimes
+  records: /uptimes
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_uptime
+  name: Fetch an uptime record
+  description: >-
+    This operation shows the details of a specific uptime record for a specific
+    transcoder. An <em>uptime record</em> identifies a transcoding session.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the uptime record.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/uptimes/{{id}}
+- key: show_uptime_metrics_current
+  name: Fetch current stream health metrics for an active transcoder
+  description: >-
+    This operation returns a snapshot of the current source connection and
+    processing details of an active (running) transcoder.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the uptime record.
+  - name: fields
+    type: text
+    optional: true
+    description: A comma-separated list of fields to return.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/uptimes/{{id}}/metrics/current
+    query:
+      fields: "{{fields}}"
+- key: show_uptime_metrics_historic
+  name: Fetch historic stream health metrics for a transcoder
+  description: >-
+    This operation shows the historic source connection and processing details for
+    a transcoding session (uptime record). The transcoder can be running or stopped.
+    Metrics are recorded every 20 seconds.
+  params:
+  - name: transcoder_id
+    type: text
+    description: The unique alphanumeric string that identifies the transcoder.
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the uptime record.
+  - name: fields
+    type: text
+    optional: true
+    description: A comma-separated list of fields to return.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      The start of the range of time used to aggregate the metrics. Express the value
+      by using the ISO 8601 standard of <strong>YYYY-MM-DDTHH:MM:SSZ</strong> where
+      <strong>HH</strong> is a 24-hour clock in UTC.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      The end of the range of time used to aggregate the metrics. Express the value
+      by using the ISO 8601 standard of <strong>YYYY-MM-DDTHH:MM:SSZ</strong> where
+      <strong>HH</strong> is a 24-hour clock in UTC.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/transcoders
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /transcoders/{{transcoder_id}}/uptimes/{{id}}/metrics/historic
+    query:
+      fields: "{{fields}}"
+      from: "{{from}}"
+      to: "{{to}}"
+  records: /historic
+- key: usage_network_stream_sources_index
+  name: Fetch network usage for all stream sources
+  description: >-
+    This operation shows the amount of network usage for all stream sources in the
+    account. The default time frame is <em>from</em> the last billing date
+    <em>to</em> the end of the current day.
+  params:
+  - name: from
+    type: timestamp
+    optional: true
+    description: >-
+      The start of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The
+      <em>from</em> default is the last billing date.
+  - name: to
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The <em>to</em>
+      default is the end of the current day.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/network
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /usage/network/stream_sources
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+  records: /stream_sources
+- key: usage_network_stream_targets_index
+  name: Fetch network usage for all stream targets
+  description: >-
+    This operation shows the amount of network usage for all stream targets in the
+    account cumulatively and individually. The default time frame is <em>from</em>
+    the last billing date <em>to</em> the end of the current day.
+  params:
+  - name: from
+    type: timestamp
+    optional: true
+    description: >-
+      The start of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The
+      <em>from</em> default is the last billing date.
+  - name: to
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The <em>to</em>
+      default is the end of the current day.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/network
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /usage/network/stream_targets
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: usage_network_transcoders_index
+  name: Fetch network usage for all transcoders
+  description: >-
+    This operation shows the amount of network usage (egress) for all transcoders
+    in the account. The default time frame is <em>from</em> the last billing date
+    <em>to</em> the end of the current day.
+  params:
+  - name: from
+    type: timestamp
+    optional: true
+    description: >-
+      The start of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The
+      <em>from</em> default is the last billing date.
+  - name: to
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The <em>to</em>
+      default is the end of the current day.
+  - name: transcoder_type
+    type: choice
+    values:
+    - transcoded
+    - passthrough
+    optional: true
+    description: The type of transcoder. The default is <strong>transcoded</strong>.
+  - name: billing_mode
+    type: choice
+    values:
+    - pay_as_you_go
+    - twentyfour_seven
+    optional: true
+    description: >-
+      The billing mode for the transcoder. The default is
+      <strong>pay_as_you_go</strong>.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/network
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /usage/network/transcoders
+    query:
+      billing_mode: "{{billing_mode}}"
+      from: "{{from}}"
+      to: "{{to}}"
+      transcoder_type: "{{transcoder_type}}"
+  records: /transcoders
+- key: usage_storage_peak_recording_index
+  name: Fetch peak recording storage
+  description: >-
+    This operation shows the amount of peak recording storage used for the account.
+    The default time frame is <em>from</em> the last billing date <em>to</em> the
+    end of the current day.
+  params:
+  - name: from
+    type: timestamp
+    optional: true
+    description: >-
+      The start of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The
+      <em>from</em> default is the last billing date.
+  - name: to
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The <em>to</em>
+      default is the end of the current day.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/storage
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /usage/storage/peak_recording
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: usage_time_transcoders_index
+  name: Fetch stream processing time
+  description: >-
+    This operation shows the amount of stream processing time used by all
+    transcoders in the account. The default time frame is <em>from</em> the last billing date
+    <em>to</em> the end of the current day.
+  params:
+  - name: from
+    type: timestamp
+    optional: true
+    description: >-
+      The start of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The
+      <em>from</em> default is the last billing date.
+  - name: to
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The <em>to</em>
+      default is the end of the current day.
+  - name: transcoder_type
+    type: choice
+    values:
+    - transcoded
+    - passthrough
+    optional: true
+    description: The type of transcoder. The default is <strong>transcoded</strong>.
+  - name: billing_mode
+    type: choice
+    values:
+    - pay_as_you_go
+    - twentyfour_seven
+    optional: true
+    description: >-
+      The billing mode for the transcoder. The default is
+      <strong>pay_as_you_go</strong>.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/processing time
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /usage/time/transcoders
+    query:
+      billing_mode: "{{billing_mode}}"
+      from: "{{from}}"
+      to: "{{to}}"
+      transcoder_type: "{{transcoder_type}}"
+  records: /transcoders
+- key: show_viewer_data_stream_target
+  name: Fetch viewer data for a stream target
+  description: >-
+    This operation shows viewer data for a specific stream target. The default time
+    frame is <em>from</em> the last billing date <em>to</em> the end of the current
+    day.
+  params:
+  - name: id
+    type: text
+    description: The unique alphanumeric string that identifies the stream target.
+  - name: from
+    type: timestamp
+    optional: true
+    description: >-
+      The start of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The
+      <em>from</em> default is the last billing date.
+  - name: to
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the range of time you want to view. Specify <strong>YYYY-MM-DD
+      HH:MM:SS</strong> where <strong>HH</strong> is a 24-hour clock in UTC. The <em>to</em>
+      default is the end of the current day.
+  folder: Wowza Streaming Cloud REST API Reference Documentation/viewer data
+  connector: wowza_com
+  kind: http
+  request:
+    method: get
+    path: /usage/viewer_data/stream_targets/{{id}}
+    query:
+      from: "{{from}}"
+      to: "{{to}}"

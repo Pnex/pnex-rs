@@ -1,0 +1,32 @@
+key: interzoid_com_lookupareacode
+name: interzoid.com:lookupareacode
+version: "0.1.0"
+connectors:
+- name: interzoid_com_lookupareacode
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getareacode
+  name: Gets telephone area code information
+  description: Gets telephone area code information for a given area code.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: areacode
+    type: text
+    description: Telephone area code to retrieve area code information
+  folder: Interzoid Get Area Code API/Area Code Information
+  connector: interzoid_com_lookupareacode
+  kind: http
+  request:
+    method: get
+    path: /getareacode
+    query:
+      areacode: "{{areacode}}"
+      license: "{{license}}"

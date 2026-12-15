@@ -1,0 +1,197 @@
+key: ticketmaster_com_publish
+name: ticketmaster.com:publish
+version: "0.1.0"
+connectors:
+- name: ticketmaster_com_publish
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: publish_attraction
+  name: Publish an attractions
+  description: Since 1.0.0
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: active, additionalInfos, classifications, descriptions, discoverable, images, names, references, relationships, source, test, url, version."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/attractions
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: patch_attraction
+  name: Publish a patch on an attraction
+  description: Since 1.0.0
+  params:
+  - name: id
+    type: text
+    description: ID of the attraction the patch will be applied
+  - name: body
+    type: json
+    description: "JSON body. Required: changes, relatedEntityId, relatedEntityType, source, versionNumber. Optional: score."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /publish/v2/attractions/{{id}}
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: publish_attraction_videos
+  name: Publish a video on an attraction
+  description: Since 1.0.0
+  params:
+  - name: id
+    type: text
+    description: ID of the attraction the video is linked to
+  - name: body
+    type: json
+    description: "JSON body. Required: licensingInformation, source, url. Optional: embedUrl."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/attractions/{{id}}/videos
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: publish_entitlements
+  name: Publish entitlements on an entity
+  description: Since 2.0.0
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data, relatedEntityType, source. Optional: relatedEntityId, relatedEntitySource, versionNumber."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/entitlements
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: publish_event
+  name: Publish an event
+  description: Since 1.0.0
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: active, additionalInfos, attractions, classifications, dates, descriptions, discoverable, distance, images, infos, location, names, place, pleaseNotes, priceRanges, promoter, publicVisibility, references, relationships, sales, source, test, units, url, venue, version."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/events
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: patch_event
+  name: Publish a patch on an event
+  description: Since 1.0.0
+  params:
+  - name: id
+    type: text
+    description: ID of the event the patch will be applied
+  - name: body
+    type: json
+    description: "JSON body. Required: changes, relatedEntityId, relatedEntityType, source, versionNumber. Optional: score."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /publish/v2/events/{{id}}
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: publish_event_videos
+  name: Publish a video on an event
+  description: Since 1.0.0
+  params:
+  - name: id
+    type: text
+    description: ID of the event the video is linked to
+  - name: body
+    type: json
+    description: "JSON body. Required: licensingInformation, source, url. Optional: embedUrl."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/events/{{id}}/videos
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: publish_extension
+  name: Publish extension on an entity
+  description: Since 1.0.0
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data, relatedEntityType, source, type. Optional: relatedEntityId, relatedEntitySource, versionNumber."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/extensions
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: publish_venue
+  name: Publish a venue
+  description: Since 1.0.0
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: accessibleSeatingDetails, active, additionalInfos, address, boxOfficeInfo, city, country, currency, descriptions, discoverable, distance, dma, generalInfo, images, location, markets, names, parkingDetails, postalCode, references, relationships, social, source, state, test, timezone, units, url, version."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /publish/v2/venues
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"
+- key: patch_venue
+  name: Publish a patch on a venue
+  description: Since 1.0.0
+  params:
+  - name: id
+    type: text
+    description: ID of the venue the patch will be applied
+  - name: body
+    type: json
+    description: "JSON body. Required: changes, relatedEntityId, relatedEntityType, source, versionNumber. Optional: score."
+  folder: ticketmaster publish api
+  connector: ticketmaster_com_publish
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /publish/v2/venues/{{id}}
+    headers:
+      TMPS-Correlation-Id: ""
+    body: "{{body}}"

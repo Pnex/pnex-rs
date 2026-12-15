@@ -1,0 +1,924 @@
+key: braze
+name: Braze
+version: "0.1.0"
+connectors:
+- name: braze
+  kind: rest
+  host: rest.iad-01.braze.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: campaign_analytics
+  name: Campaign Analytics
+  description: >-
+    This endpoint allows you to retrieve a daily series of various stats for a
+    campaign over time. Data returned includes how many messages were sent, opened,
+    clicked, converted, etc., broken down by message channel.
+  params:
+  - name: campaign_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /campaigns/data_series
+    query:
+      campaign_id: "{{campaign_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+- key: campaign_details
+  name: Campaign Details
+  description: >-
+    This endpoint allows you to retrieve relevant information on a specified
+    campaign, which can be identified by the `campaign_id`.
+  params:
+  - name: campaign_id
+    type: text
+    optional: true
+    description: (Required) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /campaigns/details
+    query:
+      campaign_id: "{{campaign_id}}"
+- key: campaign_list
+  name: Campaign List
+  description: >-
+    This endpoint allows you to export a list of campaigns, each of which will
+    include its name, Campaign API Identifier, whether it is an API Campaign, and Tags
+    associated with the campaign. The campaigns are returned in groups of 100 sorted by
+    time of creation (oldest to newest by default).
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: include_archived
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: sort_direction
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: last_edit_time_gt
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /campaigns/list
+    query:
+      include_archived: "{{include_archived}}"
+      "last_edit.time[gt]": "{{last_edit_time_gt}}"
+      page: "{{page}}"
+      sort_direction: "{{sort_direction}}"
+- key: canvas_data_series_analytics
+  name: Canvas Data Series Analytics
+  description: This endpoint allows you to export time series data for a Canvas.
+  params:
+  - name: canvas_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Required) DateTime (ISO 8601 string)
+  - name: starting_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: length
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: include_variant_breakdown
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: include_step_breakdown
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: include_deleted_step_data
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /canvas/data_series
+    query:
+      canvas_id: "{{canvas_id}}"
+      ending_at: "{{ending_at}}"
+      include_deleted_step_data: "{{include_deleted_step_data}}"
+      include_step_breakdown: "{{include_step_breakdown}}"
+      include_variant_breakdown: "{{include_variant_breakdown}}"
+      length: "{{length}}"
+      starting_at: "{{starting_at}}"
+- key: canvas_data_analytics_summary
+  name: Canvas Data Analytics Summary
+  description: >-
+    This endpoint allows you to export rollups of time series data for a Canvas,
+    providing a concise summary of a Canvas' results.
+  params:
+  - name: canvas_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Required) DateTime (ISO 8601 string)
+  - name: starting_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: length
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: include_variant_breakdown
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: include_step_breakdown
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: include_deleted_step_data
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /canvas/data_summary
+    query:
+      canvas_id: "{{canvas_id}}"
+      ending_at: "{{ending_at}}"
+      include_deleted_step_data: "{{include_deleted_step_data}}"
+      include_step_breakdown: "{{include_step_breakdown}}"
+      include_variant_breakdown: "{{include_variant_breakdown}}"
+      length: "{{length}}"
+      starting_at: "{{starting_at}}"
+- key: canvas_details
+  name: Canvas Details
+  description: >-
+    This endpoint allows you to export metadata about a Canvas, such as its name,
+    when it was created, its current status, and more.
+  params:
+  - name: canvas_id
+    type: text
+    optional: true
+    description: (Required) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /canvas/details
+    query:
+      canvas_id: "{{canvas_id}}"
+- key: canvas_list
+  name: Canvas List
+  description: >-
+    This endpoint allows you to export a list of Canvases, including the name,
+    Canvas API Identifier and associated Tags. The Canvases are returned in groups of 100
+    sorted by time of creation (oldest to newest by default).
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: include_archived
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: sort_direction
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: last_edit_time_gt
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /canvas/list
+    query:
+      include_archived: "{{include_archived}}"
+      "last_edit.time[gt]": "{{last_edit_time_gt}}"
+      page: "{{page}}"
+      sort_direction: "{{sort_direction}}"
+- key: schedule_api_triggered_canvases
+  name: Schedule API Triggered Canvases
+  description: >-
+    Use this endpoint to trigger API Triggered Canvases, which are created on the
+    Dashboard and initiated via the API. You can pass in `canvas_entry_properties`
+    that will be templated into the messages sent by the first steps of the Canvas.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: audience, broadcast, canvas_entry_properties, canvas_id, recipients, schedule."
+  folder: Braze Endpoints/Messaging
+  connector: braze
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /canvas/trigger/schedule/create
+    body: "{{body}}"
+- key: see_content_block_information
+  name: See Content Block Information
+  description: This endpoint will call information for an existing Content Block.
+  params:
+  - name: content_block_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: include_inclusion_data
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  folder: Braze Endpoints/Templates
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /content_blocks/info
+    query:
+      content_block_id: "{{content_block_id}}"
+      include_inclusion_data: "{{include_inclusion_data}}"
+- key: list_available_content_blocks
+  name: List Available Content Blocks
+  description: This endpoint will list existing Content Block information.
+  params:
+  - name: modified_after
+    type: text
+    optional: true
+    description: (Optional) String in ISO 8601
+  - name: modified_before
+    type: text
+    optional: true
+    description: (Optional) String in ISO 8601
+  - name: limit
+    type: text
+    optional: true
+    description: (Optional) Positive Number
+  - name: offset
+    type: text
+    optional: true
+    description: (Optional) Positive Number
+  folder: Braze Endpoints/Templates
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /content_blocks/list
+    query:
+      limit: "{{limit}}"
+      modified_after: "{{modified_after}}"
+      modified_before: "{{modified_before}}"
+      offset: "{{offset}}"
+- key: query_hard_bounced_emails
+  name: Query Hard Bounced Emails
+  description: >-
+    This endpoint allows you to pull a list of email addresses that have “hard
+    bounced” your email messages within a certain time frame.
+  params:
+  - name: start_date
+    type: text
+    optional: true
+    description: (Optional*) String in YYYY-MM-DD format
+  - name: end_date
+    type: text
+    optional: true
+    description: (Optional*) String in YYYY-MM-DD format
+  - name: limit
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: offset
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: email
+    type: text
+    optional: true
+    description: (Optional*) String
+  folder: Braze Endpoints/Email Lists & Addresses
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /email/hard_bounces
+    query:
+      email: "{{email}}"
+      end_date: "{{end_date}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      start_date: "{{start_date}}"
+- key: query_list_of_unsubscribed_email_addresses
+  name: Query List of Unsubscribed Email Addresses
+  description: >-
+    Use the /email/unsubscribes endpoint to return emails that have unsubscribed
+    during the time period from `start_date` to `end_date`. You can use this endpoint
+    to set up a bi-directional sync between Braze and other email systems or your own
+    database.
+  params:
+  - name: start_date
+    type: text
+    optional: true
+    description: (Optional*) String in YYYY-MM-DD format
+  - name: end_date
+    type: text
+    optional: true
+    description: (Optional*) String in YYYY-MM-DD format
+  - name: limit
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: offset
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: sort_direction
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: email
+    type: text
+    optional: true
+    description: (Optional*) String
+  folder: Braze Endpoints/Email Lists & Addresses
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /email/unsubscribes
+    query:
+      email: "{{email}}"
+      end_date: "{{end_date}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      sort_direction: "{{sort_direction}}"
+      start_date: "{{start_date}}"
+- key: custom_events_analytics
+  name: Custom Events Analytics
+  description: >-
+    This endpoint allows you to retrieve a series of the number of occurrences of a
+    custom event in your app over a designated time period.
+  params:
+  - name: event
+    type: text
+    optional: true
+    description: (Required) String
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: unit
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: app_id
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: segment_id
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /events/data_series
+    query:
+      app_id: "{{app_id}}"
+      ending_at: "{{ending_at}}"
+      event: "{{event}}"
+      length: "{{length}}"
+      segment_id: "{{segment_id}}"
+      unit: "{{unit}}"
+- key: custom_events_list
+  name: Custom Events List
+  description: >-
+    This endpoint allows you to export a list of custom events that have been
+    recorded for your app. The event names are returned in groups of 250, sorted
+    alphabetically.
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: (Optional) Integer
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /events/list
+    query:
+      page: "{{page}}"
+- key: news_feed_card_analytics
+  name: News Feed Card Analytics
+  description: >-
+    This endpoint allows you to retrieve a daily series of engagement stats for a
+    card over time.
+  params:
+  - name: card_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: unit
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /feed/data_series
+    query:
+      card_id: "{{card_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+      unit: "{{unit}}"
+- key: news_feed_cards_details
+  name: News Feed Cards Details
+  description: >-
+    This endpoint allows you to retrieve relevant information on the card, which
+    can be identified by the `card_id`.
+  params:
+  - name: card_id
+    type: text
+    optional: true
+    description: (Required) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /feed/details
+    query:
+      card_id: "{{card_id}}"
+- key: news_feed_cards_list
+  name: News Feed Cards List
+  description: >-
+    This endpoint allows you to export a list of News Feed cards, each of which
+    will include its name and Card API Identifier. The cards are returned in groups of
+    100 sorted by time of creation (oldest to newest by default).
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: include_archived
+    type: text
+    optional: true
+    description: (Optional) Boolean
+  - name: sort_direction
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /feed/list
+    query:
+      include_archived: "{{include_archived}}"
+      page: "{{page}}"
+      sort_direction: "{{sort_direction}}"
+- key: daily_active_users_by_date
+  name: Daily Active Users by Date
+  description: >-
+    This endpoint allows you to retrieve a daily series of the total number of
+    unique active users on each date.
+  params:
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: app_id
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /kpi/dau/data_series
+    query:
+      app_id: "{{app_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+- key: monthly_active_users_for_last30_days
+  name: Monthly Active Users for Last 30 Days
+  description: >-
+    This endpoint allows you to retrieve a daily series of the total number of
+    unique active users over a 30-day rolling window.
+  params:
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: app_id
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /kpi/mau/data_series
+    query:
+      app_id: "{{app_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+- key: daily_new_users_by_date
+  name: Daily New Users by Date
+  description: >-
+    This endpoint allows you to retrieve a daily series of the total number of new
+    users on each date.
+  params:
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: app_id
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /kpi/new_users/data_series
+    query:
+      app_id: "{{app_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+- key: kp_is_for_daily_app_uninstalls_by_date
+  name: KPIs for Daily App Uninstalls by Date
+  description: >-
+    This endpoint allows you to retrieve a daily series of the total number of
+    uninstalls on each date.
+  params:
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: app_id
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /kpi/uninstalls/data_series
+    query:
+      app_id: "{{app_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+- key: get_upcoming_scheduled_campaigns_and_canvases
+  name: Get Upcoming Scheduled Campaigns and Canvases
+  description: >-
+    You can view a JSON list of upcoming and scheduled Campaigns and Canvases using
+    the following information and parameters. The endpoint will return information
+    about scheduled Campaigns and entry Canvases between now and the designated
+    end_time (ISO 8601 format) specified in the request. Daily, recurring messages will
+    only appear once with their next occurrence. Results returned in this endpoint are
+    only for Campaigns and Canvases created and scheduled in Braze.
+  params:
+  - name: end_time
+    type: text
+    optional: true
+    description: (Required) String in ISO 8601 format
+  folder: Braze Endpoints/Messaging
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /messages/scheduled_broadcasts
+    query:
+      end_time: "{{end_time}}"
+- key: segment_analytics
+  name: Segment Analytics
+  description: >-
+    This endpoint allows you to retrieve a daily series of the size of a segment
+    over time for a segment.
+  params:
+  - name: segment_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /segments/data_series
+    query:
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+      segment_id: "{{segment_id}}"
+- key: segment_details
+  name: Segment Details
+  description: >-
+    This endpoint allows you to retrieve relevant information on the segment, which
+    can be identified by the `segment_id`.
+  params:
+  - name: segment_id
+    type: text
+    optional: true
+    description: (Required) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /segments/details
+    query:
+      segment_id: "{{segment_id}}"
+- key: segment_list
+  name: Segment List
+  description: >-
+    This endpoint allows you to export a list of segments, each of which will
+    include its name, Segment API Identifier, and whether it has analytics tracking
+    enabled. The segments are returned in groups of 100 sorted by time of creation (oldest
+    to newest by default). Archived segments are not included.
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: sort_direction
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /segments/list
+    query:
+      page: "{{page}}"
+      sort_direction: "{{sort_direction}}"
+- key: send_analytics
+  name: Send Analytics
+  description: >-
+    This endpoint allows you to retrieve a daily series of various stats for a
+    tracked `send_id`. Braze stores send analytics for 14 days after the send.
+  params:
+  - name: campaign_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: send_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) Datetime ISO 8601 string
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /sends/data_series
+    query:
+      campaign_id: "{{campaign_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+      send_id: "{{send_id}}"
+- key: app_sessions_by_time
+  name: App Sessions by Time
+  description: >-
+    This endpoint allows you to retrieve a series of the number of sessions for
+    your app over a designated time period.
+  params:
+  - name: length
+    type: text
+    optional: true
+    description: (Required) Integer
+  - name: unit
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: ending_at
+    type: text
+    optional: true
+    description: (Optional) DateTime (ISO 8601 string)
+  - name: app_id
+    type: text
+    optional: true
+    description: (Optional) String
+  - name: segment_id
+    type: text
+    optional: true
+    description: (Optional) String
+  folder: Braze Endpoints/Export
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /sessions/data_series
+    query:
+      app_id: "{{app_id}}"
+      ending_at: "{{ending_at}}"
+      length: "{{length}}"
+      segment_id: "{{segment_id}}"
+      unit: "{{unit}}"
+- key: list_user_s_subscription_group_status_sms
+  name: List User's Subscription Group Status - SMS
+  description: >-
+    Use the endpoint below to get the subscription state of a user in a
+    subscription group. The response from this endpoint will include the external ID and either
+    subscribed, unsubscribed, or unknown for the specific subscription group
+    requested in the API call. This can be used to update the subscription group state in
+    subsequent API calls or to be displayed on a hosted web page.
+  params:
+  - name: subscription_group_id
+    type: text
+    optional: true
+    description: (Required) String
+  - name: external_id
+    type: text
+    optional: true
+    description: (Required*) String
+  - name: phone
+    type: text
+    optional: true
+    description: (Required*) String
+  folder: Braze Endpoints/Subscription Groups
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /subscription/status/get
+    query:
+      external_id: "{{external_id}}"
+      phone: "{{phone}}"
+      subscription_group_id: "{{subscription_group_id}}"
+- key: list_user_s_subscription_group_sms
+  name: List User's Subscription Group - SMS
+  description: >-
+    Use the endpoint below to list and get the subscription groups of a certain
+    user.
+  params:
+  - name: external_id
+    type: text
+    optional: true
+    description: (Required*) String
+  - name: limit
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: offset
+    type: text
+    optional: true
+    description: (Optional) Integer
+  - name: phone
+    type: text
+    optional: true
+    description: (Required*) String
+  folder: Braze Endpoints/Subscription Groups
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /subscription/user/status
+    query:
+      external_id: "{{external_id}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      phone: "{{phone}}"
+- key: see_email_template_information
+  name: See Email Template Information
+  description: Use to get information on your email templates.
+  params:
+  - name: email_template_id
+    type: text
+    optional: true
+    description: (Required) String
+  folder: Braze Endpoints/Templates
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /templates/email/info
+    query:
+      email_template_id: "{{email_template_id}}"
+- key: list_available_email_templates
+  name: List Available Email Templates
+  description: Use this endpoint to get a list of available templates in your Braze account.
+  params:
+  - name: modified_after
+    type: text
+    optional: true
+    description: (Optional) String in ISO 8601
+  - name: modified_before
+    type: text
+    optional: true
+    description: (Optional) String in ISO 8601
+  - name: limit
+    type: text
+    optional: true
+    description: (Optional) Positive Number
+  - name: offset
+    type: text
+    optional: true
+    description: (Optional) Positive Number
+  folder: Braze Endpoints/Templates
+  connector: braze
+  kind: http
+  request:
+    method: get
+    path: /templates/email/list
+    query:
+      limit: "{{limit}}"
+      modified_after: "{{modified_after}}"
+      modified_before: "{{modified_before}}"
+      offset: "{{offset}}"

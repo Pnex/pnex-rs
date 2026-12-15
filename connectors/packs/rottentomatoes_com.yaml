@@ -1,0 +1,384 @@
+key: rottentomatoes_com
+name: rottentomatoes.com
+version: "0.1.0"
+connectors:
+- name: rottentomatoes_com
+  kind: rest
+  host: api.rottentomatoes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /api/public/v1.0
+    auth: none
+queries:
+- key: lists_directory_top_level_lists
+  name: lists_directory_top_level_lists
+  folder: Rotten Tomatoes/Top Level Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists.json
+- key: dvdlists_directory_top_level_lists
+  name: dvdlists_directory_top_level_lists
+  folder: Rotten Tomatoes/Top Level Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/dvds.json
+- key: current_release_dvds_dvdlists
+  name: current_release_dvds_dvdlists
+  params:
+  - name: page_limit
+    type: text
+    optional: true
+    description: The amount of new release dvds to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of current DVD releases
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/DVD Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/dvds/current_releases.json
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+- key: new_release_dvds_dvdlists
+  name: new_release_dvds_dvdlists
+  params:
+  - name: page_limit
+    type: text
+    optional: true
+    description: The amount of new release dvds to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of new release DVDs
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/DVD Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/dvds/new_releases.json
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+- key: top_rentals_dvdlists
+  name: top_rentals_dvdlists
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Limits the number of top rentals returned
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/DVD Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/dvds/top_rentals.json
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+- key: upcoming_dvds_dvdlists
+  name: upcoming_dvds_dvdlists
+  params:
+  - name: page_limit
+    type: text
+    optional: true
+    description: The amount of upcoming dvds to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of upcoming DVDs
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/DVD Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/dvds/upcoming.json
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+- key: movie_lists_directory_top_level_lists
+  name: movie_lists_directory_top_level_lists
+  folder: Rotten Tomatoes/Top Level Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/movies.json
+- key: box_office_movie_lists
+  name: box_office_movie_lists
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Limits the number of movies returned
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/Movie Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/movies/box_office.json
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+- key: in_theaters_movie_lists
+  name: in_theaters_movie_lists
+  params:
+  - name: page_limit
+    type: text
+    optional: true
+    description: The amount of movies in theaters to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of in theaters movies
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/Movie Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/movies/in_theaters.json
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+- key: opening_movies_movie_lists
+  name: opening_movies_movie_lists
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Limits the number of opening movies returned
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/Movie Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/movies/opening.json
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+- key: upcoming_movies_movie_lists
+  name: upcoming_movies_movie_lists
+  params:
+  - name: page_limit
+    type: text
+    optional: true
+    description: The amount of upcoming movies to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of upcoming movies
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/Movie Lists
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /lists/movies/upcoming.json
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+- key: movies_alias_detailed_info
+  name: movies_alias_detailed_info
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      Movie ID. You can use the movies search endpoint or peruse the lists of
+      movies/dvds to get the Movie ID
+  - name: type
+    type: text
+    optional: true
+    description: Only supports imdb lookup at this time
+  folder: Rotten Tomatoes/Detailed Info
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movie_alias.json
+    query:
+      id: "{{id}}"
+      type: "{{type}}"
+- key: movies_search_search
+  name: movies_search_search
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The plain text search query to search for a movie. Remember to URI encode this!
+  - name: page_limit
+    type: text
+    optional: true
+    description: The amount of movie search results to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of movie search results
+  folder: Rotten Tomatoes/Search
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movies.json
+    query:
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+      q: "{{q}}"
+- key: movies_info_detailed_info
+  name: movies_info_detailed_info
+  params:
+  - name: id
+    type: text
+    description: >-
+      Movie ID. You can use the movies search endpoint or peruse the lists of
+      movies/dvds to get the Movie ID
+  folder: Rotten Tomatoes/Detailed Info
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}.json
+- key: cast_info_detailed_info
+  name: cast_info_detailed_info
+  params:
+  - name: id
+    type: text
+    description: >-
+      Movie ID. You can use the movies search endpoint or peruse the lists of
+      movies/dvds to get the Movie ID
+  folder: Rotten Tomatoes/Detailed Info
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/cast.json
+- key: movie_clips_detailed_info
+  name: movie_clips_detailed_info
+  params:
+  - name: id
+    type: text
+    description: >-
+      Movie ID. You can use the movies search endpoint or peruse the lists of
+      movies/dvds to get the Movie ID
+  folder: Rotten Tomatoes/Detailed Info
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/clips.json
+- key: movies_reviews_detailed_info
+  name: movies_reviews_detailed_info
+  params:
+  - name: id
+    type: text
+    description: >-
+      Movie ID. You can use the movies search endpoint or peruse the lists of
+      movies/dvds to get the Movie ID
+  - name: review_type
+    type: text
+    optional: true
+    description: "3 different review types are possible: 'all', 'top_critic' and 'dvd'. 'top_critic' shows all the Rotten Tomatoes designated top critics. 'dvd' pulls the reviews given on the DVD of the movie. 'all' as the name implies retrieves all reviews."
+  - name: page_limit
+    type: text
+    optional: true
+    description: The number of reviews to show per page
+  - name: page
+    type: text
+    optional: true
+    description: The selected page of reviews
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Provides localized data for the selected country (ISO 3166-1 alpha-2) if
+      available. Otherwise, returns US data.
+  folder: Rotten Tomatoes/Detailed Info
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/reviews.json
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+      page_limit: "{{page_limit}}"
+      review_type: "{{review_type}}"
+- key: movies_similar_detailed_info
+  name: movies_similar_detailed_info
+  params:
+  - name: id
+    type: text
+    description: >-
+      Movie ID. You can use the movies search endpoint or peruse the lists of
+      movies/dvds to get the Movie ID
+  - name: limit
+    type: text
+    optional: true
+    description: Limit the number of similar movies to show
+  folder: Rotten Tomatoes/Detailed Info
+  connector: rottentomatoes_com
+  kind: http
+  request:
+    method: get
+    path: /movies/{{id}}/similar.json
+    query:
+      limit: "{{limit}}"

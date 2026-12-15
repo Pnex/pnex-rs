@@ -1,0 +1,1208 @@
+key: ijenko_net
+name: ijenko.net
+version: "0.1.0"
+connectors:
+- name: ijenko_net
+  kind: rest
+  host: ioe2api.ijenko.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Access-Token
+queries:
+- key: account_change_password
+  name: Change the password
+  description: Set a new password for the account.
+  params:
+  - name: new_password
+    type: text
+  - name: old_password
+    type: text
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/change-password
+    body:
+      newPassword: "{{new_password}}"
+      oldPassword: "{{old_password}}"
+- key: account_places
+  name: List Places of the Account
+  description: List the *Places* of the account.
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /account/places
+- key: account_new_place
+  name: Create a Place
+  description: Create a new *Place*.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: country, name, timeZone, zipCode. Optional: metadata."
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/places
+    body: "{{body}}"
+- key: account_tokens
+  name: List active Tokens of the Account
+  description: List the active *Tokens* on the account.
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /account/tokens
+- key: account_revoke_token
+  name: Revoke a Token
+  description: Revoke the given *Token*.
+  params:
+  - name: token_id
+    type: text
+    description: Identifier of the token
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/tokens/{{token_id}}
+- key: account_users
+  name: List Users of the Account
+  description: Get the list of *Users* of this *Account*.
+  params:
+  - name: embed_metadata
+    type: text
+    optional: true
+    description: >-
+      Request to include the given keys of metadata in the response. If a key doesn't
+      exist on the resource it is ignored. **Note:** This only applies to the top
+      level resources.
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /account/users
+    query:
+      embed-metadata: "{{embed_metadata}}"
+- key: account_new_user
+  name: New User
+  description: Add a *User*.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, locale, name. Optional: metadata, phoneNumber."
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/users
+    body: "{{body}}"
+- key: account_get_user
+  name: Information about a User
+  description: Get information about a *User* in the same *Account*.
+  params:
+  - name: user_id
+    type: text
+    description: Unique identifier of a *User*.
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /account/users/{{user_id}}
+- key: account_patch_user
+  name: Modify a User
+  description: Modify a *User*.
+  params:
+  - name: user_id
+    type: text
+    description: Unique identifier of a *User*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, locale, name, phoneNumber."
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/users/{{user_id}}
+    body: "{{body}}"
+- key: account_delete_user
+  name: Delete a User
+  description: Delete a *User* from this *Account*, and revoke all his/her *Tokens*.
+  params:
+  - name: user_id
+    type: text
+    description: Unique identifier of a *User*.
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/users/{{user_id}}
+- key: user_get_metadata
+  name: List metadata
+  description: Get the metadata.
+  params:
+  - name: user_id
+    type: text
+    description: Unique identifier of a *User*.
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /account/users/{{user_id}}/metadata
+- key: user_patch_metadata
+  name: Modify metadata
+  description: >-
+    Modify the metadata. Keys are limited to the same format as tags (up to 21
+    characters, [a-z0-9], starting with [a-z]). Values can be any JSON value.
+  params:
+  - name: user_id
+    type: text
+    description: Unique identifier of a *User*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Account
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/users/{{user_id}}/metadata
+    body: "{{body}}"
+- key: auth_account_login
+  name: Get a token using login+password
+  description: Get an access+refresh tokens pair from login and password information.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId, login, password. Optional: ttl."
+  folder: IoE² IoT API - to create end-user applications/Authentication
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/login
+    body: "{{body}}"
+- key: auth_refresh_token
+  name: Refresh a token
+  description: Get a new *access token* using a valid *refresh token*.
+  params:
+  - name: app_id
+    type: text
+  - name: refresh_token
+    type: text
+  folder: IoE² IoT API - to create end-user applications/Authentication
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/refresh
+    body:
+      appId: "{{app_id}}"
+      refreshToken: "{{refresh_token}}"
+- key: auth_reset_password
+  name: Ask for a new password
+  description: Trigger the request of a new password.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId. Optional: email, login."
+  folder: IoE² IoT API - to create end-user applications/Authentication
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/reset-password
+    body: "{{body}}"
+- key: auth_revoke_token
+  name: Revoke a token
+  description: >-
+    Invalidate the authentication used for the request. The access token and the
+    refresh token will be invalid after this request. This request is typically called
+    to implement logout.
+  folder: IoE² IoT API - to create end-user applications/Authentication
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/revoke
+- key: devices_get
+  name: Information about a Device
+  description: Get information about a *Device*.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /devices/{{device_id}}
+- key: devices_patch
+  name: Update a Device
+  description: "Modify information about a *Device*: its name."
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /devices/{{device_id}}
+    body: "{{body}}"
+- key: device_add_functionality
+  name: Add dynamically a functionality
+  description: Add a *Functionality* to the device.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  - name: body
+    type: json
+    description: "JSON body. Required: class, endpoint. Optional: metadata, name, tags."
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices/{{device_id}}/functionalities
+    body: "{{body}}"
+- key: device_get_metadata
+  name: List metadata (device_get_metadata)
+  description: Get the metadata.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /devices/{{device_id}}/metadata
+- key: device_patch_metadata
+  name: Modify metadata (device_patch_metadata)
+  description: >-
+    Modify the metadata. Keys are limited to the same format as tags (up to 21
+    characters, [a-z0-9], starting with [a-z]). Values can be any JSON value.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /devices/{{device_id}}/metadata
+    body: "{{body}}"
+- key: device_run
+  name: Run actions
+  description: Run an *Action* on zero, one or multiple Functionalities selected with tags.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  - name: action
+    type: text
+    description: Identifier of an *Action* inside a *Functionality*.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: functionalities
+    type: text
+    description: "Functionality selector: Functionality tags or functionality class (optionally, '@' followed by a endpoint in decimal) or '*' for all. Multiple values are separated by '|' and are interpreted as « OR »."
+  folder: IoE² IoT API - to create end-user applications/Action
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices/{{device_id}}/run/{{action}}
+    query:
+      functionalities: "{{functionalities}}"
+    body: "{{body}}"
+- key: device_get_tags
+  name: List tags
+  description: Get the tags of a *Device*.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /devices/{{device_id}}/tags
+- key: device_patch_tags
+  name: Modify tags
+  description: Modify the tags of a *Device*.
+  params:
+  - name: device_id
+    type: text
+    description: Unique identifier of a *Device*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /devices/{{device_id}}/tags
+    body: "{{body}}"
+- key: functionalities_get
+  name: Information about a Functionality
+  description: Get the *Functionality*.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /functionalities/{{functionality_id}}
+- key: functionality_patch
+  name: Modify a Functionality
+  description: "Modify information about a *Functionality*: its name."
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /functionalities/{{functionality_id}}
+    body: "{{body}}"
+- key: functionality_values
+  name: Get history of multiple attributes
+  description: Get the values of multiple *Attributes* and their history.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: names
+    type: text
+    optional: true
+    description: One or multiple *Attribute* names separated by commas
+  - name: from
+    type: timestamp
+    optional: true
+    description: Beginning of the time interval.
+  - name: to
+    type: timestamp
+    optional: true
+    description: "End of the interval. Default: now."
+  - name: surround
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, return also one value before from and one value after to
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /functionalities/{{functionality_id}}/attributes
+    query:
+      from: "{{from}}"
+      names: "{{names}}"
+      surround: "{{surround}}"
+      to: "{{to}}"
+- key: functionality_value
+  name: Get an Attribute value
+  description: Get the *Attribute* value and the last time when it changed.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: attribute_name
+    type: text
+    description: Identifier of an *Attribute* inside a *Functionality*.
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /functionalities/{{functionality_id}}/attributes/{{attribute_name}}
+- key: functionality_set
+  name: Modify an Attribute value
+  description: Modify the value of the *Attribute*.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: attribute_name
+    type: text
+    description: Identifier of an *Attribute* inside a *Functionality*.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /functionalities/{{functionality_id}}/attributes/{{attribute_name}}
+    body: "{{body}}"
+- key: functionality_get_metadata
+  name: List metadata (functionality_get_metadata)
+  description: Get the metadata.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /functionalities/{{functionality_id}}/metadata
+- key: functionality_patch_metadata
+  name: Modify metadata (functionality_patch_metadata)
+  description: >-
+    Modify the metadata. Keys are limited to the same format as tags (up to 21
+    characters, [a-z0-9], starting with [a-z]). Values can be any JSON value.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /functionalities/{{functionality_id}}/metadata
+    body: "{{body}}"
+- key: functionality_run
+  name: Run an action
+  description: Run an action on the Functionality.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: action
+    type: text
+    description: Identifier of an *Action* inside a *Functionality*.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: IoE² IoT API - to create end-user applications/Action
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /functionalities/{{functionality_id}}/run/{{action}}
+    body: "{{body}}"
+- key: functionality_get_tags
+  name: List tags (functionality_get_tags)
+  description: Get the tags of a *Functionality*.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /functionalities/{{functionality_id}}/tags
+- key: functionality_patch_tags
+  name: Modify tags (functionality_patch_tags)
+  description: Modify the tags of a *Functionality*.
+  params:
+  - name: functionality_id
+    type: text
+    description: Unique identifier of a *Functionality*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /functionalities/{{functionality_id}}/tags
+    body: "{{body}}"
+- key: me_get
+  name: Information about the User
+  description: Get information on the authenticated *User* who does the request.
+  folder: IoE² IoT API - to create end-user applications/Entry points
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: me_patch
+  name: Update User information
+  description: Update *User* information (locale).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: locale."
+  folder: IoE² IoT API - to create end-user applications/Entry points
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /me
+    body: "{{body}}"
+- key: notifications_get
+  name: Information about a Notification
+  description: Get information about a *Notification*.
+  params:
+  - name: notification_id
+    type: text
+    description: Unique identifier of a *Notification*.
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /notifications/{{notification_id}}
+- key: notification_patch
+  name: Modify a Notification
+  description: Modify a *Notification*.
+  params:
+  - name: notification_id
+    type: text
+    description: Unique identifier of a *Notification*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: data, name, routing."
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /notifications/{{notification_id}}
+    body: "{{body}}"
+- key: notification_delete
+  name: Delete a Notification
+  description: Delete a *Notification*.
+  params:
+  - name: notification_id
+    type: text
+    description: Unique identifier of a *Notification*.
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/{{notification_id}}
+- key: notification_get_metadata
+  name: List metadata (notification_get_metadata)
+  description: Get the metadata of the *Notification*.
+  params:
+  - name: notification_id
+    type: text
+    description: Unique identifier of a *Notification*.
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /notifications/{{notification_id}}/metadata
+- key: notification_patch_metadata
+  name: Modify metadata of a Notification
+  description: >-
+    Modify the metadata of a *Notification*. Keys are limited to the same format as
+    tags (up to 21 characters, [a-z0-9], starting with [a-z]). Values can be any
+    JSON value.
+  params:
+  - name: notification_id
+    type: text
+    description: Unique identifier of a *Notification*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /notifications/{{notification_id}}/metadata
+    body: "{{body}}"
+- key: me_places
+  name: List accessible Places
+  description: List the *Places* to which the *Token* has access.
+  params:
+  - name: embed_metadata
+    type: text
+    optional: true
+    description: >-
+      Request to include the given keys of metadata in the response. If a key doesn't
+      exist on the resource it is ignored. **Note:** This only applies to the top
+      level resources.
+  folder: IoE² IoT API - to create end-user applications/Entry points
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places
+    query:
+      embed-metadata: "{{embed_metadata}}"
+- key: places_get
+  name: Information about a Place
+  description: Get information about a *Place*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}
+- key: place_patch
+  name: Update a Place
+  description: Change information about a *Place*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: country, name, timeZone, zipCode."
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /places/{{place_id}}
+    body: "{{body}}"
+- key: place_buses
+  name: List Buses
+  description: >-
+    Get the list of *Buses* available on the gateway of this *Place*. If
+    `withPairing` is `true`, return only buses that allow device pairing (see
+    `/places/{placeId}/buses/{busId}/pairing`).
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: with_pairing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter out buses that have no pairing window
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/buses
+    query:
+      withPairing: "{{with_pairing}}"
+- key: place_pairing
+  name: State of the pairing window
+  description: Get the state of the pairing window of the *Bus*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: bus_id
+    type: text
+    description: Unique identifier of a *Bus*.
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/buses/{{bus_id}}/pairing
+- key: place_open_pairing
+  name: Open/Close the pairing window
+  description: Open/Close the pairing window.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: bus_id
+    type: text
+    description: Unique identifier of a *Bus*.
+  - name: body
+    type: json
+    description: "JSON body. Required: enabled. Optional: duration."
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /places/{{place_id}}/buses/{{bus_id}}/pairing
+    body: "{{body}}"
+- key: place_devices
+  name: List of Devices
+  description: Get the list of *Devices* available in this *Place*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: devices
+    type: text
+    optional: true
+    description: >-
+      Devices selector. Device tags or device classes or device ids or '*' for any.
+      Multiple values are separated by '|' and interpreted as « OR ».
+  - name: embed_metadata
+    type: text
+    optional: true
+    description: >-
+      Request to include the given keys of metadata in the response. If a key doesn't
+      exist on the resource it is ignored. **Note:** This only applies to the top
+      level resources.
+  folder: IoE² IoT API - to create end-user applications/Device
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/devices
+    query:
+      devices: "{{devices}}"
+      embed-metadata: "{{embed_metadata}}"
+- key: place_electricity_autonomy
+  name: Get autonomy rate of the place
+  description: Compute the autonomy rate of the *Place* on a time period.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: when
+    type: timestamp
+    description: A time part of the time span.
+  - name: span
+    type: choice
+    values:
+    - H
+    - D
+    - Wmo
+    - Wsu
+    - M
+    description: "Timespan: H (hour), D (day), Wmo (week starting on Monday), Wsu (week starting on Sunday), M (month), Y (year)"
+  folder: IoE² IoT API - to create end-user applications/Electricity
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/electricity/autonomy
+    query:
+      span: "{{span}}"
+      when: "{{when}}"
+- key: place_electricity_get_flows
+  name: Get electricity virtual flows
+  description: Get the mapping of virtual electricity flows to functionalities.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: flows
+    type: text
+    description: Names of the flows requested
+  folder: IoE² IoT API - to create end-user applications/Electricity
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/electricity/flows
+    query:
+      flows: "{{flows}}"
+- key: place_electricity_get_flows_setup
+  name: Get electricity flows setup
+  description: Get the mapping of functionalities to electricity flows.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  folder: IoE² IoT API - to create end-user applications/Electricity
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/electricity/flows/setup
+- key: place_electricity_self_consumption
+  name: Get self-consumption rate of the place
+  description: Compute the self-consumption rate of the *Place* on a time period.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: when
+    type: timestamp
+    description: A time part of the time span.
+  - name: span
+    type: choice
+    values:
+    - H
+    - D
+    - Wmo
+    - Wsu
+    - M
+    description: "Timespan: H (hour), D (day), Wmo (week starting on Monday), Wsu (week starting on Sunday), M (month), Y (year)"
+  folder: IoE² IoT API - to create end-user applications/Electricity
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/electricity/self-consumption
+    query:
+      span: "{{span}}"
+      when: "{{when}}"
+- key: place_functionalities
+  name: List Functionalities
+  description: Get the list of *Functionalities* available in this *Place*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: devices
+    type: text
+    optional: true
+    description: >-
+      Devices selector. Device tags or device classes or device ids or '*' for any.
+      Multiple values are separated by '|' and interpreted as « OR ».
+  - name: functionalities
+    type: text
+    optional: true
+    description: "Functionality selector: Functionality tags or functionality class (optionally, '@' followed by a endpoint in decimal) or '*' for all. Multiple values are separated by '|' and are interpreted as « OR »."
+  - name: embed_metadata
+    type: text
+    optional: true
+    description: >-
+      Request to include the given keys of metadata in the response. If a key doesn't
+      exist on the resource it is ignored. **Note:** This only applies to the top
+      level resources.
+  folder: IoE² IoT API - to create end-user applications/Functionality
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/functionalities
+    query:
+      devices: "{{devices}}"
+      embed-metadata: "{{embed_metadata}}"
+      functionalities: "{{functionalities}}"
+- key: place_get_metadata
+  name: List metadata (place_get_metadata)
+  description: Get the metadata.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/metadata
+- key: place_patch_metadata
+  name: Modify metadata (place_patch_metadata)
+  description: >-
+    Modify the metadata. Keys are limited to the same format as tags (up to 21
+    characters, [a-z0-9], starting with [a-z]). Values can be any JSON value.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Place
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /places/{{place_id}}/metadata
+    body: "{{body}}"
+- key: place_notifications
+  name: List Notifications
+  description: Get the list of *Notifications* available in this *Place*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: embed_metadata
+    type: text
+    optional: true
+    description: >-
+      Request to include the given keys of metadata in the response. If a key doesn't
+      exist on the resource it is ignored. **Note:** This only applies to the top
+      level resources.
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/notifications
+    query:
+      embed-metadata: "{{embed_metadata}}"
+- key: place_new_notification
+  name: Create a Notification
+  description: Create a new *Notification*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: data, metadata, routing."
+  folder: IoE² IoT API - to create end-user applications/Notification
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/{{place_id}}/notifications
+    body: "{{body}}"
+- key: place_programs
+  name: List Programs
+  description: Get the list of *Programs* available in this *Place*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: embed_metadata
+    type: text
+    optional: true
+    description: >-
+      Request to include the given keys of metadata in the response. If a key doesn't
+      exist on the resource it is ignored. **Note:** This only applies to the top
+      level resources.
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /places/{{place_id}}/programs
+    query:
+      embed-metadata: "{{embed_metadata}}"
+- key: place_new_program
+  name: Create a Program
+  description: Create a new *Program*.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: body
+    type: json
+    description: "JSON body. Required: code, name. Optional: enabled, metadata."
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/{{place_id}}/programs
+    body: "{{body}}"
+- key: place_run
+  name: Run actions (place_run)
+  description: Run an *Action* on zero, one or multiple *Functionalities* selected with tags.
+  params:
+  - name: place_id
+    type: text
+    description: Unique identifier of a *Place*.
+  - name: action
+    type: text
+    description: Identifier of an *Action* inside a *Functionality*.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: devices
+    type: text
+    description: >-
+      Devices selector. Device tags or device classes or device ids or '*' for any.
+      Multiple values are separated by '|' and interpreted as « OR ».
+  - name: functionalities
+    type: text
+    description: "Functionality selector: Functionality tags or functionality class (optionally, '@' followed by a endpoint in decimal) or '*' for all. Multiple values are separated by '|' and are interpreted as « OR »."
+  folder: IoE² IoT API - to create end-user applications/Action
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/{{place_id}}/run/{{action}}
+    query:
+      devices: "{{devices}}"
+      functionalities: "{{functionalities}}"
+    body: "{{body}}"
+- key: programs_get
+  name: Information about a Program
+  description: Get information about a *Program*.
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /programs/{{program_id}}
+- key: program_patch
+  name: Modify a Program
+  description: "Modify a *Program*: - name - status (enabled/disabled) - code"
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, enabled, name."
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /programs/{{program_id}}
+    body: "{{body}}"
+- key: program_delete
+  name: Delete a Program
+  description: Delete a *Program*.
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /programs/{{program_id}}
+- key: program_log
+  name: History of executions of a Program
+  description: Get the execution history list of this *Program*.
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  - name: from
+    type: timestamp
+    description: Beginning of the time interval.
+  - name: to
+    type: timestamp
+    optional: true
+    description: "End of the interval. Default: now."
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /programs/{{program_id}}/log
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: program_get_metadata
+  name: List metadata (program_get_metadata)
+  description: Get the metadata of the *Program*.
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  request:
+    method: get
+    path: /programs/{{program_id}}/metadata
+- key: program_patch_metadata
+  name: Modify metadata of a Program
+  description: >-
+    Modify the metadata of a *Program*. Keys are limited to the same format as tags
+    (up to 21 characters, [a-z0-9], starting with [a-z]). Values can be any JSON
+    value.
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  - name: body
+    type: json
+    description: "JSON body. Optional: add, remove."
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /programs/{{program_id}}/metadata
+    body: "{{body}}"
+- key: program_run
+  name: Run the Program
+  description: Launch the *Program*. The result will be available later in the run history.
+  params:
+  - name: program_id
+    type: text
+    description: Unique identifier of a *Program*.
+  folder: IoE² IoT API - to create end-user applications/Program
+  connector: ijenko_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /programs/{{program_id}}/run

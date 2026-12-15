@@ -1,0 +1,2689 @@
+key: velopayments_com
+name: velopayments.com
+version: "0.1.0"
+connectors:
+- name: velopayments_com
+  kind: rest
+  host: api.sandbox.velopayments.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: velo_auth
+  name: Authentication endpoint
+  description: "<p>Use this endpoint to obtain an access token for calling Velo Payments APIs. </p> <p>You need your API key and API secret issued by Velo</p> <p>To login and get an access token the API key and API secret must be Base64 encoded by concatenating them with a colon between them</p> <p>e.g. Given an ApiKey: 44a9537d-d55d-4b47-8082-14061c2bcdd8 and ApiSecret: c396b26b-137a-44fd-87f5-34631f8fd529</p> <p>Using a Base64 encode function Base64Encoder().encode(\"44a9537d-d55d-4b47-8082-14061c2bcdd8:c396b…"
+  params:
+  - name: grant_type
+    type: text
+    optional: true
+    description: OAuth grant type. Should use 'client_credentials'
+  folder: Velo Payments APIs/Login
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/authenticate
+    query:
+      grant_type: "{{grant_type}}"
+- key: list_funding_audit_deltas
+  name: Get Funding Audit Delta
+  description: Get funding audit deltas for a payor
+  params:
+  - name: payor_id
+    type: uuid
+  - name: updated_since
+    type: timestamp
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Funding
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/deltas/fundings
+    query:
+      payorId: "{{payor_id}}"
+      updatedSince: "{{updated_since}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_payment_changes
+  name: V1 List Payment Changes
+  description: Deprecated (use /v4/payments/deltas instead)
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor ID to find associated Payments
+  - name: updated_since
+    type: timestamp
+    description: The updatedSince filter in the format YYYY-MM-DDThh:mm:ss+hh:mm
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/deltas/payments
+    query:
+      payorId: "{{payor_id}}"
+      updatedSince: "{{updated_since}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_funding_by_id_v1
+  name: Get Funding
+  description: Get Funding by Id
+  params:
+  - name: funding_id
+    type: uuid
+  folder: Velo Payments APIs/Funding
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/fundings/{{funding_id}}
+- key: logout
+  name: Logout
+  description: >-
+    <p>Given a valid access token in the header then log out the authenticated user
+    or client </p> <p>Will revoke the token</p>
+  folder: Velo Payments APIs/Login
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/logout
+- key: reset_password
+  name: Reset password
+  description: >-
+    <p>Reset password </p> <p>An email with an embedded link will be sent to the
+    receipient of the email address </p> <p>The link will contain a token to be used
+    for resetting the password </p>
+  params:
+  - name: email
+    type: text
+    description: the email address of the user requesting the reset password
+  folder: Velo Payments APIs/Login
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/password/reset
+    body:
+      email: "{{email}}"
+- key: list_payment_channel_rules_v1
+  name: List Payment Channel Country Rules
+  description: List the country specific payment channel rules.
+  folder: Velo Payments APIs/Countries
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/paymentChannelRules
+  records: /bank
+- key: get_fundings_v1
+  name: V1 Get Fundings for Payor
+  description: Deprecated (use /v4/paymentaudit/fundings)
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: sort
+    type: text
+    optional: true
+    description: "List of sort fields. Example: ```?sort=destinationCurrency:asc,destinationAmount:asc``` Default is no sort. The supported sort fields are: dateTime and amount."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/paymentaudit/fundings
+    query:
+      payorId: "{{payor_id}}"
+      sort: "{{sort}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payout_stats_v1
+  name: V1 Get Payout Statistics
+  description: Deprecated (Use /v4/paymentaudit/payoutStatistics)
+  params:
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: The account owner Payor ID. Required for external users.
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/paymentaudit/payoutStatistics
+    query:
+      payorId: "{{payor_id}}"
+- key: withdraw_payment
+  name: Withdraw a Payment
+  description: >-
+    <p>withdraw a payment </p> <p>There are a variety of reasons why this can
+    fail</p> <ul> <li>the payment must be in a state of 'accepted' or 'unfunded'</li>
+    <li>the payout must not be in a state of 'instructed'</li> </ul>
+  params:
+  - name: payment_id
+    type: uuid
+    description: Id of the Payment
+  - name: reason
+    type: text
+    description: Reason for withdrawal
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payments/{{payment_id}}/withdraw
+    body:
+      reason: "{{reason}}"
+- key: payor_links_v1
+  name: List Payor Links
+  description: >-
+    <p>If the payor is set up as part of a hierarchy you can use this API to
+    traverse the hierarchy</p>
+  params:
+  - name: descendants_of_payor
+    type: uuid
+    optional: true
+    description: The Payor ID from which to start the query to show all descendants
+  - name: parent_of_payor
+    type: uuid
+    optional: true
+    description: Query for the parent payor details for this payor id
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      <p>List of additional Payor fields to include in the response for each
+      Payor</p> <p>The values of payorId and payorName are always included for each Payor by
+      default</p> <p>You can add fields to the response for each payor by including them
+      in the fields parameter separated by commas</p> <p>The sup…
+  folder: Velo Payments APIs/Payor Hierarchy
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payorLinks
+    query:
+      descendantsOfPayor: "{{descendants_of_payor}}"
+      fields: "{{fields}}"
+      parentOfPayor: "{{parent_of_payor}}"
+- key: create_payor_links
+  name: Create a Payor Link
+  description: This endpoint allows you to create a payor link.
+  params:
+  - name: from_payor_id
+    type: uuid
+  - name: link_type
+    type: choice
+    values:
+    - PARENT_OF
+  - name: to_payor_id
+    type: uuid
+  folder: Velo Payments APIs/Payors Private
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payorLinks
+    body:
+      fromPayorId: "{{from_payor_id}}"
+      linkType: "{{link_type}}"
+      toPayorId: "{{to_payor_id}}"
+- key: get_payor_by_id_v1
+  name: Get Payor
+  description: <p>Get a Single Payor by Id.</p> <p>deprecated since v2.10 - Use /v2/payors
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor Id
+  folder: Velo Payments APIs/Payors
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payors/{{payor_id}}
+- key: payor_create_application_v1
+  name: Create Application
+  description: >-
+    <p>Create an application for the given Payor ID.</p> <p>Applications provide a
+    means to group your API Keys</p> <p>For example you might have an SAP application
+    that you wish to integrate with Velo</p> <p>You can create an application and
+    then create one or more API keys for the application</p>
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor Id
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description."
+  folder: Velo Payments APIs/Payors
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payors/{{payor_id}}/applications
+    body: "{{body}}"
+- key: payor_create_api_key_v1
+  name: Create API Key
+  description: >-
+    <p>Create an an API key for the given payor Id and application Id</p> <p>You
+    can create multiple API Keys for a given application</p> <p>API Keys are
+    programmatic users for integrating your application with the Velo platform</p>
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor Id
+  - name: application_id
+    type: uuid
+    description: Application ID
+  - name: body
+    type: json
+    description: "JSON body. Required: name, roles. Optional: description."
+  folder: Velo Payments APIs/Payors
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payors/{{payor_id}}/applications/{{application_id}}/keys
+    body: "{{body}}"
+- key: payor_get_branding
+  name: Get Branding
+  description: Get the payor branding details.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor Id
+  folder: Velo Payments APIs/Payors
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payors/{{payor_id}}/branding
+- key: payor_email_opt_out
+  name: Reminder Email Opt-Out
+  description: >-
+    Update the emailRemindersOptOut field for a Payor. This API can be used to opt
+    out or opt into Payor Reminder emails. These emails are typically around payee
+    events such as payees registering and onboarding.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor Id
+  - name: reminder_emails_opt_out
+    type: json
+  folder: Velo Payments APIs/Payors
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payors/{{payor_id}}/reminderEmailsUpdate
+    body:
+      reminderEmailsOptOut: "{{reminder_emails_opt_out}}"
+- key: set_notifications_request
+  name: Set notifications
+  description: >-
+    <p>Set notifications for a given source account</p> <p>deprecated since 2.34
+    (use v3 version)</p>
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  - name: minimum_balance
+    type: integer
+    description: Amount to set as minimum balance in minor units
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/sourceAccounts/{{source_account_id}}/notifications
+    body:
+      minimumBalance: "{{minimum_balance}}"
+- key: list_supported_countries_v1
+  name: List Supported Countries
+  description: >-
+    <p>List the supported countries.</p> <p>This version will be retired in March
+    2020. Use /v2/supportedCountries</p>
+  folder: Velo Payments APIs/Countries
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/supportedCountries
+  records: /countries
+- key: validate_access_token
+  name: validate
+  description: >-
+    <p>The second part of login involves validating using an MFA device</p> <p>An
+    access token with PRE_AUTH authorities is required</p>
+  params:
+  - name: otp
+    type: text
+    description: an OTP either sent via sms or generated by a registered MFA device
+  folder: Velo Payments APIs/Login
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/validate
+    body:
+      otp: "{{otp}}"
+- key: list_webhooks_v1
+  name: List the details about the webhooks for the given payor.
+  description: List the details about the webhooks for the given payor.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Webhooks
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/webhooks
+    query:
+      payorId: "{{payor_id}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_webhook_v1
+  name: Create Webhook
+  description: Create Webhook
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: enabled, payorId, webhookUrl. Optional: authorizationHeader, categories."
+  folder: Velo Payments APIs/Webhooks
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/webhooks
+    body: "{{body}}"
+- key: get_webhook_v1
+  name: Get details about the given webhook.
+  description: Get details about the given webhook.
+  params:
+  - name: webhook_id
+    type: uuid
+    description: Webhook id
+  folder: Velo Payments APIs/Webhooks
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v1/webhooks/{{webhook_id}}
+- key: update_webhook_v1
+  name: Update Webhook
+  description: Update Webhook
+  params:
+  - name: webhook_id
+    type: uuid
+    description: Webhook id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: authorizationHeader, categories, enabled, webhookUrl."
+  folder: Velo Payments APIs/Webhooks
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: ping_webhook_v1
+  name: pingWebhookV1
+  params:
+  - name: webhook_id
+    type: uuid
+    description: Webhook id
+  folder: Velo Payments APIs/Webhooks
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/webhooks/{{webhook_id}}/ping
+- key: list_supported_currencies_v2
+  name: List Supported Currencies
+  description: List the supported currencies.
+  folder: Velo Payments APIs/Currencies
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/currencies
+  records: /currencies
+- key: get_funding_accounts_v2
+  name: Get Funding Accounts
+  description: Get the funding accounts.
+  params:
+  - name: payor_id
+    type: uuid
+    optional: true
+  - name: name
+    type: text
+    optional: true
+    description: The descriptive funding account name
+  - name: country
+    type: text
+    optional: true
+    description: The 2 letter ISO 3166-1 country code (upper case)
+  - name: currency
+    type: text
+    optional: true
+    description: The ISO 4217 currency code
+  - name: type
+    type: text
+    optional: true
+    description: The type of funding account.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      List of sort fields (e.g. ?sort=accountName:asc,name:asc) Default is
+      accountName:asc The supported sort fields are - accountName, name.
+  - name: sensitive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Funding
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/fundingAccounts
+    query:
+      country: "{{country}}"
+      currency: "{{currency}}"
+      name: "{{name}}"
+      payorId: "{{payor_id}}"
+      sensitive: "{{sensitive}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_funding_account_v2
+  name: Create Funding Account
+  description: Create Funding Account
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, payorId, type. Optional: accountName, accountNumber, currency, routingNumber."
+  folder: Velo Payments APIs/Funding Manager Private
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/fundingAccounts
+    body: "{{body}}"
+- key: get_funding_account_v2
+  name: Get Funding Account
+  description: Get Funding Account by ID
+  params:
+  - name: funding_account_id
+    type: uuid
+  - name: sensitive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Velo Payments APIs/Funding
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/fundingAccounts/{{funding_account_id}}
+    query:
+      sensitive: "{{sensitive}}"
+- key: get_payor_by_id_v2
+  name: Get Payor (get_payor_by_id_v2)
+  description: Get a Single Payor by Id.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor Id
+  folder: Velo Payments APIs/Payors
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/payors/{{payor_id}}
+- key: get_source_accounts_v2
+  name: Get list of source accounts
+  description: List source accounts.
+  params:
+  - name: physical_account_name
+    type: text
+    optional: true
+    description: Physical Account Name
+  - name: physical_account_id
+    type: uuid
+    optional: true
+    description: The physical account ID
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: The account owner Payor ID
+  - name: funding_account_id
+    type: uuid
+    optional: true
+    description: The funding account ID
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      List of sort fields e.g. ?sort=name:asc Default is name:asc The supported sort
+      fields are - fundingRef, name, balance
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/sourceAccounts
+    query:
+      fundingAccountId: "{{funding_account_id}}"
+      payorId: "{{payor_id}}"
+      physicalAccountId: "{{physical_account_id}}"
+      physicalAccountName: "{{physical_account_name}}"
+      sort: "{{sort}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_source_account_v2
+  name: Get Source Account
+  description: Get details about given source account.
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/sourceAccounts/{{source_account_id}}
+- key: create_funding_request_v2
+  name: Create Funding Request
+  description: >-
+    Instruct a funding request to transfer funds from the payor’s funding bank to
+    the payor’s balance held within Velo (202 - accepted, 400 - invalid request body,
+    404 - source account not found).
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  - name: amount
+    type: integer
+    description: Amount to fund, decimal implied
+  folder: Velo Payments APIs/Funding
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/sourceAccounts/{{source_account_id}}/fundingRequest
+    body:
+      amount: "{{amount}}"
+- key: transfer_funds_v2
+  name: Transfer Funds between source accounts
+  description: >-
+    Transfer funds between source accounts for a Payor. The 'from' source account
+    is identified in the URL, and is the account which will be debited. The 'to'
+    (destination) source account is in the body, and is the account which will be
+    credited. Both source accounts must belong to the same Payor. There must be sufficient
+    balance in the 'from' source account, otherwise the transfer attempt will fail.
+  params:
+  - name: source_account_id
+    type: uuid
+    description: The 'from' source account id, which will be debited
+  - name: amount
+    type: integer
+    description: Amount to transfer, in minor units
+  - name: currency
+    type: text
+  - name: to_source_account_id
+    type: uuid
+    description: The 'to' source account id, which will be credited
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/sourceAccounts/{{source_account_id}}/transfers
+    body:
+      amount: "{{amount}}"
+      currency: "{{currency}}"
+      toSourceAccountId: "{{to_source_account_id}}"
+- key: list_supported_countries_v2
+  name: List Supported Countries (list_supported_countries_v2)
+  description: List the supported countries.
+  folder: Velo Payments APIs/Countries
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/supportedCountries
+  records: /countries
+- key: list_users
+  name: List Users
+  description: Get a paginated response listing the Users
+  params:
+  - name: type
+    type: choice
+    values:
+    - BACKOFFICE
+    - PAYOR
+    - PAYEE
+    optional: true
+    description: The Type of the User.
+  - name: status
+    type: choice
+    values:
+    - ENABLED
+    - DISABLED
+    - PENDING
+    optional: true
+    description: The status of the User.
+  - name: entity_id
+    type: uuid
+    optional: true
+    description: The entityId of the User.
+  - name: payee_type
+    type: choice
+    values:
+    - COMPANY
+    - INDIVIDUAL
+    optional: true
+    description: The Type of the Payee entity. Either COMPANY or INDIVIDUAL.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      List of sort fields (e.g. ?sort=email:asc,lastName:asc) Default is email:asc
+      'name' The supported sort fields are - email, lastNmae.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/users
+    query:
+      entityId: "{{entity_id}}"
+      payeeType: "{{payee_type}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      type: "{{type}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: invite_user
+  name: Invite a User
+  description: Create a User and invite them to the system
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, mfaType, primaryContactNumber, roles, smsNumber. Optional: entityId, firstName, lastName, secondaryContactNumber, userType, verificationCode."
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/invite
+    body: "{{body}}"
+- key: register_sms
+  name: Register SMS Number
+  description: >-
+    <p>Register an Sms number and send an OTP to it </p> <p>Used for manual
+    verification of a user </p> <p>The backoffice user initiates the request to send the OTP
+    to the user's sms </p> <p>The user then reads back the OTP which the backoffice
+    user enters in the verifactionCode property for requests that require it</p>
+  params:
+  - name: sms_number
+    type: text
+    description: The phone number of a device that the user can receive sms messages on
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/registration/sms
+    body:
+      smsNumber: "{{sms_number}}"
+- key: get_self
+  name: Get Self
+  description: Get the user's details
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/users/self
+- key: unregister_mfafor_self
+  name: Unregister MFA for Self
+  description: >-
+    <p>Unregister the MFA device for the user </p> <p>If the user does not require
+    further verification then a register new MFA device token will be sent to them
+    via their email address</p>
+  params:
+  - name: mfa_type
+    type: choice
+    values:
+    - SMS
+    - YUBIKEY
+    - TOTP
+    description: The type of the MFA device
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/self/mfa/unregister
+    body:
+      mfaType: "{{mfa_type}}"
+- key: update_password_self
+  name: Update Password for self
+  description: Update password for self
+  params:
+  - name: new_password
+    type: text
+    description: The new password
+  - name: old_password
+    type: text
+    description: The user's current password
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/self/password
+    body:
+      newPassword: "{{new_password}}"
+      oldPassword: "{{old_password}}"
+- key: validate_password_self
+  name: Validate the proposed password
+  description: validate the password and return a score
+  params:
+  - name: password
+    type: text
+    description: a password that passes validation
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/self/password/validate
+    body:
+      password: "{{password}}"
+- key: user_details_update_for_self
+  name: Update User Details for self
+  description: >-
+    <p>Update the profile details for the given user</p> <p>Only Payee user types
+    are supported</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstName, lastName, primaryContactNumber, secondaryContactNumber, smsNumber."
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/self/userDetailsUpdate
+    body: "{{body}}"
+- key: get_user_by_id_v2
+  name: Get User
+  description: Get a Single User by Id.
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v2/users/{{user_id}}
+- key: delete_user_by_id_v2
+  name: Delete a User
+  description: Delete User by Id.
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/users/{{user_id}}
+- key: disable_user_v2
+  name: Disable a User
+  description: >-
+    <p>If a user is enabled this endpoint will disable them </p> <p>The invoker
+    must have the appropriate permission </p> <p>A user cannot disable themself </p>
+    <p>When a user is disabled any active access tokens will be revoked and the user
+    will not be able to log in</p>
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/disable
+- key: enable_user_v2
+  name: Enable a User
+  description: >-
+    <p>If a user has been disabled this endpoints will enable them </p> <p>The
+    invoker must have the appropriate permission </p> <p>A user cannot enable themself
+    </p> <p>If the user is a payor user and the payor is disabled this operation is not
+    allowed</p> <p>If enabling a payor user would breach the limit for master admin
+    payor users the request will be rejected </p>
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/enable
+- key: unregister_mfa
+  name: Unregister MFA for the user
+  description: >-
+    <p>Unregister the MFA device for the user </p> <p>If the user does not require
+    further verification then a register new MFA device token will be sent to them
+    via their email address</p>
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  - name: body
+    type: json
+    description: "JSON body. Required: mfaType. Optional: verificationCode."
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/mfa/unregister
+    body: "{{body}}"
+- key: role_update
+  name: Update User Role
+  description: <p>Update the user's Role</p>
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  - name: body
+    type: json
+    description: "JSON body. Required: roles. Optional: verificationCode."
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/roleUpdate
+    body: "{{body}}"
+- key: resend_token
+  name: Resend a token
+  description: >-
+    <p>Resend the specified token </p> <p>The token to resend must already exist
+    for the user </p> <p>It will be revoked and a new one issued</p>
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  - name: body
+    type: json
+    description: "JSON body. Required: tokenType. Optional: verificationCode."
+  folder: Velo Payments APIs/Tokens
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/tokens
+    body: "{{body}}"
+- key: unlock_user_v2
+  name: Unlock a User
+  description: If a user is locked this endpoint will unlock them
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/unlock
+- key: user_details_update
+  name: Update User Details
+  description: >-
+    <p>Update the profile details for the given user</p> <p>When updating Payor
+    users with the role of payor.master_admin a verificationCode is required</p>
+  params:
+  - name: user_id
+    type: uuid
+    description: The UUID of the User.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstName, lastName, mfaType, primaryContactNumber, secondaryContactNumber, smsNumber, verificationCode."
+  folder: Velo Payments APIs/Users
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/{{user_id}}/userDetailsUpdate
+    body: "{{body}}"
+- key: list_payees_v3
+  name: List Payees
+  description: <p>Use v4 instead</p> Get a paginated response listing the payees for a payor.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: watchlist_status
+    type: text
+    optional: true
+    description: The watchlistStatus of the payees.
+  - name: disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Payee disabled
+  - name: onboarded_status
+    type: text
+    optional: true
+    description: The onboarded status of the payees.
+  - name: email
+    type: text
+    optional: true
+    description: Email address
+  - name: display_name
+    type: text
+    optional: true
+    description: The display name of the payees.
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: payee_type
+    type: text
+    optional: true
+    description: The onboarded status of the payees.
+  - name: payee_country
+    type: text
+    optional: true
+    description: The country of the payee - 2 letter ISO 3166-1 country code (upper case)
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      List of sort fields (e.g. ?sort=onboardedStatus:asc,name:asc) Default is
+      name:asc 'name' is treated as company name for companies - last name + ',' + firstName
+      for individuals The supported sort fields are - payeeId, displayName,
+      payoutStatus, onboardedStatus.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payees
+    query:
+      disabled: "{{disabled}}"
+      displayName: "{{display_name}}"
+      email: "{{email}}"
+      onboardedStatus: "{{onboarded_status}}"
+      payeeCountry: "{{payee_country}}"
+      payeeType: "{{payee_type}}"
+      payorId: "{{payor_id}}"
+      remoteId: "{{remote_id}}"
+      sort: "{{sort}}"
+      watchlistStatus: "{{watchlist_status}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_payee_v3
+  name: Initiate Payee Creation
+  description: >-
+    <p>Use v4 instead</p> Initiate the process of creating 1 to 2000 payees in a
+    batch Use the response location header to query for status (201 - Created, 400 -
+    invalid request body. In addition to standard semantic validations, a 400 will also
+    result if there is a duplicate remote id within the batch / if there is a
+    duplicate email within the batch, i.e. if there is a conflict between the data provided
+    for one payee within the batch and that provided for another payee within the
+    same batch). The…
+  params:
+  - name: payees
+    type: json
+  - name: payor_id
+    type: text
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payees
+    body:
+      payees: "{{payees}}"
+      payorId: "{{payor_id}}"
+- key: query_batch_status_v3
+  name: Query Batch Status
+  description: >-
+    <p>Use v4 instead</p> Fetch the status of a specific batch of payees. The batch
+    is fully processed when status is ACCEPTED and pendingCount is 0 ( 200 - OK, 404
+    - batch not found ).
+  params:
+  - name: batch_id
+    type: uuid
+    description: Batch Id
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payees/batch/{{batch_id}}
+- key: list_payee_changes_v3
+  name: List Payee Changes
+  description: <p>Use v4 instead</p> <p>Get a paginated response listing payee changes.</p>
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor ID to find associated Payees
+  - name: updated_since
+    type: timestamp
+    description: The updatedSince filter in the format YYYY-MM-DDThh:mm:ss+hh:mm
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payees/deltas
+    query:
+      payorId: "{{payor_id}}"
+      updatedSince: "{{updated_since}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payees_invitation_status_v3
+  name: Get Payee Invitation Status
+  description: >-
+    <p>Use v4 instead</p> <p>Returns a filtered, paginated list of payees
+    associated with a payor, along with invitation status and grace period end date.</p>
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: payee_id
+    type: uuid
+    optional: true
+    description: The UUID of the payee.
+  - name: invitation_status
+    type: text
+    optional: true
+    description: The invitation status of the payees.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payees/payors/{{payor_id}}/invitationStatus
+    query:
+      invitationStatus: "{{invitation_status}}"
+      payeeId: "{{payee_id}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payee_by_id_v3
+  name: Get Payee by Id
+  description: <p>Use v4 instead</p> <p>Get Payee by Id</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: sensitive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. If omitted or set to false, any Personal Identifiable Information
+      (PII) values are returned masked. If set to true, and you have permission, the PII
+      values will be returned as their original unmasked values.
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payees/{{payee_id}}
+    query:
+      sensitive: "{{sensitive}}"
+- key: delete_payee_by_id_v3
+  name: Delete Payee by Id
+  description: >-
+    <p>Use v4 instead</p> <p>This API will delete Payee by Id (UUID). Deletion by
+    ID is not allowed if:</p> <p>* Payee ID is not found</p> <p>* If Payee has not
+    been on-boarded</p> <p>* If Payee is in grace period</p> <p>* If Payee has existing
+    payments</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/payees/{{payee_id}}
+- key: resend_payee_invite_v3
+  name: Resend Payee Invite
+  description: >-
+    <p>Use v4 instead</p> <p>Resend an invite to the Payee The payee must have
+    already been invited by the payor and not yet accepted or declined</p> <p>Any
+    previous invites to the payee by this Payor will be invalidated</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: payor_id
+    type: uuid
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payees/{{payee_id}}/invite
+    body:
+      payorId: "{{payor_id}}"
+- key: payee_details_update_v3
+  name: Update Payee Details
+  description: <p>Use v4 instead</p> <p>Update payee details for the given Payee Id.<p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, challenge, company, email, individual, language, payeeType."
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payees/{{payee_id}}/payeeDetailsUpdate
+    body: "{{body}}"
+- key: post_v3_payees_payee_id_remote_id_update
+  name: Update Payee Remote Id
+  description: <p>Use v4 instead</p> <p>Update the remote Id for the given Payee Id.</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: payor_id
+    type: uuid
+  - name: remote_id
+    type: text
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payees/{{payee_id}}/remoteIdUpdate
+    body:
+      payorId: "{{payor_id}}"
+      remoteId: "{{remote_id}}"
+- key: list_payments_audit_v3
+  name: V3 Get List of Payments
+  description: Deprecated (use /v4/paymentaudit/payments instead)
+  params:
+  - name: payee_id
+    type: uuid
+    optional: true
+    description: The UUID of the payee.
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: The account owner Payor Id. Required for external users.
+  - name: payor_name
+    type: text
+    optional: true
+    description: The payor’s name. This filters via a case insensitive substring match.
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - AWAITING_FUNDS
+    - FUNDED
+    - UNFUNDED
+    - BANK_PAYMENT_REQUESTED
+    - REJECTED
+    - ACCEPTED_BY_RAILS
+    - CONFIRMED
+    - FAILED
+    - RETURNED
+    - WITHDRAWN
+    optional: true
+    description: Payment Status
+  - name: source_account_name
+    type: text
+    optional: true
+    description: >-
+      The source account name filter. This filters via a case insensitive substring
+      match.
+  - name: source_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The source amount from range filter. Filters for sourceAmount >=
+      sourceAmountFrom
+  - name: source_amount_to
+    type: integer
+    optional: true
+    description: The source amount to range filter. Filters for sourceAmount ⇐ sourceAmountTo
+  - name: source_currency
+    type: text
+    optional: true
+    description: The source currency filter. Filters based on an exact match on the currency.
+  - name: payment_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The payment amount from range filter. Filters for paymentAmount >=
+      paymentAmountFrom
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/paymentaudit/payments
+    query:
+      payeeId: "{{payee_id}}"
+      paymentAmountFrom: "{{payment_amount_from}}"
+      payorId: "{{payor_id}}"
+      payorName: "{{payor_name}}"
+      remoteId: "{{remote_id}}"
+      sourceAccountName: "{{source_account_name}}"
+      sourceAmountFrom: "{{source_amount_from}}"
+      sourceAmountTo: "{{source_amount_to}}"
+      sourceCurrency: "{{source_currency}}"
+      status: "{{status}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payment_details_v3
+  name: V3 Get Payment
+  description: Deprecated (use /v4/paymentaudit/payments/<paymentId> instead)
+  params:
+  - name: payment_id
+    type: uuid
+    description: Payment Id
+  - name: sensitive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. If omitted or set to false, any Personal Identifiable Information
+      (PII) values are returned masked. If set to true, and you have permission, the PII
+      values will be returned as their original unmasked values.
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/paymentaudit/payments/{{payment_id}}
+    query:
+      sensitive: "{{sensitive}}"
+- key: get_payouts_for_payor_v3
+  name: V3 Get Payouts for Payor
+  description: Deprecated (use /v4/paymentaudit/payouts instead)
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: payout_memo
+    type: text
+    optional: true
+    description: Payout Memo filter - case insensitive sub-string match
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - REJECTED
+    - SUBMITTED
+    - QUOTED
+    - INSTRUCTED
+    - COMPLETED
+    - INCOMPLETE
+    - CONFIRMED
+    - WITHDRAWN
+    optional: true
+    description: Payout Status
+  - name: submitted_date_from
+    type: date
+    optional: true
+    description: The submitted date from range filter. Format is yyyy-MM-dd.
+  - name: submitted_date_to
+    type: date
+    optional: true
+    description: The submitted date to range filter. Format is yyyy-MM-dd.
+  - name: sort
+    type: text
+    optional: true
+    description: "List of sort fields (e.g. ?sort=submittedDateTime:asc,instructedDateTime:asc,status:asc) Default is submittedDateTime:asc The supported sort fields are: submittedDateTime, instructedDateTime, status."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/paymentaudit/payouts
+    query:
+      payorId: "{{payor_id}}"
+      payoutMemo: "{{payout_memo}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      submittedDateFrom: "{{submitted_date_from}}"
+      submittedDateTo: "{{submitted_date_to}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payments_for_payout_pa_v3
+  name: V3 Get Payments for Payout
+  description: Deprecated (use /v4/paymentaudit/payouts/<payoutId> instead)
+  params:
+  - name: payout_id
+    type: uuid
+    description: The id (UUID) of the payout.
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - AWAITING_FUNDS
+    - FUNDED
+    - UNFUNDED
+    - BANK_PAYMENT_REQUESTED
+    - REJECTED
+    - ACCEPTED_BY_RAILS
+    - CONFIRMED
+    - FAILED
+    - RETURNED
+    - WITHDRAWN
+    optional: true
+    description: Payment Status
+  - name: source_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The source amount from range filter. Filters for sourceAmount >=
+      sourceAmountFrom
+  - name: source_amount_to
+    type: integer
+    optional: true
+    description: The source amount to range filter. Filters for sourceAmount ⇐ sourceAmountTo
+  - name: payment_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The payment amount from range filter. Filters for paymentAmount >=
+      paymentAmountFrom
+  - name: payment_amount_to
+    type: integer
+    optional: true
+    description: The payment amount to range filter. Filters for paymentAmount ⇐ paymentAmountTo
+  - name: submitted_date_from
+    type: date
+    optional: true
+    description: The submitted date from range filter. Format is yyyy-MM-dd.
+  - name: submitted_date_to
+    type: date
+    optional: true
+    description: The submitted date to range filter. Format is yyyy-MM-dd.
+  - name: sort
+    type: text
+    optional: true
+    description: "<p>List of sort fields (e.g. ?sort=submittedDateTime:asc,status:asc). Default is sort by remoteId</p> <p>The supported sort fields are: sourceAmount, sourceCurrency, paymentAmount, paymentCurrency, routingNumber, accountNumber, remoteId, submittedDateTime and status</p>"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service (Deprecated)
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/paymentaudit/payouts/{{payout_id}}
+    query:
+      paymentAmountFrom: "{{payment_amount_from}}"
+      paymentAmountTo: "{{payment_amount_to}}"
+      remoteId: "{{remote_id}}"
+      sort: "{{sort}}"
+      sourceAmountFrom: "{{source_amount_from}}"
+      sourceAmountTo: "{{source_amount_to}}"
+      status: "{{status}}"
+      submittedDateFrom: "{{submitted_date_from}}"
+      submittedDateTo: "{{submitted_date_to}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: submit_payout_v3
+  name: Submit Payout
+  description: >-
+    <p>Create a new payout and return a location header with a link to the
+    payout</p> <p>Basic validation of the payout is performed before returning but more
+    comprehensive validation is done asynchronously</p> <p>The results can be obtained by
+    issuing a HTTP GET to the URL returned in the location header</p> <p>**NOTE:**
+    amount values in payments must be in 'minor units' format. E.g. cents for USD,
+    pence for GBP etc with no decimal places</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: payments. Optional: payoutFromPayorId, payoutMemo, payoutToPayorId."
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payouts
+    body: "{{body}}"
+- key: get_payout_summary_v3
+  name: Get Payout Summary
+  description: Get payout summary - returns the current state of the payout.
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payouts/{{payout_id}}
+- key: instruct_payout_v3
+  name: Instruct Payout
+  description: Instruct a payout to be made for the specified payoutId.
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fxRateDegredationThresholdPercentage."
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payouts/{{payout_id}}
+    body: "{{body}}"
+- key: withdraw_payout_v3
+  name: Withdraw Payout
+  description: >-
+    Withdraw Payout will remove the payout details from the rails but the payout
+    will still be accessible in payout service in WITHDRAWN status.
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/payouts/{{payout_id}}
+- key: get_payments_for_payout_v3
+  name: Retrieve payments for a payout
+  description: Retrieve payments for a payout
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - REJECTED
+    - WITHDRAWN
+    - WITHDRAWABLE
+    optional: true
+    description: "Payment Status * ACCEPTED: any payment which was accepted at submission time (status may have changed since) * REJECTED: any payment rejected by initial submission processing * WITHDRAWN: any payment which has been withdrawn * WITHDRAWABLE: any payment eligible for withdrawal"
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: payor_payment_id
+    type: text
+    optional: true
+    description: Payor's Id of the Payment
+  - name: source_account_name
+    type: text
+    optional: true
+    description: Physical Account Name
+  - name: transmission_type
+    type: choice
+    values:
+    - ACH
+    - SAME_DAY_ACH
+    - WIRE
+    optional: true
+    description: Transmission Type * ACH * SAME_DAY_ACH * WIRE
+  - name: payment_memo
+    type: text
+    optional: true
+    description: Payment Memo of the Payment
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/payouts/{{payout_id}}/payments
+    query:
+      paymentMemo: "{{payment_memo}}"
+      payorPaymentId: "{{payor_payment_id}}"
+      remoteId: "{{remote_id}}"
+      sourceAccountName: "{{source_account_name}}"
+      status: "{{status}}"
+      transmissionType: "{{transmission_type}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_quote_for_payout_v3
+  name: Create a quote for the payout
+  description: Create quote for a payout
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payouts/{{payout_id}}/quote
+- key: schedule_for_payout
+  name: Schedule a payout
+  description: >-
+    <p>Schedule a payout for auto-instruction in the future or update existing
+    payout schedule if the payout has been scheduled before.</p>
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  - name: notifications_enabled
+    type: json
+    description: >-
+      Flag to indicate whether to receive notifications when scheduled payout is
+      processed
+  - name: scheduled_for
+    type: timestamp
+    description: UTC timestamp for instructing the payout. Format is ISO-8601.
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/payouts/{{payout_id}}/schedule
+    body:
+      notificationsEnabled: "{{notifications_enabled}}"
+      scheduledFor: "{{scheduled_for}}"
+- key: deschedule_payout
+  name: Deschedule a payout
+  description: Remove the schedule for a scheduled payout
+  params:
+  - name: payout_id
+    type: uuid
+    description: Id of the payout
+  folder: Velo Payments APIs/Payouts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/payouts/{{payout_id}}/schedule
+- key: get_source_accounts_v3
+  name: Get list of source accounts (get_source_accounts_v3)
+  description: List source accounts.
+  params:
+  - name: physical_account_name
+    type: text
+    optional: true
+    description: Physical Account Name
+  - name: physical_account_id
+    type: uuid
+    optional: true
+    description: The physical account ID
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: The account owner Payor ID
+  - name: funding_account_id
+    type: uuid
+    optional: true
+    description: The funding account ID
+  - name: include_user_deleted
+    type: text
+    optional: true
+    description: A filter for retrieving both active accounts and user deleted ones
+  - name: type
+    type: text
+    optional: true
+    description: The type of source account.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      List of sort fields e.g. ?sort=name:asc Default is name:asc The supported sort
+      fields are - fundingRef, name, balance
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/sourceAccounts
+    query:
+      fundingAccountId: "{{funding_account_id}}"
+      includeUserDeleted: "{{include_user_deleted}}"
+      payorId: "{{payor_id}}"
+      physicalAccountId: "{{physical_account_id}}"
+      physicalAccountName: "{{physical_account_name}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_source_account_v3
+  name: Get details about given source account.
+  description: Get details about given source account.
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v3/sourceAccounts/{{source_account_id}}
+- key: delete_source_account_v3
+  name: Delete a source account by ID
+  description: Mark a source account as deleted by ID
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  folder: Velo Payments APIs/Funding Manager Private
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/sourceAccounts/{{source_account_id}}
+- key: create_funding_request_v3
+  name: Create Funding Request (create_funding_request_v3)
+  description: >-
+    <p>Instruct a funding request to transfer funds from the payor’s funding bank
+    to the payor’s balance held within Velo</p>
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  - name: amount
+    type: integer
+    description: Amount to fund in minor units
+  - name: funding_account_id
+    type: uuid
+    description: The funding account id
+  folder: Velo Payments APIs/Funding
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/sourceAccounts/{{source_account_id}}/fundingRequest
+    body:
+      amount: "{{amount}}"
+      fundingAccountId: "{{funding_account_id}}"
+- key: set_notifications_request_v3
+  name: Set notifications (set_notifications_request_v3)
+  description: >-
+    <p>Set notifications for a given source account</p> <p>If the balance falls
+    below the amount set in the request an email notification will be sent to the email
+    address registered in the payor profile</p>
+  params:
+  - name: source_account_id
+    type: uuid
+    description: Source account id
+  - name: minimum_balance
+    type: integer
+    description: Amount to set as minimum balance for notifications in minor units
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/sourceAccounts/{{source_account_id}}/notifications
+    body:
+      minimumBalance: "{{minimum_balance}}"
+- key: transfer_funds_v3
+  name: Transfer Funds between source accounts (transfer_funds_v3)
+  description: >-
+    Transfer funds between source accounts for a Payor. The 'from' source account
+    is identified in the URL, and is the account which will be debited. The 'to'
+    (destination) source account is in the body, and is the account which will be
+    credited. Both source accounts must belong to the same Payor. There must be sufficient
+    balance in the 'from' source account, otherwise the transfer attempt will fail.
+  params:
+  - name: source_account_id
+    type: uuid
+    description: The 'from' source account id, which will be debited
+  - name: amount
+    type: integer
+    description: Amount to transfer, in minor units
+  - name: currency
+    type: text
+    description: >-
+      Valid ISO 4217 3 letter currency code. See the <a
+      href="https://www.iso.org/iso-4217-currency-codes.html" target="_blank" a>ISO specification</a> for details.
+  - name: to_source_account_id
+    type: uuid
+    description: The 'to' source account id, which will be credited
+  folder: Velo Payments APIs/Source Accounts
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/sourceAccounts/{{source_account_id}}/transfers
+    body:
+      amount: "{{amount}}"
+      currency: "{{currency}}"
+      toSourceAccountId: "{{to_source_account_id}}"
+- key: list_payees_v4
+  name: List Payees (list_payees_v4)
+  description: Get a paginated response listing the payees for a payor.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: watchlist_status
+    type: text
+    optional: true
+    description: The watchlistStatus of the payees.
+  - name: disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Payee disabled
+  - name: onboarded_status
+    type: text
+    optional: true
+    description: The onboarded status of the payees.
+  - name: email
+    type: text
+    optional: true
+    description: Email address
+  - name: display_name
+    type: text
+    optional: true
+    description: The display name of the payees.
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: payee_type
+    type: text
+    optional: true
+    description: The onboarded status of the payees.
+  - name: payee_country
+    type: text
+    optional: true
+    description: The country of the payee - 2 letter ISO 3166-1 country code (upper case)
+  - name: ofac_status
+    type: text
+    optional: true
+    description: The ofacStatus of the payees.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/payees
+    query:
+      disabled: "{{disabled}}"
+      displayName: "{{display_name}}"
+      email: "{{email}}"
+      ofacStatus: "{{ofac_status}}"
+      onboardedStatus: "{{onboarded_status}}"
+      payeeCountry: "{{payee_country}}"
+      payeeType: "{{payee_type}}"
+      payorId: "{{payor_id}}"
+      remoteId: "{{remote_id}}"
+      watchlistStatus: "{{watchlist_status}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: v4_create_payee
+  name: Initiate Payee Creation (v4_create_payee)
+  description: "<p>Initiate the process of creating 1 to 2000 payees in a batch</p> <p>Use the batchId in the response to query for status.</p> <p>In addition to standard semantic validations, a 400 will also result if: </p> <ul> <li>there is a duplicate remote id within the batch</li> <li>there is a duplicate email within the batch, i.e. if there is a conflict between the data provided for one payee within the batch and that provided for another payee within the same batch).</li> </ul> <p>The validation at th…"
+  params:
+  - name: payees
+    type: json
+  - name: payor_id
+    type: text
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/payees
+    body:
+      payees: "{{payees}}"
+      payorId: "{{payor_id}}"
+- key: query_batch_status_v4
+  name: Query Batch Status (query_batch_status_v4)
+  description: >-
+    Fetch the status of a specific batch of payees. The batch is fully processed
+    when status is ACCEPTED and pendingCount is 0 ( 200 - OK, 404 - batch not found ).
+  params:
+  - name: batch_id
+    type: uuid
+    description: Batch Id
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/payees/batch/{{batch_id}}
+- key: list_payee_changes_v4
+  name: List Payee Changes (list_payee_changes_v4)
+  description: "Get a paginated response listing payee changes (updated since a particular time) to a limited set of fields: - dbaName - displayName - email - onboardedStatus - payeeCountry - payeeId - remoteId"
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor ID to find associated Payees
+  - name: updated_since
+    type: timestamp
+    description: The updatedSince filter in the format YYYY-MM-DDThh:mm:ss+hh:mm
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/payees/deltas
+    query:
+      payorId: "{{payor_id}}"
+      updatedSince: "{{updated_since}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payees_invitation_status_v4
+  name: Get Payee Invitation Status (get_payees_invitation_status_v4)
+  description: >-
+    Returns a filtered, paginated list of payees associated with a payor, along
+    with invitation status and grace period end date.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: payee_id
+    type: uuid
+    optional: true
+    description: The UUID of the payee.
+  - name: invitation_status
+    type: text
+    optional: true
+    description: The invitation status of the payees.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/payees/payors/{{payor_id}}/invitationStatus
+    query:
+      invitationStatus: "{{invitation_status}}"
+      payeeId: "{{payee_id}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payee_by_id_v4
+  name: Get Payee by Id (get_payee_by_id_v4)
+  description: Get Payee by Id
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: sensitive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. If omitted or set to false, any Personal Identifiable Information
+      (PII) values are returned masked. If set to true, and you have permission, the PII
+      values will be returned as their original unmasked values.
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/payees/{{payee_id}}
+    query:
+      sensitive: "{{sensitive}}"
+- key: delete_payee_by_id_v4
+  name: Delete Payee by Id (delete_payee_by_id_v4)
+  description: >-
+    <p>This API will delete Payee by Id (UUID). Deletion by ID is not allowed
+    if:</p> <p>* Payee ID is not found</p> <p>* If Payee has not been on-boarded</p> <p>*
+    If Payee is in grace period</p> <p>* If Payee has existing payments</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v4/payees/{{payee_id}}
+- key: resend_payee_invite_v4
+  name: Resend Payee Invite (resend_payee_invite_v4)
+  description: >-
+    <p>Resend an invite to the Payee The payee must have already been invited by
+    the payor and not yet accepted or declined</p> <p>Any previous invites to the payee
+    by this Payor will be invalidated</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: payor_id
+    type: uuid
+  folder: Velo Payments APIs/Payee Invitation
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/payees/{{payee_id}}/invite
+    body:
+      payorId: "{{payor_id}}"
+- key: payee_details_update_v4
+  name: Update Payee Details (payee_details_update_v4)
+  description: >-
+    <p>Update payee details for the given Payee Id.</p> <p>Payors may only update
+    the payee details if the payee has not yet onboarded</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, challenge, company, contactSmsNumber, email, individual, language, payeeType."
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/payees/{{payee_id}}/payeeDetailsUpdate
+    body: "{{body}}"
+- key: post_v4_payees_payee_id_remote_id_update
+  name: Update Payee Remote Id (post_v4_payees_payee_id_remote_id_update)
+  description: <p>Update the remote Id for the given Payee Id.</p>
+  params:
+  - name: payee_id
+    type: uuid
+    description: The UUID of the payee.
+  - name: payor_id
+    type: uuid
+  - name: remote_id
+    type: text
+  folder: Velo Payments APIs/Payees
+  connector: velopayments_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/payees/{{payee_id}}/remoteIdUpdate
+    body:
+      payorId: "{{payor_id}}"
+      remoteId: "{{remote_id}}"
+- key: get_fundings_v4
+  name: Get Fundings for Payor
+  description: <p>Get a list of Fundings for a payor.</p>
+  params:
+  - name: payor_id
+    type: uuid
+    description: The account owner Payor ID
+  - name: source_account_name
+    type: text
+    optional: true
+    description: The source account name
+  - name: sort
+    type: text
+    optional: true
+    description: "List of sort fields. Example: ```?sort=destinationCurrency:asc,destinationAmount:asc``` Default is no sort. The supported sort fields are: dateTime and amount."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/paymentaudit/fundings
+    query:
+      payorId: "{{payor_id}}"
+      sort: "{{sort}}"
+      sourceAccountName: "{{source_account_name}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_payments_audit_v4
+  name: Get List of Payments
+  description: Get payments for the given payor Id
+  params:
+  - name: payee_id
+    type: uuid
+    optional: true
+    description: The UUID of the payee.
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: The account owner Payor Id. Required for external users.
+  - name: payor_name
+    type: text
+    optional: true
+    description: The payor’s name. This filters via a case insensitive substring match.
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: remote_system_id
+    type: text
+    optional: true
+    description: The id of the remote system that is orchestrating payments
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - AWAITING_FUNDS
+    - FUNDED
+    - UNFUNDED
+    - BANK_PAYMENT_REQUESTED
+    - REJECTED
+    - ACCEPTED_BY_RAILS
+    - CONFIRMED
+    - FAILED
+    - RETURNED
+    - WITHDRAWN
+    optional: true
+    description: Payment Status
+  - name: transmission_type
+    type: choice
+    values:
+    - ACH
+    - SAME_DAY_ACH
+    - WIRE
+    - LOCAL
+    - GACHO
+    optional: true
+    description: Transmission Type * ACH * SAME_DAY_ACH * WIRE * GACHO
+  - name: source_account_name
+    type: text
+    optional: true
+    description: >-
+      The source account name filter. This filters via a case insensitive substring
+      match.
+  - name: source_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The source amount from range filter. Filters for sourceAmount >=
+      sourceAmountFrom
+  - name: source_amount_to
+    type: integer
+    optional: true
+    description: The source amount to range filter. Filters for sourceAmount ⇐ sourceAmountTo
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/paymentaudit/payments
+    query:
+      payeeId: "{{payee_id}}"
+      payorId: "{{payor_id}}"
+      payorName: "{{payor_name}}"
+      remoteId: "{{remote_id}}"
+      remoteSystemId: "{{remote_system_id}}"
+      sourceAccountName: "{{source_account_name}}"
+      sourceAmountFrom: "{{source_amount_from}}"
+      sourceAmountTo: "{{source_amount_to}}"
+      status: "{{status}}"
+      transmissionType: "{{transmission_type}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payment_details_v4
+  name: Get Payment
+  description: Get the payment with the given id. This contains the payment history.
+  params:
+  - name: payment_id
+    type: uuid
+    description: Payment Id
+  - name: sensitive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. If omitted or set to false, any Personal Identifiable Information
+      (PII) values are returned masked. If set to true, and you have permission, the PII
+      values will be returned as their original unmasked values.
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/paymentaudit/payments/{{payment_id}}
+    query:
+      sensitive: "{{sensitive}}"
+- key: get_payout_stats_v4
+  name: Get Payout Statistics
+  description: <p>Get payout statistics for a payor.</p>
+  params:
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: The account owner Payor ID. Required for external users.
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/paymentaudit/payoutStatistics
+    query:
+      payorId: "{{payor_id}}"
+- key: get_payouts_for_payor_v4
+  name: Get Payouts for Payor
+  description: Get List of payouts for payor
+  params:
+  - name: payor_id
+    type: uuid
+    optional: true
+    description: >-
+      The id (UUID) of the payor funding the payout or the payor whose payees are
+      being paid.
+  - name: payout_memo
+    type: text
+    optional: true
+    description: Payout Memo filter - case insensitive sub-string match
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - REJECTED
+    - SUBMITTED
+    - QUOTED
+    - INSTRUCTED
+    - COMPLETED
+    - INCOMPLETE
+    - CONFIRMED
+    - WITHDRAWN
+    optional: true
+    description: Payout Status
+  - name: submitted_date_from
+    type: date
+    optional: true
+    description: The submitted date from range filter. Format is yyyy-MM-dd.
+  - name: submitted_date_to
+    type: date
+    optional: true
+    description: The submitted date to range filter. Format is yyyy-MM-dd.
+  - name: from_payor_name
+    type: text
+    optional: true
+    description: >-
+      The name of the payor whose payees are being paid. This filters via a case
+      insensitive substring match.
+  - name: scheduled_for_date_from
+    type: date
+    optional: true
+    description: >-
+      Filter payouts scheduled to run on or after the given date. Format is
+      yyyy-MM-dd.
+  - name: scheduled_for_date_to
+    type: date
+    optional: true
+    description: >-
+      Filter payouts scheduled to run on or before the given date. Format is
+      yyyy-MM-dd.
+  - name: schedule_status
+    type: choice
+    values:
+    - ANY
+    - SCHEDULED
+    - EXECUTED
+    - FAILED
+    optional: true
+    description: Payout Schedule Status
+  - name: sort
+    type: text
+    optional: true
+    description: "List of sort fields (e.g. ?sort=submittedDateTime:asc,instructedDateTime:asc,status:asc) Default is submittedDateTime:asc The supported sort fields are: submittedDateTime, instructedDateTime, status, totalPayments, payoutId, scheduledFor"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/paymentaudit/payouts
+    query:
+      fromPayorName: "{{from_payor_name}}"
+      payorId: "{{payor_id}}"
+      payoutMemo: "{{payout_memo}}"
+      scheduleStatus: "{{schedule_status}}"
+      scheduledForDateFrom: "{{scheduled_for_date_from}}"
+      scheduledForDateTo: "{{scheduled_for_date_to}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      submittedDateFrom: "{{submitted_date_from}}"
+      submittedDateTo: "{{submitted_date_to}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payments_for_payout_v4
+  name: Get Payments for Payout
+  description: Get List of payments for Payout, allowing for RETURNED status
+  params:
+  - name: payout_id
+    type: uuid
+    description: The id (UUID) of the payout.
+  - name: remote_id
+    type: text
+    optional: true
+    description: The remote id of the payees.
+  - name: remote_system_id
+    type: text
+    optional: true
+    description: The id of the remote system that is orchestrating payments
+  - name: status
+    type: choice
+    values:
+    - ACCEPTED
+    - AWAITING_FUNDS
+    - FUNDED
+    - UNFUNDED
+    - BANK_PAYMENT_REQUESTED
+    - REJECTED
+    - ACCEPTED_BY_RAILS
+    - CONFIRMED
+    - FAILED
+    - RETURNED
+    - WITHDRAWN
+    optional: true
+    description: Payment Status
+  - name: source_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The source amount from range filter. Filters for sourceAmount >=
+      sourceAmountFrom
+  - name: source_amount_to
+    type: integer
+    optional: true
+    description: The source amount to range filter. Filters for sourceAmount ⇐ sourceAmountTo
+  - name: payment_amount_from
+    type: integer
+    optional: true
+    description: >-
+      The payment amount from range filter. Filters for paymentAmount >=
+      paymentAmountFrom
+  - name: payment_amount_to
+    type: integer
+    optional: true
+    description: The payment amount to range filter. Filters for paymentAmount ⇐ paymentAmountTo
+  - name: submitted_date_from
+    type: date
+    optional: true
+    description: The submitted date from range filter. Format is yyyy-MM-dd.
+  - name: submitted_date_to
+    type: date
+    optional: true
+    description: The submitted date to range filter. Format is yyyy-MM-dd.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/paymentaudit/payouts/{{payout_id}}
+    query:
+      paymentAmountFrom: "{{payment_amount_from}}"
+      paymentAmountTo: "{{payment_amount_to}}"
+      remoteId: "{{remote_id}}"
+      remoteSystemId: "{{remote_system_id}}"
+      sourceAmountFrom: "{{source_amount_from}}"
+      sourceAmountTo: "{{source_amount_to}}"
+      status: "{{status}}"
+      submittedDateFrom: "{{submitted_date_from}}"
+      submittedDateTo: "{{submitted_date_to}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_payment_changes_v4
+  name: List Payment Changes
+  description: Get a paginated response listing payment changes.
+  params:
+  - name: payor_id
+    type: uuid
+    description: The Payor ID to find associated Payments
+  - name: updated_since
+    type: timestamp
+    description: The updatedSince filter in the format YYYY-MM-DDThh:mm:ss+hh:mm
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Velo Payments APIs/Payment Audit Service
+  connector: velopayments_com
+  kind: http
+  request:
+    method: get
+    path: /v4/payments/deltas
+    query:
+      payorId: "{{payor_id}}"
+      updatedSince: "{{updated_since}}"
+  records: /content
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

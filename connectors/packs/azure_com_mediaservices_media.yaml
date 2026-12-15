@@ -1,0 +1,309 @@
+key: azure_com_mediaservices_media
+name: azure.com:mediaservices-media
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_media
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Media Services REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Media/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: media_service_check_name_availability
+  name: MediaService_CheckNameAvailability
+  description: >-
+    Checks whether the Media Service resource name is available. The name must be
+    globally unique.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: name
+    type: text
+    description: The name of the resource. A name must be globally unique.
+  - name: type
+    type: choice
+    values:
+    - mediaservices
+    description: Type of MediaService resource.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Media/CheckNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: media_service_list_by_resource_group
+  name: MediaService_ListByResourceGroup
+  description: Lists all of the Media Services in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: media_service_get
+  name: MediaService_Get
+  description: Gets a Media Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: media_service_create
+  name: MediaService_Create
+  description: Creates a Media Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: media_service_update
+  name: MediaService_Update
+  description: Updates a Media Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: media_service_delete
+  name: MediaService_Delete
+  description: Deletes a Media Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: media_service_list_keys
+  name: MediaService_ListKeys
+  description: Lists the keys for a Media Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: media_service_regenerate_key
+  name: MediaService_RegenerateKey
+  description: Regenerates a primary or secondary key for a Media Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: key_type
+    type: choice
+    values:
+    - Primary
+    - Secondary
+    description: The keyType indicating which key you want to regenerate, Primary or Secondary.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyType: "{{key_type}}"
+- key: media_service_sync_storage_keys
+  name: MediaService_SyncStorageKeys
+  description: >-
+    Synchronizes storage account keys for a storage account associated with the
+    Media Service account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: media_service_name
+    type: text
+    description: Name of the Media Service.
+  - name: id
+    type: text
+    description: The id of the storage account resource.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2015-10-01.
+  folder: MediaServicesManagementClient
+  connector: azure_com_mediaservices_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{media_service_name}}/syncStorageKeys
+    query:
+      api-version: "{{api_version}}"
+    body:
+      id: "{{id}}"

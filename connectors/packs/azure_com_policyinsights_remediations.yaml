@@ -1,0 +1,624 @@
+key: azure_com_policyinsights_remediations
+name: azure.com:policyinsights-remediations
+version: "0.1.0"
+connectors:
+- name: azure_com_policyinsights_remediations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: remediations_list_for_management_group
+  name: Remediations_ListForManagementGroup
+  description: Gets all remediations for the management group.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_id
+    type: text
+    description: Management group ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_id}}/providers/Microsoft.PolicyInsights/remediations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: remediations_get_at_management_group
+  name: Remediations_GetAtManagementGroup
+  description: Gets an existing remediation at management group scope.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_id
+    type: text
+    description: Management group ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_create_or_update_at_management_group
+  name: Remediations_CreateOrUpdateAtManagementGroup
+  description: Creates or updates a remediation at management group scope.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_id
+    type: text
+    description: Management group ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: remediations_delete_at_management_group
+  name: Remediations_DeleteAtManagementGroup
+  description: Deletes an existing remediation at management group scope.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_id
+    type: text
+    description: Management group ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_cancel_at_management_group
+  name: Remediations_CancelAtManagementGroup
+  description: Cancels a remediation at management group scope.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_id
+    type: text
+    description: Management group ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_deployments_at_management_group
+  name: Remediations_ListDeploymentsAtManagementGroup
+  description: Gets all deployments for a remediation at management group scope.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_id
+    type: text
+    description: Management group ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/listDeployments
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_for_subscription
+  name: Remediations_ListForSubscription
+  description: Gets all remediations for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/remediations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: remediations_get_at_subscription
+  name: Remediations_GetAtSubscription
+  description: Gets an existing remediation at subscription scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_create_or_update_at_subscription
+  name: Remediations_CreateOrUpdateAtSubscription
+  description: Creates or updates a remediation at subscription scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: remediations_delete_at_subscription
+  name: Remediations_DeleteAtSubscription
+  description: Deletes an existing remediation at subscription scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_cancel_at_subscription
+  name: Remediations_CancelAtSubscription
+  description: Cancels a remediation at subscription scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_deployments_at_subscription
+  name: Remediations_ListDeploymentsAtSubscription
+  description: Gets all deployments for a remediation at subscription scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/listDeployments
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_for_resource_group
+  name: Remediations_ListForResourceGroup
+  description: Gets all remediations for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/remediations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: remediations_get_at_resource_group
+  name: Remediations_GetAtResourceGroup
+  description: Gets an existing remediation at resource group scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_create_or_update_at_resource_group
+  name: Remediations_CreateOrUpdateAtResourceGroup
+  description: Creates or updates a remediation at resource group scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: remediations_delete_at_resource_group
+  name: Remediations_DeleteAtResourceGroup
+  description: Deletes an existing remediation at resource group scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_cancel_at_resource_group
+  name: Remediations_CancelAtResourceGroup
+  description: Cancels a remediation at resource group scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_deployments_at_resource_group
+  name: Remediations_ListDeploymentsAtResourceGroup
+  description: Gets all deployments for a remediation at resource group scope.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/listDeployments
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_for_resource
+  name: Remediations_ListForResource
+  description: Gets all remediations for a resource.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: /{{resource_id}}/providers/Microsoft.PolicyInsights/remediations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: remediations_get_at_resource
+  name: Remediations_GetAtResource
+  description: Gets an existing remediation at resource scope.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_create_or_update_at_resource
+  name: Remediations_CreateOrUpdateAtResource
+  description: Creates or updates a remediation at resource scope.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: remediations_delete_at_resource
+  name: Remediations_DeleteAtResource
+  description: Deletes an existing remediation at individual resource scope.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_cancel_at_resource
+  name: Remediations_CancelAtResource
+  description: Cancel a remediation at resource scope.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: remediations_list_deployments_at_resource
+  name: Remediations_ListDeploymentsAtResource
+  description: Gets all deployments for a remediation at resource scope.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: remediation_name
+    type: text
+    description: The name of the remediation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RemediationsClient
+  connector: azure_com_policyinsights_remediations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/remediations/{{remediation_name}}/listDeployments
+    query:
+      api-version: "{{api_version}}"

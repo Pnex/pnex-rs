@@ -1,0 +1,883 @@
+key: azure_com_alertsmanagement_alertsmanagement
+name: azure.com:alertsmanagement-AlertsManagement
+version: "0.1.0"
+connectors:
+- name: azure_com_alertsmanagement_alertsmanagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: alerts_meta_data
+  name: Alerts_MetaData
+  description: List alerts meta data information based on value of identifier parameter.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: identifier
+    type: choice
+    values:
+    - MonitorServiceList
+    description: Identification of the information to be retrieved by API call.
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AlertsManagement/alertsMetaData
+    query:
+      api-version: "{{api_version}}"
+      identifier: "{{identifier}}"
+- key: operations_list
+  name: Operations_List
+  description: List all operations available through Azure Alerts Management Resource Provider.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AlertsManagement/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: action_rules_list_by_subscription
+  name: Get all action rule in a given subscription
+  description: List all action rules of the subscription and given input filters
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: target_resource_group
+    type: text
+    optional: true
+    description: Filter by target resource group name. Default value is select all.
+  - name: target_resource_type
+    type: text
+    optional: true
+    description: Filter by target resource type. Default value is select all.
+  - name: target_resource
+    type: text
+    optional: true
+    description: Filter by target resource( which is full ARM ID) Default value is select all.
+  - name: severity
+    type: choice
+    values:
+    - Sev0
+    - Sev1
+    - Sev2
+    - Sev3
+    - Sev4
+    optional: true
+    description: Filter by severity. Default value is select all.
+  - name: monitor_service
+    type: choice
+    values:
+    - Application Insights
+    - ActivityLog Administrative
+    - ActivityLog Security
+    - ActivityLog Recommendation
+    - ActivityLog Policy
+    - ActivityLog Autoscale
+    - Log Analytics
+    - Nagios
+    - Platform
+    - SCOM
+    - ServiceHealth
+    - SmartDetector
+    - VM Insights
+    - Zabbix
+    optional: true
+    description: >-
+      Filter by monitor service which generates the alert instance. Default value is
+      select all.
+  - name: impacted_scope
+    type: text
+    optional: true
+    description: >-
+      filter by impacted/target scope (provide comma separated list for multiple
+      scopes). The value should be an well constructed ARM id of the scope.
+  - name: description
+    type: text
+    optional: true
+    description: filter by alert rule description
+  - name: alert_rule_id
+    type: text
+    optional: true
+    description: filter by alert rule id
+  - name: action_group
+    type: text
+    optional: true
+    description: filter by action group configured as part of action rule
+  - name: name
+    type: text
+    optional: true
+    description: filter by action rule name
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/actionRules
+    query:
+      actionGroup: "{{action_group}}"
+      alertRuleId: "{{alert_rule_id}}"
+      api-version: "{{api_version}}"
+      description: "{{description}}"
+      impactedScope: "{{impacted_scope}}"
+      monitorService: "{{monitor_service}}"
+      name: "{{name}}"
+      severity: "{{severity}}"
+      targetResource: "{{target_resource}}"
+      targetResourceGroup: "{{target_resource_group}}"
+      targetResourceType: "{{target_resource_type}}"
+  records: /value
+- key: alerts_get_all
+  name: Alerts_GetAll
+  description: >-
+    List all existing alerts, where the results can be filtered on the basis of
+    multiple parameters (e.g. time range). The results can then be sorted on the basis
+    specific fields, with the default being lastModifiedDateTime.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: target_resource
+    type: text
+    optional: true
+    description: Filter by target resource( which is full ARM ID) Default value is select all.
+  - name: target_resource_type
+    type: text
+    optional: true
+    description: Filter by target resource type. Default value is select all.
+  - name: target_resource_group
+    type: text
+    optional: true
+    description: Filter by target resource group name. Default value is select all.
+  - name: monitor_service
+    type: choice
+    values:
+    - Application Insights
+    - ActivityLog Administrative
+    - ActivityLog Security
+    - ActivityLog Recommendation
+    - ActivityLog Policy
+    - ActivityLog Autoscale
+    - Log Analytics
+    - Nagios
+    - Platform
+    - SCOM
+    - ServiceHealth
+    - SmartDetector
+    - VM Insights
+    - Zabbix
+    optional: true
+    description: >-
+      Filter by monitor service which generates the alert instance. Default value is
+      select all.
+  - name: monitor_condition
+    type: choice
+    values:
+    - Fired
+    - Resolved
+    optional: true
+    description: >-
+      Filter by monitor condition which is either 'Fired' or 'Resolved'. Default
+      value is to select all.
+  - name: severity
+    type: choice
+    values:
+    - Sev0
+    - Sev1
+    - Sev2
+    - Sev3
+    - Sev4
+    optional: true
+    description: Filter by severity. Default value is select all.
+  - name: alert_state
+    type: choice
+    values:
+    - New
+    - Acknowledged
+    - Closed
+    optional: true
+    description: Filter by state of the alert instance. Default value is to select all.
+  - name: alert_rule
+    type: text
+    optional: true
+    description: Filter by specific alert rule. Default value is to select all.
+  - name: smart_group_id
+    type: text
+    optional: true
+    description: Filter the alerts list by the Smart Group Id. Default value is none.
+  - name: include_context
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include context which has contextual data specific to the monitor service.
+      Default value is false'
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/alerts
+    query:
+      alertRule: "{{alert_rule}}"
+      alertState: "{{alert_state}}"
+      api-version: "{{api_version}}"
+      includeContext: "{{include_context}}"
+      monitorCondition: "{{monitor_condition}}"
+      monitorService: "{{monitor_service}}"
+      severity: "{{severity}}"
+      smartGroupId: "{{smart_group_id}}"
+      targetResource: "{{target_resource}}"
+      targetResourceGroup: "{{target_resource_group}}"
+      targetResourceType: "{{target_resource_type}}"
+  records: /value
+- key: alerts_get_by_id
+  name: Get a specific alert.
+  description: Get information related to a specific alert
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: alert_id
+    type: text
+    description: Unique ID of an alert instance.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/alerts/{{alert_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_change_state
+  name: Alerts_ChangeState
+  description: Change the state of an alert.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: alert_id
+    type: text
+    description: Unique ID of an alert instance.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: new_state
+    type: choice
+    values:
+    - New
+    - Acknowledged
+    - Closed
+    description: New state of the alert.
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/alerts/{{alert_id}}/changestate
+    query:
+      api-version: "{{api_version}}"
+      newState: "{{new_state}}"
+- key: alerts_get_history
+  name: Alerts_GetHistory
+  description: >-
+    Get the history of an alert, which captures any monitor condition changes
+    (Fired/Resolved) and alert state changes (New/Acknowledged/Closed).
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: alert_id
+    type: text
+    description: Unique ID of an alert instance.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/alerts/{{alert_id}}/history
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_get_summary
+  name: Alerts_GetSummary
+  description: >-
+    Get a summarized count of your alerts grouped by various parameters (e.g.
+    grouping by 'Severity' returns the count of alerts for each severity).
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: groupby
+    type: choice
+    values:
+    - severity
+    - alertState
+    - monitorCondition
+    - monitorService
+    - signalType
+    - alertRule
+    description: >-
+      This parameter allows the result set to be grouped by input fields (Maximum 2
+      comma separated fields supported). For example, groupby=severity or
+      groupby=severity,alertstate.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: include_smart_groups_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include count of the SmartGroups as part of the summary. Default value is
+      'false'.
+  - name: target_resource
+    type: text
+    optional: true
+    description: Filter by target resource( which is full ARM ID) Default value is select all.
+  - name: target_resource_type
+    type: text
+    optional: true
+    description: Filter by target resource type. Default value is select all.
+  - name: target_resource_group
+    type: text
+    optional: true
+    description: Filter by target resource group name. Default value is select all.
+  - name: monitor_service
+    type: choice
+    values:
+    - Application Insights
+    - ActivityLog Administrative
+    - ActivityLog Security
+    - ActivityLog Recommendation
+    - ActivityLog Policy
+    - ActivityLog Autoscale
+    - Log Analytics
+    - Nagios
+    - Platform
+    - SCOM
+    - ServiceHealth
+    - SmartDetector
+    - VM Insights
+    - Zabbix
+    optional: true
+    description: >-
+      Filter by monitor service which generates the alert instance. Default value is
+      select all.
+  - name: monitor_condition
+    type: choice
+    values:
+    - Fired
+    - Resolved
+    optional: true
+    description: >-
+      Filter by monitor condition which is either 'Fired' or 'Resolved'. Default
+      value is to select all.
+  - name: severity
+    type: choice
+    values:
+    - Sev0
+    - Sev1
+    - Sev2
+    - Sev3
+    - Sev4
+    optional: true
+    description: Filter by severity. Default value is select all.
+  - name: alert_state
+    type: choice
+    values:
+    - New
+    - Acknowledged
+    - Closed
+    optional: true
+    description: Filter by state of the alert instance. Default value is to select all.
+  - name: alert_rule
+    type: text
+    optional: true
+    description: Filter by specific alert rule. Default value is to select all.
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/alertsSummary
+    query:
+      alertRule: "{{alert_rule}}"
+      alertState: "{{alert_state}}"
+      api-version: "{{api_version}}"
+      groupby: "{{groupby}}"
+      includeSmartGroupsCount: "{{include_smart_groups_count}}"
+      monitorCondition: "{{monitor_condition}}"
+      monitorService: "{{monitor_service}}"
+      severity: "{{severity}}"
+      targetResource: "{{target_resource}}"
+      targetResourceGroup: "{{target_resource_group}}"
+      targetResourceType: "{{target_resource_type}}"
+- key: smart_groups_get_all
+  name: Get all Smart Groups within a specified subscription
+  description: List all the Smart Groups within a specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: target_resource
+    type: text
+    optional: true
+    description: Filter by target resource( which is full ARM ID) Default value is select all.
+  - name: target_resource_group
+    type: text
+    optional: true
+    description: Filter by target resource group name. Default value is select all.
+  - name: target_resource_type
+    type: text
+    optional: true
+    description: Filter by target resource type. Default value is select all.
+  - name: monitor_service
+    type: choice
+    values:
+    - Application Insights
+    - ActivityLog Administrative
+    - ActivityLog Security
+    - ActivityLog Recommendation
+    - ActivityLog Policy
+    - ActivityLog Autoscale
+    - Log Analytics
+    - Nagios
+    - Platform
+    - SCOM
+    - ServiceHealth
+    - SmartDetector
+    - VM Insights
+    - Zabbix
+    optional: true
+    description: >-
+      Filter by monitor service which generates the alert instance. Default value is
+      select all.
+  - name: monitor_condition
+    type: choice
+    values:
+    - Fired
+    - Resolved
+    optional: true
+    description: >-
+      Filter by monitor condition which is either 'Fired' or 'Resolved'. Default
+      value is to select all.
+  - name: severity
+    type: choice
+    values:
+    - Sev0
+    - Sev1
+    - Sev2
+    - Sev3
+    - Sev4
+    optional: true
+    description: Filter by severity. Default value is select all.
+  - name: smart_group_state
+    type: choice
+    values:
+    - New
+    - Acknowledged
+    - Closed
+    optional: true
+    description: Filter by state of the smart group. Default value is to select all.
+  - name: time_range
+    type: choice
+    values:
+    - 1h
+    - 1d
+    - 7d
+    - 30d
+    optional: true
+    description: Filter by time range by below listed values. Default value is 1 day.
+  - name: page_count
+    type: integer
+    optional: true
+    description: >-
+      Determines number of alerts returned per page in response. Permissible value is
+      between 1 to 250. When the "includeContent" filter is selected, maximum value
+      allowed is 25. Default value is 25.
+  - name: sort_by
+    type: choice
+    values:
+    - alertsCount
+    - state
+    - severity
+    - startDateTime
+    - lastModifiedDateTime
+    optional: true
+    description: >-
+      Sort the query results by input field. Default value is sort by
+      'lastModifiedDateTime'.
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/smartGroups
+    query:
+      api-version: "{{api_version}}"
+      monitorCondition: "{{monitor_condition}}"
+      monitorService: "{{monitor_service}}"
+      pageCount: "{{page_count}}"
+      severity: "{{severity}}"
+      smartGroupState: "{{smart_group_state}}"
+      sortBy: "{{sort_by}}"
+      targetResource: "{{target_resource}}"
+      targetResourceGroup: "{{target_resource_group}}"
+      targetResourceType: "{{target_resource_type}}"
+      timeRange: "{{time_range}}"
+  records: /value
+- key: smart_groups_get_by_id
+  name: Get information related to a specific Smart Group.
+  description: Get information related to a specific Smart Group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: smart_group_id
+    type: text
+    description: Smart group unique id.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/smartGroups/{{smart_group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: smart_groups_change_state
+  name: SmartGroups_ChangeState
+  description: Change the state of a Smart Group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: smart_group_id
+    type: text
+    description: Smart group unique id.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: new_state
+    type: choice
+    values:
+    - New
+    - Acknowledged
+    - Closed
+    description: New state of the alert.
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/smartGroups/{{smart_group_id}}/changeState
+    query:
+      api-version: "{{api_version}}"
+      newState: "{{new_state}}"
+- key: smart_groups_get_history
+  name: SmartGroups_GetHistory
+  description: >-
+    Get the history a smart group, which captures any Smart Group state changes
+    (New/Acknowledged/Closed) .
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: smart_group_id
+    type: text
+    description: Smart group unique id.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AlertsManagement/smartGroups/{{smart_group_id}}/history
+    query:
+      api-version: "{{api_version}}"
+- key: action_rules_list_by_resource_group
+  name: Get all action rules created in a resource group
+  description: >-
+    List all action rules of the subscription, created in given resource group and
+    given input filters
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: Resource group name where the resource is created.
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  - name: target_resource_group
+    type: text
+    optional: true
+    description: Filter by target resource group name. Default value is select all.
+  - name: target_resource_type
+    type: text
+    optional: true
+    description: Filter by target resource type. Default value is select all.
+  - name: target_resource
+    type: text
+    optional: true
+    description: Filter by target resource( which is full ARM ID) Default value is select all.
+  - name: severity
+    type: choice
+    values:
+    - Sev0
+    - Sev1
+    - Sev2
+    - Sev3
+    - Sev4
+    optional: true
+    description: Filter by severity. Default value is select all.
+  - name: monitor_service
+    type: choice
+    values:
+    - Application Insights
+    - ActivityLog Administrative
+    - ActivityLog Security
+    - ActivityLog Recommendation
+    - ActivityLog Policy
+    - ActivityLog Autoscale
+    - Log Analytics
+    - Nagios
+    - Platform
+    - SCOM
+    - ServiceHealth
+    - SmartDetector
+    - VM Insights
+    - Zabbix
+    optional: true
+    description: >-
+      Filter by monitor service which generates the alert instance. Default value is
+      select all.
+  - name: impacted_scope
+    type: text
+    optional: true
+    description: >-
+      filter by impacted/target scope (provide comma separated list for multiple
+      scopes). The value should be an well constructed ARM id of the scope.
+  - name: description
+    type: text
+    optional: true
+    description: filter by alert rule description
+  - name: alert_rule_id
+    type: text
+    optional: true
+    description: filter by alert rule id
+  - name: action_group
+    type: text
+    optional: true
+    description: filter by action group configured as part of action rule
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AlertsManagement/actionRules
+    query:
+      actionGroup: "{{action_group}}"
+      alertRuleId: "{{alert_rule_id}}"
+      api-version: "{{api_version}}"
+      description: "{{description}}"
+      impactedScope: "{{impacted_scope}}"
+      monitorService: "{{monitor_service}}"
+      severity: "{{severity}}"
+      targetResource: "{{target_resource}}"
+      targetResourceGroup: "{{target_resource_group}}"
+      targetResourceType: "{{target_resource_type}}"
+  records: /value
+- key: action_rules_get_by_name
+  name: Get action rule by name
+  description: Get a specific action rule
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: Resource group name where the resource is created.
+  - name: action_rule_name
+    type: text
+    description: The name of action rule that needs to be fetched
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AlertsManagement/actionRules/{{action_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: action_rules_create_update
+  name: Create/update an action rule
+  description: Creates/Updates a specific action rule
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: Resource group name where the resource is created.
+  - name: action_rule_name
+    type: text
+    description: The name of action rule that needs to be created/updated
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AlertsManagement/actionRules/{{action_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: action_rules_update
+  name: Patch action rule
+  description: Update enabled flag and/or tags for the given action rule
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: Resource group name where the resource is created.
+  - name: action_rule_name
+    type: text
+    description: The name that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AlertsManagement/actionRules/{{action_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: action_rules_delete
+  name: Delete action rule
+  description: Deletes a given action rule
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: Resource group name where the resource is created.
+  - name: action_rule_name
+    type: text
+    description: The name that needs to be deleted
+  - name: api_version
+    type: choice
+    values:
+    - 2019-05-05-preview
+    description: client API version
+  folder: Azure Alerts Management Service Resource Provider
+  connector: azure_com_alertsmanagement_alertsmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AlertsManagement/actionRules/{{action_rule_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,87 @@
+key: ndhm_gov_in_ndhm_gateway
+name: ndhm.gov.in:ndhm-gateway
+version: "0.1.0"
+connectors:
+- name: ndhm_gov_in_ndhm_gateway
+  kind: rest
+  host: dev.ndhm.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /gateway
+    auth: none
+queries:
+- key: get_v0_5_well_known_openid_configuration
+  name: Get openid configuration
+  folder: Gateway/sessions
+  connector: ndhm_gov_in_ndhm_gateway
+  kind: http
+  request:
+    method: get
+    path: /v0.5/.well-known/openid-configuration
+- key: get_v0_5_certs
+  name: Get certs for JWT verification
+  folder: Gateway/sessions
+  connector: ndhm_gov_in_ndhm_gateway
+  kind: http
+  request:
+    method: get
+    path: /v0.5/certs
+  records: /keys
+- key: get_v0_5_heartbeat
+  name: Get consent request status
+  folder: Gateway/monitoring
+  connector: ndhm_gov_in_ndhm_gateway
+  kind: http
+  request:
+    method: get
+    path: /v0.5/heartbeat
+- key: get_v0_5_hi_services_service_id
+  name: Get bridge service details/profile by the serviceId provided.
+  description: >-
+    This API is meant for displaying the bridge service details by the serviceId
+    provided .
+  params:
+  - name: service_id
+    type: text
+  folder: Gateway/services
+  connector: ndhm_gov_in_ndhm_gateway
+  kind: http
+  request:
+    method: get
+    path: /v0.5/hi-services/{{service_id}}
+- key: post_v0_5_patients_on_find
+  name: Identification result for a consent-manager user-id
+  description: >-
+    If a patient is found then patient.name contains the patients name. Otherwise,
+    patient is not provided, and possibly error is raised for invalid requests Note
+    in addition to the "Authorization" header, one of the following headers must be
+    specified 1. specify **X-HIU-ID** if the requester is HIU (identified from /find
+    requester.id) 2. specify **X-HIP-ID** if the requester is HIP (identified from
+    /find requester.id)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: error, patient."
+  folder: Gateway/identification
+  connector: ndhm_gov_in_ndhm_gateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/patients/on-find
+    body: "{{body}}"
+- key: post_v0_5_sessions
+  name: Get access token
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientId, clientSecret, grantType. Optional: refreshToken."
+  folder: Gateway/sessions
+  connector: ndhm_gov_in_ndhm_gateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/sessions
+    body: "{{body}}"

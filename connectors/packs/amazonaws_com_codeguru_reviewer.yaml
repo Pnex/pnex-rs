@@ -1,0 +1,309 @@
+key: amazonaws_com_codeguru_reviewer
+name: amazonaws.com:codeguru-reviewer
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_codeguru_reviewer
+  kind: rest
+  host: codeguru-reviewer.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_repository_associations
+  name: ListRepositoryAssociations
+  description: >-
+    Returns a list of <a
+    href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociationSummary.html">RepositoryAssociationSummary</a>
+    objects that contain summary information about a repository association. You can
+    filter the returned list by <a
+    href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociationSummary.html#reviewer-Type-RepositoryAssociationSummary-ProviderType">ProviderType</a>, <a href="https://docs.aws.amazon.com/codeguru/latest/re…
+  params:
+  - name: provider_type
+    type: text
+    optional: true
+    description: List of provider types to use as a filter.
+  - name: state
+    type: text
+    optional: true
+    description: "<p>List of repository association states to use as a filter.</p> <p>The valid repository association states are:</p> <ul> <li> <p> <b>Associated</b>: The repository association is complete.</p> </li> <li> <p> <b>Associating</b>: CodeGuru Reviewer is:</p> <ul> <li> <p>Setting up pull request notific…"
+  - name: name
+    type: text
+    optional: true
+    description: List of repository names to use as a filter.
+  - name: owner
+    type: text
+    optional: true
+    description: >-
+      List of owners to use as a filter. For Amazon Web Services CodeCommit, it is
+      the name of the CodeCommit account that was used to associate the repository. For
+      other repository source providers, such as Bitbucket and GitHub Enterprise Server,
+      this is name of the account that was used to associate th…
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of repository association results returned by
+      <code>ListRepositoryAssociations</code> in paginated output. When this parameter is used,
+      <code>ListRepositoryAssociations</code> only returns <code>maxResults</code> results
+      in a single page with a <code>nextToken</code> response ele…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The <code>nextToken</code> value returned from a previous paginated
+      <code>ListRepositoryAssociations</code> request where <code>maxResults</code> was used
+      and the results exceeded the value of that parameter. Pagination continues from the
+      end of the previous results that returned the <code>nextT…
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  request:
+    method: get
+    path: /associations
+    query:
+      MaxResults: "{{max_results}}"
+      Name: "{{name}}"
+      NextToken: "{{next_token}}"
+      Owner: "{{owner}}"
+      ProviderType: "{{provider_type}}"
+      State: "{{state}}"
+- key: associate_repository
+  name: AssociateRepository
+  description: >-
+    <p>Use to associate an Amazon Web Services CodeCommit repository or a
+    repository managed by Amazon Web Services CodeStar Connections with Amazon CodeGuru
+    Reviewer. When you associate a repository, CodeGuru Reviewer reviews source code
+    changes in the repository's pull requests and provides automatic recommendations. You
+    can view recommendations using the CodeGuru Reviewer console. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/recommendations.html">Rec…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Repository. Optional: ClientRequestToken, KMSKeyDetails, Tags."
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associations
+    body: "{{body}}"
+- key: describe_repository_association
+  name: DescribeRepositoryAssociation
+  description: >-
+    Returns a <a
+    href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociation.html">RepositoryAssociation</a> object that contains
+    information about the requested repository association.
+  params:
+  - name: association_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociation.html">RepositoryAssociation</a> object. You can retrieve this ARN by calling <a href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_ListRepositoryAssociat…
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  request:
+    method: get
+    path: /associations/{{association_arn}}
+- key: disassociate_repository
+  name: DisassociateRepository
+  description: Removes the association between Amazon CodeGuru Reviewer and a repository.
+  params:
+  - name: association_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociation.html">RepositoryAssociation</a> object. You can retrieve this ARN by calling <a href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_ListRepositoryAssociat…
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /associations/{{association_arn}}
+- key: create_code_review
+  name: CreateCodeReview
+  description: >-
+    Use to create a code review with a <a
+    href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_CodeReviewType.html">CodeReviewType</a> of
+    <code>RepositoryAnalysis</code>. This type of code review analyzes all code under a specified
+    branch in an associated repository. <code>PullRequest</code> code reviews are
+    automatically triggered by a pull request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name, RepositoryAssociationArn, Type. Optional: ClientRequestToken."
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /codereviews
+    body: "{{body}}"
+- key: describe_code_review
+  name: DescribeCodeReview
+  description: Returns the metadata associated with the code review along with its status.
+  params:
+  - name: code_review_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_CodeReview.html">CodeReview</a> object.
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  request:
+    method: get
+    path: /codereviews/{{code_review_arn}}
+- key: list_recommendations
+  name: ListRecommendations
+  description: Returns the list of all recommendations for a completed code review.
+  params:
+  - name: code_review_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_CodeReview.html">CodeReview</a> object.
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that are returned per call. The default is 100.
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  request:
+    method: get
+    path: /codereviews/{{code_review_arn}}/Recommendations
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: put_recommendation_feedback
+  name: PutRecommendationFeedback
+  description: >-
+    Stores customer feedback for a CodeGuru Reviewer recommendation. When this API
+    is called again with different reactions the previous feedback is overwritten.
+  params:
+  - name: code_review_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_CodeReview.html">CodeReview</a> object.
+  - name: reactions
+    type: json
+    description: >-
+      List for storing reactions. Reactions are utf-8 text code for emojis. If you
+      send an empty list it clears all your feedback.
+  - name: recommendation_id
+    type: text
+    description: >-
+      The recommendation ID that can be used to track the provided recommendations
+      and then to collect the feedback.
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /feedback
+    body:
+      CodeReviewArn: "{{code_review_arn}}"
+      Reactions: "{{reactions}}"
+      RecommendationId: "{{recommendation_id}}"
+- key: list_recommendation_feedback
+  name: ListRecommendationFeedback
+  description: >-
+    Returns a list of <a
+    href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RecommendationFeedbackSummary.html">RecommendationFeedbackSummary</a>
+    objects that contain customer recommendation feedback for all CodeGuru Reviewer
+    users.
+  params:
+  - name: code_review_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_CodeReview.html">CodeReview</a> object.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      If <code>nextToken</code> is returned, there are more results available. The
+      value of <code>nextToken</code> is a unique pagination token for each page. Make
+      the call again using the returned token to retrieve the next page. Keep all other
+      arguments unchanged.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that are returned per call. The default is 100.
+  - name: user_ids
+    type: text
+    optional: true
+    description: >-
+      <p>An Amazon Web Services user's account ID or Amazon Resource Name (ARN). Use
+      this ID to query the recommendation feedback for a code review from that
+      user.</p> <p> The <code>UserId</code> is an IAM principal that can be specified as an
+      Amazon Web Services account ID or an Amazon Resource Name (AR…
+  - name: recommendation_ids
+    type: text
+    optional: true
+    description: Used to query the recommendation feedback for a given recommendation.
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  request:
+    method: get
+    path: /feedback/{{code_review_arn}}/RecommendationFeedback
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      RecommendationIds: "{{recommendation_ids}}"
+      UserIds: "{{user_ids}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns the list of tags associated with an associated repository resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociation.html">RepositoryAssociation</a> object. You can retrieve this ARN by calling <a href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_ListRepositoryAssociat…
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds one or more tags to an associated repository.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_RepositoryAssociation.html">RepositoryAssociation</a> object. You can retrieve this ARN by calling <a href="https://docs.aws.amazon.com/codeguru/latest/reviewer-api/API_ListRepositoryAssociat…
+  - name: tags
+    type: json
+    description: >-
+      <p>An array of key-value pairs used to tag an associated repository. A tag is a
+      custom attribute label with two parts:</p> <ul> <li> <p>A <i>tag key</i> (for
+      example, <code>CostCenter</code>, <code>Environment</code>, <code>Project</code>,
+      or <code>Secret</code>). Tag keys are case sensitive.</p> <…
+  folder: Amazon CodeGuru Reviewer
+  connector: amazonaws_com_codeguru_reviewer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"

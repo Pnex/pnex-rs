@@ -1,0 +1,1329 @@
+key: azure_com_edgegateway
+name: azure.com:edgegateway
+version: "0.1.0"
+connectors:
+- name: azure_com_edgegateway
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: List all the supported operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Operations
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataBoxEdge/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: devices_list_by_subscription
+  name: Devices_ListBySubscription
+  description: Gets all the data box edge/gateway devices in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: devices_list_by_resource_group
+  name: Devices_ListByResourceGroup
+  description: Gets all the data box edge/gateway devices in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: devices_get
+  name: Devices_Get
+  description: Gets the properties of the data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_create_or_update
+  name: Devices_CreateOrUpdate
+  description: Creates or updates a Data Box Edge/Gateway resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_update
+  name: Devices_Update
+  description: Modifies a Data Box Edge/Gateway resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_delete
+  name: Devices_Delete
+  description: Deletes the data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_list_by_data_box_edge_device
+  name: Alerts_ListByDataBoxEdgeDevice
+  description: Gets all the alerts for a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Alerts
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/alerts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alerts_get
+  name: Gets an alert by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The alert name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Alerts
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/alerts/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bandwidth_schedules_list_by_data_box_edge_device
+  name: BandwidthSchedules_ListByDataBoxEdgeDevice
+  description: Gets all the bandwidth schedules for a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/BandwidthSchedules
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/bandwidthSchedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bandwidth_schedules_get
+  name: BandwidthSchedules_Get
+  description: Gets the properties of the specified bandwidth schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The bandwidth schedule name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/BandwidthSchedules
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/bandwidthSchedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bandwidth_schedules_create_or_update
+  name: BandwidthSchedules_CreateOrUpdate
+  description: Creates or updates a bandwidth schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The bandwidth schedule name which needs to be added/updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/BandwidthSchedules
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/bandwidthSchedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bandwidth_schedules_delete
+  name: BandwidthSchedules_Delete
+  description: Deletes the specified bandwidth schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The bandwidth schedule name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/BandwidthSchedules
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/bandwidthSchedules/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_download_updates
+  name: Downloads the updates on a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/downloadUpdates
+    query:
+      api-version: "{{api_version}}"
+- key: devices_get_extended_information
+  name: Devices_GetExtendedInformation
+  description: Gets additional information for the specified data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/getExtendedInformation
+    query:
+      api-version: "{{api_version}}"
+- key: devices_install_updates
+  name: Installs the updates on the data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/installUpdates
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_get
+  name: Gets the details of a specified job on a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Jobs
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/jobs/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_get_network_settings
+  name: Devices_GetNetworkSettings
+  description: Gets the network settings of the specified data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/networkSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: operations_status_get
+  name: >-
+    Gets the details of a specified job on a data box edge/gateway device.
+    (operations_status_get)
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/OperationsStatus
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/operationsStatus/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: orders_list_by_data_box_edge_device
+  name: Lists all the orders related to a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Orders
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/orders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: orders_get
+  name: Gets a specific order by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Orders
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/orders/default
+    query:
+      api-version: "{{api_version}}"
+- key: orders_create_or_update
+  name: Creates or updates an order.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Orders
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/orders/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: orders_delete
+  name: Deletes the order related to the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Orders
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/orders/default
+    query:
+      api-version: "{{api_version}}"
+- key: roles_list_by_data_box_edge_device
+  name: Roles_ListByDataBoxEdgeDevice
+  description: Lists all the roles configured in a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Roles
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/roles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: roles_get
+  name: Roles_Get
+  description: Gets a specific role by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The role name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Roles
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/roles/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: roles_create_or_update
+  name: Roles_CreateOrUpdate
+  description: Create or update a role.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The role name.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Roles
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/roles/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: roles_delete
+  name: Roles_Delete
+  description: Deletes the role on the data box edge device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The role name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Roles
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/roles/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_scan_for_updates
+  name: Scans for updates on a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/scanForUpdates
+    query:
+      api-version: "{{api_version}}"
+- key: devices_create_or_update_security_settings
+  name: Devices_CreateOrUpdateSecuritySettings
+  description: Updates the security settings on a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/securitySettings/default/update
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: shares_list_by_data_box_edge_device
+  name: Lists all the shares in a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Shares
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/shares
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: shares_get
+  name: Gets a share by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The share name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Shares
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/shares/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: shares_create_or_update
+  name: Creates a new share or updates an existing share on the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The share name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Shares
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/shares/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: shares_delete
+  name: Shares_Delete
+  description: Deletes the share on the data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The share name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Shares
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/shares/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: shares_refresh
+  name: Refreshes the share metadata with the data from the cloud.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The share name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Shares
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/shares/{{name}}/refresh
+    query:
+      api-version: "{{api_version}}"
+- key: storage_account_credentials_list_by_data_box_edge_device
+  name: Gets all the storage account credentials in a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/StorageAccountCredentials
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/storageAccountCredentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_account_credentials_get
+  name: StorageAccountCredentials_Get
+  description: Gets the properties of the specified storage account credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The storage account credential name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/StorageAccountCredentials
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/storageAccountCredentials/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_account_credentials_create_or_update
+  name: StorageAccountCredentials_CreateOrUpdate
+  description: Creates or updates the storage account credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The storage account credential name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/StorageAccountCredentials
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/storageAccountCredentials/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_account_credentials_delete
+  name: StorageAccountCredentials_Delete
+  description: Deletes the storage account credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The storage account credential name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/StorageAccountCredentials
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/storageAccountCredentials/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_list_by_data_box_edge_device
+  name: Triggers_ListByDataBoxEdgeDevice
+  description: Lists all the triggers configured in the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Triggers
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/triggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: triggers_get
+  name: Triggers_Get
+  description: Get a specific trigger by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Triggers
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/triggers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: triggers_create_or_update
+  name: Triggers_CreateOrUpdate
+  description: Creates or updates a trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: Creates or updates a trigger
+  - name: name
+    type: text
+    description: The trigger name.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Triggers
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/triggers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: triggers_delete
+  name: Triggers_Delete
+  description: Deletes the trigger on the gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Triggers
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/triggers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_get_update_summary
+  name: >-
+    Gets information about the availability of updates based on the last scan of
+    the device. It also gets information about any ongoing download or insta…
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/updateSummary/default
+    query:
+      api-version: "{{api_version}}"
+- key: devices_upload_certificate
+  name: Devices_UploadCertificate
+  description: Uploads registration certificate for the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: properties
+    type: json
+    description: Raw Certificate Data.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Devices
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/uploadCertificate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: users_list_by_data_box_edge_device
+  name: Users_ListByDataBoxEdgeDevice
+  description: Gets all the users registered on a data box edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Users
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/users
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: users_get
+  name: Users_Get
+  description: Gets the properties of the specified user.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The user name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Users
+  connector: azure_com_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: users_create_or_update
+  name: Users_CreateOrUpdate
+  description: >-
+    Creates a new user or updates an existing user's information on a data box
+    edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The user name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Users
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_delete
+  name: Users_Delete
+  description: Deletes the user on a databox edge/gateway device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: device_name
+    type: text
+    description: The device name.
+  - name: name
+    type: text
+    description: The user name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: DataBoxEdgeManagementClient/Users
+  connector: azure_com_edgegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataBoxEdge/dataBoxEdgeDevices/{{device_name}}/users/{{name}}
+    query:
+      api-version: "{{api_version}}"

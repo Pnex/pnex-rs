@@ -1,0 +1,398 @@
+key: apisetu_gov_in_edistrictkerala
+name: apisetu.gov.in:edistrictkerala
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_edistrictkerala
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /edistrictkerala/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cmcer
+  name: Community Certificate
+  description: API to verify Community Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cmcer/certificate
+    body: "{{body}}"
+- key: cncer
+  name: Conversion Certificate
+  description: API to verify Conversion Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cncer/certificate
+    body: "{{body}}"
+- key: ctcer
+  name: Caste Certificate
+  description: API to verify Caste Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ctcer/certificate
+    body: "{{body}}"
+- key: dmcer
+  name: Domicile Certificate
+  description: API to verify Domicile Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dmcer/certificate
+    body: "{{body}}"
+- key: dpcer
+  name: Dependency Certificate
+  description: API to verify Dependency Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpcer/certificate
+    body: "{{body}}"
+- key: dscer
+  name: Destitute Certificate
+  description: API to verify Destitute Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dscer/certificate
+    body: "{{body}}"
+- key: fmcer
+  name: Family Membership Certificate
+  description: API to verify Family Membership Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fmcer/certificate
+    body: "{{body}}"
+- key: idcer
+  name: Identification Certificate
+  description: API to verify Identification Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /idcer/certificate
+    body: "{{body}}"
+- key: imcer
+  name: Inter-Caste Marriage Certificate
+  description: API to verify Inter-Caste Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imcer/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: lfcer
+  name: Life Certificate
+  description: API to verify Life Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lfcer/certificate
+    body: "{{body}}"
+- key: lhcer
+  name: Legal Heir Certificate
+  description: API to verify Legal Heir Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lhcer/certificate
+    body: "{{body}}"
+- key: locer
+  name: Location Certificate
+  description: API to verify Location Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /locer/certificate
+    body: "{{body}}"
+- key: mncer
+  name: Minority Certificate
+  description: API to verify Minority Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mncer/certificate
+    body: "{{body}}"
+- key: nrcer
+  name: Non-Remarriage Certificate
+  description: API to verify Non-Remarriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nrcer/certificate
+    body: "{{body}}"
+- key: ntcer
+  name: Nativity Certificate
+  description: API to verify Nativity Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntcer/certificate
+    body: "{{body}}"
+- key: oscer
+  name: One and the Same Certificate
+  description: API to verify One and the Same Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oscer/certificate
+    body: "{{body}}"
+- key: pncer
+  name: Possession and Non-Attachment Certificate
+  description: API to verify Possession and Non-Attachment Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pncer/certificate
+    body: "{{body}}"
+- key: pscer
+  name: Possession Certificate
+  description: API to verify Possession Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pscer/certificate
+    body: "{{body}}"
+- key: rlcer
+  name: Relationship Certificate
+  description: API to verify Relationship Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rlcer/certificate
+    body: "{{body}}"
+- key: rscer
+  name: Residence Certificate
+  description: API to verify Residence Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rscer/certificate
+    body: "{{body}}"
+- key: slcer
+  name: Solvency Certificate
+  description: API to verify Solvency Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /slcer/certificate
+    body: "{{body}}"
+- key: vlcer
+  name: Valuation Certificate
+  description: API to verify Valuation Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vlcer/certificate
+    body: "{{body}}"
+- key: wwcer
+  name: Widow-Widower Certificate
+  description: API to verify Widow-Widower Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Kerala, Kerala/APIs
+  connector: apisetu_gov_in_edistrictkerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wwcer/certificate
+    body: "{{body}}"

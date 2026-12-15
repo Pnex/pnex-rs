@@ -1,0 +1,181 @@
+key: azure_com_applicationinsights_querypackqueries_api
+name: azure.com:applicationinsights-QueryPackQueries_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_querypackqueries_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: queries_list
+  name: Queries_List
+  description: Gets a list of Queries defined within a Log Analytics QueryPack.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: query_pack_name
+    type: text
+    description: The name of the Log Analytics QueryPack resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: include_body
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag indicating whether or not to return the body of each applicable query. If
+      false, only return the query information.
+  folder: Azure Log Analytics Query Packs
+  connector: azure_com_applicationinsights_querypackqueries_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/queryPacks/{{query_pack_name}}/queries
+    query:
+      api-version: "{{api_version}}"
+      includeBody: "{{include_body}}"
+  records: /value
+- key: queries_search
+  name: Queries_Search
+  description: >-
+    Search a list of Queries defined within a Log Analytics QueryPack according to
+    given search properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: query_pack_name
+    type: text
+    description: The name of the Log Analytics QueryPack resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: categories, labels, resourceTypes."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: include_body
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag indicating whether or not to return the body of each applicable query. If
+      false, only return the query information.
+  folder: Azure Log Analytics Query Packs
+  connector: azure_com_applicationinsights_querypackqueries_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/queryPacks/{{query_pack_name}}/queries/search
+    query:
+      api-version: "{{api_version}}"
+      includeBody: "{{include_body}}"
+    body: "{{body}}"
+- key: queries_get
+  name: Queries_Get
+  description: Gets a specific Log Analytics Query defined within a Log Analytics QueryPack.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: query_pack_name
+    type: text
+    description: The name of the Log Analytics QueryPack resource.
+  - name: query_id
+    type: text
+    description: The id of a specific query defined in the Log Analytics QueryPack
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Azure Log Analytics Query Packs
+  connector: azure_com_applicationinsights_querypackqueries_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/queryPacks/{{query_pack_name}}/queries/{{query_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: queries_put
+  name: Queries_Put
+  description: Adds or Updates a specific Query within a Log Analytics QueryPack.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: query_pack_name
+    type: text
+    description: The name of the Log Analytics QueryPack resource.
+  - name: query_id
+    type: text
+    description: The id of a specific query defined in the Log Analytics QueryPack
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Azure Log Analytics Query Packs
+  connector: azure_com_applicationinsights_querypackqueries_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/queryPacks/{{query_pack_name}}/queries/{{query_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: queries_delete
+  name: Queries_Delete
+  description: Deletes a specific Query defined within an Log Analytics QueryPack.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: query_pack_name
+    type: text
+    description: The name of the Log Analytics QueryPack resource.
+  - name: query_id
+    type: text
+    description: The id of a specific query defined in the Log Analytics QueryPack
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: Azure Log Analytics Query Packs
+  connector: azure_com_applicationinsights_querypackqueries_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/queryPacks/{{query_pack_name}}/queries/{{query_id}}
+    query:
+      api-version: "{{api_version}}"

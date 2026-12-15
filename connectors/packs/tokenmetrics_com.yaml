@@ -1,0 +1,359 @@
+key: tokenmetrics_com
+name: tokenmetrics.com
+version: "0.1.0"
+connectors:
+- name: tokenmetrics_com
+  kind: rest
+  host: api.tokenmetrics.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: correlation
+  name: Correlation
+  description: Correlation
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/correlation
+    query:
+      limit: "{{limit}}"
+      tokens: "{{tokens}}"
+- key: indices
+  name: Indices
+  description: Indices
+  params:
+  - name: exchanges
+    type: text
+    optional: true
+  - name: time_horizon
+    type: text
+    optional: true
+  - name: low_cap
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/indices
+    query:
+      endDate: "{{end_date}}"
+      exchanges: "{{exchanges}}"
+      limit: "{{limit}}"
+      lowCap: "{{low_cap}}"
+      startDate: "{{start_date}}"
+      timeHorizon: "{{time_horizon}}"
+- key: investor_grades
+  name: Investor Grades
+  description: Investor Grades
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/investor-grades
+    query:
+      endDate: "{{end_date}}"
+      limit: "{{limit}}"
+      startDate: "{{start_date}}"
+      tokens: "{{tokens}}"
+- key: market_indicator
+  name: Market Indicator
+  description: Market Indicator
+  params:
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/market-indicator
+    query:
+      endDate: "{{end_date}}"
+      limit: "{{limit}}"
+      startDate: "{{start_date}}"
+- key: price
+  name: Price
+  description: Price
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/price
+    query:
+      endDate: "{{end_date}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      startDate: "{{start_date}}"
+      tokens: "{{tokens}}"
+- key: price_prediction
+  name: Price Prediction
+  description: Price Prediction
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/price-prediction
+    query:
+      date: "{{date}}"
+      limit: "{{limit}}"
+      tokens: "{{tokens}}"
+- key: quantmetrics_tier1
+  name: Quantmetrics Tier 1
+  description: Quantmetrics Tier 1
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/quantmetrics-tier-1
+    query:
+      date: "{{date}}"
+      limit: "{{limit}}"
+      tokens: "{{tokens}}"
+- key: quantmetrics_tier2
+  name: Quantmetrics Tier 2
+  description: Quantmetrics Tier 2
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/quantmetrics-tier-2
+    query:
+      date: "{{date}}"
+      limit: "{{limit}}"
+      tokens: "{{tokens}}"
+- key: resistance_support
+  name: Resistance & Support
+  description: Resistance & Support
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/resistance-support
+    query:
+      endDate: "{{end_date}}"
+      limit: "{{limit}}"
+      startDate: "{{start_date}}"
+      tokens: "{{tokens}}"
+- key: scenario_analysis
+  name: Scenario Analysis
+  description: Scenario Analysis
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/scenario-analysis
+    query:
+      limit: "{{limit}}"
+      tokens: "{{tokens}}"
+- key: sentiments
+  name: Sentiments
+  description: Sentiments
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/sentiments
+    query:
+      endDate: "{{end_date}}"
+      limit: "{{limit}}"
+      startDate: "{{start_date}}"
+      tokens: "{{tokens}}"
+- key: tokens
+  name: Tokens
+  description: Tokens
+  params:
+  - name: token_ids
+    type: text
+    optional: true
+  - name: token_names
+    type: text
+    optional: true
+  - name: token_symbols
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/tokens
+    query:
+      token_ids: "{{token_ids}}"
+      token_names: "{{token_names}}"
+      token_symbols: "{{token_symbols}}"
+- key: trader_grades
+  name: Trader Grades
+  description: Trader Grades
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/trader-grades
+    query:
+      endDate: "{{end_date}}"
+      limit: "{{limit}}"
+      startDate: "{{start_date}}"
+      tokens: "{{tokens}}"
+- key: trading_indicator
+  name: Trading Indicator
+  description: Trading Indicator
+  params:
+  - name: tokens
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+  folder: Endpoints
+  connector: tokenmetrics_com
+  kind: http
+  request:
+    method: get
+    path: /v1/trading-indicator
+    query:
+      limit: "{{limit}}"
+      tokens: "{{tokens}}"

@@ -1,0 +1,866 @@
+key: googleapis_com_doubleclicksearch
+name: googleapis.com:doubleclicksearch
+version: "0.1.0"
+connectors:
+- name: googleapis_com_doubleclicksearch
+  kind: rest
+  host: doubleclicksearch.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: doubleclicksearch_conversion_get
+  name: doubleclicksearch.conversion.get
+  description: Retrieves a list of conversions from a DoubleClick Search engine account.
+  params:
+  - name: agency_id
+    type: text
+    description: Numeric ID of the agency.
+  - name: advertiser_id
+    type: text
+    description: Numeric ID of the advertiser.
+  - name: engine_account_id
+    type: text
+    description: Numeric ID of the engine account.
+  - name: end_date
+    type: integer
+    description: Last date (inclusive) on which to retrieve conversions. Format is yyyymmdd.
+  - name: row_count
+    type: integer
+    description: The number of conversions to return per call.
+  - name: start_date
+    type: integer
+    description: First date (inclusive) on which to retrieve conversions. Format is yyyymmdd.
+  - name: start_row
+    type: integer
+    description: The 0-based starting index for retrieving conversions results.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  folder: Search Ads 360 API/conversion
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  request:
+    method: get
+    path: >-
+      /doubleclicksearch/v2/agency/{{agency_id}}/advertiser/{{advertiser_id}}/engine/{{engine_account_id}}/conversion
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      endDate: "{{end_date}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      rowCount: "{{row_count}}"
+      startDate: "{{start_date}}"
+      startRow: "{{start_row}}"
+  records: /conversion
+- key: doubleclicksearch_reports_get_id_mapping_file
+  name: doubleclicksearch.reports.getIdMappingFile
+  description: >-
+    Downloads a csv file(encoded in UTF-8) that contains ID mappings between legacy
+    SA360 and new SA360. The file includes all children entities of the given
+    advertiser(e.g. engine accounts, campaigns, ad groups, etc.) that exist in both legacy
+    SA360 and new SA360.
+  params:
+  - name: agency_id
+    type: text
+    description: Legacy SA360 agency ID.
+  - name: advertiser_id
+    type: text
+    description: Legacy SA360 advertiser ID.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/reports
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  request:
+    method: get
+    path: >-
+      /doubleclicksearch/v2/agency/{{agency_id}}/advertiser/{{advertiser_id}}/idmapping
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: doubleclicksearch_saved_columns_list
+  name: doubleclicksearch.savedColumns.list
+  description: Retrieve the list of saved columns for a specified advertiser.
+  params:
+  - name: agency_id
+    type: text
+    description: DS ID of the agency.
+  - name: advertiser_id
+    type: text
+    description: DS ID of the advertiser.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/savedColumns
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  request:
+    method: get
+    path: >-
+      /doubleclicksearch/v2/agency/{{agency_id}}/advertiser/{{advertiser_id}}/savedcolumns
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /items
+- key: doubleclicksearch_conversion_insert
+  name: doubleclicksearch.conversion.insert
+  description: Inserts a batch of new conversions into DoubleClick Search.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conversion, kind."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/conversion
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /doubleclicksearch/v2/conversion
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: doubleclicksearch_conversion_update
+  name: doubleclicksearch.conversion.update
+  description: Updates a batch of conversions in DoubleClick Search.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conversion, kind."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/conversion
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /doubleclicksearch/v2/conversion
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: doubleclicksearch_conversion_update_availability
+  name: doubleclicksearch.conversion.updateAvailability
+  description: >-
+    Updates the availabilities of a batch of floodlight activities in DoubleClick
+    Search.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: availabilities."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/conversion
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /doubleclicksearch/v2/conversion/updateAvailability
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: doubleclicksearch_conversion_get_by_customer_id
+  name: doubleclicksearch.conversion.getByCustomerId
+  description: Retrieves a list of conversions from a DoubleClick Search engine account.
+  params:
+  - name: customer_id
+    type: text
+    description: Customer ID of a client account in the new Search Ads 360 experience.
+  - name: end_date
+    type: integer
+    description: Last date (inclusive) on which to retrieve conversions. Format is yyyymmdd.
+  - name: row_count
+    type: integer
+    description: The number of conversions to return per call.
+  - name: start_date
+    type: integer
+    description: First date (inclusive) on which to retrieve conversions. Format is yyyymmdd.
+  - name: start_row
+    type: integer
+    description: The 0-based starting index for retrieving conversions results.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Search Ads 360 API/conversion
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  request:
+    method: get
+    path: /doubleclicksearch/v2/customer/{{customer_id}}/conversion
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      endDate: "{{end_date}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      rowCount: "{{row_count}}"
+      startDate: "{{start_date}}"
+      startRow: "{{start_row}}"
+  records: /conversion
+- key: doubleclicksearch_reports_request
+  name: doubleclicksearch.reports.request
+  description: Inserts a report request into the reporting system.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: columns, downloadFormat, filters, includeDeletedEntities, includeRemovedEntities, maxRowsPerFile, orderBy, reportScope, reportType, rowCount, startRow, statisticsCurrency, timeRange, verifySingleTimeZone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/reports
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /doubleclicksearch/v2/reports
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: doubleclicksearch_reports_generate
+  name: doubleclicksearch.reports.generate
+  description: Generates and returns a report immediately.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: columns, downloadFormat, filters, includeDeletedEntities, includeRemovedEntities, maxRowsPerFile, orderBy, reportScope, reportType, rowCount, startRow, statisticsCurrency, timeRange, verifySingleTimeZone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/reports
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /doubleclicksearch/v2/reports/generate
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: doubleclicksearch_reports_get
+  name: doubleclicksearch.reports.get
+  description: Polls for the status of a report request.
+  params:
+  - name: report_id
+    type: text
+    description: ID of the report request being polled.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/reports
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  request:
+    method: get
+    path: /doubleclicksearch/v2/reports/{{report_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /rows
+- key: doubleclicksearch_reports_get_file
+  name: doubleclicksearch.reports.getFile
+  description: Downloads a report file encoded in UTF-8.
+  params:
+  - name: report_id
+    type: text
+    description: ID of the report.
+  - name: report_fragment
+    type: integer
+    description: The index of the report fragment to download.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Search Ads 360 API/reports
+  connector: googleapis_com_doubleclicksearch
+  kind: http
+  request:
+    method: get
+    path: /doubleclicksearch/v2/reports/{{report_id}}/files/{{report_fragment}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"

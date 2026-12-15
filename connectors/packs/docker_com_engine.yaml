@@ -1,0 +1,2184 @@
+key: docker_com_engine
+name: docker.com:engine
+version: "0.1.0"
+connectors:
+- name: docker_com_engine
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1.33
+    auth: none
+queries:
+- key: system_auth
+  name: Check auth configuration
+  description: >-
+    Validate credentials for a registry and, if available, get an identity token
+    for accessing the registry without password.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, password, serveraddress, username."
+  folder: Docker Engine API/System
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth
+    body: "{{body}}"
+- key: image_build
+  name: Build an image
+  description: Build an image from a tar archive with a `Dockerfile` in it.
+  params:
+  - name: dockerfile
+    type: text
+    optional: true
+    description: >-
+      Path within the build context to the `Dockerfile`. This is ignored if `remote`
+      is specified and points to an external `Dockerfile`.
+  - name: t
+    type: text
+    optional: true
+    description: >-
+      A name and optional tag to apply to the image in the `name:tag` format. If you
+      omit the tag the default `latest` value is assumed. You can provide several `t`
+      parameters.
+  - name: extrahosts
+    type: text
+    optional: true
+    description: Extra hosts to add to /etc/hosts
+  - name: remote
+    type: text
+    optional: true
+    description: >-
+      A Git repository URI or HTTP/HTTPS context URI. If the URI points to a single
+      text file, the file’s contents are placed into a file called `Dockerfile` and the
+      image is built from that file. If the URI points to a tarball, the file is
+      downloaded by the daemon and the contents therein used as the co…
+  - name: q
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Suppress verbose build output.
+  - name: nocache
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Do not use the cache when building the image.
+  - name: cachefrom
+    type: text
+    optional: true
+    description: JSON array of images used for build cache resolution.
+  - name: pull
+    type: text
+    optional: true
+    description: Attempt to pull the image even if an older image exists locally.
+  - name: rm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove intermediate containers after a successful build.
+  - name: forcerm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Always remove intermediate containers, even upon failure.
+  - name: memory
+    type: integer
+    optional: true
+    description: Set memory limit for build.
+  - name: memswap
+    type: integer
+    optional: true
+    description: Total memory (memory + swap). Set as `-1` to disable swap.
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /build
+    query:
+      cachefrom: "{{cachefrom}}"
+      dockerfile: "{{dockerfile}}"
+      extrahosts: "{{extrahosts}}"
+      forcerm: "{{forcerm}}"
+      memory: "{{memory}}"
+      memswap: "{{memswap}}"
+      nocache: "{{nocache}}"
+      pull: "{{pull}}"
+      q: "{{q}}"
+      remote: "{{remote}}"
+      rm: "{{rm}}"
+      t: "{{t}}"
+- key: build_prune
+  name: Delete builder cache
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /build/prune
+- key: image_commit
+  name: Create a new image from a container
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ArgsEscaped, AttachStderr, AttachStdin, AttachStdout, Cmd, Domainname, Entrypoint, Env, ExposedPorts, Healthcheck, Hostname, Image, Labels, MacAddress, NetworkDisabled, OnBuild, OpenStdin, Shell, StdinOnce, StopSignal, StopTimeout, Tty, User, Volumes, WorkingDir."
+  - name: container
+    type: text
+    optional: true
+    description: The ID or name of the container to commit
+  - name: repo
+    type: text
+    optional: true
+    description: Repository name for the created image
+  - name: tag
+    type: text
+    optional: true
+    description: Tag name for the create image
+  - name: comment
+    type: text
+    optional: true
+    description: Commit message
+  - name: author
+    type: text
+    optional: true
+    description: Author of the image (e.g., `John Hannibal Smith <hannibal@a-team.com>`)
+  - name: pause
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to pause the container before committing
+  - name: changes
+    type: text
+    optional: true
+    description: "`Dockerfile` instructions to apply while committing"
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /commit
+    query:
+      author: "{{author}}"
+      changes: "{{changes}}"
+      comment: "{{comment}}"
+      container: "{{container}}"
+      pause: "{{pause}}"
+      repo: "{{repo}}"
+      tag: "{{tag}}"
+    body: "{{body}}"
+- key: config_list
+  name: List configs
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the configs list. Available filters:"
+  folder: Docker Engine API/Config
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /configs
+    query:
+      filters: "{{filters}}"
+- key: config_create
+  name: Create a config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Data, Labels, Name."
+  folder: Docker Engine API/Config
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /configs/create
+    body: "{{body}}"
+- key: config_inspect
+  name: Inspect a config
+  params:
+  - name: id
+    type: text
+    description: ID of the config
+  folder: Docker Engine API/Config
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /configs/{{id}}
+- key: config_delete
+  name: Delete a config
+  params:
+  - name: id
+    type: text
+    description: ID of the config
+  folder: Docker Engine API/Config
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /configs/{{id}}
+- key: config_update
+  name: Update a Config
+  params:
+  - name: id
+    type: text
+    description: The ID or name of the config
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Data, Labels, Name."
+  - name: version
+    type: integer
+    description: >-
+      The version number of the config object being updated. This is required to
+      avoid conflicting writes.
+  folder: Docker Engine API/Config
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /configs/{{id}}/update
+    query:
+      version: "{{version}}"
+    body: "{{body}}"
+- key: container_create
+  name: Create a container
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ArgsEscaped, AttachStderr, AttachStdin, AttachStdout, Cmd, Domainname, Entrypoint, Env, ExposedPorts, Healthcheck, HostConfig, Hostname, Image, Labels, MacAddress, NetworkDisabled, NetworkingConfig, OnBuild, OpenStdin, Shell, StdinOnce, StopSignal, StopTimeout, Tty, User, Volumes, WorkingDir."
+  - name: name
+    type: text
+    optional: true
+    description: Assign the specified name to the container. Must match `/?[a-zA-Z0-9_-]+`.
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/create
+    query:
+      name: "{{name}}"
+    body: "{{body}}"
+- key: container_list
+  name: List containers
+  description: >-
+    Returns a list of containers. For details on the format, see [the inspect
+    endpoint](#operation/ContainerInspect).
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return all containers. By default, only running containers are shown
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Return this number of most recently created containers, including non-running
+      ones.
+  - name: size
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the size of container as fields `SizeRw` and `SizeRootFs`.
+  - name: filters
+    type: text
+    optional: true
+    description: "Filters to process on the container list, encoded as JSON (a `map[string][]string`). For example, `{\"status\": [\"paused\"]}` will only return paused containers. Available filters:"
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/json
+    query:
+      all: "{{all}}"
+      filters: "{{filters}}"
+      limit: "{{limit}}"
+      size: "{{size}}"
+- key: container_prune
+  name: Delete stopped containers
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: Filters to process on the prune list, encoded as JSON (a `map[string][]string`).
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/prune
+    query:
+      filters: "{{filters}}"
+- key: container_delete
+  name: Remove a container
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: v
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove the volumes associated with the container.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If the container is running, kill it before removing it.
+  - name: link
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove the specified link associated with the container.
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /containers/{{id}}
+    query:
+      force: "{{force}}"
+      link: "{{link}}"
+      v: "{{v}}"
+- key: container_archive
+  name: Get an archive of a filesystem resource in a container
+  description: Get a tar archive of a resource in the filesystem of container id.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: path
+    type: text
+    description: Resource in the container’s filesystem to archive.
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/archive
+    query:
+      path: "{{path}}"
+- key: container_attach
+  name: Attach to a container
+  description: >-
+    Attach to a container to read its output or send it input. You can attach to
+    the same container multiple times and you can reattach to containers that have been
+    detached.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: detach_keys
+    type: text
+    optional: true
+    description: "Override the key sequence for detaching a container.Format is a single character `[a-Z]` or `ctrl-<value>` where `<value>` is one of: `a-z`, `@`, `^`, `[`, `,` or `_`."
+  - name: logs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Replay previous logs from the container.
+  - name: stream
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Stream attached streams from the time the request was made onwards
+  - name: stdin
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Attach to `stdin`
+  - name: stdout
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Attach to `stdout`
+  - name: stderr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Attach to `stderr`
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/attach
+    query:
+      detachKeys: "{{detach_keys}}"
+      logs: "{{logs}}"
+      stderr: "{{stderr}}"
+      stdin: "{{stdin}}"
+      stdout: "{{stdout}}"
+      stream: "{{stream}}"
+- key: container_attach_websocket
+  name: Attach to a container via a websocket
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: detach_keys
+    type: text
+    optional: true
+    description: "Override the key sequence for detaching a container.Format is a single character `[a-Z]` or `ctrl-<value>` where `<value>` is one of: `a-z`, `@`, `^`, `[`, `,`, or `_`."
+  - name: logs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs
+  - name: stream
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return stream
+  - name: stdin
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Attach to `stdin`
+  - name: stdout
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Attach to `stdout`
+  - name: stderr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Attach to `stderr`
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/attach/ws
+    query:
+      detachKeys: "{{detach_keys}}"
+      logs: "{{logs}}"
+      stderr: "{{stderr}}"
+      stdin: "{{stdin}}"
+      stdout: "{{stdout}}"
+      stream: "{{stream}}"
+- key: container_changes
+  name: Get changes on a container’s filesystem
+  description: "Returns which files in a container's filesystem have been added, deleted, or modified. The `Kind` of modification can be one of:"
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/changes
+- key: container_exec
+  name: Create an exec instance
+  description: Run a command inside a running container.
+  params:
+  - name: id
+    type: text
+    description: ID or name of container
+  - name: body
+    type: json
+    description: "JSON body. Optional: AttachStderr, AttachStdin, AttachStdout, Cmd, DetachKeys, Env, Privileged, Tty, User."
+  folder: Docker Engine API/Exec
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/exec
+    body: "{{body}}"
+- key: container_export
+  name: Export a container
+  description: Export the contents of a container as a tarball.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/export
+- key: container_inspect
+  name: Inspect a container
+  description: Return low-level information about a container.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: size
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the size of container as fields `SizeRw` and `SizeRootFs`
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/json
+    query:
+      size: "{{size}}"
+- key: container_kill
+  name: Kill a container
+  description: Send a POSIX signal to a container, defaulting to killing to the container.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: signal
+    type: text
+    optional: true
+    description: Signal to send to the container as an integer or string (e.g. `SIGINT`)
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/kill
+    query:
+      signal: "{{signal}}"
+- key: container_logs
+  name: Get container logs
+  description: Get `stdout` and `stderr` logs from a container.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: follow
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the logs as a stream.
+  - name: stdout
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs from `stdout`
+  - name: stderr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs from `stderr`
+  - name: since
+    type: integer
+    optional: true
+    description: Only return logs since this time, as a UNIX timestamp
+  - name: timestamps
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Add timestamps to every log line
+  - name: tail
+    type: text
+    optional: true
+    description: >-
+      Only return this number of log lines from the end of the logs. Specify as an
+      integer or `all` to output all log lines.
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/logs
+    query:
+      follow: "{{follow}}"
+      since: "{{since}}"
+      stderr: "{{stderr}}"
+      stdout: "{{stdout}}"
+      tail: "{{tail}}"
+      timestamps: "{{timestamps}}"
+- key: container_pause
+  name: Pause a container
+  description: Use the cgroups freezer to suspend all processes in a container.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/pause
+- key: container_rename
+  name: Rename a container
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: name
+    type: text
+    description: New name for the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/rename
+    query:
+      name: "{{name}}"
+- key: container_resize
+  name: Resize a container TTY
+  description: >-
+    Resize the TTY for a container. You must restart the container for the resize
+    to take effect.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: h
+    type: integer
+    optional: true
+    description: Height of the tty session in characters
+  - name: w
+    type: integer
+    optional: true
+    description: Width of the tty session in characters
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/resize
+    query:
+      h: "{{h}}"
+      w: "{{w}}"
+- key: container_restart
+  name: Restart a container
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: t
+    type: integer
+    optional: true
+    description: Number of seconds to wait before killing the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/restart
+    query:
+      t: "{{t}}"
+- key: container_start
+  name: Start a container
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: detach_keys
+    type: text
+    optional: true
+    description: "Override the key sequence for detaching a container. Format is a single character `[a-Z]` or `ctrl-<value>` where `<value>` is one of: `a-z`, `@`, `^`, `[`, `,` or `_`."
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/start
+    query:
+      detachKeys: "{{detach_keys}}"
+- key: container_stats
+  name: Get container stats based on resource usage
+  description: This endpoint returns a live stream of a container’s resource usage statistics.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: stream
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Stream the output. If false, the stats will be output once and then it will
+      disconnect.
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/stats
+    query:
+      stream: "{{stream}}"
+- key: container_stop
+  name: Stop a container
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: t
+    type: integer
+    optional: true
+    description: Number of seconds to wait before killing the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/stop
+    query:
+      t: "{{t}}"
+- key: container_top
+  name: List processes running inside a container
+  description: >-
+    On Unix systems, this is done by running the `ps` command. This endpoint is not
+    supported on Windows.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: ps_args
+    type: text
+    optional: true
+    description: The arguments to pass to `ps`. For example, `aux`
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /containers/{{id}}/top
+    query:
+      ps_args: "{{ps_args}}"
+- key: container_unpause
+  name: Unpause a container
+  description: Resume a container which has been paused.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/unpause
+- key: container_update
+  name: Update a container
+  description: >-
+    Change various configuration options of a container without having to recreate
+    it.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: body
+    type: json
+    description: "JSON body. Optional: BlkioDeviceReadBps, BlkioDeviceReadIOps, BlkioDeviceWriteBps, BlkioDeviceWriteIOps, BlkioWeight, BlkioWeightDevice, CgroupParent, CpuCount, CpuPercent, CpuPeriod, CpuQuota, CpuRealtimePeriod, CpuRealtimeRuntime, CpuShares, CpusetCpus, CpusetMems, DeviceCgroupRules, Devices, DiskQuota, IOMaximumBandwidth, IOMaximumIOps, KernelMemory, Memory, MemoryReservation, MemorySwap, MemorySwappiness, NanoCPUs, OomKillDisable, PidsLimit, RestartPolicy, Ulimits."
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/update
+    body: "{{body}}"
+- key: container_wait
+  name: Wait for a container
+  description: Block until a container stops, then returns the exit code.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the container
+  - name: condition
+    type: text
+    optional: true
+    description: >-
+      Wait until a container state reaches the given condition, either 'not-running'
+      (default), 'next-exit', or 'removed'.
+  folder: Docker Engine API/Container
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /containers/{{id}}/wait
+    query:
+      condition: "{{condition}}"
+- key: distribution_inspect
+  name: Get image information from the registry
+  description: Return image digest and platform information by contacting the registry.
+  params:
+  - name: name
+    type: text
+    description: Image name or id
+  folder: Docker Engine API/Distribution
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /distribution/{{name}}/json
+  records: /Platforms
+- key: system_events
+  name: Monitor events
+  description: Stream real-time events from the server.
+  params:
+  - name: since
+    type: text
+    optional: true
+    description: Show events created since this timestamp then stream new events.
+  - name: until
+    type: text
+    optional: true
+    description: Show events created until this timestamp then stop streaming.
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of filters (a `map[string][]string`) to process on the event list. Available filters:"
+  folder: Docker Engine API/System
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      filters: "{{filters}}"
+      since: "{{since}}"
+      until: "{{until}}"
+- key: exec_inspect
+  name: Inspect an exec instance
+  description: Return low-level information about an exec instance.
+  params:
+  - name: id
+    type: text
+    description: Exec instance ID
+  folder: Docker Engine API/Exec
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /exec/{{id}}/json
+- key: exec_resize
+  name: Resize an exec instance
+  description: >-
+    Resize the TTY session used by an exec instance. This endpoint only works if
+    `tty` was specified as part of creating and starting the exec instance.
+  params:
+  - name: id
+    type: text
+    description: Exec instance ID
+  - name: h
+    type: integer
+    optional: true
+    description: Height of the TTY session in characters
+  - name: w
+    type: integer
+    optional: true
+    description: Width of the TTY session in characters
+  folder: Docker Engine API/Exec
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exec/{{id}}/resize
+    query:
+      h: "{{h}}"
+      w: "{{w}}"
+- key: exec_start
+  name: Start an exec instance
+  description: >-
+    Starts a previously set up exec instance. If detach is true, this endpoint
+    returns immediately after starting the command. Otherwise, it sets up an interactive
+    session with the command.
+  params:
+  - name: id
+    type: text
+    description: Exec instance ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Detach, Tty."
+  folder: Docker Engine API/Exec
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exec/{{id}}/start
+    body: "{{body}}"
+- key: image_create
+  name: Create an image
+  description: Create an image by either pulling it from a registry or importing it.
+  params:
+  - name: from_image
+    type: text
+    optional: true
+    description: >-
+      Name of the image to pull. The name may include a tag or digest. This parameter
+      may only be used when pulling an image. The pull is cancelled if the HTTP
+      connection is closed.
+  - name: from_src
+    type: text
+    optional: true
+    description: >-
+      Source to import. The value may be a URL from which the image can be retrieved
+      or `-` to read the image from the request body. This parameter may only be used
+      when importing an image.
+  - name: repo
+    type: text
+    optional: true
+    description: >-
+      Repository name given to an image when it is imported. The repo may include a
+      tag. This parameter may only be used when importing an image.
+  - name: tag
+    type: text
+    optional: true
+    description: >-
+      Tag or digest. If empty when pulling an image, this causes all tags for the
+      given image to be pulled.
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/create
+    query:
+      fromImage: "{{from_image}}"
+      fromSrc: "{{from_src}}"
+      repo: "{{repo}}"
+      tag: "{{tag}}"
+- key: image_list
+  name: List Images
+  description: >-
+    Returns a list of images on the server. Note that it uses a different, smaller
+    representation of an image than inspecting a single image.
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Show all images. Only images from a final layer (no children) are shown by
+      default.
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the images list. Available filters:"
+  - name: digests
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show digest information as a `RepoDigests` field on each image.
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /images/json
+    query:
+      all: "{{all}}"
+      digests: "{{digests}}"
+      filters: "{{filters}}"
+- key: image_load
+  name: Import images
+  description: Load a set of images and tags into a repository.
+  params:
+  - name: quiet
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Suppress progress details during load.
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/load
+    query:
+      quiet: "{{quiet}}"
+- key: image_prune
+  name: Delete unused images
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "Filters to process on the prune list, encoded as JSON (a `map[string][]string`). Available filters:"
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/prune
+    query:
+      filters: "{{filters}}"
+- key: image_search
+  name: Search images
+  description: Search for an image on Docker Hub.
+  params:
+  - name: term
+    type: text
+    description: Term to search
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the images list. Available filters:"
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /images/search
+    query:
+      filters: "{{filters}}"
+      limit: "{{limit}}"
+      term: "{{term}}"
+- key: image_delete
+  name: Remove an image
+  description: >-
+    Remove an image, along with any untagged parent images that were referenced by
+    that image.
+  params:
+  - name: name
+    type: text
+    description: Image name or ID
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Remove the image even if it is being used by stopped containers or has other
+      tags
+  - name: noprune
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Do not delete untagged parent images
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/{{name}}
+    query:
+      force: "{{force}}"
+      noprune: "{{noprune}}"
+- key: image_history
+  name: Get the history of an image
+  description: Return parent layers of an image.
+  params:
+  - name: name
+    type: text
+    description: Image name or ID
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /images/{{name}}/history
+- key: image_inspect
+  name: Inspect an image
+  description: Return low-level information about an image.
+  params:
+  - name: name
+    type: text
+    description: Image name or id
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /images/{{name}}/json
+- key: image_tag
+  name: Tag an image
+  description: Tag an image so that it becomes part of a repository.
+  params:
+  - name: name
+    type: text
+    description: Image name or ID to tag.
+  - name: repo
+    type: text
+    optional: true
+    description: The repository to tag in. For example, `someuser/someimage`.
+  - name: tag
+    type: text
+    optional: true
+    description: The name of the new tag.
+  folder: Docker Engine API/Image
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/{{name}}/tag
+    query:
+      repo: "{{repo}}"
+      tag: "{{tag}}"
+- key: system_info
+  name: Get system information
+  folder: Docker Engine API/System
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: network_list
+  name: List networks
+  description: >-
+    Returns a list of networks. For details on the format, see [the network inspect
+    endpoint](#operation/NetworkInspect).
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "JSON encoded value of the filters (a `map[string][]string`) to process on the networks list. Available filters:"
+  folder: Docker Engine API/Network
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /networks
+    query:
+      filters: "{{filters}}"
+- key: network_create
+  name: Create a network
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: Attachable, CheckDuplicate, Driver, EnableIPv6, IPAM, Ingress, Internal, Labels, Options."
+  folder: Docker Engine API/Network
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/create
+    body: "{{body}}"
+- key: network_prune
+  name: Delete unused networks
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: Filters to process on the prune list, encoded as JSON (a `map[string][]string`).
+  folder: Docker Engine API/Network
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/prune
+    query:
+      filters: "{{filters}}"
+- key: network_inspect
+  name: Inspect a network
+  params:
+  - name: id
+    type: text
+    description: Network ID or name
+  - name: verbose
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Detailed inspect output for troubleshooting
+  - name: scope
+    type: text
+    optional: true
+    description: Filter the network by scope (swarm, global, or local)
+  folder: Docker Engine API/Network
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /networks/{{id}}
+    query:
+      scope: "{{scope}}"
+      verbose: "{{verbose}}"
+- key: network_delete
+  name: Remove a network
+  params:
+  - name: id
+    type: text
+    description: Network ID or name
+  folder: Docker Engine API/Network
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{id}}
+- key: network_disconnect
+  name: Disconnect a container from a network
+  params:
+  - name: id
+    type: text
+    description: Network ID or name
+  - name: body
+    type: json
+    description: "JSON body. Optional: Container, Force."
+  folder: Docker Engine API/Network
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/disconnect
+    body: "{{body}}"
+- key: node_list
+  name: List nodes
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: Filters to process on the nodes list, encoded as JSON (a `map[string][]string`).
+  folder: Docker Engine API/Node
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /nodes
+    query:
+      filters: "{{filters}}"
+- key: node_inspect
+  name: Inspect a node
+  params:
+  - name: id
+    type: text
+    description: The ID or name of the node
+  folder: Docker Engine API/Node
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{id}}
+- key: node_delete
+  name: Delete a node
+  params:
+  - name: id
+    type: text
+    description: The ID or name of the node
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force remove a node from the swarm
+  folder: Docker Engine API/Node
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodes/{{id}}
+    query:
+      force: "{{force}}"
+- key: node_update
+  name: Update a node
+  params:
+  - name: id
+    type: text
+    description: The ID of the node
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Availability, Labels, Name, Role."
+  - name: version
+    type: integer
+    description: >-
+      The version number of the node object being updated. This is required to avoid
+      conflicting writes.
+  folder: Docker Engine API/Node
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{id}}/update
+    query:
+      version: "{{version}}"
+    body: "{{body}}"
+- key: plugin_list
+  name: List plugins
+  description: Returns information about installed plugins.
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the plugin list. Available filters:"
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /plugins
+    query:
+      filters: "{{filters}}"
+- key: plugin_create
+  name: Create a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/create
+    query:
+      name: "{{name}}"
+- key: get_plugin_privileges
+  name: Get plugin privileges
+  params:
+  - name: remote
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /plugins/privileges
+    query:
+      remote: "{{remote}}"
+- key: plugin_pull
+  name: Install a plugin
+  description: >-
+    Pulls and installs a plugin. After the plugin is installed, it can be enabled
+    using the [`POST /plugins/{name}/enable` endpoint](#operation/PostPluginsEnable).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: remote
+    type: text
+    description: Remote reference for plugin to install.
+  - name: name
+    type: text
+    optional: true
+    description: Local name for the pulled plugin.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/pull
+    query:
+      name: "{{name}}"
+      remote: "{{remote}}"
+    body: "{{body}}"
+- key: plugin_delete
+  name: Remove a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Disable the plugin before removing. This may result in issues if the plugin is
+      in use by a container.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /plugins/{{name}}
+    query:
+      force: "{{force}}"
+- key: plugin_disable
+  name: Disable a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/{{name}}/disable
+- key: plugin_enable
+  name: Enable a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  - name: timeout
+    type: integer
+    optional: true
+    description: Set the HTTP client timeout (in seconds)
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/{{name}}/enable
+    query:
+      timeout: "{{timeout}}"
+- key: plugin_inspect
+  name: Inspect a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /plugins/{{name}}/json
+- key: plugin_push
+  name: Push a plugin
+  description: Push a plugin to the registry.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/{{name}}/push
+- key: plugin_set
+  name: Configure a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/{{name}}/set
+    body: "{{body}}"
+- key: plugin_upgrade
+  name: Upgrade a plugin
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the plugin. The `:latest` tag is optional, and is the default if
+      omitted.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: remote
+    type: text
+    description: Remote reference to upgrade to.
+  folder: Docker Engine API/Plugin
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /plugins/{{name}}/upgrade
+    query:
+      remote: "{{remote}}"
+    body: "{{body}}"
+- key: secret_list
+  name: List secrets
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the secrets list. Available filters:"
+  folder: Docker Engine API/Secret
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /secrets
+    query:
+      filters: "{{filters}}"
+- key: secret_create
+  name: Create a secret
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Data, Driver, Labels, Name."
+  folder: Docker Engine API/Secret
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets/create
+    body: "{{body}}"
+- key: secret_inspect
+  name: Inspect a secret
+  params:
+  - name: id
+    type: text
+    description: ID of the secret
+  folder: Docker Engine API/Secret
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /secrets/{{id}}
+- key: secret_delete
+  name: Delete a secret
+  params:
+  - name: id
+    type: text
+    description: ID of the secret
+  folder: Docker Engine API/Secret
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /secrets/{{id}}
+- key: secret_update
+  name: Update a Secret
+  params:
+  - name: id
+    type: text
+    description: The ID or name of the secret
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Data, Driver, Labels, Name."
+  - name: version
+    type: integer
+    description: >-
+      The version number of the secret object being updated. This is required to
+      avoid conflicting writes.
+  folder: Docker Engine API/Secret
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets/{{id}}/update
+    query:
+      version: "{{version}}"
+    body: "{{body}}"
+- key: service_list
+  name: List services
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the services list. Available filters:"
+  folder: Docker Engine API/Service
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /services
+    query:
+      filters: "{{filters}}"
+- key: service_create
+  name: Create a service
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: EndpointSpec, Labels, Mode, Name, Networks, RollbackConfig, TaskTemplate, UpdateConfig."
+  folder: Docker Engine API/Service
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /services/create
+    body: "{{body}}"
+- key: service_inspect
+  name: Inspect a service
+  params:
+  - name: id
+    type: text
+    description: ID or name of service.
+  - name: insert_defaults
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Fill empty fields with default values.
+  folder: Docker Engine API/Service
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /services/{{id}}
+    query:
+      insertDefaults: "{{insert_defaults}}"
+- key: service_delete
+  name: Delete a service
+  params:
+  - name: id
+    type: text
+    description: ID or name of service.
+  folder: Docker Engine API/Service
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /services/{{id}}
+- key: service_logs
+  name: Get service logs
+  description: Get `stdout` and `stderr` logs from a service.
+  params:
+  - name: id
+    type: text
+    description: ID or name of the service
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show service context and extra details provided to logs.
+  - name: follow
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the logs as a stream.
+  - name: stdout
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs from `stdout`
+  - name: stderr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs from `stderr`
+  - name: since
+    type: integer
+    optional: true
+    description: Only return logs since this time, as a UNIX timestamp
+  - name: timestamps
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Add timestamps to every log line
+  - name: tail
+    type: text
+    optional: true
+    description: >-
+      Only return this number of log lines from the end of the logs. Specify as an
+      integer or `all` to output all log lines.
+  folder: Docker Engine API/Service
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /services/{{id}}/logs
+    query:
+      details: "{{details}}"
+      follow: "{{follow}}"
+      since: "{{since}}"
+      stderr: "{{stderr}}"
+      stdout: "{{stdout}}"
+      tail: "{{tail}}"
+      timestamps: "{{timestamps}}"
+- key: service_update
+  name: Update a service
+  params:
+  - name: id
+    type: text
+    description: ID or name of service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: EndpointSpec, Labels, Mode, Name, Networks, RollbackConfig, TaskTemplate, UpdateConfig."
+  - name: version
+    type: integer
+    description: >-
+      The version number of the service object being updated. This is required to
+      avoid conflicting writes.
+  - name: registry_auth_from
+    type: text
+    optional: true
+    description: >-
+      If the X-Registry-Auth header is not specified, this parameter indicates where
+      to find registry authorization credentials. The valid values are `spec` and
+      `previous-spec`.
+  - name: rollback
+    type: text
+    optional: true
+    description: >-
+      Set to this parameter to `previous` to cause a server-side rollback to the
+      previous service spec. The supplied spec will be ignored in this case.
+  folder: Docker Engine API/Service
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /services/{{id}}/update
+    query:
+      registryAuthFrom: "{{registry_auth_from}}"
+      rollback: "{{rollback}}"
+      version: "{{version}}"
+    body: "{{body}}"
+- key: session
+  name: Initialize interactive session
+  description: >-
+    Start a new interactive session with a server. Session allows server to call
+    back to the client for advanced capabilities.
+  folder: Docker Engine API/Session (experimental)
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /session
+- key: swarm_inspect
+  name: Inspect swarm
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /swarm
+- key: swarm_init
+  name: Initialize a new swarm
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AdvertiseAddr, DataPathAddr, ForceNewCluster, ListenAddr, Spec."
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /swarm/init
+    body: "{{body}}"
+- key: swarm_join
+  name: Join an existing swarm
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AdvertiseAddr, DataPathAddr, JoinToken, ListenAddr, RemoteAddrs."
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /swarm/join
+    body: "{{body}}"
+- key: swarm_leave
+  name: Leave a swarm
+  params:
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Force leave swarm, even if this is the last manager or that it will break the
+      cluster.
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /swarm/leave
+    query:
+      force: "{{force}}"
+- key: swarm_unlock
+  name: Unlock a locked manager
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: UnlockKey."
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /swarm/unlock
+    body: "{{body}}"
+- key: swarm_unlockkey
+  name: Get the unlock key
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /swarm/unlockkey
+- key: swarm_update
+  name: Update a swarm
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CAConfig, Dispatcher, EncryptionConfig, Labels, Name, Orchestration, Raft, TaskDefaults."
+  - name: version
+    type: integer
+    description: >-
+      The version number of the swarm object being updated. This is required to avoid
+      conflicting writes.
+  - name: rotate_worker_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Rotate the worker join token.
+  - name: rotate_manager_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Rotate the manager join token.
+  - name: rotate_manager_unlock_key
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Rotate the manager unlock key.
+  folder: Docker Engine API/Swarm
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /swarm/update
+    query:
+      rotateManagerToken: "{{rotate_manager_token}}"
+      rotateManagerUnlockKey: "{{rotate_manager_unlock_key}}"
+      rotateWorkerToken: "{{rotate_worker_token}}"
+      version: "{{version}}"
+    body: "{{body}}"
+- key: system_data_usage
+  name: Get data usage information
+  folder: Docker Engine API/System
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /system/df
+- key: task_list
+  name: List tasks
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "A JSON encoded value of the filters (a `map[string][]string`) to process on the tasks list. Available filters:"
+  folder: Docker Engine API/Task
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /tasks
+    query:
+      filters: "{{filters}}"
+- key: task_inspect
+  name: Inspect a task
+  params:
+  - name: id
+    type: text
+    description: ID of the task
+  folder: Docker Engine API/Task
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{id}}
+- key: task_logs
+  name: Get task logs
+  description: Get `stdout` and `stderr` logs from a task.
+  params:
+  - name: id
+    type: text
+    description: ID of the task
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show task context and extra details provided to logs.
+  - name: follow
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the logs as a stream.
+  - name: stdout
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs from `stdout`
+  - name: stderr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return logs from `stderr`
+  - name: since
+    type: integer
+    optional: true
+    description: Only return logs since this time, as a UNIX timestamp
+  - name: timestamps
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Add timestamps to every log line
+  - name: tail
+    type: text
+    optional: true
+    description: >-
+      Only return this number of log lines from the end of the logs. Specify as an
+      integer or `all` to output all log lines.
+  folder: Docker Engine API
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{id}}/logs
+    query:
+      details: "{{details}}"
+      follow: "{{follow}}"
+      since: "{{since}}"
+      stderr: "{{stderr}}"
+      stdout: "{{stdout}}"
+      tail: "{{tail}}"
+      timestamps: "{{timestamps}}"
+- key: system_version
+  name: Get version
+  description: >-
+    Returns the version of Docker that is running and various information about the
+    system that Docker is running on.
+  folder: Docker Engine API/System
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /version
+- key: volume_list
+  name: List volumes
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: "JSON encoded value of the filters (a `map[string][]string`) to process on the volumes list. Available filters:"
+  folder: Docker Engine API/Volume
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /volumes
+    query:
+      filters: "{{filters}}"
+- key: volume_create
+  name: Create a volume
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Driver, DriverOpts, Labels, Name."
+  folder: Docker Engine API/Volume
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/create
+    body: "{{body}}"
+- key: volume_prune
+  name: Delete unused volumes
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: Filters to process on the prune list, encoded as JSON (a `map[string][]string`).
+  folder: Docker Engine API/Volume
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/prune
+    query:
+      filters: "{{filters}}"
+- key: volume_inspect
+  name: Inspect a volume
+  params:
+  - name: name
+    type: text
+    description: Volume name or ID
+  folder: Docker Engine API/Volume
+  connector: docker_com_engine
+  kind: http
+  request:
+    method: get
+    path: /volumes/{{name}}
+- key: volume_delete
+  name: Remove a volume
+  description: Instruct the driver to remove the volume.
+  params:
+  - name: name
+    type: text
+    description: Volume name or ID
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force the removal of the volume
+  folder: Docker Engine API/Volume
+  connector: docker_com_engine
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /volumes/{{name}}
+    query:
+      force: "{{force}}"

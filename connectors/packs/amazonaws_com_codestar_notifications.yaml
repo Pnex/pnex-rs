@@ -1,0 +1,259 @@
+key: amazonaws_com_codestar_notifications
+name: amazonaws.com:codestar-notifications
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_codestar_notifications
+  kind: rest
+  host: codestar-notifications.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_notification_rule
+  name: CreateNotificationRule
+  description: >-
+    Creates a notification rule for a resource. The rule specifies the events you
+    want notifications about and the targets (such as Chatbot topics or Chatbot
+    clients configured for Slack) where you want to receive them.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DetailType, EventTypeIds, Name, Resource, Targets. Optional: ClientRequestToken, Status, Tags."
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createNotificationRule
+    body: "{{body}}"
+- key: delete_notification_rule
+  name: DeleteNotificationRule
+  description: Deletes a notification rule for a resource.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the notification rule you want to delete.
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteNotificationRule
+    body:
+      Arn: "{{arn}}"
+- key: delete_target
+  name: DeleteTarget
+  description: Deletes a specified target for notifications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TargetAddress. Optional: ForceUnsubscribeAll."
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteTarget
+    body: "{{body}}"
+- key: describe_notification_rule
+  name: DescribeNotificationRule
+  description: Returns information about a specified notification rule.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the notification rule.
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeNotificationRule
+    body:
+      Arn: "{{arn}}"
+- key: list_event_types
+  name: ListEventTypes
+  description: >-
+    Returns information about the event types available for configuring
+    notifications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listEventTypes
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_notification_rules
+  name: ListNotificationRules
+  description: Returns a list of the notification rules for an Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listNotificationRules
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of the tags associated with a notification rule.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) for the notification rule.
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listTagsForResource
+    body:
+      Arn: "{{arn}}"
+- key: list_targets
+  name: ListTargets
+  description: >-
+    Returns a list of the notification rule targets for an Amazon Web Services
+    account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listTargets
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: subscribe
+  name: Subscribe
+  description: >-
+    Creates an association between a notification rule and an Chatbot topic or
+    Chatbot client so that the associated target can receive notifications when the
+    events described in the rule are triggered.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Arn, Target. Optional: ClientRequestToken."
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscribe
+    body: "{{body}}"
+- key: tag_resource
+  name: TagResource
+  description: Associates a set of provided tags with a notification rule.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the notification rule to tag.
+  - name: tags
+    type: json
+    description: >-
+      The list of tags to associate with the resource. Tag key names cannot start
+      with "<code>aws</code>".
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tagResource
+    body:
+      Arn: "{{arn}}"
+      Tags: "{{tags}}"
+- key: unsubscribe
+  name: Unsubscribe
+  description: >-
+    Removes an association between a notification rule and an Chatbot topic so that
+    subscribers to that topic stop receiving notifications when the events described
+    in the rule are triggered.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the notification rule.
+  - name: target_address
+    type: text
+    description: The ARN of the Chatbot topic to unsubscribe from the notification rule.
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unsubscribe
+    body:
+      Arn: "{{arn}}"
+      TargetAddress: "{{target_address}}"
+- key: update_notification_rule
+  name: UpdateNotificationRule
+  description: >-
+    <p>Updates a notification rule for a resource. You can change the events that
+    trigger the notification rule, the status of the rule, and the targets that
+    receive the notifications.</p> <note> <p>To add or remove tags for a notification rule,
+    you must use <a>TagResource</a> and <a>UntagResource</a>.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Arn. Optional: DetailType, EventTypeIds, Name, Status, Targets."
+  folder: AWS CodeStar Notifications
+  connector: amazonaws_com_codestar_notifications
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateNotificationRule
+    body: "{{body}}"

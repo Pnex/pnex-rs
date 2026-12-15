@@ -1,0 +1,452 @@
+key: amazonaws_com_ssm_incidents
+name: amazonaws.com:ssm-incidents
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_ssm_incidents
+  kind: rest
+  host: ssm-incidents.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_replication_set
+  name: CreateReplicationSet
+  description: >-
+    A replication set replicates and encrypts your data to the provided Regions
+    with the provided KMS key.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: regions. Optional: clientToken, tags."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createReplicationSet
+    body: "{{body}}"
+- key: create_response_plan
+  name: CreateResponsePlan
+  description: >-
+    Creates a response plan that automates the initial response to incidents. A
+    response plan engages contacts, starts chat channel collaboration, and initiates
+    runbooks at the beginning of an incident.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: incidentTemplate, name. Optional: actions, chatChannel, clientToken, displayName, engagements, integrations, tags."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createResponsePlan
+    body: "{{body}}"
+- key: create_timeline_event
+  name: CreateTimelineEvent
+  description: >-
+    Creates a custom timeline event on the incident details page of an incident
+    record. Incident Manager automatically creates timeline events that mark key moments
+    during an incident. You can create custom timeline events to mark important
+    events that Incident Manager can detect automatically.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: eventData, eventTime, eventType, incidentRecordArn. Optional: clientToken, eventReferences."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createTimelineEvent
+    body: "{{body}}"
+- key: delete_incident_record
+  name: DeleteIncidentRecord
+  description: Delete an incident record from Incident Manager.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the incident record you are deleting.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteIncidentRecord
+    body:
+      arn: "{{arn}}"
+- key: delete_resource_policy
+  name: DeleteResourcePolicy
+  description: >-
+    Deletes the resource policy that Resource Access Manager uses to share your
+    Incident Manager resource.
+  params:
+  - name: policy_id
+    type: text
+    description: The ID of the resource policy you're deleting.
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource you're deleting the policy from.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteResourcePolicy
+    body:
+      policyId: "{{policy_id}}"
+      resourceArn: "{{resource_arn}}"
+- key: delete_response_plan
+  name: DeleteResponsePlan
+  description: >-
+    Deletes the specified response plan. Deleting a response plan stops all linked
+    CloudWatch alarms and EventBridge events from creating an incident with this
+    response plan.
+  params:
+  - name: arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the response plan.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteResponsePlan
+    body:
+      arn: "{{arn}}"
+- key: delete_timeline_event
+  name: DeleteTimelineEvent
+  description: Deletes a timeline event from an incident.
+  params:
+  - name: event_id
+    type: text
+    description: >-
+      The ID of the event to update. You can use <code>ListTimelineEvents</code> to
+      find an event's ID.
+  - name: incident_record_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the incident that includes the timeline event.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteTimelineEvent
+    body:
+      eventId: "{{event_id}}"
+      incidentRecordArn: "{{incident_record_arn}}"
+- key: list_incident_records
+  name: ListIncidentRecords
+  description: >-
+    Lists all incident records in your account. Use this command to retrieve the
+    Amazon Resource Name (ARN) of the incident record you want to update.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listIncidentRecords
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_related_items
+  name: ListRelatedItems
+  description: List all related items for an incident record.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: incidentRecordArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listRelatedItems
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_replication_sets
+  name: ListReplicationSets
+  description: Lists details about the replication set configured in your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listReplicationSets
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_response_plans
+  name: ListResponsePlans
+  description: Lists all response plans in your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listResponsePlans
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_timeline_events
+  name: ListTimelineEvents
+  description: Lists timeline events for the specified incident record.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: incidentRecordArn. Optional: filters, maxResults, nextToken, sortBy, sortOrder."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listTimelineEvents
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: put_resource_policy
+  name: PutResourcePolicy
+  description: >-
+    Adds a resource policy to the specified response plan. The resource policy is
+    used to share the response plan using Resource Access Manager (RAM). For more
+    information about cross-account sharing, see <a
+    href="https://docs.aws.amazon.com/incident-manager/latest/userguide/incident-manager-cross-account-cross-region.html">Cross-Region and cross-account incident management</a>.
+  params:
+  - name: policy
+    type: text
+    description: Details of the resource policy.
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the response plan to add the resource policy
+      to.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /putResourcePolicy
+    body:
+      policy: "{{policy}}"
+      resourceArn: "{{resource_arn}}"
+- key: start_incident
+  name: StartIncident
+  description: >-
+    Used to start an incident from CloudWatch alarms, EventBridge events, or
+    manually.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: responsePlanArn. Optional: clientToken, impact, relatedItems, title, triggerDetails."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /startIncident
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags that are attached to the specified response plan.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the response plan.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds a tag to a response plan.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the response plan you're adding the tags to.
+  - name: tags
+    type: json
+    description: A list of tags to add to the response plan.
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: update_deletion_protection
+  name: UpdateDeletionProtection
+  description: >-
+    Update deletion protection to either allow or deny deletion of the final Region
+    in a replication set.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: arn, deletionProtected. Optional: clientToken."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateDeletionProtection
+    body: "{{body}}"
+- key: update_incident_record
+  name: UpdateIncidentRecord
+  description: >-
+    Update the details of an incident record. You can use this operation to update
+    an incident record from the defined chat channel. For more information about
+    using actions in chat channels, see <a
+    href="https://docs.aws.amazon.com/incident-manager/latest/userguide/chat.html#chat-interact">Interacting through chat</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: arn. Optional: chatChannel, clientToken, impact, notificationTargets, status, summary, title."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateIncidentRecord
+    body: "{{body}}"
+- key: update_related_items
+  name: UpdateRelatedItems
+  description: Add or remove related items from the related items tab of an incident record.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: incidentRecordArn, relatedItemsUpdate. Optional: clientToken."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateRelatedItems
+    body: "{{body}}"
+- key: update_replication_set
+  name: UpdateReplicationSet
+  description: Add or delete Regions from your replication set.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actions, arn. Optional: clientToken."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateReplicationSet
+    body: "{{body}}"
+- key: update_response_plan
+  name: UpdateResponsePlan
+  description: Updates the specified response plan.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: arn. Optional: actions, chatChannel, clientToken, displayName, engagements, incidentTemplateDedupeString, incidentTemplateImpact, incidentTemplateNotificationTargets, incidentTemplateSummary, incidentTemplateTags, incidentTemplateTitle, integrations."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateResponsePlan
+    body: "{{body}}"
+- key: update_timeline_event
+  name: UpdateTimelineEvent
+  description: >-
+    Updates a timeline event. You can update events of type <code>Custom
+    Event</code>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: eventId, incidentRecordArn. Optional: clientToken, eventData, eventReferences, eventTime, eventType."
+  folder: AWS Systems Manager Incident Manager
+  connector: amazonaws_com_ssm_incidents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateTimelineEvent
+    body: "{{body}}"

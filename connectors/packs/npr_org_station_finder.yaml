@@ -1,0 +1,74 @@
+key: npr_org_station_finder
+name: npr.org:station-finder
+version: "0.1.0"
+connectors:
+- name: npr_org_station_finder
+  kind: rest
+  host: station.api.npr.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: search_stations
+  name: List stations close to you or filter by search criteria
+  description: "This endpoint has two main use cases:"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Search terms to search on; can be a station name, network name, call letters,
+      or zipcode
+  - name: city
+    type: text
+    optional: true
+    description: A city to look for stations from; intended to be paired with `state`
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      A state to look for stations from (using the 2-letter abbreviation); intended
+      to be paired with `city`
+  - name: lat
+    type: number
+    optional: true
+    description: >-
+      A latitude value from a geographic coordinate system; only works if paired with
+      `lon`
+  - name: lon
+    type: number
+    optional: true
+    description: >-
+      A longitude value from a geographic coordinate system; only works if paired
+      with `lat`
+  folder: NPR Station Finder Service/stationfinder
+  connector: npr_org_station_finder
+  kind: http
+  request:
+    method: get
+    path: /v3/stations
+    query:
+      city: "{{city}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      q: "{{q}}"
+      state: "{{state}}"
+  records: /items
+- key: get_station_by_id
+  name: Retrieve metadata for the station with the given numeric ID
+  description: >-
+    This endpoint retrieves information about a given station, based on its numeric
+    ID, which is consistent across all of NPR's APIs.
+  params:
+  - name: station_id
+    type: integer
+    description: The numeric ID of a station
+  folder: NPR Station Finder Service/stationfinder
+  connector: npr_org_station_finder
+  kind: http
+  request:
+    method: get
+    path: /v3/stations/{{station_id}}
+  records: /items

@@ -1,0 +1,323 @@
+key: azure_com_network_applicationgateway
+name: azure.com:network-applicationGateway
+version: "0.1.0"
+connectors:
+- name: azure_com_network_applicationgateway
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: application_gateways_list_available_request_headers
+  name: ApplicationGateways_ListAvailableRequestHeaders
+  description: Lists all available request headers.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableRequestHeaders
+- key: application_gateways_list_available_response_headers
+  name: ApplicationGateways_ListAvailableResponseHeaders
+  description: Lists all available response headers.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableResponseHeaders
+- key: application_gateways_list_available_server_variables
+  name: ApplicationGateways_ListAvailableServerVariables
+  description: Lists all available server variables.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableServerVariables
+- key: application_gateways_list_available_ssl_options
+  name: ApplicationGateways_ListAvailableSslOptions
+  description: Lists available Ssl options for configuring Ssl policy.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableSslOptions/default
+- key: application_gateways_list_available_ssl_predefined_policies
+  name: ApplicationGateways_ListAvailableSslPredefinedPolicies
+  description: Lists all SSL predefined policies for configuring Ssl policy.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableSslOptions/default/predefinedPolicies
+  records: /value
+- key: application_gateways_get_ssl_predefined_policy
+  name: ApplicationGateways_GetSslPredefinedPolicy
+  description: Gets Ssl predefined policy with the specified policy name.
+  params:
+  - name: subscription_id
+    type: text
+  - name: predefined_policy_name
+    type: text
+    description: Name of Ssl predefined policy.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableSslOptions/default/predefinedPolicies/{{predefined_policy_name}}
+- key: application_gateways_list_available_waf_rule_sets
+  name: ApplicationGateways_ListAvailableWafRuleSets
+  description: Lists all available web application firewall rule sets.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGatewayAvailableWafRuleSets
+  records: /value
+- key: application_gateways_list_all
+  name: ApplicationGateways_ListAll
+  description: Gets all the application gateways in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGateways
+  records: /value
+- key: application_gateways_list
+  name: ApplicationGateways_List
+  description: Lists all application gateways in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways
+  records: /value
+- key: application_gateways_get
+  name: ApplicationGateways_Get
+  description: Gets the specified application gateway.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+- key: application_gateways_create_or_update
+  name: ApplicationGateways_CreateOrUpdate
+  description: Creates or updates the specified application gateway.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, identity, location, name, properties, tags, type, zones."
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+    body: "{{body}}"
+- key: application_gateways_update_tags
+  name: ApplicationGateways_UpdateTags
+  description: Updates the specified application gateway tags.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+    body: "{{body}}"
+- key: application_gateways_delete
+  name: ApplicationGateways_Delete
+  description: Deletes the specified application gateway.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+- key: application_gateways_backend_health
+  name: ApplicationGateways_BackendHealth
+  description: >-
+    Gets the backend health of the specified application gateway in a resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}/backendhealth
+    query:
+      api-version: "{{api_version}}"
+- key: application_gateways_backend_health_on_demand
+  name: ApplicationGateways_BackendHealthOnDemand
+  description: >-
+    Gets the backend health for given combination of backend pool and http setting
+    of the specified application gateway in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: backendAddressPool, backendHttpSettings, host, match, path, pickHostNameFromBackendHttpSettings, protocol, timeout."
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}/getBackendHealthOnDemand
+    body: "{{body}}"
+- key: application_gateways_start
+  name: ApplicationGateways_Start
+  description: Starts the specified application gateway.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}/start
+- key: application_gateways_stop
+  name: ApplicationGateways_Stop
+  description: Stops the specified application gateway in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network_applicationgateway
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}/stop

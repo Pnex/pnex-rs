@@ -1,0 +1,826 @@
+key: azure_com_datalake_store_account
+name: azure.com:datalake-store-account
+version: "0.1.0"
+connectors:
+- name: azure_com_datalake_store_account
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Data Lake Store REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Operations
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataLakeStore/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list
+  name: Accounts_List
+  description: >-
+    Lists the Data Lake Store accounts within the subscription. The response
+    includes a link to the next page of results, if any.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DataLakeStore/accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: locations_get_capability
+  name: Locations_GetCapability
+  description: >-
+    Gets subscription-level properties and limits for Data Lake Store specified by
+    resource location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The resource location without whitespace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Locations
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataLakeStore/locations/{{location}}/capability
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_check_name_availability
+  name: Accounts_CheckNameAvailability
+  description: Checks whether the specified account name is available or taken.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The resource location without whitespace.
+  - name: name
+    type: text
+    description: The Data Lake Store name to check availability for.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.DataLakeStore/accounts
+    description: "The resource type. Note: This should not be set by the user, as the constant value is Microsoft.DataLakeStore/accounts"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataLakeStore/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: locations_get_usage
+  name: Locations_GetUsage
+  description: >-
+    Gets the current usage count and the limit for the resources of the location
+    under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The resource location without whitespace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/LocationUsage
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DataLakeStore/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list_by_resource_group
+  name: Accounts_ListByResourceGroup
+  description: >-
+    Lists the Data Lake Store accounts within a specific resource group. The
+    response includes a link to the next page of results, if any.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_get
+  name: Accounts_Get
+  description: Gets the specified Data Lake Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_create
+  name: Accounts_Create
+  description: Creates the specified Data Lake Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: identity, properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_update
+  name: Accounts_Update
+  description: Updates the specified Data Lake Store account information.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_delete
+  name: Accounts_Delete
+  description: Deletes the specified Data Lake Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_enable_key_vault
+  name: Accounts_EnableKeyVault
+  description: >-
+    Attempts to enable a user managed Key Vault for encryption of the specified
+    Data Lake Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/Accounts
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/enableKeyVault
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_rules_list_by_account
+  name: FirewallRules_ListByAccount
+  description: >-
+    Lists the Data Lake Store firewall rules within the specified Data Lake Store
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/FirewallRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/firewallRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_rules_get
+  name: FirewallRules_Get
+  description: Gets the specified Data Lake Store firewall rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the firewall rule to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/FirewallRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_rules_create_or_update
+  name: FirewallRules_CreateOrUpdate
+  description: >-
+    Creates or updates the specified firewall rule. During update, the firewall
+    rule with the specified name will be replaced with this new firewall rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the firewall rule to create or update.
+  - name: properties
+    type: json
+    description: The firewall rule properties to use when creating a new firewall rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/FirewallRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: firewall_rules_update
+  name: FirewallRules_Update
+  description: Updates the specified firewall rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the firewall rule to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/FirewallRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: firewall_rules_delete
+  name: FirewallRules_Delete
+  description: Deletes the specified firewall rule from the specified Data Lake Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: firewall_rule_name
+    type: text
+    description: The name of the firewall rule to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/FirewallRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/firewallRules/{{firewall_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: trusted_id_providers_list_by_account
+  name: TrustedIdProviders_ListByAccount
+  description: >-
+    Lists the Data Lake Store trusted identity providers within the specified Data
+    Lake Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/TrustedIdProviders
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/trustedIdProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: trusted_id_providers_get
+  name: TrustedIdProviders_Get
+  description: Gets the specified Data Lake Store trusted identity provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: trusted_id_provider_name
+    type: text
+    description: The name of the trusted identity provider to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/TrustedIdProviders
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/trustedIdProviders/{{trusted_id_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: trusted_id_providers_create_or_update
+  name: TrustedIdProviders_CreateOrUpdate
+  description: >-
+    Creates or updates the specified trusted identity provider. During update, the
+    trusted identity provider with the specified name will be replaced with this new
+    provider
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: trusted_id_provider_name
+    type: text
+    description: >-
+      The name of the trusted identity provider. This is used for differentiation of
+      providers in the account.
+  - name: properties
+    type: json
+    description: >-
+      The trusted identity provider properties to use when creating a new trusted
+      identity provider.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/TrustedIdProviders
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/trustedIdProviders/{{trusted_id_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: trusted_id_providers_update
+  name: TrustedIdProviders_Update
+  description: Updates the specified trusted identity provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: trusted_id_provider_name
+    type: text
+    description: >-
+      The name of the trusted identity provider. This is used for differentiation of
+      providers in the account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/TrustedIdProviders
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/trustedIdProviders/{{trusted_id_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: trusted_id_providers_delete
+  name: TrustedIdProviders_Delete
+  description: >-
+    Deletes the specified trusted identity provider from the specified Data Lake
+    Store account
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: trusted_id_provider_name
+    type: text
+    description: The name of the trusted identity provider to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/TrustedIdProviders
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/trustedIdProviders/{{trusted_id_provider_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_rules_list_by_account
+  name: VirtualNetworkRules_ListByAccount
+  description: >-
+    Lists the Data Lake Store virtual network rules within the specified Data Lake
+    Store account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/VirtualNetworkRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/virtualNetworkRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_rules_get
+  name: VirtualNetworkRules_Get
+  description: Gets the specified Data Lake Store virtual network rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/VirtualNetworkRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_rules_create_or_update
+  name: VirtualNetworkRules_CreateOrUpdate
+  description: >-
+    Creates or updates the specified virtual network rule. During update, the
+    virtual network rule with the specified name will be replaced with this new virtual
+    network rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule to create or update.
+  - name: properties
+    type: json
+    description: >-
+      The virtual network rule properties to use when creating a new virtual network
+      rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/VirtualNetworkRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: virtual_network_rules_update
+  name: VirtualNetworkRules_Update
+  description: Updates the specified virtual network rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/VirtualNetworkRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_rules_delete
+  name: VirtualNetworkRules_Delete
+  description: >-
+    Deletes the specified virtual network rule from the specified Data Lake Store
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the Azure resource group.
+  - name: account_name
+    type: text
+    description: The name of the Data Lake Store account.
+  - name: virtual_network_rule_name
+    type: text
+    description: The name of the virtual network rule to delete.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeStoreAccountManagementClient/VirtualNetworkRules
+  connector: azure_com_datalake_store_account
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataLakeStore/accounts/{{account_name}}/virtualNetworkRules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,74 @@
+key: azure_com_monitor_metricbaselines_api
+name: azure.com:monitor-metricBaselines_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_metricbaselines_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: baselines_list
+  name: Baselines_List
+  description: "**Lists the metric baseline values for a resource**."
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: metricnames
+    type: text
+    optional: true
+    description: The names of the metrics (comma separated) to retrieve.
+  - name: metricnamespace
+    type: text
+    optional: true
+    description: Metric namespace to query metric definitions for.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      The timespan of the query. It is a string with the following format
+      'startDateTime_ISO/endDateTime_ISO'.
+  - name: interval
+    type: text
+    optional: true
+    description: The interval (i.e. timegrain) of the query.
+  - name: aggregation
+    type: text
+    optional: true
+    description: The list of aggregation types (comma separated) to retrieve.
+  - name: sensitivities
+    type: text
+    optional: true
+    description: The list of sensitivities (comma separated) to retrieve.
+  - name: result_type
+    type: choice
+    values:
+    - Data
+    - Metadata
+    optional: true
+    description: >-
+      Allows retrieving only metadata of the baseline. On data request all
+      information is retrieved.
+  folder: MonitorManagementClient/Baseline
+  connector: azure_com_monitor_metricbaselines_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/metricBaselines
+    query:
+      aggregation: "{{aggregation}}"
+      api-version: "{{api_version}}"
+      interval: "{{interval}}"
+      metricnames: "{{metricnames}}"
+      metricnamespace: "{{metricnamespace}}"
+      resultType: "{{result_type}}"
+      sensitivities: "{{sensitivities}}"
+      timespan: "{{timespan}}"
+  records: /value

@@ -1,0 +1,227 @@
+key: azure_com_azsadmin_farms
+name: azure.com:azsadmin-farms
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_farms
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: farms_list
+  name: Farms_List
+  description: Returns a list of all storage farms.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: farms_get
+  name: Farms_Get
+  description: Returns the Storage properties and settings for a specified storage farm.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: farms_create
+  name: Farms_Create
+  description: Create a new storage farm.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: farms_update
+  name: Farms_Update
+  description: Update an existing storage farm.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: farms_list_metric_definitions
+  name: Farms_ListMetricDefinitions
+  description: Returns a list of metric definitions for a storage farm.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: farms_list_metrics
+  name: Farms_ListMetrics
+  description: Returns a list of storage farm metrics.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/metrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: farms_start_garbage_collection
+  name: Farms_StartGarbageCollection
+  description: Start garbage collection on deleted storage objects.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Farms
+  connector: azure_com_azsadmin_farms
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/ondemandgc
+    query:
+      api-version: "{{api_version}}"
+- key: farms_get_garbage_collection_state
+  name: Farms_GetGarbageCollectionState
+  description: Returns the state of the garbage collection job.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: operation_id
+    type: text
+    description: Operation Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/GC
+  connector: azure_com_azsadmin_farms
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/operationresults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"

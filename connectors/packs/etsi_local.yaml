@@ -1,0 +1,295 @@
+key: etsi_local
+name: etsi.local
+version: "0.1.0"
+connectors:
+- name: etsi_local
+  kind: rest
+  host: etsi.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_packages_get
+  name: Queries information relating to on-boarded application packages in the MEO
+  description: queries information relating to on-boarded application packages in the MEO
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: Attribute-based filtering parameters according to ETSI GS MEC 009
+  - name: all_fields
+    type: text
+    optional: true
+    description: Include all complex attributes in the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Complex attributes of AppPkgInfo to be included into the response
+  - name: exclude_fields
+    type: text
+    optional: true
+    description: Complex attributes of AppPkgInfo to be excluded from the response.
+  - name: exclude_default
+    type: text
+    optional: true
+    description: >-
+      Indicates to exclude the following complex attributes of AppPkgInfo from the
+      response.
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  request:
+    method: get
+    path: /app_packages
+    query:
+      all_fields: "{{all_fields}}"
+      exclude_default: "{{exclude_default}}"
+      exclude_fields: "{{exclude_fields}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+- key: app_packages_post
+  name: Create a resource for on-boarding an application package to a MEO
+  description: Create a resource for on-boarding an application package to a MEO
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appPkgName, appPkgPath, appPkgVersion, checksum. Optional: appProvider, userDefinedData."
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /app_packages
+    body: "{{body}}"
+- key: app_package_get
+  name: Queries the information related to individual application package resources
+  description: Queries the information related to individual application package resources
+  params:
+  - name: app_pkg_id
+    type: text
+    description: Identifier of an individual application package resource
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  request:
+    method: get
+    path: /app_packages/{{app_pkg_id}}
+- key: app_package_patch
+  name: Updates the operational state of an individual application package resource
+  description: Updates the operational state of an individual application package resources
+  params:
+  - name: app_pkg_id
+    type: text
+    description: Identifier of an individual application package resource
+  - name: operation_state
+    type: choice
+    values:
+    - DISABLED
+    - ENABLED
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /app_packages/{{app_pkg_id}}
+    body:
+      operationState: "{{operation_state}}"
+- key: app_package_delete
+  name: Deletes an individual application package resources
+  description: Deletes an individual application package resources
+  params:
+  - name: app_pkg_id
+    type: text
+    description: Identifier of an individual application package resource
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /app_packages/{{app_pkg_id}}
+- key: app_pkg_get
+  name: >-
+    Fetch the onboarded application package content identified by appPkgId or
+    appDId.
+  description: >-
+    Fetch the onboarded application package content identified by appPkgId or
+    appDId.
+  params:
+  - name: app_pkg_id
+    type: text
+    description: Identifier of an on-boarded individual application package
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  request:
+    method: get
+    path: /app_packages/{{app_pkg_id}}/package_content
+- key: app_pkg_put
+  name: Uploads the content of application package.
+  description: Uploads the content of application package.
+  params:
+  - name: app_pkg_id
+    type: text
+    description: Identifier of an on-boarded individual application package
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /app_packages/{{app_pkg_id}}/package_content
+- key: app_did_get
+  name: >-
+    Fetch the onboarded application package content identified by appPkgId or
+    appDId. (app_did_get)
+  description: >-
+    Fetch the onboarded application package content identified by appPkgId or
+    appDId.
+  params:
+  - name: app_did
+    type: text
+    description: Identifier of an application descriptor
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  request:
+    method: get
+    path: /onboarded_app_packages/{{app_did}}/package_content
+- key: app_did_put
+  name: Uploads the content of application package. (app_did_put)
+  description: Uploads the content of application package.
+  params:
+  - name: app_did
+    type: text
+    description: Identifier of an application descriptor
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /onboarded_app_packages/{{app_did}}/package_content
+- key: subscriptions_get
+  name: >-
+    used to retrieve the information of subscriptions to individual application
+    package resource in MEO
+  description: >-
+    used to retrieve the information of subscriptions to individual application
+    package resource in MEO package
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+- key: subscriptions_post
+  name: Subscribe to notifications about on-boarding an application package
+  description: Subscribe to notifications about on-boarding an application package
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: callbackUri, subsctiptionType. Optional: appPkgFilter."
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions
+    body: "{{body}}"
+- key: individual_subscription_get
+  name: >-
+    Used to represent an individual subscription to notifications about application
+    package changes.
+  description: >-
+    Used to represent an individual subscription to notifications about application
+    package changes.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Identifier of an individual subscription to notifications about application
+      package changes
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}
+- key: individual_subscription_delete
+  name: >-
+    Deletes the individual subscription to notifications about application package
+    changes in MEO.
+  description: >-
+    Deletes the individual subscription to notifications about application package
+    changes in MEO.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Identifier of an individual subscription to notifications about application
+      package changes
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{subscription_id}}
+- key: app_pkg_notification_post
+  name: Registers a notification endpoint to notify application package operations
+  description: Registers a notification endpoint to notify application package operations
+  params:
+  - name: links
+    type: json
+    description: Links to resources related to this resource.
+  - name: app_did
+    type: text
+    description: >-
+      Identifier of this MEC application descriptor. This attribute shall be globally
+      unique.
+  - name: app_pkg_id
+    type: text
+    description: Identifier of the onboarded application package.
+  - name: id
+    type: text
+    description: "''"
+  - name: notification_type
+    type: choice
+    values:
+    - AppPackageOnBoarded
+    - AppPacakgeEnabled
+    - AppPacakgeDisabled
+    - AppPackageDeleted
+    description: Discriminator for the different notification types
+  - name: operational_state
+    type: choice
+    values:
+    - DISABLED
+    - ENABLED
+  - name: subscription_id
+    type: text
+    description: Identifier of the subscription related to this notification.
+  - name: time_stamp
+    type: json
+  folder: "ETSI GS MEC 010-2 - Part 2: Application lifecycle, rules an…/app-pkgm-notifications"
+  connector: etsi_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_defined_notification
+    body:
+      _links: "{{links}}"
+      appDId: "{{app_did}}"
+      appPkgId: "{{app_pkg_id}}"
+      id: "{{id}}"
+      notificationType: "{{notification_type}}"
+      operationalState: "{{operational_state}}"
+      subscriptionId: "{{subscription_id}}"
+      timeStamp: "{{time_stamp}}"

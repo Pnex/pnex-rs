@@ -1,0 +1,93 @@
+key: peoplefinderspro_com
+name: peoplefinderspro.com
+version: "0.1.0"
+connectors:
+- name: peoplefinderspro_com
+  kind: rest
+  host: api.peoplefinderspro.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_address_autocomplete
+  name: Search
+  description: "###### *Click on the grey search box above, to view sample request/response objects for Address Autocomplete Search*"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Input."
+  folder: Self Service Developer API
+  connector: peoplefinderspro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /address/autocomplete
+    body: "{{body}}"
+- key: post_contact_enrich
+  name: Search (post_contact_enrich)
+  description: "###### *Click on the grey search box above, to view sample request/response objects for Contact Enrichment Search*"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Address, Age, Dob, Email, FirstName, LastName, MiddleName, PhoneNumber."
+  folder: Self Service Developer API
+  connector: peoplefinderspro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact/enrich
+    body: "{{body}}"
+- key: post_email_enrich
+  name: Search (post_email_enrich)
+  description: "###### *Click on the grey search box above, to view sample request/response objects for Email Enrichment Search*"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Email."
+  folder: Self Service Developer API
+  connector: peoplefinderspro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/enrich
+    body: "{{body}}"
+- key: search
+  name: Search (search)
+  description: "###### *Click on the grey search box above, to view sample request/response objects for the Identity Verification Search*"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Address, Age, Dob, Email, FirstName, LastName, MiddleName, PhoneNumber."
+  folder: Self Service Developer API
+  connector: peoplefinderspro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity/verify_id
+    body: "{{body}}"
+- key: post_phone_enrich
+  name: Search (post_phone_enrich)
+  description: "###### *Click on the grey search box above, to view sample request/response objects for Phone Enrichment Search*"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Phone."
+  folder: Self Service Developer API
+  connector: peoplefinderspro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /phone/enrich
+    body: "{{body}}"

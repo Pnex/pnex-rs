@@ -1,0 +1,307 @@
+key: dweet_io
+name: dweet.io
+version: "0.1.0"
+connectors:
+- name: dweet_io
+  kind: rest
+  host: dweet.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: create_alert_get
+  name: Create an alert for a thing. A thing must be locked before an alert can be set.
+  params:
+  - name: who
+    type: text
+    description: A comma separated list of Email addresses to send the alert to.
+  - name: thing
+    type: text
+    description: >-
+      A unique name of a thing. It is recommended that you use a GUID as to avoid
+      name collisions.
+  - name: condition
+    type: text
+    description: A condition that returns a string or a true value if a condition is met.
+  - name: key
+    type: text
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/alerts
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /alert/{{who}}/when/{{thing}}/{{condition}}
+    query:
+      key: "{{key}}"
+- key: post_dweet_for_thing
+  name: Create a dweet for a thing.
+  params:
+  - name: thing
+    type: text
+    description: >-
+      A unique name of a thing. It is recommended that you use a GUID as to avoid
+      name collisions.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: key
+    type: text
+    optional: true
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/dweets
+  connector: dweet_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dweet/for/{{thing}}
+    query:
+      key: "{{key}}"
+    body: "{{body}}"
+- key: post_dweet_quietly_for_thing
+  name: >-
+    Create a dweet for a thing. This method differs from /dweet/for/{thing} only in
+    that successful dweets result in an HTTP 204 response rather than the…
+  params:
+  - name: thing
+    type: text
+    description: >-
+      A unique name of a thing. It is recommended that you use a GUID as to avoid
+      name collisions.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: key
+    type: text
+    optional: true
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/dweets
+  connector: dweet_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dweet/quietly/for/{{thing}}
+    query:
+      key: "{{key}}"
+    body: "{{body}}"
+- key: get_alert
+  name: Get the alert attached to a thing.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/alerts
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /get/alert/for/{{thing}}
+    query:
+      key: "{{key}}"
+- key: get_get_dweets_for_thing
+  name: Read the last 5 cached dweets for a thing.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    optional: true
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/dweets
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /get/dweets/for/{{thing}}
+    query:
+      key: "{{key}}"
+- key: get_latest_dweet
+  name: Read the latest dweet for a thing.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    optional: true
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/dweets
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /get/latest/dweet/for/{{thing}}
+    query:
+      key: "{{key}}"
+- key: get_stored_alerts
+  name: >-
+    Read all the saved alerts for a thing from long term storage. You can query a
+    maximum of 1 day per request and a granularly of 1 hour.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  - name: date
+    type: text
+    description: >-
+      The calendar date (YYYY-MM-DD) from which you'd like to start your query. The
+      response will be a maximum of one day.
+  - name: hour
+    type: text
+    optional: true
+    description: >-
+      The hour of the day represented in the date parameter in 24-hour (00-23)
+      format. If this parameter is included, a maximum of 1 hour will be returned starting at
+      this hour.
+  - name: response_type
+    type: text
+    optional: true
+    description: >-
+      Current valid parameters for this are 'csv' and 'json'. If this parameter is
+      left blank, all responses default to hapi-json dweet-speak.
+  folder: dweet.io/storage
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /get/stored/alerts/for/{{thing}}
+    query:
+      date: "{{date}}"
+      hour: "{{hour}}"
+      key: "{{key}}"
+      responseType: "{{response_type}}"
+- key: get_get_stored_dweets_for_thing
+  name: >-
+    Read all the saved dweets for a thing from long term storage. You can query a
+    maximum of 1 day per request and a granularly of 1 hour.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  - name: date
+    type: text
+    description: >-
+      The calendar date (YYYY-MM-DD) from which you'd like to start your query. The
+      response will be a maximum of one day.
+  - name: hour
+    type: text
+    optional: true
+    description: >-
+      The hour of the day represented in the date parameter in 24-hour (00-23)
+      format. If this parameter is included, a maximum of 1 hour will be returned starting at
+      this hour.
+  - name: response_type
+    type: text
+    optional: true
+    description: >-
+      Current valid parameters for this are 'csv' and 'json'. If this parameter is
+      left blank, all responses default to hapi-json dweet-speak.
+  folder: dweet.io/storage
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /get/stored/dweets/for/{{thing}}
+    query:
+      date: "{{date}}"
+      hour: "{{hour}}"
+      key: "{{key}}"
+      responseType: "{{response_type}}"
+- key: listen_for_dweets
+  name: Listen for dweets from a thing.
+  description: "Sorry, this function uses HTTP chunked responses and cannot be tested here. Try something like: <pre>curl --raw https://dweet.io/listen/for/dweets/from/{thing}</pre>"
+  params:
+  - name: thing
+    type: text
+  folder: dweet.io/dweets
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /listen/for/dweets/from/{{thing}}
+- key: lock_thing
+  name: Reserve and lock a thing.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: lock
+    type: text
+    description: A valid dweet.io lock.
+  - name: key
+    type: text
+    description: A valid dweet.io master key.
+  folder: dweet.io/locks
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /lock/{{thing}}
+    query:
+      key: "{{key}}"
+      lock: "{{lock}}"
+- key: remove_alert
+  name: Remove an alert for a thing.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    description: A valid key for a locked thing. If the thing is not locked, this can be ignored.
+  folder: dweet.io/alerts
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /remove/alert/for/{{thing}}
+    query:
+      key: "{{key}}"
+- key: remove_lock
+  name: Remove a lock from thing.
+  params:
+  - name: lock
+    type: text
+    description: A valid dweet.io lock.
+  - name: key
+    type: text
+    description: A valid dweet.io master key.
+  folder: dweet.io/locks
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /remove/lock/{{lock}}
+    query:
+      key: "{{key}}"
+- key: unlock_thing
+  name: Unlock a thing.
+  params:
+  - name: thing
+    type: text
+    description: A unique name of a thing.
+  - name: key
+    type: text
+    description: A valid dweet.io master key.
+  folder: dweet.io/locks
+  connector: dweet_io
+  kind: http
+  request:
+    method: get
+    path: /unlock/{{thing}}
+    query:
+      key: "{{key}}"

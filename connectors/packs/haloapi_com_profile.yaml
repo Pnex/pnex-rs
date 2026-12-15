@@ -1,0 +1,93 @@
+key: haloapi_com_profile
+name: haloapi.com:profile
+version: "0.1.0"
+connectors:
+- name: haloapi_com_profile
+  kind: rest
+  host: www.haloapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /profile
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: halo_5_player_appearance
+  name: Halo 5 - Player Appearance
+  description: >-
+    <p>This Endpoint retrieves appearance information for a player.</p> <p>If the
+    player is a member of a Company, the Company's ID and Name will be provided.
+    Additional Company information is available via the Stats API.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>July 14, 2017:</strong></p> <ul>
+    <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag
+  folder: Profile
+  connector: haloapi_com_profile
+  kind: http
+  request:
+    method: get
+    path: /h5/profiles/{{player}}/appearance
+- key: halo_5_player_emblem_image
+  name: Halo 5 - Player Emblem Image
+  description: >-
+    <p>This Endpoint returns an HTTP Redirect (302 Found) response to the caller
+    with the URL of an image of the Player's Emblem. The initial request to this API
+    that returns the HTTP Redirect is throttled and requires a Subscription Key.
+    However, the image itself (at hostname "image.halocdn.com") is not throttled and does
+    not require a Subscription Key. Note that if the Player later changes their
+    Emblem, the image itself is not refreshed and will need to be refreshed via a new
+    request to this API.…
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  - name: size
+    type: number
+    optional: true
+    description: "An optional size (specified in pixels) of the image requested. When specified, this value must be one of the following values: 95, 128, 190, 256, 512. If a value is specified that is not in this list, the API returns HTTP 400 (\"Bad Request\"). If the size is empty or missing, the API will use 256."
+  folder: Profile
+  connector: haloapi_com_profile
+  kind: http
+  request:
+    method: get
+    path: /h5/profiles/{{player}}/emblem
+    query:
+      size: "{{size}}"
+- key: halo_5_player_spartan_image
+  name: Halo 5 - Player Spartan Image
+  description: >-
+    <p>This Endpoint returns an HTTP Redirect (302 Found) response to the caller
+    with the URL of an image of the Player's Spartan's appearance. The initial request
+    to this API that returns the HTTP Redirect is throttled and requires a
+    Subscription Key. However, the image itself (at hostname "image.halocdn.com") is not
+    throttled and does not require a Subscription Key. Note that if the Player later
+    changes their Spartan's appearance, the image itself is not refreshed and will need to
+    be refreshed vi…
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  - name: size
+    type: number
+    optional: true
+    description: "An optional size (specified in pixels) of the image requested. When specified, this value must be one of the following values: 95, 128, 190, 256, 512. If a value is specified that is not in this list, the API returns HTTP 400 (\"Bad Request\"). If the size is empty or missing, the API will use 256."
+  - name: crop
+    type: text
+    optional: true
+    description: >-
+      An optional crop that will be used to determine what portion of the Spartan is
+      returned in the image. The value must be either "full" or "portrait". If no value
+      is specified "full" is used. If an unsupported value is provided, the API
+      returns HTTP 400 ("Bad Request").
+  folder: Profile
+  connector: haloapi_com_profile
+  kind: http
+  request:
+    method: get
+    path: /h5/profiles/{{player}}/spartan
+    query:
+      crop: "{{crop}}"
+      size: "{{size}}"

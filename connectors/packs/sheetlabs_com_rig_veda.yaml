@@ -1,0 +1,40 @@
+key: sheetlabs_com_rig_veda
+name: sheetlabs.com:rig-veda
+version: "0.1.0"
+connectors:
+- name: sheetlabs_com_rig_veda
+  kind: rest
+  host: api-rv.herokuapp.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /rv/v1
+    auth: none
+queries:
+- key: get_resources
+  name: Fetch all verses sung for a specific category of god, person, or object
+  params:
+  - name: sungforcategory
+    type: choice
+    values:
+    - abstract
+    - animal
+    - demon male
+    - divine female
+    - divine human
+    - divine male
+    - human couple
+    - human female
+    - human male
+    - human unborn
+    - object
+    - plant
+    description: Click to select one of these available values.
+  folder: rv API
+  connector: sheetlabs_com_rig_veda
+  kind: http
+  request:
+    method: get
+    path: /resources
+    query:
+      sungforcategory: "{{sungforcategory}}"

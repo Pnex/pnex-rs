@@ -1,0 +1,1991 @@
+key: amazonaws_com_models_lex_v2
+name: amazonaws.com:models.lex.v2
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_models_lex_v2
+  kind: rest
+  host: models-v2-lex.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_bots
+  name: ListBots
+  description: Gets a list of available bots.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_bot
+  name: CreateBot
+  description: Creates an Amazon Lex conversational bot.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: botName, dataPrivacy, idleSessionTTLInSeconds, roleArn. Optional: botMembers, botTags, botType, description, testBotAliasTags."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/
+    body: "{{body}}"
+- key: describe_bot
+  name: DescribeBot
+  description: Provides metadata information about a bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot to describe.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /bots/{{bot_id}}/
+- key: update_bot
+  name: UpdateBot
+  description: Updates the configuration of an existing bot.
+  params:
+  - name: bot_id
+    type: text
+    description: >-
+      The unique identifier of the bot to update. This identifier is returned by the
+      <a
+      href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_CreateBot.html">CreateBot</a> operation.
+  - name: body
+    type: json
+    description: "JSON body. Required: botName, dataPrivacy, idleSessionTTLInSeconds, roleArn. Optional: botMembers, botType, description."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/
+    body: "{{body}}"
+- key: delete_bot
+  name: DeleteBot
+  description: >-
+    <p>Deletes all versions of a bot, including the <code>Draft</code> version. To
+    delete a specific version, use the <code>DeleteBotVersion</code> operation.</p>
+    <p>When you delete a bot, all of the resources contained in the bot are also
+    deleted. Deleting a bot removes all locales, intents, slot, and slot types defined for
+    the bot.</p> <p>If a bot has an alias, the <code>DeleteBot</code> operation
+    returns a <code>ResourceInUseException</code> exception. If you want to delete the
+    bot and the alias…
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot to delete.
+  - name: skip_resource_in_use_check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default, Amazon Lex checks if any other resource, such as an alias or bot
+      network, is using the bot version before it is deleted and throws a
+      <code>ResourceInUseException</code> exception if the bot is being used by another resource. Set
+      this parameter to <code>true</code> to skip this check and…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bots/{{bot_id}}/
+    query:
+      skipResourceInUseCheck: "{{skip_resource_in_use_check}}"
+- key: list_aggregated_utterances
+  name: ListAggregatedUtterances
+  description: >-
+    <p>Provides a list of utterances that users have sent to the bot.</p>
+    <p>Utterances are aggregated by the text of the utterance. For example, all instances
+    where customers used the phrase "I want to order pizza" are aggregated into the same
+    line in the response.</p> <p>You can see both detected utterances and missed
+    utterances. A detected utterance is where the bot properly recognized the utterance
+    and activated the associated intent. A missed utterance was not recognized by the
+    bot and didn't…
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot associated with this request.
+  - name: body
+    type: json
+    description: "JSON body. Required: aggregationDuration, localeId. Optional: botAliasId, botVersion, filters, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/aggregatedutterances/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_bot_aliases
+  name: ListBotAliases
+  description: Gets a list of aliases for the specified bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot to list aliases for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/botaliases/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_bot_alias
+  name: CreateBotAlias
+  description: >-
+    <p>Creates an alias for the specified version of a bot. Use an alias to enable
+    you to change the version of a bot without updating applications that use the
+    bot.</p> <p>For example, you can create an alias called "PROD" that your
+    applications use to call the Amazon Lex bot. </p>
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that the alias applies to.
+  - name: body
+    type: json
+    description: "JSON body. Required: botAliasName. Optional: botAliasLocaleSettings, botVersion, conversationLogSettings, description, sentimentAnalysisSettings, tags."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botaliases/
+    body: "{{body}}"
+- key: describe_bot_alias
+  name: DescribeBotAlias
+  description: Get information about a specific bot alias.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the bot alias to describe.
+  - name: bot_alias_id
+    type: text
+    description: The identifier of the bot alias to describe.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /bots/{{bot_id}}/botaliases/{{bot_alias_id}}/
+- key: update_bot_alias
+  name: UpdateBotAlias
+  description: Updates the configuration of an existing bot alias.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot with the updated alias.
+  - name: bot_alias_id
+    type: text
+    description: The unique identifier of the bot alias.
+  - name: body
+    type: json
+    description: "JSON body. Required: botAliasName. Optional: botAliasLocaleSettings, botVersion, conversationLogSettings, description, sentimentAnalysisSettings."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botaliases/{{bot_alias_id}}/
+    body: "{{body}}"
+- key: delete_bot_alias
+  name: DeleteBotAlias
+  description: Deletes the specified bot alias.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot associated with the alias to delete.
+  - name: bot_alias_id
+    type: text
+    description: The unique identifier of the bot alias to delete.
+  - name: skip_resource_in_use_check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default, Amazon Lex checks if any other resource, such as a bot network, is
+      using the bot alias before it is deleted and throws a
+      <code>ResourceInUseException</code> exception if the alias is being used by another resource. Set this
+      parameter to <code>true</code> to skip this check and remove th…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bots/{{bot_id}}/botaliases/{{bot_alias_id}}/
+    query:
+      skipResourceInUseCheck: "{{skip_resource_in_use_check}}"
+- key: list_bot_versions
+  name: ListBotVersions
+  description: >-
+    <p>Gets information about all of the versions of a bot.</p> <p>The
+    <code>ListBotVersions</code> operation returns a summary of each version of a bot. For
+    example, if a bot has three numbered versions, the <code>ListBotVersions</code>
+    operation returns for summaries, one for each numbered version and one for the
+    <code>DRAFT</code> version.</p> <p>The <code>ListBotVersions</code> operation always
+    returns at least one version, the <code>DRAFT</code> version.</p>
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot to list versions for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/botversions/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_bot_version
+  name: CreateBotVersion
+  description: >-
+    <p>Creates a new version of the bot based on the <code>DRAFT</code> version. If
+    the <code>DRAFT</code> version of this resource hasn't changed since you created
+    the last version, Amazon Lex doesn't create a new version, it returns the last
+    created version.</p> <p>When you create the first version of a bot, Amazon Lex
+    sets the version to 1. Subsequent versions increment by 1.</p>
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot to create the version for.
+  - name: body
+    type: json
+    description: "JSON body. Required: botVersionLocaleSpecification. Optional: description."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botversions/
+    body: "{{body}}"
+- key: describe_bot_version
+  name: DescribeBotVersion
+  description: Provides metadata about a version of a bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot containing the version to return metadata for.
+  - name: bot_version
+    type: text
+    description: The version of the bot to return metadata for.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/
+- key: delete_bot_version
+  name: DeleteBotVersion
+  description: >-
+    Deletes a specific version of a bot. To delete all versions of a bot, use the
+    <a
+    href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_DeleteBot.html">DeleteBot</a> operation.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that contains the version.
+  - name: bot_version
+    type: text
+    description: The version of the bot to delete.
+  - name: skip_resource_in_use_check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default, Amazon Lex checks if any other resource, such as an alias or bot
+      network, is using the bot version before it is deleted and throws a
+      <code>ResourceInUseException</code> exception if the version is being used by another resource.
+      Set this parameter to <code>true</code> to skip this check…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/
+    query:
+      skipResourceInUseCheck: "{{skip_resource_in_use_check}}"
+- key: list_bot_locales
+  name: ListBotLocales
+  description: Gets a list of locales for the specified bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot to list locales for.
+  - name: bot_version
+    type: text
+    description: The version of the bot to list locales for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_bot_locale
+  name: CreateBotLocale
+  description: >-
+    Creates a locale in the bot. The locale contains the intents and slot types
+    that the bot uses in conversations with users in the specified language and locale.
+    You must add a locale to a bot before you can add intents and slot types to the
+    bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot to create the locale for.
+  - name: bot_version
+    type: text
+    description: >-
+      The version of the bot to create the locale for. This can only be the draft
+      version of the bot.
+  - name: body
+    type: json
+    description: "JSON body. Required: localeId, nluIntentConfidenceThreshold. Optional: description, voiceSettings."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/
+    body: "{{body}}"
+- key: describe_bot_locale
+  name: DescribeBotLocale
+  description: Describes the settings that a bot has for a specific locale.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the locale.
+  - name: bot_version
+    type: text
+    description: The identifier of the version of the bot associated with the locale.
+  - name: locale_id
+    type: text
+    description: >-
+      The unique identifier of the locale to describe. The string must match one of
+      the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/
+- key: build_bot_locale
+  name: BuildBotLocale
+  description: >-
+    Builds a bot, its intents, and its slot types into a specific locale. A bot can
+    be built into multiple locales. At runtime the locale is used to choose a
+    specific build of the bot.
+  params:
+  - name: bot_id
+    type: text
+    description: >-
+      The identifier of the bot to build. The identifier is returned in the response
+      from the <a
+      href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_CreateBot.html">CreateBot</a> operation.
+  - name: bot_version
+    type: text
+    description: The version of the bot to build. This can only be the draft version of the bot.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that the bot will be used in. The
+      string must match one of the supported locales. All of the intents, slot types, and
+      slots used in the bot must have the same locale. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languag…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/
+- key: update_bot_locale
+  name: UpdateBotLocale
+  description: Updates the settings that a bot has for a specific locale.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the locale.
+  - name: bot_version
+    type: text
+    description: >-
+      The version of the bot that contains the locale to be updated. The version can
+      only be the <code>DRAFT</code> version.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale to update. The string must match one
+      of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: body
+    type: json
+    description: "JSON body. Required: nluIntentConfidenceThreshold. Optional: description, voiceSettings."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/
+    body: "{{body}}"
+- key: delete_bot_locale
+  name: DeleteBotLocale
+  description: >-
+    <p>Removes a locale from a bot.</p> <p>When you delete a locale, all intents,
+    slots, and slot types defined for the locale are also deleted.</p>
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the locale.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the locale.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that will be deleted. The string must
+      match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/
+- key: list_bot_recommendations
+  name: ListBotRecommendations
+  description: Get a list of bot recommendations that meet the specified criteria.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the bot recommendation list.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the bot recommendation list.
+  - name: locale_id
+    type: text
+    description: The identifier of the language and locale of the bot recommendation list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: start_bot_recommendation
+  name: StartBotRecommendation
+  description: >-
+    Use this to provide your transcript data, and to start the bot recommendation
+    process.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot containing the bot recommendation.
+  - name: bot_version
+    type: text
+    description: The version of the bot containing the bot recommendation.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the bot recommendation to start.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>
+  - name: body
+    type: json
+    description: "JSON body. Required: transcriptSourceSetting. Optional: encryptionSetting."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/
+    body: "{{body}}"
+- key: describe_bot_recommendation
+  name: DescribeBotRecommendation
+  description: >-
+    Provides metadata information about a bot recommendation. This information will
+    enable you to get a description on the request inputs, to download associated
+    transcripts after processing is complete, and to download intents and slot-types
+    generated by the bot recommendation.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot associated with the bot recommendation.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the bot recommendation.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the bot recommendation to
+      describe. The string must match one of the supported locales. For more information, see
+      <a href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: bot_recommendation_id
+    type: text
+    description: The identifier of the bot recommendation to describe.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/{{bot_recommendation_id}}/
+- key: update_bot_recommendation
+  name: UpdateBotRecommendation
+  description: Updates an existing bot recommendation request.
+  params:
+  - name: bot_id
+    type: text
+    description: >-
+      The unique identifier of the bot containing the bot recommendation to be
+      updated.
+  - name: bot_version
+    type: text
+    description: The version of the bot containing the bot recommendation to be updated.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the bot recommendation to update.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>
+  - name: bot_recommendation_id
+    type: text
+    description: The unique identifier of the bot recommendation to be updated.
+  - name: encryption_setting
+    type: json
+    description: >-
+      The object representing the passwords that were used to encrypt the data
+      related to the bot recommendation, as well as the KMS key ARN used to encrypt the
+      associated metadata.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/{{bot_recommendation_id}}/
+    body:
+      encryptionSetting: "{{encryption_setting}}"
+- key: search_associated_transcripts
+  name: SearchAssociatedTranscripts
+  description: Search for associated transcripts that meet the specified criteria.
+  params:
+  - name: bot_id
+    type: text
+    description: >-
+      The unique identifier of the bot associated with the transcripts that you are
+      searching.
+  - name: bot_version
+    type: text
+    description: The version of the bot containing the transcripts that you are searching.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the transcripts to search. The
+      string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>
+  - name: bot_recommendation_id
+    type: text
+    description: >-
+      The unique identifier of the bot recommendation associated with the transcripts
+      to search.
+  - name: body
+    type: json
+    description: "JSON body. Required: filters. Optional: maxResults, nextIndex, searchOrder."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/{{bot_recommendation_id}}/associatedtranscripts
+    body: "{{body}}"
+- key: list_recommended_intents
+  name: ListRecommendedIntents
+  description: >-
+    Gets a list of recommended intents provided by the bot recommendation that you
+    can use in your bot. Intents in the response are ordered by relevance.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot associated with the recommended intents.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the recommended intents.
+  - name: locale_id
+    type: text
+    description: The identifier of the language and locale of the recommended intents.
+  - name: bot_recommendation_id
+    type: text
+    description: The identifier of the bot recommendation that contains the recommended intents.
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/{{bot_recommendation_id}}/intents
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: stop_bot_recommendation
+  name: StopBotRecommendation
+  description: Stop an already running Bot Recommendation request.
+  params:
+  - name: bot_id
+    type: text
+    description: >-
+      The unique identifier of the bot containing the bot recommendation to be
+      stopped.
+  - name: bot_version
+    type: text
+    description: The version of the bot containing the bot recommendation.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the bot recommendation to stop.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>
+  - name: bot_recommendation_id
+    type: text
+    description: The unique identifier of the bot recommendation to be stopped.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/botrecommendations/{{bot_recommendation_id}}/stopbotrecommendation
+- key: delete_custom_vocabulary
+  name: DeleteCustomVocabulary
+  description: Removes a custom vocabulary from the specified locale in the specified bot.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot to remove the custom vocabulary from.
+  - name: bot_version
+    type: text
+    description: The version of the bot to remove the custom vocabulary from.
+  - name: locale_id
+    type: text
+    description: >-
+      The locale identifier for the locale that contains the custom vocabulary to
+      remove.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/customvocabulary
+- key: batch_create_custom_vocabulary_item
+  name: BatchCreateCustomVocabularyItem
+  description: >-
+    Create a batch of custom vocabulary items for a given bot locale's custom
+    vocabulary.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with this custom vocabulary.
+  - name: bot_version
+    type: text
+    description: The identifier of the version of the bot associated with this custom vocabulary.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where this custom vocabulary is used.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html"> Supported
+      Languages </a>.
+  - name: custom_vocabulary_item_list
+    type: json
+    description: >-
+      A list of new custom vocabulary items. Each entry must contain a phrase and can
+      optionally contain a displayAs and/or a weight.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/customvocabulary/DEFAULT/batchcreate
+    body:
+      customVocabularyItemList: "{{custom_vocabulary_item_list}}"
+- key: batch_delete_custom_vocabulary_item
+  name: BatchDeleteCustomVocabularyItem
+  description: >-
+    Delete a batch of custom vocabulary items for a given bot locale's custom
+    vocabulary.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with this custom vocabulary.
+  - name: bot_version
+    type: text
+    description: The identifier of the version of the bot associated with this custom vocabulary.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where this custom vocabulary is used.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html"> Supported
+      Languages </a>.
+  - name: custom_vocabulary_item_list
+    type: json
+    description: >-
+      A list of custom vocabulary items requested to be deleted. Each entry must
+      contain the unique custom vocabulary entry identifier.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/customvocabulary/DEFAULT/batchdelete
+    body:
+      customVocabularyItemList: "{{custom_vocabulary_item_list}}"
+- key: batch_update_custom_vocabulary_item
+  name: BatchUpdateCustomVocabularyItem
+  description: >-
+    Update a batch of custom vocabulary items for a given bot locale's custom
+    vocabulary.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with this custom vocabulary
+  - name: bot_version
+    type: text
+    description: The identifier of the version of the bot associated with this custom vocabulary.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where this custom vocabulary is used.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html"> Supported
+      Languages </a>.
+  - name: custom_vocabulary_item_list
+    type: json
+    description: >-
+      A list of custom vocabulary items with updated fields. Each entry must contain
+      a phrase and can optionally contain a displayAs and/or a weight.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/customvocabulary/DEFAULT/batchupdate
+    body:
+      customVocabularyItemList: "{{custom_vocabulary_item_list}}"
+- key: list_custom_vocabulary_items
+  name: ListCustomVocabularyItems
+  description: >-
+    Paginated list of custom vocabulary items for a given bot locale's custom
+    vocabulary.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the version of the bot associated with this custom vocabulary.
+  - name: bot_version
+    type: text
+    description: The bot version of the bot to the list custom vocabulary request.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where this custom vocabulary is used.
+      The string must match one of the supported locales. For more information, see
+      Supported languages
+      (https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html).
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/customvocabulary/DEFAULT/list
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_custom_vocabulary_metadata
+  name: DescribeCustomVocabularyMetadata
+  description: Provides metadata information about a custom vocabulary.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the custom vocabulary.
+  - name: bot_version
+    type: text
+    description: The bot version of the bot to return metadata for.
+  - name: locale_id
+    type: text
+    description: >-
+      The locale to return the custom vocabulary information for. The locale must be
+      <code>en_GB</code>.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/customvocabulary/DEFAULT/metadata
+- key: list_intents
+  name: ListIntents
+  description: Get a list of intents that meet the specified criteria.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the intent.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the intent.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the intents to list. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_intent
+  name: CreateIntent
+  description: >-
+    <p>Creates an intent.</p> <p>To define the interaction between the user and
+    your bot, you define one or more intents. For example, for a pizza ordering bot you
+    would create an <code>OrderPizza</code> intent.</p> <p>When you create an intent,
+    you must provide a name. You can optionally provide the following:</p> <ul> <li>
+    <p>Sample utterances. For example, "I want to order a pizza" and "Can I order a
+    pizza." You can't provide utterances for built-in intents.</p> </li> <li>
+    <p>Information to be g…
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with this intent.
+  - name: bot_version
+    type: text
+    description: The identifier of the version of the bot associated with this intent.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where this intent is used. All of the
+      bots, slot types, and slots used by the intent must have the same locale. For
+      more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: body
+    type: json
+    description: "JSON body. Required: intentName. Optional: description, dialogCodeHook, fulfillmentCodeHook, initialResponseSetting, inputContexts, intentClosingSetting, intentConfirmationSetting, kendraConfiguration, outputContexts, parentIntentSignature, sampleUtterances."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/
+    body: "{{body}}"
+- key: describe_intent
+  name: DescribeIntent
+  description: Returns metadata about an intent.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the intent.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the intent.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the intent to describe. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: intent_id
+    type: text
+    description: The identifier of the intent to describe.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/
+- key: update_intent
+  name: UpdateIntent
+  description: Updates the settings for an intent.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that contains the intent.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the intent. Must be <code>DRAFT</code>.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where this intent is used. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: intent_id
+    type: text
+    description: The unique identifier of the intent to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: intentName. Optional: description, dialogCodeHook, fulfillmentCodeHook, initialResponseSetting, inputContexts, intentClosingSetting, intentConfirmationSetting, kendraConfiguration, outputContexts, parentIntentSignature, sampleUtterances, slotPriorities."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/
+    body: "{{body}}"
+- key: delete_intent
+  name: DeleteIntent
+  description: >-
+    <p>Removes the specified intent.</p> <p>Deleting an intent also deletes the
+    slots associated with the intent.</p>
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the intent.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the intent.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale where the bot will be deleted. The
+      string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: intent_id
+    type: text
+    description: The unique identifier of the intent to delete.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/
+- key: list_slots
+  name: ListSlots
+  description: Gets a list of slots that match the specified criteria.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that contains the slot.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the slot.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the slots to list. The string must
+      match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: intent_id
+    type: text
+    description: The unique identifier of the intent that contains the slot.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/slots/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_slot
+  name: CreateSlot
+  description: >-
+    Creates a slot in an intent. A slot is a variable needed to fulfill an intent.
+    For example, an <code>OrderPizza</code> intent might need slots for size, crust,
+    and number of pizzas. For each slot, you define one or more utterances that
+    Amazon Lex uses to elicit a response from the user.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the slot.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the slot.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that the slot will be used in. The
+      string must match one of the supported locales. All of the bots, intents, slot
+      types used by the slot must have the same locale. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.…
+  - name: intent_id
+    type: text
+    description: The identifier of the intent that contains the slot.
+  - name: body
+    type: json
+    description: "JSON body. Required: slotName, valueElicitationSetting. Optional: description, multipleValuesSetting, obfuscationSetting, slotTypeId, subSlotSetting."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/slots/
+    body: "{{body}}"
+- key: describe_slot
+  name: DescribeSlot
+  description: Gets metadata information about a slot.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the slot.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the slot.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the slot to describe. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: intent_id
+    type: text
+    description: The identifier of the intent that contains the slot.
+  - name: slot_id
+    type: text
+    description: The unique identifier for the slot.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/slots/{{slot_id}}/
+- key: update_slot
+  name: UpdateSlot
+  description: Updates the settings for a slot.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the slot.
+  - name: bot_version
+    type: text
+    description: >-
+      The version of the bot that contains the slot. Must always be
+      <code>DRAFT</code>.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that contains the slot. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: intent_id
+    type: text
+    description: The identifier of the intent that contains the slot.
+  - name: slot_id
+    type: text
+    description: The unique identifier for the slot to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: slotName, valueElicitationSetting. Optional: description, multipleValuesSetting, obfuscationSetting, slotTypeId, subSlotSetting."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/slots/{{slot_id}}/
+    body: "{{body}}"
+- key: delete_slot
+  name: DeleteSlot
+  description: Deletes the specified slot from an intent.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the slot to delete.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the slot to delete.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that the slot will be deleted from.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: intent_id
+    type: text
+    description: The identifier of the intent associated with the slot.
+  - name: slot_id
+    type: text
+    description: The identifier of the slot to delete.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/intents/{{intent_id}}/slots/{{slot_id}}/
+- key: list_slot_types
+  name: ListSlotTypes
+  description: Gets a list of slot types that match the specified criteria.
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the slot types.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the slot type.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the slot types to list. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/slottypes/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_slot_type
+  name: CreateSlotType
+  description: >-
+    <p>Creates a custom slot type</p> <p> To create a custom slot type, specify a
+    name for the slot type and a set of enumeration values, the values that a slot of
+    this type can assume. </p>
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with this slot type.
+  - name: bot_version
+    type: text
+    description: The identifier of the bot version associated with this slot type.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that the slot type will be used in.
+      The string must match one of the supported locales. All of the bots, intents, and
+      slots used by the slot type must have the same locale. For more information, see
+      <a href="https://docs.aws.amazon.com/lexv2/latest/dg/how-l…
+  - name: body
+    type: json
+    description: "JSON body. Required: slotTypeName. Optional: compositeSlotTypeSetting, description, externalSourceSetting, parentSlotTypeSignature, slotTypeValues, valueSelectionSetting."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/slottypes/
+    body: "{{body}}"
+- key: describe_slot_type
+  name: DescribeSlotType
+  description: Gets metadata information about a slot type.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the slot type.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the slot type.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the slot type to describe. The
+      string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: slot_type_id
+    type: text
+    description: The identifier of the slot type.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/slottypes/{{slot_type_id}}/
+- key: update_slot_type
+  name: UpdateSlotType
+  description: Updates the configuration of an existing slot type.
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot that contains the slot type.
+  - name: bot_version
+    type: text
+    description: The version of the bot that contains the slot type. Must be <code>DRAFT</code>.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that contains the slot type. The
+      string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: slot_type_id
+    type: text
+    description: The unique identifier of the slot type to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: slotTypeName. Optional: compositeSlotTypeSetting, description, externalSourceSetting, parentSlotTypeSignature, slotTypeValues, valueSelectionSetting."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/slottypes/{{slot_type_id}}/
+    body: "{{body}}"
+- key: delete_slot_type
+  name: DeleteSlotType
+  description: >-
+    <p>Deletes a slot type from a bot locale.</p> <p>If a slot is using the slot
+    type, Amazon Lex throws a <code>ResourceInUseException</code> exception. To avoid
+    the exception, set the <code>skipResourceInUseCheck</code> parameter to
+    <code>true</code>.</p>
+  params:
+  - name: bot_id
+    type: text
+    description: The identifier of the bot associated with the slot type.
+  - name: bot_version
+    type: text
+    description: The version of the bot associated with the slot type.
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale that the slot type will be deleted
+      from. The string must match one of the supported locales. For more information, see
+      <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: slot_type_id
+    type: text
+    description: The identifier of the slot type to delete.
+  - name: skip_resource_in_use_check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default, the <code>DeleteSlotType</code> operations throws a
+      <code>ResourceInUseException</code> exception if you try to delete a slot type used by a slot.
+      Set the <code>skipResourceInUseCheck</code> parameter to <code>true</code> to skip
+      this check and remove the slot type even if a slot uses i…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /bots/{{bot_id}}/botversions/{{bot_version}}/botlocales/{{locale_id}}/slottypes/{{slot_type_id}}/
+    query:
+      skipResourceInUseCheck: "{{skip_resource_in_use_check}}"
+- key: delete_utterances
+  name: DeleteUtterances
+  description: >-
+    <p>Deletes stored utterances.</p> <p>Amazon Lex stores the utterances that
+    users send to your bot. Utterances are stored for 15 days for use with the <a
+    href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_ListAggregatedUtterances.html">ListAggregatedUtterances</a> operation, and then stored indefinitely for use in improving the ability of your bot to respond to user input..</p> <p>Use the <code>DeleteUtterances</code> operation to manually delete utterances for a specific session. W…
+  params:
+  - name: bot_id
+    type: text
+    description: The unique identifier of the bot that contains the utterances.
+  - name: locale_id
+    type: text
+    optional: true
+    description: >-
+      The identifier of the language and locale where the utterances were collected.
+      The string must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: session_id
+    type: text
+    optional: true
+    description: >-
+      The unique identifier of the session with the user. The ID is returned in the
+      response from the <a
+      href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_runtime_RecognizeText.html">RecognizeText</a> and <a
+      href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_runtime_RecognizeUt…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bots/{{bot_id}}/utterances/
+    query:
+      localeId: "{{locale_id}}"
+      sessionId: "{{session_id}}"
+- key: list_built_in_intents
+  name: ListBuiltInIntents
+  description: >-
+    <p>Gets a list of built-in intents provided by Amazon Lex that you can use in
+    your bot. </p> <p>To use a built-in intent as a the base for your own intent,
+    include the built-in intent signature in the <code>parentIntentSignature</code>
+    parameter when you call the <code>CreateIntent</code> operation. For more information,
+    see <a
+    href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_CreateIntent.html">CreateIntent</a>.</p>
+  params:
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the intents to list. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported languages</a>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /builtins/locales/{{locale_id}}/intents/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_built_in_slot_types
+  name: ListBuiltInSlotTypes
+  description: Gets a list of built-in slot types that meet the specified criteria.
+  params:
+  - name: locale_id
+    type: text
+    description: >-
+      The identifier of the language and locale of the slot types to list. The string
+      must match one of the supported locales. For more information, see <a
+      href="https://docs.aws.amazon.com/lexv2/latest/dg/how-languages.html">Supported
+      languages</a>.
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /builtins/locales/{{locale_id}}/slottypes/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_upload_url
+  name: CreateUploadUrl
+  description: >-
+    Gets a pre-signed S3 write URL that you use to upload the zip archive when
+    importing a bot or a bot locale.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createuploadurl/
+- key: list_exports
+  name: ListExports
+  description: >-
+    Lists the exports for a bot, bot locale, or custom vocabulary. Exports are kept
+    in the list for 7 days.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: botId, botVersion, filters, localeId, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_export
+  name: CreateExport
+  description: >-
+    <p>Creates a zip archive containing the contents of a bot or a bot locale. The
+    archive contains a directory structure that contains JSON files that define the
+    bot.</p> <p>You can create an archive that contains the complete definition of a
+    bot, or you can specify that the archive contain only the definition of a single
+    bot locale.</p> <p>For more information about exporting bots, and about the
+    structure of the export archive, see <a
+    href="https://docs.aws.amazon.com/lexv2/latest/dg/importing-ex…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fileFormat, resourceSpecification. Optional: filePassword."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /exports/
+    body: "{{body}}"
+- key: describe_export
+  name: DescribeExport
+  description: Gets information about a specific export.
+  params:
+  - name: export_id
+    type: text
+    description: The unique identifier of the export to describe.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /exports/{{export_id}}/
+- key: update_export
+  name: UpdateExport
+  description: >-
+    <p>Updates the password used to protect an export zip archive.</p> <p>The
+    password is not required. If you don't supply a password, Amazon Lex generates a zip
+    file that is not protected by a password. This is the archive that is available at
+    the pre-signed S3 URL provided by the <a
+    href="https://docs.aws.amazon.com/lexv2/latest/APIReference/API_DescribeExport.html">DescribeExport</a> operation.</p>
+  params:
+  - name: export_id
+    type: text
+    description: The unique identifier Amazon Lex assigned to the export.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filePassword."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /exports/{{export_id}}/
+    body: "{{body}}"
+- key: delete_export
+  name: DeleteExport
+  description: Removes a previous export and the associated files stored in an S3 bucket.
+  params:
+  - name: export_id
+    type: text
+    description: The unique identifier of the export to delete.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /exports/{{export_id}}/
+- key: list_imports
+  name: ListImports
+  description: >-
+    Lists the imports for a bot, bot locale, or custom vocabulary. Imports are kept
+    in the list for 7 days.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: botId, botVersion, filters, localeId, maxResults, nextToken, sortBy."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports/
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: start_import
+  name: StartImport
+  description: >-
+    Starts importing a bot, bot locale, or custom vocabulary from a zip archive
+    that you uploaded to an S3 bucket.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: importId, mergeStrategy, resourceSpecification. Optional: filePassword."
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /imports/
+    body: "{{body}}"
+- key: describe_import
+  name: DescribeImport
+  description: Gets information about a specific import.
+  params:
+  - name: import_id
+    type: text
+    description: The unique identifier of the import to describe.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /imports/{{import_id}}/
+- key: delete_import
+  name: DeleteImport
+  description: Removes a previous import and the associated file stored in an S3 bucket.
+  params:
+  - name: import_id
+    type: text
+    description: The unique identifier of the import to delete.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /imports/{{import_id}}/
+- key: describe_resource_policy
+  name: DescribeResourcePolicy
+  description: Gets the resource policy and policy revision for a bot or bot alias.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the bot or bot alias that the resource policy
+      is attached to.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /policy/{{resource_arn}}/
+- key: create_resource_policy
+  name: CreateResourcePolicy
+  description: Creates a new resource policy with the specified policy statements.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the bot or bot alias that the resource policy
+      is attached to.
+  - name: policy
+    type: text
+    description: >-
+      <p>A resource policy to add to the resource. The policy is a JSON structure
+      that contains one or more statements that define the policy. The policy must follow
+      the IAM syntax. For more information about the contents of a JSON policy
+      document, see <a href="https://docs.aws.amazon.com/IAM/latest/User…
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policy/{{resource_arn}}/
+    body:
+      policy: "{{policy}}"
+- key: update_resource_policy
+  name: UpdateResourcePolicy
+  description: >-
+    Replaces the existing resource policy for a bot or bot alias with a new one. If
+    the policy doesn't exist, Amazon Lex returns an exception.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the bot or bot alias that the resource policy
+      is attached to.
+  - name: policy
+    type: text
+    description: >-
+      <p>A resource policy to add to the resource. The policy is a JSON structure
+      that contains one or more statements that define the policy. The policy must follow
+      the IAM syntax. For more information about the contents of a JSON policy
+      document, see <a href="https://docs.aws.amazon.com/IAM/latest/User…
+  - name: expected_revision_id
+    type: text
+    optional: true
+    description: >-
+      <p>The identifier of the revision of the policy to update. If this revision ID
+      doesn't match the current revision ID, Amazon Lex throws an exception.</p> <p>If
+      you don't specify a revision, Amazon Lex overwrites the contents of the policy
+      with the new values.</p>
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /policy/{{resource_arn}}/
+    query:
+      expectedRevisionId: "{{expected_revision_id}}"
+    body:
+      policy: "{{policy}}"
+- key: delete_resource_policy
+  name: DeleteResourcePolicy
+  description: >-
+    Removes an existing policy from a bot or bot alias. If the resource doesn't
+    have a policy attached, Amazon Lex returns an exception.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the bot or bot alias that has the resource
+      policy attached.
+  - name: expected_revision_id
+    type: text
+    optional: true
+    description: >-
+      <p>The identifier of the revision to edit. If this ID doesn't match the current
+      revision number, Amazon Lex returns an exception</p> <p>If you don't specify a
+      revision ID, Amazon Lex will delete the current policy.</p>
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /policy/{{resource_arn}}/
+    query:
+      expectedRevisionId: "{{expected_revision_id}}"
+- key: create_resource_policy_statement
+  name: CreateResourcePolicyStatement
+  description: >-
+    <p>Adds a new resource policy statement to a bot or bot alias. If a resource
+    policy exists, the statement is added to the current resource policy. If a policy
+    doesn't exist, a new policy is created.</p> <p>You can't create a resource policy
+    statement that allows cross-account access.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the bot or bot alias that the resource policy
+      is attached to.
+  - name: body
+    type: json
+    description: "JSON body. Required: action, effect, principal, statementId. Optional: condition."
+  - name: expected_revision_id
+    type: text
+    optional: true
+    description: >-
+      <p>The identifier of the revision of the policy to edit. If this revision ID
+      doesn't match the current revision ID, Amazon Lex throws an exception.</p> <p>If
+      you don't specify a revision, Amazon Lex overwrites the contents of the policy with
+      the new values.</p>
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policy/{{resource_arn}}/statements/
+    query:
+      expectedRevisionId: "{{expected_revision_id}}"
+    body: "{{body}}"
+- key: delete_resource_policy_statement
+  name: DeleteResourcePolicyStatement
+  description: >-
+    Deletes a policy statement from a resource policy. If you delete the last
+    statement from a policy, the policy is deleted. If you specify a statement ID that
+    doesn't exist in the policy, or if the bot or bot alias doesn't have a policy
+    attached, Amazon Lex returns an exception.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the bot or bot alias that the resource policy
+      is attached to.
+  - name: statement_id
+    type: text
+    description: The name of the statement (SID) to delete from the policy.
+  - name: expected_revision_id
+    type: text
+    optional: true
+    description: >-
+      <p>The identifier of the revision of the policy to delete the statement from.
+      If this revision ID doesn't match the current revision ID, Amazon Lex throws an
+      exception.</p> <p>If you don't specify a revision, Amazon Lex removes the current
+      contents of the statement. </p>
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /policy/{{resource_arn}}/statements/{{statement_id}}/
+    query:
+      expectedRevisionId: "{{expected_revision_id}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Gets a list of tags associated with a resource. Only bots, bot aliases, and bot
+    channels can have tags associated with them.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource to get a list of tags for.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds the specified tags to the specified resource. If a tag key already exists,
+    the existing value is replaced with the new value.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the bot, bot alias, or bot channel to tag.
+  - name: tags
+    type: json
+    description: >-
+      A list of tag keys to add to the resource. If a tag key already exists, the
+      existing value is replaced with the new value.
+  folder: Amazon Lex Model Building V2
+  connector: amazonaws_com_models_lex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

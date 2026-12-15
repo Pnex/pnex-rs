@@ -1,0 +1,1395 @@
+key: billbee_io
+name: billbee.io
+version: "0.1.0"
+connectors:
+- name: billbee_io
+  kind: rest
+  host: app.billbee.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Billbee-Api-Key
+queries:
+- key: automatic_provisioning_create_account
+  name: Creates a new Billbee user account with the data passed
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EMail. Optional: AcceptTerms, Address, AffiliateCouponCode, DefaultCurrrency, DefaultVatIndex, DefaultVatMode, Password, Vat1Rate, Vat2Rate."
+  folder: Billbee API/Provisioning
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/automaticprovision/createaccount
+    body: "{{body}}"
+- key: automatic_provisioning_terms_info
+  name: Returns infos about Billbee terms and conditions
+  folder: Billbee API/Provisioning
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/automaticprovision/termsinfo
+- key: cloud_storage_api_get_list
+  name: Gets a list of all connected cloud storage devices
+  folder: Billbee API/CloudStorage
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cloudstorages
+  records: /Data
+- key: customer_addresses_get_all
+  name: Get a list of all customer addresses
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/CustomerAddresses
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customer-addresses
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: customer_addresses_create
+  name: Creates a new customer address
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AddressAddition, AddressType, ArchivedAt, City, Company, CountryCode, CustomerId, Email, Fax, FirstName, Housenumber, Id, LastName, Name2, RestoredAt, State, Street, Tel1, Tel2, Zip."
+  folder: Billbee API/CustomerAddresses
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/customer-addresses
+    body: "{{body}}"
+- key: customer_addresses_get_one
+  name: Queries a single customer address by id
+  params:
+  - name: id
+    type: integer
+    description: The id of the address to query
+  folder: Billbee API/CustomerAddresses
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customer-addresses/{{id}}
+- key: customer_addresses_update
+  name: Updates a customer address by id
+  params:
+  - name: id
+    type: integer
+    description: The id of the address
+  - name: body
+    type: json
+    description: "JSON body. Optional: AddressAddition, AddressType, ArchivedAt, City, Company, CountryCode, CustomerId, Email, Fax, FirstName, Housenumber, Id, LastName, Name2, RestoredAt, State, Street, Tel1, Tel2, Zip."
+  folder: Billbee API/CustomerAddresses
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/customer-addresses/{{id}}
+    body: "{{body}}"
+- key: customer_get_all
+  name: Get a list of all customers
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customers
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: customer_create
+  name: Creates a new customer
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Address, ArchivedAt, DefaultCommercialMailAddress, DefaultFax, DefaultMailAddress, DefaultPhone1, DefaultPhone2, DefaultStatusUpdatesMailAddress, Email, Id, LanguageId, MetaData, Name, Number, PriceGroupId, RestoredAt, Tel1, Tel2, Type, VatId."
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/customers
+    body: "{{body}}"
+- key: customer_get_customer_address
+  name: Queries a single address from a customer
+  params:
+  - name: id
+    type: integer
+    description: The id of the address
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customers/addresses/{{id}}
+- key: customer_update_address
+  name: Updates all fields of an address
+  description: Id and CustomerId cannot be changed. Fields you do not send will become empty.
+  params:
+  - name: id
+    type: integer
+    description: The id of the address
+  - name: body
+    type: json
+    description: "JSON body. Optional: AddressAddition, AddressType, ArchivedAt, City, Company, CountryCode, CustomerId, Email, Fax, FirstName, Housenumber, Id, LastName, Name2, RestoredAt, State, Street, Tel1, Tel2, Zip."
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/customers/addresses/{{id}}
+    body: "{{body}}"
+- key: customer_patch_address
+  name: Updates one or more fields of an address
+  description: Id and CustomerId cannot be changed
+  params:
+  - name: id
+    type: integer
+    description: The id of the address
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/customers/addresses/{{id}}
+    body: "{{body}}"
+- key: customer_get_one
+  name: Queries a single customer by id
+  params:
+  - name: id
+    type: integer
+    description: The id of the customer to query
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customers/{{id}}
+- key: customer_update
+  name: Updates a customer by id
+  params:
+  - name: id
+    type: integer
+    description: The id of the customer
+  - name: body
+    type: json
+    description: "JSON body. Optional: ArchivedAt, DefaultCommercialMailAddress, DefaultFax, DefaultMailAddress, DefaultPhone1, DefaultPhone2, DefaultStatusUpdatesMailAddress, Email, Id, LanguageId, MetaData, Name, Number, PriceGroupId, RestoredAt, Tel1, Tel2, Type, VatId."
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/customers/{{id}}
+    body: "{{body}}"
+- key: customer_get_customer_addresses
+  name: Queries a list of addresses from a customer
+  params:
+  - name: id
+    type: integer
+    description: The id of the customer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customers/{{id}}/addresses
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: customer_add_customer_address
+  name: Adds a new address to a customer
+  description: >-
+    Id and CustomerId will be ignored in model. If Id is set, the addition will be
+    stopped.
+  params:
+  - name: id
+    type: integer
+    description: CustomerId to attach the new address to.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AddressAddition, AddressType, ArchivedAt, City, Company, CountryCode, CustomerId, Email, Fax, FirstName, Housenumber, Id, LastName, Name2, RestoredAt, State, Street, Tel1, Tel2, Zip."
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/customers/{{id}}/addresses
+    body: "{{body}}"
+- key: customer_get_customer_orders
+  name: Queries a list of orders from a customer
+  params:
+  - name: id
+    type: integer
+    description: The id of the customer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Customers
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/customers/{{id}}/orders
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: enum_api_get_order_states
+  name: Returns a list with all defined orderstates
+  folder: Billbee API/EnumApi
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/enums/orderstates
+- key: enum_api_get_payment_types
+  name: Returns a list with all defined paymenttypes
+  folder: Billbee API/EnumApi
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/enums/paymenttypes
+- key: enum_api_get_shipment_types
+  name: Returns a list with all defined shipmenttypes
+  folder: Billbee API/EnumApi
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/enums/shipmenttypes
+- key: enum_api_get_shipping_carriers
+  name: Returns a list with all defined shippingcarriers
+  folder: Billbee API/EnumApi
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/enums/shippingcarriers
+- key: event_api_get_list
+  name: >-
+    Get a list of all events optionally filtered by date. This request is extra
+    throttled to 2 calls per page per hour.
+  params:
+  - name: min_date
+    type: timestamp
+    optional: true
+    description: Specifies the oldest date to include in the response
+  - name: max_date
+    type: timestamp
+    optional: true
+    description: Specifies the newest date to include in the response
+  - name: page
+    type: integer
+    optional: true
+    description: Specifies the page to request
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies the pagesize. Defaults to 50, max value is 250
+  - name: type_id
+    type: text
+    optional: true
+    description: Filter for specific event types
+  - name: order_id
+    type: integer
+    optional: true
+    description: Filter for specific order id
+  folder: Billbee API/Events
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/events
+    query:
+      maxDate: "{{max_date}}"
+      minDate: "{{min_date}}"
+      orderId: "{{order_id}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      typeId: "{{type_id}}"
+- key: layout_api_get_list
+  name: LayoutApi_GetList
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/layouts
+  records: /Data
+- key: order_api_get_list
+  name: Get a list of all orders optionally filtered by date
+  params:
+  - name: min_order_date
+    type: timestamp
+    optional: true
+    description: Specifies the oldest order date to include in the response
+  - name: max_order_date
+    type: timestamp
+    optional: true
+    description: Specifies the newest order date to include in the response
+  - name: shop_id
+    type: text
+    optional: true
+    description: Specifies a list of shop ids for which invoices should be included
+  - name: order_state_id
+    type: text
+    optional: true
+    description: Specifies a list of state ids to include in the response
+  - name: tag
+    type: text
+    optional: true
+    description: >-
+      Specifies a list of tags the order must have attached to be included in the
+      response
+  - name: minimum_bill_bee_order_id
+    type: integer
+    optional: true
+    description: >-
+      If given, all delivered orders have an Id greater than or equal to the given
+      minimumOrderId
+  - name: modified_at_min
+    type: timestamp
+    optional: true
+    description: If given, the last modification has to be newer than the given date
+  - name: modified_at_max
+    type: timestamp
+    optional: true
+    description: If given, the last modification has to be older or equal than the given date.
+  - name: article_title_source
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: >-
+      The source field for the article title. 0 = Order Position (default), 1 =
+      Article Title, 2 = Article Invoice Text
+  - name: exclude_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true the list of tags passed to the call are used to filter orders to not
+      include these tags
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/orders
+    query:
+      articleTitleSource: "{{article_title_source}}"
+      excludeTags: "{{exclude_tags}}"
+      maxOrderDate: "{{max_order_date}}"
+      minOrderDate: "{{min_order_date}}"
+      minimumBillBeeOrderId: "{{minimum_bill_bee_order_id}}"
+      modifiedAtMax: "{{modified_at_max}}"
+      modifiedAtMin: "{{modified_at_min}}"
+      orderStateId: "{{order_state_id}}"
+      shopId: "{{shop_id}}"
+      tag: "{{tag}}"
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: order_api_post_new_order
+  name: Creates a new order in the Billbee account
+  description: >-
+    To create an order POST an JSON object to the orders endpoint with the shown
+    properties. Not all properties are required.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AcceptLossOfReturnRight, AdjustmentCost, AdjustmentReason, ApiAccountId, ApiAccountName, ArchivedAt, BillBeeOrderId, BillBeeParentOrderId, Buyer, Comments, ConfirmedAt, CreatedAt, Currency, CustomInvoiceNote, Customer, CustomerNumber, CustomerVatId, DeliverySourceCountryCode, DistributionCenter, History, Id, InvoiceAddress, InvoiceDate, InvoiceNumber, InvoiceNumberPostfix, InvoiceNumberPrefix, IsCancelationFor, IsFromBillbeeApi, LanguageCode, LastModifiedAt, MerchantVatId, OrderItems, OrderNumber, PaidAmount, PayedAt, PaymentInstruction, PaymentMethod, PaymentReference, PaymentTransactionId, Payments, RebateDifference, RestoredAt, Seller, SellerComment, ShipWeightKg, ShippedAt, ShippingAddress, ShippingCost, ShippingIds, ShippingProfileId, ShippingProfileName, ShippingProviderId, ShippingProviderName, ShippingProviderProductId, ShippingProviderProductName, ShippingServices, State, Tags, TaxRate1, TaxRate2, TotalCost, UpdatedAt, VatId, VatMode."
+  - name: shop_id
+    type: integer
+    optional: true
+    description: >-
+      Deprecated, if orderData.ApiAccountId is set, it will be used instead of
+      'shopId'
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders
+    query:
+      shopId: "{{shop_id}}"
+    body: "{{body}}"
+- key: order_api_create_delivery_note
+  name: >-
+    Create an delivery note for an existing order. This request is extra throttled
+    by order and api key to a maximum of 1 per 5 minutes.
+  params:
+  - name: id
+    type: integer
+    description: The internal billbee id of the order
+  - name: include_pdf
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, the PDF is included in the response as base64 encoded string
+  - name: send_to_cloud_id
+    type: integer
+    optional: true
+    description: Optionally specify the id of a billbee connected cloud device to send the pdf to
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/CreateDeliveryNote/{{id}}
+    query:
+      includePdf: "{{include_pdf}}"
+      sendToCloudId: "{{send_to_cloud_id}}"
+- key: order_api_create_invoice
+  name: >-
+    Create an invoice for an existing order. This request is extra throttled by
+    order and api key to a maximum of 1 per 5 minutes.
+  params:
+  - name: id
+    type: integer
+    description: The internal billbee id of the order
+  - name: include_invoice_pdf
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, the PDF is included in the response as base64 encoded string
+  - name: template_id
+    type: integer
+    optional: true
+    description: >-
+      You can pass the id of an invoice template to overwrite the assigned template
+      for invoice creation
+  - name: send_to_cloud_id
+    type: integer
+    optional: true
+    description: >-
+      You can pass the id of a connected cloud printer/storage to send the invoice to
+      it
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/CreateInvoice/{{id}}
+    query:
+      includeInvoicePdf: "{{include_invoice_pdf}}"
+      sendToCloudId: "{{send_to_cloud_id}}"
+      templateId: "{{template_id}}"
+- key: order_api_get_patchable_fields
+  name: Returns a list of fields which can be updated with the orders/{id} patch call
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/orders/PatchableFields
+- key: order_api_find
+  name: Find a single order by its external id (order number)
+  params:
+  - name: id
+    type: text
+    description: The order id from the external system
+  - name: partner
+    type: text
+    description: Optional the name of the shop/marketplace the order was imported from
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/orders/find/{{id}}/{{partner}}
+- key: order_api_get_by_ext_ref
+  name: Get a single order by its external order number
+  params:
+  - name: ext_ref
+    type: text
+    description: The extern order number of the order
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/orders/findbyextref/{{ext_ref}}
+- key: order_api_get_invoice_list
+  name: >-
+    Get a list of all invoices optionally filtered by date. This request ist
+    throttled to 1 per 1 minute for same page and minInvoiceDate
+  params:
+  - name: min_invoice_date
+    type: timestamp
+    optional: true
+    description: Specifies the oldest invoice date to include
+  - name: max_invoice_date
+    type: timestamp
+    optional: true
+    description: Specifies the newest invoice date to include
+  - name: page
+    type: integer
+    optional: true
+    description: Specifies the page to request
+  - name: page_size
+    type: integer
+    optional: true
+    description: Specifies the pagesize. Defaults to 50, max value is 250
+  - name: shop_id
+    type: text
+    optional: true
+    description: Specifies a list of shop ids for which invoices should be included
+  - name: order_state_id
+    type: text
+    optional: true
+    description: Specifies a list of state ids to include in the response
+  - name: tag
+    type: text
+    optional: true
+  - name: min_pay_date
+    type: timestamp
+    optional: true
+  - name: max_pay_date
+    type: timestamp
+    optional: true
+  - name: include_positions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: exclude_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true the list of tags passed to the call are used to filter orders to not
+      include these tags
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/orders/invoices
+    query:
+      excludeTags: "{{exclude_tags}}"
+      includePositions: "{{include_positions}}"
+      maxInvoiceDate: "{{max_invoice_date}}"
+      maxPayDate: "{{max_pay_date}}"
+      minInvoiceDate: "{{min_invoice_date}}"
+      minPayDate: "{{min_pay_date}}"
+      orderStateId: "{{order_state_id}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      shopId: "{{shop_id}}"
+      tag: "{{tag}}"
+- key: order_api_get
+  name: >-
+    Get a single order by its internal billbee id. This request is throttled to 6
+    calls per order in one minute
+  params:
+  - name: id
+    type: integer
+    description: The internal billbee id of the order
+  - name: article_title_source
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: >-
+      The source field for the article title. 0 = Order Position (default), 1 =
+      Article Title, 2 = Article Invoice Text
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/orders/{{id}}
+    query:
+      articleTitleSource: "{{article_title_source}}"
+- key: order_api_patch_order
+  name: Updates one or more fields of an order
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/orders/{{id}}
+    body: "{{body}}"
+- key: order_api_update_state
+  name: Changes the main state of a single order
+  description: "### REMARKS ### Use this call to change the state of an order to i.e. paid or sent. The state is transfered to the external shop/marketplace if configured. This is the list of known states: - 1: ordered - 2: confirmed - 3: paid - 4: shipped - 5: reclamation - 6: deleted - 7: closed - 8: canceled - 9: archived - 10: not used - 11: demand note 1 - 12: demand note 2 - 13: packed - 14: offered - 15: payment reminder - 16: fulfilling"
+  params:
+  - name: id
+    type: integer
+    description: The internal id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: NewStateId."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/orders/{{id}}/orderstate
+    body: "{{body}}"
+- key: order_api_parse_placeholders
+  name: Parses a text and replaces all placeholders
+  params:
+  - name: id
+    type: integer
+    description: The id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: IsHtml, Language, TextToParse, Trim."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/{{id}}/parse-placeholders
+    body: "{{body}}"
+- key: order_api_send_message
+  name: Sends a message to the buyer
+  params:
+  - name: id
+    type: integer
+    description: The id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: AlternativeMail, Body, SendMode, Subject."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/{{id}}/send-message
+    body: "{{body}}"
+- key: order_api_add_shipment
+  name: Add a shipment to a given order
+  params:
+  - name: id
+    type: integer
+    description: The internal billbee id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: CarrierId, Comment, OrderId, ShipmentType, ShippingId, ShippingProviderId, ShippingProviderProductId."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/{{id}}/shipment
+    body: "{{body}}"
+- key: order_api_tags_create
+  name: Attach one or more tags to an order
+  description: >-
+    When a tag is already attached, it is ignored. Tags are not case sensitive. All
+    given tags are added to the existing tags.
+  params:
+  - name: id
+    type: integer
+    description: The internal id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: Tags."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/{{id}}/tags
+    body: "{{body}}"
+- key: order_api_tags_update
+  name: Sets the tags attached to an order
+  description: >-
+    All existing tags will be replaced by the given list of new tags. To just add
+    tags, use POST method.
+  params:
+  - name: id
+    type: integer
+    description: The internal id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: Tags."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/orders/{{id}}/tags
+    body: "{{body}}"
+- key: order_api_trigger_event
+  name: Triggers a rule event
+  params:
+  - name: id
+    type: integer
+    description: The id of the order
+  - name: body
+    type: json
+    description: "JSON body. Optional: DelayInMinutes, Name."
+  folder: Billbee API/Orders
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/orders/{{id}}/trigger-event
+    body: "{{body}}"
+- key: article_get_list
+  name: Get a list of all products
+  params:
+  - name: min_created_at
+    type: timestamp
+    optional: true
+    description: Optional the oldest create date of the articles to be returned
+  - name: minimum_bill_bee_article_id
+    type: integer
+    optional: true
+  - name: maximum_bill_bee_article_id
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products
+    query:
+      maximumBillBeeArticleId: "{{maximum_bill_bee_article_id}}"
+      minCreatedAt: "{{min_created_at}}"
+      minimumBillBeeArticleId: "{{minimum_bill_bee_article_id}}"
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: article_create_article
+  name: Creates a new product
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: IsCustomizable, IsDigital, Price, Type, Vat1Rate, Vat2Rate, VatIndex. Optional: BasicAttributes, BillOfMaterial, Category1, Category2, Category3, Condition, CostPrice, CountryOfOrigin, CustomFields, DeliveryTime, Description, EAN, ExportDescription, ExportDescriptionMultiLanguage, HeightCm, Id, Images, InvoiceText, IsDeactivated, LengthCm, LowStock, Manufacturer, Materials, Occasion, Recipient, SKU, ShippingProductId, ShortDescription, SoldAmount, SoldAmountLast30Days, SoldSumGross, SoldSumGrossLast30Days, SoldSumNet, SoldSumNetLast30Days, Sources, StockCode, StockCurrent, StockDesired, StockReduceItemsPerSale, StockWarning, Stocks, Tags, TaricNumber, Title, Unit, UnitsPerItem, Weight, WeightNet, WidthCm."
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/products
+    body: "{{body}}"
+- key: article_get_patchable_fields
+  name: Returns a list of fields which can be updated with the patch call
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/PatchableFields
+- key: article_get_category
+  name: GEts a list of all defined categories
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/category
+- key: article_get_custom_fields
+  name: Queries a list of all custom fields
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/custom-fields
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: article_get_custom_field
+  name: Queries a single custom field
+  params:
+  - name: id
+    type: integer
+    description: The id of the custom field to query
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/custom-fields/{{id}}
+- key: article_delete_images
+  name: Delete multiple images by id
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/products/images/delete
+    body: "{{body}}"
+- key: article_get_image
+  name: Returns a single image by id
+  params:
+  - name: image_id
+    type: integer
+    description: The Id of the image
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/images/{{image_id}}
+- key: article_delete_image
+  name: Deletes a single image by id
+  params:
+  - name: image_id
+    type: integer
+    description: The image id
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/products/images/{{image_id}}
+- key: article_get_reserved_amount
+  name: Queries the reserved amount for a single article by id or by sku
+  params:
+  - name: id
+    type: text
+    description: The id or the sku of the article to query
+  - name: lookup_by
+    type: text
+    optional: true
+    description: Either the value id or the value sku to specify the meaning of the id parameter
+  - name: stock_id
+    type: integer
+    optional: true
+    description: Optional the stock id if the multi stock feature is enabled
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/reservedamount
+    query:
+      id: "{{id}}"
+      lookupBy: "{{lookup_by}}"
+      stockId: "{{stock_id}}"
+- key: article_get_stocks
+  name: Query all defined stock locations
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/stocks
+  records: /Data
+- key: article_update_stock
+  name: Update the stock qty of an article
+  description: >-
+    The article is specified by sku. You have to send the absolute value for the
+    current stock
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AutosubtractReservedAmount, BillbeeId, DeltaQuantity, ForceSendStockToShops, NewQuantity, OldQuantity, Reason, Sku, StockId."
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/products/updatestock
+    body: "{{body}}"
+- key: article_update_stock_code
+  name: Update the stock code of an article
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BillbeeId, Sku, StockCode, StockId."
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/products/updatestockcode
+    body: "{{body}}"
+- key: article_update_stock_multiple
+  name: Update the stock qty for multiple articles at once
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/products/updatestockmultiple
+    body: "{{body}}"
+- key: article_get_article
+  name: Queries a single article by id or by sku
+  params:
+  - name: id
+    type: text
+    description: The id or the sku of the article to query
+  - name: lookup_by
+    type: text
+    optional: true
+    description: >-
+      Either the value id, ean or the value sku to specify the meaning of the id
+      parameter.
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/{{id}}
+    query:
+      lookupBy: "{{lookup_by}}"
+- key: article_patch_article
+  name: Updates one or more fields of a product
+  params:
+  - name: id
+    type: integer
+    description: The id of the Product
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/products/{{id}}
+    body: "{{body}}"
+- key: article_delete_article
+  name: Deletes a product
+  params:
+  - name: id
+    type: integer
+    description: The id of the Product
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/products/{{id}}
+- key: article_get_images
+  name: Returns a list of all images of the product
+  params:
+  - name: product_id
+    type: integer
+    description: The Id of the product
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/{{product_id}}/images
+  records: /Data
+- key: article_put_images
+  name: >-
+    Add multiple images to a product or replace the product images by the given
+    images
+  params:
+  - name: product_id
+    type: integer
+    description: The id of the product
+  - name: body
+    type: json
+    description: JSON body.
+  - name: replace
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If you pass true, the images will be replaced by the passed images. Otherwise
+      the passed images will be appended to the product.
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/products/{{product_id}}/images
+    query:
+      replace: "{{replace}}"
+    body: "{{body}}"
+- key: article_get_image_from_product
+  name: Returns a single image by id (article_get_image_from_product)
+  params:
+  - name: product_id
+    type: integer
+    description: The Id of the product
+  - name: image_id
+    type: integer
+    description: The Id of the image
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/products/{{product_id}}/images/{{image_id}}
+- key: article_put_image
+  name: Add or update an existing image of a product
+  params:
+  - name: product_id
+    type: integer
+    description: The product id
+  - name: image_id
+    type: integer
+    description: The image id. If you pass 0, the image will be added
+  - name: body
+    type: json
+    description: "JSON body. Optional: ArticleId, Id, IsDefault, Position, ThumbPathExt, ThumbUrl, Url."
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/products/{{product_id}}/images/{{image_id}}
+    body: "{{body}}"
+- key: article_delete_image_from_product
+  name: Deletes a single image from a product
+  params:
+  - name: product_id
+    type: integer
+    description: The product id
+  - name: image_id
+    type: integer
+    description: The image id
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/products/{{product_id}}/images/{{image_id}}
+- key: search_search
+  name: >-
+    Search for products, customers and orders. Type can be "order", "product" and /
+    or "customer" Term can contains lucene query syntax
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: SearchMode, Term, Type."
+  folder: Billbee API/Products
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/search
+    body: "{{body}}"
+- key: shipment_get_ping
+  name: Shipment_GetPing
+  folder: Billbee API/Shipments
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/shipment/ping
+- key: shipment_post_shipment
+  name: Creates a new shipment with the selected Shippingprovider
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientReference, Content, CustomerNumber, Dimension, OrderCurrencyCode, OrderSum, PrinterIdForExportDocs, PrinterName, ProductCode, ProviderName, ReceiverAddress, Services, ShipDate, TotalNet, WeightInGram, shippingCarrier."
+  folder: Billbee API/Shipments
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/shipment/shipment
+    body: "{{body}}"
+- key: shipment_get_list
+  name: >-
+    Get a list of all shipments optionally filtered by date. All parameters are
+    optional.
+  params:
+  - name: created_at_min
+    type: timestamp
+    optional: true
+    description: Specifies the oldest shipment date to include in the response
+  - name: created_at_max
+    type: timestamp
+    optional: true
+    description: Specifies the newest shipment date to include in the response
+  - name: order_id
+    type: integer
+    optional: true
+    description: Get shipments for this order only.
+  - name: minimum_shipment_id
+    type: integer
+    optional: true
+    description: >-
+      Get Shipments with a shipment greater or equal than this id. New shipments have
+      a greater id than older shipments.
+  - name: shipping_provider_id
+    type: integer
+    optional: true
+    description: >-
+      Get Shippings for the specified shipping provider only. <seealso
+      cref="M:Rechnungsdruck.WebApp.Controllers.Api.ShipmentController.GetShippingproviders" />
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billbee API/Shipments
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/shipment/shipments
+    query:
+      createdAtMax: "{{created_at_max}}"
+      createdAtMin: "{{created_at_min}}"
+      minimumShipmentId: "{{minimum_shipment_id}}"
+      orderId: "{{order_id}}"
+      shippingProviderId: "{{shipping_provider_id}}"
+  records: /Data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: shipment_get_shipping_carrier
+  name: Queries the currently available shipping carriers.
+  folder: Billbee API/Shipments
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/shipment/shippingcarriers
+- key: shipment_get_shippingproviders
+  name: Query all defined shipping providers
+  folder: Billbee API/Shipments
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/shipment/shippingproviders
+- key: shipment_ship_with_label
+  name: Creates a shipment for an order in billbee
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ChangeStateToSend, ClientReference, Dimension, OrderId, PrinterName, ProductId, ProviderId, ShipDate, WeightInGram."
+  folder: Billbee API/Shipments
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/shipment/shipwithlabel
+    body: "{{body}}"
+- key: web_hook_management_get
+  name: Gets all registered WebHooks for a given user.
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/webhooks
+- key: web_hook_management_post
+  name: Registers a new WebHook for a given user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Secret, WebHookUri. Optional: Description, Filters, Headers, Id, IsPaused, Properties."
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/webhooks
+    body: "{{body}}"
+- key: web_hook_management_delete_all
+  name: Deletes all existing WebHook registrations.
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/webhooks
+- key: web_hook_management_get_filters
+  name: Returns a list of all known filters you can use to register webhooks
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/webhooks/filters
+- key: web_hook_management_lookup
+  name: Looks up a registered WebHook with the given {id} for a given user.
+  params:
+  - name: id
+    type: text
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/webhooks/{{id}}
+- key: web_hook_management_put
+  name: Updates an existing WebHook registration.
+  params:
+  - name: id
+    type: text
+    description: The WebHook ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: Secret, WebHookUri. Optional: Description, Filters, Headers, Id, IsPaused, Properties."
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/webhooks/{{id}}
+    body: "{{body}}"
+- key: web_hook_management_delete
+  name: Deletes an existing WebHook registration.
+  params:
+  - name: id
+    type: text
+    description: The WebHook ID.
+  folder: Billbee API/Webhooks
+  connector: billbee_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/webhooks/{{id}}

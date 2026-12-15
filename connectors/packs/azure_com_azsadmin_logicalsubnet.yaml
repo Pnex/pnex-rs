@@ -1,0 +1,77 @@
+key: azure_com_azsadmin_logicalsubnet
+name: azure.com:azsadmin-LogicalSubnet
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_logicalsubnet
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: logical_subnets_list
+  name: LogicalSubnets_List
+  description: Returns a list of all logical subnets.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: logical_network
+    type: text
+    description: Name of the logical network.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/LogicalSubnets
+  connector: azure_com_azsadmin_logicalsubnet
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/logicalNetworks/{{logical_network}}/logicalSubnets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: logical_subnets_get
+  name: LogicalSubnets_Get
+  description: Returns the requested logical subnet.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: logical_network
+    type: text
+    description: Name of the logical network.
+  - name: logical_subnet
+    type: text
+    description: Name of the logical subnet.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/LogicalSubnets
+  connector: azure_com_azsadmin_logicalsubnet
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/logicalNetworks/{{logical_network}}/logicalSubnets/{{logical_subnet}}
+    query:
+      api-version: "{{api_version}}"

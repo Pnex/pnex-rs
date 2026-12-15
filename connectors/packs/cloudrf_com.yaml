@@ -1,0 +1,265 @@
+key: cloudrf_com
+name: cloudrf.com
+version: "0.1.0"
+connectors:
+- name: cloudrf_com
+  kind: rest
+  host: api.cloudrf.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: key
+queries:
+- key: delete
+  name: Delete a calculation from the database.
+  description: >-
+    Warning! you could lose data. This function will delete the entry from the
+    database and the file from the disk. Accidental deletion can be reversed by
+    contacting support with biscuits who maintain an offsite backup.
+  params:
+  - name: cid
+    type: integer
+    description: Unique calculation ID number
+  folder: Cloud-RF API/Manage
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /archive/delete
+    query:
+      cid: "{{cid}}"
+- key: delete_network
+  name: Delete an entire network
+  description: >-
+    Warning! you could lose data. This function will delete the entry from the
+    database and the file from the disk. Accidental deletion can be reversed by
+    contacting support with biscuits who maintain an offsite backup.
+  params:
+  - name: nid
+    type: text
+    description: Network name
+  folder: Cloud-RF API/Manage
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /archive/delete/network
+    query:
+      nid: "{{nid}}"
+- key: export
+  name: Export a calculation in a GIS file format
+  description: >-
+    Download your data in a format suitable for a third party viewer like Google
+    Earth or ESRI Arcmap.
+  params:
+  - name: file
+    type: text
+    description: Calculation file name
+  - name: fmt
+    type: choice
+    values:
+    - kml
+    - kml
+    - kmzppa
+    - shp
+    - tiff
+    description: "Raster/Vector file format: KML, KMZ, SHP, GeoTIFF"
+  folder: Cloud-RF API/Manage
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /archive/export
+    query:
+      file: "{{file}}"
+      fmt: "{{fmt}}"
+- key: list
+  name: List calculations from your archive
+  description: >-
+    List your area and path calculations, sorted by time and limited to the last
+    few hundred. To fetch all for a given network append a 'net' filter with the
+    network name.
+  params:
+  - name: e
+    type: number
+    optional: true
+    description: East bounding box
+  - name: s
+    type: number
+    optional: true
+    description: South bounding box
+  - name: w
+    type: number
+    optional: true
+    description: West bounding box
+  folder: Cloud-RF API/Manage
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /archive/list
+    query:
+      e: "{{e}}"
+      s: "{{s}}"
+      w: "{{w}}"
+- key: area
+  name: Create a point-to-multipoint heatmap
+  description: >-
+    An area coverage assumes the same receiver height at all locations out to fixed
+    radius (maximum 300km). Due to it's exhaustive processing it is the slowest of
+    all the API calls. Speed can be improved significantly by adjusting the resolution
+    'res' parameter. A basic request needs transmitter, receiver, antenna and output
+    objects defined as a minimum. Model and environment options will enhance
+    accuracy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: antenna, environment, model, network, output, receiver, site, transmitter."
+  folder: Cloud-RF API/Create
+  connector: cloudrf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /area
+    body: "{{body}}"
+- key: add_clutter
+  name: Upload clutter data as GeoJSON
+  description: >-
+    Upload GeoJSON lineString and polygon features to your account. The height
+    property is in metres and the material code / type / attenuation are.. 1 Trees –
+    0.25,2Trees + 0.5,3 Timber – 1.0,4 Timber + 1.5,5 Brick – 1.5,6 Brick + 2.0,7
+    Concrete – 3.0,8 Concrete + 4.0,9 Metal 6.0
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: features, name, type."
+  folder: Cloud-RF API/Manage
+  connector: cloudrf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clutter/add
+    body: "{{body}}"
+- key: interference
+  name: Find the best server for overlapping coverage
+  description: >-
+    Merge and analyse sites within a network channel to determine the best server
+    at a given location. Each site will be dynamically allocated a monochrome colour
+    from a palette and the strongest signal promoted at a given location.
+  params:
+  - name: network
+    type: text
+    description: Network name eg. Overlapping broadcast stations
+  - name: name
+    type: text
+    description: Interference layer name eg. QRM_map
+  folder: Cloud-RF API/Analyse
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /interference
+    query:
+      name: "{{name}}"
+      network: "{{network}}"
+- key: mesh
+  name: Merge sites into a super layer.
+  description: >-
+    A merge of 'area' calculations for a network to create a single super layer.
+    Stronger signals are promoted over weaker ones. The same colour key must be used.
+  params:
+  - name: network
+    type: text
+    description: Network name eg. 100_BLUE_repeaters_nationwide
+  - name: name
+    type: text
+    description: Super layer name eg. National_map
+  folder: Cloud-RF API/Analyse
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /mesh
+    query:
+      name: "{{name}}"
+      network: "{{network}}"
+- key: network
+  name: Find the best server for somewhere
+  description: >-
+    Query your network to find the best server(s) for a given receiver/customer
+    location. A previously generated network is required.
+  params:
+  - name: net
+    type: text
+    description: Network name
+  - name: nam
+    type: text
+    description: Super layer name
+  - name: lat
+    type: number
+    description: Latitude in decimal degrees
+  - name: lon
+    type: number
+    description: Longitude in decimal degrees
+  - name: alt
+    type: integer
+    description: Height above ground level in metres
+  - name: rxg
+    type: number
+    optional: true
+    description: Receiver gain in dBi
+  folder: Cloud-RF API/Analyse
+  connector: cloudrf_com
+  kind: http
+  request:
+    method: get
+    path: /network
+    query:
+      alt: "{{alt}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      nam: "{{nam}}"
+      net: "{{net}}"
+      rxg: "{{rxg}}"
+- key: path
+  name: Point-to-point path profile analysis (Tx to Rx)
+  description: >-
+    A path profile is a single link from A to B. It is much faster than an area
+    calculation and can be used out to 300km. A basic request needs transmitter,
+    receiver, antenna and output objects defined as a minimum. Model and environment options
+    will enhance accuracy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: antenna, environment, model, network, output, receiver, site, transmitter."
+  folder: Cloud-RF API/Create
+  connector: cloudrf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /path
+    body: "{{body}}"
+- key: points
+  name: Point-to-multipoint path profile analysis (Many Tx, one Rx)
+  description: >-
+    The points function tests many transmitters and one receiver and is designed
+    for route analysis. A minimal request needs a transmitters array of
+    (latitude,longitude,altitude) locations, antenna, receiver and output objects defined as a
+    minimum. Model and environment options will enhance accuracy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: antenna, environment, model, network, output, points, receiver, site, transmitter."
+  folder: Cloud-RF API/Create
+  connector: cloudrf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /points
+    body: "{{body}}"

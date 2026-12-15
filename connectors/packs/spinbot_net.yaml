@@ -1,0 +1,28 @@
+key: spinbot_net
+name: spinbot.net
+version: "0.1.0"
+connectors:
+- name: spinbot_net
+  kind: rest
+  host: api.spinbot.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_info
+  name: Return the user credit information.
+  description: Return the user credit information.
+  params:
+  - name: key
+    type: text
+    description: Your api key
+  folder: Article Rewriter and Article Extractor API
+  connector: spinbot_net
+  kind: http
+  request:
+    method: get
+    path: /api/acc
+    query:
+      key: "{{key}}"

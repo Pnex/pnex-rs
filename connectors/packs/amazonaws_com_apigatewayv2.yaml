@@ -1,0 +1,1403 @@
+key: amazonaws_com_apigatewayv2
+name: amazonaws.com:apigatewayv2
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_apigatewayv2
+  kind: rest
+  host: apigateway.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_apis
+  name: GetApis
+  description: Gets a collection of Api resources.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_api
+  name: CreateApi
+  description: Creates an Api resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, protocolType. Optional: apiKeySelectionExpression, corsConfiguration, credentialsArn, description, disableExecuteApiEndpoint, disableSchemaValidation, routeKey, routeSelectionExpression, tags, target, version."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis
+    body: "{{body}}"
+- key: import_api
+  name: ImportApi
+  description: Imports an API.
+  params:
+  - name: body
+    type: text
+    description: The OpenAPI definition. Supported only for HTTP APIs.
+  - name: basepath
+    type: text
+    optional: true
+    description: >-
+      Specifies how to interpret the base path of the API during import. Valid values
+      are ignore, prepend, and split. The default value is ignore. To learn more, see
+      <a
+      href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-import-api-basePath.html">Set the OpenAPI basePath Proper…
+  - name: fail_on_warnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to rollback the API creation when a warning is encountered.
+      By default, API creation continues if a warning is encountered.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/apis
+    query:
+      basepath: "{{basepath}}"
+      failOnWarnings: "{{fail_on_warnings}}"
+    body:
+      body: "{{body}}"
+- key: get_api
+  name: GetApi
+  description: Gets an Api resource.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}
+- key: reimport_api
+  name: ReimportApi
+  description: Puts an Api resource.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: text
+    description: The OpenAPI definition. Supported only for HTTP APIs.
+  - name: basepath
+    type: text
+    optional: true
+    description: >-
+      Specifies how to interpret the base path of the API during import. Valid values
+      are ignore, prepend, and split. The default value is ignore. To learn more, see
+      <a
+      href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-import-api-basePath.html">Set the OpenAPI basePath Proper…
+  - name: fail_on_warnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to rollback the API creation when a warning is encountered.
+      By default, API creation continues if a warning is encountered.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/apis/{{api_id}}
+    query:
+      basepath: "{{basepath}}"
+      failOnWarnings: "{{fail_on_warnings}}"
+    body:
+      body: "{{body}}"
+- key: update_api
+  name: UpdateApi
+  description: Updates an Api resource.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: apiKeySelectionExpression, corsConfiguration, credentialsArn, description, disableExecuteApiEndpoint, disableSchemaValidation, name, routeKey, routeSelectionExpression, target, version."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}
+    body: "{{body}}"
+- key: delete_api
+  name: DeleteApi
+  description: Deletes an Api resource.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}
+- key: get_authorizers
+  name: GetAuthorizers
+  description: Gets the Authorizers for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/authorizers
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_authorizer
+  name: CreateAuthorizer
+  description: Creates an Authorizer for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: authorizerType, identitySource, name. Optional: authorizerCredentialsArn, authorizerPayloadFormatVersion, authorizerResultTtlInSeconds, authorizerUri, enableSimpleResponses, identityValidationExpression, jwtConfiguration."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/authorizers
+    body: "{{body}}"
+- key: get_authorizer
+  name: GetAuthorizer
+  description: Gets an Authorizer.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: authorizer_id
+    type: text
+    description: The authorizer identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/authorizers/{{authorizer_id}}
+- key: update_authorizer
+  name: UpdateAuthorizer
+  description: Updates an Authorizer.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: authorizer_id
+    type: text
+    description: The authorizer identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizerCredentialsArn, authorizerPayloadFormatVersion, authorizerResultTtlInSeconds, authorizerType, authorizerUri, enableSimpleResponses, identitySource, identityValidationExpression, jwtConfiguration, name."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/authorizers/{{authorizer_id}}
+    body: "{{body}}"
+- key: delete_authorizer
+  name: DeleteAuthorizer
+  description: Deletes an Authorizer.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: authorizer_id
+    type: text
+    description: The authorizer identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/authorizers/{{authorizer_id}}
+- key: delete_cors_configuration
+  name: DeleteCorsConfiguration
+  description: Deletes a CORS configuration.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/cors
+- key: get_deployments
+  name: GetDeployments
+  description: Gets the Deployments for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/deployments
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_deployment
+  name: CreateDeployment
+  description: Creates a Deployment for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, stageName."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/deployments
+    body: "{{body}}"
+- key: get_deployment
+  name: GetDeployment
+  description: Gets a Deployment.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: deployment_id
+    type: text
+    description: The deployment ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/deployments/{{deployment_id}}
+- key: update_deployment
+  name: UpdateDeployment
+  description: Updates a Deployment.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: deployment_id
+    type: text
+    description: The deployment ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/deployments/{{deployment_id}}
+    body: "{{body}}"
+- key: delete_deployment
+  name: DeleteDeployment
+  description: Deletes a Deployment.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: deployment_id
+    type: text
+    description: The deployment ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/deployments/{{deployment_id}}
+- key: get_integrations
+  name: GetIntegrations
+  description: Gets the Integrations for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/integrations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_integration
+  name: CreateIntegration
+  description: Creates an Integration.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: integrationType. Optional: connectionId, connectionType, contentHandlingStrategy, credentialsArn, description, integrationMethod, integrationSubtype, integrationUri, passthroughBehavior, payloadFormatVersion, requestParameters, requestTemplates, responseParameters, templateSelectionExpression, timeoutInMillis, tlsConfig."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/integrations
+    body: "{{body}}"
+- key: get_integration
+  name: GetIntegration
+  description: Gets an Integration.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/integrations/{{integration_id}}
+- key: update_integration
+  name: UpdateIntegration
+  description: Updates an Integration.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: connectionId, connectionType, contentHandlingStrategy, credentialsArn, description, integrationMethod, integrationSubtype, integrationType, integrationUri, passthroughBehavior, payloadFormatVersion, requestParameters, requestTemplates, responseParameters, templateSelectionExpression, timeoutInMillis, tlsConfig."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/integrations/{{integration_id}}
+    body: "{{body}}"
+- key: delete_integration
+  name: DeleteIntegration
+  description: Deletes an Integration.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/integrations/{{integration_id}}
+- key: get_integration_responses
+  name: GetIntegrationResponses
+  description: Gets the IntegrationResponses for an Integration.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/integrations/{{integration_id}}/integrationresponses
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_integration_response
+  name: CreateIntegrationResponse
+  description: Creates an IntegrationResponses.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: integrationResponseKey. Optional: contentHandlingStrategy, responseParameters, responseTemplates, templateSelectionExpression."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/integrations/{{integration_id}}/integrationresponses
+    body: "{{body}}"
+- key: get_integration_response
+  name: GetIntegrationResponse
+  description: Gets an IntegrationResponses.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: integration_response_id
+    type: text
+    description: The integration response ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/apis/{{api_id}}/integrations/{{integration_id}}/integrationresponses/{{integration_response_id}}
+- key: update_integration_response
+  name: UpdateIntegrationResponse
+  description: Updates an IntegrationResponses.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: integration_response_id
+    type: text
+    description: The integration response ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: contentHandlingStrategy, integrationResponseKey, responseParameters, responseTemplates, templateSelectionExpression."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /v2/apis/{{api_id}}/integrations/{{integration_id}}/integrationresponses/{{integration_response_id}}
+    body: "{{body}}"
+- key: delete_integration_response
+  name: DeleteIntegrationResponse
+  description: Deletes an IntegrationResponses.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  - name: integration_response_id
+    type: text
+    description: The integration response ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/apis/{{api_id}}/integrations/{{integration_id}}/integrationresponses/{{integration_response_id}}
+- key: get_models
+  name: GetModels
+  description: Gets the Models for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/models
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_model
+  name: CreateModel
+  description: Creates a Model for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, schema. Optional: contentType, description."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/models
+    body: "{{body}}"
+- key: get_model
+  name: GetModel
+  description: Gets a Model.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: model_id
+    type: text
+    description: The model ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/models/{{model_id}}
+- key: update_model
+  name: UpdateModel
+  description: Updates a Model.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: model_id
+    type: text
+    description: The model ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: contentType, description, name, schema."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/models/{{model_id}}
+    body: "{{body}}"
+- key: delete_model
+  name: DeleteModel
+  description: Deletes a Model.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: model_id
+    type: text
+    description: The model ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/models/{{model_id}}
+- key: get_model_template
+  name: GetModelTemplate
+  description: Gets a model template.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: model_id
+    type: text
+    description: The model ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/models/{{model_id}}/template
+- key: get_routes
+  name: GetRoutes
+  description: Gets the Routes for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/routes
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_route
+  name: CreateRoute
+  description: Creates a Route for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: routeKey. Optional: apiKeyRequired, authorizationScopes, authorizationType, authorizerId, modelSelectionExpression, operationName, requestModels, requestParameters, routeResponseSelectionExpression, target."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/routes
+    body: "{{body}}"
+- key: get_route
+  name: GetRoute
+  description: Gets a Route.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}
+- key: update_route
+  name: UpdateRoute
+  description: Updates a Route.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: apiKeyRequired, authorizationScopes, authorizationType, authorizerId, modelSelectionExpression, operationName, requestModels, requestParameters, routeKey, routeResponseSelectionExpression, target."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}
+    body: "{{body}}"
+- key: delete_route
+  name: DeleteRoute
+  description: Deletes a Route.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}
+- key: delete_route_request_parameter
+  name: DeleteRouteRequestParameter
+  description: Deletes a route request parameter.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: request_parameter_key
+    type: text
+    description: The route request parameter key.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/apis/{{api_id}}/routes/{{route_id}}/requestparameters/{{request_parameter_key}}
+- key: get_route_responses
+  name: GetRouteResponses
+  description: Gets the RouteResponses for a Route.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}/routeresponses
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_route_response
+  name: CreateRouteResponse
+  description: Creates a RouteResponse for a Route.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: routeResponseKey. Optional: modelSelectionExpression, responseModels, responseParameters."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}/routeresponses
+    body: "{{body}}"
+- key: get_route_response
+  name: GetRouteResponse
+  description: Gets a RouteResponse.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: route_response_id
+    type: text
+    description: The route response ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}/routeresponses/{{route_response_id}}
+- key: update_route_response
+  name: UpdateRouteResponse
+  description: Updates a RouteResponse.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: route_response_id
+    type: text
+    description: The route response ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: modelSelectionExpression, responseModels, responseParameters, routeResponseKey."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}/routeresponses/{{route_response_id}}
+    body: "{{body}}"
+- key: delete_route_response
+  name: DeleteRouteResponse
+  description: Deletes a RouteResponse.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: route_id
+    type: text
+    description: The route ID.
+  - name: route_response_id
+    type: text
+    description: The route response ID.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/routes/{{route_id}}/routeresponses/{{route_response_id}}
+- key: get_stages
+  name: GetStages
+  description: Gets the Stages for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/stages
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_stage
+  name: CreateStage
+  description: Creates a Stage for an API.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: stageName. Optional: accessLogSettings, autoDeploy, clientCertificateId, defaultRouteSettings, deploymentId, description, routeSettings, stageVariables, tags."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apis/{{api_id}}/stages
+    body: "{{body}}"
+- key: get_stage
+  name: GetStage
+  description: Gets a Stage.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: stage_name
+    type: text
+    description: >-
+      The stage name. Stage names can only contain alphanumeric characters, hyphens,
+      and underscores. Maximum length is 128 characters.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/apis/{{api_id}}/stages/{{stage_name}}
+- key: update_stage
+  name: UpdateStage
+  description: Updates a Stage.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: stage_name
+    type: text
+    description: >-
+      The stage name. Stage names can contain only alphanumeric characters, hyphens,
+      and underscores, or be $default. Maximum length is 128 characters.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessLogSettings, autoDeploy, clientCertificateId, defaultRouteSettings, deploymentId, description, routeSettings, stageVariables."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/apis/{{api_id}}/stages/{{stage_name}}
+    body: "{{body}}"
+- key: delete_stage
+  name: DeleteStage
+  description: Deletes a Stage.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: stage_name
+    type: text
+    description: >-
+      The stage name. Stage names can only contain alphanumeric characters, hyphens,
+      and underscores. Maximum length is 128 characters.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/stages/{{stage_name}}
+- key: delete_access_log_settings
+  name: DeleteAccessLogSettings
+  description: >-
+    Deletes the AccessLogSettings for a Stage. To disable access logging for a
+    Stage, delete its AccessLogSettings.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: stage_name
+    type: text
+    description: >-
+      The stage name. Stage names can only contain alphanumeric characters, hyphens,
+      and underscores. Maximum length is 128 characters.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/stages/{{stage_name}}/accesslogsettings
+- key: reset_authorizers_cache
+  name: ResetAuthorizersCache
+  description: Resets all authorizer cache entries on a stage. Supported only for HTTP APIs.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: stage_name
+    type: text
+    description: >-
+      The stage name. Stage names can contain only alphanumeric characters, hyphens,
+      and underscores, or be $default. Maximum length is 128 characters.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/stages/{{stage_name}}/cache/authorizers
+- key: delete_route_settings
+  name: DeleteRouteSettings
+  description: Deletes the RouteSettings for a stage.
+  params:
+  - name: api_id
+    type: text
+    description: The API identifier.
+  - name: stage_name
+    type: text
+    description: >-
+      The stage name. Stage names can only contain alphanumeric characters, hyphens,
+      and underscores. Maximum length is 128 characters.
+  - name: route_key
+    type: text
+    description: The route key.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apis/{{api_id}}/stages/{{stage_name}}/routesettings/{{route_key}}
+- key: get_domain_names
+  name: GetDomainNames
+  description: Gets the domain names for an AWS account.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/domainnames
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_domain_name
+  name: CreateDomainName
+  description: Creates a domain name.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domainName. Optional: domainNameConfigurations, mutualTlsAuthentication, tags."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/domainnames
+    body: "{{body}}"
+- key: get_domain_name
+  name: GetDomainName
+  description: Gets a domain name.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/domainnames/{{domain_name}}
+- key: update_domain_name
+  name: UpdateDomainName
+  description: Updates a domain name.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: domainNameConfigurations, mutualTlsAuthentication."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/domainnames/{{domain_name}}
+    body: "{{body}}"
+- key: delete_domain_name
+  name: DeleteDomainName
+  description: Deletes a domain name.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/domainnames/{{domain_name}}
+- key: get_api_mappings
+  name: GetApiMappings
+  description: Gets API mappings.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/domainnames/{{domain_name}}/apimappings
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_api_mapping
+  name: CreateApiMapping
+  description: Creates an API mapping.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: body
+    type: json
+    description: "JSON body. Required: apiId, stage. Optional: apiMappingKey."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/domainnames/{{domain_name}}/apimappings
+    body: "{{body}}"
+- key: get_api_mapping
+  name: GetApiMapping
+  description: Gets an API mapping.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: api_mapping_id
+    type: text
+    description: The API mapping identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/domainnames/{{domain_name}}/apimappings/{{api_mapping_id}}
+- key: update_api_mapping
+  name: UpdateApiMapping
+  description: The API mapping.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: api_mapping_id
+    type: text
+    description: The API mapping identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: apiId. Optional: apiMappingKey, stage."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/domainnames/{{domain_name}}/apimappings/{{api_mapping_id}}
+    body: "{{body}}"
+- key: delete_api_mapping
+  name: DeleteApiMapping
+  description: Deletes an API mapping.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: api_mapping_id
+    type: text
+    description: The API mapping identifier.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/domainnames/{{domain_name}}/apimappings/{{api_mapping_id}}
+- key: get_tags
+  name: GetTags
+  description: Gets a collection of Tag resources.
+  params:
+  - name: resource_arn
+    type: text
+    description: The resource ARN for the tag.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Creates a new Tag resource to represent a tag.
+  params:
+  - name: resource_arn
+    type: text
+    description: The resource ARN for the tag.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/tags/{{resource_arn}}
+    body: "{{body}}"
+- key: get_vpc_links
+  name: GetVpcLinks
+  description: Gets a collection of VPC links.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of elements to be returned for this resource.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The next page of elements from this collection. Not valid for the last element
+      of the collection.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/vpclinks
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_vpc_link
+  name: CreateVpcLink
+  description: Creates a VPC link.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, subnetIds. Optional: securityGroupIds, tags."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vpclinks
+    body: "{{body}}"
+- key: get_vpc_link
+  name: GetVpcLink
+  description: Gets a VPC link.
+  params:
+  - name: vpc_link_id
+    type: text
+    description: The ID of the VPC link.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  request:
+    method: get
+    path: /v2/vpclinks/{{vpc_link_id}}
+- key: update_vpc_link
+  name: UpdateVpcLink
+  description: Updates a VPC link.
+  params:
+  - name: vpc_link_id
+    type: text
+    description: The ID of the VPC link.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/vpclinks/{{vpc_link_id}}
+    body: "{{body}}"
+- key: delete_vpc_link
+  name: DeleteVpcLink
+  description: Deletes a VPC link.
+  params:
+  - name: vpc_link_id
+    type: text
+    description: The ID of the VPC link.
+  folder: AmazonApiGatewayV2
+  connector: amazonaws_com_apigatewayv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/vpclinks/{{vpc_link_id}}

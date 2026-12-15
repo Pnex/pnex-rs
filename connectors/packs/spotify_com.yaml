@@ -1,0 +1,2187 @@
+key: spotify_com
+name: spotify.com
+version: "0.1.0"
+connectors:
+- name: spotify_com
+  kind: rest
+  host: api.spotify.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_multiple_albums
+  name: Get Several Albums
+  description: >-
+    Get Spotify catalog information for multiple albums identified by their Spotify
+    IDs.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /albums
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+  records: /albums
+- key: get_an_album
+  name: Get Album
+  description: Get Spotify catalog information for a single album.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the album.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /albums/{{id}}
+    query:
+      market: "{{market}}"
+- key: get_an_albums_tracks
+  name: Get Album Tracks
+  description: >-
+    Get Spotify catalog information about an album’s tracks. Optional parameters
+    can be used to limit the number of tracks returned.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the album.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /albums/{{id}}/tracks
+    query:
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_multiple_artists
+  name: Get Several Artists
+  description: Get Spotify catalog information for several artists based on their Spotify IDs.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the artists. Maximum: 50 IDs."
+  folder: Spotify Web API/Artists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /artists
+    query:
+      ids: "{{ids}}"
+  records: /artists
+- key: get_an_artist
+  name: Get Artist
+  description: >-
+    Get Spotify catalog information for a single artist identified by their unique
+    Spotify ID.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the artist.
+  folder: Spotify Web API/Artists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /artists/{{id}}
+- key: get_an_artists_albums
+  name: Get Artist's Albums
+  description: Get Spotify catalog information about an artist's albums.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the artist.
+  - name: include_groups
+    type: text
+    optional: true
+    description: "A comma-separated list of keywords that will be used to filter the response. If not supplied, all album types will be returned. <br/> Valid values are:<br/>- `album`<br/>- `single`<br/>- `appears_on`<br/>- `compilation`<br/>For example: `include_groups=album,single`."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Artists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /artists/{{id}}/albums
+    query:
+      include_groups: "{{include_groups}}"
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_an_artists_related_artists
+  name: Get Artist's Related Artists
+  description: >-
+    Get Spotify catalog information about artists similar to a given artist.
+    Similarity is based on analysis of the Spotify community's [listening
+    history](http://news.spotify.com/se/2010/02/03/related-artists/).
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the artist.
+  folder: Spotify Web API/Artists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /artists/{{id}}/related-artists
+  records: /artists
+- key: get_an_artists_top_tracks
+  name: Get Artist's Top Tracks
+  description: Get Spotify catalog information about an artist's top tracks by country.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the artist.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Artists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /artists/{{id}}/top-tracks
+    query:
+      market: "{{market}}"
+  records: /tracks
+- key: get_audio_analysis
+  name: Get Track's Audio Analysis
+  description: >-
+    Get a low-level audio analysis for a track in the Spotify catalog. The audio
+    analysis describes the track’s structure and musical content, including rhythm,
+    pitch, and timbre.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the track.
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /audio-analysis/{{id}}
+- key: get_several_audio_features
+  name: Get Tracks' Audio Features
+  description: Get audio features for multiple tracks based on their Spotify IDs.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the tracks. Maximum: 100 IDs."
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /audio-features
+    query:
+      ids: "{{ids}}"
+  records: /audio_features
+- key: get_audio_features
+  name: Get Track's Audio Features
+  description: >-
+    Get audio feature information for a single track identified by its unique
+    Spotify ID.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the track.
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /audio-features/{{id}}
+- key: get_multiple_audiobooks
+  name: Get Several Audiobooks
+  description: "Get Spotify catalog information for several audiobooks identified by their Spotify IDs.<br /> **Note: Audiobooks are only available for the US, UK, Ireland, New Zealand and Australia markets.**"
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /audiobooks
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+  records: /audiobooks
+- key: get_an_audiobook
+  name: Get an Audiobook
+  description: "Get Spotify catalog information for a single audiobook.<br /> **Note: Audiobooks are only available for the US, UK, Ireland, New Zealand and Australia markets.**"
+  params:
+  - name: id
+    type: text
+    description: >-
+      The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the
+      audiobook.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /audiobooks/{{id}}
+    query:
+      market: "{{market}}"
+- key: get_audiobook_chapters
+  name: Get Audiobook Chapters
+  description: "Get Spotify catalog information about an audiobook's chapters.<br /> **Note: Audiobooks are only available for the US, UK, Ireland, New Zealand and Australia markets.**"
+  params:
+  - name: id
+    type: text
+    description: >-
+      The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the
+      audiobook.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /audiobooks/{{id}}/chapters
+    query:
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_categories
+  name: Get Several Browse Categories
+  description: >-
+    Get a list of categories used to tag items in Spotify (on, for example, the
+    Spotify player’s “Browse” tab).
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: "A country: an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Provide this parameter if you want to narrow the list of returned categories to those relevant to a particular country. If omitted, the returned items will be globally relevant."
+  - name: locale
+    type: text
+    optional: true
+    description: "The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning \"Spanish (Mexico)\". Provide this parameter if yo…"
+  - name: limit
+    type: integer
+    optional: true
+    description: "The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50."
+  - name: offset
+    type: integer
+    optional: true
+    description: "The index of the first item to return. Default: 0 (the first item). Use with limit to get the next set of items."
+  folder: Spotify Web API/Categories
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /browse/categories
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+      locale: "{{locale}}"
+      offset: "{{offset}}"
+- key: get_a_category
+  name: Get Single Browse Category
+  description: >-
+    Get a single category used to tag items in Spotify (on, for example, the
+    Spotify player’s “Browse” tab).
+  params:
+  - name: category_id
+    type: text
+    description: >-
+      The [Spotify category ID](/documentation/web-api/#spotify-uris-and-ids) for the
+      category.
+  - name: country
+    type: text
+    optional: true
+    description: "A country: an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Provide this parameter to ensure that the category exists for a particular country."
+  - name: locale
+    type: text
+    optional: true
+    description: "The desired language, consisting of an [ISO 639-1](http://en.wikipedia.org/wiki/ISO_639-1) language code and an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning &quot;Spanish (Mexico)&quot;. Provide this param…"
+  folder: Spotify Web API/Categories
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /browse/categories/{{category_id}}
+    query:
+      country: "{{country}}"
+      locale: "{{locale}}"
+- key: get_a_categories_playlists
+  name: Get Category's Playlists
+  description: Get a list of Spotify playlists tagged with a particular category.
+  params:
+  - name: category_id
+    type: text
+    description: >-
+      The [Spotify category ID](/documentation/web-api/#spotify-uris-and-ids) for the
+      category.
+  - name: country
+    type: text
+    optional: true
+    description: "A country: an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Provide this parameter to ensure that the category exists for a particular country."
+  - name: limit
+    type: integer
+    optional: true
+    description: "The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50."
+  - name: offset
+    type: integer
+    optional: true
+    description: "The index of the first item to return. Default: 0 (the first item). Use with limit to get the next set of items."
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /browse/categories/{{category_id}}/playlists
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_featured_playlists
+  name: Get Featured Playlists
+  description: >-
+    Get a list of Spotify featured playlists (shown, for example, on a Spotify
+    player's 'Browse' tab).
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: "A country: an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Provide this parameter if you want the list of returned items to be relevant to a particular country. If omitted, the returned items will be relevant to all countries."
+  - name: locale
+    type: text
+    optional: true
+    description: "The desired language, consisting of a lowercase [ISO 639-1 language code](http://en.wikipedia.org/wiki/ISO_639-1) and an uppercase [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2), joined by an underscore. For example: `es_MX`, meaning \"Spanish (Mexico)\". Provide t…"
+  - name: timestamp
+    type: text
+    optional: true
+    description: "A timestamp in [ISO 8601 format](http://en.wikipedia.org/wiki/ISO_8601): `yyyy-MM-ddTHH:mm:ss`. Use this parameter to specify the user's local time to get results tailored for that specific date and time in the day. If not provided, the response defaults to the current UTC time. Example: \"2014-10-2…"
+  - name: limit
+    type: integer
+    optional: true
+    description: "The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50."
+  - name: offset
+    type: integer
+    optional: true
+    description: "The index of the first item to return. Default: 0 (the first item). Use with limit to get the next set of items."
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /browse/featured-playlists
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+      locale: "{{locale}}"
+      offset: "{{offset}}"
+      timestamp: "{{timestamp}}"
+- key: get_new_releases
+  name: Get New Releases
+  description: >-
+    Get a list of new album releases featured in Spotify (shown, for example, on a
+    Spotify player’s “Browse” tab).
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: "A country: an [ISO 3166-1 alpha-2 country code](http://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Provide this parameter if you want the list of returned items to be relevant to a particular country. If omitted, the returned items will be relevant to all countries."
+  - name: limit
+    type: integer
+    optional: true
+    description: "The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50."
+  - name: offset
+    type: integer
+    optional: true
+    description: "The index of the first item to return. Default: 0 (the first item). Use with limit to get the next set of items."
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /browse/new-releases
+    query:
+      country: "{{country}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_several_chapters
+  name: Get Several Chapters
+  description: "Get Spotify catalog information for several chapters identified by their Spotify IDs.<br /> **Note: Chapters are only available for the US, UK, Ireland, New Zealand and Australia markets.**"
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=0IsXVP0JmcB2adSE338GkK,3ZXb8FKZGU0EHALYX6uCzU`. Maximum: 50 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Chapters
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /chapters
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+  records: /chapters
+- key: get_a_chapter
+  name: Get a Chapter
+  description: "Get Spotify catalog information for a single chapter.<br /> **Note: Chapters are only available for the US, UK, Ireland, New Zealand and Australia markets.**"
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the chapter.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Chapters
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /chapters/{{id}}
+    query:
+      market: "{{market}}"
+- key: get_multiple_episodes
+  name: Get Several Episodes
+  description: Get Spotify catalog information for several episodes based on their Spotify IDs.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the episodes. Maximum: 50 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Episodes
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /episodes
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+  records: /episodes
+- key: get_an_episode
+  name: Get Episode
+  description: >-
+    Get Spotify catalog information for a single episode identified by its unique
+    Spotify ID.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the episode.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Episodes
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{id}}
+    query:
+      market: "{{market}}"
+- key: get_available_markets
+  name: Get Available Markets
+  description: Get the list of markets where Spotify is available.
+  folder: Spotify Web API/Markets
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /markets
+  records: /markets
+- key: get_current_users_profile
+  name: Get Current User's Profile
+  description: >-
+    Get detailed profile information about the current user (including the current
+    user's username).
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: get_users_saved_albums
+  name: Get User's Saved Albums
+  description: >-
+    Get a list of the albums saved in the current Spotify user's 'Your Music'
+    library.
+  params:
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/albums
+    query:
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: save_albums_user
+  name: Save Albums for Current User
+  description: Save one or more albums to the current user's 'Your Music' library.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/albums
+    query:
+      ids: "{{ids}}"
+    body: "{{body}}"
+- key: remove_albums_user
+  name: Remove Users' Saved Albums
+  description: Remove one or more albums from the current user's 'Your Music' library.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/albums
+    query:
+      ids: "{{ids}}"
+    body: "{{body}}"
+- key: check_users_saved_albums
+  name: Check User's Saved Albums
+  description: >-
+    Check if one or more albums is already saved in the current Spotify user's
+    'Your Music' library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the albums. Maximum: 20 IDs."
+  folder: Spotify Web API/Albums
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/albums/contains
+    query:
+      ids: "{{ids}}"
+- key: get_users_saved_audiobooks
+  name: Get User's Saved Audiobooks
+  description: >-
+    Get a list of the audiobooks saved in the current Spotify user's 'Your Music'
+    library.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/audiobooks
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: save_audiobooks_user
+  name: Save Audiobooks for Current User
+  description: Save one or more audiobooks to the current Spotify user's library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs."
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/audiobooks
+    query:
+      ids: "{{ids}}"
+- key: remove_audiobooks_user
+  name: Remove User's Saved Audiobooks
+  description: Remove one or more audiobooks from the Spotify user's library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs."
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/audiobooks
+    query:
+      ids: "{{ids}}"
+- key: check_users_saved_audiobooks
+  name: Check User's Saved Audiobooks
+  description: >-
+    Check if one or more audiobooks are already saved in the current Spotify user's
+    library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=18yVqkdbdRvS24c0Ilj2ci,1HGw3J3NxZO1TP1BTtVhpZ`. Maximum: 50 IDs."
+  folder: Spotify Web API/Audiobooks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/audiobooks/contains
+    query:
+      ids: "{{ids}}"
+- key: get_users_saved_episodes
+  name: Get User's Saved Episodes
+  description: Get a list of the episodes saved in the current Spotify user's library.
+  params:
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Episodes
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/episodes
+    query:
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: save_episodes_user
+  name: Save Episodes for Current User
+  description: Save one or more episodes to the current user's library.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). Maximum: 50 IDs."
+  folder: Spotify Web API/Episodes
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/episodes
+    query:
+      ids: "{{ids}}"
+    body: "{{body}}"
+- key: remove_episodes_user
+  name: Remove User's Saved Episodes
+  description: Remove one or more episodes from the current user's library.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs."
+  folder: Spotify Web API/Episodes
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/episodes
+    query:
+      ids: "{{ids}}"
+    body: "{{body}}"
+- key: check_users_saved_episodes
+  name: Check User's Saved Episodes
+  description: >-
+    Check if one or more episodes is already saved in the current Spotify user's
+    'Your Episodes' library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the episodes. Maximum: 50 IDs."
+  folder: Spotify Web API/Episodes
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/episodes/contains
+    query:
+      ids: "{{ids}}"
+- key: get_followed
+  name: Get Followed Artists
+  description: Get the current user's followed artists.
+  params:
+  - name: type
+    type: choice
+    values:
+    - artist
+    description: "The ID type: currently only `artist` is supported."
+  - name: after
+    type: text
+    optional: true
+    description: The last artist ID retrieved from the previous request.
+  - name: limit
+    type: integer
+    optional: true
+    description: "The maximum number of items to return. Default: 20\\. Minimum: 1\\. Maximum: 50\\."
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/following
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+      type: "{{type}}"
+- key: follow_artists_users
+  name: Follow Artists or Users
+  description: >-
+    Add the current user as a follower of one or more artists or other Spotify
+    users.
+  params:
+  - name: ids
+    type: json
+    description: "A JSON array of the artist or user [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `{ids:[\"74ASZWbe4lXaubB36ztrGX\", \"08td7MxkoHQkXnWAYD8d6Q\"]}`. A maximum of 50 IDs can be sent in one request. _**Note**: if the `ids` parameter is present in the query string, any IDs listed…"
+  - name: type
+    type: choice
+    values:
+    - artist
+    - user
+    description: The ID type.
+  - name: ids_2
+    type: text
+    description: >-
+      A comma-separated list of the artist or the user [Spotify
+      IDs](/documentation/web-api/#spotify-uris-and-ids). A maximum of 50 IDs can be sent in one request.
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/following
+    query:
+      ids: "{{ids_2}}"
+      type: "{{type}}"
+    body:
+      ids: "{{ids}}"
+- key: unfollow_artists_users
+  name: Unfollow Artists or Users
+  description: >-
+    Remove the current user as a follower of one or more artists or other Spotify
+    users.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: type
+    type: choice
+    values:
+    - artist
+    - user
+    description: "The ID type: either `artist` or `user`."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=74ASZWbe4lXaubB36ztrGX,08td7MxkoHQkXnWAYD8d6Q`. A maximum of 50 IDs can be sent in one request."
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/following
+    query:
+      ids: "{{ids}}"
+      type: "{{type}}"
+    body: "{{body}}"
+- key: check_current_user_follows
+  name: Check If User Follows Artists or Users
+  description: >-
+    Check to see if the current user is following one or more artists or other
+    Spotify users.
+  params:
+  - name: type
+    type: choice
+    values:
+    - artist
+    - user
+    description: "The ID type: either `artist` or `user`."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the artist or the user [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) to check. For example: `ids=74ASZWbe4lXaubB36ztrGX,08td7MxkoHQkXnWAYD8d6Q`. A maximum of 50 IDs can be sent in one request."
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/following/contains
+    query:
+      ids: "{{ids}}"
+      type: "{{type}}"
+- key: get_information_about_the_users_current_playback
+  name: Get Playback State
+  description: >-
+    Get information about the user’s current playback state, including track or
+    episode, progress, and active device.
+  params:
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: additional_types
+    type: text
+    optional: true
+    description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`.<br/> _**Note**: This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future._<br/> In additi…"
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/player
+    query:
+      additional_types: "{{additional_types}}"
+      market: "{{market}}"
+- key: transfer_a_users_playback
+  name: Transfer Playback
+  description: Transfer playback to a new device and determine if it should start playing.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: device_ids. Optional: play."
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player
+    body: "{{body}}"
+- key: get_the_users_currently_playing_track
+  name: Get Currently Playing Track
+  description: Get the object currently being played on the user's Spotify account.
+  params:
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: additional_types
+    type: text
+    optional: true
+    description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`.<br/> _**Note**: This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future._<br/> In additi…"
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/player/currently-playing
+    query:
+      additional_types: "{{additional_types}}"
+      market: "{{market}}"
+- key: get_a_users_available_devices
+  name: Get Available Devices
+  description: Get information about a user’s available devices.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/player/devices
+  records: /devices
+- key: skip_users_playback_to_next_track
+  name: Skip To Next
+  description: Skips to next track in the user’s queue.
+  params:
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/player/next
+    query:
+      device_id: "{{device_id}}"
+- key: pause_a_users_playback
+  name: Pause Playback
+  description: Pause playback on the user's account.
+  params:
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player/pause
+    query:
+      device_id: "{{device_id}}"
+- key: start_a_users_playback
+  name: Start/Resume Playback
+  description: Start a new context or resume current playback on the user's active device.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: context_uri, offset, position_ms, uris."
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player/play
+    query:
+      device_id: "{{device_id}}"
+    body: "{{body}}"
+- key: skip_users_playback_to_previous_track
+  name: Skip To Previous
+  description: Skips to previous track in the user’s queue.
+  params:
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/player/previous
+    query:
+      device_id: "{{device_id}}"
+- key: get_queue
+  name: Get the User's Queue
+  description: Get the list of objects that make up the user's queue.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/player/queue
+  records: /queue
+- key: add_to_queue
+  name: Add Item to Playback Queue
+  description: Add an item to the end of the user's current playback queue.
+  params:
+  - name: uri
+    type: text
+    description: The uri of the item to add to the queue. Must be a track or an episode uri.
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/player/queue
+    query:
+      device_id: "{{device_id}}"
+      uri: "{{uri}}"
+- key: get_recently_played
+  name: Get Recently Played Tracks
+  description: "Get tracks from the current user's recently played tracks. _**Note**: Currently doesn't support podcast episodes._"
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: "The maximum number of items to return. Default: 20. Minimum: 1. Maximum: 50."
+  - name: after
+    type: integer
+    optional: true
+    description: >-
+      A Unix timestamp in milliseconds. Returns all items after (but not including)
+      this cursor position. If `after` is specified, `before` must not be specified.
+  - name: before
+    type: integer
+    optional: true
+    description: >-
+      A Unix timestamp in milliseconds. Returns all items before (but not including)
+      this cursor position. If `before` is specified, `after` must not be specified.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/player/recently-played
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      limit: "{{limit}}"
+  records: /items
+- key: set_repeat_mode_on_users_playback
+  name: Set Repeat Mode
+  description: >-
+    Set the repeat mode for the user's playback. Options are repeat-track,
+    repeat-context, and off.
+  params:
+  - name: state
+    type: text
+    description: "**track**, **context** or **off**.<br/> **track** will repeat the current track.<br/> **context** will repeat the current context.<br/> **off** will turn repeat off."
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player/repeat
+    query:
+      device_id: "{{device_id}}"
+      state: "{{state}}"
+- key: seek_to_position_in_currently_playing_track
+  name: Seek To Position
+  description: Seeks to the given position in the user’s currently playing track.
+  params:
+  - name: position_ms
+    type: integer
+    description: >-
+      The position in milliseconds to seek to. Must be a positive number. Passing in
+      a position that is greater than the length of the track will cause the player to
+      start playing the next song.
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player/seek
+    query:
+      device_id: "{{device_id}}"
+      position_ms: "{{position_ms}}"
+- key: toggle_shuffle_for_users_playback
+  name: Toggle Playback Shuffle
+  description: Toggle shuffle on or off for user’s playback.
+  params:
+  - name: state
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: "**true** : Shuffle user's playback.<br/> **false** : Do not shuffle user's playback."
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player/shuffle
+    query:
+      device_id: "{{device_id}}"
+      state: "{{state}}"
+- key: set_volume_for_users_playback
+  name: Set Playback Volume
+  description: Set the volume for the user’s current playback device.
+  params:
+  - name: volume_percent
+    type: integer
+    description: The volume to set. Must be a value from 0 to 100 inclusive.
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      The id of the device this command is targeting. If not supplied, the user's
+      currently active device is the target.
+  folder: Spotify Web API/Player
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/player/volume
+    query:
+      device_id: "{{device_id}}"
+      volume_percent: "{{volume_percent}}"
+- key: get_a_list_of_current_users_playlists
+  name: Get Current User's Playlists
+  description: Get a list of the playlists owned or followed by the current Spotify user.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/playlists
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users_saved_shows
+  name: Get User's Saved Shows
+  description: >-
+    Get a list of shows saved in the current Spotify user's library. Optional
+    parameters can be used to limit the number of shows returned.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/shows
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: save_shows_user
+  name: Save Shows for Current User
+  description: Save one or more shows to current Spotify user's library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the shows. Maximum: 50 IDs."
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/shows
+    query:
+      ids: "{{ids}}"
+- key: remove_shows_user
+  name: Remove User's Saved Shows
+  description: Delete one or more shows from current Spotify user's library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the shows. Maximum: 50 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/shows
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+- key: check_users_saved_shows
+  name: Check User's Saved Shows
+  description: >-
+    Check if one or more shows is already saved in the current Spotify user's
+    library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the shows. Maximum: 50 IDs."
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/shows/contains
+    query:
+      ids: "{{ids}}"
+- key: get_users_top_artists_and_tracks
+  name: Get User's Top Items
+  description: Get the current user's top artists or tracks based on calculated affinity.
+  params:
+  - name: type
+    type: choice
+    values:
+    - artists
+    - tracks
+    description: "The type of entity to return. Valid values: `artists` or `tracks`"
+  - name: time_range
+    type: text
+    optional: true
+    description: "Over what time frame the affinities are computed. Valid values: `long_term` (calculated from several years of data and including all new data as it becomes available), `medium_term` (approximately last 6 months), `short_term` (approximately last 4 weeks). Default: `medium_term`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/top/{{type}}
+    query:
+      time_range: "{{time_range}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_users_saved_tracks
+  name: Get User's Saved Tracks
+  description: >-
+    Get a list of the songs saved in the current Spotify user's 'Your Music'
+    library.
+  params:
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/tracks
+    query:
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: save_tracks_user
+  name: Save Tracks for Current User
+  description: Save one or more tracks to the current user's 'Your Music' library.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs."
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/tracks
+    query:
+      ids: "{{ids}}"
+    body: "{{body}}"
+- key: remove_tracks_user
+  name: Remove User's Saved Tracks
+  description: Remove one or more tracks from the current user's 'Your Music' library.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ids."
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs."
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/tracks
+    query:
+      ids: "{{ids}}"
+    body: "{{body}}"
+- key: check_users_saved_tracks
+  name: Check User's Saved Tracks
+  description: >-
+    Check if one or more tracks is already saved in the current Spotify user's
+    'Your Music' library.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs."
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /me/tracks/contains
+    query:
+      ids: "{{ids}}"
+- key: get_playlist
+  name: Get Playlist
+  description: Get a playlist owned by a Spotify user.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: fields
+    type: text
+    optional: true
+    description: "Filters for the query: a comma-separated list of the fields to return. If omitted, all fields are returned. For example, to get just the playlist''s description and URI: `fields=description,uri`. A dot separator can be used to specify non-reoccurring fields, while parentheses can be used to specify…"
+  - name: additional_types
+    type: text
+    optional: true
+    description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`.<br/> _**Note**: This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future._<br/> In additi…"
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{playlist_id}}
+    query:
+      additional_types: "{{additional_types}}"
+      fields: "{{fields}}"
+      market: "{{market}}"
+- key: change_playlist_details
+  name: Change Playlist Details
+  description: >-
+    Change a playlist's name and public/private state. (The user must, of course,
+    own the playlist.)
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: collaborative, description, name, public."
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /playlists/{{playlist_id}}
+    body: "{{body}}"
+- key: follow_playlist
+  name: Follow Playlist
+  description: Add the current user as a follower of a playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: public."
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /playlists/{{playlist_id}}/followers
+    body: "{{body}}"
+- key: unfollow_playlist
+  name: Unfollow Playlist
+  description: Remove the current user as a follower of a playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /playlists/{{playlist_id}}/followers
+- key: check_if_user_follows_playlist
+  name: Check if Users Follow Playlist
+  description: Check to see if one or more Spotify users are following a specified playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: ids
+    type: text
+    description: "A comma-separated list of [Spotify User IDs](/documentation/web-api/#spotify-uris-and-ids) ; the ids of the users that you want to check to see if they follow the playlist. Maximum: 5 ids."
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{playlist_id}}/followers/contains
+    query:
+      ids: "{{ids}}"
+- key: get_playlist_cover
+  name: Get Playlist Cover Image
+  description: Get the current image associated with a specific playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{playlist_id}}/images
+- key: upload_custom_playlist_cover
+  name: Add Custom Playlist Cover Image
+  description: Replace the image used to represent a specific playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /playlists/{{playlist_id}}/images
+- key: get_playlists_tracks
+  name: Get Playlist Items
+  description: Get full details of the items of a playlist owned by a Spotify user.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: fields
+    type: text
+    optional: true
+    description: "Filters for the query: a comma-separated list of the fields to return. If omitted, all fields are returned. For example, to get just the total number of items and the request limit:<br/>`fields=total,limit`<br/>A dot separator can be used to specify non-reoccurring fields, while parentheses can be…"
+  - name: additional_types
+    type: text
+    optional: true
+    description: "A comma-separated list of item types that your client supports besides the default `track` type. Valid types are: `track` and `episode`.<br/> _**Note**: This parameter was introduced to allow existing clients to maintain their current behaviour and might be deprecated in the future._<br/> In additi…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{playlist_id}}/tracks
+    query:
+      additional_types: "{{additional_types}}"
+      fields: "{{fields}}"
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_tracks_to_playlist
+  name: Add Items to Playlist
+  description: Add one or more items to a user's playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: position, uris."
+  - name: position
+    type: integer
+    optional: true
+    description: "The position to insert the items, a zero-based index. For example, to insert the items in the first position: `position=0`; to insert the items in the third position: `position=2`. If omitted, the items will be appended to the playlist. Items are added in the order they are listed in the query stri…"
+  - name: uris
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of [Spotify
+      URIs](/documentation/web-api/#spotify-uris-and-ids) to add, can be track or episode URIs. For
+      example:<br/>`uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh, spotify:track:1301WleyT98MSxVHPZCA6M,
+      spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be a…
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /playlists/{{playlist_id}}/tracks
+    query:
+      position: "{{position}}"
+      uris: "{{uris}}"
+    body: "{{body}}"
+- key: reorder_or_replace_playlists_tracks
+  name: Update Playlist Items
+  description: "Either reorder or replace items in a playlist depending on the request's parameters. To reorder items, include `range_start`, `insert_before`, `range_length` and `snapshot_id` in the request's body. To replace items, include `uris` as either a query parameter or in the request's body. Replacing items in a playlist will overwrite its existing items. This operation can be used for replacing or clearing items in a playlist. <br/> **Note**: Replace and reorder are mutually exclusive operations whic…"
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: insert_before, range_length, range_start, snapshot_id, uris."
+  - name: uris
+    type: text
+    optional: true
+    description: "A comma-separated list of [Spotify URIs](/documentation/web-api/#spotify-uris-and-ids) to set, can be track or episode URIs. For example: `uris=spotify:track:4iV5W9uYEdYUVa79Axb7Rh,spotify:track:1301WleyT98MSxVHPZCA6M,spotify:episode:512ojhOuo1ktJprKbVcKyQ`<br/>A maximum of 100 items can be set in…"
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /playlists/{{playlist_id}}/tracks
+    query:
+      uris: "{{uris}}"
+    body: "{{body}}"
+- key: remove_tracks_playlist
+  name: Remove Playlist Items
+  description: Remove one or more items from a user's playlist.
+  params:
+  - name: playlist_id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) of the playlist.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: tracks. Optional: snapshot_id."
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /playlists/{{playlist_id}}/tracks
+    body: "{{body}}"
+- key: get_recommendations
+  name: Get Recommendations
+  description: >-
+    Recommendations are generated based on the available information for a given
+    seed entity and matched against similar artists and tracks. If there is sufficient
+    information about the provided seeds, a list of tracks will be returned together
+    with pool size details.
+  params:
+  - name: seed_artists
+    type: text
+    description: >-
+      A comma separated list of [Spotify
+      IDs](/documentation/web-api/#spotify-uris-and-ids) for seed artists. Up to 5 seed values may be provided in any combination
+      of `seed_artists`, `seed_tracks` and `seed_genres`.
+  - name: seed_genres
+    type: text
+    description: >-
+      A comma separated list of any genres in the set of [available genre
+      seeds](#available-genre-seeds). Up to 5 seed values may be provided in any combination of
+      `seed_artists`, `seed_tracks` and `seed_genres`.
+  - name: seed_tracks
+    type: text
+    description: >-
+      A comma separated list of [Spotify
+      IDs](/documentation/web-api/#spotify-uris-and-ids) for a seed track. Up to 5 seed values may be provided in any combination
+      of `seed_artists`, `seed_tracks` and `seed_genres`.
+  - name: limit
+    type: integer
+    optional: true
+    description: "The target size of the list of recommended tracks. For seeds with unusually small pools or when highly restrictive filtering is applied, it may be impossible to generate the requested number of recommended tracks. Debugging information for such cases is available in the response. Default: 20\\. Mini…"
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: min_acousticness
+    type: number
+    optional: true
+    description: >-
+      For each tunable track attribute, a hard floor on the selected track
+      attribute’s value can be provided. See tunable track attributes below for the list of
+      available options. For example, `min_tempo=140` would restrict results to only those
+      tracks with a tempo of greater than 140 beats per minute.
+  - name: max_acousticness
+    type: number
+    optional: true
+    description: >-
+      For each tunable track attribute, a hard ceiling on the selected track
+      attribute’s value can be provided. See tunable track attributes below for the list of
+      available options. For example, `max_instrumentalness=0.35` would filter out most
+      tracks that are likely to be instrumental.
+  - name: target_acousticness
+    type: number
+    optional: true
+    description: >-
+      For each of the tunable track attributes (below) a target value may be
+      provided. Tracks with the attribute values nearest to the target values will be
+      preferred. For example, you might request `target_energy=0.6` and
+      `target_danceability=0.8`. All target values will be weighed equally in ranking re…
+  - name: min_danceability
+    type: number
+    optional: true
+    description: >-
+      For each tunable track attribute, a hard floor on the selected track
+      attribute’s value can be provided. See tunable track attributes below for the list of
+      available options. For example, `min_tempo=140` would restrict results to only those
+      tracks with a tempo of greater than 140 beats per minute.
+  - name: max_danceability
+    type: number
+    optional: true
+    description: >-
+      For each tunable track attribute, a hard ceiling on the selected track
+      attribute’s value can be provided. See tunable track attributes below for the list of
+      available options. For example, `max_instrumentalness=0.35` would filter out most
+      tracks that are likely to be instrumental.
+  - name: target_danceability
+    type: number
+    optional: true
+    description: >-
+      For each of the tunable track attributes (below) a target value may be
+      provided. Tracks with the attribute values nearest to the target values will be
+      preferred. For example, you might request `target_energy=0.6` and
+      `target_danceability=0.8`. All target values will be weighed equally in ranking re…
+  - name: min_duration_ms
+    type: integer
+    optional: true
+    description: >-
+      For each tunable track attribute, a hard floor on the selected track
+      attribute’s value can be provided. See tunable track attributes below for the list of
+      available options. For example, `min_tempo=140` would restrict results to only those
+      tracks with a tempo of greater than 140 beats per minute.
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /recommendations
+    query:
+      limit: "{{limit}}"
+      market: "{{market}}"
+      max_acousticness: "{{max_acousticness}}"
+      max_danceability: "{{max_danceability}}"
+      min_acousticness: "{{min_acousticness}}"
+      min_danceability: "{{min_danceability}}"
+      min_duration_ms: "{{min_duration_ms}}"
+      seed_artists: "{{seed_artists}}"
+      seed_genres: "{{seed_genres}}"
+      seed_tracks: "{{seed_tracks}}"
+      target_acousticness: "{{target_acousticness}}"
+      target_danceability: "{{target_danceability}}"
+- key: get_recommendation_genres
+  name: Get Available Genre Seeds
+  description: >-
+    Retrieve a list of available genres seed parameter values for
+    [recommendations](/documentation/web-api/reference/#/operations/get-recommendations).
+  folder: Spotify Web API/Genres
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /recommendations/available-genre-seeds
+  records: /genres
+- key: search
+  name: Search for Item
+  description: "Get Spotify catalog information about albums, artists, playlists, tracks, shows, episodes or audiobooks that match a keyword string.<br /> **Note: Audiobooks are only available for the US, UK, Ireland, New Zealand and Australia markets.**"
+  params:
+  - name: q
+    type: text
+    description: Your search query.
+  - name: type
+    type: text
+    description: "A comma-separated list of item types to search across. Search results include hits from all the specified item types. For example: `q=abacab&type=album,track` returns both albums and tracks matching \"abacab\"."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of results to return in each item type.
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The index of the first result to return. Use with limit to get the next page of
+      search results.
+  - name: include_external
+    type: choice
+    values:
+    - audio
+    optional: true
+    description: >-
+      If `include_external=audio` is specified it signals that the client can play
+      externally hosted audio content, and marks the content as playable in the response.
+      By default externally hosted audio content is marked as unplayable in the
+      response.
+  folder: Spotify Web API/Search
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      include_external: "{{include_external}}"
+      limit: "{{limit}}"
+      market: "{{market}}"
+      offset: "{{offset}}"
+      q: "{{q}}"
+      type: "{{type}}"
+- key: get_multiple_shows
+  name: Get Several Shows
+  description: Get Spotify catalog information for several shows based on their Spotify IDs.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids) for the shows. Maximum: 50 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /shows
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+  records: /shows
+- key: get_a_show
+  name: Get Show
+  description: >-
+    Get Spotify catalog information for a single show identified by its unique
+    Spotify ID.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the show.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}
+    query:
+      market: "{{market}}"
+- key: get_a_shows_episodes
+  name: Get Show Episodes
+  description: >-
+    Get Spotify catalog information about an show’s episodes. Optional parameters
+    can be used to limit the number of episodes returned.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the show.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Shows
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /shows/{{id}}/episodes
+    query:
+      market: "{{market}}"
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_several_tracks
+  name: Get Several Tracks
+  description: Get Spotify catalog information for multiple tracks based on their Spotify IDs.
+  params:
+  - name: ids
+    type: text
+    description: "A comma-separated list of the [Spotify IDs](/documentation/web-api/#spotify-uris-and-ids). For example: `ids=4iV5W9uYEdYUVa79Axb7Rh,1301WleyT98MSxVHPZCA6M`. Maximum: 50 IDs."
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /tracks
+    query:
+      ids: "{{ids}}"
+      market: "{{market}}"
+  records: /tracks
+- key: get_track
+  name: Get Track
+  description: >-
+    Get Spotify catalog information for a single track identified by its unique
+    Spotify ID.
+  params:
+  - name: id
+    type: text
+    description: The [Spotify ID](/documentation/web-api/#spotify-uris-and-ids) for the track.
+  - name: market
+    type: text
+    optional: true
+    description: >-
+      An [ISO 3166-1 alpha-2 country
+      code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). If a country code is specified, only content that is available in that
+      market will be returned.<br/> If a valid user access token is specified in the
+      request header, the country associated with the user account…
+  folder: Spotify Web API/Tracks
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /tracks/{{id}}
+    query:
+      market: "{{market}}"
+- key: get_users_profile
+  name: Get User's Profile
+  description: Get public profile information about a Spotify user.
+  params:
+  - name: user_id
+    type: text
+    description: The user's [Spotify user ID](/documentation/web-api/#spotify-uris-and-ids).
+  folder: Spotify Web API/Users
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: get_list_users_playlists
+  name: Get User's Playlists
+  description: Get a list of the playlists owned or followed by a Spotify user.
+  params:
+  - name: user_id
+    type: text
+    description: The user's [Spotify user ID](/documentation/web-api/#spotify-uris-and-ids).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/playlists
+  records: /items
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_playlist
+  name: Create Playlist
+  description: >-
+    Create a playlist for a Spotify user. (The playlist will be empty until you
+    [add tracks](/documentation/web-api/reference/#/operations/add-tracks-to-playlist).)
+  params:
+  - name: user_id
+    type: text
+    description: The user's [Spotify user ID](/documentation/web-api/#spotify-uris-and-ids).
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: collaborative, description, public."
+  folder: Spotify Web API/Playlists
+  connector: spotify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/playlists
+    body: "{{body}}"

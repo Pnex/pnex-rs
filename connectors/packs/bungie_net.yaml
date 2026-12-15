@@ -1,0 +1,2636 @@
+key: bungie_net
+name: bungie.net
+version: "0.1.0"
+connectors:
+- name: bungie_net
+  kind: rest
+  host: www.bungie.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /Platform
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: app_get_application_api_usage
+  name: App.GetApplicationApiUsage
+  description: >-
+    Get API usage by application for time frame specified. You can go as far back
+    as 30 days ago, and can ask for up to a 48 hour window of time in a single
+    request. You must be authenticated with at least the ReadUserData permission to access
+    this endpoint.
+  params:
+  - name: application_id
+    type: integer
+    description: ID of the application to get usage statistics.
+  - name: end
+    type: timestamp
+    optional: true
+    description: End time for query. Goes to now if not specified.
+  - name: start
+    type: timestamp
+    optional: true
+    description: Start time for query. Goes to 24 hours ago if not specified.
+  folder: Bungie.Net API/App
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /App/ApiUsage/{{application_id}}/
+    query:
+      end: "{{end}}"
+      start: "{{start}}"
+- key: app_get_bungie_applications
+  name: App.GetBungieApplications
+  description: Get list of applications created by Bungie.
+  folder: Bungie.Net API/App
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /App/FirstParty/
+  records: /Response
+- key: community_content_get_community_content
+  name: CommunityContent.GetCommunityContent
+  description: Returns community content.
+  params:
+  - name: sort
+    type: integer
+    description: The sort mode.
+  - name: media_filter
+    type: integer
+    description: The type of media to get
+  - name: page
+    type: integer
+    description: Zero based page
+  folder: Bungie.Net API/CommunityContent
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /CommunityContent/Get/{{sort}}/{{media_filter}}/{{page}}/
+- key: content_get_content_by_id
+  name: Content.GetContentById
+  description: Returns a content item referenced by id
+  params:
+  - name: id
+    type: integer
+  - name: locale
+    type: text
+  - name: head
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "false"
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/GetContentById/{{id}}/{{locale}}/
+    query:
+      head: "{{head}}"
+- key: content_get_content_by_tag_and_type
+  name: Content.GetContentByTagAndType
+  description: Returns the newest item that matches a given tag and Content Type.
+  params:
+  - name: tag
+    type: text
+  - name: type
+    type: text
+  - name: locale
+    type: text
+  - name: head
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Not used.
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/GetContentByTagAndType/{{tag}}/{{type}}/{{locale}}/
+    query:
+      head: "{{head}}"
+- key: content_get_content_type
+  name: Content.GetContentType
+  description: Gets an object describing a particular variant of content.
+  params:
+  - name: type
+    type: text
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/GetContentType/{{type}}/
+- key: content_rss_news_articles
+  name: Content.RssNewsArticles
+  description: Returns a JSON string response that is the RSS feed for news articles.
+  params:
+  - name: page_token
+    type: text
+    description: Zero-based pagination token for paging through result sets.
+  - name: categoryfilter
+    type: text
+    optional: true
+    description: Optionally filter response to only include news items in a certain category.
+  - name: includebody
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally include full content body for each news item.
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/Rss/NewsArticles/{{page_token}}/
+    query:
+      categoryfilter: "{{categoryfilter}}"
+      includebody: "{{includebody}}"
+- key: content_search_content_with_text
+  name: Content.SearchContentWithText
+  description: >-
+    Gets content based on querystring information passed in. Provides basic search
+    and text search capabilities.
+  params:
+  - name: locale
+    type: text
+  - name: ctype
+    type: text
+    optional: true
+    description: "Content type tag: Help, News, etc. Supply multiple ctypes separated by space."
+  - name: currentpage
+    type: integer
+    optional: true
+    description: Page number for the search results, starting with page 1.
+  - name: head
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Not used.
+  - name: searchtext
+    type: text
+    optional: true
+    description: Word or phrase for the search.
+  - name: source
+    type: text
+    optional: true
+    description: For analytics, hint at the part of the app that triggered the search. Optional.
+  - name: tag
+    type: text
+    optional: true
+    description: Tag used on the content to be searched.
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/Search/{{locale}}/
+    query:
+      ctype: "{{ctype}}"
+      currentpage: "{{currentpage}}"
+      head: "{{head}}"
+      searchtext: "{{searchtext}}"
+      source: "{{source}}"
+      tag: "{{tag}}"
+- key: content_search_content_by_tag_and_type
+  name: Content.SearchContentByTagAndType
+  description: Searches for Content Items that match the given Tag and Content Type.
+  params:
+  - name: tag
+    type: text
+  - name: type
+    type: text
+  - name: locale
+    type: text
+  - name: currentpage
+    type: integer
+    optional: true
+    description: Page number for the search results starting with page 1.
+  - name: head
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Not used.
+  - name: itemsperpage
+    type: integer
+    optional: true
+    description: Not used.
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/SearchContentByTagAndType/{{tag}}/{{type}}/{{locale}}/
+    query:
+      currentpage: "{{currentpage}}"
+      head: "{{head}}"
+      itemsperpage: "{{itemsperpage}}"
+- key: content_search_help_articles
+  name: Content.SearchHelpArticles
+  description: Search for Help Articles.
+  params:
+  - name: searchtext
+    type: text
+  - name: size
+    type: text
+  folder: Bungie.Net API/Content
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Content/SearchHelpArticles/{{searchtext}}/{{size}}/
+- key: destiny2_equip_item
+  name: Destiny2.EquipItem
+  description: >-
+    Equip an item. You must have a valid Destiny Account, and either be in a social
+    space, in orbit, or offline.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/EquipItem/
+- key: destiny2_equip_items
+  name: Destiny2.EquipItems
+  description: >-
+    Equip a list of items by itemInstanceIds. You must have a valid Destiny
+    Account, and either be in a social space, in orbit, or offline. Any items not found on
+    your character will be ignored.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/EquipItems/
+- key: destiny2_insert_socket_plug
+  name: Destiny2.InsertSocketPlug
+  description: >-
+    Insert a plug into a socketed item. I know how it sounds, but I assure you it's
+    much more G-rated than you might be guessing. We haven't decided yet whether
+    this will be able to insert plugs that have side effects, but if we do it will
+    require special scope permission for an application attempting to do so. You must have
+    a valid Destiny Account, and either be in a social space, in orbit, or offline.
+    Request must include proof of permission for 'InsertPlugs' from the account owner.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/InsertSocketPlug/
+- key: destiny2_insert_socket_plug_free
+  name: Destiny2.InsertSocketPlugFree
+  description: >-
+    Insert a 'free' plug into an item's socket. This does not require 'Advanced
+    Write Action' authorization and is available to 3rd-party apps, but will only work
+    on 'free and reversible' socket actions (Perks, Armor Mods, Shaders, Ornaments,
+    etc.). You must have a valid Destiny Account, and the character must either be in a
+    social space, in orbit, or offline.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/InsertSocketPlugFree/
+- key: destiny2_pull_from_postmaster
+  name: Destiny2.PullFromPostmaster
+  description: >-
+    Extract an item from the Postmaster, with whatever implications that may
+    entail. You must have a valid Destiny account. You must also pass BOTH a reference AND
+    an instance ID if it's an instanced item.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/PullFromPostmaster/
+- key: destiny2_set_item_lock_state
+  name: Destiny2.SetItemLockState
+  description: Set the Lock State for an instanced item. You must have a valid Destiny Account.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/SetLockState/
+- key: destiny2_set_quest_tracked_state
+  name: Destiny2.SetQuestTrackedState
+  description: >-
+    Set the Tracking State for an instanced item, if that item is a Quest or
+    Bounty. You must have a valid Destiny Account. Yeah, it's an item.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/SetTrackedState/
+- key: destiny2_transfer_item
+  name: Destiny2.TransferItem
+  description: >-
+    Transfer an item to/from your vault. You must have a valid Destiny account. You
+    must also pass BOTH a reference AND an instance ID if it's an instanced item.
+    itshappening.gif
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Items/TransferItem/
+- key: destiny2_clear_loadout
+  name: Destiny2.ClearLoadout
+  description: Clear the identifiers and items of a loadout.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Loadouts/ClearLoadout/
+- key: destiny2_equip_loadout
+  name: Destiny2.EquipLoadout
+  description: >-
+    Equip a loadout. You must have a valid Destiny Account, and either be in a
+    social space, in orbit, or offline.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Loadouts/EquipLoadout/
+- key: destiny2_snapshot_loadout
+  name: Destiny2.SnapshotLoadout
+  description: Snapshot a loadout with the currently equipped items.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Loadouts/SnapshotLoadout/
+- key: destiny2_update_loadout_identifiers
+  name: Destiny2.UpdateLoadoutIdentifiers
+  description: Update the color, icon, and name of a loadout.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Actions/Loadouts/UpdateLoadoutIdentifiers/
+- key: destiny2_search_destiny_entities
+  name: Destiny2.SearchDestinyEntities
+  description: Gets a page list of Destiny items.
+  params:
+  - name: type
+    type: text
+    description: >-
+      The type of entity for whom you would like results. These correspond to the
+      entity's definition contract name. For instance, if you are looking for items, this
+      property should be 'DestinyInventoryItemDefinition'.
+  - name: search_term
+    type: text
+    description: The string to use when searching for Destiny entities.
+  - name: page
+    type: integer
+    optional: true
+    description: Page number to return, starting with 0.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Armory/Search/{{type}}/{{search_term}}/
+    query:
+      page: "{{page}}"
+- key: destiny2_awa_provide_authorization_result
+  name: Destiny2.AwaProvideAuthorizationResult
+  description: >-
+    Provide the result of the user interaction. Called by the Bungie Destiny App to
+    approve or reject a request.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Awa/AwaProvideAuthorizationResult/
+- key: destiny2_awa_get_action_token
+  name: Destiny2.AwaGetActionToken
+  description: Returns the action token if user approves the request.
+  params:
+  - name: correlation_id
+    type: text
+    description: The identifier for the advanced write action request.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Awa/GetActionToken/{{correlation_id}}/
+- key: destiny2_awa_initialize_request
+  name: Destiny2.AwaInitializeRequest
+  description: Initialize a request to perform an advanced write action.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Awa/Initialize/
+- key: destiny2_get_clan_banner_source
+  name: Destiny2.GetClanBannerSource
+  description: Returns the dictionary of values for the Clan Banner
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Clan/ClanBannerDictionary/
+- key: destiny2_get_clan_weekly_reward_state
+  name: Destiny2.GetClanWeeklyRewardState
+  description: >-
+    Returns information on the weekly clan rewards and if the clan has earned them
+    or not. Note that this will always report rewards as not redeemed.
+  params:
+  - name: group_id
+    type: integer
+    description: A valid group id of clan.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Clan/{{group_id}}/WeeklyRewardState/
+- key: destiny2_get_destiny_manifest
+  name: Destiny2.GetDestinyManifest
+  description: Returns the current version of the manifest as a json object.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Manifest/
+- key: destiny2_get_destiny_entity_definition
+  name: Destiny2.GetDestinyEntityDefinition
+  description: >-
+    Returns the static definition of an entity of the given Type and hash
+    identifier. Examine the API Documentation for the Type Names of entities that have their
+    own definitions. Note that the return type will always *inherit from*
+    DestinyDefinition, but the specific type returned will be the requested entity type if it can
+    be found. Please don't use this as a chatty alternative to the Manifest database
+    if you require large sets of data, but for simple and one-off accesses this
+    should be handy.
+  params:
+  - name: entity_type
+    type: text
+    description: "The type of entity for whom you would like results. These correspond to the entity's definition contract name. For instance, if you are looking for items, this property should be 'DestinyInventoryItemDefinition'. PREVIEW: This endpoint is still in beta, and may experience rough edges. The schema is…"
+  - name: hash_identifier
+    type: integer
+    description: The hash identifier for the specific Entity you want returned.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Manifest/{{entity_type}}/{{hash_identifier}}/
+- key: destiny2_get_public_milestones
+  name: Destiny2.GetPublicMilestones
+  description: Gets public information about currently available Milestones.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Milestones/
+- key: destiny2_get_public_milestone_content
+  name: Destiny2.GetPublicMilestoneContent
+  description: Gets custom localized content for the milestone of the given hash, if it exists.
+  params:
+  - name: milestone_hash
+    type: integer
+    description: The identifier for the milestone to be returned.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Milestones/{{milestone_hash}}/Content/
+- key: destiny2_search_destiny_player_by_bungie_name
+  name: Destiny2.SearchDestinyPlayerByBungieName
+  description: >-
+    Returns a list of Destiny memberships given a global Bungie Display Name. This
+    method will hide overridden memberships due to cross save.
+  params:
+  - name: membership_type
+    type: integer
+    description: >-
+      A valid non-BungieNet membership type, or All. Indicates which memberships to
+      return. You probably want this set to All.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/SearchDestinyPlayerByBungieName/{{membership_type}}/
+- key: destiny2_get_clan_aggregate_stats
+  name: Destiny2.GetClanAggregateStats
+  description: "Gets aggregated stats for a clan using the same categories as the clan leaderboards. PREVIEW: This endpoint is still in beta, and may experience rough edges. The schema is in final form, but there may be bugs that prevent desirable operation."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the clan whose leaderboards you wish to fetch.
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      List of game modes for which to get leaderboards. See the documentation for
+      DestinyActivityModeType for valid values, and pass in string representation, comma
+      delimited.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Stats/AggregateClanStats/{{group_id}}/
+    query:
+      modes: "{{modes}}"
+  records: /Response
+- key: destiny2_get_historical_stats_definition
+  name: Destiny2.GetHistoricalStatsDefinition
+  description: Gets historical stats definitions.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Stats/Definition/
+- key: destiny2_get_clan_leaderboards
+  name: Destiny2.GetClanLeaderboards
+  description: "Gets leaderboards with the signed in user's friends and the supplied destinyMembershipId as the focus. PREVIEW: This endpoint is still in beta, and may experience rough edges. The schema is in final form, but there may be bugs that prevent desirable operation."
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the clan whose leaderboards you wish to fetch.
+  - name: maxtop
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of top players to return. Use a large number to get entire
+      leaderboard.
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      List of game modes for which to get leaderboards. See the documentation for
+      DestinyActivityModeType for valid values, and pass in string representation, comma
+      delimited.
+  - name: statid
+    type: text
+    optional: true
+    description: ID of stat to return rather than returning all Leaderboard stats.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Stats/Leaderboards/Clans/{{group_id}}/
+    query:
+      maxtop: "{{maxtop}}"
+      modes: "{{modes}}"
+      statid: "{{statid}}"
+- key: destiny2_get_leaderboards_for_character
+  name: Destiny2.GetLeaderboardsForCharacter
+  description: "Gets leaderboards with the signed in user's friends and the supplied destinyMembershipId as the focus. PREVIEW: This endpoint is still in beta, and may experience rough edges. The schema is in final form, but there may be bugs that prevent desirable operation."
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: character_id
+    type: integer
+    description: >-
+      The specific character to build the leaderboard around for the provided Destiny
+      Membership.
+  - name: maxtop
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of top players to return. Use a large number to get entire
+      leaderboard.
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      List of game modes for which to get leaderboards. See the documentation for
+      DestinyActivityModeType for valid values, and pass in string representation, comma
+      delimited.
+  - name: statid
+    type: text
+    optional: true
+    description: ID of stat to return rather than returning all Leaderboard stats.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/Stats/Leaderboards/{{membership_type}}/{{destiny_membership_id}}/{{character_id}}/
+    query:
+      maxtop: "{{maxtop}}"
+      modes: "{{modes}}"
+      statid: "{{statid}}"
+- key: destiny2_get_post_game_carnage_report
+  name: Destiny2.GetPostGameCarnageReport
+  description: Gets the available post game carnage report for the activity ID.
+  params:
+  - name: activity_id
+    type: integer
+    description: The ID of the activity whose PGCR is requested.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Stats/PostGameCarnageReport/{{activity_id}}/
+- key: destiny2_report_offensive_post_game_carnage_report_player
+  name: Destiny2.ReportOffensivePostGameCarnageReportPlayer
+  description: >-
+    Report a player that you met in an activity that was engaging in ToS-violating
+    activities. Both you and the offending player must have played in the activityId
+    passed in. Please use this judiciously and only when you have strong suspicions
+    of violation, pretty please.
+  params:
+  - name: activity_id
+    type: integer
+    description: The ID of the activity where you ran into the brigand that you're reporting.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Destiny2/Stats/PostGameCarnageReport/{{activity_id}}/Report/
+- key: destiny2_get_public_vendors
+  name: Destiny2.GetPublicVendors
+  description: "Get items available from vendors where the vendors have items for sale that are common for everyone. If any portion of the Vendor's available inventory is character or account specific, we will be unable to return their data from this endpoint due to the way that available inventory is computed. As I am often guilty of saying: 'It's a long story...'"
+  params:
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/Vendors/
+    query:
+      components: "{{components}}"
+- key: destiny2_get_historical_stats
+  name: Destiny2.GetHistoricalStats
+  description: Gets historical stats for indicated character.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: character_id
+    type: integer
+    description: >-
+      The id of the character to retrieve. You can omit this character ID or set it
+      to 0 to get aggregate stats across all characters.
+  - name: dayend
+    type: timestamp
+    optional: true
+    description: >-
+      Last day to return when daily stats are requested. Use the format YYYY-MM-DD.
+      Currently, we cannot allow more than 31 days of daily data to be requested in a
+      single request.
+  - name: daystart
+    type: timestamp
+    optional: true
+    description: >-
+      First day to return when daily stats are requested. Use the format YYYY-MM-DD.
+      Currently, we cannot allow more than 31 days of daily data to be requested in a
+      single request.
+  - name: groups
+    type: text
+    optional: true
+    description: "Group of stats to include, otherwise only general stats are returned. Comma separated list is allowed. Values: General, Weapons, Medals"
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      Game modes to return. See the documentation for DestinyActivityModeType for
+      valid values, and pass in string representation, comma delimited.
+  - name: period_type
+    type: integer
+    optional: true
+    description: "Indicates a specific period type to return. Optional. May be: Daily, AllTime, or Activity"
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Account/{{destiny_membership_id}}/Character/{{character_id}}/Stats/
+    query:
+      dayend: "{{dayend}}"
+      daystart: "{{daystart}}"
+      groups: "{{groups}}"
+      modes: "{{modes}}"
+      periodType: "{{period_type}}"
+- key: destiny2_get_activity_history
+  name: Destiny2.GetActivityHistory
+  description: Gets activity history stats for indicated character.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: character_id
+    type: integer
+    description: The id of the character to retrieve.
+  - name: count
+    type: integer
+    optional: true
+    description: Number of rows to return
+  - name: mode
+    type: integer
+    optional: true
+    description: >-
+      A filter for the activity mode to be returned. None returns all activities. See
+      the documentation for DestinyActivityModeType for valid values, and pass in
+      string representation.
+  - name: page
+    type: integer
+    optional: true
+    description: Page number to return, starting with 0.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Account/{{destiny_membership_id}}/Character/{{character_id}}/Stats/Activities/
+    query:
+      count: "{{count}}"
+      mode: "{{mode}}"
+      page: "{{page}}"
+- key: destiny2_get_destiny_aggregate_activity_stats
+  name: Destiny2.GetDestinyAggregateActivityStats
+  description: >-
+    Gets all activities the character has participated in together with aggregate
+    statistics for those activities.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: character_id
+    type: integer
+    description: The specific character whose activities should be returned.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Account/{{destiny_membership_id}}/Character/{{character_id}}/Stats/AggregateActivityStats/
+- key: destiny2_get_unique_weapon_history
+  name: Destiny2.GetUniqueWeaponHistory
+  description: Gets details about unique weapon usage, including all exotic weapons.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: character_id
+    type: integer
+    description: The id of the character to retrieve.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Account/{{destiny_membership_id}}/Character/{{character_id}}/Stats/UniqueWeapons/
+- key: destiny2_get_historical_stats_for_account
+  name: Destiny2.GetHistoricalStatsForAccount
+  description: >-
+    Gets aggregate historical stats organized around each character for a given
+    account.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: groups
+    type: text
+    optional: true
+    description: "Groups of stats to include, otherwise only general stats are returned. Comma separated list is allowed. Values: General, Weapons, Medals."
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/{{membership_type}}/Account/{{destiny_membership_id}}/Stats/
+    query:
+      groups: "{{groups}}"
+- key: destiny2_get_leaderboards
+  name: Destiny2.GetLeaderboards
+  description: "Gets leaderboards with the signed in user's friends and the supplied destinyMembershipId as the focus. PREVIEW: This endpoint has not yet been implemented. It is being returned for a preview of future functionality, and for public comment/suggestion/preparation."
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The Destiny membershipId of the user to retrieve.
+  - name: maxtop
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of top players to return. Use a large number to get entire
+      leaderboard.
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      List of game modes for which to get leaderboards. See the documentation for
+      DestinyActivityModeType for valid values, and pass in string representation, comma
+      delimited.
+  - name: statid
+    type: text
+    optional: true
+    description: ID of stat to return rather than returning all Leaderboard stats.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Account/{{destiny_membership_id}}/Stats/Leaderboards/
+    query:
+      maxtop: "{{maxtop}}"
+      modes: "{{modes}}"
+      statid: "{{statid}}"
+- key: destiny2_get_profile
+  name: Destiny2.GetProfile
+  description: Returns Destiny Profile information for the supplied membership.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: Destiny membership ID.
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/{{membership_type}}/Profile/{{destiny_membership_id}}/
+    query:
+      components: "{{components}}"
+- key: destiny2_get_character
+  name: Destiny2.GetCharacter
+  description: Returns character information for the supplied character.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: Destiny membership ID.
+  - name: character_id
+    type: integer
+    description: ID of the character.
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Profile/{{destiny_membership_id}}/Character/{{character_id}}/
+    query:
+      components: "{{components}}"
+- key: destiny2_get_collectible_node_details
+  name: Destiny2.GetCollectibleNodeDetails
+  description: >-
+    Given a Presentation Node that has Collectibles as direct descendants, this
+    will return item details about those descendants in the context of the requesting
+    character.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: Destiny membership ID of another user. You may be denied.
+  - name: character_id
+    type: integer
+    description: >-
+      The Destiny Character ID of the character for whom we're getting collectible
+      detail info.
+  - name: collectible_presentation_node_hash
+    type: integer
+    description: >-
+      The hash identifier of the Presentation Node for whom we should return
+      collectible details. Details will only be returned for collectibles that are direct
+      descendants of this node.
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Profile/{{destiny_membership_id}}/Character/{{character_id}}/Collectibles/{{collectible_presentation_node_hash}}/
+    query:
+      components: "{{components}}"
+- key: destiny2_get_vendors
+  name: Destiny2.GetVendors
+  description: >-
+    Get currently available vendors from the list of vendors that can possibly have
+    rotating inventory. Note that this does not include things like preview vendors
+    and vendors-as-kiosks, neither of whom have rotating/dynamic inventories. Use
+    their definitions as-is for those.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: Destiny membership ID of another user. You may be denied.
+  - name: character_id
+    type: integer
+    description: The Destiny Character ID of the character for whom we're getting vendor info.
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  - name: filter
+    type: integer
+    optional: true
+    description: The filter of what vendors and items to return, if any.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Profile/{{destiny_membership_id}}/Character/{{character_id}}/Vendors/
+    query:
+      components: "{{components}}"
+      filter: "{{filter}}"
+- key: destiny2_get_vendor
+  name: Destiny2.GetVendor
+  description: Get the details of a specific Vendor.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: Destiny membership ID of another user. You may be denied.
+  - name: character_id
+    type: integer
+    description: The Destiny Character ID of the character for whom we're getting vendor info.
+  - name: vendor_hash
+    type: integer
+    description: The Hash identifier of the Vendor to be returned.
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Profile/{{destiny_membership_id}}/Character/{{character_id}}/Vendors/{{vendor_hash}}/
+    query:
+      components: "{{components}}"
+- key: destiny2_get_item
+  name: Destiny2.GetItem
+  description: >-
+    Retrieve the details of an instanced Destiny Item. An instanced Destiny item is
+    one with an ItemInstanceId. Non-instanced items, such as materials, have no
+    useful instance-specific details and thus are not queryable here.
+  params:
+  - name: membership_type
+    type: integer
+    description: A valid non-BungieNet membership type.
+  - name: destiny_membership_id
+    type: integer
+    description: The membership ID of the destiny profile.
+  - name: item_instance_id
+    type: integer
+    description: The Instance ID of the destiny item.
+  - name: components
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of components to return (as strings or numeric values).
+      See the DestinyComponentType enum for valid components to request. You must
+      request at least one component to receive results.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Destiny2/{{membership_type}}/Profile/{{destiny_membership_id}}/Item/{{item_instance_id}}/
+    query:
+      components: "{{components}}"
+- key: destiny2_get_linked_profiles
+  name: Destiny2.GetLinkedProfiles
+  description: >-
+    Returns a summary information about all profiles linked to the requesting
+    membership type/membership ID that have valid Destiny information. The passed-in
+    Membership Type/Membership ID may be a Bungie.Net membership or a Destiny membership.
+    It only returns the minimal amount of data to begin making more substantive
+    requests, but will hopefully serve as a useful alternative to UserServices for people
+    who just care about Destiny data. Note that it will only return linked accounts
+    whose linkages y…
+  params:
+  - name: membership_type
+    type: integer
+    description: The type for the membership whose linked Destiny accounts you want returned.
+  - name: membership_id
+    type: integer
+    description: "The ID of the membership whose linked Destiny accounts you want returned. Make sure your membership ID matches its Membership Type: don't pass us a PSN membership ID and the XBox membership type, it's not going to work!"
+  - name: get_all_memberships
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      (optional) if set to 'true', all memberships regardless of whether they're
+      obscured by overrides will be returned. Normal privacy restrictions on account
+      linking will still apply no matter what.
+  folder: Bungie.Net API/Destiny2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Destiny2/{{membership_type}}/Profile/{{membership_id}}/LinkedProfiles/
+    query:
+      getAllMemberships: "{{get_all_memberships}}"
+- key: fireteam_get_active_private_clan_fireteam_count
+  name: Fireteam.GetActivePrivateClanFireteamCount
+  description: >-
+    Gets a count of all active non-public fireteams for the specified clan. Maximum
+    value returned is 25.
+  params:
+  - name: group_id
+    type: integer
+    description: The group id of the clan.
+  folder: Bungie.Net API/Fireteam
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Fireteam/Clan/{{group_id}}/ActiveCount/
+- key: fireteam_get_available_clan_fireteams
+  name: Fireteam.GetAvailableClanFireteams
+  description: >-
+    Gets a listing of all of this clan's fireteams that are have available slots.
+    Caller is not checked for join criteria so caching is maximized.
+  params:
+  - name: group_id
+    type: integer
+    description: The group id of the clan.
+  - name: platform
+    type: integer
+    description: The platform filter.
+  - name: activity_type
+    type: integer
+    description: The activity type to filter by.
+  - name: date_range
+    type: integer
+    description: The date range to grab available fireteams.
+  - name: slot_filter
+    type: integer
+    description: Filters based on available slots
+  - name: public_only
+    type: integer
+    description: Determines public/private filtering.
+  - name: page
+    type: integer
+    description: Zero based page
+  - name: exclude_immediate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If you wish the result to exclude immediate fireteams, set this to true.
+      Immediate-only can be forced using the dateRange enum.
+  - name: lang_filter
+    type: text
+    optional: true
+    description: An optional language filter.
+  folder: Bungie.Net API/Fireteam
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Fireteam/Clan/{{group_id}}/Available/{{platform}}/{{activity_type}}/{{date_range}}/{{slot_filter}}/{{public_only}}/{{page}}/
+    query:
+      excludeImmediate: "{{exclude_immediate}}"
+      langFilter: "{{lang_filter}}"
+- key: fireteam_get_my_clan_fireteams
+  name: Fireteam.GetMyClanFireteams
+  description: >-
+    Gets a listing of all fireteams that caller is an applicant, a member, or an
+    alternate of.
+  params:
+  - name: group_id
+    type: integer
+    description: >-
+      The group id of the clan. (This parameter is ignored unless the optional query
+      parameter groupFilter is true).
+  - name: platform
+    type: integer
+    description: The platform filter.
+  - name: include_closed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: If true, return fireteams that have been closed.
+  - name: page
+    type: integer
+    description: Deprecated parameter, ignored.
+  - name: group_filter
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, filter by clan. Otherwise, ignore the clan and show all of the user's
+      fireteams.
+  - name: lang_filter
+    type: text
+    optional: true
+    description: An optional language filter.
+  folder: Bungie.Net API/Fireteam
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Fireteam/Clan/{{group_id}}/My/{{platform}}/{{include_closed}}/{{page}}/
+    query:
+      groupFilter: "{{group_filter}}"
+      langFilter: "{{lang_filter}}"
+- key: fireteam_get_clan_fireteam
+  name: Fireteam.GetClanFireteam
+  description: Gets a specific fireteam.
+  params:
+  - name: group_id
+    type: integer
+    description: The group id of the clan.
+  - name: fireteam_id
+    type: integer
+    description: The unique id of the fireteam.
+  folder: Bungie.Net API/Fireteam
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Fireteam/Clan/{{group_id}}/Summary/{{fireteam_id}}/
+- key: fireteam_search_public_available_clan_fireteams
+  name: Fireteam.SearchPublicAvailableClanFireteams
+  description: >-
+    Gets a listing of all public fireteams starting now with open slots. Caller is
+    not checked for join criteria so caching is maximized.
+  params:
+  - name: platform
+    type: integer
+    description: The platform filter.
+  - name: activity_type
+    type: integer
+    description: The activity type to filter by.
+  - name: date_range
+    type: integer
+    description: The date range to grab available fireteams.
+  - name: slot_filter
+    type: integer
+    description: Filters based on available slots
+  - name: page
+    type: integer
+    description: Zero based page
+  - name: exclude_immediate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If you wish the result to exclude immediate fireteams, set this to true.
+      Immediate-only can be forced using the dateRange enum.
+  - name: lang_filter
+    type: text
+    optional: true
+    description: An optional language filter.
+  folder: Bungie.Net API/Fireteam
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Fireteam/Search/Available/{{platform}}/{{activity_type}}/{{date_range}}/{{slot_filter}}/{{page}}/
+    query:
+      excludeImmediate: "{{exclude_immediate}}"
+      langFilter: "{{lang_filter}}"
+- key: forum_get_core_topics_paged
+  name: Forum.GetCoreTopicsPaged
+  description: Gets a listing of all topics marked as part of the core group.
+  params:
+  - name: page
+    type: integer
+    description: Zero base page
+  - name: sort
+    type: integer
+    description: The sort mode.
+  - name: quick_date
+    type: integer
+    description: The date filter.
+  - name: category_filter
+    type: integer
+    description: The category filter.
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Comma seperated list of locales posts must match to return in the result list.
+      Default 'en'
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Forum/GetCoreTopicsPaged/{{page}}/{{sort}}/{{quick_date}}/{{category_filter}}/
+    query:
+      locales: "{{locales}}"
+- key: forum_get_forum_tag_suggestions
+  name: Forum.GetForumTagSuggestions
+  description: >-
+    Gets tag suggestions based on partial text entry, matching them with other tags
+    previously used in the forums.
+  params:
+  - name: partialtag
+    type: text
+    optional: true
+    description: The partial tag input to generate suggestions from.
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Forum/GetForumTagSuggestions/
+    query:
+      partialtag: "{{partialtag}}"
+  records: /Response
+- key: forum_get_post_and_parent
+  name: Forum.GetPostAndParent
+  description: Returns the post specified and its immediate parent.
+  params:
+  - name: child_post_id
+    type: integer
+  - name: showbanned
+    type: text
+    optional: true
+    description: If this value is not null or empty, banned posts are requested to be returned
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Forum/GetPostAndParent/{{child_post_id}}/
+    query:
+      showbanned: "{{showbanned}}"
+- key: forum_get_post_and_parent_awaiting_approval
+  name: Forum.GetPostAndParentAwaitingApproval
+  description: >-
+    Returns the post specified and its immediate parent of posts that are awaiting
+    approval.
+  params:
+  - name: child_post_id
+    type: integer
+  - name: showbanned
+    type: text
+    optional: true
+    description: If this value is not null or empty, banned posts are requested to be returned
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Forum/GetPostAndParentAwaitingApproval/{{child_post_id}}/
+    query:
+      showbanned: "{{showbanned}}"
+- key: forum_get_posts_threaded_paged
+  name: Forum.GetPostsThreadedPaged
+  description: >-
+    Returns a thread of posts at the given parent, optionally returning replies to
+    those posts as well as the original parent.
+  params:
+  - name: parent_post_id
+    type: integer
+  - name: page
+    type: integer
+  - name: page_size
+    type: integer
+  - name: reply_size
+    type: integer
+  - name: get_parent_post
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: root_thread_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: sort_mode
+    type: integer
+  - name: showbanned
+    type: text
+    optional: true
+    description: If this value is not null or empty, banned posts are requested to be returned
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Forum/GetPostsThreadedPaged/{{parent_post_id}}/{{page}}/{{page_size}}/{{reply_size}}/{{get_parent_post}}/{{root_thread_mode}}/{{sort_mode}}/
+    query:
+      showbanned: "{{showbanned}}"
+- key: forum_get_posts_threaded_paged_from_child
+  name: Forum.GetPostsThreadedPagedFromChild
+  description: >-
+    Returns a thread of posts starting at the topicId of the input childPostId,
+    optionally returning replies to those posts as well as the original parent.
+  params:
+  - name: child_post_id
+    type: integer
+  - name: page
+    type: integer
+  - name: page_size
+    type: integer
+  - name: reply_size
+    type: integer
+  - name: root_thread_mode
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: sort_mode
+    type: integer
+  - name: showbanned
+    type: text
+    optional: true
+    description: If this value is not null or empty, banned posts are requested to be returned
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Forum/GetPostsThreadedPagedFromChild/{{child_post_id}}/{{page}}/{{page_size}}/{{reply_size}}/{{root_thread_mode}}/{{sort_mode}}/
+    query:
+      showbanned: "{{showbanned}}"
+- key: forum_get_topic_for_content
+  name: Forum.GetTopicForContent
+  description: Gets the post Id for the given content item's comments, if it exists.
+  params:
+  - name: content_id
+    type: integer
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Forum/GetTopicForContent/{{content_id}}/
+- key: forum_get_topics_paged
+  name: Forum.GetTopicsPaged
+  description: Get topics from any forum.
+  params:
+  - name: page
+    type: integer
+    description: Zero paged page number
+  - name: page_size
+    type: integer
+    description: Unused
+  - name: group
+    type: integer
+    description: The group, if any.
+  - name: sort
+    type: integer
+    description: The sort mode.
+  - name: quick_date
+    type: integer
+    description: A date filter.
+  - name: category_filter
+    type: integer
+    description: A category filter
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Comma seperated list of locales posts must match to return in the result list.
+      Default 'en'
+  - name: tagstring
+    type: text
+    optional: true
+    description: The tags to search, if any.
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Forum/GetTopicsPaged/{{page}}/{{page_size}}/{{group}}/{{sort}}/{{quick_date}}/{{category_filter}}/
+    query:
+      locales: "{{locales}}"
+      tagstring: "{{tagstring}}"
+- key: forum_get_poll
+  name: Forum.GetPoll
+  description: Gets the specified forum poll.
+  params:
+  - name: topic_id
+    type: integer
+    description: The post id of the topic that has the poll.
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Forum/Poll/{{topic_id}}/
+- key: forum_get_recruitment_thread_summaries
+  name: Forum.GetRecruitmentThreadSummaries
+  description: >-
+    Allows the caller to get a list of to 25 recruitment thread summary information
+    objects.
+  folder: Bungie.Net API/Forum
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Forum/Recruit/Summaries/
+- key: get_available_locales
+  name: .GetAvailableLocales
+  description: List of available localization cultures
+  folder: Bungie.Net API
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GetAvailableLocales/
+- key: get_global_alerts
+  name: .GetGlobalAlerts
+  description: >-
+    Gets any active global alert for display in the forum banners, help pages, etc.
+    Usually used for DOC alerts.
+  params:
+  - name: includestreaming
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Determines whether Streaming Alerts are included in results
+  folder: Bungie.Net API
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GlobalAlerts/
+    query:
+      includestreaming: "{{includestreaming}}"
+  records: /Response
+- key: group_v2_get_available_avatars
+  name: GroupV2.GetAvailableAvatars
+  description: Returns a list of all available group avatars for the signed-in user.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/GetAvailableAvatars/
+- key: group_v2_get_available_themes
+  name: GroupV2.GetAvailableThemes
+  description: Returns a list of all available group themes.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/GetAvailableThemes/
+  records: /Response
+- key: group_v2_get_user_clan_invite_setting
+  name: GroupV2.GetUserClanInviteSetting
+  description: >-
+    Gets the state of the user's clan invite preferences for a particular
+    membership type - true if they wish to be invited to clans, false otherwise.
+  params:
+  - name: m_type
+    type: integer
+    description: The Destiny membership type of the account we wish to access settings.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/GetUserClanInviteSetting/{{m_type}}/
+- key: group_v2_get_group_by_name
+  name: GroupV2.GetGroupByName
+  description: Get information about a specific group with the given name and type.
+  params:
+  - name: group_name
+    type: text
+    description: Exact name of the group to find.
+  - name: group_type
+    type: integer
+    description: Type of group to find.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/Name/{{group_name}}/{{group_type}}/
+- key: group_v2_get_group_by_name_v2
+  name: GroupV2.GetGroupByNameV2
+  description: >-
+    Get information about a specific group with the given name and type. The POST
+    version.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/NameV2/
+- key: group_v2_get_recommended_groups
+  name: GroupV2.GetRecommendedGroups
+  description: >-
+    Gets groups recommended for you based on the groups to whom those you follow
+    belong.
+  params:
+  - name: group_type
+    type: integer
+    description: Type of groups requested
+  - name: create_date_range
+    type: integer
+    description: Requested range in which to pull recommended groups
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/Recommended/{{group_type}}/{{create_date_range}}/
+- key: group_v2_recover_group_for_founder
+  name: GroupV2.RecoverGroupForFounder
+  description: >-
+    Allows a founder to manually recover a group they can see in game but not on
+    bungie.net
+  params:
+  - name: membership_type
+    type: integer
+    description: Membership type of the supplied membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID to for which to find founded groups.
+  - name: group_type
+    type: integer
+    description: Type of group the supplied member founded.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/Recover/{{membership_type}}/{{membership_id}}/{{group_type}}/
+- key: group_v2_group_search
+  name: GroupV2.GroupSearch
+  description: Search for Groups.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/Search/
+- key: group_v2_get_potential_groups_for_member
+  name: GroupV2.GetPotentialGroupsForMember
+  description: >-
+    Get information about the groups that a given member has applied to or been
+    invited to.
+  params:
+  - name: membership_type
+    type: integer
+    description: Membership type of the supplied membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID to for which to find applied groups.
+  - name: filter
+    type: integer
+    description: Filter apply to list of potential joined groups.
+  - name: group_type
+    type: integer
+    description: Type of group the supplied member applied.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /GroupV2/User/Potential/{{membership_type}}/{{membership_id}}/{{filter}}/{{group_type}}/
+- key: group_v2_get_groups_for_member
+  name: GroupV2.GetGroupsForMember
+  description: Get information about the groups that a given member has joined.
+  params:
+  - name: membership_type
+    type: integer
+    description: Membership type of the supplied membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID to for which to find founded groups.
+  - name: filter
+    type: integer
+    description: Filter apply to list of joined groups.
+  - name: group_type
+    type: integer
+    description: Type of group the supplied member founded.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/User/{{membership_type}}/{{membership_id}}/{{filter}}/{{group_type}}/
+- key: group_v2_get_group
+  name: GroupV2.GetGroup
+  description: Get information about a specific group of the given ID.
+  params:
+  - name: group_id
+    type: integer
+    description: Requested group's id.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/
+- key: group_v2_abdicate_foundership
+  name: GroupV2.AbdicateFoundership
+  description: >-
+    An administrative method to allow the founder of a group or clan to give up
+    their position to another admin permanently.
+  params:
+  - name: group_id
+    type: integer
+    description: The target group id.
+  - name: membership_type
+    type: integer
+    description: Membership type of the provided founderIdNew.
+  - name: founder_id_new
+    type: integer
+    description: The new founder for this group. Must already be a group admin.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /GroupV2/{{group_id}}/Admin/AbdicateFoundership/{{membership_type}}/{{founder_id_new}}/
+- key: group_v2_get_admins_and_founder_of_group
+  name: GroupV2.GetAdminsAndFounderOfGroup
+  description: Get the list of members in a given group who are of admin level or higher.
+  params:
+  - name: group_id
+    type: integer
+    description: The ID of the group.
+  - name: currentpage
+    type: integer
+    description: Page number (starting with 1). Each page has a fixed size of 50 items per page.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/AdminsAndFounder/
+    query:
+      currentpage: "{{currentpage}}"
+- key: group_v2_get_banned_members_of_group
+  name: GroupV2.GetBannedMembersOfGroup
+  description: >-
+    Get the list of banned members in a given group. Only accessible to group
+    Admins and above. Not applicable to all groups. Check group features.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID whose banned members you are fetching
+  - name: currentpage
+    type: integer
+    description: Page number (starting with 1). Each page has a fixed size of 50 entries.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/Banned/
+    query:
+      currentpage: "{{currentpage}}"
+- key: group_v2_edit_group
+  name: GroupV2.EditGroup
+  description: >-
+    Edit an existing group. You must have suitable permissions in the group to
+    perform this operation. This latest revision will only edit the fields you pass in -
+    pass null for properties you want to leave unaltered.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the group to edit.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Edit/
+- key: group_v2_edit_clan_banner
+  name: GroupV2.EditClanBanner
+  description: >-
+    Edit an existing group's clan banner. You must have suitable permissions in the
+    group to perform this operation. All fields are required.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the group to edit.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/EditClanBanner/
+- key: group_v2_edit_founder_options
+  name: GroupV2.EditFounderOptions
+  description: >-
+    Edit group options only available to a founder. You must have suitable
+    permissions in the group to perform this operation.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the group to edit.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/EditFounderOptions/
+- key: group_v2_get_members_of_group
+  name: GroupV2.GetMembersOfGroup
+  description: Get the list of members in a given group.
+  params:
+  - name: group_id
+    type: integer
+    description: The ID of the group.
+  - name: currentpage
+    type: integer
+    description: Page number (starting with 1). Each page has a fixed size of 50 items per page.
+  - name: member_type
+    type: integer
+    optional: true
+    description: Filter out other member types. Use None for all members.
+  - name: name_search
+    type: text
+    optional: true
+    description: >-
+      The name fragment upon which a search should be executed for members with
+      matching display or unique names.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/Members/
+    query:
+      currentpage: "{{currentpage}}"
+      memberType: "{{member_type}}"
+      nameSearch: "{{name_search}}"
+- key: group_v2_approve_pending
+  name: GroupV2.ApprovePending
+  description: >-
+    Approve the given membershipId to join the group/clan as long as they have
+    applied.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  - name: membership_type
+    type: integer
+    description: Membership type of the supplied membership ID.
+  - name: membership_id
+    type: integer
+    description: The membership id being approved.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/Approve/{{membership_type}}/{{membership_id}}/
+- key: group_v2_approve_all_pending
+  name: GroupV2.ApproveAllPending
+  description: Approve all of the pending users for the given group.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/ApproveAll/
+- key: group_v2_approve_pending_for_list
+  name: GroupV2.ApprovePendingForList
+  description: Approve all of the pending users for the given group.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/ApproveList/
+- key: group_v2_deny_all_pending
+  name: GroupV2.DenyAllPending
+  description: Deny all of the pending users for the given group.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/DenyAll/
+- key: group_v2_deny_pending_for_list
+  name: GroupV2.DenyPendingForList
+  description: Deny all of the pending users for the given group that match the passed-in .
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/DenyList/
+- key: group_v2_individual_group_invite
+  name: GroupV2.IndividualGroupInvite
+  description: Invite a user to join this group.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group you would like to join.
+  - name: membership_type
+    type: integer
+    description: MembershipType of the account being invited.
+  - name: membership_id
+    type: integer
+    description: Membership id of the account being invited.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /GroupV2/{{group_id}}/Members/IndividualInvite/{{membership_type}}/{{membership_id}}/
+- key: group_v2_individual_group_invite_cancel
+  name: GroupV2.IndividualGroupInviteCancel
+  description: Cancels a pending invitation to join a group.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group you would like to join.
+  - name: membership_type
+    type: integer
+    description: MembershipType of the account being cancelled.
+  - name: membership_id
+    type: integer
+    description: Membership id of the account being cancelled.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /GroupV2/{{group_id}}/Members/IndividualInviteCancel/{{membership_type}}/{{membership_id}}/
+- key: group_v2_get_invited_individuals
+  name: GroupV2.GetInvitedIndividuals
+  description: Get the list of users who have been invited into the group.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  - name: currentpage
+    type: integer
+    description: Page number (starting with 1). Each page has a fixed size of 50 items per page.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/Members/InvitedIndividuals/
+    query:
+      currentpage: "{{currentpage}}"
+- key: group_v2_get_pending_memberships
+  name: GroupV2.GetPendingMemberships
+  description: >-
+    Get the list of users who are awaiting a decision on their application to join
+    a given group. Modified to include application info.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group.
+  - name: currentpage
+    type: integer
+    description: Page number (starting with 1). Each page has a fixed size of 50 items per page.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/Members/Pending/
+    query:
+      currentpage: "{{currentpage}}"
+- key: group_v2_ban_member
+  name: GroupV2.BanMember
+  description: >-
+    Bans the requested member from the requested group for the specified period of
+    time.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID that has the member to ban.
+  - name: membership_type
+    type: integer
+    description: Membership type of the provided membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID of the member to ban from the group.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/{{membership_type}}/{{membership_id}}/Ban/
+- key: group_v2_kick_member
+  name: GroupV2.KickMember
+  description: >-
+    Kick a member from the given group, forcing them to reapply if they wish to
+    re-join the group. You must have suitable permissions in the group to perform this
+    operation.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID to kick the user from.
+  - name: membership_type
+    type: integer
+    description: Membership type of the provided membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID to kick.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/{{membership_type}}/{{membership_id}}/Kick/
+- key: group_v2_edit_group_membership
+  name: GroupV2.EditGroupMembership
+  description: >-
+    Edit the membership type of a given member. You must have suitable permissions
+    in the group to perform this operation.
+  params:
+  - name: group_id
+    type: integer
+    description: ID of the group to which the member belongs.
+  - name: membership_type
+    type: integer
+    description: Membership type of the provide membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID to modify.
+  - name: member_type
+    type: integer
+    description: New membertype for the specified member.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /GroupV2/{{group_id}}/Members/{{membership_type}}/{{membership_id}}/SetMembershipType/{{member_type}}/
+- key: group_v2_unban_member
+  name: GroupV2.UnbanMember
+  description: Unbans the requested member, allowing them to re-apply for membership.
+  params:
+  - name: group_id
+    type: integer
+  - name: membership_type
+    type: integer
+    description: Membership type of the provided membership ID.
+  - name: membership_id
+    type: integer
+    description: Membership ID of the member to unban from the group
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/Members/{{membership_type}}/{{membership_id}}/Unban/
+- key: group_v2_get_group_optional_conversations
+  name: GroupV2.GetGroupOptionalConversations
+  description: Gets a list of available optional conversation channels and their settings.
+  params:
+  - name: group_id
+    type: integer
+    description: Requested group's id.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /GroupV2/{{group_id}}/OptionalConversations/
+  records: /Response
+- key: group_v2_add_optional_conversation
+  name: GroupV2.AddOptionalConversation
+  description: >-
+    Add a new optional conversation/chat channel. Requires admin permissions to the
+    group.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the group to edit.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/OptionalConversations/Add/
+- key: group_v2_edit_optional_conversation
+  name: GroupV2.EditOptionalConversation
+  description: >-
+    Edit the settings of an optional conversation/chat channel. Requires admin
+    permissions to the group.
+  params:
+  - name: group_id
+    type: integer
+    description: Group ID of the group to edit.
+  - name: conversation_id
+    type: integer
+    description: Conversation Id of the channel being edited.
+  folder: Bungie.Net API/GroupV2
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GroupV2/{{group_id}}/OptionalConversations/Edit/{{conversation_id}}/
+- key: get_common_settings
+  name: .GetCommonSettings
+  description: Get the common settings used by the Bungie.Net environment.
+  folder: Bungie.Net API
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Settings/
+- key: social_get_friend_list
+  name: Social.GetFriendList
+  description: Returns your Bungie Friend list
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Social/Friends/
+- key: social_issue_friend_request
+  name: Social.IssueFriendRequest
+  description: >-
+    Requests a friend relationship with the target user. Any of the target user's
+    linked membership ids are valid inputs.
+  params:
+  - name: membership_id
+    type: text
+    description: The membership id of the user you wish to add.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Social/Friends/Add/{{membership_id}}/
+- key: social_remove_friend
+  name: Social.RemoveFriend
+  description: >-
+    Remove a friend relationship with the target user. The user must be on your
+    friend list, though no error will occur if they are not.
+  params:
+  - name: membership_id
+    type: text
+    description: The membership id of the user you wish to remove.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Social/Friends/Remove/{{membership_id}}/
+- key: social_get_friend_request_list
+  name: Social.GetFriendRequestList
+  description: Returns your friend request queue.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Social/Friends/Requests/
+- key: social_accept_friend_request
+  name: Social.AcceptFriendRequest
+  description: >-
+    Accepts a friend relationship with the target user. The user must be on your
+    incoming friend request list, though no error will occur if they are not.
+  params:
+  - name: membership_id
+    type: text
+    description: The membership id of the user you wish to accept.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Social/Friends/Requests/Accept/{{membership_id}}/
+- key: social_decline_friend_request
+  name: Social.DeclineFriendRequest
+  description: >-
+    Declines a friend relationship with the target user. The user must be on your
+    incoming friend request list, though no error will occur if they are not.
+  params:
+  - name: membership_id
+    type: text
+    description: The membership id of the user you wish to decline.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Social/Friends/Requests/Decline/{{membership_id}}/
+- key: social_remove_friend_request
+  name: Social.RemoveFriendRequest
+  description: >-
+    Remove a friend relationship with the target user. The user must be on your
+    outgoing request friend list, though no error will occur if they are not.
+  params:
+  - name: membership_id
+    type: text
+    description: The membership id of the user you wish to remove.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Social/Friends/Requests/Remove/{{membership_id}}/
+- key: social_get_platform_friend_list
+  name: Social.GetPlatformFriendList
+  description: >-
+    Gets the platform friend of the requested type, with additional information if
+    they have Bungie accounts. Must have a recent login session with said platform.
+  params:
+  - name: friend_platform
+    type: integer
+    description: The platform friend type.
+  - name: page
+    type: text
+    description: The zero based page to return. Page size is 100.
+  folder: Bungie.Net API/Social
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Social/PlatformFriends/{{friend_platform}}/{{page}}/
+- key: tokens_apply_missing_partner_offers_without_claim
+  name: Tokens.ApplyMissingPartnerOffersWithoutClaim
+  description: >-
+    Apply a partner offer to the targeted user. This endpoint does not claim a new
+    offer, but any already claimed offers will be applied to the game if not already.
+  params:
+  - name: partner_application_id
+    type: integer
+    description: The partner application identifier.
+  - name: target_bnet_membership_id
+    type: integer
+    description: >-
+      The bungie.net user to apply missing offers to. If not self, elevated
+      permissions are required.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Tokens/Partner/ApplyMissingOffers/{{partner_application_id}}/{{target_bnet_membership_id}}/
+- key: tokens_claim_partner_offer
+  name: Tokens.ClaimPartnerOffer
+  description: Claim a partner offer as the authenticated user.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Tokens/Partner/ClaimOffer/
+- key: tokens_force_drops_repair
+  name: Tokens.ForceDropsRepair
+  description: >-
+    Twitch Drops self-repair function - scans twitch for drops not marked as
+    fulfilled and resyncs them.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Tokens/Partner/ForceDropsRepair/
+- key: tokens_get_partner_offer_sku_history
+  name: Tokens.GetPartnerOfferSkuHistory
+  description: >-
+    Returns the partner sku and offer history of the targeted user. Elevated
+    permissions are required to see users that are not yourself.
+  params:
+  - name: partner_application_id
+    type: integer
+    description: The partner application identifier.
+  - name: target_bnet_membership_id
+    type: integer
+    description: >-
+      The bungie.net user to apply missing offers to. If not self, elevated
+      permissions are required.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Tokens/Partner/History/{{partner_application_id}}/{{target_bnet_membership_id}}/
+  records: /Response
+- key: tokens_get_partner_reward_history
+  name: Tokens.GetPartnerRewardHistory
+  description: >-
+    Returns the partner rewards history of the targeted user, both partner offers
+    and Twitch drops.
+  params:
+  - name: target_bnet_membership_id
+    type: integer
+    description: The bungie.net user to return reward history for.
+  - name: partner_application_id
+    type: integer
+    description: The partner application identifier.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Tokens/Partner/History/{{target_bnet_membership_id}}/Application/{{partner_application_id}}/
+- key: tokens_get_bungie_rewards_list
+  name: Tokens.GetBungieRewardsList
+  description: Returns a list of the current bungie rewards
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Tokens/Rewards/BungieRewards/
+- key: tokens_get_bungie_rewards_for_platform_user
+  name: Tokens.GetBungieRewardsForPlatformUser
+  description: >-
+    Returns the bungie rewards for the targeted user when a platform membership Id
+    and Type are used.
+  params:
+  - name: membership_id
+    type: integer
+    description: >-
+      users platform membershipId for requested user rewards. If not self, elevated
+      permissions are required.
+  - name: membership_type
+    type: integer
+    description: The target Destiny 2 membership type.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Tokens/Rewards/GetRewardsForPlatformUser/{{membership_id}}/{{membership_type}}/
+- key: tokens_get_bungie_rewards_for_user
+  name: Tokens.GetBungieRewardsForUser
+  description: Returns the bungie rewards for the targeted user.
+  params:
+  - name: membership_id
+    type: integer
+    description: >-
+      bungie.net user membershipId for requested user rewards. If not self, elevated
+      permissions are required.
+  folder: Bungie.Net API/Tokens
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Tokens/Rewards/GetRewardsForUser/{{membership_id}}/
+- key: trending_get_trending_categories
+  name: Trending.GetTrendingCategories
+  description: >-
+    Returns trending items for Bungie.net, collapsed into the first page of items
+    per category. For pagination within a category, call GetTrendingCategory.
+  folder: Bungie.Net API/Trending
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Trending/Categories/
+- key: trending_get_trending_category
+  name: Trending.GetTrendingCategory
+  description: Returns paginated lists of trending items for a category.
+  params:
+  - name: category_id
+    type: text
+    description: The ID of the category for whom you want additional results.
+  - name: page_number
+    type: integer
+    description: "The page # of results to return."
+  folder: Bungie.Net API/Trending
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Trending/Categories/{{category_id}}/{{page_number}}/
+- key: trending_get_trending_entry_detail
+  name: Trending.GetTrendingEntryDetail
+  description: "Returns the detailed results for a specific trending entry. Note that trending entries are uniquely identified by a combination of *both* the TrendingEntryType *and* the identifier: the identifier alone is not guaranteed to be globally unique."
+  params:
+  - name: trending_entry_type
+    type: integer
+    description: The type of entity to be returned.
+  - name: identifier
+    type: text
+    description: The identifier for the entity to be returned.
+  folder: Bungie.Net API/Trending
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /Trending/Details/{{trending_entry_type}}/{{identifier}}/
+- key: user_get_available_themes
+  name: User.GetAvailableThemes
+  description: Returns a list of all available user themes.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetAvailableThemes/
+  records: /Response
+- key: user_get_bungie_net_user_by_id
+  name: User.GetBungieNetUserById
+  description: Loads a bungienet user by membership id.
+  params:
+  - name: id
+    type: integer
+    description: The requested Bungie.net membership id.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetBungieNetUserById/{{id}}/
+- key: user_get_credential_types_for_target_account
+  name: User.GetCredentialTypesForTargetAccount
+  description: Returns a list of credential types attached to the requested account
+  params:
+  - name: membership_id
+    type: integer
+    description: The user's membership id
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetCredentialTypesForTargetAccount/{{membership_id}}/
+  records: /Response
+- key: user_get_membership_from_hard_linked_credential
+  name: User.GetMembershipFromHardLinkedCredential
+  description: >-
+    Gets any hard linked membership given a credential. Only works for credentials
+    that are public (just SteamID64 right now). Cross Save aware.
+  params:
+  - name: cr_type
+    type: integer
+    description: The credential type. 'SteamId' is the only valid value at present.
+  - name: credential
+    type: text
+    description: The credential to look up. Must be a valid SteamID64.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetMembershipFromHardLinkedCredential/{{cr_type}}/{{credential}}/
+- key: user_get_membership_data_by_id
+  name: User.GetMembershipDataById
+  description: >-
+    Returns a list of accounts associated with the supplied membership ID and
+    membership type. This will include all linked accounts (even when hidden) if supplied
+    credentials permit it.
+  params:
+  - name: membership_id
+    type: integer
+    description: The membership ID of the target user.
+  - name: membership_type
+    type: integer
+    description: Type of the supplied membership ID.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetMembershipsById/{{membership_id}}/{{membership_type}}/
+- key: user_get_membership_data_for_current_user
+  name: User.GetMembershipDataForCurrentUser
+  description: >-
+    Returns a list of accounts associated with signed in user. This is useful for
+    OAuth implementations that do not give you access to the token response.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetMembershipsForCurrentUser/
+- key: user_get_sanitized_platform_display_names
+  name: User.GetSanitizedPlatformDisplayNames
+  description: >-
+    Gets a list of all display names linked to this membership id but sanitized
+    (profanity filtered). Obeys all visibility rules of calling user and is heavily
+    cached.
+  params:
+  - name: membership_id
+    type: integer
+    description: The requested membership id to load.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/GetSanitizedPlatformDisplayNames/{{membership_id}}/
+- key: user_search_by_global_name_post
+  name: User.SearchByGlobalNamePost
+  description: >-
+    Given the prefix of a global display name, returns all users who share that
+    name.
+  params:
+  - name: page
+    type: integer
+    description: The zero-based page of results you desire.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /User/Search/GlobalName/{{page}}/
+- key: user_search_by_global_name_prefix
+  name: User.SearchByGlobalNamePrefix
+  description: "[OBSOLETE] Do not use this to search users, use SearchByGlobalNamePost instead."
+  params:
+  - name: display_name_prefix
+    type: text
+    description: The display name prefix you're looking for.
+  - name: page
+    type: integer
+    description: The zero-based page of results you desire.
+  folder: Bungie.Net API/User
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /User/Search/Prefix/{{display_name_prefix}}/{{page}}/
+- key: get_user_system_overrides
+  name: .GetUserSystemOverrides
+  description: >-
+    Get the user-specific system overrides that should be respected alongside
+    common systems.
+  folder: Bungie.Net API
+  connector: bungie_net
+  kind: http
+  request:
+    method: get
+    path: /UserSystemOverrides/

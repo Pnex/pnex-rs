@@ -1,0 +1,233 @@
+key: meteosource_com
+name: meteosource.com
+version: "0.1.0"
+connectors:
+- name: meteosource_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1/premium
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: air_quality_air_quality_get
+  name: Returns air quality data for a single point (geographic name or GPS)
+  description: "## Air quality forecast for a single location"
+  params:
+  - name: place_id
+    type: text
+    optional: true
+    description: >-
+      Identifier of a place. To obtain the `place_id` for the location you want,
+      please use endpoints `/find_places_prefix` (search by prefix) or `/find_places`
+      (search by full name).
+  - name: lat
+    type: text
+    optional: true
+    description: Latitude in format 12N, 12.3N, 12.3, or 13S, 13.2S, -13.4
+  - name: lon
+    type: text
+    optional: true
+    description: Longitude in format 12E, 12.3E, 12.3, or 13W, 13.2W, -13.4
+  - name: timezone
+    type: text
+    optional: true
+    description: >-
+      Timezone to be used for the date fields. If not specified, local timezone of
+      the forecast location will be used. The format is according to the tzinfo database,
+      so values like `Europe/Prague` or `UTC` can be used. Alternatively you may use
+      the value ``auto`` in which case the local timezone of the…
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      Your unique API key. You can either specify it in this parameter, or set it in
+      `X-API-Key` header.
+  folder: Interactive documentation for your Premium plan/Point weather
+  connector: meteosource_com
+  kind: http
+  request:
+    method: get
+    path: /air_quality
+    query:
+      key: "{{key}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      place_id: "{{place_id}}"
+      timezone: "{{timezone}}"
+  records: /data
+- key: find_places_find_places_get
+  name: Search for places. Complete words required.
+  description: "## Search for places"
+  params:
+  - name: text
+    type: text
+    description: Place name or ZIP code
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      Your unique API key. You can either specify it in this parameter, or set it in
+      `X-API-Key` header.
+  folder: Interactive documentation for your Premium plan/Location endpoints
+  connector: meteosource_com
+  kind: http
+  request:
+    method: get
+    path: /find_places
+    query:
+      key: "{{key}}"
+      text: "{{text}}"
+- key: find_places_prefix_find_places_prefix_get
+  name: Prefix search for places. Useful for autocomplete forms.
+  description: "## Search for places by prefix"
+  params:
+  - name: text
+    type: text
+    description: Place name or ZIP code
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      Your unique API key. You can either specify it in this parameter, or set it in
+      `X-API-Key` header.
+  folder: Interactive documentation for your Premium plan/Location endpoints
+  connector: meteosource_com
+  kind: http
+  request:
+    method: get
+    path: /find_places_prefix
+    query:
+      key: "{{key}}"
+      text: "{{text}}"
+- key: nearest_place_nearest_place_get
+  name: Returns the nearest named location for a given GPS coordinates.
+  description: "## Search for nearest place by coordinates"
+  params:
+  - name: lat
+    type: text
+    description: Latitude in format 12N, 12.3N, 12.3, or 13S, 13.2S, -13.4
+  - name: lon
+    type: text
+    description: Longitude in format 12E, 12.3E, 12.3, or 13W, 13.2W, -13.4
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      Your unique API key. You can either specify it in this parameter, or set it in
+      `X-API-Key` header.
+  folder: Interactive documentation for your Premium plan/Location endpoints
+  connector: meteosource_com
+  kind: http
+  request:
+    method: get
+    path: /nearest_place
+    query:
+      key: "{{key}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+- key: point_point_get
+  name: Returns weather data for a single point (geographic name or GPS)
+  description: "## Current weather and forecast for single location"
+  params:
+  - name: place_id
+    type: text
+    optional: true
+    description: >-
+      Identifier of a place. To obtain the `place_id` for the location you want,
+      please use endpoints `/find_places_prefix` (search by prefix) or `/find_places`
+      (search by full name).
+  - name: lat
+    type: text
+    optional: true
+    description: Latitude in format 12N, 12.3N, 12.3, or 13S, 13.2S, -13.4
+  - name: lon
+    type: text
+    optional: true
+    description: Longitude in format 12E, 12.3E, 12.3, or 13W, 13.2W, -13.4
+  - name: sections
+    type: text
+    optional: true
+    description: "Sections to be included in the response. You can specify more section by separating the values with a comma. The available values are:"
+  - name: timezone
+    type: text
+    optional: true
+    description: >-
+      Timezone to be used for the date fields. If not specified, local timezone of
+      the forecast location will be used. The format is according to the tzinfo database,
+      so values like `Europe/Prague` or `UTC` can be used. Alternatively you may use
+      the value ``auto`` in which case the local timezone of the…
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      Your unique API key. You can either specify it in this parameter, or set it in
+      `X-API-Key` header.
+  folder: Interactive documentation for your Premium plan/Point weather
+  connector: meteosource_com
+  kind: http
+  request:
+    method: get
+    path: /point
+    query:
+      key: "{{key}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      place_id: "{{place_id}}"
+      sections: "{{sections}}"
+      timezone: "{{timezone}}"
+- key: time_machine_time_machine_get
+  name: Returns weather data for a single location and given day in the past
+  description: "## Actual weather data for a single location and day in the past"
+  params:
+  - name: date
+    type: date
+    description: >-
+      The UTC day of the data in the past. Specify in `YYYY-MM-DD` format, e.g.
+      `2021-08-24`.
+  - name: place_id
+    type: text
+    optional: true
+    description: >-
+      Identifier of a place. To obtain the `place_id` for the location you want,
+      please use endpoints `/find_places_prefix` (search by prefix) or `/find_places`
+      (search by full name).
+  - name: lat
+    type: text
+    optional: true
+    description: Latitude in format 12N, 12.3N, 12.3, or 13S, 13.2S, -13.4
+  - name: lon
+    type: text
+    optional: true
+    description: Longitude in format 12E, 12.3E, 12.3, or 13W, 13.2W, -13.4
+  - name: timezone
+    type: text
+    optional: true
+    description: >-
+      Timezone to be used for the date fields. If not specified, local timezone of
+      the location will be used. The format is according to the tzinfo database, so
+      values like `Europe/Prague` or `UTC` can be used. Alternatively you may use the value
+      ``auto`` in which case the local timezone of the location…
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      Your unique API key. You can either specify it in this parameter, or set it in
+      `X-API-Key` header.
+  folder: >-
+    Interactive documentation for your Premium plan/Time machine - historical
+    weather
+  connector: meteosource_com
+  kind: http
+  request:
+    method: get
+    path: /time_machine
+    query:
+      date: "{{date}}"
+      key: "{{key}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      place_id: "{{place_id}}"
+      timezone: "{{timezone}}"
+  records: /data

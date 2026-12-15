@@ -1,0 +1,3682 @@
+key: salesloft
+name: Salesloft
+version: "0.1.0"
+connectors:
+- name: salesloft
+  kind: rest
+  host: api.salesloft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://accounts.salesloft.com/oauth/token
+queries:
+- key: get_v2_account_stages_json
+  name: List account stages
+  description: >-
+    Fetches multiple account stage records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of account stages to fetch. If a record can't be found, that record won't
+      be returned and your request will be successful
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at, order. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Account Stages
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/account_stages.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_account_stages_id_json
+  name: Fetch an account stage
+  description: Fetches an account stage, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Account Stage ID
+  folder: SalesLoft Platform/Account Stages
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/account_stages/{{id}}.json
+- key: get_v2_account_tiers_json
+  name: List Account Tiers
+  description: >-
+    Fetches multiple account tier records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of Account Tiers to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: name
+    type: text
+    optional: true
+    description: Filters Account Tiers by name. Multiple names can be applied
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at, order. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Account Tiers
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/account_tiers.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      name: "{{name}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_account_tiers_id_json
+  name: Fetch an account tier
+  description: Fetches an account tier, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Account Tier ID
+  folder: SalesLoft Platform/Account Tiers
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/account_tiers/{{id}}.json
+- key: post_v2_account_upserts_json
+  name: Upsert an account
+  description: >-
+    Upserts an account record. The upsert_key dictates how the upsert will be
+    performed. The create and update behavior is exactly the same as the individual create
+    and update endpoints.
+  folder: SalesLoft Platform/Account Upsert
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/account_upserts.json
+- key: get_v2_accounts_json
+  name: List accounts
+  description: >-
+    Fetches multiple account records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of accounts to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: crm_id
+    type: text
+    optional: true
+    description: Filters accounts by crm_id. Multiple crm ids can be applied
+  - name: tag
+    type: text
+    optional: true
+    description: >-
+      Filters accounts by the tags applied to the account. Multiple tags can be
+      applied
+  - name: tag_id
+    type: text
+    optional: true
+    description: >-
+      Filters accounts by the tag id's applied to the account. Multiple tag id's can
+      be applied
+  - name: created_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the created_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: domain
+    type: text
+    optional: true
+    description: Domain of the accounts to fetch. Domains are unique and lowercase
+  - name: website
+    type: text
+    optional: true
+    description: >-
+      Filters accounts by website. Multiple websites can be applied. An additional
+      value of "_is_null" can be passed to filter accounts that do not have a website.
+  - name: archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filters accounts by archived_at status. Returns only accounts where archived_at
+      is not null if this field is true. Returns only accounts where archived_at is
+      null if this field is false. Do not pass this parameter to return both archived and
+      unarchived accounts. This filter is not applied if any va…
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Names of accounts to fetch. Name matches are exact and case sensitive. Multiple
+      names can be fetched.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Accounts
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/accounts.json
+    query:
+      archived: "{{archived}}"
+      created_at: "{{created_at}}"
+      crm_id: "{{crm_id}}"
+      domain: "{{domain}}"
+      ids: "{{ids}}"
+      name: "{{name}}"
+      tag: "{{tag}}"
+      tag_id: "{{tag_id}}"
+      updated_at: "{{updated_at}}"
+      website: "{{website}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_accounts_id_json
+  name: Fetch an account
+  description: Fetches an account, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Account ID
+  folder: SalesLoft Platform/Accounts
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/accounts/{{id}}.json
+- key: delete_v2_accounts_id_json
+  name: Delete an account
+  description: >-
+    Deletes an account. This operation is not reversible without contacting
+    support. This operation can be called multiple times successfully.
+  params:
+  - name: id
+    type: text
+    description: Account ID
+  folder: SalesLoft Platform/Accounts
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/accounts/{{id}}.json
+- key: get_v2_action_details_call_instructions_json
+  name: List call instructions
+  description: >-
+    Fetches multiple call instruction records. The records can be filtered, paged,
+    and sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of call instructions to fetch.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Action Details - Call Instructions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/action_details/call_instructions.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_action_details_call_instructions_id_json
+  name: Fetch a call instructions
+  description: Fetches a call instruction, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Call instructions ID
+  folder: SalesLoft Platform/Action Details - Call Instructions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/action_details/call_instructions/{{id}}.json
+- key: get_v2_actions_json
+  name: List actions
+  description: >-
+    Fetches multiple action records. The records can be filtered, paged, and sorted
+    according to the respective parameters. Only actions that are currently
+    "in_progess" will be returned by this endpoint.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of actions to fetch.
+  - name: step_id
+    type: integer
+    optional: true
+    description: Fetch actions by step ID
+  - name: type
+    type: text
+    optional: true
+    description: Filter actions by type
+  - name: due_on
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the due_on field. A single filter can be
+      used by itself or combined with other filters to create a range.
+  - name: user_guid
+    type: text
+    optional: true
+    description: >-
+      Filters actions by the user's guid. Multiple user guids can be applied. The
+      user must be a team admin to filter other users' actions
+  - name: person_id
+    type: text
+    optional: true
+    description: Filters actions by person_id. Multiple person ids can be applied
+  - name: cadence_id
+    type: text
+    optional: true
+    description: Filters actions by cadence_id. Multiple cadence ids can be applied
+  - name: multitouch_group_id
+    type: text
+    optional: true
+    description: >-
+      Filters actions by multitouch_group_id. Multiple multitouch group ids can be
+      applied
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Actions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/actions.json
+    query:
+      cadence_id: "{{cadence_id}}"
+      due_on: "{{due_on}}"
+      ids: "{{ids}}"
+      multitouch_group_id: "{{multitouch_group_id}}"
+      person_id: "{{person_id}}"
+      sort_by: "{{sort_by}}"
+      step_id: "{{step_id}}"
+      type: "{{type}}"
+      updated_at: "{{updated_at}}"
+      user_guid: "{{user_guid}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_actions_id_json
+  name: Fetch an action
+  description: >-
+    Fetches an action, by ID only. This endpoint will only return actions that are
+    in_progress or pending_activity. Once an action is complete, the request for that
+    action will return a 404 status code.
+  params:
+  - name: id
+    type: text
+    description: Action ID
+  folder: SalesLoft Platform/Actions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/actions/{{id}}.json
+- key: post_v2_activities_json
+  name: Create an activity
+  description: >-
+    Creates an activity. An activity will mark the associated action as completed.
+    Currently, only certain action types can have an activity explicitly created for
+    them.
+  folder: SalesLoft Platform/Activities
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/activities.json
+- key: get_v2_activities_calls_json
+  name: List calls
+  description: >-
+    Fetches multiple call records. The records can be filtered, paged, and sorted
+    according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of calls to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: created_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the created_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: user_guid
+    type: text
+    optional: true
+    description: Filters list to only include guids
+  - name: person_id
+    type: text
+    optional: true
+    description: Filters calls by person_id. Multiple person ids can be applied
+  - name: sentiment
+    type: text
+    optional: true
+    description: >-
+      Filters calls by sentiment. Sentiment matches are exact and case sensitive.
+      Multiple sentiments are allowed.
+  - name: disposition
+    type: text
+    optional: true
+    description: >-
+      Filters calls by disposition. Disposition matches are exact and case sensitive.
+      Multiple dispositions are allowed.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Calls
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/activities/calls.json
+    query:
+      created_at: "{{created_at}}"
+      disposition: "{{disposition}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      person_id: "{{person_id}}"
+      sentiment: "{{sentiment}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+      user_guid: "{{user_guid}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_activities_calls_id_json
+  name: Fetch a call
+  description: Fetches a call, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Call ID
+  folder: SalesLoft Platform/Calls
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/activities/calls/{{id}}.json
+- key: get_v2_activities_emails_json
+  name: List emails
+  description: >-
+    Fetches multiple email records. The records can be filtered, paged, and sorted
+    according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of emails to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: bounced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters emails by whether they have bounced or not
+  - name: crm_activity_id
+    type: text
+    optional: true
+    description: Filters emails by crm_activity_id. Multiple crm activty ids can be applied
+  - name: action_id
+    type: text
+    optional: true
+    description: Filters emails by action_id. Multiple action ids can be applied
+  - name: user_id
+    type: text
+    optional: true
+    description: Filters emails by user_id. Multiple User ids can be applied
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      Filters emails by status. Multiple status can be applied, possible values are
+      sent, sent_from_gmail, sent_from_external, pending, pending_reply_check,
+      scheduled, sending, delivering, failed, cancelled, pending_through_gmail,
+      pending_through_external
+  - name: cadence_id
+    type: text
+    optional: true
+    description: Filters emails by cadence. Multiple cadence ids can be applied
+  - name: step_id
+    type: text
+    optional: true
+    description: Filters emails by step. Multiple step ids can be applied
+  - name: one_off
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters emails by one-off only
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Emails
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/activities/emails.json
+    query:
+      action_id: "{{action_id}}"
+      bounced: "{{bounced}}"
+      cadence_id: "{{cadence_id}}"
+      crm_activity_id: "{{crm_activity_id}}"
+      ids: "{{ids}}"
+      one_off: "{{one_off}}"
+      status: "{{status}}"
+      step_id: "{{step_id}}"
+      updated_at: "{{updated_at}}"
+      user_id: "{{user_id}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_activities_emails_id_json
+  name: Fetch an email
+  description: Fetches an email, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Email ID
+  folder: SalesLoft Platform/Emails
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/activities/emails/{{id}}.json
+- key: get_v2_activity_histories
+  name: List Past Activities
+  description: >-
+    Fetches all of the customer's past activities for your application. Returns all
+    the Activities that are found on the Salesloft Activity Feed. <a
+    href="/activity-history.html" target="_blank" rel="noopener noreferrer">Visit here for more
+    details</a>.
+  params:
+  - name: per_page
+    type: integer
+    optional: true
+    description: How many records to show per page in the range [1, 100]. Defaults to 25
+  - name: page
+    type: integer
+    optional: true
+    description: The current page to fetch results from. Defaults to 1
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: occurred_at, updated_at. Defaults to occurred_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: type
+    type: text
+    optional: true
+    description: "Filter by the type of activity. Must be one of: added_to_cadence, completed_action, call, requested_email, sent_email, received_email, email_reply, note, success, dnc_event, residency_change, meeting, meeting_held, message_conversation, task, voicemail, opportunity_stage_change, opportunity_amount_…"
+  - name: resource
+    type: text
+    optional: true
+    description: >-
+      For internal use only. This field does not comply with our backwards
+      compatibility policies. This filter is for authenticated users of Salesloft only and will
+      not work for OAuth Applications. Filter by the {resource_type, resource_id} of
+      activity. Provide this in the format resource[]=person,1234
+  - name: pinned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by the pinned status of activity. Must be 'true' or 'false'
+  - name: resource_type
+    type: text
+    optional: true
+    description: >-
+      Filter by the resource type. A resource is a Salesloft object that the activity
+      is attributed to. A valid resource types must be one of person, account,
+      crm_opportunity. Can be provided as an array
+  - name: resource_id
+    type: text
+    optional: true
+    description: >-
+      Filter by the resource id. "resource_type" filter is required to use this
+      filter.
+  - name: user_guid
+    type: text
+    optional: true
+    description: Filter activities by a user's guid.
+  folder: SalesLoft Platform/Activity Histories
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/activity_histories
+    query:
+      _resource: "{{resource}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      pinned: "{{pinned}}"
+      resource_id: "{{resource_id}}"
+      resource_type: "{{resource_type}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      type: "{{type}}"
+      user_guid: "{{user_guid}}"
+- key: get_v2_bulk_jobs
+  name: List bulk jobs
+  description: >-
+    Fetches multiple bulk job records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: state
+    type: text
+    optional: true
+    description: "The state of the bulk job. Accepts multiple states. Each state must be one of: open, executing, done"
+  - name: per_page
+    type: integer
+    optional: true
+    description: How many records to show per page in the range [1, 100]. Defaults to 25
+  folder: SalesLoft Platform/Bulk Jobs
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/bulk_jobs
+    query:
+      per_page: "{{per_page}}"
+      state: "{{state}}"
+- key: post_v2_bulk_jobs
+  name: Create a bulk job
+  description: Creates a bulk job. The type of the bulk job must be included when created.
+  folder: SalesLoft Platform/Bulk Jobs
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/bulk_jobs
+- key: get_v2_bulk_jobs_bulk_jobs_id_job_data
+  name: List job data for a bulk job
+  description: >-
+    Fetches multiple job data records for a given bulk job. Pagination is not
+    supported, but cursor based polling is via use of the `id[gt]` filter. Pass the last
+    id seen (i.e. `id[gt]=1234`) in order to get the next batch of records.
+  params:
+  - name: bulk_jobs_id
+    type: integer
+    description: The id for the bulk job to which the job data relates
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      Filter by result status. Accepts multiple statuses. Each status must be one of
+      pending, success, error, retrying
+  - name: per_page
+    type: integer
+    optional: true
+    description: How many records to show per page in the range [1, 100]. Defaults to 25
+  folder: SalesLoft Platform/Bulk Jobs - Job Data
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/bulk_jobs/{{bulk_jobs_id}}/job_data
+    query:
+      per_page: "{{per_page}}"
+      status: "{{status}}"
+- key: get_v2_bulk_jobs_bulk_jobs_id_results
+  name: List job data for a completed bulk job.
+  description: >-
+    Fetches multiple job data records for a completed bulk job. Note that until a
+    bulk job's state is set to `done` the returned `data` will be an empty array.
+    Pagination is not supported, but cursor based polling is via use of the `id[gt]`
+    filter. Pass the last id seen (i.e. `id[gt]=1234`) in order to get the next batch of
+    records.
+  params:
+  - name: bulk_jobs_id
+    type: integer
+    description: The id for the Bulk Job
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      Filter by result status. Accepts multiple statuses. Each status must be one of
+      pending, success, error, retrying
+  - name: per_page
+    type: integer
+    optional: true
+    description: How many records to show per page in the range [1, 100]. Defaults to 25
+  folder: SalesLoft Platform/Bulk Jobs - Results
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/bulk_jobs/{{bulk_jobs_id}}/results
+    query:
+      per_page: "{{per_page}}"
+      status: "{{status}}"
+- key: get_v2_bulk_jobs_id
+  name: Fetch a bulk job
+  description: Fetches a bulk job, by ID only.
+  params:
+  - name: id
+    type: integer
+    description: The id for the Bulk Job
+  folder: SalesLoft Platform/Bulk Jobs
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/bulk_jobs/{{id}}
+- key: put_v2_bulk_jobs_id
+  name: Update a bulk job
+  description: >-
+    Updates a bulk job's name and / or marks a bulk job as 'ready_to_execute'. May
+    only be updated if the bulk job is still in an "open" state.
+  params:
+  - name: id
+    type: integer
+    description: The id for the bulk job to which the job data relates
+  folder: SalesLoft Platform/Bulk Jobs
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/bulk_jobs/{{id}}
+- key: get_v2_cadence_exports_id_json
+  name: Export a cadence
+  description: Exports a cadence as JSON.
+  params:
+  - name: id
+    type: text
+    description: Cadence ID
+  folder: SalesLoft Platform/Cadence Exports
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/cadence_exports/{{id}}.json
+- key: post_v2_cadence_imports_json
+  name: Import cadences from JSON
+  description: >-
+    New cadences can be created or steps can be imported onto existing cadences
+    which do not have steps. <a href="/cadence-imports.html" target="_blank"
+    rel="noopener noreferrer">Visit here for more details</a>.
+  folder: SalesLoft Platform/Cadence Imports
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/cadence_imports.json
+- key: get_v2_cadence_memberships_json
+  name: List cadence memberships
+  description: >-
+    Fetches multiple cadence membership records. The records can be filtered,
+    paged, and sorted according to the respective parameters. A cadence membership is the
+    association between a person and their current and historical time on a cadence.
+    Cadence membership records are mutable and change over time. If a person is added
+    to a cadence and re-added to the same cadence in the future, there is a single
+    membership record.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of cadence memberships to fetch. If a record can't be found, that record
+      won't be returned and your request will be successful
+  - name: person_id
+    type: integer
+    optional: true
+    description: ID of the person to find cadence memberships for
+  - name: cadence_id
+    type: integer
+    optional: true
+    description: ID of the cadence to find cadence memberships for
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: currently_on_cadence
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, return only cadence memberships for people currently on cadences. If
+      false, return cadence memberships for people who have been removed from or have
+      completed a cadence.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: added_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Cadence Memberships
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/cadence_memberships.json
+    query:
+      cadence_id: "{{cadence_id}}"
+      currently_on_cadence: "{{currently_on_cadence}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      person_id: "{{person_id}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v2_cadence_memberships_json
+  name: Create a cadence membership
+  description: >-
+    Adds a person to a cadence. person_id and cadence_id are required, and must be
+    visible to the authenticated user. user_id will default to the authenticated
+    user, but can be set to any visible user on the authenticated team.
+  params:
+  - name: person_id
+    type: integer
+    description: ID of the person to create a cadence membership for
+  - name: cadence_id
+    type: integer
+    description: ID of the cadence to create a cadence membership for
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      ID of the user to create a cadence membership for. The associated cadence must
+      be owned by the user, or it must be a team cadence
+  - name: step_id
+    type: integer
+    optional: true
+    description: >-
+      ID of the step on which the person should start the cadence. Start on first
+      step is the default behavior without this parameter.
+  folder: SalesLoft Platform/Cadence Memberships
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/cadence_memberships.json
+    query:
+      cadence_id: "{{cadence_id}}"
+      person_id: "{{person_id}}"
+      step_id: "{{step_id}}"
+      user_id: "{{user_id}}"
+- key: get_v2_cadence_memberships_id_json
+  name: Fetch a cadence membership
+  description: Fetches a cadence membership, by ID only.
+  params:
+  - name: id
+    type: text
+    description: CadenceMembership ID
+  folder: SalesLoft Platform/Cadence Memberships
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/cadence_memberships/{{id}}.json
+- key: delete_v2_cadence_memberships_id_json
+  name: Delete a cadence membership
+  description: Cadence Membership
+  params:
+  - name: id
+    type: text
+    description: CadenceMembership ID
+  folder: SalesLoft Platform/Cadence Memberships
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/cadence_memberships/{{id}}.json
+- key: get_v2_cadences_json
+  name: List cadences
+  description: >-
+    Fetches multiple cadence records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of cadences to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: team_cadence
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters cadences by whether they are a team cadence or not
+  - name: shared
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters cadences by whether they are shared
+  - name: owned_by_guid
+    type: text
+    optional: true
+    description: Filters cadences by the owner's guid. Multiple owner guids can be applied
+  - name: people_addable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters cadences by whether they are able to have people added to them
+  - name: name
+    type: text
+    optional: true
+    description: Filters cadences by name
+  - name: group_ids
+    type: text
+    optional: true
+    description: Filters by group ids. Also supports group ids passed in as a JSON array string
+  - name: archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filters by whether the Cadences have been archived. Excluding this field will
+      result in both archived and unarchived Cadences to return.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at, name. Defaults to updated_at"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Cadences
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/cadences.json
+    query:
+      archived: "{{archived}}"
+      group_ids: "{{group_ids}}"
+      ids: "{{ids}}"
+      name: "{{name}}"
+      owned_by_guid: "{{owned_by_guid}}"
+      people_addable: "{{people_addable}}"
+      shared: "{{shared}}"
+      sort_by: "{{sort_by}}"
+      team_cadence: "{{team_cadence}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_cadences_id_json
+  name: Fetch a cadence
+  description: Fetches a cadence, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Cadence ID
+  folder: SalesLoft Platform/Cadences
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/cadences/{{id}}.json
+- key: get_v2_calendar_events
+  name: List calendar events
+  description: Returns all calendar events, paginated and filtered by the date.
+  params:
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: start_time. Defaults to start_time"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: start_time
+    type: text
+    optional: true
+    description: >-
+      Lower bound (inclusive) for a calendar event's end time to filter by. Must be
+      in ISO 8601 format.
+  - name: end_time
+    type: text
+    optional: true
+    description: >-
+      Upper bound (exclusive) for a calendar event's start time to filter by. Must be
+      in ISO 8601 format.
+  - name: user_guid
+    type: text
+    optional: true
+    description: user_guid of the user who created or included as a guest to the event.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Calendar Events
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/calendar/events
+    query:
+      end_time: "{{end_time}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      start_time: "{{start_time}}"
+      user_guid: "{{user_guid}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_call_data_records_json
+  name: List call data records
+  description: >-
+    Fetches multiple call data records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of call data records to fetch. If a record can't be found, that record
+      won't be returned and your request will be successful
+  - name: has_call
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only call data records which have or do not have a call logged for them
+  - name: created_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the created_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: user_guid
+    type: text
+    optional: true
+    description: Filters list to only include guids
+  - name: person_id
+    type: text
+    optional: true
+    description: Filters list by person_id. Multiple person ids can be applied
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Call Data Records
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/call_data_records.json
+    query:
+      created_at: "{{created_at}}"
+      has_call: "{{has_call}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      person_id: "{{person_id}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+      user_guid: "{{user_guid}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_call_data_records_id_json
+  name: Fetch a call data record
+  description: Fetches a call data record, by ID only.
+  params:
+  - name: id
+    type: text
+    description: CallDataRecord ID
+  folder: SalesLoft Platform/Call Data Records
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/call_data_records/{{id}}.json
+- key: get_v2_call_dispositions_json
+  name: List call dispositions
+  description: >-
+    Fetches multiple call disposition records. The records can be sorted according
+    to the respective parameters. Call dispositions must be configured in
+    application. This will change in the future, but please contact us if you have a pressing
+    use case.
+  params:
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: name, updated_at. Defaults to name"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to ASC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Call Dispositions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/call_dispositions.json
+    query:
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_call_sentiments_json
+  name: List call sentiments
+  description: >-
+    Fetches multiple call sentiment records. The records can be sorted according to
+    the respective parameters. Call sentiments must be configured in application.
+    This will change in the future, but please contact us if you have a pressing use
+    case.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filters call sentiments by name
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: name, updated_at. Defaults to name"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to ASC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Call Sentiments
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/call_sentiments.json
+    query:
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      name: "{{name}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_crm_activities_json
+  name: List crm activities
+  description: >-
+    Fetches multiple crm activity records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of crm activities to fetch.
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/CRM Activities
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/crm_activities.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_crm_activities_id_json
+  name: Fetch a crm activity
+  description: Fetches a crm activity, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Crm activity ID
+  folder: SalesLoft Platform/CRM Activities
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/crm_activities/{{id}}.json
+- key: get_v2_crm_activity_fields_json
+  name: List crm activity fields
+  description: >-
+    Fetches multiple crm activity field records. The records can be filtered,
+    paged, and sorted according to the respective parameters.
+  params:
+  - name: source
+    type: text
+    optional: true
+    description: Return only records with this source
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: title, updated_at. Defaults to title"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to ASC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/CRM Activity Fields
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/crm_activity_fields.json
+    query:
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      source: "{{source}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_crm_users_json
+  name: List crm users
+  description: Crm Users
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of crm users to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: crm_id
+    type: text
+    optional: true
+    description: Filters crm users by crm_ids
+  - name: user_id
+    type: text
+    optional: true
+    description: Filters crm users by user_ids
+  - name: user_guid
+    type: text
+    optional: true
+    description: Filters crm users by user guids
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: id, updated_at. Defaults to id"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Crm Users
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/crm_users.json
+    query:
+      crm_id: "{{crm_id}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      user_guid: "{{user_guid}}"
+      user_id: "{{user_id}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_custom_fields_json
+  name: List custom fields
+  description: >-
+    Fetches multiple custom field records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of custom fields to fetch.
+  - name: field_type
+    type: text
+    optional: true
+    description: "Type of field to fetch. Value must be one of: person, company, opportunity"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at, name. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Custom Fields
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/custom_fields.json
+    query:
+      field_type: "{{field_type}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_custom_fields_id_json
+  name: Fetch a custom field
+  description: Fetches a custom field, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Custom Field ID
+  folder: SalesLoft Platform/Custom Fields
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/custom_fields/{{id}}.json
+- key: put_v2_custom_fields_id_json
+  name: Update a custom field
+  description: Update a custom field.
+  params:
+  - name: id
+    type: text
+    description: Custom Field ID
+  folder: SalesLoft Platform/Custom Fields
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/custom_fields/{{id}}.json
+- key: delete_v2_custom_fields_id_json
+  name: Delete a custom field
+  description: Deletes a custom field.
+  params:
+  - name: id
+    type: text
+    description: Custom Field ID
+  folder: SalesLoft Platform/Custom Fields
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/custom_fields/{{id}}.json
+- key: get_v2_email_template_attachments_json
+  name: List email template attachments
+  description: >-
+    Fetches multiple email template attachment records. The records can be filtered
+    and paged according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of email template attachments to fetch. If a record can't be found, that
+      record won't be returned and your request will be successful
+  - name: email_template_id
+    type: text
+    optional: true
+    description: Filters email template attachments by email template IDs
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Email Template Attachments
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/email_template_attachments.json
+    query:
+      email_template_id: "{{email_template_id}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_email_templates_json
+  name: List email templates
+  description: >-
+    Fetches multiple email template records. The records can be filtered, paged,
+    and sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of email templates to fetch. If a record can't be found, that record won't
+      be returned and your request will be successful
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: linked_to_team_template
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters email templates by whether they are linked to a team template or not
+  - name: search
+    type: text
+    optional: true
+    description: Filters email templates by title or subject
+  - name: tag_ids
+    type: text
+    optional: true
+    description: >-
+      Filters email templates by tags applied to the template by tag ID, not to
+      exceed 100 IDs
+  - name: tag
+    type: text
+    optional: true
+    description: Filters email templates by tags applied to the template, not to exceed 100 tags
+  - name: filter_by_owner
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters email templates by current authenticated user
+  - name: group_id
+    type: text
+    optional: true
+    description: >-
+      Filters email templates by groups applied to the template by group ID. Not to
+      exceed 500 IDs. Returns templates that are assigned to any of the group ids.
+  - name: include_cadence_templates
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filters email templates based on whether or not the template has been used on a
+      cadence
+  - name: include_archived_templates
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters email templates to include archived templates or not
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Email Templates
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/email_templates.json
+    query:
+      filter_by_owner: "{{filter_by_owner}}"
+      group_id: "{{group_id}}"
+      ids: "{{ids}}"
+      include_archived_templates: "{{include_archived_templates}}"
+      include_cadence_templates: "{{include_cadence_templates}}"
+      linked_to_team_template: "{{linked_to_team_template}}"
+      search: "{{search}}"
+      tag: "{{tag}}"
+      tag_ids: "{{tag_ids}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_email_templates_id_json
+  name: Fetch an email template
+  description: Fetches an email template, by ID only.
+  params:
+  - name: id
+    type: text
+    description: EmailTemplate ID
+  - name: include_signature
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally will return the templates with the current user's email signature
+  folder: SalesLoft Platform/Email Templates
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/email_templates/{{id}}.json
+    query:
+      include_signature: "{{include_signature}}"
+- key: get_v2_groups_json
+  name: List groups
+  description: >-
+    Fetches multiple group records. The records can be filtered, and sorted
+    according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of groups to fetch.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  folder: SalesLoft Platform/Groups
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/groups.json
+    query:
+      ids: "{{ids}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+- key: get_v2_groups_id_json
+  name: Fetch a group
+  description: Fetches a group, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Group ID
+  folder: SalesLoft Platform/Groups
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/groups/{{id}}.json
+  records: /accessible_groups
+- key: get_v2_imports_json
+  name: List imports
+  description: Fetches multiple imports.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of imports to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: user_ids
+    type: text
+    optional: true
+    description: >-
+      ID of users to fetch imports for. Using this filter will return an empty array
+      for non-admin users who request other user's imports
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to created_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Imports
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/imports.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      user_ids: "{{user_ids}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v2_imports_json
+  name: Create an import
+  description: Creates an import.
+  folder: SalesLoft Platform/Imports
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/imports.json
+- key: get_v2_imports_id_json
+  name: Fetch an import
+  description: Fetches an import, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Import ID
+  folder: SalesLoft Platform/Imports
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/imports/{{id}}.json
+- key: put_v2_imports_id_json
+  name: Update an import
+  description: Updates an import, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Import ID
+  folder: SalesLoft Platform/Imports
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/imports/{{id}}.json
+- key: delete_v2_imports_id_json
+  name: Delete an import
+  description: >-
+    Deletes an import, by ID only. The associated people can be deleted as part of
+    the deletion process.
+  params:
+  - name: id
+    type: text
+    description: Import ID
+  - name: undo
+    type: text
+    optional: true
+    description: "Whether to delete people on this Import. Possible values are: [not present], all, single."
+  folder: SalesLoft Platform/Imports
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/imports/{{id}}.json
+    query:
+      undo: "{{undo}}"
+- key: get_v2_me_json
+  name: Fetch current user
+  description: >-
+    Authenticated user information. This endpoint does not accept any parameters as
+    it is represents your authenticated user. The "Users" resource provides user
+    information for other users on the team.
+  folder: SalesLoft Platform/Me
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/me.json
+- key: get_v2_meetings_json
+  name: List meetings
+  description: >-
+    Fetches multiple meeting records. The records can be filtered, paged, and
+    sorted according to the respective parameters. Meetings resource is responsible for
+    events created via the Salesloft platform using calendaring features. These events
+    can relate to cadences, people, and accounts.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of meetings to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: status
+    type: text
+    optional: true
+    description: "Filters meetings by status. Possible values are: pending, booked, failed, retry"
+  - name: person_id
+    type: text
+    optional: true
+    description: Filters meetings by person_id. Multiple person ids can be applied
+  - name: account_id
+    type: text
+    optional: true
+    description: Filters meetings by account_id. Multiple account ids can be applied
+  - name: person_ids
+    type: text
+    optional: true
+    description: Filters meetings by person_id. Multiple person ids can be applied
+  - name: event_ids
+    type: text
+    optional: true
+    description: Filters meetings by event IDs
+  - name: i_cal_uids
+    type: text
+    optional: true
+    description: Filters meetings by UIDs provided by calendar provider
+  - name: task_ids
+    type: text
+    optional: true
+    description: Filters meetings by task_id. Multiple task ids can be applied
+  - name: include_meetings_settings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag to indicate whether to include owned_by_meetings_settings and
+      booked_by_meetings_settings objects
+  - name: start_time
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the start_time field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Meetings
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/meetings.json
+    query:
+      account_id: "{{account_id}}"
+      event_ids: "{{event_ids}}"
+      i_cal_uids: "{{i_cal_uids}}"
+      ids: "{{ids}}"
+      include_meetings_settings: "{{include_meetings_settings}}"
+      person_id: "{{person_id}}"
+      person_ids: "{{person_ids}}"
+      start_time: "{{start_time}}"
+      status: "{{status}}"
+      task_ids: "{{task_ids}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v2_meetings_settings_searches_json
+  name: List meeting settings
+  description: >-
+    Fetches multiple meeting setting records. The records can be filtered, paged,
+    and sorted according to the respective parameters.
+  params:
+  - name: user_guids
+    type: text
+    optional: true
+    description: Filters meeting settings by array of user_guids
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: calendar_type
+    type: text
+    optional: true
+    description: Filters meeting settings by calendar type
+  - name: per_page
+    type: integer
+    optional: true
+    description: How many records to show per page in the range [1, 100]. Defaults to 25
+  - name: page
+    type: integer
+    optional: true
+    description: The current page to fetch results from. Defaults to 1
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  folder: SalesLoft Platform/Meetings Settings - Searches
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/meetings/settings/searches.json
+    query:
+      calendar_type: "{{calendar_type}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      updated_at: "{{updated_at}}"
+      user_guids: "{{user_guids}}"
+- key: put_v2_meetings_settings_id_json
+  name: Update a meeting setting
+  description: Updates a meeting setting, by ID only.
+  params:
+  - name: id
+    type: text
+    description: MeetingSetting ID
+  folder: SalesLoft Platform/Meeting Settings
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/meetings/settings/{{id}}.json
+- key: put_v2_meetings_id_json
+  name: Update a meeting
+  description: Updates a meeting, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Meeting ID
+  folder: SalesLoft Platform/Meetings
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/meetings/{{id}}.json
+- key: get_v2_mime_email_payloads_id_json
+  name: Fetch the MIME content for email
+  description: Fetch the MIME content for email.
+  params:
+  - name: id
+    type: text
+    description: ID of Email
+  folder: SalesLoft Platform/Mime Email Payloads
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/mime_email_payloads/{{id}}.json
+- key: get_v2_notes_json
+  name: List notes
+  description: >-
+    Fetches multiple note records. The records can be filtered, paged, and sorted
+    according to the respective parameters.
+  params:
+  - name: associated_with_type
+    type: text
+    optional: true
+    description: "Case insensitive type of item with which the note is associated. Value must be one of: person, account"
+  - name: associated_with_id
+    type: integer
+    optional: true
+    description: >-
+      ID of the item with which the note is associated. The associated_with_type must
+      also be present if this parameter is used
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of notes to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Notes
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/notes.json
+    query:
+      associated_with_id: "{{associated_with_id}}"
+      associated_with_type: "{{associated_with_type}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_notes_id_json
+  name: Fetch a note
+  description: Fetches a note, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Note ID
+  folder: SalesLoft Platform/Notes
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/notes/{{id}}.json
+- key: delete_v2_notes_id_json
+  name: Delete a note
+  description: >-
+    Deletes a note owned by authorized account. This operation is not reversible
+    without contacting support. This operation can be called multiple times
+    successfully.
+  params:
+  - name: id
+    type: text
+    description: Note ID
+  folder: SalesLoft Platform/Notes
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/notes/{{id}}.json
+- key: post_v2_ongoing_actions_json
+  name: Create an ongoing action
+  description: >-
+    Creates an ongoing action. An ongoing action is an action that is not yet
+    completed, but progress has been made towards the completion. The user should not need
+    to do anything for an ongoing action to be completed. An ongoing action can be
+    later completed by creating an activity.
+  folder: SalesLoft Platform/Ongoing Actions
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/ongoing_actions.json
+- key: get_v2_pending_emails_json
+  name: >-
+    Fetches a list of emails ready to be sent by an external email service. Only
+    emails sent with an External Email Client will appear here.
+  description: Fetches a list of emails ready to be sent by an external email service.
+  params:
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Pending Emails
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/pending_emails.json
+    query:
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_people_json
+  name: List people
+  description: >-
+    Fetches multiple person records. The records can be filtered, paged, and sorted
+    according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of people to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: email_addresses
+    type: text
+    optional: true
+    description: >-
+      Filters people by email address. Multiple emails can be applied. An additional
+      value of "_is_null" can be passed to filter people that do not have an email
+      address.
+  - name: owned_by_guid
+    type: text
+    optional: true
+    description: Filters people by the owner's guid. Multiple owner guids can be applied
+  - name: person_stage_id
+    type: text
+    optional: true
+    description: >-
+      Includes people that have a given person_stage. Multiple person stage ids can
+      be applied. An additional value of "_is_null" can be passed to filter people that
+      do not have a stage set.
+  - name: crm_id
+    type: text
+    optional: true
+    description: Filters people by crm_id. Multiple crm ids can be applied
+  - name: owner_crm_id
+    type: text
+    optional: true
+    description: "Filters people by owner_crm_id. Multiple owner_crm_ids can be applied. An additional value of \"_is_null\" can be passed to filter people that are unowned. A \"_not_in\" modifier can be used to exclude specific owner_crm_ids. Example: v2/people?owner_crm_id[_not_in]=id"
+  - name: do_not_contact
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Includes people that have a given do_not_contact property
+  - name: can_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Includes people that can be emailed given do_not_contact and
+      contact_restrictions property
+  - name: can_call
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Includes people that can be called given do_not_contact and
+      contact_restrictions property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/People
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/people.json
+    query:
+      can_call: "{{can_call}}"
+      can_email: "{{can_email}}"
+      crm_id: "{{crm_id}}"
+      do_not_contact: "{{do_not_contact}}"
+      email_addresses: "{{email_addresses}}"
+      ids: "{{ids}}"
+      owned_by_guid: "{{owned_by_guid}}"
+      owner_crm_id: "{{owner_crm_id}}"
+      person_stage_id: "{{person_stage_id}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_v2_people_json
+  name: Create a person
+  description: >-
+    Creates a person. Either email_address or phone/last_name must be provided as a
+    unique lookup on the team.
+  folder: SalesLoft Platform/People
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/people.json
+- key: get_v2_people_id_json
+  name: Fetch a person
+  description: Fetches a person, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Person ID
+  folder: SalesLoft Platform/People
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/people/{{id}}.json
+- key: put_v2_people_id_json
+  name: Update a person
+  description: Updates a person.
+  params:
+  - name: id
+    type: text
+    description: Person id
+  folder: SalesLoft Platform/People
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/people/{{id}}.json
+- key: delete_v2_people_id_json
+  name: Delete a person
+  description: >-
+    Deletes a person. This operation is not reversible without contacting support.
+    This operation can be called multiple times successfully.
+  params:
+  - name: id
+    type: text
+    description: Person id
+  folder: SalesLoft Platform/People
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/people/{{id}}.json
+- key: get_v2_person_stages_json
+  name: List person stages
+  description: >-
+    Fetches multiple person stage records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of person stages to fetch.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Person Stages
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/person_stages.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_person_stages_id_json
+  name: Fetch a person stage
+  description: Fetches a person stage, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Stage ID
+  folder: SalesLoft Platform/Person Stages
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/person_stages/{{id}}.json
+- key: delete_v2_person_stages_id_json
+  name: Delete an person stage
+  description: >-
+    Deletes a person stage. This operation is not reversible without contacting
+    support. This operation can be called multiple times successfully.
+  params:
+  - name: id
+    type: text
+    description: Stage ID
+  folder: SalesLoft Platform/Person Stages
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/person_stages/{{id}}.json
+- key: post_v2_person_upserts_json
+  name: Upsert a person
+  description: >-
+    Upserts a person record. The upsert_key dictates how the upsert will be
+    performed. The create and update behavior is exactly the same as the individual create
+    and update endpoints.
+  folder: SalesLoft Platform/Person Upsert
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/person_upserts.json
+- key: get_v2_phone_number_assignments_json
+  name: List phone number assignments
+  description: >-
+    Fetches multiple phone number assignment records. The records can be filtered,
+    paged, and sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of phone number assignments to fetch
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Phone Number Assignments
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/phone_number_assignments.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_phone_number_assignments_id_json
+  name: Fetch a phone number assignment
+  description: Fetches a phone number assignment, by ID only.
+  params:
+  - name: id
+    type: text
+    description: PhoneNumberAssignment ID
+  folder: SalesLoft Platform/Phone Number Assignments
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/phone_number_assignments/{{id}}.json
+- key: get_v2_phone_numbers_caller_ids_json
+  name: List caller ids
+  description: >-
+    Each entry is a possible caller ID match for the number. Multiple entries may
+    be returned if the phone number is present on more than one person in the system.
+    Phone number should be in E.164 format.
+  params:
+  - name: phone_number
+    type: text
+    description: E.164 Phone Number
+  folder: SalesLoft Platform/Caller IDs
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/phone_numbers/caller_ids.json
+    query:
+      phone_number: "{{phone_number}}"
+- key: get_v2_phone_numbers_recording_settings_id_json
+  name: Fetch recording setting
+  description: >-
+    Fetches the recording status for a given phone number, based on Do Not Record
+    and Recording Governance for your team. Phone number should be in E.164 format.
+  params:
+  - name: id
+    type: text
+    description: E.164 Phone Number
+  folder: SalesLoft Platform/Recording Settings
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/phone_numbers/recording_settings/{{id}}.json
+- key: get_v2_saved_list_views_json
+  name: List saved list views
+  description: >-
+    Fetches multiple saved list view records. The records can be filtered, paged,
+    and sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of saved list views to fetch. If a record can't be found, that record won't
+      be returned and your request will be successful
+  - name: view
+    type: text
+    optional: true
+    description: Type of saved list views to fetch.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: name. Defaults to name"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Saved List Views
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/saved_list_views.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      view: "{{view}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_saved_list_views_id_json
+  name: Fetch a saved list view
+  description: Fetches a saved list view, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Saved List View ID
+  folder: SalesLoft Platform/Saved List Views
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/saved_list_views/{{id}}.json
+- key: put_v2_saved_list_views_id_json
+  name: Update a saved list view
+  description: Updates a saved list view.
+  params:
+  - name: id
+    type: text
+    description: Saved List View ID
+  folder: SalesLoft Platform/Saved List Views
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/saved_list_views/{{id}}.json
+- key: delete_v2_saved_list_views_id_json
+  name: Delete a saved list view
+  description: >-
+    Deletes a saved list view. This operation is not reversible without contacting
+    support. This operation can be called multiple times successfully.
+  params:
+  - name: id
+    type: text
+    description: Saved List View ID
+  folder: SalesLoft Platform/Saved List Views
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/saved_list_views/{{id}}.json
+- key: get_v2_steps_json
+  name: List steps
+  description: >-
+    Fetches multiple step records. The records can be filtered, paged, and sorted
+    according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of steps to fetch.
+  - name: cadence_id
+    type: integer
+    optional: true
+    description: Filter by cadence ID
+  - name: type
+    type: text
+    optional: true
+    description: Filter by step type
+  - name: has_due_actions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by whether a step has due actions
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Steps
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/steps.json
+    query:
+      cadence_id: "{{cadence_id}}"
+      has_due_actions: "{{has_due_actions}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      type: "{{type}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_steps_id_json
+  name: Fetch a step
+  description: Fetches a step, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Step ID
+  folder: SalesLoft Platform/Steps
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/steps/{{id}}.json
+- key: get_v2_successes_json
+  name: List successes
+  description: >-
+    Fetches multiple success records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of successes to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: person_id
+    type: text
+    optional: true
+    description: Filters successes by person_id. Multiple person ids can be applied
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at, succeeded_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Successes
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/successes.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      person_id: "{{person_id}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tags_json
+  name: List team tags
+  description: >-
+    Fetches a list of the tags used for a team. The records can be filtered, paged,
+    and sorted according to the respective parameters.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Filters tags by name
+  - name: ids
+    type: text
+    optional: true
+    description: Filters tags by their IDs
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: name. Defaults to name"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Tags
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/tags.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      search: "{{search}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tasks_json
+  name: List tasks
+  description: >-
+    Fetches multiple task records. The records can be filtered, paged, and sorted
+    according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: IDs of tasks to fetch.
+  - name: user_id
+    type: text
+    optional: true
+    description: Filters tasks by the user to which they are assigned.
+  - name: person_id
+    type: text
+    optional: true
+    description: Filters tasks by the person to which they are associated.
+  - name: account_id
+    type: text
+    optional: true
+    description: Filters tasks by the account to which they are associated.
+  - name: current_state
+    type: text
+    optional: true
+    description: "Filters tasks by their current state. Valid current_states include: ['scheduled', 'completed']."
+  - name: task_type
+    type: text
+    optional: true
+    description: "Filters tasks by their task type. Valid task_types include: ['call', 'email', 'general']."
+  - name: time_interval_filter
+    type: text
+    optional: true
+    description: "Filters tasks by time interval. Valid time_intervals include: ['overdue', 'today', 'tomorrow', 'this_week', 'next_week']."
+  - name: idempotency_key
+    type: text
+    optional: true
+    description: Filters tasks by idempotency key.
+  - name: locale
+    type: text
+    optional: true
+    description: Filters tasks by locale of the person to which they are associated.
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: due_date, due_at. Defaults to due_date"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Tasks
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/tasks.json
+    query:
+      account_id: "{{account_id}}"
+      current_state: "{{current_state}}"
+      idempotency_key: "{{idempotency_key}}"
+      ids: "{{ids}}"
+      locale: "{{locale}}"
+      person_id: "{{person_id}}"
+      sort_by: "{{sort_by}}"
+      task_type: "{{task_type}}"
+      time_interval_filter: "{{time_interval_filter}}"
+      user_id: "{{user_id}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_tasks_id_json
+  name: Fetch a task
+  description: Fetches a task, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Task ID
+  folder: SalesLoft Platform/Tasks
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/tasks/{{id}}.json
+- key: put_v2_tasks_id_json
+  name: Update a Task
+  description: Updates a task.
+  params:
+  - name: id
+    type: text
+    description: Task ID
+  folder: SalesLoft Platform/Tasks
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/tasks/{{id}}.json
+- key: get_v2_team_json
+  name: Fetch current team
+  description: Fetches the team of the authenticated user.
+  folder: SalesLoft Platform/Team
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/team.json
+- key: get_v2_team_template_attachments_json
+  name: List team template attachments
+  description: >-
+    Fetches multiple team template attachment records. The records can be filtered
+    and paged according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of team template attachments to fetch. If a record can't be found, that
+      record won't be returned and your request will be successful
+  - name: team_template_id
+    type: text
+    optional: true
+    description: Filters template attachments by team template IDs
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Team Template Attachments
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/team_template_attachments.json
+    query:
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      team_template_id: "{{team_template_id}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_team_templates_json
+  name: List team templates
+  description: >-
+    Fetches multiple team template records. The records can be filtered, paged, and
+    sorted according to the respective parameters.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of team templates to fetch. If a record can't be found, that record won't
+      be returned and your request will be successful
+  - name: updated_at
+    type: text
+    optional: true
+    description: >-
+      Equality filters that are applied to the updated_at field. A single filter can
+      be used by itself or combined with other filters to create a range.
+  - name: search
+    type: text
+    optional: true
+    description: Filters email templates by title or subject
+  - name: tag_ids
+    type: text
+    optional: true
+    description: >-
+      Filters email templates by tags applied to the template by tag ID, not to
+      exceed 100 IDs
+  - name: tag
+    type: text
+    optional: true
+    description: Filters team templates by tags applied to the template, not to exceed 100 tags
+  - name: include_archived_templates
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters email templates to include archived templates or not
+  - name: sort_by
+    type: text
+    optional: true
+    description: "Key to sort on, must be one of: created_at, updated_at, last_used_at. Defaults to updated_at"
+  - name: sort_direction
+    type: text
+    optional: true
+    description: "Direction to sort in, must be one of: ASC, DESC. Defaults to DESC"
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: limit_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the max limit of 10k records should be applied to pagination
+      counts. Affects the total_count and total_pages data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Team Templates
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/team_templates.json
+    query:
+      ids: "{{ids}}"
+      include_archived_templates: "{{include_archived_templates}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      limit_paging_counts: "{{limit_paging_counts}}"
+      search: "{{search}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+      tag: "{{tag}}"
+      tag_ids: "{{tag_ids}}"
+      updated_at: "{{updated_at}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_team_templates_id_json
+  name: Fetch a team template
+  description: Fetches a team template, by ID only.
+  params:
+  - name: id
+    type: text
+    description: Team Template ID
+  - name: include_signature
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally will return the templates with the current user's email signature
+  folder: SalesLoft Platform/Team Templates
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/team_templates/{{id}}.json
+    query:
+      include_signature: "{{include_signature}}"
+- key: get_v2_users_json
+  name: List users
+  description: "Non Admin: Lists only your user, or all on team depending on group visibility policy Team Admin: Lists users associated with your team"
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      IDs of users to fetch. If a record can't be found, that record won't be
+      returned and your request will be successful
+  - name: guid
+    type: text
+    optional: true
+    description: Filters list to only include guids
+  - name: group_id
+    type: text
+    optional: true
+    description: >-
+      Filters users by group_id. An additional value of "_is_null" can be passed to
+      filter users that are not in a group
+  - name: role_id
+    type: text
+    optional: true
+    description: Filters users by role_id
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Space-separated list of keywords used to find case-insensitive substring
+      matches against First Name, Last Name, or Email
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters users based on active attribute. Defaults to not applied
+  - name: visible_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defaults to true.
+  - name: include_paging_counts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include total_pages and total_count in the metadata. Defaults to
+      false
+  - name: has_crm_user
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters users based on if they have a crm user mapped or not.
+  - name: work_country
+    type: text
+    optional: true
+    description: Filters users based on assigned work_country.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SalesLoft Platform/Users
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/users.json
+    query:
+      active: "{{active}}"
+      group_id: "{{group_id}}"
+      guid: "{{guid}}"
+      has_crm_user: "{{has_crm_user}}"
+      ids: "{{ids}}"
+      include_paging_counts: "{{include_paging_counts}}"
+      role_id: "{{role_id}}"
+      search: "{{search}}"
+      visible_only: "{{visible_only}}"
+      work_country: "{{work_country}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_users_id_json
+  name: Fetch a user
+  description: Fetches a user, by ID only.
+  params:
+  - name: id
+    type: text
+    description: User ID
+  folder: SalesLoft Platform/Users
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/users/{{id}}.json
+- key: get_v2_webhook_subscriptions
+  name: List webhook subscriptions
+  description: Fetches all of the customer's webhook subscriptions for your application.
+  params:
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters webhook subscriptions by whether is enabled or not.
+  folder: SalesLoft Platform/Webhook Subscriptions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/webhook_subscriptions
+    query:
+      enabled: "{{enabled}}"
+- key: get_v2_webhook_subscriptions_id
+  name: Fetch a webhook subscription
+  description: Fetches a webhook subscription, by ID only.
+  params:
+  - name: id
+    type: integer
+    description: The id for the Webhook Subscription
+  folder: SalesLoft Platform/Webhook Subscriptions
+  connector: salesloft
+  kind: http
+  request:
+    method: get
+    path: /v2/webhook_subscriptions/{{id}}
+- key: put_v2_webhook_subscriptions_id
+  name: Update a webhook subscription
+  description: >-
+    Updates a webhook subscription. Request must be made with a valid Oauth token
+    or API key.
+  params:
+  - name: id
+    type: integer
+    description: The Webhook Suscription id to update
+  folder: SalesLoft Platform/Webhook Subscriptions
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/webhook_subscriptions/{{id}}
+- key: delete_v2_webhook_subscriptions_id
+  name: Delete a webhook subscription
+  description: >-
+    Deletes a webhook subscription. This operation is not reversible without
+    contacting support. This operation can be called multiple times successfully.
+  params:
+  - name: id
+    type: integer
+    description: The id of the Webhook Subscription to delete
+  folder: SalesLoft Platform/Webhook Subscriptions
+  connector: salesloft
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/webhook_subscriptions/{{id}}

@@ -1,0 +1,416 @@
+key: handwrytten_com
+name: handwrytten.com
+version: "0.1.0"
+connectors:
+- name: handwrytten_com
+  kind: rest
+  host: api.handwrytten.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: login
+  name: Logs in to an existing account
+  params:
+  - name: login
+    type: text
+    description: email address
+  - name: password
+    type: text
+  folder: Handwrytten API/auth
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/authorization
+    body:
+      login: "{{login}}"
+      password: "{{password}}"
+- key: change_password
+  name: changes a user's password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: new_password, old_password, uid."
+  folder: Handwrytten API/auth
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/changePassword
+    body: "{{body}}"
+- key: logout
+  name: logs out a session uid
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: uid."
+  folder: Handwrytten API/auth
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/logout
+    body: "{{body}}"
+- key: register
+  name: Registers a new account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fname, lname, login, password. Optional: discount_code."
+  folder: Handwrytten API/auth
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/register
+    body: "{{body}}"
+- key: reset_password_request
+  name: resets a user's password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: login."
+  folder: Handwrytten API/auth
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/resetPasswordRequest
+    body: "{{body}}"
+- key: create_custom_card
+  name: Create a new custom card
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: card_id, cover_id, cover_size_percent, footer_align, footer_font_id, footer_font_size, footer_text, header_align, header_auto_size, header_font_id, header_font_size, header_text, logo_id, logo_size_percent, name, type, uid."
+  folder: Handwrytten API/customizer
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cards/createCustomCard
+    body: "{{body}}"
+- key: simple_list_cards
+  name: Lists information on cards
+  description: Filterable card list. If called with UID will also provide user-specific cards.
+  folder: Handwrytten API/cards
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /cards/list
+- key: list_cards
+  name: Lists information on cards (list_cards)
+  description: Simple listing of cards. No filters can be applied.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: category_id, uid."
+  folder: Handwrytten API/cards
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cards/list
+    body: "{{body}}"
+- key: filterable_card_details
+  name: Provides full information on a specific card
+  description: Full card details
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: card_id, uid."
+  folder: Handwrytten API/cards
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cards/view
+    body: "{{body}}"
+- key: get_countries_list
+  name: get_countries_list
+  description: >-
+    Lists the countries to which Handwritten can mail, their associated country ID
+    and any costs
+  folder: Handwrytten API/countries
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /countries/list
+- key: fonts_list
+  name: Lists Handwryting styles available for use
+  folder: Handwrytten API/fonts
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /fonts/list
+- key: fonts_list_for_customizer
+  name: Lists fonts available for use with the card customizer
+  folder: Handwrytten API/customizer
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /fonts/listForCustomizer
+- key: get_gift_card_details
+  name: Lists information on gift cards
+  description: Returns images and details (and associated denominations) of all gift cards
+  folder: Handwrytten API/giftCards
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /giftCards/view
+- key: gift_card_details
+  name: Lists information on gift cards (gift_card_details)
+  description: Returns images and details (and associated denominations) of all gift cards
+  folder: Handwrytten API/giftCards
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /giftCards/view
+- key: single_step_order
+  name: >-
+    sends an order in a single step. This is much easier than using other order
+    commands
+  description: >-
+    Sends an order in one step. No need to create then process order. Optionally
+    include a gift card.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: card_id, message, uid. Optional: credit_card_id, denomination_id, font_label, recipient_address1, recipient_address2, recipient_business_name, recipient_city, recipient_country, recipient_country_id, recipient_name, recipient_state, recipient_zip, sender_address1, sender_address2, sender_business_name, sender_city, sender_country, sender_country_id, sender_name, sender_state, sender_zip."
+  folder: Handwrytten API/orders
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/singleStepOrder
+    body: "{{body}}"
+- key: user_address
+  name: gets the user's return address information
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: uid."
+  folder: Handwrytten API/profile
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/address
+    body: "{{body}}"
+- key: delete_recipient
+  name: deletes an existing recipient address
+  params:
+  - name: address_id
+    type: integer
+    description: the id of the address to delete
+  - name: uid
+    type: text
+    description: authorized UID of the session.
+  folder: Handwrytten API/address
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/deleteRecipient
+    body:
+      address_id: "{{address_id}}"
+      uid: "{{uid}}"
+- key: add_recipient_address
+  name: add a new recipient address
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address1, address2, business_name, city, country, country_id, name, state, uid, zip."
+  folder: Handwrytten API/address
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/profileAddRecipient
+    body: "{{body}}"
+- key: recipients_list
+  name: list the addresses in the user's account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: uid."
+  folder: Handwrytten API/address
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/recipientsList
+    body: "{{body}}"
+- key: update_user_address
+  name: update the user's return address information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address_id, uid. Optional: address1, address2, business_name, city, country, country_id, name, state, zip."
+  folder: Handwrytten API/profile
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/updateAddress
+    body: "{{body}}"
+- key: update_recipient
+  name: updates an existing new recipient address
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address1, address2, business_name, city, country, country_id, id, name, state, uid, zip."
+  folder: Handwrytten API/address
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/updateRecipient
+    body: "{{body}}"
+- key: get_template_categories
+  name: List template categories
+  description: >-
+    Lists the common template categories of all users. As you are not logged in,
+    this is what you are limited to.
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /templateCategories/list
+- key: get_template_categories_authorized
+  name: List template categories (get_template_categories_authorized)
+  description: >-
+    Lists the template categories of all users. By passing the optional UID, any
+    custom template categories are also available.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: uid."
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templateCategories/list
+    body: "{{body}}"
+- key: create_template
+  name: Creates a New Template in the User’s Account
+  description: Creates a new Template in the User’s Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: message, name, uid."
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/create
+    body: "{{body}}"
+- key: delete_template
+  name: Deletes a users template
+  description: Deletes a template in the User’s Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: template_id, uid."
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/delete
+    body: "{{body}}"
+- key: get_templates
+  name: List template categories (get_templates)
+  description: >-
+    Lists the common template categories of all users. As you are not logged in,
+    this is what you are limited to.
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  request:
+    method: get
+    path: /templates/list
+- key: get_templatess_authorized
+  name: List template categories (get_templatess_authorized)
+  description: >-
+    Lists the template categories of all users. By passing the optional UID, any
+    custom template categories are also available.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: category_id, uid."
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/list
+    body: "{{body}}"
+- key: update_template
+  name: Updates an Existing Template in the User’s Account
+  description: Updates an Existing Template in the User’s Account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: message, name, template_id, uid."
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/update
+    body: "{{body}}"
+- key: get_template_detail
+  name: Get all info on a template
+  description: Provides all details on a template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: template_id, uid."
+  folder: Handwrytten API/templates
+  connector: handwrytten_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/view
+    body: "{{body}}"

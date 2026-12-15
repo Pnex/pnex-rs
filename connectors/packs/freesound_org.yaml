@@ -1,0 +1,93 @@
+key: freesound_org
+name: freesound.org
+version: "0.1.0"
+connectors:
+- name: freesound_org
+  kind: rest
+  host: www.freesound.org
+  port: 80
+  tls: false
+  rest:
+    base_path: /apiv2
+    auth: none
+queries:
+- key: search_text
+  name: Search sounds
+  description: >-
+    This resource allows searching sounds in Freesound by matching their tags and
+    other kinds of metadata.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      The query! The query is the main parameter used to define a query. You can type
+      several terms separated by spaces or phrases wrapped inside quote ‘”’
+      characters. For every term, you can also use ‘+’ and ‘-‘ modifier characters to indicate
+      that a term is “mandatory” or “prohibited” (by default, term…
+  - name: filter
+    type: text
+    optional: true
+    description: Allows filtering query results. See below for more information.
+  - name: sort
+    type: choice
+    values:
+    - score
+    - duration_desc
+    - duration_asc
+    - created_desc
+    - created_asc
+    - downloads_desc
+    - downloads_asc
+    - rating_desc
+    - rating_asc
+    optional: true
+    description: >-
+      Indicates how query results should be sorted. See below for a list of the
+      sorting options. By default `sort=score`. <p> <table> <tr> <th>Option</th>
+      <th>Explanation</th> </tr> <tr> <td>score</td> <td>Sort by a relevance score returned by our
+      search engine (default).</td> </tr> <tr> <td>duration_des…
+  - name: group_by_pack
+    type: integer
+    optional: true
+    description: >-
+      This parameter represents a boolean option to indicate whether to collapse
+      results belonging to sounds of the same pack into single entries in the results list.
+      If `group_by_pack=1` and search results contain more than one sound that belongs
+      to the same pack, only one sound for each distinct pack i…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Freesound/search
+  connector: freesound_org
+  kind: http
+  request:
+    method: get
+    path: /search/text
+    query:
+      filter: "{{filter}}"
+      group_by_pack: "{{group_by_pack}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_sound_by_id
+  name: Details of a sound
+  description: This resource allows the retrieval of detailed information about a sound.
+  params:
+  - name: sound_id
+    type: integer
+    description: ID of the sound that needs to be fetched
+  folder: Freesound/sound
+  connector: freesound_org
+  kind: http
+  request:
+    method: get
+    path: /sounds/{{sound_id}}

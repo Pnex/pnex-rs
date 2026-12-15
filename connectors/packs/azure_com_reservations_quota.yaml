@@ -1,0 +1,189 @@
+key: azure_com_reservations_quota
+name: azure.com:reservations-quota
+version: "0.1.0"
+connectors:
+- name: azure_com_reservations_quota
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: auto_quota_increase_get_properties
+  name: For the specified subscription, gets the Auto Quota Increase enrollment status.
+  description: Gets the Auto Quota Increase enrollment details for the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id.
+  - name: api_version
+    type: text
+    description: Api version.
+  folder: Azure Reservation/AutoQuotaIncrease
+  connector: azure_com_reservations_quota
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/autoQuotaIncrease
+    query:
+      api-version: "{{api_version}}"
+- key: auto_quota_increase_create
+  name: >-
+    For the specified subscription, sets the Auto Quota Increase enrollment
+    properties.
+  description: >-
+    Sets the Auto Quota Increase enrollment properties for the specified
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Api version.
+  folder: Azure Reservation/AutoQuotaIncrease
+  connector: azure_com_reservations_quota
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/autoQuotaIncrease
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: quotas_list_status
+  name: >-
+    Gets the current quota limit and usages for all the resources by the resource
+    provider at the specified location.
+  description: >-
+    This API gets the current quota limits and usages for the resource provider for
+    the specified location. This response can be used to submit quotaRequests.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id.
+  - name: provider_id
+    type: text
+    description: Azure resource Provider id.
+  - name: location
+    type: text
+    description: Azure region.
+  - name: api_version
+    type: text
+    description: Api version.
+  folder: Azure Reservation/QuotaInformation
+  connector: azure_com_reservations_quota
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/resourceProviders/{{provider_id}}/locations/{{location}}/serviceLimits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: quota_list_status
+  name: >-
+    Gets the current quota limit and usages for the resource provider for the
+    specified location for the specific resource in the parameter.
+  description: >-
+    This API gets the current quota limit and usages for the specific resource for
+    resource provider for the specified location. This response can be used to submit
+    quotaRequests.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id.
+  - name: provider_id
+    type: text
+    description: Azure resource Provider id.
+  - name: location
+    type: text
+    description: Azure region.
+  - name: resource_name
+    type: text
+    description: >-
+      The Resource name for the specific resource provider, such as SKU name for
+      Microsoft.Compute, pool for Microsoft.Batch.
+  - name: api_version
+    type: text
+    description: Api version.
+  folder: Azure Reservation/QuotaInformation
+  connector: azure_com_reservations_quota
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/resourceProviders/{{provider_id}}/locations/{{location}}/serviceLimits/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: quota_requests_list_status
+  name: >-
+    For the specified location and resource Provider, gets the quota requests under
+    the subscription over the time period of one year ago from now to one…
+  description: >-
+    For the specified location and Resource provider gets the current quota
+    requests under the subscription over the time period of one year ago from now to one
+    year back. oData filter can be used to select quota requests.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id.
+  - name: provider_id
+    type: text
+    description: Azure resource Provider id.
+  - name: location
+    type: text
+    description: Azure region.
+  - name: api_version
+    type: text
+    description: Api version.
+  folder: Azure Reservation/QuotaRequests
+  connector: azure_com_reservations_quota
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/resourceProviders/{{provider_id}}/locations/{{location}}/serviceLimitsRequests
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: quota_requests_get_status
+  name: >-
+    Gets the Quota request status by requestId, for the specified resource provider
+    at specified location.
+  description: >-
+    Gets the QuotaRequest details and status by the quota requestId for the
+    resources for the resource provider at a specific location. The requestId is returned as
+    response to the Put requests for serviceLimits.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id.
+  - name: provider_id
+    type: text
+    description: Azure resource Provider id.
+  - name: location
+    type: text
+    description: Azure region.
+  - name: id
+    type: text
+    description: Quota Request id.
+  - name: api_version
+    type: text
+    description: Api version.
+  folder: Azure Reservation/QuotaRequests
+  connector: azure_com_reservations_quota
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/resourceProviders/{{provider_id}}/locations/{{location}}/serviceLimitsRequests/{{id}}
+    query:
+      api-version: "{{api_version}}"

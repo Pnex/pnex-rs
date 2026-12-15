@@ -1,0 +1,511 @@
+key: netlicensing_io
+name: netlicensing.io
+version: "0.1.0"
+connectors:
+- name: netlicensing_io
+  kind: rest
+  host: go.netlicensing.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /core/v2/rest
+    auth: basic
+queries:
+- key: list_licenses
+  name: List Licenses
+  description: Return a list of all Licenses for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/License
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /license
+- key: get_license
+  name: Get License
+  description: Get License by a 'licenseNumber'
+  params:
+  - name: license_number
+    type: text
+    description: >-
+      Unique number (across all Products/Licensees of a Vendor) that identifies the
+      License. Vendor can assign this number when creating a License or let NetLicensing
+      generate one. Read-only after corresponding creation Transaction status is set
+      to closed.
+  folder: Labs64 NetLicensing RESTful API Test Center/License
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /license/{{license_number}}
+- key: update_license
+  name: Update License
+  description: Update License by a 'licenseNumber'
+  params:
+  - name: license_number
+    type: text
+    description: >-
+      Unique number (across all Products/Licensees of a Vendor) that identifies the
+      License. Vendor can assign this number when creating a License or let NetLicensing
+      generate one. Read-only after corresponding creation Transaction status is set
+      to closed.
+  folder: Labs64 NetLicensing RESTful API Test Center/License
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /license/{{license_number}}
+- key: delete_license
+  name: Delete License
+  description: Delete License by a 'licenseNumber'
+  params:
+  - name: license_number
+    type: text
+    description: >-
+      Unique number (across all Products/Licensees of a Vendor) that identifies the
+      License. Vendor can assign this number when creating a License or let NetLicensing
+      generate one. Read-only after corresponding creation Transaction status is set
+      to closed.
+  folder: Labs64 NetLicensing RESTful API Test Center/License
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /license/{{license_number}}
+- key: list_licensees
+  name: List Licensees
+  description: Return a list of all Licensees for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/Licensee
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /licensee
+- key: create_licensee
+  name: Create Licensee
+  description: Creates a new Licensee
+  folder: Labs64 NetLicensing RESTful API Test Center/Licensee
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licensee
+- key: get_licensee
+  name: Get Licensee
+  description: Return a Licensee by 'licenseeNumber'
+  params:
+  - name: licensee_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the Licensee.
+      Vendor can assign this number when creating a Licensee or let NetLicensing
+      generate one. Read-only after creation of the first License for the Licensee.
+  folder: Labs64 NetLicensing RESTful API Test Center/Licensee
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /licensee/{{licensee_number}}
+- key: update_licensee
+  name: Update Licensee
+  description: Sets the provided properties to a Licensee. Return an updated Licensee
+  params:
+  - name: licensee_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the Licensee.
+      Vendor can assign this number when creating a Licensee or let NetLicensing
+      generate one. Read-only after creation of the first License for the Licensee.
+  folder: Labs64 NetLicensing RESTful API Test Center/Licensee
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licensee/{{licensee_number}}
+- key: delete_licensee
+  name: Delete Licensee
+  description: Delete a Licensee by 'number'
+  params:
+  - name: licensee_number
+    type: text
+    description: Unique number (across all Products of a Vendor) that identifies the Licensee.
+  - name: force_cascade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force object deletion and all descendants.
+  folder: Labs64 NetLicensing RESTful API Test Center/Licensee
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /licensee/{{licensee_number}}
+    query:
+      forceCascade: "{{force_cascade}}"
+- key: validate_licensee
+  name: Validate Licensee
+  description: Validates active Licenses of the Licensee
+  params:
+  - name: licensee_number
+    type: text
+    description: Licensee number with a maximum length of 1000 characters
+  folder: Labs64 NetLicensing RESTful API Test Center/Licensee
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licensee/{{licensee_number}}/validate
+- key: list_license_templates
+  name: List License Templates
+  description: Return a list of all License Templates for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/License Template
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /licensetemplate
+- key: get_license_template
+  name: Get License Template
+  description: Return a License Template by 'licenseTemplateNumber'
+  params:
+  - name: license_template_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the License
+      Template. Vendor can assign this number when creating a License Template or let
+      NetLicensing generate one. Read-only after creation of the first License from this
+      License Template.
+  folder: Labs64 NetLicensing RESTful API Test Center/License Template
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /licensetemplate/{{license_template_number}}
+- key: update_license_template
+  name: Update License Template
+  description: >-
+    Sets the provided properties to a License Template. Return an updated License
+    Template
+  params:
+  - name: license_template_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the License
+      Template. Vendor can assign this number when creating a License Template or let
+      NetLicensing generate one. Read-only after creation of the first License from this
+      License Template.
+  folder: Labs64 NetLicensing RESTful API Test Center/License Template
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licensetemplate/{{license_template_number}}
+- key: delete_license_template
+  name: Delete License Template
+  description: Delete a License Template by 'number'.
+  params:
+  - name: license_template_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the License
+      Template.
+  - name: force_cascade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force object deletion and all descendants.
+  folder: Labs64 NetLicensing RESTful API Test Center/License Template
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /licensetemplate/{{license_template_number}}
+    query:
+      forceCascade: "{{force_cascade}}"
+- key: list_payment_methods
+  name: List Payment Methods
+  description: Return a list of all Payment Methods for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/Payment Method
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /paymentmethod
+- key: get_payment_method
+  name: Get Payment Method
+  description: Return a Payment Method info by 'paymentMethodNumber'
+  params:
+  - name: payment_method_number
+    type: text
+    description: Payment method number
+  folder: Labs64 NetLicensing RESTful API Test Center/Payment Method
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /paymentmethod/{{payment_method_number}}
+- key: update_payment_method
+  name: Update Payment Method
+  description: >-
+    Sets the provided properties to a Payment Method. Return an updated Payment
+    Method
+  params:
+  - name: payment_method_number
+    type: text
+    description: Payment method number
+  folder: Labs64 NetLicensing RESTful API Test Center/Payment Method
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /paymentmethod/{{payment_method_number}}
+- key: list_products
+  name: List Products
+  description: Return a list of all configured Products for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/Product
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /product
+- key: create_product
+  name: Create Product
+  description: Creates a new Product
+  folder: Labs64 NetLicensing RESTful API Test Center/Product
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product
+- key: product_number
+  name: Get Product
+  description: Return a Product by 'productNumber'
+  params:
+  - name: product_number
+    type: text
+    description: Unique number that identifies the Product.
+  folder: Labs64 NetLicensing RESTful API Test Center/Product
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /product/{{product_number}}
+- key: update_product
+  name: Update Product
+  description: Sets the provided properties to a Product. Return an updated Product
+  params:
+  - name: product_number
+    type: text
+    description: Unique number that identifies the Product.
+  folder: Labs64 NetLicensing RESTful API Test Center/Product
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /product/{{product_number}}
+- key: delete_product
+  name: Delete Product
+  description: Delete a Product by 'number'
+  params:
+  - name: product_number
+    type: text
+    description: Unique number that identifies the Product.
+  - name: force_cascade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force object deletion and all descendants.
+  folder: Labs64 NetLicensing RESTful API Test Center/Product
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /product/{{product_number}}
+    query:
+      forceCascade: "{{force_cascade}}"
+- key: list_product_modules
+  name: List Product Modules
+  description: Return a list of all Product Modules for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/Product Module
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /productmodule
+- key: get_product_module
+  name: Get Product Module
+  description: Return a Product Module by 'productModuleNumber'
+  params:
+  - name: product_module_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the Product
+      Module. Vendor can assign this number when creating a Product Module or let
+      NetLicensing generate one. Read-only after creation of the first Licensee for the Product.
+  folder: Labs64 NetLicensing RESTful API Test Center/Product Module
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /productmodule/{{product_module_number}}
+- key: update_product_module
+  name: Update Product Module
+  description: >-
+    Sets the provided properties to a Product Module. Return an updated Product
+    Module
+  params:
+  - name: product_module_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the Product
+      Module. Vendor can assign this number when creating a Product Module or let
+      NetLicensing generate one. Read-only after creation of the first Licensee for the Product.
+  folder: Labs64 NetLicensing RESTful API Test Center/Product Module
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /productmodule/{{product_module_number}}
+- key: delete_product_module
+  name: Delete Product Module
+  description: Delete a Product Module by 'number'
+  params:
+  - name: product_module_number
+    type: text
+    description: >-
+      Unique number (across all Products of a Vendor) that identifies the Product
+      Module.
+  - name: force_cascade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force object deletion and all descendants.
+  folder: Labs64 NetLicensing RESTful API Test Center/Product Module
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /productmodule/{{product_module_number}}
+    query:
+      forceCascade: "{{force_cascade}}"
+- key: list_tokens
+  name: List Tokens
+  description: Return a list of all tokens for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/Token
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /token
+- key: get_token
+  name: Get token
+  description: Return a token by 'tokenNumber'
+  params:
+  - name: token_number
+    type: text
+    description: Token number
+  folder: Labs64 NetLicensing RESTful API Test Center/Token
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /token/{{token_number}}
+- key: delete_token
+  name: Delete token
+  description: Delete a token by 'number'
+  params:
+  - name: token_number
+    type: text
+    description: Token number
+  folder: Labs64 NetLicensing RESTful API Test Center/Token
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /token/{{token_number}}
+- key: list_transactions
+  name: List Transactions
+  description: Return a list of all Transactions for the current Vendor
+  folder: Labs64 NetLicensing RESTful API Test Center/Transaction
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /transaction
+- key: create_transaction
+  name: Create Transaction
+  description: Creates a new Transaction
+  folder: Labs64 NetLicensing RESTful API Test Center/Transaction
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transaction
+- key: get_transaction
+  name: Get Transaction
+  description: Return a Transaction by 'transactionNumber'
+  params:
+  - name: transaction_number
+    type: text
+    description: Unique number (across all Products of a Vendor) that identifies the Transaction
+  folder: Labs64 NetLicensing RESTful API Test Center/Transaction
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /transaction/{{transaction_number}}
+- key: update_transaction
+  name: Update Transaction
+  description: Sets the provided properties to a Transaction. Return an updated Transaction
+  params:
+  - name: transaction_number
+    type: text
+    description: Unique number (across all Products of a Vendor) that identifies the Transaction
+  folder: Labs64 NetLicensing RESTful API Test Center/Transaction
+  connector: netlicensing_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transaction/{{transaction_number}}
+- key: license_types
+  name: List License Types
+  description: Return a list of all License Types supported by the service
+  folder: Labs64 NetLicensing RESTful API Test Center/Utility
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /utility/licenseTypes
+- key: licensing_models
+  name: List Licensing Models
+  description: Return a list of all licensing models supported by the service
+  folder: Labs64 NetLicensing RESTful API Test Center/Utility
+  connector: netlicensing_io
+  kind: http
+  request:
+    method: get
+    path: /utility/licensingModels

@@ -1,0 +1,222 @@
+key: azure_com_mixedreality_spatial_anchors
+name: azure.com:mixedreality-spatial-anchors
+version: "0.1.0"
+connectors:
+- name: azure_com_mixedreality_spatial_anchors
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: spatial_anchors_accounts_list_by_subscription
+  name: SpatialAnchorsAccounts_ListBySubscription
+  description: List Spatial Anchors Accounts by Subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Resource
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: spatial_anchors_accounts_list_by_resource_group
+  name: SpatialAnchorsAccounts_ListByResourceGroup
+  description: List Resources by Resource Group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Resource
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: spatial_anchors_accounts_get
+  name: SpatialAnchorsAccounts_Get
+  description: Retrieve a Spatial Anchors Account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Name of an Mixed Reality Account.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Resource
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: spatial_anchors_accounts_create
+  name: SpatialAnchorsAccounts_Create
+  description: Creating or Updating a Spatial Anchors Account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Name of an Mixed Reality Account.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Resource
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: spatial_anchors_accounts_update
+  name: SpatialAnchorsAccounts_Update
+  description: Updating a Spatial Anchors Account
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Name of an Mixed Reality Account.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Resource
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: spatial_anchors_accounts_delete
+  name: SpatialAnchorsAccounts_Delete
+  description: Delete a Spatial Anchors Account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Name of an Mixed Reality Account.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Resource
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: spatial_anchors_accounts_get_keys
+  name: SpatialAnchorsAccounts_GetKeys
+  description: Get Both of the 2 Keys of a Spatial Anchors Account
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Name of an Mixed Reality Account.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Key
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts/{{account_name}}/keys
+    query:
+      api-version: "{{api_version}}"
+- key: spatial_anchors_accounts_regenerate_keys
+  name: SpatialAnchorsAccounts_RegenerateKeys
+  description: Regenerate specified Key of a Spatial Anchors Account
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Name of an Mixed Reality Account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: serial."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Mixed Reality/Key
+  connector: azure_com_mixedreality_spatial_anchors
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MixedReality/spatialAnchorsAccounts/{{account_name}}/keys
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

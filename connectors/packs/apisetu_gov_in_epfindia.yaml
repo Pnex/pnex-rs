@@ -1,0 +1,62 @@
+key: apisetu_gov_in_epfindia
+name: apisetu.gov.in:epfindia
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_epfindia
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /epfindia/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: epfsc
+  name: Scheme Certificate
+  description: API to verify Scheme Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Employees' Provident Fund Organization/APIs
+  connector: apisetu_gov_in_epfindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /epfsc/certificate
+    body: "{{body}}"
+- key: pecer
+  name: Pension Certificate
+  description: API to verify Pension Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Employees' Provident Fund Organization/APIs
+  connector: apisetu_gov_in_epfindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pecer/certificate
+    body: "{{body}}"
+- key: uncrd
+  name: UAN Card
+  description: API to verify UAN Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Employees' Provident Fund Organization/APIs
+  connector: apisetu_gov_in_epfindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uncrd/certificate
+    body: "{{body}}"

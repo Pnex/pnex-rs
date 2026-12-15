@@ -1,0 +1,891 @@
+key: meshery_local
+name: meshery.local
+version: "0.1.0"
+connectors:
+- name: meshery_local
+  kind: rest
+  host: meshery.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: id_get_application_file_request
+  name: Handle GET request for Application Files
+  description: Returns requests for all Meshery Applications
+  folder: Meshery API./ApplicationsAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/application/
+  records: /applications
+- key: id_post_application_file_request
+  name: Handle POST request for Application Files
+  description: Save attached Meshery Application File
+  folder: Meshery API./ApplicationsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/application/
+- key: id_post_deploy_application_file
+  name: Handle POST request for Application File Deploy
+  description: Deploy an attached application file with the request
+  folder: Meshery API./ApplicationsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/application/deploy
+- key: id_delete_application_file
+  name: Handle DELETE request for Application File Deploy
+  description: Delete a deployed application file with the request
+  folder: Meshery API./ApplicationsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/application/deploy
+- key: id_get_meshery_application
+  name: Handle GET request for Meshery Application with the given id
+  description: Fetches the list of all applications saved by the current user
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./ApplicationsAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/application/{{id}}
+- key: id_delete_meshery_application_file
+  name: Handle Delete for a Meshery Application File
+  description: "Deletes a meshery application file with ID: id"
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./ApplicationsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/application/{{id}}
+- key: id_get_filter_file
+  name: Handle GET request for all filters
+  description: Returns all the Meshery Filters saved by the current user
+  folder: Meshery API./FiltersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/filter
+  records: /filters
+- key: id_post_filter_file
+  name: Handle POST requests for Meshery Filters
+  description: Used to save/update a Meshery Filter
+  folder: Meshery API./FiltersAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/filter
+- key: id_get_filter_files
+  name: Handle GET request for filter file with given id
+  description: Returns the Meshery Filter file saved by the current user with the given id
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Meshery API./FiltersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/filter/file/{{id}}
+- key: id_get_meshery_filter
+  name: Handle GET request for a Meshery Filter
+  description: Fetches the Meshery Filter with the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./FiltersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/filter/{{id}}
+- key: id_delete_meshery_filter
+  name: Handle Delete for a Meshery Filter
+  description: "Deletes a meshery filter with ID: id"
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./FiltersAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/filter/{{id}}
+- key: id_getoammeshery_pattern
+  name: Handles the get requests for the OAM objects
+  description: Getting list of workloads/traits/scopes
+  params:
+  - name: type
+    type: text
+    description: Automatically added
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/oam/{{type}}
+- key: id_postoammeshery_pattern
+  name: Handles registering OMA objects
+  description: Adding a workload/trait/scope
+  params:
+  - name: type
+    type: text
+    description: Automatically added
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/oam/{{type}}
+- key: id_get_pattern_files
+  name: Handle GET request for patterns
+  description: >-
+    Returns the list of all the patterns saved by the current user This will return
+    all the patterns with their details
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/pattern
+  records: /patterns
+- key: id_post_pattern_file
+  name: Handle POST requests for patterns
+  description: Edit/update a meshery pattern
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pattern
+- key: id_post_deploy_pattern
+  name: Handle POST request for Pattern Deploy
+  description: Deploy an attached pattern with the request
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pattern/deploy
+- key: id_delete_deploy_pattern
+  name: Handle DELETE request for Pattern Deploy
+  description: Delete a deployed pattern with the request
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/pattern/deploy
+- key: id_get_meshery_pattern
+  name: Handle GET for a Meshery Pattern
+  description: Fetches the pattern with the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/pattern/{{id}}
+- key: id_delete_meshery_pattern
+  name: Handle Delete for a Meshery Pattern
+  description: "Deletes a meshery pattern with ID: id"
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./PatternsAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/pattern/{{id}}
+- key: id_run_perf_test
+  name: Handle GET request to run a test
+  description: Runs the load test with the given parameters
+  folder: Meshery API./PerfAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/perf/profile
+- key: id_get_all_perf_results
+  name: Handles GET requests for perf results
+  description: Returns pages of all the perf results from Remote Provider
+  folder: Meshery API./PerfAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/perf/profile/result
+  records: /results
+- key: id_get_single_perf_result
+  name: Handles GET requests for perf result
+  description: Returns an individual result from provider
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Meshery API./PerfAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/perf/profile/result/{{id}}
+- key: id_choice_provider
+  name: Handle GET request for the choice of provider
+  description: Update the choice of provider in system
+  params:
+  - name: provider
+    type: text
+    optional: true
+  folder: Meshery API./ProvidersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/provider
+    query:
+      provider: "{{provider}}"
+- key: id_get_provider_capabilities
+  name: Handle GET requests for Provider
+  description: Returns the capabilities.json for the provider
+  folder: Meshery API./ProvidersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/provider/capabilities
+- key: id_react_components
+  name: Handle GET request for React Components
+  description: handles the requests to serve react components from the provider package
+  folder: Meshery API./ProvidersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/provider/extension
+- key: id_get_providers_list
+  name: Handle GET request for list of providers
+  description: Returns the available list of providers
+  folder: Meshery API./ProvidersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/providers
+- key: id_post_adapter_config
+  name: Handle POST requests to persist adapter config
+  description: Used to persist adapter config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/system/adapter/manage
+    body: "{{body}}"
+- key: id_delete_adapter_config
+  name: Handle DELETE requests to delete adapter config
+  description: Used to delete adapter configuration
+  params:
+  - name: adapter
+    type: text
+    optional: true
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/system/adapter/manage
+    query:
+      adapter: "{{adapter}}"
+- key: id_post_adapter_operation
+  name: Handle POST requests for Adapter Operations
+  description: Used to send operations to the adapters
+  params:
+  - name: adapter
+    type: text
+    optional: true
+  - name: query
+    type: text
+    optional: true
+  - name: custom_body
+    type: text
+    optional: true
+  - name: namespace
+    type: text
+    optional: true
+  - name: delete_op
+    type: text
+    optional: true
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/system/adapter/operation
+    query:
+      adapter: "{{adapter}}"
+      customBody: "{{custom_body}}"
+      deleteOp: "{{delete_op}}"
+      namespace: "{{namespace}}"
+      query: "{{query}}"
+- key: id_get_system_adapters
+  name: Handle GET request for adapters
+  description: Fetches and returns all the adapters and ping adapters
+  params:
+  - name: adapter
+    type: text
+    optional: true
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/system/adapters
+    query:
+      adapter: "{{adapter}}"
+- key: id_post_k8_sconfig
+  name: Handle POST request for Kubernetes Config
+  description: Used to add kubernetes config to System
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/system/kubernetes
+- key: id_delete_k8_sconfig
+  name: Handle DELETE request for Kubernetes Config
+  description: Used to delete kubernetes config to System
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/system/kubernetes
+- key: id_post_k8_scontexts
+  name: Handle POST requests for Kubernetes Context list
+  description: Returns the context list for a given k8s config
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/system/kubernetes/contexts
+- key: id_get_kubernetes_ping
+  name: Handle GET request for Kubernetes ping
+  description: Fetches server version to simulate ping
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/system/kubernetes/ping
+- key: id_mesh_sync_grafana
+  name: Handle GET request for mesh-sync grafana
+  description: Fetches Prometheus and Grafana
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/system/meshsync/grafana
+- key: id_mesh_sync_prometheus
+  name: Handle GET request for fetching prometheus
+  description: Fetches Prometheus
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/system/meshsync/prometheus
+- key: id_system_sync
+  name: Handle GET request for config sync
+  description: Used to send session data to the UI for initial sync
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/system/sync
+  records: /meshAdapters
+- key: id_get_system_version
+  name: Handle GET request for system/server version
+  description: Returns the running Meshery version
+  folder: Meshery API./SystemAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/system/version
+- key: id_post_prometheus_board_import
+  name: Handle POST request for Prometheus board import
+  description: Used for importing Grafana board for Prometheus
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/telemetry/metrics/board_import
+- key: id_post_prometheus_board
+  name: Handle POST request for Prometheus board
+  description: Used to persist selected board and panels
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/telemetry/metrics/boards
+    body: "{{body}}"
+- key: id_get_prometheus_config
+  name: Handle GET for Prometheus configuration
+  description: Used for fetching Prometheus configuration
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/config
+  records: /selectedPrometheusBoardsConfigs
+- key: id_post_prometheus_config
+  name: Handle POST for Prometheus configuration
+  description: Used for persisting Prometheus configuration
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/telemetry/metrics/config
+    body: "{{body}}"
+- key: id_delete_prometheus_config
+  name: Handle DELETE for Prometheus configuration
+  description: Used for deleting Prometheus configuration
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/telemetry/metrics/config
+- key: id_get_grafana_boards
+  name: Handle GET request for Grafana boards
+  description: Used for fetching Grafana boards and panels
+  params:
+  - name: dashboard_search
+    type: text
+    optional: true
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/grafana/boards
+    query:
+      dashboardSearch: "{{dashboard_search}}"
+- key: id_post_grafana_boards
+  name: Handle POST request for Grafana boards
+  description: Used for persist Grafana boards and panel selections
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/telemetry/metrics/grafana/boards
+- key: id_get_grafana_config
+  name: Handle GET request for Grafana configuration
+  description: Used for fetching Grafana configuration
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/grafana/config
+  records: /selectedBoardsConfigs
+- key: id_post_grafana_config
+  name: Handle POST request for Grafana configuration
+  description: Used for persisting Grafana configuration
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: grafanaAPIKey, grafanaURL."
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/telemetry/metrics/grafana/config
+    body: "{{body}}"
+- key: id_delete_grafana_config
+  name: Handle DELETE request for Grafana configuration
+  description: Used for Delete Grafana configuration
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/telemetry/metrics/grafana/config
+- key: id_get_grafana_ping
+  name: Handle GET request for Grafana ping
+  description: Used to initiate a Grafana ping
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/grafana/ping
+- key: id_get_grafana_query
+  name: Handle GET request for Grafana queries
+  description: Used for handling Grafana queries
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/grafana/query
+- key: id_get_grafana
+  name: Handle GET request for Grafana
+  description: Fetches and returns Grafana
+  folder: Meshery API./GrafanaAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/grafana/scan
+- key: id_get_prometheus_ping
+  name: Handle GET request for Prometheus Ping
+  description: Used to ping prometheus
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/ping
+- key: id_get_prometheus_query
+  name: Handle GET request for Prometheus Query
+  description: Used to prometheus queries
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/query
+- key: id_get_prometheus_static_board
+  name: Handle GET request for Prometheus static board
+  description: Used to fetch the static board
+  folder: Meshery API./PrometheusAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/telemetry/metrics/static-board
+- key: id_get_user_login
+  name: Handlers GET request for User login
+  description: Redirects user for auth or issues session
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/login
+- key: id_get_user_logout
+  name: Handlers GET request for User logout
+  description: Redirects user for auth or issues session
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/logout
+- key: id_get_performance_profiles
+  name: Handle GET requests for performance profiles
+  description: Returns the list of all the performance profiles saved by the current user
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/performance/profiles
+  records: /profiles
+- key: id_save_performance_profile
+  name: Handle POST requests for saving performance profile
+  description: Save performance profile using the current provider's persistence mechanism
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: concurrent_request, duration, endpoints, load_generators, name, qps, service_mesh."
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/user/performance/profiles
+    body: "{{body}}"
+- key: id_get_all_performance_results
+  name: Handles GET requests for performance results
+  description: Returns pages of all the performance results from Remote Provider
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/performance/profiles/results
+  records: /results
+- key: id_get_single_performance_profile
+  name: Handle GET requests for performance results of a profile
+  description: Returns single performance profile with the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/performance/profiles/{{id}}
+- key: id_delete_performance_profile
+  name: Handle Delete requests for performance profiles
+  description: Deletes a performance profile with the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/user/performance/profiles/{{id}}
+- key: id_getprofile_results
+  name: Handle GET request for results of a profile
+  description: Fetchs pages of results from Remote Provider for the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/performance/profiles/{{id}}/results
+  records: /results
+- key: id_run_performance_test
+  name: Handle GET request to run a performance test
+  description: Runs the load test with the given parameters
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  folder: Meshery API./PerformanceAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/performance/profiles/{{id}}/run
+- key: id_get_user_test_prefs
+  name: Handle GET for User Load Test Preferences
+  description: Returns User Load Test Preferences
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/prefs
+  records: /meshAdapters
+- key: id_post_user_test_prefs
+  name: Handle GET for User Load Test Preferences (id_post_user_test_prefs)
+  description: Updates User Load Test Preferences
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/user/prefs
+- key: id_get_load_preferences
+  name: Handle GET request for load test preferences
+  description: Used for fetching load test preferences
+  params:
+  - name: uuid
+    type: uuid
+    optional: true
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/prefs/perf
+    query:
+      uuid: "{{uuid}}"
+  records: /clients
+- key: id_post_load_preferences
+  name: Handle POST request for load test preferences
+  description: Used for persisting load test preferences
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clients, duration, id, labels, name, smp_version."
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/user/prefs/perf
+    body: "{{body}}"
+- key: id_delete_load_preferences
+  name: Handle DELETE request for load test preferences
+  description: Used for deleting load test preferences
+  params:
+  - name: uuid
+    type: uuid
+    optional: true
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/user/prefs/perf
+    query:
+      uuid: "{{uuid}}"
+- key: id_get_schedules
+  name: Handle GET reqeuest for Schedules
+  description: Returns the list of all the schedules saved by the current user
+  folder: Meshery API./SchedulesAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/schedules
+  records: /schedules
+- key: id_post_schedules
+  name: Handle POST reqeuest for Schedules
+  description: Save schedule using the current provider's persistence mechanism
+  folder: Meshery API./SchedulesAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/user/schedules
+- key: id_get_single_schedule
+  name: Handle GET reqeuest for Schedules (id_get_single_schedule)
+  description: Fetches and returns the schedule with the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./SchedulesAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/schedules/{{id}}
+- key: id_delete_schedules
+  name: Handle DELETE reqeuest for Schedules
+  description: Deletes a schedule with the given id
+  params:
+  - name: id
+    type: uuid
+    description: id for a specific
+  folder: Meshery API./SchedulesAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/user/schedules/{{id}}
+- key: id_get_token_provider
+  name: Handle GET request for tokens
+  description: "Returns token from the actual provider in a file resposese: 200:"
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /api/user/token
+- key: id_post_token_provider
+  name: Handle POST request for tokens
+  description: "Receives token from the actual provider resposese: 200:"
+  folder: Meshery API./UserAPI
+  connector: meshery_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/user/token
+- key: id_provider
+  name: Handle GET request to provider UI
+  description: Servers providers UI
+  folder: Meshery API./ProvidersAPI
+  connector: meshery_local
+  kind: http
+  request:
+    method: get
+    path: /provider

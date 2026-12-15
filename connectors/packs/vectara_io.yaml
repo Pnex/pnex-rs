@@ -1,0 +1,42 @@
+key: vectara_io
+name: vectara.io
+version: "0.1.0"
+connectors:
+- name: vectara_io
+  kind: rest
+  host: api.vectara.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: file_upload
+  name: FileUpload
+  description: File Upload
+  params:
+  - name: c
+    type: integer
+    description: Customer ID
+  - name: o
+    type: integer
+    description: Corpus ID
+  - name: d
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, the server returns the extracted document that was indexed
+  folder: Vectara REST API/IndexService
+  connector: vectara_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/upload
+    query:
+      c: "{{c}}"
+      d: "{{d}}"
+      o: "{{o}}"

@@ -1,0 +1,1635 @@
+key: amazonaws_com_guardduty
+name: amazonaws.com:guardduty
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_guardduty
+  kind: rest
+  host: guardduty.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_organization_admin_accounts
+  name: ListOrganizationAdminAccounts
+  description: Lists the accounts configured as GuardDuty delegated administrators.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A token to use for paginating results that are returned in the response. Set
+      the value of this parameter to null for the first request to a list action. For
+      subsequent calls, use the <code>NextToken</code> value returned from the previous
+      request to continue listing results after the first page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /admin
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: disable_organization_admin_account
+  name: DisableOrganizationAdminAccount
+  description: >-
+    Disables an Amazon Web Services account within the Organization as the
+    GuardDuty delegated administrator.
+  params:
+  - name: admin_account_id
+    type: text
+    description: >-
+      The Amazon Web Services Account ID for the organizations account to be disabled
+      as a GuardDuty delegated administrator.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/disable
+    body:
+      adminAccountId: "{{admin_account_id}}"
+- key: enable_organization_admin_account
+  name: EnableOrganizationAdminAccount
+  description: >-
+    Enables an Amazon Web Services account within the organization as the GuardDuty
+    delegated administrator.
+  params:
+  - name: admin_account_id
+    type: text
+    description: >-
+      The Amazon Web Services Account ID for the organization account to be enabled
+      as a GuardDuty delegated administrator.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/enable
+    body:
+      adminAccountId: "{{admin_account_id}}"
+- key: list_detectors
+  name: ListDetectors
+  description: Lists detectorIds of all the existing Amazon GuardDuty detector resources.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items that you
+      want in the response. The default value is 50. The maximum value is 50.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter when paginating results. Set the value of this
+      parameter to null on your first call to the list action. For subsequent calls to the
+      action, fill nextToken in the request with the value of NextToken from the
+      previous response to continue listing data.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_detector
+  name: CreateDetector
+  description: >-
+    <p>Creates a single Amazon GuardDuty detector. A detector is a resource that
+    represents the GuardDuty service. To start using GuardDuty, you must create a
+    detector in each Region where you enable the service. You can have only one detector
+    per account per Region. All data sources are enabled in a new detector by
+    default.</p> <p>There might be regional differences because some data sources might not
+    be available in all the Amazon Web Services Regions where GuardDuty is presently
+    supported. For m…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: enable. Optional: clientToken, dataSources, features, findingPublishingFrequency, tags."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector
+    body: "{{body}}"
+- key: get_detector
+  name: GetDetector
+  description: >-
+    <p>Retrieves an Amazon GuardDuty detector specified by the detectorId.</p>
+    <p>There might be regional differences because some data sources might not be
+    available in all the Amazon Web Services Regions where GuardDuty is presently supported.
+    For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that you want to get.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}
+- key: update_detector
+  name: UpdateDetector
+  description: >-
+    <p>Updates the Amazon GuardDuty detector specified by the detectorId.</p>
+    <p>There might be regional differences because some data sources might not be
+    available in all the Amazon Web Services Regions where GuardDuty is presently supported.
+    For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dataSources, enable, features, findingPublishingFrequency."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}
+    body: "{{body}}"
+- key: delete_detector
+  name: DeleteDetector
+  description: Deletes an Amazon GuardDuty detector that is specified by the detector ID.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that you want to delete.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /detector/{{detector_id}}
+- key: describe_organization_configuration
+  name: DescribeOrganizationConfiguration
+  description: >-
+    <p>Returns information about the account selected as the delegated
+    administrator for GuardDuty.</p> <p>There might be regional differences because some data
+    sources might not be available in all the Amazon Web Services Regions where
+    GuardDuty is presently supported. For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector to retrieve information about the delegated
+      administrator from.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items that you
+      want in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter when paginating results. Set the value of this
+      parameter to null on your first call to the list action. For subsequent calls to the
+      action, fill <code>nextToken</code> in the request with the value of
+      <code>NextToken</code> from the previous response to continue listing d…
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/admin
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: update_organization_configuration
+  name: UpdateOrganizationConfiguration
+  description: >-
+    <p>Configures the delegated administrator account with the provided values. You
+    must provide the value for either <code>autoEnableOrganizationMembers</code> or
+    <code>autoEnable</code>. </p> <p>There might be regional differences because some
+    data sources might not be available in all the Amazon Web Services Regions where
+    GuardDuty is presently supported. For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and
+    endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the detector that configures the delegated administrator.
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoEnable, autoEnableOrganizationMembers, dataSources, features."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/admin
+    body: "{{body}}"
+- key: get_administrator_account
+  name: GetAdministratorAccount
+  description: >-
+    Provides the details for the GuardDuty administrator account associated with
+    the current GuardDuty member account.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/administrator
+- key: accept_administrator_invitation
+  name: AcceptAdministratorInvitation
+  description: >-
+    Accepts the invitation to be a member account and get monitored by a GuardDuty
+    administrator account that sent the invitation.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  - name: administrator_id
+    type: text
+    description: >-
+      The account ID of the GuardDuty administrator account whose invitation you're
+      accepting.
+  - name: invitation_id
+    type: text
+    description: >-
+      The value that is used to validate the administrator account to the member
+      account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/administrator
+    body:
+      administratorId: "{{administrator_id}}"
+      invitationId: "{{invitation_id}}"
+- key: disassociate_from_administrator_account
+  name: DisassociateFromAdministratorAccount
+  description: >-
+    <p>Disassociates the current GuardDuty member account from its administrator
+    account.</p> <p>With <code>autoEnableOrganizationMembers</code> configuration for
+    your organization set to <code>ALL</code>, you'll receive an error if you attempt
+    to disable GuardDuty in a member account.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/administrator/disassociate
+- key: list_coverage
+  name: ListCoverage
+  description: >-
+    <p>Lists coverage details for your GuardDuty account. If you're a GuardDuty
+    administrator, you can retrieve all resources associated with the active member
+    accounts in your organization.</p> <p>Make sure the accounts have EKS Runtime
+    Monitoring enabled and GuardDuty agent running on their EKS nodes.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector whose coverage details you want to retrieve.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filterCriteria, maxResults, nextToken, sortCriteria."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/coverage
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_coverage_statistics
+  name: GetCoverageStatistics
+  description: >-
+    Retrieves aggregated statistics for your account. If you are a GuardDuty
+    administrator, you can retrieve the statistics for all the resources associated with
+    the active member accounts in your organization who have enabled EKS Runtime
+    Monitoring and have the GuardDuty agent running on their EKS nodes.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the GuardDuty detector associated to the coverage statistics.
+  - name: body
+    type: json
+    description: "JSON body. Required: statisticsType. Optional: filterCriteria."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/coverage/statistics
+    body: "{{body}}"
+- key: list_filters
+  name: ListFilters
+  description: Returns a paginated list of the current filters.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the filter is associated with.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items that you
+      want in the response. The default value is 50. The maximum value is 50.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter when paginating results. Set the value of this
+      parameter to null on your first call to the list action. For subsequent calls to the
+      action, fill nextToken in the request with the value of NextToken from the
+      previous response to continue listing data.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/filter
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_filter
+  name: CreateFilter
+  description: >-
+    Creates a filter using the specified finding criteria. The maximum number of
+    saved filters per Amazon Web Services account per Region is 100. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_limits.html">Quotas for GuardDuty</a>.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector belonging to the GuardDuty account that you want to
+      create a filter for.
+  - name: body
+    type: json
+    description: "JSON body. Required: findingCriteria, name. Optional: action, clientToken, description, rank, tags."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/filter
+    body: "{{body}}"
+- key: get_filter
+  name: GetFilter
+  description: Returns the details of the filter specified by the filter name.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the filter is associated with.
+  - name: filter_name
+    type: text
+    description: The name of the filter you want to get.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/filter/{{filter_name}}
+- key: update_filter
+  name: UpdateFilter
+  description: Updates the filter specified by the filter name.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector that specifies the GuardDuty service where you
+      want to update a filter.
+  - name: filter_name
+    type: text
+    description: The name of the filter.
+  - name: body
+    type: json
+    description: "JSON body. Optional: action, description, findingCriteria, rank."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/filter/{{filter_name}}
+    body: "{{body}}"
+- key: delete_filter
+  name: DeleteFilter
+  description: Deletes the filter specified by the filter name.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the filter is associated with.
+  - name: filter_name
+    type: text
+    description: The name of the filter that you want to delete.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /detector/{{detector_id}}/filter/{{filter_name}}
+- key: list_findings
+  name: ListFindings
+  description: Lists Amazon GuardDuty findings for the specified detector ID.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector that specifies the GuardDuty service whose findings you
+      want to list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: findingCriteria, maxResults, nextToken, sortCriteria."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: archive_findings
+  name: ArchiveFindings
+  description: >-
+    <p>Archives GuardDuty findings that are specified by the list of finding
+    IDs.</p> <note> <p>Only the administrator account can archive findings. Member accounts
+    don't have permission to archive findings from their accounts.</p> </note>
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector that specifies the GuardDuty service whose findings you
+      want to archive.
+  - name: finding_ids
+    type: json
+    description: The IDs of the findings that you want to archive.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings/archive
+    body:
+      findingIds: "{{finding_ids}}"
+- key: create_sample_findings
+  name: CreateSampleFindings
+  description: >-
+    Generates sample findings of types specified by the list of finding types. If
+    'NULL' is specified for <code>findingTypes</code>, the API generates sample
+    findings of all supported finding types.
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the detector to create sample findings for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: findingTypes."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings/create
+    body: "{{body}}"
+- key: update_findings_feedback
+  name: UpdateFindingsFeedback
+  description: Marks the specified GuardDuty findings as useful or not useful.
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the detector associated with the findings to update feedback for.
+  - name: body
+    type: json
+    description: "JSON body. Required: feedback, findingIds. Optional: comments."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings/feedback
+    body: "{{body}}"
+- key: get_findings
+  name: GetFindings
+  description: Describes Amazon GuardDuty findings specified by finding IDs.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector that specifies the GuardDuty service whose findings you
+      want to retrieve.
+  - name: body
+    type: json
+    description: "JSON body. Required: findingIds. Optional: sortCriteria."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings/get
+    body: "{{body}}"
+- key: get_findings_statistics
+  name: GetFindingsStatistics
+  description: Lists Amazon GuardDuty findings statistics for the specified detector ID.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector that specifies the GuardDuty service whose findings'
+      statistics you want to retrieve.
+  - name: body
+    type: json
+    description: "JSON body. Required: findingStatisticTypes. Optional: findingCriteria."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings/statistics
+    body: "{{body}}"
+- key: unarchive_findings
+  name: UnarchiveFindings
+  description: Unarchives GuardDuty findings specified by the <code>findingIds</code>.
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the detector associated with the findings to unarchive.
+  - name: finding_ids
+    type: json
+    description: The IDs of the findings to unarchive.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/findings/unarchive
+    body:
+      findingIds: "{{finding_ids}}"
+- key: get_remaining_free_trial_days
+  name: GetRemainingFreeTrialDays
+  description: >-
+    Provides the number of days left for each data source used in the free trial
+    period.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountIds."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/freeTrial/daysRemaining
+    body: "{{body}}"
+- key: list_ipsets
+  name: ListIPSets
+  description: >-
+    Lists the IPSets of the GuardDuty service specified by the detector ID. If you
+    use this operation from a member account, the IPSets returned are the IPSets from
+    the associated administrator account.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the IPSet is associated with.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items you want in
+      the response. The default value is 50. The maximum value is 50.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter when paginating results. Set the value of this
+      parameter to null on your first call to the list action. For subsequent calls to the
+      action, fill nextToken in the request with the value of NextToken from the
+      previous response to continue listing data.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/ipset
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_ipset
+  name: CreateIPSet
+  description: >-
+    Creates a new IPSet, which is called a trusted IP list in the console user
+    interface. An IPSet is a list of IP addresses that are trusted for secure
+    communication with Amazon Web Services infrastructure and applications. GuardDuty doesn't
+    generate findings for IP addresses that are included in IPSets. Only users from the
+    administrator account can use this operation.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account that you want to create
+      an IPSet for.
+  - name: body
+    type: json
+    description: "JSON body. Required: activate, format, location, name. Optional: clientToken, tags."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/ipset
+    body: "{{body}}"
+- key: get_ipset
+  name: GetIPSet
+  description: Retrieves the IPSet specified by the <code>ipSetId</code>.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the IPSet is associated with.
+  - name: ip_set_id
+    type: text
+    description: The unique ID of the IPSet to retrieve.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/ipset/{{ip_set_id}}
+- key: update_ipset
+  name: UpdateIPSet
+  description: Updates the IPSet specified by the IPSet ID.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The detectorID that specifies the GuardDuty service whose IPSet you want to
+      update.
+  - name: ip_set_id
+    type: text
+    description: The unique ID that specifies the IPSet that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activate, location, name."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/ipset/{{ip_set_id}}
+    body: "{{body}}"
+- key: delete_ipset
+  name: DeleteIPSet
+  description: >-
+    Deletes the IPSet specified by the <code>ipSetId</code>. IPSets are called
+    trusted IP lists in the console user interface.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector associated with the IPSet.
+  - name: ip_set_id
+    type: text
+    description: The unique ID of the IPSet to delete.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /detector/{{detector_id}}/ipset/{{ip_set_id}}
+- key: get_malware_scan_settings
+  name: GetMalwareScanSettings
+  description: >-
+    <p>Returns the details of the malware scan settings.</p> <p>There might be
+    regional differences because some data sources might not be available in all the
+    Amazon Web Services Regions where GuardDuty is presently supported. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the scan setting is associated with.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/malware-scan-settings
+- key: update_malware_scan_settings
+  name: UpdateMalwareScanSettings
+  description: >-
+    <p>Updates the malware scan settings.</p> <p>There might be regional
+    differences because some data sources might not be available in all the Amazon Web Services
+    Regions where GuardDuty is presently supported. For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector that specifies the GuardDuty service where you
+      want to update scan settings.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ebsSnapshotPreservation, scanResourceCriteria."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/malware-scan-settings
+    body: "{{body}}"
+- key: describe_malware_scans
+  name: DescribeMalwareScans
+  description: >-
+    <p>Returns a list of malware scans. Each member account can view the malware
+    scans for their own accounts. An administrator can view the malware scans for all
+    the member accounts.</p> <p>There might be regional differences because some data
+    sources might not be available in all the Amazon Web Services Regions where
+    GuardDuty is presently supported. For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and
+    endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the request is associated with.
+  - name: body
+    type: json
+    description: "JSON body. Optional: filterCriteria, maxResults, nextToken, sortCriteria."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/malware-scans
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_master_account
+  name: GetMasterAccount
+  description: >-
+    Provides the details for the GuardDuty administrator account associated with
+    the current GuardDuty member account.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/master
+- key: accept_invitation
+  name: AcceptInvitation
+  description: Accepts the invitation to be monitored by a GuardDuty administrator account.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  - name: invitation_id
+    type: text
+    description: >-
+      The value that is used to validate the administrator account to the member
+      account.
+  - name: master_id
+    type: text
+    description: >-
+      The account ID of the GuardDuty administrator account whose invitation you're
+      accepting.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/master
+    body:
+      invitationId: "{{invitation_id}}"
+      masterId: "{{master_id}}"
+- key: disassociate_from_master_account
+  name: DisassociateFromMasterAccount
+  description: >-
+    Disassociates the current GuardDuty member account from its administrator
+    account.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector of the GuardDuty member account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/master/disassociate
+- key: list_members
+  name: ListMembers
+  description: >-
+    Lists details about all member accounts for the current GuardDuty administrator
+    account.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector the member is associated with.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items you want in
+      the response. The default value is 50. The maximum value is 50.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter when paginating results. Set the value of this
+      parameter to null on your first call to the list action. For subsequent calls to the
+      action, fill nextToken in the request with the value of NextToken from the
+      previous response to continue listing data.
+  - name: only_associated
+    type: text
+    optional: true
+    description: >-
+      Specifies whether to only return associated members or to return all members
+      (including members who haven't been invited yet or have been disassociated). Member
+      accounts must have been previously associated with the GuardDuty administrator
+      account using <a href="https://docs.aws.amazon.com/guarddut…
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/member
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      onlyAssociated: "{{only_associated}}"
+- key: create_members
+  name: CreateMembers
+  description: >-
+    <p>Creates member accounts of the current Amazon Web Services account by
+    specifying a list of Amazon Web Services account IDs. This step is a prerequisite for
+    managing the associated member accounts either by invitation or through an
+    organization.</p> <p>When using <code>Create Members</code> as an organizations
+    delegated administrator this action will enable GuardDuty in the added member accounts,
+    with the exception of the organization delegated administrator account, which must
+    enable GuardDu…
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account that you want to
+      associate member accounts with.
+  - name: account_details
+    type: json
+    description: >-
+      A list of account ID and email address pairs of the accounts that you want to
+      associate with the GuardDuty administrator account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member
+    body:
+      accountDetails: "{{account_details}}"
+- key: delete_members
+  name: DeleteMembers
+  description: >-
+    <p>Deletes GuardDuty member accounts (to the current GuardDuty administrator
+    account) specified by the account IDs.</p> <p>With
+    <code>autoEnableOrganizationMembers</code> configuration for your organization set to <code>ALL</code>, you'll
+    receive an error if you attempt to disable GuardDuty for a member account in your
+    organization.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account whose members you want
+      to delete.
+  - name: account_ids
+    type: json
+    description: A list of account IDs of the GuardDuty member accounts that you want to delete.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/delete
+    body:
+      accountIds: "{{account_ids}}"
+- key: get_member_detectors
+  name: GetMemberDetectors
+  description: >-
+    <p>Describes which data sources are enabled for the member account's
+    detector.</p> <p>There might be regional differences because some data sources might not be
+    available in all the Amazon Web Services Regions where GuardDuty is presently
+    supported. For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The detector ID for the administrator account.
+  - name: account_ids
+    type: json
+    description: The account ID of the member account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/detector/get
+    body:
+      accountIds: "{{account_ids}}"
+- key: update_member_detectors
+  name: UpdateMemberDetectors
+  description: >-
+    <p>Contains information on member accounts to be updated.</p> <p>There might be
+    regional differences because some data sources might not be available in all the
+    Amazon Web Services Regions where GuardDuty is presently supported. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html">Regions and endpoints</a>.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: The detector ID of the administrator account.
+  - name: body
+    type: json
+    description: "JSON body. Required: accountIds. Optional: dataSources, features."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/detector/update
+    body: "{{body}}"
+- key: disassociate_members
+  name: DisassociateMembers
+  description: >-
+    <p>Disassociates GuardDuty member accounts (to the current administrator
+    account) specified by the account IDs.</p> <p>With
+    <code>autoEnableOrganizationMembers</code> configuration for your organization set to <code>ALL</code>, you'll
+    receive an error if you attempt to disassociate a member account before removing them
+    from your Amazon Web Services organization.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account whose members you want
+      to disassociate from the administrator account.
+  - name: account_ids
+    type: json
+    description: >-
+      A list of account IDs of the GuardDuty member accounts that you want to
+      disassociate from the administrator account.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/disassociate
+    body:
+      accountIds: "{{account_ids}}"
+- key: get_members
+  name: GetMembers
+  description: >-
+    Retrieves GuardDuty member accounts (of the current GuardDuty administrator
+    account) specified by the account IDs.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account whose members you want
+      to retrieve.
+  - name: account_ids
+    type: json
+    description: >-
+      A list of account IDs of the GuardDuty member accounts that you want to
+      describe.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/get
+    body:
+      accountIds: "{{account_ids}}"
+- key: invite_members
+  name: InviteMembers
+  description: >-
+    Invites other Amazon Web Services accounts (created as members of the current
+    Amazon Web Services account by CreateMembers) to enable GuardDuty, and allow the
+    current Amazon Web Services account to view and manage these accounts' findings on
+    their behalf as the GuardDuty administrator account.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account that you want to invite
+      members with.
+  - name: body
+    type: json
+    description: "JSON body. Required: accountIds. Optional: disableEmailNotification, message."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/invite
+    body: "{{body}}"
+- key: start_monitoring_members
+  name: StartMonitoringMembers
+  description: >-
+    Turns on GuardDuty monitoring of the specified member accounts. Use this
+    operation to restart monitoring of accounts that you stopped monitoring with the <a
+    href="https://docs.aws.amazon.com/guardduty/latest/APIReference/API_StopMonitoringMembers.html">StopMonitoringMembers</a> operation.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty administrator account associated
+      with the member accounts to monitor.
+  - name: account_ids
+    type: json
+    description: A list of account IDs of the GuardDuty member accounts to start monitoring.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/start
+    body:
+      accountIds: "{{account_ids}}"
+- key: stop_monitoring_members
+  name: StopMonitoringMembers
+  description: >-
+    <p>Stops GuardDuty monitoring for the specified member accounts. Use the
+    <code>StartMonitoringMembers</code> operation to restart monitoring for those
+    accounts.</p> <p>With <code>autoEnableOrganizationMembers</code> configuration for your
+    organization set to <code>ALL</code>, you'll receive an error if you attempt to
+    stop monitoring the member accounts in your organization.</p>
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector associated with the GuardDuty administrator
+      account that is monitoring member accounts.
+  - name: account_ids
+    type: json
+    description: A list of account IDs for the member accounts to stop monitoring.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/member/stop
+    body:
+      accountIds: "{{account_ids}}"
+- key: list_publishing_destinations
+  name: ListPublishingDestinations
+  description: >-
+    Returns a list of publishing destinations associated with the specified
+    <code>detectorId</code>.
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the detector to retrieve publishing destinations for.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A token to use for paginating results that are returned in the response. Set
+      the value of this parameter to null for the first request to a list action. For
+      subsequent calls, use the <code>NextToken</code> value returned from the previous
+      request to continue listing results after the first page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/publishingDestination
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_publishing_destination
+  name: CreatePublishingDestination
+  description: >-
+    Creates a publishing destination to export findings to. The resource to export
+    findings to must exist before you use this operation.
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the GuardDuty detector associated with the publishing destination.
+  - name: body
+    type: json
+    description: "JSON body. Required: destinationProperties, destinationType. Optional: clientToken."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/publishingDestination
+    body: "{{body}}"
+- key: describe_publishing_destination
+  name: DescribePublishingDestination
+  description: >-
+    Returns information about the publishing destination specified by the provided
+    <code>destinationId</code>.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector associated with the publishing destination to
+      retrieve.
+  - name: destination_id
+    type: text
+    description: The ID of the publishing destination to retrieve.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/publishingDestination/{{destination_id}}
+- key: update_publishing_destination
+  name: UpdatePublishingDestination
+  description: >-
+    Updates information about the publishing destination specified by the
+    <code>destinationId</code>.
+  params:
+  - name: detector_id
+    type: text
+    description: The ID of the detector associated with the publishing destinations to update.
+  - name: destination_id
+    type: text
+    description: The ID of the publishing destination to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationProperties."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/publishingDestination/{{destination_id}}
+    body: "{{body}}"
+- key: delete_publishing_destination
+  name: DeletePublishingDestination
+  description: Deletes the publishing definition with the specified <code>destinationId</code>.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector associated with the publishing destination to
+      delete.
+  - name: destination_id
+    type: text
+    description: The ID of the publishing destination to delete.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /detector/{{detector_id}}/publishingDestination/{{destination_id}}
+- key: list_threat_intel_sets
+  name: ListThreatIntelSets
+  description: >-
+    Lists the ThreatIntelSets of the GuardDuty service specified by the detector
+    ID. If you use this operation from a member account, the ThreatIntelSets associated
+    with the administrator account are returned.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the threatIntelSet is associated with.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items that you
+      want in the response. The default value is 50. The maximum value is 50.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter to paginate results in the response. Set the value
+      of this parameter to null on your first call to the list action. For subsequent
+      calls to the action, fill nextToken in the request with the value of NextToken from
+      the previous response to continue listing data.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/threatintelset
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_threat_intel_set
+  name: CreateThreatIntelSet
+  description: >-
+    Creates a new ThreatIntelSet. ThreatIntelSets consist of known malicious IP
+    addresses. GuardDuty generates findings based on ThreatIntelSets. Only users of the
+    administrator account can use this operation.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The unique ID of the detector of the GuardDuty account that you want to create
+      a threatIntelSet for.
+  - name: body
+    type: json
+    description: "JSON body. Required: activate, format, location, name. Optional: clientToken, tags."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/threatintelset
+    body: "{{body}}"
+- key: get_threat_intel_set
+  name: GetThreatIntelSet
+  description: Retrieves the ThreatIntelSet that is specified by the ThreatIntelSet ID.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the threatIntelSet is associated with.
+  - name: threat_intel_set_id
+    type: text
+    description: The unique ID of the threatIntelSet that you want to get.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /detector/{{detector_id}}/threatintelset/{{threat_intel_set_id}}
+- key: update_threat_intel_set
+  name: UpdateThreatIntelSet
+  description: Updates the ThreatIntelSet specified by the ThreatIntelSet ID.
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The detectorID that specifies the GuardDuty service whose ThreatIntelSet you
+      want to update.
+  - name: threat_intel_set_id
+    type: text
+    description: The unique ID that specifies the ThreatIntelSet that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activate, location, name."
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/threatintelset/{{threat_intel_set_id}}
+    body: "{{body}}"
+- key: delete_threat_intel_set
+  name: DeleteThreatIntelSet
+  description: Deletes the ThreatIntelSet specified by the ThreatIntelSet ID.
+  params:
+  - name: detector_id
+    type: text
+    description: The unique ID of the detector that the threatIntelSet is associated with.
+  - name: threat_intel_set_id
+    type: text
+    description: The unique ID of the threatIntelSet that you want to delete.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /detector/{{detector_id}}/threatintelset/{{threat_intel_set_id}}
+- key: get_usage_statistics
+  name: GetUsageStatistics
+  description: >-
+    Lists Amazon GuardDuty usage statistics over the last 30 days for the specified
+    detector ID. For newly enabled detectors or data sources, the cost returned will
+    include only the usage so far under 30 days. This may differ from the cost
+    metrics in the console, which project usage over 30 days to provide a monthly cost
+    estimate. For more information, see <a
+    href="https://docs.aws.amazon.com/guardduty/latest/ug/monitoring_costs.html#usage-calculations">Understanding How Usage Costs
+    are Calculated<…
+  params:
+  - name: detector_id
+    type: text
+    description: >-
+      The ID of the detector that specifies the GuardDuty service whose usage
+      statistics you want to retrieve.
+  - name: body
+    type: json
+    description: "JSON body. Required: usageCriteria, usageStatisticsType. Optional: maxResults, nextToken, unit."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector/{{detector_id}}/usage/statistics
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_invitations
+  name: ListInvitations
+  description: >-
+    Lists all GuardDuty membership invitations that were sent to the current Amazon
+    Web Services account.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      You can use this parameter to indicate the maximum number of items that you
+      want in the response. The default value is 50. The maximum value is 50.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      You can use this parameter when paginating results. Set the value of this
+      parameter to null on your first call to the list action. For subsequent calls to the
+      action, fill nextToken in the request with the value of NextToken from the
+      previous response to continue listing data.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /invitation
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_invitations_count
+  name: GetInvitationsCount
+  description: >-
+    Returns the count of all GuardDuty membership invitations that were sent to the
+    current member account except the currently accepted invitation.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /invitation/count
+- key: decline_invitations
+  name: DeclineInvitations
+  description: >-
+    Declines invitations sent to the current member account by Amazon Web Services
+    accounts specified by their account IDs.
+  params:
+  - name: account_ids
+    type: json
+    description: >-
+      A list of account IDs of the Amazon Web Services accounts that sent invitations
+      to the current member account that you want to decline invitations from.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitation/decline
+    body:
+      accountIds: "{{account_ids}}"
+- key: delete_invitations
+  name: DeleteInvitations
+  description: >-
+    Deletes invitations sent to the current member account by Amazon Web Services
+    accounts specified by their account IDs.
+  params:
+  - name: account_ids
+    type: json
+    description: >-
+      A list of account IDs of the Amazon Web Services accounts that sent invitations
+      to the current member account that you want to delete invitations from.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitation/delete
+    body:
+      accountIds: "{{account_ids}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Lists tags for a resource. Tagging is currently supported for detectors,
+    finding filters, IP sets, and threat intel sets, with a limit of 50 tags per resource.
+    When invoked, this operation returns all assigned tags for a given resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) for the given GuardDuty resource.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds tags to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) for the GuardDuty resource to apply a tag to.
+  - name: tags
+    type: json
+    description: The tags to be added to a resource.
+  folder: Amazon GuardDuty
+  connector: amazonaws_com_guardduty
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

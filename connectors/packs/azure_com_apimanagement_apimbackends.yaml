@@ -1,0 +1,150 @@
+key: azure_com_apimanagement_apimbackends
+name: azure.com:apimanagement-apimbackends
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimbackends
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: backend_list_by_service
+  name: Backend_ListByService
+  description: Lists a collection of backends in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Backend
+  connector: azure_com_apimanagement_apimbackends
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/backends
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backend_get
+  name: Backend_Get
+  description: Gets the details of the backend specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: backend_id
+    type: text
+    description: >-
+      Identifier of the Backend entity. Must be unique in the current API Management
+      service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Backend
+  connector: azure_com_apimanagement_apimbackends
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/backends/{{backend_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: backend_create_or_update
+  name: Backend_CreateOrUpdate
+  description: Creates or Updates a backend.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: backend_id
+    type: text
+    description: >-
+      Identifier of the Backend entity. Must be unique in the current API Management
+      service instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Backend
+  connector: azure_com_apimanagement_apimbackends
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/backends/{{backend_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: backend_reconnect
+  name: Backend_Reconnect
+  description: >-
+    Notifies the APIM proxy to create a new connection to the backend after the
+    specified timeout. If no timeout was specified, timeout of 2 minutes is used.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: backend_id
+    type: text
+    description: >-
+      Identifier of the Backend entity. Must be unique in the current API Management
+      service instance.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/BackendReconnect
+  connector: azure_com_apimanagement_apimbackends
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/backends/{{backend_id}}/reconnect
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

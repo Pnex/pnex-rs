@@ -1,0 +1,326 @@
+key: azure_com_timeseriesinsights
+name: azure.com:timeseriesinsights
+version: "0.1.0"
+connectors:
+- name: azure_com_timeseriesinsights
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: query_get_availability
+  name: Query_GetAvailability
+  description: >-
+    Returns the time range and distribution of event count over the event timestamp
+    ($ts). This API can be used to provide landing experience of navigating to the
+    environment.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  - name: store_type
+    type: text
+    optional: true
+    description: >-
+      For the environments with warm store enabled, the query can be executed either
+      on the 'WarmStore' or 'ColdStore'. This parameter in the query defines which
+      store the query should be executed on. If not defined, the query will be executed on
+      the cold store.
+  folder: TimeSeriesInsightsClient/Query
+  connector: azure_com_timeseriesinsights
+  kind: http
+  request:
+    method: get
+    path: /availability
+    query:
+      api-version: "{{api_version}}"
+      storeType: "{{store_type}}"
+- key: query_get_event_schema
+  name: Query_GetEventSchema
+  description: >-
+    Returns environment event schema for a given search span. Event schema is a set
+    of property definitions. Event schema may not be contain all persisted
+    properties when there are too many properties.
+  params:
+  - name: search_span
+    type: json
+    description: The range of time. Cannot be null or negative.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  - name: store_type
+    type: text
+    optional: true
+    description: >-
+      For the environments with warm store enabled, the query can be executed either
+      on the 'WarmStore' or 'ColdStore'. This parameter in the query defines which
+      store the query should be executed on. If not defined, the query will be executed on
+      the cold store.
+  folder: TimeSeriesInsightsClient/Query
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventSchema
+    query:
+      api-version: "{{api_version}}"
+      storeType: "{{store_type}}"
+    body:
+      searchSpan: "{{search_span}}"
+- key: time_series_hierarchies_get
+  name: TimeSeriesHierarchies_Get
+  description: Returns time series hierarchies definitions in pages.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesHierarchies
+  connector: azure_com_timeseriesinsights
+  kind: http
+  request:
+    method: get
+    path: /timeseries/hierarchies
+    query:
+      api-version: "{{api_version}}"
+  records: /hierarchies
+- key: time_series_hierarchies_execute_batch
+  name: TimeSeriesHierarchies_ExecuteBatch
+  description: >-
+    Executes a batch get, create, update, delete operation on multiple time series
+    hierarchy definitions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: delete, get, put."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesHierarchies
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /timeseries/hierarchies/$batch
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: time_series_instances_get
+  name: TimeSeriesInstances_Get
+  description: Gets time series instances in pages.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesInstances
+  connector: azure_com_timeseriesinsights
+  kind: http
+  request:
+    method: get
+    path: /timeseries/instances
+    query:
+      api-version: "{{api_version}}"
+  records: /instances
+- key: time_series_instances_execute_batch
+  name: TimeSeriesInstances_ExecuteBatch
+  description: >-
+    Executes a batch get, create, update, delete operation on multiple time series
+    instances.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: delete, get, put, update."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesInstances
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /timeseries/instances/$batch
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: time_series_instances_search
+  name: TimeSeriesInstances_Search
+  description: >-
+    Partial list of hits on search for time series instances based on instance
+    attributes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: searchString. Optional: hierarchies, instances, path."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesInstances
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /timeseries/instances/search
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: time_series_instances_suggest
+  name: TimeSeriesInstances_Suggest
+  description: >-
+    Suggests keywords based on time series instance attributes to be later used in
+    Search Instances.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: searchString. Optional: take."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesInstances
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /timeseries/instances/suggest
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: model_settings_get
+  name: ModelSettings_Get
+  description: >-
+    Returns the model settings which includes model display name, Time Series ID
+    properties and default type ID. Every pay-as-you-go environment has a model that is
+    automatically created.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/ModelSettings
+  connector: azure_com_timeseriesinsights
+  kind: http
+  request:
+    method: get
+    path: /timeseries/modelSettings
+    query:
+      api-version: "{{api_version}}"
+- key: model_settings_update
+  name: ModelSettings_Update
+  description: Updates time series model settings - either the model name or default type ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultTypeId, name."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/ModelSettings
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /timeseries/modelSettings
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: query_execute
+  name: Query_Execute
+  description: >-
+    Executes Time Series Query in pages of results - Get Events, Get Series or
+    Aggregate Series.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aggregateSeries, getEvents, getSeries."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  - name: store_type
+    type: text
+    optional: true
+    description: >-
+      For the environments with warm store enabled, the query can be executed either
+      on the 'WarmStore' or 'ColdStore'. This parameter in the query defines which
+      store the query should be executed on. If not defined, the query will be executed on
+      the cold store.
+  folder: TimeSeriesInsightsClient/Query
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /timeseries/query
+    query:
+      api-version: "{{api_version}}"
+      storeType: "{{store_type}}"
+    body: "{{body}}"
+- key: time_series_types_get
+  name: TimeSeriesTypes_Get
+  description: Gets time series types in pages.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesTypes
+  connector: azure_com_timeseriesinsights
+  kind: http
+  request:
+    method: get
+    path: /timeseries/types
+    query:
+      api-version: "{{api_version}}"
+  records: /types
+- key: time_series_types_execute_batch
+  name: TimeSeriesTypes_ExecuteBatch
+  description: >-
+    Executes a batch get, create, update, delete operation on multiple time series
+    types.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: delete, get, put."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Currently supported
+      version is "2018-11-01-preview".
+  folder: TimeSeriesInsightsClient/TimeSeriesTypes
+  connector: azure_com_timeseriesinsights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /timeseries/types/$batch
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

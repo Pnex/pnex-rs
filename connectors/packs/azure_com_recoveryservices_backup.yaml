@@ -1,0 +1,123 @@
+key: azure_com_recoveryservices_backup
+name: azure.com:recoveryservices-backup
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservices_backup
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: backup_vault_configs_get
+  name: BackupVaultConfigs_Get
+  description: Fetches vault config.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupVaultConfigs
+  connector: azure_com_recoveryservices_backup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupconfig/vaultconfig
+    query:
+      api-version: "{{api_version}}"
+- key: backup_vault_configs_update
+  name: BackupVaultConfigs_Update
+  description: Updates vault config model type.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupVaultConfigs
+  connector: azure_com_recoveryservices_backup
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupconfig/vaultconfig
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: backup_storage_configs_get
+  name: BackupStorageConfigs_Get
+  description: Fetches resource storage config.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupStorageConfigs
+  connector: azure_com_recoveryservices_backup
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupstorageconfig/vaultstorageconfig
+    query:
+      api-version: "{{api_version}}"
+- key: backup_storage_configs_update
+  name: BackupStorageConfigs_Update
+  description: Updates vault storage model type.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesBackupClient/BackupStorageConfigs
+  connector: azure_com_recoveryservices_backup
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/backupstorageconfig/vaultstorageconfig
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

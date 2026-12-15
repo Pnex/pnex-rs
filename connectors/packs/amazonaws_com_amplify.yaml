@@ -1,0 +1,722 @@
+key: amazonaws_com_amplify
+name: amazonaws.com:amplify
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_amplify
+  kind: rest
+  host: amplify.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_apps
+  name: ListApps
+  description: Returns a list of the existing Amplify apps.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. If non-null, the pagination token is returned in a result.
+      Pass its value in another request to retrieve more entries.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_app
+  name: CreateApp
+  description: Creates a new Amplify app.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: accessToken, autoBranchCreationConfig, autoBranchCreationPatterns, basicAuthCredentials, buildSpec, customHeaders, customRules, description, enableAutoBranchCreation, enableBasicAuth, enableBranchAutoBuild, enableBranchAutoDeletion, environmentVariables, iamServiceRoleArn, oauthToken, platform, repository, tags."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps
+    body: "{{body}}"
+- key: get_app
+  name: GetApp
+  description: Returns an existing Amplify app by appID.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}
+- key: update_app
+  name: UpdateApp
+  description: Updates an existing Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessToken, autoBranchCreationConfig, autoBranchCreationPatterns, basicAuthCredentials, buildSpec, customHeaders, customRules, description, enableAutoBranchCreation, enableBasicAuth, enableBranchAutoBuild, enableBranchAutoDeletion, environmentVariables, iamServiceRoleArn, name, oauthToken, platform, repository."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}
+    body: "{{body}}"
+- key: delete_app
+  name: DeleteApp
+  description: Deletes an existing Amplify app specified by an app ID.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}
+- key: generate_access_logs
+  name: GenerateAccessLogs
+  description: Returns the website access logs for a specific time range using a presigned URL.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: body
+    type: json
+    description: "JSON body. Required: domainName. Optional: endTime, startTime."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/accesslogs
+    body: "{{body}}"
+- key: list_backend_environments
+  name: ListBackendEnvironments
+  description: Lists the backend environments for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: environment_name
+    type: text
+    optional: true
+    description: The name of the backend environment
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. Set to null to start listing backend environments from the
+      start. If a non-null pagination token is returned in a result, pass its value in
+      here to list more backend environments.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/backendenvironments
+    query:
+      environmentName: "{{environment_name}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_backend_environment
+  name: CreateBackendEnvironment
+  description: Creates a new backend environment for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: body
+    type: json
+    description: "JSON body. Required: environmentName. Optional: deploymentArtifacts, stackName."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/backendenvironments
+    body: "{{body}}"
+- key: get_backend_environment
+  name: GetBackendEnvironment
+  description: Returns a backend environment for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique id for an Amplify app.
+  - name: environment_name
+    type: text
+    description: The name for the backend environment.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/backendenvironments/{{environment_name}}
+- key: delete_backend_environment
+  name: DeleteBackendEnvironment
+  description: Deletes a backend environment for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID of an Amplify app.
+  - name: environment_name
+    type: text
+    description: The name of a backend environment of an Amplify app.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/backendenvironments/{{environment_name}}
+- key: list_branches
+  name: ListBranches
+  description: Lists the branches of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. Set to null to start listing branches from the start. If a
+      non-null pagination token is returned in a result, pass its value in here to list
+      more branches.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/branches
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_branch
+  name: CreateBranch
+  description: Creates a new branch for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: body
+    type: json
+    description: "JSON body. Required: branchName. Optional: backendEnvironmentArn, basicAuthCredentials, buildSpec, description, displayName, enableAutoBuild, enableBasicAuth, enableNotification, enablePerformanceMode, enablePullRequestPreview, environmentVariables, framework, pullRequestEnvironmentName, stage, tags, ttl."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/branches
+    body: "{{body}}"
+- key: get_branch
+  name: GetBranch
+  description: Returns a branch for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/branches/{{branch_name}}
+- key: update_branch
+  name: UpdateBranch
+  description: Updates a branch for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch.
+  - name: body
+    type: json
+    description: "JSON body. Optional: backendEnvironmentArn, basicAuthCredentials, buildSpec, description, displayName, enableAutoBuild, enableBasicAuth, enableNotification, enablePerformanceMode, enablePullRequestPreview, environmentVariables, framework, pullRequestEnvironmentName, stage, ttl."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/branches/{{branch_name}}
+    body: "{{body}}"
+- key: delete_branch
+  name: DeleteBranch
+  description: Deletes a branch for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/branches/{{branch_name}}
+- key: create_deployment
+  name: CreateDeployment
+  description: >-
+    Creates a deployment for a manually deployed Amplify app. Manually deployed
+    apps are not connected to a repository.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch, for the job.
+  - name: body
+    type: json
+    description: "JSON body. Optional: fileMap."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/branches/{{branch_name}}/deployments
+    body: "{{body}}"
+- key: start_deployment
+  name: StartDeployment
+  description: >-
+    Starts a deployment for a manually deployed app. Manually deployed apps are not
+    connected to a repository.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch, for the job.
+  - name: body
+    type: json
+    description: "JSON body. Optional: jobId, sourceUrl."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/branches/{{branch_name}}/deployments/start
+    body: "{{body}}"
+- key: list_jobs
+  name: ListJobs
+  description: Lists the jobs for a branch of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for a branch.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. Set to null to start listing steps from the start. If a
+      non-null pagination token is returned in a result, pass its value in here to list
+      more steps.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/branches/{{branch_name}}/jobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: start_job
+  name: StartJob
+  description: Starts a new job for a branch of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The branch name for the job.
+  - name: body
+    type: json
+    description: "JSON body. Required: jobType. Optional: commitId, commitMessage, commitTime, jobId, jobReason."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/branches/{{branch_name}}/jobs
+    body: "{{body}}"
+- key: get_job
+  name: GetJob
+  description: Returns a job for a branch of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The branch name for the job.
+  - name: job_id
+    type: text
+    description: The unique ID for the job.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/branches/{{branch_name}}/jobs/{{job_id}}
+- key: delete_job
+  name: DeleteJob
+  description: Deletes a job for a branch of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch, for the job.
+  - name: job_id
+    type: text
+    description: The unique ID for the job.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/branches/{{branch_name}}/jobs/{{job_id}}
+- key: list_artifacts
+  name: ListArtifacts
+  description: Returns a list of artifacts for a specified app, branch, and job.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name of a branch that is part of an Amplify app.
+  - name: job_id
+    type: text
+    description: The unique ID for a job.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. Set to null to start listing artifacts from start. If a
+      non-null pagination token is returned in a result, pass its value in here to list
+      more artifacts.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/branches/{{branch_name}}/jobs/{{job_id}}/artifacts
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: stop_job
+  name: StopJob
+  description: Stops a job that is in progress for a branch of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: branch_name
+    type: text
+    description: The name for the branch, for the job.
+  - name: job_id
+    type: text
+    description: The unique id for the job.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/branches/{{branch_name}}/jobs/{{job_id}}/stop
+- key: list_domain_associations
+  name: ListDomainAssociations
+  description: Returns the domain associations for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. Set to null to start listing apps from the start. If
+      non-null, a pagination token is returned in a result. Pass its value in here to list
+      more projects.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/domains
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_domain_association
+  name: CreateDomainAssociation
+  description: >-
+    Creates a new domain association for an Amplify app. This action associates a
+    custom domain with the Amplify app
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: body
+    type: json
+    description: "JSON body. Required: domainName, subDomainSettings. Optional: autoSubDomainCreationPatterns, autoSubDomainIAMRole, enableAutoSubDomain."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/domains
+    body: "{{body}}"
+- key: get_domain_association
+  name: GetDomainAssociation
+  description: Returns the domain information for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique id for an Amplify app.
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/domains/{{domain_name}}
+- key: update_domain_association
+  name: UpdateDomainAssociation
+  description: Creates a new domain association for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoSubDomainCreationPatterns, autoSubDomainIAMRole, enableAutoSubDomain, subDomainSettings."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/domains/{{domain_name}}
+    body: "{{body}}"
+- key: delete_domain_association
+  name: DeleteDomainAssociation
+  description: Deletes a domain association for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique id for an Amplify app.
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}/domains/{{domain_name}}
+- key: list_webhooks
+  name: ListWebhooks
+  description: Returns a list of webhooks for an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      A pagination token. Set to null to start listing webhooks from the start. If
+      non-null,the pagination token is returned in a result. Pass its value in here to
+      list more webhooks.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of records to list in a single response.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}/webhooks
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_webhook
+  name: CreateWebhook
+  description: Creates a new webhook on an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The unique ID for an Amplify app.
+  - name: body
+    type: json
+    description: "JSON body. Required: branchName. Optional: description."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/{{app_id}}/webhooks
+    body: "{{body}}"
+- key: get_artifact_url
+  name: GetArtifactUrl
+  description: Returns the artifact info that corresponds to an artifact id.
+  params:
+  - name: artifact_id
+    type: text
+    description: The unique ID for an artifact.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /artifacts/{{artifact_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of tags for a specified Amazon Resource Name (ARN).
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) to use to list tags.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Tags the resource with a tag key and value.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) to use to tag a resource.
+  - name: tags
+    type: json
+    description: The tags used to tag the resource.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: get_webhook
+  name: GetWebhook
+  description: Returns the webhook information that corresponds to a specified webhook ID.
+  params:
+  - name: webhook_id
+    type: text
+    description: The unique ID for a webhook.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{webhook_id}}
+- key: update_webhook
+  name: UpdateWebhook
+  description: Updates a webhook.
+  params:
+  - name: webhook_id
+    type: text
+    description: The unique ID for a webhook.
+  - name: body
+    type: json
+    description: "JSON body. Optional: branchName, description."
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: delete_webhook
+  name: DeleteWebhook
+  description: Deletes a webhook.
+  params:
+  - name: webhook_id
+    type: text
+    description: The unique ID for a webhook.
+  folder: AWS Amplify
+  connector: amazonaws_com_amplify
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{webhook_id}}

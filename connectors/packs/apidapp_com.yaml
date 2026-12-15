@@ -1,0 +1,345 @@
+key: apidapp_com
+name: apidapp.com
+version: "0.1.0"
+connectors:
+- name: apidapp_com
+  kind: rest
+  host: ethereum.apidapp.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /1
+    auth: header
+    header_name: X-Api-Key
+queries:
+- key: post_account
+  name: post_account
+  description: Create new account
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account
+- key: get_account_id
+  name: get_account_id
+  description: Get account balance
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /account/{{id}}
+- key: get_block
+  name: get_block
+  description: Access detailed block information
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /block
+- key: get_block_id
+  name: get_block_id
+  description: Get information about particular block
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /block/{{id}}
+- key: get_block_id_transaction
+  name: get_block_id_transaction
+  description: Get transaction count within block
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /block/{{id}}/transaction
+- key: get_block_id_transaction_index
+  name: get_block_id_transaction_index
+  description: Get information about particular transaction within block
+  params:
+  - name: id
+    type: text
+  - name: index
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /block/{{id}}/transaction/{{index}}
+- key: get_blockchain
+  name: get_blockchain
+  description: Get a list of supported blockchains
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /blockchain
+- key: get_blockchain_id
+  name: get_blockchain_id
+  description: Get information about blockchain woth given id
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /blockchain/{{id}}
+- key: post_contract
+  name: post_contract
+  description: Create a new smart contract
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contract
+- key: get_contract_id
+  name: get_contract_id
+  description: Get contract balance
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /contract/{{id}}
+- key: post_contract_id
+  name: post_contract_id
+  description: Call the contract
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contract/{{id}}
+- key: get_erc20
+  name: get_erc20
+  description: Get token information such as name, total amount in circulation, etc
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /erc20
+- key: post_erc20
+  name: post_erc20
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /erc20
+- key: get_erc20_address
+  name: get_erc20_address
+  description: Get information amout token balance in the account
+  params:
+  - name: address
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /erc20/{{address}}
+- key: post_erc20_address
+  name: post_erc20_address
+  description: Transfer tokens to another account
+  params:
+  - name: address
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /erc20/{{address}}
+- key: get_key
+  name: get_key
+  params:
+  - name: token
+    type: text
+    optional: true
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /key
+    query:
+      token: "{{token}}"
+- key: post_key
+  name: post_key
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /key
+- key: delete_key_key
+  name: delete_key_key
+  params:
+  - name: key
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /key/{{key}}
+- key: post_transaction
+  name: post_transaction
+  description: Create a new transaction. Transfer Ether between accounts
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transaction
+- key: get_transaction_hash
+  name: get_transaction_hash
+  description: Get information about transaction by the transaction hash value
+  params:
+  - name: hash
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /transaction/{{hash}}
+- key: get_transaction_hash_receipt
+  name: get_transaction_hash_receipt
+  description: Get receipt detail information
+  params:
+  - name: hash
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /transaction/{{hash}}/receipt
+- key: get_version
+  name: get_version
+  description: Get API version info
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /version
+- key: get_wallet
+  name: get_wallet
+  description: Get current account balance
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /wallet
+- key: post_wallet
+  name: post_wallet
+  description: Create personal wallet
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet
+- key: get_wallet_account
+  name: get_wallet_account
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /wallet/account
+- key: post_wallet_account
+  name: post_wallet_account
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/account
+- key: get_wallet_account_id
+  name: get_wallet_account_id
+  description: Get account balance
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  request:
+    method: get
+    path: /wallet/account/{{id}}
+- key: post_wallet_account_id_contract
+  name: post_wallet_account_id_contract
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/account/{{id}}/contract
+- key: post_wallet_account_id_erc20
+  name: post_wallet_account_id_erc20
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/account/{{id}}/erc20
+- key: post_wallet_account_id_pay
+  name: post_wallet_account_id_pay
+  description: Send payment from the account held within the wallet
+  params:
+  - name: id
+    type: text
+  folder: ApiDapp
+  connector: apidapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/account/{{id}}/pay

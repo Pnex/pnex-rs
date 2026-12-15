@@ -1,0 +1,1240 @@
+key: pocketsmith_com
+name: pocketsmith.com
+version: "0.1.0"
+connectors:
+- name: pocketsmith_com
+  kind: rest
+  host: api.pocketsmith.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: header
+    header_name: X-Developer-Key
+queries:
+- key: get_accounts_id
+  name: Get account
+  description: Gets an account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the account.
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{id}}
+- key: put_accounts_id
+  name: Update account
+  description: Updates and returns an account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: currency_code, is_net_worth, title, type."
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{id}}
+    body: "{{body}}"
+- key: delete_accounts_id
+  name: Delete account
+  description: >-
+    Deletes an account and all its data by ID, optionally merge scenarios into
+    another account.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the account.
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{id}}
+- key: get_accounts_id_transactions
+  name: List transactions in account
+  description: Lists transactions belonging to an account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the account.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or after this date. Required if end_date is provided.
+      If not provided, defaults to the furtherest date allowed by the user's
+      subscription.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or before this date. Required if start_date is
+      provided. If not provided, defaults to today's date.
+  - name: updated_since
+    type: text
+    optional: true
+    description: Limit to transactions updated since an ISO 8601 timestamp.
+  - name: uncategorised
+    type: integer
+    optional: true
+    description: Limit to uncategorised transactions.
+  - name: type
+    type: choice
+    values:
+    - debit
+    - credit
+    optional: true
+    description: Limit to transactions of this type.
+  - name: needs_review
+    type: integer
+    optional: true
+    description: Limit to transactions that need to be reviewed.
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions matching a keyword search string. The provided string is
+      matched against the transaction amount, account name, payee, category title,
+      note, labels, and the date in ISO 8601 format.
+  - name: pages
+    type: integer
+    default: 5
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{id}}/transactions
+    query:
+      end_date: "{{end_date}}"
+      needs_review: "{{needs_review}}"
+      search: "{{search}}"
+      start_date: "{{start_date}}"
+      type: "{{type}}"
+      uncategorised: "{{uncategorised}}"
+      updated_since: "{{updated_since}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_attachments_id
+  name: Get attachment
+  description: Gets a particular attachment by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the attachment.
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /attachments/{{id}}
+- key: put_attachments_id
+  name: Update attachment
+  description: Updates the title of the attachment.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the attachment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: title."
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /attachments/{{id}}
+    body: "{{body}}"
+- key: delete_attachments_id
+  name: Delete attachment
+  description: Deletes a particular attachment by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the attachment.
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attachments/{{id}}
+- key: get_categories_id
+  name: Get category
+  description: Gets a particular category by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the category.
+  folder: PocketSmith/Categories
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{id}}
+- key: put_categories_id
+  name: Update category
+  description: Updates a category by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the category.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: colour, is_bill, is_transfer, parent_id, refund_behaviour, roll_up, title."
+  folder: PocketSmith/Categories
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /categories/{{id}}
+    body: "{{body}}"
+- key: delete_categories_id
+  name: Delete category
+  description: >-
+    Deletes a particular category by its ID. This will delete all budgets within
+    the category, and uncategorize all transactions assigned to the category.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the category.
+  folder: PocketSmith/Categories
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /categories/{{id}}
+- key: post_categories_id_category_rules
+  name: Create category rule in category
+  description: Creates a rule to allocate a category to transactions.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the category.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: payee_matches. Optional: apply_to_all, apply_to_uncategorised."
+  folder: PocketSmith/Category Rules
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories/{{id}}/category_rules
+    body: "{{body}}"
+- key: get_categories_id_transactions
+  name: List transactions in categories
+  description: Lists transactions belonging to one or more categories by their IDs.
+  params:
+  - name: id
+    type: text
+    description: A comma-separated list of category IDs.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or after this date. Required if end_date is provided.
+      If not provided, defaults to the furtherest date allowed by the user's
+      subscription.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or before this date. Required if start_date is
+      provided. If not provided, defaults to today's date.
+  - name: updated_since
+    type: text
+    optional: true
+    description: Limit to transactions updated since an ISO 8601 timestamp.
+  - name: uncategorised
+    type: integer
+    optional: true
+    description: Limit to uncategorised transactions.
+  - name: type
+    type: choice
+    values:
+    - debit
+    - credit
+    optional: true
+    description: Limit to transactions of this type.
+  - name: needs_review
+    type: integer
+    optional: true
+    description: Limit to transactions that need to be reviewed.
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions matching a keyword search string. The provided string is
+      matched against the transaction amount, account name, payee, category title,
+      note, labels, and the date in ISO 8601 format.
+  - name: pages
+    type: integer
+    default: 5
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{id}}/transactions
+    query:
+      end_date: "{{end_date}}"
+      needs_review: "{{needs_review}}"
+      search: "{{search}}"
+      start_date: "{{start_date}}"
+      type: "{{type}}"
+      uncategorised: "{{uncategorised}}"
+      updated_since: "{{updated_since}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_currencies
+  name: List currencies
+  description: Lists currencies supported by PocketSmith.
+  folder: PocketSmith/Currencies
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /currencies
+- key: get_currencies_id
+  name: Get currency
+  description: Gets a particular currency by its ID.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the currency.
+  folder: PocketSmith/Currencies
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /currencies/{{id}}
+- key: get_events_id
+  name: Get event
+  description: Gets a particular event by its ID.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the event.
+  folder: PocketSmith/Events
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}
+- key: put_events_id
+  name: Update event
+  description: Updates an event by its ID.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the event.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: behaviour. Optional: amount, note, repeat_interval, repeat_type."
+  folder: PocketSmith/Events
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /events/{{id}}
+    body: "{{body}}"
+- key: delete_events_id
+  name: Delete event
+  description: Deletes an event by its ID.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the event.
+  - name: behaviour
+    type: choice
+    values:
+    - one
+    - forward
+    - all
+    description: >-
+      Whether the delete applies only to this event, to all events within the series
+      from this event or to all events within the series.
+  folder: PocketSmith/Events
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events/{{id}}
+    query:
+      behaviour: "{{behaviour}}"
+- key: get_institutions_id
+  name: Get institution
+  description: Gets an institution by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the institution.
+  folder: PocketSmith/Institutions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{id}}
+- key: put_institutions_id
+  name: Update institution
+  description: Updates the title and currency code for an institution.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the institution.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: currency_code, title."
+  folder: PocketSmith/Institutions
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /institutions/{{id}}
+    body: "{{body}}"
+- key: delete_institutions_id
+  name: Delete institution
+  description: >-
+    Deletes an institution and all data within. Alternatively, another institution
+    can be provided to merge the data into to avoid losing it.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the institution.
+  - name: merge_into_institution_id
+    type: integer
+    optional: true
+    description: The unique identifier of the institution to merge into.
+  folder: PocketSmith/Institutions
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /institutions/{{id}}
+    query:
+      merge_into_institution_id: "{{merge_into_institution_id}}"
+- key: get_institutions_id_accounts
+  name: List accounts in institution
+  description: Lists accounts belonging to an institution by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the institution.
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /institutions/{{id}}/accounts
+- key: get_me
+  name: Get the authorised user
+  description: Gets the user that corresponds to the access token used in the request.
+  folder: PocketSmith/Users
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: get_scenarios_id_events
+  name: List events in scenario.
+  description: Lists events belonging to a scenario by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the scenario.
+  - name: start_date
+    type: text
+    description: Return the events from and including this date.
+  - name: end_date
+    type: text
+    description: Return the events until and including this date.
+  folder: PocketSmith/Events
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /scenarios/{{id}}/events
+    query:
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+- key: post_scenarios_id_events
+  name: Create event in scenario
+  description: Creates an event in a scenario by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the scenario.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, category_id, date, repeat_type. Optional: note, repeat_interval."
+  folder: PocketSmith/Events
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scenarios/{{id}}/events
+    body: "{{body}}"
+- key: get_time_zones
+  name: List time zones
+  description: Lists time zones.
+  folder: PocketSmith/Time Zones
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /time_zones
+- key: get_transaction_accounts_id
+  name: Get transaction account
+  description: Gets a transaction account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction account.
+  folder: PocketSmith/Transaction Accounts
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /transaction_accounts/{{id}}
+- key: put_transaction_accounts_id
+  name: Update transaction account
+  description: Updates the transaction account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: institution_id, starting_balance, starting_balance_date."
+  folder: PocketSmith/Transaction Accounts
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transaction_accounts/{{id}}
+    body: "{{body}}"
+- key: get_transaction_accounts_id_transactions
+  name: List transactions in transaction account
+  description: Lists transactions belonging to a transaction account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction account.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or after this date. Required if end_date is provided.
+      If not provided, defaults to the furtherest date allowed by the user's
+      subscription.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or before this date. Required if start_date is
+      provided. If not provided, defaults to today's date.
+  - name: updated_since
+    type: text
+    optional: true
+    description: Limit to transactions updated since an ISO 8601 timestamp.
+  - name: uncategorised
+    type: integer
+    optional: true
+    description: Limit to uncategorised transactions.
+  - name: type
+    type: choice
+    values:
+    - debit
+    - credit
+    optional: true
+    description: Limit to transactions of this type.
+  - name: needs_review
+    type: integer
+    optional: true
+    description: Limit to transactions that need to be reviewed.
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions matching a keyword search string. The provided string is
+      matched against the transaction amount, account name, payee, category title,
+      note, labels, and the date in ISO 8601 format.
+  - name: pages
+    type: integer
+    default: 5
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /transaction_accounts/{{id}}/transactions
+    query:
+      end_date: "{{end_date}}"
+      needs_review: "{{needs_review}}"
+      search: "{{search}}"
+      start_date: "{{start_date}}"
+      type: "{{type}}"
+      uncategorised: "{{uncategorised}}"
+      updated_since: "{{updated_since}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_transaction_accounts_id_transactions
+  name: Create a transaction in transaction account
+  description: Creates a transaction in a transaction account by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, date, payee. Optional: category_id, cheque_number, is_transfer, labels, memo, needs_review, note."
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transaction_accounts/{{id}}/transactions
+    body: "{{body}}"
+- key: get_transactions_id
+  name: Get a transaction
+  description: Gets a transaction by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction.
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{id}}
+- key: put_transactions_id
+  name: Update a transaction
+  description: Updates a transaction by its ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: amount, category_id, cheque_number, date, is_transfer, labels, memo, needs_review, note, payee."
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transactions/{{id}}
+    body: "{{body}}"
+- key: delete_transactions_id
+  name: Delete transaction
+  description: Deletes a transaction and all its data by ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction.
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/{{id}}
+- key: get_transactions_id_attachments
+  name: List attachments in transaction
+  description: Lists attachments belonging to a transaction by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction.
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{id}}/attachments
+- key: post_transactions_id_attachments
+  name: Assigns attachment to transaction
+  description: Assigns an attachment to the transaction by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the transaction.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attachment_id."
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{id}}/attachments
+    body: "{{body}}"
+- key: delete_transactions_transaction_id_attachments_attachment_id
+  name: Unassigns attachment in transaction
+  description: >-
+    Unassigns a particular attachment by its ID from the transaction ID. This does
+    not delete the attachment, it only removes its association from the transaction.
+  params:
+  - name: transaction_id
+    type: integer
+    description: The unique identifier of the transaction.
+  - name: attachment_id
+    type: integer
+    description: The unique identifier of the attachment.
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/{{transaction_id}}/attachments/{{attachment_id}}
+- key: get_users_id
+  name: Get user
+  description: >-
+    Gets a user by ID. You must be authorised as the target user in order to make
+    this request.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Users
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: put_users_id
+  name: Update user
+  description: >-
+    Updates the user by their ID. You must be authorised as the target user in
+    order to make this request.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: always_show_base_currency, base_currency_code, beta_user, email, name, time_zone, week_start_day."
+  folder: PocketSmith/Users
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}
+    body: "{{body}}"
+- key: get_users_id_accounts
+  name: List accounts in user
+  description: Lists all accounts belonging to the user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/accounts
+- key: post_users_id_accounts
+  name: Create an account in user
+  description: Creates and returns an account belonging to the user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: currency_code
+    type: text
+    description: A currency code for the account.
+  - name: institution_id
+    type: integer
+    description: The ID of the institution to create this account in.
+  - name: title
+    type: text
+    description: A title for the account.
+  - name: type
+    type: choice
+    values:
+    - bank
+    - credits
+    - cash
+    - loans
+    - mortgage
+    - stocks
+    - vehicle
+    - property
+    - insurance
+    - other_asset
+    - other_liability
+    description: The type of the account.
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/accounts
+    body:
+      currency_code: "{{currency_code}}"
+      institution_id: "{{institution_id}}"
+      title: "{{title}}"
+      type: "{{type}}"
+- key: put_users_id_accounts
+  name: Update the display order of accounts in user
+  description: >-
+    Updates the display order of accounts belonging to the user, by accepting an
+    array of accounts in their new display order.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: accounts
+    type: json
+    description: List the account objects in their new display order.
+  folder: PocketSmith/Accounts
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/accounts
+    body:
+      accounts: "{{accounts}}"
+- key: get_users_id_attachments
+  name: Lists attachments in user
+  description: Lists attachments belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: unassigned
+    type: integer
+    optional: true
+    description: >-
+      If set, returns unassigned attachments, that are available for assigning to a
+      transaction.
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/attachments
+    query:
+      unassigned: "{{unassigned}}"
+- key: post_users_id_attachments
+  name: Create attachment in user
+  description: Creates an attachment belonging to the user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: file_data, file_name, title."
+  folder: PocketSmith/Attachments
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/attachments
+    body: "{{body}}"
+- key: get_users_id_budget
+  name: List budget for user
+  description: >-
+    Lists the user's budget, consisting of one or more budget analysis packages,
+    one per category. Akin to the list on the Budget page in PocketSmith.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the account.
+  - name: roll_up
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether parent categories should have their children rolled up into them. When
+      used, the children will still appear in the collection on their own, but their
+      actual and forecast figures will be rolled up to the root parent.
+  folder: PocketSmith/Budgeting
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/budget
+    query:
+      roll_up: "{{roll_up}}"
+- key: get_users_id_budget_summary
+  name: Get budget summary for user
+  description: >-
+    Get the user's budget summary, containing an expense and income analysis for
+    all categories (excluding transfer categories) for the given period and date range.
+    Akin to the overall budget shown on the Budget page in PocketSmith.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: period
+    type: choice
+    values:
+    - weeks
+    - months
+    - years
+    - event
+    description: >-
+      The period to analyse in, one of `weeks`, `months` or `years`. Also supported
+      is `event`, although event period analysis is only possible when the budget events
+      gathered align, so in this case where all categories are analysed together, it's
+      highly unlikely that event period analysis will be possib…
+  - name: interval
+    type: integer
+    description: >-
+      The period interval, e.g. if the interval is 2 and the period is weeks, the
+      budget will be analysed fortnightly.
+  - name: start_date
+    type: text
+    description: >-
+      The date to start analysing the budget from. This will be bumped out to make
+      full periods as necessary.
+  - name: end_date
+    type: text
+    description: >-
+      The date to stop analysing the budget from. This will be bumped out to make
+      full periods as necessary.
+  folder: PocketSmith/Budgeting
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/budget_summary
+    query:
+      end_date: "{{end_date}}"
+      interval: "{{interval}}"
+      period: "{{period}}"
+      start_date: "{{start_date}}"
+- key: get_users_id_categories
+  name: List categories in user
+  description: Lists all categories belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Categories
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/categories
+- key: post_users_id_categories
+  name: Create category in user
+  description: Creates a category belonging to the user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: title. Optional: colour, is_bill, is_transfer, parent_id, refund_behaviour, roll_up."
+  folder: PocketSmith/Categories
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/categories
+    body: "{{body}}"
+- key: get_users_id_category_rules
+  name: List category rules in user
+  description: Lists all category rules belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Category Rules
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/category_rules
+- key: get_users_id_events
+  name: List events in user.
+  description: Lists events belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: start_date
+    type: text
+    description: Return the events from and including this date.
+  - name: end_date
+    type: text
+    description: Return the events until and including this date.
+  folder: PocketSmith/Events
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/events
+    query:
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+- key: delete_users_id_forecast_cache
+  name: Delete forecast cache for user
+  description: Delete the user's cached forecast by recalculating the forecast.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Budgeting
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/forecast_cache
+- key: get_users_id_institutions
+  name: List institutions in user
+  description: Lists all the institutions belonging to the user.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user
+  folder: PocketSmith/Institutions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/institutions
+- key: post_users_id_institutions
+  name: Create institution in user
+  description: Creates an institution belonging to a user.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user
+  - name: currency_code
+    type: text
+    description: A currency code for the institution.
+  - name: title
+    type: text
+    description: A title for the institution.
+  folder: PocketSmith/Institutions
+  connector: pocketsmith_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/institutions
+    body:
+      currency_code: "{{currency_code}}"
+      title: "{{title}}"
+- key: get_users_id_labels
+  name: List labels in user
+  description: Lists labels belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Labels
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/labels
+- key: get_users_id_saved_searches
+  name: List saved searches in user
+  description: Lists saved searches belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Saved Searches
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/saved_searches
+- key: get_users_id_transaction_accounts
+  name: List transaction accounts in user
+  description: List all transaction accounts belonging to a user.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  folder: PocketSmith/Transaction Accounts
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/transaction_accounts
+- key: get_users_id_transactions
+  name: List transactions in user
+  description: Lists transactions belonging to a user by their ID.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the account.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or after this date. Required if end_date is provided.
+      If not provided, defaults to the furtherest date allowed by the user's
+      subscription.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions on or before this date. Required if start_date is
+      provided. If not provided, defaults to today's date.
+  - name: updated_since
+    type: text
+    optional: true
+    description: Limit to transactions updated since an ISO 8601 timestamp.
+  - name: uncategorised
+    type: integer
+    optional: true
+    description: Limit to uncategorised transactions.
+  - name: type
+    type: choice
+    values:
+    - debit
+    - credit
+    optional: true
+    description: Limit to transactions of this type.
+  - name: needs_review
+    type: integer
+    optional: true
+    description: Limit to transactions that need to be reviewed.
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Limit to transactions matching a keyword search string. The provided string is
+      matched against the transaction amount, account name, payee, category title,
+      note, labels, and the date in ISO 8601 format.
+  - name: pages
+    type: integer
+    default: 5
+  folder: PocketSmith/Transactions
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/transactions
+    query:
+      end_date: "{{end_date}}"
+      needs_review: "{{needs_review}}"
+      search: "{{search}}"
+      start_date: "{{start_date}}"
+      type: "{{type}}"
+      uncategorised: "{{uncategorised}}"
+      updated_since: "{{updated_since}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_users_id_trend_analysis
+  name: Get trend analysis for user
+  description: >-
+    Get an income and/or expense budget analysis for the given date range and
+    period across any number of categories and scenarios. Akin to the Trends page in
+    PocketSmith.
+  params:
+  - name: id
+    type: integer
+    description: The unique identifier of the user.
+  - name: period
+    type: choice
+    values:
+    - weeks
+    - months
+    - years
+    - event
+    description: >-
+      The period to analyse in, one of `weeks`, `months` or `years`. Also supported
+      is `event`, although event period analysis is only possible when the budget events
+      gathered align, so in this case where all categories are analysed together, it's
+      highly unlikely that event period analysis will be possib…
+  - name: interval
+    type: integer
+    description: >-
+      The period interval, e.g. if the interval is 2 and the period is weeks, the
+      budget will be analysed fortnightly.
+  - name: start_date
+    type: text
+    description: >-
+      The date to start analysing the budget from. This will be bumped out to make
+      full periods as necessary.
+  - name: end_date
+    type: text
+    description: >-
+      The date to stop analysing the budget from. This will be bumped out to make
+      full periods as necessary.
+  - name: categories
+    type: text
+    description: A comma-separated list of category IDs to analyse.
+  - name: scenarios
+    type: text
+    description: >-
+      A comma-separated list of scenario IDs to analyse. You're likely going to want
+      to include all a user's scenarios here, unless you have reason to only analyse
+      for a subset of scenarios. Regardless of what scenarios are analysed, all actuals
+      (transactions) across all accounts will be included.
+  folder: PocketSmith/Budgeting
+  connector: pocketsmith_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/trend_analysis
+    query:
+      categories: "{{categories}}"
+      end_date: "{{end_date}}"
+      interval: "{{interval}}"
+      period: "{{period}}"
+      scenarios: "{{scenarios}}"
+      start_date: "{{start_date}}"

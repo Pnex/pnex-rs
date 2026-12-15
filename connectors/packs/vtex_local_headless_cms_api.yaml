@@ -1,0 +1,86 @@
+key: vtex_local_headless_cms_api
+name: vtex.local:Headless-CMS-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_headless_cms_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_all_content_types
+  name: Get all Content Types
+  description: Gets data from all Content Types.
+  params:
+  - name: builder_id
+    type: text
+    description: Builder ID specified in the settings of the CMS app.
+  folder: VTEX Headless CMS/Pages
+  connector: vtex_local_headless_cms_api
+  kind: http
+  request:
+    method: get
+    path: /_v/cms/api/{{builder_id}}/
+  records: /contentTypes
+- key: get_pagesby_content_type
+  name: Get all CMS pages by Content Type
+  description: Gets data from all pages of a given Content Type.
+  params:
+  - name: builder_id
+    type: text
+    description: Builder ID specified in the settings of the CMS app.
+  - name: content_type
+    type: text
+    description: Content Type identifier defined in the FastStore project.
+  - name: version_id
+    type: text
+    optional: true
+    description: Version ID presented in the URL path of a CMS preview.
+  - name: release_id
+    type: text
+    optional: true
+    description: Release ID presented in the URL path of a CMS preview.
+  folder: VTEX Headless CMS/Pages
+  connector: vtex_local_headless_cms_api
+  kind: http
+  request:
+    method: get
+    path: /_v/cms/api/{{builder_id}}/{{content_type}}
+    query:
+      releaseId: "{{release_id}}"
+      versionId: "{{version_id}}"
+  records: /data
+- key: get_cmspage
+  name: Get CMS page
+  description: Gets all data from a given page.
+  params:
+  - name: builder_id
+    type: text
+    description: Builder ID specified in the settings of the CMS app.
+  - name: content_type
+    type: text
+    description: Content Type ID defined in the FastStore project.
+  - name: document_id
+    type: text
+    description: Document ID presented in the URL path of a CMS preview.
+  - name: version_id
+    type: text
+    optional: true
+    description: Version ID presented in the URL path of a CMS preview.
+  - name: release_id
+    type: text
+    optional: true
+    description: Release ID presented in the URL path of a CMS preview.
+  folder: VTEX Headless CMS/Pages
+  connector: vtex_local_headless_cms_api
+  kind: http
+  request:
+    method: get
+    path: /_v/cms/api/{{builder_id}}/{{content_type}}/{{document_id}}/
+    query:
+      releaseId: "{{release_id}}"
+      versionId: "{{version_id}}"
+  records: /sections

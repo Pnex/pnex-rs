@@ -1,0 +1,34 @@
+key: mastercard_com_billpay
+name: mastercard.com:BillPay
+version: "0.1.0"
+connectors:
+- name: mastercard_com_billpay
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /billpayAPI/v1
+    auth: none
+queries:
+- key: post_is_routing_valid
+  name: >-
+    Bill Payment Validator service returns the processing status for a potential
+    RPPS transaction
+  description: >-
+    Bill Payment Validator performs real time transaction validation against the
+    specified Biller ID's account masks, account check digits and all other registered
+    RPPS processing parameters.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: BillPayAccountValidation."
+  folder: Bill Payment Validator/RPPSPaymentValidatorAPI
+  connector: mastercard_com_billpay
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /isRoutingValid
+    body: "{{body}}"

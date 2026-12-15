@@ -1,0 +1,1155 @@
+key: traccar_org
+name: traccar.org
+version: "0.1.0"
+connectors:
+- name: traccar_org
+  kind: rest
+  host: demo.traccar.org
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: basic
+queries:
+- key: get_attributes_computed
+  name: Fetch a list of Attributes
+  description: Without params, it returns a list of Attributes the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  - name: group_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _groupId_s, they have access to
+  - name: refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Traccar/Attributes
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /attributes/computed
+    query:
+      all: "{{all}}"
+      deviceId: "{{device_id}}"
+      groupId: "{{group_id}}"
+      refresh: "{{refresh}}"
+      userId: "{{user_id}}"
+- key: post_attributes_computed
+  name: Create an Attribute
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attribute, description, expression, id, type."
+  folder: Traccar/Attributes
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attributes/computed
+    body: "{{body}}"
+- key: put_attributes_computed_id
+  name: Update an Attribute
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attribute, description, expression, id, type."
+  folder: Traccar/Attributes
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /attributes/computed/{{id}}
+    body: "{{body}}"
+- key: delete_attributes_computed_id
+  name: Delete an Attribute
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Attributes
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attributes/computed/{{id}}
+- key: get_calendars
+  name: Fetch a list of Calendars
+  description: Without params, it returns a list of Calendars the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  folder: Traccar/Calendars
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /calendars
+    query:
+      all: "{{all}}"
+      userId: "{{user_id}}"
+- key: post_calendars
+  name: Create a Calendar
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, data, id, name."
+  folder: Traccar/Calendars
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars
+    body: "{{body}}"
+- key: put_calendars_id
+  name: Update a Calendar
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, data, id, name."
+  folder: Traccar/Calendars
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /calendars/{{id}}
+    body: "{{body}}"
+- key: delete_calendars_id
+  name: Delete a Calendar
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Calendars
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /calendars/{{id}}
+- key: get_commands
+  name: Fetch a list of Saved Commands
+  description: Without params, it returns a list of Saved Commands the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  - name: group_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _groupId_s, they have access to
+  - name: refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /commands
+    query:
+      all: "{{all}}"
+      deviceId: "{{device_id}}"
+      groupId: "{{group_id}}"
+      refresh: "{{refresh}}"
+      userId: "{{user_id}}"
+- key: post_commands
+  name: Create a Saved Command
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, description, deviceId, id, type."
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /commands
+    body: "{{body}}"
+- key: get_commands_send
+  name: Fetch a list of Saved Commands supported by Device at the moment
+  description: >-
+    Return a list of saved commands linked to Device and its groups, filtered by
+    current Device protocol support
+  params:
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /commands/send
+    query:
+      deviceId: "{{device_id}}"
+- key: post_commands_send
+  name: Dispatch commands to device
+  description: Dispatch a new command or Saved Command if _body.id_ set
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, description, deviceId, id, type."
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /commands/send
+    body: "{{body}}"
+- key: get_commands_types
+  name: >-
+    Fetch a list of available Commands for the Device or all possible Commands if
+    Device ommited
+  params:
+  - name: device_id
+    type: integer
+    optional: true
+    description: >-
+      Internal device identifier. Only works if device has already reported some
+      locations
+  - name: protocol
+    type: text
+    optional: true
+    description: Protocol name. Can be used instead of device id
+  - name: text_channel
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When `true` return SMS commands. If not specified or `false` return data
+      commands
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /commands/types
+    query:
+      deviceId: "{{device_id}}"
+      protocol: "{{protocol}}"
+      textChannel: "{{text_channel}}"
+- key: put_commands_id
+  name: Update a Saved Command
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, description, deviceId, id, type."
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /commands/{{id}}
+    body: "{{body}}"
+- key: delete_commands_id
+  name: Delete a Saved Command
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Commands
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /commands/{{id}}
+- key: get_devices
+  name: Fetch a list of Devices
+  description: Without any params, returns a list of the user's devices
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: id
+    type: integer
+    optional: true
+    description: To fetch one or more devices. Multiple params can be passed like `id=31&id=42`
+  - name: unique_id
+    type: text
+    optional: true
+    description: >-
+      To fetch one or more devices. Multiple params can be passed like
+      `uniqueId=333331&uniqieId=44442`
+  folder: Traccar/Devices
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /devices
+    query:
+      all: "{{all}}"
+      id: "{{id}}"
+      uniqueId: "{{unique_id}}"
+      userId: "{{user_id}}"
+- key: post_devices
+  name: Create a Device
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, category, contact, disabled, geofenceIds, groupId, id, lastUpdate, model, name, phone, positionId, status, uniqueId."
+  folder: Traccar/Devices
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices
+    body: "{{body}}"
+- key: put_devices_id
+  name: Update a Device
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, category, contact, disabled, geofenceIds, groupId, id, lastUpdate, model, name, phone, positionId, status, uniqueId."
+  folder: Traccar/Devices
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{id}}
+    body: "{{body}}"
+- key: delete_devices_id
+  name: Delete a Device
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Devices
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /devices/{{id}}
+- key: put_devices_id_accumulators
+  name: Update total distance and hours of the Device
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: deviceId, hours, totalDistance."
+  folder: Traccar/Devices
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{id}}/accumulators
+    body: "{{body}}"
+- key: get_drivers
+  name: Fetch a list of Drivers
+  description: Without params, it returns a list of Drivers the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  - name: group_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _groupId_s, they have access to
+  - name: refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Traccar/Drivers
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /drivers
+    query:
+      all: "{{all}}"
+      deviceId: "{{device_id}}"
+      groupId: "{{group_id}}"
+      refresh: "{{refresh}}"
+      userId: "{{user_id}}"
+- key: post_drivers
+  name: Create a Driver
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, id, name, uniqueId."
+  folder: Traccar/Drivers
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /drivers
+    body: "{{body}}"
+- key: put_drivers_id
+  name: Update a Driver
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, id, name, uniqueId."
+  folder: Traccar/Drivers
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /drivers/{{id}}
+    body: "{{body}}"
+- key: delete_drivers_id
+  name: Delete a Driver
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Drivers
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /drivers/{{id}}
+- key: get_events_id
+  name: get_events_id
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Events
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}
+- key: get_geofences
+  name: Fetch a list of Geofences
+  description: Without params, it returns a list of Geofences the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  - name: group_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _groupId_s, they have access to
+  - name: refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Traccar/Geofences
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /geofences
+    query:
+      all: "{{all}}"
+      deviceId: "{{device_id}}"
+      groupId: "{{group_id}}"
+      refresh: "{{refresh}}"
+      userId: "{{user_id}}"
+- key: post_geofences
+  name: Create a Geofence
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: area, attributes, calendarId, description, id, name."
+  folder: Traccar/Geofences
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofences
+    body: "{{body}}"
+- key: put_geofences_id
+  name: Update a Geofence
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: area, attributes, calendarId, description, id, name."
+  folder: Traccar/Geofences
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /geofences/{{id}}
+    body: "{{body}}"
+- key: delete_geofences_id
+  name: Delete a Geofence
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Geofences
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /geofences/{{id}}
+- key: get_groups
+  name: Fetch a list of Groups
+  description: Without any params, returns a list of the Groups the user belongs to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  folder: Traccar/Groups
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      all: "{{all}}"
+      userId: "{{user_id}}"
+- key: post_groups
+  name: Create a Group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, groupId, id, name."
+  folder: Traccar/Groups
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    body: "{{body}}"
+- key: put_groups_id
+  name: Update a Group
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, groupId, id, name."
+  folder: Traccar/Groups
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{id}}
+    body: "{{body}}"
+- key: delete_groups_id
+  name: Delete a Group
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Groups
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{id}}
+- key: get_maintenance
+  name: Fetch a list of Maintenance
+  description: Without params, it returns a list of Maintenance the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  - name: group_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _groupId_s, they have access to
+  - name: refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Traccar/Maintenance
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /maintenance
+    query:
+      all: "{{all}}"
+      deviceId: "{{device_id}}"
+      groupId: "{{group_id}}"
+      refresh: "{{refresh}}"
+      userId: "{{user_id}}"
+- key: post_maintenance
+  name: Create a Maintenance
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, id, name, period, start, type."
+  folder: Traccar/Maintenance
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maintenance
+    body: "{{body}}"
+- key: put_maintenance_id
+  name: Update a Maintenance
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, id, name, period, start, type."
+  folder: Traccar/Maintenance
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /maintenance/{{id}}
+    body: "{{body}}"
+- key: delete_maintenance_id
+  name: Delete a Maintenance
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Maintenance
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maintenance/{{id}}
+- key: get_notifications
+  name: Fetch a list of Notifications
+  description: Without params, it returns a list of Notifications the user has access to
+  params:
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can only be used by admins or managers to fetch all entities
+  - name: user_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with their own _userId_
+  - name: device_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _deviceId_s, they have access to
+  - name: group_id
+    type: integer
+    optional: true
+    description: Standard users can use this only with _groupId_s, they have access to
+  - name: refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Traccar/Notifications
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /notifications
+    query:
+      all: "{{all}}"
+      deviceId: "{{device_id}}"
+      groupId: "{{group_id}}"
+      refresh: "{{refresh}}"
+      userId: "{{user_id}}"
+- key: post_notifications
+  name: Create a Notification
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: always, attributes, calendarId, id, mail, sms, type, web."
+  folder: Traccar/Notifications
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications
+    body: "{{body}}"
+- key: post_notifications_test
+  name: Send test notification to current user via Email and SMS
+  folder: Traccar/Notifications
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/test
+- key: get_notifications_types
+  name: Fetch a list of available Notification types
+  folder: Traccar/Notifications
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /notifications/types
+- key: put_notifications_id
+  name: Update a Notification
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: always, attributes, calendarId, id, mail, sms, type, web."
+  folder: Traccar/Notifications
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/{{id}}
+    body: "{{body}}"
+- key: delete_notifications_id
+  name: Delete a Notification
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Notifications
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/{{id}}
+- key: post_permissions
+  name: Link an Object to another Object
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributeId, calendarId, deviceId, driverId, geofenceId, groupId, managedUserId, notificationId, userId."
+  folder: Traccar/Permissions
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /permissions
+    body: "{{body}}"
+- key: delete_permissions
+  name: Unlink an Object from another Object
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributeId, calendarId, deviceId, driverId, geofenceId, groupId, managedUserId, notificationId, userId."
+  folder: Traccar/Permissions
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /permissions
+    body: "{{body}}"
+- key: get_positions
+  name: Fetches a list of Positions
+  description: >-
+    We strongly recommend using [Traccar WebSocket
+    API](https://www.traccar.org/traccar-api/) instead of periodically polling positions endpoint. Without any
+    params, it returns a list of last known positions for all the user's Devices. _from_
+    and _to_ fields are not required with _id_.
+  params:
+  - name: device_id
+    type: integer
+    optional: true
+    description: _deviceId_ is optional, but requires the _from_ and _to_ parameters when used
+  - name: from
+    type: timestamp
+    optional: true
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    optional: true
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: id
+    type: integer
+    optional: true
+    description: To fetch one or more positions. Multiple params can be passed like `id=31&id=42`
+  folder: Traccar/Positions
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /positions
+    query:
+      deviceId: "{{device_id}}"
+      from: "{{from}}"
+      id: "{{id}}"
+      to: "{{to}}"
+- key: get_reports_events
+  name: Fetch a list of Events within the time period for the Devices or Groups
+  description: At least one _deviceId_ or one _groupId_ must be passed
+  params:
+  - name: from
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: device_id
+    type: text
+    optional: true
+  - name: group_id
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+    description: "% can be used to return events of all types"
+  folder: Traccar/Reports
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /reports/events
+    query:
+      deviceId: "{{device_id}}"
+      from: "{{from}}"
+      groupId: "{{group_id}}"
+      to: "{{to}}"
+      type: "{{type}}"
+- key: get_reports_route
+  name: Fetch a list of Positions within the time period for the Devices or Groups
+  description: At least one _deviceId_ or one _groupId_ must be passed
+  params:
+  - name: from
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: device_id
+    type: text
+    optional: true
+  - name: group_id
+    type: text
+    optional: true
+  folder: Traccar/Reports
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /reports/route
+    query:
+      deviceId: "{{device_id}}"
+      from: "{{from}}"
+      groupId: "{{group_id}}"
+      to: "{{to}}"
+- key: get_reports_stops
+  name: Fetch a list of ReportStops within the time period for the Devices or Groups
+  description: At least one _deviceId_ or one _groupId_ must be passed
+  params:
+  - name: from
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: device_id
+    type: text
+    optional: true
+  - name: group_id
+    type: text
+    optional: true
+  folder: Traccar/Reports
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /reports/stops
+    query:
+      deviceId: "{{device_id}}"
+      from: "{{from}}"
+      groupId: "{{group_id}}"
+      to: "{{to}}"
+- key: get_reports_summary
+  name: Fetch a list of ReportSummary within the time period for the Devices or Groups
+  description: At least one _deviceId_ or one _groupId_ must be passed
+  params:
+  - name: from
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: device_id
+    type: text
+    optional: true
+  - name: group_id
+    type: text
+    optional: true
+  folder: Traccar/Reports
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /reports/summary
+    query:
+      deviceId: "{{device_id}}"
+      from: "{{from}}"
+      groupId: "{{group_id}}"
+      to: "{{to}}"
+- key: get_reports_trips
+  name: Fetch a list of ReportTrips within the time period for the Devices or Groups
+  description: At least one _deviceId_ or one _groupId_ must be passed
+  params:
+  - name: from
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: device_id
+    type: text
+    optional: true
+  - name: group_id
+    type: text
+    optional: true
+  folder: Traccar/Reports
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /reports/trips
+    query:
+      deviceId: "{{device_id}}"
+      from: "{{from}}"
+      groupId: "{{group_id}}"
+      to: "{{to}}"
+- key: get_server
+  name: Fetch Server information
+  folder: Traccar/Server
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /server
+- key: put_server
+  name: Update Server information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, bingKey, coordinateFormat, deviceReadonly, forceSettings, id, latitude, limitCommands, longitude, map, mapUrl, poiLayer, readonly, registration, twelveHourFormat, version, zoom."
+  folder: Traccar/Server
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /server
+    body: "{{body}}"
+- key: get_session
+  name: Fetch Session information
+  params:
+  - name: token
+    type: text
+    optional: true
+  folder: Traccar/Session
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /session
+    query:
+      token: "{{token}}"
+- key: delete_session
+  name: Close the Session
+  folder: Traccar/Session
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /session
+- key: get_statistics
+  name: Fetch server Statistics
+  params:
+  - name: from
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  - name: to
+    type: timestamp
+    description: in IS0 8601 format. eg. `1963-11-22T18:30:00Z`
+  folder: Traccar/Statistics
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /statistics
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: get_users
+  name: Fetch a list of Users
+  params:
+  - name: user_id
+    type: text
+    optional: true
+    description: Can only be used by admin or manager users
+  folder: Traccar/Users
+  connector: traccar_org
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      userId: "{{user_id}}"
+- key: post_users
+  name: Create a User
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: administrator, attributes, coordinateFormat, deviceLimit, deviceReadonly, disabled, email, expirationTime, id, latitude, limitCommands, longitude, map, name, password, phone, poiLayer, readonly, twelveHourFormat, userLimit, zoom."
+  folder: Traccar/Users
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: put_users_id
+  name: Update a User
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: administrator, attributes, coordinateFormat, deviceLimit, deviceReadonly, disabled, email, expirationTime, id, latitude, limitCommands, longitude, map, name, password, phone, poiLayer, readonly, twelveHourFormat, userLimit, zoom."
+  folder: Traccar/Users
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}
+    body: "{{body}}"
+- key: delete_users_id
+  name: Delete a User
+  params:
+  - name: id
+    type: integer
+  folder: Traccar/Users
+  connector: traccar_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}

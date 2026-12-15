@@ -1,0 +1,154 @@
+key: azure_com_attestation
+name: azure.com:attestation
+version: "0.1.0"
+connectors:
+- name: azure_com_attestation
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metadata_configuration_get
+  name: Retrieves the OpenID Configuration data for the Azure Attestation Service
+  description: >-
+    Retrieves metadata about the attestation signing keys in use by the attestation
+    service
+  folder: AttestationClient/attestation
+  connector: azure_com_attestation
+  kind: http
+  request:
+    method: get
+    path: /.well-known/openid-configuration
+- key: certs_get
+  name: >-
+    Retrieves the OpenID Configuration data for the Azure Attestation Service
+    (certs_get)
+  description: Retrieves attestation signing keys in use by the attestation service
+  folder: AttestationClient/attestation
+  connector: azure_com_attestation
+  kind: http
+  request:
+    method: get
+    path: /certs
+- key: policy_get
+  name: Retrieves the current policy for a given kind of TEE.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: Client API version.
+  - name: tee
+    type: choice
+    values:
+    - SgxEnclave
+    - OpenEnclave
+    - CyResComponent
+    - AzureGuest
+    description: Specifies the trusted execution environment to be used to validate the evidence
+  folder: AttestationClient/policy
+  connector: azure_com_attestation
+  kind: http
+  request:
+    method: get
+    path: /operations/policy/current
+    query:
+      api-version: "{{api_version}}"
+      tee: "{{tee}}"
+- key: policy_reset
+  name: >-
+    Resets the attestation policy for the specified tenant and reverts to the
+    default policy.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: Client API version.
+  - name: tee
+    type: choice
+    values:
+    - SgxEnclave
+    - OpenEnclave
+    - CyResComponent
+    - AzureGuest
+    description: Specifies the trusted execution environment to be used to validate the evidence
+  folder: AttestationClient/policy
+  connector: azure_com_attestation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /operations/policy/current
+    query:
+      api-version: "{{api_version}}"
+      tee: "{{tee}}"
+    body: "{{body}}"
+- key: policy_set
+  name: Sets the policy for a given kind of TEE.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: Client API version.
+  - name: tee
+    type: choice
+    values:
+    - SgxEnclave
+    - OpenEnclave
+    - CyResComponent
+    - AzureGuest
+    description: Specifies the trusted execution environment to be used to validate the evidence
+  folder: AttestationClient/policy
+  connector: azure_com_attestation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /operations/policy/current
+    query:
+      api-version: "{{api_version}}"
+      tee: "{{tee}}"
+    body: "{{body}}"
+- key: policy_prepare_to_set
+  name: >-
+    Accepts a new policy document and returns a JWT which expresses used in
+    preparation to set attestation policy.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: Client API version.
+  - name: tee
+    type: choice
+    values:
+    - SgxEnclave
+    - OpenEnclave
+    - CyResComponent
+    - AzureGuest
+    description: Specifies the trusted execution environment to be used to validate the evidence
+  folder: AttestationClient/policy
+  connector: azure_com_attestation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /operations/policy/updatepolicy
+    query:
+      api-version: "{{api_version}}"
+      tee: "{{tee}}"
+    body: "{{body}}"

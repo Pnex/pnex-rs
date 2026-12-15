@@ -1,0 +1,108 @@
+key: mineskin_org
+name: mineskin.org
+version: "0.1.0"
+connectors:
+- name: mineskin_org
+  kind: rest
+  host: api.mineskin.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: post_generate_url
+  name: post_generate_url
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: model, name, url, variant, visibility."
+  folder: MineSkin API/generate
+  connector: mineskin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /generate/url
+    body: "{{body}}"
+- key: post_generate_user
+  name: post_generate_user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: model, name, uuid, variant, visibility."
+  folder: MineSkin API/generate
+  connector: mineskin_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /generate/user
+    body: "{{body}}"
+- key: get_get_delay
+  name: get_get_delay
+  folder: MineSkin API/get
+  connector: mineskin_org
+  kind: http
+  request:
+    method: get
+    path: /get/delay
+- key: get_get_id_id
+  name: get_get_id_id
+  description: Deprecated. Use /get/uuid instead.
+  params:
+  - name: id
+    type: number
+  folder: MineSkin API/get
+  connector: mineskin_org
+  kind: http
+  request:
+    method: get
+    path: /get/id/{{id}}
+- key: get_get_list_page
+  name: get_get_list_page
+  params:
+  - name: page
+    type: number
+    description: >-
+      For reference pagination, the uuid of the last skin in the previous page. For
+      numeric pagination (deprecated), the page number or 'start'.
+  folder: MineSkin API/get
+  connector: mineskin_org
+  kind: http
+  request:
+    method: get
+    path: /get/list/{{page}}
+- key: get_get_uuid_uuid
+  name: get_get_uuid_uuid
+  params:
+  - name: uuid
+    type: uuid
+  folder: MineSkin API/get
+  connector: mineskin_org
+  kind: http
+  request:
+    method: get
+    path: /get/uuid/{{uuid}}
+- key: get_validate_name_name
+  name: get_validate_name_name
+  params:
+  - name: name
+    type: text
+  folder: MineSkin API/util
+  connector: mineskin_org
+  kind: http
+  request:
+    method: get
+    path: /validate/name/{{name}}
+- key: get_validate_uuid_uuid
+  name: get_validate_uuid_uuid
+  params:
+  - name: uuid
+    type: text
+  folder: MineSkin API/util
+  connector: mineskin_org
+  kind: http
+  request:
+    method: get
+    path: /validate/uuid/{{uuid}}

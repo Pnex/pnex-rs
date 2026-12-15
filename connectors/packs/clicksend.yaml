@@ -1,0 +1,2812 @@
+key: clicksend
+name: Clicksend
+version: "0.1.0"
+connectors:
+- name: clicksend
+  kind: rest
+  host: rest.clicksend.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v3
+    auth: basic
+queries:
+- key: get_account
+  name: Get account
+  folder: ClickSend REST API v3/Account
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: create_a_new_account
+  name: Create a new account
+  description: "**Note:** *Authentication isn't required to create a new account.*"
+  params:
+  - name: account_name
+    type: text
+    description: Your delivery to value.
+  - name: country
+    type: text
+    description: Your country.
+  - name: password
+    type: text
+    description: Your password.
+  - name: user_email
+    type: text
+    description: Your email.
+  - name: user_first_name
+    type: text
+    description: Your first name.
+  - name: user_last_name
+    type: text
+    description: Your last name.
+  - name: user_phone
+    type: text
+    description: Your phone number in E.164 format.
+  - name: username
+    type: text
+    description: Your username.
+  folder: ClickSend REST API v3/Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account
+    body:
+      account_name: "{{account_name}}"
+      country: "{{country}}"
+      password: "{{password}}"
+      user_email: "{{user_email}}"
+      user_first_name: "{{user_first_name}}"
+      user_last_name: "{{user_last_name}}"
+      user_phone: "{{user_phone}}"
+      username: "{{username}}"
+- key: update_account
+  name: Update Account
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: account_name, country, password, timezone, user_email, user_first_name, user_last_name, user_phone, username. Optional: private_uploads, setting_sms_hide_business_name, setting_sms_hide_your_number."
+  folder: ClickSend REST API v3/Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account
+    body: "{{body}}"
+- key: send_account_activation_token
+  name: Send account activation token
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country, type, user_phone."
+  folder: ClickSend REST API v3/Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account-verify/send
+    body: "{{body}}"
+- key: verify_new_account
+  name: Verify new account
+  params:
+  - name: activation_token
+    type: text
+    description: The ActivationToken to be used to verify an account.
+  folder: ClickSend REST API v3/Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account-verify/verify/{{activation_token}}
+- key: account_usage
+  name: Account Usage
+  params:
+  - name: year
+    type: number
+    description: Your account usage year.
+  - name: month
+    type: number
+    description: Your account usage month.
+  - name: type
+    type: text
+    description: The account type. Value can only be either email or subaccount.
+  folder: ClickSend REST API v3/Account
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /account/usage/{{year}}/{{month}}/{{type}}
+- key: get_automations_email_receipt
+  name: List Rules
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/email/receipt
+- key: post_automations_email_receipt
+  name: Create a New Rule
+  params:
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: match_type
+    type: number
+    description: Match Type. 0=All reports.
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations/email/receipt
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      enabled: "{{enabled}}"
+      match_type: "{{match_type}}"
+      rule_name: "{{rule_name}}"
+- key: get_automations_email_receipt_rule_id
+  name: Get a Specific Rule
+  params:
+  - name: rule_id
+    type: number
+    description: The rule id you want to access.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/email/receipt/{{rule_id}}
+- key: put_automations_email_receipt_rule_id
+  name: Update a Rule
+  params:
+  - name: rule_id
+    type: number
+    description: The email receipt rule id you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, action_address, enabled, match_type, rule_name."
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /automations/email/receipt/{{rule_id}}
+    body: "{{body}}"
+- key: delete_automations_email_receipt_rule_id
+  name: Delete a Rule
+  params:
+  - name: rule_id
+    type: number
+    description: The email receipt rule id you want to delete.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/email/receipt/{{rule_id}}
+- key: get_automations_fax_inbound
+  name: List rules
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/fax/inbound
+- key: post_automations_fax_inbound
+  name: Create a new rule
+  params:
+  - name: action
+    type: text
+    description: Action
+  - name: action_address
+    type: text
+    description: Action Address
+  - name: dedicated_number
+    type: text
+    description: Decicated Number
+  - name: enabled
+    type: number
+    description: Enable
+  - name: rule_name
+    type: text
+    description: Rule Name
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations/fax/inbound
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      dedicated_number: "{{dedicated_number}}"
+      enabled: "{{enabled}}"
+      rule_name: "{{rule_name}}"
+- key: get_automations_fax_inbound_inbound_rule_id
+  name: Get a specific rule
+  params:
+  - name: inbound_rule_id
+    type: number
+    description: Fax inbound rule id
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/fax/inbound/{{inbound_rule_id}}
+- key: put_automations_fax_inbound_inbound_rule_id
+  name: Update a rule
+  params:
+  - name: inbound_rule_id
+    type: number
+    description: Fax inbound rule id
+  - name: action
+    type: text
+    description: Action
+  - name: action_address
+    type: text
+    description: Action Address
+  - name: dedicated_number
+    type: text
+    description: Decicated Number
+  - name: enabled
+    type: number
+    description: Enable
+  - name: rule_name
+    type: text
+    description: Rule Name
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /automations/fax/inbound/{{inbound_rule_id}}
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      dedicated_number: "{{dedicated_number}}"
+      enabled: "{{enabled}}"
+      rule_name: "{{rule_name}}"
+- key: delete_automations_fax_inbound_inbound_rule_id
+  name: Delete a rule
+  params:
+  - name: inbound_rule_id
+    type: number
+    description: Fax inbound rule id
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/fax/inbound/{{inbound_rule_id}}
+- key: list_rules
+  name: List Rules (list_rules)
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/fax/receipts
+- key: create_a_new_rule
+  name: Create a New Rule (create_a_new_rule)
+  params:
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: match_type
+    type: number
+    description: Match Type. 0=All reports.
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations/fax/receipts
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      enabled: "{{enabled}}"
+      match_type: "{{match_type}}"
+      rule_name: "{{rule_name}}"
+- key: get_a_specific_rule
+  name: Get a Specific Rule (get_a_specific_rule)
+  params:
+  - name: rule_id
+    type: number
+    description: The rule id you want to access.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/fax/receipts/{{rule_id}}
+- key: update_a_rule
+  name: Update a Rule (update_a_rule)
+  params:
+  - name: rule_id
+    type: number
+    description: The email receipt rule id you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, action_address, enabled, match_type, rule_name."
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /automations/fax/receipts/{{rule_id}}
+    body: "{{body}}"
+- key: delete_a_rule
+  name: Delete a Rule (delete_a_rule)
+  params:
+  - name: rule_id
+    type: number
+    description: The email receipt rule id you want to delete.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/fax/receipts/{{rule_id}}
+- key: list_rules_2
+  name: List rules (list_rules_2)
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/sms/inbound
+- key: create_a_new_rule_2
+  name: Create a new rule (create_a_new_rule_2)
+  params:
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: dedicated_number
+    type: number
+    description: Dedicated Number.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: message_search_term
+    type: text
+    description: Message Search Term.
+  - name: message_search_type
+    type: number
+    description: "Message Search Type: 0=Any message, 1=starts with, 2=contains, 3=does not contain."
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations/sms/inbound/
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      dedicated_number: "{{dedicated_number}}"
+      enabled: "{{enabled}}"
+      message_search_term: "{{message_search_term}}"
+      message_search_type: "{{message_search_type}}"
+      rule_name: "{{rule_name}}"
+- key: get_a_specific_rule_2
+  name: Get a specific rule (get_a_specific_rule_2)
+  params:
+  - name: inbound_rule_id
+    type: number
+    description: Inbound Rule ID.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/sms/inbound/{{inbound_rule_id}}
+- key: update_a_rule_2
+  name: Update a rule (update_a_rule_2)
+  params:
+  - name: inbound_rule_id
+    type: number
+    description: Inbound Rule ID.
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: dedicated_number
+    type: text
+    description: Dedicated Number
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: message_search_term
+    type: text
+    description: Message Search Term.
+  - name: message_search_type
+    type: number
+    description: "Message Search Type: 0=Any message, 1=starts with, 2=contains, 3=does not contain."
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /automations/sms/inbound/{{inbound_rule_id}}
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      dedicated_number: "{{dedicated_number}}"
+      enabled: "{{enabled}}"
+      message_search_term: "{{message_search_term}}"
+      message_search_type: "{{message_search_type}}"
+- key: delete_a_rule_2
+  name: Delete a rule (delete_a_rule_2)
+  params:
+  - name: inbound_rule_id
+    type: number
+    description: Inbound Rule ID.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/sms/inbound/{{inbound_rule_id}}
+- key: get_automations_sms_receipts
+  name: List rules (get_automations_sms_receipts)
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/sms/receipts
+- key: post_automations_sms_receipts
+  name: Create a new rule (post_automations_sms_receipts)
+  params:
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: match_type
+    type: number
+    description: Match Type. 0=All reports, 1=Only failed, 2=Only successful.
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations/sms/receipts
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      enabled: "{{enabled}}"
+      match_type: "{{match_type}}"
+      rule_name: "{{rule_name}}"
+- key: get_automations_sms_receipts_receipt_rule_id
+  name: Get a specific rule (get_automations_sms_receipts_receipt_rule_id)
+  params:
+  - name: receipt_rule_id
+    type: number
+    description: Receipt Rule ID.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/sms/receipts/{{receipt_rule_id}}
+- key: put_automations_sms_receipts_receipt_rule_id
+  name: Update a rule (put_automations_sms_receipts_receipt_rule_id)
+  params:
+  - name: receipt_rule_id
+    type: number
+    description: Receipt Rule ID.
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: match_type
+    type: number
+    description: Match Type. 0=All reports, 1=Only failed, 2=Only successful.
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /automations/sms/receipts/{{receipt_rule_id}}
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      enabled: "{{enabled}}"
+      match_type: "{{match_type}}"
+      rule_name: "{{rule_name}}"
+- key: delete_automations_sms_receipts_receipt_rule_id
+  name: Delete a rule (delete_automations_sms_receipts_receipt_rule_id)
+  params:
+  - name: receipt_rule_id
+    type: number
+    description: Receipt Rule ID.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/sms/receipts/{{receipt_rule_id}}
+- key: get_automations_voice_receipts
+  name: List rules (get_automations_voice_receipts)
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/voice/receipts
+- key: post_automations_voice_receipts
+  name: Create a new rule (post_automations_voice_receipts)
+  params:
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: match_type
+    type: number
+    description: Match Type. 0=All reports, 1=Only failed, 2=Only successful.
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /automations/voice/receipts
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      enabled: "{{enabled}}"
+      match_type: "{{match_type}}"
+      rule_name: "{{rule_name}}"
+- key: get_automations_voice_receipts_receipt_rule_id
+  name: Get a specific rule (get_automations_voice_receipts_receipt_rule_id)
+  params:
+  - name: receipt_rule_id
+    type: number
+    description: Receipt Rule ID.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /automations/voice/receipts/{{receipt_rule_id}}
+- key: put_automations_voice_receipts_receipt_rule_id
+  name: Update a rule (put_automations_voice_receipts_receipt_rule_id)
+  params:
+  - name: receipt_rule_id
+    type: number
+    description: Receipt Rule ID.
+  - name: action
+    type: text
+    description: Action.
+  - name: action_address
+    type: text
+    description: Action Address.
+  - name: enabled
+    type: number
+    description: Enabled.
+  - name: match_type
+    type: number
+    description: Match Type. 0=All reports, 1=Only failed, 2=Only successful.
+  - name: rule_name
+    type: text
+    description: Rule Name.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /automations/voice/receipts/{{receipt_rule_id}}
+    body:
+      action: "{{action}}"
+      action_address: "{{action_address}}"
+      enabled: "{{enabled}}"
+      match_type: "{{match_type}}"
+      rule_name: "{{rule_name}}"
+- key: delete_automations_voice_receipts_receipt_rule_id
+  name: Delete a rule (delete_automations_voice_receipts_receipt_rule_id)
+  params:
+  - name: receipt_rule_id
+    type: number
+    description: Receipt Rule ID.
+  folder: ClickSend REST API v3/Automation Rules
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /automations/voice/receipts/{{receipt_rule_id}}
+- key: list_contact_suggestions
+  name: List Contact Suggestions
+  folder: ClickSend REST API v3/Contact Suggestions
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /contact-suggestions
+- key: get_all_countries
+  name: Get all Countries
+  folder: ClickSend REST API v3/Countries
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /countries
+- key: get_delivery_issues
+  name: Get Delivery Issues
+  folder: ClickSend REST API v3/Delivery Issues
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /delivery-issues
+- key: create_delivery_issue
+  name: Create Delivery Issue
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, email_address, message_id, type. Optional: client_comments."
+  folder: ClickSend REST API v3/Delivery Issues
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /delivery-issues
+    body: "{{body}}"
+- key: get_all_email_campaigns
+  name: Get All Email Campaigns
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email-campaigns
+- key: calculate_price
+  name: Calculate Price
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: from_email_address_id, from_name, list_id, name, subject, template_id. Optional: schedule."
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email-campaigns/price
+    body: "{{body}}"
+- key: create_email_campaign
+  name: Create Email Campaign
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: from_email_address_id, from_name, list_id, name, subject, template_id. Optional: schedule."
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email-campaigns/send
+    body: "{{body}}"
+- key: get_specific_email_campaign_history
+  name: Get Specific Email Campaign History
+  params:
+  - name: campaign_id
+    type: number
+    description: The email campaign id you want to access.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email-campaigns/{{campaign_id}}/history
+- key: get_specific_email_campaign
+  name: Get Specific Email Campaign
+  params:
+  - name: email_campaign_id
+    type: number
+    description: The email campaign id you want to access.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email-campaigns/{{email_campaign_id}}
+- key: update_email_campaign
+  name: Update Email Campaign
+  params:
+  - name: email_campaign_id
+    type: number
+    description: The email campaign id you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: from_email_address_id, from_name, list_id, name, schedule, subject, template_id."
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /email-campaigns/{{email_campaign_id}}
+    body: "{{body}}"
+- key: cancel_email_campaign
+  name: Cancel Email Campaign
+  params:
+  - name: email_campaign_id
+    type: number
+    description: The email campaign id you want to cancel.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /email-campaigns/{{email_campaign_id}}/cancel
+- key: send_verification_token
+  name: Send Verification Token
+  params:
+  - name: email_address_id
+    type: number
+    description: The email addess id you want to access.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /email/address-verify/{{email_address_id}}/send
+- key: verify_allowed_email_address
+  name: Verify Allowed Email Address
+  params:
+  - name: email_address_id
+    type: number
+    description: The email address id you want to access.
+  - name: activation_token
+    type: text
+    description: 6E8B-4FDB-99A7-7ED08DF97BCC (required, string) - Your activation token.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /email/address-verify/{{email_address_id}}/verify/{{activation_token}}
+- key: get_all_allowed_email_addresses
+  name: Get All Allowed Email Addresses
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/addresses
+- key: create_allowed_email_address
+  name: Create Allowed Email Address
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email_address. Optional: Body."
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/addresses
+    body: "{{body}}"
+- key: get_specific_allowed_email_address
+  name: Get Specific Allowed Email Address
+  params:
+  - name: email_address_id
+    type: number
+    description: The email address you want to access.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/addresses/{{email_address_id}}
+- key: delete_allowed_email_address
+  name: Delete Allowed Email Address
+  params:
+  - name: email_address_id
+    type: number
+    description: The email address you want to access.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /email/addresses/{{email_address_id}}
+- key: email_history
+  name: Email History
+  folder: ClickSend REST API v3/Transactional Email
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/history
+- key: get_all_master_email_templates
+  name: Get All Master Email Templates
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/master-templates
+- key: get_all_master_template_categories
+  name: Get All Master Template Categories
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/master-templates-categories
+- key: get_specific_email_template_category
+  name: Get Specific Email Template Category
+  params:
+  - name: category_id
+    type: text
+    description: Your category id.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/master-templates-categories/{{category_id}}
+- key: get_all_templates_for_category
+  name: Get All Templates For Category
+  params:
+  - name: category_id
+    type: text
+    description: Your category id.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/master-templates-categories/{{category_id}}/master-templates
+- key: get_specific_master_template
+  name: Get Specific Master Template
+  params:
+  - name: template_id
+    type: text
+    description: Your template id.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/master-templates/{{template_id}}
+- key: email_price
+  name: Email Price
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attachments, body, from.email_address_id, subject, to. Optional: bcc, cc, from.name."
+  folder: ClickSend REST API v3/Transactional Email
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/price
+    body: "{{body}}"
+- key: post_email_receipts
+  name: Add a Test Delivery Receipt
+  params:
+  - name: url
+    type: text
+    description: Your URL if using the push option or 'poll' if using the pull option.
+  folder: ClickSend REST API v3/Transactional Email
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/receipts
+    body:
+      url: "{{url}}"
+- key: email_send
+  name: Email Send
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, from.email_address_id, to. Optional: attachments, bcc, cc, from.name, schedule."
+  folder: ClickSend REST API v3/Transactional Email
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/send
+    body: "{{body}}"
+- key: get_all_email_templates
+  name: Get All Email Templates
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/templates
+- key: create_new_email_template_from_master_template
+  name: Create New Email Template from Master Template
+  params:
+  - name: template_id_master
+    type: number
+    description: The ID of the master template you want to base on.
+  - name: template_name
+    type: text
+    description: The intended name for the new template.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/templates
+    body:
+      template_id_master: "{{template_id_master}}"
+      template_name: "{{template_name}}"
+- key: upload_image_to_specific_template
+  name: Upload Image to Specific Template
+  params:
+  - name: template_id
+    type: text
+    description: Your template id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: image, url."
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /email/templates-images/{{template_id}}
+    body: "{{body}}"
+- key: get_specific_email_template
+  name: Get Specific Email Template
+  params:
+  - name: template_id
+    type: number
+    description: The email template id.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /email/templates/{{template_id}}
+- key: update_an_email_template
+  name: Update an Email Template
+  params:
+  - name: template_id
+    type: number
+    description: The id of the template to be updated.
+  - name: body
+    type: text
+    description: Your template body.
+  - name: template_name
+    type: text
+    description: The intended name for the new template.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /email/templates/{{template_id}}
+    body:
+      body: "{{body}}"
+      template_name: "{{template_name}}"
+- key: delete_email_template
+  name: Delete Email Template
+  params:
+  - name: template_id
+    type: number
+    description: Your template id.
+  folder: ClickSend REST API v3/Email Marketing
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /email/templates/{{template_id}}
+- key: post_fax_price
+  name: Calculate Price (post_fax_price)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_url, messages, to. Optional: country, custom_string, from, from_email, list_id, schedule, source."
+  folder: ClickSend REST API v3/Fax
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fax/price
+    body: "{{body}}"
+- key: list_of_fax_delivery_receipts
+  name: List of Fax Delivery Receipts
+  folder: ClickSend REST API v3/Fax
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /fax/receipts
+- key: add_a_test_delivery_receipt
+  name: Add a Test Delivery Receipt (add_a_test_delivery_receipt)
+  params:
+  - name: url
+    type: text
+    description: Your URL if using the push option or 'poll' if using the pull option.
+  folder: ClickSend REST API v3/Fax
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fax/receipts
+    body:
+      url: "{{url}}"
+- key: mark_fax_delivery_receipts_as_read
+  name: Mark Fax Delivery Receipts as read
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: date_before."
+  folder: ClickSend REST API v3/Fax
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fax/receipts-read
+    body: "{{body}}"
+- key: get_a_specific_fax_delivery_receipt
+  name: Get a Specific Fax Delivery Receipt
+  params:
+  - name: message_id
+    type: text
+    description: D2AF-479B-8955-6395D561DEF4" (required, number) - Message ID.
+  folder: ClickSend REST API v3/Fax
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /fax/receipts/{{message_id}}
+- key: send_fax
+  name: Send Fax
+  description: "**Letter File Options**"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_url, messages, to. Optional: country, custom_string, from, from_email, list_id, schedule, source."
+  folder: ClickSend REST API v3/Fax
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fax/send
+    body: "{{body}}"
+- key: forgot_password
+  name: Forgot Password
+  params:
+  - name: username
+    type: text
+    description: Your username.
+  folder: ClickSend REST API v3/Forgot Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /forgot-password
+    body:
+      username: "{{username}}"
+- key: verify_forgot_password
+  name: Verify Forgot Password
+  params:
+  - name: activation_token
+    type: text
+    description: Your email activation token.
+  - name: password
+    type: text
+    description: Your new password.
+  - name: subaccount_id
+    type: number
+    description: Your subaccount id.
+  folder: ClickSend REST API v3/Forgot Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /forgot-password/verify
+    body:
+      activation_token: "{{activation_token}}"
+      password: "{{password}}"
+      subaccount_id: "{{subaccount_id}}"
+- key: forgot_username
+  name: Forgot Username
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country, email, phone_number."
+  folder: ClickSend REST API v3/Forgot Account
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /forgot-username
+    body: "{{body}}"
+- key: get_all_contact_lists
+  name: Get all Contact Lists
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /lists
+- key: create_a_new_contact_list
+  name: Create a new contact list
+  params:
+  - name: list_name
+    type: text
+    description: Your contact list name.
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lists
+    body:
+      list_name: "{{list_name}}"
+- key: transfer_a_contact
+  name: Transfer a Contact
+  description: Transfers a specific contact to another list.
+  params:
+  - name: from_list_id
+    type: number
+    description: From list id.
+  - name: contact_id
+    type: number
+    description: Contact ID.
+  - name: to_list_id
+    type: number
+    description: To list id.
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lists/{{from_list_id}}/contacts/{{contact_id}}/{{to_list_id}}
+- key: get_a_specific_contact_list
+  name: Get a specific contact list
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id you want to access.
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /lists/{{list_id}}
+- key: update_a_specific_contact_list
+  name: Update a specific contact list
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: list_name."
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lists/{{list_id}}
+    body: "{{body}}"
+- key: delete_a_specific_contact_list
+  name: Delete a specific contact list
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id you want to access.
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lists/{{list_id}}
+- key: get_all_contacts_in_a_list
+  name: Get all Contacts in a List
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id where your contacts belong.
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /lists/{{list_id}}/contacts
+- key: create_a_new_contact
+  name: Create a new contact
+  description: >-
+    Note that the fields `phone_number`, `fax_number` and email` are all optional;
+    however at least one of them must be specified, otherwise the API call will fail.
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id where your contact be associated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: phone_number. Optional: address_city, address_country, address_line_1, address_line_2, address_postal_code, address_state, custom_1, custom_2, custom_3, custom_4, email, fax_number, first_name, last_name, organization_name."
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lists/{{list_id}}/contacts
+    body: "{{body}}"
+- key: get_a_specific_contact
+  name: Get a specific contact
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id you want to access.
+  - name: contact_id
+    type: number
+    description: Your contact id you want to access.
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /lists/{{list_id}}/contacts/{{contact_id}}
+- key: update_a_specific_contact
+  name: Update a specific contact
+  params:
+  - name: list_id
+    type: number
+    description: Contact list id you want to access.
+  - name: contact_id
+    type: number
+    description: Contact id you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address_city, address_country, address_line_1, address_line_2, address_postal_code, address_state, custom_1, custom_2, custom_3, custom_4, email, fax_number, first_name, last_name, organization_name, phone_number."
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lists/{{list_id}}/contacts/{{contact_id}}
+    body: "{{body}}"
+- key: delete_a_specific_contact
+  name: Delete a specific contact
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id you want to access.
+  - name: contact_id
+    type: number
+    description: Your contact id you want to access.
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lists/{{list_id}}/contacts/{{contact_id}}
+- key: import_contacts_to_list
+  name: Import Contacts to List
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id you want to access.
+  - name: field_order
+    type: json
+    description: Your field order for your contact import file.
+  - name: file_url
+    type: text
+    description: Path to your CSV import file.
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lists/{{list_id}}/import
+    body:
+      field_order: "{{field_order}}"
+      file_url: "{{file_url}}"
+- key: show_csv_import_file_preview
+  name: Show CSV Import File Preview
+  description: Show first row of the csv import file.
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id.
+  - name: file_url
+    type: text
+    description: Path to your CSV import file.
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lists/{{list_id}}/import-csv-preview
+    body:
+      file_url: "{{file_url}}"
+- key: get_list_of_acceptable_import_fields
+  name: Get List of Acceptable Import Fields
+  params:
+  - name: list_id
+    type: text
+    description: Automatically added
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /lists/{{list_id}}/import-fields
+- key: remove_duplicate_contacts
+  name: Remove Duplicate Contacts
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id.
+  - name: fields
+    type: json
+    description: List of Contact's fields to be used for checking.
+  folder: ClickSend REST API v3/Contact Lists
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lists/{{list_id}}/remove-duplicates
+    body:
+      fields: "{{fields}}"
+- key: remove_opted_out_contacts
+  name: Remove Opted Out Contacts
+  params:
+  - name: list_id
+    type: number
+    description: Your contact list id.
+  - name: opt_out_list_id
+    type: number
+    description: Your opt out list id.
+  folder: ClickSend REST API v3/Contacts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lists/{{list_id}}/remove-opted-out-contacts/{{opt_out_list_id}}
+- key: cancel_all_mms
+  name: Cancel All MMS
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mms/cancel-all
+- key: get_price
+  name: Get Price
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, media_file, subject, to. Optional: country, custom_string, from, from_email, list_id, schedule, source."
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mms/price
+    body: "{{body}}"
+- key: get_all_delivery_receipts
+  name: Get all Delivery Receipts
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /mms/receipts
+- key: mark_receipts_as_read
+  name: Mark Receipts As Read
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mms/receipts-read
+- key: get_delivery_receipt
+  name: Get Delivery Receipt
+  params:
+  - name: message_id
+    type: text
+    description: Message ID.
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /mms/receipts/{{message_id}}
+- key: send_mms
+  name: Send MMS
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, media_file, subject, to. Optional: country, custom_string, from, from_email, list_id, schedule, source."
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mms/send
+    body: "{{body}}"
+- key: cancel_mms
+  name: Cancel MMS
+  params:
+  - name: message_id
+    type: text
+    description: Message ID.
+  folder: ClickSend REST API v3/MMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mms/{{message_id}}/cancel
+- key: get_all_dedicated_numbers
+  name: Get all Dedicated Numbers
+  folder: ClickSend REST API v3/Numbers
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /numbers
+- key: buy_dedicated_number
+  name: Buy dedicated number
+  params:
+  - name: dedicated_number
+    type: text
+    description: Your phone number in E.164 format.
+  folder: ClickSend REST API v3/Numbers
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /numbers/buy/{{dedicated_number}}
+- key: list_direct_mail_campaigns
+  name: List Direct Mail Campaigns
+  description: Get list of direct mail campaigns.
+  folder: ClickSend REST API v3/Post Direct Mail
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /post/direct-mail/campaigns
+- key: calculate_direct_mail_campaign_price
+  name: Calculate Direct Mail Campaign Price
+  description: Calculate direct mail campaign price.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_urls, name, size. Optional: areas, schedule, source."
+  folder: ClickSend REST API v3/Post Direct Mail
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/direct-mail/campaigns/price
+    body: "{{body}}"
+- key: create_new_campaign
+  name: Create New Campaign
+  description: Create new direct mail campaign.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_urls, name, size. Optional: areas, schedule, source."
+  folder: ClickSend REST API v3/Post Direct Mail
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/direct-mail/campaigns/send
+    body: "{{body}}"
+- key: detect_address
+  name: Detect Address
+  description: >-
+    The `detect-address` endpoint accepts either a letter in PDF format or an
+    address string and attempts to convert it to a standard address format. Note that the
+    PDF should be in standard address format, having the recipient's name and address
+    listed at the top.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: ClickSend REST API v3/Post Address Detection
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/letters/detect-address
+    body: "{{body}}"
+- key: get_post_letter_history
+  name: Get Post Letter History
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /post/letters/history
+- key: post_post_letters_price
+  name: Calculate Price (post_post_letters_price)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_url. Optional: colour, duplex, priority_post, recipients, template_used."
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/letters/price
+    body: "{{body}}"
+- key: send_post_letter
+  name: Send Post Letter
+  description: "**Supported File Types** We support `pdf`, `docx` and `doc` files. Contact us to add support for any other file type. If you're using `docx` or `doc` files, you'll need to convert the file first using our uploads endpoint with the querystring parameter `convert=post` e.g. `POST /uploads?convert=post`. This will return a URL to the converted pdf file that can be used in the `/post/letters/send` endpoint."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_url. Optional: colour, duplex, priority_post, recipients, template_used."
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/letters/send
+    body: "{{body}}"
+- key: get_postcard_history
+  name: Get Postcard History
+  folder: ClickSend REST API v3/Postcards
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /post/postcards/history
+- key: calculate_pricing
+  name: Calculate Pricing
+  description: For `file_urls` field. You can attach at least 1 and max of 2 PDF file urls.
+  params:
+  - name: file_urls
+    type: json
+    description: Postcard file urls. You can submit max 2 file urls.
+  - name: recipients
+    type: json
+    description: Your recipients.
+  folder: ClickSend REST API v3/Postcards
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/postcards/price
+    body:
+      file_urls: "{{file_urls}}"
+      recipients: "{{recipients}}"
+- key: send_postcard
+  name: Send Postcard
+  description: "**Supported File Types** We support PDF, docx and doc. Contact us to add support for any other file type. If you're using docx or doc files, you'll need to convert the file first using our uploads endpoint with the querystring parameter ?convert=post. e.g. POST /uploads?convert=post. This will return a URL to the converted pdf file that can be used in the /post/postcards/send endpoint."
+  params:
+  - name: file_urls
+    type: json
+    description: Postcard file urls. You can submit max 2 file urls.
+  - name: recipients
+    type: json
+    description: Your recipients.
+  folder: ClickSend REST API v3/Postcards
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/postcards/send
+    body:
+      file_urls: "{{file_urls}}"
+      recipients: "{{recipients}}"
+- key: get_list_of_post_return_addresses
+  name: Get List of Post Return Addresses
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /post/return-addresses
+- key: create_a_post_return_address
+  name: Create a Post Return Address
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address_city, address_country, address_line_1, address_name, address_postal_code, address_state. Optional: address_line_2."
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post/return-addresses
+    body: "{{body}}"
+- key: get_post_return_address
+  name: Get Post Return Address
+  params:
+  - name: return_address_id
+    type: number
+    description: Your return address id.
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /post/return-addresses/{{return_address_id}}
+- key: update_post_return_address
+  name: Update Post Return Address
+  params:
+  - name: return_address_id
+    type: number
+    description: Your return address id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address_city, address_country, address_line_1, address_name, address_postal_code, address_state. Optional: address_line_2."
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /post/return-addresses/{{return_address_id}}
+    body: "{{body}}"
+- key: delete_post_return_address
+  name: Delete Post Return Address
+  params:
+  - name: return_address_id
+    type: number
+    description: Your return address id.
+  folder: ClickSend REST API v3/Post Letter
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /post/return-addresses/{{return_address_id}}
+- key: get_credit_card_info
+  name: Get Credit Card info
+  folder: ClickSend REST API v3/Account Recharge
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /recharge/credit-card
+- key: update_credit_card_info
+  name: Update Credit Card info
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: bank_name, cvc, expiry_month, name. Optional: expiry_year, number."
+  folder: ClickSend REST API v3/Account Recharge
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recharge/credit-card
+    body: "{{body}}"
+- key: purchase_a_package
+  name: Purchase a Package
+  params:
+  - name: package_id
+    type: number
+    description: Your package id.
+  folder: ClickSend REST API v3/Account Recharge
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recharge/purchase/{{package_id}}
+- key: get_transactions
+  name: Get Transactions
+  folder: ClickSend REST API v3/Account Recharge
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /recharge/transactions
+- key: get_list_of_referral_accounts
+  name: Get List of Referral Accounts
+  folder: ClickSend REST API v3/Referral Accounts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /referral/accounts
+- key: get_reseller_setting
+  name: Get Reseller Setting
+  description: Get reseller setting.
+  folder: ClickSend REST API v3/Reseller
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /reseller
+- key: update_reseller_setting
+  name: Update Reseller Setting
+  description: Update a specific reseller setting.
+  params:
+  - name: allow_public_signups
+    type: number
+    description: Allow public signups.
+  - name: colour_navigation
+    type: text
+    description: Colour navigation.
+  - name: company_name
+    type: text
+    description: Company name.
+  - name: default_margin
+    type: number
+    description: Default margin.
+  - name: default_margin_numbers
+    type: number
+    description: Default margin numbers.
+  - name: logo_url_dark
+    type: text
+    description: Logo URL (dark)
+  - name: logo_url_light
+    type: text
+    description: Logo URL (light)
+  - name: subdomain
+    type: text
+    description: Subdomain.
+  - name: trial_balance
+    type: number
+    description: Trial balance.
+  folder: ClickSend REST API v3/Reseller
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reseller
+    body:
+      allow_public_signups: "{{allow_public_signups}}"
+      colour_navigation: "{{colour_navigation}}"
+      company_name: "{{company_name}}"
+      default_margin: "{{default_margin}}"
+      default_margin_numbers: "{{default_margin_numbers}}"
+      logo_url_dark: "{{logo_url_dark}}"
+      logo_url_light: "{{logo_url_light}}"
+      subdomain: "{{subdomain}}"
+      trial_balance: "{{trial_balance}}"
+- key: list_of_reseller_accounts
+  name: List of Reseller Accounts
+  description: Get list of Reseller Accounts
+  folder: ClickSend REST API v3/Reseller Accounts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /reseller/accounts
+- key: create_reseller_account
+  name: Create Reseller Account
+  params:
+  - name: account_name
+    type: text
+    description: Your delivery to value.
+  - name: country
+    type: text
+    description: Client country.
+  - name: password
+    type: text
+    description: Your password.
+  - name: user_email
+    type: text
+    description: Your email.
+  - name: user_first_name
+    type: text
+    description: Your first name.
+  - name: user_last_name
+    type: text
+    description: Your last name.
+  - name: user_phone
+    type: text
+    description: Your phone number in E.164 format.
+  - name: username
+    type: text
+    description: Your username.
+  folder: ClickSend REST API v3/Reseller Accounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reseller/accounts
+    body:
+      account_name: "{{account_name}}"
+      country: "{{country}}"
+      password: "{{password}}"
+      user_email: "{{user_email}}"
+      user_first_name: "{{user_first_name}}"
+      user_last_name: "{{user_last_name}}"
+      user_phone: "{{user_phone}}"
+      username: "{{username}}"
+- key: create_reseller_account_public
+  name: Create Reseller Account - Public
+  params:
+  - name: account_name
+    type: text
+    description: Your delivery to value.
+  - name: country
+    type: text
+    description: Client country.
+  - name: password
+    type: text
+    description: Your password.
+  - name: reseller_user_id
+    type: number
+    description: Reseller User ID.
+  - name: user_email
+    type: text
+    description: Your email.
+  - name: user_first_name
+    type: text
+    description: Your first name.
+  - name: user_last_name
+    type: text
+    description: Your last name.
+  - name: user_phone
+    type: text
+    description: Your phone number in E.164 format.
+  - name: username
+    type: text
+    description: Your username.
+  folder: ClickSend REST API v3/Reseller Accounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reseller/accounts-public
+    body:
+      account_name: "{{account_name}}"
+      country: "{{country}}"
+      password: "{{password}}"
+      reseller_user_id: "{{reseller_user_id}}"
+      user_email: "{{user_email}}"
+      user_first_name: "{{user_first_name}}"
+      user_last_name: "{{user_last_name}}"
+      user_phone: "{{user_phone}}"
+      username: "{{username}}"
+- key: get_reseller_account
+  name: Get Reseller Account
+  description: Get a specific reseller account.
+  params:
+  - name: client_user_id
+    type: number
+    description: The client user id.
+  folder: ClickSend REST API v3/Reseller Accounts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /reseller/accounts/{{client_user_id}}
+- key: update_reseller_account
+  name: Update Reseller Account
+  params:
+  - name: client_user_id
+    type: number
+    description: Your client user id.
+  - name: account_name
+    type: text
+    description: Your delivery to value.
+  - name: country
+    type: text
+    description: Client country.
+  - name: password
+    type: text
+    description: Your password.
+  - name: user_email
+    type: text
+    description: Your email.
+  - name: user_first_name
+    type: text
+    description: Your first name.
+  - name: user_last_name
+    type: text
+    description: Your last name.
+  - name: user_phone
+    type: text
+    description: Your phone number in E.164 format.
+  - name: username
+    type: text
+    description: Your username.
+  folder: ClickSend REST API v3/Reseller Accounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reseller/accounts/{{client_user_id}}
+    body:
+      account_name: "{{account_name}}"
+      country: "{{country}}"
+      password: "{{password}}"
+      user_email: "{{user_email}}"
+      user_first_name: "{{user_first_name}}"
+      user_last_name: "{{user_last_name}}"
+      user_phone: "{{user_phone}}"
+      username: "{{username}}"
+- key: transfer_credit
+  name: Transfer Credit
+  params:
+  - name: balance
+    type: number
+    description: Your amount.
+  - name: client_user_id
+    type: text
+    description: Your client user id.
+  - name: currency
+    type: text
+    description: Your currency.
+  folder: ClickSend REST API v3/Reseller Accounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reseller/transfer-credit
+    body:
+      balance: "{{balance}}"
+      client_user_id: "{{client_user_id}}"
+      currency: "{{currency}}"
+- key: reseller_by_subdomain
+  name: Reseller By Subdomain
+  description: Get reseller setting by subdomin.
+  params:
+  - name: subdomain
+    type: text
+    description: Subdomain
+  folder: ClickSend REST API v3/Reseller
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /reseller/{{subdomain}}
+- key: sdk_download
+  name: SDK Download
+  params:
+  - name: type
+    type: text
+    description: Supported types.
+  folder: ClickSend REST API v3/SDK
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sdk-download/{{type}}
+- key: get_list_of_sms_campaigns
+  name: Get list of SMS Campaigns
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms-campaigns
+- key: calculate_price_for_sms_campaign
+  name: Calculate Price for SMS Campaign
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, list_id, name. Optional: from."
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms-campaigns/price
+    body: "{{body}}"
+- key: use_short_url
+  name: Use Short URL
+  description: >-
+    This is functionally identical to the **POST /sms-campaigns/send** endpoint,
+    other than adding the `smsg.us/xxxxx` string to the message body additional
+    `url_to_shorten` parameter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, list_id, name, url_to_shorten. Optional: from, schedule."
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms-campaigns/send
+    body: "{{body}}"
+- key: link_statistics
+  name: Link Statistics
+  description: >-
+    Get the breakdown of statistics for your campaign. Note that the returned
+    values vary depending on your specific customers' interaction, so it's not safe to
+    assume a value will always be specified.
+  params:
+  - name: campaign_id
+    type: number
+    description: Your campaign id.
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms-campaigns/{{campaign_id}}/link-statistics
+- key: link_tracking
+  name: Link Tracking
+  description: >-
+    This endpoint gives you a paginated overview of all the links in a particular
+    campaign, and who has and hasn't visited them.
+  params:
+  - name: campaign_id
+    type: number
+    description: Your campaign id.
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms-campaigns/{{campaign_id}}/link-tracking
+- key: get_sms_campaign
+  name: Get SMS Campaign
+  params:
+  - name: sms_campaign_id
+    type: number
+    description: Your SMS campaign id.
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms-campaigns/{{sms_campaign_id}}
+- key: update_an_sms_campaign
+  name: Update an SMS Campaign
+  params:
+  - name: sms_campaign_id
+    type: number
+    description: Your SMS Campaign id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, list_id, name. Optional: from, schedule."
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms-campaigns/{{sms_campaign_id}}
+    body: "{{body}}"
+- key: cancel_an_sms_campaign
+  name: Cancel an SMS Campaign
+  params:
+  - name: sms_campaign_id
+    type: number
+    description: Your SMS Campaign id.
+  folder: ClickSend REST API v3/SMS Campaigns
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms-campaigns/{{sms_campaign_id}}/cancel
+- key: cancel_all_scheduled_messages
+  name: Cancel all Scheduled Messages
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/cancel-all
+- key: list_of_email_to_sms_allowed_address
+  name: List of Email-to-SMS Allowed Address
+  description: Get list of allowed email addresses.
+  folder: ClickSend REST API v3/Email-to-SMS Allowed Address
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/email-sms
+- key: create_email_to_sms_allowed_address
+  name: Create Email to SMS Allowed Address
+  description: Create an allowed email address.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email_address. Optional: from."
+  folder: ClickSend REST API v3/Email-to-SMS Allowed Address
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/email-sms
+    body: "{{body}}"
+- key: list_stripped_strings
+  name: List Stripped Strings
+  folder: ClickSend REST API v3/Email-to-SMS Stripped Strings
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/email-sms-stripped-strings
+- key: create_stripped_string
+  name: Create Stripped String
+  params:
+  - name: strip_string
+    type: text
+    description: The string that you want to strip from the body of email.
+  folder: ClickSend REST API v3/Email-to-SMS Stripped Strings
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/email-sms-stripped-strings
+    body:
+      strip_string: "{{strip_string}}"
+- key: find_specific_stripped_string
+  name: Find Specific Stripped String
+  params:
+  - name: rule_id
+    type: number
+    description: The rule id you want to access.
+  folder: ClickSend REST API v3/Email-to-SMS Stripped Strings
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/email-sms-stripped-strings/{{rule_id}}
+- key: update_stripped_string
+  name: Update Stripped String
+  params:
+  - name: rule_id
+    type: number
+    description: The rule id you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: strip_string."
+  folder: ClickSend REST API v3/Email-to-SMS Stripped Strings
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/email-sms-stripped-strings/{{rule_id}}
+    body: "{{body}}"
+- key: delete_stripped_string
+  name: Delete Stripped String
+  params:
+  - name: rule_id
+    type: number
+    description: The rule id you want to access.
+  folder: ClickSend REST API v3/Email-to-SMS Stripped Strings
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sms/email-sms-stripped-strings/{{rule_id}}
+- key: get_specific_email_to_sms_allowed_address
+  name: Get specific Email-to-SMS Allowed Address
+  description: Get a specific allowed email address.
+  params:
+  - name: email_address_id
+    type: number
+    description: Your email address id.
+  folder: ClickSend REST API v3/Email-to-SMS Allowed Address
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/email-sms/{{email_address_id}}
+- key: update_email_to_sms_allowed_address
+  name: Update Email-to-SMS Allowed Address
+  description: Update a specific allowed email address.
+  params:
+  - name: email_address_id
+    type: number
+    description: Your email address id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email_address. Optional: from."
+  folder: ClickSend REST API v3/Email-to-SMS Allowed Address
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/email-sms/{{email_address_id}}
+    body: "{{body}}"
+- key: delete_email_to_sms_allowed_address
+  name: Delete Email-to-SMS Allowed Address
+  description: Delete a specific allowed email address.
+  params:
+  - name: email_address_id
+    type: number
+    description: Your email address id.
+  folder: ClickSend REST API v3/Email-to-SMS Allowed Address
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sms/email-sms/{{email_address_id}}
+- key: get_all_inbound_sms_pull
+  name: Get all Inbound SMS - Pull
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/inbound
+- key: add_a_test_inbound_sms
+  name: Add a Test Inbound SMS
+  params:
+  - name: url
+    type: text
+    description: Your URL if using the push option or 'poll' if using the pull option.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/inbound
+    body:
+      url: "{{url}}"
+- key: mark_all_inbound_sms_as_read
+  name: Mark all Inbound SMS as read
+  params:
+  - name: date_before
+    type: number
+    description: >-
+      An optional timestamp - mark all as read before this timestamp. If not given,
+      all messages will be marked as read.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/inbound-read
+    body:
+      date_before: "{{date_before}}"
+- key: mark_a_specific_inbound_sms_as_read
+  name: Mark a specific Inbound SMS as read
+  params:
+  - name: message_id
+    type: text
+    description: Message ID. Must be a valid GUID.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/inbound-read/{{message_id}}
+- key: get_specific_inbound_pull
+  name: Get Specific Inbound - Pull
+  params:
+  - name: outbound_message_id
+    type: text
+    description: >-
+      Message ID of the original outbound message, to which the inbound message is a
+      reply. Must be a valid GUID.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/inbound/{{outbound_message_id}}
+- key: post_sms_price
+  name: Calculate Price (post_sms_price)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, to. Optional: country, custom_string, from, list_id, schedule, source."
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/price
+    body: "{{body}}"
+- key: get_sms_receipts
+  name: Get all Delivery Receipts (get_sms_receipts)
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/receipts
+- key: post_sms_receipts
+  name: Add a Test Delivery Receipt (post_sms_receipts)
+  params:
+  - name: url
+    type: text
+    description: Your URL if using the push option or 'poll' if using the pull option.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/receipts
+    body:
+      url: "{{url}}"
+- key: mark_delivery_receipts_as_read
+  name: Mark Delivery Receipts as read
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: date_before."
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/receipts-read
+    body: "{{body}}"
+- key: get_a_specific_delivery_receipt
+  name: Get a Specific Delivery Receipt
+  params:
+  - name: message_id
+    type: text
+    description: Your message id.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/receipts/{{message_id}}
+- key: send_an_sms
+  name: Send an SMS
+  description: You can post **up to 1000 messages** with each API call.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, to. Optional: country, custom_string, from, from_email, list_id, schedule, source."
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/send
+    body: "{{body}}"
+- key: list_of_templates
+  name: List of Templates
+  description: Get list of templates.
+  folder: ClickSend REST API v3/SMS Templates
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /sms/templates
+- key: create_a_template
+  name: Create a Template
+  description: Create new template.
+  params:
+  - name: body
+    type: text
+    description: Your template body.
+  - name: template_name
+    type: text
+    description: Your template name.
+  folder: ClickSend REST API v3/SMS Templates
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/templates
+    body:
+      body: "{{body}}"
+      template_name: "{{template_name}}"
+- key: update_a_template
+  name: Update a Template
+  params:
+  - name: template_id
+    type: text
+    description: Your template id.
+  - name: body
+    type: text
+    description: Your template body.
+  - name: template_name
+    type: text
+    description: Your template name.
+  folder: ClickSend REST API v3/SMS Templates
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/templates/{{template_id}}
+    body:
+      body: "{{body}}"
+      template_name: "{{template_name}}"
+- key: delete_a_template
+  name: Delete a Template
+  params:
+  - name: template_id
+    type: text
+    description: Your template id.
+  folder: ClickSend REST API v3/SMS Templates
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sms/templates/{{template_id}}
+- key: cancel_a_scheduled_message
+  name: Cancel a Scheduled Message
+  params:
+  - name: message_id
+    type: text
+    description: >-
+      B7CE432193CD-0753597B7293 (string, required) - The message ID you want to
+      cancel.
+  folder: ClickSend REST API v3/SMS
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sms/{{message_id}}/cancel
+- key: get_sms_statistics
+  name: Get SMS Statistics
+  folder: ClickSend REST API v3/Statistics
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /statistics/sms
+- key: get_voice_statistics
+  name: Get Voice Statistics
+  folder: ClickSend REST API v3/Statistics
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /statistics/voice
+- key: get_all_subaccounts
+  name: Get all Subaccounts
+  folder: ClickSend REST API v3/Subaccounts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /subaccounts
+- key: create_a_new_subaccount
+  name: Create a new subaccount
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: api_username, email, first_name, last_name, password, phone_number. Optional: access_billing, access_contacts, access_reporting, access_settings, access_users, share_campaigns."
+  folder: ClickSend REST API v3/Subaccounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts
+    body: "{{body}}"
+- key: get_a_specific_subaccount
+  name: Get a specific subaccount
+  params:
+  - name: subaccount_id
+    type: text
+    description: The subaccount ID you want to access.
+  folder: ClickSend REST API v3/Subaccounts
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /subaccounts/{{subaccount_id}}
+- key: update_a_specific_subaccount
+  name: Update a specific subaccount
+  params:
+  - name: subaccount_id
+    type: number
+    description: The subaccount ID you want to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: access_billing, access_contacts, access_reporting, access_settings, access_users, email, first_name, last_name, password, phone_number, share_campaigns."
+  folder: ClickSend REST API v3/Subaccounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subaccounts/{{subaccount_id}}
+    body: "{{body}}"
+- key: delete_a_specific_subaccount
+  name: Delete a specific subaccount
+  params:
+  - name: subaccount_id
+    type: number
+    description: The subaccount ID you want to access.
+  folder: ClickSend REST API v3/Subaccounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subaccounts/{{subaccount_id}}
+- key: regenerate_api_key
+  name: Regenerate API Key
+  params:
+  - name: subaccount_id
+    type: number
+    description: The ID of the subaccount to be accessed.
+  folder: ClickSend REST API v3/Subaccounts
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subaccounts/{{subaccount_id}}/regen-api-key
+- key: get_timezones
+  name: Get Timezones
+  description: Get supported list of timezones.
+  folder: ClickSend REST API v3/Timezones
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /timezones
+- key: cancel_all_voice_calls
+  name: Cancel all Voice Calls
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /voice/cancel-all
+- key: voice_languages
+  name: Voice Languages
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /voice/lang
+- key: post_voice_price
+  name: Calculate Price (post_voice_price)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, to, voice. Optional: country, custom_string, lang, list_id, require_input, schedule, source."
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voice/price
+    body: "{{body}}"
+- key: get_voice_receipts
+  name: Get Voice receipts
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /voice/receipts
+- key: post_voice_receipts
+  name: Add a Test Delivery Receipt (post_voice_receipts)
+  params:
+  - name: url
+    type: text
+    description: Your URL if using the push option or 'poll' if using the pull option.
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voice/receipts
+    body:
+      url: "{{url}}"
+- key: get_specific_voice_receipt
+  name: Get Specific Voice Receipt
+  params:
+  - name: message_id
+    type: text
+    description: 3055-45F1-9B79-F2C43509FD16 (string, required) - The voice receipt message id.
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  request:
+    method: get
+    path: /voice/receipts/{{message_id}}
+- key: send_a_voice_call
+  name: Send a Voice Call
+  description: You can post **up to 1000 messages** with each API call.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body, to, voice. Optional: country, custom_string, lang, list_id, machine_detection, require_input, schedule, source."
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voice/send
+    body: "{{body}}"
+- key: cancel_a_specific_voice_call
+  name: Cancel a Specific Voice Call
+  params:
+  - name: message_id
+    type: text
+    description: Your voice message id.
+  folder: ClickSend REST API v3/Voice
+  connector: clicksend
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /voice/{{message_id}}/cancel

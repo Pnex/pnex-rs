@@ -1,0 +1,239 @@
+key: azure_com_security_tasks
+name: azure.com:security-tasks
+version: "0.1.0"
+connectors:
+- name: azure_com_security_tasks
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: tasks_list_by_home_region
+  name: Tasks_ListByHomeRegion
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/tasks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tasks_get_subscription_level_task
+  name: Tasks_GetSubscriptionLevelTask
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: task_name
+    type: text
+    description: Name of the task object, will be a GUID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_update_subscription_level_task_state
+  name: Tasks_UpdateSubscriptionLevelTaskState
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: task_name
+    type: text
+    description: Name of the task object, will be a GUID
+  - name: task_update_action_type
+    type: choice
+    values:
+    - Activate
+    - Dismiss
+    - Start
+    - Resolve
+    - Close
+    description: Type of the action to do on the task
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/tasks/{{task_name}}/{{task_update_action_type}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_list
+  name: Tasks_List
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/tasks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tasks_list_by_resource_group
+  name: Tasks_ListByResourceGroup
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/tasks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tasks_get_resource_group_level_task
+  name: Tasks_GetResourceGroupLevelTask
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: task_name
+    type: text
+    description: Name of the task object, will be a GUID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_update_resource_group_level_task_state
+  name: Tasks_UpdateResourceGroupLevelTaskState
+  description: >-
+    Recommended tasks that will help improve the security of the subscription
+    proactively
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: task_name
+    type: text
+    description: Name of the task object, will be a GUID
+  - name: task_update_action_type
+    type: choice
+    values:
+    - Activate
+    - Dismiss
+    - Start
+    - Resolve
+    - Close
+    description: Type of the action to do on the task
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Tasks
+  connector: azure_com_security_tasks
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/tasks/{{task_name}}/{{task_update_action_type}}
+    query:
+      api-version: "{{api_version}}"

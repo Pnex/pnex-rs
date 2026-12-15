@@ -1,0 +1,1180 @@
+key: twilio_com_twilio_sync_v1
+name: twilio.com:twilio_sync_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_sync_v1
+  kind: rest
+  host: sync.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_service
+  name: ListService
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: list_document
+  name: ListDocument
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Documents
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /documents
+- key: create_document
+  name: CreateDocument
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the new Document resource in.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Documents
+- key: list_document_permission
+  name: ListDocumentPermission
+  description: Retrieve a list of all Permissions applying to a Sync Document.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document Permission resources to read.
+  - name: document_sid
+    type: text
+    description: >-
+      The SID of the Sync Document with the Document Permission resources to read.
+      Can be the Document resource's `sid` or its `unique_name`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /permissions
+- key: fetch_document_permission
+  name: FetchDocumentPermission
+  description: Fetch a specific Sync Document Permission.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document Permission resource to fetch.
+  - name: document_sid
+    type: text
+    description: >-
+      The SID of the Sync Document with the Document Permission resource to fetch.
+      Can be the Document resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Document
+      Permission resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions/{{identity}}
+- key: update_document_permission
+  name: UpdateDocumentPermission
+  description: Update an identity's access to a specific Sync Document.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document Permission resource to update.
+  - name: document_sid
+    type: text
+    description: >-
+      The SID of the Sync Document with the Document Permission resource to update.
+      Can be the Document resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Document
+      Permission resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions/{{identity}}
+- key: delete_document_permission
+  name: DeleteDocumentPermission
+  description: Delete a specific Sync Document Permission.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document Permission resource to delete.
+  - name: document_sid
+    type: text
+    description: >-
+      The SID of the Sync Document with the Document Permission resource to delete.
+      Can be the Document resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Document
+      Permission resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions/{{identity}}
+- key: fetch_document
+  name: FetchDocument
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Document resource to fetch. Can be the Document resource's `sid`
+      or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Documents/{{sid}}
+- key: update_document
+  name: UpdateDocument
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Document resource to update. Can be the Document resource's
+      `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Documents/{{sid}}
+- key: delete_document
+  name: DeleteDocument
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Document resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Document resource to delete. Can be the Document resource's
+      `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Documents/{{sid}}
+- key: list_sync_list
+  name: ListSyncList
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Lists
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /lists
+- key: create_sync_list
+  name: CreateSyncList
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the new Sync List in.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Lists
+- key: list_sync_list_item
+  name: ListSyncListItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the List Item resources to read.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the List Items to read. Can be the Sync List
+      resource's `sid` or its `unique_name`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "How to order the List Items returned by their `index` value. Can be: `asc` (ascending) or `desc` (descending) and the default is ascending."
+  - name: from
+    type: text
+    optional: true
+    description: The `index` of the first Sync List Item resource to read. See also `bounds`.
+  - name: bounds
+    type: choice
+    values:
+    - inclusive
+    - exclusive
+    optional: true
+    description: "Whether to include the List Item referenced by the `from` parameter. Can be: `inclusive` to include the List Item referenced by the `from` parameter or `exclusive` to start with the next List Item. The default value is `inclusive`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Items
+    query:
+      Bounds: "{{bounds}}"
+      From: "{{from}}"
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /items
+- key: create_sync_list_item
+  name: CreateSyncListItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the new List Item in.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List to add the new List Item to. Can be the Sync List
+      resource's `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Items
+- key: fetch_sync_list_item
+  name: FetchSyncListItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Item resource to fetch.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Item resource to fetch. Can be the
+      Sync List resource's `sid` or its `unique_name`.
+  - name: index
+    type: integer
+    description: The index of the Sync List Item resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Items/{{index}}
+- key: update_sync_list_item
+  name: UpdateSyncListItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Item resource to update.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Item resource to update. Can be the
+      Sync List resource's `sid` or its `unique_name`.
+  - name: index
+    type: integer
+    description: The index of the Sync List Item resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Items/{{index}}
+- key: delete_sync_list_item
+  name: DeleteSyncListItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Item resource to delete.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Item resource to delete. Can be the
+      Sync List resource's `sid` or its `unique_name`.
+  - name: index
+    type: integer
+    description: The index of the Sync List Item resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Items/{{index}}
+- key: list_sync_list_permission
+  name: ListSyncListPermission
+  description: Retrieve a list of all Permissions applying to a Sync List.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Permission resources to read.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Permission resources to read. Can
+      be the Sync List resource's `sid` or its `unique_name`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /permissions
+- key: fetch_sync_list_permission
+  name: FetchSyncListPermission
+  description: Fetch a specific Sync List Permission.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Permission resource to fetch.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Permission resource to fetch. Can
+      be the Sync List resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Sync List
+      Permission resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions/{{identity}}
+- key: update_sync_list_permission
+  name: UpdateSyncListPermission
+  description: Update an identity's access to a specific Sync List.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Permission resource to update.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Permission resource to update. Can
+      be the Sync List resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Sync List
+      Permission resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions/{{identity}}
+- key: delete_sync_list_permission
+  name: DeleteSyncListPermission
+  description: Delete a specific Sync List Permission.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List Permission resource to delete.
+  - name: list_sid
+    type: text
+    description: >-
+      The SID of the Sync List with the Sync List Permission resource to delete. Can
+      be the Sync List resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Sync List
+      Permission resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions/{{identity}}
+- key: fetch_sync_list
+  name: FetchSyncList
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Sync List resource to fetch. Can be the Sync List resource's
+      `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Lists/{{sid}}
+- key: update_sync_list
+  name: UpdateSyncList
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Sync List resource to update. Can be the Sync List resource's
+      `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Lists/{{sid}}
+- key: delete_sync_list
+  name: DeleteSyncList
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync List resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Sync List resource to delete. Can be the Sync List resource's
+      `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Lists/{{sid}}
+- key: list_sync_map
+  name: ListSyncMap
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Maps
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /maps
+- key: create_sync_map
+  name: CreateSyncMap
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the Sync Map in.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Maps
+- key: list_sync_map_item
+  name: ListSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Map Item resources to read.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Item resource to fetch. Can be the
+      Sync Map resource's `sid` or its `unique_name`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "How to order the Map Items returned by their `key` value. Can be: `asc` (ascending) or `desc` (descending) and the default is ascending. Map Items are [ordered lexicographically](https://en.wikipedia.org/wiki/Lexicographical_order) by Item key."
+  - name: from
+    type: text
+    optional: true
+    description: The `key` of the first Sync Map Item resource to read. See also `bounds`.
+  - name: bounds
+    type: choice
+    values:
+    - inclusive
+    - exclusive
+    optional: true
+    description: "Whether to include the Map Item referenced by the `from` parameter. Can be: `inclusive` to include the Map Item referenced by the `from` parameter or `exclusive` to start with the next Map Item. The default value is `inclusive`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Items
+    query:
+      Bounds: "{{bounds}}"
+      From: "{{from}}"
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /items
+- key: create_sync_map_item
+  name: CreateSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the Map Item in.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map to add the new Map Item to. Can be the Sync Map
+      resource's `sid` or its `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Items
+- key: fetch_sync_map_item
+  name: FetchSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Item resource to fetch.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Item resource to fetch. Can be the
+      Sync Map resource's `sid` or its `unique_name`.
+  - name: key
+    type: text
+    description: The `key` value of the Sync Map Item resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Items/{{key}}
+- key: update_sync_map_item
+  name: UpdateSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Item resource to update.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Item resource to update. Can be the
+      Sync Map resource's `sid` or its `unique_name`.
+  - name: key
+    type: text
+    description: The `key` value of the Sync Map Item resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Items/{{key}}
+- key: delete_sync_map_item
+  name: DeleteSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Item resource to delete.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Item resource to delete. Can be the
+      Sync Map resource's `sid` or its `unique_name`.
+  - name: key
+    type: text
+    description: The `key` value of the Sync Map Item resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Items/{{key}}
+- key: list_sync_map_permission
+  name: ListSyncMapPermission
+  description: Retrieve a list of all Permissions applying to a Sync Map.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Permission resources to read. Can be the Service's `sid` value or
+      `default`.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Permission resources to read. Can be the Sync
+      Map resource's `sid` or its `unique_name`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /permissions
+- key: fetch_sync_map_permission
+  name: FetchSyncMapPermission
+  description: Fetch a specific Sync Map Permission.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Permission resource to fetch. Can be the Service's `sid` value or
+      `default`.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Permission resource to fetch. Can be
+      the Sync Map resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Sync Map
+      Permission resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions/{{identity}}
+- key: update_sync_map_permission
+  name: UpdateSyncMapPermission
+  description: Update an identity's access to a specific Sync Map.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Permission resource to update. Can be the Service's `sid` value or
+      `default`.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Permission resource to update. Can be
+      the Sync Map resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Sync Map
+      Permission resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions/{{identity}}
+- key: delete_sync_map_permission
+  name: DeleteSyncMapPermission
+  description: Delete a specific Sync Map Permission.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map Permission resource to delete. Can be the Service's `sid` value or
+      `default`.
+  - name: map_sid
+    type: text
+    description: >-
+      The SID of the Sync Map with the Sync Map Permission resource to delete. Can be
+      the Sync Map resource's `sid` or its `unique_name`.
+  - name: identity
+    type: text
+    description: >-
+      The application-defined string that uniquely identifies the User's Sync Map
+      Permission resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions/{{identity}}
+- key: fetch_sync_map
+  name: FetchSyncMap
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Sync Map resource to fetch. Can be the Sync Map's `sid` or its
+      `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Maps/{{sid}}
+- key: update_sync_map
+  name: UpdateSyncMap
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Sync Map resource to update. Can be the Sync Map's `sid` or its
+      `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Maps/{{sid}}
+- key: delete_sync_map
+  name: DeleteSyncMap
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Map resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Sync Map resource to delete. Can be the Sync Map's `sid` or its
+      `unique_name`.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Maps/{{sid}}
+- key: list_sync_stream
+  name: ListSyncStream
+  description: Retrieve a list of all Streams in a Service Instance.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Stream resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Streams
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /streams
+- key: create_sync_stream
+  name: CreateSyncStream
+  description: Create a new Stream.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the new Stream in.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Streams
+- key: fetch_sync_stream
+  name: FetchSyncStream
+  description: Fetch a specific Stream.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Stream resource to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Stream resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Streams/{{sid}}
+- key: update_sync_stream
+  name: UpdateSyncStream
+  description: Update a specific Stream.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Stream resource to update.
+  - name: sid
+    type: text
+    description: The SID of the Stream resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Streams/{{sid}}
+- key: delete_sync_stream
+  name: DeleteSyncStream
+  description: Delete a specific Stream.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service)
+      with the Sync Stream resource to delete.
+  - name: sid
+    type: text
+    description: The SID of the Stream resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Streams/{{sid}}
+- key: create_stream_message
+  name: CreateStreamMessage
+  description: Create a new Stream Message.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Sync Service](https://www.twilio.com/docs/sync/api/service) to
+      create the new Stream Message in.
+  - name: stream_sid
+    type: text
+    description: The SID of the Sync Stream to create the new Stream Message resource for.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Streams/{{stream_sid}}/Messages
+- key: fetch_service
+  name: FetchService
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Service resource to fetch.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Service resource to update.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Service resource to delete.
+  folder: Twilio - Sync
+  connector: twilio_com_twilio_sync_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}

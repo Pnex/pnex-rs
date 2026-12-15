@@ -1,0 +1,786 @@
+key: nocodb
+name: NocoDB
+version: "0.1.0"
+connectors:
+- name: nocodb
+  kind: rest
+  host: app.nocodb.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: auth_signin
+  name: Signin
+  description: >-
+    Authenticate existing user with their email and password. Successful login will
+    return a JWT access-token.
+  params:
+  - name: email
+    type: text
+    description: Email address of the user
+  - name: password
+    type: text
+    description: Password of the user
+  folder: NocoDB v2/Auth
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/auth/user/signin
+    body:
+      email: "{{email}}"
+      password: "{{password}}"
+- key: auth_signup
+  name: Signup
+  description: >-
+    Create a new user with provided email and password and first user is marked as
+    super admin.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, password. Optional: firstname, ignore_subscribe, lastname, token."
+  folder: NocoDB v2/Auth
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/auth/user/signup
+    body: "{{body}}"
+- key: source_share_erd
+  name: share ERD view
+  params:
+  - name: base_id
+    type: text
+  - name: source_id
+    type: text
+  folder: NocoDB v2/Source
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/meta/bases/{{base_id}}/sources/{{source_id}}/share/erd
+- key: source_disable_share_erd
+  name: source_disable_share_erd
+  params:
+  - name: base_id
+    type: text
+  - name: source_id
+    type: text
+  folder: NocoDB v2/Source
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/meta/bases/{{base_id}}/sources/{{source_id}}/share/erd
+- key: base_user_meta_update
+  name: Base user meta update
+  params:
+  - name: base_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: hidden, order, starred."
+  folder: NocoDB v2/Base
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/meta/bases/{{base_id}}/user
+    body: "{{body}}"
+- key: plugin_read
+  name: Get Plugin
+  description: Get the plugin data by ID
+  params:
+  - name: plugin_id
+    type: text
+    description: Plugin ID
+  folder: NocoDB v2/Plugin
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/meta/plugins/{{plugin_id}}
+- key: db_table_webhook_create
+  name: Create Table Hook
+  description: Create a hook in the given table
+  params:
+  - name: table_id
+    type: text
+    description: Unique Table ID
+  - name: notification
+    type: json
+    description: Hook Notification including info such as type, payload, method, body, and etc
+  - name: operation
+    type: choice
+    values:
+    - insert
+    - update
+    - delete
+    - bulkInsert
+    - bulkUpdate
+    - bulkDelete
+    description: Hook Operation
+  - name: title
+    type: text
+    description: Hook Title
+  - name: type
+    type: text
+    description: Hook Type
+  folder: NocoDB v2/DB Table Webhook
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/meta/tables/{{table_id}}/hooks
+    body:
+      notification: "{{notification}}"
+      operation: "{{operation}}"
+      title: "{{title}}"
+      type: "{{type}}"
+- key: user_profile_update
+  name: Update User Profile
+  description: Update User Profile
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, email_verified, id. Optional: avatar, bio, created_at, display_name, is_new_user, location, meta, roles, token_version, updated_at, user_name, website."
+  folder: NocoDB v2/User profile
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/meta/user/profile
+    body: "{{body}}"
+- key: workspace_list
+  name: List workspaces ☁
+  description: List workspaces
+  folder: NocoDB v2/Workspace
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/meta/workspaces
+  records: /list
+- key: workspace_create
+  name: Create workspaces ☁
+  description: List workspaces
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: NocoDB v2/Workspace
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/meta/workspaces
+    body: "{{body}}"
+- key: workspace_read
+  name: Read workspace ☁
+  description: Read workspace
+  params:
+  - name: workspace_id
+    type: text
+  folder: NocoDB v2/Workspace
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/meta/workspaces/{{workspace_id}}
+- key: workspace_update
+  name: Update workspace ☁
+  description: Update workspace
+  params:
+  - name: workspace_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: created_at, deleted, deleted_at, description, fk_org_id, fk_user_id, id, meta, order, sso_only_access, title, updated_at."
+  folder: NocoDB v2/Workspace
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/meta/workspaces/{{workspace_id}}
+    body: "{{body}}"
+- key: workspace_delete
+  name: Delete workspace ☁
+  description: Delete workspace
+  params:
+  - name: workspace_id
+    type: text
+  folder: NocoDB v2/Workspace
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/meta/workspaces/{{workspace_id}}
+- key: workspace_user_invite
+  name: Workspace user invite ☁
+  description: Workspace user invite
+  params:
+  - name: workspace_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, roles."
+  folder: NocoDB v2/Workspace user
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/meta/workspaces/{{workspace_id}}/invitations
+    body: "{{body}}"
+- key: workspace_user_list
+  name: Workspace users list ☁
+  description: Workspace users list
+  params:
+  - name: workspace_id
+    type: text
+  folder: NocoDB v2/Workspace user
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/meta/workspaces/{{workspace_id}}/users
+  records: /list
+- key: workspace_user_read
+  name: Workspace user read ☁
+  description: Workspace user read
+  params:
+  - name: workspace_id
+    type: text
+  - name: user_id
+    type: text
+  folder: NocoDB v2/Workspace user
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/meta/workspaces/{{workspace_id}}/users/{{user_id}}
+- key: workspace_user_update
+  name: Update workspace user ☁
+  description: Update workspace user
+  params:
+  - name: workspace_id
+    type: text
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: roles."
+  folder: NocoDB v2/Workspace user
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/meta/workspaces/{{workspace_id}}/users/{{user_id}}
+    body: "{{body}}"
+- key: workspace_user_delete
+  name: Delete workspace user ☁
+  description: Delete workspace user
+  params:
+  - name: workspace_id
+    type: text
+  - name: user_id
+    type: text
+  folder: NocoDB v2/Workspace User
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/meta/workspaces/{{workspace_id}}/users/{{user_id}}
+- key: public_calendar_data_list
+  name: List Shared View Rows
+  description: List all shared view rows
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: fields
+    type: text
+    optional: true
+    description: Which fields to be shown
+  - name: sort
+    type: text
+    optional: true
+    description: The result will be sorted based on `sort` query
+  - name: from_date
+    type: text
+    optional: true
+    description: From Date
+  - name: to_date
+    type: text
+    optional: true
+    description: To Date
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: sort_arr_json
+    type: text
+    optional: true
+    description: Used for multiple sort queries
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/calendar-view/{{shared_view_uuid}}/
+    query:
+      fields: "{{fields}}"
+      filterArrJson: "{{filter_arr_json}}"
+      from_date: "{{from_date}}"
+      sort: "{{sort}}"
+      sortArrJson: "{{sort_arr_json}}"
+      to_date: "{{to_date}}"
+      where: "{{where}}"
+  records: /list
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: public_export_data
+  name: Trigger export as job
+  description: Trigger export as job
+  params:
+  - name: public_data_uuid
+    type: text
+    description: Unique View ID
+  - name: export_as
+    type: choice
+    values:
+    - csv
+    description: Export as format
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/public/export/{{public_data_uuid}}/{{export_as}}
+    body: "{{body}}"
+- key: public_shared_erd_meta_get
+  name: public_shared_erd_meta_get
+  params:
+  - name: shared_erd_uuid
+    type: text
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-erd/{{shared_erd_uuid}}/meta
+- key: public_data_table_aggregate
+  name: Read Shared View Aggregated Data
+  description: Read aggregated data from a given table
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  - name: aggregation
+    type: text
+    optional: true
+    description: Used for selective aggregation
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/aggregate
+    query:
+      aggregation: "{{aggregation}}"
+      filterArrJson: "{{filter_arr_json}}"
+      where: "{{where}}"
+- key: public_data_table_bulk_aggregate
+  name: Read Shared View Bulk Aggregated Data
+  description: Read bulk aggregated data from a given table with provided filters
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  - name: aggregation
+    type: text
+    optional: true
+    description: Used for selective aggregation
+  - name: aggregate_filter_list
+    type: text
+    optional: true
+    description: List of where filters and alias
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/bulkAggregate
+    query:
+      aggregateFilterList: "{{aggregate_filter_list}}"
+      aggregation: "{{aggregation}}"
+      filterArrJson: "{{filter_arr_json}}"
+      where: "{{where}}"
+- key: public_grouped_data_list
+  name: List Shared View Grouped Data
+  description: List Shared View Grouped Data
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: column_id
+    type: text
+    description: Unique Column ID
+  - name: fields
+    type: text
+    optional: true
+    description: Which fields to be shown
+  - name: sort
+    type: text
+    optional: true
+    description: The result will be sorted based on `sort` query
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: sort_arr_json
+    type: text
+    optional: true
+    description: Used for multiple sort queries
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/group/{{column_id}}
+    query:
+      fields: "{{fields}}"
+      filterArrJson: "{{filter_arr_json}}"
+      sort: "{{sort}}"
+      sortArrJson: "{{sort_arr_json}}"
+      where: "{{where}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: public_data_group_by
+  name: List Shared View Rows (public_data_group_by)
+  description: List all shared view rows grouped by a column
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: fields
+    type: text
+    optional: true
+    description: Which fields to be shown
+  - name: sort
+    type: text
+    optional: true
+    description: The result will be sorted based on `sort` query
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: sort_arr_json
+    type: text
+    optional: true
+    description: Used for multiple sort queries
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  - name: column_name
+    type: text
+    optional: true
+    description: Columns to group by
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/groupby
+    query:
+      column_name: "{{column_name}}"
+      fields: "{{fields}}"
+      filterArrJson: "{{filter_arr_json}}"
+      sort: "{{sort}}"
+      sortArrJson: "{{sort_arr_json}}"
+      where: "{{where}}"
+  records: /list
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: public_shared_view_meta_get
+  name: Get Share View Meta
+  description: Get Share View Meta
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/meta
+- key: public_data_relation_list
+  name: List Nested Data Relation
+  description: List Nested Data Relation
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: column_name
+    type: text
+    description: Column Name
+  - name: fields
+    type: text
+    optional: true
+    description: Which fields to be shown
+  - name: sort
+    type: text
+    optional: true
+    description: The result will be sorted based on `sort` query
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset in rows
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit in rows
+  - name: sort_arr_json
+    type: text
+    optional: true
+    description: Used for multiple sort queries
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/nested/{{column_name}}
+    query:
+      fields: "{{fields}}"
+      filterArrJson: "{{filter_arr_json}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      sort: "{{sort}}"
+      sortArrJson: "{{sort_arr_json}}"
+      where: "{{where}}"
+- key: public_data_list
+  name: List Shared View Rows (public_data_list)
+  description: List all shared view rows
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: fields
+    type: text
+    optional: true
+    description: Which fields to be shown
+  - name: sort
+    type: text
+    optional: true
+    description: The result will be sorted based on `sort` query
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: sort_arr_json
+    type: text
+    optional: true
+    description: Used for multiple sort queries
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  - name: pks
+    type: text
+    optional: true
+    description: Comma separated list of pks
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/rows
+    query:
+      fields: "{{fields}}"
+      filterArrJson: "{{filter_arr_json}}"
+      pks: "{{pks}}"
+      sort: "{{sort}}"
+      sortArrJson: "{{sort_arr_json}}"
+      where: "{{where}}"
+  records: /list
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: public_data_create
+  name: Create Share View Row
+  description: Create a new row for the target shared view
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/public/shared-view/{{shared_view_uuid}}/rows
+- key: public_data_nested_list
+  name: List Nested List Data
+  description: List all nested list data in a given shared view
+  params:
+  - name: shared_view_uuid
+    type: text
+    description: Shared View UUID
+  - name: row_id
+    type: text
+    description: Unique Row ID
+  - name: relation_type
+    type: choice
+    values:
+    - mm
+    - hm
+    - bt
+    - oo
+    - ln
+    description: Relation Type
+  - name: column_name
+    type: text
+    description: Column Name
+  - name: fields
+    type: text
+    optional: true
+    description: Which fields to be shown
+  - name: sort
+    type: text
+    optional: true
+    description: The result will be sorted based on `sort` query
+  - name: where
+    type: text
+    optional: true
+    description: Extra filtering
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset in rows
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit in rows
+  - name: sort_arr_json
+    type: text
+    optional: true
+    description: Used for multiple sort queries
+  - name: filter_arr_json
+    type: text
+    optional: true
+    description: Used for multiple filter queries
+  folder: NocoDB v2/Public
+  connector: nocodb
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/public/shared-view/{{shared_view_uuid}}/rows/{{row_id}}/{{relation_type}}/{{column_name}}
+    query:
+      fields: "{{fields}}"
+      filterArrJson: "{{filter_arr_json}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      sort: "{{sort}}"
+      sortArrJson: "{{sort_arr_json}}"
+      where: "{{where}}"

@@ -1,0 +1,298 @@
+key: azure_com_recoveryservices_vaults
+name: azure.com:recoveryservices-vaults
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservices_vaults
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Returns the list of available operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Operations
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.RecoveryServices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vaults_list_by_subscription_id
+  name: Vaults_ListBySubscriptionId
+  description: Fetches all the resources of the specified type in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Vaults
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.RecoveryServices/vaults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: recovery_services_check_name_availability
+  name: >-
+    API to check for resource name availability. A name is available if no other
+    resource exists that has the same SubscriptionId, Resource Name and Type…
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: location
+    type: text
+    description: Location of the resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/RecoveryServices
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vaults_list_by_resource_group
+  name: Vaults_ListByResourceGroup
+  description: Retrieve a list of Vaults.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Vaults
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: vaults_get
+  name: Vaults_Get
+  description: Get the Vault details.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Vaults
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vaults_create_or_update
+  name: Vaults_CreateOrUpdate
+  description: Creates or updates a Recovery Services vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: eTag, id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Vaults
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vaults_update
+  name: Vaults_Update
+  description: Updates the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Vaults
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vaults_delete
+  name: Vaults_Delete
+  description: Deletes a vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/Vaults
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: vault_extended_info_get
+  name: VaultExtendedInfo_Get
+  description: Get the vault extended info.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/VaultExtendedInfo
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/extendedInformation/vaultExtendedInfo
+    query:
+      api-version: "{{api_version}}"
+- key: vault_extended_info_create_or_update
+  name: VaultExtendedInfo_CreateOrUpdate
+  description: Create vault extended info.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/VaultExtendedInfo
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/extendedInformation/vaultExtendedInfo
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: vault_extended_info_update
+  name: VaultExtendedInfo_Update
+  description: Update vault extended info.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: vault_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RecoveryServicesClient/VaultExtendedInfo
+  connector: azure_com_recoveryservices_vaults
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/extendedInformation/vaultExtendedInfo
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

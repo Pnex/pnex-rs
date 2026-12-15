@@ -1,0 +1,185 @@
+key: hubhopper_com
+name: hubhopper.com
+version: "0.1.0"
+connectors:
+- name: hubhopper_com
+  kind: rest
+  host: apis.hubhopper.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /partner
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_categories
+  name: get_categories
+  description: Get the list of all content categories.
+  params:
+  - name: page_size
+    type: text
+    optional: true
+    description: Provide the size of the page to fetch.
+  - name: page
+    type: text
+    optional: true
+    description: Provide the page number to fetch.
+  folder: Hubhopper Partner Integration API(s) - Production/Category
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /categories
+- key: get_categories_category_id
+  name: get_categories_category_id
+  description: Get specific content category.
+  params:
+  - name: category_id
+    type: text
+    description: Unique qualifier for a category.
+  folder: Hubhopper Partner Integration API(s) - Production/Category
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category_id}}
+- key: get_categories_category_id_podcasts
+  name: get_categories_category_id_podcasts
+  description: Get a list of all podcasts under a category.
+  params:
+  - name: category_id
+    type: text
+    description: Unique qualifier for a category.
+  - name: page
+    type: text
+    optional: true
+    description: Provide the page number to fetch.
+  - name: page_size
+    type: text
+    optional: true
+    description: Provide the size of the page to fetch.
+  - name: order
+    type: text
+    optional: true
+    description: Order the items by 'newest' | 'random'
+  - name: filters
+    type: text
+    optional: true
+    description: "Takes filters like 'lang' in a url encoded json. Example: 1)Single -> &nbsp;&nbsp;&nbsp;&nbsp; var filterJson = {\"lang\":[\"en\"]}; &nbsp;&nbsp;&nbsp;&nbsp; var url = baseUrl+'?'+filters=enocdeURI(JSON.stringify(filterJson)); 2)Multiple -> &nbsp;&nbsp;&nbsp;&nbsp; var filterJson = {\"lang\":[\"en\",\"hi\"]}…"
+  folder: Hubhopper Partner Integration API(s) - Production/Category
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category_id}}/podcasts
+    query:
+      filters: "{{filters}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /podcasts
+- key: get_podcasts
+  name: get_podcasts
+  description: Get the list of all podcasts.
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: Provide the page number to fetch.
+  - name: page_size
+    type: text
+    optional: true
+    description: Provide the size of the page to fetch.
+  - name: order
+    type: text
+    optional: true
+    description: Order the items by 'newest' | 'random'
+  - name: filters
+    type: text
+    optional: true
+    description: "Takes filters like 'lang' in a url encoded json. Example: 1)Single -> &nbsp;&nbsp;&nbsp;&nbsp; var filterJson = {\"lang\":[\"en\"]}; &nbsp;&nbsp;&nbsp;&nbsp; var url = baseUrl+'?'+filters=enocdeURI(JSON.stringify(filterJson)); 2)Multiple -> &nbsp;&nbsp;&nbsp;&nbsp; var filterJson = {\"lang\":[\"en\",\"hi\"]}…"
+  folder: Hubhopper Partner Integration API(s) - Production/Podcast
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /podcasts
+    query:
+      filters: "{{filters}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /podcasts
+- key: get_podcasts_podcast_id
+  name: get_podcasts_podcast_id
+  description: Get a single Podcast.
+  params:
+  - name: podcast_id
+    type: text
+    description: Unique qualifier for a podcast.
+  folder: Hubhopper Partner Integration API(s) - Production/Podcast
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /podcasts/{{podcast_id}}
+- key: get_podcasts_podcast_id_episodes
+  name: get_podcasts_podcast_id_episodes
+  description: Get a list of all episodes under a podcast.
+  params:
+  - name: podcast_id
+    type: text
+    description: Unique qualifier for a podcast.
+  - name: page
+    type: text
+    optional: true
+    description: Provide the page number to fetch.
+  - name: page_size
+    type: text
+    optional: true
+    description: Provide the size of the page to fetch.
+  - name: order
+    type: text
+    optional: true
+    description: Order the items by 'newest' | 'random'
+  - name: filters
+    type: text
+    optional: true
+    description: "Takes filters like 'lang' in a url encoded json. Example: 1)Single -> &nbsp;&nbsp;&nbsp;&nbsp; var filterJson = {\"lang\":[\"en\"]}; &nbsp;&nbsp;&nbsp;&nbsp; var url = baseUrl+'?'+filters=enocdeURI(JSON.stringify(filterJson)); 2)Multiple -> &nbsp;&nbsp;&nbsp;&nbsp; var filterJson = {\"lang\":[\"en\",\"hi\"]}…"
+  folder: Hubhopper Partner Integration API(s) - Production/Podcast
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /podcasts/{{podcast_id}}/episodes
+    query:
+      filters: "{{filters}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /episodes
+- key: get_util_languages
+  name: get_util_languages
+  params:
+  - name: page_size
+    type: text
+    optional: true
+    description: Provide the size of the page to fetch.
+  - name: page
+    type: text
+    optional: true
+    description: Provide the page number to fetch.
+  folder: Hubhopper Partner Integration API(s) - Production/Util
+  connector: hubhopper_com
+  kind: http
+  request:
+    method: get
+    path: /util/languages
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+  records: /languages

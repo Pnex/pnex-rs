@@ -1,0 +1,386 @@
+key: nexmo_com_conversation
+name: nexmo.com:conversation
+version: "0.1.0"
+connectors:
+- name: nexmo_com_conversation
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v0.1
+    auth: bearer
+queries:
+- key: list_conversations
+  name: List conversations
+  description: >-
+    This endpoint is **DEPRECATED**. Please use
+    [/v0.2/conversations](/api/conversation.v2#get-conversations).
+  params:
+  - name: date_start
+    type: text
+    optional: true
+    description: Return the records that occurred after this point in time.
+  - name: date_end
+    type: text
+    optional: true
+    description: Return the records that occurred before this point in time.
+  - name: page_size
+    type: number
+    optional: true
+    description: Return this amount of records in the response
+  - name: record_index
+    type: number
+    optional: true
+    description: Return calls from this index in the response
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    - ASC
+    - DESC
+    optional: true
+    description: Return the records in ascending or descending order.
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /conversations
+    query:
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+      record_index: "{{record_index}}"
+  records: /_embedded/conversations
+- key: create_conversation
+  name: Create a conversation
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: display_name, image_url, name, properties."
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations
+    body: "{{body}}"
+- key: retrieve_conversation
+  name: Retrieve a conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}
+- key: replace_conversation
+  name: Update a conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: display_name, image_url, name, properties."
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}
+    body: "{{body}}"
+- key: delete_conversation
+  name: Delete a conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conversation_id}}
+- key: get_events
+  name: List events
+  description: >-
+    This endpoint is **DEPRECATED**. Please use
+    [/v0.2/events](/api/conversation.v2#get-events).
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  folder: Conversation API/event
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/events
+- key: create_event
+  name: Create an event
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: from, type. Optional: body, to."
+  folder: Conversation API/event
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conversation_id}}/events
+    body: "{{body}}"
+- key: get_event
+  name: Retrieve an event
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: event_id
+    type: text
+    description: Event ID
+  folder: Conversation API/event
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/events/{{event_id}}
+- key: delete_event
+  name: Delete an event
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: event_id
+    type: text
+    description: Event ID
+  folder: Conversation API/event
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conversation_id}}/events/{{event_id}}
+- key: get_members
+  name: List members
+  description: >-
+    This endpoint is **DEPRECATED**. Please use
+    [/v0.2/members](/api/conversation.v2#get-members).
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  folder: Conversation API/member
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/members
+- key: create_member
+  name: Create a member
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: channel, user_id. Optional: action, knocking_id, media, member_id, member_id_inviting."
+  folder: Conversation API/member
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conversation_id}}/members
+    body: "{{body}}"
+- key: get_member
+  name: Retrieve a member
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: member_id
+    type: text
+    description: Member ID
+  folder: Conversation API/member
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/members/{{member_id}}
+- key: update_member
+  name: Update a member
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: member_id
+    type: text
+    description: Member ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, channel."
+  folder: Conversation API/member
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}/members/{{member_id}}
+    body: "{{body}}"
+- key: delete_member
+  name: Delete a member
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: member_id
+    type: text
+    description: Member ID
+  folder: Conversation API/member
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conversation_id}}/members/{{member_id}}
+- key: record_conversation
+  name: Record a conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: Conversation ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: action. Optional: event_method, event_url, format, split."
+  folder: Conversation API/conversation
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}/record
+    body: "{{body}}"
+- key: list_legs
+  name: List legs
+  folder: Conversation API/leg
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /legs
+  records: /_embedded/legs
+- key: delete_leg
+  name: Delete a leg
+  params:
+  - name: leg_id
+    type: text
+    description: Leg ID
+  folder: Conversation API/leg
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /legs/{{leg_id}}
+- key: get_users
+  name: List users
+  description: >-
+    This endpoint is **DEPRECATED**. Please use
+    [/v0.2/users](/api/conversation.v2#get-users).
+  folder: Conversation API/user
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: create_user
+  name: Create a user
+  description: "Note: Users must be created with an admin JWT."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: display_name, image_url, name."
+  folder: Conversation API/user
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_user
+  name: Retrieve a user
+  params:
+  - name: user_id
+    type: text
+    description: User ID
+  folder: Conversation API/user
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: update_user
+  name: Update a user
+  params:
+  - name: user_id
+    type: text
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: channels, display_name, image_url, name."
+  folder: Conversation API/user
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: delete_user
+  name: Delete a user
+  params:
+  - name: user_id
+    type: text
+    description: User ID
+  folder: Conversation API/user
+  connector: nexmo_com_conversation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: getuser_conversations
+  name: List user conversations
+  params:
+  - name: user_id
+    type: text
+    description: User ID
+  folder: Conversation API/user
+  connector: nexmo_com_conversation
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/conversations

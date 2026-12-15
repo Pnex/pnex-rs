@@ -1,0 +1,207 @@
+key: vtex_local_recurrence_v1
+name: vtex.local:Recurrence-(v1-
+version: "0.1.0"
+connectors:
+- name: vtex_local_recurrence_v1
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_recurrencebyemail
+  name: Get Subscriptions
+  description: >-
+    Retrieves a given Subscription (formerly recurrence). There are three options
+    of filtering your Subscruptions v1. It's possible to get a list of all
+    Subscriptions v1, by not adding any query params to your request, and simply executing a
+    call to the url. It is also possible to list the Subscriptions by email, filtering
+    by the email query param. And finnally, it is possible to list recurrences with
+    failures on the last execution cycle, filtering by the cycleStatus query param.
+  params:
+  - name: email
+    type: text
+    optional: true
+    description: If you wish to list tasks by email, insert the desired user's email.
+  - name: cycle_status
+    type: text
+    optional: true
+    description: >-
+      If you wish to list tasks by Subscriptions with failures on the last execution
+      cycle, insert the desired cycleStatus.
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      cycleStatus: "{{cycle_status}}"
+      email: "{{email}}"
+- key: updaterecurrence
+  name: Update Subscription
+  description: Updates details of a given Subscription (formerly recurrence).
+  params:
+  - name: delivery_day
+    type: integer
+  - name: delivery_weekday
+    type: text
+  - name: email
+    type: text
+  - name: items
+    type: json
+  - name: payment_account_id
+    type: text
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions
+    body:
+      deliveryDay: "{{delivery_day}}"
+      deliveryWeekday: "{{delivery_weekday}}"
+      email: "{{email}}"
+      items: "{{items}}"
+      paymentAccountId: "{{payment_account_id}}"
+- key: getselfrecurrence
+  name: Get self Subscription
+  description: Lists details of your self Subscription (formerly Recurrence).
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/me
+- key: getrecurrencesettings
+  name: Get Subscription settings
+  description: Retrieves your store's Subscriptions' (formerly recurrence) settings.
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/settings
+- key: updaterecurrencesettings
+  name: Update Subscription settings
+  description: >-
+    Updates the Subscriptions' (formerly Recurrence) settings of your store by
+    salesChannel and defaultSLA.
+  params:
+  - name: default_sla
+    type: text
+  - name: sales_channel
+    type: text
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/settings
+    body:
+      defaultSLA: "{{default_sla}}"
+      salesChannel: "{{sales_channel}}"
+- key: get_recurrencebyrecurrence_id
+  name: Get Subscription by recurrenceId
+  description: Retrieves a given Subscription (formerly recurrence) by recurrenceId.
+  params:
+  - name: recurrence_id
+    type: text
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{recurrence_id}}
+- key: updatepartialrecurrence
+  name: Update partial Subscription
+  description: Updates partial information of a given subscription (formerly Recurrence).
+  params:
+  - name: recurrence_id
+    type: text
+  - name: delivery_day
+    type: integer
+  - name: delivery_weekday
+    type: text
+  - name: status
+    type: text
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions/{{recurrence_id}}
+    body:
+      deliveryDay: "{{delivery_day}}"
+      deliveryWeekday: "{{delivery_weekday}}"
+      status: "{{status}}"
+- key: getrecurrenceaddresses
+  name: Get Subscription addresses
+  description: >-
+    Retrieves the addresses attached to a given subscription (formerly recurrence)
+    by recurrenceId.
+  params:
+  - name: recurrence_id
+    type: text
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{recurrence_id}}/addresses
+- key: addrecurrenceitem
+  name: Add Subscription item
+  description: Adds an item to a Subscription (formerly Recurrence).
+  params:
+  - name: recurrence_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{recurrence_id}}/items
+    body: "{{body}}"
+- key: reindexrecurrence
+  name: Reindex Subscription
+  description: >-
+    Alters the frequency of a given Subscription (formerly Recurrence) by changing
+    period and interval.
+  params:
+  - name: recurrence_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions/{{recurrence_id}}/reindex
+    body: "{{body}}"
+- key: getpaymentaccounts
+  name: Get payment accounts
+  description: >-
+    Lists payment accounts of a given Subscription (formerly Recurrence) by
+    recurrenceId.
+  params:
+  - name: recurrenceid
+    type: text
+  folder: Subscription (v1 - deprecated)/Miscellaneous
+  connector: vtex_local_recurrence_v1
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{recurrenceid}}/accounts

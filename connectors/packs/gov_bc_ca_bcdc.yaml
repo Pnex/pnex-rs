@@ -1,0 +1,480 @@
+key: gov_bc_ca_bcdc
+name: gov.bc.ca:bcdc
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_bcdc
+  kind: rest
+  host: catalogue.data.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/3
+    auth: header
+    header_name: ckan_api_key
+queries:
+- key: get_action_organization_activity_list
+  name: Get the activity stream of an organization
+  description: Return an organization's activity stream
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the organization
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_activity_list
+    query:
+      id: "{{id}}"
+- key: get_action_organization_activity_list_html
+  name: Get the activity stream of an organization, HTML format
+  description: Return an organization's activity stream as HTML
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the organization
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_activity_list_html
+    query:
+      id: "{{id}}"
+- key: get_action_organization_autocomplete
+  name: Get names of organizations that match a query string
+  description: Return a list of organization names that contain a string
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The string to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of organizations to return (optional)
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_autocomplete
+    query:
+      limit: "{{limit}}"
+      q: "{{q}}"
+- key: get_action_organization_follower_count
+  name: Get number of followers of an organization
+  description: Return the number of followers of an organization
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the organization
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_follower_count
+    query:
+      id: "{{id}}"
+- key: get_action_organization_follower_list
+  name: Get users following an organization
+  description: Return a list of users that are following a given organization
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the organization
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_follower_list
+    query:
+      id: "{{id}}"
+- key: get_action_organization_list
+  name: Get names of all organizations
+  description: Returns the names of all indexed organizations
+  params:
+  - name: offset
+    type: integer
+    optional: true
+    description: The offset (index) of the first organizations to return
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of organizations to be returned per page
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_list
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_action_organization_list_for_user
+  name: Get organizations that a user has a given permission for
+  description: Return the organizations that the user has a given permission for
+  params:
+  - name: permission
+    type: text
+    optional: true
+    description: The permission the user has against the returned organization
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_list_for_user
+    query:
+      permission: "{{permission}}"
+- key: get_action_organization_revision_list
+  name: Get organization revisions
+  description: Return an organization's revisions
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The name or id of the organization
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_revision_list
+    query:
+      id: "{{id}}"
+- key: get_action_organization_show
+  name: Get details of a specific organization
+  description: Return the details of an organization
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the organization
+  - name: include_datasets
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: include a list of the organization's datasets
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/organization_show
+    query:
+      id: "{{id}}"
+      include_datasets: "{{include_datasets}}"
+- key: get_action_package_activity_list
+  name: Get the activity stream of a package (dataset)
+  description: Returns a package's activity stream
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the package
+  - name: offset
+    type: integer
+    optional: true
+    description: Where to start getting activity items from
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of activities to return
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_activity_list
+    query:
+      id: "{{id}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_action_package_activity_list_html
+  name: Get the activity stream of a package (dataset), HTML format
+  description: >-
+    The activity stream is rendered as a snippet of HTML meant to be included in an
+    HTML pag, i.e it doesn't have any header or footer.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the package
+  - name: offset
+    type: integer
+    optional: true
+    description: Where to start getting activity items from
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of activities to return
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_activity_list_html
+    query:
+      id: "{{id}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_action_package_autocomplete
+  name: Find packages (datasets) matching a query
+  description: Return a list of datasets that match a string
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The string to query
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of resource formats to return
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_autocomplete
+    query:
+      limit: "{{limit}}"
+      q: "{{q}}"
+- key: get_action_package_list
+  name: Get a list of all packages (datasets)
+  description: Returns the names of all indexed packages (datasets)
+  params:
+  - name: offset
+    type: integer
+    optional: true
+    description: The offset (index) of the first package to return
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of packages to be returned per page
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_list
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_action_package_relationships_list
+  name: Get package (dataset) relationships
+  description: Return a dataset's relationships
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the first package
+  - name: id2
+    type: text
+    optional: true
+    description: The id or name of the second package
+  - name: rel
+    type: text
+    optional: true
+    description: relationship as string
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_relationships_list
+    query:
+      id: "{{id}}"
+      id2: "{{id2}}"
+      rel: "{{rel}}"
+- key: get_action_package_revision_list
+  name: Get list of revisions for a package (dataset)
+  description: Return a dataset's revision as a list of dictionaries
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id or name of the dataset
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_revision_list
+    query:
+      id: "{{id}}"
+- key: get_action_package_search
+  name: Find packages (datasets) matching query terms
+  description: Searches for packages (datasets) matching the specified query terms
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: A query string
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_search
+    query:
+      q: "{{q}}"
+- key: get_action_package_show
+  name: Get metadata about one specific package (dataset)
+  description: >-
+    Returns metadata about the package (dataset) corresponding to the specified
+    unique name
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The package name
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/package_show
+    query:
+      id: "{{id}}"
+- key: get_action_related_list
+  name: Gets items related to a package (dataset)
+  description: Returns a dataset's related items.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: id or name of the dataset (optional)
+  - name: dataset
+    type: text
+    optional: true
+    description: Dataset dictionary of the dataset (optional)
+  - name: type_filter
+    type: text
+    optional: true
+    description: The type of related item to show (optional)
+  - name: sort
+    type: text
+    optional: true
+    description: The order to sort the related items in
+  - name: featured
+    type: text
+    optional: true
+    description: whether or not to restrict the results to only featured items
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/related_list
+    query:
+      dataset: "{{dataset}}"
+      featured: "{{featured}}"
+      id: "{{id}}"
+      sort: "{{sort}}"
+      type_filter: "{{type_filter}}"
+- key: get_action_resource_search
+  name: Find resources
+  description: >-
+    Returns a dictionary with two fields ``count`` and ``results``. The ``count``
+    field contains the total number of Resources found without the limit or query
+    parameters having an effect. The ``results`` field is a list of dictized Resource
+    objects. The query parameter is a required field. It is a string in the form
+    ``{field}:{term}`` or a list of strings, each of the same form. Within each string,
+    ``{field}`` is a field or extra field on the Resource domain object.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: The search criteria string or list of strings of the form ``{field}:{term1}``
+  - name: fields
+    type: text
+    optional: true
+    description: Depreciated
+  - name: order_by
+    type: text
+    optional: true
+    description: A field on the resource model that orders the results
+  - name: offset
+    type: integer
+    optional: true
+    description: Apply an offset to the query
+  - name: limit
+    type: integer
+    optional: true
+    description: Apply a limit to the query
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/resource_search
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      order_by: "{{order_by}}"
+      query: "{{query}}"
+- key: get_action_resource_show
+  name: Get metadata for a specific resource
+  description: Return the metadata of a resource
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: The id of the resource
+  - name: include_tracking
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Add tracking information to dataset
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/resource_show
+    query:
+      id: "{{id}}"
+      include_tracking: "{{include_tracking}}"
+- key: get_action_status_show
+  name: Get the site status
+  description: Returns the site status
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/status_show
+- key: get_action_tag_list
+  name: Get a list of tags
+  description: Returns the names of all indexed tags
+  params:
+  - name: offset
+    type: integer
+    optional: true
+    description: The offset (index) of the first tag to return
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of tags to be returned per page
+  folder: BC Data Catalogue API/action
+  connector: gov_bc_ca_bcdc
+  kind: http
+  request:
+    method: get
+    path: /action/tag_list
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"

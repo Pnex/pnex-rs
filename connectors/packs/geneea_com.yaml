@@ -1,0 +1,354 @@
+key: geneea_com
+name: geneea.com
+version: "0.1.0"
+connectors:
+- name: geneea_com
+  kind: rest
+  host: api.geneea.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_info
+  name: Information about current user account
+  description: getInfo
+  folder: Geneea Natural Language Processing/account
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: correction_get
+  name: Performs text correction (diacritization) on the given document
+  description: >-
+    <br/><strong>Possible options:</strong><p class="markdown">An optional
+    parameter <code>diacritize</code> with values <code>yes</code>, <code>no</code> or
+    <code>auto</code> indicate whether the text diacritization will be performed. The
+    default value is <code>auto</code>.</p>
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: document ID
+  - name: text
+    type: text
+    optional: true
+    description: raw document text
+  - name: url
+    type: text
+    optional: true
+    description: document URL
+  - name: extractor
+    type: choice
+    values:
+    - default
+    - article
+    - keep-everything
+    optional: true
+    description: document extractor
+  - name: language
+    type: text
+    optional: true
+    description: document language
+  - name: return_text_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /s1/correction
+    query:
+      extractor: "{{extractor}}"
+      id: "{{id}}"
+      language: "{{language}}"
+      returnTextInfo: "{{return_text_info}}"
+      text: "{{text}}"
+      url: "{{url}}"
+- key: correction_post
+  name: >-
+    Performs text correction (diacritization) on the given document
+    (correction_post)
+  description: "<strong>Notes:</strong><br/>Valid JSON cannot contain newline characters. These have to be escaped. (See also <a href=\"https://geneea.atlassian.net/wiki/display/IPD/The+Interpretor+API+Public+Documentation#TheInterpretorAPIPublicDocumentation-Interactiveonlinedocumentation\" target=\"_blank\">Interpretor documentation</a>)<br/>Fields <code>text</code> and <code>url</code> are mutually exclusive.<br/><strong>Examples:</strong><pre><code>{\"text\": \"Hello world!\"}</code></pre><pre><code>{\"url\": \"https…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: extractor, id, language, options, returnTextInfo, text, url."
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /s1/correction
+    body: "{{body}}"
+- key: entities_get
+  name: Performs named-entity recognition on the given document
+  description: entitiesGet
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: document ID
+  - name: text
+    type: text
+    optional: true
+    description: raw document text
+  - name: url
+    type: text
+    optional: true
+    description: document URL
+  - name: extractor
+    type: choice
+    values:
+    - default
+    - article
+    - keep-everything
+    optional: true
+    description: document extractor
+  - name: language
+    type: text
+    optional: true
+    description: document language
+  - name: return_text_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /s1/entities
+    query:
+      extractor: "{{extractor}}"
+      id: "{{id}}"
+      language: "{{language}}"
+      returnTextInfo: "{{return_text_info}}"
+      text: "{{text}}"
+      url: "{{url}}"
+  records: /entities
+- key: entities_post
+  name: Performs named-entity recognition on the given document (entities_post)
+  description: "<strong>Notes:</strong><br/>Valid JSON cannot contain newline characters. These have to be escaped. (See also <a href=\"https://geneea.atlassian.net/wiki/display/IPD/The+Interpretor+API+Public+Documentation#TheInterpretorAPIPublicDocumentation-Interactiveonlinedocumentation\" target=\"_blank\">Interpretor documentation</a>)<br/>Fields <code>text</code> and <code>url</code> are mutually exclusive.<br/><strong>Examples:</strong><pre><code>{\"text\": \"Hello world!\"}</code></pre><pre><code>{\"url\": \"https…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: extractor, id, language, options, returnTextInfo, text, url."
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /s1/entities
+    body: "{{body}}"
+- key: lemmatize_get
+  name: Performs lemmatization on the given document
+  description: lemmatizeGet
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: document ID
+  - name: text
+    type: text
+    optional: true
+    description: raw document text
+  - name: url
+    type: text
+    optional: true
+    description: document URL
+  - name: extractor
+    type: choice
+    values:
+    - default
+    - article
+    - keep-everything
+    optional: true
+    description: document extractor
+  - name: language
+    type: text
+    optional: true
+    description: document language
+  - name: return_text_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /s1/lemmatize
+    query:
+      extractor: "{{extractor}}"
+      id: "{{id}}"
+      language: "{{language}}"
+      returnTextInfo: "{{return_text_info}}"
+      text: "{{text}}"
+      url: "{{url}}"
+- key: lemmatize_post
+  name: Performs lemmatization on the given document (lemmatize_post)
+  description: "<strong>Notes:</strong><br/>Valid JSON cannot contain newline characters. These have to be escaped. (See also <a href=\"https://geneea.atlassian.net/wiki/display/IPD/The+Interpretor+API+Public+Documentation#TheInterpretorAPIPublicDocumentation-Interactiveonlinedocumentation\" target=\"_blank\">Interpretor documentation</a>)<br/>Fields <code>text</code> and <code>url</code> are mutually exclusive.<br/><strong>Examples:</strong><pre><code>{\"text\": \"Hello world!\"}</code></pre><pre><code>{\"url\": \"https…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: extractor, id, language, options, returnTextInfo, text, url."
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /s1/lemmatize
+    body: "{{body}}"
+- key: sentiment_get
+  name: Performs sentiment analysis on the given document
+  description: sentimentGet
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: document ID
+  - name: text
+    type: text
+    optional: true
+    description: raw document text
+  - name: url
+    type: text
+    optional: true
+    description: document URL
+  - name: extractor
+    type: choice
+    values:
+    - default
+    - article
+    - keep-everything
+    optional: true
+    description: document extractor
+  - name: language
+    type: text
+    optional: true
+    description: document language
+  - name: return_text_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /s1/sentiment
+    query:
+      extractor: "{{extractor}}"
+      id: "{{id}}"
+      language: "{{language}}"
+      returnTextInfo: "{{return_text_info}}"
+      text: "{{text}}"
+      url: "{{url}}"
+- key: sentiment_post
+  name: Performs sentiment analysis on the given document (sentiment_post)
+  description: "<strong>Notes:</strong><br/>Valid JSON cannot contain newline characters. These have to be escaped. (See also <a href=\"https://geneea.atlassian.net/wiki/display/IPD/The+Interpretor+API+Public+Documentation#TheInterpretorAPIPublicDocumentation-Interactiveonlinedocumentation\" target=\"_blank\">Interpretor documentation</a>)<br/>Fields <code>text</code> and <code>url</code> are mutually exclusive.<br/><strong>Examples:</strong><pre><code>{\"text\": \"Hello world!\"}</code></pre><pre><code>{\"url\": \"https…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: extractor, id, language, options, returnTextInfo, text, url."
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /s1/sentiment
+    body: "{{body}}"
+- key: topic_get
+  name: Performs topic detection on the given document
+  description: topicGet
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: document ID
+  - name: text
+    type: text
+    optional: true
+    description: raw document text
+  - name: url
+    type: text
+    optional: true
+    description: document URL
+  - name: extractor
+    type: choice
+    values:
+    - default
+    - article
+    - keep-everything
+    optional: true
+    description: document extractor
+  - name: language
+    type: text
+    optional: true
+    description: document language
+  - name: return_text_info
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /s1/topic
+    query:
+      extractor: "{{extractor}}"
+      id: "{{id}}"
+      language: "{{language}}"
+      returnTextInfo: "{{return_text_info}}"
+      text: "{{text}}"
+      url: "{{url}}"
+  records: /labels
+- key: topic_post
+  name: Performs topic detection on the given document (topic_post)
+  description: "<strong>Notes:</strong><br/>Valid JSON cannot contain newline characters. These have to be escaped. (See also <a href=\"https://geneea.atlassian.net/wiki/display/IPD/The+Interpretor+API+Public+Documentation#TheInterpretorAPIPublicDocumentation-Interactiveonlinedocumentation\" target=\"_blank\">Interpretor documentation</a>)<br/>Fields <code>text</code> and <code>url</code> are mutually exclusive.<br/><strong>Examples:</strong><pre><code>{\"text\": \"Hello world!\"}</code></pre><pre><code>{\"url\": \"https…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: extractor, id, language, options, returnTextInfo, text, url."
+  folder: Geneea Natural Language Processing/geneea-api-s1
+  connector: geneea_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /s1/topic
+    body: "{{body}}"
+- key: status
+  name: Gets status of the Interpretor service
+  description: status
+  folder: Geneea Natural Language Processing/status-api
+  connector: geneea_com
+  kind: http
+  request:
+    method: get
+    path: /status

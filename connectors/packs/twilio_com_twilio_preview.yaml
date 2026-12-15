@@ -1,0 +1,2942 @@
+key: twilio_com_twilio_preview
+name: twilio.com:twilio_preview
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_preview
+  kind: rest
+  host: preview.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_deployed_devices_fleet
+  name: ListDeployedDevicesFleet
+  description: Retrieve a list of all Fleets belonging to your account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /fleets
+- key: create_deployed_devices_fleet
+  name: CreateDeployedDevicesFleet
+  description: Create a new Fleet for scoping of deployed devices within your account.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets
+- key: list_deployed_devices_certificate
+  name: ListDeployedDevicesCertificate
+  description: Retrieve a list of all Certificate credentials belonging to the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: device_sid
+    type: text
+    optional: true
+    description: >-
+      Filters the resulting list of Certificates by a unique string identifier of an
+      authenticated Device.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Certificates
+    query:
+      DeviceSid: "{{device_sid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /certificates
+- key: create_deployed_devices_certificate
+  name: CreateDeployedDevicesCertificate
+  description: >-
+    Enroll a new Certificate credential to the Fleet, optionally giving it a
+    friendly name and assigning to a Device.
+  params:
+  - name: fleet_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Certificates
+- key: fetch_deployed_devices_certificate
+  name: FetchDeployedDevicesCertificate
+  description: Fetch information about a specific Certificate credential in the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested
+      Certificate credential resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Certificates/{{sid}}
+- key: update_deployed_devices_certificate
+  name: UpdateDeployedDevicesCertificate
+  description: >-
+    Update the given properties of a specific Certificate credential in the Fleet,
+    giving it a friendly name or assigning to a Device.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested
+      Certificate credential resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Certificates/{{sid}}
+- key: delete_deployed_devices_certificate
+  name: DeleteDeployedDevicesCertificate
+  description: >-
+    Unregister a specific Certificate credential from the Fleet, effectively
+    disallowing any inbound client connections that are presenting it.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested
+      Certificate credential resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Certificates/{{sid}}
+- key: list_deployed_devices_deployment
+  name: ListDeployedDevicesDeployment
+  description: Retrieve a list of all Deployments belonging to the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Deployments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /deployments
+- key: create_deployed_devices_deployment
+  name: CreateDeployedDevicesDeployment
+  description: >-
+    Create a new Deployment in the Fleet, optionally giving it a friendly name and
+    linking to a specific Twilio Sync service instance.
+  params:
+  - name: fleet_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Deployments
+- key: fetch_deployed_devices_deployment
+  name: FetchDeployedDevicesDeployment
+  description: Fetch information about a specific Deployment in the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested
+      Deployment resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Deployments/{{sid}}
+- key: update_deployed_devices_deployment
+  name: UpdateDeployedDevicesDeployment
+  description: >-
+    Update the given properties of a specific Deployment credential in the Fleet,
+    giving it a friendly name or linking to a specific Twilio Sync service instance.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested
+      Deployment resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Deployments/{{sid}}
+- key: delete_deployed_devices_deployment
+  name: DeleteDeployedDevicesDeployment
+  description: >-
+    Delete a specific Deployment from the Fleet, leaving associated devices
+    effectively undeployed.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested
+      Deployment resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Deployments/{{sid}}
+- key: list_deployed_devices_device
+  name: ListDeployedDevicesDevice
+  description: Retrieve a list of all Devices belonging to the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: deployment_sid
+    type: text
+    optional: true
+    description: >-
+      Filters the resulting list of Devices by a unique string identifier of the
+      Deployment they are associated with.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Devices
+    query:
+      DeploymentSid: "{{deployment_sid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /devices
+- key: create_deployed_devices_device
+  name: CreateDeployedDevicesDevice
+  description: >-
+    Create a new Device in the Fleet, optionally giving it a unique name, friendly
+    name, and assigning to a Deployment and/or human identity.
+  params:
+  - name: fleet_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Devices
+- key: fetch_deployed_devices_device
+  name: FetchDeployedDevicesDevice
+  description: Fetch information about a specific Device in the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Device
+      resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Devices/{{sid}}
+- key: update_deployed_devices_device
+  name: UpdateDeployedDevicesDevice
+  description: >-
+    Update the given properties of a specific Device in the Fleet, giving it a
+    friendly name, assigning to a Deployment, or a human identity.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Device
+      resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Devices/{{sid}}
+- key: delete_deployed_devices_device
+  name: DeleteDeployedDevicesDevice
+  description: >-
+    Delete a specific Device from the Fleet, also removing it from associated
+    Deployments.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Device
+      resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Devices/{{sid}}
+- key: list_deployed_devices_key
+  name: ListDeployedDevicesKey
+  description: Retrieve a list of all Keys credentials belonging to the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: device_sid
+    type: text
+    optional: true
+    description: >-
+      Filters the resulting list of Keys by a unique string identifier of an
+      authenticated Device.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Keys
+    query:
+      DeviceSid: "{{device_sid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /keys
+- key: create_deployed_devices_key
+  name: CreateDeployedDevicesKey
+  description: >-
+    Create a new Key credential in the Fleet, optionally giving it a friendly name
+    and assigning to a Device.
+  params:
+  - name: fleet_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Keys
+- key: fetch_deployed_devices_key
+  name: FetchDeployedDevicesKey
+  description: Fetch information about a specific Key credential in the Fleet.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Key
+      credential resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Keys/{{sid}}
+- key: update_deployed_devices_key
+  name: UpdateDeployedDevicesKey
+  description: >-
+    Update the given properties of a specific Key credential in the Fleet, giving
+    it a friendly name or assigning to a Device.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Key
+      credential resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Keys/{{sid}}
+- key: delete_deployed_devices_key
+  name: DeleteDeployedDevicesKey
+  description: >-
+    Delete a specific Key credential from the Fleet, effectively disallowing any
+    inbound client connections that are presenting it.
+  params:
+  - name: fleet_sid
+    type: text
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Key
+      credential resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /DeployedDevices/Fleets/{{fleet_sid}}/Keys/{{sid}}
+- key: fetch_deployed_devices_fleet
+  name: FetchDeployedDevicesFleet
+  description: Fetch information about a specific Fleet in your account.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Fleet
+      resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /DeployedDevices/Fleets/{{sid}}
+- key: update_deployed_devices_fleet
+  name: UpdateDeployedDevicesFleet
+  description: Update the friendly name property of a specific Fleet in your account.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Fleet
+      resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeployedDevices/Fleets/{{sid}}
+- key: delete_deployed_devices_fleet
+  name: DeleteDeployedDevicesFleet
+  description: "Delete a specific Fleet from your account, also destroys all nested resources: Devices, Deployments, Certificates, Keys."
+  params:
+  - name: sid
+    type: text
+    description: >-
+      Provides a 34 character string that uniquely identifies the requested Fleet
+      resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /DeployedDevices/Fleets/{{sid}}
+- key: list_hosted_numbers_authorization_document
+  name: ListHostedNumbersAuthorizationDocument
+  description: >-
+    Retrieve a list of AuthorizationDocuments belonging to the account initiating
+    the request.
+  params:
+  - name: email
+    type: text
+    optional: true
+    description: Email that this AuthorizationDocument will be sent to for signing.
+  - name: status
+    type: choice
+    values:
+    - opened
+    - signing
+    - signed
+    - canceled
+    - failed
+    optional: true
+    description: "Status of an instance resource. It can hold one of the values: 1. opened 2. signing, 3. signed LOA, 4. canceled, 5. failed. See the section entitled [Status Values](https://www.twilio.com/docs/api/phone-numbers/hosted-number-authorization-documents#status-values) for more information on each of the…"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /HostedNumbers/AuthorizationDocuments
+    query:
+      Email: "{{email}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /items
+- key: create_hosted_numbers_authorization_document
+  name: CreateHostedNumbersAuthorizationDocument
+  description: >-
+    Create an AuthorizationDocument for authorizing the hosting of phone number
+    capabilities on Twilio's platform.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /HostedNumbers/AuthorizationDocuments
+- key: fetch_hosted_numbers_authorization_document
+  name: FetchHostedNumbersAuthorizationDocument
+  description: Fetch a specific AuthorizationDocument.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this AuthorizationDocument.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /HostedNumbers/AuthorizationDocuments/{{sid}}
+- key: update_hosted_numbers_authorization_document
+  name: UpdateHostedNumbersAuthorizationDocument
+  description: Updates a specific AuthorizationDocument.
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /HostedNumbers/AuthorizationDocuments/{{sid}}
+- key: list_hosted_numbers_dependent_hosted_number_order
+  name: ListHostedNumbersDependentHostedNumberOrder
+  description: >-
+    Retrieve a list of dependent HostedNumberOrders belonging to the
+    AuthorizationDocument.
+  params:
+  - name: signing_document_sid
+    type: text
+  - name: status
+    type: choice
+    values:
+    - received
+    - pending-verification
+    - verified
+    - pending-loa
+    - carrier-processing
+    - testing
+    - completed
+    - failed
+    - action-required
+    optional: true
+    description: "Status of an instance resource. It can hold one of the values: 1. opened 2. signing, 3. signed LOA, 4. canceled, 5. failed. See the section entitled [Status Values](https://www.twilio.com/docs/api/phone-numbers/hosted-number-authorization-documents#status-values) for more information on each of the…"
+  - name: phone_number
+    type: text
+    optional: true
+    description: An E164 formatted phone number hosted by this HostedNumberOrder.
+  - name: incoming_phone_number_sid
+    type: text
+    optional: true
+    description: >-
+      A 34 character string that uniquely identifies the IncomingPhoneNumber resource
+      created by this HostedNumberOrder.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: A human readable description of this resource, up to 64 characters.
+  - name: unique_name
+    type: text
+    optional: true
+    description: >-
+      Provides a unique and addressable name to be assigned to this
+      HostedNumberOrder, assigned by the developer, to be optionally used in addition to SID.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /HostedNumbers/AuthorizationDocuments/{{signing_document_sid}}/DependentHostedNumberOrders
+    query:
+      FriendlyName: "{{friendly_name}}"
+      IncomingPhoneNumberSid: "{{incoming_phone_number_sid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      PhoneNumber: "{{phone_number}}"
+      Status: "{{status}}"
+      UniqueName: "{{unique_name}}"
+  records: /items
+- key: list_hosted_numbers_hosted_number_order
+  name: ListHostedNumbersHostedNumberOrder
+  description: >-
+    Retrieve a list of HostedNumberOrders belonging to the account initiating the
+    request.
+  params:
+  - name: status
+    type: choice
+    values:
+    - received
+    - pending-verification
+    - verified
+    - pending-loa
+    - carrier-processing
+    - testing
+    - completed
+    - failed
+    - action-required
+    optional: true
+    description: >-
+      The Status of this HostedNumberOrder. One of `received`,
+      `pending-verification`, `verified`, `pending-loa`, `carrier-processing`, `testing`, `completed`,
+      `failed`, or `action-required`.
+  - name: phone_number
+    type: text
+    optional: true
+    description: An E164 formatted phone number hosted by this HostedNumberOrder.
+  - name: incoming_phone_number_sid
+    type: text
+    optional: true
+    description: >-
+      A 34 character string that uniquely identifies the IncomingPhoneNumber resource
+      created by this HostedNumberOrder.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: A human readable description of this resource, up to 64 characters.
+  - name: unique_name
+    type: text
+    optional: true
+    description: >-
+      Provides a unique and addressable name to be assigned to this
+      HostedNumberOrder, assigned by the developer, to be optionally used in addition to SID.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /HostedNumbers/HostedNumberOrders
+    query:
+      FriendlyName: "{{friendly_name}}"
+      IncomingPhoneNumberSid: "{{incoming_phone_number_sid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      PhoneNumber: "{{phone_number}}"
+      Status: "{{status}}"
+      UniqueName: "{{unique_name}}"
+  records: /items
+- key: create_hosted_numbers_hosted_number_order
+  name: CreateHostedNumbersHostedNumberOrder
+  description: Host a phone number's capability on Twilio's platform.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /HostedNumbers/HostedNumberOrders
+- key: fetch_hosted_numbers_hosted_number_order
+  name: FetchHostedNumbersHostedNumberOrder
+  description: Fetch a specific HostedNumberOrder.
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this HostedNumberOrder.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /HostedNumbers/HostedNumberOrders/{{sid}}
+- key: update_hosted_numbers_hosted_number_order
+  name: UpdateHostedNumbersHostedNumberOrder
+  description: Updates a specific HostedNumberOrder.
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /HostedNumbers/HostedNumberOrders/{{sid}}
+- key: delete_hosted_numbers_hosted_number_order
+  name: DeleteHostedNumbersHostedNumberOrder
+  description: Cancel the HostedNumberOrder (only available when the status is in `received`).
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this HostedNumberOrder.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /HostedNumbers/HostedNumberOrders/{{sid}}
+- key: list_sync_service
+  name: ListSyncService
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_sync_service
+  name: CreateSyncService
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services
+- key: list_sync_document
+  name: ListSyncDocument
+  params:
+  - name: service_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Documents
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /documents
+- key: create_sync_document
+  name: CreateSyncDocument
+  params:
+  - name: service_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Documents
+- key: list_sync_document_permission
+  name: ListSyncDocumentPermission
+  description: Retrieve a list of all Permissions applying to a Sync Document.
+  params:
+  - name: service_sid
+    type: text
+  - name: document_sid
+    type: text
+    description: Identifier of the Sync Document. Either a SID or a unique name.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /permissions
+- key: fetch_sync_document_permission
+  name: FetchSyncDocumentPermission
+  description: Fetch a specific Sync Document Permission.
+  params:
+  - name: service_sid
+    type: text
+  - name: document_sid
+    type: text
+    description: Identifier of the Sync Document. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a user associated with an FPA token,
+      assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Sync/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions/{{identity}}
+- key: update_sync_document_permission
+  name: UpdateSyncDocumentPermission
+  description: Update an identity's access to a specific Sync Document.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Sync Service Instance.
+  - name: document_sid
+    type: text
+    description: Identifier of the Sync Document. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a human user associated with an FPA
+      token, assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Sync/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions/{{identity}}
+- key: delete_sync_document_permission
+  name: DeleteSyncDocumentPermission
+  description: Delete a specific Sync Document Permission.
+  params:
+  - name: service_sid
+    type: text
+  - name: document_sid
+    type: text
+    description: Identifier of the Sync Document. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a user associated with an FPA token,
+      assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Sync/Services/{{service_sid}}/Documents/{{document_sid}}/Permissions/{{identity}}
+- key: fetch_sync_document
+  name: FetchSyncDocument
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Documents/{{sid}}
+- key: update_sync_document
+  name: UpdateSyncDocument
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Documents/{{sid}}
+- key: delete_sync_document
+  name: DeleteSyncDocument
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Documents/{{sid}}
+- key: list_sync_sync_list
+  name: ListSyncSyncList
+  params:
+  - name: service_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Lists
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /lists
+- key: create_sync_sync_list
+  name: CreateSyncSyncList
+  params:
+  - name: service_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Lists
+- key: list_sync_sync_list_item
+  name: ListSyncSyncListItem
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: from
+    type: text
+    optional: true
+  - name: bounds
+    type: choice
+    values:
+    - inclusive
+    - exclusive
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Items
+    query:
+      Bounds: "{{bounds}}"
+      From: "{{from}}"
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /items
+- key: create_sync_sync_list_item
+  name: CreateSyncSyncListItem
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Items
+- key: fetch_sync_sync_list_item
+  name: FetchSyncSyncListItem
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+  - name: index
+    type: integer
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Items/{{index}}
+- key: update_sync_sync_list_item
+  name: UpdateSyncSyncListItem
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+  - name: index
+    type: integer
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Items/{{index}}
+- key: delete_sync_sync_list_item
+  name: DeleteSyncSyncListItem
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+  - name: index
+    type: integer
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Items/{{index}}
+- key: list_sync_sync_list_permission
+  name: ListSyncSyncListPermission
+  description: Retrieve a list of all Permissions applying to a Sync List.
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+    description: Identifier of the Sync List. Either a SID or a unique name.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /permissions
+- key: fetch_sync_sync_list_permission
+  name: FetchSyncSyncListPermission
+  description: Fetch a specific Sync List Permission.
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+    description: Identifier of the Sync List. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a user associated with an FPA token,
+      assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions/{{identity}}
+- key: update_sync_sync_list_permission
+  name: UpdateSyncSyncListPermission
+  description: Update an identity's access to a specific Sync List.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Sync Service Instance.
+  - name: list_sid
+    type: text
+    description: Identifier of the Sync List. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a human user associated with an FPA
+      token, assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions/{{identity}}
+- key: delete_sync_sync_list_permission
+  name: DeleteSyncSyncListPermission
+  description: Delete a specific Sync List Permission.
+  params:
+  - name: service_sid
+    type: text
+  - name: list_sid
+    type: text
+    description: Identifier of the Sync List. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a user associated with an FPA token,
+      assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Lists/{{list_sid}}/Permissions/{{identity}}
+- key: fetch_sync_sync_list
+  name: FetchSyncSyncList
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Lists/{{sid}}
+- key: delete_sync_sync_list
+  name: DeleteSyncSyncList
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Lists/{{sid}}
+- key: list_sync_sync_map
+  name: ListSyncSyncMap
+  params:
+  - name: service_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Maps
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /maps
+- key: create_sync_sync_map
+  name: CreateSyncSyncMap
+  params:
+  - name: service_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Maps
+- key: list_sync_sync_map_item
+  name: ListSyncSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: from
+    type: text
+    optional: true
+  - name: bounds
+    type: choice
+    values:
+    - inclusive
+    - exclusive
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Items
+    query:
+      Bounds: "{{bounds}}"
+      From: "{{from}}"
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /items
+- key: create_sync_sync_map_item
+  name: CreateSyncSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Items
+- key: fetch_sync_sync_map_item
+  name: FetchSyncSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+  - name: key
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Items/{{key}}
+- key: update_sync_sync_map_item
+  name: UpdateSyncSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+  - name: key
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Items/{{key}}
+- key: delete_sync_sync_map_item
+  name: DeleteSyncSyncMapItem
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+  - name: key
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Items/{{key}}
+- key: list_sync_sync_map_permission
+  name: ListSyncSyncMapPermission
+  description: Retrieve a list of all Permissions applying to a Sync Map.
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+    description: Identifier of the Sync Map. Either a SID or a unique name.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /permissions
+- key: fetch_sync_sync_map_permission
+  name: FetchSyncSyncMapPermission
+  description: Fetch a specific Sync Map Permission.
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+    description: Identifier of the Sync Map. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a user associated with an FPA token,
+      assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions/{{identity}}
+- key: update_sync_sync_map_permission
+  name: UpdateSyncSyncMapPermission
+  description: Update an identity's access to a specific Sync Map.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Sync Service Instance.
+  - name: map_sid
+    type: text
+    description: Identifier of the Sync Map. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a human user associated with an FPA
+      token, assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions/{{identity}}
+- key: delete_sync_sync_map_permission
+  name: DeleteSyncSyncMapPermission
+  description: Delete a specific Sync Map Permission.
+  params:
+  - name: service_sid
+    type: text
+  - name: map_sid
+    type: text
+    description: Identifier of the Sync Map. Either a SID or a unique name.
+  - name: identity
+    type: text
+    description: >-
+      Arbitrary string identifier representing a user associated with an FPA token,
+      assigned by the developer.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Maps/{{map_sid}}/Permissions/{{identity}}
+- key: fetch_sync_sync_map
+  name: FetchSyncSyncMap
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{service_sid}}/Maps/{{sid}}
+- key: delete_sync_sync_map
+  name: DeleteSyncSyncMap
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{service_sid}}/Maps/{{sid}}
+- key: fetch_sync_service
+  name: FetchSyncService
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /Sync/Services/{{sid}}
+- key: update_sync_service
+  name: UpdateSyncService
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Sync/Services/{{sid}}
+- key: delete_sync_service
+  name: DeleteSyncService
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Sync/Services/{{sid}}
+- key: list_marketplace_available_add_on
+  name: ListMarketplaceAvailableAddOn
+  description: Retrieve a list of Add-ons currently available to be installed.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/AvailableAddOns
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /available_add_ons
+- key: list_marketplace_available_add_on_extension
+  name: ListMarketplaceAvailableAddOnExtension
+  description: Retrieve a list of Extensions for the Available Add-on.
+  params:
+  - name: available_add_on_sid
+    type: text
+    description: The SID of the AvailableAddOn resource with the extensions to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/AvailableAddOns/{{available_add_on_sid}}/Extensions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /extensions
+- key: fetch_marketplace_available_add_on_extension
+  name: FetchMarketplaceAvailableAddOnExtension
+  description: Fetch an instance of an Extension for the Available Add-on.
+  params:
+  - name: available_add_on_sid
+    type: text
+    description: The SID of the AvailableAddOn resource with the extension to fetch.
+  - name: sid
+    type: text
+    description: The SID of the AvailableAddOn Extension resource to fetch.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/AvailableAddOns/{{available_add_on_sid}}/Extensions/{{sid}}
+- key: fetch_marketplace_available_add_on
+  name: FetchMarketplaceAvailableAddOn
+  description: Fetch an instance of an Add-on currently available to be installed.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the AvailableAddOn resource to fetch.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/AvailableAddOns/{{sid}}
+- key: list_marketplace_installed_add_on
+  name: ListMarketplaceInstalledAddOn
+  description: Retrieve a list of Add-ons currently installed on this Account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/InstalledAddOns
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /installed_add_ons
+- key: create_marketplace_installed_add_on
+  name: CreateMarketplaceInstalledAddOn
+  description: Install an Add-on for the Account specified.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /marketplace/InstalledAddOns
+- key: list_marketplace_installed_add_on_extension
+  name: ListMarketplaceInstalledAddOnExtension
+  description: Retrieve a list of Extensions for the Installed Add-on.
+  params:
+  - name: installed_add_on_sid
+    type: text
+    description: The SID of the InstalledAddOn resource with the extensions to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/InstalledAddOns/{{installed_add_on_sid}}/Extensions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /extensions
+- key: fetch_marketplace_installed_add_on_extension
+  name: FetchMarketplaceInstalledAddOnExtension
+  description: Fetch an instance of an Extension for the Installed Add-on.
+  params:
+  - name: installed_add_on_sid
+    type: text
+    description: The SID of the InstalledAddOn resource with the extension to fetch.
+  - name: sid
+    type: text
+    description: The SID of the InstalledAddOn Extension resource to fetch.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/InstalledAddOns/{{installed_add_on_sid}}/Extensions/{{sid}}
+- key: update_marketplace_installed_add_on_extension
+  name: UpdateMarketplaceInstalledAddOnExtension
+  description: Update an Extension for an Add-on installation.
+  params:
+  - name: installed_add_on_sid
+    type: text
+    description: The SID of the InstalledAddOn resource with the extension to update.
+  - name: sid
+    type: text
+    description: The SID of the InstalledAddOn Extension resource to update.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /marketplace/InstalledAddOns/{{installed_add_on_sid}}/Extensions/{{sid}}
+- key: fetch_marketplace_installed_add_on
+  name: FetchMarketplaceInstalledAddOn
+  description: Fetch an instance of an Add-on currently installed on this Account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the InstalledAddOn resource to fetch.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /marketplace/InstalledAddOns/{{sid}}
+- key: update_marketplace_installed_add_on
+  name: UpdateMarketplaceInstalledAddOn
+  description: Update an Add-on installation for the Account specified.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the InstalledAddOn resource to update.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /marketplace/InstalledAddOns/{{sid}}
+- key: delete_marketplace_installed_add_on
+  name: DeleteMarketplaceInstalledAddOn
+  description: Remove an Add-on installation from your account
+  params:
+  - name: sid
+    type: text
+    description: The SID of the InstalledAddOn resource to delete.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /marketplace/InstalledAddOns/{{sid}}
+- key: list_understand_assistant
+  name: ListUnderstandAssistant
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /assistants
+- key: create_understand_assistant
+  name: CreateUnderstandAssistant
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants
+- key: fetch_understand_dialogue
+  name: FetchUnderstandDialogue
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Dialogues/{{sid}}
+- key: fetch_understand_assistant_fallback_actions
+  name: FetchUnderstandAssistantFallbackActions
+  params:
+  - name: assistant_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/FallbackActions
+- key: update_understand_assistant_fallback_actions
+  name: UpdateUnderstandAssistantFallbackActions
+  params:
+  - name: assistant_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/FallbackActions
+- key: list_understand_field_type
+  name: ListUnderstandFieldType
+  params:
+  - name: assistant_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/FieldTypes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /field_types
+- key: create_understand_field_type
+  name: CreateUnderstandFieldType
+  params:
+  - name: assistant_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/FieldTypes
+- key: list_understand_field_value
+  name: ListUnderstandFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+  - name: field_type_sid
+    type: text
+  - name: language
+    type: text
+    optional: true
+    description: "An ISO language-country string of the value. For example: *en-US*"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /understand/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues
+    query:
+      Language: "{{language}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /field_values
+- key: create_understand_field_value
+  name: CreateUnderstandFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+  - name: field_type_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /understand/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues
+- key: fetch_understand_field_value
+  name: FetchUnderstandFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+  - name: field_type_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /understand/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues/{{sid}}
+- key: delete_understand_field_value
+  name: DeleteUnderstandFieldValue
+  params:
+  - name: assistant_sid
+    type: text
+  - name: field_type_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /understand/Assistants/{{assistant_sid}}/FieldTypes/{{field_type_sid}}/FieldValues/{{sid}}
+- key: fetch_understand_field_type
+  name: FetchUnderstandFieldType
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/FieldTypes/{{sid}}
+- key: update_understand_field_type
+  name: UpdateUnderstandFieldType
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/FieldTypes/{{sid}}
+- key: delete_understand_field_type
+  name: DeleteUnderstandFieldType
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{assistant_sid}}/FieldTypes/{{sid}}
+- key: fetch_understand_assistant_initiation_actions
+  name: FetchUnderstandAssistantInitiationActions
+  params:
+  - name: assistant_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/InitiationActions
+- key: update_understand_assistant_initiation_actions
+  name: UpdateUnderstandAssistantInitiationActions
+  params:
+  - name: assistant_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/InitiationActions
+- key: list_understand_model_build
+  name: ListUnderstandModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/ModelBuilds
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /model_builds
+- key: create_understand_model_build
+  name: CreateUnderstandModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/ModelBuilds
+- key: fetch_understand_model_build
+  name: FetchUnderstandModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/ModelBuilds/{{sid}}
+- key: update_understand_model_build
+  name: UpdateUnderstandModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/ModelBuilds/{{sid}}
+- key: delete_understand_model_build
+  name: DeleteUnderstandModelBuild
+  params:
+  - name: assistant_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{assistant_sid}}/ModelBuilds/{{sid}}
+- key: list_understand_query
+  name: ListUnderstandQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  - name: language
+    type: text
+    optional: true
+    description: An ISO language-country string of the sample.
+  - name: model_build
+    type: text
+    optional: true
+    description: The Model Build Sid or unique name of the Model Build to be queried.
+  - name: status
+    type: text
+    optional: true
+    description: "A string that described the query status. The values can be: pending_review, reviewed, discarded"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Queries
+    query:
+      Language: "{{language}}"
+      ModelBuild: "{{model_build}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /queries
+- key: create_understand_query
+  name: CreateUnderstandQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Queries
+- key: fetch_understand_query
+  name: FetchUnderstandQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Queries/{{sid}}
+- key: update_understand_query
+  name: UpdateUnderstandQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Queries/{{sid}}
+- key: delete_understand_query
+  name: DeleteUnderstandQuery
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{assistant_sid}}/Queries/{{sid}}
+- key: fetch_understand_style_sheet
+  name: FetchUnderstandStyleSheet
+  description: Returns Style sheet JSON object for this Assistant
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/StyleSheet
+- key: update_understand_style_sheet
+  name: UpdateUnderstandStyleSheet
+  description: >-
+    Updates the style sheet for an assistant identified by {AssistantSid} or
+    {AssistantUniqueName}.
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/StyleSheet
+- key: list_understand_task
+  name: ListUnderstandTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /tasks
+- key: create_understand_task
+  name: CreateUnderstandTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Tasks
+- key: fetch_understand_task
+  name: FetchUnderstandTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{sid}}
+- key: update_understand_task
+  name: UpdateUnderstandTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{sid}}
+- key: delete_understand_task
+  name: DeleteUnderstandTask
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{sid}}
+- key: fetch_understand_task_actions
+  name: FetchUnderstandTaskActions
+  description: Returns JSON actions for this Task.
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Actions
+- key: update_understand_task_actions
+  name: UpdateUnderstandTaskActions
+  description: Updates the actions of an Task identified by {TaskSid} or {TaskUniqueName}.
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Actions
+- key: list_understand_field
+  name: ListUnderstandField
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Field.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /fields
+- key: create_understand_field
+  name: CreateUnderstandField
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Field.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields
+- key: fetch_understand_field
+  name: FetchUnderstandField
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Field.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields/{{sid}}
+- key: delete_understand_field
+  name: DeleteUnderstandField
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Field.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Fields/{{sid}}
+- key: list_understand_sample
+  name: ListUnderstandSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Sample.
+  - name: language
+    type: text
+    optional: true
+    description: An ISO language-country string of the sample.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples
+    query:
+      Language: "{{language}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /samples
+- key: create_understand_sample
+  name: CreateUnderstandSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Sample.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples
+- key: fetch_understand_sample
+  name: FetchUnderstandSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Sample.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples/{{sid}}
+- key: update_understand_sample
+  name: UpdateUnderstandSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Sample.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples/{{sid}}
+- key: delete_understand_sample
+  name: DeleteUnderstandSample
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Sample.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Samples/{{sid}}
+- key: fetch_understand_task_statistics
+  name: FetchUnderstandTaskStatistics
+  params:
+  - name: assistant_sid
+    type: text
+    description: The unique ID of the parent Assistant.
+  - name: task_sid
+    type: text
+    description: The unique ID of the Task associated with this Field.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{assistant_sid}}/Tasks/{{task_sid}}/Statistics
+- key: fetch_understand_assistant
+  name: FetchUnderstandAssistant
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /understand/Assistants/{{sid}}
+- key: update_understand_assistant
+  name: UpdateUnderstandAssistant
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /understand/Assistants/{{sid}}
+- key: delete_understand_assistant
+  name: DeleteUnderstandAssistant
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /understand/Assistants/{{sid}}
+- key: list_wireless_command
+  name: ListWirelessCommand
+  params:
+  - name: device
+    type: text
+    optional: true
+  - name: sim
+    type: text
+    optional: true
+  - name: status
+    type: text
+    optional: true
+  - name: direction
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/Commands
+    query:
+      Device: "{{device}}"
+      Direction: "{{direction}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Sim: "{{sim}}"
+      Status: "{{status}}"
+  records: /commands
+- key: create_wireless_command
+  name: CreateWirelessCommand
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless/Commands
+- key: fetch_wireless_command
+  name: FetchWirelessCommand
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/Commands/{{sid}}
+- key: list_wireless_rate_plan
+  name: ListWirelessRatePlan
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/RatePlans
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /rate_plans
+- key: create_wireless_rate_plan
+  name: CreateWirelessRatePlan
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless/RatePlans
+- key: fetch_wireless_rate_plan
+  name: FetchWirelessRatePlan
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/RatePlans/{{sid}}
+- key: update_wireless_rate_plan
+  name: UpdateWirelessRatePlan
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless/RatePlans/{{sid}}
+- key: delete_wireless_rate_plan
+  name: DeleteWirelessRatePlan
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wireless/RatePlans/{{sid}}
+- key: list_wireless_sim
+  name: ListWirelessSim
+  params:
+  - name: status
+    type: text
+    optional: true
+  - name: iccid
+    type: text
+    optional: true
+  - name: rate_plan
+    type: text
+    optional: true
+  - name: eid
+    type: text
+    optional: true
+  - name: sim_registration_code
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/Sims
+    query:
+      EId: "{{eid}}"
+      Iccid: "{{iccid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      RatePlan: "{{rate_plan}}"
+      SimRegistrationCode: "{{sim_registration_code}}"
+      Status: "{{status}}"
+  records: /sims
+- key: fetch_wireless_sim
+  name: FetchWirelessSim
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/Sims/{{sid}}
+- key: update_wireless_sim
+  name: UpdateWirelessSim
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wireless/Sims/{{sid}}
+- key: fetch_wireless_usage
+  name: FetchWirelessUsage
+  params:
+  - name: sim_sid
+    type: text
+  - name: end
+    type: text
+    optional: true
+  - name: start
+    type: text
+    optional: true
+  folder: Twilio - Preview
+  connector: twilio_com_twilio_preview
+  kind: http
+  request:
+    method: get
+    path: /wireless/Sims/{{sim_sid}}/Usage
+    query:
+      End: "{{end}}"
+      Start: "{{start}}"

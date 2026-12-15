@@ -1,0 +1,95 @@
+key: goog_io
+name: goog.io
+version: "0.1.0"
+connectors:
+- name: goog_io
+  kind: rest
+  host: api.goog.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: apikey
+queries:
+- key: get_the_status_of_the_api_service
+  name: Status
+  description: It "status" == true then API is up, else the API is down
+  folder: goog.io | Unoffical Google Search API
+  connector: goog_io
+  kind: http
+  request:
+    method: get
+    path: /
+- key: crawl
+  name: Crawl
+  description: Perform Google Search
+  params:
+  - name: query
+    type: text
+  folder: goog.io | Unoffical Google Search API
+  connector: goog_io
+  kind: http
+  request:
+    method: get
+    path: /v1/crawl/{{query}}
+  records: /results
+- key: images
+  name: Images
+  description: Perform Google Image Search
+  params:
+  - name: query
+    type: text
+  folder: goog.io | Unoffical Google Search API
+  connector: goog_io
+  kind: http
+  request:
+    method: get
+    path: /v1/images/{{query}}
+  records: /results
+- key: news
+  name: News
+  description: Perform Google News Search
+  params:
+  - name: query
+    type: text
+  folder: goog.io | Unoffical Google Search API
+  connector: goog_io
+  kind: http
+  request:
+    method: get
+    path: /v1/news/{{query}}
+  records: /entries
+- key: search
+  name: Search
+  description: Perform Google Search
+  params:
+  - name: query
+    type: text
+  folder: goog.io | Unoffical Google Search API
+  connector: goog_io
+  kind: http
+  request:
+    method: get
+    path: /v1/search/{{query}}
+  records: /results
+- key: serp
+  name: SERP
+  description: >-
+    Perform Google Search and search for website in Search Engine Results Pages
+    (SERP)
+  params:
+  - name: query
+    type: text
+  - name: website
+    type: text
+  folder: goog.io | Unoffical Google Search API
+  connector: goog_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/serp/
+    body:
+      query: "{{query}}"
+      website: "{{website}}"

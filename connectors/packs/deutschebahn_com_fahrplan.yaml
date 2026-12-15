@@ -1,0 +1,79 @@
+key: deutschebahn_com_fahrplan
+name: deutschebahn.com:fahrplan
+version: "0.1.0"
+connectors:
+- name: deutschebahn_com_fahrplan
+  kind: rest
+  host: api.deutschebahn.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /freeplan/v1
+    auth: none
+queries:
+- key: get_arrival_board_id
+  name: Get arrival board of a location
+  description: Get arrival board at a given location at a given daten and time.
+  params:
+  - name: id
+    type: text
+    description: Id of location. Use attribute 'id' from the result of 'location'
+  - name: date
+    type: text
+    description: "Date and time in ISO-8601 format, yyyy-mm-ddThh:mm:ss, example: 2017-04-01 or 2017-04-01T10:30"
+  folder: Fahrplan-Free
+  connector: deutschebahn_com_fahrplan
+  kind: http
+  request:
+    method: get
+    path: /arrivalBoard/{{id}}
+    query:
+      date: "{{date}}"
+- key: get_departure_board_id
+  name: Get departure board of a location
+  description: Get departure board at a given location at a given daten and time.
+  params:
+  - name: id
+    type: text
+    description: Id of a location. Use attribute 'id' from the result of 'location'
+  - name: date
+    type: text
+    description: "Date and time in ISO-8601 format, yyyy-mm-ddThh:mm:ss, example: 2017-04-01 or 2017-04-01T10:30"
+  folder: Fahrplan-Free
+  connector: deutschebahn_com_fahrplan
+  kind: http
+  request:
+    method: get
+    path: /departureBoard/{{id}}
+    query:
+      date: "{{date}}"
+- key: get_journey_details_id
+  name: Get details about a single journey
+  description: >-
+    Retrieve details of a journey. The id of journey should come from an arrival
+    board or a departure board.
+  params:
+  - name: id
+    type: text
+    description: >-
+      Id of a journey. Use attribute 'detailsId' from the result of 'arrivalBoard' or
+      'departureBoard'
+  folder: Fahrplan-Free
+  connector: deutschebahn_com_fahrplan
+  kind: http
+  request:
+    method: get
+    path: /journeyDetails/{{id}}
+- key: get_location_name
+  name: Get location information
+  description: Get information about locations matching the given name or name fragment
+  params:
+  - name: name
+    type: text
+    description: Name or name fragment of a location
+  folder: Fahrplan-Free
+  connector: deutschebahn_com_fahrplan
+  kind: http
+  request:
+    method: get
+    path: /location/{{name}}

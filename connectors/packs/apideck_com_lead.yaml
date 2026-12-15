@@ -1,0 +1,160 @@
+key: apideck_com_lead
+name: apideck.com:lead
+version: "0.1.0"
+connectors:
+- name: apideck_com_lead
+  kind: rest
+  host: unify.apideck.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: leads_all
+  name: List leads
+  description: List leads
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: Lead API/Leads
+  connector: apideck_com_lead
+  kind: http
+  request:
+    method: get
+    path: /lead/leads
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: leads_add
+  name: Create lead
+  description: Create lead
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: company_name, name. Optional: addresses, company_id, contact_id, created_at, currency, custom_fields, description, emails, fax, first_name, id, language, last_name, lead_source, monetary_amount, owner_id, phone_numbers, prefix, social_links, status, tags, title, updated_at, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: Lead API/Leads
+  connector: apideck_com_lead
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lead/leads
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: leads_one
+  name: Get lead
+  description: Get lead
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: Lead API/Leads
+  connector: apideck_com_lead
+  kind: http
+  request:
+    method: get
+    path: /lead/leads/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: leads_update
+  name: Update lead
+  description: Update lead
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: company_name, name. Optional: addresses, company_id, contact_id, created_at, currency, custom_fields, description, emails, fax, first_name, id, language, last_name, lead_source, monetary_amount, owner_id, phone_numbers, prefix, social_links, status, tags, title, updated_at, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: Lead API/Leads
+  connector: apideck_com_lead
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /lead/leads/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: leads_delete
+  name: Delete lead
+  description: Delete lead
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: Lead API/Leads
+  connector: apideck_com_lead
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lead/leads/{{id}}
+    query:
+      raw: "{{raw}}"

@@ -1,0 +1,34 @@
+key: interzoid_com_getcitystandard
+name: interzoid.com:getcitystandard
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getcitystandard
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getcitystandard
+  name: Gets a city name standard for US and international cities
+  description: >-
+    Gets a pre-selected city name standard for US and international cities for
+    various permutations of a given city name.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: city
+    type: text
+    description: City name from which to retrieve the standardized version
+  folder: Interzoid City Data Standardization API/City Data Standardization
+  connector: interzoid_com_getcitystandard
+  kind: http
+  request:
+    method: get
+    path: /getcitystandard
+    query:
+      city: "{{city}}"
+      license: "{{license}}"

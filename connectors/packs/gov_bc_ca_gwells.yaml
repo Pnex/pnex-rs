@@ -1,0 +1,442 @@
+key: gov_bc_ca_gwells
+name: gov.bc.ca:gwells
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_gwells
+  kind: rest
+  host: apps.nrs.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: /gwells/api/v1
+    auth: header
+    header_name: JWT
+queries:
+- key: aquifer_codes_demand_list
+  name: aquifer-codes_demand_list
+  description: return a list of aquifer demand codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/demand/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifer_codes_materials_list
+  name: aquifer-codes_materials_list
+  description: return a list of aquifer material codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/materials/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifer_codes_productivity_list
+  name: aquifer-codes_productivity_list
+  description: return a list of aquifer productivity codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/productivity/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifer_codes_quality_concerns_list
+  name: aquifer-codes_quality-concerns_list
+  description: return a list of quality concern codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/quality-concerns/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifer_codes_subtypes_list
+  name: aquifer-codes_subtypes_list
+  description: return a list of aquifer subtype codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/subtypes/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifer_codes_vulnerability_list
+  name: aquifer-codes_vulnerability_list
+  description: return a list of aquifer vulnerability codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/vulnerability/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifer_codes_water_use_list
+  name: aquifer-codes_water-use_list
+  description: return a list of water use codes
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifer-codes
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifer-codes/water-use/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifers_list
+  name: aquifers_list
+  description: return a list of aquifers
+  params:
+  - name: aquifer_id
+    type: number
+    optional: true
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: search
+    type: text
+    optional: true
+    description: A search term.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/aquifers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifers/
+    query:
+      aquifer_id: "{{aquifer_id}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aquifers_names_list
+  name: aquifers_names_list
+  description: List all aquifers in a simplified format
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: A search term.
+  folder: Groundwater Wells, Aquifers and Registry API/aquifers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifers/names/
+    query:
+      search: "{{search}}"
+- key: aquifers_read
+  name: aquifers_read
+  description: return details of aquifers
+  params:
+  - name: aquifer_id
+    type: integer
+    description: A unique integer value identifying this aquifer.
+  folder: Groundwater Wells, Aquifers and Registry API/aquifers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifers/{{aquifer_id}}/
+- key: aquifers_files_list
+  name: aquifers_files_list
+  description: list files found for the aquifer identified in the uri
+  params:
+  - name: aquifer_id
+    type: text
+  folder: Groundwater Wells, Aquifers and Registry API/aquifers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /aquifers/{{aquifer_id}}/files
+- key: cities_drillers_list
+  name: cities_drillers_list
+  description: >-
+    returns a list of cities with a qualified, registered operator (driller or
+    installer)
+  folder: Groundwater Wells, Aquifers and Registry API/cities
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /cities/drillers/
+- key: cities_installers_list
+  name: cities_installers_list
+  description: >-
+    returns a list of cities with a qualified, registered operator (driller or
+    installer)
+  folder: Groundwater Wells, Aquifers and Registry API/cities
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /cities/installers/
+- key: config_list
+  name: config_list
+  description: serves general configuration
+  folder: Groundwater Wells, Aquifers and Registry API/config
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /config
+- key: drillers_list
+  name: drillers_list
+  description: Returns a list of all person records
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: A search term.
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/drillers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /drillers/
+    query:
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: drillers_names_list
+  name: drillers_names_list
+  description: Search for a person in the Register
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: A search term.
+  folder: Groundwater Wells, Aquifers and Registry API/drillers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /drillers/names/
+    query:
+      search: "{{search}}"
+- key: drillers_files_list
+  name: drillers_files_list
+  description: list files found for the aquifer identified in the uri
+  params:
+  - name: person_guid
+    type: text
+  folder: Groundwater Wells, Aquifers and Registry API/drillers
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /drillers/{{person_guid}}/files/
+- key: keycloak_list
+  name: keycloak_list
+  description: serves keycloak config
+  folder: Groundwater Wells, Aquifers and Registry API/keycloak
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /keycloak
+- key: submissions_options_list
+  name: submissions_options_list
+  description: Options required for submitting activity report forms
+  folder: Groundwater Wells, Aquifers and Registry API/submissions
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /submissions/options/
+- key: surveys_list
+  name: surveys_list
+  description: returns a list of active surveys
+  folder: Groundwater Wells, Aquifers and Registry API/surveys
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /surveys/
+- key: wells_list
+  name: wells_list
+  description: returns a list of wells
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Groundwater Wells, Aquifers and Registry API/wells
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /wells/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: wells_tags_list
+  name: wells_tags_list
+  description: seach for wells by tag or owner
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: A search term.
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  folder: Groundwater Wells, Aquifers and Registry API/wells
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /wells/tags/
+    query:
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+- key: wells_files_list
+  name: wells_files_list
+  description: list files found for the well identified in the uri
+  params:
+  - name: tag
+    type: text
+  folder: Groundwater Wells, Aquifers and Registry API/wells
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /wells/{{tag}}/files
+- key: wells_read
+  name: wells_read
+  description: Return well detail. This view is open to all, and has no permissions.
+  params:
+  - name: well_tag_number
+    type: integer
+    description: A unique integer value identifying this well.
+  folder: Groundwater Wells, Aquifers and Registry API/wells
+  connector: gov_bc_ca_gwells
+  kind: http
+  request:
+    method: get
+    path: /wells/{{well_tag_number}}

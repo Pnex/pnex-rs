@@ -1,0 +1,3493 @@
+key: plaid
+name: Plaid
+version: "0.1.0"
+connectors:
+- name: plaid
+  kind: rest
+  host: production.plaid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: PLAID-CLIENT-ID
+queries:
+- key: accounts_balance_get
+  name: Retrieve real-time balance data
+  description: >-
+    The `/accounts/balance/get` endpoint returns the real-time balance for each of
+    an Item's accounts. While other endpoints may return a balance object, only
+    `/accounts/balance/get` forces the available and current balance fields to be
+    refreshed rather than cached. This endpoint can be used for existing Items that were
+    added via any of Plaid’s other products. This endpoint can be used as long as Link
+    has been initialized with any other product, `balance` itself is not a product that
+    can be used to…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/balance/get
+    body: "{{body}}"
+- key: accounts_get
+  name: Retrieve accounts
+  description: >-
+    The `/accounts/get` endpoint can be used to retrieve a list of accounts
+    associated with any linked Item. Plaid will only return active bank accounts — that is,
+    accounts that are not closed and are capable of carrying a balance. For items
+    that went through the updated account selection pane, this endpoint only returns
+    accounts that were permissioned by the user when they initially created the Item. If
+    a user creates a new account after the initial link, you can capture this event
+    through the [`N…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/get
+    body: "{{body}}"
+- key: application_get
+  name: Retrieve information about a Plaid application
+  description: >-
+    Allows financial institutions to retrieve information about Plaid clients for
+    the purpose of building control-tower experiences
+  params:
+  - name: application_id
+    type: text
+    description: >-
+      This field will map to the application ID that is returned from
+      /item/applications/list, or provided to the institution in an oauth redirect.
+  - name: client_id
+    type: text
+    description: >-
+      Your Plaid API `client_id`. The `client_id` is required and may be provided
+      either in the `PLAID-CLIENT-ID` header or as part of a request body.
+  - name: secret
+    type: text
+    description: >-
+      Your Plaid API `secret`. The `secret` is required and may be provided either in
+      the `PLAID-SECRET` header or as part of a request body.
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /application/get
+    body:
+      application_id: "{{application_id}}"
+      client_id: "{{client_id}}"
+      secret: "{{secret}}"
+- key: asset_report_audit_copy_create
+  name: Create Asset Report Audit Copy
+  description: >-
+    Plaid can provide an Audit Copy of any Asset Report directly to a participating
+    third party on your behalf. For example, Plaid can supply an Audit Copy directly
+    to Fannie Mae on your behalf if you participate in the Day 1 Certainty™ program.
+    An Audit Copy contains the same underlying data as the Asset Report.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: asset_report_token. Optional: auditor_id, client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/audit_copy/create
+    body: "{{body}}"
+- key: asset_report_audit_copy_get
+  name: Retrieve an Asset Report Audit Copy
+  description: "`/asset_report/audit_copy/get` allows auditors to get a copy of an Asset Report that was previously shared via the `/asset_report/audit_copy/create` endpoint. The caller of `/asset_report/audit_copy/create` must provide the `audit_copy_token` to the auditor. This token can then be used to call `/asset_report/audit_copy/create`."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audit_copy_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/audit_copy/get
+    body: "{{body}}"
+- key: asset_report_audit_copy_remove
+  name: Remove Asset Report Audit Copy
+  description: >-
+    The `/asset_report/audit_copy/remove` endpoint allows you to remove an Audit
+    Copy. Removing an Audit Copy invalidates the `audit_copy_token` associated with it,
+    meaning both you and any third parties holding the token will no longer be able
+    to use it to access Report data. Items associated with the Asset Report, the
+    Asset Report itself and other Audit Copies of it are not affected and will remain
+    accessible after removing the given Audit Copy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audit_copy_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/audit_copy/remove
+    body: "{{body}}"
+- key: asset_report_create
+  name: Create an Asset Report
+  description: >-
+    The `/asset_report/create` endpoint initiates the process of creating an Asset
+    Report, which can then be retrieved by passing the `asset_report_token` return
+    value to the `/asset_report/get` or `/asset_report/pdf/get` endpoints.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_tokens, days_requested. Optional: client_id, options, report_type, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/create
+    body: "{{body}}"
+- key: asset_report_filter
+  name: Filter Asset Report
+  description: >-
+    By default, an Asset Report will contain all of the accounts on a given Item.
+    In some cases, you may not want the Asset Report to contain all accounts. For
+    example, you might have the end user choose which accounts are relevant in Link using
+    the Account Select view, which you can enable in the dashboard. Or, you might
+    always exclude certain account types or subtypes, which you can identify by using
+    the `/accounts/get` endpoint. To narrow an Asset Report to only a subset of
+    accounts, use the `/a…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_ids_to_exclude, asset_report_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/filter
+    body: "{{body}}"
+- key: asset_report_get
+  name: Retrieve an Asset Report
+  description: >-
+    The `/asset_report/get` endpoint retrieves the Asset Report in JSON format.
+    Before calling `/asset_report/get`, you must first create the Asset Report using
+    `/asset_report/create` (or filter an Asset Report using `/asset_report/filter`) and
+    then wait for the
+    [`PRODUCT_READY`](https://plaid.com/docs/api/products/assets/#product_ready) webhook to fire, indicating that the Report is ready to be
+    retrieved.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: asset_report_token. Optional: client_id, fast_report, include_insights, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/get
+    body: "{{body}}"
+- key: asset_report_pdf_get
+  name: Retrieve a PDF Asset Report
+  description: >-
+    The `/asset_report/pdf/get` endpoint retrieves the Asset Report in PDF format.
+    Before calling `/asset_report/pdf/get`, you must first create the Asset Report
+    using `/asset_report/create` (or filter an Asset Report using
+    `/asset_report/filter`) and then wait for the
+    [`PRODUCT_READY`](https://plaid.com/docs/api/products/assets/#product_ready) webhook to fire, indicating that the Report is ready to be
+    retrieved.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: asset_report_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/pdf/get
+    body: "{{body}}"
+- key: asset_report_refresh
+  name: Refresh an Asset Report
+  description: >-
+    An Asset Report is an immutable snapshot of a user's assets. In order to
+    "refresh" an Asset Report you created previously, you can use the
+    `/asset_report/refresh` endpoint to create a new Asset Report based on the old one, but with the most
+    recent data available.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: asset_report_token. Optional: client_id, days_requested, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/refresh
+    body: "{{body}}"
+- key: asset_report_remove
+  name: Delete an Asset Report
+  description: >-
+    The `/item/remove` endpoint allows you to invalidate an `access_token`, meaning
+    you will not be able to create new Asset Reports with it. Removing an Item does
+    not affect any Asset Reports or Audit Copies you have already created, which will
+    remain accessible until you remove them specifically.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: asset_report_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /asset_report/remove
+    body: "{{body}}"
+- key: auth_get
+  name: Retrieve auth data
+  description: >-
+    The `/auth/get` endpoint returns the bank account and bank identification
+    numbers (such as routing numbers, for US accounts) associated with an Item's checking
+    and savings accounts, along with high-level account data and balances when
+    available.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/get
+    body: "{{body}}"
+- key: bank_transfer_balance_get
+  name: Get balance of your Bank Transfer account
+  description: >-
+    Use the `/bank_transfer/balance/get` endpoint to see the available balance in
+    your bank transfer account. Debit transfers increase this balance once their
+    status is posted. Credit transfers decrease this balance when they are created.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, origination_account_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/balance/get
+    body: "{{body}}"
+- key: bank_transfer_cancel
+  name: Cancel a bank transfer
+  description: >-
+    Use the `/bank_transfer/cancel` endpoint to cancel a bank transfer. A transfer
+    is eligible for cancelation if the `cancellable` property returned by
+    `/bank_transfer/get` is `true`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: bank_transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/cancel
+    body: "{{body}}"
+- key: bank_transfer_create
+  name: Create a bank transfer
+  description: Use the `/bank_transfer/create` endpoint to initiate a new bank transfer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id, amount, description, idempotency_key, iso_currency_code, network, type, user. Optional: ach_class, client_id, custom_tag, metadata, origination_account_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/create
+    body: "{{body}}"
+- key: bank_transfer_event_list
+  name: List bank transfer events
+  description: >-
+    Use the `/bank_transfer/event/list` endpoint to get a list of Plaid-initiated
+    ACH or bank transfer events based on specified filter criteria. When using Auth
+    with micro-deposit verification enabled, this endpoint can be used to fetch status
+    updates on ACH micro-deposits. For more details, see [micro-deposit
+    events](https://plaid.com/docs/auth/coverage/microdeposit-events/).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_id, bank_transfer_id, bank_transfer_type, client_id, count, direction, end_date, event_types, offset, origination_account_id, secret, start_date."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/event/list
+    body: "{{body}}"
+- key: bank_transfer_event_sync
+  name: Sync bank transfer events
+  description: "`/bank_transfer/event/sync` allows you to request up to the next 25 Plaid-initiated bank transfer events that happened after a specific `event_id`. When using Auth with micro-deposit verification enabled, this endpoint can be used to fetch status updates on ACH micro-deposits. For more details, see [micro-deposit events](https://www.plaid.com/docs/auth/coverage/microdeposit-events/)."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: after_id. Optional: client_id, count, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/event/sync
+    body: "{{body}}"
+- key: bank_transfer_get
+  name: Retrieve a bank transfer
+  description: >-
+    The `/bank_transfer/get` fetches information about the bank transfer
+    corresponding to the given `bank_transfer_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: bank_transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/get
+    body: "{{body}}"
+- key: bank_transfer_list
+  name: List bank transfers
+  description: >-
+    Use the `/bank_transfer/list` endpoint to see a list of all your bank transfers
+    and their statuses. Results are paginated; use the `count` and `offset` query
+    parameters to retrieve the desired bank transfers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, direction, end_date, offset, origination_account_id, secret, start_date."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/list
+    body: "{{body}}"
+- key: bank_transfer_migrate_account
+  name: Migrate account into Bank Transfers
+  description: >-
+    As an alternative to adding Items via Link, you can also use the
+    `/bank_transfer/migrate_account` endpoint to migrate known account and routing numbers to Plaid
+    Items. Note that Items created in this way are not compatible with endpoints for
+    other products, such as `/accounts/balance/get`, and can only be used with Bank
+    Transfer endpoints. If you require access to other endpoints, create the Item
+    through Link instead. Access to `/bank_transfer/migrate_account` is not enabled by
+    default; to obta…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number, account_type, routing_number. Optional: client_id, secret, wire_routing_number."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/migrate_account
+    body: "{{body}}"
+- key: bank_transfer_sweep_get
+  name: Retrieve a sweep
+  description: >-
+    The `/bank_transfer/sweep/get` endpoint fetches information about the sweep
+    corresponding to the given `sweep_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sweep_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/sweep/get
+    body: "{{body}}"
+- key: bank_transfer_sweep_list
+  name: List sweeps
+  description: >-
+    The `/bank_transfer/sweep/list` endpoint fetches information about the sweeps
+    matching the given filters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, end_time, origination_account_id, secret, start_time."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank_transfer/sweep/list
+    body: "{{body}}"
+- key: credit_bank_employment_get
+  name: Retrieve information from the bank accounts used for employment verification
+  description: "`/credit/bank_employment/get` returns the employment report(s) derived from bank transaction data for a specified user."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /beta/credit/v1/bank_employment/get
+    body: "{{body}}"
+- key: transactions_rules_create
+  name: Create transaction category rule
+  description: >-
+    The `/transactions/rules/v1/create` endpoint creates transaction categorization
+    rules.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, personal_finance_category, rule_details. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /beta/transactions/rules/v1/create
+    body: "{{body}}"
+- key: transactions_rules_list
+  name: Return a list of rules created for the Item associated with the access token.
+  description: >-
+    The `/transactions/rules/v1/list` returns a list of transaction rules created
+    for the Item associated with the access token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /beta/transactions/rules/v1/list
+    body: "{{body}}"
+- key: transactions_rules_remove
+  name: Remove transaction rule
+  description: >-
+    The `/transactions/rules/v1/remove` endpoint is used to remove a transaction
+    rule.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, rule_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /beta/transactions/rules/v1/remove
+    body: "{{body}}"
+- key: transactions_enhance
+  name: enhance locally-held transaction data
+  description: >-
+    The `/beta/transactions/v1/enhance` endpoint enriches raw transaction data
+    provided directly by clients.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_type, transactions. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /beta/transactions/v1/enhance
+    body: "{{body}}"
+- key: categories_get
+  name: Get Categories
+  description: >-
+    Send a request to the `/categories/get` endpoint to get detailed information on
+    categories returned by Plaid. This endpoint does not require authentication.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories/get
+    body: "{{body}}"
+- key: credit_asset_report_freddie_mac_get
+  name: >-
+    Retrieve an Asset Report with Freddie Mac format. Only Freddie Mac can use this
+    endpoint.
+  description: >-
+    The `credit/asset_report/freddie_mac/get` endpoint retrieves the Asset Report
+    in Freddie Mac's JSON format.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audit_copy_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/asset_report/freddie_mac/get
+    body: "{{body}}"
+- key: credit_audit_copy_token_create
+  name: Create Asset or Income Report Audit Copy Token
+  description: >-
+    Plaid can create an Audit Copy token of an Asset Report and/or Income Report to
+    share with participating Government Sponsored Entity (GSE). If you participate
+    in the Day 1 Certainty™ program, Plaid can supply an Audit Copy token directly to
+    Fannie Mae on your behalf. An Audit Copy token contains the same underlying data
+    as the Asset Report and/or Income Report (result of /credit/payroll_income/get).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: report_tokens. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/audit_copy_token/create
+    body: "{{body}}"
+- key: credit_report_audit_copy_remove
+  name: Remove an Audit Copy token
+  description: >-
+    The `/credit/audit_copy_token/remove` endpoint allows you to remove an Audit
+    Copy. Removing an Audit Copy invalidates the `audit_copy_token` associated with it,
+    meaning both you and any third parties holding the token will no longer be able
+    to use it to access Report data. Items associated with the Report data and other
+    Audit Copies of it are not affected and will remain accessible after removing the
+    given Audit Copy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audit_copy_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/audit_copy_token/remove
+    body: "{{body}}"
+- key: credit_audit_copy_token_update
+  name: Update an Audit Copy Token
+  description: >-
+    The `/credit/audit_copy_token/update` endpoint updates the Audit Copy Token by
+    adding the report tokens in the `report_tokens` field to the `audit_copy_token`.
+    If the Audit Copy Token already contains a report of a certain type, it will be
+    replaced with the token provided in the `report_tokens` field.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audit_copy_token, report_tokens. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/audit_copy_token/update
+    body: "{{body}}"
+- key: credit_bank_income_get
+  name: Retrieve information from the bank accounts used for income verification
+  description: "`/credit/bank_income/get` returns the bank income report(s) for a specified user."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, options, secret, user_token."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/bank_income/get
+    body: "{{body}}"
+- key: credit_bank_income_pdf_get
+  name: >-
+    Retrieve information from the bank accounts used for income verification in PDF
+    format
+  description: "`/credit/bank_income/pdf/get` returns the most recent bank income report for a specified user in PDF format."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/bank_income/pdf/get
+    body: "{{body}}"
+- key: credit_bank_income_refresh
+  name: Refresh a user's bank income information
+  description: "`/credit/bank_income/refresh` refreshes the bank income report data for a specific user."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/bank_income/refresh
+    body: "{{body}}"
+- key: credit_employment_get
+  name: Retrieve a summary of an individual's employment information
+  description: "`/credit/employment/get` returns a list of items with employment information from a user's payroll provider that was verified by an end user."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/employment/get
+    body: "{{body}}"
+- key: credit_freddie_mac_reports_get
+  name: >-
+    Retrieve an Asset Report with Freddie Mac format (aka VOA - Verification Of
+    Assets), and a Verification Of Employment (VOE) report if this one is ava…
+  description: >-
+    The `credit/asset_report/freddie_mac/get` endpoint retrieves the Verification
+    of Assets and Verification of Employment reports.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audit_copy_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/freddie_mac/reports/get
+    body: "{{body}}"
+- key: credit_payroll_income_get
+  name: Retrieve a user's payroll information
+  description: >-
+    This endpoint gets payroll income information for a specific user, either as a
+    result of the user connecting to their payroll provider or uploading a pay
+    related document.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, secret, user_token."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/payroll_income/get
+    body: "{{body}}"
+- key: credit_payroll_income_precheck
+  name: Check income verification eligibility and optimize conversion
+  description: "`/credit/payroll_income/precheck` is an optional endpoint that can be called before initializing a Link session for income verification. It evaluates whether a given user is supportable by digital income verification. If the user is eligible for digital verification, that information will be associated with the user token, and in this way will generate a Link UI optimized for the end user and their specific employer. If the user cannot be confirmed as eligible, the user can still use the income…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_tokens, client_id, employer, payroll_institution, secret, us_military_info, user_token."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/payroll_income/precheck
+    body: "{{body}}"
+- key: credit_payroll_income_refresh
+  name: Refresh a digital payroll income verification
+  description: "`/credit/payroll_income/refresh` refreshes a given digital payroll income verification."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, secret, user_token."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/payroll_income/refresh
+    body: "{{body}}"
+- key: credit_relay_create
+  name: Create a relay token to share an Asset Report with a partner client (beta)
+  description: >-
+    Plaid can share an Asset Report directly with a participating third party on
+    your behalf. The shared Asset Report is the exact same Asset Report originally
+    created in `/asset_report/create`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: report_tokens, secondary_client_id. Optional: client_id, secret, webhook."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/relay/create
+    body: "{{body}}"
+- key: credit_relay_get
+  name: >-
+    Retrieve the reports associated with a relay token that was shared with you
+    (beta)
+  description: "`/credit/relay/get` allows third parties to receive a report that was shared with them, using a `relay_token` that was created by the report owner."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: relay_token, report_type. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/relay/get
+    body: "{{body}}"
+- key: credit_relay_refresh
+  name: Refresh a report of a relay token (beta)
+  description: >-
+    The `/credit/relay/refresh` endpoint allows third parties to refresh a report
+    that was relayed to them, using a `relay_token` that was created by the report
+    owner. A new report will be created with the original report parameters, but with
+    the most recent data available based on the `days_requested` value of the original
+    report.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: relay_token, report_type. Optional: client_id, secret, webhook."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/relay/refresh
+    body: "{{body}}"
+- key: credit_relay_remove
+  name: Remove relay token (beta)
+  description: >-
+    The `/credit/relay/remove` endpoint allows you to invalidate a `relay_token`.
+    The third party holding the token will no longer be able to access or refresh the
+    reports which the `relay_token` gives access to. The original report, associated
+    Items, and other relay tokens that provide access to the same report are not
+    affected and will remain accessible after removing the given `relay_token`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: relay_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/relay/remove
+    body: "{{body}}"
+- key: credit_sessions_get
+  name: Retrieve Link sessions for your user
+  description: >-
+    This endpoint can be used for your end users after they complete the Link flow.
+    This endpoint returns a list of Link sessions that your user completed, where
+    each session includes the results from the Link flow.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit/sessions/get
+    body: "{{body}}"
+- key: dashboard_user_get
+  name: Retrieve a dashboard user
+  description: Retrieve information about a dashboard user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dashboard_user_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboard_user/get
+    body: "{{body}}"
+- key: dashboard_user_list
+  name: List dashboard users
+  description: List all dashboard users associated with your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboard_user/list
+    body: "{{body}}"
+- key: deposit_switch_alt_create
+  name: Create a deposit switch without using Plaid Exchange
+  description: >-
+    This endpoint provides an alternative to `/deposit_switch/create` for customers
+    who have not yet fully integrated with Plaid Exchange. Like
+    `/deposit_switch/create`, it creates a deposit switch entity that will be persisted throughout the
+    lifecycle of the switch.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: target_account, target_user. Optional: client_id, country_code, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deposit_switch/alt/create
+    body: "{{body}}"
+- key: deposit_switch_create
+  name: Create a deposit switch
+  description: >-
+    This endpoint creates a deposit switch entity that will be persisted throughout
+    the lifecycle of the switch.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: target_access_token, target_account_id. Optional: client_id, country_code, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deposit_switch/create
+    body: "{{body}}"
+- key: deposit_switch_get
+  name: Retrieve a deposit switch
+  description: >-
+    This endpoint returns information related to how the user has configured their
+    payroll allocation and the state of the switch. You can use this information to
+    build logic related to the user's direct deposit allocation preferences.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: deposit_switch_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deposit_switch/get
+    body: "{{body}}"
+- key: deposit_switch_token_create
+  name: Create a deposit switch token
+  description: >-
+    In order for the end user to take action, you will need to create a public
+    token representing the deposit switch. This token is used to initialize Link. It can
+    be used one time and expires after 30 minutes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: deposit_switch_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deposit_switch/token/create
+    body: "{{body}}"
+- key: employers_search
+  name: Search employer database
+  description: "`/employers/search` allows you the ability to search Plaid’s database of known employers, for use with Deposit Switch. You can use this endpoint to look up a user's employer in order to confirm that they are supported. Users with non-supported employers can then be routed out of the Deposit Switch flow."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: products, query. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /employers/search
+    body: "{{body}}"
+- key: employment_verification_get
+  name: (Deprecated) Retrieve a summary of an individual's employment information
+  description: "`/employment/verification/get` returns a list of employments through a user payroll that was verified by an end user."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /employment/verification/get
+    body: "{{body}}"
+- key: fdx_notifications
+  name: Webhook receiver for fdx notifications
+  description: A generic webhook receiver endpoint for FDX Event Notifications
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: category, notificationId, notificationPayload, publisher, sentOn, type. Optional: priority, severity, subscriber, url."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fdx/notifications
+    body: "{{body}}"
+- key: identity_get
+  name: Retrieve identity data
+  description: >-
+    The `/identity/get` endpoint allows you to retrieve various account holder
+    information on file with the financial institution, including names, emails, phone
+    numbers, and addresses. Only name data is guaranteed to be returned; other fields
+    will be empty arrays if not provided by the institution.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity/get
+    body: "{{body}}"
+- key: identity_match
+  name: Retrieve identity match score
+  description: >-
+    The `/identity/match` endpoint generates a match score, which indicates how
+    well the provided identity data matches the identity information on file with the
+    account holder's financial institution.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret, user."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity/match
+    body: "{{body}}"
+- key: identity_verification_create
+  name: Create a new identity verification
+  description: "Create a new Identity Verification for the user specified by the `client_user_id` field. The requirements and behavior of the verification are determined by the `template_id` provided. If you don't know whether the associated user already has an active Identity Verification, you can specify `\"is_idempotent\": true` in the request body. With idempotency enabled, a new Identity Verification will only be created if one does not already exist for the associated `client_user_id` and `template_id`. If…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: gave_consent, is_shareable, template_id, user. Optional: client_id, is_idempotent, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity_verification/create
+    body: "{{body}}"
+- key: identity_verification_get
+  name: Retrieve Identity Verification
+  description: Retrieve a previously created identity verification.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identity_verification_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity_verification/get
+    body: "{{body}}"
+- key: identity_verification_list
+  name: List Identity Verifications
+  description: Filter and list Identity Verifications created by your account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_user_id, template_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity_verification/list
+    body: "{{body}}"
+- key: identity_verification_retry
+  name: Retry an Identity Verification
+  description: Allow a customer to retry their identity verification
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_user_id, strategy, template_id. Optional: client_id, secret, steps."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /identity_verification/retry
+    body: "{{body}}"
+- key: income_verification_create
+  name: (Deprecated) Create an income verification instance
+  description: "`/income/verification/create` begins the income verification process by returning an `income_verification_id`. You can then provide the `income_verification_id` to `/link/token/create` under the `income_verification` parameter in order to create a Link instance that will prompt the user to go through the income verification flow. Plaid will fire an `INCOME` webhook once the user completes the Payroll Income flow, or when the uploaded documents in the Document Income flow have finished processin…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: webhook. Optional: client_id, options, precheck_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /income/verification/create
+    body: "{{body}}"
+- key: income_verification_documents_download
+  name: (Deprecated) Download the original documents used for income verification
+  description: "`/income/verification/documents/download` provides the ability to download the source documents associated with the verification."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, client_id, document_id, income_verification_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /income/verification/documents/download
+    body: "{{body}}"
+- key: income_verification_paystubs_get
+  name: (Deprecated) Retrieve information from the paystubs used for income verification
+  description: "`/income/verification/paystubs/get` returns the information collected from the paystubs that were used to verify an end user's income. It can be called once the status of the verification has been set to `VERIFICATION_STATUS_PROCESSING_COMPLETE`, as reported by the `INCOME: verification_status` webhook. Attempting to call the endpoint before verification has been completed will result in an error."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, client_id, income_verification_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /income/verification/paystubs/get
+    body: "{{body}}"
+- key: income_verification_precheck
+  name: >-
+    (Deprecated) Check digital income verification eligibility and optimize
+    conversion
+  description: "`/income/verification/precheck` is an optional endpoint that can be called before initializing a Link session for income verification. It evaluates whether a given user is supportable by digital income verification and returns a `precheck_id` that can be provided to `/link/token/create`. If the user is eligible for digital verification, providing the `precheck_id` in this way will generate a Link UI optimized for the end user and their specific employer. If the user cannot be confirmed as eligi…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, employer, payroll_institution, secret, transactions_access_token, transactions_access_tokens, us_military_info, user."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /income/verification/precheck
+    body: "{{body}}"
+- key: income_verification_taxforms_get
+  name: >-
+    (Deprecated) Retrieve information from the tax documents used for income
+    verification
+  description: "`/income/verification/taxforms/get` returns the information collected from forms that were used to verify an end user''s income. It can be called once the status of the verification has been set to `VERIFICATION_STATUS_PROCESSING_COMPLETE`, as reported by the `INCOME: verification_status` webhook. Attempting to call the endpoint before verification has been completed will result in an error."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, client_id, income_verification_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /income/verification/taxforms/get
+    body: "{{body}}"
+- key: institutions_get
+  name: Get details of all supported institutions
+  description: >-
+    Returns a JSON response containing details on all financial institutions
+    currently supported by Plaid. Because Plaid supports thousands of institutions, results
+    are paginated.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: count, country_codes, offset. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /institutions/get
+    body: "{{body}}"
+- key: institutions_get_by_id
+  name: Get details of an institution
+  description: >-
+    Returns a JSON response containing details on a specified financial institution
+    currently supported by Plaid.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: country_codes, institution_id. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /institutions/get_by_id
+    body: "{{body}}"
+- key: institutions_search
+  name: Search institutions
+  description: >-
+    Returns a JSON response containing details for institutions that match the
+    query parameters, up to a maximum of ten institutions per query.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: country_codes, products, query. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /institutions/search
+    body: "{{body}}"
+- key: investments_holdings_get
+  name: Get Investment holdings
+  description: >-
+    The `/investments/holdings/get` endpoint allows developers to receive
+    user-authorized stock position data for `investment`-type accounts.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /investments/holdings/get
+    body: "{{body}}"
+- key: investments_transactions_get
+  name: Get investment transactions
+  description: >-
+    The `/investments/transactions/get` endpoint allows developers to retrieve up
+    to 24 months of user-authorized transaction data for investment accounts.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, end_date, start_date. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /investments/transactions/get
+    body: "{{body}}"
+- key: item_access_token_invalidate
+  name: Invalidate access_token
+  description: >-
+    By default, the `access_token` associated with an Item does not expire and
+    should be stored in a persistent, secure manner.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/access_token/invalidate
+    body: "{{body}}"
+- key: item_activity_list
+  name: List a historical log of user consent events
+  description: List a historical log of user consent events
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, client_id, count, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/activity/list
+    body: "{{body}}"
+- key: item_application_list
+  name: List a user’s connected applications
+  description: List a user’s connected applications
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/application/list
+    body: "{{body}}"
+- key: item_application_scopes_update
+  name: Update the scopes of access for a particular application
+  description: >-
+    Enable consumers to update product access on selected accounts for an
+    application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, application_id, context, scopes. Optional: client_id, secret, state."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/application/scopes/update
+    body: "{{body}}"
+- key: item_get
+  name: Retrieve an Item
+  description: Returns information about the status of an Item.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/get
+    body: "{{body}}"
+- key: item_import
+  name: Import Item
+  description: "`/item/import` creates an Item via your Plaid Exchange Integration and returns an `access_token`. As part of an `/item/import` request, you will include a User ID (`user_auth.user_id`) and Authentication Token (`user_auth.auth_token`) that enable data aggregation through your Plaid Exchange API endpoints. These authentication principals are to be chosen by you."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: products, user_auth. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/import
+    body: "{{body}}"
+- key: item_create_public_token
+  name: Create public token
+  description: "Note: As of July 2020, the `/item/public_token/create` endpoint is deprecated. Instead, use `/link/token/create` with an `access_token` to create a Link token for use with [update mode](https://plaid.com/docs/link/update-mode)."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/public_token/create
+    body: "{{body}}"
+- key: item_public_token_exchange
+  name: Exchange public token for an access token
+  description: >-
+    Exchange a Link `public_token` for an API `access_token`. Link hands off the
+    `public_token` client-side via the `onSuccess` callback once a user has
+    successfully created an Item. The `public_token` is ephemeral and expires after 30 minutes.
+    An `access_token` does not expire, but can be revoked by calling `/item/remove`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: public_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/public_token/exchange
+    body: "{{body}}"
+- key: item_remove
+  name: Remove an Item
+  description: >-
+    The `/item/remove` endpoint allows you to remove an Item. Once removed, the
+    `access_token`, as well as any processor tokens or bank account tokens associated
+    with the Item, is no longer valid and cannot be used to access any data that was
+    associated with the Item.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/remove
+    body: "{{body}}"
+- key: item_webhook_update
+  name: Update Webhook URL
+  description: >-
+    The POST `/item/webhook/update` allows you to update the webhook URL associated
+    with an Item. This request triggers a
+    [`WEBHOOK_UPDATE_ACKNOWLEDGED`](https://plaid.com/docs/api/items/#webhook_update_acknowledged) webhook to the newly
+    specified webhook URL.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret, webhook."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /item/webhook/update
+    body: "{{body}}"
+- key: liabilities_get
+  name: Retrieve Liabilities data
+  description: >-
+    The `/liabilities/get` endpoint returns various details about an Item with loan
+    or credit accounts. Liabilities data is available primarily for US financial
+    institutions, with some limited coverage of Canadian institutions. Currently
+    supported account types are account type `credit` with account subtype `credit card` or
+    `paypal`, and account type `loan` with account subtype `student` or `mortgage`.
+    To limit accounts listed in Link to types and subtypes supported by Liabilities,
+    you can use the…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /liabilities/get
+    body: "{{body}}"
+- key: link_oauth_correlation_id_exchange
+  name: Exchange the Link Correlation Id for a Link Token
+  description: >-
+    Exchange an OAuth `link_correlation_id` for the corresponding `link_token`. The
+    `link_correlation_id` is only available for 'payment_initiation' products and is
+    provided to the client via the OAuth `redirect_uri` as a query parameter. The
+    `link_correlation_id` is ephemeral and expires in a brief period, after which it
+    can no longer be exchanged for the 'link_token'.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: link_correlation_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /link/oauth/correlation_id/exchange
+    body: "{{body}}"
+- key: link_token_create
+  name: Create Link Token
+  description: >-
+    The `/link/token/create` endpoint creates a `link_token`, which is required as
+    a parameter when initializing Link. Once Link has been initialized, it returns a
+    `public_token`, which can then be exchanged for an `access_token` via
+    `/item/public_token/exchange` as part of the main Link flow.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_name, country_codes, language, user. Optional: access_token, account_filters, additional_consented_products, android_package_name, auth, client_id, deposit_switch, employment, eu_config, identity_verification, income_verification, institution_data, institution_id, investments, link_customization_name, payment_initiation, products, redirect_uri, secret, transfer, update, user_token, webhook."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /link/token/create
+    body: "{{body}}"
+- key: link_token_get
+  name: Get Link Token
+  description: >-
+    The `/link/token/get` endpoint gets information about a previously-created
+    `link_token` using the `/link/token/create` endpoint. It can be useful for debugging
+    purposes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: link_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /link/token/get
+    body: "{{body}}"
+- key: link_delivery_create
+  name: Create Link Delivery session
+  description: Use the `/link_delivery/create` endpoint to create a Link Delivery session.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: communication_methods, link_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /link_delivery/create
+    body: "{{body}}"
+- key: link_delivery_get
+  name: Get Link Delivery session
+  description: >-
+    Use the `/link_delivery/get` endpoint to get the status of a Link Delivery
+    session.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: link_delivery_session_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /link_delivery/get
+    body: "{{body}}"
+- key: partner_customer_create
+  name: Creates a new end customer for a Plaid reseller.
+  description: >-
+    The `/partner/customer/create` endpoint is used by reseller partners to create
+    end customers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, application_name, company_name, is_bank_addendum_completed, is_diligence_attested, legal_entity_name, products, website. Optional: assets_under_management, billing_contact, client_id, create_link_customization, customer_support_info, logo, redirect_uris, secret, technical_contact."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partner/customer/create
+    body: "{{body}}"
+- key: partner_customer_enable
+  name: Enables a Plaid reseller's end customer in the Production environment.
+  description: >-
+    The `/partner/customer/enable` endpoint is used by reseller partners to enable
+    an end customer in the Production environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: end_customer_client_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partner/customer/enable
+    body: "{{body}}"
+- key: partner_customer_get
+  name: Returns a Plaid reseller's end customer.
+  description: >-
+    The `/partner/customer/get` endpoint is used by reseller partners to retrieve
+    data about a single end customer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: end_customer_client_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partner/customer/get
+    body: "{{body}}"
+- key: partner_customer_oauth_institutions_get
+  name: Returns OAuth-institution registration information for a given end customer.
+  description: >-
+    The `/partner/customer/oauth_institutions/get` endpoint is used by reseller
+    partners to retrieve OAuth-institution registration information about a single end
+    customer. To learn how to set up a webhook to listen to status update events,
+    visit the [reseller
+    documentation](https://plaid.com/docs/account/resellers/#enabling-end-customers).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: end_customer_client_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partner/customer/oauth_institutions/get
+    body: "{{body}}"
+- key: partner_customer_remove
+  name: Removes a Plaid reseller's end customer.
+  description: >-
+    The `/partner/customer/remove` endpoint is used by reseller partners to remove
+    an end customer. Removing an end customer will remove it from view in the Plaid
+    Dashboard and deactivate its API keys. This endpoint can only be used to remove an
+    end customer that has not yet been enabled in Production.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: end_customer_client_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partner/customer/remove
+    body: "{{body}}"
+- key: payment_initiation_consent_create
+  name: Create payment consent
+  description: >-
+    The `/payment_initiation/consent/create` endpoint is used to create a payment
+    consent, which can be used to initiate payments on behalf of the user. Payment
+    consents are created with `UNAUTHORISED` status by default and must be authorised by
+    the user before payments can be initiated.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: constraints, recipient_id, reference, scopes. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/consent/create
+    body: "{{body}}"
+- key: payment_initiation_consent_get
+  name: Get payment consent
+  description: >-
+    The `/payment_initiation/consent/get` endpoint can be used to check the status
+    of a payment consent, as well as to receive basic information such as recipient
+    and constraints.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: consent_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/consent/get
+    body: "{{body}}"
+- key: payment_initiation_consent_payment_execute
+  name: Execute a single payment using consent
+  description: >-
+    The `/payment_initiation/consent/payment/execute` endpoint can be used to
+    execute payments using payment consent.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, consent_id, idempotency_key. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/consent/payment/execute
+    body: "{{body}}"
+- key: payment_initiation_consent_revoke
+  name: Revoke payment consent
+  description: >-
+    The `/payment_initiation/consent/revoke` endpoint can be used to revoke the
+    payment consent. Once the consent is revoked, it is not possible to initiate
+    payments using it.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: consent_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/consent/revoke
+    body: "{{body}}"
+- key: payment_initiation_payment_create
+  name: Create a payment
+  description: >-
+    After creating a payment recipient, you can use the
+    `/payment_initiation/payment/create` endpoint to create a payment to that recipient. Payments can be
+    one-time or standing order (recurring) and can be denominated in either EUR, GBP or
+    other chosen
+    [currency](https://plaid.com/docs/api/products/payment-initiation/#payment_initiation-payment-create-request-amount-currency). If making domestic
+    GBP-denominated payments, your recipient must have been created with BACS numbers. In
+    general, EUR-deno…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, recipient_id, reference. Optional: client_id, options, schedule, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/payment/create
+    body: "{{body}}"
+- key: payment_initiation_payment_get
+  name: Get payment details
+  description: >-
+    The `/payment_initiation/payment/get` endpoint can be used to check the status
+    of a payment, as well as to receive basic information such as recipient and
+    payment amount. In the case of standing orders, the `/payment_initiation/payment/get`
+    endpoint will provide information about the status of the overall standing order
+    itself; the API cannot be used to retrieve payment status for individual payments
+    within a standing order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: payment_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/payment/get
+    body: "{{body}}"
+- key: payment_initiation_payment_list
+  name: List payments
+  description: >-
+    The `/payment_initiation/payment/list` endpoint can be used to retrieve all
+    created payments. By default, the 10 most recent payments are returned. You can
+    request more payments and paginate through the results using the optional `count` and
+    `cursor` parameters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, consent_id, count, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/payment/list
+    body: "{{body}}"
+- key: payment_initiation_payment_reverse
+  name: Reverse an existing payment
+  description: Reverse a settled payment from a Plaid virtual account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key, payment_id, reference. Optional: amount, client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/payment/reverse
+    body: "{{body}}"
+- key: create_payment_token
+  name: Create payment token
+  description: >-
+    The `/payment_initiation/payment/token/create` endpoint has been deprecated.
+    New Plaid customers will be unable to use this endpoint, and existing customers are
+    encouraged to migrate to the newer, `link_token`-based flow. The recommended
+    flow is to provide the `payment_id` to `/link/token/create`, which returns a
+    `link_token` used to initialize Link.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: payment_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/payment/token/create
+    body: "{{body}}"
+- key: payment_initiation_recipient_create
+  name: Create payment recipient
+  description: >-
+    Create a payment recipient for payment initiation. The recipient must be in
+    Europe, within a country that is a member of the Single Euro Payment Area (SEPA) or
+    a non-Eurozone country [supported](https://plaid.com/global) by Plaid. For a
+    standing order (recurring) payment, the recipient must be in the UK.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: address, bacs, client_id, iban, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/recipient/create
+    body: "{{body}}"
+- key: payment_initiation_recipient_get
+  name: Get payment recipient
+  description: Get details about a payment recipient you have previously created.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: recipient_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/recipient/get
+    body: "{{body}}"
+- key: payment_initiation_recipient_list
+  name: List payment recipients
+  description: >-
+    The `/payment_initiation/recipient/list` endpoint list the payment recipients
+    that you have previously created.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_initiation/recipient/list
+    body: "{{body}}"
+- key: payment_profile_create
+  name: Create payment profile
+  description: >-
+    Use `/payment_profile/create` endpoint to create a new payment profile. To
+    initiate the account linking experience, call `/link/token/create` and provide the
+    `payment_profile_token` in the `transfer.payment_profile_token` field. You can then
+    use the `payment_profile_token` when creating transfers using
+    `/transfer/authorization/create` and `/transfer/create`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_profile/create
+    body: "{{body}}"
+- key: payment_profile_get
+  name: Get payment profile
+  description: >-
+    Use `/payment_profile/get` endpoint to get the status of a given Payment
+    Profile.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: payment_profile_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_profile/get
+    body: "{{body}}"
+- key: payment_profile_remove
+  name: Remove payment profile
+  description: >-
+    Use the `/payment_profile/remove` endpoint to remove a given Payment Profile.
+    Once it’s removed, it can no longer be used to create transfers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: payment_profile_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment_profile/remove
+    body: "{{body}}"
+- key: processor_apex_processor_token_create
+  name: Create Apex bank account token
+  description: >-
+    Used to create a token suitable for sending to Apex to enable Plaid-Apex
+    integrations.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/apex/processor_token/create
+    body: "{{body}}"
+- key: processor_auth_get
+  name: Retrieve Auth data
+  description: >-
+    The `/processor/auth/get` endpoint returns the bank account and bank
+    identification number (such as the routing number, for US accounts), for a checking or
+    savings account that''s associated with a given `processor_token`. The endpoint also
+    returns high-level account data and balances when available.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: processor_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/auth/get
+    body: "{{body}}"
+- key: processor_balance_get
+  name: Retrieve Balance data
+  description: >-
+    The `/processor/balance/get` endpoint returns the real-time balance for each of
+    an Item's accounts. While other endpoints may return a balance object, only
+    `/processor/balance/get` forces the available and current balance fields to be
+    refreshed rather than cached.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: processor_token. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/balance/get
+    body: "{{body}}"
+- key: processor_bank_transfer_create
+  name: Create a bank transfer as a processor
+  description: >-
+    Use the `/processor/bank_transfer/create` endpoint to initiate a new bank
+    transfer as a processor
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, description, idempotency_key, iso_currency_code, network, processor_token, type, user. Optional: ach_class, client_id, custom_tag, metadata, origination_account_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/bank_transfer/create
+    body: "{{body}}"
+- key: processor_identity_get
+  name: Retrieve Identity data
+  description: >-
+    The `/processor/identity/get` endpoint allows you to retrieve various account
+    holder information on file with the financial institution, including names,
+    emails, phone numbers, and addresses.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: processor_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/identity/get
+    body: "{{body}}"
+- key: processor_signal_decision_report
+  name: Report whether you initiated an ACH transaction
+  description: >-
+    After calling `/processor/signal/evaluate`, call
+    `/processor/signal/decision/report` to report whether the transaction was initiated. This endpoint will return
+    an [`INVALID_FIELD`](/docs/errors/invalid-request/#invalid_field) error if called
+    a second time with a different value for `initiated`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_transaction_id, initiated, processor_token. Optional: amount_instantly_available, client_id, days_funds_on_hold, decision_outcome, payment_method, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/signal/decision/report
+    body: "{{body}}"
+- key: processor_signal_evaluate
+  name: Evaluate a planned ACH transaction
+  description: >-
+    Use `/processor/signal/evaluate` to evaluate a planned ACH transaction as a
+    processor to get a return risk assessment (such as a risk score and risk tier) and
+    additional risk signals.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, client_transaction_id, processor_token. Optional: client_id, client_user_id, default_payment_method, device, is_recurring, secret, user, user_present."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/signal/evaluate
+    body: "{{body}}"
+- key: processor_signal_return_report
+  name: Report a return for an ACH transaction
+  description: >-
+    Call the `/processor/signal/return/report` endpoint to report a returned
+    transaction that was previously sent to the `/processor/signal/evaluate` endpoint. Your
+    feedback will be used by the model to incorporate the latest risk trend in your
+    portfolio.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_transaction_id, processor_token, return_code. Optional: client_id, returned_at, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/signal/return/report
+    body: "{{body}}"
+- key: processor_stripe_bank_account_token_create
+  name: Create Stripe bank account token
+  description: >-
+    Used to create a token suitable for sending to Stripe to enable Plaid-Stripe
+    integrations. For a detailed guide on integrating Stripe, see [Add Stripe to your
+    app](https://plaid.com/docs/auth/partnerships/stripe/).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/stripe/bank_account_token/create
+    body: "{{body}}"
+- key: processor_token_create
+  name: Create processor token
+  description: >-
+    Used to create a token suitable for sending to one of Plaid's partners to
+    enable integrations. Note that Stripe partnerships use bank account tokens instead;
+    see `/processor/stripe/bank_account_token/create` for creating tokens for use with
+    Stripe integrations. Once created, a processor token for a given Item cannot be
+    modified or updated. If the account must be linked to a new or different partner
+    resource, create a new Item by having the user go through the Link flow again; a
+    new processor to…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id, processor. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /processor/token/create
+    body: "{{body}}"
+- key: sandbox_bank_transfer_fire_webhook
+  name: Manually fire a Bank Transfer webhook
+  description: >-
+    Use the `/sandbox/bank_transfer/fire_webhook` endpoint to manually trigger a
+    Bank Transfers webhook in the Sandbox environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: webhook. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/bank_transfer/fire_webhook
+    body: "{{body}}"
+- key: sandbox_bank_transfer_simulate
+  name: Simulate a bank transfer event in Sandbox
+  description: >-
+    Use the `/sandbox/bank_transfer/simulate` endpoint to simulate a bank transfer
+    event in the Sandbox environment. Note that while an event will be simulated and
+    will appear when using endpoints such as `/bank_transfer/event/sync` or
+    `/bank_transfer/event/list`, no transactions will actually take place and funds will not
+    move between accounts, even within the Sandbox.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: bank_transfer_id, event_type. Optional: client_id, failure_reason, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/bank_transfer/simulate
+    body: "{{body}}"
+- key: sandbox_income_fire_webhook
+  name: Manually fire an Income webhook
+  description: >-
+    Use the `/sandbox/income/fire_webhook` endpoint to manually trigger an Income
+    webhook in the Sandbox environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: item_id, verification_status, webhook. Optional: client_id, secret, user_id."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/income/fire_webhook
+    body: "{{body}}"
+- key: sandbox_item_fire_webhook
+  name: Fire a test webhook
+  description: "The `/sandbox/item/fire_webhook` endpoint is used to test that code correctly handles webhooks. This endpoint can trigger the following webhooks:"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, webhook_code. Optional: client_id, secret, webhook_type."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/item/fire_webhook
+    body: "{{body}}"
+- key: sandbox_item_reset_login
+  name: Force a Sandbox Item into an error state
+  description: "`/sandbox/item/reset_login/` forces an Item into an `ITEM_LOGIN_REQUIRED` state in order to simulate an Item whose login is no longer valid. This makes it easy to test Link's [update mode](https://plaid.com/docs/link/update-mode) flow in the Sandbox environment. After calling `/sandbox/item/reset_login`, You can then use Plaid Link update mode to restore the Item to a good state. An `ITEM_LOGIN_REQUIRED` webhook will also be fired after a call to this endpoint, if one is associated with the Ite…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/item/reset_login
+    body: "{{body}}"
+- key: sandbox_item_set_verification_status
+  name: Set verification status for Sandbox account
+  description: >-
+    The `/sandbox/item/set_verification_status` endpoint can be used to change the
+    verification status of an Item in in the Sandbox in order to simulate the
+    Automated Micro-deposit flow.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id, verification_status. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/item/set_verification_status
+    body: "{{body}}"
+- key: sandbox_oauth_select_accounts
+  name: Save the selected accounts when connecting to the Platypus Oauth institution
+  description: Save the selected accounts when connecting to the Platypus Oauth institution
+  params:
+  - name: accounts
+    type: json
+  - name: oauth_state_id
+    type: text
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/oauth/select_accounts
+    body:
+      accounts: "{{accounts}}"
+      oauth_state_id: "{{oauth_state_id}}"
+- key: sandbox_payment_profile_reset_login
+  name: Reset the login of a Payment Profile
+  description: "`/sandbox/payment_profile/reset_login/` forces a Payment Profile into a state where the login is no longer valid. This makes it easy to test update mode for Payment Profile in the Sandbox environment."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: payment_profile_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/payment_profile/reset_login
+    body: "{{body}}"
+- key: sandbox_processor_token_create
+  name: Create a test Item and processor token
+  description: >-
+    Use the `/sandbox/processor_token/create` endpoint to create a valid
+    `processor_token` for an arbitrary institution ID and test credentials. The created
+    `processor_token` corresponds to a new Sandbox Item. You can then use this
+    `processor_token` with the `/processor/` API endpoints in Sandbox. You can also use
+    `/sandbox/processor_token/create` with the [`user_custom` test
+    username](https://plaid.com/docs/sandbox/user-custom) to generate a test account with custom data.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: institution_id. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/processor_token/create
+    body: "{{body}}"
+- key: sandbox_public_token_create
+  name: Create a test Item
+  description: >-
+    Use the `/sandbox/public_token/create` endpoint to create a valid
+    `public_token` for an arbitrary institution ID, initial products, and test credentials. The
+    created `public_token` maps to a new Sandbox Item. You can then call
+    `/item/public_token/exchange` to exchange the `public_token` for an `access_token` and perform
+    all API actions. `/sandbox/public_token/create` can also be used with the
+    [`user_custom` test username](https://plaid.com/docs/sandbox/user-custom) to generate a
+    test account wi…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: initial_products, institution_id. Optional: client_id, options, secret, user_token."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/public_token/create
+    body: "{{body}}"
+- key: sandbox_transfer_fire_webhook
+  name: Manually fire a Transfer webhook
+  description: >-
+    Use the `/sandbox/transfer/fire_webhook` endpoint to manually trigger a
+    Transfer webhook in the Sandbox environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: webhook. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/fire_webhook
+    body: "{{body}}"
+- key: sandbox_transfer_repayment_simulate
+  name: Trigger the creation of a repayment
+  description: >-
+    Use the `/sandbox/transfer/repayment/simulate` endpoint to trigger the creation
+    of a repayment. As a side effect of calling this route, a repayment is created
+    that includes all unreimbursed returns of guaranteed transfers. If there are no
+    such returns, an 400 error is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/repayment/simulate
+    body: "{{body}}"
+- key: sandbox_transfer_simulate
+  name: Simulate a transfer event in Sandbox
+  description: >-
+    Use the `/sandbox/transfer/simulate` endpoint to simulate a transfer event in
+    the Sandbox environment. Note that while an event will be simulated and will
+    appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`,
+    no transactions will actually take place and funds will not move between
+    accounts, even within the Sandbox.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: event_type, transfer_id. Optional: client_id, failure_reason, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/simulate
+    body: "{{body}}"
+- key: sandbox_transfer_sweep_simulate
+  name: Simulate creating a sweep
+  description: >-
+    Use the `/sandbox/transfer/sweep/simulate` endpoint to create a sweep and
+    associated events in the Sandbox environment. Upon calling this endpoint, all `posted`
+    or `pending` transfers with a sweep status of `unswept` will become `swept`, and
+    all `returned` transfers with a sweep status of `swept` will become
+    `return_swept`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/sweep/simulate
+    body: "{{body}}"
+- key: sandbox_transfer_test_clock_advance
+  name: Advance a test clock
+  description: >-
+    Use the `/sandbox/transfer/test_clock/advance` endpoint to advance a
+    `test_clock` in the Sandbox environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: new_virtual_time, test_clock_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/test_clock/advance
+    body: "{{body}}"
+- key: sandbox_transfer_test_clock_create
+  name: Create a test clock
+  description: >-
+    Use the `/sandbox/transfer/test_clock/create` endpoint to create a `test_clock`
+    in the Sandbox environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: virtual_time. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/test_clock/create
+    body: "{{body}}"
+- key: sandbox_transfer_test_clock_get
+  name: Get a test clock
+  description: >-
+    Use the `/sandbox/transfer/test_clock/get` endpoint to get a `test_clock` in
+    the Sandbox environment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: test_clock_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/test_clock/get
+    body: "{{body}}"
+- key: sandbox_transfer_test_clock_list
+  name: List test clocks
+  description: >-
+    Use the `/sandbox/transfer/test_clock/list` endpoint to see a list of all your
+    test clocks in the Sandbox environment, by ascending `virtual_time`. Results are
+    paginated; use the `count` and `offset` query parameters to retrieve the desired
+    test clocks.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, end_virtual_time, offset, secret, start_virtual_time."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox/transfer/test_clock/list
+    body: "{{body}}"
+- key: signal_decision_report
+  name: Report whether you initiated an ACH transaction (signal_decision_report)
+  description: >-
+    After calling `/signal/evaluate`, call `/signal/decision/report` to report
+    whether the transaction was initiated. This endpoint will return an
+    [`INVALID_FIELD`](/docs/errors/invalid-request/#invalid_field) error if called a second time with
+    a different value for `initiated`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_transaction_id, initiated. Optional: amount_instantly_available, client_id, days_funds_on_hold, decision_outcome, payment_method, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signal/decision/report
+    body: "{{body}}"
+- key: signal_evaluate
+  name: Evaluate a planned ACH transaction (signal_evaluate)
+  description: >-
+    Use `/signal/evaluate` to evaluate a planned ACH transaction to get a return
+    risk assessment (such as a risk score and risk tier) and additional risk signals.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id, amount, client_transaction_id. Optional: client_id, client_user_id, default_payment_method, device, is_recurring, secret, user, user_present."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signal/evaluate
+    body: "{{body}}"
+- key: signal_prepare
+  name: Opt-in an Item to Signal
+  description: >-
+    When Link is not initialized with Signal, call `/signal/prepare` to opt-in that
+    Item to the Signal data collection process, developing a Signal score.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signal/prepare
+    body: "{{body}}"
+- key: signal_return_report
+  name: Report a return for an ACH transaction (signal_return_report)
+  description: >-
+    Call the `/signal/return/report` endpoint to report a returned transaction that
+    was previously sent to the `/signal/evaluate` endpoint. Your feedback will be
+    used by the model to incorporate the latest risk trend in your portfolio.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_transaction_id, return_code. Optional: client_id, returned_at, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signal/return/report
+    body: "{{body}}"
+- key: transactions_enrich
+  name: Enrich locally-held transaction data
+  description: >-
+    The `/transactions/enrich` endpoint enriches raw transaction data generated by
+    your own banking products or retrieved from other non-Plaid sources.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_type, transactions. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/enrich
+    body: "{{body}}"
+- key: transactions_get
+  name: Get transaction data
+  description: >-
+    The `/transactions/get` endpoint allows developers to receive user-authorized
+    transaction data for credit, depository, and some loan-type accounts (only those
+    with account subtype `student`; coverage may be limited). For transaction history
+    from investments accounts, use the [Investments
+    endpoint](https://plaid.com/docs/api/products/investments/) instead. Transaction data is standardized across
+    financial institutions, and in many cases transactions are linked to a clean name,
+    entity type, locat…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, end_date, start_date. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/get
+    body: "{{body}}"
+- key: transactions_recurring_get
+  name: Fetch recurring transaction streams
+  description: >-
+    The `/transactions/recurring/get` endpoint allows developers to receive a
+    summary of the recurring outflow and inflow streams (expenses and deposits) from a
+    user’s checking, savings or credit card accounts. Additionally, Plaid provides key
+    insights about each recurring stream including the category, merchant, last
+    amount, and more. Developers can use these insights to build tools and experiences that
+    help their users better manage cash flow, monitor subscriptions, reduce spend,
+    and stay on trac…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_ids. Optional: client_id, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/recurring/get
+    body: "{{body}}"
+- key: transactions_refresh
+  name: Refresh transaction data
+  description: "`/transactions/refresh` is an optional endpoint for users of the Transactions product. It initiates an on-demand extraction to fetch the newest transactions for an Item. This on-demand extraction takes place in addition to the periodic extractions that automatically occur multiple times a day for any Transactions-enabled Item. If changes to transactions are discovered after calling `/transactions/refresh`, Plaid will fire a webhook: for `/transactions/sync` users, [`SYNC_UPDATES_AVAILABLE`](htt…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/refresh
+    body: "{{body}}"
+- key: transactions_sync
+  name: Get incremental transaction updates on an Item
+  description: >-
+    This endpoint replaces `/transactions/get` and its associated webhooks for most
+    common use-cases.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token. Optional: client_id, count, cursor, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/sync
+    body: "{{body}}"
+- key: transfer_authorization_create
+  name: Create a transfer authorization
+  description: >-
+    Use the `/transfer/authorization/create` endpoint to determine transfer failure
+    risk.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, network, type, user. Optional: access_token, account_id, ach_class, beacon_session_id, client_id, device, funding_account_id, idempotency_key, iso_currency_code, origination_account_id, originator_client_id, payment_profile_token, secret, user_present, with_guarantee."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/authorization/create
+    body: "{{body}}"
+- key: transfer_cancel
+  name: Cancel a transfer
+  description: >-
+    Use the `/transfer/cancel` endpoint to cancel a transfer. A transfer is
+    eligible for cancellation if the `cancellable` property returned by `/transfer/get` is
+    `true`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/cancel
+    body: "{{body}}"
+- key: transfer_capabilities_get
+  name: Get RTP eligibility information of a transfer
+  description: >-
+    Use the `/transfer/capabilities/get` endpoint to determine the RTP eligibility
+    information of a transfer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, account_id, client_id, payment_profile_token, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/capabilities/get
+    body: "{{body}}"
+- key: transfer_create
+  name: Create a transfer
+  description: Use the `/transfer/create` endpoint to initiate a new transfer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: authorization_id, description. Optional: access_token, account_id, ach_class, amount, client_id, idempotency_key, iso_currency_code, metadata, network, origination_account_id, payment_profile_token, secret, type, user."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/create
+    body: "{{body}}"
+- key: transfer_event_list
+  name: List transfer events
+  description: >-
+    Use the `/transfer/event/list` endpoint to get a list of transfer events based
+    on specified filter criteria.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: account_id, client_id, count, end_date, event_types, funding_account_id, offset, origination_account_id, originator_client_id, secret, start_date, sweep_id, transfer_id, transfer_type."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/event/list
+    body: "{{body}}"
+- key: transfer_event_sync
+  name: Sync transfer events
+  description: "`/transfer/event/sync` allows you to request up to the next 25 transfer events that happened after a specific `event_id`. Use the `/transfer/event/sync` endpoint to guarantee you have seen all transfer events. When using Auth with micro-deposit verification enabled, this endpoint can be used to fetch status updates on ACH micro-deposits. For more details, see [micro-deposit events](https://www.plaid.com/docs/auth/coverage/microdeposit-events/)."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: after_id. Optional: client_id, count, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/event/sync
+    body: "{{body}}"
+- key: transfer_get
+  name: Retrieve a transfer
+  description: >-
+    The `/transfer/get` endpoint fetches information about the transfer
+    corresponding to the given `transfer_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/get
+    body: "{{body}}"
+- key: transfer_intent_create
+  name: Create a transfer intent object to invoke the Transfer UI
+  description: >-
+    Use the `/transfer/intent/create` endpoint to generate a transfer intent object
+    and invoke the Transfer UI.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, description, mode, user. Optional: account_id, ach_class, client_id, funding_account_id, iso_currency_code, metadata, network, origination_account_id, require_guarantee, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/intent/create
+    body: "{{body}}"
+- key: transfer_intent_get
+  name: Retrieve more information about a transfer intent
+  description: >-
+    Use the `/transfer/intent/get` endpoint to retrieve more information about a
+    transfer intent.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transfer_intent_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/intent/get
+    body: "{{body}}"
+- key: transfer_list
+  name: List transfers
+  description: >-
+    Use the `/transfer/list` endpoint to see a list of all your transfers and their
+    statuses. Results are paginated; use the `count` and `offset` query parameters
+    to retrieve the desired transfers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, end_date, funding_account_id, offset, origination_account_id, originator_client_id, secret, start_date."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/list
+    body: "{{body}}"
+- key: transfer_migrate_account
+  name: Migrate account into Transfers
+  description: >-
+    As an alternative to adding Items via Link, you can also use the
+    `/transfer/migrate_account` endpoint to migrate known account and routing numbers to Plaid
+    Items. Note that Items created in this way are not compatible with endpoints for
+    other products, such as `/accounts/balance/get`, and can only be used with Transfer
+    endpoints. If you require access to other endpoints, create the Item through Link
+    instead. Access to `/transfer/migrate_account` is not enabled by default; to
+    obtain access, cont…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number, account_type, routing_number. Optional: client_id, secret, wire_routing_number."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/migrate_account
+    body: "{{body}}"
+- key: transfer_originator_create
+  name: Create a new originator
+  description: >-
+    Use the `/transfer/originator/create` endpoint to create a new originator and
+    return an `originator_client_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: company_name. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/originator/create
+    body: "{{body}}"
+- key: transfer_originator_get
+  name: Get status of an originator's onboarding
+  description: >-
+    The `/transfer/originator/get` endpoint gets status updates for an originator's
+    onboarding process. This information is also available via the Transfer page on
+    the Plaid dashboard.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: originator_client_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/originator/get
+    body: "{{body}}"
+- key: transfer_originator_list
+  name: Get status of all originators' onboarding
+  description: >-
+    The `/transfer/originator/list` endpoint gets status updates for all of your
+    originators' onboarding. This information is also available via the Plaid dashboard.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, offset, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/originator/list
+    body: "{{body}}"
+- key: transfer_questionnaire_create
+  name: Generate a Plaid-hosted onboarding UI URL.
+  description: >-
+    The `/transfer/questionnaire/create` endpoint generates a Plaid-hosted
+    onboarding UI URL. Redirect the originator to this URL to provide their due diligence
+    information and agree to Plaid’s terms for ACH money movement.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: originator_client_id, redirect_uri. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/questionnaire/create
+    body: "{{body}}"
+- key: transfer_recurring_cancel
+  name: Cancel a recurring transfer.
+  description: >-
+    Use the `/transfer/recurring/cancel` endpoint to cancel a recurring transfer.
+    Scheduled transfer that hasn't been submitted to bank will be cancelled.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: recurring_transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/recurring/cancel
+    body: "{{body}}"
+- key: transfer_recurring_create
+  name: Create a recurring transfer
+  description: >-
+    Use the `/transfer/recurring/create` endpoint to initiate a new recurring
+    transfer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, account_id, amount, description, device, idempotency_key, network, schedule, type, user, user_present. Optional: ach_class, client_id, funding_account_id, iso_currency_code, secret, test_clock_id."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/recurring/create
+    body: "{{body}}"
+- key: transfer_recurring_get
+  name: Retrieve a recurring transfer
+  description: >-
+    The `/transfer/recurring/get` fetches information about the recurring transfer
+    corresponding to the given `recurring_transfer_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: recurring_transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/recurring/get
+    body: "{{body}}"
+- key: transfer_recurring_list
+  name: List recurring transfers
+  description: >-
+    Use the `/transfer/recurring/list` endpoint to see a list of all your recurring
+    transfers and their statuses. Results are paginated; use the `count` and
+    `offset` query parameters to retrieve the desired recurring transfers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, end_time, funding_account_id, offset, secret, start_time."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/recurring/list
+    body: "{{body}}"
+- key: transfer_refund_cancel
+  name: Cancel a refund
+  description: >-
+    Use the `/transfer/refund/cancel` endpoint to cancel a refund. A refund is
+    eligible for cancellation if it has not yet been submitted to the payment network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: refund_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/refund/cancel
+    body: "{{body}}"
+- key: transfer_refund_create
+  name: Create a refund
+  description: >-
+    Use the `/transfer/refund/create` endpoint to create a refund for a transfer. A
+    transfer can be refunded if the transfer was initiated in the past 180 days.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, idempotency_key, transfer_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/refund/create
+    body: "{{body}}"
+- key: transfer_refund_get
+  name: Retrieve a refund
+  description: >-
+    The `/transfer/refund/get` endpoint fetches information about the refund
+    corresponding to the given `refund_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: refund_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/refund/get
+    body: "{{body}}"
+- key: transfer_repayment_list
+  name: Lists historical repayments
+  description: >-
+    The `/transfer/repayment/list` endpoint fetches repayments matching the given
+    filters. Repayments are returned in reverse-chronological order (most recent
+    first) starting at the given `start_time`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, end_date, offset, secret, start_date."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/repayment/list
+    body: "{{body}}"
+- key: transfer_repayment_return_list
+  name: List the returns included in a repayment
+  description: >-
+    The `/transfer/repayment/return/list` endpoint retrieves the set of returns
+    that were batched together into the specified repayment. The sum of amounts of
+    returns retrieved by this request equals the amount of the repayment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: repayment_id. Optional: client_id, count, offset, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/repayment/return/list
+    body: "{{body}}"
+- key: transfer_sweep_get
+  name: Retrieve a sweep (transfer_sweep_get)
+  description: >-
+    The `/transfer/sweep/get` endpoint fetches a sweep corresponding to the given
+    `sweep_id`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sweep_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/sweep/get
+    body: "{{body}}"
+- key: transfer_sweep_list
+  name: List sweeps (transfer_sweep_list)
+  description: The `/transfer/sweep/list` endpoint fetches sweeps matching the given filters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, end_date, funding_account_id, offset, originator_client_id, secret, start_date."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/sweep/list
+    body: "{{body}}"
+- key: user_create
+  name: Create user
+  description: >-
+    This endpoint should be called for each of your end users before they begin a
+    Plaid income flow. This provides you a single token to access all income data
+    associated with the user. You should only create one per end user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_user_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/create
+    body: "{{body}}"
+- key: wallet_create
+  name: Create an e-wallet
+  description: Create an e-wallet. The response is the newly created e-wallet object.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: iso_currency_code. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/create
+    body: "{{body}}"
+- key: wallet_get
+  name: Fetch an e-wallet
+  description: Fetch an e-wallet. The response includes the current balance.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: wallet_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/get
+    body: "{{body}}"
+- key: wallet_list
+  name: Fetch a list of e-wallets
+  description: This endpoint lists all e-wallets in descending order of creation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, count, cursor, iso_currency_code, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/list
+    body: "{{body}}"
+- key: wallet_transaction_execute
+  name: Execute a transaction using an e-wallet
+  description: >-
+    Execute a transaction using the specified e-wallet. Specify the e-wallet to
+    debit from, the counterparty to credit to, the idempotency key to prevent duplicate
+    transactions, the amount and reference for the transaction. Transactions will
+    settle in seconds to several days, depending on the underlying payment rail.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, counterparty, idempotency_key, reference, wallet_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/transaction/execute
+    body: "{{body}}"
+- key: wallet_transaction_get
+  name: Fetch an e-wallet transaction
+  description: Fetch a specific e-wallet transaction
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transaction_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/transaction/get
+    body: "{{body}}"
+- key: wallet_transaction_list
+  name: List e-wallet transactions
+  description: >-
+    This endpoint lists the latest transactions of the specified e-wallet.
+    Transactions are returned in descending order by the `created_at` time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: wallet_id. Optional: client_id, count, cursor, options, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wallet/transaction/list
+    body: "{{body}}"
+- key: watchlist_screening_entity_create
+  name: Create a watchlist screening for an entity
+  description: >-
+    Create a new entity watchlist screening to check your customer against
+    watchlists defined in the associated entity watchlist program. If your associated program
+    has ongoing screening enabled, this is the profile information that will be used
+    to monitor your customer over time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: search_terms. Optional: client_id, client_user_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/create
+    body: "{{body}}"
+- key: watchlist_screening_entity_get
+  name: Get an entity screening
+  description: Retrieve an entity watchlist screening.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_screening_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/get
+    body: "{{body}}"
+- key: watchlist_screening_entity_history_list
+  name: List history for entity watchlist screenings
+  description: >-
+    List all changes to the entity watchlist screening in reverse-chronological
+    order. If the watchlist screening has not been edited, no history will be returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_screening_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/history/list
+    body: "{{body}}"
+- key: watchlist_screening_entity_hit_list
+  name: List hits for entity watchlist screenings
+  description: List all hits for the entity watchlist screening.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_screening_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/hit/list
+    body: "{{body}}"
+- key: watchlist_screening_entity_list
+  name: List entity watchlist screenings
+  description: List all entity screenings.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_program_id. Optional: assignee, client_id, client_user_id, cursor, secret, status."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/list
+    body: "{{body}}"
+- key: watchlist_screening_entity_program_get
+  name: Get entity watchlist screening program
+  description: Get an entity watchlist screening program
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_program_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/program/get
+    body: "{{body}}"
+- key: watchlist_screening_entity_program_list
+  name: List entity watchlist screening programs
+  description: List all entity watchlist screening programs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/program/list
+    body: "{{body}}"
+- key: watchlist_screening_entity_review_create
+  name: Create a review for an entity watchlist screening
+  description: >-
+    Create a review for an entity watchlist screening. Reviews are compliance
+    reports created by users in your organization regarding the relevance of potential
+    hits found by Plaid.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: confirmed_hits, dismissed_hits, entity_watchlist_screening_id. Optional: client_id, comment, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/review/create
+    body: "{{body}}"
+- key: watchlist_screening_entity_review_list
+  name: List reviews for entity watchlist screenings
+  description: >-
+    List all reviews for a particular entity watchlist screening. Reviews are
+    compliance reports created by users in your organization regarding the relevance of
+    potential hits found by Plaid.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_screening_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/review/list
+    body: "{{body}}"
+- key: watchlist_screening_entity_update
+  name: Update an entity screening
+  description: Update an entity watchlist screening.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: entity_watchlist_screening_id. Optional: assignee, client_id, client_user_id, reset_fields, search_terms, secret, status."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/entity/update
+    body: "{{body}}"
+- key: watchlist_screening_individual_create
+  name: Create a watchlist screening for a person
+  description: >-
+    Create a new Watchlist Screening to check your customer against watchlists
+    defined in the associated Watchlist Program. If your associated program has ongoing
+    screening enabled, this is the profile information that will be used to monitor
+    your customer over time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: search_terms. Optional: client_id, client_user_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/create
+    body: "{{body}}"
+- key: watchlist_screening_individual_get
+  name: Retrieve an individual watchlist screening
+  description: Retrieve a previously created individual watchlist screening
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_screening_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/get
+    body: "{{body}}"
+- key: watchlist_screening_individual_history_list
+  name: List history for individual watchlist screenings
+  description: >-
+    List all changes to the individual watchlist screening in reverse-chronological
+    order. If the watchlist screening has not been edited, no history will be
+    returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_screening_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/history/list
+    body: "{{body}}"
+- key: watchlist_screening_individual_hit_list
+  name: List hits for individual watchlist screening
+  description: List all hits found by Plaid for a particular individual watchlist screening.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_screening_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/hit/list
+    body: "{{body}}"
+- key: watchlist_screening_individual_list
+  name: List Individual Watchlist Screenings
+  description: List previously created watchlist screenings for individuals
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_program_id. Optional: assignee, client_id, client_user_id, cursor, secret, status."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/list
+    body: "{{body}}"
+- key: watchlist_screening_individual_program_get
+  name: Get individual watchlist screening program
+  description: Get an individual watchlist screening program
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_program_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/program/get
+    body: "{{body}}"
+- key: watchlist_screening_individual_program_list
+  name: List individual watchlist screening programs
+  description: List all individual watchlist screening programs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/program/list
+    body: "{{body}}"
+- key: watchlist_screening_individual_review_create
+  name: Create a review for an individual watchlist screening
+  description: >-
+    Create a review for the individual watchlist screening. Reviews are compliance
+    reports created by users in your organization regarding the relevance of
+    potential hits found by Plaid.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: confirmed_hits, dismissed_hits, watchlist_screening_id. Optional: client_id, comment, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/review/create
+    body: "{{body}}"
+- key: watchlist_screening_individual_review_list
+  name: List reviews for individual watchlist screenings
+  description: List all reviews for the individual watchlist screening.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_screening_id. Optional: client_id, cursor, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/review/list
+    body: "{{body}}"
+- key: watchlist_screening_individual_update
+  name: Update individual watchlist screening
+  description: >-
+    Update a specific individual watchlist screening. This endpoint can be used to
+    add additional customer information, correct outdated information, add a
+    reference id, assign the individual to a reviewer, and update which program it is
+    associated with. Please note that you may not update `search_terms` and `status` at the
+    same time since editing `search_terms` may trigger an automatic `status` change.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: watchlist_screening_id. Optional: assignee, client_id, client_user_id, reset_fields, search_terms, secret, status."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /watchlist_screening/individual/update
+    body: "{{body}}"
+- key: webhook_verification_key_get
+  name: Get webhook verification key
+  description: >-
+    Plaid signs all outgoing webhooks and provides JSON Web Tokens (JWTs) so that
+    you can verify the authenticity of any incoming webhooks to your application. A
+    message signature is included in the `Plaid-Verification` header.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: key_id. Optional: client_id, secret."
+  folder: The Plaid API/plaid
+  connector: plaid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhook_verification_key/get
+    body: "{{body}}"

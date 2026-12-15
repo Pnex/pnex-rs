@@ -1,0 +1,38 @@
+key: wmata_com_bus_realtime
+name: wmata.com:bus-realtime
+version: "0.1.0"
+connectors:
+- name: wmata_com_bus_realtime
+  kind: rest
+  host: api.wmata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /NextBusService.svc
+    auth: header
+    header_name: api_key
+queries:
+- key: p_5476365e031f5909e4fe331d
+  name: JSON - Next Buses
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns next bus arrival times at
+    a stop.</p> <h4 class="text-primary">Response Elements</h4> <table class="table
+    table-condensed table-hover"> <thead> <tr> <th class="col-md-3">Element</th>
+    <th>Description</th> </tr> </thead> <tbody> <tr> <td>Predictions</td> <td> Array
+    containing bus predictions (<a href= "#NextBusPrediction">NextBusPrediction</a>).
+    </td> </tr> <tr> <td>StopName</td> <td>Full name of the given StopID.</td> </tr> <tr>
+    <td colspan="2…
+  params:
+  - name: stop_id
+    type: choice
+    values:
+    - "1001195"
+    description: 7-digit regional stop ID.
+  folder: Real-Time Bus Predictions
+  connector: wmata_com_bus_realtime
+  kind: http
+  request:
+    method: get
+    path: /json/jPredictions
+    query:
+      StopID: "{{stop_id}}"

@@ -1,0 +1,191 @@
+key: azure_com_network_vmssnetworkinterface
+name: azure.com:network-vmssNetworkInterface
+version: "0.1.0"
+connectors:
+- name: azure_com_network_vmssnetworkinterface
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: network_interfaces_list_virtual_machine_scale_set_network_interf
+  name: NetworkInterfaces_ListVirtualMachineScaleSetNetworkInterfaces
+  description: Gets all network interfaces in a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_vmssnetworkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_list_virtual_machine_scale_set_vmnetwork_inte
+  name: NetworkInterfaces_ListVirtualMachineScaleSetVMNetworkInterfaces
+  description: >-
+    Gets information about all network interfaces in a virtual machine in a virtual
+    machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_vmssnetworkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_get_virtual_machine_scale_set_network_interfa
+  name: NetworkInterfaces_GetVirtualMachineScaleSetNetworkInterface
+  description: Get the specified network interface in a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_vmssnetworkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_list_virtual_machine_scale_set_ip_configurati
+  name: NetworkInterfaces_ListVirtualMachineScaleSetIpConfigurations
+  description: >-
+    Get the specified network interface ip configuration in a virtual machine scale
+    set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_vmssnetworkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces/{{network_interface_name}}/ipConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_get_virtual_machine_scale_set_ip_configuratio
+  name: NetworkInterfaces_GetVirtualMachineScaleSetIpConfiguration
+  description: >-
+    Get the specified network interface ip configuration in a virtual machine scale
+    set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: ip_configuration_name
+    type: text
+    description: The name of the ip configuration.
+  - name: api_version
+    type: choice
+    values:
+    - "2017-03-30"
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_vmssnetworkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces/{{network_interface_name}}/ipConfigurations/{{ip_configuration_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,214 @@
+key: amazonaws_com_iot1click_devices
+name: amazonaws.com:iot1click-devices
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iot1click_devices
+  kind: rest
+  host: devices.iot1click.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: claim_devices_by_claim_code
+  name: ClaimDevicesByClaimCode
+  description: >-
+    Adds device(s) to your account (i.e., claim one or more devices) if and only if
+    you received a claim code with the device(s).
+  params:
+  - name: claim_code
+    type: text
+    description: The claim code, starting with "C-", as provided by the device manufacturer.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /claims/{{claim_code}}
+- key: list_devices
+  name: ListDevices
+  description: Lists the 1-Click compatible devices associated with your AWS account.
+  params:
+  - name: device_type
+    type: text
+    optional: true
+    description: The type of the device, such as "button".
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return per request. If not set, a default
+      value of 100 is used.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  request:
+    method: get
+    path: /devices
+    query:
+      deviceType: "{{device_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_device
+  name: DescribeDevice
+  description: >-
+    Given a device ID, returns a DescribeDeviceResponse object describing the
+    details of the device.
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  request:
+    method: get
+    path: /devices/{{device_id}}
+- key: finalize_device_claim
+  name: FinalizeDeviceClaim
+  description: >-
+    <p>Given a device ID, finalizes the claim request for the associated
+    device.</p><note> <p>Claiming a device consists of initiating a claim, then publishing a
+    device event, and finalizing the claim. For a device of type button, a device event
+    can be published by simply clicking the device.</p> </note>
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{device_id}}/finalize-claim
+    body: "{{body}}"
+- key: initiate_device_claim
+  name: InitiateDeviceClaim
+  description: >-
+    <p>Given a device ID, initiates a claim request for the associated
+    device.</p><note> <p>Claiming a device consists of initiating a claim, then publishing a
+    device event, and finalizing the claim. For a device of type button, a device event
+    can be published by simply clicking the device.</p> </note>
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{device_id}}/initiate-claim
+- key: get_device_methods
+  name: GetDeviceMethods
+  description: Given a device ID, returns the invokable methods associated with the device.
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  request:
+    method: get
+    path: /devices/{{device_id}}/methods
+- key: invoke_device_method
+  name: InvokeDeviceMethod
+  description: >-
+    Given a device ID, issues a request to invoke a named device method (with
+    possible parameters). See the "Example POST" code snippet below.
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  - name: body
+    type: json
+    description: "JSON body. Optional: deviceMethod, deviceMethodParameters."
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices/{{device_id}}/methods
+    body: "{{body}}"
+- key: update_device_state
+  name: UpdateDeviceState
+  description: >-
+    Using a Boolean value (true or false), this operation enables or disables the
+    device given a device ID.
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  - name: body
+    type: json
+    description: "JSON body. Optional: enabled."
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{device_id}}/state
+    body: "{{body}}"
+- key: unclaim_device
+  name: UnclaimDevice
+  description: Disassociates a device from your AWS account using its device ID.
+  params:
+  - name: device_id
+    type: text
+    description: The unique identifier of the device.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /devices/{{device_id}}/unclaim
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags associated with the specified resource ARN.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds or updates the tags associated with the resource ARN. See <a
+    href="https://docs.aws.amazon.com/iot-1-click/latest/developerguide/1click-appendix.html#1click-limits">AWS IoT 1-Click Service Limits</a> for the maximum number of tags allowed per resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: tags
+    type: json
+    description: "<p>A collection of key/value pairs defining the resource tags. For example, { \"tags\": {\"key1\": \"value1\", \"key2\": \"value2\"} }. For more information, see <a href=\"https://aws.amazon.com/answers/account-management/aws-tagging-strategies/\">AWS Tagging Strategies</a>.</p><p> </p>"
+  folder: AWS IoT 1-Click Devices Service
+  connector: amazonaws_com_iot1click_devices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

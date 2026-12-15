@@ -1,0 +1,497 @@
+key: izettle_com
+name: izettle.com
+version: "0.1.0"
+connectors:
+- name: izettle_com
+  kind: rest
+  host: products.izettle.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_product_types
+  name: Retrieve all categories
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/categories
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/categories/v2
+  records: /categories
+- key: create_categories
+  name: Create a new category
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: categories
+    type: json
+  folder: Product Library API/categories
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_uuid}}/categories/v2
+    body:
+      categories: "{{categories}}"
+- key: rename_category
+  name: Rename a category
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: category_uuid
+    type: uuid
+  - name: name
+    type: text
+  folder: Product Library API/categories
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /organizations/{{organization_uuid}}/categories/v2/{{category_uuid}}
+    body:
+      name: "{{name}}"
+- key: delete_category
+  name: Delete a category
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: category_uuid
+    type: uuid
+  folder: Product Library API/categories
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_uuid}}/categories/v2/{{category_uuid}}
+- key: get_all_discounts
+  name: Retrieve all discounts
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/discounts
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/discounts
+- key: create_discount
+  name: Create a discount
+  description: >-
+    Creates a single discount entity. The location of the newly created discount
+    will be available in the successful response as a HttpHeaders.LOCATION header
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: uuid. Optional: amount, description, externalReference, imageLookupKeys, name, percentage."
+  folder: Product Library API/discounts
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_uuid}}/discounts
+    body: "{{body}}"
+- key: get_discount
+  name: Retrieve a single discount
+  description: "Get the full discount with the provided UUID. The method supports conditional GET through providing a HttpHeaders.IF_NONE_MATCH header. If the conditional prerequisite is fullfilled, the full discount is returned: otherwise a 304 not modified will be returned with an empty body."
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: discount_uuid
+    type: uuid
+  folder: Product Library API/discounts
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/discounts/{{discount_uuid}}
+- key: update_discount
+  name: Update a single discount
+  description: "Updates a discount entity using JSON merge patch (https://tools.ietf.org/html/rfc7386). This means that only included fields will be changed: null values removes the field on the target entity, and other values updates the field. Conditional updates are supported through the HttpHeaders.IF_MATCH header. If the conditional prerequisite is fullfilled, the discount is updated: otherwise a 412 precondition failed will be returned with an empty body."
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: discount_uuid
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Required: uuid. Optional: amount, description, externalReference, imageLookupKeys, name, percentage."
+  folder: Product Library API/discounts
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_uuid}}/discounts/{{discount_uuid}}
+    body: "{{body}}"
+- key: delete_discount
+  name: Delete a single discount
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: discount_uuid
+    type: uuid
+  folder: Product Library API/discounts
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_uuid}}/discounts/{{discount_uuid}}
+- key: get_all_image_urls
+  name: Retrieve all library item images
+  description: >-
+    Retrieves all library items images used by the organization, sorted by updated
+    date
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/images
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/images
+  records: /imageUrls
+- key: get_latest_import_status
+  name: Get status for latest import
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/import
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/import/status
+- key: get_status_by_uuid
+  name: Get status for an import
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: import_uuid
+    type: uuid
+  folder: Product Library API/import
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/import/status/{{import_uuid}}
+- key: import_library_v2
+  name: Import library items
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: products
+    type: json
+  folder: Product Library API/import
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_uuid}}/import/v2
+    body:
+      products: "{{products}}"
+- key: get_library
+  name: Retrieve the entire library
+  description: "Will return the entire library for the authenticated user. If size of the library exceeds server preferences (normally 500) or the value of the optional limit parameter, the result will be paginated. Paginated responses return a Link header, indicating the next URI to fetch. The resulting header value will look something like:"
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: event_log_uuid
+    type: uuid
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: offset
+    type: text
+    optional: true
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Product Library API/library
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/library
+    query:
+      all: "{{all}}"
+      eventLogUuid: "{{event_log_uuid}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: get_all_products_in_pos
+  name: Retrieve all products visible in POS
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/products
+- key: create_product
+  name: Create a new product
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Required: name, uuid. Optional: categories, category, createWithDefaultTax, description, externalReference, imageLookupKeys, metadata, online, presentation, taxCode, taxExempt, taxRates, unitName, variantOptionDefinitions, variants, vatPercentage."
+  - name: return_entity
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_uuid}}/products
+    query:
+      returnEntity: "{{return_entity}}"
+    body: "{{body}}"
+- key: delete_products
+  name: Delete a list of products
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: uuid
+    type: text
+    description: List of product UUIDs to be deleted
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_uuid}}/products
+    query:
+      uuid: "{{uuid}}"
+- key: create_product_slug
+  name: Create a product identifier
+  description: >-
+    Creates a unique slug (identifier) for a product. The slug is used to create a
+    product URL
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: product_name
+    type: text
+  folder: Product Library API/products online
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{organization_uuid}}/products/online/slug
+    body:
+      productName: "{{product_name}}"
+- key: get_all_options
+  name: Retrieve an aggregate of active Options in the library
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/products/options
+- key: get_all_products_v2
+  name: Retrieve all products visible in POS – v2
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: sort
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, sorts response by created date
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/products/v2
+    query:
+      sort: "{{sort}}"
+- key: count_all_products
+  name: Retrieve the count of existing products
+  params:
+  - name: organization_uuid
+    type: uuid
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/products/v2/count
+- key: update_product
+  name: Update a single product
+  description: "Updates a product entity using JSON merge patch (https://tools.ietf.org/html/rfc7386). This means that only included fields will be changed: null values removes the field on the target entity, and other values updates the field. Conditional updates are supported through the HttpHeaders.IF_MATCH header. If the conditional prerequisite is fullfilled, the product is updated: otherwise a 412 (precondition failed) will be returned with an empty body."
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: product_uuid
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Required: name, uuid. Optional: categories, category, description, externalReference, imageLookupKeys, metadata, online, presentation, taxCode, taxExempt, taxRates, unitName, variantOptionDefinitions, variants, vatPercentage."
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{organization_uuid}}/products/v2/{{product_uuid}}
+    body: "{{body}}"
+- key: get_product
+  name: Retrieve a single product
+  description: >-
+    Get the full product with the provided UUID. The method supports conditional
+    GET through providing a HttpHeaders.IF_NONE_MATCH header. If the conditional
+    prerequisite is fullfilled, the full product is returned, otherwise a 304 not modified
+    will be returned with an empty body.
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: product_uuid
+    type: uuid
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{organization_uuid}}/products/{{product_uuid}}
+- key: delete_product
+  name: Delete a single product
+  params:
+  - name: organization_uuid
+    type: uuid
+  - name: product_uuid
+    type: uuid
+  folder: Product Library API/products
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{organization_uuid}}/products/{{product_uuid}}
+- key: get_tax_rates
+  name: Get all available tax rates
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /v1/taxes
+- key: create_tax_rates
+  name: Create new tax rates
+  params:
+  - name: tax_rates
+    type: json
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/taxes
+    body:
+      taxRates: "{{tax_rates}}"
+- key: get_product_count_for_all_taxes
+  name: Get all tax rates and a count of products associated with each
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /v1/taxes/count
+  records: /counts
+- key: get_tax_settings
+  name: Get the organization tax settings
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /v1/taxes/settings
+- key: set_taxation_mode
+  name: Update the organization tax settings
+  params:
+  - name: taxation_mode
+    type: choice
+    values:
+    - EXCLUSIVE
+    - INCLUSIVE
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/taxes/settings
+    body:
+      taxationMode: "{{taxation_mode}}"
+- key: get_tax_rate
+  name: Get a single tax rate
+  params:
+  - name: tax_rate_uuid
+    type: uuid
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  request:
+    method: get
+    path: /v1/taxes/{{tax_rate_uuid}}
+- key: update_tax_rate
+  name: Update a single tax rate
+  params:
+  - name: tax_rate_uuid
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: default, label, percentage."
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/taxes/{{tax_rate_uuid}}
+    body: "{{body}}"
+- key: delete_tax_rate
+  name: Delete a single tax rate
+  params:
+  - name: tax_rate_uuid
+    type: uuid
+  folder: Product Library API/taxes
+  connector: izettle_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/taxes/{{tax_rate_uuid}}

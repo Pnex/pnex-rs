@@ -1,0 +1,140 @@
+key: azure_com_imds
+name: azure.com:imds
+version: "0.1.0"
+connectors:
+- name: azure_com_imds
+  kind: rest
+  host: "169.254.169.254"
+  port: 443
+  tls: true
+  rest:
+    base_path: /metadata
+    auth: basic
+queries:
+- key: attested_get_document
+  name: Attested_GetDocument
+  description: Get Attested Data for the Virtual Machine.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - "2018-10-01"
+    description: This is the API version to use.
+  - name: nonce
+    type: text
+    optional: true
+    description: This is a string of up to 32 random alphanumeric characters.
+  folder: InstanceMetadataClient
+  connector: azure_com_imds
+  kind: http
+  request:
+    method: get
+    path: /attested/document
+    query:
+      api-version: "{{api_version}}"
+      nonce: "{{nonce}}"
+    headers:
+      Metadata: "true"
+- key: identity_get_info
+  name: Identity_GetInfo
+  description: Get information about AAD Metadata
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - "2018-10-01"
+    description: This is the API version to use.
+  folder: InstanceMetadataClient/Get metadata information
+  connector: azure_com_imds
+  kind: http
+  request:
+    method: get
+    path: /identity/info
+    query:
+      api-version: "{{api_version}}"
+    headers:
+      Metadata: "true"
+- key: identity_get_token
+  name: Identity_GetToken
+  description: Get a Token from Azure AD
+  params:
+  - name: resource
+    type: text
+    description: >-
+      This is the urlencoded identifier URI of the sink resource for the requested
+      Azure AD token. The resulting token contains the corresponding aud for this
+      resource.
+  - name: api_version
+    type: choice
+    values:
+    - "2018-10-01"
+    description: This is the API version to use.
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      This identifies, by Azure AD client id, a specific explicit identity to use
+      when authenticating to Azure AD. Mutually exclusive with object_id and msi_res_id.
+  - name: object_id
+    type: text
+    optional: true
+    description: >-
+      This identifies, by Azure AD object id, a specific explicit identity to use
+      when authenticating to Azure AD. Mutually exclusive with client_id and msi_res_id.
+  - name: msi_res_id
+    type: text
+    optional: true
+    description: >-
+      This identifies, by urlencoded ARM resource id, a specific explicit identity to
+      use when authenticating to Azure AD. Mutually exclusive with client_id and
+      object_id.
+  - name: authority
+    type: text
+    optional: true
+    description: >-
+      This indicates the authority to request AAD tokens from. Defaults to the known
+      authority of the identity to be used.
+  - name: bypass_cache
+    type: choice
+    values:
+    - "true"
+    optional: true
+    description: >-
+      If provided, the value must be 'true'. This indicates to the server that the
+      token must be retrieved from Azure AD and cannot be retrieved from an internal
+      cache.
+  folder: InstanceMetadataClient/Get token
+  connector: azure_com_imds
+  kind: http
+  request:
+    method: get
+    path: /identity/oauth2/token
+    query:
+      api-version: "{{api_version}}"
+      authority: "{{authority}}"
+      bypass_cache: "{{bypass_cache}}"
+      client_id: "{{client_id}}"
+      msi_res_id: "{{msi_res_id}}"
+      object_id: "{{object_id}}"
+      resource: "{{resource}}"
+    headers:
+      Metadata: "true"
+- key: instances_get_metadata
+  name: Instances_GetMetadata
+  description: Get Instance Metadata for the Virtual Machine.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - "2018-10-01"
+    description: This is the API version to use.
+  folder: InstanceMetadataClient
+  connector: azure_com_imds
+  kind: http
+  request:
+    method: get
+    path: /instance
+    query:
+      api-version: "{{api_version}}"
+    headers:
+      Metadata: "true"

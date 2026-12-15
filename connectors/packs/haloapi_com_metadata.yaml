@@ -1,0 +1,596 @@
+key: haloapi_com_metadata
+name: haloapi.com:metadata
+version: "0.1.0"
+connectors:
+- name: haloapi_com_metadata
+  kind: rest
+  host: www.haloapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /metadata
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: halo_5_campaign_missions
+  name: Halo 5 - Campaign Missions
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Campaign Missions" to "Halo 5 -
+    Campaign Missions".</li> <li>Removed "{title}" Request Parameter.</li>
+    <li>Documented "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/campaign-missions
+- key: halo_5_commendations
+  name: Halo 5 - Commendations
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Commendations" to "Halo 5 -
+    Commendations".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/commendations
+- key: halo_5_company_commendations
+  name: Halo 5 - Company Commendations
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>August 15,
+    2018:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/company-commendations
+- key: halo_5_csr_designations
+  name: Halo 5 - CSR Designations
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "CSR Designations" to "Halo 5 - CSR
+    Designations".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/csr-designations
+- key: halo_5_enemies
+  name: Halo 5 - Enemies
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Enemies" to "Halo 5 -
+    Enemies".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented "Accept-Language"
+    Request Header.</li> </ul> </div> <div class="panel-body"> <p><strong>April 20,
+    2016:</strong></p> <ul> <li>Corrected documentation typo. The field
+    "largeIconImageUrl" was incorrectly named "lageIconImageUrl".</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/enemies
+- key: halo_5_flexible_stats
+  name: Halo 5 - Flexible Stats
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Flexible Stats" to "Halo 5 -
+    Flexible Stats".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/flexible-stats
+- key: halo_5_game_base_variants
+  name: Halo 5 - Game Base Variants
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Game Base Variants" to "Halo 5 -
+    Game Base Variants".</li> <li>Removed "{title}" Request Parameter.</li>
+    <li>Documented "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/game-base-variants
+- key: halo_5_game_variant
+  name: Halo 5 - Game Variant
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Game Variants" to "Halo 5 - Game
+    Variant".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  params:
+  - name: id
+    type: text
+    description: An ID that uniquely identifies a Game Variant.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/game-variants/{{id}}
+- key: halo_5_impulses
+  name: Halo 5 - Impulses
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Impulses" to "Halo 5 -
+    Impulses".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/impulses
+- key: halo_5_map_variant
+  name: Halo 5 - Map Variant
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Map Variants" to "Halo 5 - Map
+    Variant".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  params:
+  - name: id
+    type: text
+    description: An ID that uniquely identifies a Map Variant.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/map-variants/{{id}}
+- key: halo_5_maps
+  name: Halo 5 - Maps
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Maps" to "Halo 5 - Maps".</li>
+    <li>Removed "{title}" Request Parameter.</li> <li>Documented "Accept-Language"
+    Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/maps
+- key: halo_5_medals
+  name: Halo 5 - Medals
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Medals" to "Halo 5 - Medals".</li>
+    <li>Removed "{title}" Request Parameter.</li> <li>Documented "Accept-Language"
+    Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/medals
+- key: halo_5_playlists
+  name: Halo 5 - Playlists
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Playlists" to "Halo 5 -
+    Playlists".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/playlists
+- key: halo_5_requisition_pack
+  name: Halo 5 - Requisition Pack
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Requisition Packs" to "Halo 5 -
+    Requisition Pack".</li> <li>Removed "{title}" Request Parameter.</li>
+    <li>Documented "Accept-Language" Request Header.</li> </ul> </div>
+  params:
+  - name: id
+    type: text
+    description: An ID that uniquely identifies a Requisition Pack.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/requisition-packs/{{id}}
+- key: halo_5_requisition
+  name: Halo 5 - Requisition
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Requisitions" to "Halo 5 -
+    Requisition".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  params:
+  - name: id
+    type: text
+    description: An ID that uniquely identifies a Requisition.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/requisitions/{{id}}
+- key: halo_5_seasons
+  name: Halo 5 - Seasons
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Seasons" to "Halo 5 -
+    Seasons".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented "Accept-Language"
+    Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/seasons
+- key: halo_5_skulls
+  name: Halo 5 - Skulls
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Skulls" to "Halo 5 - Skulls".</li>
+    <li>Removed "{title}" Request Parameter.</li> <li>Documented "Accept-Language"
+    Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/skulls
+- key: halo_5_spartan_ranks
+  name: Halo 5 - Spartan Ranks
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Spartan Ranks" to "Halo 5 -
+    Spartan Ranks".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/spartan-ranks
+- key: halo_5_team_colors
+  name: Halo 5 - Team Colors
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Team Colors" to "Halo 5 - Team
+    Colors".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/team-colors
+- key: halo_5_vehicles
+  name: Halo 5 - Vehicles
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Vehicles" to "Halo 5 -
+    Vehicles".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented
+    "Accept-Language" Request Header.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/vehicles
+- key: halo_5_weapons
+  name: Halo 5 - Weapons
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Renamed Endpoint from "Weapons" to "Halo 5 -
+    Weapons".</li> <li>Removed "{title}" Request Parameter.</li> <li>Documented "Accept-Language"
+    Request Header.</li> </ul> </div> <div class="panel-body"> <p><strong>April 26,
+    2016:</strong></p> <ul> <li>Corrected documentation issue. The documentation for
+    the "type" field was incorrect.</li> </ul> </div>
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /h5/metadata/weapons
+- key: halo_wars_2_campaign_levels
+  name: Halo Wars 2 - Campaign Levels
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/campaign-levels
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_campaign_logs
+  name: Halo Wars 2 - Campaign Logs
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/campaign-logs
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_card_keywords
+  name: Halo Wars 2 - Card Keywords
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 22,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/card-keywords
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_cards
+  name: Halo Wars 2 - Cards
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/cards
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_csr_designations
+  name: Halo Wars 2 - CSR Designations
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 22,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/csr-designations
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_difficulties
+  name: Halo Wars 2 - Difficulties
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/difficulties
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_game_object_categories
+  name: Halo Wars 2 - Game Object Categories
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/game-object-categories
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_game_objects
+  name: Halo Wars 2 - Game Objects
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/game-objects
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_leader_powers
+  name: Halo Wars 2 - Leader Powers
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/leader-powers
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_leaders
+  name: Halo Wars 2 - Leaders
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/leaders
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_maps
+  name: Halo Wars 2 - Maps
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/maps
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_packs
+  name: Halo Wars 2 - Packs
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/packs
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_playlists
+  name: Halo Wars 2 - Playlists
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/playlists
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_seasons
+  name: Halo Wars 2 - Seasons
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/seasons
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_spartan_ranks
+  name: Halo Wars 2 - Spartan Ranks
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 27,
+    2017:</strong></p> <ul> <li>Updated documentation to clarify the relationship between
+    the Spartan Rank content item and the Spartan Rank Display Info content
+    item.</li> </ul> </div> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/spartan-ranks
+    query:
+      startAt: "{{start_at}}"
+- key: halo_wars_2_techs
+  name: Halo Wars 2 - Techs
+  description: >-
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: start_at
+    type: number
+    optional: true
+    description: When specified, this indicates the index of the item to start at.
+  folder: Metadata
+  connector: haloapi_com_metadata
+  kind: http
+  request:
+    method: get
+    path: /hw2/techs
+    query:
+      startAt: "{{start_at}}"

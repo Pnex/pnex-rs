@@ -1,0 +1,30 @@
+key: apisetu_gov_in_rajasthandsa
+name: apisetu.gov.in:rajasthandsa
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_rajasthandsa
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /rajasthandsa/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: dpicr
+  name: Disabled Person Identity Card/ Certificate
+  description: API to verify Disabled Person Identity Card/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Social Justice and Empowerment Department, Rajasthan/APIs
+  connector: apisetu_gov_in_rajasthandsa
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpicr/certificate
+    body: "{{body}}"

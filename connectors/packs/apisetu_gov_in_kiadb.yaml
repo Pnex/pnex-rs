@@ -1,0 +1,142 @@
+key: apisetu_gov_in_kiadb
+name: apisetu.gov.in:kiadb
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_kiadb
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /kiadb/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: alltr
+  name: Allotment Letter
+  description: API to verify Allotment Letter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alltr/certificate
+    body: "{{body}}"
+- key: bknoc
+  name: NOC For Banks
+  description: API to verify NOC For Banks.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bknoc/certificate
+    body: "{{body}}"
+- key: bpcer
+  name: Building Plan
+  description: API to verify Building Plan.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bpcer/certificate
+    body: "{{body}}"
+- key: cfltr
+  name: Confirmatory Letter
+  description: API to verify Confirmatory Letter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cfltr/certificate
+    body: "{{body}}"
+- key: lcsag
+  name: Lease cum Sale Agreement
+  description: API to verify Lease cum Sale Agreement.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lcsag/certificate
+    body: "{{body}}"
+- key: pscer
+  name: Possession Certificate
+  description: API to verify Possession Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pscer/certificate
+    body: "{{body}}"
+- key: psnoc
+  name: NOC for New Power Supply
+  description: API to verify NOC for New Power Supply.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /psnoc/certificate
+    body: "{{body}}"
+- key: wtrbl
+  name: Water Bill/ Connection
+  description: API to verify Water Bill/ Connection.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Karnataka Industrial Areas Development Board, Karnataka/APIs
+  connector: apisetu_gov_in_kiadb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /wtrbl/certificate
+    body: "{{body}}"

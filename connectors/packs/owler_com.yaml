@@ -1,0 +1,442 @@
+key: owler_com
+name: owler.com
+version: "0.1.0"
+connectors:
+- name: owler_com
+  kind: rest
+  host: api.owler.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: user_key
+queries:
+- key: basic_company_search
+  name: Basic Search Company by Ticker or Website or Name or PermID
+  description: >-
+    The Company Basic Search API searches for a company based on the input and will
+    returns results containing basic details about matching companies. By default
+    the API returns the top 10 available results unless the limit is specified. The
+    maximum limit is restricted to 30.
+  params:
+  - name: q
+    type: text
+    description: Search term
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields to be searched - name, website, ticker, permid. If not specfied, will be
+      searched against all fields
+  - name: limit
+    type: text
+    optional: true
+    description: Number of results to be displayed - 10 (by default, if not specified) to 30
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/basicsearch
+    query:
+      fields: "{{fields}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      q: "{{q}}"
+  records: /company
+- key: get_v1_company_competitor_id_company_id
+  name: Get Competitor information by Id
+  description: >-
+    The Competitors API provides basic information about top 3 competitors of a
+    company specified in the Company Id
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompetitorAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/competitor/id/{{company_id}}
+    query:
+      format: "{{format}}"
+- key: get_v1_company_competitor_url_website
+  name: Get Competitor information by URL
+  description: >-
+    The Competitors API provides basic information about top 3 competitors of a
+    company specified in the website
+  params:
+  - name: website
+    type: text
+    description: Company Id
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompetitorAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/competitor/url/{{website}}
+    query:
+      format: "{{format}}"
+- key: get_v1_company_competitorpremium_id_company_id
+  name: >-
+    Get Competitor information by Id
+    (get_v1_company_competitorpremium_id_company_id)
+  description: >-
+    The Competitors API provides basic information about all competitors of a given
+    company Id
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: pagination_id
+    type: text
+    optional: true
+    description: >-
+      Pass pagination_id as * in the first API request. The API response will return
+      top competitors along with the next pagination_id which can be passed in the
+      subsequent API request to get the next set of competitors. Repeat this process until
+      needed or till the pagination_id returned is blank. Note:E…
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompetitorPremiumAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/competitorpremium/id/{{company_id}}
+    query:
+      format: "{{format}}"
+      pagination_id: "{{pagination_id}}"
+- key: get_v1_company_competitorpremium_url_website
+  name: Get Competitor information by Url
+  description: >-
+    The Competitors API provides basic information about all competitors of a given
+    company Id
+  params:
+  - name: website
+    type: text
+    description: Company Id
+  - name: pagination_id
+    type: text
+    optional: true
+    description: >-
+      Pass pagination_id as * in the first API request. The API response will return
+      top competitors along with the next pagination_id which can be passed in the
+      subsequent API request to get the next set of competitors. Repeat this process until
+      needed or till the pagination_id returned is blank. Note:E…
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompetitorPremiumAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/competitorpremium/url/{{website}}
+    query:
+      format: "{{format}}"
+      pagination_id: "{{pagination_id}}"
+- key: fuzzy_company_search
+  name: Fuzzy Search Company by Name or Address or Phone
+  description: >-
+    The Company Fuzzy Search API searches for a company based on the input and will
+    return results containing basic details about matching companies. By default the
+    API returns at most top 10 available results unless the limit is specified. The
+    maximum limit is restricted to 30.
+  params:
+  - name: q
+    type: text
+    description: Search term
+  - name: fields
+    type: text
+    description: >-
+      Fields to be searched - name, website, ticker, permid, address, phone. Each
+      field and its corresponding value has to be specified
+  - name: limit
+    type: text
+    optional: true
+    description: Number of results to be displayed - 10 (by default, if not specified) to 30
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/fuzzysearch
+    query:
+      fields: "{{fields}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      q: "{{q}}"
+- key: get_v1_company_id_company_id
+  name: Get Company by Id
+  description: >-
+    The Company Data API provides complete information about a company for the
+    specified Company Id
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/id/{{company_id}}
+    query:
+      format: "{{format}}"
+- key: search_company
+  name: Search Company by Ticker or Website or Name or PermID
+  description: >-
+    The Company Search API searches for a company based on the input and will
+    returns results containing basic details about matching companies. By default the API
+    returns the top 10 available results unless the limit is specified. The maximum
+    limit is restricted to 30.
+  params:
+  - name: q
+    type: text
+    description: Search term
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Fields to be searched - name, website, ticker. If not specified, will be
+      searched against all fields
+  - name: limit
+    type: text
+    optional: true
+    description: Number of results to be displayed - 10 (by default, if not specified) to 30
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/search
+    query:
+      fields: "{{fields}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      q: "{{q}}"
+  records: /feeds
+- key: get_v1_company_url_website
+  name: Get Company by URL
+  description: >-
+    The Company Data API provides complete information about a company for the
+    specified URL
+  params:
+  - name: website
+    type: text
+    description: Company Domain
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/company/url/{{website}}
+    query:
+      format: "{{format}}"
+- key: get_v1_companypremium_id_company_id
+  name: Get Complete Company Info by Id
+  description: >-
+    The Company Premium Data API provides complete information about a company for
+    the specified Company Id
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyPremiumAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/companypremium/id/{{company_id}}
+    query:
+      format: "{{format}}"
+- key: get_v1_companypremium_url_website
+  name: Get Basic Company Info by Url
+  description: >-
+    The Company Data API provides complete information about a company for the
+    specified URL
+  params:
+  - name: website
+    type: text
+    description: Company Domain
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  folder: Owler/CompanyPremiumAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/companypremium/url/{{website}}
+    query:
+      format: "{{format}}"
+- key: get_v1_feed
+  name: Get Feeds for given Company Ids
+  description: >-
+    The Feeds API provides a list of feeds and individual feed information for the
+    given Company Ids and Category. By default the API returns the latest 10 feeds
+    available unless the limit is specified. The maximum result is restricted to 100
+    feeds per API request.
+  params:
+  - name: company_id
+    type: text
+    description: Company Ids separated by comma (Maximum of 150 Company Ids)
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  - name: limit
+    type: text
+    optional: true
+    description: Number of results to be displayed - 10 (by default, if not specified) to 100
+  - name: pagination_id
+    type: text
+    optional: true
+    description: >-
+      Pass pagination_id as blank in the first API request. The API response will
+      return the latest feeds along with the next pagination_id which can be passed in the
+      subsequent API request to get the next set of feeds. Repeat this process until
+      needed or till the pagination_id returned is blank
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Categories separated by comma. If not specified, will search against all
+      categories
+  folder: Owler/FeedAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/feed
+    query:
+      category: "{{category}}"
+      company_id: "{{company_id}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      pagination_id: "{{pagination_id}}"
+  records: /feeds
+- key: get_v1_feed_url
+  name: Get Feeds for given Company Websites
+  description: >-
+    The Feeds API provides a list of feeds and individual feed information for the
+    given Company Websites and Category. By default the API returns the latest 10
+    feeds available unless the limit is specified. The maximum result is restricted to
+    100 feeds per API request.
+  params:
+  - name: domain
+    type: text
+    description: Company Websites separated by comma (Maximum of 10 Company Websites)
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    optional: true
+    description: Format of the response content - json (by default if not specified), xml
+  - name: limit
+    type: text
+    optional: true
+    description: Number of results to be displayed - 10 (by default, if not specified) to 100
+  - name: pagination_id
+    type: text
+    optional: true
+    description: >-
+      Pass pagination_id as blank in the first API request. The API response will
+      return the latest feeds along with the next pagination_id which can be passed in the
+      subsequent API request to get the next set of feeds. Repeat this process until
+      needed or till the pagination_id returned is blank
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Categories separated by comma. If not specified, will search against all
+      categories
+  folder: Owler/FeedAPI
+  connector: owler_com
+  kind: http
+  request:
+    method: get
+    path: /v1/feed/url
+    query:
+      category: "{{category}}"
+      domain: "{{domain}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      pagination_id: "{{pagination_id}}"
+  records: /feeds

@@ -1,0 +1,2575 @@
+key: azure_com_billing
+name: azure.com:billing
+version: "0.1.0"
+connectors:
+- name: azure_com_billing
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: billing_accounts_list
+  name: BillingAccounts_List
+  description: Lists all billing accounts for a user which he has access to.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingAccounts
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/billingAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_accounts_get
+  name: BillingAccounts_Get
+  description: Get the billing account by id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingAccounts
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_accounts_update
+  name: BillingAccounts_Update
+  description: The operation to update a billing account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingAccounts
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: agreements_list_by_billing_account
+  name: Agreements_ListByBillingAccount
+  description: Lists all agreements for a billing account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Agreements
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/agreements
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: agreements_get
+  name: Agreements_Get
+  description: Get the agreement by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: agreement_name
+    type: text
+    description: Agreement Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Agreements
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/agreements/{{agreement_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_permissions_list_by_billing_account
+  name: BillingPermissions_ListByBillingAccount
+  description: Lists all billing permissions for the caller under a billing account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingPermissions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingPermissions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_profiles_list_by_billing_account
+  name: BillingProfiles_ListByBillingAccount
+  description: Lists all billing profiles for a user which that user has access to.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingProfiles
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_profiles_get
+  name: BillingProfiles_Get
+  description: Get the billing profile by id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingProfiles
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_profiles_create
+  name: BillingProfiles_Create
+  description: The operation to create a BillingProfile.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, displayName, enabledAzurePlans, invoiceEmailOptIn, poNumber."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingProfiles
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: billing_profiles_update
+  name: BillingProfiles_Update
+  description: The operation to update a billing profile.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingProfiles
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: available_balances_get_by_billing_profile
+  name: AvailableBalances_GetByBillingProfile
+  description: >-
+    The latest available credit balance for a given billingAccountName and
+    billingProfileName.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/AvailableBalances
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/availableBalance/default
+    query:
+      api-version: "{{api_version}}"
+- key: billing_permissions_list_by_billing_profile
+  name: BillingPermissions_ListByBillingProfile
+  description: Lists all billing permissions the caller has for a billing account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingPermissions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingPermissions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_assignments_list_by_billing_profile
+  name: BillingRoleAssignments_ListByBillingProfile
+  description: Get the role assignments on the Billing Profile
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingRoleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_assignments_get_by_billing_profile
+  name: BillingRoleAssignments_GetByBillingProfile
+  description: Get the role assignment for the caller on the Billing Profile
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: billing_role_assignment_name
+    type: text
+    description: role assignment id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingRoleAssignments/{{billing_role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_assignments_delete_by_billing_profile
+  name: BillingRoleAssignments_DeleteByBillingProfile
+  description: Delete the role assignment on this Billing Profile
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: billing_role_assignment_name
+    type: text
+    description: role assignment id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingRoleAssignments/{{billing_role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_definitions_list_by_billing_profile
+  name: BillingRoleDefinitions_ListByBillingProfile
+  description: Lists the role definition for a Billing Profile
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleDefinitions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingRoleDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_definitions_get_by_billing_profile
+  name: BillingRoleDefinitions_GetByBillingProfile
+  description: Gets the role definition for a role
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: billing_role_definition_name
+    type: text
+    description: role definition id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleDefinitions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingRoleDefinitions/{{billing_role_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_subscriptions_list_by_billing_profile
+  name: BillingSubscriptions_ListByBillingProfile
+  description: Lists billing subscriptions by billing profile name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingSubscriptions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/billingSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_assignments_add_by_billing_profile
+  name: BillingRoleAssignments_AddByBillingProfile
+  description: The operation to add a role assignment to a billing profile.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingRoleDefinitionId, principalId."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/createBillingRoleAssignment
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: customers_list_by_billing_profile
+  name: Customers_ListByBillingProfile
+  description: >-
+    Lists customers by billing profile which the current user can work with
+    on-behalf of a partner.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Customers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/customers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: partner_transfers_initiate
+  name: PartnerTransfers_Initiate
+  description: Initiates the request to transfer the legacy subscriptions or RIs.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/customers/{{customer_name}}/initiateTransfer
+    body: "{{body}}"
+- key: partner_transfers_list
+  name: PartnerTransfers_List
+  description: Lists all transfer's details initiated from given invoice section.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/customers/{{customer_name}}/transfers
+  records: /value
+- key: partner_transfers_get
+  name: PartnerTransfers_Get
+  description: Gets the transfer details for given transfer Id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/customers/{{customer_name}}/transfers/{{transfer_name}}
+- key: partner_transfers_cancel
+  name: PartnerTransfers_Cancel
+  description: Cancels the transfer for given transfer Id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/customers/{{customer_name}}/transfers/{{transfer_name}}
+- key: instructions_list_by_billing_profile
+  name: Instructions_ListByBillingProfile
+  description: Lists the instructions by billing profile id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Instructions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/instructions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: instructions_get
+  name: Instructions_Get
+  description: Get the instruction by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: instruction_name
+    type: text
+    description: Instruction Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Instructions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/instructions/{{instruction_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: instructions_put
+  name: Instructions_Put
+  description: The operation to create or update a instruction.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: instruction_name
+    type: text
+    description: Instruction Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Instructions
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/instructions/{{instruction_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: invoice_sections_list_by_billing_profile
+  name: InvoiceSections_ListByBillingProfile
+  description: Lists all invoice sections for a user which he has access to.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/InvoiceSections
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: invoice_sections_get
+  name: InvoiceSections_Get
+  description: Get the InvoiceSection by id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/InvoiceSections
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: invoice_sections_create
+  name: InvoiceSections_Create
+  description: The operation to create an invoice section.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/InvoiceSections
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: invoice_sections_update
+  name: InvoiceSections_Update
+  description: The operation to update a InvoiceSection.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/InvoiceSections
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: billing_permissions_list_by_invoice_sections
+  name: BillingPermissions_ListByInvoiceSections
+  description: Lists all billing permissions for the caller under invoice section.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingPermissions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingPermissions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_assignments_list_by_invoice_section
+  name: BillingRoleAssignments_ListByInvoiceSection
+  description: Get the role assignments on the invoice Section
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingRoleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_assignments_get_by_invoice_section
+  name: BillingRoleAssignments_GetByInvoiceSection
+  description: Get the role assignment for the caller on the invoice Section
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: billing_role_assignment_name
+    type: text
+    description: role assignment id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingRoleAssignments/{{billing_role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_assignments_delete_by_invoice_section
+  name: BillingRoleAssignments_DeleteByInvoiceSection
+  description: Delete the role assignment on the invoice Section
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: billing_role_assignment_name
+    type: text
+    description: role assignment id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingRoleAssignments/{{billing_role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_definitions_list_by_invoice_section
+  name: BillingRoleDefinitions_ListByInvoiceSection
+  description: Lists the role definition for an invoice Section
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleDefinitions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingRoleDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_definitions_get_by_invoice_section
+  name: BillingRoleDefinitions_GetByInvoiceSection
+  description: Gets the role definition for a role
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: billing_role_definition_name
+    type: text
+    description: role definition id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleDefinitions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingRoleDefinitions/{{billing_role_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_subscriptions_list_by_invoice_section
+  name: BillingSubscriptions_ListByInvoiceSection
+  description: Lists billing subscription by invoice section name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingSubscriptions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_subscriptions_get
+  name: BillingSubscriptions_Get
+  description: Get a single billing subscription by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: billing_subscription_name
+    type: text
+    description: Billing Subscription Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingSubscriptions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingSubscriptions/{{billing_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_subscriptions_transfer
+  name: BillingSubscriptions_Transfer
+  description: >-
+    Transfers the subscription from one invoice section to another within a billing
+    account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: billing_subscription_name
+    type: text
+    description: Billing Subscription Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationBillingProfileId, destinationInvoiceSectionId."
+  folder: BillingManagementClient
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingSubscriptions/{{billing_subscription_name}}/transfer
+    body: "{{body}}"
+- key: billing_subscriptions_validate_transfer
+  name: BillingSubscriptions_ValidateTransfer
+  description: Validates the transfer of billing subscriptions across invoice sections.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: billing_subscription_name
+    type: text
+    description: Billing Subscription Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationBillingProfileId, destinationInvoiceSectionId."
+  folder: BillingManagementClient
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/billingSubscriptions/{{billing_subscription_name}}/validateTransferEligibility
+    body: "{{body}}"
+- key: billing_role_assignments_add_by_invoice_section
+  name: BillingRoleAssignments_AddByInvoiceSection
+  description: The operation to add a role assignment to a invoice Section.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingRoleDefinitionId, principalId."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/createBillingRoleAssignment
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: invoice_sections_elevate_to_billing_profile
+  name: InvoiceSections_ElevateToBillingProfile
+  description: Elevates the caller's access to match their billing profile access.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  folder: BillingManagementClient/InvoiceSections
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/elevate
+- key: transfers_initiate
+  name: Transfers_Initiate
+  description: Initiates the request to transfer the legacy subscriptions or RIs.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/initiateTransfer
+    body: "{{body}}"
+- key: products_list_by_invoice_section
+  name: Products_ListByInvoiceSection
+  description: Lists products by invoice section name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/products
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: products_get
+  name: Products_Get
+  description: Get a single product by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: product_name
+    type: text
+    description: Invoice Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/products/{{product_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: products_transfer
+  name: Products_Transfer
+  description: The operation to transfer a Product to another invoice section.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: product_name
+    type: text
+    description: Invoice Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationBillingProfileId, destinationInvoiceSectionId."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/products/{{product_name}}/transfer
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: products_update_auto_renew_by_invoice_section
+  name: Products_UpdateAutoRenewByInvoiceSection
+  description: Cancel auto renew for product by product id and invoice section name
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: product_name
+    type: text
+    description: Invoice Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoRenew."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/products/{{product_name}}/updateAutoRenew
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: products_validate_transfer
+  name: Products_ValidateTransfer
+  description: Validates the transfer of products across invoice sections.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: product_name
+    type: text
+    description: Invoice Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationBillingProfileId, destinationInvoiceSectionId."
+  folder: BillingManagementClient
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/products/{{product_name}}/validateTransferEligibility
+    body: "{{body}}"
+- key: transactions_list_by_invoice_section
+  name: Transactions_ListByInvoiceSection
+  description: >-
+    Lists the transactions by invoice section name for given start date and end
+    date.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  - name: period_start_date
+    type: text
+    description: Start date
+  - name: period_end_date
+    type: text
+    description: End date
+  folder: BillingManagementClient/Transactions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/transactions
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: transfers_list
+  name: Transfers_List
+  description: Lists all transfer's details initiated from given invoice section.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/transfers
+  records: /value
+- key: transfers_get
+  name: Transfers_Get
+  description: Gets the transfer details for given transfer Id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/transfers/{{transfer_name}}
+- key: transfers_cancel
+  name: Transfers_Cancel
+  description: Cancels the transfer for given transfer Id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_section_name
+    type: text
+    description: InvoiceSection Id.
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  folder: BillingManagementClient/Transfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoiceSections/{{invoice_section_name}}/transfers/{{transfer_name}}
+- key: invoices_list_by_billing_profile
+  name: Invoices_ListByBillingProfile
+  description: List of invoices for a billing profile.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  - name: period_start_date
+    type: text
+    description: Invoice period start date.
+  - name: period_end_date
+    type: text
+    description: Invoice period end date.
+  folder: BillingManagementClient/Invoices
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoices
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: invoices_get
+  name: Invoices_Get
+  description: Get the invoice by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_name
+    type: text
+    description: Invoice Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Invoices
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoices/{{invoice_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: price_sheet_download
+  name: PriceSheet_Download
+  description: Download price sheet for an invoice.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: invoice_name
+    type: text
+    description: Invoice Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/PriceSheet
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/invoices/{{invoice_name}}/pricesheet/default/download
+    query:
+      api-version: "{{api_version}}"
+- key: payment_methods_list_by_billing_profile
+  name: PaymentMethods_ListByBillingProfile
+  description: Lists the Payment Methods by billing profile Id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/PaymentMethods
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/paymentMethods
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policies_get_by_billing_profile
+  name: Policies_GetByBillingProfile
+  description: The policy for a given billing account name and billing profile name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Policies
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/policies/default
+    query:
+      api-version: "{{api_version}}"
+- key: policies_update
+  name: Policies_Update
+  description: The operation to update a policy.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Policies
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/policies/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: price_sheet_download_by_billing_profile
+  name: PriceSheet_DownloadByBillingProfile
+  description: Download price sheet for a billing profile.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/PriceSheet
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/pricesheet/default/download
+    query:
+      api-version: "{{api_version}}"
+- key: transactions_list_by_billing_profile
+  name: Transactions_ListByBillingProfile
+  description: >-
+    Lists the transactions by billing profile name for given start date and end
+    date.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  - name: period_start_date
+    type: text
+    description: Start date
+  - name: period_end_date
+    type: text
+    description: End date
+  folder: BillingManagementClient/Transactions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/transactions
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: transactions_get
+  name: Transactions_Get
+  description: Get the transaction.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_profile_name
+    type: text
+    description: Billing Profile Id.
+  - name: transaction_name
+    type: text
+    description: Transaction name.
+  - name: period_start_date
+    type: text
+    description: Start date
+  - name: period_end_date
+    type: text
+    description: End date
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Transactions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingProfiles/{{billing_profile_name}}/transactions/{{transaction_name}}
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+- key: billing_role_assignments_list_by_billing_account
+  name: BillingRoleAssignments_ListByBillingAccount
+  description: Get the role assignments on the Billing Account
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingRoleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_assignments_get_by_billing_account
+  name: BillingRoleAssignments_GetByBillingAccount
+  description: Get the role assignment for the caller
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_role_assignment_name
+    type: text
+    description: role assignment id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingRoleAssignments/{{billing_role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_assignments_delete_by_billing_account
+  name: BillingRoleAssignments_DeleteByBillingAccount
+  description: Delete the role assignment on this billing account
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_role_assignment_name
+    type: text
+    description: role assignment id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingRoleAssignments/{{billing_role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_definitions_list_by_billing_account
+  name: BillingRoleDefinitions_ListByBillingAccount
+  description: Lists the role definition for a billing account
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleDefinitions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingRoleDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_role_definitions_get_by_billing_account
+  name: BillingRoleDefinitions_GetByBillingAccount
+  description: Gets the role definition for a role
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_role_definition_name
+    type: text
+    description: role definition id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleDefinitions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingRoleDefinitions/{{billing_role_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_subscriptions_list_by_billing_account
+  name: BillingSubscriptions_ListByBillingAccount
+  description: Lists billing subscriptions by billing account name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingSubscriptions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: invoices_list_by_billing_subscription
+  name: Invoices_ListByBillingSubscription
+  description: Lists invoices by billing subscriptions name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_subscription_name
+    type: text
+    description: Billing Subscription Id.
+  - name: period_start_date
+    type: text
+    description: Invoice period start date.
+  - name: period_end_date
+    type: text
+    description: Invoice period end date.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Invoices
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingSubscriptions/{{billing_subscription_name}}/invoices
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: invoices_get_by_id
+  name: Invoices_GetById
+  description: Gets the invoice by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: billing_subscription_name
+    type: text
+    description: Billing Subscription Id.
+  - name: invoice_name
+    type: text
+    description: Invoice Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Invoices
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/billingSubscriptions/{{billing_subscription_name}}/invoices/{{invoice_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_role_assignments_add_by_billing_account
+  name: BillingRoleAssignments_AddByBillingAccount
+  description: The operation to add a role assignment to a billing account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingRoleDefinitionId, principalId."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingRoleAssignments
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/createBillingRoleAssignment
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: customers_list_by_billing_account
+  name: Customers_ListByBillingAccount
+  description: Lists customers which the current user can work with on-behalf of a partner.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Customers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: customers_get
+  name: Customers_Get
+  description: Gets a customer by its id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Customers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: billing_permissions_list_by_customer
+  name: BillingPermissions_ListByCustomer
+  description: Lists all billing permissions the caller has for a customer.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingPermissions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/billingPermissions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_subscriptions_list_by_customer
+  name: BillingSubscriptions_ListByCustomer
+  description: Lists billing subscription by customer id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingSubscriptions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/billingSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: billing_subscriptions_get_by_customer
+  name: BillingSubscriptions_GetByCustomer
+  description: Get a single billing subscription by id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: billing_subscription_name
+    type: text
+    description: Billing Subscription Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingSubscriptions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/billingSubscriptions/{{billing_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policies_get_by_customer
+  name: Policies_GetByCustomer
+  description: The policy for a given billing account name and customer name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Policies
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/policies/default
+    query:
+      api-version: "{{api_version}}"
+- key: policies_update_customer
+  name: Policies_UpdateCustomer
+  description: The operation to update a Customer policy.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Policies
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/policies/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: products_list_by_customer
+  name: Products_ListByCustomer
+  description: Lists products by customer id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/products
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: products_get_by_customer
+  name: Products_GetByCustomer
+  description: Get a customer's product by name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: product_name
+    type: text
+    description: Invoice Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/products/{{product_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transactions_list_by_customer
+  name: Transactions_ListByCustomer
+  description: Lists the transactions by customer id for given start date and end date.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: customer_name
+    type: text
+    description: Customer name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  - name: period_start_date
+    type: text
+    description: Start date
+  - name: period_end_date
+    type: text
+    description: End date
+  folder: BillingManagementClient/Transactions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/customers/{{customer_name}}/transactions
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: departments_list_by_billing_account_name
+  name: Departments_ListByBillingAccountName
+  description: Lists all departments for a user which he has access to.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Departments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/departments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: departments_get
+  name: Departments_Get
+  description: Get the department by id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: department_name
+    type: text
+    description: Department Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Departments
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/departments/{{department_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: enrollment_accounts_list_by_billing_account_name
+  name: EnrollmentAccounts_ListByBillingAccountName
+  description: Lists all Enrollment Accounts for a user which he has access to.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/EnrollmentAccounts
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/enrollmentAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: enrollment_accounts_get_by_enrollment_account_id
+  name: EnrollmentAccounts_GetByEnrollmentAccountId
+  description: Get the enrollment account by id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: enrollment_account_name
+    type: text
+    description: Enrollment Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/EnrollmentAccounts
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/enrollmentAccounts/{{enrollment_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: invoices_list_by_billing_account
+  name: Invoices_ListByBillingAccount
+  description: List of invoices for a billing account.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  - name: period_start_date
+    type: text
+    description: Invoice period start date.
+  - name: period_end_date
+    type: text
+    description: Invoice period end date.
+  folder: BillingManagementClient/Invoices
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/invoices
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: billing_accounts_list_invoice_sections_by_create_subscription_pe
+  name: BillingAccounts_ListInvoiceSectionsByCreateSubscriptionPermission
+  description: Lists all invoice sections with create subscription permission for a user.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingAccounts
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/listInvoiceSectionsWithCreateSubscriptionPermission
+    query:
+      api-version: "{{api_version}}"
+- key: payment_methods_list_by_billing_account
+  name: PaymentMethods_ListByBillingAccount
+  description: Lists the Payment Methods by billing account Id.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/PaymentMethods
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/paymentMethods
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: products_list_by_billing_account
+  name: Products_ListByBillingAccount
+  description: Lists products by billing account name.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Products
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/products
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: transactions_list_by_billing_account
+  name: Transactions_ListByBillingAccount
+  description: Lists the transactions by billing account name for given start and end date.
+  params:
+  - name: billing_account_name
+    type: text
+    description: billing Account Id.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  - name: period_start_date
+    type: text
+    description: Start date
+  - name: period_end_date
+    type: text
+    description: End date
+  folder: BillingManagementClient/Transactions
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Billing/billingAccounts/{{billing_account_name}}/transactions
+    query:
+      api-version: "{{api_version}}"
+      periodEndDate: "{{period_end_date}}"
+      periodStartDate: "{{period_start_date}}"
+  records: /value
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available billing REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Operations
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: recipient_transfers_list
+  name: Lists the transfers received by caller.
+  folder: BillingManagementClient/RecipientTransfers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/transfers
+  records: /value
+- key: recipient_transfers_get
+  name: Gets the transfer with given transfer Id.
+  params:
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  folder: BillingManagementClient/RecipientTransfers
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Billing/transfers/{{transfer_name}}
+- key: recipient_transfers_accept
+  name: Accepts the transfer with given transfer Id.
+  params:
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  folder: BillingManagementClient/RecipientTransfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Billing/transfers/{{transfer_name}}/acceptTransfer
+    body: "{{body}}"
+- key: recipient_transfers_decline
+  name: Declines the transfer with given transfer Id.
+  params:
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  folder: BillingManagementClient/RecipientTransfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Billing/transfers/{{transfer_name}}/declineTransfer
+- key: recipient_transfers_validate
+  name: >-
+    Validates if the products can be transferred in the context of the given
+    transfer name.
+  params:
+  - name: transfer_name
+    type: text
+    description: Transfer Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  folder: BillingManagementClient/RecipientTransfers
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Billing/transfers/{{transfer_name}}/validateTransfer
+    body: "{{body}}"
+- key: address_validate
+  name: Address_Validate
+  description: Validates the address.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: addressLine1, addressLine2, addressLine3, city, companyName, country, firstName, lastName, postalCode, region."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/Address
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Billing/validateAddress
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: line_of_credits_get
+  name: LineOfCredits_Get
+  description: Get the current line of credit.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/LineOfCredits
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Billing/billingAccounts/default/lineOfCredit/default
+    query:
+      api-version: "{{api_version}}"
+- key: line_of_credits_update
+  name: LineOfCredits_Update
+  description: Increase the current line of credit.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/LineOfCredits
+  connector: azure_com_billing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Billing/billingAccounts/default/lineOfCredit/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: billing_property_get
+  name: BillingProperty_Get
+  description: Get billing property by subscription Id.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-10-01-preview.
+  folder: BillingManagementClient/BillingProperties
+  connector: azure_com_billing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Billing/billingProperty/default
+    query:
+      api-version: "{{api_version}}"

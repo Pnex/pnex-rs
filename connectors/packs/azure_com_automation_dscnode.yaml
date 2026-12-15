@@ -1,0 +1,297 @@
+key: azure_com_automation_dscnode
+name: azure.com:automation-dscNode
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_dscnode
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: agent_registration_information_get
+  name: AgentRegistrationInformation_Get
+  description: Retrieve the automation agent registration information.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/AgentRegistrationInformation
+  connector: azure_com_automation_dscnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/agentRegistrationInformation
+    query:
+      api-version: "{{api_version}}"
+- key: agent_registration_information_regenerate_key
+  name: AgentRegistrationInformation_RegenerateKey
+  description: Regenerate a primary or secondary agent registration key
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: key_name
+    type: choice
+    values:
+    - primary
+    - secondary
+    description: Gets or sets the agent registration key name - primary or secondary.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/AgentRegistrationInformation
+  connector: azure_com_automation_dscnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/agentRegistrationInformation/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: dsc_node_list_by_automation_account
+  name: DscNode_ListByAutomationAccount
+  description: Retrieve a list of dsc nodes.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscNode
+  connector: azure_com_automation_dscnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dsc_node_get
+  name: DscNode_Get
+  description: Retrieve the dsc node identified by node id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: node_id
+    type: text
+    description: The node id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscNode
+  connector: azure_com_automation_dscnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes/{{node_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: dsc_node_update
+  name: DscNode_Update
+  description: Update the dsc node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: node_id
+    type: text
+    description: Parameters supplied to the update dsc node.
+  - name: body
+    type: json
+    description: "JSON body. Optional: nodeId, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscNode
+  connector: azure_com_automation_dscnode
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes/{{node_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dsc_node_delete
+  name: DscNode_Delete
+  description: Delete the dsc node identified by node id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: node_id
+    type: text
+    description: The node id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/DscNode
+  connector: azure_com_automation_dscnode
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes/{{node_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: node_reports_list_by_node
+  name: NodeReports_ListByNode
+  description: Retrieve the Dsc node report list by node id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: node_id
+    type: text
+    description: The parameters supplied to the list operation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/NodeReports
+  connector: azure_com_automation_dscnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes/{{node_id}}/reports
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: node_reports_get
+  name: NodeReports_Get
+  description: Retrieve the Dsc node report data by node id and report id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: node_id
+    type: text
+    description: The Dsc node id.
+  - name: report_id
+    type: text
+    description: The report id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/NodeReports
+  connector: azure_com_automation_dscnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes/{{node_id}}/reports/{{report_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: node_reports_get_content
+  name: NodeReports_GetContent
+  description: Retrieve the Dsc node reports by node id and report id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: node_id
+    type: text
+    description: The Dsc node id.
+  - name: report_id
+    type: text
+    description: The report id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/NodeReports
+  connector: azure_com_automation_dscnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/nodes/{{node_id}}/reports/{{report_id}}/content
+    query:
+      api-version: "{{api_version}}"

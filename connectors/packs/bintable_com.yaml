@@ -1,0 +1,48 @@
+key: bintable_com
+name: bintable.com
+version: "0.1.0"
+connectors:
+- name: bintable_com
+  kind: rest
+  host: api.bintable.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: balance_lookup
+  name: Check Balance
+  description: Get Account balance and expiry
+  params:
+  - name: api_key
+    type: text
+    description: The API key, which you can get from bintable.com website.
+  folder: BIN Lookup API/Balance
+  connector: bintable_com
+  kind: http
+  request:
+    method: get
+    path: /balance
+    query:
+      api_key: "{{api_key}}"
+- key: bin_lookup
+  name: Lookup for bin
+  description: >-
+    By passing in the appropriate BIN, you can lookup for card meta data in
+    bintable.com API
+  params:
+  - name: bin
+    type: text
+    description: pass the required BIN code
+  - name: api_key
+    type: text
+    description: The API key, which you can get from bintable.com website.
+  folder: BIN Lookup API/Lookup
+  connector: bintable_com
+  kind: http
+  request:
+    method: get
+    path: /{{bin}}
+    query:
+      api_key: "{{api_key}}"

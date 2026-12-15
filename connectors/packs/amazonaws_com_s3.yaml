@@ -1,0 +1,68 @@
+key: amazonaws_com_s3
+name: amazonaws.com:s3
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_s3
+  kind: rest
+  host: s3.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: delete_bucket
+  name: DeleteBucket
+  description: >-
+    <p>Deletes the S3 bucket. All objects (including all object versions and delete
+    markers) in the bucket must be deleted before the bucket itself can be
+    deleted.</p> <p class="title"> <b>Related Resources</b> </p> <ul> <li> <p> <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateBucket.html">CreateBucket</a>
+    </p> </li> <li> <p> <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html">DeleteObject</a> </p> </li> </ul>
+  params:
+  - name: bucket
+    type: text
+    description: Specifies the bucket being deleted.
+  folder: Amazon Simple Storage Service
+  connector: amazonaws_com_s3
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{bucket}}
+- key: delete_object
+  name: DeleteObject
+  description: >-
+    <p>Removes the null version (if there is one) of an object and inserts a delete
+    marker, which becomes the latest version of the object. If there isn't a null
+    version, Amazon S3 does not remove any objects but will still respond that the
+    command was successful.</p> <p>To remove a specific version, you must be the bucket
+    owner and you must use the version Id subresource. Using this subresource
+    permanently deletes the version. If the object deleted is a delete marker, Amazon S3 sets
+    the response h…
+  params:
+  - name: bucket
+    type: text
+    description: >-
+      <p>The bucket name of the bucket containing the object. </p> <p>When using this
+      action with an access point, you must direct requests to the access point
+      hostname. The access point hostname takes the form
+      <i>AccessPointName</i>-<i>AccountId</i>.s3-accesspoint.<i>Region</i>.amazonaws.com. When using…
+  - name: key
+    type: text
+    description: Key name of the object to delete.
+  - name: version_id
+    type: text
+    optional: true
+    description: VersionId used to reference a specific version of the object.
+  folder: Amazon Simple Storage Service
+  connector: amazonaws_com_s3
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{bucket}}/{{key}}
+    query:
+      versionId: "{{version_id}}"

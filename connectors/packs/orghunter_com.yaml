@@ -1,0 +1,150 @@
+key: orghunter_com
+name: orghunter.com
+version: "0.1.0"
+connectors:
+- name: orghunter_com
+  kind: rest
+  host: data.orghunter.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_categories
+  name: Get categories!
+  description: <p>This operation provides a list of categories.</p>
+  folder: OrgHunter/categories
+  connector: orghunter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/categories
+- key: post_v1_charitybasic
+  name: Get details!
+  description: <p>This operation detail data.</p>
+  params:
+  - name: ein
+    type: text
+    optional: true
+    description: ein (Employer Identification Number)
+  folder: OrgHunter/details
+  connector: orghunter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/charitybasic
+    query:
+      ein: "{{ein}}"
+- key: post_v1_charityfinancial
+  name: Get details! (post_v1_charityfinancial)
+  description: <p>This operation detail data.</p>
+  params:
+  - name: ein
+    type: text
+    optional: true
+    description: ein (Employer Identification Number)
+  folder: OrgHunter/CharityFinancial
+  connector: orghunter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/charityfinancial
+    query:
+      ein: "{{ein}}"
+- key: post_v1_charitygeolocation
+  name: Get details! (post_v1_charitygeolocation)
+  description: <p>This operation detail data.</p>
+  params:
+  - name: ein
+    type: text
+    optional: true
+    description: ein (Employer Identification Number)
+  folder: OrgHunter/GeoLocation
+  connector: orghunter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/charitygeolocation
+    query:
+      ein: "{{ein}}"
+- key: post_v1_charitypremium
+  name: Get details! (post_v1_charitypremium)
+  description: <p>This operation detail data.</p>
+  params:
+  - name: ein
+    type: text
+    optional: true
+    description: ein (Employer Identification Number)
+  folder: OrgHunter/CharityPremium
+  connector: orghunter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/charitypremium
+    query:
+      ein: "{{ein}}"
+- key: get_summary
+  name: Get summary data!
+  description: <p>This operation provides summary data.</p>
+  params:
+  - name: ein
+    type: text
+    optional: true
+    description: Employer Identification Number (EIN)
+  - name: search_term
+    type: text
+    optional: true
+    description: "Charity Name or Keyword. Example: humane society or cancer"
+  - name: city
+    type: text
+    optional: true
+    description: "City Name. Example: Miami"
+  - name: state
+    type: text
+    optional: true
+    description: State Name - Two letter state abbreviation
+  - name: zip_code
+    type: text
+    optional: true
+    description: Zipcode Value - 5 digit zipcode value
+  - name: category
+    type: text
+    optional: true
+    description: Category Value Selected from Categories API
+  - name: eligible
+    type: text
+    optional: true
+    description: >-
+      eligible=1 will return only organizations that are tax deductible and in good
+      standing with the IRS
+  - name: start
+    type: text
+    optional: true
+    description: Record Set Start Position
+  - name: rows
+    type: text
+    optional: true
+    description: Records Per Page. Default Value = 20
+  folder: OrgHunter/summary
+  connector: orghunter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/charitysearch
+    query:
+      category: "{{category}}"
+      city: "{{city}}"
+      ein: "{{ein}}"
+      eligible: "{{eligible}}"
+      rows: "{{rows}}"
+      searchTerm: "{{search_term}}"
+      start: "{{start}}"
+      state: "{{state}}"
+      zipCode: "{{zip_code}}"

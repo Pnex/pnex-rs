@@ -1,0 +1,270 @@
+key: apisetu_gov_in_cbse
+name: apisetu.gov.in:cbse
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_cbse
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /cbse/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: hpcer
+  name: Class XII Passing Certificate
+  description: API to verify Class XII Passing Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hpcer/certificate
+    body: "{{body}}"
+- key: hscer
+  name: Class XII Marksheet
+  description: API to verify Class XII Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hscer/certificate
+    body: "{{body}}"
+- key: hsmgr
+  name: Class XII Migration Certificate
+  description: API to verify Class XII Migration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hsmgr/certificate
+    body: "{{body}}"
+- key: nchsc
+  name: NCHMCT Skill Certificate (X)
+  description: API to verify NCHMCT Skill Certificate (X).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nchsc/certificate
+    body: "{{body}}"
+- key: nctsc
+  name: NCHMCT Skill Certificate (XII)
+  description: API to verify NCHMCT Skill Certificate (XII).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nctsc/certificate
+    body: "{{body}}"
+- key: nsesc
+  name: NSE Skill Certificate (X)
+  description: API to verify NSE Skill Certificate (X).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nsesc/certificate
+    body: "{{body}}"
+- key: nstsc
+  name: NSE Skill Certificate (XII)
+  description: API to verify NSE Skill Certificate (XII).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nstsc/certificate
+    body: "{{body}}"
+- key: ntltr
+  name: NEET Rank Letter
+  description: API to verify NEET Rank Letter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntltr/certificate
+    body: "{{body}}"
+- key: ntmks
+  name: NEET Marksheet
+  description: API to verify NEET Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntmks/certificate
+    body: "{{body}}"
+- key: skhsc
+  name: Skill Certificate (X)
+  description: API to verify Skill Certificate (X).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skhsc/certificate
+    body: "{{body}}"
+- key: sktsc
+  name: Skill Certificate (XII)
+  description: API to verify Skill Certificate (XII).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sktsc/certificate
+    body: "{{body}}"
+- key: spcer
+  name: Class X Passing Certificate
+  description: API to verify Class X Passing Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spcer/certificate
+    body: "{{body}}"
+- key: sscer
+  name: Class X Marksheet
+  description: API to verify Class X Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sscer/certificate
+    body: "{{body}}"
+- key: ssmgr
+  name: Class X Migration Certificate
+  description: API to verify Class X Migration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ssmgr/certificate
+    body: "{{body}}"
+- key: tetcr
+  name: Teachers Eligibility Test Certificate
+  description: API to verify Teachers Eligibility Test Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tetcr/certificate
+    body: "{{body}}"
+- key: tetms
+  name: Teachers Eligibility Test Mark Sheet
+  description: API to verify Teachers Eligibility Test Mark Sheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Central Board of Secondary Education/APIs
+  connector: apisetu_gov_in_cbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tetms/certificate
+    body: "{{body}}"

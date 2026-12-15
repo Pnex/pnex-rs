@@ -1,0 +1,166 @@
+key: azure_com_applicationinsights_componentcontinuousexport_api
+name: azure.com:applicationinsights-componentContinuousExport_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_componentcontinuousexport_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: export_configurations_list
+  name: ExportConfigurations_List
+  description: >-
+    Gets a list of Continuous Export configuration of an Application Insights
+    component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentcontinuousexport_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/exportconfiguration
+    query:
+      api-version: "{{api_version}}"
+- key: export_configurations_create
+  name: ExportConfigurations_Create
+  description: Create a Continuous Export configuration of an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: DestinationAccountId, DestinationAddress, DestinationStorageLocationId, DestinationStorageSubscriptionId, DestinationType, IsEnabled, NotificationQueueEnabled, NotificationQueueUri, RecordTypes."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentcontinuousexport_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/exportconfiguration
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_configurations_get
+  name: ExportConfigurations_Get
+  description: Get the Continuous Export configuration for this export id.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: export_id
+    type: text
+    description: >-
+      The Continuous Export configuration ID. This is unique within a Application
+      Insights component.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentcontinuousexport_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/exportconfiguration/{{export_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: export_configurations_update
+  name: ExportConfigurations_Update
+  description: Update the Continuous Export configuration for this export id.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: export_id
+    type: text
+    description: >-
+      The Continuous Export configuration ID. This is unique within a Application
+      Insights component.
+  - name: body
+    type: json
+    description: "JSON body. Optional: DestinationAccountId, DestinationAddress, DestinationStorageLocationId, DestinationStorageSubscriptionId, DestinationType, IsEnabled, NotificationQueueEnabled, NotificationQueueUri, RecordTypes."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentcontinuousexport_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/exportconfiguration/{{export_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_configurations_delete
+  name: ExportConfigurations_Delete
+  description: Delete a Continuous Export configuration of an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: export_id
+    type: text
+    description: >-
+      The Continuous Export configuration ID. This is unique within a Application
+      Insights component.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentcontinuousexport_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/exportconfiguration/{{export_id}}
+    query:
+      api-version: "{{api_version}}"

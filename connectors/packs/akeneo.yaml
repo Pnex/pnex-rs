@@ -1,0 +1,3468 @@
+key: akeneo
+name: Akeneo
+version: "0.1.0"
+connectors:
+- name: akeneo
+  kind: rest
+  host: demo.akeneo.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_token
+  name: Get authentication token
+  description: >-
+    This endpoint allows you to get an authentication token. No need to be
+    authenticated to use this endpoint.
+  params:
+  - name: grant_type
+    type: text
+    description: Always equal to "password"
+  - name: password
+    type: text
+    description: Your PIM password
+  - name: username
+    type: text
+    description: Your PIM username
+  folder: Akeneo PIM REST API/Authentication
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/oauth/v1/token
+    body:
+      grant_type: "{{grant_type}}"
+      password: "{{password}}"
+      username: "{{username}}"
+- key: get_endpoints
+  name: Get list of all endpoints
+  description: >-
+    This endpoint allows you to get the list of all the available endpoints. No
+    need to be authenticated to use this endpoint.
+  folder: Akeneo PIM REST API/Overview
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1
+- key: get_asset_categories
+  name: Get list of PAM asset categories
+  description: >-
+    This endpoint allows you to get a list of PAM asset categories. PAM asset
+    categories are paginated and sorted by `root/left`.
+  params:
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/PAM asset category
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-categories
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_asset_categories
+  name: Create a new PAM asset category
+  description: This endpoint allows you to create a new PAM asset category.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: labels, parent."
+  folder: Akeneo PIM REST API/PAM asset category
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/asset-categories
+    body: "{{body}}"
+- key: patch_asset_categories
+  name: Update/create several PAM asset categories
+  description: This endpoint allows you to update several PAM asset categories at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: labels, parent."
+  folder: Akeneo PIM REST API/PAM asset category
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-categories
+    body: "{{body}}"
+- key: get_asset_categories_code
+  name: Get a PAM asset category
+  description: >-
+    This endpoint allows you to get the information about a given PAM asset
+    category.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/PAM asset category
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-categories/{{code}}
+- key: patch_asset_categories_code
+  name: Update/create a PAM asset category
+  description: >-
+    This endpoint allows you to update a given PAM asset category. Know more about
+    <a href="/documentation/update.html#update-behavior">Update behavior</a>. Note
+    that if no category exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: labels, parent."
+  folder: Akeneo PIM REST API/PAM asset category
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-categories/{{code}}
+    body: "{{body}}"
+- key: get_asset_families
+  name: Get list of asset families
+  description: >-
+    This endpoint allows you to get a list of asset families. Asset families are
+    paginated.
+  params:
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  folder: Akeneo PIM REST API/Asset family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-families
+    query:
+      search_after: "{{search_after}}"
+  records: /_embedded/items
+- key: get_assets
+  name: Get the list of the assets of a given asset family
+  description: >-
+    This endpoint allows you to get a list of assets of a given asset family.
+    Assets are paginated. This endpoint is case sensitive on the asset family code.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter assets, for more details see the <a
+      href="/documentation/filter.html#filter-assets">Asset filters</a> section
+  - name: channel
+    type: text
+    optional: true
+    description: >-
+      Filter asset values to return scopable asset attributes for the given channel
+      as well as the non localizable/non scopable asset attributes, for more details see
+      the <a href="/documentation/filter.html#asset-values-by-channel">Filter asset
+      values by channel</a> section
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Filter asset values to return localizable attributes for the given locales as
+      well as the non localizable/non scopable asset attributes, for more details see
+      the <a href="/documentation/filter.html#asset-values-by-locale">Filter asset values
+      by locale</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  folder: Akeneo PIM REST API/Asset
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/assets
+    query:
+      channel: "{{channel}}"
+      locales: "{{locales}}"
+      search: "{{search}}"
+      search_after: "{{search_after}}"
+  records: /_embedded/_items
+- key: patch_assets
+  name: Update/create several assets
+  description: >-
+    This endpoint allows you to update and/or create several assets of one given
+    asset family at once. Learn more about the <a
+    href="/documentation/update.html#patch-asset-attribute-values">Update behavior</a>. Note that if the asset does not
+    already exist for the given asset family, it creates it. This endpoint is case
+    sensitive on the asset family code.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Akeneo PIM REST API/Asset
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/assets
+    body: "{{body}}"
+- key: get_assets_code
+  name: Get an asset of a given asset family
+  description: >-
+    This endpoint allows you to get the information about a given asset for a given
+    asset family. This endpoint is case sensitive on the asset family code.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Asset
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/assets/{{code}}
+- key: patch_asset_code
+  name: Update/create an asset
+  description: >-
+    This endpoint allows you to update a given asset of a given asset family. Learn
+    more about the <a
+    href="/documentation/update.html#patch-asset-attribute-values">Update behavior</a>. Note that if the asset does not already exist for the given
+    asset family, it creates it. This endpoint is case sensitive on the asset family
+    code.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: created, updated, values."
+  folder: Akeneo PIM REST API/Asset
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/assets/{{code}}
+    body: "{{body}}"
+- key: delete_assets_code
+  name: Delete an asset
+  description: >-
+    This endpoint allows you to delete a given asset. This endpoint is case
+    sensitive on the asset family code.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Asset
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/assets/{{code}}
+- key: get_asset_families_code_attributes
+  name: Get the list of attributes of a given asset family
+  description: This endpoint allows you to get the list of attributes of a given asset family.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  folder: Akeneo PIM REST API/Asset attribute
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/attributes
+- key: get_asset_family_attributes_attribute_code_options
+  name: Get a list of attribute options of a given attribute for a given asset family
+  description: >-
+    This endpoint allows you to get a list of attribute options for a given asset
+    family.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  folder: Akeneo PIM REST API/Asset attribute option
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/rest/v1/asset-families/{{asset_family_code}}/attributes/{{attribute_code}}/options
+- key: get_asset_attributes_attribute_code_options_code
+  name: Get an attribute option for a given attribute of a given asset family
+  description: >-
+    This endpoint allows you to get the information about a given asset attribute
+    option.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Asset attribute option
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/rest/v1/asset-families/{{asset_family_code}}/attributes/{{attribute_code}}/options/{{code}}
+- key: patch_asset_attributes_attribute_code_options_code
+  name: Update/create an asset attribute option for a given asset family
+  description: >-
+    This endpoint allows you to update a given option for a given attribute and a
+    given asset family. Learn more about the <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if the option does not already exist
+    for the given attribute of the given asset family, it creates it.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: labels."
+  folder: Akeneo PIM REST API/Asset attribute option
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/rest/v1/asset-families/{{asset_family_code}}/attributes/{{attribute_code}}/options/{{code}}
+    body: "{{body}}"
+- key: get_asset_family_attributes_code
+  name: Get an attribute of a given asset family
+  description: >-
+    This endpoint allows you to get the information about a given attribute for a
+    given asset family.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Asset attribute
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/attributes/{{code}}
+- key: patch_asset_family_attributes_code
+  name: Update/create an attribute of a given asset family
+  description: >-
+    This endpoint allows you to update a given attribute for a given asset family.
+    Note that if the attribute does not already exist for the given asset family, it
+    creates it.
+  params:
+  - name: asset_family_code
+    type: text
+    description: Code of the asset family
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code, media_type, type. Optional: allowed_extensions, decimals_allowed, is_read_only, is_required_for_completeness, is_rich_text_editor, is_textarea, labels, max_characters, max_file_size, max_value, min_value, prefix, suffix, validation_regexp, validation_rule, value_per_channel, value_per_locale."
+  folder: Akeneo PIM REST API/Asset attribute
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-families/{{asset_family_code}}/attributes/{{code}}
+    body: "{{body}}"
+- key: get_asset_family_code
+  name: Get an asset family
+  description: This endpoint allows you to get the information about a given asset family.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Asset family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-families/{{code}}
+- key: patch_asset_family_code
+  name: Update/create an asset family
+  description: >-
+    This endpoint allows you to update a given asset family. Note that if the asset
+    family does not already exist, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: attribute_as_main_media, labels, naming_convention, product_link_rules, transformations."
+  folder: Akeneo PIM REST API/Asset family
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-families/{{code}}
+    body: "{{body}}"
+- key: post_asset_media_files
+  name: Create a new media file for an asset
+  description: >-
+    This endpoint allows you to create a new media file and associate it to a media
+    file attribute value of an asset.
+  params:
+  - name: file
+    type: text
+    description: The binary of the media file
+  folder: Akeneo PIM REST API/Asset media file
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/asset-media-files
+    body:
+      file: "{{file}}"
+- key: get_asset_media_files_code
+  name: Download the media file associated to an asset
+  description: >-
+    This endpoint allows you to download a given media file that is associated with
+    an asset.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Asset media file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-media-files/{{code}}
+- key: get_asset_tags
+  name: Get list of PAM asset tags
+  description: >-
+    This endpoint allows you to get a list of PAM asset tags. PAM asset tags are
+    paginated.
+  params:
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/PAM asset tag
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-tags
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_asset_tags_code
+  name: Get a PAM asset tag
+  description: This endpoint allows you to get the information about a given PAM asset tag.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/PAM asset tag
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/asset-tags/{{code}}
+- key: patch_asset_tags_code
+  name: Update/create a PAM asset tag
+  description: >-
+    This endpoint allows you to update a given PAM asset tag. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if
+    no tag exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: code_2
+    type: text
+    description: PAM asset tag code
+  folder: Akeneo PIM REST API/PAM asset tag
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/asset-tags/{{code}}
+    body:
+      code: "{{code_2}}"
+- key: get_pam_assets
+  name: Get list of PAM assets
+  description: This endpoint allows you to get a list of PAM assets. PAM assets are paginated.
+  params:
+  - name: pagination_type
+    type: choice
+    values:
+    - page
+    - search_after
+    optional: true
+    description: >-
+      Pagination method type, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/PAM asset
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/assets
+    query:
+      pagination_type: "{{pagination_type}}"
+      search_after: "{{search_after}}"
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_pam_assets
+  name: Create a new PAM asset
+  description: This endpoint allows you to create a new PAM asset.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: categories, description, end_of_use, localizable, reference_files, tags, variation_files."
+  folder: Akeneo PIM REST API/PAM asset
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/assets
+    body: "{{body}}"
+- key: patch_pam_assets
+  name: Update/create several PAM assets
+  description: This endpoint allows you to update several PAM assets at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: categories, description, end_of_use, localizable, reference_files, tags, variation_files."
+  folder: Akeneo PIM REST API/PAM asset
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/assets
+    body: "{{body}}"
+- key: get_reference_files_locale_code
+  name: Get a reference file
+  description: >-
+    This endpoint allows you to get the information about a reference file of a
+    given PAM asset.
+  params:
+  - name: asset_code
+    type: text
+    description: Code of the asset
+  - name: locale_code
+    type: text
+    description: >-
+      Code of the locale if the asset is localizable or equal to `no-locale` if the
+      asset is not localizable
+  folder: Akeneo PIM REST API/PAM asset reference file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/assets/{{asset_code}}/reference-files/{{locale_code}}
+- key: post_reference_files_locale_code
+  name: Upload a new reference file
+  description: >-
+    This endpoint allows you to upload a new reference file for a given PAM asset
+    and locale. It will also automatically generate all the variation files
+    corresponding to this reference file.
+  params:
+  - name: asset_code
+    type: text
+    description: Code of the asset
+  - name: locale_code
+    type: text
+    description: >-
+      Code of the locale if the asset is localizable or equal to `no-locale` if the
+      asset is not localizable
+  - name: file
+    type: text
+    description: The binaries of the file
+  folder: Akeneo PIM REST API/PAM asset reference file
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/assets/{{asset_code}}/reference-files/{{locale_code}}
+    body:
+      file: "{{file}}"
+- key: get_reference_files_channel_code_locale_code_download
+  name: Download a reference file
+  description: This endpoint allows you to download a given reference file.
+  params:
+  - name: asset_code
+    type: text
+    description: Code of the asset
+  - name: locale_code
+    type: text
+    description: >-
+      Code of the locale if the asset is localizable or equal to `no-locale` if the
+      asset is not localizable
+  folder: Akeneo PIM REST API/PAM asset reference file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/assets/{{asset_code}}/reference-files/{{locale_code}}/download
+- key: get_variation_files_channel_code_locale_code
+  name: Get a variation file
+  description: >-
+    This endpoint allows you to get the information about a variation file of a
+    given PAM asset.
+  params:
+  - name: asset_code
+    type: text
+    description: Code of the asset
+  - name: channel_code
+    type: text
+    description: Code of the channel
+  - name: locale_code
+    type: text
+    description: >-
+      Code of the locale if the asset is localizable or equal to `no-locale` if the
+      asset is not localizable
+  folder: Akeneo PIM REST API/PAM asset variation file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/rest/v1/assets/{{asset_code}}/variation-files/{{channel_code}}/{{locale_code}}
+- key: post_variation_files_channel_code_locale_code
+  name: Upload a new variation file
+  description: >-
+    This endpoint allows you to upload a new variation file for a given PAM asset,
+    channel and locale.
+  params:
+  - name: asset_code
+    type: text
+    description: Code of the asset
+  - name: channel_code
+    type: text
+    description: Code of the channel
+  - name: locale_code
+    type: text
+    description: >-
+      Code of the locale if the asset is localizable or equal to `no-locale` if the
+      asset is not localizable
+  - name: file
+    type: text
+    description: The binaries of the file
+  folder: Akeneo PIM REST API/PAM asset variation file
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/rest/v1/assets/{{asset_code}}/variation-files/{{channel_code}}/{{locale_code}}
+    body:
+      file: "{{file}}"
+- key: get_variation_files_channel_code_locale_code_download
+  name: Download a variation file
+  description: This endpoint allows you to download a given variation file.
+  params:
+  - name: asset_code
+    type: text
+    description: Code of the asset
+  - name: channel_code
+    type: text
+    description: Code of the channel
+  - name: locale_code
+    type: text
+    description: >-
+      Code of the locale if the asset is localizable or equal to `no-locale` if the
+      asset is not localizable
+  folder: Akeneo PIM REST API/PAM asset variation file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/rest/v1/assets/{{asset_code}}/variation-files/{{channel_code}}/{{locale_code}}/download
+- key: get_pam_assets_code
+  name: Get a PAM asset
+  description: This endpoint allows you to get the information about a given PAM asset.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/PAM asset
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/assets/{{code}}
+- key: patch_pam_assets_code
+  name: Update/create a PAM asset
+  description: >-
+    This endpoint allows you to update a given PAM asset. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    asset exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: categories, description, end_of_use, localizable, reference_files, tags, variation_files."
+  folder: Akeneo PIM REST API/PAM asset
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/assets/{{code}}
+    body: "{{body}}"
+- key: association_types_get_list
+  name: Get a list of association types
+  description: >-
+    This endpoint allows you to get a list of association types. Association types
+    are paginated and sorted by code.
+  params:
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Association type
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/association-types
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: association_types_post
+  name: Create a new association type
+  description: This endpoint allows you to create a new association type.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: is_quantified, is_two_way, labels."
+  folder: Akeneo PIM REST API/Association type
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/association-types
+    body: "{{body}}"
+- key: several_association_types_patch
+  name: Update/create several association types
+  description: >-
+    This endpoint allows you to update and/or create several association types at
+    once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: is_quantified, is_two_way, labels."
+  folder: Akeneo PIM REST API/Association type
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/association-types
+    body: "{{body}}"
+- key: association_types_get
+  name: Get an association type
+  description: This endpoint allows you to get the information about a given association type.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Association type
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/association-types/{{code}}
+- key: association_types_patch
+  name: Update/create an association type
+  description: >-
+    This endpoint allows you to update a given association type. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that
+    if no association type exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: is_quantified, is_two_way, labels."
+  folder: Akeneo PIM REST API/Association type
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/association-types/{{code}}
+    body: "{{body}}"
+- key: attribute_groups_get_list
+  name: Get list of attribute groups
+  description: >-
+    This endpoint allows you to get a list of attribute groups. Attribute groups
+    are paginated and sorted by code.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter attribute groups, for more details see the <a
+      href="/documentation/filter.html#filter-attribute-groups">Filters</a> section.
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Attribute group
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/attribute-groups
+    query:
+      search: "{{search}}"
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: attribute_groups_post
+  name: Create a new attribute group
+  description: This endpoint allows you to create a new attribute group.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: attributes, labels, sort_order."
+  folder: Akeneo PIM REST API/Attribute group
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/attribute-groups
+    body: "{{body}}"
+- key: several_attribute_groups_patch
+  name: Update/create several attribute groups
+  description: >-
+    This endpoint allows you to update and/or create several attribute groups at
+    once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: attributes, labels, sort_order."
+  folder: Akeneo PIM REST API/Attribute group
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/attribute-groups
+    body: "{{body}}"
+- key: attribute_groups_get
+  name: Get an attribute group
+  description: This endpoint allows you to get the information about a given attribute group.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Attribute group
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/attribute-groups/{{code}}
+- key: attribute_groups_patch
+  name: Update/create an attribute group
+  description: >-
+    This endpoint allows you to update a given attribute group. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that
+    if no attribute group exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: attributes, labels, sort_order."
+  folder: Akeneo PIM REST API/Attribute group
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/attribute-groups/{{code}}
+    body: "{{body}}"
+- key: get_attributes
+  name: Get list of attributes
+  description: >-
+    This endpoint allows you to get a list of attributes. Attributes are paginated
+    and sorted by code.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter attributes, for more details see the <a
+      href="/documentation/filter.html#filter-attributes">Filters</a> section.
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: with_table_select_options
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the options of 'select' column types (of a table attribute) in the
+      response. (Only available since the 7.0 version)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Attribute
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/attributes
+    query:
+      search: "{{search}}"
+      with_count: "{{with_count}}"
+      with_table_select_options: "{{with_table_select_options}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_attributes
+  name: Create a new attribute
+  description: This endpoint allows you to create a new attribute.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code, group, type. Optional: allowed_extensions, available_locales, date_max, date_min, decimals_allowed, default_metric_unit, default_value, group_labels, labels, localizable, max_characters, max_file_size, metric_family, negative_allowed, number_max, number_min, reference_data_name, scopable, sort_order, table_configuration, unique, useable_as_grid_filter, validation_regexp, validation_rule, wysiwyg_enabled."
+  folder: Akeneo PIM REST API/Attribute
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/attributes
+    body: "{{body}}"
+- key: patch_attributes
+  name: Update/create several attributes
+  description: This endpoint allows you to update and/or create several attributes at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code, group, type. Optional: allowed_extensions, available_locales, date_max, date_min, decimals_allowed, default_metric_unit, default_value, group_labels, labels, localizable, max_characters, max_file_size, metric_family, negative_allowed, number_max, number_min, reference_data_name, scopable, sort_order, table_configuration, unique, useable_as_grid_filter, validation_regexp, validation_rule, wysiwyg_enabled."
+  folder: Akeneo PIM REST API/Attribute
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/attributes
+    body: "{{body}}"
+- key: get_attributes_attribute_code_options
+  name: Get list of attribute options
+  description: >-
+    This endpoint allows you to get a list of attribute options. Attribute options
+    are paginated and sorted by code.
+  params:
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Attribute option
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/attributes/{{attribute_code}}/options
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_attributes_attribute_code_options
+  name: Create a new attribute option
+  description: This endpoint allows you to create a new attribute option.
+  params:
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: attribute, labels, sort_order."
+  folder: Akeneo PIM REST API/Attribute option
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/attributes/{{attribute_code}}/options
+    body: "{{body}}"
+- key: patch_attributes_attribute_code_options
+  name: Update/create several attribute options
+  description: This endpoint allows you to update several attribute options at once.
+  params:
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: attribute, labels, sort_order."
+  folder: Akeneo PIM REST API/Attribute option
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/attributes/{{attribute_code}}/options
+    body: "{{body}}"
+- key: get_attributes_attribute_code_options_code
+  name: Get an attribute option
+  description: This endpoint allows you to get the information about a given attribute option.
+  params:
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Attribute option
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/attributes/{{attribute_code}}/options/{{code}}
+- key: patch_attributes_attribute_code_options_code
+  name: Update/create an attribute option
+  description: >-
+    This endpoint allows you to update a given attribute option. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that
+    if no attribute option exists for the given code, it creates it.
+  params:
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: attribute, labels, sort_order."
+  folder: Akeneo PIM REST API/Attribute option
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/attributes/{{attribute_code}}/options/{{code}}
+    body: "{{body}}"
+- key: get_attributes_code
+  name: Get an attribute
+  description: This endpoint allows you to get the information about a given attribute.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: with_table_select_options
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the options of 'select' column types (of a table attribute) in the
+      response. (Only available since the 7.0 version)
+  folder: Akeneo PIM REST API/Attribute
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/attributes/{{code}}
+    query:
+      with_table_select_options: "{{with_table_select_options}}"
+- key: patch_attributes_code
+  name: Update/create an attribute
+  description: >-
+    This endpoint allows you to update a given attribute. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    attribute exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code, group, type. Optional: allowed_extensions, available_locales, date_max, date_min, decimals_allowed, default_metric_unit, default_value, group_labels, labels, localizable, max_characters, max_file_size, metric_family, negative_allowed, number_max, number_min, reference_data_name, scopable, sort_order, table_configuration, unique, useable_as_grid_filter, validation_regexp, validation_rule, wysiwyg_enabled."
+  folder: Akeneo PIM REST API/Attribute
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/attributes/{{code}}
+    body: "{{body}}"
+- key: get_app_catalogs
+  name: Get the list of owned catalogs
+  description: This endpoint allows you to get the list of catalogs you owned.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Catalogs
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/catalogs
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_app_catalog
+  name: Create a new catalog
+  description: This endpoint allows you to create a new catalog.
+  params:
+  - name: name
+    type: text
+    description: Catalog name
+  folder: Akeneo PIM REST API/Catalogs
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/catalogs
+    body:
+      name: "{{name}}"
+- key: get_app_catalog
+  name: Get a catalog
+  description: This endpoint allows you to get the information about a catalog.
+  params:
+  - name: id
+    type: uuid
+    description: Catalog ID
+  folder: Akeneo PIM REST API/Catalogs
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/catalogs/{{id}}
+- key: patch_app_catalog
+  name: Update a catalog
+  description: This endpoint allows you to update a catalog.
+  params:
+  - name: id
+    type: uuid
+    description: Catalog ID
+  - name: name
+    type: text
+    description: Catalog name
+  folder: Akeneo PIM REST API/Catalogs
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/catalogs/{{id}}
+    body:
+      name: "{{name}}"
+- key: delete_app_catalog
+  name: Delete a catalog
+  description: This endpoint allows you to delete a catalog.
+  params:
+  - name: id
+    type: uuid
+    description: Catalog ID
+  folder: Akeneo PIM REST API/Catalogs
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/catalogs/{{id}}
+- key: get_app_catalog_product_uuids
+  name: Get the list of product uuids
+  description: >-
+    This endpoint allows you to get the list of uuids of products contained in a
+    catalog. Please, note that a disabled catalog can return an HTTP 200 with a payload
+    containing an error message, for more details see the <a
+    href="apps/catalogs.html#troubleshooting">App Catalog</a> section.
+  params:
+  - name: id
+    type: uuid
+    description: Id of the catalog
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Number of results by page, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: updated_before
+    type: date
+    optional: true
+    description: >-
+      Filter products that have been updated BEFORE the provided date (Only available
+      on Catalogs endpoints)
+  - name: updated_after
+    type: date
+    optional: true
+    description: >-
+      Filter products that have been updated AFTER the provided date (Only available
+      on Catalogs endpoints)
+  folder: Akeneo PIM REST API/Catalog products
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/catalogs/{{id}}/product-uuids
+    query:
+      limit: "{{limit}}"
+      search_after: "{{search_after}}"
+      updated_after: "{{updated_after}}"
+      updated_before: "{{updated_before}}"
+  records: /_embedded/items
+- key: get_app_catalog_products
+  name: Get the list of products related to a catalog
+  description: >-
+    This endpoint allows you to get the list of products related to a catalog.
+    Products are paginated and they can be filtered. In the Enterprise Edition,
+    permissions based on your app settings are applied to the set of products you request.
+    Please, note that a disabled catalog can return an HTTP 200 with a payload
+    containing an error message, for more details see the <a
+    href="apps/catalogs.html#troubleshooting">App Catalog</a> section.
+  params:
+  - name: id
+    type: uuid
+    description: Catalog ID
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Number of results by page, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: updated_before
+    type: date
+    optional: true
+    description: >-
+      Filter products that have been updated BEFORE the provided date (Only available
+      on Catalogs endpoints)
+  - name: updated_after
+    type: date
+    optional: true
+    description: >-
+      Filter products that have been updated AFTER the provided date (Only available
+      on Catalogs endpoints)
+  folder: Akeneo PIM REST API/Catalog products
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/catalogs/{{id}}/products
+    query:
+      limit: "{{limit}}"
+      search_after: "{{search_after}}"
+      updated_after: "{{updated_after}}"
+      updated_before: "{{updated_before}}"
+  records: /_embedded/items
+- key: get_app_catalog_products_uuid
+  name: Get a product related to a catalog
+  description: >-
+    This endpoint allows you to get a specific product related to a catalog. In the
+    Enterprise Edition, permissions based on your app settings are applied on the
+    product you request. Please, note that a disabled catalog can return an HTTP 200
+    with a payload containing an error message, for more details see the <a
+    href="apps/catalogs.html#troubleshooting">App Catalog</a> section.
+  params:
+  - name: id
+    type: uuid
+    description: Catalog ID
+  - name: uuid
+    type: uuid
+    description: Product UUID
+  folder: Akeneo PIM REST API/Catalog products
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/catalogs/{{id}}/products/{{uuid}}
+- key: get_categories
+  name: Get list of categories
+  description: >-
+    This endpoint allows you to get a list of categories. Categories are paginated
+    and sorted by `root/left`.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter categories, for more details see the <a
+      href="/documentation/filter.html#filter-categories">Filters</a> section.
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: with_position
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return information about category position into its category tree (only
+      available since the 7.0 version)
+  - name: with_enriched_attributes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return attribute values of the category (only available on SaaS platforms)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Category
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/categories
+    query:
+      search: "{{search}}"
+      with_count: "{{with_count}}"
+      with_enriched_attributes: "{{with_enriched_attributes}}"
+      with_position: "{{with_position}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_categories
+  name: Create a new category
+  description: This endpoint allows you to create a new category.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: labels, parent, position, updated, values."
+  folder: Akeneo PIM REST API/Category
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/categories
+    body: "{{body}}"
+- key: patch_categories
+  name: Update/create several categories
+  description: This endpoint allows you to update several categories at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code. Optional: labels, parent, position, updated, values."
+  folder: Akeneo PIM REST API/Category
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/categories
+    body: "{{body}}"
+- key: get_categories_code
+  name: Get a category
+  description: This endpoint allows you to get the information about a given category.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: with_position
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return information about category position into its category tree (only
+      available since the 7.0 version)
+  - name: with_enriched_attributes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return attribute values of the category (only available on SaaS platforms)
+      <strong>[COMING SOON]<strong>
+  folder: Akeneo PIM REST API/Category
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/categories/{{code}}
+    query:
+      with_enriched_attributes: "{{with_enriched_attributes}}"
+      with_position: "{{with_position}}"
+- key: patch_categories_code
+  name: Update/create a category
+  description: >-
+    This endpoint allows you to update a given category. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    category exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: labels, parent, position, updated, values."
+  folder: Akeneo PIM REST API/Category
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/categories/{{code}}
+    body: "{{body}}"
+- key: get_category_media_files_code_download
+  name: Download a category media file [COMING SOON]
+  description: >-
+    This endpoint allows you to download a given media file that is used as an
+    attribute value of a enriched category.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Category
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/category-media-files/{{code}}/download
+- key: get_channels
+  name: Get a list of channels
+  description: >-
+    This endpoint allows you to get a list of channels. Channels are paginated and
+    sorted by code.
+  params:
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Channel
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/channels
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: channels_post
+  name: Create a new channel
+  description: This endpoint allows you to create a new channel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: category_tree, code, currencies, locales. Optional: conversion_units, labels."
+  folder: Akeneo PIM REST API/Channel
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/channels
+    body: "{{body}}"
+- key: several_channels_patch
+  name: Update/create several channels
+  description: This endpoint allows you to update and/or create several channels at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: category_tree, code, currencies, locales. Optional: conversion_units, labels."
+  folder: Akeneo PIM REST API/Channel
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/channels
+    body: "{{body}}"
+- key: get_channels_code
+  name: Get a channel
+  description: This endpoint allows you to get the information about a given channel.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Channel
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/channels/{{code}}
+- key: channels_patch
+  name: Update/create a channel
+  description: >-
+    This endpoint allows you to update a given channel. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    channel exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: category_tree, code, currencies, locales. Optional: conversion_units, labels."
+  folder: Akeneo PIM REST API/Channel
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/channels/{{code}}
+    body: "{{body}}"
+- key: currencies_get_list
+  name: Get a list of currencies
+  description: >-
+    This endpoint allows you to get a list of currencies. Currencies are paginated
+    and sorted by code.
+  params:
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Currency
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/currencies
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: currencies_get
+  name: Get a currency
+  description: This endpoint allows you to get the information about a given currency.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Currency
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/currencies/{{code}}
+- key: get_families
+  name: Get list of families
+  description: >-
+    This endpoint allows you to get a list of families. Families are paginated and
+    sorted by code.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter families, for more details see the <a
+      href="/documentation/filter.html#filter-families">Filters</a> section.
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/families
+    query:
+      search: "{{search}}"
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_families
+  name: Create a new family
+  description: This endpoint allows you to create a new family.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attribute_as_label, code. Optional: attribute_as_image, attribute_requirements, attributes, labels."
+  folder: Akeneo PIM REST API/Family
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/families
+    body: "{{body}}"
+- key: patch_families
+  name: Update/create several families
+  description: This endpoint allows you to update and/or create several families at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attribute_as_label, code. Optional: attribute_as_image, attribute_requirements, attributes, labels."
+  folder: Akeneo PIM REST API/Family
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/families
+    body: "{{body}}"
+- key: get_families_code
+  name: Get a family
+  description: This endpoint allows you to get the information about a given family.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/families/{{code}}
+- key: patch_families_code
+  name: Update/create a family
+  description: >-
+    This endpoint allows you to update a given family. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    family exists for the given code, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: attribute_as_label, code. Optional: attribute_as_image, attribute_requirements, attributes, labels."
+  folder: Akeneo PIM REST API/Family
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/families/{{code}}
+    body: "{{body}}"
+- key: get_families_family_code_variants
+  name: Get list of family variants
+  description: >-
+    This endpoint allows you to get a list of family variants. Family variants are
+    paginated and sorted by code.
+  params:
+  - name: family_code
+    type: text
+    description: Code of the family
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Family variant
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/families/{{family_code}}/variants
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_families_family_code_variants
+  name: Create a new family variant
+  description: This endpoint allows you to create a family variant.
+  params:
+  - name: family_code
+    type: text
+    description: Code of the family
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code, variant_attribute_sets. Optional: labels."
+  folder: Akeneo PIM REST API/Family
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/families/{{family_code}}/variants
+    body: "{{body}}"
+- key: patch_families_family_code_variants
+  name: Update/create several family variants
+  description: >-
+    This endpoint allows you to update and/or create several family variants at
+    once, for a given family.
+  params:
+  - name: family_code
+    type: text
+    description: Code of the family
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code, variant_attribute_sets. Optional: labels."
+  folder: Akeneo PIM REST API/Family variant
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/families/{{family_code}}/variants
+    body: "{{body}}"
+- key: get_families_family_code_variants_code
+  name: Get a family variant
+  description: This endpoint allows you to get the information about a given family variant.
+  params:
+  - name: family_code
+    type: text
+    description: Code of the family
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Family variant
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/families/{{family_code}}/variants/{{code}}
+- key: patch_families_family_code_variants_code
+  name: Update/create a family variant
+  description: >-
+    This endpoint allows you to update a given family variant. Know more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that
+    if no family variant exists for the given code, it creates it.
+  params:
+  - name: family_code
+    type: text
+    description: Code of the family
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code, variant_attribute_sets. Optional: labels."
+  folder: Akeneo PIM REST API/Family variant
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/families/{{family_code}}/variants/{{code}}
+    body: "{{body}}"
+- key: get_locales
+  name: Get a list of locales
+  description: >-
+    This endpoint allows you to get a list of locales. Locales are paginated and
+    sorted by code.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter locales, for more details see the <a
+      href="/documentation/filter.html">Filters</a> section
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Locale
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/locales
+    query:
+      search: "{{search}}"
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_locales_code
+  name: Get a locale
+  description: This endpoint allows you to get the information about a given locale.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Locale
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/locales/{{code}}
+- key: measure_families_get_list
+  name: Get list of measure familiy
+  description: >-
+    This endpoint allows you to get a list of measure families. Measure families
+    are paginated and sorted by code.
+  folder: Akeneo PIM REST API/Measure family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/measure-families
+  records: /_embedded/items
+- key: measure_families_get
+  name: Get a measure family
+  description: This endpoint allows you to get the information about a given measure family.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Measure family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/measure-families/{{code}}
+- key: measurement_families_get_list
+  name: Get list of measurement families
+  description: This endpoint allows you to get a list of measurement families.
+  folder: Akeneo PIM REST API/Measurement family
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/measurement-families
+- key: patch_measurement_families
+  name: Update/create several measurement families
+  description: >-
+    This endpoint allows you to update and/or create several measurement families
+    at once.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Akeneo PIM REST API/Measurement family
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/measurement-families
+    body: "{{body}}"
+- key: get_media_files
+  name: Get a list of product media files
+  description: >-
+    This endpoint allows you to get a list of media files that are used as
+    attribute values in products or product models.
+  params:
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Product media file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/media-files
+    query:
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_media_files
+  name: Create a new product media file
+  description: >-
+    This endpoint allows you to create a new media file and associate it to an
+    attribute value of a given product or product model.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file. Optional: product, product_model."
+  folder: Akeneo PIM REST API/Product media file
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/media-files
+    body: "{{body}}"
+- key: get_media_files_code
+  name: Get a product media file
+  description: >-
+    This endpoint allows you to get the information about a given media file that
+    is used as an attribute value of a product or a product model.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product media file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/media-files/{{code}}
+- key: get_media_files_code_download
+  name: Download a product media file
+  description: >-
+    This endpoint allows you to download a given media file that is used as an
+    attribute value of a product or a product model.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product media file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/media-files/{{code}}/download
+- key: get_product_models
+  name: Get list of product models
+  description: >-
+    This endpoint allows you to get a list of product models. Product models are
+    paginated. In the Enterprise Edition, since the 2.0, permissions based on your user
+    groups are applied to the set of products you request.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter product models, for more details see the <a
+      href="/documentation/filter.html">Filters</a> section
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Filter product values to return scopable attributes for the given channel as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#via-channel">Filter product values via channel</a>
+      section
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Filter product values to return localizable attributes for the given locales as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#via-locale">Filter product values via
+      locale</a> section
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      Filter product values to only return those concerning the given attributes, for
+      more details see the <a
+      href="/documentation/filter.html#filter-product-values">Filter on product values</a> section and the <a
+      href="/documentation/filter.html#filter-on-product-model-properties">Filter on product mode…
+  - name: pagination_type
+    type: choice
+    values:
+    - page
+    - search_after
+    optional: true
+    description: >-
+      Pagination method type, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: with_quality_scores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product model quality scores in the response. <strong>(Only available
+      since the 6.0 version)</strong>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/product-models
+    query:
+      attributes: "{{attributes}}"
+      locales: "{{locales}}"
+      pagination_type: "{{pagination_type}}"
+      scope: "{{scope}}"
+      search: "{{search}}"
+      search_after: "{{search_after}}"
+      with_count: "{{with_count}}"
+      with_quality_scores: "{{with_quality_scores}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_product_models
+  name: Create a new product model
+  description: >-
+    This endpoint allows you to create a new product model. In the Enterprise
+    Edition, since the v2.3, permissions based on your user groups are applied to the
+    product model you try to create.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code, family_variant. Optional: associations, categories, created, family, metadata, parent, quality_scores, quantified_associations, updated, values."
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/product-models
+    body: "{{body}}"
+- key: patch_product_models
+  name: Update/create several product models
+  description: >-
+    This endpoint allows you to update and/or create several product models at
+    once. Learn more about <a href="/documentation/update.html#update-behavior">Update
+    behavior</a>. Note that if no product models exists for the given code, it creates
+    it. In the Enterprise Edition, since the v2.3, permissions based on your user
+    groups are applied to the product models you try to update. It may result in the
+    creation of drafts if you only have edit rights through the product model's
+    categories.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: code, family_variant. Optional: associations, categories, created, family, metadata, parent, quality_scores, quantified_associations, updated, values."
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/product-models
+    body: "{{body}}"
+- key: get_product_models_code
+  name: Get a product model
+  description: >-
+    This endpoint allows you to get the information about a given product model. In
+    the Entreprise Edition, since the v2.0, permissions based on your user groups
+    are applied to the product model you request.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: with_quality_scores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product model quality scores in the response. <strong>(Only available
+      since the 6.0 version)</strong>
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/product-models/{{code}}
+    query:
+      with_quality_scores: "{{with_quality_scores}}"
+- key: patch_product_models_code
+  name: Update/create a product model
+  description: >-
+    This endpoint allows you to update a given product model. Learn more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that
+    if no product model exists for the given code, it creates it. In the Enterprise
+    Edition PIM since the 2.3, permissions based on your user groups are applied to the
+    product model you try to update. It may result in the creation of a draft if you
+    only have edit rights through the product model's categories.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code, family_variant. Optional: associations, categories, created, family, metadata, parent, quality_scores, quantified_associations, updated, values."
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/product-models/{{code}}
+    body: "{{body}}"
+- key: delete_product_models_code
+  name: Delete a product model
+  description: >-
+    This endpoint allows you to delete a given product model. All its children,
+    product models and variant products, will be also deleted. In the Enterprise
+    Edition, the permissions based on your connection user group are applied to the product
+    model you try to delete.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/product-models/{{code}}
+- key: get_product_model_draft_code
+  name: Get a draft
+  description: >-
+    This endpoint allows you to get the information about a given product model
+    draft.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/product-models/{{code}}/draft
+- key: post_product_model_proposal
+  name: Submit a draft for approval
+  description: This endpoint allows you to submit a product model draft for approval.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product model
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/product-models/{{code}}/proposal
+- key: get_products
+  name: Get list of products
+  description: >-
+    This endpoint allows you to get a list of products. Products are paginated and
+    they can be filtered. In the Enterprise Edition, since the 2.0, permissions based
+    on your user groups are applied to the set of products you request.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter products, for more details see the <a
+      href="/documentation/filter.html">Filters</a> section
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Filter product values to return scopable attributes for the given channel as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#via-channel">Filter product values via channel</a>
+      section
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Filter product values to return localizable attributes for the given locales as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#via-locale">Filter product values via
+      locale</a> section
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      Filter product values to only return those concerning the given attributes, for
+      more details see the <a
+      href="/documentation/filter.html#filter-product-values">Filter on product values</a> section
+  - name: pagination_type
+    type: choice
+    values:
+    - page
+    - search_after
+    optional: true
+    description: >-
+      Pagination method type, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: with_attribute_options
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return labels of attribute options in the response. (Only available since the
+      5.0 version)
+  - name: with_quality_scores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product quality scores in the response. (Only available since the 5.0
+      version)
+  - name: with_completenesses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product completenesses in the response. (Only available since the 6.0
+      version)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/products
+    query:
+      attributes: "{{attributes}}"
+      locales: "{{locales}}"
+      pagination_type: "{{pagination_type}}"
+      scope: "{{scope}}"
+      search: "{{search}}"
+      search_after: "{{search_after}}"
+      with_attribute_options: "{{with_attribute_options}}"
+      with_completenesses: "{{with_completenesses}}"
+      with_count: "{{with_count}}"
+      with_quality_scores: "{{with_quality_scores}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_products
+  name: Create a new product
+  description: >-
+    This endpoint allows you to create a new product. In the Enterprise Edition,
+    since the v2.0, permissions based on your user groups are applied to the product
+    you try to create.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: identifier. Optional: associations, categories, completenesses, created, enabled, family, groups, metadata, parent, quality_scores, quantified_associations, updated, uuid, values."
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/products
+    body: "{{body}}"
+- key: patch_products
+  name: Update/create several products
+  description: >-
+    This endpoint allows you to update and/or create several products at once.
+    Learn more about <a href="/documentation/update.html#update-behavior">Update
+    behavior</a>. Note that if no product exists for the given identifier, it creates it. In
+    the Enterprise Edition, since the v2.0, permissions based on your user groups are
+    applied to the products you try to update. It may result in the creation of
+    drafts if you only have edit rights through the product's categories.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: identifier. Optional: associations, categories, completenesses, created, enabled, family, groups, metadata, parent, quality_scores, quantified_associations, updated, uuid, values."
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/products
+    body: "{{body}}"
+- key: get_products_uuid
+  name: Get list of products (get_products_uuid)
+  description: >-
+    This endpoint allows you to get a list of products. Products are paginated and
+    they can be filtered. In the Enterprise Edition, permissions based on your user
+    groups are applied to the set of products you request.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter products, for more details see the <a
+      href="/documentation/filter.html">Filters</a> section
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Filter product values to return scopable attributes for the given channel as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#via-channel">Filter product values via channel</a>
+      section
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Filter product values to return localizable attributes for the given locales as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#via-locale">Filter product values via
+      locale</a> section
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      Filter product values to only return those concerning the given attributes, for
+      more details see the <a
+      href="/documentation/filter.html#filter-product-values">Filter on product values</a> section
+  - name: pagination_type
+    type: choice
+    values:
+    - page
+    - search_after
+    optional: true
+    description: >-
+      Pagination method type, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: with_attribute_options
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return labels of attribute options in the response. (Only available since the
+      5.0 version)
+  - name: with_quality_scores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product quality scores in the response. (Only available since the 5.0
+      version)
+  - name: with_completenesses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product completenesses in the response. (Only available since the 6.0
+      version)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/products-uuid
+    query:
+      attributes: "{{attributes}}"
+      locales: "{{locales}}"
+      pagination_type: "{{pagination_type}}"
+      scope: "{{scope}}"
+      search: "{{search}}"
+      search_after: "{{search_after}}"
+      with_attribute_options: "{{with_attribute_options}}"
+      with_completenesses: "{{with_completenesses}}"
+      with_count: "{{with_count}}"
+      with_quality_scores: "{{with_quality_scores}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_products_uuid
+  name: Create a new product (post_products_uuid)
+  description: >-
+    This endpoint allows you to create a new product. In the Enterprise Edition,
+    permissions based on your user groups are applied to the product you try to create.
+    If no uuid is provided, the PIM will generate one for you.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: associations, categories, completenesses, created, enabled, family, groups, metadata, parent, quality_scores, quantified_associations, updated, uuid, values."
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/products-uuid
+    body: "{{body}}"
+- key: patch_products_uuid
+  name: Update/create several products (patch_products_uuid)
+  description: >-
+    This endpoint allows you to update and/or create several products at once.
+    Learn more about <a href="/documentation/update.html#update-behavior">Update
+    behavior</a>. Note that if no product exists for the given uuid, it creates it. In the
+    Enterprise Edition, permissions based on your user groups are applied to the
+    products you try to update. It may result in the creation of drafts if you only have
+    edit rights through the product's categories.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: uuid. Optional: associations, categories, completenesses, created, enabled, family, groups, metadata, parent, quality_scores, quantified_associations, updated, values."
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/products-uuid
+    body: "{{body}}"
+- key: get_products_uuid_uuid
+  name: Get a product
+  description: >-
+    This endpoint allows you to get the information about a given product. In the
+    Entreprise Edition, permissions based on your user groups are applied to the
+    product you request.
+  params:
+  - name: uuid
+    type: text
+    description: Uuid of the resource
+  - name: with_attribute_options
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return labels of attribute options in the response. (Only available since the
+      5.0 version)
+  - name: with_quality_scores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product quality scores in the response. (Only available since the 5.0
+      version)
+  - name: with_completenesses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product completenesses in the response. (Only available since the 6.0
+      version)
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/products-uuid/{{uuid}}
+    query:
+      with_attribute_options: "{{with_attribute_options}}"
+      with_completenesses: "{{with_completenesses}}"
+      with_quality_scores: "{{with_quality_scores}}"
+- key: patch_products_uuid_uuid
+  name: Update/create a product
+  description: >-
+    This endpoint allows you to update a given product. Learn more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    product exists for the given uuid, it creates it. In the Entreprise Edition,
+    permissions based on your user groups are applied to the product you try to update. It
+    may result in the creation of a draft if you only have edit rights through the
+    product's categories.
+  params:
+  - name: uuid
+    type: text
+    description: Uuid of the resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: associations, categories, completenesses, created, enabled, family, groups, metadata, parent, quality_scores, quantified_associations, updated, uuid, values."
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/products-uuid/{{uuid}}
+    body: "{{body}}"
+- key: delete_products_uuid_uuid
+  name: Delete a product
+  description: >-
+    This endpoint allows you to delete a given product. In the Enterprise Edition,
+    permissions based on your user groups are applied to the product you try to
+    delete.
+  params:
+  - name: uuid
+    type: text
+    description: Uuid of the resource
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/products-uuid/{{uuid}}
+- key: get_draft_uuid_uuid
+  name: Get a draft (get_draft_uuid_uuid)
+  description: This endpoint allows you to get the information about a given draft.
+  params:
+  - name: uuid
+    type: text
+    description: Uuid of the resource
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/products-uuid/{{uuid}}/draft
+- key: post_proposal_uuid
+  name: Submit a draft for approval (post_proposal_uuid)
+  description: This endpoint allows you to submit a draft for approval.
+  params:
+  - name: uuid
+    type: text
+    description: Uuid of the resource
+  folder: Akeneo PIM REST API/Product [uuid]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/products-uuid/{{uuid}}/proposal
+- key: get_products_code
+  name: Get a product (get_products_code)
+  description: >-
+    This endpoint allows you to get the information about a given product. In the
+    Entreprise Edition, since the v2.0, permissions based on your user groups are
+    applied to the product you request.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: with_attribute_options
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return labels of attribute options in the response. (Only available since the
+      5.0 version)
+  - name: with_quality_scores
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product quality scores in the response. (Only available since the 5.0
+      version)
+  - name: with_completenesses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return product completenesses in the response. (Only available since the 6.0
+      version)
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/products/{{code}}
+    query:
+      with_attribute_options: "{{with_attribute_options}}"
+      with_completenesses: "{{with_completenesses}}"
+      with_quality_scores: "{{with_quality_scores}}"
+- key: patch_products_code
+  name: Update/create a product (patch_products_code)
+  description: >-
+    This endpoint allows you to update a given product. Learn more about <a
+    href="/documentation/update.html#update-behavior">Update behavior</a>. Note that if no
+    product exists for the given identifier, it creates it. In the Entreprise Edition,
+    since the v2.0, permissions based on your user groups are applied to the product
+    you try to update. It may result in the creation of a draft if you only have
+    edit rights through the product's categories.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: identifier. Optional: associations, categories, completenesses, created, enabled, family, groups, metadata, parent, quality_scores, quantified_associations, updated, uuid, values."
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/products/{{code}}
+    body: "{{body}}"
+- key: delete_products_code
+  name: Delete a product (delete_products_code)
+  description: >-
+    This endpoint allows you to delete a given product. In the Enterprise Edition,
+    since the 2.0, permissions based on your user groups are applied to the product
+    you try to delete.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rest/v1/products/{{code}}
+- key: get_draft_code
+  name: Get a draft (get_draft_code)
+  description: This endpoint allows you to get the information about a given draft.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/products/{{code}}/draft
+- key: post_proposal
+  name: Submit a draft for approval (post_proposal)
+  description: This endpoint allows you to submit a draft for approval.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Product [identifier]
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/products/{{code}}/proposal
+- key: get_published_products
+  name: Get list of published products
+  description: >-
+    This endpoint allows you to get a list of published products. Published
+    products are paginated and they can be filtered.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter published products, for more details see the <a
+      href="/documentation/filter.html">Filters</a> section
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      Filter published product values to return scopable attributes for the given
+      channel as well as the non localizable/non scopable attributes, for more details see
+      the <a href="/documentation/filter.html#filter-published-product-values">Filter
+      on published product values</a> section
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Filter published product values to return localizable attributes for the given
+      locales as well as the non localizable/non scopable attributes, for more details
+      see the <a
+      href="/documentation/filter.html#filter-published-product-values">Filter on published product values</a> section
+  - name: attributes
+    type: text
+    optional: true
+    description: >-
+      Filter published product values to only return those concerning the given
+      attributes, for more details see the <a
+      href="/documentation/filter.html#filter-product-values">Filter on product values</a> section
+  - name: pagination_type
+    type: choice
+    values:
+    - page
+    - search_after
+    optional: true
+    description: >-
+      Pagination method type, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  - name: with_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return the count of items in the response. Be carefull with that, on a big
+      catalog, it can decrease performance in a significative way
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Akeneo PIM REST API/Published product
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/published-products
+    query:
+      attributes: "{{attributes}}"
+      locales: "{{locales}}"
+      pagination_type: "{{pagination_type}}"
+      scope: "{{scope}}"
+      search: "{{search}}"
+      search_after: "{{search_after}}"
+      with_count: "{{with_count}}"
+  records: /_embedded/items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_published_products_code
+  name: Get a published product
+  description: This endpoint allows you to get the information about a given published product.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Published product
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/published-products/{{code}}
+- key: get_reference_entities
+  name: Get list of reference entities
+  description: >-
+    This endpoint allows you to get a list of reference entities. Reference
+    entities are paginated.
+  params:
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  folder: Akeneo PIM REST API/Reference entity
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities
+    query:
+      search_after: "{{search_after}}"
+  records: /_embedded/items
+- key: post_reference_entity_media_files
+  name: Create a new media file for a reference entity or a record
+  description: >-
+    This endpoint allows you to create a new media file and associate it to the
+    image of a reference entity, or to the main image or to an attribute value of a
+    record.
+  params:
+  - name: file
+    type: text
+    description: The binary of the media file
+  folder: Akeneo PIM REST API/Reference entity media file
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rest/v1/reference-entities-media-files
+    body:
+      file: "{{file}}"
+- key: get_reference_entity_media_files_code
+  name: Download the media file associated to a reference entity or a record
+  description: >-
+    This endpoint allows you to download a given media file that is associated with
+    a reference entity or a record.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Reference entity media file
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities-media-files/{{code}}
+- key: get_reference_entities_code
+  name: Get a reference entity
+  description: This endpoint allows you to get the information about a given reference entity.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Reference entity
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities/{{code}}
+- key: patch_reference_entity_code
+  name: Update/create a reference entity
+  description: >-
+    This endpoint allows you to update a given reference entity. Note that if the
+    reference entity does not already exist, it creates it.
+  params:
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: image, labels."
+  folder: Akeneo PIM REST API/Reference entity
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/reference-entities/{{code}}
+    body: "{{body}}"
+- key: get_reference_entities_code_attributes
+  name: Get the list of attributes of a given reference entity
+  description: >-
+    This endpoint allows you to get the list of attributes of a given reference
+    entity.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  folder: Akeneo PIM REST API/Reference entity attribute
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/attributes
+- key: get_reference_entity_attributes_attribute_code_options
+  name: >-
+    Get a list of attribute options of a given attribute for a given reference
+    entity
+  description: >-
+    This endpoint allows you to get a list of attribute options for a given
+    reference entity.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  folder: Akeneo PIM REST API/Reference entity attribute option
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/rest/v1/reference-entities/{{reference_entity_code}}/attributes/{{attribute_code}}/options
+- key: get_reference_entity_attributes_attribute_code_options_code
+  name: Get an attribute option for a given attribute of a given reference entity
+  description: This endpoint allows you to get the information about a given attribute option.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Reference entity attribute option
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/rest/v1/reference-entities/{{reference_entity_code}}/attributes/{{attribute_code}}/options/{{code}}
+- key: patch_reference_entity_attributes_attribute_code_options_code
+  name: Update/create a reference entity attribute option
+  description: >-
+    This endpoint allows you to update a given option for a given attribute and a
+    given reference entity. Learn more about <a
+    href="/documentation/update.html#patch-reference-entity-record-values">Update behavior</a>. Note that if the option
+    does not already exist for the given attribute of the given reference entity, it
+    creates it.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: attribute_code
+    type: text
+    description: Code of the attribute
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: labels."
+  folder: Akeneo PIM REST API/Reference entity attribute option
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/rest/v1/reference-entities/{{reference_entity_code}}/attributes/{{attribute_code}}/options/{{code}}
+    body: "{{body}}"
+- key: get_reference_entity_attributes_code
+  name: Get an attribute of a given reference entity
+  description: >-
+    This endpoint allows you to get the information about a given attribute for a
+    given reference entity.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Reference entity attribute
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/attributes/{{code}}
+- key: patch_reference_entity_attributes_code
+  name: Update/create an attribute of a given reference entity
+  description: >-
+    This endpoint allows you to update a given attribute for a given renference
+    entity. Note that if the attribute does not already exist for the given reference
+    entity, it creates it.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code, type. Optional: allowed_extensions, decimals_allowed, is_required_for_completeness, is_rich_text_editor, is_textarea, labels, max_characters, max_file_size, max_value, min_value, reference_entity_code, validation_regexp, validation_rule, value_per_channel, value_per_locale."
+  folder: Akeneo PIM REST API/Reference entity attribute
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/attributes/{{code}}
+    body: "{{body}}"
+- key: get_reference_entity_records
+  name: Get the list of the records of a reference entity
+  description: >-
+    This endpoint allows you to get a list of records of a given reference entity.
+    Records are paginated and can be filtered.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Filter records of the reference entity, for more details see the <a
+      href="/documentation/filter.html#filter-reference-entity-records">Filters</a> section
+  - name: channel
+    type: text
+    optional: true
+    description: >-
+      Filter attribute values to return scopable attributes for the given channel as
+      well as the non localizable/non scopable attributes, for more details see the <a
+      href="/documentation/filter.html#record-values-by-channel">Filter attribute
+      values by channel</a> section
+  - name: locales
+    type: text
+    optional: true
+    description: >-
+      Filter attribute values to return localizable attributes for the given locales
+      as well as the non localizable/non scopable attributes, for more details see the
+      <a href="/documentation/filter.html#record-values-by-locale">Filter attribute
+      values by locale</a> section
+  - name: search_after
+    type: text
+    optional: true
+    description: >-
+      Cursor when using the `search_after` pagination method type. <strong>Should
+      never be set manually</strong>, see <a
+      href="/documentation/pagination.html">Pagination</a> section
+  folder: Akeneo PIM REST API/Reference entity record
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/records
+    query:
+      channel: "{{channel}}"
+      locales: "{{locales}}"
+      search: "{{search}}"
+      search_after: "{{search_after}}"
+  records: /_embedded/items
+- key: patch_reference_entity_records
+  name: Update/create several reference entity records
+  description: >-
+    This endpoint allows you to update and/or create several records of one given
+    reference entity at once. Learn more about <a
+    href="/documentation/update.html#patch-reference-entity-record-values">Update behavior</a>. Note that if the record
+    does not already exist for the given reference entity, it creates it.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Akeneo PIM REST API/Reference entity record
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/records
+    body: "{{body}}"
+- key: get_reference_entity_records_code
+  name: Get a record of a given reference entity
+  description: >-
+    This endpoint allows you to get the information about a given record for a
+    given reference entity.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: code
+    type: text
+    description: Code of the resource
+  folder: Akeneo PIM REST API/Reference entity record
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/records/{{code}}
+- key: patch_reference_entity_records_code
+  name: Update/create a record of a given reference entity
+  description: >-
+    This endpoint allows you to update a given record of a given renference entity.
+    Learn more about <a
+    href="/documentation/update.html#patch-reference-entity-record-values">Update behavior</a>. Note that if the record does not already exist
+    for the given reference entity, it creates it.
+  params:
+  - name: reference_entity_code
+    type: text
+    description: Code of the reference entity
+  - name: code
+    type: text
+    description: Code of the resource
+  - name: body
+    type: json
+    description: "JSON body. Required: code. Optional: created, updated, values."
+  folder: Akeneo PIM REST API/Reference entity record
+  connector: akeneo
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rest/v1/reference-entities/{{reference_entity_code}}/records/{{code}}
+    body: "{{body}}"
+- key: get_system_information
+  name: Get system information
+  description: >-
+    This endpoint allows you to get the version and the edition of the PIM. Example
+    of what you can get <table class="description-table"> <thead> <tr> <th
+    align="center">Environment</th> <th align="center">Edition</th> <th
+    align="center">Version</th> </tr> </thead> <tbody> <tr> <td align="center">SaaS EE</td> <td
+    align="center">Serenity</td> <td align="center">v20230112013744</td> </tr> <tr> <td
+    align="center">SaaS CE</td> <td align="center">GE</td> <td
+    align="center">v20210526040645</td> </tr> <tr…
+  folder: Akeneo PIM REST API/System
+  connector: akeneo
+  kind: http
+  request:
+    method: get
+    path: /api/rest/v1/system-information

@@ -1,0 +1,101 @@
+key: azure_com_monitor_diagnosticssettings_api
+name: azure.com:monitor-diagnosticsSettings_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_diagnosticssettings_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: diagnostic_settings_list
+  name: DiagnosticSettings_List
+  description: Gets the active diagnostic settings list for the specified resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/DiagnosticSettings
+  connector: azure_com_monitor_diagnosticssettings_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostic_settings_get
+  name: DiagnosticSettings_Get
+  description: Gets the active diagnostic settings for the specified resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/DiagnosticSettings
+  connector: azure_com_monitor_diagnosticssettings_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostic_settings_create_or_update
+  name: DiagnosticSettings_CreateOrUpdate
+  description: Creates or updates diagnostic settings for the specified resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/DiagnosticSettings
+  connector: azure_com_monitor_diagnosticssettings_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: diagnostic_settings_delete
+  name: DiagnosticSettings_Delete
+  description: Deletes existing diagnostic settings for the specified resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/DiagnosticSettings
+  connector: azure_com_monitor_diagnosticssettings_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"

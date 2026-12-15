@@ -1,0 +1,107 @@
+key: azure_com_monitor_subscriptiondiagnosticssettings_api
+name: azure.com:monitor-subscriptionDiagnosticsSettings_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_subscriptiondiagnosticssettings_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: subscription_diagnostic_settings_list
+  name: SubscriptionDiagnosticSettings_List
+  description: >-
+    Gets the active subscription diagnostic settings list for the specified
+    subscriptionId.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/SubscriptionDiagnosticSettings
+  connector: azure_com_monitor_subscriptiondiagnosticssettings_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/diagnosticSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: subscription_diagnostic_settings_get
+  name: SubscriptionDiagnosticSettings_Get
+  description: Gets the active subscription diagnostic settings for the specified resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/SubscriptionDiagnosticSettings
+  connector: azure_com_monitor_subscriptiondiagnosticssettings_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: subscription_diagnostic_settings_create_or_update
+  name: SubscriptionDiagnosticSettings_CreateOrUpdate
+  description: Creates or updates subscription diagnostic settings for the specified resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/SubscriptionDiagnosticSettings
+  connector: azure_com_monitor_subscriptiondiagnosticssettings_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: subscription_diagnostic_settings_delete
+  name: SubscriptionDiagnosticSettings_Delete
+  description: Deletes existing subscription diagnostic settings for the specified resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/SubscriptionDiagnosticSettings
+  connector: azure_com_monitor_subscriptiondiagnosticssettings_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"

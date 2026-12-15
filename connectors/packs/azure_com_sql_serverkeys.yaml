@@ -1,0 +1,141 @@
+key: azure_com_sql_serverkeys
+name: azure.com:sql-serverKeys
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_serverkeys
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: server_keys_list_by_server
+  name: ServerKeys_ListByServer
+  description: Gets a list of server keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerKeys
+  connector: azure_com_sql_serverkeys
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/keys
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: server_keys_get
+  name: ServerKeys_Get
+  description: Gets a server key.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: key_name
+    type: text
+    description: The name of the server key to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerKeys
+  connector: azure_com_sql_serverkeys
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/keys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_keys_create_or_update
+  name: ServerKeys_CreateOrUpdate
+  description: Creates or updates a server key.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: key_name
+    type: text
+    description: >-
+      The name of the server key to be operated on (updated or created). The key name
+      is required to be in the format of 'vault_key_version'. For example, if the
+      keyId is
+      https://YourVaultName.vault.azure.net/keys/YourKeyName/01234567890123456789012345678901, then the server key name should be formatted…
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerKeys
+  connector: azure_com_sql_serverkeys
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/keys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: server_keys_delete
+  name: ServerKeys_Delete
+  description: Deletes the server key with the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: key_name
+    type: text
+    description: The name of the server key to be deleted.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerKeys
+  connector: azure_com_sql_serverkeys
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/keys/{{key_name}}
+    query:
+      api-version: "{{api_version}}"

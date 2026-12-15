@@ -1,0 +1,29 @@
+key: azure_com_keyvault_providers
+name: azure.com:keyvault-providers
+version: "0.1.0"
+connectors:
+- name: azure_com_keyvault_providers
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Key Vault Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: KeyVaultManagementClient/Operations
+  connector: azure_com_keyvault_providers
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.KeyVault/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

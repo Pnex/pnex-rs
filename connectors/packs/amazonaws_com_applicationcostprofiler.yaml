@@ -1,0 +1,173 @@
+key: amazonaws_com_applicationcostprofiler
+name: amazonaws.com:applicationcostprofiler
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_applicationcostprofiler
+  kind: rest
+  host: application-cost-profiler.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: import_application_usage
+  name: ImportApplicationUsage
+  description: >-
+    <p>Ingests application usage data from Amazon Simple Storage Service (Amazon
+    S3).</p> <p>The data must already exist in the S3 location. As part of the action,
+    AWS Application Cost Profiler copies the object from your S3 bucket to an S3
+    bucket owned by Amazon for processing asynchronously.</p>
+  params:
+  - name: source_s3_location
+    type: json
+    description: >-
+      Represents the Amazon Simple Storage Service (Amazon S3) location where usage
+      data is read from.
+  folder: AWS Application Cost Profiler
+  connector: amazonaws_com_applicationcostprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /importApplicationUsage
+    body:
+      sourceS3Location: "{{source_s3_location}}"
+- key: list_report_definitions
+  name: ListReportDefinitions
+  description: >-
+    <p>Retrieves a list of all reports and their configurations for your AWS
+    account.</p> <p>The maximum number of reports is one.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token value from a previous call to access the next page of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  folder: AWS Application Cost Profiler
+  connector: amazonaws_com_applicationcostprofiler
+  kind: http
+  request:
+    method: get
+    path: /reportDefinition
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: put_report_definition
+  name: PutReportDefinition
+  description: Creates the report definition for a report in Application Cost Profiler.
+  params:
+  - name: destination_s3_location
+    type: json
+    description: >-
+      Represents the Amazon Simple Storage Service (Amazon S3) location where AWS
+      Application Cost Profiler reports are generated and then written to.
+  - name: format
+    type: choice
+    values:
+    - CSV
+    - PARQUET
+    description: Required. The format to use for the generated report.
+  - name: report_description
+    type: text
+    description: Required. Description of the report.
+  - name: report_frequency
+    type: choice
+    values:
+    - MONTHLY
+    - DAILY
+    - ALL
+    description: Required. The cadence to generate the report.
+  - name: report_id
+    type: text
+    description: >-
+      Required. ID of the report. You can choose any valid string matching the
+      pattern for the ID.
+  folder: AWS Application Cost Profiler
+  connector: amazonaws_com_applicationcostprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reportDefinition
+    body:
+      destinationS3Location: "{{destination_s3_location}}"
+      format: "{{format}}"
+      reportDescription: "{{report_description}}"
+      reportFrequency: "{{report_frequency}}"
+      reportId: "{{report_id}}"
+- key: get_report_definition
+  name: GetReportDefinition
+  description: >-
+    Retrieves the definition of a report already configured in AWS Application Cost
+    Profiler.
+  params:
+  - name: report_id
+    type: text
+    description: ID of the report to retrieve.
+  folder: AWS Application Cost Profiler
+  connector: amazonaws_com_applicationcostprofiler
+  kind: http
+  request:
+    method: get
+    path: /reportDefinition/{{report_id}}
+- key: update_report_definition
+  name: UpdateReportDefinition
+  description: Updates existing report in AWS Application Cost Profiler.
+  params:
+  - name: report_id
+    type: text
+    description: Required. ID of the report to update.
+  - name: destination_s3_location
+    type: json
+    description: >-
+      Represents the Amazon Simple Storage Service (Amazon S3) location where AWS
+      Application Cost Profiler reports are generated and then written to.
+  - name: format
+    type: choice
+    values:
+    - CSV
+    - PARQUET
+    description: Required. The format to use for the generated report.
+  - name: report_description
+    type: text
+    description: Required. Description of the report.
+  - name: report_frequency
+    type: choice
+    values:
+    - MONTHLY
+    - DAILY
+    - ALL
+    description: Required. The cadence to generate the report.
+  folder: AWS Application Cost Profiler
+  connector: amazonaws_com_applicationcostprofiler
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reportDefinition/{{report_id}}
+    body:
+      destinationS3Location: "{{destination_s3_location}}"
+      format: "{{format}}"
+      reportDescription: "{{report_description}}"
+      reportFrequency: "{{report_frequency}}"
+- key: delete_report_definition
+  name: DeleteReportDefinition
+  description: >-
+    Deletes the specified report definition in AWS Application Cost Profiler. This
+    stops the report from being generated.
+  params:
+  - name: report_id
+    type: text
+    description: Required. ID of the report to delete.
+  folder: AWS Application Cost Profiler
+  connector: amazonaws_com_applicationcostprofiler
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reportDefinition/{{report_id}}

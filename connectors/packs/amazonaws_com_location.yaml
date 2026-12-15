@@ -1,0 +1,1261 @@
+key: amazonaws_com_location
+name: amazonaws.com:location
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_location
+  kind: rest
+  host: geo.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_geofence_collection
+  name: CreateGeofenceCollection
+  description: Creates a geofence collection, which manages and stores geofences.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CollectionName. Optional: Description, KmsKeyId, PricingPlan, PricingPlanDataSource, Tags."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofencing/v0/collections
+    body: "{{body}}"
+- key: describe_geofence_collection
+  name: DescribeGeofenceCollection
+  description: Retrieves the geofence collection details.
+  params:
+  - name: collection_name
+    type: text
+    description: The name of the geofence collection.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /geofencing/v0/collections/{{collection_name}}
+- key: update_geofence_collection
+  name: UpdateGeofenceCollection
+  description: Updates the specified properties of a given geofence collection.
+  params:
+  - name: collection_name
+    type: text
+    description: The name of the geofence collection to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, PricingPlan, PricingPlanDataSource."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /geofencing/v0/collections/{{collection_name}}
+    body: "{{body}}"
+- key: delete_geofence_collection
+  name: DeleteGeofenceCollection
+  description: >-
+    <p>Deletes a geofence collection from your Amazon Web Services account.</p>
+    <note> <p>This operation deletes the resource permanently. If the geofence
+    collection is the target of a tracker resource, the devices will no longer be
+    monitored.</p> </note>
+  params:
+  - name: collection_name
+    type: text
+    description: The name of the geofence collection to be deleted.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /geofencing/v0/collections/{{collection_name}}
+- key: batch_delete_geofence
+  name: BatchDeleteGeofence
+  description: >-
+    <p>Deletes a batch of geofences from a geofence collection.</p> <note> <p>This
+    operation deletes the resource permanently.</p> </note>
+  params:
+  - name: collection_name
+    type: text
+    description: The geofence collection storing the geofences to be deleted.
+  - name: geofence_ids
+    type: json
+    description: The batch of geofences to be deleted.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofencing/v0/collections/{{collection_name}}/delete-geofences
+    body:
+      GeofenceIds: "{{geofence_ids}}"
+- key: get_geofence
+  name: GetGeofence
+  description: Retrieves the geofence details from a geofence collection.
+  params:
+  - name: collection_name
+    type: text
+    description: The geofence collection storing the target geofence.
+  - name: geofence_id
+    type: text
+    description: The geofence you're retrieving details for.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /geofencing/v0/collections/{{collection_name}}/geofences/{{geofence_id}}
+- key: put_geofence
+  name: PutGeofence
+  description: >-
+    Stores a geofence geometry in a given geofence collection, or updates the
+    geometry of an existing geofence if a geofence ID is included in the request.
+  params:
+  - name: collection_name
+    type: text
+    description: The geofence collection to store the geofence in.
+  - name: geofence_id
+    type: text
+    description: An identifier for the geofence. For example, <code>ExampleGeofence-1</code>.
+  - name: geometry
+    type: json
+    description: >-
+      <p>Contains the geofence geometry details.</p> <p>A geofence geometry is made
+      up of either a polygon or a circle. Can be either a polygon or a circle. Including
+      both will return a validation error.</p> <note> <p>Amazon Location doesn't
+      currently support polygons with holes, multipolygons, polygons…
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /geofencing/v0/collections/{{collection_name}}/geofences/{{geofence_id}}
+    body:
+      Geometry: "{{geometry}}"
+- key: list_geofences
+  name: ListGeofences
+  description: Lists geofences stored in a given geofence collection.
+  params:
+  - name: collection_name
+    type: text
+    description: The name of the geofence collection storing the list of geofences.
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofencing/v0/collections/{{collection_name}}/list-geofences
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: batch_evaluate_geofences
+  name: BatchEvaluateGeofences
+  description: >-
+    <p>Evaluates device positions against the geofence geometries from a given
+    geofence collection.</p> <p>This operation always returns an empty response because
+    geofences are asynchronously evaluated. The evaluation determines if the device
+    has entered or exited a geofenced area, and then publishes one of the following
+    events to Amazon EventBridge:</p> <ul> <li> <p> <code>ENTER</code> if Amazon
+    Location determines that the tracked device has entered a geofenced area.</p> </li> <li>
+    <p> <code>EXIT…
+  params:
+  - name: collection_name
+    type: text
+    description: >-
+      The geofence collection used in evaluating the position of devices against its
+      geofences.
+  - name: device_position_updates
+    type: json
+    description: >-
+      Contains device details for each device to be evaluated against the given
+      geofence collection.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofencing/v0/collections/{{collection_name}}/positions
+    body:
+      DevicePositionUpdates: "{{device_position_updates}}"
+- key: batch_put_geofence
+  name: BatchPutGeofence
+  description: >-
+    A batch request for storing geofence geometries into a given geofence
+    collection, or updates the geometry of an existing geofence if a geofence ID is included
+    in the request.
+  params:
+  - name: collection_name
+    type: text
+    description: The geofence collection storing the geofences.
+  - name: entries
+    type: json
+    description: The batch of geofences to be stored in a geofence collection.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofencing/v0/collections/{{collection_name}}/put-geofences
+    body:
+      Entries: "{{entries}}"
+- key: list_geofence_collections
+  name: ListGeofenceCollections
+  description: Lists geofence collections in your Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geofencing/v0/list-collections
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_maps
+  name: ListMaps
+  description: Lists map resources in your Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maps/v0/list-maps
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_map
+  name: CreateMap
+  description: >-
+    <p>Creates a map resource in your Amazon Web Services account, which provides
+    map tiles of different styles sourced from global location data providers.</p>
+    <note> <p>If your application is tracking or routing assets you use in your
+    business, such as delivery vehicles or employees, you must not use Esri as your
+    geolocation provider. See section 82 of the <a
+    href="http://aws.amazon.com/service-terms">Amazon Web Services service terms</a> for more details.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Configuration, MapName. Optional: Description, PricingPlan, Tags."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maps/v0/maps
+    body: "{{body}}"
+- key: describe_map
+  name: DescribeMap
+  description: Retrieves the map resource details.
+  params:
+  - name: map_name
+    type: text
+    description: The name of the map resource.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /maps/v0/maps/{{map_name}}
+- key: update_map
+  name: UpdateMap
+  description: Updates the specified properties of a given map resource.
+  params:
+  - name: map_name
+    type: text
+    description: The name of the map resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, PricingPlan."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /maps/v0/maps/{{map_name}}
+    body: "{{body}}"
+- key: delete_map
+  name: DeleteMap
+  description: >-
+    <p>Deletes a map resource from your Amazon Web Services account.</p> <note>
+    <p>This operation deletes the resource permanently. If the map is being used in an
+    application, the map may not render.</p> </note>
+  params:
+  - name: map_name
+    type: text
+    description: The name of the map resource to be deleted.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maps/v0/maps/{{map_name}}
+- key: get_map_glyphs
+  name: GetMapGlyphs
+  description: Retrieves glyphs used to display labels on a map.
+  params:
+  - name: map_name
+    type: text
+    description: The map resource associated with the glyph ﬁle.
+  - name: font_stack
+    type: text
+    description: "<p>A comma-separated list of fonts to load glyphs from in order of preference. For example, <code>Noto Sans Regular, Arial Unicode</code>.</p> <p>Valid fonts stacks for <a href=\"https://docs.aws.amazon.com/location/latest/developerguide/esri.html\">Esri</a> styles: </p> <ul> <li> <p>VectorEsriDarkGr…"
+  - name: font_unicode_range
+    type: text
+    description: >-
+      A Unicode range of characters to download glyphs for. Each response will
+      contain 256 characters. For example, 0–255 includes all characters from range
+      <code>U+0000</code> to <code>00FF</code>. Must be aligned to multiples of 256.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      The optional <a
+      href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">API key</a> to authorize the request.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /maps/v0/maps/{{map_name}}/glyphs/{{font_stack}}/{{font_unicode_range}}
+    query:
+      key: "{{key}}"
+- key: get_map_sprites
+  name: GetMapSprites
+  description: >-
+    Retrieves the sprite sheet corresponding to a map resource. The sprite sheet is
+    a PNG image paired with a JSON document describing the offsets of individual
+    icons that will be displayed on a rendered map.
+  params:
+  - name: map_name
+    type: text
+    description: The map resource associated with the sprite ﬁle.
+  - name: file_name
+    type: text
+    description: >-
+      <p>The name of the sprite ﬁle. Use the following ﬁle names for the sprite
+      sheet:</p> <ul> <li> <p> <code>sprites.png</code> </p> </li> <li> <p>
+      <code>sprites@2x.png</code> for high pixel density displays</p> </li> </ul> <p>For the JSON
+      document containing image offsets. Use the following ﬁle names:…
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      The optional <a
+      href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">API key</a> to authorize the request.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /maps/v0/maps/{{map_name}}/sprites/{{file_name}}
+    query:
+      key: "{{key}}"
+- key: get_map_style_descriptor
+  name: GetMapStyleDescriptor
+  description: >-
+    <p>Retrieves the map style descriptor from a map resource. </p> <p>The style
+    descriptor contains speciﬁcations on how features render on a map. For example,
+    what data to display, what order to display the data in, and the style for the data.
+    Style descriptors follow the Mapbox Style Specification.</p>
+  params:
+  - name: map_name
+    type: text
+    description: The map resource to retrieve the style descriptor from.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      The optional <a
+      href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">API key</a> to authorize the request.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /maps/v0/maps/{{map_name}}/style-descriptor
+    query:
+      key: "{{key}}"
+- key: get_map_tile
+  name: GetMapTile
+  description: >-
+    <p>Retrieves a vector data tile from the map resource. Map tiles are used by
+    clients to render a map. they're addressed using a grid arrangement with an X
+    coordinate, Y coordinate, and Z (zoom) level. </p> <p>The origin (0, 0) is the top
+    left of the map. Increasing the zoom level by 1 doubles both the X and Y dimensions,
+    so a tile containing data for the entire world at (0/0/0) will be split into 4
+    tiles at zoom 1 (1/0/0, 1/0/1, 1/1/0, 1/1/1).</p>
+  params:
+  - name: map_name
+    type: text
+    description: The map resource to retrieve the map tiles from.
+  - name: z
+    type: text
+    description: The zoom value for the map tile.
+  - name: x
+    type: text
+    description: The X axis value for the map tile.
+  - name: "y"
+    type: text
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      The optional <a
+      href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">API key</a> to authorize the request.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /maps/v0/maps/{{map_name}}/tiles/{{z}}/{{x}}/{{y}}
+    query:
+      key: "{{key}}"
+- key: create_key
+  name: CreateKey
+  description: >-
+    <p>Creates an API key resource in your Amazon Web Services account, which lets
+    you grant <code>geo:GetMap*</code> actions for Amazon Location Map resources to
+    the API key bearer.</p> <important> <p>The API keys feature is in preview. We may
+    add, change, or remove features before announcing general availability. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">Using API keys</a>.</p> </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: KeyName, Restrictions. Optional: Description, ExpireTime, NoExpiry, Tags."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/v0/keys
+    body: "{{body}}"
+- key: describe_key
+  name: DescribeKey
+  description: >-
+    <p>Retrieves the API key resource details.</p> <important> <p>The API keys
+    feature is in preview. We may add, change, or remove features before announcing
+    general availability. For more information, see <a
+    href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">Using API keys</a>.</p>
+    </important>
+  params:
+  - name: key_name
+    type: text
+    description: The name of the API key resource.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /metadata/v0/keys/{{key_name}}
+- key: update_key
+  name: UpdateKey
+  description: >-
+    <p>Updates the specified properties of a given API key resource.</p>
+    <important> <p>The API keys feature is in preview. We may add, change, or remove features
+    before announcing general availability. For more information, see <a
+    href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">Using API
+    keys</a>.</p> </important>
+  params:
+  - name: key_name
+    type: text
+    description: The name of the API key resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, ExpireTime, ForceUpdate, NoExpiry, Restrictions."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /metadata/v0/keys/{{key_name}}
+    body: "{{body}}"
+- key: delete_key
+  name: DeleteKey
+  description: >-
+    Deletes the specified API key. The API key must have been deactivated more than
+    90 days previously.
+  params:
+  - name: key_name
+    type: text
+    description: The name of the API key to delete.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata/v0/keys/{{key_name}}
+- key: list_keys
+  name: ListKeys
+  description: >-
+    <p>Lists API key resources in your Amazon Web Services account.</p> <important>
+    <p>The API keys feature is in preview. We may add, change, or remove features
+    before announcing general availability. For more information, see <a
+    href="https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html">Using API
+    keys</a>.</p> </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filter, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/v0/list-keys
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_place_index
+  name: CreatePlaceIndex
+  description: >-
+    <p>Creates a place index resource in your Amazon Web Services account. Use a
+    place index resource to geocode addresses and other text queries by using the
+    <code>SearchPlaceIndexForText</code> operation, and reverse geocode coordinates by
+    using the <code>SearchPlaceIndexForPosition</code> operation, and enable
+    autosuggestions by using the <code>SearchPlaceIndexForSuggestions</code> operation.</p>
+    <note> <p>If your application is tracking or routing assets you use in your business,
+    such as delive…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DataSource, IndexName. Optional: DataSourceConfiguration, Description, PricingPlan, Tags."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/v0/indexes
+    body: "{{body}}"
+- key: describe_place_index
+  name: DescribePlaceIndex
+  description: Retrieves the place index resource details.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /places/v0/indexes/{{index_name}}
+- key: update_place_index
+  name: UpdatePlaceIndex
+  description: Updates the specified properties of a given place index resource.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: DataSourceConfiguration, Description, PricingPlan."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /places/v0/indexes/{{index_name}}
+    body: "{{body}}"
+- key: delete_place_index
+  name: DeletePlaceIndex
+  description: >-
+    <p>Deletes a place index resource from your Amazon Web Services account.</p>
+    <note> <p>This operation deletes the resource permanently.</p> </note>
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource to be deleted.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /places/v0/indexes/{{index_name}}
+- key: get_place
+  name: GetPlace
+  description: >-
+    <p>Finds a place by its unique ID. A <code>PlaceId</code> is returned by other
+    search operations.</p> <note> <p>A PlaceId is valid only if all of the following
+    are the same in the original search request and the call to
+    <code>GetPlace</code>.</p> <ul> <li> <p>Customer Amazon Web Services account</p> </li> <li> <p>Amazon
+    Web Services Region</p> </li> <li> <p>Data provider specified in the place index
+    resource</p> </li> </ul> </note>
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource that you want to use for the search.
+  - name: place_id
+    type: text
+    description: The identifier of the place to find.
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      <p>The preferred language used to return results. The value must be a valid <a
+      href="https://tools.ietf.org/search/bcp47">BCP 47</a> language tag, for example,
+      <code>en</code> for English.</p> <p>This setting affects the languages used in
+      the results, but not the results themselves. If no language…
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /places/v0/indexes/{{index_name}}/places/{{place_id}}
+    query:
+      language: "{{language}}"
+- key: search_place_index_for_position
+  name: SearchPlaceIndexForPosition
+  description: >-
+    Reverse geocodes a given coordinate and returns a legible address. Allows you
+    to search for Places or points of interest near a given position.
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource you want to use for the search.
+  - name: body
+    type: json
+    description: "JSON body. Required: Position. Optional: Language, MaxResults."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/v0/indexes/{{index_name}}/search/position
+    body: "{{body}}"
+- key: search_place_index_for_suggestions
+  name: SearchPlaceIndexForSuggestions
+  description: >-
+    <p>Generates suggestions for addresses and points of interest based on partial
+    or misspelled free-form text. This operation is also known as autocomplete,
+    autosuggest, or fuzzy matching.</p> <p>Optional parameters let you narrow your search
+    results by bounding box or country, or bias your search toward a specific
+    position on the globe.</p> <note> <p>You can search for suggested place names near a
+    specified position by using <code>BiasPosition</code>, or filter results within a
+    bounding box by u…
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource you want to use for the search.
+  - name: body
+    type: json
+    description: "JSON body. Required: Text. Optional: BiasPosition, FilterBBox, FilterCountries, Language, MaxResults."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/v0/indexes/{{index_name}}/search/suggestions
+    body: "{{body}}"
+- key: search_place_index_for_text
+  name: SearchPlaceIndexForText
+  description: >-
+    <p>Geocodes free-form text, such as an address, name, city, or region to allow
+    you to search for Places or points of interest. </p> <p>Optional parameters let
+    you narrow your search results by bounding box or country, or bias your search
+    toward a specific position on the globe.</p> <note> <p>You can search for places
+    near a given position using <code>BiasPosition</code>, or filter results within a
+    bounding box using <code>FilterBBox</code>. Providing both parameters
+    simultaneously returns an er…
+  params:
+  - name: index_name
+    type: text
+    description: The name of the place index resource you want to use for the search.
+  - name: body
+    type: json
+    description: "JSON body. Required: Text. Optional: BiasPosition, FilterBBox, FilterCountries, Language, MaxResults."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/v0/indexes/{{index_name}}/search/text
+    body: "{{body}}"
+- key: list_place_indexes
+  name: ListPlaceIndexes
+  description: Lists place index resources in your Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /places/v0/list-indexes
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_route_calculator
+  name: CreateRouteCalculator
+  description: >-
+    <p>Creates a route calculator resource in your Amazon Web Services account.</p>
+    <p>You can send requests to a route calculator resource to estimate travel time,
+    distance, and get directions. A route calculator sources traffic and road
+    network data from your chosen data provider.</p> <note> <p>If your application is
+    tracking or routing assets you use in your business, such as delivery vehicles or
+    employees, you must not use Esri as your geolocation provider. See section 82 of the
+    <a href="http:/…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CalculatorName, DataSource. Optional: Description, PricingPlan, Tags."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routes/v0/calculators
+    body: "{{body}}"
+- key: describe_route_calculator
+  name: DescribeRouteCalculator
+  description: Retrieves the route calculator resource details.
+  params:
+  - name: calculator_name
+    type: text
+    description: The name of the route calculator resource.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /routes/v0/calculators/{{calculator_name}}
+- key: update_route_calculator
+  name: UpdateRouteCalculator
+  description: Updates the specified properties for a given route calculator resource.
+  params:
+  - name: calculator_name
+    type: text
+    description: The name of the route calculator resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, PricingPlan."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /routes/v0/calculators/{{calculator_name}}
+    body: "{{body}}"
+- key: delete_route_calculator
+  name: DeleteRouteCalculator
+  description: >-
+    <p>Deletes a route calculator resource from your Amazon Web Services
+    account.</p> <note> <p>This operation deletes the resource permanently.</p> </note>
+  params:
+  - name: calculator_name
+    type: text
+    description: The name of the route calculator resource to be deleted.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /routes/v0/calculators/{{calculator_name}}
+- key: calculate_route
+  name: CalculateRoute
+  description: "<p> <a href=\"https://docs.aws.amazon.com/location/latest/developerguide/calculate-route.html\">Calculates a route</a> given the following required parameters: <code>DeparturePosition</code> and <code>DestinationPosition</code>. Requires that you first <a href=\"https://docs.aws.amazon.com/location-routes/latest/APIReference/API_CreateRouteCalculator.html\">create a route calculator resource</a>.</p> <p>By default, a request that doesn't specify a departure time uses the best time of day to travel…"
+  params:
+  - name: calculator_name
+    type: text
+    description: >-
+      The name of the route calculator resource that you want to use to calculate the
+      route.
+  - name: body
+    type: json
+    description: "JSON body. Required: DeparturePosition, DestinationPosition. Optional: CarModeOptions, DepartNow, DepartureTime, DistanceUnit, IncludeLegGeometry, TravelMode, TruckModeOptions, WaypointPositions."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routes/v0/calculators/{{calculator_name}}/calculate/route
+    body: "{{body}}"
+- key: calculate_route_matrix
+  name: CalculateRouteMatrix
+  description: "<p> <a href=\"https://docs.aws.amazon.com/location/latest/developerguide/calculate-route-matrix.html\"> Calculates a route matrix</a> given the following required parameters: <code>DeparturePositions</code> and <code>DestinationPositions</code>. <code>CalculateRouteMatrix</code> calculates routes and returns the travel time and travel distance from each departure position to each destination position in the request. For example, given departure positions A and B, and destination positions X and Y…"
+  params:
+  - name: calculator_name
+    type: text
+    description: >-
+      The name of the route calculator resource that you want to use to calculate the
+      route matrix.
+  - name: body
+    type: json
+    description: "JSON body. Required: DeparturePositions, DestinationPositions. Optional: CarModeOptions, DepartNow, DepartureTime, DistanceUnit, TravelMode, TruckModeOptions."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routes/v0/calculators/{{calculator_name}}/calculate/route-matrix
+    body: "{{body}}"
+- key: list_route_calculators
+  name: ListRouteCalculators
+  description: Lists route calculator resources in your Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routes/v0/list-calculators
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Returns a list of tags that are applied to the specified Amazon Location
+    resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: "<p>The Amazon Resource Name (ARN) of the resource whose tags you want to retrieve.</p> <ul> <li> <p>Format example: <code>arn:aws:geo:region:account-id:resourcetype/ExampleResource</code> </p> </li> </ul>"
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Assigns one or more tags (key-value pairs) to the specified Amazon Location
+    Service resource.</p> <p>Tags can help you organize and categorize your
+    resources. You can also use them to scope user permissions, by granting a user permission
+    to access or change only resources with certain tag values.</p> <p>You can use
+    the <code>TagResource</code> operation with an Amazon Location Service resource
+    that already has tags. If you specify a new tag key for the resource, this tag is
+    appended to the t…
+  params:
+  - name: resource_arn
+    type: text
+    description: "<p>The Amazon Resource Name (ARN) of the resource whose tags you want to update.</p> <ul> <li> <p>Format example: <code>arn:aws:geo:region:account-id:resourcetype/ExampleResource</code> </p> </li> </ul>"
+  - name: tags
+    type: json
+    description: "<p>Applies one or more tags to specific resource. A tag is a key-value pair that helps you manage, identify, search, and filter your resources.</p> <p>Format: <code>\"key\" : \"value\"</code> </p> <p>Restrictions:</p> <ul> <li> <p>Maximum 50 tags per resource.</p> </li> <li> <p>Each tag key must be uni…"
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"
+- key: list_trackers
+  name: ListTrackers
+  description: Lists tracker resources in your Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/list-trackers
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_tracker
+  name: CreateTracker
+  description: >-
+    Creates a tracker resource in your Amazon Web Services account, which lets you
+    retrieve current and historical location of devices.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TrackerName. Optional: Description, KmsKeyId, PositionFiltering, PricingPlan, PricingPlanDataSource, Tags."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers
+    body: "{{body}}"
+- key: describe_tracker
+  name: DescribeTracker
+  description: Retrieves the tracker resource details.
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /tracking/v0/trackers/{{tracker_name}}
+- key: update_tracker
+  name: UpdateTracker
+  description: Updates the specified properties of a given tracker resource.
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, PositionFiltering, PricingPlan, PricingPlanDataSource."
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tracking/v0/trackers/{{tracker_name}}
+    body: "{{body}}"
+- key: delete_tracker
+  name: DeleteTracker
+  description: >-
+    <p>Deletes a tracker resource from your Amazon Web Services account.</p> <note>
+    <p>This operation deletes the resource permanently. If the tracker resource is
+    in use, you may encounter an error. Make sure that the target resource isn't a
+    dependency for your applications.</p> </note>
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource to be deleted.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tracking/v0/trackers/{{tracker_name}}
+- key: associate_tracker_consumer
+  name: AssociateTrackerConsumer
+  description: >-
+    <p>Creates an association between a geofence collection and a tracker resource.
+    This allows the tracker resource to communicate location data to the linked
+    geofence collection. </p> <p>You can associate up to five geofence collections to
+    each tracker resource.</p> <note> <p>Currently not supported — Cross-account
+    configurations, such as creating associations between a tracker resource in one account
+    and a geofence collection in another account.</p> </note>
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource to be associated with a geofence collection.
+  - name: consumer_arn
+    type: text
+    description: "<p>The Amazon Resource Name (ARN) for the geofence collection to be associated to tracker resource. Used when you need to specify a resource across all Amazon Web Services.</p> <ul> <li> <p>Format example: <code>arn:aws:geo:region:account-id:geofence-collection/ExampleGeofenceCollectionConsumer</co…"
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/consumers
+    body:
+      ConsumerArn: "{{consumer_arn}}"
+- key: disassociate_tracker_consumer
+  name: DisassociateTrackerConsumer
+  description: >-
+    <p>Removes the association between a tracker resource and a geofence
+    collection.</p> <note> <p>Once you unlink a tracker resource from a geofence collection,
+    the tracker positions will no longer be automatically evaluated against
+    geofences.</p> </note>
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource to be dissociated from the consumer.
+  - name: consumer_arn
+    type: text
+    description: "<p>The Amazon Resource Name (ARN) for the geofence collection to be disassociated from the tracker resource. Used when you need to specify a resource across all Amazon Web Services. </p> <ul> <li> <p>Format example: <code>arn:aws:geo:region:account-id:geofence-collection/ExampleGeofenceCollectionCo…"
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tracking/v0/trackers/{{tracker_name}}/consumers/{{consumer_arn}}
+- key: batch_delete_device_position_history
+  name: BatchDeleteDevicePositionHistory
+  description: Deletes the position history of one or more devices from a tracker resource.
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource to delete the device position history from.
+  - name: device_ids
+    type: json
+    description: "<p>Devices whose position history you want to delete.</p> <ul> <li> <p>For example, for two devices: <code>“DeviceIds” : [DeviceId1,DeviceId2]</code> </p> </li> </ul>"
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/delete-positions
+    body:
+      DeviceIds: "{{device_ids}}"
+- key: get_device_position_history
+  name: GetDevicePositionHistory
+  description: >-
+    <p>Retrieves the device position history from a tracker resource within a
+    specified range of time.</p> <note> <p>Device positions are deleted after 30 days.</p>
+    </note>
+  params:
+  - name: tracker_name
+    type: text
+    description: The tracker resource receiving the request for the device position history.
+  - name: device_id
+    type: text
+    description: The device whose position history you want to retrieve.
+  - name: body
+    type: json
+    description: "JSON body. Optional: EndTimeExclusive, MaxResults, NextToken, StartTimeInclusive."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/devices/{{device_id}}/list-positions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_device_position
+  name: GetDevicePosition
+  description: >-
+    <p>Retrieves a device's most recent position according to its sample time.</p>
+    <note> <p>Device positions are deleted after 30 days.</p> </note>
+  params:
+  - name: tracker_name
+    type: text
+    description: The tracker resource receiving the position update.
+  - name: device_id
+    type: text
+    description: The device whose position you want to retrieve.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  request:
+    method: get
+    path: /tracking/v0/trackers/{{tracker_name}}/devices/{{device_id}}/positions/latest
+- key: batch_get_device_position
+  name: BatchGetDevicePosition
+  description: Lists the latest device positions for requested devices.
+  params:
+  - name: tracker_name
+    type: text
+    description: The tracker resource retrieving the device position.
+  - name: device_ids
+    type: json
+    description: "<p>Devices whose position you want to retrieve.</p> <ul> <li> <p>For example, for two devices: <code>device-ids=DeviceId1&amp;device-ids=DeviceId2</code> </p> </li> </ul>"
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/get-positions
+    body:
+      DeviceIds: "{{device_ids}}"
+- key: list_tracker_consumers
+  name: ListTrackerConsumers
+  description: Lists geofence collections currently associated to the given tracker resource.
+  params:
+  - name: tracker_name
+    type: text
+    description: The tracker resource whose associated geofence collections you want to list.
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/list-consumers
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_device_positions
+  name: ListDevicePositions
+  description: A batch request to retrieve all device positions.
+  params:
+  - name: tracker_name
+    type: text
+    description: The tracker resource containing the requested devices.
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/list-positions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: batch_update_device_position
+  name: BatchUpdateDevicePosition
+  description: >-
+    <p>Uploads position update data for one or more devices to a tracker resource.
+    Amazon Location uses the data when it reports the last known device position and
+    position history. Amazon Location retains location data for 30 days.</p> <note>
+    <p>Position updates are handled based on the <code>PositionFiltering</code>
+    property of the tracker. When <code>PositionFiltering</code> is set to
+    <code>TimeBased</code>, updates are evaluated against linked geofence collections, and location
+    data is stored a…
+  params:
+  - name: tracker_name
+    type: text
+    description: The name of the tracker resource to update.
+  - name: updates
+    type: json
+    description: Contains the position update details for each device.
+  folder: Amazon Location Service
+  connector: amazonaws_com_location
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tracking/v0/trackers/{{tracker_name}}/positions
+    body:
+      Updates: "{{updates}}"

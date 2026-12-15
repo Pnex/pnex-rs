@@ -1,0 +1,451 @@
+key: climate_com
+name: climate.com
+version: "0.1.0"
+connectors:
+- name: climate_com
+  kind: rest
+  host: platform.climate.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Api-Key
+queries:
+- key: upload_boundary
+  name: Upload a boundary
+  description: >-
+    Upload a **Boundary** entry by passing the geometry of the boundary. This will
+    store the boundary but will not create field in Climate FieldView and will not
+    link to an existing field in Climate FieldView. This is restricted to callers with
+    **boundaries:write** scope. To upload a field boundary for field creation in
+    Climate FieldView, please use **POST /v4/uploads**.
+  params:
+  - name: geometry
+    type: json
+    description: GeoJSON
+  folder: Climate FieldView Platform APIs/Boundaries
+  connector: climate_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/boundaries
+    body:
+      geometry: "{{geometry}}"
+- key: fetch_boundaries
+  name: Retrieve Boundaries in batch
+  description: Retrieve multiple **Boundaries** (up to 10 per request).
+  params:
+  - name: ids
+    type: json
+  folder: Climate FieldView Platform APIs/Boundaries
+  connector: climate_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/boundaries/query
+    body:
+      ids: "{{ids}}"
+- key: fetch_boundary_by_id
+  name: Retrieve a Boundary by ID
+  description: Retrieve a **Boundary** by ID.
+  params:
+  - name: boundary_id
+    type: uuid
+    description: Unique identifier of the Boundary
+  folder: Climate FieldView Platform APIs/Boundaries
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/boundaries/{{boundary_id}}
+- key: post_export
+  name: Initiate a new export request.
+  description: "Step one in requesting a data product. The method will return an **Export** ID which the caller will use in subsequent `GET` requests. The following `contentTypes` may be requested: * __application/vnd.climate.acrsi.geojson__ (Beta) Exports the planting activities accessible by the authenticated user and optionally filtered by resource owner as a [GeoJSON Feature Collection](https://tools.ietf.org/html/rfc7946#page-12)."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: contentType. Optional: definition."
+  folder: Climate FieldView Platform APIs/Exports
+  connector: climate_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/exports
+    body: "{{body}}"
+- key: fetch_export_status_by_id
+  name: Retrieve the status of an Export.
+  description: Check the status of an **Export** by ID.
+  params:
+  - name: export_id
+    type: uuid
+    description: Unique identifier of an Export.
+  folder: Climate FieldView Platform APIs/Exports
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/exports/{{export_id}}/status
+- key: fetch_farm_organization_by_type_and_id
+  name: Retrieve a specific farm organization by organization type and ID
+  description: Retrieve a given **farm organization** by organization type and ID.
+  params:
+  - name: farm_organization_type
+    type: choice
+    values:
+    - farm
+    description: Type of the farm organization.
+  - name: farm_organization_id
+    type: uuid
+    description: Unique identifier of the farm organization.
+  folder: Climate FieldView Platform APIs/FarmOrganizations
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/farmOrganizations/{{farm_organization_type}}/{{farm_organization_id}}
+- key: fetch_fields
+  name: Retrieve list of Fields
+  description: >-
+    Retrieve list of **Fields**. Filter the results by field name if the
+    `fieldName` query parameter is specified.
+  params:
+  - name: field_name
+    type: text
+    optional: true
+    description: Optional prefix filter for field name. Must be at least 3 characters.
+  folder: Climate FieldView Platform APIs/Fields
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/fields
+    query:
+      fieldName: "{{field_name}}"
+  records: /results
+- key: fetch_all_fields
+  name: Retrieve list of all Fields the user has access to.
+  description: >-
+    Retrieve all fields the authenticated user has access to, including fields
+    shared with the authenticated user from other resource owners. Filter the results by
+    field name if the `fieldName` query parameter is specified. A 409 will be
+    returned if the X-Next-Token has expired. When receiving a 409, the client should
+    discard the X-Next-Token, discard all currently persisted fields for the user, and
+    re-fetch fields from /fields/all.
+  params:
+  - name: field_name
+    type: text
+    optional: true
+    description: Optional prefix filter for field name. Must be at least 3 characters.
+  folder: Climate FieldView Platform APIs/Fields
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/fields/all
+    query:
+      fieldName: "{{field_name}}"
+  records: /results
+- key: fetch_field_by_id
+  name: Retrieve a specific Field by ID
+  description: Retrieve a given **Field** by ID.
+  params:
+  - name: field_id
+    type: uuid
+    description: Unique identifier of the Field.
+  folder: Climate FieldView Platform APIs/Fields
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/fields/{{field_id}}
+- key: get_v4_layers_as_applied
+  name: Retrieve a list of application activities
+  description: >-
+    Retrieve a list of application activities. The id in the response is used for
+    GET /v4/layers/asApplied/{activityId}/contents.
+  params:
+  - name: resource_owner_id
+    type: uuid
+    optional: true
+    description: >-
+      Optional unique identifier of the resource owner. If resourceOwnerId is not
+      specified, it defaults to the x-authenticated-user-uuid.
+  - name: occurred_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional start time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with an end time at or after (inclusive) the specified time will
+      match this filter. If both occurredAfter and occurredBefore…
+  - name: occurred_before
+    type: timestamp
+    optional: true
+    description: >-
+      Optional end time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a start time at or before (inclusive) the specified time. If
+      both occurredAfter and occurredBefore are populated, occurred…
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional updated time by which to filter layer results. Time must be in ISO
+      8601 format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a modification time at or after (inclusive) the specified
+      time.
+  folder: Climate FieldView Platform APIs/Layers
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/layers/asApplied
+    query:
+      occurredAfter: "{{occurred_after}}"
+      occurredBefore: "{{occurred_before}}"
+      resourceOwnerId: "{{resource_owner_id}}"
+      updatedAfter: "{{updated_after}}"
+  records: /results
+- key: get_v4_layers_as_harvested
+  name: Retrieve a list of harvest activities
+  description: >-
+    Retrieve a list of harvest activities. The id in the response is used for GET
+    /v4/layers/asHarvested/{activityId}/contents.
+  params:
+  - name: resource_owner_id
+    type: uuid
+    optional: true
+    description: >-
+      Optional unique identifier of the resource owner. If resourceOwnerId is not
+      specified, it defaults to the x-authenticated-user-uuid.
+  - name: occurred_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional start time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with an end time at or after (inclusive) the specified time will
+      match this filter. If both occurredAfter and occurredBefore…
+  - name: occurred_before
+    type: timestamp
+    optional: true
+    description: >-
+      Optional end time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a start time at or before (inclusive) the specified time. If
+      both occurredAfter and occurredBefore are populated, occurred…
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional updated time by which to filter layer results. Time must be in ISO
+      8601 format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a modification time at or after (inclusive) the specified
+      time.
+  folder: Climate FieldView Platform APIs/Layers
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/layers/asHarvested
+    query:
+      occurredAfter: "{{occurred_after}}"
+      occurredBefore: "{{occurred_before}}"
+      resourceOwnerId: "{{resource_owner_id}}"
+      updatedAfter: "{{updated_after}}"
+  records: /results
+- key: get_v4_layers_as_planted
+  name: Retrieve a list of planting activities
+  description: >-
+    Retrieve a list of planting activities. The id in the response is used for GET
+    /v4/layers/asPlanted/{activityId}/contents.
+  params:
+  - name: resource_owner_id
+    type: uuid
+    optional: true
+    description: >-
+      Optional unique identifier of the resource owner. If resourceOwnerId is not
+      specified, it defaults to the x-authenticated-user-uuid.
+  - name: occurred_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional start time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with an end time at or after (inclusive) the specified time will
+      match this filter. If both occurredAfter and occurredBefore…
+  - name: occurred_before
+    type: timestamp
+    optional: true
+    description: >-
+      Optional end time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a start time at or before (inclusive) the specified time. If
+      both occurredAfter and occurredBefore are populated, occurred…
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional updated time by which to filter layer results. Time must be in ISO
+      8601 format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a modification time at or after (inclusive) the specified
+      time.
+  folder: Climate FieldView Platform APIs/Layers
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/layers/asPlanted
+    query:
+      occurredAfter: "{{occurred_after}}"
+      occurredBefore: "{{occurred_before}}"
+      resourceOwnerId: "{{resource_owner_id}}"
+      updatedAfter: "{{updated_after}}"
+  records: /results
+- key: get_v4_layers_scouting_observations
+  name: Retrieve a list of scouting observations
+  description: >-
+    Retrieve a list of scouting observations created or updated by the user
+    identified by the Authorization header.
+  params:
+  - name: occurred_after
+    type: timestamp
+    optional: true
+    description: >-
+      Optional start time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with an end time at or after (inclusive) the specified time will
+      match this filter. If both occurredAfter and occurredBefore…
+  - name: occurred_before
+    type: timestamp
+    optional: true
+    description: >-
+      Optional end time by which to filter layer results. Time must be in ISO 8601
+      format with time zone, e.g. 2016-05-13T00:00:00Z
+      (https://tools.ietf.org/html/rfc3339). Layers with a start time at or before (inclusive) the specified time. If
+      both occurredAfter and occurredBefore are populated, occurred…
+  folder: Climate FieldView Platform APIs/Layers
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/layers/scoutingObservations
+    query:
+      occurredAfter: "{{occurred_after}}"
+      occurredBefore: "{{occurred_before}}"
+  records: /results
+- key: get_v4_layers_scouting_observations_scouting_observation_id
+  name: Retrieve individual scouting observation
+  description: >-
+    Retrieve an individual scouting observation by id. Ids are retrieved via the
+    /layers/scoutingObservations route.
+  params:
+  - name: scouting_observation_id
+    type: uuid
+    description: Unique identifier of the Scouting Observation.
+  folder: Climate FieldView Platform APIs/Layers
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/layers/scoutingObservations/{{scouting_observation_id}}
+- key: get_v4_layers_scouting_observations_scouting_observation_id_atta
+  name: Retrieve attachments associated with a given scouting observation.
+  description: >-
+    Retrieve attachments associated with a given scouting observation. Photos added
+    to scouting notes in the FieldView app are capped to 20MB, and we won’t store
+    photos larger than that in a scouting note.
+  params:
+  - name: scouting_observation_id
+    type: uuid
+    description: Unique identifier of the Scouting Observation.
+  folder: Climate FieldView Platform APIs/Layers
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/layers/scoutingObservations/{{scouting_observation_id}}/attachments
+  records: /results
+- key: fetch_operations
+  name: Retrieve the operations accessible to a a given user.
+  description: >-
+    Retrieve the **operations** accessible to the authenticated user. Filter the
+    results by resource owner if the `resourceOwnerId` query parameter is specified.
+  params:
+  - name: resource_owner_id
+    type: text
+    optional: true
+    description: >-
+      Optional comma-separated list of resource owner unique identifiers by which to
+      filter results.
+  folder: Climate FieldView Platform APIs/Operations
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/operations/all
+    query:
+      resourceOwnerId: "{{resource_owner_id}}"
+  records: /results
+- key: get_resource_owner
+  name: Retrieve a resource owner by ID
+  description: Retrieve a resource owner for the given `resourceOwnerId`.
+  params:
+  - name: resource_owner_id
+    type: uuid
+    description: Unique identifier of the resource owner.
+  folder: Climate FieldView Platform APIs/ResourceOwners
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/resourceOwners/{{resource_owner_id}}
+- key: post_upload
+  name: Initiate a new upload
+  description: "Step one in uploading a data product. The method will return an **Upload** ID which the caller will use in subsequent `PUT` requests. The following `contentTypes` may be uploaded: <details><summary>__image/vnd.climate.thermal.geotiff__</summary>"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: contentType, length, md5. Optional: metadata."
+  folder: Climate FieldView Platform APIs/Uploads
+  connector: climate_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/uploads
+    body: "{{body}}"
+- key: fetch_upload_statuses
+  name: Retrieve Upload statuses in batch
+  description: Check the status of multiple **Uploads** (up to 100 per request).
+  params:
+  - name: ids
+    type: json
+  folder: Climate FieldView Platform APIs/Uploads
+  connector: climate_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v4/uploads/status/query
+    body:
+      ids: "{{ids}}"
+- key: fetch_upload_status_by_id
+  name: Retrieve Upload status
+  description: Check the status of an **Upload** by ID.
+  params:
+  - name: upload_id
+    type: uuid
+    description: Unique identifier of an Upload.
+  folder: Climate FieldView Platform APIs/Uploads
+  connector: climate_com
+  kind: http
+  request:
+    method: get
+    path: /v4/uploads/{{upload_id}}/status

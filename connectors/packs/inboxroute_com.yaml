@@ -1,0 +1,179 @@
+key: inboxroute_com
+name: inboxroute.com
+version: "0.1.0"
+connectors:
+- name: inboxroute_com
+  kind: rest
+  host: api.inboxroute.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_contacts
+  name: get_contacts
+  description: Get a paged result of contacts from a list
+  params:
+  - name: listid
+    type: text
+    optional: true
+    description: Unique 16 characters ID of the contact list to get contacts of
+  - name: sort
+    type: text
+    optional: true
+    description: Property to sort by. Append '-' for descending order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Mailsquad/contacts
+  connector: inboxroute_com
+  kind: http
+  request:
+    method: get
+    path: /contacts
+    query:
+      listid: "{{listid}}"
+      sort: "{{sort}}"
+  records: /page
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_contacts_lists
+  name: get_contacts_lists
+  description: Get a paged result of contact lists.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Property to sort by. Append '-' for descending order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Mailsquad/lists
+  connector: inboxroute_com
+  kind: http
+  request:
+    method: get
+    path: /contacts/lists
+    query:
+      sort: "{{sort}}"
+  records: /page
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_contacts_lists
+  name: post_contacts_lists
+  description: Add a new contact list
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: customfields, eventcustomizations, name."
+  folder: Mailsquad/lists
+  connector: inboxroute_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/lists
+    body: "{{body}}"
+- key: put_contacts_lists_listid
+  name: put_contacts_lists_listid
+  description: Update an existing contact list
+  params:
+  - name: listid
+    type: text
+    description: Unique 16 characters ID of the contact list
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: customfields, eventcustomizations, name."
+  folder: Mailsquad/lists
+  connector: inboxroute_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/lists/{{listid}}
+    body: "{{body}}"
+- key: delete_contacts_lists_listid
+  name: delete_contacts_lists_listid
+  description: Delete an existing contact list
+  params:
+  - name: listid
+    type: text
+    description: Unique 16 characters ID of the contact list
+  folder: Mailsquad/lists
+  connector: inboxroute_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/lists/{{listid}}
+- key: put_contacts_contactid
+  name: put_contacts_contactid
+  description: Update an existing contact
+  params:
+  - name: contactid
+    type: text
+    description: Unique 16 characters ID of the contact
+  - name: body
+    type: json
+    description: "JSON body. Optional: confirmed, customfields, email, ip, status."
+  folder: Mailsquad/contacts
+  connector: inboxroute_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/{{contactid}}
+    body: "{{body}}"
+- key: delete_contacts_contactid
+  name: delete_contacts_contactid
+  description: Delete an existing contact
+  params:
+  - name: contactid
+    type: text
+    description: Unique 16 characters ID of the contact
+  folder: Mailsquad/contacts
+  connector: inboxroute_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/{{contactid}}
+- key: post_subscription_listid
+  name: post_subscription_listid
+  description: >-
+    Subscribe an email address to a list. This api call has the same behavior as a
+    regular subscribe form. However, single opt-in is allowed for system integration
+    purposes.
+  params:
+  - name: listid
+    type: text
+    description: Unique 16 characters ID of the contact list
+  - name: body
+    type: json
+    description: "JSON body. Required: email. Optional: confirmed, fullname, ip, lang, singleoptin."
+  folder: Mailsquad/subscription
+  connector: inboxroute_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscription/{{listid}}
+    body: "{{body}}"

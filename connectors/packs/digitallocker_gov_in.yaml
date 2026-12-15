@@ -1,0 +1,341 @@
+key: digitallocker_gov_in
+name: digitallocker.gov.in
+version: "0.1.0"
+connectors:
+- name: digitallocker_gov_in
+  kind: rest
+  host: betaapi.digitallocker.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /public
+    auth: bearer
+queries:
+- key: push_uri_to_account_id
+  name: Push URI to Account
+  description: >-
+    The API can use to push or delete a single URI into Digital Locker using
+    DigiLocker Id acquired using Get User Details API. This API can be used to push the
+    certificate details to Digital Locker as and when a certificate is generated in the
+    issuer system. The issuing departments must register on DigiLocker as a
+    registered Issuer and implement the requisite Issuer APIs as mentioned in Digital Locker
+    Issuer API Specification document prior to pushing certificates using this API.
+  folder: Authorized Partner API Specification/DigiLocker Meta APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/1/pushuri
+- key: verify_account_id
+  name: Verify Account
+  description: >-
+    This API can be used to verify whether a mobile number or Aadhaar number is
+    already registered with DigiLocker.
+  folder: Authorized Partner API Specification/DigiLocker Meta APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/2/verify
+- key: get_authorization_code_id
+  name: Get Authorization Code
+  description: >-
+    Call to this API starts authorization flow using OAuth 2.0 protocol. This isn't
+    an API call—it's a DigiLocker web page that lets the user sign in to DigiLocker
+    and authorize your application to access user’s data. After the user decides
+    whether or not to authorize your app, they will be redirected to the redirect link
+    provided by your application.
+  params:
+  - name: response_type
+    type: text
+    description: Provide the grant type requested, either token or code.
+  - name: redirect_uri
+    type: text
+    description: The URI to redirect the user after authorization has completed.
+  - name: state
+    type: text
+    description: >-
+      This is your application specific data that will be passed back to your
+      application through redirect_uri.
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Provide the client id that was created during the application registration
+      process on Partners Portal.
+  - name: code_challenge
+    type: text
+    optional: true
+    description: "A unique random string called code verifier (code_verifier) is created by the client application for every authorization request. The code_challenge sent as this parameter is the Base64URL (with no padding) encoded SHA256 hash of the code verifier. Code block:"
+  - name: code_challenge_method
+    type: text
+    optional: true
+    description: >-
+      Specifies what method was used to encode a code_verifier to generate
+      code_challenge parameter above. This parameter must be used with the code_challenge
+      parameter. The only supported values for this parameter is S256.
+  - name: dl_flow
+    type: text
+    optional: true
+    description: >-
+      If this parameter is provided its value will always be signup. This parameter
+      indicates that the user does not have a DigiLocker account and will be directed to
+      the signup flow directly. After the account is created, the user will be
+      directed to the authorization flow. If this parameter is not sent…
+  - name: verified_mobile
+    type: integer
+    optional: true
+    description: >-
+      Verified mobile number of the user. If this parameter is passed, DigiLocker
+      will skip the mobile OTP verification step during sign up. DigiLocker will treat the
+      mobile number passed in this parameter as a verified mobile number by the
+      trusted client application. This parameter will be used only if…
+  folder: Authorized Partner API Specification/Authorization
+  connector: digitallocker_gov_in
+  kind: http
+  request:
+    method: get
+    path: /oauth2/1/authorize
+    query:
+      Code_challenge: "{{code_challenge}}"
+      Code_challenge_method: "{{code_challenge_method}}"
+      Verified_mobile: "{{verified_mobile}}"
+      client_id: "{{client_id}}"
+      dl_flow: "{{dl_flow}}"
+      redirect_uri: "{{redirect_uri}}"
+      response_type: "{{response_type}}"
+      state: "{{state}}"
+- key: get_device_code_id
+  name: Get Device Code
+  description: >-
+    The client device calls the DigiLocker API to get the device code by providing
+    the client_id issued to the device OEM and either the username or the mobile
+    number of the user. DigiLocker responds with a device code and then sends an OTP on
+    the mobile number and email address associated with the user’s account. The masked
+    mobile number and email address is also sent in response. The device should use
+    these values to notify the users about the mobile and email address on which the
+    OTP has been se…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_id, dl_mobile, dl_username, response_type."
+  folder: Authorized Partner API Specification/Authorization API
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/code
+    body: "{{body}}"
+- key: upload_file_to_locker_id
+  name: Upload file to locker
+  description: >-
+    This API can be used to save/upload a file to uploaded documents in DigiLocker.
+    The allowed file types are JPG, JPEG, PNG and PDF. The file size must not exceed
+    10MB.
+  folder: Authorized Partner API Specification/File APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/file/upload
+- key: get_list_of_self_uploaded_documents
+  name: Get List of Self Uploaded Documents
+  description: >-
+    Returns the list of meta-data about documents or folders in user’s DigiLocker
+    in a specific location.
+  folder: Authorized Partner API Specification/File APIs
+  connector: digitallocker_gov_in
+  kind: http
+  request:
+    method: get
+    path: /oauth2/1/files/
+  records: /items
+- key: get_list_of_issued_documents_version1_id
+  name: Issued Documents
+  description: Returns the list of meta-data about issued documents in user’s DigiLocker.
+  folder: Authorized Partner API Specification/File APIs
+  connector: digitallocker_gov_in
+  kind: http
+  request:
+    method: get
+    path: /oauth2/1/files/issued
+- key: get_list_of_self_uploaded_documents_id
+  name: Get List of Self Uploaded Documents (get_list_of_self_uploaded_documents_id)
+  description: >-
+    Returns the list of meta-data about documents or folders in user’s DigiLocker
+    in a specific location.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The id of the folder to list. To list the files of root folder of a user’s
+      locker, do not send this parameter. This is sent as a part of the URL.
+  folder: Authorized Partner API Specification/File APIs
+  connector: digitallocker_gov_in
+  kind: http
+  request:
+    method: get
+    path: /oauth2/1/files/{{id}}
+- key: get_list_of_documents_provided_by_an_issuer_id
+  name: Get List of Documents Provided by an Issuer
+  description: >-
+    Returns a list of documents/certificates issued by an issuer organization
+    registered with DigiLocker.
+  folder: Authorized Partner API Specification/DigiLocker Meta APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/pull/doctype
+- key: get_list_of_issuers_id
+  name: Get List of Issuers
+  description: Returns the list of issuers registered with DigiLocker.
+  folder: Authorized Partner API Specification/DigiLocker Meta APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/pull/issuers
+- key: get_search_parameters_for_a_document_id
+  name: Get Search Parameters for a Document
+  description: >-
+    Returns a list of parameters required to search a document/certificate of an
+    issuer organization registered with DigiLocker. These parameters are used to pull a
+    document from issuer’s repository using Pull Document API mentioned in
+    subsequent section.
+  folder: Authorized Partner API Specification/DigiLocker Meta APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/pull/parameters
+- key: pull_document_id
+  name: Pull Document
+  description: >-
+    This API allows a client application to search a document/certificate from
+    issuer’s repository using the parameters provided by a user. The searched document is
+    saved in user’s issued document section of DigiLocker if the search is
+    successful.
+  folder: Authorized Partner API Specification/File APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/pull/pulldocument
+- key: get_token_revocation_id
+  name: Revoke Token.
+  description: >-
+    Client applications can revoke a previously obtained refresh or access token
+    when it is no longer needed. This is done by making a request to the token
+    revocation endpoint. DigiLocker will invalidate the specified token and, if applicable,
+    other tokens based on the same authorisation grant. This API may be used to sign
+    out a user from DigiLocker. This API will work for server based web applications,
+    mobile application and limited input devices.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: token. Optional: token_type_hint."
+  folder: Authorized Partner API Specification/Token Revocation API
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/revoke
+    body: "{{body}}"
+- key: getaccesstoken_id
+  name: Get Access Token
+  description: >-
+    This endpoint only applies to apps using the authorization code flow. An app
+    calls this endpoint to acquire a bearer token once the user has authorized the app.
+    Calls to /oauth2/1/token need to be authenticated using the app's key and
+    secret. These can either be passed as application/x-www-form-urlencoded POST parameters
+    (see parameters below) or via HTTP basic authentication. If basic authentication
+    is used, the app key should be provided as the username, and the app secret
+    should be provided…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Get access token using authorization code, Get access token using device code and OTP, Get access token using refresh token."
+  folder: Authorized Partner API Specification/Authorization
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/1/token
+    body: "{{body}}"
+- key: account_detail_api_id
+  name: Get User Details
+  description: >-
+    Client applications can call this API to get the DigiLocker Id, name, date of
+    birth and gender of the account holder. An access token is required to call this
+    API. The API will return the user details of the account with which the access
+    token is linked. It is strongly recommended that the API can be called by client
+    application only once after acquiring the access token. Since the user details do
+    not change, the client application may store the values and use them when necessary
+    than calling t…
+  folder: Authorized Partner API Specification/Account Detail API
+  connector: digitallocker_gov_in
+  kind: http
+  request:
+    method: get
+    path: /oauth2/1/user
+- key: get_list_of_issued_documents_id
+  name: Issued Documents (get_list_of_issued_documents_id)
+  description: Returns the list of meta-data about issued documents in user’s DigiLocker.
+  folder: Authorized Partner API Specification/File APIs
+  connector: digitallocker_gov_in
+  kind: http
+  request:
+    method: get
+    path: /oauth2/2/files/issued
+  records: /items
+- key: verify_otp_id
+  name: Verify OTP
+  description: >-
+    This API is used to verify the OTP sent by DigiLocker during the sign up API
+    call above.
+  folder: Authorized Partner API Specification/DigiLocker Sign up APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signup/1/demoauthverify
+- key: sign_up_id
+  name: SIGN UP
+  description: >-
+    This API is used to validate Aadhaar details and verify the mobile number by
+    generating an OTP. This API call, if successful, will be followed by verify OTP
+    call by the partner application if the user is online or available to perform OTP
+    validation as indicated in verification parameter
+  folder: Authorized Partner API Specification/DigiLocker Sign up APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signup/2/demoauth
+- key: get_statistics_id
+  name: Get Statistics
+  description: >-
+    Returns DigiLocker statistics such as the count of users, authentic documents,
+    issuers and requesters as on a specific date.
+  folder: Authorized Partner API Specification/DigiLocker Meta APIs
+  connector: digitallocker_gov_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /statistics/1/counts

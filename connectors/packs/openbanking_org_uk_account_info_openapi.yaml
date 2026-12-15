@@ -1,0 +1,406 @@
+key: openbanking_org_uk_account_info_openapi
+name: openbanking.org.uk:account-info-openapi
+version: "0.1.0"
+connectors:
+- name: openbanking_org_uk_account_info_openapi
+  kind: rest
+  host: openbanking.org.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://authserver.example/token
+queries:
+- key: create_account_access_consents
+  name: Create Account Access Consents
+  params:
+  - name: data
+    type: json
+  - name: risk
+    type: json
+    description: >-
+      The Risk section is sent by the initiating party to the ASPSP. It is used to
+      specify additional details for risk scoring for Account Info.
+  folder: Account and Transaction API Specification/Account Access
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account-access-consents
+    body:
+      Data: "{{data}}"
+      Risk: "{{risk}}"
+- key: get_account_access_consents_consent_id
+  name: Get Account Access Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Account and Transaction API Specification/Account Access
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /account-access-consents/{{consent_id}}
+- key: delete_account_access_consents_consent_id
+  name: Delete Account Access Consents
+  params:
+  - name: consent_id
+    type: text
+    description: ConsentId
+  folder: Account and Transaction API Specification/Account Access
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account-access-consents/{{consent_id}}
+- key: get_accounts
+  name: Get Accounts
+  folder: Account and Transaction API Specification/Accounts
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts
+- key: get_accounts_account_id
+  name: Get Accounts (get_accounts_account_id)
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Accounts
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}
+- key: get_accounts_account_id_balances
+  name: Get Balances
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Balances
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/balances
+- key: get_accounts_account_id_beneficiaries
+  name: Get Beneficiaries
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Beneficiaries
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/beneficiaries
+- key: get_accounts_account_id_direct_debits
+  name: Get Direct Debits
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Direct Debits
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/direct-debits
+- key: get_accounts_account_id_offers
+  name: Get Offers
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Offers
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/offers
+- key: get_accounts_account_id_parties
+  name: Get Parties
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Parties
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/parties
+- key: get_accounts_account_id_party
+  name: Get Parties (get_accounts_account_id_party)
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Parties
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/party
+- key: get_accounts_account_id_product
+  name: Get Products
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Products
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/product
+- key: get_accounts_account_id_scheduled_payments
+  name: Get Scheduled Payments
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Scheduled Payments
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/scheduled-payments
+- key: get_accounts_account_id_standing_orders
+  name: Get Standing Orders
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  folder: Account and Transaction API Specification/Standing Orders
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/standing-orders
+- key: get_accounts_account_id_statements
+  name: Get Statements
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  - name: from_statement_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter statements FROM NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  - name: to_statement_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter statements TO NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  folder: Account and Transaction API Specification/Statements
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/statements
+    query:
+      fromStatementDateTime: "{{from_statement_date_time}}"
+      toStatementDateTime: "{{to_statement_date_time}}"
+- key: get_accounts_account_id_statements_statement_id
+  name: Get Statements (get_accounts_account_id_statements_statement_id)
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  - name: statement_id
+    type: text
+    description: StatementId
+  folder: Account and Transaction API Specification/Statements
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/statements/{{statement_id}}
+- key: get_accounts_account_id_statements_statement_id_file
+  name: Get Statements (get_accounts_account_id_statements_statement_id_file)
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  - name: statement_id
+    type: text
+    description: StatementId
+  folder: Account and Transaction API Specification/Statements
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/statements/{{statement_id}}/file
+- key: get_accounts_account_id_statements_statement_id_transactions
+  name: Get Transactions
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  - name: statement_id
+    type: text
+    description: StatementId
+  folder: Account and Transaction API Specification/Transactions
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/statements/{{statement_id}}/transactions
+- key: get_accounts_account_id_transactions
+  name: Get Transactions (get_accounts_account_id_transactions)
+  params:
+  - name: account_id
+    type: text
+    description: AccountId
+  - name: from_booking_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter transactions FROM NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  - name: to_booking_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter transactions TO NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  folder: Account and Transaction API Specification/Transactions
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/transactions
+    query:
+      fromBookingDateTime: "{{from_booking_date_time}}"
+      toBookingDateTime: "{{to_booking_date_time}}"
+- key: get_balances
+  name: Get Balances (get_balances)
+  folder: Account and Transaction API Specification/Balances
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /balances
+- key: get_beneficiaries
+  name: Get Beneficiaries (get_beneficiaries)
+  folder: Account and Transaction API Specification/Beneficiaries
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /beneficiaries
+- key: get_direct_debits
+  name: Get Direct Debits (get_direct_debits)
+  folder: Account and Transaction API Specification/Direct Debits
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /direct-debits
+- key: get_offers
+  name: Get Offers (get_offers)
+  folder: Account and Transaction API Specification/Offers
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /offers
+- key: get_party
+  name: Get Parties (get_party)
+  folder: Account and Transaction API Specification/Parties
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /party
+- key: get_products
+  name: Get Products (get_products)
+  folder: Account and Transaction API Specification/Products
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /products
+- key: get_scheduled_payments
+  name: Get Scheduled Payments (get_scheduled_payments)
+  folder: Account and Transaction API Specification/Scheduled Payments
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /scheduled-payments
+- key: get_standing_orders
+  name: Get Standing Orders (get_standing_orders)
+  folder: Account and Transaction API Specification/Standing Orders
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /standing-orders
+- key: get_statements
+  name: Get Statements (get_statements)
+  params:
+  - name: from_statement_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter statements FROM NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  - name: to_statement_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter statements TO NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  folder: Account and Transaction API Specification/Statements
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /statements
+    query:
+      fromStatementDateTime: "{{from_statement_date_time}}"
+      toStatementDateTime: "{{to_statement_date_time}}"
+- key: get_transactions
+  name: Get Transactions (get_transactions)
+  params:
+  - name: from_booking_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter transactions FROM NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  - name: to_booking_date_time
+    type: timestamp
+    optional: true
+    description: >-
+      The UTC ISO 8601 Date Time to filter transactions TO NB Time component is
+      optional - set to 00:00:00 for just Date. If the Date Time contains a timezone, the
+      ASPSP must ignore the timezone component.
+  folder: Account and Transaction API Specification/Transactions
+  connector: openbanking_org_uk_account_info_openapi
+  kind: http
+  request:
+    method: get
+    path: /transactions
+    query:
+      fromBookingDateTime: "{{from_booking_date_time}}"
+      toBookingDateTime: "{{to_booking_date_time}}"

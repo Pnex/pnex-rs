@@ -1,0 +1,99 @@
+key: funtranslations_com_braile
+name: funtranslations.com:braile
+version: "0.1.0"
+connectors:
+- name: funtranslations_com_braile
+  kind: rest
+  host: api.funtranslations.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Funtranslations-Api-Secret
+queries:
+- key: get_translate_braille
+  name: get_translate_braille
+  description: >-
+    Translate from English to Braille. This is what you use if you have a braille
+    display. This API translates the English text into characters that a braille
+    display understands and you can feed the translated text directly to the display.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: FunTranslations Braille API/Braille
+  connector: funtranslations_com_braile
+  kind: http
+  request:
+    method: get
+    path: /translate/braille
+    query:
+      text: "{{text}}"
+- key: get_translate_braille_dots
+  name: get_translate_braille_dots
+  description: >-
+    Use this to see which dots are enabled for each Braille letters. This is highly
+    educational (to see which dots are enabled) and can potentially drive a non
+    braille display which works on individual dots.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: FunTranslations Braille API/Braille
+  connector: funtranslations_com_braile
+  kind: http
+  request:
+    method: get
+    path: /translate/braille/dots
+    query:
+      text: "{{text}}"
+- key: get_translate_braille_html
+  name: get_translate_braille_html
+  description: >-
+    Translate from English to Braille Image characters. This is probably what you
+    want to use if you are displaying braille in a browser.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: FunTranslations Braille API/Braille
+  connector: funtranslations_com_braile
+  kind: http
+  request:
+    method: get
+    path: /translate/braille/html
+    query:
+      text: "{{text}}"
+- key: get_translate_braille_image
+  name: get_translate_braille_image
+  description: >-
+    Translate from English to Braille image characters. This is probably what you
+    want to use if you are displaying braille in a browser.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: FunTranslations Braille API/Braille
+  connector: funtranslations_com_braile
+  kind: http
+  request:
+    method: get
+    path: /translate/braille/image
+    query:
+      text: "{{text}}"
+- key: get_translate_braille_unicode
+  name: get_translate_braille_unicode
+  description: Translate from English to Braille Unicode characters.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: FunTranslations Braille API/Braille
+  connector: funtranslations_com_braile
+  kind: http
+  request:
+    method: get
+    path: /translate/braille/unicode
+    query:
+      text: "{{text}}"

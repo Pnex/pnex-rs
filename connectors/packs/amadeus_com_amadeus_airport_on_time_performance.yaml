@@ -1,0 +1,36 @@
+key: amadeus_com_amadeus_airport_on_time_performance
+name: amadeus.com:amadeus-airport-on-time-performance
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_airport_on_time_performance
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_airport_on_time_prediction
+  name: Returns a percentage of on-time flight departures from a given airport.
+  params:
+  - name: airport_code
+    type: text
+    description: >-
+      airport [IATA code](http://www.iata.org/publications/Pages/code-search.aspx),
+      e.g. BOS for Boston
+  - name: date
+    type: date
+    description: >-
+      the date on which the traveler will depart from the give airport. Dates are
+      specified in the [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) YYYY-MM-DD
+      format, e.g. 2019-12-25
+  folder: Airport On-Time Performance/airport-ontime-prediction
+  connector: amadeus_com_amadeus_airport_on_time_performance
+  kind: http
+  request:
+    method: get
+    path: /airport/predictions/on-time
+    query:
+      airportCode: "{{airport_code}}"
+      date: "{{date}}"

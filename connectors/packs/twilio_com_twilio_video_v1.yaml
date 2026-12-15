@@ -1,0 +1,814 @@
+key: twilio_com_twilio_video_v1
+name: twilio.com:twilio_video_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_video_v1
+  kind: rest
+  host: video.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_composition_hook
+  name: ListCompositionHook
+  description: List of all Recording CompositionHook resources.
+  params:
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Read only CompositionHook resources with an `enabled` value that matches this
+      parameter.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Read only CompositionHook resources created on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) datetime with time zone.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Read only CompositionHook resources created before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) datetime with time zone.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: >-
+      Read only CompositionHook resources with friendly names that match this string.
+      The match is not case sensitive and can include asterisk `*` characters as
+      wildcard match.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CompositionHooks
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      Enabled: "{{enabled}}"
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /composition_hooks
+- key: create_composition_hook
+  name: CreateCompositionHook
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CompositionHooks
+- key: fetch_composition_hook
+  name: FetchCompositionHook
+  description: Returns a single CompositionHook resource identified by a CompositionHook SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the CompositionHook resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CompositionHooks/{{sid}}
+- key: update_composition_hook
+  name: UpdateCompositionHook
+  params:
+  - name: sid
+    type: text
+    description: The SID of the CompositionHook resource to update.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CompositionHooks/{{sid}}
+- key: delete_composition_hook
+  name: DeleteCompositionHook
+  description: >-
+    Delete a Recording CompositionHook resource identified by a `CompositionHook
+    SID`.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the CompositionHook resource to delete.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/CompositionHooks/{{sid}}
+- key: fetch_composition_settings
+  name: FetchCompositionSettings
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/CompositionSettings/Default
+- key: create_composition_settings
+  name: CreateCompositionSettings
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/CompositionSettings/Default
+- key: list_composition
+  name: ListComposition
+  description: List of all Recording compositions.
+  params:
+  - name: status
+    type: choice
+    values:
+    - enqueued
+    - processing
+    - completed
+    - deleted
+    - failed
+    optional: true
+    description: "Read only Composition resources with this status. Can be: `enqueued`, `processing`, `completed`, `deleted`, or `failed`."
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Read only Composition resources created on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) date-time with time zone.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Read only Composition resources created before this ISO 8601 date-time with
+      time zone.
+  - name: room_sid
+    type: text
+    optional: true
+    description: Read only Composition resources with this Room SID.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Compositions
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      RoomSid: "{{room_sid}}"
+      Status: "{{status}}"
+  records: /compositions
+- key: create_composition
+  name: CreateComposition
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Compositions
+- key: fetch_composition
+  name: FetchComposition
+  description: Returns a single Composition resource identified by a Composition SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Composition resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Compositions/{{sid}}
+- key: delete_composition
+  name: DeleteComposition
+  description: Delete a Recording Composition resource identified by a Composition SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Composition resource to delete.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Compositions/{{sid}}
+- key: fetch_recording_settings
+  name: FetchRecordingSettings
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/RecordingSettings/Default
+- key: create_recording_settings
+  name: CreateRecordingSettings
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/RecordingSettings/Default
+- key: list_recording
+  name: ListRecording
+  description: List of all Track recordings.
+  params:
+  - name: status
+    type: choice
+    values:
+    - processing
+    - completed
+    - deleted
+    - failed
+    optional: true
+    description: "Read only the recordings that have this status. Can be: `processing`, `completed`, or `deleted`."
+  - name: source_sid
+    type: text
+    optional: true
+    description: Read only the recordings that have this `source_sid`.
+  - name: grouping_sid
+    type: text
+    optional: true
+    description: >-
+      Read only recordings with this `grouping_sid`, which may include a
+      `participant_sid` and/or a `room_sid`.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Read only recordings that started on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) date-time with time zone.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Read only recordings that started before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) date-time with time zone, given as
+      `YYYY-MM-DDThh:mm:ss+|-hh:mm` or `YYYY-MM-DDThh:mm:ssZ`.
+  - name: media_type
+    type: choice
+    values:
+    - audio
+    - video
+    - data
+    optional: true
+    description: >-
+      Read only recordings that have this media type. Can be either `audio` or
+      `video`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Recordings
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      GroupingSid: "{{grouping_sid}}"
+      MediaType: "{{media_type}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SourceSid: "{{source_sid}}"
+      Status: "{{status}}"
+  records: /recordings
+- key: fetch_recording
+  name: FetchRecording
+  description: Returns a single Recording resource identified by a Recording SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Recording resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Recordings/{{sid}}
+- key: delete_recording
+  name: DeleteRecording
+  description: Delete a Recording resource identified by a Recording SID.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Recording resource to delete.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Recordings/{{sid}}
+- key: list_room
+  name: ListRoom
+  params:
+  - name: status
+    type: choice
+    values:
+    - in-progress
+    - completed
+    - failed
+    optional: true
+    description: "Read only the rooms with this status. Can be: `in-progress` (default) or `completed`"
+  - name: unique_name
+    type: text
+    optional: true
+    description: Read only rooms with the this `unique_name`.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: Read only rooms that started on or after this date, given as `YYYY-MM-DD`.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: Read only rooms that started before this date, given as `YYYY-MM-DD`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+      UniqueName: "{{unique_name}}"
+  records: /rooms
+- key: create_room
+  name: CreateRoom
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Rooms
+- key: list_room_participant
+  name: ListRoomParticipant
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the room with the Participant resources to read.
+  - name: status
+    type: choice
+    values:
+    - connected
+    - disconnected
+    optional: true
+    description: "Read only the participants with this status. Can be: `connected` or `disconnected`. For `in-progress` Rooms the default Status is `connected`, for `completed` Rooms only `disconnected` Participants are returned."
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      Read only the Participants with this
+      [User](https://www.twilio.com/docs/chat/rest/user-resource) `identity` value.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Read only Participants that started after this date in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601#UTC) format.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Read only Participants that started before this date in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601#UTC) format.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /participants
+- key: list_room_participant_published_track
+  name: ListRoomParticipantPublishedTrack
+  description: >-
+    Returns a list of tracks associated with a given Participant. Only `currently`
+    Published Tracks are in the list resource.
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource where the Track resources to read are published.
+  - name: participant_sid
+    type: text
+    description: The SID of the Participant resource with the published tracks to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants/{{participant_sid}}/PublishedTracks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /published_tracks
+- key: fetch_room_participant_published_track
+  name: FetchRoomParticipantPublishedTrack
+  description: Returns a single Track resource represented by TrackName or SID.
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource where the Track resource to fetch is published.
+  - name: participant_sid
+    type: text
+    description: The SID of the Participant resource with the published track to fetch.
+  - name: sid
+    type: text
+    description: The SID of the RoomParticipantPublishedTrack resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants/{{participant_sid}}/PublishedTracks/{{sid}}
+- key: fetch_room_participant_subscribe_rule
+  name: FetchRoomParticipantSubscribeRule
+  description: Returns a list of Subscribe Rules for the Participant.
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource where the subscribe rules to fetch apply.
+  - name: participant_sid
+    type: text
+    description: The SID of the Participant resource with the subscribe rules to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants/{{participant_sid}}/SubscribeRules
+  records: /rules
+- key: update_room_participant_subscribe_rule
+  name: UpdateRoomParticipantSubscribeRule
+  description: Update the Subscribe Rules for the Participant
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource where the subscribe rules to update apply.
+  - name: participant_sid
+    type: text
+    description: The SID of the Participant resource to update the Subscribe Rules.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Rooms/{{room_sid}}/Participants/{{participant_sid}}/SubscribeRules
+- key: list_room_participant_subscribed_track
+  name: ListRoomParticipantSubscribedTrack
+  description: Returns a list of tracks that are subscribed for the participant.
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource with the Track resources to read.
+  - name: participant_sid
+    type: text
+    description: The SID of the participant that subscribes to the Track resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants/{{participant_sid}}/SubscribedTracks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /subscribed_tracks
+- key: fetch_room_participant_subscribed_track
+  name: FetchRoomParticipantSubscribedTrack
+  description: "Returns a single Track resource represented by `track_sid`. Note: This is one resource with the Video API that requires a SID, be Track Name on the subscriber side is not guaranteed to be unique."
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room where the Track resource to fetch is subscribed.
+  - name: participant_sid
+    type: text
+    description: The SID of the participant that subscribes to the Track resource to fetch.
+  - name: sid
+    type: text
+    description: The SID of the RoomParticipantSubscribedTrack resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants/{{participant_sid}}/SubscribedTracks/{{sid}}
+- key: fetch_room_participant
+  name: FetchRoomParticipant
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the room with the Participant resource to fetch.
+  - name: sid
+    type: text
+    description: The SID of the RoomParticipant resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Participants/{{sid}}
+- key: update_room_participant
+  name: UpdateRoomParticipant
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the room with the participant to update.
+  - name: sid
+    type: text
+    description: The SID of the RoomParticipant resource to update.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Rooms/{{room_sid}}/Participants/{{sid}}
+- key: update_room_participant_anonymize
+  name: UpdateRoomParticipantAnonymize
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the room with the participant to update.
+  - name: sid
+    type: text
+    description: The SID of the RoomParticipant resource to update.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Rooms/{{room_sid}}/Participants/{{sid}}/Anonymize
+- key: fetch_room_recording_rule
+  name: FetchRoomRecordingRule
+  description: Returns a list of Recording Rules for the Room.
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource where the recording rules to fetch apply.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/RecordingRules
+  records: /rules
+- key: update_room_recording_rule
+  name: UpdateRoomRecordingRule
+  description: Update the Recording Rules for the Room
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource where the recording rules to update apply.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Rooms/{{room_sid}}/RecordingRules
+- key: list_room_recording
+  name: ListRoomRecording
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the room with the RoomRecording resources to read.
+  - name: status
+    type: choice
+    values:
+    - processing
+    - completed
+    - deleted
+    - failed
+    optional: true
+    description: "Read only the recordings with this status. Can be: `processing`, `completed`, or `deleted`."
+  - name: source_sid
+    type: text
+    optional: true
+    description: Read only the recordings that have this `source_sid`.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Read only recordings that started on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) datetime with time zone.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Read only Recordings that started before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) datetime with time zone.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Recordings
+    query:
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SourceSid: "{{source_sid}}"
+      Status: "{{status}}"
+  records: /recordings
+- key: fetch_room_recording
+  name: FetchRoomRecording
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the Room resource with the recording to fetch.
+  - name: sid
+    type: text
+    description: The SID of the RoomRecording resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{room_sid}}/Recordings/{{sid}}
+- key: delete_room_recording
+  name: DeleteRoomRecording
+  params:
+  - name: room_sid
+    type: text
+    description: The SID of the room with the RoomRecording resource to delete.
+  - name: sid
+    type: text
+    description: The SID of the RoomRecording resource to delete.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Rooms/{{room_sid}}/Recordings/{{sid}}
+- key: fetch_room
+  name: FetchRoom
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Room resource to fetch.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Rooms/{{sid}}
+- key: update_room
+  name: UpdateRoom
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Room resource to update.
+  folder: Twilio - Video
+  connector: twilio_com_twilio_video_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Rooms/{{sid}}

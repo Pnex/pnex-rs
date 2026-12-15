@@ -1,0 +1,1424 @@
+key: redirection_io
+name: redirection.io
+version: "0.1.0"
+connectors:
+- name: redirection_io
+  kind: rest
+  host: api.redirection.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: post_agent_flush_aggregate_request_collection
+  name: Creates a AgentFlushAggregateRequest resource.
+  params:
+  - name: instance_name
+    type: json
+  - name: instance_time
+    type: json
+  - name: logs
+    type: json
+  folder: redirection.io/AgentFlushAggregateRequest
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agent-flush-aggregate-requests
+    body:
+      instanceName: "{{instance_name}}"
+      instanceTime: "{{instance_time}}"
+      logs: "{{logs}}"
+- key: post_agent_flush_requests
+  name: Creates a AgentFlushRequest resource.
+  params:
+  - name: instance_name
+    type: json
+  - name: instance_time
+    type: integer
+  - name: logs
+    type: json
+  folder: redirection.io/AgentFlushRequest
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agent-flush-requests
+    body:
+      instanceName: "{{instance_name}}"
+      instanceTime: "{{instance_time}}"
+      logs: "{{logs}}"
+- key: post_instance_collection
+  name: Creates a Instance resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentDuration, message, rulesCount, rulesHash."
+  folder: redirection.io/Instance
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agent-instance-updates
+    body: "{{body}}"
+- key: put_instance_item
+  name: Replaces the Instance resource.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentDuration, message, rulesCount, rulesHash."
+  folder: redirection.io/Instance
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /agent-instance-updates/{{id}}
+    body: "{{body}}"
+- key: agent_legacy_complex_rule_collection
+  name: Retrieves the collection of Rule resources.
+  params:
+  - name: project_id
+    type: text
+  folder: redirection.io/Rule
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /agent-rule-complexes
+    query:
+      projectId: "{{project_id}}"
+- key: agent_legacy_straight_rule_collection
+  name: >-
+    Retrieves the collection of Rule resources.
+    (agent_legacy_straight_rule_collection)
+  params:
+  - name: project_id
+    type: text
+  folder: redirection.io/Rule
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /agent-rule-straights
+    query:
+      projectId: "{{project_id}}"
+- key: agent_rule_collection
+  name: Retrieves the collection of Rule resources. (agent_rule_collection)
+  params:
+  - name: project_id
+    type: text
+  folder: redirection.io/Rule
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /agent-rules
+    query:
+      projectId: "{{project_id}}"
+- key: get_aggregate_log_collection
+  name: Retrieves the collection of AggregateLog resources.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+  - name: created_at
+    type: text
+    optional: true
+  - name: source
+    type: text
+    optional: true
+  - name: target
+    type: text
+    optional: true
+  - name: status_code
+    type: text
+    optional: true
+  - name: referrer
+    type: text
+    optional: true
+  - name: user_agent
+    type: text
+    optional: true
+  - name: user_agent_type
+    type: text
+    optional: true
+  - name: simplified_user_agent
+    type: text
+    optional: true
+  - name: rule_id
+    type: text
+    optional: true
+  - name: instance_name
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/AggregateLog
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /aggregate-logs
+    query:
+      createdAt: "{{created_at}}"
+      instanceName: "{{instance_name}}"
+      projectId: "{{project_id}}"
+      referrer: "{{referrer}}"
+      ruleId: "{{rule_id}}"
+      simplifiedUserAgent: "{{simplified_user_agent}}"
+      source: "{{source}}"
+      statusCode: "{{status_code}}"
+      target: "{{target}}"
+      userAgent: "{{user_agent}}"
+      userAgentType: "{{user_agent_type}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_aggregate_log_item
+  name: Retrieves a AggregateLog resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/AggregateLog
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /aggregate-logs/{{id}}
+- key: get_crawl_url_collection
+  name: Retrieves the collection of CrawlUrl resources.
+  params:
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/CrawlUrl
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /crawl-urls
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_crawl_url_item
+  name: Retrieves a CrawlUrl resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/CrawlUrl
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /crawl-urls/{{id}}
+- key: get_crawl_collection
+  name: Retrieves the collection of Crawl resources.
+  params:
+  - name: project_id
+    type: text
+  - name: first_url
+    type: text
+    optional: true
+  - name: sort_created_at
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/Crawl
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /crawls
+    query:
+      firstUrl: "{{first_url}}"
+      projectId: "{{project_id}}"
+      "sort[createdAt]": "{{sort_created_at}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_crawl_collection
+  name: Creates a Crawl resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: concurrency, firstUrl, maxDepth, maxDuration, maxUrls, project, sslCheckingDisabled, subdomainIncluded. Optional: headers, httpBasicPassword, httpBasicUser, otherDomains, userAgent."
+  folder: redirection.io/Crawl
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crawls
+    body: "{{body}}"
+- key: get_crawl_item
+  name: Retrieves a Crawl resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Crawl
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /crawls/{{id}}
+- key: cancel_crawl_item
+  name: Creates a Crawl resource. (cancel_crawl_item)
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: archived, author, createdAt, currentConcurrency, error, finishedAt, firstUrl, id, marking, stats, trigger, updatedAt."
+  folder: redirection.io/Crawl
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crawls/{{id}}/cancel
+    body: "{{body}}"
+- key: post_explain_url_collection
+  name: Creates a ExplainUrl resource.
+  params:
+  - name: project
+    type: text
+  - name: url
+    type: text
+  folder: redirection.io/ExplainUrl
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /explain-urls
+    body:
+      project: "{{project}}"
+      url: "{{url}}"
+- key: get_explain_url_item
+  name: Retrieves a ExplainUrl resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/ExplainUrl
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /explain-urls/{{id}}
+- key: export_rule_collection
+  name: Retrieves the collection of Rule resources. (export_rule_collection)
+  params:
+  - name: project_id
+    type: text
+  - name: sort_id
+    type: text
+    optional: true
+  - name: sort_view_count
+    type: text
+    optional: true
+  folder: redirection.io/Rule
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /export-rules
+    query:
+      projectId: "{{project_id}}"
+      "sort[id]": "{{sort_id}}"
+      "sort[viewCount]": "{{sort_view_count}}"
+- key: post_impact_rule_change_collection
+  name: Creates a ImpactRuleChange resource.
+  params:
+  - name: project
+    type: text
+  - name: rule_change
+    type: text
+  folder: redirection.io/ImpactRuleChange
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /impact-rule-changes
+    body:
+      project: "{{project}}"
+      ruleChange: "{{rule_change}}"
+- key: get_impact_rule_change_item
+  name: Retrieves a ImpactRuleChange resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/ImpactRuleChange
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /impact-rule-changes/{{id}}
+- key: post_impact_smart_list_collection
+  name: Creates a ImpactSmartList resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: project, smartListId. Optional: smartListVersion."
+  folder: redirection.io/ImpactSmartList
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /impact-smart-lists
+    body: "{{body}}"
+- key: get_impact_smart_list_item
+  name: Retrieves a ImpactSmartList resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/ImpactSmartList
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /impact-smart-lists/{{id}}
+- key: get_import_collection
+  name: Retrieves the collection of Import resources.
+  params:
+  - name: project_id
+    type: text
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/Import
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /imports
+    query:
+      projectId: "{{project_id}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_import_collection
+  name: Creates a Import resource.
+  params:
+  - name: csv_content
+    type: json
+  - name: project
+    type: text
+  folder: redirection.io/Import
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports
+    body:
+      csvContent: "{{csv_content}}"
+      project: "{{project}}"
+- key: get_import_item
+  name: Retrieves a Import resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Import
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /imports/{{id}}
+- key: get_instance_collection
+  name: Retrieves the collection of Instance resources.
+  params:
+  - name: project_id
+    type: text
+  folder: redirection.io/Instance
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /instances
+    query:
+      projectId: "{{project_id}}"
+- key: get_instance_item
+  name: Retrieves a Instance resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Instance
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /instances/{{id}}
+- key: logging_instance_item
+  name: Replaces the Instance resource. (logging_instance_item)
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentDuration, message, rulesCount, rulesHash."
+  folder: redirection.io/Instance
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instances/{{id}}
+    body: "{{body}}"
+- key: live_instance_item
+  name: Replaces the Instance resource. (live_instance_item)
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentDuration, message, rulesCount, rulesHash."
+  folder: redirection.io/Instance
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /instances/{{id}}/live
+    body: "{{body}}"
+- key: get_invitation_collection
+  name: Retrieves the collection of Invitation resources.
+  params:
+  - name: target_id
+    type: text
+  - name: target_type
+    type: text
+  folder: redirection.io/Invitation
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /invitations
+    query:
+      targetId: "{{target_id}}"
+      targetType: "{{target_type}}"
+- key: post_invitation_collection
+  name: Creates a Invitation resource.
+  params:
+  - name: email
+    type: text
+  - name: target
+    type: text
+  folder: redirection.io/Invitation
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitations
+    body:
+      email: "{{email}}"
+      target: "{{target}}"
+- key: accept_invitation_item
+  name: Creates a Invitation resource. (accept_invitation_item)
+  params:
+  - name: token
+    type: text
+    description: The invitation acceptation token
+  - name: body
+    type: json
+    description: "JSON body. Optional: createdAt, email, id."
+  folder: redirection.io/Invitation
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitations/accept/{{token}}
+    body: "{{body}}"
+- key: get_invitation_item
+  name: Retrieves a Invitation resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Invitation
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /invitations/{{id}}
+- key: delete_invitation_item
+  name: Removes the Invitation resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Invitation
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invitations/{{id}}
+- key: get_log_collection
+  name: Retrieves the collection of Log resources.
+  params:
+  - name: project_id
+    type: text
+    optional: true
+  - name: created_at
+    type: text
+    optional: true
+  - name: source
+    type: text
+    optional: true
+  - name: target
+    type: text
+    optional: true
+  - name: status_code
+    type: text
+    optional: true
+  - name: referrer
+    type: text
+    optional: true
+  - name: user_agent
+    type: text
+    optional: true
+  - name: user_agent_type
+    type: text
+    optional: true
+  - name: simplified_user_agent
+    type: text
+    optional: true
+  - name: rule_id
+    type: text
+    optional: true
+  - name: instance_name
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/Log
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /logs
+    query:
+      createdAt: "{{created_at}}"
+      instanceName: "{{instance_name}}"
+      projectId: "{{project_id}}"
+      referrer: "{{referrer}}"
+      ruleId: "{{rule_id}}"
+      simplifiedUserAgent: "{{simplified_user_agent}}"
+      source: "{{source}}"
+      statusCode: "{{status_code}}"
+      target: "{{target}}"
+      userAgent: "{{user_agent}}"
+      userAgentType: "{{user_agent_type}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_log_item
+  name: Retrieves a Log resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Log
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /logs/{{id}}
+- key: post_marker_collection
+  name: Creates a Marker resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, type. Optional: maximumOccurrence, minimumOccurrence, options, transformers."
+  folder: redirection.io/Marker
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /markers
+    body: "{{body}}"
+- key: get_marker_item
+  name: Retrieves a Marker resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Marker
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /markers/{{id}}
+- key: put_marker_item
+  name: Replaces the Marker resource.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, type. Optional: id, maximumOccurrence, minimumOccurrence, options, regex, transformers."
+  folder: redirection.io/Marker
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /markers/{{id}}
+    body: "{{body}}"
+- key: delete_marker_item
+  name: Removes the Marker resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Marker
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /markers/{{id}}
+- key: post_matching_url_collection
+  name: Creates a MatchingUrl resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: project, ruleChange."
+  folder: redirection.io/MatchingUrl
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /matching-urls
+    body: "{{body}}"
+- key: get_matching_url_item
+  name: Retrieves a MatchingUrl resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/MatchingUrl
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /matching-urls/{{id}}
+- key: get_notification_collection
+  name: Retrieves the collection of Notification resources.
+  params:
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/Notification
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /notifications
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_notification_item
+  name: Retrieves a Notification resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Notification
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /notifications/{{id}}
+- key: post_organization_collection
+  name: Creates a Organization resource.
+  params:
+  - name: name
+    type: text
+  folder: redirection.io/Organization
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations
+    body:
+      name: "{{name}}"
+- key: get_organization_item
+  name: Retrieves a Organization resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Organization
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{id}}
+- key: put_organization_item
+  name: Replaces the Organization resource.
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  folder: redirection.io/Organization
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{id}}
+    body:
+      name: "{{name}}"
+- key: delete_organization_item
+  name: Removes the Organization resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Organization
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{id}}
+- key: post_post_logs
+  name: Creates a AgentFlushRequest resource. (post_post_logs)
+  params:
+  - name: instance_name
+    type: json
+  - name: instance_time
+    type: integer
+  - name: logs
+    type: json
+  folder: redirection.io/AgentFlushRequest
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post-logs
+    body:
+      instanceName: "{{instance_name}}"
+      instanceTime: "{{instance_time}}"
+      logs: "{{logs}}"
+- key: get_project_collection
+  name: Retrieves the collection of Project resources.
+  folder: redirection.io/Project
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /projects
+- key: post_project_collection
+  name: Creates a Project resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: ignoreProjectTypes, onboardingCompletedDemos, organization."
+  folder: redirection.io/Project
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: get_project_item
+  name: Retrieves a Project resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Project
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}
+- key: put_project_item
+  name: Replaces the Project resource.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: ignoreProjectTypes, onboardingCompletedDemos."
+  folder: redirection.io/Project
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}
+    body: "{{body}}"
+- key: delete_project_item
+  name: Removes the Project resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Project
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}
+- key: get_publish_history_collection
+  name: Retrieves the collection of PublishHistory resources.
+  params:
+  - name: project_id
+    type: text
+  - name: created_at_before
+    type: text
+    optional: true
+  - name: created_at_strictly_before
+    type: text
+    optional: true
+  - name: created_at_after
+    type: text
+    optional: true
+  - name: created_at_strictly_after
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/PublishHistory
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /publish-histories
+    query:
+      "createdAt[after]": "{{created_at_after}}"
+      "createdAt[before]": "{{created_at_before}}"
+      "createdAt[strictly_after]": "{{created_at_strictly_after}}"
+      "createdAt[strictly_before]": "{{created_at_strictly_before}}"
+      projectId: "{{project_id}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_publish_history_item
+  name: Retrieves a PublishHistory resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/PublishHistory
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /publish-histories/{{id}}
+- key: get_rule_change_collection
+  name: Retrieves the collection of RuleChange resources.
+  params:
+  - name: version_id
+    type: text
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/RuleChange
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rule-changes
+    query:
+      versionId: "{{version_id}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_rule_change_collection
+  name: Creates a RuleChange resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: action, rank, source. Optional: actions, examples, formattedSource, markers, matchOnResponseStatus, ruleId."
+  folder: redirection.io/RuleChange
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rule-changes
+    body: "{{body}}"
+- key: get_rule_change_item
+  name: Retrieves a RuleChange resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/RuleChange
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rule-changes/{{id}}
+- key: delete_rule_change_item
+  name: Removes the RuleChange resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/RuleChange
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rule-changes/{{id}}
+- key: get_rule_set_version_collection
+  name: Retrieves the collection of RuleSetVersion resources.
+  params:
+  - name: project_id
+    type: text
+  - name: sort_created_at
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/RuleSetVersion
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rule-set-versions
+    query:
+      projectId: "{{project_id}}"
+      "sort[createdAt]": "{{sort_created_at}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_rule_set_version_item
+  name: Retrieves a RuleSetVersion resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/RuleSetVersion
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rule-set-versions/{{id}}
+- key: clear_rule_set_version_item
+  name: Clear a version
+  params:
+  - name: id
+    type: text
+    description: The id of the version
+  - name: body
+    type: json
+    description: "JSON body. Optional: createdAt, current, id, isSnapshot, mergedRulesCount, name, publishedAt, working."
+  folder: redirection.io/RuleSetVersion
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rule-set-versions/{{id}}/clear
+    body: "{{body}}"
+- key: publish_rule_set_version_item
+  name: Publish a version
+  params:
+  - name: id
+    type: text
+    description: The id of the version
+  - name: body
+    type: json
+    description: "JSON body. Optional: createdAt, current, id, isSnapshot, mergedRulesCount, name, publishedAt, working."
+  folder: redirection.io/RuleSetVersion
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rule-set-versions/{{id}}/publish
+    body: "{{body}}"
+- key: get_rule_statistic_collection
+  name: Retrieves the collection of RuleStatistic resources.
+  params:
+  - name: project_id
+    type: text
+  folder: redirection.io/RuleStatistic
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rule-statistics
+    query:
+      projectId: "{{project_id}}"
+- key: get_rule_statistic_item
+  name: Retrieves a RuleStatistic resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/RuleStatistic
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rule-statistics/{{id}}
+- key: get_rule_collection
+  name: Retrieves the collection of Rule resources. (get_rule_collection)
+  params:
+  - name: project_id
+    type: text
+  - name: sort_id
+    type: text
+    optional: true
+  - name: sort_view_count
+    type: text
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: redirection.io/Rule
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rules
+    query:
+      projectId: "{{project_id}}"
+      "sort[id]": "{{sort_id}}"
+      "sort[viewCount]": "{{sort_view_count}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_rule_item
+  name: Retrieves a Rule resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/Rule
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /rules/{{id}}
+- key: get_smart_list_collection
+  name: Retrieves the collection of SmartList resources.
+  folder: redirection.io/SmartList
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /smart-lists
+- key: get_smart_list_item
+  name: Retrieves a SmartList resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/SmartList
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /smart-lists/{{id}}
+- key: post_user_organization_collection
+  name: Creates a UserOrganization resource.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: functionalRoles. Optional: organization, user."
+  folder: redirection.io/UserOrganization
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user-organizations
+    body: "{{body}}"
+- key: get_user_organization_item
+  name: Retrieves a UserOrganization resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/UserOrganization
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /user-organizations/{{id}}
+- key: put_user_organization_item
+  name: Replaces the UserOrganization resource.
+  params:
+  - name: id
+    type: text
+  - name: functional_roles
+    type: json
+  folder: redirection.io/UserOrganization
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user-organizations/{{id}}
+    body:
+      functionalRoles: "{{functional_roles}}"
+- key: delete_user_organization_item
+  name: Removes the UserOrganization resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/UserOrganization
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user-organizations/{{id}}
+- key: get_user_project_flattened_item
+  name: Retrieves a UserProjectFlattened resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/UserProjectFlattened
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /user-project-flatteneds/{{id}}
+- key: post_user_project_collection
+  name: Creates a UserProject resource.
+  params:
+  - name: functional_roles
+    type: json
+  - name: project
+    type: text
+  - name: user
+    type: text
+  folder: redirection.io/UserProject
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user-projects
+    body:
+      functionalRoles: "{{functional_roles}}"
+      project: "{{project}}"
+      user: "{{user}}"
+- key: get_user_project_item
+  name: Retrieves a UserProject resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/UserProject
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /user-projects/{{id}}
+- key: put_user_project_item
+  name: Replaces the UserProject resource.
+  params:
+  - name: id
+    type: text
+  - name: functional_roles
+    type: json
+  folder: redirection.io/UserProject
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user-projects/{{id}}
+    body:
+      functionalRoles: "{{functional_roles}}"
+- key: delete_user_project_item
+  name: Removes the UserProject resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/UserProject
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user-projects/{{id}}
+- key: get_user_collection
+  name: Retrieves the collection of User resources.
+  params:
+  - name: organization_id
+    type: text
+  - name: search
+    type: text
+    optional: true
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      organizationId: "{{organization_id}}"
+      search: "{{search}}"
+- key: post_user_collection
+  name: Creates a User resource.
+  params:
+  - name: email
+    type: text
+  - name: name
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body:
+      email: "{{email}}"
+      name: "{{name}}"
+- key: post_forgot_password_request_collection
+  name: Creates a ForgotPasswordRequest resource.
+  params:
+  - name: email
+    type: text
+  folder: redirection.io/ForgotPasswordRequest
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/forgot-password-request
+    body:
+      email: "{{email}}"
+- key: forgot_password_user_item
+  name: Replaces the User resource.
+  params:
+  - name: reset_token
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: plainPassword, plainPasswordRepeat."
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/forgot-password/{{reset_token}}
+    body: "{{body}}"
+- key: get_user_item
+  name: Retrieves a User resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: delete_user_item
+  name: Removes the User resource.
+  params:
+  - name: id
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}
+- key: confirm_new_email_user_item
+  name: Retrieves a User resource. (confirm_new_email_user_item)
+  params:
+  - name: id
+    type: text
+  - name: new_email_token
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/confirm-new-email/{{new_email_token}}
+- key: edit_email_user_item
+  name: Replaces the User resource. (edit_email_user_item)
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/edit-email
+    body:
+      name: "{{name}}"
+- key: edit_info_user_item
+  name: Replaces the User resource. (edit_info_user_item)
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/edit-info
+    body:
+      name: "{{name}}"
+- key: edit_password_user_item
+  name: Replaces the User resource. (edit_password_user_item)
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  folder: redirection.io/User
+  connector: redirection_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/edit-password
+    body:
+      name: "{{name}}"

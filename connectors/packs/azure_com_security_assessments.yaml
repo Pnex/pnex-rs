@@ -1,0 +1,110 @@
+key: azure_com_security_assessments
+name: azure.com:security-assessments
+version: "0.1.0"
+connectors:
+- name: azure_com_security_assessments
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: assessments_get
+  name: Assessments_Get
+  description: Get a security assessment on your scanned resource
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: assessment_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments
+  connector: azure_com_security_assessments
+  kind: http
+  request:
+    method: get
+    path: /{{resource_id}}/providers/Microsoft.Security/assessments/{{assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_create_or_update
+  name: Assessments_CreateOrUpdate
+  description: >-
+    Create a security assessment on your resource. An assessment metadata that
+    describes this assessment must be predefined with the same name before inserting the
+    assessment result
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: assessment_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments
+  connector: azure_com_security_assessments
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{resource_id}}/providers/Microsoft.Security/assessments/{{assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: assessments_delete
+  name: Assessments_Delete
+  description: >-
+    Delete a security assessment on your resource. An assessment metadata that
+    describes this assessment must be predefined with the same name before inserting the
+    assessment result
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: assessment_name
+    type: text
+    description: The Assessment Key - Unique key for the assessment type
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments
+  connector: azure_com_security_assessments
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{resource_id}}/providers/Microsoft.Security/assessments/{{assessment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: assessments_list
+  name: Assessments_List
+  description: Get security assessments on all your scanned resources inside a scope
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Assessments
+  connector: azure_com_security_assessments
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/assessments
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,75 @@
+key: sheerseo_com
+name: sheerseo.com
+version: "0.1.0"
+connectors:
+- name: sheerseo_com
+  kind: rest
+  host: www.sheerseo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /seo/api
+    auth: none
+queries:
+- key: rank_collect
+  name: rankCollect
+  description: Submit serp jobs
+  params:
+  - name: task_ids
+    type: json
+    description: Receiving the request results through thier task id's
+  folder: SheerSEO API
+  connector: sheerseo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rank-collect
+    body:
+      task_ids: "{{task_ids}}"
+- key: rank_submit
+  name: rankSubmit
+  description: Submit rank jobs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: tasks. Optional: priority."
+  folder: SheerSEO API
+  connector: sheerseo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rank-submit
+    body: "{{body}}"
+- key: serp_collect
+  name: serpCollect
+  description: Submit serp jobs
+  params:
+  - name: task_ids
+    type: json
+    description: Receiving the request results through thier task id's
+  folder: SheerSEO API
+  connector: sheerseo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /serp-collect
+    body:
+      task_ids: "{{task_ids}}"
+- key: serp_submit
+  name: serpSubmit
+  description: Submit serp jobs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: tasks. Optional: priority."
+  folder: SheerSEO API
+  connector: sheerseo_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /serp-submit
+    body: "{{body}}"

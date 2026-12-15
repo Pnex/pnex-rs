@@ -1,0 +1,46 @@
+key: apisetu_gov_in_hpayushboard
+name: apisetu.gov.in:hpayushboard
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hpayushboard
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hpayushboard/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: phcer
+  name: Pharmacist Registration Certificate
+  description: API to verify Pharmacist Registration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Board of Ayurvedic and Unani Systems of Medicine, Himachal…/APIs
+  connector: apisetu_gov_in_hpayushboard
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /phcer/certificate
+    body: "{{body}}"
+- key: rpcer
+  name: Pharmacist Renewal certificate
+  description: API to verify Pharmacist Renewal certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Board of Ayurvedic and Unani Systems of Medicine, Himachal…/APIs
+  connector: apisetu_gov_in_hpayushboard
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rpcer/certificate
+    body: "{{body}}"

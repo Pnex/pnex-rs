@@ -1,0 +1,125 @@
+key: azure_com_azsadmin_quotas
+name: azure.com:azsadmin-Quotas
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_quotas
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: quotas_list
+  name: Lists all Compute quotas.
+  description: Get a list of existing Compute quotas.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/Quotas
+  connector: azure_com_azsadmin_quotas
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/quotas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: quotas_get
+  name: Returns the requested Compute quota.
+  description: Get an existing Compute Quota.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: quota_name
+    type: text
+    description: Name of the quota.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/Quotas
+  connector: azure_com_azsadmin_quotas
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/quotas/{{quota_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: quotas_create_or_update
+  name: Creates or Updates a Compute Quota.
+  description: Creates or Updates a Compute Quota with the provided quota parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: quota_name
+    type: text
+    description: Name of the quota.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/Quotas
+  connector: azure_com_azsadmin_quotas
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/quotas/{{quota_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: quotas_delete
+  name: Deletes specified Compute quota
+  description: Delete an existing Compute quota.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: quota_name
+    type: text
+    description: Name of the quota.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/Quotas
+  connector: azure_com_azsadmin_quotas
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/quotas/{{quota_name}}
+    query:
+      api-version: "{{api_version}}"

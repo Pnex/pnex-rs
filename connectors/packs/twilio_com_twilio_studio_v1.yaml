@@ -1,0 +1,436 @@
+key: twilio_com_twilio_studio_v1
+name: twilio.com:twilio_studio_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_studio_v1
+  kind: rest
+  host: studio.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_flow
+  name: ListFlow
+  description: Retrieve a list of all Flows.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /flows
+- key: list_engagement
+  name: ListEngagement
+  description: Retrieve a list of all Engagements for the Flow.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow to read Engagements from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Engagements
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /engagements
+- key: create_engagement
+  name: CreateEngagement
+  description: Triggers a new Engagement for the Flow
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Flows/{{flow_sid}}/Engagements
+- key: fetch_engagement_context
+  name: FetchEngagementContext
+  description: Retrieve the most recent context for an Engagement.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow.
+  - name: engagement_sid
+    type: text
+    description: The SID of the Engagement.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Engagements/{{engagement_sid}}/Context
+- key: list_step
+  name: ListStep
+  description: Retrieve a list of all Steps for an Engagement.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Step to read.
+  - name: engagement_sid
+    type: text
+    description: The SID of the Engagement with the Step to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Engagements/{{engagement_sid}}/Steps
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /steps
+- key: fetch_step
+  name: FetchStep
+  description: Retrieve a Step.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Step to fetch.
+  - name: engagement_sid
+    type: text
+    description: The SID of the Engagement with the Step to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Step resource to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Engagements/{{engagement_sid}}/Steps/{{sid}}
+- key: fetch_step_context
+  name: FetchStepContext
+  description: Retrieve the context for an Engagement Step.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Step to fetch.
+  - name: engagement_sid
+    type: text
+    description: The SID of the Engagement with the Step to fetch.
+  - name: step_sid
+    type: text
+    description: The SID of the Step to fetch
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Engagements/{{engagement_sid}}/Steps/{{step_sid}}/Context
+- key: fetch_engagement
+  name: FetchEngagement
+  description: Retrieve an Engagement
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow.
+  - name: sid
+    type: text
+    description: The SID of the Engagement resource to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Engagements/{{sid}}
+- key: delete_engagement
+  name: DeleteEngagement
+  description: Delete this Engagement and all Steps relating to it.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow to delete Engagements from.
+  - name: sid
+    type: text
+    description: The SID of the Engagement resource to delete.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Flows/{{flow_sid}}/Engagements/{{sid}}
+- key: list_execution
+  name: ListExecution
+  description: Retrieve a list of all Executions for the Flow.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Execution resources to read.
+  - name: date_created_from
+    type: timestamp
+    optional: true
+    description: >-
+      Only show Execution resources starting on or after this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) date-time, given as `YYYY-MM-DDThh:mm:ss-hh:mm`.
+  - name: date_created_to
+    type: timestamp
+    optional: true
+    description: >-
+      Only show Execution resources starting before this [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) date-time, given as `YYYY-MM-DDThh:mm:ss-hh:mm`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Executions
+    query:
+      DateCreatedFrom: "{{date_created_from}}"
+      DateCreatedTo: "{{date_created_to}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /executions
+- key: create_execution
+  name: CreateExecution
+  description: Triggers a new Execution for the Flow
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Excecution's Flow.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Flows/{{flow_sid}}/Executions
+- key: fetch_execution_context
+  name: FetchExecutionContext
+  description: Retrieve the most recent context for an Execution.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Execution context to fetch.
+  - name: execution_sid
+    type: text
+    description: The SID of the Execution context to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Executions/{{execution_sid}}/Context
+- key: list_execution_step
+  name: ListExecutionStep
+  description: Retrieve a list of all Steps for an Execution.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Steps to read.
+  - name: execution_sid
+    type: text
+    description: The SID of the Execution with the Steps to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Executions/{{execution_sid}}/Steps
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /steps
+- key: fetch_execution_step
+  name: FetchExecutionStep
+  description: Retrieve a Step.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Step to fetch.
+  - name: execution_sid
+    type: text
+    description: The SID of the Execution resource with the Step to fetch.
+  - name: sid
+    type: text
+    description: The SID of the ExecutionStep resource to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Executions/{{execution_sid}}/Steps/{{sid}}
+- key: fetch_execution_step_context
+  name: FetchExecutionStepContext
+  description: Retrieve the context for an Execution Step.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Step to fetch.
+  - name: execution_sid
+    type: text
+    description: The SID of the Execution resource with the Step to fetch.
+  - name: step_sid
+    type: text
+    description: The SID of the Step to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Executions/{{execution_sid}}/Steps/{{step_sid}}/Context
+- key: fetch_execution
+  name: FetchExecution
+  description: Retrieve an Execution
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Execution resource to fetch
+  - name: sid
+    type: text
+    description: The SID of the Execution resource to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{flow_sid}}/Executions/{{sid}}
+- key: update_execution
+  name: UpdateExecution
+  description: Update the status of an Execution to `ended`.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Execution resources to update.
+  - name: sid
+    type: text
+    description: The SID of the Execution resource to update.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Flows/{{flow_sid}}/Executions/{{sid}}
+- key: delete_execution
+  name: DeleteExecution
+  description: Delete the Execution and all Steps relating to it.
+  params:
+  - name: flow_sid
+    type: text
+    description: The SID of the Flow with the Execution resources to delete.
+  - name: sid
+    type: text
+    description: The SID of the Execution resource to delete.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Flows/{{flow_sid}}/Executions/{{sid}}
+- key: fetch_flow
+  name: FetchFlow
+  description: Retrieve a specific Flow.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flow resource to fetch.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Flows/{{sid}}
+- key: delete_flow
+  name: DeleteFlow
+  description: Delete a specific Flow.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Flow resource to delete.
+  folder: Twilio - Studio
+  connector: twilio_com_twilio_studio_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Flows/{{sid}}

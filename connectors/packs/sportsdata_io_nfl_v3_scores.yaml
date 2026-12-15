@@ -1,0 +1,767 @@
+key: sportsdata_io_nfl_v3_scores
+name: sportsdata.io:nfl-v3-scores
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nfl_v3_scores
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/nfl/scores
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: teams_all
+  name: Teams (All)
+  description: Gets all teams, including pro bowl teams.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/AllTeams
+- key: are_games_in_progress
+  name: Are Games In Progress
+  description: >-
+    Returns <code>true</code> if there is at least one game being played at the
+    time of the request or <code>false</code> if there are none.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/AreAnyGamesInProgress
+- key: bye_weeks
+  name: Bye Weeks
+  description: Get bye weeks for the teams during a specified NFL season.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Byes/{{season}}
+- key: season_current
+  name: Season Current
+  description: >-
+    Year of the current NFL season. This value changes at the start of the new NFL
+    league year. The earliest season for Fantasy data is 2001. The earliest season
+    for Team data is 1985. The earliest season for Fantasy data is 2001. The earliest
+    season for Team data is 1985.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeason
+- key: week_current
+  name: Week Current
+  description: >-
+    Number of the current week of the NFL season. This value usually changes on
+    Tuesday nights or Wednesday mornings at midnight ET.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentWeek
+- key: depth_charts
+  name: Depth Charts
+  description: >-
+    Depth charts for all NFL teams split by offensive, defensive, and special teams
+    position groupings.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DepthCharts
+- key: player_details_by_free_agents
+  name: Player Details by Free Agents
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/FreeAgents
+- key: game_stats_by_season_deprecated_use_team_game_stats_instead
+  name: Game Stats by Season (Deprecated, use Team Game Stats instead)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GameStats/{{season}}
+- key: game_stats_by_week_deprecated_use_team_game_stats_instead
+  name: Game Stats by Week (Deprecated, use Team Game Stats instead)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GameStatsByWeek/{{season}}/{{week}}
+- key: season_last_completed
+  name: Season Last Completed
+  description: >-
+    Year of the most recently completed season. this value changes immediately
+    after the Super Bowl. The earliest season for Fantasy data is 2001. The earliest
+    season for Team data is 1985.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/LastCompletedSeason
+- key: week_last_completed
+  name: Week Last Completed
+  description: >-
+    Number of the last completed week of the NFL season. This value usually changes
+    on Tuesday nights or Wednesday mornings at midnight ET.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/LastCompletedWeek
+- key: news
+  name: News
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/News
+- key: news_by_date
+  name: News by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the news. <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByDate/{{date}}
+- key: news_by_player
+  name: News by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: >-
+      Each NFL player has a unique ID assigned by FantasyData. Player IDs can be
+      determined by pulling player related data. Example:<code>14257</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByPlayerID/{{playerid}}
+- key: news_by_team
+  name: News by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: team
+    type: text
+    description: "Abbreviation of the team. Example: <code>WAS</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByTeam/{{team}}
+- key: xping
+  name: X Ping
+  description: Ping NFL API
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: seconds
+    type: text
+    description: Number of seconds to sleep before responding
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Ping/{{seconds}}
+- key: player_details_by_player
+  name: Player Details by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: >-
+      Each NFL player has a unique ID assigned by FantasyData. Player IDs can be
+      determined by pulling player related data. Example:<code>732</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: player_details_by_available
+  name: Player Details by Available
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: player_details_by_team
+  name: Player Details by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: team
+    type: text
+    description: "Abbreviation of the team. Example: <code>WAS</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players/{{team}}
+- key: referees
+  name: Referees
+  description: Returns full list of NFL Referees
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Referees
+- key: player_details_by_rookie_draft_year
+  name: Player Details by Rookie Draft Year
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season.<br>Examples: <code>2018</code>, <code>2019</code>, etc."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Rookies/{{season}}
+- key: schedule
+  name: Schedule
+  description: Game schedule for a specified season.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018PRE</code>, <code>2018POST</code>, <code>2018STAR</code>, <code>2019</code>, etc."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Schedules/{{season}}
+- key: scores_by_season
+  name: Scores by Season
+  description: Game scores for a specified season.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season (with optional season type).<br>Examples: <code>2018</code>, <code>2018PRE</code>, <code>2018POST</code>, <code>2018STAR</code>, <code>2019</code>, etc."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Scores/{{season}}
+- key: scores_by_date
+  name: Scores by Date
+  description: Get game scores for a specified week of a season.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the games.<br>Examples: <code>2021-SEP-12</code>, <code>2021-NOV-28</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/ScoresByDate/{{date}}
+- key: scores_by_week
+  name: Scores by Week
+  description: Get game scores for a specified week of a season.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/ScoresByWeek/{{season}}/{{week}}
+- key: scores_by_week_simulation
+  name: Scores by Week Simulation
+  description: >-
+    Gets simulated live scores of NFL games, covering the Conference Championship
+    games on January 21, 2018.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: numberofplays
+    type: text
+    description: >-
+      The number of plays to progress in this NFL live game simulation. Example
+      entries are <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>,
+      <code>150</code>, <code>200</code>, etc.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/SimulatedScores/{{numberofplays}}
+- key: stadiums
+  name: Stadiums
+  description: This method returns all stadiums.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Stadiums
+- key: standings
+  name: Standings
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Standings/{{season}}
+- key: team_game_stats
+  name: Team Game Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStats/{{season}}/{{week}}
+- key: team_game_logs_by_season
+  name: Team Game Logs By Season
+  description: Game by game log of total team statistics.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: Season to get games from. Example <code>2019POST</code>, <code>2020</code>
+  - name: teamid
+    type: text
+    description: Unique ID of team. Example <code> 8 </code>
+  - name: numberofgames
+    type: text
+    description: >-
+      How many games to return. Example <code>all</code>, <code>10</code>,
+      <code>25</code>
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsBySeason/{{season}}/{{teamid}}/{{numberofgames}}
+- key: team_season_stats
+  name: Team Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamSeasonStats/{{season}}
+- key: teams_active
+  name: Teams (Active)
+  description: Gets all active teams.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Teams
+- key: teams_by_season
+  name: Teams by Season
+  description: List of teams playing in a specified season.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Teams/{{season}}
+- key: timeframes
+  name: Timeframes
+  description: Get detailed information about past, present, and future timeframes.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: type
+    type: choice
+    values:
+    - current
+    - upcoming
+    - completed
+    - recent
+    - all
+    description: >-
+      The type of timeframes to return. Valid entries are <code>current</code> or
+      <code>upcoming</code> or <code>completed</code> or <code>recent</code> or
+      <code>all</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Timeframes/{{type}}
+- key: season_upcoming
+  name: Season Upcoming
+  description: >-
+    Year of the current NFL season, if we are in the mid-season. If we are in the
+    off-season, then year of the next upcoming season. This value changes immediately
+    after the Super Bowl. The earliest season for Fantasy data is 2001. The earliest
+    season for Team data is 1985.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/UpcomingSeason
+- key: week_upcoming
+  name: Week Upcoming
+  description: >-
+    Number of the upcoming week of the NFL season. This value usually changes on
+    Tuesday nights or Wednesday mornings at midnight ET.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NFL v3 Scores
+  connector: sportsdata_io_nfl_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/UpcomingWeek

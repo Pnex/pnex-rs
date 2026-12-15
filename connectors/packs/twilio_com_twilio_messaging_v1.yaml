@@ -1,0 +1,835 @@
+key: twilio_com_twilio_messaging_v1
+name: twilio.com:twilio_messaging_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_messaging_v1
+  kind: rest
+  host: messaging.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_deactivation
+  name: FetchDeactivation
+  description: >-
+    Fetch a list of all United States numbers that have been deactivated on a
+    specific date.
+  params:
+  - name: date
+    type: date
+    optional: true
+    description: >-
+      The request will return a list of all United States Phone Numbers that were
+      deactivated on the day specified by this parameter. This date should be specified in
+      YYYY-MM-DD format.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Deactivations
+    query:
+      Date: "{{date}}"
+- key: fetch_domain_cert_v4
+  name: FetchDomainCertV4
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      Unique string used to identify the domain that this certificate should be
+      associated with.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/LinkShortening/Domains/{{domain_sid}}/Certificate
+- key: update_domain_cert_v4
+  name: UpdateDomainCertV4
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      Unique string used to identify the domain that this certificate should be
+      associated with.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/LinkShortening/Domains/{{domain_sid}}/Certificate
+- key: delete_domain_cert_v4
+  name: DeleteDomainCertV4
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      Unique string used to identify the domain that this certificate should be
+      associated with.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/LinkShortening/Domains/{{domain_sid}}/Certificate
+- key: fetch_domain_config
+  name: FetchDomainConfig
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      Unique string used to identify the domain that this config should be associated
+      with.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/LinkShortening/Domains/{{domain_sid}}/Config
+- key: update_domain_config
+  name: UpdateDomainConfig
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      Unique string used to identify the domain that this config should be associated
+      with.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/LinkShortening/Domains/{{domain_sid}}/Config
+- key: create_linkshortening_messaging_service
+  name: CreateLinkshorteningMessagingService
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      The domain SID to associate with a messaging service. With URL shortening
+      enabled, links in messages sent with the associated messaging service will be
+      shortened to the provided domain
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      A messaging service SID to associate with a domain. With URL shortening
+      enabled, links in messages sent with the provided messaging service will be shortened to
+      the associated domain
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/LinkShortening/Domains/{{domain_sid}}/MessagingServices/{{messaging_service_sid}}
+- key: delete_linkshortening_messaging_service
+  name: DeleteLinkshorteningMessagingService
+  params:
+  - name: domain_sid
+    type: text
+    description: >-
+      The domain SID to dissociate from a messaging service. With URL shortening
+      enabled, links in messages sent with the associated messaging service will be
+      shortened to the provided domain
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      A messaging service SID to dissociate from a domain. With URL shortening
+      enabled, links in messages sent with the provided messaging service will be shortened
+      to the associated domain
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/LinkShortening/Domains/{{domain_sid}}/MessagingServices/{{messaging_service_sid}}
+- key: fetch_domain_config_messaging_service
+  name: FetchDomainConfigMessagingService
+  params:
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      Unique string used to identify the Messaging service that this domain should be
+      associated with.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/LinkShortening/MessagingService/{{messaging_service_sid}}/DomainConfig
+- key: list_service
+  name: ListService
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: create_external_campaign
+  name: CreateExternalCampaign
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/PreregisteredUsa2p
+- key: fetch_usecase
+  name: FetchUsecase
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/Usecases
+  records: /usecases
+- key: list_us_app_to_person
+  name: ListUsAppToPerson
+  params:
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      The SID of the [Messaging
+      Service](https://www.twilio.com/docs/messaging/services/api) to fetch the resource from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{messaging_service_sid}}/Compliance/Usa2p
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /compliance
+- key: create_us_app_to_person
+  name: CreateUsAppToPerson
+  params:
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      The SID of the [Messaging
+      Service](https://www.twilio.com/docs/messaging/services/api) to create the resources from.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{messaging_service_sid}}/Compliance/Usa2p
+- key: fetch_us_app_to_person_usecase
+  name: FetchUsAppToPersonUsecase
+  params:
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      The SID of the [Messaging
+      Service](https://www.twilio.com/docs/messaging/services/api) to fetch the resource from.
+  - name: brand_registration_sid
+    type: text
+    optional: true
+    description: The unique string to identify the A2P brand.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{messaging_service_sid}}/Compliance/Usa2p/Usecases
+    query:
+      BrandRegistrationSid: "{{brand_registration_sid}}"
+  records: /us_app_to_person_usecases
+- key: fetch_us_app_to_person
+  name: FetchUsAppToPerson
+  params:
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      The SID of the [Messaging
+      Service](https://www.twilio.com/docs/messaging/services/api) to fetch the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the US A2P Compliance resource to fetch
+      `QE2c6890da8086d771620e9b13fadeba0b`.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{messaging_service_sid}}/Compliance/Usa2p/{{sid}}
+- key: delete_us_app_to_person
+  name: DeleteUsAppToPerson
+  params:
+  - name: messaging_service_sid
+    type: text
+    description: >-
+      The SID of the [Messaging
+      Service](https://www.twilio.com/docs/messaging/services/api) to delete the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the US A2P Compliance resource to delete
+      `QE2c6890da8086d771620e9b13fadeba0b`.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{messaging_service_sid}}/Compliance/Usa2p/{{sid}}
+- key: list_alpha_sender
+  name: ListAlphaSender
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/AlphaSenders
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /alpha_senders
+- key: create_alpha_sender
+  name: CreateAlphaSender
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to create the resource under.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/AlphaSenders
+- key: fetch_alpha_sender
+  name: FetchAlphaSender
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to fetch the resource from.
+  - name: sid
+    type: text
+    description: The SID of the AlphaSender resource to fetch.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/AlphaSenders/{{sid}}
+- key: delete_alpha_sender
+  name: DeleteAlphaSender
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to delete the resource from.
+  - name: sid
+    type: text
+    description: The SID of the AlphaSender resource to delete.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/AlphaSenders/{{sid}}
+- key: list_phone_number
+  name: ListPhoneNumber
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/PhoneNumbers
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /phone_numbers
+- key: create_phone_number
+  name: CreatePhoneNumber
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to create the resource under.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/PhoneNumbers
+- key: fetch_phone_number
+  name: FetchPhoneNumber
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to fetch the resource from.
+  - name: sid
+    type: text
+    description: The SID of the PhoneNumber resource to fetch.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/PhoneNumbers/{{sid}}
+- key: delete_phone_number
+  name: DeletePhoneNumber
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to delete the resource from.
+  - name: sid
+    type: text
+    description: The SID of the PhoneNumber resource to delete.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/PhoneNumbers/{{sid}}
+- key: list_short_code
+  name: ListShortCode
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/ShortCodes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /short_codes
+- key: create_short_code
+  name: CreateShortCode
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to create the resource under.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/ShortCodes
+- key: fetch_short_code
+  name: FetchShortCode
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to fetch the resource from.
+  - name: sid
+    type: text
+    description: The SID of the ShortCode resource to fetch.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/ShortCodes/{{sid}}
+- key: delete_short_code
+  name: DeleteShortCode
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/chat/rest/service-resource) to delete the resource from.
+  - name: sid
+    type: text
+    description: The SID of the ShortCode resource to delete.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/ShortCodes/{{sid}}
+- key: fetch_service
+  name: FetchService
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Service resource to fetch.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Service resource to update.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Service resource to delete.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}
+- key: list_tollfree_verification
+  name: ListTollfreeVerification
+  params:
+  - name: tollfree_phone_number_sid
+    type: text
+    optional: true
+    description: The SID of the Phone Number associated with the Tollfree Verification.
+  - name: status
+    type: choice
+    values:
+    - PENDING_REVIEW
+    - IN_REVIEW
+    - TWILIO_APPROVED
+    - TWILIO_REJECTED
+    optional: true
+    description: The compliance status of the Tollfree Verification record.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Tollfree/Verifications
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+      TollfreePhoneNumberSid: "{{tollfree_phone_number_sid}}"
+  records: /verifications
+- key: create_tollfree_verification
+  name: CreateTollfreeVerification
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Tollfree/Verifications
+- key: fetch_tollfree_verification
+  name: FetchTollfreeVerification
+  params:
+  - name: sid
+    type: text
+    description: The unique string to identify Tollfree Verification.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Tollfree/Verifications/{{sid}}
+- key: update_tollfree_verification
+  name: UpdateTollfreeVerification
+  params:
+  - name: sid
+    type: text
+    description: The unique string to identify Tollfree Verification.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Tollfree/Verifications/{{sid}}
+- key: list_brand_registrations
+  name: ListBrandRegistrations
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/a2p/BrandRegistrations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /data
+- key: create_brand_registrations
+  name: CreateBrandRegistrations
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/a2p/BrandRegistrations
+- key: create_brand_registration_otp
+  name: CreateBrandRegistrationOtp
+  params:
+  - name: brand_registration_sid
+    type: text
+    description: Brand Registration Sid of Sole Proprietor Brand.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/a2p/BrandRegistrations/{{brand_registration_sid}}/SmsOtp
+- key: list_brand_vetting
+  name: ListBrandVetting
+  params:
+  - name: brand_sid
+    type: text
+    description: The SID of the Brand Registration resource of the vettings to read .
+  - name: vetting_provider
+    type: choice
+    values:
+    - campaign-verify
+    optional: true
+    description: The third-party provider of the vettings to read
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/a2p/BrandRegistrations/{{brand_sid}}/Vettings
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      VettingProvider: "{{vetting_provider}}"
+  records: /data
+- key: create_brand_vetting
+  name: CreateBrandVetting
+  params:
+  - name: brand_sid
+    type: text
+    description: The SID of the Brand Registration resource of the vettings to create .
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/a2p/BrandRegistrations/{{brand_sid}}/Vettings
+- key: fetch_brand_vetting
+  name: FetchBrandVetting
+  params:
+  - name: brand_sid
+    type: text
+    description: The SID of the Brand Registration resource of the vettings to read .
+  - name: brand_vetting_sid
+    type: text
+    description: The Twilio SID of the third-party vetting record.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/a2p/BrandRegistrations/{{brand_sid}}/Vettings/{{brand_vetting_sid}}
+- key: fetch_brand_registrations
+  name: FetchBrandRegistrations
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Brand Registration resource to fetch.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/a2p/BrandRegistrations/{{sid}}
+- key: update_brand_registrations
+  name: UpdateBrandRegistrations
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Brand Registration resource to update.
+  folder: Twilio - Messaging
+  connector: twilio_com_twilio_messaging_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/a2p/BrandRegistrations/{{sid}}

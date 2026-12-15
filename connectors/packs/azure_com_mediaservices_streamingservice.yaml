@@ -1,0 +1,637 @@
+key: azure_com_mediaservices_streamingservice
+name: azure.com:mediaservices-streamingservice
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_streamingservice
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: live_events_list
+  name: List Live Events
+  description: Lists the Live Events in the account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: live_events_get
+  name: Get Live Event
+  description: Gets a Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: live_events_create
+  name: Create Live Event
+  description: Creates a Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  - name: auto_start
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The flag indicates if the resource should be automatically started on creation.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}
+    query:
+      api-version: "{{api_version}}"
+      autoStart: "{{auto_start}}"
+    body: "{{body}}"
+- key: live_events_update
+  name: LiveEvents_Update
+  description: Updates a existing Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: live_events_delete
+  name: Delete Live Event
+  description: Deletes a Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: live_outputs_list
+  name: List Live Outputs
+  description: Lists the Live Outputs in the Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveOutputs
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/liveOutputs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: live_outputs_get
+  name: Get Live Output
+  description: Gets a Live Output.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: live_output_name
+    type: text
+    description: The name of the Live Output.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveOutputs
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/liveOutputs/{{live_output_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: live_outputs_create
+  name: Create Live Output
+  description: Creates a Live Output.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: live_output_name
+    type: text
+    description: The name of the Live Output.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveOutputs
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/liveOutputs/{{live_output_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: live_outputs_delete
+  name: Delete Live Output
+  description: Deletes a Live Output.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: live_output_name
+    type: text
+    description: The name of the Live Output.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveOutputs
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/liveOutputs/{{live_output_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: live_events_reset
+  name: Reset Live Event
+  description: Resets an existing Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/reset
+    query:
+      api-version: "{{api_version}}"
+- key: live_events_start
+  name: Start Live Event
+  description: Starts an existing Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: live_events_stop
+  name: Stop Live Event
+  description: Stops an existing Live Event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: live_event_name
+    type: text
+    description: The name of the Live Event.
+  - name: body
+    type: json
+    description: "JSON body. Optional: removeOutputsOnStop."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/LiveEvents
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/liveEvents/{{live_event_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: streaming_endpoints_list
+  name: List StreamingEndpoints
+  description: Lists the StreamingEndpoints in the account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: streaming_endpoints_get
+  name: Get StreamingEndpoint
+  description: Gets a StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_endpoints_create
+  name: Create StreamingEndpoint
+  description: Creates a StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  - name: auto_start
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The flag indicates if the resource should be automatically started on creation.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+      autoStart: "{{auto_start}}"
+    body: "{{body}}"
+- key: streaming_endpoints_update
+  name: Update StreamingEndpoint
+  description: Updates a existing StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoint
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: streaming_endpoints_delete
+  name: Delete StreamingEndpoint
+  description: Deletes a StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_endpoints_scale
+  name: Scale StreamingEndpoint
+  description: Scales an existing StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: body
+    type: json
+    description: "JSON body. Optional: scaleUnit."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}/scale
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: streaming_endpoints_start
+  name: Start StreamingEndpoint
+  description: Starts an existing StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_endpoints_stop
+  name: Stop StreamingEndpoint
+  description: Stops an existing StreamingEndpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_endpoint_name
+    type: text
+    description: The name of the StreamingEndpoint.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services/StreamingEndpoints
+  connector: azure_com_mediaservices_streamingservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaservices/{{account_name}}/streamingEndpoints/{{streaming_endpoint_name}}/stop
+    query:
+      api-version: "{{api_version}}"

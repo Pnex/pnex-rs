@@ -1,0 +1,35 @@
+key: interzoid_com_getzipinfo
+name: interzoid.com:getzipinfo
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getzipinfo
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getzipcodeinfo
+  name: Gets detailed zip code information
+  description: >-
+    For a given zip code, detailed information is returned, including city, state,
+    latitude, longitude, area size, and various population demographics, including
+    income, age, and presence of farming data.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: zip
+    type: text
+    description: Zip code to retrieve detailed information
+  folder: Interzoid Zip Code Detailed Info API/Detailed Zip Code Information
+  connector: interzoid_com_getzipinfo
+  kind: http
+  request:
+    method: get
+    path: /getzipcodeinfo
+    query:
+      license: "{{license}}"
+      zip: "{{zip}}"

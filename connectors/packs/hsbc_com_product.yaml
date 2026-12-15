@@ -1,0 +1,154 @@
+key: hsbc_com_product
+name: hsbc.com:product
+version: "0.1.0"
+connectors:
+- name: hsbc_com_product
+  kind: rest
+  host: dikpeqbnwi3kx.cloudfront.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_open_banking_v2_2_business_current_accounts
+  name: get_open_banking_v2_2_business_current_accounts
+  description: >-
+    This API will return data about all BCA products and is prepared to the Open
+    Banking standards as defined by the Open Banking Implementation Entity (OBIE) in
+    data dictionary version 2.2. It is regulated by the UK Competition and Markets
+    Authority (CMA). Data is only available for the United Kingdom.
+  folder: Product Finder API/Products BCA
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /open-banking/v2.2/business-current-accounts
+  records: /data
+- key: get_open_banking_v2_2_commercial_credit_cards
+  name: get_open_banking_v2_2_commercial_credit_cards
+  description: >-
+    This API will return data about all commercial credit cards products and is
+    prepared to the Open Banking standards as defined by the Open Banking Implementation
+    Entity (OBIE) in data dictionary version 2.2. It is regulated by the UK
+    Competition and Markets Authority (CMA). Data is only available for the United Kingdom.
+  folder: Product Finder API/Products Commercial Credit Cards
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /open-banking/v2.2/commercial-credit-cards
+  records: /data
+- key: get_open_banking_v2_2_personal_current_accounts
+  name: get_open_banking_v2_2_personal_current_accounts
+  description: >-
+    This API will return data about all PCA products and is prepared to the Open
+    Banking standards as defined by the Open Banking Implementation Entity (OBIE) in
+    data dictionary version 2.2. It is regulated by the UK Competition and Markets
+    Authority (CMA). Data is only available for the United Kingdom.
+  folder: Product Finder API/Products PCA
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /open-banking/v2.2/personal-current-accounts
+  records: /data
+- key: get_open_banking_v2_2_unsecured_sme_loans
+  name: get_open_banking_v2_2_unsecured_sme_loans
+  description: >-
+    This API will return data about all SME lending products and is prepared to the
+    Open Banking standards as defined by the Open Banking Implementation Entity
+    (OBIE) in data dictionary version 2.2. It is regulated by the UK Competition and
+    Markets Authority (CMA). Data is only available for the United Kingdom.
+  folder: Product Finder API/Products SME Lending
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /open-banking/v2.2/unsecured-sme-loans
+  records: /data
+- key: get_x_open_banking_v2_2_business_current_accounts_segment_segmen
+  name: get_x_open_banking_v2_2_business_current_accounts_segment_segmen
+  description: >-
+    This extended API will return data about all BCA products for the specified
+    segment. It is based-on the Open Banking standards as defined by the Open Banking
+    Implementation Entity (OBIE) in data dictionary version 2.2. The extended
+    functionality may not fully adhere to the non-functional requirements of the regulator.
+    Data is only available for the United Kingdom.
+  params:
+  - name: segment
+    type: text
+    description: >-
+      Segment name from this list&#58; &quot;ClientAccount&quot;,
+      &quot;Standard&quot;, &quot;NonCommercial&quot;, &quot;Religious&quot;, &quot;SectorSpecific&quot;,
+      &quot;Startup&quot;, &quot;Switcher&quot;.
+  folder: Product Finder API/Products BCA
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/business-current-accounts/segment/{{segment}}
+  records: /data
+- key: get_x_open_banking_v2_2_commercial_credit_cards_segment_segment
+  name: get_x_open_banking_v2_2_commercial_credit_cards_segment_segment
+  description: >-
+    This extended API will return data about all commercial credit cards products
+    for the specified segment. It is based-on the Open Banking standards as defined by
+    the Open Banking Implementation Entity (OBIE) in data dictionary version 2.2.
+    The extended functionality may not fully adhere to the non-functional requirements
+    of the regulator. Data is only available for the United Kingdom.
+  params:
+  - name: segment
+    type: text
+    description: Segment name from this list&#58; &quot;General&quot;.
+  folder: Product Finder API/Products Commercial Credit Cards
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/commercial-credit-cards/segment/{{segment}}
+  records: /data
+- key: get_x_open_banking_v2_2_personal_current_accounts_segment_segmen
+  name: get_x_open_banking_v2_2_personal_current_accounts_segment_segmen
+  description: >-
+    This extended API will return data about all PCA products for the specified
+    segment. It is based-on the Open Banking standards as defined by the Open Banking
+    Implementation Entity (OBIE) in data dictionary version 2.2. The extended
+    functionality may not fully adhere to the non-functional requirements of the regulator.
+    Data is only available for the United Kingdom.
+  params:
+  - name: segment
+    type: text
+    description: >-
+      Segment name from this list&#58; &quot;Basic&quot;, &quot;General&quot;,
+      &quot;Graduate&quot;, &quot;Packaged&quot;, &quot;Premium&quot;, &quot;Reward&quot;,
+      &quot;Student&quot;, &quot;YoungAdult&quot;, &quot;Youth&quot;.
+  folder: Product Finder API/Products PCA
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/personal-current-accounts/segment/{{segment}}
+  records: /data
+- key: get_x_open_banking_v2_2_unsecured_sme_loans_segment_segment
+  name: get_x_open_banking_v2_2_unsecured_sme_loans_segment_segment
+  description: >-
+    This extended API will return data about all SME lending products for the
+    specified segment. It is based-on the Open Banking standards as defined by the Open
+    Banking Implementation Entity (OBIE) in data dictionary version 2.2. The extended
+    functionality may not fully adhere to the non-functional requirements of the
+    regulator. Data is only available for the United Kingdom.
+  params:
+  - name: segment
+    type: text
+    description: >-
+      Segment name from this list&#58; &quot;AgricultureSector&quot;,
+      &quot;Business&quot;, &quot;FixedGroup&quot;, &quot;FlexibleBusinessLoan&quot;,
+      &quot;GovernmentScheme&quot;, &quot;Other&quot;, &quot;SectorSpecific&quot;.
+  folder: Product Finder API/Products SME Lending
+  connector: hsbc_com_product
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/unsecured-sme-loans/segment/{{segment}}
+  records: /data

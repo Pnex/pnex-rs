@@ -1,0 +1,301 @@
+key: weber_gesamtausgabe_de
+name: weber-gesamtausgabe.de
+version: "0.1.0"
+connectors:
+- name: weber_gesamtausgabe_de
+  kind: rest
+  host: localhost
+  port: 8080
+  tls: false
+  rest:
+    base_path: /exist/apps/WeGA-WebApp/api/v1
+    auth: none
+queries:
+- key: get_application_new_id
+  name: Create a new WeGA ID
+  params:
+  - name: doc_type
+    type: text
+    description: The WeGA document type
+  folder: WeGA API/Application
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /application/newID
+    query:
+      docType: "{{doc_type}}"
+- key: get_application_status
+  name: Get status information about the running WeGA-WebApp
+  folder: WeGA API/Application
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /application/status
+- key: get_code_find_by_element_element
+  name: Finds code samples by XML element
+  params:
+  - name: element
+    type: text
+    description: The XML element to search for
+  - name: namespace
+    type: text
+    optional: true
+    description: The element namespace. Defaults to the TEI namespace
+  - name: doc_type
+    type: text
+    optional: true
+    description: The WeGA document type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Code Samples
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /code/findByElement/{{element}}
+    query:
+      docType: "{{doc_type}}"
+      namespace: "{{namespace}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_documents
+  name: Lists all documents
+  description: >-
+    The Documents endpoint returns a list of all documents from the WeGA digital
+    edition.
+  params:
+  - name: doc_type
+    type: text
+    optional: true
+    description: The WeGA document type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Documents
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /documents
+    query:
+      docType: "{{doc_type}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_documents_find_by_author_author_id
+  name: Finds documents by author
+  description: >-
+    This endpoint returns a list of documents by a given author – optionally
+    filtered by document type
+  params:
+  - name: author_id
+    type: text
+    description: >-
+      The author ID to search for. Accepted ID formats are WeGA, e.g. A002068 or
+      http://weber-gesamtausgabe.de/A002068, VIAF, e.g. http://viaf.org/viaf/14959938, or
+      GND, e.g. http://d-nb.info/gnd/118629662
+  - name: doc_type
+    type: text
+    optional: true
+    description: The WeGA document type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Documents
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /documents/findByAuthor/{{author_id}}
+    query:
+      docType: "{{doc_type}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_documents_find_by_date
+  name: Finds documents by date
+  description: >-
+    This endpoint returns a list of documents related to the given date –
+    optionally filtered by document type.
+  params:
+  - name: from_date
+    type: date
+    description: The min date to search for
+  - name: to_date
+    type: date
+    optional: true
+    description: The max date to search for
+  - name: doc_type
+    type: text
+    optional: true
+    description: The WeGA document type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Documents
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /documents/findByDate
+    query:
+      docType: "{{doc_type}}"
+      fromDate: "{{from_date}}"
+      toDate: "{{to_date}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_documents_find_by_mention_doc_id
+  name: Finds documents by reference
+  description: >-
+    This endpoint returns a list of documents that reference a particular docID –
+    optionally filtered by document type.
+  params:
+  - name: doc_id
+    type: text
+    description: >-
+      The document ID that is to be mentioned. Accepted ID formats are WeGA, e.g.
+      A002068 or http://weber-gesamtausgabe.de/A002068, VIAF, e.g.
+      http://viaf.org/viaf/14959938, or GND, e.g. http://d-nb.info/gnd/118629662
+  - name: doc_type
+    type: text
+    optional: true
+    description: The WeGA document type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Documents
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /documents/findByMention/{{doc_id}}
+    query:
+      docType: "{{doc_type}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_documents_doc_id
+  name: Returns documents by ID
+  description: >-
+    This endpoint returns documents, indicated by an ID. Accepted ID formats are
+    WeGA, e.g. A002068 or http://weber-gesamtausgabe.de/A002068, VIAF, e.g.
+    http://viaf.org/viaf/14959938, or GND, e.g. http://d-nb.info/gnd/118629662
+  params:
+  - name: doc_id
+    type: text
+    description: The document identifier to search for
+  folder: WeGA API/Documents
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /documents/{{doc_id}}
+- key: get_facets_facet
+  name: Returns facets
+  params:
+  - name: facet
+    type: choice
+    values:
+    - sender
+    - addressee
+    description: The facet to search for
+  - name: scope
+    type: text
+    description: The scope of the result set, i.e. 'indices' or a WeGA ID
+  - name: doc_type
+    type: text
+    description: The WeGA document type
+  - name: term
+    type: text
+    optional: true
+    description: The search term to be looked for in the facet's label
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Facets
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /facets/{{facet}}
+    query:
+      docType: "{{doc_type}}"
+      scope: "{{scope}}"
+      term: "{{term}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_search_entity
+  name: Search for a WeGA entity
+  description: This endpoint returns the search results for an entity's name or title.
+  params:
+  - name: doc_type
+    type: text
+    optional: true
+    description: The WeGA document type
+  - name: q
+    type: text
+    optional: true
+    description: The query string
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WeGA API/Search
+  connector: weber_gesamtausgabe_de
+  kind: http
+  request:
+    method: get
+    path: /search/entity
+    query:
+      docType: "{{doc_type}}"
+      q: "{{q}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

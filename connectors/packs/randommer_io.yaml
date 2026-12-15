@@ -1,0 +1,401 @@
+key: randommer_io
+name: randommer.io
+version: "0.1.0"
+connectors:
+- name: randommer_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_card
+  name: Get Card
+  params:
+  - name: type
+    type: text
+    optional: true
+  folder: Randommer API/Card
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Card
+    query:
+      type: "{{type}}"
+- key: get_api_card_types
+  name: Get available card types
+  folder: Randommer API/Card
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Card/Types
+- key: get_api_finance_countries
+  name: Get available countries
+  folder: Randommer API/Finance
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Finance/Countries
+- key: get_api_finance_crypto_address
+  name: Get crypto address
+  params:
+  - name: crypto_type
+    type: text
+    optional: true
+  folder: Randommer API/Finance
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Finance/CryptoAddress
+    query:
+      cryptoType: "{{crypto_type}}"
+- key: get_api_finance_crypto_address_types
+  name: Get available crypto types
+  folder: Randommer API/Finance
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Finance/CryptoAddress/Types
+- key: get_api_finance_iban_country_code
+  name: Get IBAN by countryCode
+  params:
+  - name: country_code
+    type: text
+  folder: Randommer API/Finance
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Finance/Iban/{{country_code}}
+- key: post_api_finance_vat_validator
+  name: post_api_finance_vat_validator
+  params:
+  - name: country
+    type: text
+  - name: vat
+    type: text
+  folder: Randommer API/Finance
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Finance/Vat/Validator
+    query:
+      country: "{{country}}"
+      vat: "{{vat}}"
+- key: get_api_misc_cultures
+  name: get_api_misc_cultures
+  folder: Randommer API/Misc
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Misc/Cultures
+- key: get_api_misc_random_address
+  name: get_api_misc_random_address
+  params:
+  - name: number
+    type: integer
+  - name: culture
+    type: text
+    optional: true
+  folder: Randommer API/Misc
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Misc/Random-Address
+    query:
+      culture: "{{culture}}"
+      number: "{{number}}"
+- key: get_api_name
+  name: Get name
+  params:
+  - name: name_type
+    type: choice
+    values:
+    - firstname
+    - surname
+    - fullname
+  - name: quantity
+    type: integer
+  folder: Randommer API/Name
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Name
+    query:
+      nameType: "{{name_type}}"
+      quantity: "{{quantity}}"
+- key: post_api_name_brand_name
+  name: Generate brand name suggestions
+  params:
+  - name: starting_words
+    type: text
+  folder: Randommer API/Name
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Name/BrandName
+    query:
+      startingWords: "{{starting_words}}"
+- key: post_api_name_business_name
+  name: Get business names for a specific culture
+  params:
+  - name: number
+    type: integer
+  - name: culture_code
+    type: text
+    optional: true
+  folder: Randommer API/Name
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Name/BusinessName
+    query:
+      cultureCode: "{{culture_code}}"
+      number: "{{number}}"
+- key: get_api_name_cultures
+  name: Get available cultures
+  folder: Randommer API/Name
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Name/Cultures
+- key: get_api_name_suggestions
+  name: Get business name suggestions
+  params:
+  - name: starting_words
+    type: text
+  folder: Randommer API/Name
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Name/Suggestions
+    query:
+      startingWords: "{{starting_words}}"
+- key: get_api_phone_countries
+  name: Get available countries (get_api_phone_countries)
+  folder: Randommer API/Phone
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Phone/Countries
+- key: get_api_phone_generate
+  name: Get bulk telephone numbers for a country
+  params:
+  - name: country_code
+    type: text
+  - name: quantity
+    type: integer
+  folder: Randommer API/Phone
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Phone/Generate
+    query:
+      CountryCode: "{{country_code}}"
+      Quantity: "{{quantity}}"
+- key: get_api_phone_imei
+  name: Get bulk imeis
+  params:
+  - name: quantity
+    type: integer
+  folder: Randommer API/Phone
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Phone/IMEI
+    query:
+      Quantity: "{{quantity}}"
+- key: get_api_phone_validate
+  name: Validate a phone number
+  params:
+  - name: telephone
+    type: text
+  - name: country_code
+    type: text
+    optional: true
+  folder: Randommer API/Phone
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Phone/Validate
+    query:
+      CountryCode: "{{country_code}}"
+      telephone: "{{telephone}}"
+- key: get_api_social_number
+  name: Generate a social security number
+  folder: Randommer API/SocialNumber
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/SocialNumber
+- key: post_api_social_number
+  name: Validate VAT/identity numbers
+  params:
+  - name: country
+    type: text
+  - name: number
+    type: text
+  - name: id_type
+    type: choice
+    values:
+    - VAT
+    - SSN
+  folder: Randommer API/SocialNumber
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/SocialNumber
+    query:
+      idType: "{{id_type}}"
+    body:
+      country: "{{country}}"
+      number: "{{number}}"
+- key: post_api_text_humanize
+  name: Humanize text
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: text."
+  folder: Randommer API/Text
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Text/Humanize
+    body: "{{body}}"
+- key: get_api_text_lorem_ipsum
+  name: Generate lorem ipsum
+  params:
+  - name: lorem_type
+    type: choice
+    values:
+    - normal
+    - business
+  - name: type
+    type: choice
+    values:
+    - paragraphs
+    - words
+  - name: number
+    type: integer
+  folder: Randommer API/Text
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Text/LoremIpsum
+    query:
+      loremType: "{{lorem_type}}"
+      number: "{{number}}"
+      type: "{{type}}"
+- key: get_api_text_password
+  name: Generate password
+  params:
+  - name: length
+    type: integer
+  - name: has_digits
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: has_uppercase
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: has_special
+    type: choice
+    values:
+    - "true"
+    - "false"
+  folder: Randommer API/Text
+  connector: randommer_io
+  kind: http
+  request:
+    method: get
+    path: /api/Text/Password
+    query:
+      hasDigits: "{{has_digits}}"
+      hasSpecial: "{{has_special}}"
+      hasUppercase: "{{has_uppercase}}"
+      length: "{{length}}"
+- key: post_api_text_review
+  name: Get reviews (max quantity=500)
+  params:
+  - name: product
+    type: text
+  - name: quantity
+    type: integer
+  folder: Randommer API/Text
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Text/Review
+    query:
+      product: "{{product}}"
+      quantity: "{{quantity}}"
+- key: post_api_text_transform
+  name: Transform text
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: text."
+  - name: text_action_type
+    type: choice
+    values:
+    - Transform
+    - Replace
+  - name: case_type
+    type: choice
+    values:
+    - LowerCase
+    - UpperCase
+    - SentenceCase
+    - TitleCase
+    optional: true
+  - name: find
+    type: text
+    optional: true
+  - name: replace
+    type: text
+    optional: true
+  folder: Randommer API/Text
+  connector: randommer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Text/Transform
+    query:
+      caseType: "{{case_type}}"
+      find: "{{find}}"
+      replace: "{{replace}}"
+      textActionType: "{{text_action_type}}"
+    body: "{{body}}"

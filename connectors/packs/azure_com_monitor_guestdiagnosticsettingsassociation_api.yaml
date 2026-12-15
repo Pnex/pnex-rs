@@ -1,0 +1,165 @@
+key: azure_com_monitor_guestdiagnosticsettingsassociation_api
+name: azure.com:monitor-guestDiagnosticSettingsAssociation_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: guest_diagnostics_settings_association_list
+  name: GuestDiagnosticsSettingsAssociation_List
+  description: Get a list of all guest diagnostic settings association in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings Association
+  connector: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/guestDiagnosticSettingsAssociations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_diagnostics_settings_association_list_by_resource_group
+  name: GuestDiagnosticsSettingsAssociation_ListByResourceGroup
+  description: Get a list of all guest diagnostic settings association in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings Association
+  connector: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/guestDiagnosticSettingsAssociations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_diagnostics_settings_association_get
+  name: GuestDiagnosticsSettingsAssociation_Get
+  description: Gets guest diagnostics association settings.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type.
+  - name: association_name
+    type: text
+    description: The name of the diagnostic settings association.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings Association/GuestDiagnosticsSettingsAssociation
+  connector: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/microsoft.insights/guestDiagnosticSettingsAssociation/{{association_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: guest_diagnostics_settings_association_create_or_update
+  name: GuestDiagnosticsSettingsAssociation_CreateOrUpdate
+  description: Creates or updates guest diagnostics settings association.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type.
+  - name: association_name
+    type: text
+    description: The name of the diagnostic settings association.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings Association/GuestDiagnosticsSettingsAssociation
+  connector: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{resource_uri}}/providers/microsoft.insights/guestDiagnosticSettingsAssociation/{{association_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: guest_diagnostics_settings_association_update
+  name: GuestDiagnosticsSettingsAssociation_Update
+  description: >-
+    Updates an existing guestDiagnosticsSettingsAssociation Resource. To update
+    other fields use the CreateOrUpdate method
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type.
+  - name: association_name
+    type: text
+    description: The name of the diagnostic settings association.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings Association
+  connector: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /{{resource_uri}}/providers/microsoft.insights/guestDiagnosticSettingsAssociation/{{association_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: guest_diagnostics_settings_association_delete
+  name: GuestDiagnosticsSettingsAssociation_Delete
+  description: Delete guest diagnostics association settings.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type.
+  - name: association_name
+    type: text
+    description: The name of the diagnostic settings association.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Guest Diagnostic Settings Association/GuestDiagnosticsSettingsAssociation
+  connector: azure_com_monitor_guestdiagnosticsettingsassociation_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{resource_uri}}/providers/microsoft.insights/guestDiagnosticSettingsAssociation/{{association_name}}
+    query:
+      api-version: "{{api_version}}"

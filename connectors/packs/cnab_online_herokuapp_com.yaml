@@ -1,0 +1,53 @@
+key: cnab_online_herokuapp_com
+name: cnab-online.herokuapp.com
+version: "0.1.0"
+connectors:
+- name: cnab_online_herokuapp_com
+  kind: rest
+  host: cnab-online.herokuapp.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_file_file_id
+  name: Retorna as informações básicas de um arquivo previamente processado
+  params:
+  - name: file_id
+    type: text
+    description: ID Temporário gerado no endpoint file
+  folder: Cnab Online/file
+  connector: cnab_online_herokuapp_com
+  kind: http
+  request:
+    method: get
+    path: /file/{{file_id}}
+- key: get_file_file_id_lines
+  name: >-
+    Retorna todas as linhas e seus respectivos campos (de forma não processada,
+    apenas indicando os campos reconhecidos)
+  params:
+  - name: file_id
+    type: text
+    description: ID Temporário gerado no endpoint file
+  folder: Cnab Online/file
+  connector: cnab_online_herokuapp_com
+  kind: http
+  request:
+    method: get
+    path: /file/{{file_id}}/lines
+  records: /data
+- key: get_file_file_id_occurrences
+  name: Retorna as informações de baixa de boletos e outros tipos de ocorrências
+  params:
+  - name: file_id
+    type: text
+    description: ID Temporário gerado no endpoint file
+  folder: Cnab Online/file
+  connector: cnab_online_herokuapp_com
+  kind: http
+  request:
+    method: get
+    path: /file/{{file_id}}/occurrences
+  records: /data

@@ -1,0 +1,140 @@
+key: azure_com_applicationinsights_componentannotations_api
+name: azure.com:applicationinsights-componentAnnotations_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_componentannotations_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: annotations_list
+  name: Annotations_List
+  description: Gets the list of annotations for a component for given time range
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: start
+    type: text
+    description: >-
+      The start time to query from for annotations, cannot be older than 90 days from
+      current date.
+  - name: end
+    type: text
+    description: The end time to query for annotations.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentannotations_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/Annotations
+    query:
+      api-version: "{{api_version}}"
+      end: "{{end}}"
+      start: "{{start}}"
+  records: /value
+- key: annotations_create
+  name: Annotations_Create
+  description: Create an Annotation of an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AnnotationName, Category, EventTime, Id, Properties, RelatedAnnotation."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentannotations_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/Annotations
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: annotations_get
+  name: Annotations_Get
+  description: Get the annotation for given id.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: annotation_id
+    type: text
+    description: >-
+      The unique annotation ID. This is unique within a Application Insights
+      component.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentannotations_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/Annotations/{{annotation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: annotations_delete
+  name: Annotations_Delete
+  description: Delete an Annotation of an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: annotation_id
+    type: text
+    description: >-
+      The unique annotation ID. This is unique within a Application Insights
+      component.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_componentannotations_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/Annotations/{{annotation_id}}
+    query:
+      api-version: "{{api_version}}"

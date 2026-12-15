@@ -1,0 +1,458 @@
+key: up_com_au
+name: up.com.au
+version: "0.1.0"
+connectors:
+- name: up_com_au
+  kind: rest
+  host: api.up.com.au
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: bearer
+queries:
+- key: get_accounts
+  name: List accounts
+  description: >-
+    Retrieve a paginated list of all accounts for the currently authenticated user.
+    The returned list is paginated and can be scrolled by following the `prev` and
+    `next` links where present.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of records to return in each page.
+  - name: filter_account_type
+    type: choice
+    values:
+    - SAVER
+    - TRANSACTIONAL
+    optional: true
+    description: >-
+      The type of account for which to return records. This can be used to filter
+      Savers from spending accounts.
+  - name: filter_ownership_type
+    type: choice
+    values:
+    - INDIVIDUAL
+    - JOINT
+    optional: true
+    description: >-
+      The account ownership structure for which to return records. This can be used
+      to filter 2Up accounts from Up accounts.
+  folder: Up API/Accounts
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      "filter[accountType]": "{{filter_account_type}}"
+      "filter[ownershipType]": "{{filter_ownership_type}}"
+      "page[size]": "{{page_size}}"
+  records: /data
+- key: get_accounts_account_id_transactions
+  name: List transactions by account
+  description: >-
+    Retrieve a list of all transactions for a specific account. The returned list
+    is [paginated](#pagination) and can be scrolled by following the `next` and `prev`
+    links where present. To narrow the results to a specific date range pass one or
+    both of `filter[since]` and `filter[until]` in the query string. These filter
+    parameters **should not** be used for pagination. Results are ordered newest first
+    to oldest last.
+  params:
+  - name: account_id
+    type: text
+    description: The unique identifier for the account.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of records to return in each page.
+  - name: filter_status
+    type: choice
+    values:
+    - HELD
+    - SETTLED
+    optional: true
+    description: >-
+      The transaction status for which to return records. This can be used to filter
+      `HELD` transactions from those that are `SETTLED`.
+  - name: filter_since
+    type: timestamp
+    optional: true
+    description: >-
+      The start date-time from which to return records, formatted according to
+      rfc-3339. Not to be used for pagination purposes.
+  - name: filter_until
+    type: timestamp
+    optional: true
+    description: >-
+      The end date-time up to which to return records, formatted according to
+      rfc-3339. Not to be used for pagination purposes.
+  - name: filter_category
+    type: text
+    optional: true
+    description: >-
+      The category identifier for which to filter transactions. Both parent and child
+      categories can be filtered through this parameter. Providing an invalid category
+      identifier results in a `404` response.
+  - name: filter_tag
+    type: text
+    optional: true
+    description: >-
+      A transaction tag to filter for which to return records. If the tag does not
+      exist, zero records are returned and a success response is given.
+  folder: Up API/Transactions
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}/transactions
+    query:
+      "filter[category]": "{{filter_category}}"
+      "filter[since]": "{{filter_since}}"
+      "filter[status]": "{{filter_status}}"
+      "filter[tag]": "{{filter_tag}}"
+      "filter[until]": "{{filter_until}}"
+      "page[size]": "{{page_size}}"
+  records: /data
+- key: get_accounts_id
+  name: Retrieve account
+  description: Retrieve a specific account by providing its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the account.
+  folder: Up API/Accounts
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{id}}
+- key: get_categories
+  name: List categories
+  description: >-
+    Retrieve a list of all categories and their ancestry. The returned list is not
+    paginated.
+  params:
+  - name: filter_parent
+    type: text
+    optional: true
+    description: >-
+      The unique identifier of a parent category for which to return only its
+      children. Providing an invalid category identifier results in a `404` response.
+  folder: Up API/Categories
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      "filter[parent]": "{{filter_parent}}"
+  records: /data
+- key: get_categories_id
+  name: Retrieve category
+  description: Retrieve a specific category by providing its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the category.
+  folder: Up API/Categories
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /categories/{{id}}
+- key: get_tags
+  name: List tags
+  description: >-
+    Retrieve a list of all tags currently in use. The returned list is
+    [paginated](#pagination) and can be scrolled by following the `next` and `prev` links where
+    present. Results are ordered lexicographically. The `transactions` relationship
+    for each tag exposes a link to get the transactions with the given tag.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of records to return in each page.
+  folder: Up API/Tags
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /tags
+    query:
+      "page[size]": "{{page_size}}"
+  records: /data
+- key: get_transactions
+  name: List transactions
+  description: >-
+    Retrieve a list of all transactions across all accounts for the currently
+    authenticated user. The returned list is [paginated](#pagination) and can be scrolled
+    by following the `next` and `prev` links where present. To narrow the results to
+    a specific date range pass one or both of `filter[since]` and `filter[until]` in
+    the query string. These filter parameters **should not** be used for pagination.
+    Results are ordered newest first to oldest last.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of records to return in each page.
+  - name: filter_status
+    type: choice
+    values:
+    - HELD
+    - SETTLED
+    optional: true
+    description: >-
+      The transaction status for which to return records. This can be used to filter
+      `HELD` transactions from those that are `SETTLED`.
+  - name: filter_since
+    type: timestamp
+    optional: true
+    description: >-
+      The start date-time from which to return records, formatted according to
+      rfc-3339. Not to be used for pagination purposes.
+  - name: filter_until
+    type: timestamp
+    optional: true
+    description: >-
+      The end date-time up to which to return records, formatted according to
+      rfc-3339. Not to be used for pagination purposes.
+  - name: filter_category
+    type: text
+    optional: true
+    description: >-
+      The category identifier for which to filter transactions. Both parent and child
+      categories can be filtered through this parameter. Providing an invalid category
+      identifier results in a `404` response.
+  - name: filter_tag
+    type: text
+    optional: true
+    description: >-
+      A transaction tag to filter for which to return records. If the tag does not
+      exist, zero records are returned and a success response is given.
+  folder: Up API/Transactions
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /transactions
+    query:
+      "filter[category]": "{{filter_category}}"
+      "filter[since]": "{{filter_since}}"
+      "filter[status]": "{{filter_status}}"
+      "filter[tag]": "{{filter_tag}}"
+      "filter[until]": "{{filter_until}}"
+      "page[size]": "{{page_size}}"
+  records: /data
+- key: get_transactions_id
+  name: Retrieve transaction
+  description: Retrieve a specific transaction by providing its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the transaction.
+  folder: Up API/Transactions
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /transactions/{{id}}
+- key: patch_transactions_transaction_id_relationships_category
+  name: Categorize transaction
+  description: >-
+    Updates the category associated with a transaction. Only transactions for which
+    `isCategorizable` is set to true support this operation. The `id` is taken from
+    the list exposed on `/categories` and cannot be one of the top-level (parent)
+    categories. To de-categorize a transaction, set the entire `data` key to `null`. An
+    HTTP `204` is returned on success. The associated category, along with its
+    request URL is also exposed via the `category` relationship on the transaction resource
+    returned from…
+  params:
+  - name: transaction_id
+    type: text
+    description: The unique identifier for the transaction.
+  - name: data
+    type: json
+    description: >-
+      The category to set on the transaction. Set this entire key to `null`
+      de-categorize a transaction.
+  folder: Up API/Categories
+  connector: up_com_au
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /transactions/{{transaction_id}}/relationships/category
+    body:
+      data: "{{data}}"
+- key: post_transactions_transaction_id_relationships_tags
+  name: Add tags to transaction
+  description: >-
+    Associates one or more tags with a specific transaction. No more than 6 tags
+    may be present on any single transaction. Duplicate tags are silently ignored. An
+    HTTP `204` is returned on success. The associated tags, along with this request
+    URL, are also exposed via the `tags` relationship on the transaction resource
+    returned from `/transactions/{id}`.
+  params:
+  - name: transaction_id
+    type: text
+    description: The unique identifier for the transaction.
+  - name: data
+    type: json
+    description: The tags to add to or remove from the transaction.
+  folder: Up API/Tags
+  connector: up_com_au
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/{{transaction_id}}/relationships/tags
+    body:
+      data: "{{data}}"
+- key: delete_transactions_transaction_id_relationships_tags
+  name: Remove tags from transaction
+  description: >-
+    Disassociates one or more tags from a specific transaction. Tags that are not
+    associated are silently ignored. An HTTP `204` is returned on success. The
+    associated tags, along with this request URL, are also exposed via the `tags`
+    relationship on the transaction resource returned from `/transactions/{id}`.
+  params:
+  - name: transaction_id
+    type: text
+    description: The unique identifier for the transaction.
+  - name: data
+    type: json
+    description: The tags to add to or remove from the transaction.
+  folder: Up API/Tags
+  connector: up_com_au
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/{{transaction_id}}/relationships/tags
+    body:
+      data: "{{data}}"
+- key: get_util_ping
+  name: Ping
+  description: >-
+    Make a basic ping request to the API. This is useful to verify that
+    authentication is functioning correctly. On authentication success an HTTP `200` status is
+    returned. On failure an HTTP `401` error response is returned.
+  folder: Up API/Utility endpoints
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /util/ping
+- key: get_webhooks
+  name: List webhooks
+  description: >-
+    Retrieve a list of configured webhooks. The returned list is
+    [paginated](#pagination) and can be scrolled by following the `next` and `prev` links where
+    present. Results are ordered oldest first to newest last.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of records to return in each page.
+  folder: Up API/Webhooks
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+    query:
+      "page[size]": "{{page_size}}"
+  records: /data
+- key: post_webhooks
+  name: Create webhook
+  description: >-
+    Create a new webhook with a given URL. The URL will receive webhook events as
+    JSON-encoded `POST` requests. The URL must respond with a HTTP `200` status on
+    success.
+  params:
+  - name: data
+    type: json
+    description: The webhook resource to create.
+  folder: Up API/Webhooks
+  connector: up_com_au
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    body:
+      data: "{{data}}"
+- key: get_webhooks_id
+  name: Retrieve webhook
+  description: Retrieve a specific webhook by providing its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the webhook.
+  folder: Up API/Webhooks
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id}}
+- key: delete_webhooks_id
+  name: Delete webhook
+  description: >-
+    Delete a specific webhook by providing its unique identifier. Once deleted,
+    webhook events will no longer be sent to the configured URL.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the webhook.
+  folder: Up API/Webhooks
+  connector: up_com_au
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id}}
+- key: get_webhooks_webhook_id_logs
+  name: List webhook logs
+  description: >-
+    Retrieve a list of delivery logs for a webhook by providing its unique
+    identifier. This is useful for analysis and debugging purposes. The returned list is
+    [paginated](#pagination) and can be scrolled by following the `next` and `prev` links
+    where present. Results are ordered newest first to oldest last. Logs may be
+    automatically purged after a period of time.
+  params:
+  - name: webhook_id
+    type: text
+    description: The unique identifier for the webhook.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of records to return in each page.
+  folder: Up API/Webhooks
+  connector: up_com_au
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{webhook_id}}/logs
+    query:
+      "page[size]": "{{page_size}}"
+  records: /data
+- key: post_webhooks_webhook_id_ping
+  name: Ping webhook
+  description: >-
+    Send a `PING` event to a webhook by providing its unique identifier. This is
+    useful for testing and debugging purposes. The event is delivered asynchronously
+    and its data is returned in the response to this request.
+  params:
+  - name: webhook_id
+    type: text
+    description: The unique identifier for the webhook.
+  folder: Up API/Webhooks
+  connector: up_com_au
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/{{webhook_id}}/ping

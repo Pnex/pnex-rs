@@ -1,0 +1,791 @@
+key: azure_com_security
+name: azure.com:security
+version: "0.1.0"
+connectors:
+- name: azure_com_security
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: auto_provisioning_settings_list
+  name: AutoProvisioningSettings_List
+  description: Exposes the auto provisioning settings of the subscriptions
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/AutoProvisioningSettings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/autoProvisioningSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: auto_provisioning_settings_get
+  name: AutoProvisioningSettings_Get
+  description: Details of a specific setting
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: setting_name
+    type: text
+    description: Auto provisioning setting key
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/AutoProvisioningSettings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/autoProvisioningSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: auto_provisioning_settings_create
+  name: AutoProvisioningSettings_Create
+  description: Details of a specific setting
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: setting_name
+    type: text
+    description: Auto provisioning setting key
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/AutoProvisioningSettings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/autoProvisioningSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pricings_list
+  name: Pricings_List
+  description: Security pricing configurations in the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/pricings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pricings_get_subscription_pricing
+  name: Pricings_GetSubscriptionPricing
+  description: >-
+    Security pricing configuration in the subscriptionSecurity pricing
+    configuration in the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: pricing_name
+    type: text
+    description: name of the pricing configuration
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/pricings/{{pricing_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pricings_update_subscription_pricing
+  name: Pricings_UpdateSubscriptionPricing
+  description: Security pricing configuration in the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: pricing_name
+    type: text
+    description: name of the pricing configuration
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/pricings/{{pricing_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: security_contacts_list
+  name: SecurityContacts_List
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: security_contacts_get
+  name: SecurityContacts_Get
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: security_contacts_create
+  name: SecurityContacts_Create
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: security_contacts_update
+  name: SecurityContacts_Update
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: security_contacts_delete
+  name: SecurityContacts_Delete
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: settings_list
+  name: Settings_List
+  description: Settings about different configurations in security center
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Settings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/settings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: settings_get
+  name: Settings_Get
+  description: Settings of different configurations in security center
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: setting_name
+    type: choice
+    values:
+    - MCAS
+    - WDATP
+    description: "Name of setting: (MCAS/WDATP)"
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Settings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/settings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: settings_update
+  name: Settings_Update
+  description: updating settings about different configurations in security center
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: setting_name
+    type: choice
+    values:
+    - MCAS
+    - WDATP
+    description: "Name of setting: (MCAS/WDATP)"
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, name, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Settings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/settings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_settings_list
+  name: WorkspaceSettings_List
+  description: >-
+    Settings about where we should store your security data and logs. If the result
+    is empty, it means that no custom-workspace configuration was set
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspace_settings_get
+  name: WorkspaceSettings_Get
+  description: >-
+    Settings about where we should store your security data and logs. If the result
+    is empty, it means that no custom-workspace configuration was set
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspace_settings_create
+  name: WorkspaceSettings_Create
+  description: creating settings about where we should store your security data and logs
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_settings_update
+  name: WorkspaceSettings_Update
+  description: Settings about where we should store your security data and logs
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_settings_delete
+  name: WorkspaceSettings_Delete
+  description: >-
+    Deletes the custom workspace settings for this subscription. new VMs will
+    report to the default workspace
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pricings_list_by_resource_group
+  name: Pricings_ListByResourceGroup
+  description: Security pricing configurations in the resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/pricings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pricings_get_resource_group_pricing
+  name: Pricings_GetResourceGroupPricing
+  description: Security pricing configuration in the resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: pricing_name
+    type: text
+    description: name of the pricing configuration
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/pricings/{{pricing_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pricings_create_or_update_resource_group_pricing
+  name: Pricings_CreateOrUpdateResourceGroupPricing
+  description: Security pricing configuration in the resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: pricing_name
+    type: text
+    description: name of the pricing configuration
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Pricings
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/pricings/{{pricing_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: advanced_threat_protection_get
+  name: AdvancedThreatProtection_Get
+  description: Gets the Advanced Threat Protection settings for the specified resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: setting_name
+    type: choice
+    values:
+    - current
+    description: Advanced Threat Protection setting name.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/AdvancedThreatProtection
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/advancedThreatProtectionSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: advanced_threat_protection_create
+  name: AdvancedThreatProtection_Create
+  description: >-
+    Creates or updates the Advanced Threat Protection settings on a specified
+    resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The identifier of the resource.
+  - name: setting_name
+    type: choice
+    values:
+    - current
+    description: Advanced Threat Protection setting name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/AdvancedThreatProtection
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{resource_id}}/providers/Microsoft.Security/advancedThreatProtectionSettings/{{setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: compliances_list
+  name: Compliances_List
+  description: The Compliance scores of the specific management group.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Compliances
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/compliances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: compliances_get
+  name: Compliances_Get
+  description: Details of a specific Compliance.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: compliance_name
+    type: text
+    description: name of the Compliance
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/Compliances
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/compliances/{{compliance_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: information_protection_policies_list
+  name: InformationProtectionPolicies_List
+  description: Information protection policies of a specific management group.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/InformationProtectionPolicies
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/informationProtectionPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: information_protection_policies_get
+  name: InformationProtectionPolicies_Get
+  description: Details of the information protection policy.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: information_protection_policy_name
+    type: choice
+    values:
+    - effective
+    - custom
+    description: Name of the information protection policy.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/InformationProtectionPolicies
+  connector: azure_com_security
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Security/informationProtectionPolicies/{{information_protection_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: information_protection_policies_create_or_update
+  name: InformationProtectionPolicies_CreateOrUpdate
+  description: Details of the information protection policy.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: information_protection_policy_name
+    type: choice
+    values:
+    - effective
+    - custom
+    description: Name of the information protection policy.
+  - name: api_version
+    type: choice
+    values:
+    - 2017-08-01-preview
+    description: API version for the operation
+  folder: Security Center/InformationProtectionPolicies
+  connector: azure_com_security
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Security/informationProtectionPolicies/{{information_protection_policy_name}}
+    query:
+      api-version: "{{api_version}}"

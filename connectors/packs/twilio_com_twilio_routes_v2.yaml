@@ -1,0 +1,90 @@
+key: twilio_com_twilio_routes_v2
+name: twilio.com:twilio_routes_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_routes_v2
+  kind: rest
+  host: routes.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_phone_number
+  name: FetchPhoneNumber
+  description: Fetch the Inbound Processing Region assigned to a phone number.
+  params:
+  - name: phone_number
+    type: text
+    description: The phone number in E.164 format
+  folder: Twilio - Routes
+  connector: twilio_com_twilio_routes_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/PhoneNumbers/{{phone_number}}
+- key: update_phone_number
+  name: UpdatePhoneNumber
+  description: Assign an Inbound Processing Region to a phone number.
+  params:
+  - name: phone_number
+    type: text
+    description: The phone number in E.164 format
+  folder: Twilio - Routes
+  connector: twilio_com_twilio_routes_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/PhoneNumbers/{{phone_number}}
+- key: fetch_sip_domain
+  name: FetchSipDomain
+  params:
+  - name: sip_domain
+    type: text
+  folder: Twilio - Routes
+  connector: twilio_com_twilio_routes_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/SipDomains/{{sip_domain}}
+- key: update_sip_domain
+  name: UpdateSipDomain
+  params:
+  - name: sip_domain
+    type: text
+  folder: Twilio - Routes
+  connector: twilio_com_twilio_routes_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/SipDomains/{{sip_domain}}
+- key: fetch_trunks
+  name: FetchTrunks
+  description: Fetch the Inbound Processing Region assigned to a SIP Trunk.
+  params:
+  - name: sip_trunk_domain
+    type: text
+    description: The absolute URL of the SIP Trunk
+  folder: Twilio - Routes
+  connector: twilio_com_twilio_routes_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Trunks/{{sip_trunk_domain}}
+- key: update_trunks
+  name: UpdateTrunks
+  description: Assign an Inbound Processing Region to a SIP Trunk
+  params:
+  - name: sip_trunk_domain
+    type: text
+    description: The absolute URL of the SIP Trunk
+  folder: Twilio - Routes
+  connector: twilio_com_twilio_routes_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Trunks/{{sip_trunk_domain}}

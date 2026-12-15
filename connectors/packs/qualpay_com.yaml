@@ -1,0 +1,294 @@
+key: qualpay_com
+name: qualpay.com
+version: "0.1.0"
+connectors:
+- name: qualpay_com
+  kind: rest
+  host: api-test.qualpay.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pg
+    auth: basic
+queries:
+- key: get_card_type_information
+  name: Get Card type Information for Visa, Mastercard, and Discover
+  description: >-
+    Gets Card type information for Visa, Mastercard, and Discover. Useful if you
+    prohibit or allow certain activity based on card type. For example, you may not
+    want to allow a subscription to be created using a prepaid card.
+  params:
+  - name: card_number
+    type: text
+    description: "<strong>Format: </strong>Variable length, up to 19 N<br><strong>Description: </strong>Cardholder's card number."
+  - name: merchant_id
+    type: integer
+    description: "<strong>Format: </strong>Variable length, up to 12 N<br><strong>Description: </strong>Unique identifier on the Qualpay system."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ardef
+    body:
+      card_number: "{{card_number}}"
+      merchant_id: "{{merchant_id}}"
+- key: authorization
+  name: Authorize Transaction
+  description: >-
+    Authorizes a credit card for capture at a later time. An authorized transaction
+    will continue to be open until it expires or a capture message is received.
+    Authorizations are automatically voided if they are not captured within 28 days,
+    although most issuing banks will release the hold after 24 hours in retail
+    environments or 7 days in card not present environments.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: merchant_id. Optional: amt_convenience_fee, amt_fbo, amt_tax, amt_tran, amt_tran_fee, auth_code, avs_address, avs_zip, card_id, card_number, card_swipe, cardholder_name, cavv_3ds, client_ip, customer, customer_code, customer_email, customer_id, cvv2, dba_name, dba_suffix, dda_number, developer_id, duplicate_seconds, echo_fields, email_address, email_receipt, emv_tran_id, exp_date, fbo_id, line_items, loc_id, mc_ucaf_data, mc_ucaf_ind, merch_ref_num, moto_ecomm_ind, partial_auth, payload_apple_pay, payload_google_pay, pg_id, profile_id, purchase_id, report_data, retry_attempt, retry_id, session_id, subscription_id, tokenize, tr_number, tran_currency, type_id, user_id, vendor_id, xid_3ds."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth
+    body: "{{body}}"
+- key: batch_close
+  name: Close Batch
+  description: >-
+    Closes a batch. Use this request when the timing of the batch close needs to be
+    controlled rather than relying on the once-daily automatic batch close which is
+    9 PM Pacific by default, and can be changed in the Qualpay Manager administration
+    settings.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: merchant_id. Optional: developer_id, echo_fields, loc_id, profile_id, report_data, retry_attempt, retry_id, session_id, tran_currency, user_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batchClose
+    body: "{{body}}"
+- key: capture
+  name: Capture an Authorized Transaction
+  description: >-
+    Captures an authorized transaction for any amount up to the amount originally
+    authorized. An authorized transaction can only be captured once.
+  params:
+  - name: pg_id_orig
+    type: text
+    description: pgIdOrig
+  - name: body
+    type: json
+    description: "JSON body. Required: amt_tran, merchant_id. Optional: developer_id, echo_fields, loc_id, profile_id, report_data, retry_attempt, retry_id, session_id, user_id, vendor_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /capture/{{pg_id_orig}}
+    body: "{{body}}"
+- key: credit
+  name: Issue Credit to Cardholder
+  description: >-
+    Issues an unlinked credit. Credit requests require that the cardholder data is
+    provided in the request. Credits are only available during the first 30 days of
+    account opening unless you contact Qualpay support to make other arrangements. The
+    refund request should generally be used to return money to the cardholder, as it
+    is a reversal of a previously captured transaction. A refund request is linked
+    to the original transaction which is helpful for reconciliation purposes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: merchant_id. Optional: amt_convenience_fee, amt_fbo, amt_tax, amt_tran, amt_tran_fee, auth_code, avs_address, avs_zip, card_id, card_number, card_swipe, cardholder_name, cavv_3ds, client_ip, customer, customer_code, customer_email, customer_id, cvv2, dba_name, dba_suffix, dda_number, developer_id, duplicate_seconds, echo_fields, email_address, email_receipt, emv_tran_id, exp_date, fbo_id, line_items, loc_id, mc_ucaf_data, mc_ucaf_ind, merch_ref_num, moto_ecomm_ind, partial_auth, payload_apple_pay, payload_google_pay, pg_id, profile_id, purchase_id, report_data, retry_attempt, retry_id, session_id, subscription_id, tokenize, tr_number, tran_currency, type_id, user_id, vendor_id, xid_3ds."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credit
+    body: "{{body}}"
+- key: send_receipt
+  name: Send Transaction Receipt Email
+  description: >-
+    Sends the transaction receipt to multiple email addresses. Receipts can be sent
+    only for successful transactions.
+  params:
+  - name: pg_id
+    type: text
+    description: pgId
+  - name: body
+    type: json
+    description: "JSON body. Required: email_address, merchant_id. Optional: developer_id, logo_url, vendor_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /emailReceipt/{{pg_id}}
+    body: "{{body}}"
+- key: expire
+  name: Expire Token
+  description: >-
+    Once expired, the token (card_id) is no longer valid for use in future
+    transactions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: card_id, merchant_id. Optional: developer_id, echo_fields, loc_id, profile_id, report_data, retry_attempt, retry_id, session_id, user_id, vendor_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /expireToken
+    body: "{{body}}"
+- key: force
+  name: Force Transaction Approval
+  description: >-
+    Forces an approval, used when an online authorization request received a
+    'declined' reason code and you have received an authorization from a voice or automated
+    response (ARU) system. The required fields are the same as a sale or
+    authorization request, except that the expiration date (exp_date) is not required, and the
+    6-character authorization code (auth_code) is required.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: merchant_id. Optional: amt_convenience_fee, amt_fbo, amt_tax, amt_tran, amt_tran_fee, auth_code, avs_address, avs_zip, card_id, card_number, card_swipe, cardholder_name, cavv_3ds, client_ip, customer, customer_code, customer_email, customer_id, cvv2, dba_name, dba_suffix, dda_number, developer_id, duplicate_seconds, echo_fields, email_address, email_receipt, emv_tran_id, exp_date, fbo_id, line_items, loc_id, mc_ucaf_data, mc_ucaf_ind, merch_ref_num, moto_ecomm_ind, partial_auth, payload_apple_pay, payload_google_pay, pg_id, profile_id, purchase_id, report_data, retry_attempt, retry_id, session_id, subscription_id, tokenize, tr_number, tran_currency, type_id, user_id, vendor_id, xid_3ds."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /force
+    body: "{{body}}"
+- key: recharge
+  name: Recharge Previously Settled Transaction
+  description: >-
+    Creates a new sale transaction using the cardholder data from a previous
+    successful transaction.
+  params:
+  - name: pg_id_orig
+    type: text
+    description: pgIdOrig
+  - name: body
+    type: json
+    description: "JSON body. Required: amt_tran, merchant_id. Optional: developer_id, echo_fields, loc_id, profile_id, report_data, retry_attempt, retry_id, session_id, user_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recharge/{{pg_id_orig}}
+    body: "{{body}}"
+- key: refund
+  name: Refund Previously Captured Transaction
+  description: >-
+    Returns money to the cardholder from a previously captured transaction.
+    Multiple refunds are allowed per captured transaction, provided that the sum of all
+    refunds does not exceed the original captured transaction amount. Authorizations that
+    have not been captured are not eligible for a refund.
+  params:
+  - name: pg_id_orig
+    type: text
+    description: pgIdOrig
+  - name: body
+    type: json
+    description: "JSON body. Required: amt_tran, merchant_id. Optional: developer_id, echo_fields, loc_id, profile_id, report_data, retry_attempt, retry_id, session_id, user_id, vendor_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /refund/{{pg_id_orig}}
+    body: "{{body}}"
+- key: sale
+  name: Sale (Auth + Capture)
+  description: >-
+    Requests authorization, and, if approved, will immediately capture the
+    transaction to be included in the next batch close. This transaction type is used in
+    card-present environments, and also card-not-present environments where no physical
+    goods are being shipped.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: merchant_id. Optional: amt_convenience_fee, amt_fbo, amt_tax, amt_tran, amt_tran_fee, auth_code, avs_address, avs_zip, card_id, card_number, card_swipe, cardholder_name, cavv_3ds, client_ip, customer, customer_code, customer_email, customer_id, cvv2, dba_name, dba_suffix, dda_number, developer_id, duplicate_seconds, echo_fields, email_address, email_receipt, emv_tran_id, exp_date, fbo_id, line_items, loc_id, mc_ucaf_data, mc_ucaf_ind, merch_ref_num, moto_ecomm_ind, partial_auth, payload_apple_pay, payload_google_pay, pg_id, profile_id, purchase_id, report_data, retry_attempt, retry_id, session_id, subscription_id, tokenize, tr_number, tran_currency, type_id, user_id, vendor_id, xid_3ds."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sale
+    body: "{{body}}"
+- key: tokenize
+  name: Tokenize Card
+  description: >-
+    Once stored, a unique card_id is returned for use in future transactions.
+    Optionally, tokenization can be requested in an authorization, verify, force, credit,
+    or sale request by sending the tokenize field set to true.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: exp_date, merchant_id. Optional: avs_address, avs_zip, card_id, card_number, card_swipe, cardholder_name, client_ip, cvv2, dda_number, developer_id, echo_fields, email_address, loc_id, payload_apple_pay, payload_google_pay, profile_id, report_data, retry_attempt, retry_id, session_id, single_use, tr_number, type_id, user_id, vendor_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tokenize
+    body: "{{body}}"
+- key: verify
+  name: Verify Card
+  description: >-
+    A verify request will return success if the cardholder information was verified
+    by the issuer. If AVS or CVV data is included in the message, then the AVS or
+    CVV result code will be returned in the response message. This is useful if you
+    want to determine if you have been presented with a valid card, but are not ready to
+    authorize the card.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: card_number, merchant_id. Optional: avs_address, avs_zip, card_id, card_swipe, cardholder_name, client_ip, customer, customer_code, cvv2, dda_number, developer_id, echo_fields, email_address, exp_date, loc_id, merch_ref_num, moto_ecomm_ind, payload_apple_pay, payload_google_pay, profile_id, report_data, retry_attempt, retry_id, session_id, tokenize, tr_number, type_id, user_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verify
+    body: "{{body}}"
+- key: void
+  name: Void a Previously Authorized Transaction
+  description: >-
+    Authorizations can be voided at any time until Qualpay automatically voids them
+    at 28 days. Captured transactions can be voided until the batch is closed. If
+    your batch closes and you did not void the transaction in time, you may make a
+    refund request.
+  params:
+  - name: pg_id_orig
+    type: text
+    description: pgIdOrig
+  - name: body
+    type: json
+    description: "JSON body. Required: merchant_id. Optional: developer_id, echo_fields, loc_id, profile_id, report_data, retry_attempt, retry_id, session_id, user_id, vendor_id."
+  folder: Qualpay Payment Gateway API/payment-gateway
+  connector: qualpay_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /void/{{pg_id_orig}}
+    body: "{{body}}"

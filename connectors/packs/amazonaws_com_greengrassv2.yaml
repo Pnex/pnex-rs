@@ -1,0 +1,685 @@
+key: amazonaws_com_greengrassv2
+name: amazonaws.com:greengrassv2
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_greengrassv2
+  kind: rest
+  host: greengrass.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_service_role_for_account
+  name: GetServiceRoleForAccount
+  description: >-
+    Gets the service role associated with IoT Greengrass for your Amazon Web
+    Services account in this Amazon Web Services Region. IoT Greengrass uses this role to
+    verify the identity of client devices and manage core device connectivity
+    information. For more information, see <a
+    href="https://docs.aws.amazon.com/greengrass/v2/developerguide/greengrass-service-role.html">Greengrass service role</a> in the
+    <i>IoT Greengrass Version 2 Developer Guide</i>.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/servicerole
+- key: associate_service_role_to_account
+  name: AssociateServiceRoleToAccount
+  description: >-
+    Associates a Greengrass service role with IoT Greengrass for your Amazon Web
+    Services account in this Amazon Web Services Region. IoT Greengrass uses this role
+    to verify the identity of client devices and manage core device connectivity
+    information. The role must include the <a
+    href="https://console.aws.amazon.com/iam/home#/policies/arn:awsiam::aws:policy/service-role/AWSGreengrassResourceAccessRolePolicy">AWSGreengrassResourceAccessRolePolicy</a> managed policy or a custom policy that defines…
+  params:
+  - name: role_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the service role to associate with IoT
+      Greengrass for your Amazon Web Services account in this Amazon Web Services Region.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/servicerole
+    body:
+      RoleArn: "{{role_arn}}"
+- key: disassociate_service_role_from_account
+  name: DisassociateServiceRoleFromAccount
+  description: >-
+    Disassociates the Greengrass service role from IoT Greengrass for your Amazon
+    Web Services account in this Amazon Web Services Region. Without a service role,
+    IoT Greengrass can't verify the identity of client devices or manage core device
+    connectivity information. For more information, see <a
+    href="https://docs.aws.amazon.com/greengrass/v2/developerguide/greengrass-service-role.html">Greengrass
+    service role</a> in the <i>IoT Greengrass Version 2 Developer Guide</i>.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/servicerole
+- key: get_connectivity_info
+  name: GetConnectivityInfo
+  description: >-
+    <p>Retrieves connectivity information for a Greengrass core device.</p>
+    <p>Connectivity information includes endpoints and ports where client devices can
+    connect to an MQTT broker on the core device. When a client device calls the <a
+    href="https://docs.aws.amazon.com/greengrass/v2/developerguide/greengrass-discover-api.html">IoT Greengrass discovery API</a>, IoT Greengrass returns connectivity information for all of the core devices where the client device can connect. For more information, see…
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/things/{{thing_name}}/connectivityInfo
+- key: update_connectivity_info
+  name: UpdateConnectivityInfo
+  description: >-
+    <p>Updates connectivity information for a Greengrass core device.</p>
+    <p>Connectivity information includes endpoints and ports where client devices can connect
+    to an MQTT broker on the core device. When a client device calls the <a
+    href="https://docs.aws.amazon.com/greengrass/v2/developerguide/greengrass-discover-api.html">IoT Greengrass discovery API</a>, IoT Greengrass returns connectivity information for all of the core devices where the client device can connect. For more information, see <…
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  - name: connectivity_info
+    type: json
+    description: The connectivity information for the core device.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/things/{{thing_name}}/connectivityInfo
+    body:
+      ConnectivityInfo: "{{connectivity_info}}"
+- key: list_components
+  name: ListComponents
+  description: >-
+    Retrieves a paginated list of component summaries. This list includes
+    components that you have permission to view.
+  params:
+  - name: scope
+    type: choice
+    values:
+    - PRIVATE
+    - PUBLIC
+    optional: true
+    description: "<p>The scope of the components to list.</p> <p>Default: <code>PRIVATE</code> </p>"
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/components
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      scope: "{{scope}}"
+- key: get_component
+  name: GetComponent
+  description: Gets the recipe for a version of a component.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the component version.
+  - name: recipe_output_format
+    type: choice
+    values:
+    - JSON
+    - YAML
+    optional: true
+    description: The format of the recipe.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/components/{{arn}}
+    query:
+      recipeOutputFormat: "{{recipe_output_format}}"
+- key: delete_component
+  name: DeleteComponent
+  description: >-
+    <p>Deletes a version of a component from IoT Greengrass.</p> <note> <p>This
+    operation deletes the component's recipe and artifacts. As a result, deployments
+    that refer to this component version will fail. If you have deployments that use
+    this component version, you can remove the component from the deployment or update
+    the deployment to use a valid version.</p> </note>
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the component version.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/v2/components/{{arn}}
+- key: get_component_version_artifact
+  name: GetComponentVersionArtifact
+  description: >-
+    Gets the pre-signed URL to download a public or a Lambda component artifact.
+    Core devices call this operation to identify the URL that they can use to download
+    an artifact to install.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the component version. Specify the ARN of a public or a
+      Lambda component version.
+  - name: artifact_name
+    type: text
+    description: >-
+      <p>The name of the artifact.</p> <p>You can use the <a
+      href="https://docs.aws.amazon.com/greengrass/v2/APIReference/API_GetComponent.html">GetComponent</a>
+      operation to download the component recipe, which includes the URI of the artifact.
+      The artifact name is the section of the URI after the schem…
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/components/{{arn}}/artifacts/{{artifact_name}}
+- key: describe_component
+  name: DescribeComponent
+  description: Retrieves metadata for a version of a component.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the component version.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/components/{{arn}}/metadata
+- key: list_component_versions
+  name: ListComponentVersions
+  description: >-
+    Retrieves a paginated list of all versions for a component. Greater versions
+    are listed first.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the component.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/components/{{arn}}/versions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_core_devices
+  name: ListCoreDevices
+  description: >-
+    <p>Retrieves a paginated list of Greengrass core devices.</p> <note> <p>IoT
+    Greengrass relies on individual devices to send status updates to the Amazon Web
+    Services Cloud. If the IoT Greengrass Core software isn't running on the device, or
+    if device isn't connected to the Amazon Web Services Cloud, then the reported
+    status of that device might not reflect its current status. The status timestamp
+    indicates when the device status was last updated.</p> <p>Core devices send status
+    updates at the f…
+  params:
+  - name: thing_group_arn
+    type: text
+    optional: true
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the IoT thing group by which to filter. If you specify this
+      parameter, the list includes only core devices that have successfully deployed a
+      deployment that targets the thing group. When you remove a…
+  - name: status
+    type: choice
+    values:
+    - HEALTHY
+    - UNHEALTHY
+    optional: true
+    description: >-
+      <p>The core device status by which to filter. If you specify this parameter,
+      the list includes only core devices that have this status. Choose one of the
+      following options:</p> <ul> <li> <p> <code>HEALTHY</code> – The IoT Greengrass Core
+      software and all components run on the core device without is…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/coreDevices
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+      thingGroupArn: "{{thing_group_arn}}"
+- key: get_core_device
+  name: GetCoreDevice
+  description: >-
+    <p>Retrieves metadata for a Greengrass core device.</p> <note> <p>IoT
+    Greengrass relies on individual devices to send status updates to the Amazon Web Services
+    Cloud. If the IoT Greengrass Core software isn't running on the device, or if
+    device isn't connected to the Amazon Web Services Cloud, then the reported status of
+    that device might not reflect its current status. The status timestamp indicates
+    when the device status was last updated.</p> <p>Core devices send status updates
+    at the followi…
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}
+- key: delete_core_device
+  name: DeleteCoreDevice
+  description: >-
+    Deletes a Greengrass core device, which is an IoT thing. This operation removes
+    the core device from the list of core devices. This operation doesn't delete the
+    IoT thing. For more information about how to delete the IoT thing, see <a
+    href="https://docs.aws.amazon.com/iot/latest/apireference/API_DeleteThing.html">DeleteThing</a> in the <i>IoT API Reference</i>.
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}
+- key: batch_associate_client_device_with_core_device
+  name: BatchAssociateClientDeviceWithCoreDevice
+  description: >-
+    <p>Associates a list of client devices with a core device. Use this API
+    operation to specify which client devices can discover a core device through cloud
+    discovery. With cloud discovery, client devices connect to IoT Greengrass to retrieve
+    associated core devices' connectivity information and certificates. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/greengrass/v2/developerguide/configure-cloud-discovery.html">Configure cloud discovery</a> in the <i>IoT
+    Greengrass V2 Develope…
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  - name: body
+    type: json
+    description: "JSON body. Optional: entries."
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}/associateClientDevices
+    body: "{{body}}"
+- key: list_client_devices_associated_with_core_device
+  name: ListClientDevicesAssociatedWithCoreDevice
+  description: >-
+    Retrieves a paginated list of client devices that are associated with a core
+    device.
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}/associatedClientDevices
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: batch_disassociate_client_device_from_core_device
+  name: BatchDisassociateClientDeviceFromCoreDevice
+  description: >-
+    Disassociates a list of client devices from a core device. After you
+    disassociate a client device from a core device, the client device won't be able to use
+    cloud discovery to retrieve the core device's connectivity information and
+    certificates.
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  - name: body
+    type: json
+    description: "JSON body. Optional: entries."
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}/disassociateClientDevices
+    body: "{{body}}"
+- key: list_effective_deployments
+  name: ListEffectiveDeployments
+  description: >-
+    Retrieves a paginated list of deployment jobs that IoT Greengrass sends to
+    Greengrass core devices.
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}/effectiveDeployments
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_installed_components
+  name: ListInstalledComponents
+  description: >-
+    <p>Retrieves a paginated list of the components that a Greengrass core device
+    runs. By default, this list doesn't include components that are deployed as
+    dependencies of other components. To include dependencies in the response, set the
+    <code>topologyFilter</code> parameter to <code>ALL</code>.</p> <note> <p>IoT
+    Greengrass relies on individual devices to send status updates to the Amazon Web Services
+    Cloud. If the IoT Greengrass Core software isn't running on the device, or if
+    device isn't conn…
+  params:
+  - name: core_device_thing_name
+    type: text
+    description: The name of the core device. This is also the name of the IoT thing.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  - name: topology_filter
+    type: choice
+    values:
+    - ALL
+    - ROOT
+    optional: true
+    description: >-
+      <p>The filter for the list of components. Choose from the following
+      options:</p> <ul> <li> <p> <code>ALL</code> – The list includes all components installed on
+      the core device.</p> </li> <li> <p> <code>ROOT</code> – The list includes only
+      <i>root</i> components, which are components that you specif…
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/coreDevices/{{core_device_thing_name}}/installedComponents
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      topologyFilter: "{{topology_filter}}"
+- key: create_component_version
+  name: CreateComponentVersion
+  description: >-
+    <p>Creates a component. Components are software that run on Greengrass core
+    devices. After you develop and test a component on your core device, you can use
+    this operation to upload your component to IoT Greengrass. Then, you can deploy the
+    component to other core devices.</p> <p>You can use this operation to do the
+    following:</p> <ul> <li> <p> <b>Create components from recipes</b> </p> <p>Create a
+    component from a recipe, which is a file that defines the component's metadata,
+    parameters, depen…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientToken, inlineRecipe, lambdaFunction, tags."
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/v2/createComponentVersion
+    body: "{{body}}"
+- key: list_deployments
+  name: ListDeployments
+  description: Retrieves a paginated list of deployments.
+  params:
+  - name: target_arn
+    type: text
+    optional: true
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the target IoT thing or thing group.
+  - name: history_filter
+    type: choice
+    values:
+    - ALL
+    - LATEST_ONLY
+    optional: true
+    description: "<p>The filter for the list of deployments. Choose one of the following options:</p> <ul> <li> <p> <code>ALL</code> – The list includes all deployments.</p> </li> <li> <p> <code>LATEST_ONLY</code> – The list includes only the latest revision of each deployment.</p> </li> </ul> <p>Default: <code>LATE…"
+  - name: parent_target_arn
+    type: text
+    optional: true
+    description: >-
+      The parent deployment's target <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> within a subdeployment.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per paginated request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to be used for the next set of paginated results.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/deployments
+    query:
+      historyFilter: "{{history_filter}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      parentTargetArn: "{{parent_target_arn}}"
+      targetArn: "{{target_arn}}"
+- key: create_deployment
+  name: CreateDeployment
+  description: >-
+    <p>Creates a continuous deployment for a target, which is a Greengrass core
+    device or group of core devices. When you add a new core device to a group of core
+    devices that has a deployment, IoT Greengrass deploys that group's deployment to
+    the new device.</p> <p>You can define one deployment for each target. When you
+    create a new deployment for a target that has an existing deployment, you replace
+    the previous deployment. IoT Greengrass applies the new deployment to the target
+    devices.</p> <p>E…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: targetArn. Optional: clientToken, components, deploymentName, deploymentPolicies, iotJobConfiguration, parentTargetArn, tags."
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/v2/deployments
+    body: "{{body}}"
+- key: get_deployment
+  name: GetDeployment
+  description: >-
+    Gets a deployment. Deployments define the components that run on Greengrass
+    core devices.
+  params:
+  - name: deployment_id
+    type: text
+    description: The ID of the deployment.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /greengrass/v2/deployments/{{deployment_id}}
+- key: delete_deployment
+  name: DeleteDeployment
+  description: >-
+    <p>Deletes a deployment. To delete an active deployment, you must first cancel
+    it. For more information, see <a
+    href="https://docs.aws.amazon.com/iot/latest/apireference/API_CancelDeployment.html">CancelDeployment</a>.</p> <p>Deleting a
+    deployment doesn't affect core devices that run that deployment, because core devices
+    store the deployment's configuration on the device. Additionally, core devices
+    can roll back to a previous deployment that has been deleted.</p>
+  params:
+  - name: deployment_id
+    type: text
+    description: The ID of the deployment.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/v2/deployments/{{deployment_id}}
+- key: cancel_deployment
+  name: CancelDeployment
+  description: >-
+    Cancels a deployment. This operation cancels the deployment for devices that
+    haven't yet received it. If a device already received the deployment, this
+    operation doesn't change anything for that device.
+  params:
+  - name: deployment_id
+    type: text
+    description: The ID of the deployment.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/v2/deployments/{{deployment_id}}/cancel
+- key: resolve_component_candidates
+  name: ResolveComponentCandidates
+  description: >-
+    <p>Retrieves a list of components that meet the component, version, and
+    platform requirements of a deployment. Greengrass core devices call this operation when
+    they receive a deployment to identify the components to install.</p> <p>This
+    operation identifies components that meet all dependency requirements for a
+    deployment. If the requirements conflict, then this operation returns an error and the
+    deployment fails. For example, this occurs if component <code>A</code> requires
+    version <code>&gt;2…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: componentCandidates, platform."
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/v2/resolveComponentCandidates
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Retrieves the list of tags for an IoT Greengrass resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the resource.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds tags to an IoT Greengrass resource. If a tag already exists for the
+    resource, this operation updates the tag's value.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">ARN</a> of the resource to tag.
+  - name: tags
+    type: json
+    description: >-
+      A list of key-value pairs that contain metadata for the resource. For more
+      information, see <a
+      href="https://docs.aws.amazon.com/greengrass/v2/developerguide/tag-resources.html">Tag your resources</a> in the <i>IoT Greengrass V2 Developer
+      Guide</i>.
+  folder: AWS IoT Greengrass V2
+  connector: amazonaws_com_greengrassv2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

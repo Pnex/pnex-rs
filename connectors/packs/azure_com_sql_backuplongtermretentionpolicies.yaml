@@ -1,0 +1,125 @@
+key: azure_com_sql_backuplongtermretentionpolicies
+name: azure.com:sql-backupLongTermRetentionPolicies
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_backuplongtermretentionpolicies
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: backup_long_term_retention_policies_list_by_database
+  name: BackupLongTermRetentionPolicies_ListByDatabase
+  description: Returns a database backup long term retention policy
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: >-
+    Azure SQL Database Backup Long Term Retention
+    Policy/BackupLongTermRetentionPolicies
+  connector: azure_com_sql_backuplongtermretentionpolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/backupLongTermRetentionPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backup_long_term_retention_policies_get
+  name: BackupLongTermRetentionPolicies_Get
+  description: Returns a database backup long term retention policy
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: backup_long_term_retention_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the backup long term retention policy
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: >-
+    Azure SQL Database Backup Long Term Retention
+    Policy/BackupLongTermRetentionPolicies
+  connector: azure_com_sql_backuplongtermretentionpolicies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/backupLongTermRetentionPolicies/{{backup_long_term_retention_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_long_term_retention_policies_create_or_update
+  name: BackupLongTermRetentionPolicies_CreateOrUpdate
+  description: Creates or updates a database backup long term retention policy
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database
+  - name: backup_long_term_retention_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the backup long term retention policy
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: >-
+    Azure SQL Database Backup Long Term Retention
+    Policy/BackupLongTermRetentionPolicies
+  connector: azure_com_sql_backuplongtermretentionpolicies
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/backupLongTermRetentionPolicies/{{backup_long_term_retention_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,815 @@
+key: azure_com_netapp
+name: azure.com:netapp
+version: "0.1.0"
+connectors:
+- name: azure_com_netapp
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Describes the Resource Provider
+  description: Lists all of the available Microsoft.NetApp Rest API operations
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Operations
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.NetApp/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: check_file_path_availability
+  name: Check file path availability
+  description: Check if a file path is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location
+  - name: name
+    type: text
+    description: Resource name to verify.
+  - name: resource_group
+    type: text
+    description: Resource group name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.NetApp/netAppAccounts
+    - Microsoft.NetApp/netAppAccounts/capacityPools
+    - Microsoft.NetApp/netAppAccounts/capacityPools/volumes
+    - Microsoft.NetApp/netAppAccounts/capacityPools/volumes/snapshots
+    description: Resource type used for verification.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.NetApp/locations/{{location}}/checkFilePathAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      resourceGroup: "{{resource_group}}"
+      type: "{{type}}"
+- key: check_name_availability
+  name: Check resource name availability
+  description: Check if a resource name is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location
+  - name: name
+    type: text
+    description: Resource name to verify.
+  - name: resource_group
+    type: text
+    description: Resource group name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.NetApp/netAppAccounts
+    - Microsoft.NetApp/netAppAccounts/capacityPools
+    - Microsoft.NetApp/netAppAccounts/capacityPools/volumes
+    - Microsoft.NetApp/netAppAccounts/capacityPools/volumes/snapshots
+    description: Resource type used for verification.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.NetApp/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      resourceGroup: "{{resource_group}}"
+      type: "{{type}}"
+- key: accounts_list
+  name: Describe all NetApp Accounts in a resource group
+  description: List and describe all NetApp accounts in the resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/NetApp Accounts
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_get
+  name: Describe a NetApp Account
+  description: Get the NetApp account
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/NetApp Accounts
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_create_or_update
+  name: Create or update a NetApp account
+  description: Create or update the specified NetApp account within the resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/NetApp Accounts
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_update
+  name: Update a NetApp account
+  description: Patch the specified NetApp account
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/NetApp Accounts
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_delete
+  name: Delete a NetApp account
+  description: Delete the specified NetApp account
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/NetApp Accounts
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pools_list
+  name: Describe all Capacity Pools
+  description: List all capacity pools in the NetApp Account
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Capacity Pools
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pools_get
+  name: Describe a Capacity Pool
+  description: Get details of the specified capacity pool
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Capacity Pools
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pools_create_or_update
+  name: Create or Update the specified capacity pool within the resource group
+  description: Create or Update a capacity pool
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Capacity Pools
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pools_update
+  name: Update a capacity pool
+  description: Patch the specified capacity pool
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Capacity Pools
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pools_delete
+  name: Delete a capacity pool
+  description: Delete the specified capacity pool
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Capacity Pools
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volumes_list
+  name: Describe all volumes
+  description: List all volumes within the capacity pool
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Volumes
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volumes_get
+  name: Describe a volume
+  description: Get the details of the specified volume
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Volumes
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volumes_create_or_update
+  name: Create or Update a volume
+  description: Create or update the specified volume within the capacity pool
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Volumes
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: volumes_update
+  name: Update a volume
+  description: Patch the specified volume
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Volumes
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: volumes_delete
+  name: Delete a volume
+  description: Delete the specified volume
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Volumes
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: mount_targets_list
+  name: Describe all mount targets
+  description: List all mount targets associated with the volume
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/MountTargets
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}/mountTargets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: snapshots_list
+  name: Describe all snapshots
+  description: List all snapshots associated with the volume
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Snapshots
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}/snapshots
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: snapshots_get
+  name: Describe a snapshot
+  description: Get details of the specified snapshot
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: snapshot_name
+    type: text
+    description: The name of the mount target
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Snapshots
+  connector: azure_com_netapp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}/snapshots/{{snapshot_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: snapshots_create
+  name: Create a snapshot
+  description: Create the specified snapshot within the given volume
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: snapshot_name
+    type: text
+    description: The name of the mount target
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Snapshots
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}/snapshots/{{snapshot_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: snapshots_update
+  name: Update a snapshot
+  description: Patch a snapshot
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: snapshot_name
+    type: text
+    description: The name of the mount target
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Snapshots
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}/snapshots/{{snapshot_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: snapshots_delete
+  name: Delete a snapshot
+  description: Delete snapshot
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: account_name
+    type: text
+    description: The name of the NetApp account
+  - name: pool_name
+    type: text
+    description: The name of the capacity pool
+  - name: volume_name
+    type: text
+    description: The name of the volume
+  - name: snapshot_name
+    type: text
+    description: The name of the mount target
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Microsoft NetApp/Snapshots
+  connector: azure_com_netapp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NetApp/netAppAccounts/{{account_name}}/capacityPools/{{pool_name}}/volumes/{{volume_name}}/snapshots/{{snapshot_name}}
+    query:
+      api-version: "{{api_version}}"

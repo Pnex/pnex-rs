@@ -1,0 +1,59 @@
+key: landregistry_gov_uk
+name: landregistry.gov.uk
+version: "0.1.0"
+connectors:
+- name: landregistry_gov_uk
+  kind: rest
+  host: api.landregistry.gov.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: add_deed
+  name: Deed
+  description: "The post Deed endpoint creates a new deed based on the JSON provided. The reponse will return a URL that can retrieve the created deed. > REQUIRED: Land Registry system requests Conveyancer to confirm that the Borrowers identity has been established in accordance with Section 111 of the Network Access Agreement."
+  params:
+  - name: borrowers
+    type: json
+  - name: identity_checked
+    type: text
+  - name: md_ref
+    type: text
+  - name: property_address
+    type: text
+    description: >-
+      The address of property that the deed relates. This should be supplied in a
+      comma separated format e.g. 30 wakefield rd, plymouth, PL6 3WA
+  - name: title_number
+    type: text
+  folder: Deed API
+  connector: landregistry_gov_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deed/
+    body:
+      borrowers: "{{borrowers}}"
+      identity_checked: "{{identity_checked}}"
+      md_ref: "{{md_ref}}"
+      property_address: "{{property_address}}"
+      title_number: "{{title_number}}"
+- key: get_deed_deed_reference
+  name: Deed (get_deed_deed_reference)
+  description: >-
+    The Deed endpoint returns details of a specific deed based on the unique deed
+    reference. The response includes the Title Number, Property information,
+    Borrower(s) information and deed information.
+  params:
+  - name: deed_reference
+    type: text
+    description: Unique reference of the deed.
+  folder: Deed API/Deed
+  connector: landregistry_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /deed/{{deed_reference}}

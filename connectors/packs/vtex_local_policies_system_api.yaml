@@ -1,0 +1,127 @@
+key: vtex_local_policies_system_api
+name: vtex.local:Policies-System-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_policies_system_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: policy_evaluate
+  name: Evaluate Policies
+  description: >-
+    This endpoint consults all policies and checks the ones that satisfy the
+    request body’s conditions.
+  params:
+  - name: context
+    type: json
+    description: Conditions that the Policy needs to satisfy
+  - name: resource
+    type: text
+    description: Scope on which this policy must be evaluated
+  folder: Policies System API/Policy
+  connector: vtex_local_policies_system_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/policy-engine/evaluate
+    body:
+      context: "{{context}}"
+      resource: "{{resource}}"
+- key: policy_list
+  name: Get Policy List
+  description: >-
+    Retrieves a list of all policies in the account and general information of each
+    policy.
+  folder: Policies System API/Policy
+  connector: vtex_local_policies_system_api
+  kind: http
+  request:
+    method: get
+    path: /api/policy-engine/policies
+- key: policy_get
+  name: Get Policy by ID
+  description: Retrieves general information of a policy by its ID.
+  params:
+  - name: id
+    type: text
+    description: Policy ID
+  folder: Policies System API/Policy
+  connector: vtex_local_policies_system_api
+  kind: http
+  request:
+    method: get
+    path: /api/policy-engine/policies/{{id}}
+- key: policy_create_or_update
+  name: Create Policy
+  description: Creates a new policy from scratch.
+  params:
+  - name: id
+    type: text
+    description: Policy ID
+  - name: description
+    type: text
+    description: Policy description. This description is only for internal use of identification
+  - name: name
+    type: text
+    description: Policy Name
+  - name: statements
+    type: json
+    description: Requirements to the Policy be applied
+  folder: Policies System API/Policy
+  connector: vtex_local_policies_system_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/policy-engine/policies/{{id}}
+    body:
+      description: "{{description}}"
+      name: "{{name}}"
+      statements: "{{statements}}"
+- key: put_api_policy_engine_policies_id
+  name: Update Policy
+  description: Updates an existing policy at your account.
+  params:
+  - name: id
+    type: text
+    description: Policy ID
+  - name: description
+    type: text
+    description: Policy description. This description is only for internal use of identification
+  - name: name
+    type: text
+    description: Policy Name
+  - name: statements
+    type: json
+    description: Requirements to the Policy be applied
+  folder: Policies System API/Policy
+  connector: vtex_local_policies_system_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/policy-engine/policies/{{id}}
+    body:
+      description: "{{description}}"
+      name: "{{name}}"
+      statements: "{{statements}}"
+- key: policy_delete
+  name: Delete Policy by ID
+  description: Deletes a specific policy of the account by its ID.
+  params:
+  - name: id
+    type: text
+    description: Policy ID
+  folder: Policies System API/Policy
+  connector: vtex_local_policies_system_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/policy-engine/policies/{{id}}

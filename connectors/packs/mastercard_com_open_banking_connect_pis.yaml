@@ -1,0 +1,216 @@
+key: mastercard_com_open_banking_connect_pis
+name: mastercard.com:open-banking-connect-pis
+version: "0.1.0"
+connectors:
+- name: mastercard_com_open_banking_connect_pis
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /openbanking/sandbox/connect/api
+    auth: none
+queries:
+- key: post_payments_aspsps
+  name: Get list of ASPSPs
+  description: >-
+    Get the list of all active ASPSPs supported by the Open Banking Connect
+    platform at this time with possibility to filter by id, name or country. This list is
+    updated regularly as new ASPSPs are connected.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestInfo. Optional: country, id, name, returnAdditionalData."
+  folder: Open Banking - Payments initiation service/ASPSPs
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/aspsps
+    body: "{{body}}"
+- key: post_payments_consents_raw
+  name: Extracts the original raw consent given by the aspsp
+  description: Extracts the original raw consent given by the aspsp
+  params:
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/PI Consents Raw
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/consents/raw
+    body:
+      requestInfo: "{{request_info}}"
+- key: post_payments_cross_border_credit_transfers
+  name: Redeem the payment
+  params:
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/Cross border Payments
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/cross-border-credit-transfers
+    body:
+      requestInfo: "{{request_info}}"
+- key: post_payments_cross_border_credit_transfers_consents
+  name: Request consent initiation via redirect
+  params:
+  - name: payments
+    type: json
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/Cross border Payments Consent
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/cross-border-credit-transfers/consents
+    body:
+      payments: "{{payments}}"
+      requestInfo: "{{request_info}}"
+- key: post_payments_cross_border_credit_transfers_payment_status
+  name: Get payment status
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identification
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/Cross border Payments Status
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/cross-border-credit-transfers/payment-status
+    body:
+      paymentId: "{{payment_id}}"
+      requestInfo: "{{request_info}}"
+- key: post_payments_domestic_credit_transfers
+  name: Redeem the payment (post_payments_domestic_credit_transfers)
+  description: Redeem the payment which was previously consented by the PSU.
+  params:
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/Domestic Payments
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/domestic-credit-transfers
+    body:
+      requestInfo: "{{request_info}}"
+- key: post_payments_domestic_credit_transfers_consents
+  name: >-
+    Request consent initiation via redirect
+    (post_payments_domestic_credit_transfers_consents)
+  description: >-
+    Request Payment Initiation Consent for a domestic credit transfer on behalf of
+    the PSU.
+  params:
+  - name: payments
+    type: json
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/Domestic Payments Consent
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/domestic-credit-transfers/consents
+    body:
+      payments: "{{payments}}"
+      requestInfo: "{{request_info}}"
+- key: post_payments_domestic_credit_transfers_payment_status
+  name: Get payment status (post_payments_domestic_credit_transfers_payment_status)
+  description: Get the status for an existing domestic credit transfer payment.
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identification
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/Domestic Payments Status
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/domestic-credit-transfers/payment-status
+    body:
+      paymentId: "{{payment_id}}"
+      requestInfo: "{{request_info}}"
+- key: get_payments_health
+  name: Returns the status of each connectivity provider
+  description: Returns the status of each connectivity provider
+  folder: Open Banking - Payments initiation service/Health
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  request:
+    method: get
+    path: /payments/health
+  records: /connectors
+- key: post_payments_sepa_credit_transfers
+  name: Redeem the payment (post_payments_sepa_credit_transfers)
+  description: Redeem a SEPA credit transfer previously consented by the PSU.
+  params:
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/SEPA Payments
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/sepa-credit-transfers
+    body:
+      requestInfo: "{{request_info}}"
+- key: post_payments_sepa_credit_transfers_consents
+  name: >-
+    Request consent initiation via redirect
+    (post_payments_sepa_credit_transfers_consents)
+  description: >-
+    Request a SEPA credit transfer consent on behalf of the PSU via a URL redirect
+    to the ASPSP.
+  params:
+  - name: payments
+    type: json
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/SEPA Payments Consent
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/sepa-credit-transfers/consents
+    body:
+      payments: "{{payments}}"
+      requestInfo: "{{request_info}}"
+- key: post_payments_sepa_credit_transfers_payment_status
+  name: Get payment status (post_payments_sepa_credit_transfers_payment_status)
+  description: Get the status of an existing SEPA credit transfer
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identification
+  - name: request_info
+    type: json
+  folder: Open Banking - Payments initiation service/SEPA Payments Status
+  connector: mastercard_com_open_banking_connect_pis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/sepa-credit-transfers/payment-status
+    body:
+      paymentId: "{{payment_id}}"
+      requestInfo: "{{request_info}}"

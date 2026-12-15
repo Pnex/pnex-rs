@@ -1,0 +1,234 @@
+key: azure_com_automation_watcher
+name: azure.com:automation-watcher
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_watcher
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: watcher_list_by_automation_account
+  name: Watcher_ListByAutomationAccount
+  description: Retrieve a list of watchers.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: watcher_get
+  name: Watcher_Get
+  description: Retrieve the watcher identified by watcher name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: watcher_name
+    type: text
+    description: The watcher name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers/{{watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: watcher_create_or_update
+  name: Watcher_CreateOrUpdate
+  description: Create the watcher identified by watcher name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: watcher_name
+    type: text
+    description: The watcher name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers/{{watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: watcher_update
+  name: Watcher_Update
+  description: Update the watcher identified by watcher name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: watcher_name
+    type: text
+    description: The watcher name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers/{{watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: watcher_delete
+  name: Watcher_Delete
+  description: Delete the watcher by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: watcher_name
+    type: text
+    description: The watcher name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers/{{watcher_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: watcher_start
+  name: Watcher_Start
+  description: Resume the watcher identified by watcher name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: watcher_name
+    type: text
+    description: The watcher name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers/{{watcher_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: watcher_stop
+  name: Watcher_Stop
+  description: Resume the watcher identified by watcher name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: watcher_name
+    type: text
+    description: The watcher name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Watcher
+  connector: azure_com_automation_watcher
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/watchers/{{watcher_name}}/stop
+    query:
+      api-version: "{{api_version}}"

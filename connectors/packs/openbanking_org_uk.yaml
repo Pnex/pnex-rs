@@ -1,0 +1,73 @@
+key: openbanking_org_uk
+name: openbanking.org.uk
+version: "0.1.0"
+connectors:
+- name: openbanking_org_uk
+  kind: rest
+  host: developer.openbanking.org.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /reference-implementation/open-banking/v1.3
+    auth: none
+queries:
+- key: get_atms
+  name: get_atms
+  description: Gets a list of all `ATM` objects.
+  folder: Open Data API/ATM
+  connector: openbanking_org_uk
+  kind: http
+  request:
+    method: get
+    path: /atms
+  records: /data
+- key: get_branches
+  name: get_branches
+  description: Gets a list of all `Branch` objects.
+  folder: Open Data API/Branch
+  connector: openbanking_org_uk
+  kind: http
+  request:
+    method: get
+    path: /branches
+  records: /data
+- key: get_business_current_accounts
+  name: get_business_current_accounts
+  description: Gets a list of all `Branch Current Account` objects.
+  folder: Open Data API/BCA
+  connector: openbanking_org_uk
+  kind: http
+  request:
+    method: get
+    path: /business-current-accounts
+  records: /data
+- key: get_commercial_credit_cards
+  name: get_commercial_credit_cards
+  description: Gets a list of all `Commerical Credit Card` objects.
+  folder: Open Data API/CCC
+  connector: openbanking_org_uk
+  kind: http
+  request:
+    method: get
+    path: /commercial-credit-cards
+  records: /data
+- key: get_personal_current_accounts
+  name: get_personal_current_accounts
+  description: Gets a list of all `Personal Current Account` objects.
+  folder: Open Data API/PCA
+  connector: openbanking_org_uk
+  kind: http
+  request:
+    method: get
+    path: /personal-current-accounts
+  records: /data
+- key: get_unsecured_sme_loans
+  name: get_unsecured_sme_loans
+  description: Gets a list of all `Unsercured SME Lending` objects.
+  folder: Open Data API/SME
+  connector: openbanking_org_uk
+  kind: http
+  request:
+    method: get
+    path: /unsecured-sme-loans
+  records: /data

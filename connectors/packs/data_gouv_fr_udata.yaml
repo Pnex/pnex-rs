@@ -1,0 +1,4492 @@
+key: data_gouv_fr_udata
+name: data.gouv.fr (uData)
+version: "0.1.0"
+connectors:
+- name: data_gouv_fr_udata
+  kind: rest
+  host: www.data.gouv.fr
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/1
+    auth: header
+    header_name: X-API-KEY
+queries:
+- key: reason_categories
+  name: List all limitation reason categories
+  folder: uData API/access_type
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /access_type/reason_categories/
+- key: activity
+  name: Fetch site activity, optionally filtered by user or org
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - created_at
+    - -created_at
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: user
+    type: text
+    optional: true
+    description: Filter activities for that particular user
+  - name: organization
+    type: text
+    optional: true
+    description: Filter activities for that particular organization
+  - name: key
+    type: text
+    optional: true
+    description: "Filter activities on those keys (ex : dataset:updated). Repeatable."
+  - name: actor_kind
+    type: choice
+    values:
+    - User
+    - HarvestSource
+    - ApiToken
+    - OAuth2Token
+    optional: true
+    description: "Filter activities on the kind of their actor (ex : HarvestSource). Repeatable."
+  - name: related_to
+    type: text
+    optional: true
+    description: "Filter activities for that particular object id (ex : reuse, dataset, etc.)"
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /activity/
+    query:
+      actor_kind: "{{actor_kind}}"
+      key: "{{key}}"
+      organization: "{{organization}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      related_to: "{{related_to}}"
+      sort: "{{sort}}"
+      user: "{{user}}"
+  records: /data
+- key: assistant_chat
+  name: Stream an assistant reply as Vercel AI SSE events
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, messages. Optional: model, resource_id, visualization."
+  folder: uData API/assistant
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assistant/chat/
+    body: "{{body}}"
+- key: assistant_models
+  name: List the models offered to the user by the assistant
+  description: The first one is the default model.
+  folder: uData API/assistant
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /assistant/models/
+- key: avatars
+  name: Get a deterministic avatar given an identifier at a given size
+  params:
+  - name: identifier
+    type: text
+  - name: size
+    type: integer
+  folder: uData API/avatars
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /avatars/{{identifier}}/{{size}}/
+- key: create_contact_point
+  name: Creates a contact point
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/contacts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts/
+    body: "{{body}}"
+- key: contact_point_roles
+  name: List all contact point roles
+  folder: uData API/contacts
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /contacts/roles/
+- key: get_contact_point
+  name: Get a contact point given its identifier
+  params:
+  - name: contact_point
+    type: text
+  folder: uData API/contacts
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{contact_point}}/
+- key: update_contact_point
+  name: Updates a contact point given its identifier
+  params:
+  - name: contact_point
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/contacts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/{{contact_point}}/
+    body: "{{body}}"
+- key: delete_contact_point
+  name: Deletes a contact point given its identifier
+  params:
+  - name: contact_point
+    type: text
+  folder: uData API/contacts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/{{contact_point}}/
+- key: list_dataservices
+  name: List or search all dataservices
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - followers
+    - views
+    - title
+    - base_api_url
+    - created
+    - last_modified
+    - -followers
+    - -views
+    - -title
+    - -base_api_url
+    - -created
+    - -last_modified
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: topic
+    type: text
+    optional: true
+  - name: reuse
+    type: text
+    optional: true
+  - name: owner
+    type: text
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  - name: organization_badge
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  - name: tag
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      organization: "{{organization}}"
+      organization_badge: "{{organization_badge}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      reuse: "{{reuse}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      topic: "{{topic}}"
+  records: /data
+- key: create_dataservice
+  name: create_dataservice
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dataservices/
+    body: "{{body}}"
+- key: recent_dataservices_atom_feed
+  name: recent_dataservices_atom_feed
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/recent.atom
+- key: suggest_dataservices
+  name: Dataservices suggest endpoint using mongoDB contains
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: get_dataservice
+  name: get_dataservice
+  params:
+  - name: dataservice
+    type: text
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/{{dataservice}}/
+- key: update_dataservice
+  name: update_dataservice
+  params:
+  - name: dataservice
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dataservices/{{dataservice}}/
+    body: "{{body}}"
+- key: delete_dataservice
+  name: delete_dataservice
+  params:
+  - name: dataservice
+    type: text
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dataservices/{{dataservice}}/
+    query:
+      send_legal_notice: "{{send_legal_notice}}"
+- key: dataservice_datasets_create
+  name: dataservice_datasets_create
+  params:
+  - name: dataservice
+    type: text
+    description: The dataservice ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dataservices/{{dataservice}}/datasets/
+    body: "{{body}}"
+- key: delete_dataservice_dataset_api_dataservices_dataservice_dataserv
+  name: >-
+    delete_dataservice_dataset_api_/dataservices/<dataservice:dataservice>/datasets/<dataset:dataset>/
+  params:
+  - name: dataservice
+    type: text
+    description: The dataservice ID or slug
+  - name: dataset
+    type: text
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dataservices/{{dataservice}}/datasets/{{dataset}}/
+- key: feature_dataservice
+  name: Mark a dataservice as featured
+  params:
+  - name: dataservice
+    type: text
+    description: The dataservice ID or slug
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dataservices/{{dataservice}}/featured/
+- key: unfeature_dataservice
+  name: Unmark a dataservice as featured
+  params:
+  - name: dataservice
+    type: text
+    description: The dataservice ID or slug
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dataservices/{{dataservice}}/featured/
+- key: rdf_dataservice
+  name: rdf_dataservice
+  params:
+  - name: dataservice
+    type: text
+    description: The dataservice ID or slug
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/{{dataservice}}/rdf
+- key: rdf_dataservice_format
+  name: rdf_dataservice_format
+  params:
+  - name: dataservice
+    type: text
+    description: The dataservice ID or slug
+  - name: format
+    type: text
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/{{dataservice}}/rdf.{{format}}
+- key: list_dataservice_followers
+  name: List all followers for a given object
+  params:
+  - name: id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: user
+    type: text
+    optional: true
+    description: Filter follower by user, it allows to check if a user is following the object
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /dataservices/{{id}}/followers/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      user: "{{user}}"
+  records: /data
+- key: follow_dataservice
+  name: Follow an object given its ID
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dataservices/{{id}}/followers/
+- key: unfollow_dataservice
+  name: Unfollow an object given its ID
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/dataservices
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dataservices/{{id}}/followers/
+- key: list_datasets
+  name: List or search all datasets
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      organization: "{{organization}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+  records: /data
+- key: create_dataset
+  name: Create a new dataset
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: created_at, description, frequency, last_modified, last_update, title. Optional: access_audiences, access_type, access_type_reason, access_type_reason_category, acronym, archived, authorization_request_url, badges, community_resources, contact_points, deleted, description_short, doi, extras, featured, frequency_date, geopf, harvest, id, internal, license, metrics, organization, owner, page, permissions, private, quality, resources, schema, slug, spatial, tags, temporal_coverage, uri."
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/
+    body: "{{body}}"
+- key: available_dataset_badges
+  name: List all available dataset badges and their labels
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/badges/
+- key: list_community_resources
+  name: List all community resources
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The sorting attribute
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: organization
+    type: text
+    optional: true
+    description: Filter activities for that particular organization
+  - name: dataset
+    type: text
+    optional: true
+    description: Filter activities for that particular dataset
+  - name: owner
+    type: text
+    optional: true
+    description: Filter activities for that particular user
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/community_resources/
+    query:
+      dataset: "{{dataset}}"
+      organization: "{{organization}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+  records: /data
+- key: create_community_resource
+  name: Create a new community resource
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/community_resources/
+    body: "{{body}}"
+- key: retrieve_community_resource
+  name: Retrieve a community resource given its identifier
+  params:
+  - name: community
+    type: text
+    description: The community resource unique identifier
+  - name: dataset
+    type: text
+    optional: true
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/community_resources/{{community}}/
+    query:
+      dataset: "{{dataset}}"
+- key: update_community_resource
+  name: Update a given community resource
+  params:
+  - name: community
+    type: text
+    description: The community resource unique identifier
+  - name: body
+    type: json
+    description: JSON body.
+  - name: dataset
+    type: text
+    optional: true
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasets/community_resources/{{community}}/
+    query:
+      dataset: "{{dataset}}"
+    body: "{{body}}"
+- key: delete_community_resource
+  name: Delete a given community resource
+  params:
+  - name: community
+    type: text
+    description: The community resource unique identifier
+  - name: dataset
+    type: text
+    optional: true
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/community_resources/{{community}}/
+    query:
+      dataset: "{{dataset}}"
+- key: allowed_extensions
+  name: List all allowed resources extensions
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/extensions/
+- key: list_frequencies
+  name: List all available frequencies
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/frequencies/
+- key: list_licenses
+  name: List all available licenses
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/licenses/
+- key: redirect_resource
+  name: Redirect to the latest version of a resource given its identifier
+  params:
+  - name: id
+    type: text
+  - name: dataset
+    type: text
+    optional: true
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/r/{{id}}
+    query:
+      dataset: "{{dataset}}"
+- key: recent_datasets_atom_feed
+  name: recent_datasets_atom_feed
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/recent.atom
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      organization: "{{organization}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+- key: resource_types
+  name: List all resource types
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/resource_types/
+- key: schemas
+  name: List all available schemas
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/schemas/
+- key: suggest_datasets
+  name: Datasets suggest endpoint using mongoDB contains
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: suggest_formats
+  name: Suggest file formats
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/suggest/formats/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: suggest_mime
+  name: Suggest mime types
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/suggest/mime/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: get_dataset
+  name: Get a dataset given its identifier
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset}}/
+- key: update_dataset
+  name: Update a dataset given its identifier
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: body
+    type: json
+    description: "JSON body. Required: created_at, description, frequency, last_modified, last_update, title. Optional: access_audiences, access_type, access_type_reason, access_type_reason_category, acronym, archived, authorization_request_url, badges, community_resources, contact_points, deleted, description_short, doi, extras, featured, frequency_date, geopf, harvest, id, internal, license, metrics, organization, owner, page, permissions, private, quality, resources, schema, slug, spatial, tags, temporal_coverage, uri."
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasets/{{dataset}}/
+    body: "{{body}}"
+- key: delete_dataset
+  name: Delete a dataset given its identifier
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset}}/
+    query:
+      send_legal_notice: "{{send_legal_notice}}"
+- key: add_dataset_badge
+  name: Create a new badge for a given dataset
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset}}/badges/
+    body: "{{body}}"
+- key: delete_dataset_badge
+  name: Delete a badge for a given dataset
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: badge_kind
+    type: text
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset}}/badges/{{badge_kind}}/
+- key: mint_dataset_doi
+  name: Mint a DOI for the dataset and attach it
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset}}/doi/
+- key: feature_dataset
+  name: Mark the dataset as featured
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset}}/featured/
+- key: unfeature_dataset
+  name: Unmark the dataset as featured
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset}}/featured/
+- key: rdf_dataset
+  name: rdf_dataset
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset}}/rdf
+- key: rdf_dataset_format
+  name: rdf_dataset_format
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: format
+    type: text
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset}}/rdf.{{format}}
+- key: create_resource
+  name: Create a new resource for a given dataset
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset}}/resources/
+    body: "{{body}}"
+- key: update_resources
+  name: Reorder resources
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasets/{{dataset}}/resources/
+    body: "{{body}}"
+- key: get_resource
+  name: Get a resource given its identifier
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: rid
+    type: text
+    description: The resource unique identifier
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset}}/resources/{{rid}}/
+- key: update_resource
+  name: Update a given resource on a given dataset
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: rid
+    type: text
+    description: The resource unique identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasets/{{dataset}}/resources/{{rid}}/
+    body: "{{body}}"
+- key: delete_resource
+  name: Delete a given resource on a given dataset
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: rid
+    type: text
+    description: The resource unique identifier
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset}}/resources/{{rid}}/
+- key: force_resource_analysis
+  name: Force the resources analyser to check and analyse a resource again
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: rid
+    type: text
+    description: The resource unique identifier
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset}}/resources/{{rid}}/analysis/
+- key: list_dataset_followers
+  name: List all followers for a given object (list_dataset_followers)
+  params:
+  - name: id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: user
+    type: text
+    optional: true
+    description: Filter follower by user, it allows to check if a user is following the object
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{id}}/followers/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      user: "{{user}}"
+  records: /data
+- key: follow_dataset
+  name: Follow an object given its ID (follow_dataset)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{id}}/followers/
+- key: unfollow_dataset
+  name: Unfollow an object given its ID (unfollow_dataset)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/datasets
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{id}}/followers/
+- key: list_discussions
+  name: List all Discussions
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - discussion.posted_on
+    - title
+    - created
+    - closed
+    - -discussion.posted_on
+    - -title
+    - -created
+    - -closed
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: closed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters discussions on their closed status if specified
+  - name: org
+    type: text
+    optional: true
+    description: Filter discussions for a given organization
+  - name: user
+    type: text
+    optional: true
+    description: Filter discussions created by a user
+  - name: for
+    type: text
+    optional: true
+    description: Filter discussions for a given subject
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /discussions/
+    query:
+      closed: "{{closed}}"
+      for: "{{for}}"
+      org: "{{org}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      user: "{{user}}"
+  records: /data
+- key: create_discussion
+  name: Create a new Discussion
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: comment, subject, title. Optional: extras, organization."
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /discussions/
+    body: "{{body}}"
+- key: get_discussion
+  name: Get a discussion given its ID
+  params:
+  - name: id
+    type: text
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /discussions/{{id}}/
+- key: comment_discussion
+  name: Add comment and optionally close a discussion given its ID
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: comment. Optional: close, organization."
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /discussions/{{id}}/
+    body: "{{body}}"
+- key: update_discussion
+  name: Update a discussion given its ID
+  params:
+  - name: id
+    type: text
+  - name: title
+    type: text
+    description: The new title
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /discussions/{{id}}/
+    body:
+      title: "{{title}}"
+- key: delete_discussion
+  name: Delete a discussion given its ID
+  params:
+  - name: id
+    type: text
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /discussions/{{id}}/
+    query:
+      send_legal_notice: "{{send_legal_notice}}"
+- key: edit_discussion_comment
+  name: Edit a comment given its index or UUID
+  params:
+  - name: id
+    type: text
+  - name: cidx
+    type: text
+  - name: comment
+    type: text
+    description: The new comment
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /discussions/{{id}}/comments/{{cidx}}/
+    body:
+      comment: "{{comment}}"
+- key: delete_discussion_comment
+  name: Delete a comment given its index or UUID
+  params:
+  - name: id
+    type: text
+  - name: cidx
+    type: text
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  folder: uData API/discussions
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /discussions/{{id}}/comments/{{cidx}}/
+    query:
+      send_legal_notice: "{{send_legal_notice}}"
+- key: geopf_auth
+  name: "OAuth callback: exchange the code, persist the token, bounce back to cdata"
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /geopf/auth
+- key: geopf_datastores
+  name: List the entrepôts (datastores) available to the current user's geopf account
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /geopf/datastores/
+- key: geopf_login
+  name: Start the OAuth link between the current user and their geopf identity
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /geopf/login/
+- key: geopf_pull_offerings
+  name: >-
+    Pull Géoplateforme offerings into resources for this dataset, as the current
+    user
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geopf/pull-offerings/{{dataset}}/
+- key: geopf_push
+  name: Push a resource to Géoplateforme, as the current user
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  - name: rid
+    type: text
+    description: The resource ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: datastore_id."
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /geopf/push/{{dataset}}/{{rid}}/
+    body: "{{body}}"
+- key: geopf_status
+  name: Whether the current user has an active, usable geopf link
+  description: >-
+    A stored token whose access token is merely expired still counts as connected
+    (it gets refreshed here as a side effect); only a token that can no longer be
+    refreshed reports as disconnected.
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /geopf/status/
+- key: geopf_dataset_status
+  name: A dataset's Géoplateforme sync state, as stored locally
+  description: "A pure read of the dataset's and its resources' `geopf` metadata: no call to the geopf API and no token refresh, so it answers the same whether or not the current user is connected."
+  params:
+  - name: dataset
+    type: text
+    description: The dataset ID or slug
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /geopf/status/{{dataset}}/
+- key: geopf_disconnect
+  name: Disconnect the current user from Géoplateforme
+  folder: uData API/geopf
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /geopf/token/
+- key: harvest_backends
+  name: List all available harvest backends
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/backends/
+  records: /features
+- key: get_harvest_job
+  name: Get a single job given an ID
+  params:
+  - name: job
+    type: text
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/job/{{job}}/
+- key: list_harvest_job_items
+  name: List the items of a given harvest job (paginated)
+  params:
+  - name: job
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: status
+    type: choice
+    values:
+    - pending
+    - started
+    - done
+    - failed
+    - skipped
+    - archived
+    optional: true
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/job/{{job}}/items/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      status: "{{status}}"
+  records: /data
+- key: preview_harvest_source_config
+  name: Preview an harvesting from a source created with the given payload
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /harvest/source/preview/
+    body: "{{body}}"
+- key: get_harvest_source
+  name: Get a single source given an ID or a slug
+  params:
+  - name: source
+    type: text
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/source/{{source}}/
+- key: update_harvest_source
+  name: Update a harvest source
+  params:
+  - name: source
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /harvest/source/{{source}}/
+    body: "{{body}}"
+- key: delete_harvest_source
+  name: delete_harvest_source
+  params:
+  - name: source
+    type: text
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /harvest/source/{{source}}/
+- key: list_harvest_jobs
+  name: List all jobs for a given source
+  params:
+  - name: source
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/source/{{source}}/jobs/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: preview_harvest_source
+  name: Preview a single harvest source given an ID or a slug
+  params:
+  - name: source
+    type: text
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/source/{{source}}/preview/
+  records: /items
+- key: run_harvest_source
+  name: run_harvest_source
+  params:
+  - name: source
+    type: text
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /harvest/source/{{source}}/run/
+- key: schedule_harvest_source
+  name: Schedule an harvest source
+  params:
+  - name: source
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /harvest/source/{{source}}/schedule/
+    body: "{{body}}"
+- key: unschedule_harvest_source
+  name: Unschedule an harvest source
+  params:
+  - name: source
+    type: text
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /harvest/source/{{source}}/schedule/
+- key: validate_harvest_source
+  name: Validate or reject an harvest source
+  params:
+  - name: source
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /harvest/source/{{source}}/validate/
+    body: "{{body}}"
+- key: list_harvest_sources
+  name: List all harvest sources
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: owner
+    type: text
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include sources flagged as deleted
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /harvest/sources/
+    query:
+      deleted: "{{deleted}}"
+      organization: "{{organization}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+- key: create_harvest_source
+  name: Create a new harvest source
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/harvest
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /harvest/sources/
+    body: "{{body}}"
+- key: get_me
+  name: Fetch the current user (me) identity
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/
+- key: update_me
+  name: Update my profile
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/
+    body: "{{body}}"
+- key: delete_me
+  name: Delete my profile
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/
+- key: list_api_tokens
+  name: List all my active API tokens
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/api_tokens/
+- key: create_api_token
+  name: Create a new API token
+  description: The plaintext token is returned only once.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/api_tokens/
+    body: "{{body}}"
+- key: revoke_api_token
+  name: Revoke an API token
+  params:
+  - name: api_token
+    type: text
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /me/api_tokens/{{api_token}}/
+- key: my_datasets
+  name: List all my datasets (including private ones)
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/datasets/
+- key: check_session_freshness
+  name: Check that the session may perform a sensitive operation, before asking for it
+  description: A form can then send the user to reauthenticate before they fill it in.
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/fresh/
+- key: my_metrics
+  name: Fetch the current user (me) metrics
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/metrics/
+- key: my_org_community_resources
+  name: List all community resources related to me and my organizations
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The string to filter items
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/org_community_resources/
+    query:
+      q: "{{q}}"
+- key: my_org_datasets
+  name: List all datasets related to me and my organizations
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The string to filter items
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/org_datasets/
+    query:
+      q: "{{q}}"
+- key: my_org_discussions
+  name: List all discussions related to my organizations
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The string to filter items
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/org_discussions/
+    query:
+      q: "{{q}}"
+- key: list_org_invitations
+  name: List pending organization invitations for current user
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/org_invitations/
+- key: accept_org_invitation
+  name: Accept an organization invitation
+  params:
+  - name: id
+    type: text
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/org_invitations/{{id}}/accept/
+- key: refuse_org_invitation
+  name: Refuse an organization invitation
+  params:
+  - name: id
+    type: text
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me/org_invitations/{{id}}/refuse/
+- key: my_org_reuses
+  name: List all reuses related to me and my organizations
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The string to filter items
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/org_reuses/
+    query:
+      q: "{{q}}"
+- key: my_reuses
+  name: List all my reuses (including private ones)
+  folder: uData API/me
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /me/reuses/
+- key: list_notifications
+  name: List all current user pending notifications
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - created
+    - last_modified
+    - handled_at
+    - -created
+    - -last_modified
+    - -handled_at
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: type
+    type: choice
+    values:
+    - discussion.new
+    - discussion.comment
+    - discussion.closed
+    - organization.membership.requested
+    - organization.membership.invited
+    - organization.membership.accepted
+    - organization.membership.refused
+    - organization.badge.certified
+    - organization.badge.public-service
+    - organization.badge.company
+    - organization.badge.association
+    - organization.badge.local-authority
+    - reuse.created
+    - dataservice.created
+    - transfer.requested
+    - harvest.source.pending
+    - harvest.source.accepted
+    - harvest.source.refused
+    optional: true
+  - name: handled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: user
+    type: text
+    optional: true
+  folder: uData API/notifications
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /notifications/
+    query:
+      handled: "{{handled}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+      user: "{{user}}"
+  records: /data
+- key: follow_notifications
+  name: Follow some notifications on a subject, or stop, and get what the current user
+  description: hears about once done.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: followed, scope. Optional: event."
+  folder: uData API/notifications
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/follow/
+    body: "{{body}}"
+- key: resolve_notifications
+  name: Whether and why the current user hears about notifications on some
+  description: subjects, once their rules and the defaults are applied.
+  params:
+  - name: scope
+    type: text
+    description: A subject, as `Class:id`, repeated for up to 100 subjects
+  - name: event
+    type: text
+    optional: true
+    description: A notification type or a prefix of some, every notification without one
+  folder: uData API/notifications
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /notifications/resolved/
+    query:
+      event: "{{event}}"
+      scope: "{{scope}}"
+- key: list_notification_settings
+  name: List the rules the current user set about their notifications, latest first
+  description: "Only rules are listed: whatever no rule covers follows the default rules. What they add up to is given by `/notifications/resolved/`."
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: followed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only the follows (a subject, yes), or only the other rules
+  folder: uData API/notifications
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /notifications/settings/
+    query:
+      followed: "{{followed}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: set_notification_setting
+  name: "Set a rule about some notifications, or remove it with `enabled: null`"
+  description: "A rule is identified by its subject and event, either of them possibly null: setting it again replaces the previous answer. Removing a follow udata made by itself (for editing a subject or answering about it) turns it into a \"no\": removed, the next edit or answer would make it again."
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/notifications
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/settings/
+    body: "{{body}}"
+- key: read_notification
+  name: Read a notification
+  params:
+  - name: notification
+    type: text
+  folder: uData API/notifications
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/{{notification}}/read/
+- key: list_organizations
+  name: List or search all organizations
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - reuses
+    - datasets
+    - followers
+    - views
+    - created
+    - last_modified
+    - name
+    - -reuses
+    - -datasets
+    - -followers
+    - -views
+    - -created
+    - -last_modified
+    - -name
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: badge
+    type: text
+    optional: true
+  - name: name
+    type: text
+    optional: true
+  - name: business_number_id
+    type: text
+    optional: true
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/
+    query:
+      badge: "{{badge}}"
+      business_number_id: "{{business_number_id}}"
+      name: "{{name}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+- key: create_organization
+  name: Create a new organization
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/
+    body: "{{body}}"
+- key: available_organization_badges
+  name: List all available organization badges and their labels
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/badges/
+- key: org_roles
+  name: List all possible organization roles
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/roles/
+- key: suggest_organizations
+  name: Organizations suggest endpoint using mongoDB contains
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: list_organization_followers
+  name: List all followers for a given object (list_organization_followers)
+  params:
+  - name: id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: user
+    type: text
+    optional: true
+    description: Filter follower by user, it allows to check if a user is following the object
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{id}}/followers/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      user: "{{user}}"
+  records: /data
+- key: follow_organization
+  name: Follow an object given its ID (follow_organization)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{id}}/followers/
+- key: unfollow_organization
+  name: Unfollow an object given its ID (unfollow_organization)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{id}}/followers/
+- key: get_organization
+  name: Get a organization given its identifier
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/
+- key: update_organization
+  name: Update a organization given its identifier
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{org}}/
+    body: "{{body}}"
+- key: delete_organization
+  name: Delete a organization given its identifier
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{org}}/
+    query:
+      send_legal_notice: "{{send_legal_notice}}"
+- key: list_organization_assignments
+  name: List assignments for this organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/assignments/
+- key: add_organization_badge
+  name: Create a new badge for a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{org}}/badges/
+    body: "{{body}}"
+- key: delete_organization_badge
+  name: Delete a badge for a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: badge_kind
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{org}}/badges/{{badge_kind}}/
+- key: organization_banner_delete
+  name: Delete the custom banner image
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{org}}/banner/
+- key: rdf_organization
+  name: rdf_organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/catalog
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+- key: rdf_organization_format
+  name: rdf_organization_format
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: format
+    type: text
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/catalog.{{format}}
+    query:
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+- key: get_organization_contact_point
+  name: List all organization contact points
+  params:
+  - name: org
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: owner
+    type: text
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/contacts/
+    query:
+      organization: "{{organization}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: suggest_org_contact_points
+  name: Contact points suggest endpoint using mongoDB contains
+  params:
+  - name: org
+    type: text
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/contacts/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: get_dataservices_csv
+  name: get_dataservices_csv
+  params:
+  - name: org
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/dataservices.csv
+- key: get_datasets_resources_csv_api_organizations_org_org_datasets_re
+  name: get_datasets_resources_csv_api_/organizations/<org:org>/datasets-resources.csv
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/datasets-resources.csv
+- key: get_datasets_csv_api_organizations_org_org_datasets_csv
+  name: get_datasets_csv_api_/organizations/<org:org>/datasets.csv
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/datasets.csv
+- key: list_organization_datasets
+  name: List organization datasets (including private ones when member)
+  params:
+  - name: org
+    type: text
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/datasets/
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+  records: /data
+- key: get_discussions_csv_api_organizations_org_org_discussions_csv
+  name: get_discussions_csv_api_/organizations/<org:org>/discussions.csv
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/discussions.csv
+- key: list_organization_discussions
+  name: List organization discussions
+  params:
+  - name: org
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/discussions/
+- key: invite_organization_member
+  name: Invite a user or email to join the organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignments, comment, email, role, user."
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{org}}/member/
+    body: "{{body}}"
+- key: update_organization_member
+  name: Update member status into a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: user
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{org}}/member/{{user}}/
+    body: "{{body}}"
+- key: delete_organization_member
+  name: Delete member from an organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: user
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/{{org}}/member/{{user}}/
+- key: sync_member_assignments
+  name: Sync assignments for a partial_editor member
+  description: Replaces all current assignments with the provided list.
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: user
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/{{org}}/member/{{user}}/assignments/
+- key: list_membership_requests
+  name: List membership requests for a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: status
+    type: text
+    optional: true
+    description: If provided, only return requests in a given status
+  - name: user
+    type: text
+    optional: true
+    description: If provided, only return requests for this user
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/membership/
+    query:
+      status: "{{status}}"
+      user: "{{user}}"
+- key: post_membership_request_api_organizations_org_org_membership
+  name: Apply for membership to a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{org}}/membership/
+    body: "{{body}}"
+- key: accept_membership
+  name: Accept user membership to a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: id
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{org}}/membership/{{id}}/accept/
+- key: cancel_membership
+  name: Cancel a pending invitation for a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: id
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{org}}/membership/{{id}}/cancel/
+- key: refuse_membership
+  name: Refuse user membership to a given organization
+  params:
+  - name: org
+    type: text
+    description: The organization ID or slug
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment."
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/{{org}}/membership/{{id}}/refuse/
+    body: "{{body}}"
+- key: list_organization_reuses
+  name: List organization reuses (including private ones when member)
+  params:
+  - name: org
+    type: text
+  folder: uData API/organizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{org}}/reuses/
+- key: list_posts
+  name: List all posts
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - created_at
+    - modified
+    - created
+    - last_modified
+    - name
+    - headline
+    - published
+    - -created_at
+    - -modified
+    - -created
+    - -last_modified
+    - -name
+    - -headline
+    - -published
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: kind
+    type: choice
+    values:
+    - news
+    - page
+    optional: true
+  - name: with_drafts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "`True` also returns the unpublished posts (only for super-admins)"
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /posts/
+    query:
+      kind: "{{kind}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      with_drafts: "{{with_drafts}}"
+  records: /data
+- key: create_post
+  name: Create a post
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /posts/
+    body: "{{body}}"
+- key: recent_posts_atom_feed
+  name: recent_posts_atom_feed
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /posts/recent.atom
+- key: get_post
+  name: Get a given post
+  params:
+  - name: post
+    type: text
+    description: The post ID or slug
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /posts/{{post}}/
+- key: update_post
+  name: Update a given post
+  params:
+  - name: post
+    type: text
+    description: The post ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{post}}/
+    body: "{{body}}"
+- key: delete_post
+  name: Delete a given post
+  params:
+  - name: post
+    type: text
+    description: The post ID or slug
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /posts/{{post}}/
+- key: publish_post
+  name: Publish an existing post
+  params:
+  - name: post
+    type: text
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /posts/{{post}}/publish/
+- key: unpublish_post
+  name: Unpublish an existing post
+  params:
+  - name: post
+    type: text
+  folder: uData API/posts
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /posts/{{post}}/publish/
+- key: get_proconnect_auth_api
+  name: get_proconnect_auth_api
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /proconnect/auth
+- key: get_proconnect_login_api
+  name: get_proconnect_login_api
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /proconnect/login/
+- key: get_proconnect_logout_api
+  name: get_proconnect_logout_api
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /proconnect/logout
+- key: get_proconnect_logout_o_auth_api
+  name: get_proconnect_logout_o_auth_api
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /proconnect/logout_oauth
+- key: proconnect_only
+  name: "Drop the password and the udata 2FA: the account signs in with ProConnect only"
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proconnect/only/
+- key: get_proconnect_reauth_api
+  name: >-
+    Sign the agent out of ProConnect, to sign them back in from
+    `ProconnectLogoutAPI`
+  description: "ProConnect ignores `max_age` and `prompt=login`, and dates `auth_time` from its own round-trip: an open ProConnect session would answer without asking the agent anything. Signing out closes it, and the session at their identity provider with it when the provider lets ProConnect close it."
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /proconnect/reauth/
+- key: get_proconnect_two_factor_setup_api
+  name: >-
+    Complete the login waiting for its 2FA setup with the second factor of
+    ProConnect,
+  description: which then stands for the udata one.
+  folder: uData API/proconnect
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /proconnect/two-factor-setup/
+- key: list_reports
+  name: list_reports
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - reported_at
+    - -reported_at
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: handled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: subject_type
+    type: choice
+    values:
+    - Dataset
+    - Reuse
+    - Discussion
+    - Organization
+    - Dataservice
+    - User
+    optional: true
+  - name: subject
+    type: text
+    optional: true
+  folder: uData API/reports
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reports/
+    query:
+      handled: "{{handled}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      sort: "{{sort}}"
+      subject: "{{subject}}"
+      subject_type: "{{subject_type}}"
+  records: /data
+- key: create_report
+  name: create_report
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/reports
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/
+    body: "{{body}}"
+- key: list_reports_reasons
+  name: list_reports_reasons
+  folder: uData API/reports
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reports/reasons/
+- key: get_report
+  name: get_report
+  params:
+  - name: report
+    type: text
+  folder: uData API/reports
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reports/{{report}}/
+- key: update_report
+  name: update_report
+  params:
+  - name: report
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/reports
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /reports/{{report}}/
+    body: "{{body}}"
+- key: dismiss_report
+  name: Mark a report as handled without action on its subject
+  params:
+  - name: report
+    type: text
+  folder: uData API/reports
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/{{report}}/dismiss/
+- key: list_reuses
+  name: list_reuses
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - datasets
+    - followers
+    - views
+    - created
+    - last_modified
+    - title
+    - -datasets
+    - -followers
+    - -views
+    - -created
+    - -last_modified
+    - -title
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: owner
+    type: text
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  - name: organization_badge
+    type: text
+    optional: true
+  - name: type
+    type: choice
+    values:
+    - api
+    - application
+    - idea
+    - news_article
+    - paper
+    - post
+    - visualization
+    - hardware
+    optional: true
+  - name: dataset
+    type: text
+    optional: true
+  - name: dataservice
+    type: text
+    optional: true
+  - name: tag
+    type: text
+    optional: true
+  - name: topic
+    type: choice
+    values:
+    - health
+    - transport_and_mobility
+    - housing_and_development
+    - food_and_agriculture
+    - culture_and_recreation
+    - economy_and_business
+    - environment_and_energy
+    - work_and_training
+    - politics_and_public_life
+    - safety_and_security
+    - education_and_research
+    - society_and_demography
+    - law_and_justice
+    - open_data_tools
+    - others
+    optional: true
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/
+    query:
+      dataservice: "{{dataservice}}"
+      dataset: "{{dataset}}"
+      organization: "{{organization}}"
+      organization_badge: "{{organization_badge}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      topic: "{{topic}}"
+      type: "{{type}}"
+  records: /data
+- key: create_reuse
+  name: create_reuse
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reuses/
+    body: "{{body}}"
+- key: available_reuse_badges
+  name: List all available reuse badges and their labels
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/badges/
+- key: recent_reuses_atom_feed
+  name: recent_reuses_atom_feed
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/recent.atom
+- key: suggest_reuses
+  name: Reuses suggest endpoint using mongoDB contains
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: reuse_topics
+  name: List all reuse topics
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/topics/
+- key: reuse_types
+  name: List all reuse types
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/types/
+- key: list_reuse_followers
+  name: List all followers for a given object (list_reuse_followers)
+  params:
+  - name: id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: user
+    type: text
+    optional: true
+    description: Filter follower by user, it allows to check if a user is following the object
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/{{id}}/followers/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      user: "{{user}}"
+  records: /data
+- key: follow_reuse
+  name: Follow an object given its ID (follow_reuse)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reuses/{{id}}/followers/
+- key: unfollow_reuse
+  name: Unfollow an object given its ID (unfollow_reuse)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reuses/{{id}}/followers/
+- key: get_reuse
+  name: Fetch a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /reuses/{{reuse}}/
+- key: update_reuse
+  name: Update a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reuses/{{reuse}}/
+    body: "{{body}}"
+- key: delete_reuse
+  name: Delete a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reuses/{{reuse}}/
+    query:
+      send_legal_notice: "{{send_legal_notice}}"
+- key: add_reuse_badge
+  name: Create a new badge for a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reuses/{{reuse}}/badges/
+    body: "{{body}}"
+- key: delete_reuse_badge
+  name: Delete a badge for a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  - name: badge_kind
+    type: text
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reuses/{{reuse}}/badges/{{badge_kind}}/
+- key: reuse_add_dataservice
+  name: Add a dataservice to a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  - name: body
+    type: json
+    description: "JSON body. Required: class, id, title. Optional: self_api_url, self_web_url."
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reuses/{{reuse}}/dataservices/
+    body: "{{body}}"
+- key: reuse_add_dataset
+  name: Add a dataset to a given reuse
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  - name: body
+    type: json
+    description: "JSON body. Required: class, id. Optional: acronym, page, title, uri."
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reuses/{{reuse}}/datasets/
+    body: "{{body}}"
+- key: feature_reuse
+  name: Mark a reuse as featured
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reuses/{{reuse}}/featured/
+- key: unfeature_reuse
+  name: Unmark a reuse as featured
+  params:
+  - name: reuse
+    type: text
+    description: The reuse ID or slug
+  folder: uData API/reuses
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reuses/{{reuse}}/featured/
+- key: get_site
+  name: Site-wide variables
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/
+- key: set_site
+  name: set_site
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /site/
+    body: "{{body}}"
+- key: get_site_rdf_catalog
+  name: Root RDF endpoint with content negociation handling
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/catalog
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      organization: "{{organization}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+- key: get_site_rdf_catalog_format
+  name: Return the RDF catalog in the requested format
+  description: Filtering, sorting and paginating abilities apply to the datasets elements.
+  params:
+  - name: format
+    type: text
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - title
+    - created
+    - last_update
+    - reuses
+    - followers
+    - views
+    - -title
+    - -created
+    - -last_update
+    - -reuses
+    - -followers
+    - -views
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: tag
+    type: text
+    optional: true
+  - name: license
+    type: text
+    optional: true
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true, it will filter on featured datasets only. If set to false, it
+      will exclude featured datasets.
+  - name: geozone
+    type: text
+    optional: true
+  - name: granularity
+    type: text
+    optional: true
+  - name: temporal_coverage
+    type: text
+    optional: true
+  - name: access_type
+    type: choice
+    values:
+    - open
+    - open_with_account
+    - restricted
+    optional: true
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/catalog.{{format}}
+    query:
+      access_type: "{{access_type}}"
+      featured: "{{featured}}"
+      geozone: "{{geozone}}"
+      granularity: "{{granularity}}"
+      license: "{{license}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      tag: "{{tag}}"
+      temporal_coverage: "{{temporal_coverage}}"
+- key: get_site_json_ld_context
+  name: get_site_json_ld_context
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/context.jsonld
+- key: get_site_data_portal
+  name: Root RDF endpoint with content negociation handling (get_site_data_portal)
+  params:
+  - name: format
+    type: text
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/data.{{format}}
+- key: get_site_dataservices_csv
+  name: get_site_dataservices_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/dataservices.csv
+- key: get_site_datasets_csv
+  name: get_site_datasets_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/datasets.csv
+- key: get_site_harvests_csv
+  name: get_site_harvests_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/harvests.csv
+- key: get_site_organizations_csv
+  name: get_site_organizations_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/organizations.csv
+- key: get_site_resources_csv
+  name: get_site_resources_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/resources.csv
+- key: get_site_reuses_csv
+  name: get_site_reuses_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/reuses.csv
+- key: get_site_tags_csv
+  name: get_site_tags_csv
+  folder: uData API/site
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /site/tags.csv
+- key: spatial_coverage
+  name: List each zone for a given level with their datasets count
+  params:
+  - name: level
+    type: text
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/coverage/{{level}}/
+- key: spatial_granularities
+  name: List all known spatial granularities
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/granularities/
+- key: spatial_levels
+  name: List all known levels
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/levels/
+- key: spatial_zone
+  name: Fetch a zone
+  params:
+  - name: id
+    type: text
+    description: A zone identifier
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/zone/{{id}}/
+- key: spatial_zone_datasets
+  name: Fetch datasets for a given zone
+  params:
+  - name: id
+    type: text
+    description: A zone identifier
+  - name: dynamic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Append dynamic datasets
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of datasets to fetch
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/zone/{{id}}/datasets/
+    query:
+      dynamic: "{{dynamic}}"
+      size: "{{size}}"
+- key: suggest_zones
+  name: Geospatial zones suggest endpoint using mongoDB contains
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  - name: level
+    type: text
+    optional: true
+    description: Suggest zones of this level, repeat it to accept several levels
+  - name: zone
+    type: text
+    optional: true
+    description: >-
+      Also suggest this zone (by id), whatever its level, repeat it to accept several
+      zones. Zones must still match q
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/zones/suggest/
+    query:
+      level: "{{level}}"
+      q: "{{q}}"
+      size: "{{size}}"
+      zone: "{{zone}}"
+- key: spatial_zones
+  name: Fetch a zone list as GeoJSON
+  params:
+  - name: ids
+    type: text
+    description: A zone identifiers list (comma separated)
+  folder: uData API/spatial
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /spatial/zones/{{ids}}/
+  records: /features
+- key: suggest_tags
+  name: Suggest tags
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: integer
+    optional: true
+    description: The amount of suggestion to fetch
+  folder: uData API/tags
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /tags/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: list_transfers
+  name: list_transfers
+  params:
+  - name: subject
+    type: text
+    optional: true
+    description: ID of dataset, dataservice, reuse…
+  - name: subject_type
+    type: choice
+    values:
+    - Dataset
+    - Reuse
+    - Dataservice
+    - Topic
+    optional: true
+    description: Type of the transferred object
+  - name: recipient
+    type: text
+    optional: true
+    description: ID of user or organization
+  - name: status
+    type: choice
+    values:
+    - pending
+    - accepted
+    - refused
+    optional: true
+    description: Status of the transfer request
+  folder: uData API/transfer
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /transfer/
+    query:
+      recipient: "{{recipient}}"
+      status: "{{status}}"
+      subject: "{{subject}}"
+      subject_type: "{{subject_type}}"
+- key: request_transfer
+  name: Initiate transfer request
+  params:
+  - name: comment
+    type: text
+    description: An explanation about the transfer request
+  - name: recipient
+    type: json
+    description: The transfer recipient, either an user or an organization
+  - name: subject
+    type: json
+    description: The transfered subject
+  folder: uData API/transfer
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/
+    body:
+      comment: "{{comment}}"
+      recipient: "{{recipient}}"
+      subject: "{{subject}}"
+- key: get_transfer
+  name: Fetch a transfer request given its identifier
+  params:
+  - name: id
+    type: text
+  folder: uData API/transfer
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /transfer/{{id}}/
+- key: respond_to_transfer
+  name: Respond to a transfer request
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: response. Optional: comment."
+  folder: uData API/transfer
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transfer/{{id}}/
+    body: "{{body}}"
+- key: list_users
+  name: List all users
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: The search query
+  - name: sort
+    type: choice
+    values:
+    - last_name
+    - first_name
+    - datasets
+    - reuses
+    - followers
+    - views
+    - created
+    - -last_name
+    - -first_name
+    - -datasets
+    - -reuses
+    - -followers
+    - -views
+    - -created
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /users/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+- key: create_user
+  name: Create a new user
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/
+    body: "{{body}}"
+- key: user_roles
+  name: List all possible user roles
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /users/roles/
+- key: suggest_users
+  name: Suggest users
+  params:
+  - name: q
+    type: text
+    description: The string to autocomplete/suggest
+  - name: size
+    type: text
+    optional: true
+    description: The amount of suggestion to fetch (between 1 and 20)
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /users/suggest/
+    query:
+      q: "{{q}}"
+      size: "{{size}}"
+- key: list_user_followers
+  name: List all followers for a given object (list_user_followers)
+  params:
+  - name: id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: user
+    type: text
+    optional: true
+    description: Filter follower by user, it allows to check if a user is following the object
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/followers/
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      user: "{{user}}"
+  records: /data
+- key: follow_user
+  name: Follow a user given its ID
+  params:
+  - name: id
+    type: text
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{id}}/followers/
+- key: unfollow_user
+  name: Unfollow an object given its ID (unfollow_user)
+  description: Returns the number of followers left after the operation
+  params:
+  - name: id
+    type: text
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/followers/
+- key: get_user
+  name: Get a user given its identifier
+  params:
+  - name: user
+    type: text
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /users/{{user}}/
+- key: update_user
+  name: Update a user given its identifier
+  params:
+  - name: user
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user}}/
+    body: "{{body}}"
+- key: delete_user
+  name: Delete a user given its identifier
+  params:
+  - name: user
+    type: text
+  - name: send_legal_notice
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send formal legal notice with appeal information to owner (admin only)
+  - name: no_mail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Do not send the simple deletion notification email. Note: automatically set to True when send_legal_notice=True to avoid sending duplicate emails."
+  - name: delete_comments
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete comments posted by the user upon user deletion
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user}}/
+    query:
+      delete_comments: "{{delete_comments}}"
+      no_mail: "{{no_mail}}"
+      send_legal_notice: "{{send_legal_notice}}"
+- key: get_user_contact_point
+  name: List all user contact points
+  params:
+  - name: user
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: owner
+    type: text
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /users/{{user}}/contacts/
+    query:
+      organization: "{{organization}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+  records: /data
+- key: rotate_user_password
+  name: >-
+    Force a password rotation on the user's next login and reset their current
+    sessions
+  params:
+  - name: user
+    type: text
+  folder: uData API/users
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user}}/rotate_password/
+- key: list_visualizations
+  name: List or search all visualizations
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: The page to fetch
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size to fetch
+  - name: sort
+    type: choice
+    values:
+    - created
+    - last_modified
+    - title
+    - -created
+    - -last_modified
+    - -title
+    optional: true
+    description: The field (and direction) on which sorting apply
+  - name: owner
+    type: text
+    optional: true
+  - name: organization
+    type: text
+    optional: true
+  - name: private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: uData API/visualizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /visualizations/
+    query:
+      organization: "{{organization}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      private: "{{private}}"
+      sort: "{{sort}}"
+  records: /data
+- key: create_visualization
+  name: Create a new visualization
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/visualizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /visualizations/
+    body: "{{body}}"
+- key: get_visualization
+  name: Get a visualization given its identifier
+  params:
+  - name: visualization
+    type: text
+    description: The visualization ID or slug
+  folder: uData API/visualizations
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /visualizations/{{visualization}}/
+- key: update_visualization
+  name: Update a visualization given its identifier
+  params:
+  - name: visualization
+    type: text
+    description: The visualization ID or slug
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/visualizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /visualizations/{{visualization}}/
+    body: "{{body}}"
+- key: delete_visualization
+  name: Delete a visualization given its identifier
+  params:
+  - name: visualization
+    type: text
+    description: The visualization ID or slug
+  folder: uData API/visualizations
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /visualizations/{{visualization}}/
+- key: list_jobs
+  name: List all scheduled jobs
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /workers/jobs/
+- key: post_jobs_api
+  name: Create a new scheduled job
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workers/jobs/
+    body: "{{body}}"
+- key: get_jobs_reference_api
+  name: List all schedulable jobs
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /workers/jobs/schedulables/
+- key: get_job_api
+  name: Fetch a single scheduled job
+  params:
+  - name: id
+    type: text
+    description: A job ID
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /workers/jobs/{{id}}/
+- key: put_job_api
+  name: Update a single scheduled job
+  params:
+  - name: id
+    type: text
+    description: A job ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /workers/jobs/{{id}}/
+    body: "{{body}}"
+- key: delete_job_api
+  name: Delete a single scheduled job
+  params:
+  - name: id
+    type: text
+    description: A job ID
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workers/jobs/{{id}}/
+- key: get_task_api
+  name: Get a tasks status given its ID
+  params:
+  - name: id
+    type: text
+  folder: uData API/workers
+  connector: data_gouv_fr_udata
+  kind: http
+  request:
+    method: get
+    path: /workers/tasks/{{id}}/

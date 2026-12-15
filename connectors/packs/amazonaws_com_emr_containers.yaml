@@ -1,0 +1,452 @@
+key: amazonaws_com_emr_containers
+name: amazonaws.com:emr-containers
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_emr_containers
+  kind: rest
+  host: emr-containers.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_job_templates
+  name: ListJobTemplates
+  description: "Lists job templates based on a set of parameters. Job template stores values of StartJobRun API request in a template and can be used to start a job run. Job template allows two use cases: avoid repeating recurring StartJobRun API request values, enforcing certain values in StartJobRun API request."
+  params:
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: The date and time after which the job templates were created.
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: The date and time before which the job templates were created.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of job templates that can be listed.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of job templates to return.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /jobtemplates
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_job_template
+  name: CreateJobTemplate
+  description: "Creates a job template. Job template stores values of StartJobRun API request in a template and can be used to start a job run. Job template allows two use cases: avoid repeating recurring StartJobRun API request values, enforcing certain values in StartJobRun API request."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, jobTemplateData, name. Optional: kmsKeyArn, tags."
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobtemplates
+    body: "{{body}}"
+- key: describe_job_template
+  name: DescribeJobTemplate
+  description: "Displays detailed information about a specified job template. Job template stores values of StartJobRun API request in a template and can be used to start a job run. Job template allows two use cases: avoid repeating recurring StartJobRun API request values, enforcing certain values in StartJobRun API request."
+  params:
+  - name: template_id
+    type: text
+    description: The ID of the job template that will be described.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /jobtemplates/{{template_id}}
+- key: delete_job_template
+  name: DeleteJobTemplate
+  description: "Deletes a job template. Job template stores values of StartJobRun API request in a template and can be used to start a job run. Job template allows two use cases: avoid repeating recurring StartJobRun API request values, enforcing certain values in StartJobRun API request."
+  params:
+  - name: template_id
+    type: text
+    description: The ID of the job template that will be deleted.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /jobtemplates/{{template_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags assigned to the resources.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of tagged resources.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Assigns tags to resources. A tag is a label that you assign to an Amazon Web
+    Services resource. Each tag consists of a key and an optional value, both of which
+    you define. Tags enable you to categorize your Amazon Web Services resources by
+    attributes such as purpose, owner, or environment. When you have many resources of
+    the same type, you can quickly identify a specific resource based on the tags
+    you've assigned to it. For example, you can define a set of tags for your Amazon
+    EMR on EKS cluste…
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of resources.
+  - name: tags
+    type: json
+    description: The tags assigned to resources.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: list_virtual_clusters
+  name: ListVirtualClusters
+  description: >-
+    Lists information about the specified virtual cluster. Virtual cluster is a
+    managed entity on Amazon EMR on EKS. You can create, describe, list and delete
+    virtual clusters. They do not consume any additional resource in your system. A single
+    virtual cluster maps to a single Kubernetes namespace. Given this relationship,
+    you can model virtual clusters the same way you model Kubernetes namespaces to
+    meet your requirements.
+  params:
+  - name: container_provider_id
+    type: text
+    optional: true
+    description: The container provider ID of the virtual cluster.
+  - name: container_provider_type
+    type: choice
+    values:
+    - EKS
+    optional: true
+    description: >-
+      The container provider type of the virtual cluster. Amazon EKS is the only
+      supported type as of now.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: The date and time after which the virtual clusters are created.
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: The date and time before which the virtual clusters are created.
+  - name: states
+    type: text
+    optional: true
+    description: The states of the requested virtual clusters.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of virtual clusters that can be listed.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of virtual clusters to return.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /virtualclusters
+    query:
+      containerProviderId: "{{container_provider_id}}"
+      containerProviderType: "{{container_provider_type}}"
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      states: "{{states}}"
+- key: create_virtual_cluster
+  name: CreateVirtualCluster
+  description: >-
+    Creates a virtual cluster. Virtual cluster is a managed entity on Amazon EMR on
+    EKS. You can create, describe, list and delete virtual clusters. They do not
+    consume any additional resource in your system. A single virtual cluster maps to a
+    single Kubernetes namespace. Given this relationship, you can model virtual
+    clusters the same way you model Kubernetes namespaces to meet your requirements.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, containerProvider, name. Optional: tags."
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /virtualclusters
+    body: "{{body}}"
+- key: describe_virtual_cluster
+  name: DescribeVirtualCluster
+  description: >-
+    Displays detailed information about a specified virtual cluster. Virtual
+    cluster is a managed entity on Amazon EMR on EKS. You can create, describe, list and
+    delete virtual clusters. They do not consume any additional resource in your
+    system. A single virtual cluster maps to a single Kubernetes namespace. Given this
+    relationship, you can model virtual clusters the same way you model Kubernetes
+    namespaces to meet your requirements.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster that will be described.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /virtualclusters/{{virtual_cluster_id}}
+- key: delete_virtual_cluster
+  name: DeleteVirtualCluster
+  description: >-
+    Deletes a virtual cluster. Virtual cluster is a managed entity on Amazon EMR on
+    EKS. You can create, describe, list and delete virtual clusters. They do not
+    consume any additional resource in your system. A single virtual cluster maps to a
+    single Kubernetes namespace. Given this relationship, you can model virtual
+    clusters the same way you model Kubernetes namespaces to meet your requirements.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster that will be deleted.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /virtualclusters/{{virtual_cluster_id}}
+- key: list_managed_endpoints
+  name: ListManagedEndpoints
+  description: >-
+    Lists managed endpoints based on a set of parameters. A managed endpoint is a
+    gateway that connects Amazon EMR Studio to Amazon EMR on EKS so that Amazon EMR
+    Studio can communicate with your virtual cluster.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster.
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: The date and time before which the endpoints are created.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: The date and time after which the endpoints are created.
+  - name: types
+    type: text
+    optional: true
+    description: The types of the managed endpoints.
+  - name: states
+    type: text
+    optional: true
+    description: The states of the managed endpoints.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of managed endpoints that can be listed.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of managed endpoints to return.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /virtualclusters/{{virtual_cluster_id}}/endpoints
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      states: "{{states}}"
+      types: "{{types}}"
+- key: create_managed_endpoint
+  name: CreateManagedEndpoint
+  description: >-
+    Creates a managed endpoint. A managed endpoint is a gateway that connects
+    Amazon EMR Studio to Amazon EMR on EKS so that Amazon EMR Studio can communicate with
+    your virtual cluster.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster for which a managed endpoint is created.
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, executionRoleArn, name, releaseLabel, type. Optional: certificateArn, configurationOverrides, tags."
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /virtualclusters/{{virtual_cluster_id}}/endpoints
+    body: "{{body}}"
+- key: describe_managed_endpoint
+  name: DescribeManagedEndpoint
+  description: >-
+    Displays detailed information about a managed endpoint. A managed endpoint is a
+    gateway that connects Amazon EMR Studio to Amazon EMR on EKS so that Amazon EMR
+    Studio can communicate with your virtual cluster.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the endpoint's virtual cluster.
+  - name: endpoint_id
+    type: text
+    description: This output displays ID of the managed endpoint.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /virtualclusters/{{virtual_cluster_id}}/endpoints/{{endpoint_id}}
+- key: delete_managed_endpoint
+  name: DeleteManagedEndpoint
+  description: >-
+    Deletes a managed endpoint. A managed endpoint is a gateway that connects
+    Amazon EMR Studio to Amazon EMR on EKS so that Amazon EMR Studio can communicate with
+    your virtual cluster.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the endpoint's virtual cluster.
+  - name: endpoint_id
+    type: text
+    description: The ID of the managed endpoint.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /virtualclusters/{{virtual_cluster_id}}/endpoints/{{endpoint_id}}
+- key: list_job_runs
+  name: ListJobRuns
+  description: >-
+    Lists job runs based on a set of parameters. A job run is a unit of work, such
+    as a Spark jar, PySpark script, or SparkSQL query, that you submit to Amazon EMR
+    on EKS.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster for which to list the job run.
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: The date and time before which the job runs were submitted.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: The date and time after which the job runs were submitted.
+  - name: name
+    type: text
+    optional: true
+    description: The name of the job run.
+  - name: states
+    type: text
+    optional: true
+    description: The states of the job run.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of job runs that can be listed.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of job runs to return.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /virtualclusters/{{virtual_cluster_id}}/jobruns
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      nextToken: "{{next_token}}"
+      states: "{{states}}"
+- key: start_job_run
+  name: StartJobRun
+  description: >-
+    Starts a job run. A job run is a unit of work, such as a Spark jar, PySpark
+    script, or SparkSQL query, that you submit to Amazon EMR on EKS.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The virtual cluster ID for which the job run request is submitted.
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken. Optional: configurationOverrides, executionRoleArn, jobDriver, jobTemplateId, jobTemplateParameters, name, releaseLabel, retryPolicyConfiguration, tags."
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /virtualclusters/{{virtual_cluster_id}}/jobruns
+    body: "{{body}}"
+- key: describe_job_run
+  name: DescribeJobRun
+  description: >-
+    Displays detailed information about a job run. A job run is a unit of work,
+    such as a Spark jar, PySpark script, or SparkSQL query, that you submit to Amazon
+    EMR on EKS.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster for which the job run is submitted.
+  - name: job_run_id
+    type: text
+    description: The ID of the job run request.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  request:
+    method: get
+    path: /virtualclusters/{{virtual_cluster_id}}/jobruns/{{job_run_id}}
+- key: cancel_job_run
+  name: CancelJobRun
+  description: >-
+    Cancels a job run. A job run is a unit of work, such as a Spark jar, PySpark
+    script, or SparkSQL query, that you submit to Amazon EMR on EKS.
+  params:
+  - name: virtual_cluster_id
+    type: text
+    description: The ID of the virtual cluster for which the job run will be canceled.
+  - name: job_run_id
+    type: text
+    description: The ID of the job run to cancel.
+  folder: Amazon EMR Containers
+  connector: amazonaws_com_emr_containers
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /virtualclusters/{{virtual_cluster_id}}/jobruns/{{job_run_id}}

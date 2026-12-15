@@ -1,0 +1,65 @@
+key: rapidapi_com_dynamicdocs
+name: rapidapi.com:dynamicdocs
+version: "0.1.0"
+connectors:
+- name: rapidapi_com_dynamicdocs
+  kind: rest
+  host: dynamicdocs.p.rapidapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: ADVICEment API Key
+queries:
+- key: compile
+  name: Compile New Document PDF
+  description: Compile a PDF document from a specific template
+  params:
+  - name: template_token
+    type: text
+    description: >-
+      The template-token is available in your template settings after publishing your
+      template.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: doc_url_expires_in
+    type: integer
+    optional: true
+    description: >-
+      The doc-url-expires-in is a numerical parameter which takes integers and
+      describes after how many seconds the provided URL is available to download the document.
+  - name: latex_compiler
+    type: choice
+    values:
+    - pdflatex
+    - lualatex
+    optional: true
+    description: "The latex-compiler parameter can take the following values: pdflatex lualatex"
+  - name: main_file_name
+    type: text
+    optional: true
+    description: >-
+      The main-file-name is a string parameter which identifies the main file to
+      compile.
+  - name: doc_file_name
+    type: text
+    optional: true
+    description: >-
+      The doc-file-name is a string parameter which determines the name of the file.
+      Note that the extension of the file is not required.
+  folder: DynamicDocs/PDF Generation
+  connector: rapidapi_com_dynamicdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{template_token}}/compile
+    query:
+      doc-file-name: "{{doc_file_name}}"
+      doc-url-expires-in: "{{doc_url_expires_in}}"
+      latex-compiler: "{{latex_compiler}}"
+      main-file-name: "{{main_file_name}}"
+    body: "{{body}}"

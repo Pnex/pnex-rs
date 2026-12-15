@@ -1,0 +1,84 @@
+key: nexmo_com_media
+name: nexmo.com:media
+version: "0.1.0"
+connectors:
+- name: nexmo_com_media
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v3/media
+    auth: none
+queries:
+- key: list_and_search_media_items
+  name: List and search media items
+  description: >-
+    Retrieve information about multiple media items with the ability to search and
+    paginate.
+  params:
+  - name: order
+    type: choice
+    values:
+    - ascending
+    - descending
+    optional: true
+    description: The order of search results.
+  - name: page_index
+    type: integer
+    optional: true
+    description: Which page to retrieve in pagination
+  - name: page_size
+    type: integer
+    optional: true
+    description: How many items at most per page
+  - name: start_time
+    type: text
+    optional: true
+    description: Retrieve results created on or after this timestap.
+  - name: end_time
+    type: text
+    optional: true
+    description: Retrieve results created on or before this timestamp.
+  folder: Media API
+  connector: nexmo_com_media
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      end_time: "{{end_time}}"
+      order: "{{order}}"
+      page_index: "{{page_index}}"
+      page_size: "{{page_size}}"
+      start_time: "{{start_time}}"
+  records: /_embedded/media
+- key: delete_a_media_item
+  name: Delete a media item
+  description: Delete a previously created media item by ID.
+  folder: Media API
+  connector: nexmo_com_media
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /:id
+- key: retrieve_a_media_item
+  name: Retrieve a media item
+  description: Retrieve information about a single media item
+  folder: Media API
+  connector: nexmo_com_media
+  kind: http
+  request:
+    method: get
+    path: /:id/info
+- key: update_a_media_item
+  name: Update a media item
+  description: Update a previously created media item by ID.
+  folder: Media API
+  connector: nexmo_com_media
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /:id/info

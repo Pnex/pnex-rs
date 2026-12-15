@@ -1,0 +1,417 @@
+key: parliament_uk_bills
+name: parliament.uk:bills
+version: "0.1.0"
+connectors:
+- name: parliament_uk_bills
+  kind: rest
+  host: bills-api.parliament.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_v1_bill_types
+  name: Returns a list of Bill types.
+  params:
+  - name: category
+    type: choice
+    values:
+    - Public
+    - Private
+    - Hybrid
+    optional: true
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/BillTypes
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/BillTypes
+    query:
+      Category: "{{category}}"
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_bills
+  name: Returns a list of Bills.
+  params:
+  - name: search_term
+    type: text
+    optional: true
+  - name: session
+    type: integer
+    optional: true
+  - name: current_house
+    type: choice
+    values:
+    - All
+    - Commons
+    - Lords
+    - Unassigned
+    optional: true
+  - name: originating_house
+    type: choice
+    values:
+    - All
+    - Commons
+    - Lords
+    optional: true
+  - name: member_id
+    type: integer
+    optional: true
+  - name: department_id
+    type: integer
+    optional: true
+  - name: bill_stage
+    type: text
+    optional: true
+  - name: bill_stages_excluded
+    type: text
+    optional: true
+  - name: is_defeated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: is_withdrawn
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: bill_type
+    type: text
+    optional: true
+  - name: sort_order
+    type: choice
+    values:
+    - TitleAscending
+    - TitleDescending
+    - DateUpdatedAscending
+    - DateUpdatedDescending
+    optional: true
+  folder: Bills API/Bills
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills
+    query:
+      BillStage: "{{bill_stage}}"
+      BillStagesExcluded: "{{bill_stages_excluded}}"
+      BillType: "{{bill_type}}"
+      CurrentHouse: "{{current_house}}"
+      DepartmentId: "{{department_id}}"
+      IsDefeated: "{{is_defeated}}"
+      IsWithdrawn: "{{is_withdrawn}}"
+      MemberId: "{{member_id}}"
+      OriginatingHouse: "{{originating_house}}"
+      SearchTerm: "{{search_term}}"
+      Session: "{{session}}"
+      SortOrder: "{{sort_order}}"
+  records: /items
+- key: get_bill
+  name: Return a Bill.
+  params:
+  - name: bill_id
+    type: integer
+    description: Bill with ID specified
+  folder: Bills API/Bills
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}
+- key: get_news_articles
+  name: Returns a list of news articles for a Bill.
+  params:
+  - name: bill_id
+    type: integer
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/BillNews
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/NewsArticles
+    query:
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_bill_publication
+  name: Return a list of Bill publications.
+  params:
+  - name: bill_id
+    type: integer
+    description: Publications relating to Bill with Bill ID specified
+  folder: Bills API/Publications
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/Publications
+  records: /publications
+- key: get_api_v1_bills_bill_id_stages
+  name: Returns all Bill stages.
+  params:
+  - name: bill_id
+    type: integer
+    description: Stages relating to a Bill with Bill ID specified
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/Bills
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/Stages
+    query:
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_bill_stage_details
+  name: Returns a Bill stage.
+  params:
+  - name: bill_id
+    type: integer
+    description: Bill stage relating to Bill with Bill ID specified
+  - name: bill_stage_id
+    type: integer
+    description: Bill stage with ID specified
+  folder: Bills API/Bills
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/Stages/{{bill_stage_id}}
+- key: get_amendments
+  name: Returns a list of amendments.
+  params:
+  - name: bill_id
+    type: integer
+    description: Amendments relating to a Bill with Bill ID specified
+  - name: bill_stage_id
+    type: integer
+    description: Amendments relating to a Bill stage with Bill stage ID specified
+  - name: search_term
+    type: text
+    optional: true
+  - name: decision
+    type: choice
+    values:
+    - All
+    - NoDecision
+    - Withdrawn
+    - Disagreed
+    - NotMoved
+    - Agreed
+    optional: true
+  - name: member_id
+    type: integer
+    optional: true
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/Amendments
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/Stages/{{bill_stage_id}}/Amendments
+    query:
+      Decision: "{{decision}}"
+      MemberId: "{{member_id}}"
+      SearchTerm: "{{search_term}}"
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_amendment
+  name: Returns an amendment.
+  params:
+  - name: bill_id
+    type: integer
+    description: Amendment relating to a bill with bill ID specified
+  - name: bill_stage_id
+    type: integer
+    description: Amendment relating to a bill stage with bill stage ID specified
+  - name: amendment_id
+    type: integer
+    description: Amendment with amendment ID specified
+  folder: Bills API/Amendments
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/Stages/{{bill_stage_id}}/Amendments/{{amendment_id}}
+- key: get_api_v1_bills_bill_id_stages_stage_id_publications
+  name: Return a list of Bill stage publications.
+  params:
+  - name: bill_id
+    type: integer
+  - name: stage_id
+    type: integer
+  folder: Bills API/Publications
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Bills/{{bill_id}}/Stages/{{stage_id}}/Publications
+- key: get_api_v1_publication_types
+  name: Returns a list of publication types.
+  params:
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/PublicationTypes
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/PublicationTypes
+    query:
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_api_v1_publications_publication_id_documents_document_id
+  name: Return information on a document.
+  params:
+  - name: publication_id
+    type: integer
+    description: Document with publication Id specified
+  - name: document_id
+    type: integer
+    description: Document with Id specified
+  folder: Bills API/Documents
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Publications/{{publication_id}}/Documents/{{document_id}}
+- key: get_api_v1_publications_publication_id_documents_document_id_dow
+  name: Return a document.
+  params:
+  - name: publication_id
+    type: integer
+    description: Document with publication Id specified
+  - name: document_id
+    type: integer
+    description: Document with Id specified
+  folder: Bills API/Documents
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Publications/{{publication_id}}/Documents/{{document_id}}/Download
+- key: get_api_v1_rss_bills_id_rss
+  name: Returns an Rss feed of a certain Bill.
+  params:
+  - name: id
+    type: integer
+    description: Id of Bill
+  folder: Bills API/Rss
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Rss/Bills/{{id}}.rss
+- key: get_api_v1_rss_allbills_rss
+  name: Returns an Rss feed of all Bills.
+  folder: Bills API/Rss
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Rss/allbills.rss
+- key: get_api_v1_rss_privatebills_rss
+  name: Returns an Rss feed of private Bills.
+  folder: Bills API/Rss
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Rss/privatebills.rss
+- key: get_api_v1_rss_publicbills_rss
+  name: Returns an Rss feed of public Bills.
+  folder: Bills API/Rss
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Rss/publicbills.rss
+- key: get_sittings
+  name: Returns a list of Sittings.
+  params:
+  - name: house
+    type: choice
+    values:
+    - All
+    - Commons
+    - Lords
+    - Unassigned
+    optional: true
+  - name: date_from
+    type: timestamp
+    optional: true
+  - name: date_to
+    type: timestamp
+    optional: true
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/Sittings
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Sittings
+    query:
+      DateFrom: "{{date_from}}"
+      DateTo: "{{date_to}}"
+      House: "{{house}}"
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items
+- key: get_api_v1_stages
+  name: Returns a list of Bill stages.
+  params:
+  - name: skip
+    type: integer
+    optional: true
+  - name: take
+    type: integer
+    optional: true
+  folder: Bills API/Stages
+  connector: parliament_uk_bills
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Stages
+    query:
+      Skip: "{{skip}}"
+      Take: "{{take}}"
+  records: /items

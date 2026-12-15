@@ -1,0 +1,439 @@
+key: azure_com_visualstudio_csm
+name: azure.com:visualstudio-Csm
+version: "0.1.0"
+connectors:
+- name: azure_com_visualstudio_csm
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: >-
+    Gets the details of all operations possible on the Microsoft.VisualStudio
+    resource provider.
+  folder: Visual Studio Resource Provider Client/Operations
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.visualstudio/operations
+  records: /value
+- key: accounts_check_name_availability
+  name: Accounts_CheckNameAvailability
+  description: >-
+    Checks if the specified Visual Studio Team Services account name is available.
+    Resource name can be either an account name or an account name and PUID.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: resourceName, resourceType."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Accounts
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.visualstudio/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: project_list_by_account_resource
+  name: Projects_ListByAccountResource
+  description: >-
+    Gets all Visual Studio Team Services project resources created in the specified
+    Team Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Projects
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: projects_get
+  name: Projects_Get
+  description: Gets the details of a Team Services project resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: resource_name
+    type: text
+    description: Name of the Team Services project.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Projects
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: projects_create
+  name: Projects_Create
+  description: "Creates a Team Services project in the collection with the specified name. 'VersionControlOption' and 'ProcessTemplateId' must be specified in the resource properties. Valid values for VersionControlOption: Git, Tfvc. Valid values for ProcessTemplateId: 6B724908-EF14-45CF-84F8-768B5384DA45, ADCC42AB-9882-485E-A3ED-7678F01F66BC, 27450541-8E31-4150-9947-DC59F998FC01 (these IDs correspond to Scrum, Agile, and CMMI process templates)."
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: resource_name
+    type: text
+    description: Name of the Team Services project.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  - name: validating
+    type: text
+    optional: true
+    description: This parameter is ignored and should be set to an empty string.
+  folder: Visual Studio Resource Provider Client/Projects
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+      validating: "{{validating}}"
+    body: "{{body}}"
+- key: projects_update
+  name: Projects_Update
+  description: Updates the tags of the specified Team Services project.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: resource_name
+    type: text
+    description: Name of the Team Services project.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Projects
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_list_by_resource_group
+  name: Accounts_ListByResourceGroup
+  description: >-
+    Gets all Visual Studio Team Services account resources under the resource group
+    linked to the specified Azure subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Accounts
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: extensions_list_by_account
+  name: Extensions_ListByAccount
+  description: Gets the details of the extension resources created within the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: account_resource_name
+    type: text
+    description: The name of the Visual Studio Team Services account resource.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Extensions
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{account_resource_name}}/extension
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: extensions_get
+  name: Extensions_Get
+  description: >-
+    Gets the details of an extension associated with a Visual Studio Team Services
+    account resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: account_resource_name
+    type: text
+    description: The name of the Visual Studio Team Services account resource.
+  - name: extension_resource_name
+    type: text
+    description: The name of the extension.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Extensions
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{account_resource_name}}/extension/{{extension_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: extensions_create
+  name: Extensions_Create
+  description: Registers the extension with a Visual Studio Team Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: account_resource_name
+    type: text
+    description: The name of the Visual Studio Team Services account resource.
+  - name: extension_resource_name
+    type: text
+    description: The name of the extension.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, plan, properties, tags."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Extensions
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{account_resource_name}}/extension/{{extension_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: extensions_update
+  name: Extensions_Update
+  description: >-
+    Updates an existing extension registration for the Visual Studio Team Services
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: account_resource_name
+    type: text
+    description: The name of the Visual Studio Team Services account resource.
+  - name: extension_resource_name
+    type: text
+    description: The name of the extension.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, plan, properties, tags."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Extensions
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{account_resource_name}}/extension/{{extension_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: extensions_delete
+  name: Extensions_Delete
+  description: >-
+    Removes an extension resource registration for a Visual Studio Team Services
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: account_resource_name
+    type: text
+    description: The name of the Visual Studio Team Services account resource.
+  - name: extension_resource_name
+    type: text
+    description: The name of the extension.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Extensions
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{account_resource_name}}/extension/{{extension_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_get
+  name: Accounts_Get
+  description: Gets the Visual Studio Team Services account resource details.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Accounts
+  connector: azure_com_visualstudio_csm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_create_or_update
+  name: Accounts_CreateOrUpdate
+  description: Creates or updates a Visual Studio Team Services account resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountName, location, operationType, properties, tags."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Accounts
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_delete
+  name: Accounts_Delete
+  description: Deletes a Visual Studio Team Services account resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Resource Provider Client/Accounts
+  connector: azure_com_visualstudio_csm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,44 @@
+key: amadeus_com_amadeus_flight_busiest_traveling_period
+name: amadeus.com:amadeus-flight-busiest-traveling-period
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_busiest_traveling_period
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_air_traffic
+  name: Returns a list of air traffic reports.
+  params:
+  - name: city_code
+    type: text
+    description: >-
+      Code for the city following IATA standard. [IATA table
+      codes](http://www.iata.org/publications/Pages/code-search.aspx) - e.g. BOS for Boston
+  - name: period
+    type: text
+    description: time period (year) of the statistics.
+  - name: direction
+    type: choice
+    values:
+    - ARRIVING
+    - DEPARTING
+    optional: true
+    description: >-
+      Use ARRIVING to have statistics on travelers coming to the city or DEPARTING
+      for statistics on travelers leaving the city.
+  folder: Flight Busiest Traveling Period/air-traffic
+  connector: amadeus_com_amadeus_flight_busiest_traveling_period
+  kind: http
+  request:
+    method: get
+    path: /travel/analytics/air-traffic/busiest-period
+    query:
+      cityCode: "{{city_code}}"
+      direction: "{{direction}}"
+      period: "{{period}}"
+  records: /data

@@ -1,0 +1,48 @@
+key: azure_com_cognitiveservices_qnamakerruntime
+name: azure.com:cognitiveservices-QnAMakerRuntime
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_qnamakerruntime
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: runtime_generate_answer
+  name: GenerateAnswer call to query the knowledgebase.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: context, isTest, qnaId, question, rankerType, scoreThreshold, strictFilters, top, userId."
+  folder: QnAMaker Runtime Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamakerruntime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /knowledgebases/{{kb_id}}/generateAnswer
+    body: "{{body}}"
+- key: runtime_train
+  name: Train call to add suggestions to the knowledgebase.
+  params:
+  - name: kb_id
+    type: text
+    description: Knowledgebase id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: feedbackRecords."
+  folder: QnAMaker Runtime Client/Knowledgebases
+  connector: azure_com_cognitiveservices_qnamakerruntime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /knowledgebases/{{kb_id}}/train
+    body: "{{body}}"

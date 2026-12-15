@@ -1,0 +1,28 @@
+key: cowin_gov_cin
+name: cowin.gov.cin
+version: "0.1.0"
+connectors:
+- name: cowin_gov_cin
+  kind: rest
+  host: cowin.gov.cin
+  port: 443
+  tls: true
+  rest:
+    base_path: /cert/external
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_certificate_pdf
+  name: Download the certificate in pdf format
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: beneficiaryId, mobile."
+  folder: Co-WIN Certificate API/certificate
+  connector: cowin_gov_cin
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pdf/certificate
+    body: "{{body}}"

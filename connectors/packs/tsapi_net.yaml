@@ -1,0 +1,52 @@
+key: tsapi_net
+name: tsapi.net
+version: "0.1.0"
+connectors:
+- name: tsapi_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_surveys
+  name: Returns a list of available Surveys
+  folder: TSAPI/Surveys
+  connector: tsapi_net
+  kind: http
+  request:
+    method: get
+    path: /Surveys
+- key: get_surveys_survey_id_interviews
+  name: Fetches some interview records for a specific survey
+  params:
+  - name: survey_id
+    type: uuid
+  - name: start
+    type: integer
+    optional: true
+  - name: max_length
+    type: integer
+    optional: true
+  folder: TSAPI/Surveys
+  connector: tsapi_net
+  kind: http
+  request:
+    method: get
+    path: /Surveys/{{survey_id}}/Interviews
+    query:
+      maxLength: "{{max_length}}"
+      start: "{{start}}"
+- key: get_surveys_survey_id_metadata
+  name: Fetches the metadata for a specific survey
+  params:
+  - name: survey_id
+    type: uuid
+  folder: TSAPI/Surveys
+  connector: tsapi_net
+  kind: http
+  request:
+    method: get
+    path: /Surveys/{{survey_id}}/Metadata

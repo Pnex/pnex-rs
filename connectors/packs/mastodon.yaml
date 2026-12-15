@@ -1,0 +1,2331 @@
+key: mastodon
+name: Mastodon
+version: "0.1.0"
+connectors:
+- name: mastodon
+  kind: rest
+  host: mastodon.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_api_oembed
+  name: get_api_oembed
+  description: OEmbed as JSON
+  params:
+  - name: url
+    type: text
+    optional: true
+    description: URL of a status
+  - name: maxwidth
+    type: integer
+    optional: true
+    description: width of the iframe. Defaults to 400
+  - name: maxheight
+    type: integer
+    optional: true
+    description: height of the iframe. Defaults to null
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/oembed
+    query:
+      maxheight: "{{maxheight}}"
+      maxwidth: "{{maxwidth}}"
+      url: "{{url}}"
+- key: get_api_proofs
+  name: get_api_proofs
+  description: View identity proof
+  params:
+  - name: provider
+    type: text
+    optional: true
+    description: >-
+      The identity provider to be looked up. Currently only supports keybase
+      (case-sensitive)
+  - name: username
+    type: text
+    optional: true
+    description: The username on the selected identity provider
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/proofs
+    query:
+      provider: "{{provider}}"
+      username: "{{username}}"
+- key: post_api_v1_accounts
+  name: post_api_v1_accounts
+  description: >-
+    Creates a user and account records. Returns an account access token for the app
+    that initiated the request. The app should save this token for later, and should
+    wait for the user to confirm their account by clicking a link in their email
+    inbox.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/TODOSecurity"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts
+- key: get_api_v1_accounts_relationships
+  name: get_api_v1_accounts_relationships
+  description: Sets a private note on a user.
+  params:
+  - name: id
+    type: text
+    description: Array of account IDs to check
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/relationships
+    query:
+      id: "{{id}}"
+- key: get_api_v1_accounts_search
+  name: get_api_v1_accounts_search
+  description: Search for matching accounts by username or display name.
+  params:
+  - name: q
+    type: text
+    description: What to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results. Defaults to 40.
+  - name: resolve
+    type: text
+    optional: true
+    description: >-
+      Attempt WebFinger lookup. Defaults to false. Use this when `q` is an exact
+      address.
+  - name: following
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only who the user is following. Defaults to false.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/search
+    query:
+      following: "{{following}}"
+      limit: "{{limit}}"
+      q: "{{q}}"
+      resolve: "{{resolve}}"
+- key: patch_api_v1_accounts_update_credentials
+  name: patch_api_v1_accounts_update_credentials
+  description: Update the user's display and preferences.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/accounts/update_credentials
+- key: get_api_v1_accounts_verify_credentials
+  name: get_api_v1_accounts_verify_credentials
+  description: Test to make sure that the user token works.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/verify_credentials
+- key: get_api_v1_accounts_id
+  name: get_api_v1_accounts_id
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}
+- key: post_api_v1_accounts_id_block
+  name: post_api_v1_accounts_id_block
+  description: >-
+    Block the given account. Clients should filter statuses from this account if
+    received (e.g. due to a boost in the Home timeline).
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/block
+- key: get_api_v1_accounts_id_featured_tags
+  name: get_api_v1_accounts_id_featured_tags
+  description: Tags featured by this account.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}/featured_tags
+- key: post_api_v1_accounts_id_follow
+  name: post_api_v1_accounts_id_follow
+  description: >-
+    Follow the given account. Can also be used to update whether to show reblogs or
+    enable notifications.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/follow
+- key: get_api_v1_accounts_id_followers
+  name: get_api_v1_accounts_id_followers
+  description: >-
+    Accounts which follow the given account, if network is not hidden by the
+    account owner.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  - name: max_id
+    type: text
+    optional: true
+    description: Internal parameter. Use HTTP `Link` header for pagination.
+  - name: since_id
+    type: text
+    optional: true
+    description: Internal parameter. Use HTTP `Link` header for pagination.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return. Defaults to 40.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}/followers
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_accounts_id_following
+  name: get_api_v1_accounts_id_following
+  description: >-
+    Accounts which the given account is following, if network is not hidden by the
+    account owner.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  - name: max_id
+    type: text
+    optional: true
+    description: Internal parameter. Use HTTP `Link` header for pagination.
+  - name: since_id
+    type: text
+    optional: true
+    description: Internal parameter. Use HTTP `Link` header for pagination.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return. Defaults to 40.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}/following
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_accounts_id_identity_proofs
+  name: get_api_v1_accounts_id_identity_proofs
+  description: Array of IdentityProof
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}/identity_proofs
+- key: get_api_v1_accounts_id_lists
+  name: get_api_v1_accounts_id_lists
+  description: User lists that you have added this account to.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}/lists
+- key: post_api_v1_accounts_id_mute
+  name: post_api_v1_accounts_id_mute
+  description: >-
+    Mute the given account. Clients should filter statuses and notifications from
+    this account, if received (e.g. due to a boost in the Home timeline).
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/mute
+- key: post_api_v1_accounts_id_note
+  name: post_api_v1_accounts_id_note
+  description: Sets a private note on a user.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/note
+- key: post_api_v1_accounts_id_pin
+  name: post_api_v1_accounts_id_pin
+  description: >-
+    Add the given account to the user's featured profiles. (Featured profiles are
+    currently shown on the user's own public profile.)
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/pin
+- key: get_api_v1_accounts_id_statuses
+  name: get_api_v1_accounts_id_statuses
+  description: Statuses posted to the given account.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{id}}/statuses
+- key: post_api_v1_accounts_id_unblock
+  name: post_api_v1_accounts_id_unblock
+  description: >-
+    Block the given account. Clients should filter statuses from this account if
+    received (e.g. due to a boost in the Home timeline).
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/unblock
+- key: post_api_v1_accounts_id_unfollow
+  name: post_api_v1_accounts_id_unfollow
+  description: Unfollow the given account.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/unfollow
+- key: post_api_v1_accounts_id_unmute
+  name: post_api_v1_accounts_id_unmute
+  description: Unmute the given account.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/unmute
+- key: post_api_v1_accounts_id_unpin
+  name: post_api_v1_accounts_id_unpin
+  description: Remove the given account from the user's featured profiles.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/accounts"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/accounts/{{id}}/unpin
+- key: get_api_v1_admin_accounts
+  name: get_api_v1_admin_accounts
+  description: >-
+    View accounts matching certain criteria for filtering, up to 100 at a time.
+    Pagination may be done with the HTTP Link header in the response.
+  params:
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for local accounts?
+  - name: remote
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for remote accounts?
+  - name: by_domain
+    type: text
+    optional: true
+    description: Filter by the given domain
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for currently active accounts?
+  - name: pending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for currently pending accounts?
+  - name: disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for currently disabled accounts?
+  - name: silenced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for currently silenced accounts?
+  - name: suspended
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for currently suspended accounts?
+  - name: staff
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter for staff accounts?
+  - name: username
+    type: text
+    optional: true
+    description: Username to search for
+  - name: display_name
+    type: text
+    optional: true
+    description: Display name to search for
+  - name: email
+    type: text
+    optional: true
+    description: Lookup a user with this email
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/admin/accounts
+    query:
+      active: "{{active}}"
+      by_domain: "{{by_domain}}"
+      disabled: "{{disabled}}"
+      display_name: "{{display_name}}"
+      email: "{{email}}"
+      local: "{{local}}"
+      pending: "{{pending}}"
+      remote: "{{remote}}"
+      silenced: "{{silenced}}"
+      staff: "{{staff}}"
+      suspended: "{{suspended}}"
+      username: "{{username}}"
+- key: get_api_v1_admin_accounts_id
+  name: get_api_v1_admin_accounts_id
+  description: View admin-level information about the given account.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/admin/accounts/{{id}}
+- key: post_api_v1_admin_accounts_id_action
+  name: post_api_v1_admin_accounts_id_action
+  description: >-
+    Perform an action against an account and log this action in the moderation
+    history.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: report_id, send_email_notification, text, type, warning_preset_id."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/accounts/{{id}}/action
+    body: "{{body}}"
+- key: post_api_v1_admin_accounts_id_approve
+  name: post_api_v1_admin_accounts_id_approve
+  description: Approve the given local account if it is currently pending approval.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/accounts/{{id}}/approve
+- key: post_api_v1_admin_accounts_id_enable
+  name: post_api_v1_admin_accounts_id_enable
+  description: Re-enable a local account whose login is currently disabled.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/accounts/{{id}}/enable
+- key: post_api_v1_admin_accounts_id_reject
+  name: post_api_v1_admin_accounts_id_reject
+  description: Reject the given local account if it is currently pending approval.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/accounts/{{id}}/reject
+- key: post_api_v1_admin_accounts_id_unsilence
+  name: post_api_v1_admin_accounts_id_unsilence
+  description: Unsilence a currently silenced account.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/accounts/{{id}}/unsilence
+- key: post_api_v1_admin_accounts_id_unsuspend
+  name: post_api_v1_admin_accounts_id_unsuspend
+  description: Unsuspend a currently suspended account.
+  params:
+  - name: id
+    type: text
+    description: ID of the account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/accounts/{{id}}/unsuspend
+- key: get_api_v1_admin_reports
+  name: get_api_v1_admin_reports
+  description: View all reports. Pagination may be done with HTTP Link header in the response.
+  params:
+  - name: resolved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: account_id
+    type: text
+    optional: true
+  - name: target_account_id
+    type: text
+    optional: true
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/admin/reports
+    query:
+      account_id: "{{account_id}}"
+      resolved: "{{resolved}}"
+      target_account_id: "{{target_account_id}}"
+- key: get_api_v1_admin_reports_id
+  name: get_api_v1_admin_reports_id
+  description: View information about the report with the given ID.
+  params:
+  - name: id
+    type: text
+    description: ID of the report
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/admin/reports/{{id}}
+- key: post_api_v1_admin_reports_id_assign_to_self
+  name: post_api_v1_admin_reports_id_assign_to_self
+  description: Claim the handling of this report to yourself.
+  params:
+  - name: id
+    type: text
+    description: ID of the report
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/reports/{{id}}/assign_to_self
+- key: post_api_v1_admin_reports_id_reopen
+  name: post_api_v1_admin_reports_id_reopen
+  description: Mark a report as resolved with no further action taken.
+  params:
+  - name: id
+    type: text
+    description: ID of the report
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/reports/{{id}}/reopen
+- key: post_api_v1_admin_reports_id_resolve
+  name: post_api_v1_admin_reports_id_resolve
+  description: Mark a report as resolved with no further action taken.
+  params:
+  - name: id
+    type: text
+    description: ID of the report
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/reports/{{id}}/resolve
+- key: post_api_v1_admin_reports_id_unassign
+  name: post_api_v1_admin_reports_id_unassign
+  description: Unassign a report so that someone else can claim it.
+  params:
+  - name: id
+    type: text
+    description: ID of the report
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/admin/reports/{{id}}/unassign
+- key: get_api_v1_announcements
+  name: get_api_v1_announcements
+  description: See all currently active announcements set by admins.
+  params:
+  - name: with_dismissed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, response will include announcements dismissed by the user. Defaults to
+      false.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/announcements
+    query:
+      with_dismissed: "{{with_dismissed}}"
+- key: post_api_v1_announcements_id_dismiss
+  name: post_api_v1_announcements_id_dismiss
+  description: Allows a user to mark the announcement as read.
+  params:
+  - name: id
+    type: text
+    description: Local ID of an announcement in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/announcements/{{id}}/dismiss
+- key: put_api_v1_announcements_id_reactions_name
+  name: put_api_v1_announcements_id_reactions_name
+  description: Allows a user to mark the announcement as read.
+  params:
+  - name: id
+    type: text
+    description: Local ID of an announcement in the database.
+  - name: name
+    type: text
+    description: Unicode emoji, or shortcode of custom emoji
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/announcements/{{id}}/reactions/{{name}}
+- key: delete_api_v1_announcements_id_reactions_name
+  name: delete_api_v1_announcements_id_reactions_name
+  description: Undo a react emoji to an announcement.
+  params:
+  - name: id
+    type: text
+    description: Local ID of an announcement in the database.
+  - name: name
+    type: text
+    description: Unicode emoji, or shortcode of custom emoji
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/announcements/{{id}}/reactions/{{name}}
+- key: post_api_v1_apps
+  name: post_api_v1_apps
+  description: Create a new application to obtain OAuth2 credentials.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/apps"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/apps
+- key: get_api_v1_apps_verify_credentials
+  name: get_api_v1_apps_verify_credentials
+  description: Confirm that the app's OAuth2 credentials work.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/apps"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/apps/verify_credentials
+- key: get_api_v1_blocks
+  name: get_api_v1_blocks
+  description: Get blocked users.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: max_id
+    type: text
+    optional: true
+  - name: since_id
+    type: text
+    optional: true
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/blocks
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_bookmarks
+  name: get_api_v1_bookmarks
+  description: Statuses the user has bookmarked.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: max_id
+    type: text
+    optional: true
+  - name: since_id
+    type: text
+    optional: true
+  - name: min_id
+    type: text
+    optional: true
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/bookmarks
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_conversations
+  name: get_api_v1_conversations
+  description: Show conversation.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/conversations
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      since_id: "{{since_id}}"
+- key: delete_api_v1_conversations_id
+  name: delete_api_v1_conversations_id
+  description: Remove converstation
+  params:
+  - name: id
+    type: text
+    description: ID of the conversation in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/conversations/{{id}}
+- key: post_api_v1_conversations_id_read
+  name: post_api_v1_conversations_id_read
+  description: Remove converstation
+  params:
+  - name: id
+    type: text
+    description: ID of the conversation in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/conversations/{{id}}/read
+- key: get_api_v1_custom_emojis
+  name: get_api_v1_custom_emojis
+  description: Returns custom emojis that are available on the server.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/custom_emojis
+- key: get_api_v1_directory
+  name: get_api_v1_directory
+  description: List accounts visible in the directory.
+  params:
+  - name: order
+    type: choice
+    values:
+    - active
+    - new
+    optional: true
+    description: >-
+      the `active` to sort by most recently posted statuses (default) or `new` to
+      sort by most recently created profiles.
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return local accounts.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/directory
+    query:
+      local: "{{local}}"
+      order: "{{order}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_domain_blocks
+  name: get_api_v1_domain_blocks
+  description: View domains the user has blocked.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: max_id
+    type: text
+    optional: true
+  - name: since_id
+    type: text
+    optional: true
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/domain_blocks
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: post_api_v1_domain_blocks
+  name: post_api_v1_domain_blocks
+  description: "\"Block a domain to: - hide all public posts from it - hide all notifications from it - remove all followers from it - prevent following new users from it (but does not remove existing follows)\""
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/domain_blocks
+- key: delete_api_v1_domain_blocks
+  name: delete_api_v1_domain_blocks
+  description: Remove a domain block, if it exists in the user's array of blocked domains.
+  params:
+  - name: domain
+    type: text
+    description: Domain to unblock.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/domain_blocks
+    query:
+      domain: "{{domain}}"
+- key: get_api_v1_endorsements
+  name: get_api_v1_endorsements
+  description: Accounts that the user is currently featuring on their profile.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return. Defaults to 40. Paginate using the HTTP
+      Link header.
+  - name: max_id
+    type: text
+    optional: true
+    description: Internal parameter. Use HTTP Link header from response for pagination
+  - name: since_id
+    type: text
+    optional: true
+    description: Internal parameter. Use HTTP Link header from response for pagination.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/endorsements
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_favourites
+  name: get_api_v1_favourites
+  description: Statuses the user has favourited.
+  params:
+  - name: limit
+    type: text
+    optional: true
+  - name: max_id
+    type: text
+    optional: true
+  - name: min_id
+    type: text
+    optional: true
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/favourites
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+- key: get_api_v1_featured_tags
+  name: get_api_v1_featured_tags
+  description: View your featured tags.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/featured_tags
+- key: post_api_v1_featured_tags
+  name: post_api_v1_featured_tags
+  description: Create a feature a tag.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/featured_tags
+    body: "{{body}}"
+- key: get_api_v1_featured_tags_suggestions
+  name: get_api_v1_featured_tags_suggestions
+  description: Shows your 10 most-used tags, with usage history for the past week.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/featured_tags/suggestions
+- key: delete_api_v1_featured_tags_id
+  name: delete_api_v1_featured_tags_id
+  description: Unfeature a tag
+  params:
+  - name: id
+    type: text
+    description: The id of the FeaturedTag to be unfeatured.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/featured_tags/{{id}}
+- key: get_api_v1_filters
+  name: get_api_v1_filters
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/filters
+- key: post_api_v1_filters
+  name: post_api_v1_filters
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/filters
+- key: get_api_v1_filters_id
+  name: get_api_v1_filters_id
+  description: Get one filter.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/filters/{{id}}
+- key: put_api_v1_filters_id
+  name: put_api_v1_filters_id
+  description: Update a filter.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/filters/{{id}}
+- key: delete_api_v1_filters_id
+  name: delete_api_v1_filters_id
+  description: Delete a filter.
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/filters/{{id}}
+- key: get_api_v1_follow_requests
+  name: get_api_v1_follow_requests
+  description: Pending Follows
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results to return. Defaults to 40. Paginate using the HTTP
+      Link header.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/follow_requests
+    query:
+      limit: "{{limit}}"
+- key: post_api_v1_follow_requests_id_authorize
+  name: post_api_v1_follow_requests_id_authorize
+  description: Accept Follow
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/follow_requests/{{id}}/authorize
+- key: post_api_v1_follow_requests_id_reject
+  name: post_api_v1_follow_requests_id_reject
+  description: Accept Follow
+  params:
+  - name: id
+    type: text
+    description: The id of the account in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/follow_requests/{{id}}/reject
+- key: get_api_v1_instance
+  name: get_api_v1_instance
+  description: Information about the server.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/instance
+- key: get_api_v1_instance_activity
+  name: get_api_v1_instance_activity
+  description: Instance activity over the last 3 months, binned weekly.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/instance/activity
+- key: get_api_v1_instance_peers
+  name: get_api_v1_instance_peers
+  description: Information about the server.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/instance/peers
+- key: get_api_v1_lists
+  name: get_api_v1_lists
+  description: Fetch all lists that the user owns.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/lists
+- key: post_api_v1_lists
+  name: post_api_v1_lists
+  description: Create a new list.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: title. Optional: replies_policy."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/lists
+    body: "{{body}}"
+- key: put_api_v1_lists
+  name: put_api_v1_lists
+  description: Change the title of a list, or which replies to show.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: replies_policy, title."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/lists
+    body: "{{body}}"
+- key: delete_api_v1_lists
+  name: delete_api_v1_lists
+  description: Delete a list
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/lists
+- key: get_api_v1_lists_id
+  name: get_api_v1_lists_id
+  description: Remove converstation
+  params:
+  - name: id
+    type: text
+    description: ID of the list in the database
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/lists/{{id}}
+- key: get_api_v1_lists_id_accounts
+  name: get_api_v1_lists_id_accounts
+  description: View accounts in List
+  params:
+  - name: id
+    type: text
+    description: ID of the list in the database
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of results. Defaults to 40. Max 40. Set to 0 in order to get all
+      accounts without pagination. Pagination is done with the HTTP Link header.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/lists/{{id}}/accounts
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: post_api_v1_lists_id_accounts
+  name: post_api_v1_lists_id_accounts
+  description: >-
+    Add accounts to the given list. Note that the user must be following these
+    accounts.
+  params:
+  - name: id
+    type: text
+    description: ID of the list in the database
+  - name: account_ids
+    type: json
+    description: Array of account IDs to add to the list.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/lists/{{id}}/accounts
+    body:
+      account_ids: "{{account_ids}}"
+- key: delete_api_v1_lists_id_accounts
+  name: delete_api_v1_lists_id_accounts
+  description: Remove accounts from the given list.
+  params:
+  - name: id
+    type: text
+    description: ID of the list in the database
+  - name: account_ids
+    type: text
+    description: Array of account IDs to add to the list.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/lists/{{id}}/accounts
+    query:
+      account_ids: "{{account_ids}}"
+- key: get_api_v1_markers
+  name: get_api_v1_markers
+  description: Get saved timeline position
+  params:
+  - name: timeline
+    type: text
+    description: >-
+      Array of markers to fetch. String enum anyOf home, notifications. If not
+      provided, an empty object will be returned.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/markers
+    query:
+      timeline: "{{timeline}}"
+- key: post_api_v1_markers
+  name: post_api_v1_markers
+  description: Get saved timeline position
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/markers
+    body: "{{body}}"
+- key: post_api_v1_media
+  name: post_api_v1_media
+  description: Creates an attachment to be used with a new status.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/media
+- key: get_api_v1_media_id
+  name: get_api_v1_media_id
+  description: Get an attachement.
+  params:
+  - name: id
+    type: text
+    description: The id of the Attachment entity to be updated.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/media/{{id}}
+- key: post_api_v1_media_id
+  name: post_api_v1_media_id
+  description: Update an Attachment, before it is attached to a status and posted.
+  params:
+  - name: id
+    type: text
+    description: The id of the Attachment entity to be updated.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/media/{{id}}
+- key: get_api_v1_mutes
+  name: get_api_v1_mutes
+  description: Accounts the user has muted.
+  params:
+  - name: limit
+    type: text
+    optional: true
+  - name: max_id
+    type: text
+    optional: true
+  - name: since_id
+    type: text
+    optional: true
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/mutes
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_notifications
+  name: get_api_v1_notifications
+  description: >-
+    Notifications concerning the user. This API returns Link headers containing
+    links to the next/previous page. However, the links can also be constructed
+    dynamically using query params and id values.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  - name: exclude_types
+    type: text
+    optional: true
+    description: >-
+      Array of types to exclude (follow, favourite, reblog, mention, poll,
+      follow_request)
+  - name: account_id
+    type: text
+    optional: true
+    description: Return only notifications received from this account
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/notifications
+    query:
+      account_id: "{{account_id}}"
+      exclude_types: "{{exclude_types}}"
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      since_id: "{{since_id}}"
+- key: post_api_v1_notifications_clear
+  name: post_api_v1_notifications_clear
+  description: Clear all notifications from the server.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/notifications/clear
+- key: get_api_v1_notifications_id
+  name: get_api_v1_notifications_id
+  description: View information about a notification with a given ID.
+  params:
+  - name: id
+    type: text
+    description: ID of the notification in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/notifications/{{id}}
+- key: post_api_v1_notifications_id_dismiss
+  name: post_api_v1_notifications_id_dismiss
+  description: Clear a single notification from the server.
+  params:
+  - name: id
+    type: text
+    description: ID of the notification in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/notifications/{{id}}/dismiss
+- key: get_api_v1_polls_id
+  name: get_api_v1_polls_id
+  description: View a poll.
+  params:
+  - name: id
+    type: text
+    description: ID of the poll in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/polls/{{id}}
+- key: post_api_v1_polls_id
+  name: post_api_v1_polls_id
+  description: Vote on a poll.
+  params:
+  - name: id
+    type: text
+    description: ID of the poll in the database.
+  - name: choices
+    type: json
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/polls/{{id}}
+    body:
+      choices: "{{choices}}"
+- key: get_api_v1_preferences
+  name: get_api_v1_preferences
+  description: Shows your 10 most-used tags, with usage history for the past week.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/preferences
+- key: get_api_v1_push_subscription
+  name: get_api_v1_push_subscription
+  description: View the PushSubscription currently associated with this access token.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/push/subscription
+- key: post_api_v1_push_subscription
+  name: post_api_v1_push_subscription
+  description: >-
+    Add a Web Push API subscription to receive notifications. Each access token can
+    have one push subscription. If you create a new subscription, the old
+    subscription is deleted.
+  params:
+  - name: data
+    type: text
+  - name: subscription
+    type: text
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/push/subscription
+    body:
+      data: "{{data}}"
+      subscription: "{{subscription}}"
+- key: put_api_v1_push_subscription
+  name: put_api_v1_push_subscription
+  description: >-
+    Updates the current push subscription. Only the data part can be updated. To
+    change fundamentals, a new subscription must be created instead.
+  params:
+  - name: data
+    type: text
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/push/subscription
+    body:
+      data: "{{data}}"
+- key: delete_api_v1_push_subscription
+  name: delete_api_v1_push_subscription
+  description: >-
+    Updates the current push subscription. Only the data part can be updated. To
+    change fundamentals, a new subscription must be created instead.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/push/subscription
+- key: post_api_v1_reports
+  name: post_api_v1_reports
+  description: File a report.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: account_id. Optional: comment, forward, status_ids."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/reports
+    body: "{{body}}"
+- key: get_api_v1_scheduled_statuses
+  name: get_api_v1_scheduled_statuses
+  description: View scheduled statuses
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/scheduled_statuses
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_scheduled_statuses_id
+  name: get_api_v1_scheduled_statuses_id
+  description: View a single scheduled status
+  params:
+  - name: id
+    type: text
+    description: ID of the scheduled status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/scheduled_statuses/{{id}}
+- key: put_api_v1_scheduled_statuses_id
+  name: put_api_v1_scheduled_statuses_id
+  description: View a single scheduled status
+  params:
+  - name: id
+    type: text
+    description: ID of the scheduled status in the database.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: scheduled_at."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/scheduled_statuses/{{id}}
+    body: "{{body}}"
+- key: delete_api_v1_scheduled_statuses_id
+  name: delete_api_v1_scheduled_statuses_id
+  description: Cancel a scheduled status
+  params:
+  - name: id
+    type: text
+    description: ID of the scheduled status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/scheduled_statuses/{{id}}
+- key: post_api_v1_statuses
+  name: post_api_v1_statuses
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses
+    body: "{{body}}"
+- key: get_api_v1_statuses_id
+  name: get_api_v1_statuses_id
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/statuses/{{id}}
+- key: delete_api_v1_statuses_id
+  name: delete_api_v1_statuses_id
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/statuses/{{id}}
+- key: post_api_v1_statuses_id_bookmark
+  name: post_api_v1_statuses_id_bookmark
+  description: Privately bookmark a status.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/bookmark
+- key: get_api_v1_statuses_id_context
+  name: get_api_v1_statuses_id_context
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/statuses/{{id}}/context
+- key: post_api_v1_statuses_id_favourite
+  name: post_api_v1_statuses_id_favourite
+  description: Add a status to your favourites list.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/favourite
+- key: get_api_v1_statuses_id_favourited_by
+  name: get_api_v1_statuses_id_favourited_by
+  description: View who favourited a given status.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/statuses/{{id}}/favourited_by
+- key: post_api_v1_statuses_id_mute
+  name: post_api_v1_statuses_id_mute
+  description: >-
+    Do not receive notifications for the thread that this status is part of. Must
+    be a thread in which you are a participant.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/mute
+- key: post_api_v1_statuses_id_pin
+  name: post_api_v1_statuses_id_pin
+  description: Feature one of your own public statuses at the top of your profile.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/pin
+- key: post_api_v1_statuses_id_reblog
+  name: post_api_v1_statuses_id_reblog
+  description: Reshare a status.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: visibility."
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/reblog
+    body: "{{body}}"
+- key: get_api_v1_statuses_id_reblogged_by
+  name: get_api_v1_statuses_id_reblogged_by
+  description: View who boosted a given status.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/statuses/{{id}}/reblogged_by
+- key: post_api_v1_statuses_id_unbookmark
+  name: post_api_v1_statuses_id_unbookmark
+  description: Remove a status from your private bookmarks.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/unbookmark
+- key: post_api_v1_statuses_id_unfavourite
+  name: post_api_v1_statuses_id_unfavourite
+  description: Remove a status from your favourites list.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/unfavourite
+- key: post_api_v1_statuses_id_unmute
+  name: post_api_v1_statuses_id_unmute
+  description: Status's conversation unmuted, or was already unmuted
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/unmute
+- key: post_api_v1_statuses_id_unpin
+  name: post_api_v1_statuses_id_unpin
+  description: Unfeature a status from the top of your profile.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/unpin
+- key: post_api_v1_statuses_id_unreblog
+  name: post_api_v1_statuses_id_unreblog
+  description: Undo a reshare of a status.
+  params:
+  - name: id
+    type: text
+    description: Local ID of a status in the database.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/statuses/{{id}}/unreblog
+- key: get_api_v1_suggestions
+  name: get_api_v1_suggestions
+  description: >-
+    Accounts the user has had past positive interactions with, but is not yet
+    following.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return. Defaults to 40.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/suggestions
+    query:
+      limit: "{{limit}}"
+- key: delete_api_v1_suggestions_id
+  name: delete_api_v1_suggestions_id
+  description: Delete user suggestion
+  params:
+  - name: id
+    type: text
+    description: id of the account in the database to be removed from suggestions
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/suggestions/{{id}}
+- key: get_api_v1_timelines_home
+  name: get_api_v1_timelines_home
+  description: View statuses from followed users.
+  params:
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only local statuses? Defaults to false.
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/timelines/home
+    query:
+      limit: "{{limit}}"
+      local: "{{local}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_timelines_list_list_id
+  name: get_api_v1_timelines_list_list_id
+  description: View statuses in the given list timeline.
+  params:
+  - name: list_id
+    type: text
+    description: Local ID of the list in the database.
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/timelines/list/{{list_id}}
+    query:
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_timelines_public
+  name: get_api_v1_timelines_public
+  description: Public timeline
+  params:
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only local statuses? Defaults to false.
+  - name: remote
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only local statuses? Defaults to false.
+  - name: only_media
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only statuses with media attached? Defaults to false..
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/timelines/public
+    query:
+      limit: "{{limit}}"
+      local: "{{local}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      only_media: "{{only_media}}"
+      remote: "{{remote}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_timelines_tag_hashtag
+  name: get_api_v1_timelines_tag_hashtag
+  description: View public statuses containing the given hashtag.
+  params:
+  - name: hashtag
+    type: text
+    description: Content of a `#hashtag``, not including `#` symbol..
+  - name: local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only local statuses? Defaults to false.
+  - name: remote
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only local statuses? Defaults to false.
+  - name: only_media
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show only statuses with media attached? Defaults to false..
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 20.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than ID
+  - name: since_id
+    type: text
+    optional: true
+    description: Return results newer than ID
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than ID
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/timelines/tag/{{hashtag}}
+    query:
+      limit: "{{limit}}"
+      local: "{{local}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      only_media: "{{only_media}}"
+      remote: "{{remote}}"
+      since_id: "{{since_id}}"
+- key: get_api_v1_trends
+  name: get_api_v1_trends
+  description: Tags that are being used more frequently within the past week.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Max number of results to return. Defaults to 10.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v1/trends
+    query:
+      limit: "{{limit}}"
+- key: get_api_v2_search
+  name: get_api_v2_search
+  description: Search results
+  params:
+  - name: q
+    type: text
+    description: What to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results. Defaults to 40.
+  - name: resolve
+    type: text
+    optional: true
+    description: Attempt WebFinger lookup.
+  - name: following
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only who the user is following. Defaults to false.
+  - name: account_id
+    type: text
+    optional: true
+    description: If provided, statuses returned will be authored only by this account
+  - name: max_id
+    type: text
+    optional: true
+    description: Return results older than this id
+  - name: min_id
+    type: text
+    optional: true
+    description: Return results immediately newer than this id
+  - name: type
+    type: choice
+    values:
+    - accounts
+    - hashtags
+    - statuses
+    optional: true
+    description: Enum(accounts, hashtags, statuses)
+  - name: exclude_unreviewed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter out unreviewed tags? Defaults to false. Use true when trying to find
+      trending tags.
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset in search results. Used for pagination. Defaults to 0.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /api/v2/search
+    query:
+      account_id: "{{account_id}}"
+      exclude_unreviewed: "{{exclude_unreviewed}}"
+      following: "{{following}}"
+      limit: "{{limit}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+      offset: "{{offset}}"
+      q: "{{q}}"
+      resolve: "{{resolve}}"
+      type: "{{type}}"
+- key: get_oauth_authorize
+  name: get_oauth_authorize
+  description: >-
+    Displays an authorization form to the user. If approved, it will create and
+    return an authorization code, then redirect to the desired redirect_uri, or show the
+    authorization code if urn:ietf:wg:oauth:2.0:oob was requested. The authorization
+    code can be used while requesting a token to obtain access to user-level methods.
+  params:
+  - name: response_type
+    type: text
+    description: Should be set equal to code.
+  - name: client_id
+    type: text
+    description: Client ID, obtained during app registration.
+  - name: redirect_uri
+    type: text
+    description: >-
+      Set a URI to redirect the user to. If this parameter is set to
+      urn:ietf:wg:oauth:2.0:oob then the authorization code will be shown instead. Must match one of
+      the redirect URIs declared during app registration.
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      List of requested OAuth scopes, separated by spaces (or by pluses, if using
+      query parameters). Must be a subset of scopes declared during app registration. If
+      not provided, defaults to read.
+  - name: force_login
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Added in 2.6.0. Forces the user to re-login, which is necessary for authorizing
+      with multiple accounts from the same instance.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/oauth"
+  connector: mastodon
+  kind: http
+  request:
+    method: get
+    path: /oauth/authorize
+    query:
+      client_id: "{{client_id}}"
+      force_login: "{{force_login}}"
+      redirect_uri: "{{redirect_uri}}"
+      response_type: "{{response_type}}"
+      scope: "{{scope}}"
+- key: post_oauth_revoke
+  name: post_oauth_revoke
+  description: Revoke an access token to make it no longer valid for use.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/oauth"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/revoke
+- key: post_oauth_token
+  name: post_oauth_token
+  description: Returns an access token, to be used during API calls that are not public.
+  folder: "Mastodon API Specification (https: github.com mastodon mast…/oauth"
+  connector: mastodon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/token

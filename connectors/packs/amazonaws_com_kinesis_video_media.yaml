@@ -1,0 +1,36 @@
+key: amazonaws_com_kinesis_video_media
+name: amazonaws.com:kinesis-video-media
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_kinesis_video_media
+  kind: rest
+  host: kinesisvideo.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_media
+  name: GetMedia
+  description: >-
+    <p> Use this API to retrieve media content from a Kinesis video stream. In the
+    request, you identify the stream name or stream Amazon Resource Name (ARN), and
+    the starting chunk. Kinesis Video Streams then returns a stream of chunks in order
+    by fragment number.</p> <note> <p>You must first call the
+    <code>GetDataEndpoint</code> API to get an endpoint. Then send the <code>GetMedia</code> requests to
+    this endpoint using the <a
+    href="https://docs.aws.amazon.com/cli/latest/reference/">--endpoint-url…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: StartSelector. Optional: StreamARN, StreamName."
+  folder: Amazon Kinesis Video Streams Media
+  connector: amazonaws_com_kinesis_video_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getMedia
+    body: "{{body}}"

@@ -1,0 +1,30 @@
+key: amadeus_com_amadeus_hotel_ratings
+name: amadeus.com:amadeus-hotel-ratings
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_hotel_ratings
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_sentiments_by_hotel_ids
+  name: Get sentiments by Amadeus Hotel Ids
+  params:
+  - name: hotel_ids
+    type: text
+    description: >-
+      Comma-separated list of Amadeus Hotel Ids (max. 3) . Amadeus Hotel Ids are
+      found in the Hotel Search response (parameter name is 'hotelId').
+  folder: Hotel Ratings/Hotel Ratings
+  connector: amadeus_com_amadeus_hotel_ratings
+  kind: http
+  request:
+    method: get
+    path: /e-reputation/hotel-sentiments
+    query:
+      hotelIds: "{{hotel_ids}}"
+  records: /data

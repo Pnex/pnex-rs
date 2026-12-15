@@ -1,0 +1,168 @@
+key: azure_com_monitor_alertrules_api
+name: azure.com:monitor-alertRules_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_alertrules_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: alert_rules_list_by_subscription
+  name: AlertRules_ListBySubscription
+  description: List the alert rules within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/AlertRules
+  connector: azure_com_monitor_alertrules_api
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/microsoft.insights/alertrules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alert_rules_list_by_resource_group
+  name: AlertRules_ListByResourceGroup
+  description: List the alert rules within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/AlertRules
+  connector: azure_com_monitor_alertrules_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/alertrules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: alert_rules_get
+  name: AlertRules_Get
+  description: Gets an alert rule
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/AlertRules
+  connector: azure_com_monitor_alertrules_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/alertrules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: alert_rules_create_or_update
+  name: AlertRules_CreateOrUpdate
+  description: Creates or updates an alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/AlertRules
+  connector: azure_com_monitor_alertrules_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/alertrules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: alert_rules_update
+  name: AlertRules_Update
+  description: >-
+    Updates an existing AlertRuleResource. To update other fields use the
+    CreateOrUpdate method.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient
+  connector: azure_com_monitor_alertrules_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/alertrules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: alert_rules_delete
+  name: AlertRules_Delete
+  description: Deletes an alert rule
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/AlertRules
+  connector: azure_com_monitor_alertrules_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/microsoft.insights/alertrules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"

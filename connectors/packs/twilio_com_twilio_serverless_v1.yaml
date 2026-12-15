@@ -1,0 +1,854 @@
+key: twilio_com_twilio_serverless_v1
+name: twilio.com:twilio_serverless_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_serverless_v1
+  kind: rest
+  host: serverless.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_service
+  name: ListService
+  description: Retrieve a list of all Services.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  description: Create a new Service resource.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: list_asset
+  name: ListAsset
+  description: Retrieve a list of all Assets.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Asset resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Assets
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /assets
+- key: create_asset
+  name: CreateAsset
+  description: Create a new Asset resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to create the Asset resource under.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Assets
+- key: list_asset_version
+  name: ListAssetVersion
+  description: Retrieve a list of all Asset Versions.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Asset Version resource from.
+  - name: asset_sid
+    type: text
+    description: >-
+      The SID of the Asset resource that is the parent of the Asset Version resources
+      to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Assets/{{asset_sid}}/Versions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /asset_versions
+- key: fetch_asset_version
+  name: FetchAssetVersion
+  description: Retrieve a specific Asset Version.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Asset Version resource from.
+  - name: asset_sid
+    type: text
+    description: >-
+      The SID of the Asset resource that is the parent of the Asset Version resource
+      to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Asset Version resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Assets/{{asset_sid}}/Versions/{{sid}}
+- key: fetch_asset
+  name: FetchAsset
+  description: Retrieve a specific Asset resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Asset resource from.
+  - name: sid
+    type: text
+    description: The SID that identifies the Asset resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Assets/{{sid}}
+- key: update_asset
+  name: UpdateAsset
+  description: Update a specific Asset resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to update the Asset resource from.
+  - name: sid
+    type: text
+    description: The SID that identifies the Asset resource to update.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Assets/{{sid}}
+- key: delete_asset
+  name: DeleteAsset
+  description: Delete an Asset resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to delete the Asset resource from.
+  - name: sid
+    type: text
+    description: The SID that identifies the Asset resource to delete.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Assets/{{sid}}
+- key: list_build
+  name: ListBuild
+  description: Retrieve a list of all Builds.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Build resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Builds
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /builds
+- key: create_build
+  name: CreateBuild
+  description: >-
+    Create a new Build resource. At least one function version or asset version is
+    required.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to create the Build resource under.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Builds
+- key: fetch_build
+  name: FetchBuild
+  description: Retrieve a specific Build resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Build resource from.
+  - name: sid
+    type: text
+    description: The SID of the Build resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Builds/{{sid}}
+- key: delete_build
+  name: DeleteBuild
+  description: Delete a Build resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to delete the Build resource from.
+  - name: sid
+    type: text
+    description: The SID of the Build resource to delete.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Builds/{{sid}}
+- key: fetch_build_status
+  name: FetchBuildStatus
+  description: Retrieve a specific Build resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Build resource from.
+  - name: sid
+    type: text
+    description: The SID of the Build resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Builds/{{sid}}/Status
+- key: list_environment
+  name: ListEnvironment
+  description: Retrieve a list of all environments.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Environment resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /environments
+- key: create_environment
+  name: CreateEnvironment
+  description: Create a new environment.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to create the Environment resource under.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Environments
+- key: list_deployment
+  name: ListDeployment
+  description: Retrieve a list of all Deployments.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Deployment resources from.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment used by the Deployment resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Deployments
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /deployments
+- key: create_deployment
+  name: CreateDeployment
+  description: Create a new Deployment.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to create the Deployment resource under.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment for the Deployment.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Deployments
+- key: fetch_deployment
+  name: FetchDeployment
+  description: Retrieve a specific Deployment.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Deployment resource from.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment used by the Deployment to fetch.
+  - name: sid
+    type: text
+    description: The SID that identifies the Deployment resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Deployments/{{sid}}
+- key: list_log
+  name: ListLog
+  description: Retrieve a list of all logs.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Log resource from.
+  - name: environment_sid
+    type: text
+    description: The SID of the environment with the Log resources to read.
+  - name: function_sid
+    type: text
+    optional: true
+    description: The SID of the function whose invocation produced the Log resources to read.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      The date/time (in GMT, ISO 8601) after which the Log resources must have been
+      created. Defaults to 1 day prior to current date/time.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      The date/time (in GMT, ISO 8601) before which the Log resources must have been
+      created. Defaults to current date/time.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Logs
+    query:
+      EndDate: "{{end_date}}"
+      FunctionSid: "{{function_sid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      StartDate: "{{start_date}}"
+  records: /logs
+- key: fetch_log
+  name: FetchLog
+  description: Retrieve a specific log.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Log resource from.
+  - name: environment_sid
+    type: text
+    description: The SID of the environment with the Log resource to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Log resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Logs/{{sid}}
+- key: list_variable
+  name: ListVariable
+  description: Retrieve a list of all Variables.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Variable resources from.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment with the Variable resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Variables
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /variables
+- key: create_variable
+  name: CreateVariable
+  description: Create a new Variable.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to create the Variable resource under.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment in which the Variable resource exists.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Variables
+- key: fetch_variable
+  name: FetchVariable
+  description: Retrieve a specific Variable.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Variable resource from.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment with the Variable resource to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Variable resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Variables/{{sid}}
+- key: update_variable
+  name: UpdateVariable
+  description: Update a specific Variable.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to update the Variable resource under.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment with the Variable resource to update.
+  - name: sid
+    type: text
+    description: The SID of the Variable resource to update.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Variables/{{sid}}
+- key: delete_variable
+  name: DeleteVariable
+  description: Delete a specific Variable.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to delete the Variable resource from.
+  - name: environment_sid
+    type: text
+    description: The SID of the Environment with the Variables to delete.
+  - name: sid
+    type: text
+    description: The SID of the Variable resource to delete.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Environments/{{environment_sid}}/Variables/{{sid}}
+- key: fetch_environment
+  name: FetchEnvironment
+  description: Retrieve a specific environment.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Environment resource from.
+  - name: sid
+    type: text
+    description: The SID of the Environment resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Environments/{{sid}}
+- key: delete_environment
+  name: DeleteEnvironment
+  description: Delete a specific environment.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to delete the Environment resource from.
+  - name: sid
+    type: text
+    description: The SID of the Environment resource to delete.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Environments/{{sid}}
+- key: list_function
+  name: ListFunction
+  description: Retrieve a list of all Functions.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Function resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Functions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /functions
+- key: create_function
+  name: CreateFunction
+  description: Create a new Function resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to create the Function resource under.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Functions
+- key: list_function_version
+  name: ListFunctionVersion
+  description: Retrieve a list of all Function Version resources.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to read the Function Version resources from.
+  - name: function_sid
+    type: text
+    description: >-
+      The SID of the function that is the parent of the Function Version resources to
+      read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Functions/{{function_sid}}/Versions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /function_versions
+- key: fetch_function_version
+  name: FetchFunctionVersion
+  description: Retrieve a specific Function Version resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Function Version resource from.
+  - name: function_sid
+    type: text
+    description: >-
+      The SID of the function that is the parent of the Function Version resource to
+      fetch.
+  - name: sid
+    type: text
+    description: The SID of the Function Version resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Functions/{{function_sid}}/Versions/{{sid}}
+- key: fetch_function_version_content
+  name: FetchFunctionVersionContent
+  description: Retrieve a the content of a specific Function Version resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Function Version content from.
+  - name: function_sid
+    type: text
+    description: >-
+      The SID of the Function that is the parent of the Function Version content to
+      fetch.
+  - name: sid
+    type: text
+    description: The SID of the Function Version content to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Functions/{{function_sid}}/Versions/{{sid}}/Content
+- key: fetch_function
+  name: FetchFunction
+  description: Retrieve a specific Function resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to fetch the Function resource from.
+  - name: sid
+    type: text
+    description: The SID of the Function resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Functions/{{sid}}
+- key: update_function
+  name: UpdateFunction
+  description: Update a specific Function resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to update the Function resource from.
+  - name: sid
+    type: text
+    description: The SID of the Function resource to update.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Functions/{{sid}}
+- key: delete_function
+  name: DeleteFunction
+  description: Delete a Function resource.
+  params:
+  - name: service_sid
+    type: text
+    description: The SID of the Service to delete the Function resource from.
+  - name: sid
+    type: text
+    description: The SID of the Function resource to delete.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Functions/{{sid}}
+- key: fetch_service
+  name: FetchService
+  description: Retrieve a specific Service resource.
+  params:
+  - name: sid
+    type: text
+    description: The `sid` or `unique_name` of the Service resource to fetch.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  description: Update a specific Service resource.
+  params:
+  - name: sid
+    type: text
+    description: The `sid` or `unique_name` of the Service resource to update.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  description: Delete a Service resource.
+  params:
+  - name: sid
+    type: text
+    description: The `sid` or `unique_name` of the Service resource to delete.
+  folder: Twilio - Serverless
+  connector: twilio_com_twilio_serverless_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}

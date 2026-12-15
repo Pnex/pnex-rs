@@ -1,0 +1,40 @@
+key: json2video_com
+name: json2video.com
+version: "0.1.0"
+connectors:
+- name: json2video_com
+  kind: rest
+  host: api.json2video.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_movies
+  name: Get the status of your movies
+  description: >-
+    Get the status any of your movies by passing your project ID in the
+    <code>project</code> query parameter. You can get your project ID from the response of the
+    POST request.
+  folder: JSON2Video API
+  connector: json2video_com
+  kind: http
+  request:
+    method: get
+    path: /movies
+- key: new_movie
+  name: Create a new movie
+  description: Submit a new movie rendering job.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: scenes. Optional: cache, comment, draft, elements, fps, height, quality, resolution, settings, width."
+  folder: JSON2Video API
+  connector: json2video_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /movies
+    body: "{{body}}"

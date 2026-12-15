@@ -1,0 +1,335 @@
+key: tcgdex_net
+name: tcgdex.net
+version: "0.1.0"
+connectors:
+- name: tcgdex_net
+  kind: rest
+  host: api.tcgdex.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2/en
+    auth: none
+queries:
+- key: cards
+  name: fetch the list of cards
+  description: desc
+  folder: TCGdex API/cards
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /cards
+- key: find_pets_by_tags
+  name: Finds Card by Global ID
+  description: Find a defined card thatusing its global id
+  params:
+  - name: card_id
+    type: text
+    description: Tags to filter by
+  folder: TCGdex API/cards
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /cards/{{card_id}}
+- key: get_categories
+  name: get_categories
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /categories
+- key: get_categories_category
+  name: get_categories_category
+  params:
+  - name: category
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}
+- key: get_dex_ids
+  name: get_dex_ids
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /dex-ids
+- key: get_dex_ids_dex_id
+  name: get_dex_ids_dex_id
+  params:
+  - name: dex_id
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /dex-ids/{{dex_id}}
+- key: get_energy_types
+  name: get_energy_types
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /energy-types
+- key: get_energy_types_energy_type
+  name: get_energy_types_energy_type
+  params:
+  - name: energy_type
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /energy-types/{{energy_type}}
+- key: get_hp
+  name: get_hp
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /hp
+- key: get_hp_hp
+  name: get_hp_hp
+  params:
+  - name: hp
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /hp/{{hp}}
+- key: get_illustrators
+  name: get_illustrators
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /illustrators
+- key: get_illustrators_illustrator
+  name: get_illustrators_illustrator
+  params:
+  - name: illustrator
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /illustrators/{{illustrator}}
+- key: get_rarities
+  name: get_rarities
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /rarities
+- key: get_rarities_rarity
+  name: get_rarities_rarity
+  params:
+  - name: rarity
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /rarities/{{rarity}}
+- key: get_regulation_marks
+  name: get_regulation_marks
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /regulation-marks
+- key: get_regulation_marks_regulation_mark
+  name: get_regulation_marks_regulation_mark
+  params:
+  - name: regulation_mark
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /regulation-marks/{{regulation_mark}}
+- key: get_retreats
+  name: get_retreats
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /retreats
+- key: get_retreats_retreat
+  name: get_retreats_retreat
+  params:
+  - name: retreat
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /retreats/{{retreat}}
+- key: get_series
+  name: get_series
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /series
+- key: get_series_serie
+  name: get_series_serie
+  params:
+  - name: serie
+    type: text
+    description: the serie ID or name
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie}}
+- key: get_sets
+  name: get_sets
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /sets
+- key: get_sets_set
+  name: get_sets_set
+  params:
+  - name: set
+    type: text
+    description: the set ID or the set name
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /sets/{{set}}
+- key: get_sets_set_card_local_id
+  name: get_sets_set_card_local_id
+  params:
+  - name: set
+    type: text
+  - name: card_local_id
+    type: text
+  folder: TCGdex API/cards
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /sets/{{set}}/{{card_local_id}}
+- key: get_stages
+  name: get_stages
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /stages
+- key: get_stages_stage
+  name: get_stages_stage
+  params:
+  - name: stage
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /stages/{{stage}}
+- key: get_suffixes
+  name: get_suffixes
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /suffixes
+- key: get_suffixes_suffix
+  name: get_suffixes_suffix
+  params:
+  - name: suffix
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /suffixes/{{suffix}}
+- key: get_trainer_types
+  name: get_trainer_types
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /trainer-types
+- key: get_trainer_types_trainer_type
+  name: get_trainer_types_trainer_type
+  params:
+  - name: trainer_type
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /trainer-types/{{trainer_type}}
+- key: get_types
+  name: get_types
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /types
+- key: get_types_type
+  name: get_types_type
+  params:
+  - name: type
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /types/{{type}}
+- key: get_variants
+  name: get_variants
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /variants
+- key: get_variants_variant
+  name: get_variants_variant
+  params:
+  - name: variant
+    type: text
+  folder: TCGdex API/filters
+  connector: tcgdex_net
+  kind: http
+  request:
+    method: get
+    path: /variants/{{variant}}

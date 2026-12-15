@@ -1,0 +1,262 @@
+key: azure_com_machinelearningservices_datastore
+name: azure.com:machinelearningservices-datastore
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningservices_datastore
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: data_stores_list
+  name: Get Datastores list.
+  description: Get the list of Datastores attached to the workspace.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: data_store_names
+    type: text
+    optional: true
+    description: List of Datastore names.
+  - name: include_secret
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include the datastore secret in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Azure Machine Learning Datastore Management Client/DataStore
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  request:
+    method: get
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/datastores
+    query:
+      dataStoreNames: "{{data_store_names}}"
+      includeSecret: "{{include_secret}}"
+  records: /value
+  paging:
+    paging: cursor
+    size_param: count
+    page_size: "{{size}}"
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: data_stores_create
+  name: Create or update a Datastore.
+  description: Create or update a Datastore in the given workspace.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: azureDataLakeSection, azurePostgreSqlSection, azureSqlDatabaseSection, azureStorageSection, dataStoreType, glusterFsSection, hasBeenValidated, name, tags."
+  - name: create_if_not_exists
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, the call will create an Datastore if it doesn't exist.
+  - name: skip_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, the call will skip Datastore validation.
+  folder: Azure Machine Learning Datastore Management Client/DataStore
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/datastores
+    query:
+      createIfNotExists: "{{create_if_not_exists}}"
+      skipValidation: "{{skip_validation}}"
+    body: "{{body}}"
+- key: data_stores_delete_all
+  name: Delete all Datastores.
+  description: Delete all Datastores in the workspace.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  folder: Azure Machine Learning Datastore Management Client/DataStore
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/datastores
+- key: data_stores_get
+  name: Get Datastore details.
+  description: Get details of a Datastore with a specific name.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: name
+    type: text
+    description: The Datastore name.
+  folder: Azure Machine Learning Datastore Management Client/DataStore
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  request:
+    method: get
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/datastores/{{name}}
+- key: data_stores_update
+  name: Update or create a Datastore.
+  description: Update or create a Datastore in the given workspace.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: name
+    type: text
+    description: The Datastore name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: azureDataLakeSection, azurePostgreSqlSection, azureSqlDatabaseSection, azureStorageSection, dataStoreType, glusterFsSection, hasBeenValidated, name, tags."
+  - name: create_if_not_exists
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, the call will create an Datastore if it doesn't exist.
+  - name: skip_validation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, the call will skip Datastore validation.
+  folder: Azure Machine Learning Datastore Management Client/DataStore
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/datastores/{{name}}
+    query:
+      createIfNotExists: "{{create_if_not_exists}}"
+      skipValidation: "{{skip_validation}}"
+    body: "{{body}}"
+- key: data_stores_delete
+  name: Delete a Datastore.
+  description: Delete a Datastore with a specific name.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: name
+    type: text
+    description: The Datastore name.
+  folder: Azure Machine Learning Datastore Management Client/DataStore
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/datastores/{{name}}
+- key: data_stores_get_default
+  name: Get the default Datastore.
+  description: Get the default Datastore in the workspace.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  folder: Azure Machine Learning Datastore Management Client/DataStoreDefault
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  request:
+    method: get
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/default
+- key: data_stores_set_default
+  name: Set a default Datastore.
+  description: Set a default Datastore in the workspace.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: name
+    type: text
+    description: The Datastore name.
+  folder: Azure Machine Learning Datastore Management Client/DataStoreDefault
+  connector: azure_com_machinelearningservices_datastore
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /datastore/v1.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/default/{{name}}

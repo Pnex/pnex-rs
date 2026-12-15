@@ -1,0 +1,204 @@
+key: azure_com_applicationinsights_favorites_api
+name: azure.com:applicationinsights-favorites_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_favorites_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: favorites_list
+  name: Favorites_List
+  description: Gets a list of favorites defined within an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: favorite_type
+    type: choice
+    values:
+    - shared
+    - user
+    optional: true
+    description: The type of favorite. Value can be either shared or user.
+  - name: source_type
+    type: choice
+    values:
+    - retention
+    - notebook
+    - sessions
+    - events
+    - userflows
+    - funnel
+    - impact
+    - segmentation
+    optional: true
+    description: >-
+      Source type of favorite to return. When left out, the source type defaults to
+      'other' (not present in this enum).
+  - name: can_fetch_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag indicating whether or not to return the full content for each applicable
+      favorite. If false, only return summary content for favorites.
+  - name: tags
+    type: text
+    optional: true
+    description: Tags that must be present on each favorite returned.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_favorites_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/favorites
+    query:
+      api-version: "{{api_version}}"
+      canFetchContent: "{{can_fetch_content}}"
+      favoriteType: "{{favorite_type}}"
+      sourceType: "{{source_type}}"
+      tags: "{{tags}}"
+- key: favorites_get
+  name: Favorites_Get
+  description: >-
+    Get a single favorite by its FavoriteId, defined within an Application Insights
+    component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: favorite_id
+    type: text
+    description: The Id of a specific favorite defined in the Application Insights component
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_favorites_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/favorites/{{favorite_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: favorites_add
+  name: Favorites_Add
+  description: Adds a new favorites to an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: favorite_id
+    type: text
+    description: The Id of a specific favorite defined in the Application Insights component
+  - name: body
+    type: json
+    description: "JSON body. Optional: Category, Config, FavoriteId, FavoriteType, IsGeneratedFromTemplate, Name, SourceType, Tags, TimeModified, UserId, Version."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_favorites_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/favorites/{{favorite_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: favorites_update
+  name: Favorites_Update
+  description: >-
+    Updates a favorite that has already been added to an Application Insights
+    component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: favorite_id
+    type: text
+    description: The Id of a specific favorite defined in the Application Insights component
+  - name: body
+    type: json
+    description: "JSON body. Optional: Category, Config, FavoriteId, FavoriteType, IsGeneratedFromTemplate, Name, SourceType, Tags, TimeModified, UserId, Version."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_favorites_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/favorites/{{favorite_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: favorites_delete
+  name: Favorites_Delete
+  description: Remove a favorite that is associated to an Application Insights component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: favorite_id
+    type: text
+    description: The Id of a specific favorite defined in the Application Insights component
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_favorites_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{resource_name}}/favorites/{{favorite_id}}
+    query:
+      api-version: "{{api_version}}"

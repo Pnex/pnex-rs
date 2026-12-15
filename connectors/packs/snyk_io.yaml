@@ -1,0 +1,2319 @@
+key: snyk_io
+name: snyk.io
+version: "0.1.0"
+connectors:
+- name: snyk_io
+  kind: rest
+  host: api.snyk.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_group_level_audit_logs
+  name: Get group level audit logs
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have access to this group.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      The date you wish to fetch results from, in the format YYYY-MM-DD. Default is 3
+      months ago. Please note that logs are only available for past 3 months.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      The date you wish to fetch results until, in the format YYYY-MM-DD. Default is
+      today. Please note that logs are only available for past 3 months.
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to request. Audit logs are returned in page sizes of 100
+  - name: sort_order
+    type: text
+    optional: true
+    description: "The sort order of the returned audit logs by date. Values: `ASC`, `DESC`. Default: `DESC`."
+  folder: Snyk API/Audit logs
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group/{{group_id}}/audit
+    query:
+      from: "{{from}}"
+      page: "{{page}}"
+      sortOrder: "{{sort_order}}"
+      to: "{{to}}"
+    body: "{{body}}"
+- key: list_all_members_in_a_group
+  name: List all members in a group
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have access admin to this group.
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /group/{{group_id}}/members
+- key: add_a_member_to_an_organization_within_a_group
+  name: Add a member to an organization within a group
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have access admin to this group.
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID we want to add the member to. The `API_KEY` must have
+      access to this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: role, userId."
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group/{{group_id}}/org/{{org_id}}/members
+    body: "{{body}}"
+- key: list_all_organizations_in_a_group
+  name: List all organizations in a group
+  params:
+  - name: group_id
+    type: text
+    description: >-
+      The group ID. The `API_KEY` must have READ access to this group and LIST
+      organizations access in this group.
+  - name: per_page
+    type: number
+    optional: true
+    description: The number of results to return (maximum is 100).
+  - name: page
+    type: number
+    optional: true
+    description: For pagination - offset (from which to start returning results).
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Only organizations that have a name that **starts with** this value (case
+      insensitive) will be returned.
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /group/{{group_id}}/orgs
+    query:
+      name: "{{name}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+- key: list_all_roles_in_a_group
+  name: List all roles in a group
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have READ access to this group.
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /group/{{group_id}}/roles
+- key: view_group_settings
+  name: View group settings
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have admin access to this group.
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /group/{{group_id}}/settings
+- key: update_group_settings
+  name: Update group settings
+  params:
+  - name: group_id
+    type: text
+    description: Automatically added
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /group/{{group_id}}/settings
+- key: list_all_tags_in_a_group
+  name: List all tags in a group
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have access admin to this group.
+  - name: page
+    type: number
+    optional: true
+    description: The offset from which to start returning results from.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /group/{{group_id}}/tags
+    query:
+      page: "{{page}}"
+  records: /tags
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_tag_from_group
+  name: Delete tag from group
+  params:
+  - name: group_id
+    type: text
+    description: The group ID. The `API_KEY` must have access admin to this group.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: force, key, value."
+  folder: Snyk API/Groups
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group/{{group_id}}/tags/delete
+    body: "{{body}}"
+- key: monitor_dep_graph
+  name: Monitor Dep Graph
+  description: >-
+    Use this endpoint to monitor a [DepGraph data
+    object](https://github.com/snyk/dep-graph#depgraphdata).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: depGraph. Optional: meta."
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  folder: Snyk API/Monitor
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /monitor/dep-graph
+    query:
+      org: "{{org}}"
+    body: "{{body}}"
+- key: create_a_new_organization
+  name: Create a new organization
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: groupId, sourceOrgId."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org
+    body: "{{body}}"
+- key: remove_organization
+  name: Remove organization
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID. The `API_KEY` must have permission to delete the provided
+      organization. Currently this operation is only supported for organizations
+      without any projects.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}
+- key: get_organization_level_audit_logs
+  name: Get organization level audit logs
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      The date you wish to fetch results from, in the format YYYY-MM-DD. Default is 3
+      months ago. Please note that logs are only available for past 3 months.
+  - name: to
+    type: text
+    optional: true
+    description: >-
+      The date you wish to fetch results until, in the format YYYY-MM-DD. Default is
+      today. Please note that logs are only available for past 3 months.
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to request. Audit logs are returned in page sizes of 100.
+  - name: sort_order
+    type: text
+    optional: true
+    description: "The sort order of the returned audit logs by date. Values: `ASC`, `DESC`. Default: `DESC`."
+  folder: Snyk API/Audit logs
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/audit
+    query:
+      from: "{{from}}"
+      page: "{{page}}"
+      sortOrder: "{{sort_order}}"
+      to: "{{to}}"
+    body: "{{body}}"
+- key: list_all_dependencies
+  name: List all dependencies
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list projects for. The `API_KEY` must have access to
+      this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: sort_by
+    type: choice
+    values:
+    - projects
+    - dependency
+    - severity
+    - dependenciesWithIssues
+    optional: true
+    description: The field to sort results by.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The direction to sort results by.
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to fetch.
+  - name: per_page
+    type: number
+    optional: true
+    description: The number of results to fetch per page (maximum is 1000).
+  folder: Snyk API/Dependencies
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/dependencies
+    query:
+      order: "{{order}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      sortBy: "{{sort_by}}"
+    body: "{{body}}"
+- key: get_an_organization_s_entitlement_value
+  name: Get an organization's entitlement value
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to query the entitlement for. The `API_KEY` must have
+      access to this organization.
+  - name: entitlement_key
+    type: choice
+    values:
+    - licenses
+    - reports
+    - fullVulnDB
+    description: The entitlement to query.
+  folder: Snyk API/Entitlements
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/entitlement/{{entitlement_key}}
+- key: list_all_entitlements
+  name: List all entitlements
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list entitlements for. The `API_KEY` must have access to
+      this organization.
+  folder: Snyk API/Entitlements
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/entitlements
+- key: list
+  name: List
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization public ID. The `API_KEY` must have admin access to this
+      organization.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/integrations
+- key: add_new_integration
+  name: Add new integration
+  description: Add new integration for given organization.
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/integrations
+    body: "{{body}}"
+- key: update_existing_integration
+  name: Update existing integration
+  description: >-
+    + Update integration's credentials for given organization. Integration must be
+    **not brokered**
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: integration_id
+    type: text
+    description: >-
+      The unique identifier for the configured integration. This can be found on the
+      [Integration page in the Settings area](https://app.snyk.io/manage/integrations)
+      for all integrations that have been configured.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/integrations/{{integration_id}}
+    body: "{{body}}"
+- key: delete_credentials
+  name: Delete credentials
+  description: >-
+    Removes any credentials set for this integration. If this is a brokered
+    connection the operation will have no effect.
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: integration_id
+    type: text
+    description: The integration ID.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/integrations/{{integration_id}}/authentication
+- key: provision_new_broker_token
+  name: Provision new broker token
+  description: Issue a new and unique provisional broker token for the brokered integration.
+  params:
+  - name: org_id
+    type: text
+    description: The `API_KEY` must have access to this organization.
+  - name: integration_id
+    type: text
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/integrations/{{integration_id}}/authentication/provision-token
+- key: switch_between_broker_tokens
+  name: Switch between broker tokens
+  description: >-
+    Switch the existing broker token with the provisioned token for this
+    integration and any other in the same group. Only perform this action when you have a
+    Broker client running with the provisioned token. This action will fail if there is no
+    token provisioned for this integration or any integration in the same group.
+  params:
+  - name: org_id
+    type: text
+    description: The `API_KEY` must have access to this organization.
+  - name: integration_id
+    type: text
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/integrations/{{integration_id}}/authentication/switch-token
+- key: clone_an_integration_with_settings_and_credentials
+  name: Clone an integration (with settings and credentials)
+  description: >-
+    Clone an integration, including all of its settings and credentials from one
+    organization to another organization in the same group. This API supports both
+    brokered and non-brokered integrations.
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      Source organization public ID to clone integration settings from. The `API_KEY`
+      must have access to this organization.
+  - name: integration_id
+    type: text
+    description: Source integration public ID to clone.
+  - name: destination_org_public_id
+    type: text
+    description: The organization public ID. The `API_KEY` must have access to this organization.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/integrations/{{integration_id}}/clone
+    body:
+      destinationOrgPublicId: "{{destination_org_public_id}}"
+- key: import_targets
+  name: Import targets
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: integration_id
+    type: text
+    description: >-
+      The unique identifier for the configured integration. This can be found on the
+      [Integration page in the Settings area](https://app.snyk.io/manage/integrations)
+      for all integrations that have been configured.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Snyk API/Import Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/integrations/{{integration_id}}/import
+    body: "{{body}}"
+- key: get_import_job_details
+  name: Get import job details
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: integration_id
+    type: text
+    description: >-
+      The unique identifier for the configured integration. This can be found on the
+      [Integration page in the Settings area](https://app.snyk.io/manage/integrations)
+      for all integrations that have been configured.
+  - name: job_id
+    type: text
+    description: >-
+      The ID of the job. This can be found in the Location response header from the
+      corresponding POST request that triggered the import job.
+  folder: Snyk API/Import Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/integrations/{{integration_id}}/import/{{job_id}}
+- key: retrieve
+  name: Retrieve
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: integration_id
+    type: text
+    description: >-
+      The unique identifier for the configured integration. This can be found on the
+      [Integration page in the Settings area](https://app.snyk.io/manage/integrations)
+      for all integrations that have been configured.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/integrations/{{integration_id}}/settings
+- key: update
+  name: Update
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: integration_id
+    type: text
+    description: >-
+      The unique identifier for the configured integration. This can be found on the
+      [Integration page in the Settings area](https://app.snyk.io/manage/integrations)
+      for all integrations that have been configured.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoDepUpgradeEnabled, autoDepUpgradeIgnoredDependencies, autoDepUpgradeLimit, autoDepUpgradeMinAge, autoRemediationPrs, dockerfileSCMEnabled, manualRemediationPrs, pullRequestAssignment, pullRequestFailOnAnyVulns, pullRequestFailOnlyForHighSeverity, pullRequestTestEnabled."
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/integrations/{{integration_id}}/settings
+    body: "{{body}}"
+- key: get_existing_integration_by_type
+  name: Get existing integration by type
+  params:
+  - name: org_id
+    type: text
+    description: The `API_KEY` must have admin access to this organization.
+  - name: type
+    type: text
+    description: Integration type.
+  folder: Snyk API/Integrations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/integrations/{{type}}
+- key: invite_users
+  name: Invite users
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, isAdmin."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/invite
+    body: "{{body}}"
+- key: list_all_licenses
+  name: List all licenses
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list projects for. The `API_KEY` must have access to
+      this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: sort_by
+    type: choice
+    values:
+    - license
+    - dependencies
+    - projects
+    - severity
+    optional: true
+    description: The field to sort results by.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The direction to sort results by.
+  folder: Snyk API/Licenses
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/licenses
+    query:
+      order: "{{order}}"
+      sortBy: "{{sort_by}}"
+    body: "{{body}}"
+- key: list_members
+  name: List Members
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  - name: include_group_admins
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include group administrators who also have access to this organization.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/members
+    query:
+      includeGroupAdmins: "{{include_group_admins}}"
+- key: update_a_member_s_role_in_the_organization
+  name: Update a member's role in the organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: user_id
+    type: text
+    description: The user ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rolePublicId."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/members/update/{{user_id}}
+    body: "{{body}}"
+- key: update_a_member_in_the_organization
+  name: Update a member in the organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: user_id
+    type: text
+    description: The user ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: role."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/members/{{user_id}}
+    body: "{{body}}"
+- key: remove_a_member_from_the_organization
+  name: Remove a member from the organization
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must admin have access to this organization.
+  - name: user_id
+    type: text
+    description: The user ID we want to remove.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/members/{{user_id}}
+- key: get_org_org_id_notification_settings
+  name: Get organization notification settings
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/notification-settings
+- key: set_notification_settings
+  name: Set notification settings
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: new-issues-remediations, project-imported, test-limit, weekly-report."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/notification-settings
+    body: "{{body}}"
+- key: retrieve_a_single_project
+  name: Retrieve a single project
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID the project belongs to. The `API_KEY` must have access to
+      this organization.
+  - name: project_id
+    type: text
+    description: The project ID.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}
+- key: update_a_project
+  name: Update a project
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: branch, owner."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/project/{{project_id}}
+    body: "{{body}}"
+- key: delete_a_project
+  name: Delete a project
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/project/{{project_id}}
+- key: activate
+  name: Activate
+  description: "Activating a project will:"
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID the project belongs to. The `API_KEY` must have access to
+      this organization.
+  - name: project_id
+    type: text
+    description: The project ID.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/activate
+- key: list_all_aggregated_issues
+  name: List all Aggregated issues
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to return issues for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters, includeDescription, includeIntroducedThrough."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/aggregated-issues
+    body: "{{body}}"
+- key: applying_attributes
+  name: Applying attributes
+  description: >-
+    Applies an attribute to the provided project. It is possible to assign multiple
+    values to each attribute, but you can only assign values to one of the
+    predefined attribute categories, using the predefined options for this category. Assigning
+    an attribute requires the caller to be either an Organization Administrator or a
+    Group Administrator. Assigning an attribute will override any existing values
+    that the specific attribute already has set. In order to clear out an attribute
+    value, an empty ar…
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to remove a tag from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: criticality, environment, lifecycle."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/attributes
+    body: "{{body}}"
+- key: deactivate
+  name: Deactivate
+  description: "Deactivating a project will:"
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID the project belongs to. The `API_KEY` must have access to
+      this organization.
+  - name: project_id
+    type: text
+    description: The project ID.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/deactivate
+- key: get_project_dependency_graph
+  name: Get Project dependency graph
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to return issues for.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}/dep-graph
+- key: list_all_project_snapshots
+  name: List all project snapshots
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to return snapshots for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: per_page
+    type: number
+    optional: true
+    description: The number of results to return (the default is 10, the maximum is 100).
+  - name: page
+    type: number
+    optional: true
+    description: The offset from which to start returning results from.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/history
+    query:
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+    body: "{{body}}"
+- key: list_all_project_snapshot_aggregated_issues
+  name: List all project snapshot aggregated issues
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID.
+  - name: snapshot_id
+    type: text
+    description: The snapshot ID. If set to latest, the most recent snapshot will be used.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters, includeDescription, includeIntroducedThrough."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/history/{{snapshot_id}}/aggregated-issues
+    body: "{{body}}"
+- key: list_all_project_snapshot_issue_paths
+  name: List all project snapshot issue paths
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID for which to return issue paths.
+  - name: snapshot_id
+    type: text
+    description: >-
+      The project snapshot ID for which to return issue paths. If set to `latest`,
+      the most recent snapshot will be used. Use the "List all project snapshots"
+      endpoint to find suitable values for this.
+  - name: issue_id
+    type: text
+    description: The issue ID for which to return issue paths.
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to return.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: >-
+      /org/{{org_id}}/project/{{project_id}}/history/{{snapshot_id}}/issue/{{issue_id}}/paths
+    query:
+      page: "{{page}}"
+  records: /paths
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retrieve_ignore
+  name: Retrieve ignore
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to modify ignores for. The `API_KEY` must have access to
+      this organization.
+  - name: project_id
+    type: text
+    description: The project ID to modify ignores for.
+  - name: issue_id
+    type: text
+    description: The issue ID to modify ignores for. Can be a vulnerability or a license Issue.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}/ignore/{{issue_id}}
+- key: add_ignore
+  name: Add ignore
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: issue_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: disregardIfFixable, reasonType. Optional: expires, ignorePath, reason."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/ignore/{{issue_id}}
+    body: "{{body}}"
+- key: replace_ignores
+  name: Replace ignores
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: issue_id
+    type: text
+    description: Automatically added
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/project/{{project_id}}/ignore/{{issue_id}}
+- key: delete_ignores
+  name: Delete ignores
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: issue_id
+    type: text
+    description: Automatically added
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/project/{{project_id}}/ignore/{{issue_id}}
+- key: list_all_ignores
+  name: List all ignores
+  description: >-
+    Temporary ignores include an `expires` attribute, while permanent ignores do
+    not.
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list ignores for. The `API_KEY` must have access to this
+      organization.
+  - name: project_id
+    type: text
+    description: The project ID to list ignores for.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}/ignores
+- key: create_jira_issue
+  name: Create jira issue
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: issue_id
+    type: text
+    description: The issue ID to create Jira issue for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fields."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/issue/{{issue_id}}/jira-issue
+    body: "{{body}}"
+- key: list_all_project_issue_paths
+  name: List all project issue paths
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID for which to return issue paths.
+  - name: issue_id
+    type: text
+    description: The issue ID for which to return issue paths.
+  - name: snapshot_id
+    type: text
+    optional: true
+    description: >-
+      The project snapshot ID for which to return issue paths. If set to `latest`,
+      the most recent snapshot will be used. Use the "List all project snapshots"
+      endpoint to find suitable values for this.
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to return.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}/issue/{{issue_id}}/paths
+    query:
+      page: "{{page}}"
+      snapshotId: "{{snapshot_id}}"
+  records: /paths
+  paging:
+    paging: link
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_all_jira_issues
+  name: List all jira issues
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list Jira issues for. The `API_KEY` must have access to
+      this organization.
+  - name: project_id
+    type: text
+    description: The project ID to list Jira issues for.
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}/jira-issues
+- key: move_project_to_a_different_organization
+  name: Move project to a different organization
+  description: "Note: when moving a project to a new organization, the historical data used for reporting does not move with it."
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to which the project belongs. The API_KEY must have group
+      admin permissions. If the project is moved to a new group, a personal level API
+      key is needed.
+  - name: project_id
+    type: text
+    description: The project ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: targetOrgId."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/project/{{project_id}}/move
+    body: "{{body}}"
+- key: list_project_settings
+  name: List project settings
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to which the project belongs. The API_KEY must have access
+      to this organization.
+  - name: project_id
+    type: text
+    description: The project ID
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/project/{{project_id}}/settings
+- key: update_project_settings
+  name: Update project settings
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoDepUpgradeEnabled, autoDepUpgradeIgnoredDependencies, autoDepUpgradeLimit, autoDepUpgradeMinAge, autoRemediationPrs, pullRequestAssignment, pullRequestFailOnAnyVulns, pullRequestFailOnlyForHighSeverity, pullRequestTestEnabled."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/project/{{project_id}}/settings
+    body: "{{body}}"
+- key: delete_project_settings
+  name: Delete project settings
+  description: >-
+    Deleting project settings will set the project to inherit default settings from
+    its integration.
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/project/{{project_id}}/settings
+- key: add_a_tag_to_a_project
+  name: Add a tag to a project
+  description: ​
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to apply the tag to
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: key, value."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/tags
+    body: "{{body}}"
+- key: remove_a_tag_from_a_project
+  name: Remove a tag from a project
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to remove a tag from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: key, value."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/project/{{project_id}}/tags/remove
+    body: "{{body}}"
+- key: list_all_projects
+  name: List all projects
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list projects for. The `API_KEY` must have access to
+      this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  folder: Snyk API/Projects
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/projects
+    body: "{{body}}"
+- key: list_pending_user_provisions
+  name: List pending user provisions
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/provision
+- key: provision_a_user_to_the_organization
+  name: Provision a user to the organization
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID. The `API_KEY` must not exceed the permissions being
+      granted to the provisioned user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email. Optional: role, rolePublicId."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/provision
+    body: "{{body}}"
+- key: delete_pending_user_provision
+  name: Delete pending user provision
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/provision
+- key: view_organization_settings
+  name: View organization settings
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/settings
+- key: update_organization_settings
+  name: Update organization settings
+  description: Settings that are not provided will not be modified.
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have admin access to this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: requestAccess."
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/{{org_id}}/settings
+    body: "{{body}}"
+- key: list_webhooks
+  name: List webhooks
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list projects for. The `API_KEY` must have access to
+      this organization.
+  folder: Snyk API/Webhooks
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/webhooks
+- key: create_a_webhook
+  name: Create a webhook
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID to list projects for. The `API_KEY` must have access to
+      this organization.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: secret, url."
+  folder: Snyk API/Webhooks
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/webhooks
+    body: "{{body}}"
+- key: retrieve_a_webhook
+  name: Retrieve a webhook
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID the project belongs to. The `API_KEY` must have access to
+      this organization.
+  - name: webhook_id
+    type: text
+    description: The webhook ID.
+  folder: Snyk API/Webhooks
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /org/{{org_id}}/webhooks/{{webhook_id}}
+- key: delete_a_webhook
+  name: Delete a webhook
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: webhook_id
+    type: text
+    description: Automatically added
+  folder: Snyk API/Webhooks
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/{{org_id}}/webhooks/{{webhook_id}}
+- key: ping_a_webhook
+  name: Ping a webhook
+  params:
+  - name: org_id
+    type: text
+    description: >-
+      The organization ID the project belongs to. The `API_KEY` must have access to
+      this organization.
+  - name: webhook_id
+    type: text
+    description: The webhook ID.
+  folder: Snyk API/Webhooks
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/{{org_id}}/webhooks/{{webhook_id}}/ping
+- key: list_all_the_organizations_a_user_belongs_to
+  name: List all the organizations a user belongs to
+  folder: Snyk API/Organizations
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /orgs
+- key: get_issue_counts
+  name: Get issue counts
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: from
+    type: text
+    description: The date you wish to fetch results from, in the format `YYYY-MM-DD`
+  - name: to
+    type: text
+    description: The date you wish to fetch results until, in the format `YYYY-MM-DD`
+  - name: group_by
+    type: choice
+    values:
+    - severity
+    - fixable
+    - project,[severity|fixable]
+    optional: true
+    description: The field to group results by
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/counts/issues
+    query:
+      from: "{{from}}"
+      groupBy: "{{group_by}}"
+      to: "{{to}}"
+    body: "{{body}}"
+- key: get_latest_issue_counts
+  name: Get latest issue counts
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: group_by
+    type: choice
+    values:
+    - severity
+    - fixable
+    - project,[severity|fixable]
+    optional: true
+    description: The field to group results by
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/counts/issues/latest
+    query:
+      groupBy: "{{group_by}}"
+    body: "{{body}}"
+- key: get_project_counts
+  name: Get project counts
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: from
+    type: text
+    description: The date you wish to fetch results from, in the format `YYYY-MM-DD`
+  - name: to
+    type: text
+    description: The date you wish to fetch results until, in the format `YYYY-MM-DD`
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/counts/projects
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+    body: "{{body}}"
+- key: get_latest_project_counts
+  name: Get latest project counts
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/counts/projects/latest
+    body: "{{body}}"
+- key: get_test_counts
+  name: Get test counts
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: from
+    type: text
+    description: The date you wish to count tests from, in the format `YYYY-MM-DD`
+  - name: to
+    type: text
+    description: The date you wish to count tests until, in the format `YYYY-MM-DD`
+  - name: group_by
+    type: choice
+    values:
+    - isPrivate
+    - issuesPrevented
+    optional: true
+    description: The field to group results by
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/counts/tests
+    query:
+      from: "{{from}}"
+      groupBy: "{{group_by}}"
+      to: "{{to}}"
+    body: "{{body}}"
+- key: get_list_of_issues
+  name: Get list of issues
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: from
+    type: text
+    description: The date you wish to fetch results from, in the format `YYYY-MM-DD`
+  - name: to
+    type: text
+    description: The date you wish to fetch results until, in the format `YYYY-MM-DD`
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to request
+  - name: per_page
+    type: number
+    optional: true
+    description: "The number of results to return per page (Maximum: 1000)"
+  - name: sort_by
+    type: choice
+    values:
+    - severity
+    - issueTitle
+    - projectName
+    - isFixed
+    - isPatched
+    - isIgnored
+    - introducedDate
+    - isUpgradable
+    - isPatchable
+    - priorityScore
+    optional: true
+    description: The key to sort results by
+  - name: order
+    type: text
+    optional: true
+    description: The direction to sort results.
+  - name: group_by
+    type: choice
+    values:
+    - issue
+    optional: true
+    description: Set to issue to group the same issue in multiple projects
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/issues/
+    query:
+      from: "{{from}}"
+      groupBy: "{{group_by}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      sortBy: "{{sort_by}}"
+      to: "{{to}}"
+    body: "{{body}}"
+- key: get_list_of_latest_issues
+  name: Get list of latest issues
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filters."
+  - name: page
+    type: number
+    optional: true
+    description: The page of results to request
+  - name: per_page
+    type: number
+    optional: true
+    description: "The number of results to return per page (Maximum: 1000)"
+  - name: sort_by
+    type: choice
+    values:
+    - severity
+    - issueTitle
+    - projectName
+    - isFixed
+    - isPatched
+    - isIgnored
+    - introducedDate
+    - isUpgradable
+    - isPatchable
+    - priorityScore
+    optional: true
+    description: The key to sort results by
+  - name: order
+    type: text
+    optional: true
+    description: The direction to sort results.
+  - name: group_by
+    type: choice
+    values:
+    - issue
+    optional: true
+    description: Set to issue to group the same issue in multiple projects
+  folder: Snyk API/Reporting API
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reporting/issues/latest
+    query:
+      groupBy: "{{group_by}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      sortBy: "{{sort_by}}"
+    body: "{{body}}"
+- key: test_composer_json_composer_lock_file
+  name: Test composer.json & composer.lock file
+  description: >-
+    You can test your Composer packages for issues according to their manifest file
+    & lockfile using this action. It takes a JSON object containing a "target"
+    `composer.json` and a `composer.lock`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/composer
+    body: "{{body}}"
+- key: test_dep_graph
+  name: Test Dep Graph
+  description: >-
+    Use this endpoint to find issues in a [DepGraph data
+    object](https://github.com/snyk/dep-graph#depgraphdata).
+  params:
+  - name: dep_graph
+    type: json
+    description: >-
+      A [DepGraph data object](https://github.com/snyk/dep-graph#depgraphdata)
+      defining all packages and their relationships.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/dep-graph
+    query:
+      org: "{{org}}"
+    body:
+      depGraph: "{{dep_graph}}"
+- key: test_gopkg_toml_gopkg_lock_file
+  name: Test Gopkg.toml & Gopkg.lock File
+  description: >-
+    You can test your Go dep packages for issues according to their manifest file &
+    lockfile using this action. It takes a JSON object containing a "target"
+    `Gopkg.toml` and a `Gopkg.lock`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/golangdep
+    query:
+      org: "{{org}}"
+    body: "{{body}}"
+- key: test_vendor_json_file
+  name: Test vendor.json File
+  description: >-
+    You can test your Go vendor packages for issues according to their manifest
+    file using this action. It takes a JSON object containing a "target" `vendor.json`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/govendor
+    body: "{{body}}"
+- key: test_gradle_file
+  name: Test gradle file
+  description: >-
+    You can test your Gradle packages for issues according to their manifest file
+    using this action. It takes a JSON object containing the "target" `build.gradle`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/gradle
+    body: "{{body}}"
+- key: test_for_issues_in_a_public_package_by_group_name_and_version
+  name: Test for issues in a public package by group, name and version
+  description: >-
+    You can test `gradle` packages for issues according to their group, name and
+    version. This is done via the maven endpoint (for Java), since the packages are
+    hosted on maven central or a compatible repository. See "Maven" above for details.
+  params:
+  - name: group
+    type: text
+    description: The package's group ID.
+  - name: name
+    type: text
+    description: The package's artifact ID.
+  - name: version
+    type: text
+    description: The package version to test.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  - name: repository
+    type: text
+    optional: true
+    description: >-
+      The repository hosting this package. The default value is Maven Central. More
+      than one value is supported, in order.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /test/gradle/{{group}}/{{name}}/{{version}}
+    query:
+      org: "{{org}}"
+      repository: "{{repository}}"
+- key: test_maven_file
+  name: Test maven file
+  description: >-
+    You can test your Maven packages for issues according to their manifest file
+    using this action. It takes a JSON object containing a the "target" `pom.xml`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  - name: repository
+    type: text
+    optional: true
+    description: >-
+      The Maven repository hosting this package. The default value is Maven Central.
+      More than one value is supported, in order.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/maven
+    query:
+      org: "{{org}}"
+      repository: "{{repository}}"
+    body: "{{body}}"
+- key: test_for_issues_in_a_public_package_by_group_id_artifact_id_and_
+  name: Test for issues in a public package by group id, artifact id and version
+  description: "You can test `maven` packages for issues according to their [coordinates](https://maven.apache.org/pom.html#Maven_Coordinates): group ID, artifact ID and version. The repository hosting the package may also be customized (see the `repository` query parameter)."
+  params:
+  - name: group_id
+    type: text
+    description: The package's group ID.
+  - name: artifact_id
+    type: text
+    description: The package's artifact ID.
+  - name: version
+    type: text
+    description: The package version to test.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  - name: repository
+    type: text
+    optional: true
+    description: >-
+      The Maven repository hosting this package. The default value is Maven Central.
+      More than one value is supported, in order.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /test/maven/{{group_id}}/{{artifact_id}}/{{version}}
+    query:
+      org: "{{org}}"
+      repository: "{{repository}}"
+- key: test_package_json_package_lock_json_file
+  name: Test package.json & package-lock.json File
+  description: >-
+    You can test your npm packages for issues according to their manifest file &
+    optional lockfile using this action. It takes a JSON object containing a "target"
+    `package.json` and optionally a `package-lock.json`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/npm
+    body: "{{body}}"
+- key: test_for_issues_in_a_public_package_by_name_and_version
+  name: Test for issues in a public package by name and version
+  description: You can test `npm` packages for issues according to their name and version.
+  params:
+  - name: package_name
+    type: text
+    description: >-
+      The package name. For scoped packages, **must** be url-encoded, so to test
+      "@angular/core" version 4.3.2, one should `GET /test/npm/%40angular%2Fcore/4.3.2`.
+  - name: version
+    type: text
+    description: The Package version to test.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /test/npm/{{package_name}}/{{version}}
+    query:
+      org: "{{org}}"
+- key: test_requirements_txt_file
+  name: Test requirements.txt file
+  description: >-
+    You can test your pip packages for issues according to their manifest file
+    using this action. It takes a JSON object containing a the "target"
+    `requirements.txt`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/pip
+    body: "{{body}}"
+- key: get_test_pip_package_name_version
+  name: >-
+    Test for issues in a public package by name and version
+    (get_test_pip_package_name_version)
+  description: You can test `pip` packages for issues according to their name and version.
+  params:
+  - name: package_name
+    type: text
+    description: The package name.
+  - name: version
+    type: text
+    description: The Package version to test.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /test/pip/{{package_name}}/{{version}}
+    query:
+      org: "{{org}}"
+- key: test_gemfile_lock_file
+  name: Test gemfile.lock file
+  description: >-
+    You can test your rubygems applications for issues according to their lockfile
+    using this action. It takes a JSON object containing a the "target"
+    `Gemfile.lock`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/rubygems
+    body: "{{body}}"
+- key: test_for_issues_in_a_public_gem_by_name_and_version
+  name: Test for issues in a public gem by name and version
+  description: You can test `rubygems` packages for issues according to their name and version.
+  params:
+  - name: gem_name
+    type: text
+    description: The gem name.
+  - name: version
+    type: text
+    description: The gem version to test.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /test/rubygems/{{gem_name}}/{{version}}
+    query:
+      org: "{{org}}"
+- key: test_sbt_file
+  name: Test sbt file
+  description: >-
+    You can test your `sbt` packages for issues according to their manifest file
+    using this action. It takes a JSON object containing a the "target" `build.sbt`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/sbt
+    body: "{{body}}"
+- key: get_test_sbt_group_id_artifact_id_version
+  name: >-
+    Test for issues in a public package by group id, artifact id and version
+    (get_test_sbt_group_id_artifact_id_version)
+  description: >-
+    You can test `sbt` packages for issues according to their group ID, artifact ID
+    and version. This is done via the maven endpoint (for Java), since the packages
+    are hosted on maven central or a compatible repository. See "Maven" above for
+    details.
+  params:
+  - name: group_id
+    type: text
+    description: The package's group ID.
+  - name: artifact_id
+    type: text
+    description: The package's artifact ID.
+  - name: version
+    type: text
+    description: The package version to test.
+  - name: org
+    type: text
+    optional: true
+    description: >-
+      The organization to test the package with. See "The Snyk organization for a
+      request" above.
+  - name: repository
+    type: text
+    optional: true
+    description: >-
+      The repository hosting this package. The default value is Maven Central. More
+      than one value is supported, in order.
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /test/sbt/{{group_id}}/{{artifact_id}}/{{version}}
+    query:
+      org: "{{org}}"
+      repository: "{{repository}}"
+- key: test_package_json_yarn_lock_file
+  name: Test package.json & yarn.lock File
+  description: >-
+    You can test your yarn packages for issues according to their manifest file &
+    lockfile using this action. It takes a JSON object containing a "target"
+    `package.json` and a `yarn.lock`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files. Optional: encoding."
+  folder: Snyk API/Test
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test/yarn
+    body: "{{body}}"
+- key: get_my_details
+  name: Get My Details
+  folder: Snyk API/Users
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /user/me
+- key: get_organization_notification_settings
+  name: Get organization notification settings (get_organization_notification_settings)
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  folder: Snyk API/Users
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /user/me/notification-settings/org/{{org_id}}
+- key: modify_organization_notification_settings
+  name: Modify organization notification settings
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: new-issues-remediations, project-imported, test-limit, weekly-report."
+  folder: Snyk API/Users
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/me/notification-settings/org/{{org_id}}
+    body: "{{body}}"
+- key: get_project_notification_settings
+  name: Get project notification settings
+  params:
+  - name: org_id
+    type: text
+    description: The organization ID. The `API_KEY` must have access to this organization.
+  - name: project_id
+    type: text
+    description: The project ID to return notification settings for.
+  folder: Snyk API/Users
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /user/me/notification-settings/org/{{org_id}}/project/{{project_id}}
+- key: modify_project_notification_settings
+  name: Modify project notification settings
+  params:
+  - name: org_id
+    type: text
+    description: Automatically added
+  - name: project_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: new-issues-remediations."
+  folder: Snyk API/Users
+  connector: snyk_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/me/notification-settings/org/{{org_id}}/project/{{project_id}}
+    body: "{{body}}"
+- key: get_user_details
+  name: Get User Details
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      The users ID. The `API_KEY` must have admin access to at least one group or
+      organization where the requested user is a member and must have the `api`
+      entitlement on their preferred organization.
+  folder: Snyk API/Users
+  connector: snyk_io
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}

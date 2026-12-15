@@ -1,0 +1,34 @@
+key: letmc_com_maintenance
+name: letmc.com:maintenance
+version: "0.1.0"
+connectors:
+- name: letmc_com_maintenance
+  kind: rest
+  host: live-api.letmc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: ApiKey
+queries:
+- key: maintenance_controller_create_maintenance_job
+  name: Create a maintenance job for a specific branch
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: body
+    type: json
+    description: "JSON body. Optional: Documents, ExternalID, IssueFault, IssueNotes, IssuePriority, IssueTitle, PropertyAddress1, PropertyAddress2, PropertyAddress3, PropertyAddress4, PropertyCountry, PropertyPostcode, ReportedAt, TenantEMailAddress, TenantForename, TenantPhonePrimary, TenantPhoneSecondary, TenantPresenceRequested, TenantSurname, TenantTitle."
+  folder: agentOS API V3, Maintenance Call Group/MaintenanceController
+  connector: letmc_com_maintenance
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/maintenance/{{short_name}}/maintenance/{{branch_id}}/createmaintenancejob
+    body: "{{body}}"

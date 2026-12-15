@@ -1,0 +1,1283 @@
+key: twilio_com_twilio_verify_v2
+name: twilio.com:twilio_verify_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_verify_v2
+  kind: rest
+  host: verify.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_verification_attempt
+  name: ListVerificationAttempt
+  description: List all the verification attempts for a given Account.
+  params:
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Datetime filter used to query Verification Attempts created after this
+      datetime. Given as GMT in RFC 2822 format.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Datetime filter used to query Verification Attempts created before this
+      datetime. Given as GMT in RFC 2822 format.
+  - name: channel_data_to
+    type: text
+    optional: true
+    description: Destination of a verification. It is phone number in E.164 format.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Filter used to query Verification Attempts sent to the specified destination
+      country.
+  - name: channel
+    type: choice
+    values:
+    - sms
+    - call
+    - email
+    - whatsapp
+    optional: true
+    description: >-
+      Filter used to query Verification Attempts by communication channel. Valid
+      values are `SMS` and `CALL`
+  - name: verify_service_sid
+    type: text
+    optional: true
+    description: >-
+      Filter used to query Verification Attempts by verify service. Only attempts of
+      the provided SID will be returned.
+  - name: verification_sid
+    type: text
+    optional: true
+    description: >-
+      Filter used to return all the Verification Attempts of a single verification.
+      Only attempts of the provided verification SID will be returned.
+  - name: status
+    type: choice
+    values:
+    - converted
+    - unconverted
+    optional: true
+    description: >-
+      Filter used to query Verification Attempts by conversion status. Valid values
+      are `UNCONVERTED`, for attempts that were not converted, and `CONVERTED`, for
+      attempts that were confirmed.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Attempts
+    query:
+      Channel: "{{channel}}"
+      ChannelData.To: "{{channel_data_to}}"
+      Country: "{{country}}"
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+      VerificationSid: "{{verification_sid}}"
+      VerifyServiceSid: "{{verify_service_sid}}"
+  records: /attempts
+- key: fetch_verification_attempts_summary
+  name: FetchVerificationAttemptsSummary
+  description: Get a summary of how many attempts were made and how many were converted.
+  params:
+  - name: verify_service_sid
+    type: text
+    optional: true
+    description: >-
+      Filter used to consider only Verification Attempts of the given verify service
+      on the summary aggregation.
+  - name: date_created_after
+    type: timestamp
+    optional: true
+    description: >-
+      Datetime filter used to consider only Verification Attempts created after this
+      datetime on the summary aggregation. Given as GMT in RFC 2822 format.
+  - name: date_created_before
+    type: timestamp
+    optional: true
+    description: >-
+      Datetime filter used to consider only Verification Attempts created before this
+      datetime on the summary aggregation. Given as GMT in RFC 2822 format.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Filter used to consider only Verification Attempts sent to the specified
+      destination country on the summary aggregation.
+  - name: channel
+    type: choice
+    values:
+    - sms
+    - call
+    - email
+    - whatsapp
+    optional: true
+    description: >-
+      Filter Verification Attempts considered on the summary aggregation by
+      communication channel. Valid values are `SMS` and `CALL`
+  - name: destination_prefix
+    type: text
+    optional: true
+    description: >-
+      Filter the Verification Attempts considered on the summary aggregation by
+      Destination prefix. It is the prefix of a phone number in E.164 format.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Attempts/Summary
+    query:
+      Channel: "{{channel}}"
+      Country: "{{country}}"
+      DateCreatedAfter: "{{date_created_after}}"
+      DateCreatedBefore: "{{date_created_before}}"
+      DestinationPrefix: "{{destination_prefix}}"
+      VerifyServiceSid: "{{verify_service_sid}}"
+- key: fetch_verification_attempt
+  name: FetchVerificationAttempt
+  description: Fetch a specific verification attempt.
+  params:
+  - name: sid
+    type: text
+    description: The unique SID identifier of a Verification Attempt
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Attempts/{{sid}}
+- key: fetch_form
+  name: FetchForm
+  description: Fetch the forms for a specific Form Type.
+  params:
+  - name: form_type
+    type: choice
+    values:
+    - form-push
+    description: The Type of this Form. Currently only `form-push` is supported.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Forms/{{form_type}}
+- key: create_safelist
+  name: CreateSafelist
+  description: Add a new phone number to SafeList.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/SafeList/Numbers
+- key: fetch_safelist
+  name: FetchSafelist
+  description: Check if a phone number exists in SafeList.
+  params:
+  - name: phone_number
+    type: text
+    description: >-
+      The phone number to be fetched from SafeList. Phone numbers must be in [E.164
+      format](https://www.twilio.com/docs/glossary/what-e164).
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/SafeList/Numbers/{{phone_number}}
+- key: delete_safelist
+  name: DeleteSafelist
+  description: Remove a phone number from SafeList.
+  params:
+  - name: phone_number
+    type: text
+    description: >-
+      The phone number to be removed from SafeList. Phone numbers must be in [E.164
+      format](https://www.twilio.com/docs/glossary/what-e164).
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/SafeList/Numbers/{{phone_number}}
+- key: list_service
+  name: ListService
+  description: Retrieve a list of all Verification Services for an account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  description: Create a new Verification Service.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services
+- key: create_access_token
+  name: CreateAccessToken
+  description: Create a new enrollment Access Token for the Entity
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/AccessTokens
+- key: fetch_access_token
+  name: FetchAccessToken
+  description: Fetch an Access Token for the Entity
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Access Token.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/AccessTokens/{{sid}}
+- key: list_entity
+  name: ListEntity
+  description: Retrieve a list of all Entities for a Service.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Entities
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /entities
+- key: create_entity
+  name: CreateEntity
+  description: Create a new Entity for the Service
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Entities
+- key: fetch_entity
+  name: FetchEntity
+  description: Fetch a specific Entity.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      The unique external identifier for the Entity of the Service. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}
+- key: delete_entity
+  name: DeleteEntity
+  description: Delete a specific Entity.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      The unique external identifier for the Entity of the Service. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}
+- key: list_challenge
+  name: ListChallenge
+  description: Retrieve a list of all Challenges for a Factor.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Challenge. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated
+      by your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  - name: factor_sid
+    type: text
+    optional: true
+    description: The unique SID identifier of the Factor.
+  - name: status
+    type: choice
+    values:
+    - pending
+    - expired
+    - approved
+    - denied
+    optional: true
+    description: >-
+      The Status of the Challenges to fetch. One of `pending`, `expired`, `approved`
+      or `denied`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      The desired sort order of the Challenges list. One of `asc` or `desc` for
+      ascending and descending respectively. Defaults to `asc`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Challenges
+    query:
+      FactorSid: "{{factor_sid}}"
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /challenges
+- key: create_challenge
+  name: CreateChallenge
+  description: Create a new Challenge for the Factor
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Challenge. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated
+      by your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Challenges
+- key: create_notification
+  name: CreateNotification
+  description: Create a new Notification for the corresponding Challenge
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Challenge. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated
+      by your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  - name: challenge_sid
+    type: text
+    description: The unique SID identifier of the Challenge.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/Services/{{service_sid}}/Entities/{{identity}}/Challenges/{{challenge_sid}}/Notifications
+- key: fetch_challenge
+  name: FetchChallenge
+  description: Fetch a specific Challenge.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Challenges. This
+      identifier should be immutable, not PII, length between 8 and 64 characters, and generated
+      by your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Challenge.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Challenges/{{sid}}
+- key: update_challenge
+  name: UpdateChallenge
+  description: Verify a specific Challenge.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Challenge. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated
+      by your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Challenge.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Challenges/{{sid}}
+- key: list_factor
+  name: ListFactor
+  description: Retrieve a list of all Factors for an Entity.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Factors. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only
+      contain dash (-) separated alphanumeric characters.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Factors
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /factors
+- key: create_new_factor
+  name: CreateNewFactor
+  description: Create a new Factor for the Entity
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Factor. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only contain
+      dash (-) separated alphanumeric characters.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Factors
+- key: fetch_factor
+  name: FetchFactor
+  description: Fetch a specific Factor.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Factor. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only contain
+      dash (-) separated alphanumeric characters.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Factor.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Factors/{{sid}}
+- key: update_factor
+  name: UpdateFactor
+  description: >-
+    Update a specific Factor. This endpoint can be used to Verify a Factor if
+    passed an `AuthPayload` param.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Factor. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only contain
+      dash (-) separated alphanumeric characters.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Factor.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Factors/{{sid}}
+- key: delete_factor
+  name: DeleteFactor
+  description: Delete a specific Factor.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: identity
+    type: text
+    description: >-
+      Customer unique identity for the Entity owner of the Factor. This identifier
+      should be immutable, not PII, length between 8 and 64 characters, and generated by
+      your external system, such as your user's UUID, GUID, or SID. It can only contain
+      dash (-) separated alphanumeric characters.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Factor.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Entities/{{identity}}/Factors/{{sid}}
+- key: list_messaging_configuration
+  name: ListMessagingConfiguration
+  description: Retrieve a list of all Messaging Configurations for a Service.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) that
+      the resource is associated with.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/MessagingConfigurations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /messaging_configurations
+- key: create_messaging_configuration
+  name: CreateMessagingConfiguration
+  description: Create a new MessagingConfiguration for a service.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) that
+      the resource is associated with.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/MessagingConfigurations
+- key: fetch_messaging_configuration
+  name: FetchMessagingConfiguration
+  description: Fetch a specific MessagingConfiguration.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) that
+      the resource is associated with.
+  - name: country
+    type: text
+    description: >-
+      The [ISO-3166-1](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code
+      of the country this configuration will be applied to. If this is a global
+      configuration, Country will take the value `all`.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/MessagingConfigurations/{{country}}
+- key: update_messaging_configuration
+  name: UpdateMessagingConfiguration
+  description: Update a specific MessagingConfiguration
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) that
+      the resource is associated with.
+  - name: country
+    type: text
+    description: >-
+      The [ISO-3166-1](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code
+      of the country this configuration will be applied to. If this is a global
+      configuration, Country will take the value `all`.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/MessagingConfigurations/{{country}}
+- key: delete_messaging_configuration
+  name: DeleteMessagingConfiguration
+  description: Delete a specific MessagingConfiguration.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) that
+      the resource is associated with.
+  - name: country
+    type: text
+    description: >-
+      The [ISO-3166-1](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code
+      of the country this configuration will be applied to. If this is a global
+      configuration, Country will take the value `all`.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/MessagingConfigurations/{{country}}
+- key: list_rate_limit
+  name: ListRateLimit
+  description: Retrieve a list of all Rate Limits for a service.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/RateLimits
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /rate_limits
+- key: create_rate_limit
+  name: CreateRateLimit
+  description: Create a new Rate Limit for a Service
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/RateLimits
+- key: list_bucket
+  name: ListBucket
+  description: Retrieve a list of all Buckets for a Rate Limit.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: rate_limit_sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Rate Limit resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/RateLimits/{{rate_limit_sid}}/Buckets
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /buckets
+- key: create_bucket
+  name: CreateBucket
+  description: Create a new Bucket for a Rate Limit
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: rate_limit_sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Rate Limit resource.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/RateLimits/{{rate_limit_sid}}/Buckets
+- key: fetch_bucket
+  name: FetchBucket
+  description: Fetch a specific Bucket.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: rate_limit_sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Rate Limit resource.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Bucket.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/RateLimits/{{rate_limit_sid}}/Buckets/{{sid}}
+- key: update_bucket
+  name: UpdateBucket
+  description: Update a specific Bucket.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: rate_limit_sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Rate Limit resource.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Bucket.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/RateLimits/{{rate_limit_sid}}/Buckets/{{sid}}
+- key: delete_bucket
+  name: DeleteBucket
+  description: Delete a specific Bucket.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: rate_limit_sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Rate Limit resource.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this Bucket.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/RateLimits/{{rate_limit_sid}}/Buckets/{{sid}}
+- key: fetch_rate_limit
+  name: FetchRateLimit
+  description: Fetch a specific Rate Limit.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Rate Limit resource to
+      fetch.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/RateLimits/{{sid}}
+- key: update_rate_limit
+  name: UpdateRateLimit
+  description: Update a specific Rate Limit.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Rate Limit resource to
+      fetch.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/RateLimits/{{sid}}
+- key: delete_rate_limit
+  name: DeleteRateLimit
+  description: Delete a specific Rate Limit.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/verify/api/service) the
+      resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Rate Limit resource to
+      fetch.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/RateLimits/{{sid}}
+- key: create_verification_check
+  name: CreateVerificationCheck
+  description: challenge a specific Verification Check.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the verification
+      [Service](https://www.twilio.com/docs/verify/api/service) to create the resource under.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/VerificationCheck
+- key: create_verification
+  name: CreateVerification
+  description: Create a new Verification using a Service
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the verification
+      [Service](https://www.twilio.com/docs/verify/api/service) to create the resource under.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Verifications
+- key: fetch_verification
+  name: FetchVerification
+  description: Fetch a specific Verification
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the verification
+      [Service](https://www.twilio.com/docs/verify/api/service) to fetch the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Verification resource
+      to fetch.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Verifications/{{sid}}
+- key: update_verification
+  name: UpdateVerification
+  description: Update a Verification status
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the verification
+      [Service](https://www.twilio.com/docs/verify/api/service) to update the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Verification resource
+      to update.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Verifications/{{sid}}
+- key: list_webhook
+  name: ListWebhook
+  description: Retrieve a list of all Webhooks for a Service.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Webhooks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /webhooks
+- key: create_webhook
+  name: CreateWebhook
+  description: Create a new Webhook for the Service
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Webhooks
+- key: fetch_webhook
+  name: FetchWebhook
+  description: Fetch a specific Webhook.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Webhook resource to
+      fetch.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Webhooks/{{sid}}
+- key: update_webhook
+  name: UpdateWebhook
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Webhook resource to
+      update.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Webhooks/{{sid}}
+- key: delete_webhook
+  name: DeleteWebhook
+  description: Delete a specific Webhook.
+  params:
+  - name: service_sid
+    type: text
+    description: The unique SID identifier of the Service.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Webhook resource to
+      delete.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Webhooks/{{sid}}
+- key: fetch_service
+  name: FetchService
+  description: Fetch specific Verification Service Instance.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Verification Service
+      resource to fetch.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  description: Update a specific Verification Service.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      update.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  description: Delete a specific Verification Service Instance.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Verification Service
+      resource to delete.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{sid}}
+- key: list_verification_template
+  name: ListVerificationTemplate
+  description: List all the available templates for a given Account.
+  params:
+  - name: friendly_name
+    type: text
+    optional: true
+    description: String filter used to query templates with a given friendly name.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Verify
+  connector: twilio_com_twilio_verify_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Templates
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /templates

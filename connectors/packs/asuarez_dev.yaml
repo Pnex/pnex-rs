@@ -1,0 +1,62 @@
+key: asuarez_dev
+name: asuarez.dev
+version: "0.1.0"
+connectors:
+- name: asuarez_dev
+  kind: rest
+  host: searchly.asuarez.dev
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: src_searchly_api_v1_controllers_similarity_by_content
+  name: API endpoint to search similarity using content
+  description: Endpoint for an end-user client to search similarity by content.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: content."
+  folder: SearchLy API v1/similarity
+  connector: asuarez_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /similarity/by_content
+    body: "{{body}}"
+- key: src_searchly_api_v1_controllers_similarity_by_song
+  name: API endpoint to search similarity using a song identifier
+  description: Endpoint for an end-user client to search similarity by song identifier.
+  params:
+  - name: song_id
+    type: integer
+    description: Song identifier.
+  folder: SearchLy API v1/similarity
+  connector: asuarez_dev
+  kind: http
+  request:
+    method: get
+    path: /similarity/by_song
+    query:
+      song_id: "{{song_id}}"
+  records: /response/similarity_list
+- key: src_searchly_api_v1_controllers_song_search
+  name: API endpoint to search songs from the database given a query
+  description: >-
+    Endpoint for an end-user client to search songs from the database given a
+    String query.
+  params:
+  - name: query
+    type: text
+    description: Query.
+  folder: SearchLy API v1/song
+  connector: asuarez_dev
+  kind: http
+  request:
+    method: get
+    path: /song/search
+    query:
+      query: "{{query}}"
+  records: /response/results

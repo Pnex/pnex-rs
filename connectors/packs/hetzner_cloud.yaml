@@ -1,0 +1,3275 @@
+key: hetzner_cloud
+name: hetzner.cloud
+version: "0.1.0"
+connectors:
+- name: hetzner_cloud
+  kind: rest
+  host: api.hetzner.cloud
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_actions
+  name: Get all Actions
+  description: >-
+    Returns all Action objects. You can `sort` the results by using the sort URI
+    parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified IDs
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /actions
+    query:
+      id: "{{id}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: get_actions_id
+  name: Get an Action
+  description: Returns a specific Action object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Resource
+  folder: Hetzner Cloud API/Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /actions/{{id}}
+- key: get_certificates
+  name: Get all Certificates
+  description: Returns all Certificate objects.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  - name: type
+    type: choice
+    values:
+    - uploaded
+    - managed
+    optional: true
+    description: >-
+      Can be used multiple times. The response will only contain Certificates
+      matching the type.
+  folder: Hetzner Cloud API/Certificates
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /certificates
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /certificates
+- key: post_certificates
+  name: Create a Certificate
+  description: Creates a new Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: certificate, domain_names, labels, private_key, type."
+  folder: Hetzner Cloud API/Certificates
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates
+    body: "{{body}}"
+- key: get_certificates_id
+  name: Get a Certificate
+  description: Gets a specific Certificate object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Certificates
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{id}}
+- key: put_certificates_id
+  name: Update a Certificate
+  description: Updates the Certificate properties.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/Certificates
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /certificates/{{id}}
+    body: "{{body}}"
+- key: delete_certificates_id
+  name: Delete a Certificate
+  description: Deletes a Certificate.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Certificates
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/{{id}}
+- key: get_certificates_id_actions
+  name: Get all Actions for a Certificate
+  description: >-
+    Returns all Action objects for a Certificate. You can sort the results by using
+    the `sort` URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Resource
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Certificate Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_certificates_id_actions_retry
+  name: Retry Issuance or Renewal
+  description: Retry a failed Certificate issuance or renewal.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Certificate
+  folder: Hetzner Cloud API/Certificate Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates/{{id}}/actions/retry
+- key: get_certificates_id_actions_action_id
+  name: Get an Action for a Certificate
+  description: >-
+    Returns a specific Action for a Certificate. Only type `managed` Certificates
+    have Actions.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Certificate
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Certificate Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{id}}/actions/{{action_id}}
+- key: get_datacenters
+  name: Get all Datacenters
+  description: Returns all Datacenter objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter Datacenters by their name. The response will only contain
+      the Datacenter matching the specified name. When the name does not match the
+      Datacenter name format, an `invalid_input` error is returned.
+  folder: Hetzner Cloud API/Datacenters
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /datacenters
+    query:
+      name: "{{name}}"
+  records: /datacenters
+- key: get_datacenters_id
+  name: Get a Datacenter
+  description: Returns a specific Datacenter object.
+  params:
+  - name: id
+    type: integer
+    description: ID of Datacenter
+  folder: Hetzner Cloud API/Datacenters
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /datacenters/{{id}}
+- key: get_firewalls
+  name: Get all Firewalls
+  description: Returns all Firewall objects.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  folder: Hetzner Cloud API/Firewalls
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /firewalls
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+  records: /firewalls
+- key: post_firewalls
+  name: Create a Firewall
+  description: Creates a new Firewall.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: apply_to, labels, rules."
+  folder: Hetzner Cloud API/Firewalls
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /firewalls
+    body: "{{body}}"
+- key: get_firewalls_id
+  name: Get a Firewall
+  description: Gets a specific Firewall object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Firewalls
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /firewalls/{{id}}
+- key: put_firewalls_id
+  name: Update a Firewall
+  description: Updates the Firewall.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/Firewalls
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /firewalls/{{id}}
+    body: "{{body}}"
+- key: delete_firewalls_id
+  name: Delete a Firewall
+  description: Deletes a Firewall.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Firewalls
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /firewalls/{{id}}
+- key: get_firewalls_id_actions
+  name: Get all Actions for a Firewall
+  description: >-
+    Returns all Action objects for a Firewall. You can sort the results by using
+    the `sort` URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Resource
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Firewall Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /firewalls/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_firewalls_id_actions_apply_to_resources
+  name: Apply to Resources
+  description: Applies one Firewall to multiple resources.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Firewall
+  - name: apply_to
+    type: json
+    description: Resources the Firewall should be applied to
+  folder: Hetzner Cloud API/Firewall Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /firewalls/{{id}}/actions/apply_to_resources
+    body:
+      apply_to: "{{apply_to}}"
+- key: post_firewalls_id_actions_remove_from_resources
+  name: Remove from Resources
+  description: Removes one Firewall from multiple resources.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Firewall
+  - name: remove_from
+    type: json
+    description: Resources the Firewall should be removed from
+  folder: Hetzner Cloud API/Firewall Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /firewalls/{{id}}/actions/remove_from_resources
+    body:
+      remove_from: "{{remove_from}}"
+- key: post_firewalls_id_actions_set_rules
+  name: Set Rules
+  description: Sets the rules of a Firewall.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Firewall
+  - name: rules
+    type: json
+    description: Array of rules
+  folder: Hetzner Cloud API/Firewall Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /firewalls/{{id}}/actions/set_rules
+    body:
+      rules: "{{rules}}"
+- key: get_firewalls_id_actions_action_id
+  name: Get an Action for a Firewall
+  description: Returns a specific Action for a Firewall.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Firewall
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Firewall Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /firewalls/{{id}}/actions/{{action_id}}
+- key: get_floating_ips
+  name: Get all Floating IPs
+  description: Returns all Floating IP objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter Floating IPs by their name. The response will only
+      contain the Floating IP matching the specified name.
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter Floating IPs by labels. The response will only contain
+      Floating IPs matching the label selector.
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: >-
+      Can be used multiple times. Choices id id:asc id:desc created created:asc
+      created:desc
+  folder: Hetzner Cloud API/Floating IPs
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /floating_ips
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+  records: /floating_ips
+- key: post_floating_ips
+  name: Create a Floating IP
+  description: >-
+    Creates a new Floating IP assigned to a Server. If you want to create a
+    Floating IP that is not bound to a Server, you need to provide the `home_location` key
+    instead of `server`. This can be either the ID or the name of the Location this IP
+    shall be created in. Note that a Floating IP can be assigned to a Server in any
+    Location later on. For optimal routing it is advised to use the Floating IP in
+    the same Location it was created in.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: type. Optional: description, home_location, labels, name, server."
+  folder: Hetzner Cloud API/Floating IPs
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /floating_ips
+    body: "{{body}}"
+- key: get_floating_ips_id
+  name: Get a Floating IP
+  description: Returns a specific Floating IP object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  folder: Hetzner Cloud API/Floating IPs
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /floating_ips/{{id}}
+- key: put_floating_ips_id
+  name: Update a Floating IP
+  description: >-
+    Updates the description or labels of a Floating IP. Also note that when
+    updating labels, the Floating IP’s current set of labels will be replaced with the
+    labels provided in the request body. So, for example, if you want to add a new label,
+    you have to provide all existing labels plus the new label in the request body.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, labels, name."
+  folder: Hetzner Cloud API/Floating IPs
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /floating_ips/{{id}}
+    body: "{{body}}"
+- key: delete_floating_ips_id
+  name: Delete a Floating IP
+  description: >-
+    Deletes a Floating IP. If it is currently assigned to a Server it will
+    automatically get unassigned.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  folder: Hetzner Cloud API/Floating IPs
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /floating_ips/{{id}}
+- key: get_floating_ips_id_actions
+  name: Get all Actions for a Floating IP
+  description: >-
+    Returns all Action objects for a Floating IP. You can sort the results by using
+    the `sort` URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Floating IP Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /floating_ips/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_floating_ips_id_actions_assign
+  name: Assign a Floating IP to a Server
+  description: Assigns a Floating IP to a Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  - name: server
+    type: integer
+    description: ID of the Server the Floating IP shall be assigned to
+  folder: Hetzner Cloud API/Floating IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /floating_ips/{{id}}/actions/assign
+    body:
+      server: "{{server}}"
+- key: post_floating_ips_id_actions_change_dns_ptr
+  name: Change reverse DNS entry for a Floating IP
+  description: >-
+    Changes the hostname that will appear when getting the hostname belonging to
+    this Floating IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  - name: dns_ptr
+    type: text
+    description: >-
+      Hostname to set as a reverse DNS PTR entry, will reset to original default
+      value if `null`
+  - name: ip
+    type: text
+    description: IP address for which to set the reverse DNS entry
+  folder: Hetzner Cloud API/Floating IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /floating_ips/{{id}}/actions/change_dns_ptr
+    body:
+      dns_ptr: "{{dns_ptr}}"
+      ip: "{{ip}}"
+- key: post_floating_ips_id_actions_change_protection
+  name: Change Floating IP Protection
+  description: Changes the protection configuration of the Floating IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete."
+  folder: Hetzner Cloud API/Floating IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /floating_ips/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: post_floating_ips_id_actions_unassign
+  name: Unassign a Floating IP
+  description: >-
+    Unassigns a Floating IP, resulting in it being unreachable. You may assign it
+    to a Server again at a later time.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  folder: Hetzner Cloud API/Floating IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /floating_ips/{{id}}/actions/unassign
+- key: get_floating_ips_id_actions_action_id
+  name: Get an Action for a Floating IP
+  description: Returns a specific Action object for a Floating IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Floating IP
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Floating IP Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /floating_ips/{{id}}/actions/{{action_id}}
+- key: get_images
+  name: Get all Images
+  description: >-
+    Returns all Image objects. You can select specific Image types only and sort
+    the results by using URI parameters.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: type
+    type: choice
+    values:
+    - system
+    - snapshot
+    - backup
+    - app
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - available
+    - creating
+    optional: true
+    description: >-
+      Can be used multiple times. The response will only contain Images matching the
+      status.
+  - name: bound_to
+    type: text
+    optional: true
+    description: >-
+      Can be used multiple times. Server ID linked to the Image. Only available for
+      Images of type `backup`
+  - name: include_deprecated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  folder: Hetzner Cloud API/Images
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /images
+    query:
+      bound_to: "{{bound_to}}"
+      include_deprecated: "{{include_deprecated}}"
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+      type: "{{type}}"
+  records: /images
+- key: get_images_id
+  name: Get an Image
+  description: Returns a specific Image object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Image
+  folder: Hetzner Cloud API/Images
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}
+- key: put_images_id
+  name: Update an Image
+  description: >-
+    Updates the Image. You may change the description, convert a Backup Image to a
+    Snapshot Image or change the Image labels. Only Images of type `snapshot` and
+    `backup` can be updated.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Image
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, labels, type."
+  folder: Hetzner Cloud API/Images
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /images/{{id}}
+    body: "{{body}}"
+- key: delete_images_id
+  name: Delete an Image
+  description: Deletes an Image. Only Images of type `snapshot` and `backup` can be deleted.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Image
+  folder: Hetzner Cloud API/Images
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/{{id}}
+- key: get_images_id_actions
+  name: Get all Actions for an Image
+  description: >-
+    Returns all Action objects for an Image. You can sort the results by using the
+    `sort` URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Image
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Image Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_images_id_actions_change_protection
+  name: Change Image Protection
+  description: >-
+    Changes the protection configuration of the Image. Can only be used on
+    snapshots.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Image
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete."
+  folder: Hetzner Cloud API/Image Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: get_images_id_actions_action_id
+  name: Get an Action for an Image
+  description: Returns a specific Action for an Image.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Image
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Image Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}/actions/{{action_id}}
+- key: get_isos
+  name: Get all ISOs
+  description: Returns all available ISO objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter ISOs by their name. The response will only contain the
+      ISO matching the specified name.
+  folder: Hetzner Cloud API/ISOs
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /isos
+    query:
+      name: "{{name}}"
+  records: /isos
+- key: get_isos_id
+  name: Get an ISO
+  description: Returns a specific ISO object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the ISO
+  folder: Hetzner Cloud API/ISOs
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /isos/{{id}}
+- key: get_load_balancer_types
+  name: Get all Load Balancer Types
+  description: Gets all Load Balancer type objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter Load Balancer types by their name. The response will only
+      contain the Load Balancer type matching the specified name.
+  folder: Hetzner Cloud API/Load Balancer Types
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancer_types
+    query:
+      name: "{{name}}"
+  records: /load_balancer_types
+- key: get_load_balancer_types_id
+  name: Get a Load Balancer Type
+  description: Gets a specific Load Balancer type object.
+  params:
+  - name: id
+    type: integer
+    description: ID of Load Balancer type
+  folder: Hetzner Cloud API/Load Balancer Types
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancer_types/{{id}}
+- key: get_load_balancers
+  name: Get all Load Balancers
+  description: Gets all existing Load Balancers that you have available.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  folder: Hetzner Cloud API/Load Balancers
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancers
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+  records: /load_balancers
+- key: post_load_balancers
+  name: Create a Load Balancer
+  description: Creates a Load Balancer.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: algorithm, load_balancer_type, name. Optional: labels, location, network, network_zone, public_interface, services, targets."
+  folder: Hetzner Cloud API/Load Balancers
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers
+    body: "{{body}}"
+- key: get_load_balancers_id
+  name: Get a Load Balancer
+  description: Gets a specific Load Balancer object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  folder: Hetzner Cloud API/Load Balancers
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancers/{{id}}
+- key: put_load_balancers_id
+  name: Update a Load Balancer
+  description: >-
+    Updates a Load Balancer. You can update a Load Balancer’s name and a Load
+    Balancer’s labels.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/Load Balancers
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /load_balancers/{{id}}
+    body: "{{body}}"
+- key: delete_load_balancers_id
+  name: Delete a Load Balancer
+  description: Deletes a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  folder: Hetzner Cloud API/Load Balancers
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /load_balancers/{{id}}
+- key: get_load_balancers_id_actions
+  name: Get all Actions for a Load Balancer
+  description: >-
+    Returns all Action objects for a Load Balancer. You can sort the results by
+    using the `sort` URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancers/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_load_balancers_id_actions_add_service
+  name: Add Service
+  description: Adds a service to a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: destination_port, health_check, listen_port, protocol, proxyprotocol. Optional: http."
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/add_service
+    body: "{{body}}"
+- key: post_load_balancers_id_actions_add_target
+  name: Add Target
+  description: Adds a target to a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: type. Optional: ip, label_selector, server, use_private_ip."
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/add_target
+    body: "{{body}}"
+- key: post_load_balancers_id_actions_attach_to_network
+  name: Attach a Load Balancer to a Network
+  description: Attach a Load Balancer to a Network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: network. Optional: ip."
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/attach_to_network
+    body: "{{body}}"
+- key: post_load_balancers_id_actions_change_algorithm
+  name: Change Algorithm
+  description: Change the algorithm that determines to which target new requests are sent.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: type
+    type: choice
+    values:
+    - round_robin
+    - least_connections
+    description: Algorithm of the Load Balancer
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/change_algorithm
+    body:
+      type: "{{type}}"
+- key: post_load_balancers_id_actions_change_dns_ptr
+  name: Change reverse DNS entry for this Load Balancer
+  description: >-
+    Changes the hostname that will appear when getting the hostname belonging to
+    the public IPs (IPv4 and IPv6) of this Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: dns_ptr
+    type: text
+    description: Hostname to set as a reverse DNS PTR entry
+  - name: ip
+    type: text
+    description: Public IP address for which the reverse DNS entry should be set
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/change_dns_ptr
+    body:
+      dns_ptr: "{{dns_ptr}}"
+      ip: "{{ip}}"
+- key: post_load_balancers_id_actions_change_protection
+  name: Change Load Balancer Protection
+  description: Changes the protection configuration of a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete."
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: post_load_balancers_id_actions_change_type
+  name: Change the Type of a Load Balancer
+  description: >-
+    Changes the type (Max Services, Max Targets and Max Connections) of a Load
+    Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: load_balancer_type
+    type: text
+    description: ID or name of Load Balancer type the Load Balancer should migrate to
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/change_type
+    body:
+      load_balancer_type: "{{load_balancer_type}}"
+- key: post_load_balancers_id_actions_delete_service
+  name: Delete Service
+  description: Delete a service of a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: listen_port
+    type: number
+    description: The listen port of the service you want to delete
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/delete_service
+    body:
+      listen_port: "{{listen_port}}"
+- key: post_load_balancers_id_actions_detach_from_network
+  name: Detach a Load Balancer from a Network
+  description: Detaches a Load Balancer from a network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: network
+    type: number
+    description: ID of an existing network to detach the Load Balancer from
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/detach_from_network
+    body:
+      network: "{{network}}"
+- key: post_load_balancers_id_actions_disable_public_interface
+  name: Disable the public interface of a Load Balancer
+  description: >-
+    Disable the public interface of a Load Balancer. The Load Balancer will be not
+    accessible from the internet via its public IPs.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/disable_public_interface
+- key: post_load_balancers_id_actions_enable_public_interface
+  name: Enable the public interface of a Load Balancer
+  description: >-
+    Enable the public interface of a Load Balancer. The Load Balancer will be
+    accessible from the internet via its public IPs.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/enable_public_interface
+- key: post_load_balancers_id_actions_remove_target
+  name: Remove Target
+  description: Removes a target from a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: type. Optional: ip, label_selector, server."
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/remove_target
+    body: "{{body}}"
+- key: post_load_balancers_id_actions_update_service
+  name: Update Service
+  description: Updates a Load Balancer Service.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: destination_port, health_check, listen_port, protocol, proxyprotocol. Optional: http."
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load_balancers/{{id}}/actions/update_service
+    body: "{{body}}"
+- key: get_load_balancers_id_actions_action_id
+  name: Get an Action for a Load Balancer
+  description: Returns a specific Action for a Load Balancer.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Load Balancer Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancers/{{id}}/actions/{{action_id}}
+- key: get_load_balancers_id_metrics
+  name: Get Metrics for a LoadBalancer
+  description: "You must specify the type of metric to get: `open_connections`, `connections_per_second`, `requests_per_second` or `bandwidth`. You can also specify more than one type by comma separation, e.g. `requests_per_second,bandwidth`."
+  params:
+  - name: id
+    type: integer
+    description: ID of the Load Balancer
+  - name: type
+    type: choice
+    values:
+    - open_connections
+    - connections_per_second
+    - requests_per_second
+    - bandwidth
+    description: Type of metrics to get
+  - name: start
+    type: text
+    description: Start of period to get Metrics for (in ISO-8601 format)
+  - name: end
+    type: text
+    description: End of period to get Metrics for (in ISO-8601 format)
+  - name: step
+    type: text
+    optional: true
+    description: Resolution of results in seconds
+  folder: Hetzner Cloud API/Load Balancers
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /load_balancers/{{id}}/metrics
+    query:
+      end: "{{end}}"
+      start: "{{start}}"
+      step: "{{step}}"
+      type: "{{type}}"
+- key: get_locations
+  name: Get all Locations
+  description: Returns all Location objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter Locations by their name. The response will only contain
+      the Location matching the specified name.
+  folder: Hetzner Cloud API/Locations
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /locations
+    query:
+      name: "{{name}}"
+  records: /locations
+- key: get_locations_id
+  name: Get a Location
+  description: Returns a specific Location object.
+  params:
+  - name: id
+    type: integer
+    description: ID of Location
+  folder: Hetzner Cloud API/Locations
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /locations/{{id}}
+- key: get_networks
+  name: Get all Networks
+  description: Gets all existing networks that you have available.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter networks by their name. The response will only contain
+      the networks matching the specified name.
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter networks by labels. The response will only contain
+      networks with a matching label selector pattern.
+  folder: Hetzner Cloud API/Networks
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /networks
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+  records: /networks
+- key: post_networks
+  name: Create a Network
+  description: Creates a network with the specified `ip_range`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: ip_range, name. Optional: labels, routes, subnets."
+  folder: Hetzner Cloud API/Networks
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks
+    body: "{{body}}"
+- key: get_networks_id
+  name: Get a Network
+  description: Gets a specific network object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the network
+  folder: Hetzner Cloud API/Networks
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /networks/{{id}}
+- key: put_networks_id
+  name: Update a Network
+  description: Updates the network properties.
+  params:
+  - name: id
+    type: integer
+    description: ID of the network
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/Networks
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networks/{{id}}
+    body: "{{body}}"
+- key: delete_networks_id
+  name: Delete a Network
+  description: >-
+    Deletes a network. If there are Servers attached they will be detached in the
+    background.
+  params:
+  - name: id
+    type: integer
+    description: ID of the network
+  folder: Hetzner Cloud API/Networks
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networks/{{id}}
+- key: get_networks_id_actions
+  name: Get all Actions for a Network
+  description: >-
+    Returns all Action objects for a Network. You can sort the results by using the
+    `sort` URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /networks/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_networks_id_actions_add_route
+  name: Add a route to a Network
+  description: Adds a route entry to a Network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: destination
+    type: text
+    description: >-
+      Destination network or host of this route. Must not overlap with an existing
+      ip_range in any subnets or with any destinations in other routes or with the first
+      IP of the networks ip_range or with 172.31.1.1. Must be one of the private IPv4
+      ranges of RFC1918.
+  - name: gateway
+    type: text
+    description: >-
+      Gateway for the route. Cannot be the first IP of the networks ip_range, an IP
+      behind a vSwitch or 172.31.1.1, as this IP is being used as a gateway for the
+      public network interface of Servers.
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/actions/add_route
+    body:
+      destination: "{{destination}}"
+      gateway: "{{gateway}}"
+- key: post_networks_id_actions_add_subnet
+  name: Add a subnet to a Network
+  description: >-
+    Adds a new subnet object to the Network. If you do not specify an `ip_range`
+    for the subnet we will automatically pick the first available /24 range for you if
+    possible.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: network_zone, type. Optional: ip_range, vswitch_id."
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/actions/add_subnet
+    body: "{{body}}"
+- key: post_networks_id_actions_change_ip_range
+  name: Change IP range of a Network
+  description: >-
+    Changes the IP range of a Network. IP ranges can only be extended and never
+    shrunk. You can only add IPs at the end of an existing IP range. This means that the
+    IP part of your existing range must stay the same and you can only change its
+    netmask.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: ip_range
+    type: text
+    description: The new prefix for the whole Network
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/actions/change_ip_range
+    body:
+      ip_range: "{{ip_range}}"
+- key: post_networks_id_actions_change_protection
+  name: Change Network Protection
+  description: Changes the protection configuration of a Network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete."
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: post_networks_id_actions_delete_route
+  name: Delete a route from a Network
+  description: Delete a route entry from a Network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: destination
+    type: text
+    description: >-
+      Destination network or host of this route. Must not overlap with an existing
+      ip_range in any subnets or with any destinations in other routes or with the first
+      IP of the networks ip_range or with 172.31.1.1. Must be one of the private IPv4
+      ranges of RFC1918.
+  - name: gateway
+    type: text
+    description: >-
+      Gateway for the route. Cannot be the first IP of the networks ip_range, an IP
+      behind a vSwitch or 172.31.1.1, as this IP is being used as a gateway for the
+      public network interface of Servers.
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/actions/delete_route
+    body:
+      destination: "{{destination}}"
+      gateway: "{{gateway}}"
+- key: post_networks_id_actions_delete_subnet
+  name: Delete a subnet from a Network
+  description: >-
+    Deletes a single subnet entry from a Network. You cannot delete subnets which
+    still have Servers attached. If you have Servers attached you first need to detach
+    all Servers that use IPs from this subnet before you can delete the subnet.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: ip_range
+    type: text
+    description: IP range of subnet to delete
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networks/{{id}}/actions/delete_subnet
+    body:
+      ip_range: "{{ip_range}}"
+- key: get_networks_id_actions_action_id
+  name: Get an Action for a Network
+  description: Returns a specific Action for a Network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Network
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Network Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /networks/{{id}}/actions/{{action_id}}
+- key: get_placement_groups
+  name: Get all PlacementGroups
+  description: Returns all PlacementGroup objects.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  - name: type
+    type: choice
+    values:
+    - spread
+    optional: true
+    description: >-
+      Can be used multiple times. The response will only contain PlacementGroups
+      matching the type.
+  folder: Hetzner Cloud API/Placement Groups
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /placement_groups
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /placement_groups
+- key: post_placement_groups
+  name: Create a PlacementGroup
+  description: Creates a new PlacementGroup.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, type. Optional: labels."
+  folder: Hetzner Cloud API/Placement Groups
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /placement_groups
+    body: "{{body}}"
+- key: get_placement_groups_id
+  name: Get a PlacementGroup
+  description: Gets a specific PlacementGroup object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Placement Groups
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /placement_groups/{{id}}
+- key: put_placement_groups_id
+  name: Update a PlacementGroup
+  description: Updates the PlacementGroup properties.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/Placement Groups
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /placement_groups/{{id}}
+    body: "{{body}}"
+- key: delete_placement_groups_id
+  name: Delete a PlacementGroup
+  description: Deletes a PlacementGroup.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Placement Groups
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /placement_groups/{{id}}
+- key: get_pricing
+  name: Get all prices
+  description: >-
+    Returns prices for all resources available on the platform. VAT and currency of
+    the Project owner are used for calculations.
+  folder: Hetzner Cloud API/Pricing
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /pricing
+- key: get_primary_ips
+  name: Get all Primary IPs
+  description: Returns all Primary IP objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  - name: ip
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their ip. The response will only contain the
+      resources matching the specified ip.
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: >-
+      Can be used multiple times. Choices id id:asc id:desc created created:asc
+      created:desc
+  folder: Hetzner Cloud API/Primary IPs
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /primary_ips
+    query:
+      ip: "{{ip}}"
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+  records: /primary_ips
+- key: post_primary_ips
+  name: Create a Primary IP
+  description: Creates a new Primary IP, optionally assigned to a Server.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: assignee_type, name, type. Optional: assignee_id, auto_delete, datacenter, labels."
+  folder: Hetzner Cloud API/Primary IPs
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /primary_ips
+    body: "{{body}}"
+- key: get_primary_ips_id
+  name: Get a Primary IP
+  description: Returns a specific Primary IP object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Primary IPs
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /primary_ips/{{id}}
+- key: put_primary_ips_id
+  name: Update a Primary IP
+  description: Updates the Primary IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: auto_delete, labels, name."
+  folder: Hetzner Cloud API/Primary IPs
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /primary_ips/{{id}}
+    body: "{{body}}"
+- key: delete_primary_ips_id
+  name: Delete a Primary IP
+  description: Deletes a Primary IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the resource
+  folder: Hetzner Cloud API/Primary IPs
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /primary_ips/{{id}}
+- key: post_primary_ips_id_actions_assign
+  name: Assign a Primary IP to a resource
+  description: Assigns a Primary IP to a Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Primary IP
+  - name: assignee_id
+    type: integer
+    description: ID of a resource of type `assignee_type`
+  - name: assignee_type
+    type: choice
+    values:
+    - server
+    description: Type of resource assigning the Primary IP to
+  folder: Hetzner Cloud API/Primary IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /primary_ips/{{id}}/actions/assign
+    body:
+      assignee_id: "{{assignee_id}}"
+      assignee_type: "{{assignee_type}}"
+- key: post_primary_ips_id_actions_change_dns_ptr
+  name: Change reverse DNS entry for a Primary IP
+  description: >-
+    Changes the hostname that will appear when getting the hostname belonging to
+    this Primary IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Primary IP
+  - name: dns_ptr
+    type: text
+    description: >-
+      Hostname to set as a reverse DNS PTR entry, will reset to original default
+      value if `null`
+  - name: ip
+    type: text
+    description: IP address for which to set the reverse DNS entry
+  folder: Hetzner Cloud API/Primary IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /primary_ips/{{id}}/actions/change_dns_ptr
+    body:
+      dns_ptr: "{{dns_ptr}}"
+      ip: "{{ip}}"
+- key: post_primary_ips_id_actions_change_protection
+  name: Change Primary IP Protection
+  description: Changes the protection configuration of a Primary IP.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Primary IP
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete."
+  folder: Hetzner Cloud API/Primary IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /primary_ips/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: post_primary_ips_id_actions_unassign
+  name: Unassign a Primary IP from a resource
+  description: Unassigns a Primary IP from a Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Primary IP
+  folder: Hetzner Cloud API/Primary IP Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /primary_ips/{{id}}/actions/unassign
+- key: get_server_types
+  name: Get all Server Types
+  description: Gets all Server type objects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter Server types by their name. The response will only
+      contain the Server type matching the specified name.
+  folder: Hetzner Cloud API/Server Types
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /server_types
+    query:
+      name: "{{name}}"
+  records: /server_types
+- key: get_server_types_id
+  name: Get a Server Type
+  description: Gets a specific Server type object.
+  params:
+  - name: id
+    type: integer
+    description: ID of Server Type
+  folder: Hetzner Cloud API/Server Types
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /server_types/{{id}}
+- key: get_servers
+  name: Get all Servers
+  description: Returns all existing Server objects
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - initializing
+    - starting
+    - running
+    - stopping
+    - deleting
+    - rebuilding
+    - migrating
+    - unknown
+    optional: true
+    description: >-
+      Can be used multiple times. The response will only contain Server matching the
+      status
+  folder: Hetzner Cloud API/Servers
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /servers
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /servers
+- key: post_servers
+  name: Create a Server
+  description: >-
+    Creates a new Server. Returns preliminary information about the Server as well
+    as an Action that covers progress of creation.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: image, name, server_type. Optional: automount, datacenter, firewalls, labels, location, networks, placement_group, public_net, ssh_keys, start_after_create, user_data, volumes."
+  folder: Hetzner Cloud API/Servers
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers
+    body: "{{body}}"
+- key: get_servers_id
+  name: Get a Server
+  description: Returns a specific Server object. The Server must exist inside the Project
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Servers
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /servers/{{id}}
+- key: put_servers_id
+  name: Update a Server
+  description: >-
+    Updates a Server. You can update a Server’s name and a Server’s labels. Please
+    note that Server names must be unique per Project and valid hostnames as per RFC
+    1123 (i.e. may only contain letters, digits, periods, and dashes). Also note that
+    when updating labels, the Server’s current set of labels will be replaced with
+    the labels provided in the request body. So, for example, if you want to add a new
+    label, you have to provide all existing labels plus the new label in the request
+    body.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/Servers
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /servers/{{id}}
+    body: "{{body}}"
+- key: delete_servers_id
+  name: Delete a Server
+  description: >-
+    Deletes a Server. This immediately removes the Server from your account, and it
+    is no longer accessible.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Servers
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /servers/{{id}}
+- key: get_servers_id_actions
+  name: Get all Actions for a Server
+  description: >-
+    Returns all Action objects for a Server. You can `sort` the results by using
+    the sort URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Resource
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /servers/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_servers_id_actions_add_to_placement_group
+  name: Add a Server to a Placement Group
+  description: Adds a Server to a Placement Group.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: placement_group
+    type: integer
+    description: ID of Placement Group the Server should be added to
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/add_to_placement_group
+    body:
+      placement_group: "{{placement_group}}"
+- key: post_servers_id_actions_attach_iso
+  name: Attach an ISO to a Server
+  description: >-
+    Attaches an ISO to a Server. The Server will immediately see it as a new disk.
+    An already attached ISO will automatically be detached before the new ISO is
+    attached.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: iso
+    type: text
+    description: ID or name of ISO to attach to the Server as listed in GET `/isos`
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/attach_iso
+    body:
+      iso: "{{iso}}"
+- key: post_servers_id_actions_attach_to_network
+  name: Attach a Server to a Network
+  description: >-
+    Attaches a Server to a network. This will complement the fixed public Server
+    interface by adding an additional ethernet interface to the Server which is
+    connected to the specified network.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: network. Optional: alias_ips, ip."
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/attach_to_network
+    body: "{{body}}"
+- key: post_servers_id_actions_change_alias_ips
+  name: Change alias IPs of a Network
+  description: >-
+    Changes the alias IPs of an already attached Network. Note that the existing
+    aliases for the specified Network will be replaced with these provided in the
+    request body. So if you want to add an alias IP, you have to provide the existing ones
+    from the Network plus the new alias IP in the request body.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: alias_ips
+    type: json
+    description: New alias IPs to set for this Server
+  - name: network
+    type: integer
+    description: ID of an existing Network already attached to the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/change_alias_ips
+    body:
+      alias_ips: "{{alias_ips}}"
+      network: "{{network}}"
+- key: post_servers_id_actions_change_dns_ptr
+  name: Change reverse DNS entry for this Server
+  description: >-
+    Changes the hostname that will appear when getting the hostname belonging to
+    the primary IPs (IPv4 and IPv6) of this Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: dns_ptr
+    type: text
+    description: Hostname to set as a reverse DNS PTR entry, reset to original value if `null`
+  - name: ip
+    type: text
+    description: Primary IP address for which the reverse DNS entry should be set
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/change_dns_ptr
+    body:
+      dns_ptr: "{{dns_ptr}}"
+      ip: "{{ip}}"
+- key: post_servers_id_actions_change_protection
+  name: Change Server Protection
+  description: Changes the protection configuration of the Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete, rebuild."
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: post_servers_id_actions_change_type
+  name: Change the Type of a Server
+  description: Changes the type (Cores, RAM and disk sizes) of a Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: server_type
+    type: text
+    description: ID or name of Server type the Server should migrate to
+  - name: upgrade_disk
+    type: json
+    description: >-
+      If false, do not upgrade the disk (this allows downgrading the Server type
+      later)
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/change_type
+    body:
+      server_type: "{{server_type}}"
+      upgrade_disk: "{{upgrade_disk}}"
+- key: post_servers_id_actions_create_image
+  name: Create Image from a Server
+  description: >-
+    Creates an Image (snapshot) from a Server by copying the contents of its disks.
+    This creates a snapshot of the current state of the disk and copies it into an
+    Image. If the Server is currently running you must make sure that its disk content
+    is consistent. Otherwise, the created Image may not be readable.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, labels, type."
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/create_image
+    body: "{{body}}"
+- key: post_servers_id_actions_detach_from_network
+  name: Detach a Server from a Network
+  description: Detaches a Server from a network. The interface for this network will vanish.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: network
+    type: integer
+    description: ID of an existing network to detach the Server from
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/detach_from_network
+    body:
+      network: "{{network}}"
+- key: post_servers_id_actions_detach_iso
+  name: Detach an ISO from a Server
+  description: >-
+    Detaches an ISO from a Server. In case no ISO Image is attached to the Server,
+    the status of the returned Action is immediately set to `success`
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/detach_iso
+- key: post_servers_id_actions_disable_backup
+  name: Disable Backups for a Server
+  description: >-
+    Disables the automatic backup option and deletes all existing Backups for a
+    Server. No more additional charges for backups will be made.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/disable_backup
+- key: post_servers_id_actions_disable_rescue
+  name: Disable Rescue Mode for a Server
+  description: >-
+    Disables the Hetzner Rescue System for a Server. This makes a Server start from
+    its disks on next reboot.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/disable_rescue
+- key: post_servers_id_actions_enable_backup
+  name: Enable and Configure Backups for a Server
+  description: >-
+    Enables and configures the automatic daily backup option for the Server.
+    Enabling automatic backups will increase the price of the Server by 20%. In return, you
+    will get seven slots where Images of type backup can be stored.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/enable_backup
+- key: post_servers_id_actions_enable_rescue
+  name: Enable Rescue Mode for a Server
+  description: >-
+    Enable the Hetzner Rescue System for this Server. The next time a Server with
+    enabled rescue mode boots it will start a special minimal Linux distribution
+    designed for repair and reinstall.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ssh_keys, type."
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/enable_rescue
+    body: "{{body}}"
+- key: post_servers_id_actions_poweroff
+  name: Power off a Server
+  description: >-
+    Cuts power to the Server. This forcefully stops it without giving the Server
+    operating system time to gracefully stop. May lead to data loss, equivalent to
+    pulling the power cord. Power off should only be used when shutdown does not work.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/poweroff
+- key: post_servers_id_actions_poweron
+  name: Power on a Server
+  description: Starts a Server by turning its power on.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/poweron
+- key: post_servers_id_actions_reboot
+  name: Soft-reboot a Server
+  description: >-
+    Reboots a Server gracefully by sending an ACPI request. The Server operating
+    system must support ACPI and react to the request, otherwise the Server will not
+    reboot.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/reboot
+- key: post_servers_id_actions_rebuild
+  name: Rebuild a Server from an Image
+  description: >-
+    Rebuilds a Server overwriting its disk with the content of an Image, thereby
+    **destroying all data** on the target Server
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: image
+    type: text
+    description: ID or name of Image to rebuilt from.
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/rebuild
+    body:
+      image: "{{image}}"
+- key: post_servers_id_actions_remove_from_placement_group
+  name: Remove from Placement Group
+  description: Removes a Server from a Placement Group.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/remove_from_placement_group
+- key: post_servers_id_actions_request_console
+  name: Request Console for a Server
+  description: >-
+    Requests credentials for remote access via VNC over websocket to keyboard,
+    monitor, and mouse for a Server. The provided URL is valid for 1 minute, after this
+    period a new url needs to be created to connect to the Server. How long the
+    connection is open after the initial connect is not subject to this timeout.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/request_console
+- key: post_servers_id_actions_reset
+  name: Reset a Server
+  description: >-
+    Cuts power to a Server and starts it again. This forcefully stops it without
+    giving the Server operating system time to gracefully stop. This may lead to data
+    loss, it’s equivalent to pulling the power cord and plugging it in again. Reset
+    should only be used when reboot does not work.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/reset
+- key: post_servers_id_actions_reset_password
+  name: Reset root Password of a Server
+  description: >-
+    Resets the root password. Only works for Linux systems that are running the
+    qemu guest agent. Server must be powered on (status `running`) in order for this
+    operation to succeed.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/reset_password
+- key: post_servers_id_actions_shutdown
+  name: Shutdown a Server
+  description: >-
+    Shuts down a Server gracefully by sending an ACPI shutdown request. The Server
+    operating system must support ACPI and react to the request, otherwise the Server
+    will not shut down.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /servers/{{id}}/actions/shutdown
+- key: get_servers_id_actions_action_id
+  name: Get an Action for a Server
+  description: Returns a specific Action object for a Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Server Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /servers/{{id}}/actions/{{action_id}}
+- key: get_servers_id_metrics
+  name: Get Metrics for a Server
+  description: Get Metrics for specified Server.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Server
+  - name: type
+    type: choice
+    values:
+    - cpu
+    - disk
+    - network
+    description: Type of metrics to get
+  - name: start
+    type: text
+    description: Start of period to get Metrics for (in ISO-8601 format)
+  - name: end
+    type: text
+    description: End of period to get Metrics for (in ISO-8601 format)
+  - name: step
+    type: text
+    optional: true
+    description: Resolution of results in seconds
+  folder: Hetzner Cloud API/Servers
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /servers/{{id}}/metrics
+    query:
+      end: "{{end}}"
+      start: "{{start}}"
+      step: "{{step}}"
+      type: "{{type}}"
+- key: get_ssh_keys
+  name: Get all SSH keys
+  description: Returns all SSH key objects.
+  params:
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: fingerprint
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter SSH keys by their fingerprint. The response will only
+      contain the SSH key matching the specified fingerprint.
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  folder: Hetzner Cloud API/SSH Keys
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /ssh_keys
+    query:
+      fingerprint: "{{fingerprint}}"
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+  records: /ssh_keys
+- key: post_ssh_keys
+  name: Create an SSH key
+  description: >-
+    Creates a new SSH key with the given `name` and `public_key`. Once an SSH key
+    is created, it can be used in other calls such as creating Servers.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, public_key. Optional: labels."
+  folder: Hetzner Cloud API/SSH Keys
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ssh_keys
+    body: "{{body}}"
+- key: get_ssh_keys_id
+  name: Get a SSH key
+  description: Returns a specific SSH key object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the SSH key
+  folder: Hetzner Cloud API/SSH Keys
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /ssh_keys/{{id}}
+- key: put_ssh_keys_id
+  name: Update an SSH key
+  description: Updates an SSH key. You can update an SSH key name and an SSH key labels.
+  params:
+  - name: id
+    type: text
+    description: ID of the SSH key
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: labels, name."
+  folder: Hetzner Cloud API/SSH Keys
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ssh_keys/{{id}}
+    body: "{{body}}"
+- key: delete_ssh_keys_id
+  name: Delete an SSH key
+  description: Deletes an SSH key. It cannot be used anymore.
+  params:
+  - name: id
+    type: text
+    description: ID of the SSH key
+  folder: Hetzner Cloud API/SSH Keys
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ssh_keys/{{id}}
+- key: get_volumes
+  name: Get all Volumes
+  description: Gets all existing Volumes that you have available.
+  params:
+  - name: status
+    type: choice
+    values:
+    - available
+    - creating
+    optional: true
+    description: >-
+      Can be used multiple times. The response will only contain Volumes matching the
+      status.
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - name
+    - name:asc
+    - name:desc
+    - created
+    - created:asc
+    - created:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by their name. The response will only contain
+      the resources matching the specified name
+  - name: label_selector
+    type: text
+    optional: true
+    description: >-
+      Can be used to filter resources by labels. The response will only contain
+      resources matching the label selector.
+  folder: Hetzner Cloud API/Volumes
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /volumes
+    query:
+      label_selector: "{{label_selector}}"
+      name: "{{name}}"
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /volumes
+- key: post_volumes
+  name: Create a Volume
+  description: >-
+    Creates a new Volume attached to a Server. If you want to create a Volume that
+    is not attached to a Server, you need to provide the `location` key instead of
+    `server`. This can be either the ID or the name of the Location this Volume will be
+    created in. Note that a Volume can be attached to a Server only in the same
+    Location as the Volume itself.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, size. Optional: automount, format, labels, location, server."
+  folder: Hetzner Cloud API/Volumes
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes
+    body: "{{body}}"
+- key: get_volumes_id
+  name: Get a Volume
+  description: Gets a specific Volume object.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  folder: Hetzner Cloud API/Volumes
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /volumes/{{id}}
+- key: put_volumes_id
+  name: Update a Volume
+  description: Updates the Volume properties.
+  params:
+  - name: id
+    type: text
+    description: ID of the Volume to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: labels."
+  folder: Hetzner Cloud API/Volumes
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /volumes/{{id}}
+    body: "{{body}}"
+- key: delete_volumes_id
+  name: Delete a Volume
+  description: >-
+    Deletes a volume. All Volume data is irreversibly destroyed. The Volume must
+    not be attached to a Server and it must not have delete protection enabled.
+  params:
+  - name: id
+    type: text
+    description: ID of the Volume
+  folder: Hetzner Cloud API/Volumes
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /volumes/{{id}}
+- key: get_volumes_id_actions
+  name: Get all Actions for a Volume
+  description: >-
+    Returns all Action objects for a Volume. You can `sort` the results by using
+    the sort URI parameter, and filter them with the `status` parameter.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  - name: sort
+    type: choice
+    values:
+    - id
+    - id:asc
+    - id:desc
+    - command
+    - command:asc
+    - command:desc
+    - status
+    - status:asc
+    - status:desc
+    - progress
+    - progress:asc
+    - progress:desc
+    - started
+    - started:asc
+    - started:desc
+    - finished
+    - finished:asc
+    - finished:desc
+    optional: true
+    description: Can be used multiple times.
+  - name: status
+    type: choice
+    values:
+    - running
+    - success
+    - error
+    optional: true
+    description: >-
+      Can be used multiple times, the response will contain only Actions with
+      specified statuses
+  folder: Hetzner Cloud API/Volume Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /volumes/{{id}}/actions
+    query:
+      sort: "{{sort}}"
+      status: "{{status}}"
+  records: /actions
+- key: post_volumes_id_actions_attach
+  name: Attach Volume to a Server
+  description: >-
+    Attaches a Volume to a Server. Works only if the Server is in the same Location
+    as the Volume.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: server. Optional: automount."
+  folder: Hetzner Cloud API/Volume Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{id}}/actions/attach
+    body: "{{body}}"
+- key: post_volumes_id_actions_change_protection
+  name: Change Volume Protection
+  description: Changes the protection configuration of a Volume.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: delete."
+  folder: Hetzner Cloud API/Volume Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{id}}/actions/change_protection
+    body: "{{body}}"
+- key: post_volumes_id_actions_detach
+  name: Detach Volume
+  description: >-
+    Detaches a Volume from the Server it’s attached to. You may attach it to a
+    Server again at a later time.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  folder: Hetzner Cloud API/Volume Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{id}}/actions/detach
+- key: post_volumes_id_actions_resize
+  name: Resize Volume
+  description: Changes the size of a Volume. Note that downsizing a Volume is not possible.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  - name: size
+    type: number
+    description: New Volume size in GB (must be greater than current size)
+  folder: Hetzner Cloud API/Volume Actions
+  connector: hetzner_cloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{id}}/actions/resize
+    body:
+      size: "{{size}}"
+- key: get_volumes_id_actions_action_id
+  name: Get an Action for a Volume
+  description: Returns a specific Action for a Volume.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Volume
+  - name: action_id
+    type: integer
+    description: ID of the Action
+  folder: Hetzner Cloud API/Volume Actions
+  connector: hetzner_cloud
+  kind: http
+  request:
+    method: get
+    path: /volumes/{{id}}/actions/{{action_id}}

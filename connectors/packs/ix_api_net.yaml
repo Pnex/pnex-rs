@@ -1,0 +1,1911 @@
+key: ix_api_net
+name: ix-api.net
+version: "0.1.0"
+connectors:
+- name: ix_api_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: bearer
+queries:
+- key: accounts_list
+  name: accounts_list
+  description: Retrieve a list of `Account`s.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state
+  - name: state_is_not
+    type: text
+    optional: true
+    description: Filter by state__is_not
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: billable
+    type: integer
+    optional: true
+    description: Filter by billable
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  folder: IX-API/accounts
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      billable: "{{billable}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      managing_account: "{{managing_account}}"
+      name: "{{name}}"
+      state: "{{state}}"
+      state__is_not: "{{state_is_not}}"
+- key: accounts_create
+  name: accounts_create
+  description: Create a new account.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address, name. Optional: billing_information, discoverable, external_ref, legal_name, managing_account, metro_area_network_presence."
+  folder: IX-API/accounts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body: "{{body}}"
+- key: accounts_read
+  name: accounts_read
+  description: Get a single account.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/accounts
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{id}}
+- key: accounts_update
+  name: accounts_update
+  description: Update the entire account.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address, metro_area_network_presence, name. Optional: billing_information, discoverable, external_ref, legal_name, managing_account."
+  folder: IX-API/accounts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{id}}
+    body: "{{body}}"
+- key: accounts_partial_update
+  name: accounts_partial_update
+  description: Update parts of an account.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, billing_information, discoverable, external_ref, legal_name, managing_account, metro_area_network_presence, name."
+  folder: IX-API/accounts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accounts/{{id}}
+    body: "{{body}}"
+- key: accounts_destroy
+  name: accounts_destroy
+  description: >-
+    Accounts can be deleted, when all services and configs are decommissioned or
+    the account is not longer referenced e.g. as a `managing_account` or
+    `billing_account`.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/accounts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{id}}
+- key: auth_token_refresh
+  name: auth_token_refresh
+  description: >-
+    Reauthenticate the API user, issue a new `access_token` and `refresh_token`
+    pair by providing the `refresh_token` in the request body.
+  params:
+  - name: refresh_token
+    type: text
+  folder: IX-API/auth
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/refresh
+    body:
+      refresh_token: "{{refresh_token}}"
+- key: auth_token_create
+  name: auth_token_create
+  description: Authenticate an API user identified by `api_key` and `api_secret`.
+  params:
+  - name: api_key
+    type: text
+  - name: api_secret
+    type: text
+  folder: IX-API/auth
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/token
+    body:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+- key: connections_list
+  name: connections_list
+  description: List all `connection`s.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state
+  - name: state_is_not
+    type: text
+    optional: true
+    description: Filter by state__is_not
+  - name: mode
+    type: text
+    optional: true
+    description: Filter by mode
+  - name: mode_is_not
+    type: text
+    optional: true
+    description: Filter by mode__is_not
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: metro_area_network
+    type: text
+    optional: true
+    description: Filter by metro_area_network
+  - name: pop
+    type: text
+    optional: true
+    description: Filter by pop
+  - name: facility
+    type: text
+    optional: true
+    description: Filter by facility
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  folder: IX-API/connections
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /connections
+    query:
+      external_ref: "{{external_ref}}"
+      facility: "{{facility}}"
+      id: "{{id}}"
+      metro_area_network: "{{metro_area_network}}"
+      mode: "{{mode}}"
+      mode__is_not: "{{mode_is_not}}"
+      name: "{{name}}"
+      pop: "{{pop}}"
+      state: "{{state}}"
+      state__is_not: "{{state_is_not}}"
+- key: connections_read
+  name: connections_read
+  description: Read a `connection`.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/connections
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /connections/{{id}}
+- key: contacts_list
+  name: contacts_list
+  description: List available contacts managed by the authorized account.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: consuming_account
+    type: text
+    optional: true
+    description: Filter by consuming_account
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  folder: IX-API/contacts
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /contacts
+    query:
+      consuming_account: "{{consuming_account}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      managing_account: "{{managing_account}}"
+- key: contacts_create
+  name: contacts_create
+  description: Create a new contact.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: consuming_account, managing_account. Optional: email, external_ref, name, telephone."
+  folder: IX-API/contacts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts
+    body: "{{body}}"
+- key: contacts_read
+  name: contacts_read
+  description: Get a contact by it's id
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/contacts
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /contacts/{{id}}
+- key: contacts_update
+  name: contacts_update
+  description: Update a contact
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: consuming_account, managing_account. Optional: email, external_ref, name, telephone."
+  folder: IX-API/contacts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /contacts/{{id}}
+    body: "{{body}}"
+- key: contacts_partial_update
+  name: contacts_partial_update
+  description: Update parts of a contact
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: consuming_account, email, external_ref, managing_account, name, telephone."
+  folder: IX-API/contacts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /contacts/{{id}}
+    body: "{{body}}"
+- key: contacts_destroy
+  name: contacts_destroy
+  description: Remove a contact.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/contacts
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contacts/{{id}}
+- key: devices_list
+  name: devices_list
+  description: List available devices
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: capability_media_type
+    type: text
+    optional: true
+    description: Filter by capability_media_type
+  - name: capability_speed
+    type: integer
+    optional: true
+    description: Filter by capability_speed
+  - name: capability_speed_lt
+    type: integer
+    optional: true
+    description: Filter by capability_speed__lt
+  - name: capability_speed_lte
+    type: integer
+    optional: true
+    description: Filter by capability_speed__lte
+  - name: capability_speed_gt
+    type: integer
+    optional: true
+    description: Filter by capability_speed__gt
+  - name: capability_speed_gte
+    type: integer
+    optional: true
+    description: Filter by capability_speed__gte
+  - name: facility
+    type: text
+    optional: true
+    description: Filter by facility
+  - name: pop
+    type: text
+    optional: true
+    description: Filter by pop
+  - name: metro_area_network
+    type: text
+    optional: true
+    description: Filter by metro_area_network
+  folder: IX-API/devices
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /devices
+    query:
+      capability_media_type: "{{capability_media_type}}"
+      capability_speed: "{{capability_speed}}"
+      capability_speed__gt: "{{capability_speed_gt}}"
+      capability_speed__gte: "{{capability_speed_gte}}"
+      capability_speed__lt: "{{capability_speed_lt}}"
+      capability_speed__lte: "{{capability_speed_lte}}"
+      facility: "{{facility}}"
+      id: "{{id}}"
+      metro_area_network: "{{metro_area_network}}"
+      name: "{{name}}"
+      pop: "{{pop}}"
+- key: devices_read
+  name: devices_read
+  description: Get a specific device identified by id
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/devices
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /devices/{{id}}
+- key: facilities_list
+  name: facilities_list
+  description: Get a (filtered) list of `facilities`.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: capability_media_type
+    type: text
+    optional: true
+    description: Filter by capability_media_type
+  - name: capability_speed
+    type: integer
+    optional: true
+    description: Filter by capability_speed
+  - name: capability_speed_lt
+    type: integer
+    optional: true
+    description: Filter by capability_speed__lt
+  - name: capability_speed_lte
+    type: integer
+    optional: true
+    description: Filter by capability_speed__lte
+  - name: capability_speed_gt
+    type: integer
+    optional: true
+    description: Filter by capability_speed__gt
+  - name: capability_speed_gte
+    type: integer
+    optional: true
+    description: Filter by capability_speed__gte
+  - name: organisation_name
+    type: text
+    optional: true
+    description: Filter by organisation_name
+  - name: metro_area
+    type: text
+    optional: true
+    description: Filter by metro_area
+  - name: metro_area_network
+    type: text
+    optional: true
+    description: Filter by metro_area_network
+  - name: address_country
+    type: text
+    optional: true
+    description: Filter by address_country
+  - name: address_locality
+    type: text
+    optional: true
+    description: Filter by address_locality
+  folder: IX-API/facilities
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /facilities
+    query:
+      address_country: "{{address_country}}"
+      address_locality: "{{address_locality}}"
+      capability_media_type: "{{capability_media_type}}"
+      capability_speed: "{{capability_speed}}"
+      capability_speed__gt: "{{capability_speed_gt}}"
+      capability_speed__gte: "{{capability_speed_gte}}"
+      capability_speed__lt: "{{capability_speed_lt}}"
+      capability_speed__lte: "{{capability_speed_lte}}"
+      id: "{{id}}"
+      metro_area: "{{metro_area}}"
+      metro_area_network: "{{metro_area_network}}"
+      organisation_name: "{{organisation_name}}"
+- key: facilities_read
+  name: facilities_read
+  description: Retrieve a facility by id
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/facilities
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /facilities/{{id}}
+- key: api_health_read
+  name: api_health_read
+  description: Get the IX-API service health status.
+  folder: IX-API/health
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: api_implementation_read
+  name: api_implementation_read
+  description: Get the API implementation details.
+  folder: IX-API/implementation
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /implementation
+- key: ips_list
+  name: ips_list
+  description: List all ip addresses (and prefixes).
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: consuming_account
+    type: text
+    optional: true
+    description: Filter by consuming_account
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: network_service
+    type: text
+    optional: true
+    description: Filter by network_service
+  - name: network_service_config
+    type: text
+    optional: true
+    description: Filter by network_service_config
+  - name: network_feature
+    type: text
+    optional: true
+    description: Filter by network_feature
+  - name: network_feature_config
+    type: text
+    optional: true
+    description: Filter by network_feature_config
+  - name: version
+    type: integer
+    optional: true
+    description: Filter by version
+  - name: fqdn
+    type: text
+    optional: true
+    description: Filter by fqdn
+  - name: prefix_length
+    type: integer
+    optional: true
+    description: Filter by prefix_length
+  - name: valid_not_before
+    type: text
+    optional: true
+    description: Filter by valid_not_before
+  folder: IX-API/ips
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /ips
+    query:
+      consuming_account: "{{consuming_account}}"
+      external_ref: "{{external_ref}}"
+      fqdn: "{{fqdn}}"
+      id: "{{id}}"
+      managing_account: "{{managing_account}}"
+      network_feature: "{{network_feature}}"
+      network_feature_config: "{{network_feature_config}}"
+      network_service: "{{network_service}}"
+      network_service_config: "{{network_service_config}}"
+      prefix_length: "{{prefix_length}}"
+      valid_not_before: "{{valid_not_before}}"
+      version: "{{version}}"
+- key: ips_create
+  name: ips_create
+  description: Add an ip host address or network prefix.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address, consuming_account, managing_account, prefix_length, version. Optional: external_ref, fqdn, valid_not_after, valid_not_before."
+  folder: IX-API/ips
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips
+    body: "{{body}}"
+- key: ips_read
+  name: ips_read
+  description: Get a single ip addresses by it's id.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/ips
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /ips/{{id}}
+- key: ips_update
+  name: ips_update
+  description: Update an ip address object.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address, consuming_account, managing_account, prefix_length, version. Optional: external_ref, fqdn, valid_not_after, valid_not_before."
+  folder: IX-API/ips
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ips/{{id}}
+    body: "{{body}}"
+- key: ips_partial_update
+  name: ips_partial_update
+  description: Update parts of an ip address.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, consuming_account, external_ref, fqdn, managing_account, prefix_length, valid_not_after, valid_not_before, version."
+  folder: IX-API/ips
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ips/{{id}}
+    body: "{{body}}"
+- key: macs_list
+  name: macs_list
+  description: List all mac addresses managed by the authorized customer.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: consuming_account
+    type: text
+    optional: true
+    description: Filter by consuming_account
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: network_service_config
+    type: text
+    optional: true
+    description: Filter by network_service_config
+  - name: address
+    type: text
+    optional: true
+    description: Filter by address
+  - name: assigned_at
+    type: text
+    optional: true
+    description: Filter by assigned_at
+  - name: valid_not_before
+    type: text
+    optional: true
+    description: Filter by valid_not_before
+  - name: valid_not_after
+    type: text
+    optional: true
+    description: Filter by valid_not_after
+  folder: IX-API/macs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /macs
+    query:
+      address: "{{address}}"
+      assigned_at: "{{assigned_at}}"
+      consuming_account: "{{consuming_account}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      managing_account: "{{managing_account}}"
+      network_service_config: "{{network_service_config}}"
+      valid_not_after: "{{valid_not_after}}"
+      valid_not_before: "{{valid_not_before}}"
+- key: macs_create
+  name: macs_create
+  description: Register a mac address.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address, consuming_account, managing_account. Optional: external_ref, valid_not_after, valid_not_before."
+  folder: IX-API/macs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /macs
+    body: "{{body}}"
+- key: macs_read
+  name: macs_read
+  description: Get a single mac address by it's id.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/macs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /macs/{{id}}
+- key: macs_destroy
+  name: macs_destroy
+  description: Remove a mac address.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/macs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /macs/{{id}}
+- key: member_joining_rules_list
+  name: member_joining_rules_list
+  description: Get a list of joining rules
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: network_service
+    type: text
+    optional: true
+    description: Filter by network_service
+  folder: IX-API/member-joining-rules
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /member-joining-rules
+    query:
+      id: "{{id}}"
+      network_service: "{{network_service}}"
+- key: member_joining_rules_create
+  name: member_joining_rules_create
+  description: Create a member joining rule
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/member-joining-rules
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /member-joining-rules
+    body: "{{body}}"
+- key: member_joining_rules_read
+  name: member_joining_rules_read
+  description: Get a single rule
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/member-joining-rules
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /member-joining-rules/{{id}}
+- key: member_joining_rules_update
+  name: member_joining_rules_update
+  description: Update a joining rule
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/member-joining-rules
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /member-joining-rules/{{id}}
+    body: "{{body}}"
+- key: member_joining_rules_partial_update
+  name: member_joining_rules_partial_update
+  description: Partially update a joining rule
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/member-joining-rules
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /member-joining-rules/{{id}}
+    body: "{{body}}"
+- key: member_joining_rules_destroy
+  name: member_joining_rules_destroy
+  description: Delete a joining rule
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/member-joining-rules
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /member-joining-rules/{{id}}
+- key: metro_area_networks_list
+  name: metro_area_networks_list
+  description: List all MetroAreaNetworks
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: metro_area
+    type: text
+    optional: true
+    description: Filter by metro_area
+  - name: service_provider
+    type: text
+    optional: true
+    description: Filter by service_provider
+  folder: IX-API/metro-area-networks
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /metro-area-networks
+    query:
+      id: "{{id}}"
+      metro_area: "{{metro_area}}"
+      name: "{{name}}"
+      service_provider: "{{service_provider}}"
+- key: metro_area_networks_read
+  name: metro_area_networks_read
+  description: Retrieve a MetroAreaNetwork
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/metro-area-networks
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /metro-area-networks/{{id}}
+- key: metro_areas_list
+  name: metro_areas_list
+  description: List all MetroAreas
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  folder: IX-API/metro-areas
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /metro-areas
+    query:
+      id: "{{id}}"
+- key: metro_areas_read
+  name: metro_areas_read
+  description: Get a single MetroArea
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/metro-areas
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /metro-areas/{{id}}
+- key: network_feature_configs_list
+  name: network_feature_configs_list
+  description: Get all network feature configs.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state
+  - name: state_is_not
+    type: text
+    optional: true
+    description: Filter by state__is_not
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: consuming_account
+    type: text
+    optional: true
+    description: Filter by consuming_account
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: type
+    type: choice
+    values:
+    - route_server
+    optional: true
+    description: Filter by type
+  - name: service_config
+    type: text
+    optional: true
+    description: Filter by service_config
+  - name: network_feature
+    type: text
+    optional: true
+    description: Filter by network_feature
+  folder: IX-API/network-feature-configs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-feature-configs
+    query:
+      consuming_account: "{{consuming_account}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      managing_account: "{{managing_account}}"
+      network_feature: "{{network_feature}}"
+      service_config: "{{service_config}}"
+      state: "{{state}}"
+      state__is_not: "{{state_is_not}}"
+      type: "{{type}}"
+- key: network_feature_configs_create
+  name: network_feature_configs_create
+  description: >-
+    Create a configuration for a `NetworkFeature` defined in the `NetworkFeature`s
+    collection.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-feature-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /network-feature-configs
+    body: "{{body}}"
+- key: network_feature_configs_read
+  name: network_feature_configs_read
+  description: Get a single network feature config.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-feature-configs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-feature-configs/{{id}}
+- key: network_feature_configs_update
+  name: network_feature_configs_update
+  description: Update a network feature configuration
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-feature-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /network-feature-configs/{{id}}
+    body: "{{body}}"
+- key: network_feature_configs_partial_update
+  name: network_feature_configs_partial_update
+  description: Update parts of a network feature configuration
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-feature-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /network-feature-configs/{{id}}
+    body: "{{body}}"
+- key: network_feature_configs_destroy
+  name: network_feature_configs_destroy
+  description: Remove a network feature config.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-feature-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /network-feature-configs/{{id}}
+- key: network_features_list
+  name: network_features_list
+  description: List available network features.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: type
+    type: choice
+    values:
+    - route_server
+    optional: true
+    description: Filter by type
+  - name: required
+    type: text
+    optional: true
+    description: Filter by required
+  - name: network_service
+    type: text
+    optional: true
+    description: Filter by network_service
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  folder: IX-API/network-features
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-features
+    query:
+      id: "{{id}}"
+      name: "{{name}}"
+      network_service: "{{network_service}}"
+      required: "{{required}}"
+      type: "{{type}}"
+- key: network_features_read
+  name: network_features_read
+  description: Get a single network feature by it's id.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-features
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-features/{{id}}
+- key: network_service_configs_list
+  name: network_service_configs_list
+  description: Get all `network-service-config`s.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state
+  - name: state_is_not
+    type: text
+    optional: true
+    description: Filter by state__is_not
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: consuming_account
+    type: text
+    optional: true
+    description: Filter by consuming_account
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: type
+    type: choice
+    values:
+    - exchange_lan
+    - p2p_vc
+    - p2mp_vc
+    - mp2mp_vc
+    - cloud_vc
+    optional: true
+    description: Filter by type
+  - name: inner_vlan
+    type: integer
+    optional: true
+    description: Filter by inner_vlan
+  - name: outer_vlan
+    type: integer
+    optional: true
+    description: Filter by outer_vlan
+  - name: capacity
+    type: integer
+    optional: true
+    description: Filter by capacity
+  - name: network_service
+    type: text
+    optional: true
+    description: Filter by network_service
+  - name: connection
+    type: text
+    optional: true
+    description: Filter by connection
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-service-configs
+    query:
+      capacity: "{{capacity}}"
+      connection: "{{connection}}"
+      consuming_account: "{{consuming_account}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      inner_vlan: "{{inner_vlan}}"
+      managing_account: "{{managing_account}}"
+      network_service: "{{network_service}}"
+      outer_vlan: "{{outer_vlan}}"
+      state: "{{state}}"
+      state__is_not: "{{state_is_not}}"
+      type: "{{type}}"
+- key: network_service_configs_create
+  name: network_service_configs_create
+  description: Create a `network-service-config`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /network-service-configs
+    body: "{{body}}"
+- key: network_service_configs_read
+  name: network_service_configs_read
+  description: Get a `network-service-config`
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-service-configs/{{id}}
+- key: network_service_configs_update
+  name: network_service_configs_update
+  description: Update an exisiting `network-service-config`
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /network-service-configs/{{id}}
+    body: "{{body}}"
+- key: network_service_configs_partial_update
+  name: network_service_configs_partial_update
+  description: Update parts of an exisiting `network-service-config`.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /network-service-configs/{{id}}
+    body: "{{body}}"
+- key: network_service_configs_destroy
+  name: network_service_configs_destroy
+  description: Request decommissioning the network service configuration.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: decommission_at."
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /network-service-configs/{{id}}
+    body: "{{body}}"
+- key: network_service_config_cancellation_policy_read
+  name: network_service_config_cancellation_policy_read
+  description: "The cancellation-policy can be queried to answer the questions:"
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: decommission_at
+    type: text
+    optional: true
+    description: >-
+      By providing a date in the format `YYYY-MM-DD` you can query the policy what
+      would happen if you request a decommissioning on this date.
+  folder: IX-API/network-service-configs
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-service-configs/{{id}}/cancellation-policy
+    query:
+      decommission_at: "{{decommission_at}}"
+- key: network_services_list
+  name: network_services_list
+  description: List available `NetworkService`s.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state
+  - name: state_is_not
+    type: text
+    optional: true
+    description: Filter by state__is_not
+  - name: managing_account
+    type: text
+    optional: true
+    description: Filter by managing_account
+  - name: consuming_account
+    type: text
+    optional: true
+    description: Filter by consuming_account
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: type
+    type: choice
+    values:
+    - exchange_lan
+    - p2p_vc
+    - p2mp_vc
+    - mp2mp_vc
+    - cloud_vc
+    optional: true
+    description: Filter by type
+  - name: pop
+    type: text
+    optional: true
+    description: Filter by pop
+  - name: product_offering
+    type: text
+    optional: true
+    description: Filter by product_offering
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-services
+    query:
+      consuming_account: "{{consuming_account}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      managing_account: "{{managing_account}}"
+      pop: "{{pop}}"
+      product_offering: "{{product_offering}}"
+      state: "{{state}}"
+      state__is_not: "{{state_is_not}}"
+      type: "{{type}}"
+- key: network_services_create
+  name: network_services_create
+  description: Create a new network service
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /network-services
+    body: "{{body}}"
+- key: network_services_read
+  name: network_services_read
+  description: Get a specific `network-service` by id.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-services/{{id}}
+- key: network_services_update
+  name: network_services_update
+  description: Update a network service
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /network-services/{{id}}
+    body: "{{body}}"
+- key: network_services_partial_update
+  name: network_services_partial_update
+  description: Partially update a network service
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /network-services/{{id}}
+    body: "{{body}}"
+- key: network_services_destroy
+  name: network_services_destroy
+  description: Request decomissioning of the network service.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: decommission_at."
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /network-services/{{id}}
+    body: "{{body}}"
+- key: network_service_cancellation_policy_read
+  name: network_service_cancellation_policy_read
+  description: "The cancellation-policy can be queried to answer the questions:"
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: decommission_at
+    type: text
+    optional: true
+    description: >-
+      By providing a date in the format `YYYY-MM-DD` you can query the policy what
+      would happen if you request a decommissioning on this date.
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-services/{{id}}/cancellation-policy
+    query:
+      decommission_at: "{{decommission_at}}"
+- key: network_service_change_request_read
+  name: network_service_change_request_read
+  description: Get the change request.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /network-services/{{id}}/change-request
+- key: network_service_change_request_create
+  name: network-service-change-request_create
+  description: Request a change to the network service.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: product_offering. Optional: capacity."
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /network-services/{{id}}/change-request
+    body: "{{body}}"
+- key: network_service_change_request_destroy
+  name: network_service_change_request_destroy
+  description: Retract or reject a change to the network service.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/network-services
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /network-services/{{id}}/change-request
+- key: pops_list
+  name: pops_list
+  description: List all PoPs
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: facility
+    type: text
+    optional: true
+    description: Filter by facility
+  - name: metro_area_network
+    type: text
+    optional: true
+    description: Filter by metro_area_network
+  - name: capability_media_type
+    type: text
+    optional: true
+    description: Filter by capability_media_type
+  - name: capability_speed
+    type: integer
+    optional: true
+    description: Filter by capability_speed
+  - name: capability_speed_lt
+    type: integer
+    optional: true
+    description: Filter by capability_speed__lt
+  - name: capability_speed_lte
+    type: integer
+    optional: true
+    description: Filter by capability_speed__lte
+  - name: capability_speed_gt
+    type: integer
+    optional: true
+    description: Filter by capability_speed__gt
+  - name: capability_speed_gte
+    type: integer
+    optional: true
+    description: Filter by capability_speed__gte
+  folder: IX-API/pops
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /pops
+    query:
+      capability_media_type: "{{capability_media_type}}"
+      capability_speed: "{{capability_speed}}"
+      capability_speed__gt: "{{capability_speed_gt}}"
+      capability_speed__gte: "{{capability_speed_gte}}"
+      capability_speed__lt: "{{capability_speed_lt}}"
+      capability_speed__lte: "{{capability_speed_lte}}"
+      facility: "{{facility}}"
+      id: "{{id}}"
+      metro_area_network: "{{metro_area_network}}"
+- key: pops_read
+  name: pops_read
+  description: Get a single point of presence
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/pops
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /pops/{{id}}
+- key: ports_list
+  name: ports_list
+  description: List all ports.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state
+  - name: state_is_not
+    type: text
+    optional: true
+    description: Filter by state__is_not
+  - name: media_type
+    type: text
+    optional: true
+    description: Filter by media_type
+  - name: pop
+    type: text
+    optional: true
+    description: Filter by pop
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: external_ref
+    type: text
+    optional: true
+    description: Filter by external_ref
+  - name: device
+    type: text
+    optional: true
+    description: Filter by device
+  - name: speed
+    type: text
+    optional: true
+    description: Filter by speed
+  - name: connection
+    type: text
+    optional: true
+    description: Filter by connection
+  folder: IX-API/ports
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /ports
+    query:
+      connection: "{{connection}}"
+      device: "{{device}}"
+      external_ref: "{{external_ref}}"
+      id: "{{id}}"
+      media_type: "{{media_type}}"
+      name: "{{name}}"
+      pop: "{{pop}}"
+      speed: "{{speed}}"
+      state: "{{state}}"
+      state__is_not: "{{state_is_not}}"
+- key: ports_read
+  name: ports_read
+  description: Retrieve a port.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/ports
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /ports/{{id}}
+- key: product_offerings_list
+  name: product_offerings_list
+  description: List all (filtered) products-offerings available on the platform
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: type
+    type: choice
+    values:
+    - exchange_lan
+    - p2p_vc
+    - mp2mp_vc
+    - p2mp_vc
+    - cloud_vc
+    optional: true
+    description: Filter by type
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: handover_metro_area
+    type: text
+    optional: true
+    description: Filter by handover_metro_area
+  - name: handover_metro_area_network
+    type: text
+    optional: true
+    description: Filter by handover_metro_area_network
+  - name: service_metro_area
+    type: text
+    optional: true
+    description: Filter by service_metro_area
+  - name: service_metro_area_network
+    type: text
+    optional: true
+    description: Filter by service_metro_area_network
+  - name: service_provider
+    type: text
+    optional: true
+    description: Filter by service_provider
+  - name: downgrade_allowed
+    type: choice
+    values:
+    - "true"
+    - "true"
+    optional: true
+    description: Filter by downgrade_allowed
+  - name: upgrade_allowed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by upgrade_allowed
+  - name: bandwidth
+    type: integer
+    optional: true
+    description: >-
+      Find product offerings where bandwidth is within the range of `bandwidth_min`
+      and `bandwidth_max`.
+  - name: physical_port_speed
+    type: integer
+    optional: true
+    description: Filter by physical_port_speed
+  folder: IX-API/product-offerings
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /product-offerings
+    query:
+      bandwidth: "{{bandwidth}}"
+      downgrade_allowed: "{{downgrade_allowed}}"
+      handover_metro_area: "{{handover_metro_area}}"
+      handover_metro_area_network: "{{handover_metro_area_network}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      physical_port_speed: "{{physical_port_speed}}"
+      service_metro_area: "{{service_metro_area}}"
+      service_metro_area_network: "{{service_metro_area_network}}"
+      service_provider: "{{service_provider}}"
+      type: "{{type}}"
+      upgrade_allowed: "{{upgrade_allowed}}"
+- key: product_offerings_read
+  name: product_offerings_read
+  description: Get a single products-offering by id.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  folder: IX-API/product-offerings
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /product-offerings/{{id}}
+- key: role_assignments_list
+  name: role_assignments_list
+  description: List all role assignments for a contact.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: contact
+    type: text
+    optional: true
+    description: Filter by contact
+  - name: role
+    type: text
+    optional: true
+    description: Filter by role
+  folder: IX-API/role-assignments
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /role-assignments
+    query:
+      contact: "{{contact}}"
+      id: "{{id}}"
+      role: "{{role}}"
+- key: role_assignments_create
+  name: role_assignments_create
+  description: Assign a `Role` to a `Contact`.
+  params:
+  - name: contact
+    type: text
+    description: The `id` of a contact the role is assigned to.
+  - name: role
+    type: text
+    description: The `id` of a role the contact is assigned to.
+  folder: IX-API/role-assignments
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /role-assignments
+    body:
+      contact: "{{contact}}"
+      role: "{{role}}"
+- key: role_assignments_read
+  name: role_assignments_read
+  description: Get a role assignment for a contact.
+  params:
+  - name: assignment_id
+    type: text
+    description: Get by assignment_id
+  folder: IX-API/role-assignments
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /role-assignments/{{assignment_id}}
+- key: role_assignments_destroy
+  name: role_assignments_destroy
+  description: Remove a role assignment from a contact.
+  params:
+  - name: assignment_id
+    type: text
+    description: Get by assignment_id
+  folder: IX-API/role-assignments
+  connector: ix_api_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /role-assignments/{{assignment_id}}
+- key: roles_list
+  name: roles_list
+  description: List all roles available.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Filter by id
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  - name: contact
+    type: text
+    optional: true
+    description: Filter by contact
+  folder: IX-API/roles
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /roles
+    query:
+      contact: "{{contact}}"
+      id: "{{id}}"
+      name: "{{name}}"
+- key: roles_read
+  name: roles_read
+  description: Get a single `Role`.
+  params:
+  - name: id
+    type: text
+    description: Get by id
+  - name: id_2
+    type: text
+    optional: true
+    description: Filter by id
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  folder: IX-API/roles
+  connector: ix_api_net
+  kind: http
+  request:
+    method: get
+    path: /roles/{{id}}
+    query:
+      id: "{{id_2}}"
+      name: "{{name}}"

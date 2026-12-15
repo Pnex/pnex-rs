@@ -1,0 +1,30 @@
+key: apisetu_gov_in_niesbud
+name: apisetu.gov.in:niesbud
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_niesbud
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /niesbud/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: skcer
+  name: Skill Certificate
+  description: API to verify Skill Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: NIESBUD/APIs
+  connector: apisetu_gov_in_niesbud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skcer/certificate
+    body: "{{body}}"

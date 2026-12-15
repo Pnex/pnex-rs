@@ -1,0 +1,1249 @@
+key: discourse
+name: Discourse
+version: "0.1.0"
+connectors:
+- name: discourse
+  kind: rest
+  host: discourse.example.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_backups
+  name: List backups
+  folder: Discourse API Documentation/Backups
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /admin/backups.json
+- key: create_backup
+  name: Create backup
+  params:
+  - name: with_uploads
+    type: json
+  folder: Discourse API Documentation/Backups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/backups.json
+    body:
+      with_uploads: "{{with_uploads}}"
+- key: download_backup
+  name: Download backup
+  params:
+  - name: filename
+    type: text
+  - name: token
+    type: text
+  folder: Discourse API Documentation/Backups
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /admin/backups/{{filename}}
+    query:
+      token: "{{token}}"
+- key: send_download_backup_email
+  name: Send download backup email
+  params:
+  - name: filename
+    type: text
+  folder: Discourse API Documentation/Backups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/backups/{{filename}}
+- key: admin_list_badges
+  name: List badges
+  folder: Discourse API Documentation/Badges
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /admin/badges.json
+- key: create_badge
+  name: Create badge
+  params:
+  - name: badge_type_id
+    type: integer
+    description: The ID for the badge type. 1 for Gold, 2 for Silver, 3 for Bronze.
+  - name: name
+    type: text
+    description: The name for the new badge.
+  folder: Discourse API Documentation/Badges
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/badges.json
+    body:
+      badge_type_id: "{{badge_type_id}}"
+      name: "{{name}}"
+- key: update_badge
+  name: Update badge
+  params:
+  - name: id
+    type: integer
+  - name: badge_type_id
+    type: integer
+    description: The ID for the badge type. 1 for Gold, 2 for Silver, 3 for Bronze.
+  - name: name
+    type: text
+    description: The name for the new badge.
+  folder: Discourse API Documentation/Badges
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/badges/{{id}}.json
+    body:
+      badge_type_id: "{{badge_type_id}}"
+      name: "{{name}}"
+- key: delete_badge
+  name: Delete badge
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Badges
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/badges/{{id}}.json
+- key: create_group
+  name: Create a group
+  params:
+  - name: group
+    type: json
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/groups.json
+    body:
+      group: "{{group}}"
+- key: delete_group
+  name: Delete a group
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/groups/{{id}}.json
+- key: admin_list_users
+  name: List users
+  params:
+  - name: order
+    type: choice
+    values:
+    - created
+    - last_emailed
+    - seen
+    - username
+    - email
+    - trust_level
+    - days_visited
+    - posts_read
+    - topics_viewed
+    - posts
+    - read_time
+    optional: true
+  - name: asc
+    type: choice
+    values:
+    - "true"
+    optional: true
+  - name: show_emails
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include user email addresses in response. These requests will be logged in the
+      staff action logs.
+  - name: stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include user stats information
+  - name: email
+    type: text
+    optional: true
+    description: Filter to the user with this email address
+  - name: ip
+    type: text
+    optional: true
+    description: Filter to users with this IP address
+  - name: pages
+    type: integer
+    default: 5
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /admin/users.json
+    query:
+      asc: "{{asc}}"
+      email: "{{email}}"
+      ip: "{{ip}}"
+      order: "{{order}}"
+      show_emails: "{{show_emails}}"
+      stats: "{{stats}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: admin_list_users_flag
+  name: List users by flag
+  params:
+  - name: flag
+    type: choice
+    values:
+    - active
+    - new
+    - staff
+    - suspended
+    - blocked
+    - suspect
+  - name: order
+    type: choice
+    values:
+    - created
+    - last_emailed
+    - seen
+    - username
+    - email
+    - trust_level
+    - days_visited
+    - posts_read
+    - topics_viewed
+    - posts
+    - read_time
+    optional: true
+  - name: asc
+    type: choice
+    values:
+    - "true"
+    optional: true
+  - name: show_emails
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include user email addresses in response. These requests will be logged in the
+      staff action logs.
+  - name: stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include user stats information
+  - name: email
+    type: text
+    optional: true
+    description: Filter to the user with this email address
+  - name: ip
+    type: text
+    optional: true
+    description: Filter to users with this IP address
+  - name: pages
+    type: integer
+    default: 5
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /admin/users/list/{{flag}}.json
+    query:
+      asc: "{{asc}}"
+      email: "{{email}}"
+      ip: "{{ip}}"
+      order: "{{order}}"
+      show_emails: "{{show_emails}}"
+      stats: "{{stats}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: admin_get_user
+  name: Get a user by id
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{id}}.json
+- key: delete_user
+  name: Delete a user
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: block_email, block_ip, block_urls, delete_posts."
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/users/{{id}}.json
+    body: "{{body}}"
+- key: activate_user
+  name: Activate a user
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{id}}/activate.json
+- key: anonymize_user
+  name: Anonymize a user
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{id}}/anonymize.json
+- key: deactivate_user
+  name: Deactivate a user
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{id}}/deactivate.json
+- key: log_out_user
+  name: Log a user out
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/{{id}}/log_out.json
+- key: silence_user
+  name: Silence a user
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: silenced_till. Optional: message, post_action, reason, reason_key."
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{id}}/silence.json
+    body: "{{body}}"
+- key: suspend_user
+  name: Suspend a user
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: suspend_until. Optional: message, post_action, reason, reason_key."
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{id}}/suspend.json
+    body: "{{body}}"
+- key: get_category
+  name: Show category
+  params:
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Categories
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /c/{{id}}/show.json
+- key: list_category_topics
+  name: List topics
+  params:
+  - name: slug
+    type: text
+  - name: id
+    type: integer
+  folder: Discourse API Documentation/Categories
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /c/{{slug}}/{{id}}.json
+- key: list_categories
+  name: Retrieves a list of categories
+  params:
+  - name: include_subcategories
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Discourse API Documentation/Categories
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /categories.json
+    query:
+      include_subcategories: "{{include_subcategories}}"
+- key: create_category
+  name: Creates a category
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: allow_badges, category_localizations, color, emoji, form_template_ids, icon, parent_category_id, permissions, search_priority, slug, style_type, text_color, topic_featured_links_allowed."
+  folder: Discourse API Documentation/Categories
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories.json
+    body: "{{body}}"
+- key: update_category
+  name: Updates a category
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: allow_badges, category_localizations, color, emoji, form_template_ids, icon, parent_category_id, permissions, search_priority, slug, style_type, text_color, topic_featured_links_allowed."
+  folder: Discourse API Documentation/Categories
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /categories/{{id}}.json
+    body: "{{body}}"
+- key: list_users_public
+  name: Get a public list of users
+  params:
+  - name: period
+    type: choice
+    values:
+    - daily
+    - weekly
+    - monthly
+    - quarterly
+    - yearly
+    - all
+  - name: order
+    type: choice
+    values:
+    - likes_received
+    - likes_given
+    - topic_count
+    - post_count
+    - topics_entered
+    - posts_read
+    - days_visited
+  - name: asc
+    type: choice
+    values:
+    - "true"
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /directory_items.json
+    query:
+      asc: "{{asc}}"
+      order: "{{order}}"
+      period: "{{period}}"
+  records: /directory_items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: list_events
+  name: List calendar events
+  params:
+  - name: include_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include detailed event information (creator, invitees, stats, etc.)
+  - name: include_card
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include card fields without detailed event HTML or statistics
+  - name: category_id
+    type: integer
+    optional: true
+    description: Filter events by category ID
+  - name: include_subcategories
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include events from subcategories when filtering by category
+  - name: post_id
+    type: integer
+    optional: true
+    description: Filter to events associated with a specific post ID
+  - name: attending_user
+    type: text
+    optional: true
+    description: Filter to events where the specified user (username) has RSVP'd as going
+  - name: before
+    type: timestamp
+    optional: true
+    description: Return events starting before this date/time (ISO 8601 format)
+  - name: after
+    type: timestamp
+    optional: true
+    description: Return events starting after this date/time (ISO 8601 format)
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "Sort order for events by start date (default: asc)"
+  - name: limit
+    type: integer
+    optional: true
+    description: "Maximum number of events to return (default: 200)"
+  - name: tags
+    type: text
+    optional: true
+    description: Filter to events whose topic has every specified tag
+  - name: search
+    type: text
+    optional: true
+    description: Search event names, descriptions, and locations
+  folder: Discourse API Documentation/Events
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /discourse-post-event/events.json
+    query:
+      after: "{{after}}"
+      attending_user: "{{attending_user}}"
+      before: "{{before}}"
+      category_id: "{{category_id}}"
+      include_card: "{{include_card}}"
+      include_details: "{{include_details}}"
+      include_subcategories: "{{include_subcategories}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+      post_id: "{{post_id}}"
+      search: "{{search}}"
+      tags: "{{tags}}"
+  records: /events
+- key: list_groups
+  name: List groups
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /groups.json
+  records: /groups
+- key: get_group_by_id
+  name: Get a group by id
+  params:
+  - name: id
+    type: text
+    description: Use group name instead of id
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /groups/by-id/{{id}}.json
+- key: update_group
+  name: Update a group
+  params:
+  - name: id
+    type: integer
+  - name: group
+    type: json
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{id}}.json
+    body:
+      group: "{{group}}"
+- key: add_group_members
+  name: Add group members
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: usernames."
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{id}}/members.json
+    body: "{{body}}"
+- key: remove_group_members
+  name: Remove group members
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: usernames."
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{id}}/members.json
+    body: "{{body}}"
+- key: get_group
+  name: Get a group
+  params:
+  - name: name
+    type: text
+    description: Use group name instead of id
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /groups/{{name}}.json
+- key: list_group_members
+  name: List group members
+  params:
+  - name: name
+    type: text
+    description: Use group name instead of id
+  folder: Discourse API Documentation/Groups
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /groups/{{name}}/members.json
+- key: get_notifications
+  name: Get the notifications that belong to the current user
+  folder: Discourse API Documentation/Notifications
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /notifications.json
+  records: /notifications
+- key: mark_notifications_as_read
+  name: Mark notifications as read
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id."
+  folder: Discourse API Documentation/Notifications
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/mark-read.json
+    body: "{{body}}"
+- key: list_posts
+  name: List latest posts across topics
+  params:
+  - name: before
+    type: integer
+    optional: true
+    description: Load posts with an id lower than this value. Useful for pagination.
+  folder: Discourse API Documentation/Posts
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /posts.json
+    query:
+      before: "{{before}}"
+  records: /latest_posts
+- key: create_topic_post_pm
+  name: Creates a new topic, a new post, or a private message
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: raw. Optional: archetype, auto_track, category, created_at, embed_url, external_id, reply_to_post_number, target_recipients, target_usernames, title, topic_id."
+  folder: Discourse API Documentation/Posts
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /posts.json
+    body: "{{body}}"
+- key: get_post
+  name: Retrieve a single post
+  description: >-
+    This endpoint can be used to get the number of likes on a post using the
+    `actions_summary` property in the response. `actions_summary` responses with the id of
+    `2` signify a `like`. If there are no `actions_summary` items with the id of `2`,
+    that means there are 0 likes. Other ids likely refer to various different flag
+    types.
+  params:
+  - name: id
+    type: text
+  folder: Discourse API Documentation/Posts
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /posts/{{id}}.json
+- key: update_post
+  name: Update a single post
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bypass_bump, post."
+  folder: Discourse API Documentation/Posts
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{id}}.json
+    body: "{{body}}"
+- key: delete_post
+  name: delete a single post
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: force_destroy."
+  folder: Discourse API Documentation/Posts
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /posts/{{id}}.json
+    body: "{{body}}"
+- key: post_replies
+  name: List replies to a post
+  params:
+  - name: id
+    type: text
+  folder: Discourse API Documentation/Posts
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /posts/{{id}}/replies.json
+- key: search
+  name: Search for a term
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: "The query string needs to be url encoded and is made up of the following options: - Search term. This is just a string. Usually it would be the first item in the query. - `@<username>`: Use the `@` followed by the username to specify posts by this user. - `#<category>`: Use the `#` followed by the…"
+  - name: page
+    type: integer
+    optional: true
+  folder: Discourse API Documentation/Search
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /search.json
+    query:
+      page: "{{page}}"
+      q: "{{q}}"
+- key: send_password_reset_email
+  name: Send password reset email
+  params:
+  - name: login
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /session/forgot_password.json
+    body:
+      login: "{{login}}"
+- key: get_site
+  name: Get site info
+  description: Can be used to fetch all categories and subcategories
+  folder: Discourse API Documentation/Site
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /site.json
+- key: get_site_basic_info
+  name: Get site basic info
+  description: Can be used to fetch basic info about a site
+  folder: Discourse API Documentation/Site
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /site/basic-info.json
+- key: get_topic_by_external_id
+  name: Get topic by external_id
+  params:
+  - name: external_id
+    type: text
+  folder: Discourse API Documentation/Topics
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /t/external_id/{{external_id}}.json
+- key: get_tag
+  name: Get a specific tag
+  params:
+  - name: name
+    type: text
+  folder: Discourse API Documentation/Tags
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /tag/{{name}}.json
+- key: list_tag_groups
+  name: Get a list of tag groups
+  folder: Discourse API Documentation/Tags
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /tag_groups.json
+  records: /tag_groups
+- key: create_tag_group
+  name: Creates a tag group
+  params:
+  - name: name
+    type: text
+  folder: Discourse API Documentation/Tags
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tag_groups.json
+    body:
+      name: "{{name}}"
+- key: get_tag_group
+  name: Get a single tag group
+  params:
+  - name: id
+    type: text
+  folder: Discourse API Documentation/Tags
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /tag_groups/{{id}}.json
+- key: update_tag_group
+  name: Update tag group
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name."
+  folder: Discourse API Documentation/Tags
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tag_groups/{{id}}.json
+    body: "{{body}}"
+- key: list_tags
+  name: Get a list of tags
+  folder: Discourse API Documentation/Tags
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /tags.json
+  records: /tags
+- key: get_user_sent_private_messages
+  name: Get a list of private messages sent for a user
+  params:
+  - name: username
+    type: text
+  folder: Discourse API Documentation/Private Messages
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /topics/private-messages-sent/{{username}}.json
+- key: list_user_private_messages
+  name: Get a list of private messages for a user
+  params:
+  - name: username
+    type: text
+  folder: Discourse API Documentation/Private Messages
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /topics/private-messages/{{username}}.json
+- key: get_user_emails
+  name: Get email addresses belonging to a user
+  params:
+  - name: username
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /u/{{username}}/emails.json
+- key: update_avatar
+  name: Update avatar
+  params:
+  - name: username
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: type. Optional: associated_account_id, upload_id."
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /u/{{username}}/preferences/avatar/pick.json
+    body: "{{body}}"
+- key: update_email
+  name: Update email
+  params:
+  - name: username
+    type: text
+  - name: email
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /u/{{username}}/preferences/email.json
+    body:
+      email: "{{email}}"
+- key: update_username
+  name: Update username
+  params:
+  - name: username
+    type: text
+  - name: new_username
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /u/{{username}}/preferences/username.json
+    body:
+      new_username: "{{new_username}}"
+- key: create_upload
+  name: Creates an upload
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads.json
+- key: abort_multipart
+  name: Abort multipart upload
+  description: >-
+    This endpoint aborts the multipart upload initiated with /create-multipart.
+    This should be used when cancelling the upload. It does not matter if parts were
+    already uploaded into the external storage provider.
+  params:
+  - name: external_upload_identifier
+    type: text
+    description: >-
+      The identifier of the multipart upload in the external storage provider. This
+      is the multipart upload_id in AWS S3.
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/abort-multipart.json
+    body:
+      external_upload_identifier: "{{external_upload_identifier}}"
+- key: batch_presign_multipart_parts
+  name: Generates batches of presigned URLs for multipart parts
+  description: >-
+    Multipart uploads are uploaded in chunks or parts to individual presigned URLs,
+    similar to the one generated by /generate-presigned-put. The part numbers
+    provided must be between 1 and 10000, and a request can have at most 100 part numbers.
+    The total number of parts will depend on the chunk size in bytes that you intend
+    to use to upload each chunk. For example a 12MB file may have 2 5MB chunks and a
+    final 2MB chunk, for part numbers 1, 2, and 3.
+  params:
+  - name: part_numbers
+    type: json
+    description: >-
+      The part numbers to generate the presigned URLs for. Each part number must be
+      between 1 and 10000. A request can have at most 100 part numbers.
+  - name: unique_identifier
+    type: text
+    description: The unique identifier returned in the original /create-multipart request.
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/batch-presign-multipart-parts.json
+    body:
+      part_numbers: "{{part_numbers}}"
+      unique_identifier: "{{unique_identifier}}"
+- key: complete_external_upload
+  name: Completes a direct external upload
+  description: >-
+    Completes an external upload initialized with /get-presigned-put. The file will
+    be moved from its temporary location in external storage to a final destination
+    in the S3 bucket. An Upload record will also be created in the database in most
+    cases.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: unique_identifier. Optional: for_private_message, for_site_setting, pasted."
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/complete-external-upload.json
+    body: "{{body}}"
+- key: complete_multipart
+  name: Complete multipart upload
+  description: >-
+    Completes the multipart upload in the external store, and copies the file from
+    its temporary location to its final location in the store. All of the parts must
+    have been uploaded to the external storage provider. An Upload record will be
+    completed in most cases once the file is copied to its final location.
+  params:
+  - name: parts
+    type: json
+    description: >-
+      All of the part numbers and their corresponding ETags that have been uploaded
+      must be provided.
+  - name: unique_identifier
+    type: text
+    description: The unique identifier returned in the original /create-multipart request.
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/complete-multipart.json
+    body:
+      parts: "{{parts}}"
+      unique_identifier: "{{unique_identifier}}"
+- key: create_multipart_upload
+  name: Creates a multipart external upload
+  description: >-
+    Creates a multipart upload in the external storage provider, storing a
+    temporary reference to the external upload similar to /get-presigned-put.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_name, file_size, upload_type. Optional: metadata."
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/create-multipart.json
+    body: "{{body}}"
+- key: generate_presigned_put
+  name: Initiates a direct external upload
+  description: >-
+    Direct external uploads bypass the usual method of creating uploads via the
+    POST /uploads route, and upload directly to an external provider, which by default
+    is S3. This route begins the process, and will return a unique identifier for the
+    external upload as well as a presigned URL which is where the file binary blob
+    should be uploaded to.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_name, file_size, type. Optional: metadata."
+  folder: Discourse API Documentation/Uploads
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/generate-presigned-put.json
+    body: "{{body}}"
+- key: list_user_badges
+  name: List badges for a user
+  params:
+  - name: username
+    type: text
+  folder: Discourse API Documentation/Badges
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /user-badges/{{username}}.json
+- key: list_user_actions
+  name: Get a list of user actions
+  params:
+  - name: offset
+    type: integer
+  - name: username
+    type: text
+  - name: filter
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  request:
+    method: get
+    path: /user_actions.json
+    query:
+      filter: "{{filter}}"
+      offset: "{{offset}}"
+      username: "{{username}}"
+  records: /user_actions
+- key: refresh_gravatar
+  name: Refresh gravatar
+  params:
+  - name: username
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_avatar/{{username}}/refresh_gravatar.json
+- key: grant_user_badge
+  name: Grant a badge to a user
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: username. Optional: badge_id, badge_name, post_id, reason, suppress_notification."
+  folder: Discourse API Documentation/Badges
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_badges.json
+    body: "{{body}}"
+- key: change_password
+  name: Change password
+  params:
+  - name: token
+    type: text
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: Discourse API Documentation/Users
+  connector: discourse
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/password-reset/{{token}}.json
+    body:
+      password: "{{password}}"
+      username: "{{username}}"

@@ -1,0 +1,34 @@
+key: azure_com_monitor_tenantactivitylogs_api
+name: azure.com:monitor-tenantActivityLogs_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_tenantactivitylogs_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: tenant_activity_logs_list
+  name: TenantActivityLogs_List
+  description: >-
+    Gets the Activity Logs for the Tenant.<br>Everything that is applicable to the
+    API to get the Activity Logs for the subscription is applicable to this API (the
+    parameters, $filter, etc.).<br>One thing to point out here is that this API does
+    *not* retrieve the logs at the individual subscription of the tenant but only
+    surfaces the logs that were generated at the tenant level.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/TenantActivityLogs
+  connector: azure_com_monitor_tenantactivitylogs_api
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.insights/eventtypes/management/values
+    query:
+      api-version: "{{api_version}}"
+  records: /value

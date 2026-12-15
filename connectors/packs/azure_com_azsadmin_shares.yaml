@@ -1,0 +1,124 @@
+key: azure_com_azsadmin_shares
+name: azure.com:azsadmin-shares
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_shares
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: shares_list
+  name: Shares_List
+  description: Returns a list of storage shares.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Shares
+  connector: azure_com_azsadmin_shares
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares
+    query:
+      api-version: "{{api_version}}"
+- key: shares_get
+  name: Shares_Get
+  description: Returns a storage share.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: share_name
+    type: text
+    description: Share name.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Shares
+  connector: azure_com_azsadmin_shares
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/{{share_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: shares_list_metric_definitions
+  name: Shares_ListMetricDefinitions
+  description: Returns a list of metric definitions for a storage share.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: share_name
+    type: text
+    description: Share name.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Shares
+  connector: azure_com_azsadmin_shares
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/{{share_name}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: shares_list_metrics
+  name: Shares_ListMetrics
+  description: Returns a list of metrics for a storage share.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: share_name
+    type: text
+    description: Share name.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Shares
+  connector: azure_com_azsadmin_shares
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/{{share_name}}/metrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value

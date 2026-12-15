@@ -1,0 +1,121 @@
+key: azure_com_azureactivedirectory
+name: azure.com:azureactivedirectory
+version: "0.1.0"
+connectors:
+- name: azure_com_azureactivedirectory
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: diagnostic_settings_list
+  name: DiagnosticSettings_List
+  description: Gets the active diagnostic settings list for AadIam.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: azureactivedirectory/DiagnosticSettings
+  connector: azure_com_azureactivedirectory
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.aadiam/diagnosticSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostic_settings_get
+  name: DiagnosticSettings_Get
+  description: Gets the active diagnostic setting for AadIam.
+  params:
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: azureactivedirectory/DiagnosticSettings
+  connector: azure_com_azureactivedirectory
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.aadiam/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostic_settings_create_or_update
+  name: DiagnosticSettings_CreateOrUpdate
+  description: Creates or updates diagnostic settings for AadIam.
+  params:
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: azureactivedirectory/DiagnosticSettings
+  connector: azure_com_azureactivedirectory
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/microsoft.aadiam/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: diagnostic_settings_delete
+  name: DiagnosticSettings_Delete
+  description: Deletes existing diagnostic setting for AadIam.
+  params:
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: azureactivedirectory/DiagnosticSettings
+  connector: azure_com_azureactivedirectory
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/microsoft.aadiam/diagnosticSettings/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostic_settings_category_list
+  name: DiagnosticSettingsCategory_List
+  description: Lists the diagnostic settings categories for AadIam.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: azureactivedirectory/DiagnosticSettingsCategories
+  connector: azure_com_azureactivedirectory
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.aadiam/diagnosticSettingsCategories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_list
+  name: Operations_List
+  description: Operation to return the list of available operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: azureactivedirectory/Operations
+  connector: azure_com_azureactivedirectory
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.aadiam/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,88 @@
+key: azure_com_web_topleveldomains
+name: azure.com:web-TopLevelDomains
+version: "0.1.0"
+connectors:
+- name: azure_com_web_topleveldomains
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: top_level_domains_list
+  name: Get all top-level domains supported for registration.
+  description: Get all top-level domains supported for registration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: TopLevelDomains API Client/TopLevelDomains
+  connector: azure_com_web_topleveldomains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/topLevelDomains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: top_level_domains_get
+  name: Get details of a top-level domain.
+  description: Get details of a top-level domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: name
+    type: text
+    description: Name of the top-level domain.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: TopLevelDomains API Client/TopLevelDomains
+  connector: azure_com_web_topleveldomains
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/topLevelDomains/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: top_level_domains_list_agreements
+  name: Gets all legal agreements that user needs to accept before purchasing a domain.
+  description: Gets all legal agreements that user needs to accept before purchasing a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: name
+    type: text
+    description: Name of the top-level domain.
+  - name: body
+    type: json
+    description: "JSON body. Optional: forTransfer, includePrivacy."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: TopLevelDomains API Client/TopLevelDomains
+  connector: azure_com_web_topleveldomains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DomainRegistration/topLevelDomains/{{name}}/listAgreements
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

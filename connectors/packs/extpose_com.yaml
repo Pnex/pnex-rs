@@ -1,0 +1,25 @@
+key: extpose_com
+name: extpose.com
+version: "0.1.0"
+connectors:
+- name: extpose_com
+  kind: rest
+  host: extpose.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: get_user_extensions
+  name: Get User Extensions
+  description: >-
+    This endpoint allows you to get list of your extensions including extensions
+    from the watchlist.
+  folder: Extpose/user
+  connector: extpose_com
+  kind: http
+  request:
+    method: get
+    path: /user-extensions

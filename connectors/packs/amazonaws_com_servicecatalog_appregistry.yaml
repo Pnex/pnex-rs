@@ -1,0 +1,496 @@
+key: amazonaws_com_servicecatalog_appregistry
+name: amazonaws.com:servicecatalog-appregistry
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_servicecatalog_appregistry
+  kind: rest
+  host: servicecatalog-appregistry.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_applications
+  name: ListApplications
+  description: Retrieves a list of all of your applications. Results are paginated.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to use to get the next page of results after a previous API call.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The upper bound of the number of results to return (cannot exceed 25). If this
+      parameter is omitted, it defaults to 25. This value is optional.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /applications
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_application
+  name: CreateApplication
+  description: >-
+    Creates a new application that is the top-level node in a hierarchy of related
+    cloud resource abstractions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientToken, name. Optional: description, tags."
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /applications
+    body: "{{body}}"
+- key: get_application
+  name: GetApplication
+  description: >-
+    Retrieves metadata information about one of your applications. The application
+    can be specified by its ARN, ID, or name (which is unique within one account in
+    one region at a given point in time). Specify by ARN or ID in automated workflows
+    if you want to make sure that the exact same application is returned or a
+    <code>ResourceNotFoundException</code> is thrown, avoiding the ABA addressing problem.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /applications/{{application}}
+- key: update_application
+  name: UpdateApplication
+  description: Updates an existing application with new attributes.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application that will be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /applications/{{application}}
+    body: "{{body}}"
+- key: delete_application
+  name: DeleteApplication
+  description: >-
+    Deletes an application that is specified either by its application ID, name, or
+    ARN. All associated attribute groups and resources must be disassociated from it
+    before deleting an application.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /applications/{{application}}
+- key: list_attribute_groups_for_application
+  name: ListAttributeGroupsForApplication
+  description: >-
+    Lists the details of all attribute groups associated with a specific
+    application. The results display in pages.
+  params:
+  - name: application
+    type: text
+    description: The name or ID of the application.
+  - name: next_token
+    type: text
+    optional: true
+    description: This token retrieves the next page of results after a previous API call.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The upper bound of the number of results to return. The value cannot exceed 25.
+      If you omit this parameter, it defaults to 25. This value is optional.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /applications/{{application}}/attribute-group-details
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_associated_attribute_groups
+  name: ListAssociatedAttributeGroups
+  description: >-
+    Lists all attribute groups that are associated with specified application.
+    Results are paginated.
+  params:
+  - name: application
+    type: text
+    description: The name or ID of the application.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to use to get the next page of results after a previous API call.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The upper bound of the number of results to return (cannot exceed 25). If this
+      parameter is omitted, it defaults to 25. This value is optional.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /applications/{{application}}/attribute-groups
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: associate_attribute_group
+  name: AssociateAttributeGroup
+  description: >-
+    Associates an attribute group with an application to augment the application's
+    metadata with the group's attributes. This feature enables applications to be
+    described with user-defined details that are machine-readable, such as third-party
+    integrations.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  - name: attribute_group
+    type: text
+    description: >-
+      The name, ID, or ARN of the attribute group that holds the attributes to
+      describe the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /applications/{{application}}/attribute-groups/{{attribute_group}}
+- key: disassociate_attribute_group
+  name: DisassociateAttributeGroup
+  description: >-
+    Disassociates an attribute group from an application to remove the extra
+    attributes contained in the attribute group from the application's metadata. This
+    operation reverts <code>AssociateAttributeGroup</code>.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  - name: attribute_group
+    type: text
+    description: >-
+      The name, ID, or ARN of the attribute group that holds the attributes to
+      describe the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /applications/{{application}}/attribute-groups/{{attribute_group}}
+- key: list_associated_resources
+  name: ListAssociatedResources
+  description: >-
+    <p> Lists all of the resources that are associated with the specified
+    application. Results are paginated. </p> <note> <p> If you share an application, and a
+    consumer account associates a tag query to the application, all of the users who can
+    access the application can also view the tag values in all accounts that are
+    associated with it using this API. </p> </note>
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to use to get the next page of results after a previous API call.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The upper bound of the number of results to return (cannot exceed 25). If this
+      parameter is omitted, it defaults to 25. This value is optional.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /applications/{{application}}/resources
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_associated_resource
+  name: GetAssociatedResource
+  description: Gets the resource associated with the application.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  - name: resource_type
+    type: choice
+    values:
+    - CFN_STACK
+    - RESOURCE_TAG_VALUE
+    description: The type of resource associated with the application.
+  - name: resource
+    type: text
+    description: The name or ID of the resource associated with the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /applications/{{application}}/resources/{{resource_type}}/{{resource}}
+- key: associate_resource
+  name: AssociateResource
+  description: >-
+    Associates a resource with an application. The resource can be specified by its
+    ARN or name. The application can be specified by ARN, ID, or name.
+  params:
+  - name: application
+    type: text
+    description: The name, ID, or ARN of the application.
+  - name: resource_type
+    type: choice
+    values:
+    - CFN_STACK
+    - RESOURCE_TAG_VALUE
+    description: The type of resource of which the application will be associated.
+  - name: resource
+    type: text
+    description: The name or ID of the resource of which the application will be associated.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /applications/{{application}}/resources/{{resource_type}}/{{resource}}
+- key: disassociate_resource
+  name: DisassociateResource
+  description: >-
+    Disassociates a resource from application. Both the resource and the
+    application can be specified either by ID or name.
+  params:
+  - name: application
+    type: text
+    description: The name or ID of the application.
+  - name: resource_type
+    type: choice
+    values:
+    - CFN_STACK
+    - RESOURCE_TAG_VALUE
+    description: The type of the resource that is being disassociated.
+  - name: resource
+    type: text
+    description: The name or ID of the resource.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /applications/{{application}}/resources/{{resource_type}}/{{resource}}
+- key: list_attribute_groups
+  name: ListAttributeGroups
+  description: Lists all attribute groups which you have access to. Results are paginated.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to use to get the next page of results after a previous API call.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The upper bound of the number of results to return (cannot exceed 25). If this
+      parameter is omitted, it defaults to 25. This value is optional.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /attribute-groups
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_attribute_group
+  name: CreateAttributeGroup
+  description: >-
+    Creates a new attribute group as a container for user-defined attributes. This
+    feature enables users to have full control over their cloud application's
+    metadata in a rich machine-readable format to facilitate integration with automated
+    workflows and third-party tools.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: attributes, clientToken, name. Optional: description, tags."
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attribute-groups
+    body: "{{body}}"
+- key: get_attribute_group
+  name: GetAttributeGroup
+  description: >-
+    Retrieves an attribute group by its ARN, ID, or name. The attribute group can
+    be specified by its ARN, ID, or name.
+  params:
+  - name: attribute_group
+    type: text
+    description: >-
+      The name, ID, or ARN of the attribute group that holds the attributes to
+      describe the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /attribute-groups/{{attribute_group}}
+- key: update_attribute_group
+  name: UpdateAttributeGroup
+  description: Updates an existing attribute group with new details.
+  params:
+  - name: attribute_group
+    type: text
+    description: >-
+      The name, ID, or ARN of the attribute group that holds the attributes to
+      describe the application.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, description, name."
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /attribute-groups/{{attribute_group}}
+    body: "{{body}}"
+- key: delete_attribute_group
+  name: DeleteAttributeGroup
+  description: >-
+    Deletes an attribute group, specified either by its attribute group ID, name,
+    or ARN.
+  params:
+  - name: attribute_group
+    type: text
+    description: >-
+      The name, ID, or ARN of the attribute group that holds the attributes to
+      describe the application.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attribute-groups/{{attribute_group}}
+- key: get_configuration
+  name: GetConfiguration
+  description: Retrieves a <code>TagKey</code> configuration from an account.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /configuration
+- key: put_configuration
+  name: PutConfiguration
+  description: Associates a <code>TagKey</code> configuration to an account.
+  params:
+  - name: configuration
+    type: json
+    description: Includes all of the AppRegistry settings.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configuration
+    body:
+      configuration: "{{configuration}}"
+- key: sync_resource
+  name: SyncResource
+  description: >-
+    <p>Syncs the resource with current AppRegistry records.</p> <p>Specifically,
+    the resource’s AppRegistry system tags sync with its associated application. We
+    remove the resource's AppRegistry system tags if it does not associate with the
+    application. The caller must have permissions to read and update the resource.</p>
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - CFN_STACK
+    - RESOURCE_TAG_VALUE
+    description: The type of resource of which the application will be associated.
+  - name: resource
+    type: text
+    description: >-
+      An entity you can work with and specify with a name or ID. Examples include an
+      Amazon EC2 instance, an Amazon Web Services CloudFormation stack, or an Amazon S3
+      bucket.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/{{resource_type}}/{{resource}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists all of the tags on the resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon resource name (ARN) that specifies the resource.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Assigns one or more tags (key-value pairs) to the specified resource.</p>
+    <p>Each tag consists of a key and an optional value. If a tag with the same key is
+    already associated with the resource, this action updates its value.</p> <p>This
+    operation returns an empty response if the call was successful.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon resource name (ARN) that specifies the resource.
+  - name: tags
+    type: json
+    description: The new or modified tags for the resource.
+  folder: AWS Service Catalog App Registry
+  connector: amazonaws_com_servicecatalog_appregistry
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

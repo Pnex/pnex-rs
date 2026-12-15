@@ -1,0 +1,1855 @@
+key: anchore_io
+name: anchore.io
+version: "0.1.0"
+connectors:
+- name: anchore_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: ping
+  name: ping
+  description: Simple status check
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_users_account
+  name: List the account for the authenticated user
+  folder: Anchore Engine API Server/Identity
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: list_accounts
+  name: List user summaries. Only available to the system admin user.
+  params:
+  - name: state
+    type: choice
+    values:
+    - enabled
+    - disabled
+    - deleting
+    optional: true
+    description: Filter accounts by state
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      state: "{{state}}"
+- key: create_account
+  name: Create a new user. Only avaialble to admin user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: email."
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body: "{{body}}"
+- key: get_account
+  name: >-
+    Get info about an user. Only available to admin user. Uses the main user Id,
+    not a username.
+  params:
+  - name: accountname
+    type: text
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{accountname}}
+- key: delete_account
+  name: >-
+    Delete the specified account, only allowed if the account is in the disabled
+    state. All users will be deleted along with the account and all resource…
+  params:
+  - name: accountname
+    type: text
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{accountname}}
+- key: update_account_state
+  name: >-
+    Update the state of an account to either enabled or disabled. For deletion use
+    the DELETE route
+  params:
+  - name: accountname
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: state."
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{accountname}}/state
+    body: "{{body}}"
+- key: list_users
+  name: List accounts for the user
+  params:
+  - name: accountname
+    type: text
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{accountname}}/users
+- key: create_user
+  name: Create a new user
+  params:
+  - name: accountname
+    type: text
+  - name: password
+    type: text
+    description: The initial password for the user, must be at least 6 characters, up to 128
+  - name: username
+    type: text
+    description: The username to create
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{accountname}}/users
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: get_account_user
+  name: Get a specific user in the specified account
+  params:
+  - name: accountname
+    type: text
+  - name: username
+    type: text
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{accountname}}/users/{{username}}
+- key: delete_user
+  name: >-
+    Delete a specific user credential by username of the credential. Cannot be the
+    credential used to authenticate the request.
+  params:
+  - name: accountname
+    type: text
+  - name: username
+    type: text
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{accountname}}/users/{{username}}
+- key: list_user_credentials
+  name: Get current credential summary
+  params:
+  - name: accountname
+    type: text
+  - name: username
+    type: text
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{accountname}}/users/{{username}}/credentials
+- key: create_user_credential
+  name: add/replace credential
+  params:
+  - name: accountname
+    type: text
+  - name: username
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: type, value. Optional: created_at."
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{accountname}}/users/{{username}}/credentials
+    body: "{{body}}"
+- key: delete_user_credential
+  name: Delete a credential by type
+  params:
+  - name: accountname
+    type: text
+  - name: username
+    type: text
+  - name: credential_type
+    type: choice
+    values:
+    - password
+  folder: Anchore Engine API Server/User Management
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{accountname}}/users/{{username}}/credentials
+    query:
+      credential_type: "{{credential_type}}"
+- key: list_archives
+  name: list_archives
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /archives
+- key: list_analysis_archive
+  name: list_analysis_archive
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /archives/images
+- key: archive_image_analysis
+  name: archive_image_analysis
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /archives/images
+    body: "{{body}}"
+- key: get_archived_analysis
+  name: get_archived_analysis
+  description: >-
+    Returns the archive metadata record identifying the image and tags for the
+    analysis in the archive.
+  params:
+  - name: image_digest
+    type: text
+    description: The image digest to identify the image analysis
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /archives/images/{{image_digest}}
+- key: delete_archived_analysis
+  name: delete_archived_analysis
+  description: Performs a synchronous archive deletion
+  params:
+  - name: image_digest
+    type: text
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /archives/images/{{image_digest}}
+    query:
+      force: "{{force}}"
+- key: list_analysis_archive_rules
+  name: list_analysis_archive_rules
+  params:
+  - name: system_global
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true include system global rules (owned by admin) even for non-admin users.
+      Defaults to true if not set. Can be set to false to exclude globals
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /archives/rules
+    query:
+      system_global: "{{system_global}}"
+- key: create_analysis_archive_rule
+  name: create_analysis_archive_rule
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: transition. Optional: analysis_age_days, created_at, exclude, last_updated, max_images_per_account, rule_id, selector, system_global, tag_versions_newer."
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /archives/rules
+    body: "{{body}}"
+- key: get_analysis_archive_rule
+  name: get_analysis_archive_rule
+  params:
+  - name: rule_id
+    type: text
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /archives/rules/{{rule_id}}
+- key: delete_analysis_archive_rule
+  name: delete_analysis_archive_rule
+  params:
+  - name: rule_id
+    type: text
+  folder: Anchore Engine API Server/Archives
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /archives/rules/{{rule_id}}
+- key: list_event_types
+  name: List Event Types
+  description: Returns list of event types in the category hierarchy
+  folder: Anchore Engine API Server/Events
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /event_types
+- key: list_events
+  name: List Events
+  description: >-
+    Returns a paginated list of events in the descending order of their occurrence.
+    Optional query parameters may be used for filtering results
+  params:
+  - name: source_servicename
+    type: text
+    optional: true
+    description: Filter events by the originating service
+  - name: source_hostid
+    type: text
+    optional: true
+    description: Filter events by the originating host ID
+  - name: event_type
+    type: text
+    optional: true
+    description: Filter events by a prefix match on the event type (e.g. "user.image.")
+  - name: resource_type
+    type: text
+    optional: true
+    description: Filter events by the type of resource - tag, imageDigest, repository etc
+  - name: resource_id
+    type: text
+    optional: true
+    description: Filter events by the id of the resource
+  - name: level
+    type: text
+    optional: true
+    description: Filter events by the level - INFO or ERROR
+  - name: since
+    type: text
+    optional: true
+    description: Return events that occurred after the timestamp
+  - name: before
+    type: text
+    optional: true
+    description: Return events that occurred before the timestamp
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Anchore Engine API Server/Events
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      before: "{{before}}"
+      event_type: "{{event_type}}"
+      level: "{{level}}"
+      resource_id: "{{resource_id}}"
+      resource_type: "{{resource_type}}"
+      since: "{{since}}"
+      source_hostid: "{{source_hostid}}"
+      source_servicename: "{{source_servicename}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_events
+  name: Delete Events
+  description: Delete all or a subset of events filtered using the optional query parameters
+  params:
+  - name: before
+    type: text
+    optional: true
+    description: Delete events that occurred before the timestamp
+  - name: since
+    type: text
+    optional: true
+    description: Delete events that occurred after the timestamp
+  - name: level
+    type: text
+    optional: true
+    description: Delete events that match the level - INFO or ERROR
+  folder: Anchore Engine API Server/Events
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events
+    query:
+      before: "{{before}}"
+      level: "{{level}}"
+      since: "{{since}}"
+- key: get_event
+  name: Get Event
+  description: Lookup an event by its event ID
+  params:
+  - name: event_id
+    type: text
+    description: Event ID of the event for lookup
+  folder: Anchore Engine API Server/Events
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /events/{{event_id}}
+- key: delete_event
+  name: Delete Event
+  description: Delete an event by its event ID
+  params:
+  - name: event_id
+    type: text
+    description: Event ID of the event to be deleted
+  folder: Anchore Engine API Server/Events
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events/{{event_id}}
+- key: health_check
+  name: health_check
+  description: Health check, returns 200 and no body if service is running
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: list_images
+  name: List all visible images
+  description: List all images visible to the user
+  params:
+  - name: history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include image history in the response
+  - name: fulltag
+    type: text
+    optional: true
+    description: >-
+      Full docker-pull string to filter results by (e.g.
+      docker.io/library/nginx:latest, or myhost.com:5000/testimages:v1.1.1)
+  - name: image_status
+    type: choice
+    values:
+    - all
+    - active
+    - deleting
+    optional: true
+    description: Filter by image_status value on the record. Default if omitted is 'active'.
+  - name: analysis_status
+    type: choice
+    values:
+    - not_analyzed
+    - analyzed
+    - analyzing
+    - analysis_failed
+    optional: true
+    description: Filter by analysis_status value on the record.
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images
+    query:
+      analysis_status: "{{analysis_status}}"
+      fulltag: "{{fulltag}}"
+      history: "{{history}}"
+      image_status: "{{image_status}}"
+- key: add_image
+  name: Submit a new image for analysis by the engine
+  description: Creates a new analysis task that is executed asynchronously
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, created_at, digest, dockerfile, image_type, source, tag."
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Override any existing entry in the system
+  - name: autosubscribe
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Instruct engine to automatically begin watching the added tag for updates from
+      registry
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images
+    query:
+      autosubscribe: "{{autosubscribe}}"
+      force: "{{force}}"
+    body: "{{body}}"
+- key: delete_images_async
+  name: Bulk mark images for deletion
+  description: Delete analysis for image digests in the list asynchronously
+  params:
+  - name: image_digests
+    type: text
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images
+    query:
+      force: "{{force}}"
+      imageDigests: "{{image_digests}}"
+- key: get_image_by_image_id
+  name: Lookup image by docker imageId
+  params:
+  - name: image_id
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}
+- key: delete_image_by_image_id
+  name: Delete image by docker imageId
+  params:
+  - name: image_id
+    type: text
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/by_id/{{image_id}}
+    query:
+      force: "{{force}}"
+- key: get_image_policy_check_by_image_id
+  name: Check policy evaluation status for image
+  description: Get the policy evaluation for the given image
+  params:
+  - name: image_id
+    type: text
+  - name: tag
+    type: text
+  - name: policy_id
+    type: text
+    optional: true
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/check
+    query:
+      detail: "{{detail}}"
+      history: "{{history}}"
+      policyId: "{{policy_id}}"
+      tag: "{{tag}}"
+- key: list_image_content_by_imageid
+  name: List image content types
+  params:
+  - name: image_id
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/content
+- key: get_image_content_by_type_image_id_files
+  name: Get the content of an image by type files
+  params:
+  - name: image_id
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/content/files
+  records: /content
+- key: get_image_content_by_type_image_id_javapackage
+  name: Get the content of an image by type java
+  params:
+  - name: image_id
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/content/java
+  records: /content
+- key: get_image_content_by_type_image_id
+  name: Get the content of an image by type
+  params:
+  - name: image_id
+    type: text
+  - name: ctype
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/content/{{ctype}}
+  records: /content
+- key: get_image_vulnerability_types_by_image_id
+  name: Get vulnerability types
+  params:
+  - name: image_id
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/vuln
+- key: get_image_vulnerabilities_by_type_image_id
+  name: Get vulnerabilities by type
+  params:
+  - name: image_id
+    type: text
+  - name: vtype
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/by_id/{{image_id}}/vuln/{{vtype}}
+- key: get_image
+  name: Get image metadata
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}
+- key: delete_image
+  name: Delete an image analysis
+  params:
+  - name: image_digest
+    type: text
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/{{image_digest}}
+    query:
+      force: "{{force}}"
+- key: list_file_content_search_results
+  name: Return a list of analyzer artifacts of the specified type
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/artifacts/file_content_search
+- key: list_retrieved_files
+  name: Return a list of analyzer artifacts of the specified type (list_retrieved_files)
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/artifacts/retrieved_files
+- key: list_secret_search_results
+  name: >-
+    Return a list of analyzer artifacts of the specified type
+    (list_secret_search_results)
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/artifacts/secret_search
+- key: get_image_policy_check
+  name: Check policy evaluation status for image (get_image_policy_check)
+  description: Get the policy evaluation for the given image
+  params:
+  - name: image_digest
+    type: text
+  - name: tag
+    type: text
+  - name: policy_id
+    type: text
+    optional: true
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: interactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/check
+    query:
+      detail: "{{detail}}"
+      history: "{{history}}"
+      interactive: "{{interactive}}"
+      policyId: "{{policy_id}}"
+      tag: "{{tag}}"
+- key: list_image_content
+  name: List image content types (list_image_content)
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/content
+- key: get_image_content_by_type_files
+  name: Get the content of an image by type files (get_image_content_by_type_files)
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/content/files
+  records: /content
+- key: get_image_content_by_type_javapackage
+  name: Get the content of an image by type java (get_image_content_by_type_javapackage)
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/content/java
+  records: /content
+- key: get_image_content_by_type_malware
+  name: Get the content of an image by type malware
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/content/malware
+  records: /content
+- key: get_image_content_by_type
+  name: Get the content of an image by type (get_image_content_by_type)
+  params:
+  - name: image_digest
+    type: text
+  - name: ctype
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/content/{{ctype}}
+  records: /content
+- key: list_image_metadata
+  name: List image metadata types
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/metadata
+- key: get_image_metadata_by_type
+  name: Get the metadata of an image by type
+  params:
+  - name: image_digest
+    type: text
+  - name: mtype
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/metadata/{{mtype}}
+- key: get_image_vulnerability_types
+  name: Get vulnerability types (get_image_vulnerability_types)
+  params:
+  - name: image_digest
+    type: text
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/vuln
+- key: get_image_vulnerabilities_by_type
+  name: Get vulnerabilities by type (get_image_vulnerabilities_by_type)
+  params:
+  - name: image_digest
+    type: text
+  - name: vtype
+    type: text
+  - name: force_refresh
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: vendor_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter results to include only vulnerabilities that are not marked as invalid
+      by upstream OS vendor data. When set to true, it will filter out all
+      vulnerabilities where `will_not_fix` is False. If false all vulnerabilities are returned
+      regardless of `will_not_fix`
+  folder: Anchore Engine API Server/Images
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_digest}}/vuln/{{vtype}}
+    query:
+      force_refresh: "{{force_refresh}}"
+      vendor_only: "{{vendor_only}}"
+- key: list_operations
+  name: Lists in-progress imports
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images
+- key: create_operation
+  name: Begin the import of an image analyzed by Syft into the system
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports/images
+- key: get_operation
+  name: Get detail on a single import
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images/{{operation_id}}
+- key: invalidate_operation
+  name: Invalidate operation ID so it can be garbage collected
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /imports/images/{{operation_id}}
+- key: list_import_dockerfiles
+  name: List uploaded dockerfiles
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images/{{operation_id}}/dockerfile
+- key: list_import_image_configs
+  name: List uploaded image configs
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images/{{operation_id}}/image_config
+- key: import_image_config
+  name: Import a docker or OCI image config to associate with the image
+  params:
+  - name: operation_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports/images/{{operation_id}}/image_config
+    body: "{{body}}"
+- key: list_import_image_manifests
+  name: List uploaded image manifests
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images/{{operation_id}}/manifest
+- key: import_image_manifest
+  name: Import a docker or OCI distribution manifest to associate with the image
+  params:
+  - name: operation_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports/images/{{operation_id}}/manifest
+    body: "{{body}}"
+- key: list_import_packages
+  name: List uploaded package manifests
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images/{{operation_id}}/packages
+- key: import_image_packages
+  name: >-
+    Begin the import of an image analyzed by Syft into the system
+    (import_image_packages)
+  params:
+  - name: operation_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: artifacts, distro, source. Optional: artifactRelationships, descriptor, schema."
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports/images/{{operation_id}}/packages
+    body: "{{body}}"
+- key: list_import_parent_manifests
+  name: List uploaded parent manifests (manifest lists for a tag)
+  params:
+  - name: operation_id
+    type: text
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /imports/images/{{operation_id}}/parent_manifest
+- key: import_image_parent_manifest
+  name: Import a docker or OCI distribution manifest list to associate with the image
+  params:
+  - name: operation_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Anchore Engine API Server/Imports
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports/images/{{operation_id}}/parent_manifest
+    body: "{{body}}"
+- key: get_oauth_token
+  name: get_oauth_token
+  description: >-
+    Request a jwt token for subsequent operations, this request is authenticated
+    with normal HTTP auth
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/token
+- key: list_policies
+  name: List policies
+  description: List all saved policy bundles
+  params:
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include policy bundle detail in the form of the full bundle content for each
+      entry
+  folder: Anchore Engine API Server/Policies
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /policies
+    query:
+      detail: "{{detail}}"
+- key: add_policy
+  name: Add a new policy
+  description: Adds a new policy bundle to the system
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, mappings, policies, version. Optional: blacklisted_images, comment, name, whitelisted_images, whitelists."
+  folder: Anchore Engine API Server/Policies
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policies
+    body: "{{body}}"
+- key: get_policy
+  name: Get specific policy
+  description: Get the policy bundle content
+  params:
+  - name: policy_id
+    type: text
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include policy bundle detail in the form of the full bundle content for each
+      entry
+  folder: Anchore Engine API Server/Policies
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /policies/{{policy_id}}
+    query:
+      detail: "{{detail}}"
+- key: update_policy
+  name: Update policy
+  description: Update/replace and existing policy
+  params:
+  - name: policy_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, created_at, last_updated, policyId, policy_source, policybundle, userId."
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Mark policy as active
+  folder: Anchore Engine API Server/Policies
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /policies/{{policy_id}}
+    query:
+      active: "{{active}}"
+    body: "{{body}}"
+- key: delete_policy
+  name: Delete policy
+  description: Delete the specified policy
+  params:
+  - name: policy_id
+    type: text
+  folder: Anchore Engine API Server/Policies
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /policies/{{policy_id}}
+- key: query_images_by_package
+  name: List of images containing given package
+  description: Filterable query interface to search for images containing specified package
+  params:
+  - name: name
+    type: text
+    description: Name of package to search for (e.g. sed)
+  - name: package_type
+    type: text
+    optional: true
+    description: Type of package to filter on (e.g. dpkg)
+  - name: version
+    type: text
+    optional: true
+    description: Version of named package to filter on (e.g. 4.4-1)
+  - name: page
+    type: text
+    optional: true
+    description: The page of results to fetch. Pages start at 1
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Limit the number of records for the requested page. If omitted or set to 0,
+      return all results in a single page
+  folder: Anchore Engine API Server/Query
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /query/images/by_package
+    query:
+      limit: "{{limit}}"
+      name: "{{name}}"
+      package_type: "{{package_type}}"
+      page: "{{page}}"
+      version: "{{version}}"
+  records: /images
+- key: query_images_by_vulnerability
+  name: List images vulnerable to the specific vulnerability ID.
+  description: >-
+    Returns a listing of images and their respective packages vulnerable to the
+    given vulnerability ID
+  params:
+  - name: vulnerability_id
+    type: text
+    description: >-
+      The ID of the vulnerability to search for within all images stored in
+      anchore-engine (e.g. CVE-1999-0001)
+  - name: namespace
+    type: text
+    optional: true
+    description: >-
+      Filter results to images within the given vulnerability namespace (e.g.
+      debian:8, ubuntu:14.04)
+  - name: affected_package
+    type: text
+    optional: true
+    description: >-
+      Filter results to images with vulnable packages with the given package name
+      (e.g. libssl)
+  - name: severity
+    type: choice
+    values:
+    - Unknown
+    - Negligible
+    - Low
+    - Medium
+    - High
+    - Critical
+    optional: true
+    description: Filter results to vulnerable package/vulnerability with the given severity
+  - name: vendor_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter results to include only vulnerabilities that are not marked as invalid
+      by upstream OS vendor data
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Anchore Engine API Server/Query
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /query/images/by_vulnerability
+    query:
+      affected_package: "{{affected_package}}"
+      namespace: "{{namespace}}"
+      severity: "{{severity}}"
+      vendor_only: "{{vendor_only}}"
+      vulnerability_id: "{{vulnerability_id}}"
+  records: /images
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: query_vulnerabilities
+  name: Listing information about given vulnerability
+  description: >-
+    List (w/filters) vulnerability records known by the system, with affected
+    packages information if present
+  params:
+  - name: id
+    type: text
+    description: The ID of the vulnerability (e.g. CVE-1999-0001)
+  - name: affected_package
+    type: text
+    optional: true
+    description: Filter results by specified package name (e.g. sed)
+  - name: affected_package_version
+    type: text
+    optional: true
+    description: Filter results by specified package version (e.g. 4.4-1)
+  - name: page
+    type: text
+    optional: true
+    description: The page of results to fetch. Pages start at 1
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Limit the number of records for the requested page. If omitted or set to 0,
+      return all results in a single page
+  - name: namespace
+    type: text
+    optional: true
+    description: Namespace(s) to filter vulnerability records by
+  folder: Anchore Engine API Server/Query
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /query/vulnerabilities
+    query:
+      affected_package: "{{affected_package}}"
+      affected_package_version: "{{affected_package_version}}"
+      id: "{{id}}"
+      limit: "{{limit}}"
+      namespace: "{{namespace}}"
+      page: "{{page}}"
+  records: /vulnerabilities
+- key: list_registries
+  name: List configured registries
+  description: List all configured registries the system can/will watch
+  folder: Anchore Engine API Server/Registries
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /registries
+- key: create_registry
+  name: Add a new registry
+  description: Adds a new registry to the system
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: registry, registry_name, registry_pass, registry_type, registry_user, registry_verify."
+  - name: validate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      flag to determine whether or not to validate registry/credential at registry
+      add time
+  folder: Anchore Engine API Server/Registries
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registries
+    query:
+      validate: "{{validate}}"
+    body: "{{body}}"
+- key: get_registry
+  name: Get a specific registry configuration
+  description: Get information on a specific registry
+  params:
+  - name: registry
+    type: text
+  folder: Anchore Engine API Server/Registries
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /registries/{{registry}}
+- key: update_registry
+  name: Update/replace a registry configuration
+  description: Replaces an existing registry record with the given record
+  params:
+  - name: registry
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: registry, registry_name, registry_pass, registry_type, registry_user, registry_verify."
+  - name: validate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      flag to determine whether or not to validate registry/credential at registry
+      update time
+  folder: Anchore Engine API Server/Registries
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /registries/{{registry}}
+    query:
+      validate: "{{validate}}"
+    body: "{{body}}"
+- key: delete_registry
+  name: Delete a registry configuration
+  description: >-
+    Delete a registry configuration record from the system. Does not remove any
+    images.
+  params:
+  - name: registry
+    type: text
+  folder: Anchore Engine API Server/Registries
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /registries/{{registry}}
+- key: add_repository
+  name: Add repository to watch
+  params:
+  - name: repository
+    type: text
+    description: full repository to add e.g. docker.io/library/alpine
+  - name: autosubscribe
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      flag to enable/disable auto tag_update activation when new images from a repo
+      are added
+  - name: dryrun
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      flag to return tags in the repository without actually watching the repository,
+      default is false
+  folder: Anchore Engine API Server/Repository Credentials
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /repositories
+    query:
+      autosubscribe: "{{autosubscribe}}"
+      dryrun: "{{dryrun}}"
+      repository: "{{repository}}"
+- key: get_status
+  name: Service status
+  description: Get the API service status
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /status
+- key: list_subscriptions
+  name: List all subscriptions
+  params:
+  - name: subscription_key
+    type: text
+    optional: true
+    description: filter only subscriptions matching key
+  - name: subscription_type
+    type: text
+    optional: true
+    description: filter only subscriptions matching type
+  folder: Anchore Engine API Server/Subscriptions
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      subscription_key: "{{subscription_key}}"
+      subscription_type: "{{subscription_type}}"
+- key: add_subscription
+  name: Add a subscription of a specific type
+  description: Create a new subscription to watch a tag and get notifications of changes
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: subscription_key, subscription_type, subscription_value."
+  folder: Anchore Engine API Server/Subscriptions
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions
+    body: "{{body}}"
+- key: get_subscription
+  name: Get a specific subscription set
+  params:
+  - name: subscription_id
+    type: text
+  folder: Anchore Engine API Server/Subscriptions
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}
+- key: update_subscription
+  name: Update an existing and specific subscription
+  params:
+  - name: subscription_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, subscription_value."
+  folder: Anchore Engine API Server/Subscriptions
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}
+    body: "{{body}}"
+- key: delete_subscription
+  name: Delete subscriptions of a specific type
+  params:
+  - name: subscription_id
+    type: text
+  folder: Anchore Engine API Server/Subscriptions
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{subscription_id}}
+- key: list_imagetags
+  name: List all visible image digests and tags
+  description: List all image tags visible to the user
+  params:
+  - name: image_status
+    type: text
+    optional: true
+    description: >-
+      Filter images in one or more states such as active, deleting. Defaults to
+      active images only if unspecified
+  folder: Anchore Engine API Server/Summaries
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /summaries/imagetags
+    query:
+      image_status: "{{image_status}}"
+- key: get_service_detail
+  name: System status
+  description: Get the system status including queue lengths
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system
+  records: /service_states
+- key: describe_error_codes
+  name: Describe anchore engine error codes.
+  description: Describe anchore engine error codes.
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system/error_codes
+- key: get_system_feeds
+  name: list feeds operations and information
+  description: >-
+    Return a list of feed and their groups along with update and record count
+    information. This data reflects the state of the policy engine, not the upstream feed
+    service itself.
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system/feeds
+- key: post_system_feeds
+  name: trigger feeds operations
+  description: >-
+    Execute a synchronous feed sync operation. The response will block until
+    complete, then return the result summary.
+  params:
+  - name: flush
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: instruct system to flush existing data feeds records from anchore-engine
+  - name: sync
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: instruct system to re-sync data feeds
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/feeds
+    query:
+      flush: "{{flush}}"
+      sync: "{{sync}}"
+- key: toggle_feed_enabled
+  name: toggle_feed_enabled
+  description: Disable the feed so that it does not sync on subsequent sync operations
+  params:
+  - name: feed
+    type: text
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /system/feeds/{{feed}}
+    query:
+      enabled: "{{enabled}}"
+- key: delete_feed
+  name: delete_feed
+  description: Delete the groups and data for the feed and disable the feed itself
+  params:
+  - name: feed
+    type: text
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /system/feeds/{{feed}}
+- key: toggle_group_enabled
+  name: toggle_group_enabled
+  description: Disable a specific group within a feed to not sync
+  params:
+  - name: feed
+    type: text
+  - name: group
+    type: text
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /system/feeds/{{feed}}/{{group}}
+    query:
+      enabled: "{{enabled}}"
+- key: delete_feed_group
+  name: delete_feed_group
+  description: Delete the group data and disable the group itself
+  params:
+  - name: feed
+    type: text
+  - name: group
+    type: text
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /system/feeds/{{feed}}/{{group}}
+- key: describe_policy
+  name: Describe the policy language spec implemented by this service.
+  description: Get the policy language spec for this service
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system/policy_spec
+- key: list_services
+  name: List system services
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system/services
+- key: get_services_by_name
+  name: Get a service configuration and state
+  params:
+  - name: servicename
+    type: text
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system/services/{{servicename}}
+- key: get_services_by_name_and_host
+  name: Get service config for a specific host
+  params:
+  - name: servicename
+    type: text
+  - name: hostid
+    type: text
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /system/services/{{servicename}}/{{hostid}}
+- key: delete_service
+  name: Delete the service config
+  params:
+  - name: servicename
+    type: text
+  - name: hostid
+    type: text
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /system/services/{{servicename}}/{{hostid}}
+- key: test_webhook
+  name: Adds the capabilities to test a webhook delivery for the given notification type
+  description: >-
+    Loads the Webhook configuration for webhook_type, and sends the notification
+    out as a test
+  params:
+  - name: webhook_type
+    type: text
+    description: The Webhook Type that we should test
+  - name: notification_type
+    type: choice
+    values:
+    - tag_update
+    - analysis_update
+    - vuln_update
+    - policy_eval
+    optional: true
+    description: What kind of Notification to send
+  folder: Anchore Engine API Server/System
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/webhooks/{{webhook_type}}/test
+    query:
+      notification_type: "{{notification_type}}"
+- key: get_user
+  name: List authenticated user info
+  folder: Anchore Engine API Server/Identity
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: get_credentials
+  name: Get current credential summary (get_credentials)
+  folder: Anchore Engine API Server/Identity
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /user/credentials
+- key: add_credential
+  name: add/replace credential (add_credential)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type, value. Optional: created_at."
+  folder: Anchore Engine API Server/Identity
+  connector: anchore_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/credentials
+    body: "{{body}}"
+- key: version_check
+  name: version_check
+  description: Returns the version object for the service, including db schema version info
+  folder: Anchore Engine API Server
+  connector: anchore_io
+  kind: http
+  request:
+    method: get
+    path: /version

@@ -1,0 +1,118 @@
+key: aviationdata_systems
+name: aviationdata.systems
+version: "0.1.0"
+connectors:
+- name: aviationdata_systems
+  kind: rest
+  host: api.aviationdata.systems
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: auto_complete_airport_name_airport_name_search
+  name: Autocomplete airport names. Returns a maximum of 10 airport names.
+  description: "Required parameters: airport_name, airport_service_type. Optional parameter: country code (ISO 3166-1)."
+  params:
+  - name: airport_name
+    type: text
+    description: "Required: The airports name"
+  - name: airport_service_type
+    type: choice
+    values:
+    - All
+    - Scheduled
+    - NonScheduled
+    description: "Required: Needs to be: All, Scheduled or NonScheduled"
+  - name: optional_country_code
+    type: text
+    optional: true
+    description: "Optional: Country code (ISO 3166-1). This can be found via /countries"
+  folder: AviationData.Systems Airports API V1/AutoCompleteAirportName
+  connector: aviationdata_systems
+  kind: http
+  request:
+    method: get
+    path: /v1/airport/autocomplete/{{airport_name}}
+    query:
+      airport_service_type: "{{airport_service_type}}"
+      optional_country_code: "{{optional_country_code}}"
+- key: airport_iata_airport_iatasearch
+  name: Search for airport by IATA code
+  description: "Required parameters: airport_iata"
+  params:
+  - name: airport_iata
+    type: text
+    description: "Required: The airports IATA code"
+  folder: AviationData.Systems Airports API V1/AirportIATA
+  connector: aviationdata_systems
+  kind: http
+  request:
+    method: get
+    path: /v1/airport/iata/{{airport_iata}}
+- key: airport_details_airport_name_search
+  name: Search for airport by name
+  description: "Required parameters: airport_name, api_mode"
+  params:
+  - name: airport_name
+    type: text
+    description: "Required: The airports name"
+  folder: AviationData.Systems Airports API V1/AirportDetails
+  connector: aviationdata_systems
+  kind: http
+  request:
+    method: get
+    path: /v1/airport/name/{{airport_name}}
+- key: nearest_airports_nearest_airport_list
+  name: Search for airports by location
+  description: "Required parameters: result_count, latitude, longitude, airport_service_type"
+  params:
+  - name: result_count
+    type: integer
+    description: "Required: Number of airports to return. Min: 1 Max: 20"
+  - name: latitude
+    type: number
+    description: "Required: Latitude"
+  - name: longitude
+    type: number
+    description: "Required: Longitude"
+  folder: AviationData.Systems Airports API V1/NearestAirports
+  connector: aviationdata_systems
+  kind: http
+  request:
+    method: get
+    path: /v1/airport/nearest/{{result_count}}/{{latitude}}/{{longitude}}
+- key: country_airport_list_country_airport_list
+  name: >-
+    Country airports. Returns a list of airports for a country code(ISO 3166-1
+    alpha-2 code)
+  description: "Required parameters: country code (ISO 3166-1), airport_service_type."
+  params:
+  - name: country_code
+    type: text
+    description: Country code (ISO 3166-1). This can be found via /countries
+  - name: airport_service_type
+    type: choice
+    values:
+    - All
+    - Scheduled
+    - NonScheduled
+    description: "Required: Needs to be: All, Scheduled or NonScheduled"
+  folder: AviationData.Systems Airports API V1/CountryAirportList
+  connector: aviationdata_systems
+  kind: http
+  request:
+    method: get
+    path: /v1/country/code/{{country_code}}
+    query:
+      airport_service_type: "{{airport_service_type}}"
+- key: country_list_country_airport_list
+  name: Country list. Returns a list of countries where airport data is available
+  folder: AviationData.Systems Airports API V1/CountryList
+  connector: aviationdata_systems
+  kind: http
+  request:
+    method: get
+    path: /v1/country_list
+  records: /country

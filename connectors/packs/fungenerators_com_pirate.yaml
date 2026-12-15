@@ -1,0 +1,87 @@
+key: fungenerators_com_pirate
+name: fungenerators.com:pirate
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_pirate
+  kind: rest
+  host: api.fungenerators.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_pirate_generate_insult
+  name: get_pirate_generate_insult
+  description: Generate random pirate insults.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of insults to generate
+  folder: Pirates API/Generation
+  connector: fungenerators_com_pirate
+  kind: http
+  request:
+    method: get
+    path: /pirate/generate/insult
+    query:
+      limit: "{{limit}}"
+- key: get_pirate_generate_lorem_ipsum
+  name: get_pirate_generate_lorem_ipsum
+  description: Generate pirate lorem ipsum.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Type of element to generate `paragraphs/sentences/words`.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of elements to generate
+  folder: Pirates API/Generation
+  connector: fungenerators_com_pirate
+  kind: http
+  request:
+    method: get
+    path: /pirate/generate/lorem-ipsum
+    query:
+      limit: "{{limit}}"
+      type: "{{type}}"
+- key: get_pirate_generate_name
+  name: get_pirate_generate_name
+  description: Generate random pirate names.
+  params:
+  - name: variation
+    type: text
+    optional: true
+    description: Variation to generate `male/female`.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of names to generate
+  folder: Pirates API/Generation
+  connector: fungenerators_com_pirate
+  kind: http
+  request:
+    method: get
+    path: /pirate/generate/name
+    query:
+      limit: "{{limit}}"
+      variation: "{{variation}}"
+- key: get_pirate_translate
+  name: get_pirate_translate
+  description: Translate from English to pirate.
+  params:
+  - name: text
+    type: text
+    description: Text to translate to pirate lingo.
+  folder: Pirates API/Translation
+  connector: fungenerators_com_pirate
+  kind: http
+  request:
+    method: get
+    path: /pirate/translate
+    query:
+      text: "{{text}}"

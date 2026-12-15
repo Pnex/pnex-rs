@@ -1,0 +1,107 @@
+key: azure_com_serialconsole
+name: azure.com:serialconsole
+version: "0.1.0"
+connectors:
+- name: azure_com_serialconsole
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list_operations
+  name: ListOperations
+  description: Gets a list of Serial Console API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MicrosoftSerialConsoleClient/SerialConsole
+  connector: azure_com_serialconsole
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.SerialConsole/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_console_status
+  name: Get the disabled status for a subscription
+  description: Gets whether or not Serial Console is disabled for a given subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identifies the Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call requiring it.
+  - name: default
+    type: text
+    description: Default parameter. Leave the value as "default".
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MicrosoftSerialConsoleClient/SerialConsole
+  connector: azure_com_serialconsole
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SerialConsole/consoleServices/{{default}}
+    query:
+      api-version: "{{api_version}}"
+- key: disable_console
+  name: Disable Serial Console for a subscription
+  description: >-
+    Disables the Serial Console service for all VMs and VM scale sets in the
+    provided subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identifies the Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call requiring it.
+  - name: default
+    type: text
+    description: Default parameter. Leave the value as "default".
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MicrosoftSerialConsoleClient/SerialConsole
+  connector: azure_com_serialconsole
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SerialConsole/consoleServices/{{default}}/disableConsole
+    query:
+      api-version: "{{api_version}}"
+- key: enable_console
+  name: Enable Serial Console for a subscription
+  description: >-
+    Enables the Serial Console service for all VMs and VM scale sets in the
+    provided subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identifies the Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call requiring it.
+  - name: default
+    type: text
+    description: Default parameter. Leave the value as "default".
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MicrosoftSerialConsoleClient/SerialConsole
+  connector: azure_com_serialconsole
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SerialConsole/consoleServices/{{default}}/enableConsole
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,253 @@
+key: voodoomfg_com
+name: voodoomfg.com
+version: "0.1.0"
+connectors:
+- name: voodoomfg_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/2
+    auth: header
+    header_name: api_key
+queries:
+- key: get_materials
+  name: >-
+    Voodoo Manufacturing offers printing in a number of different materials, with
+    different color options for each. Your organization can expose as many…
+  description: >-
+    The Materials endpoint returns a list of materials that are currently available
+    for production for your account. The responses include display details about
+    each material, along with the unique id required to request a print in a specific
+    material.
+  folder: Voodoo Manufacturing 3D Print API/materials
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /materials
+- key: get_model
+  name: Retrieve the models you've created.
+  description: Lists all of the models you've created.
+  folder: Voodoo Manufacturing 3D Print API/model
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /model
+- key: post_model
+  name: >-
+    Models represent 3D design files that you'd like to produce. Creating models is
+    generally the first step in creating an order.
+  description: >-
+    Downloads the model data from the URL specified by file_url and saves it as a
+    model. As a part of the model upload process, the file is run through a program
+    that repairs the mesh (closing holes, flipping inverted normals, etc). In some
+    cases, this may alter the geometry of your model. If you're noticing bad results for
+    your created models, you might consider repairing your files before submitting
+    them.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: file_url."
+  folder: Voodoo Manufacturing 3D Print API/model
+  connector: voodoomfg_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /model
+    body: "{{body}}"
+- key: get_model_quote
+  name: Get a quote a given model id.
+  description: >-
+    Calculates a quote for the given model in the given material and quantity. This
+    endpoint required that you've already uploaded the model to our servers -- to
+    get a quote for a model you haven't yet uploaded, you can try /model/quote_attrs.
+  params:
+  - name: model_id
+    type: integer
+    description: The unique id of the model you'd like to quote.
+  - name: material_id
+    type: number
+    description: The unique id of the desired material.
+  - name: quantity
+    type: number
+    description: The number of units in this quote.
+  - name: units
+    type: text
+    description: >-
+      The units of the model file. Either "mm", "cm", or "in". The correct value to
+      pass here depends on which design program you're using. Defaults to "mm".
+  - name: options_orientation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether or not this model needs to be oriented prior to printing. If
+      your model is already oriented for 3D printing, you can omit this flag (or set it
+      to false) and it will not be re-oriented prior to printing. If true, it will be
+      re-oriented prior to printing. If you're not sure if your…
+  folder: Voodoo Manufacturing 3D Print API/model
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /model/quote
+    query:
+      material_id: "{{material_id}}"
+      model_id: "{{model_id}}"
+      "options[orientation]": "{{options_orientation}}"
+      quantity: "{{quantity}}"
+      units: "{{units}}"
+- key: get_model_quote_attrs
+  name: Get a quote for a model with the given attributes.
+  description: >-
+    This endpoint will provide a quote for a model matching the submitted
+    parameters. Note that this quote may be different than the quote provided by /model/quote
+    in the case that your attribute calculations differ from the ones used by Voodoo
+    Manufacturing.
+  params:
+  - name: x
+    type: number
+    description: The calculated unitless x dimension of this model's bounding box.
+  - name: z
+    type: number
+    description: The calculated unitless z dimension of this model's bounding box.
+  - name: volume
+    type: number
+    description: The calculated unitless volume of the model.
+  - name: surface_area
+    type: number
+    description: The calculated unitless surface area of the model.
+  - name: material_id
+    type: number
+    description: The unique id of the desired material.
+  - name: quantity
+    type: number
+    description: The number of units in this quote.
+  - name: units
+    type: text
+    description: >-
+      The units of the model file. Either "mm", "cm", or "in". The correct value to
+      pass here depends on which design program you're using. Defaults to "mm".
+  - name: options_orientation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether or not this model needs to be oriented prior to printing. If
+      your model is already oriented for 3D printing, you can omit this flag (or set it
+      to false) and it will not be re-oriented prior to printing. If true, it will be
+      re-oriented prior to printing. If you're not sure if your…
+  folder: Voodoo Manufacturing 3D Print API/model
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /model/quote_attrs
+    query:
+      material_id: "{{material_id}}"
+      "options[orientation]": "{{options_orientation}}"
+      quantity: "{{quantity}}"
+      surface_area: "{{surface_area}}"
+      units: "{{units}}"
+      volume: "{{volume}}"
+      x: "{{x}}"
+      z: "{{z}}"
+- key: get_model_model_id
+  name: Retrieve a previously created model by its id.
+  description: >-
+    In cases where you're ordering models you've created previously, you can fetch
+    a specific model by its id.
+  params:
+  - name: model_id
+    type: integer
+  folder: Voodoo Manufacturing 3D Print API/model
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /model/{{model_id}}
+- key: get_order
+  name: Lists all orders.
+  description: Gets all of orders that you've confirmed.
+  folder: Voodoo Manufacturing 3D Print API/order
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /order
+- key: post_order_confirm
+  name: Confirms an order from a quote_id and submits it to the Voodoo factory.
+  description: >-
+    After generating a quote for an order, you can choose to confirm the order for
+    manufacturing by hitting this endpoint with the quote_id returned by the
+    /order/quote endpoint. Returns the order with a unique order_id in place of the quote_id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: quote_id."
+  folder: Voodoo Manufacturing 3D Print API/order
+  connector: voodoomfg_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order/confirm
+    body: "{{body}}"
+- key: post_order_create
+  name: Quotes an order and returns a quote_id that is used to confirm the order.
+  description: >-
+    Creates an order for the requested items, shipping address, and shipping
+    method. This method returns the order along with a quote_id, which needs to be
+    confirmed with /order/confirm prior to the order actually being started. quote_ids are
+    only valid for 15 minutes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: models, notes, shipping_address, shipping_service."
+  folder: Voodoo Manufacturing 3D Print API/order
+  connector: voodoomfg_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order/create
+    body: "{{body}}"
+- key: post_order_shipping
+  name: List shipping options and prices for a given shipment.
+  description: >-
+    Get quotes for shipping your order to the given shipping address. Because
+    shipping quotes depend on the items being shipped, you should use the same array of
+    print descriptions here that you do to create the order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: models, shipping_address."
+  folder: Voodoo Manufacturing 3D Print API/order
+  connector: voodoomfg_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order/shipping
+    body: "{{body}}"
+- key: get_order_order_id
+  name: Retrieve a previously created model by its id. (get_order_order_id)
+  description: >-
+    In cases where you're ordering models you've created previously, you can fetch
+    a specific model by its id.
+  params:
+  - name: order_id
+    type: text
+  folder: Voodoo Manufacturing 3D Print API/order
+  connector: voodoomfg_com
+  kind: http
+  request:
+    method: get
+    path: /order/{{order_id}}

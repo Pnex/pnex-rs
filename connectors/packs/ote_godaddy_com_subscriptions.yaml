@@ -1,0 +1,105 @@
+key: ote_godaddy_com_subscriptions
+name: ote-godaddy.com:subscriptions
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_subscriptions
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list
+  name: Retrieve a list of Subscriptions for the specified Shopper
+  params:
+  - name: product_group_keys
+    type: text
+    optional: true
+    description: Only return Subscriptions with the specified product groups
+  - name: includes
+    type: choice
+    values:
+    - addons
+    - relations
+    optional: true
+    description: Optional details to be included in the response
+  - name: sort
+    type: choice
+    values:
+    - expiresAt
+    - -expiresAt
+    optional: true
+    description: Property name that will be used to sort results. "-" indicates descending
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  connector: ote_godaddy_com_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions
+    query:
+      includes: "{{includes}}"
+      productGroupKeys: "{{product_group_keys}}"
+      sort: "{{sort}}"
+  records: /subscriptions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_groups
+  name: Retrieve a list of ProductGroups for the specified Shopper
+  connector: ote_godaddy_com_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions/productGroups
+- key: get
+  name: Retrieve details for the specified Subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Unique identifier of the Subscription to retrieve
+  connector: ote_godaddy_com_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /v1/subscriptions/{{subscription_id}}
+- key: update
+  name: Update details for the specified Subscription
+  description: >-
+    Only Subscription properties that can be changed without immediate financial
+    impact can be modified via PATCH, whereas some properties can be changed by
+    purchasing a renewal<br/><strong>This endpoint only supports JWT authentication</strong>
+  params:
+  - name: subscription_id
+    type: text
+    description: Unique identifier of the Subscription to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: paymentProfileId, renewAuto."
+  connector: ote_godaddy_com_subscriptions
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/subscriptions/{{subscription_id}}
+    body: "{{body}}"
+- key: cancel
+  name: Cancel the specified Subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Unique identifier of the Subscription to cancel
+  connector: ote_godaddy_com_subscriptions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/subscriptions/{{subscription_id}}

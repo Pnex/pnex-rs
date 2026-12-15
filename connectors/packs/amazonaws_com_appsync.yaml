@@ -1,0 +1,952 @@
+key: amazonaws_com_appsync
+name: amazonaws.com:appsync
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_appsync
+  kind: rest
+  host: appsync.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_graphql_apis
+  name: ListGraphqlApis
+  description: Lists your GraphQL APIs.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An identifier that was returned from the previous call to this operation, which
+      you can use to return the next set of items in the list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_graphql_api
+  name: CreateGraphqlApi
+  description: Creates a <code>GraphqlApi</code> object.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: authenticationType, name. Optional: additionalAuthenticationProviders, lambdaAuthorizerConfig, logConfig, openIDConnectConfig, tags, userPoolConfig, xrayEnabled."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis
+    body: "{{body}}"
+- key: get_graphql_api
+  name: GetGraphqlApi
+  description: Retrieves a <code>GraphqlApi</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID for the GraphQL API.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}
+- key: update_graphql_api
+  name: UpdateGraphqlApi
+  description: Updates a <code>GraphqlApi</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: additionalAuthenticationProviders, authenticationType, lambdaAuthorizerConfig, logConfig, openIDConnectConfig, userPoolConfig, xrayEnabled."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}
+    body: "{{body}}"
+- key: delete_graphql_api
+  name: DeleteGraphqlApi
+  description: Deletes a <code>GraphqlApi</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}
+- key: get_api_cache
+  name: GetApiCache
+  description: Retrieves an <code>ApiCache</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/ApiCaches
+- key: create_api_cache
+  name: CreateApiCache
+  description: Creates a cache for the GraphQL API.
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: apiCachingBehavior, ttl, type. Optional: atRestEncryptionEnabled, transitEncryptionEnabled."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/ApiCaches
+    body: "{{body}}"
+- key: delete_api_cache
+  name: DeleteApiCache
+  description: Deletes an <code>ApiCache</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/ApiCaches
+- key: update_api_cache
+  name: UpdateApiCache
+  description: Updates the cache for the GraphQL API.
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: api_caching_behavior
+    type: choice
+    values:
+    - FULL_REQUEST_CACHING
+    - PER_RESOLVER_CACHING
+    description: "<p>Caching behavior.</p> <ul> <li> <p> <b>FULL_REQUEST_CACHING</b>: All requests are fully cached.</p> </li> <li> <p> <b>PER_RESOLVER_CACHING</b>: Individual resolvers that you specify are cached.</p> </li> </ul>"
+  - name: ttl
+    type: integer
+    description: >-
+      <p>TTL in seconds for cache entries.</p> <p>Valid values are 1–3,600
+      seconds.</p>
+  - name: type
+    type: choice
+    values:
+    - T2_SMALL
+    - T2_MEDIUM
+    - R4_LARGE
+    - R4_XLARGE
+    - R4_2XLARGE
+    - R4_4XLARGE
+    - R4_8XLARGE
+    - SMALL
+    - MEDIUM
+    - LARGE
+    - XLARGE
+    - LARGE_2X
+    - LARGE_4X
+    - LARGE_8X
+    - LARGE_12X
+    description: >-
+      <p>The cache instance type. Valid values are </p> <ul> <li> <p>
+      <code>SMALL</code> </p> </li> <li> <p> <code>MEDIUM</code> </p> </li> <li> <p>
+      <code>LARGE</code> </p> </li> <li> <p> <code>XLARGE</code> </p> </li> <li> <p>
+      <code>LARGE_2X</code> </p> </li> <li> <p> <code>LARGE_4X</code> </p> </li> <l…
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/ApiCaches/update
+    body:
+      apiCachingBehavior: "{{api_caching_behavior}}"
+      ttl: "{{ttl}}"
+      type: "{{type}}"
+- key: flush_api_cache
+  name: FlushApiCache
+  description: Flushes an <code>ApiCache</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/FlushCache
+- key: list_api_keys
+  name: ListApiKeys
+  description: >-
+    <p>Lists the API keys for a given API.</p> <note> <p>API keys are deleted
+    automatically 60 days after they expire. However, they may still be included in the
+    response until they have actually been deleted. You can safely call
+    <code>DeleteApiKey</code> to manually delete a key before it's automatically deleted.</p> </note>
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An identifier that was returned from the previous call to this operation, which
+      you can use to return the next set of items in the list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/apikeys
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_api_key
+  name: CreateApiKey
+  description: Creates a unique key that you can distribute to clients who invoke your API.
+  params:
+  - name: api_id
+    type: text
+    description: The ID for your GraphQL API.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expires."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/apikeys
+    body: "{{body}}"
+- key: update_api_key
+  name: UpdateApiKey
+  description: Updates an API key. You can update the key as long as it's not deleted.
+  params:
+  - name: api_id
+    type: text
+    description: The ID for the GraphQL API.
+  - name: id
+    type: text
+    description: The API key ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, expires."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/apikeys/{{id}}
+    body: "{{body}}"
+- key: delete_api_key
+  name: DeleteApiKey
+  description: Deletes an API key.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: id
+    type: text
+    description: The ID for the API key.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/apikeys/{{id}}
+- key: list_data_sources
+  name: ListDataSources
+  description: Lists the data sources for a given API.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An identifier that was returned from the previous call to this operation, which
+      you can use to return the next set of items in the list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/datasources
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_data_source
+  name: CreateDataSource
+  description: Creates a <code>DataSource</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID for the GraphQL API for the <code>DataSource</code>.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, type. Optional: description, dynamodbConfig, elasticsearchConfig, eventBridgeConfig, httpConfig, lambdaConfig, openSearchServiceConfig, relationalDatabaseConfig, serviceRoleArn."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/datasources
+    body: "{{body}}"
+- key: get_data_source
+  name: GetDataSource
+  description: Retrieves a <code>DataSource</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: name
+    type: text
+    description: The name of the data source.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/datasources/{{name}}
+- key: update_data_source
+  name: UpdateDataSource
+  description: Updates a <code>DataSource</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: name
+    type: text
+    description: The new name for the data source.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: description, dynamodbConfig, elasticsearchConfig, eventBridgeConfig, httpConfig, lambdaConfig, openSearchServiceConfig, relationalDatabaseConfig, serviceRoleArn."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/datasources/{{name}}
+    body: "{{body}}"
+- key: delete_data_source
+  name: DeleteDataSource
+  description: Deletes a <code>DataSource</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: name
+    type: text
+    description: The name of the data source.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/datasources/{{name}}
+- key: list_functions
+  name: ListFunctions
+  description: List multiple functions.
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An identifier that was returned from the previous call to this operation, which
+      you can use to return the next set of items in the list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/functions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_function
+  name: CreateFunction
+  description: >-
+    <p>Creates a <code>Function</code> object.</p> <p>A function is a reusable
+    entity. You can use multiple functions to compose the resolver logic.</p>
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: dataSourceName, name. Optional: code, description, functionVersion, maxBatchSize, requestMappingTemplate, responseMappingTemplate, runtime, syncConfig."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/functions
+    body: "{{body}}"
+- key: get_function
+  name: GetFunction
+  description: Get a <code>Function</code>.
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: function_id
+    type: text
+    description: The <code>Function</code> ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/functions/{{function_id}}
+- key: update_function
+  name: UpdateFunction
+  description: Updates a <code>Function</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: function_id
+    type: text
+    description: The function ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: dataSourceName, name. Optional: code, description, functionVersion, maxBatchSize, requestMappingTemplate, responseMappingTemplate, runtime, syncConfig."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/functions/{{function_id}}
+    body: "{{body}}"
+- key: delete_function
+  name: DeleteFunction
+  description: Deletes a <code>Function</code>.
+  params:
+  - name: api_id
+    type: text
+    description: The GraphQL API ID.
+  - name: function_id
+    type: text
+    description: The <code>Function</code> ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/functions/{{function_id}}
+- key: list_resolvers_by_function
+  name: ListResolversByFunction
+  description: List the resolvers that are associated with a specific function.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: function_id
+    type: text
+    description: The function ID.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An identifier that was returned from the previous call to this operation, which
+      you can use to return the next set of items in the list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/functions/{{function_id}}/resolvers
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_schema_creation_status
+  name: GetSchemaCreationStatus
+  description: Retrieves the current status of a schema creation operation.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/schemacreation
+- key: start_schema_creation
+  name: StartSchemaCreation
+  description: >-
+    <p>Adds a new schema to your GraphQL API.</p> <p>This operation is
+    asynchronous. Use to determine when it has completed.</p>
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: definition
+    type: text
+    description: The schema definition, in GraphQL schema language format.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/schemacreation
+    body:
+      definition: "{{definition}}"
+- key: create_type
+  name: CreateType
+  description: Creates a <code>Type</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: definition
+    type: text
+    description: >-
+      <p>The type definition, in GraphQL Schema Definition Language (SDL) format.</p>
+      <p>For more information, see the <a
+      href="http://graphql.org/learn/schema/">GraphQL SDL documentation</a>.</p>
+  - name: format
+    type: choice
+    values:
+    - SDL
+    - JSON
+    description: "The type format: SDL or JSON."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/types
+    body:
+      definition: "{{definition}}"
+      format: "{{format}}"
+- key: update_type
+  name: UpdateType
+  description: Updates a <code>Type</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: type_name
+    type: text
+    description: The new type name.
+  - name: body
+    type: json
+    description: "JSON body. Required: format. Optional: definition."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/types/{{type_name}}
+    body: "{{body}}"
+- key: delete_type
+  name: DeleteType
+  description: Deletes a <code>Type</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: type_name
+    type: text
+    description: The type name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/types/{{type_name}}
+- key: list_resolvers
+  name: ListResolvers
+  description: Lists the resolvers for a given API and type.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: type_name
+    type: text
+    description: The type name.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      An identifier that was returned from the previous call to this operation, which
+      you can use to return the next set of items in the list.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/types/{{type_name}}/resolvers
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_resolver
+  name: CreateResolver
+  description: >-
+    <p>Creates a <code>Resolver</code> object.</p> <p>A resolver converts incoming
+    requests into a format that a data source can understand, and converts the data
+    source's responses into GraphQL.</p>
+  params:
+  - name: api_id
+    type: text
+    description: The ID for the GraphQL API for which the resolver is being created.
+  - name: type_name
+    type: text
+    description: The name of the <code>Type</code>.
+  - name: body
+    type: json
+    description: "JSON body. Required: fieldName. Optional: cachingConfig, code, dataSourceName, kind, maxBatchSize, pipelineConfig, requestMappingTemplate, responseMappingTemplate, runtime, syncConfig."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/types/{{type_name}}/resolvers
+    body: "{{body}}"
+- key: get_resolver
+  name: GetResolver
+  description: Retrieves a <code>Resolver</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: type_name
+    type: text
+    description: The resolver type name.
+  - name: field_name
+    type: text
+    description: The resolver field name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/apis/{{api_id}}/types/{{type_name}}/resolvers/{{field_name}}
+- key: update_resolver
+  name: UpdateResolver
+  description: Updates a <code>Resolver</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: type_name
+    type: text
+    description: The new type name.
+  - name: field_name
+    type: text
+    description: The new field name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: cachingConfig, code, dataSourceName, kind, maxBatchSize, pipelineConfig, requestMappingTemplate, responseMappingTemplate, runtime, syncConfig."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/apis/{{api_id}}/types/{{type_name}}/resolvers/{{field_name}}
+    body: "{{body}}"
+- key: delete_resolver
+  name: DeleteResolver
+  description: Deletes a <code>Resolver</code> object.
+  params:
+  - name: api_id
+    type: text
+    description: The API ID.
+  - name: type_name
+    type: text
+    description: The name of the resolver type.
+  - name: field_name
+    type: text
+    description: The resolver field name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apis/{{api_id}}/types/{{type_name}}/resolvers/{{field_name}}
+- key: evaluate_code
+  name: EvaluateCode
+  description: >-
+    Evaluates the given code and returns the response. The code definition
+    requirements depend on the specified runtime. For <code>APPSYNC_JS</code> runtimes, the
+    code defines the request and response functions. The request function takes the
+    incoming request after a GraphQL operation is parsed and converts it into a request
+    configuration for the selected data source operation. The response function
+    interprets responses from the data source and maps it to the shape of the GraphQL
+    field output type.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: code, context, runtime. Optional: function."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/dataplane-evaluatecode
+    body: "{{body}}"
+- key: evaluate_mapping_template
+  name: EvaluateMappingTemplate
+  description: >-
+    <p>Evaluates a given template and returns the response. The mapping template
+    can be a request or response template.</p> <p>Request templates take the incoming
+    request after a GraphQL operation is parsed and convert it into a request
+    configuration for the selected data source operation. Response templates interpret
+    responses from the data source and map it to the shape of the GraphQL field output
+    type.</p> <p>Mapping templates are written in the Apache Velocity Template Language
+    (VTL).</p>
+  params:
+  - name: context
+    type: text
+    description: >-
+      The map that holds all of the contextual information for your resolver
+      invocation. A <code>context</code> is required for this action.
+  - name: template
+    type: text
+    description: >-
+      The mapping template; this can be a request or response template. A
+      <code>template</code> is required for this action.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/dataplane-evaluatetemplate
+    body:
+      context: "{{context}}"
+      template: "{{template}}"
+- key: list_domain_names
+  name: ListDomainNames
+  description: Lists multiple custom domain names.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The API token.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results that you want the request to return.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/domainnames
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_domain_name
+  name: CreateDomainName
+  description: Creates a custom <code>DomainName</code> object.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: certificateArn, domainName. Optional: description."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domainnames
+    body: "{{body}}"
+- key: get_domain_name
+  name: GetDomainName
+  description: Retrieves a custom <code>DomainName</code> object.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/domainnames/{{domain_name}}
+- key: update_domain_name
+  name: UpdateDomainName
+  description: Updates a custom <code>DomainName</code> object.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description."
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domainnames/{{domain_name}}
+    body: "{{body}}"
+- key: delete_domain_name
+  name: DeleteDomainName
+  description: Deletes a custom <code>DomainName</code> object.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/domainnames/{{domain_name}}
+- key: get_api_association
+  name: GetApiAssociation
+  description: Retrieves an <code>ApiAssociation</code> object.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/domainnames/{{domain_name}}/apiassociation
+- key: associate_api
+  name: AssociateApi
+  description: Maps an endpoint to your custom domain.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  - name: api_id
+    type: text
+    description: The API ID.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domainnames/{{domain_name}}/apiassociation
+    body:
+      apiId: "{{api_id}}"
+- key: disassociate_api
+  name: DisassociateApi
+  description: Removes an <code>ApiAssociation</code> object from a custom domain.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain name.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/domainnames/{{domain_name}}/apiassociation
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The <code>GraphqlApi</code> Amazon Resource Name (ARN).
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Tags a resource with user-supplied tags.
+  params:
+  - name: resource_arn
+    type: text
+    description: The <code>GraphqlApi</code> Amazon Resource Name (ARN).
+  - name: tags
+    type: json
+    description: >-
+      A map with keys of <code>TagKey</code> objects and values of
+      <code>TagValue</code> objects.
+  folder: AWS AppSync
+  connector: amazonaws_com_appsync
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

@@ -1,0 +1,1085 @@
+key: amazonaws_com_robomaker
+name: amazonaws.com:robomaker
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_robomaker
+  kind: rest
+  host: robomaker.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: batch_delete_worlds
+  name: BatchDeleteWorlds
+  description: Deletes one or more worlds in a batch operation.
+  params:
+  - name: worlds
+    type: json
+    description: A list of Amazon Resource Names (arns) that correspond to worlds to delete.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batchDeleteWorlds
+    body:
+      worlds: "{{worlds}}"
+- key: batch_describe_simulation_job
+  name: BatchDescribeSimulationJob
+  description: Describes one or more simulation jobs.
+  params:
+  - name: jobs
+    type: json
+    description: A list of Amazon Resource Names (ARNs) of simulation jobs to describe.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batchDescribeSimulationJob
+    body:
+      jobs: "{{jobs}}"
+- key: cancel_deployment_job
+  name: CancelDeploymentJob
+  description: >-
+    <p>Cancels the specified deployment job.</p> <important> <p>This API will no
+    longer be supported as of May 2, 2022. Use it to remove resources that were created
+    for Deployment Service.</p> </important>
+  params:
+  - name: job
+    type: text
+    description: The deployment job ARN to cancel.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancelDeploymentJob
+    body:
+      job: "{{job}}"
+- key: cancel_simulation_job
+  name: CancelSimulationJob
+  description: Cancels the specified simulation job.
+  params:
+  - name: job
+    type: text
+    description: The simulation job ARN to cancel.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancelSimulationJob
+    body:
+      job: "{{job}}"
+- key: cancel_simulation_job_batch
+  name: CancelSimulationJobBatch
+  description: >-
+    Cancels a simulation job batch. When you cancel a simulation job batch, you are
+    also cancelling all of the active simulation jobs created as part of the batch.
+  params:
+  - name: batch
+    type: text
+    description: The id of the batch to cancel.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancelSimulationJobBatch
+    body:
+      batch: "{{batch}}"
+- key: cancel_world_export_job
+  name: CancelWorldExportJob
+  description: Cancels the specified export job.
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (arn) of the world export job to cancel.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancelWorldExportJob
+    body:
+      job: "{{job}}"
+- key: cancel_world_generation_job
+  name: CancelWorldGenerationJob
+  description: Cancels the specified world generator job.
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (arn) of the world generator job to cancel.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancelWorldGenerationJob
+    body:
+      job: "{{job}}"
+- key: create_deployment_job
+  name: CreateDeploymentJob
+  description: >-
+    <p>Deploys a specific version of a robot application to robots in a fleet.</p>
+    <important> <p>This API is no longer supported and will throw an error if
+    used.</p> </important> <p>The robot application must have a numbered
+    <code>applicationVersion</code> for consistency reasons. To create a new version, use
+    <code>CreateRobotApplicationVersion</code> or see <a
+    href="https://docs.aws.amazon.com/robomaker/latest/dg/create-robot-application-version.html">Creating a Robot Application
+    Version</a>. </p…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientRequestToken, deploymentApplicationConfigs, fleet. Optional: deploymentConfig, tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createDeploymentJob
+    body: "{{body}}"
+- key: create_fleet
+  name: CreateFleet
+  description: >-
+    <p>Creates a fleet, a logical group of robots running the same robot
+    application.</p> <important> <p>This API is no longer supported and will throw an error if
+    used.</p> </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createFleet
+    body: "{{body}}"
+- key: create_robot
+  name: CreateRobot
+  description: >-
+    <p>Creates a robot.</p> <important> <p>This API is no longer supported and will
+    throw an error if used.</p> </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: architecture, greengrassGroupId, name. Optional: tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createRobot
+    body: "{{body}}"
+- key: create_robot_application
+  name: CreateRobotApplication
+  description: Creates a robot application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, robotSoftwareSuite. Optional: environment, sources, tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createRobotApplication
+    body: "{{body}}"
+- key: create_robot_application_version
+  name: CreateRobotApplicationVersion
+  description: Creates a version of a robot application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application. Optional: currentRevisionId, imageDigest, s3Etags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createRobotApplicationVersion
+    body: "{{body}}"
+- key: create_simulation_application
+  name: CreateSimulationApplication
+  description: Creates a simulation application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, robotSoftwareSuite, simulationSoftwareSuite. Optional: environment, renderingEngine, sources, tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createSimulationApplication
+    body: "{{body}}"
+- key: create_simulation_application_version
+  name: CreateSimulationApplicationVersion
+  description: Creates a simulation application with a specific revision id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application. Optional: currentRevisionId, imageDigest, s3Etags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createSimulationApplicationVersion
+    body: "{{body}}"
+- key: create_simulation_job
+  name: CreateSimulationJob
+  description: >-
+    <p>Creates a simulation job.</p> <note> <p>After 90 days, simulation jobs
+    expire and will be deleted. They will no longer be accessible. </p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: iamRole, maxJobDurationInSeconds. Optional: clientRequestToken, compute, dataSources, failureBehavior, loggingConfig, outputLocation, robotApplications, simulationApplications, tags, vpcConfig."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createSimulationJob
+    body: "{{body}}"
+- key: create_world_export_job
+  name: CreateWorldExportJob
+  description: Creates a world export job.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: iamRole, outputLocation, worlds. Optional: clientRequestToken, tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createWorldExportJob
+    body: "{{body}}"
+- key: create_world_generation_job
+  name: CreateWorldGenerationJob
+  description: Creates worlds using the specified template.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: template, worldCount. Optional: clientRequestToken, tags, worldTags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createWorldGenerationJob
+    body: "{{body}}"
+- key: create_world_template
+  name: CreateWorldTemplate
+  description: Creates a world template.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientRequestToken, name, tags, templateBody, templateLocation."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createWorldTemplate
+    body: "{{body}}"
+- key: delete_fleet
+  name: DeleteFleet
+  description: >-
+    <p>Deletes a fleet.</p> <important> <p>This API will no longer be supported as
+    of May 2, 2022. Use it to remove resources that were created for Deployment
+    Service.</p> </important>
+  params:
+  - name: fleet
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteFleet
+    body:
+      fleet: "{{fleet}}"
+- key: delete_robot
+  name: DeleteRobot
+  description: >-
+    <p>Deletes a robot.</p> <important> <p>This API will no longer be supported as
+    of May 2, 2022. Use it to remove resources that were created for Deployment
+    Service.</p> </important>
+  params:
+  - name: robot
+    type: text
+    description: The Amazon Resource Name (ARN) of the robot.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteRobot
+    body:
+      robot: "{{robot}}"
+- key: delete_robot_application
+  name: DeleteRobotApplication
+  description: Deletes a robot application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application. Optional: applicationVersion."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteRobotApplication
+    body: "{{body}}"
+- key: delete_simulation_application
+  name: DeleteSimulationApplication
+  description: Deletes a simulation application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application. Optional: applicationVersion."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteSimulationApplication
+    body: "{{body}}"
+- key: delete_world_template
+  name: DeleteWorldTemplate
+  description: Deletes a world template.
+  params:
+  - name: template
+    type: text
+    description: The Amazon Resource Name (arn) of the world template you want to delete.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteWorldTemplate
+    body:
+      template: "{{template}}"
+- key: deregister_robot
+  name: DeregisterRobot
+  description: >-
+    <p>Deregisters a robot.</p> <important> <p>This API will no longer be supported
+    as of May 2, 2022. Use it to remove resources that were created for Deployment
+    Service.</p> </important>
+  params:
+  - name: fleet
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  - name: robot
+    type: text
+    description: The Amazon Resource Name (ARN) of the robot.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deregisterRobot
+    body:
+      fleet: "{{fleet}}"
+      robot: "{{robot}}"
+- key: describe_deployment_job
+  name: DescribeDeploymentJob
+  description: >-
+    <p>Describes a deployment job.</p> <important> <p>This API will no longer be
+    supported as of May 2, 2022. Use it to remove resources that were created for
+    Deployment Service.</p> </important>
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (ARN) of the deployment job.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeDeploymentJob
+    body:
+      job: "{{job}}"
+- key: describe_fleet
+  name: DescribeFleet
+  description: >-
+    <p>Describes a fleet.</p> <important> <p>This API will no longer be supported
+    as of May 2, 2022. Use it to remove resources that were created for Deployment
+    Service.</p> </important>
+  params:
+  - name: fleet
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeFleet
+    body:
+      fleet: "{{fleet}}"
+- key: describe_robot
+  name: DescribeRobot
+  description: >-
+    <p>Describes a robot.</p> <important> <p>This API will no longer be supported
+    as of May 2, 2022. Use it to remove resources that were created for Deployment
+    Service.</p> </important>
+  params:
+  - name: robot
+    type: text
+    description: The Amazon Resource Name (ARN) of the robot to be described.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeRobot
+    body:
+      robot: "{{robot}}"
+- key: describe_robot_application
+  name: DescribeRobotApplication
+  description: Describes a robot application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application. Optional: applicationVersion."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeRobotApplication
+    body: "{{body}}"
+- key: describe_simulation_application
+  name: DescribeSimulationApplication
+  description: Describes a simulation application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application. Optional: applicationVersion."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeSimulationApplication
+    body: "{{body}}"
+- key: describe_simulation_job
+  name: DescribeSimulationJob
+  description: Describes a simulation job.
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (ARN) of the simulation job to be described.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeSimulationJob
+    body:
+      job: "{{job}}"
+- key: describe_simulation_job_batch
+  name: DescribeSimulationJobBatch
+  description: Describes a simulation job batch.
+  params:
+  - name: batch
+    type: text
+    description: The id of the batch to describe.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeSimulationJobBatch
+    body:
+      batch: "{{batch}}"
+- key: describe_world
+  name: DescribeWorld
+  description: Describes a world.
+  params:
+  - name: world
+    type: text
+    description: The Amazon Resource Name (arn) of the world you want to describe.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeWorld
+    body:
+      world: "{{world}}"
+- key: describe_world_export_job
+  name: DescribeWorldExportJob
+  description: Describes a world export job.
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (arn) of the world export job to describe.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeWorldExportJob
+    body:
+      job: "{{job}}"
+- key: describe_world_generation_job
+  name: DescribeWorldGenerationJob
+  description: Describes a world generation job.
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (arn) of the world generation job to describe.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeWorldGenerationJob
+    body:
+      job: "{{job}}"
+- key: describe_world_template
+  name: DescribeWorldTemplate
+  description: Describes a world template.
+  params:
+  - name: template
+    type: text
+    description: The Amazon Resource Name (arn) of the world template you want to describe.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeWorldTemplate
+    body:
+      template: "{{template}}"
+- key: get_world_template_body
+  name: GetWorldTemplateBody
+  description: Gets the world template body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: generationJob, template."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getWorldTemplateBody
+    body: "{{body}}"
+- key: list_deployment_jobs
+  name: ListDeploymentJobs
+  description: >-
+    <p>Returns a list of deployment jobs for a fleet. You can optionally provide
+    filters to retrieve specific deployment jobs.</p> <important> <p>This API will no
+    longer be supported as of May 2, 2022. Use it to remove resources that were
+    created for Deployment Service.</p> </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listDeploymentJobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_fleets
+  name: ListFleets
+  description: >-
+    <p>Returns a list of fleets. You can optionally provide filters to retrieve
+    specific fleets.</p> <important> <p>This API will no longer be supported as of May
+    2, 2022. Use it to remove resources that were created for Deployment Service.</p>
+    </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listFleets
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_robot_applications
+  name: ListRobotApplications
+  description: >-
+    Returns a list of robot application. You can optionally provide filters to
+    retrieve specific robot applications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, versionQualifier."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listRobotApplications
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_robots
+  name: ListRobots
+  description: >-
+    <p>Returns a list of robots. You can optionally provide filters to retrieve
+    specific robots.</p> <important> <p>This API will no longer be supported as of May
+    2, 2022. Use it to remove resources that were created for Deployment Service.</p>
+    </important>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listRobots
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_simulation_applications
+  name: ListSimulationApplications
+  description: >-
+    Returns a list of simulation applications. You can optionally provide filters
+    to retrieve specific simulation applications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, versionQualifier."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSimulationApplications
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_simulation_job_batches
+  name: ListSimulationJobBatches
+  description: >-
+    Returns a list simulation job batches. You can optionally provide filters to
+    retrieve specific simulation batch jobs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSimulationJobBatches
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_simulation_jobs
+  name: ListSimulationJobs
+  description: >-
+    Returns a list of simulation jobs. You can optionally provide filters to
+    retrieve specific simulation jobs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSimulationJobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_world_export_jobs
+  name: ListWorldExportJobs
+  description: Lists world export jobs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listWorldExportJobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_world_generation_jobs
+  name: ListWorldGenerationJobs
+  description: Lists world generator jobs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listWorldGenerationJobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_world_templates
+  name: ListWorldTemplates
+  description: Lists world templates.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listWorldTemplates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_worlds
+  name: ListWorlds
+  description: Lists worlds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listWorlds
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: register_robot
+  name: RegisterRobot
+  description: >-
+    <p>Registers a robot with a fleet.</p> <important> <p>This API is no longer
+    supported and will throw an error if used.</p> </important>
+  params:
+  - name: fleet
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  - name: robot
+    type: text
+    description: The Amazon Resource Name (ARN) of the robot.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registerRobot
+    body:
+      fleet: "{{fleet}}"
+      robot: "{{robot}}"
+- key: restart_simulation_job
+  name: RestartSimulationJob
+  description: Restarts a running simulation job.
+  params:
+  - name: job
+    type: text
+    description: The Amazon Resource Name (ARN) of the simulation job.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restartSimulationJob
+    body:
+      job: "{{job}}"
+- key: start_simulation_job_batch
+  name: StartSimulationJobBatch
+  description: >-
+    Starts a new simulation job batch. The batch is defined using one or more
+    <code>SimulationJobRequest</code> objects.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: createSimulationJobRequests. Optional: batchPolicy, clientRequestToken, tags."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /startSimulationJobBatch
+    body: "{{body}}"
+- key: sync_deployment_job
+  name: SyncDeploymentJob
+  description: >-
+    <p>Syncrhonizes robots in a fleet to the latest deployment. This is helpful if
+    robots were added after a deployment.</p> <important> <p>This API will no longer
+    be supported as of May 2, 2022. Use it to remove resources that were created for
+    Deployment Service.</p> </important>
+  params:
+  - name: client_request_token
+    type: text
+    description: >-
+      Unique, case-sensitive identifier that you provide to ensure the idempotency of
+      the request.
+  - name: fleet
+    type: text
+    description: The target fleet for the synchronization.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /syncDeploymentJob
+    body:
+      clientRequestToken: "{{client_request_token}}"
+      fleet: "{{fleet}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists all tags on a AWS RoboMaker resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The AWS RoboMaker Amazon Resource Name (ARN) with tags to be listed.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds or edits tags for a AWS RoboMaker resource.</p> <p>Each tag consists of
+    a tag key and a tag value. Tag keys and tag values are both required, but tag
+    values can be empty strings. </p> <p>For information about the rules that apply to
+    tag keys and tag values, see <a
+    href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/allocation-tag-restrictions.html">User-Defined Tag
+    Restrictions</a> in the <i>AWS Billing and Cost Management User Guide</i>. </p>
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the AWS RoboMaker resource you are tagging.
+  - name: tags
+    type: json
+    description: A map that contains tag keys and tag values that are attached to the resource.
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: update_robot_application
+  name: UpdateRobotApplication
+  description: Updates a robot application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application, robotSoftwareSuite. Optional: currentRevisionId, environment, sources."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateRobotApplication
+    body: "{{body}}"
+- key: update_simulation_application
+  name: UpdateSimulationApplication
+  description: Updates a simulation application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: application, robotSoftwareSuite, simulationSoftwareSuite. Optional: currentRevisionId, environment, renderingEngine, sources."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateSimulationApplication
+    body: "{{body}}"
+- key: update_world_template
+  name: UpdateWorldTemplate
+  description: Updates a world template.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: template. Optional: name, templateBody, templateLocation."
+  folder: AWS RoboMaker
+  connector: amazonaws_com_robomaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateWorldTemplate
+    body: "{{body}}"

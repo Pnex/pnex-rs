@@ -1,0 +1,21 @@
+key: azure_com_dynamicstelemetry
+name: azure.com:dynamicstelemetry
+version: "0.1.0"
+connectors:
+- name: azure_com_dynamicstelemetry
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  folder: Dynamics Telemetry/Operations
+  connector: azure_com_dynamicstelemetry
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DynamicsTelemetry/operations

@@ -1,0 +1,52 @@
+key: mastercard_com_repower
+name: mastercard.com:Repower
+version: "0.1.0"
+connectors:
+- name: mastercard_com_repower
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: repower_post2
+  name: repowerPost2
+  description: >-
+    Mastercard rePower empowers consumers to instantly add money to eligible
+    Mastercard cards. Money is available immediately for expenditures anywhere Mastercard
+    prepaid account is accepted. The ease with which cardholders can convert cash to
+    prepaid card funds turns their reloadable prepaid cards into valuable and
+    practical financial tools. Making the reload process simple and accessible provides
+    merchants with an opportunity to increase cardholder traffic. Unlike other top-up
+    services, merchants…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: RepowerRequest."
+  folder: rePower/rePower Transfer
+  connector: mastercard_com_repower
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /repower/v2/repower
+    body: "{{body}}"
+- key: repower_reversal_post2
+  name: repowerReversalPost2
+  description: "A Transfer Reversal is a request to reverse a previously submitted Mastercard rePower Transfer, and is only available in extremely limited circumstances. Reversal Processing : A rePower transaction reversal may be submitted in the event of a documented clerical error. The rePower transaction reversal must be submitted within 15 minutes of the time the original rePower transaction was authorized. Use this resource to reverse a previously submitted rePower Transfer."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: RepowerReversalRequest."
+  folder: rePower/rePower Transfer Reversal
+  connector: mastercard_com_repower
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /repower/v2/repowerreversal
+    body: "{{body}}"

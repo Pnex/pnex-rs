@@ -1,0 +1,1361 @@
+key: azure_com_mobileengagement_mobile_engagement
+name: azure.com:mobileengagement-mobile-engagement
+version: "0.1.0"
+connectors:
+- name: azure_com_mobileengagement_mobile_engagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_collections_list
+  name: AppCollections_List
+  description: Lists app collections in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/AppCollections
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MobileEngagement/appCollections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_collections_check_name_availability
+  name: AppCollections_CheckNameAvailability
+  description: Checks availability of an app collection name in the Engagement domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: body
+    type: json
+    description: "JSON body. Optional: available, name, unavailabilityReason."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MobileEngagement/checkAppCollectionNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: supported_platforms_list
+  name: SupportedPlatforms_List
+  description: Lists supported platforms for Engagement applications.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/List
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MobileEngagement/supportedPlatforms
+    query:
+      api-version: "{{api_version}}"
+  records: /platforms
+- key: apps_list
+  name: Apps_List
+  description: Lists apps in an appCollection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Apps
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: campaigns_list
+  name: Campaigns_List
+  description: Get the list of campaigns.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: campaigns_create
+  name: Campaigns_Create
+  description: Create a push campaign (announcement, poll, data push or native push).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: body
+    type: json
+    description: "JSON body. Optional: actionButtonText, actionUrl, audience, body, category, deliveryActivities, deliveryTime, endTime, exitButtonText, localization, name, notificationBadge, notificationCloseable, notificationIcon, notificationImage, notificationMessage, notificationOptions, notificationSound, notificationTitle, notificationType, notificationVibrate, payload, pushMode, questions, startTime, timezone, title, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: campaigns_test_new
+  name: Campaigns_TestNew
+  description: Test a new campaign on a set of devices.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: body
+    type: json
+    description: "JSON body. Required: data, deviceId. Optional: lang."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/test
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: campaigns_get
+  name: Campaigns_Get
+  description: >-
+    The Get campaign operation retrieves information about a previously created
+    campaign.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}
+    query:
+      api-version: "{{api_version}}"
+- key: campaigns_update
+  name: Campaigns_Update
+  description: Update an existing push campaign (announcement, poll, data push or native push).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: actionButtonText, actionUrl, audience, body, category, deliveryActivities, deliveryTime, endTime, exitButtonText, localization, name, notificationBadge, notificationCloseable, notificationIcon, notificationImage, notificationMessage, notificationOptions, notificationSound, notificationTitle, notificationType, notificationVibrate, payload, pushMode, questions, startTime, timezone, title, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: campaigns_delete
+  name: Campaigns_Delete
+  description: Delete a campaign previously created by a call to Create campaign.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}
+    query:
+      api-version: "{{api_version}}"
+- key: campaigns_activate
+  name: Campaigns_Activate
+  description: Activate a campaign previously created by a call to Create campaign.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}/activate
+    query:
+      api-version: "{{api_version}}"
+- key: campaigns_finish
+  name: Campaigns_Finish
+  description: Finish a push campaign previously activated by a call to Activate campaign.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}/finish
+    query:
+      api-version: "{{api_version}}"
+- key: campaigns_push
+  name: Campaigns_Push
+  description: >-
+    Push a previously saved campaign (created with Create campaign) to a set of
+    devices.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: deviceIds. Optional: data."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}/push
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: campaigns_get_statistics
+  name: Campaigns_GetStatistics
+  description: Get all the campaign statistics.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}/statistics
+    query:
+      api-version: "{{api_version}}"
+- key: campaigns_suspend
+  name: Campaigns_Suspend
+  description: Suspend a push campaign previously activated by a call to Activate campaign.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}/suspend
+    query:
+      api-version: "{{api_version}}"
+- key: campaigns_test_saved
+  name: Campaigns_TestSaved
+  description: Test an existing campaign (created with Create campaign) on a set of devices.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: id
+    type: integer
+    description: Campaign identifier.
+  - name: body
+    type: json
+    description: "JSON body. Required: deviceId. Optional: lang."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaigns/{{kind}}/{{id}}/test
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: campaigns_get_by_name
+  name: Campaigns_GetByName
+  description: >-
+    The Get campaign operation retrieves information about a previously created
+    campaign.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: kind
+    type: choice
+    values:
+    - announcements
+    - polls
+    - dataPushes
+    - nativePushes
+    description: Campaign kind.
+  - name: name
+    type: text
+    description: Campaign name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Campaign
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/campaignsByName/{{kind}}/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_list
+  name: Devices_List
+  description: Query the information associated to the devices running an application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Device
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: export_tasks_list
+  name: ExportTasks_List
+  description: Get the list of export tasks.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: export_tasks_create_activities_task
+  name: ExportTasks_CreateActivitiesTask
+  description: Creates a task to export activities.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, endDate, exportFormat, startDate. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/activities
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_crashes_task
+  name: ExportTasks_CreateCrashesTask
+  description: Creates a task to export crashes.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, endDate, exportFormat, startDate. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/crashes
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_errors_task
+  name: ExportTasks_CreateErrorsTask
+  description: Creates a task to export errors.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, endDate, exportFormat, startDate. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/errors
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_events_task
+  name: ExportTasks_CreateEventsTask
+  description: Creates a task to export events.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, endDate, exportFormat, startDate. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/events
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_feedback_task_by_campaign
+  name: ExportTasks_CreateFeedbackTaskByCampaign
+  description: Creates a task to export push campaign data for a set of campaigns.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: campaignIds, campaignType, containerUrl, exportFormat. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/feedbackByCampaign
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_feedback_task_by_date_range
+  name: ExportTasks_CreateFeedbackTaskByDateRange
+  description: Creates a task to export push campaign data for a date range.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: campaignType, campaignWindowEnd, campaignWindowStart, containerUrl, exportFormat. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/feedbackByDate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_jobs_task
+  name: ExportTasks_CreateJobsTask
+  description: Creates a task to export jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, endDate, exportFormat, startDate. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/jobs
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_sessions_task
+  name: ExportTasks_CreateSessionsTask
+  description: Creates a task to export sessions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, endDate, exportFormat, startDate. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/sessions
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_tags_task
+  name: ExportTasks_CreateTagsTask
+  description: Creates a task to export tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, exportFormat. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/tags
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_create_tokens_task
+  name: ExportTasks_CreateTokensTask
+  description: Creates a task to export tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerUrl, exportFormat. Optional: description."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/tokens
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: export_tasks_get
+  name: ExportTasks_Get
+  description: Retrieves information about a previously created export task.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: id
+    type: text
+    description: Export task identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/export
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/exportTasks/{{id}}
+    query:
+      api-version: "{{api_version}}"
+- key: import_tasks_list
+  name: ImportTasks_List
+  description: Get the list of import jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/import
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/importTasks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: import_tasks_create
+  name: ImportTasks_Create
+  description: Creates a job to import the specified data to a storageUrl.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: storageUrl."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/import
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/importTasks
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: import_tasks_get
+  name: ImportTasks_Get
+  description: >-
+    The Get import job operation retrieves information about a previously created
+    import job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: id
+    type: text
+    description: Import job identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/import
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/importTasks/{{id}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_tag_by_device_id
+  name: Devices_TagByDeviceId
+  description: >-
+    Update the tags registered for a set of devices running an application. Updates
+    are performed asynchronously, meaning that a few seconds are needed before the
+    modifications appear in the results of the Get device command.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: tags. Optional: deleteOnNull."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Device
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/tag
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_get_by_device_id
+  name: Devices_GetByDeviceId
+  description: Get the information associated to a device running an application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: device_id
+    type: text
+    description: Device identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Device
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/devices/{{device_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_tag_by_user_id
+  name: Devices_TagByUserId
+  description: >-
+    Update the tags registered for a set of users running an application. Updates
+    are performed asynchronously, meaning that a few seconds are needed before the
+    modifications appear in the results of the Get device command.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: body
+    type: json
+    description: "JSON body. Required: tags. Optional: deleteOnNull."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Device
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/users/tag
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_get_by_user_id
+  name: Devices_GetByUserId
+  description: >-
+    Get the information associated to a device running an application using the
+    user identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: app_collection
+    type: text
+    description: Application collection.
+  - name: app_name
+    type: text
+    description: Application resource name.
+  - name: user_id
+    type: text
+    description: User identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Engagement.ManagementClient/Device
+  connector: azure_com_mobileengagement_mobile_engagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MobileEngagement/appcollections/{{app_collection}}/apps/{{app_name}}/users/{{user_id}}
+    query:
+      api-version: "{{api_version}}"

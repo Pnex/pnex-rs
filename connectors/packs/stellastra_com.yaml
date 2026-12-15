@@ -1,0 +1,49 @@
+key: stellastra_com
+name: stellastra.com
+version: "0.1.0"
+connectors:
+- name: stellastra_com
+  kind: rest
+  host: stellastra.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: basic
+queries:
+- key: post_post_review
+  name: Posts the user's review to Stellastra
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: rating, user_email. Optional: user_name."
+  - name: user_email
+    type: text
+    description: User's email to which the review verification will be sent.
+  - name: rating
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    description: The user's star rating, must be a single integer from [1, 2, 3, 4, 5]
+  - name: user_name
+    type: text
+    optional: true
+    description: >-
+      The user's name, defaults to empty string "". Thus, if this is omitted, the
+      email to the user will not use the user's name.
+  folder: Stellastra
+  connector: stellastra_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /post-review
+    query:
+      rating: "{{rating}}"
+      user_email: "{{user_email}}"
+      user_name: "{{user_name}}"
+    body: "{{body}}"

@@ -1,0 +1,62 @@
+key: apisetu_gov_in_phedharyana
+name: apisetu.gov.in:phedharyana
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_phedharyana
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /phedharyana/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: etcer
+  name: Enlistment Certificate
+  description: API to verify Enlistment Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Public Health Engineering Department, Haryana, Haryana/APIs
+  connector: apisetu_gov_in_phedharyana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /etcer/certificate
+    body: "{{body}}"
+- key: govid
+  name: ID Card
+  description: API to verify ID Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Public Health Engineering Department, Haryana, Haryana/APIs
+  connector: apisetu_gov_in_phedharyana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /govid/certificate
+    body: "{{body}}"
+- key: sicer
+  name: Sanction Letter/ Certificate
+  description: API to verify Sanction Letter/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Public Health Engineering Department, Haryana, Haryana/APIs
+  connector: apisetu_gov_in_phedharyana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sicer/certificate
+    body: "{{body}}"

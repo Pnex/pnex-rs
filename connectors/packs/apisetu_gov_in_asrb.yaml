@@ -1,0 +1,30 @@
+key: apisetu_gov_in_asrb
+name: apisetu.gov.in:asrb
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_asrb
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /asrb/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: mrcer
+  name: Merit Certificate
+  description: API to verify Merit Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Agricultural Scientists Recruitment Board/APIs
+  connector: apisetu_gov_in_asrb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mrcer/certificate
+    body: "{{body}}"

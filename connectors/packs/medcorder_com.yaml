@@ -1,0 +1,43 @@
+key: medcorder_com
+name: medcorder.com
+version: "0.1.0"
+connectors:
+- name: medcorder_com
+  kind: rest
+  host: api.medcorder.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: doctors
+  name: Fetch a list of nearby medical providers
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: The search text so far for autocomplete
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of the client, around which to search
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of the client, around which to search
+  - name: limit
+    type: integer
+    optional: true
+    description: The number of results desired
+  folder: Medcorder Nearby Doctor API
+  connector: medcorder_com
+  kind: http
+  request:
+    method: get
+    path: /doctors
+    query:
+      latitude: "{{latitude}}"
+      limit: "{{limit}}"
+      longitude: "{{longitude}}"
+      search: "{{search}}"

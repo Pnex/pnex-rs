@@ -1,0 +1,637 @@
+key: amazonaws_com_iotanalytics
+name: amazonaws.com:iotanalytics
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iotanalytics
+  kind: rest
+  host: iotanalytics.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_channels
+  name: ListChannels
+  description: Retrieves a list of channels.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in this request.</p> <p>The default
+      value is 100.</p>
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_channel
+  name: CreateChannel
+  description: >-
+    Used to create a channel. A channel collects data from an MQTT topic and
+    archives the raw, unprocessed messages before publishing the data to a pipeline.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelName. Optional: channelStorage, retentionPeriod, tags."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels
+    body: "{{body}}"
+- key: describe_channel
+  name: DescribeChannel
+  description: Retrieves information about a channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel whose information is retrieved.
+  - name: include_statistics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, additional statistical information about the channel is included in
+      the response. This feature can't be used with a channel whose S3 storage is
+      customer-managed.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_name}}
+    query:
+      includeStatistics: "{{include_statistics}}"
+- key: update_channel
+  name: UpdateChannel
+  description: Used to update the settings of a channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: channelStorage, retentionPeriod."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{channel_name}}
+    body: "{{body}}"
+- key: delete_channel
+  name: DeleteChannel
+  description: Deletes the specified channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel to delete.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_name}}
+- key: sample_channel_data
+  name: SampleChannelData
+  description: >-
+    Retrieves a sample of messages from the specified channel ingested during the
+    specified timeframe. Up to 10 messages can be retrieved.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel whose message samples are retrieved.
+  - name: max_messages
+    type: integer
+    optional: true
+    description: >-
+      The number of sample messages to be retrieved. The limit is 10. The default is
+      also 10.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: The start of the time window from which sample messages are retrieved.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: The end of the time window from which sample messages are retrieved.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_name}}/sample
+    query:
+      endTime: "{{end_time}}"
+      maxMessages: "{{max_messages}}"
+      startTime: "{{start_time}}"
+- key: list_datasets
+  name: ListDatasets
+  description: Retrieves information about datasets.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in this request.</p> <p>The default
+      value is 100.</p>
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /datasets
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_dataset
+  name: CreateDataset
+  description: >-
+    Used to create a dataset. A dataset stores data retrieved from a data store by
+    applying a <code>queryAction</code> (a SQL query) or a
+    <code>containerAction</code> (executing a containerized application). This operation creates the skeleton
+    of a dataset. The dataset can be populated manually by calling
+    <code>CreateDatasetContent</code> or automatically according to a trigger you specify.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actions, datasetName. Optional: contentDeliveryRules, lateDataRules, retentionPeriod, tags, triggers, versioningConfiguration."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets
+    body: "{{body}}"
+- key: describe_dataset
+  name: DescribeDataset
+  description: Retrieves information about a dataset.
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset whose information is retrieved.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_name}}
+- key: update_dataset
+  name: UpdateDataset
+  description: Updates the settings of a dataset.
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: actions. Optional: contentDeliveryRules, lateDataRules, retentionPeriod, triggers, versioningConfiguration."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasets/{{dataset_name}}
+    body: "{{body}}"
+- key: delete_dataset
+  name: DeleteDataset
+  description: >-
+    <p>Deletes the specified dataset.</p> <p>You do not have to delete the content
+    of the dataset before you perform this operation.</p>
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset to delete.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset_name}}
+- key: get_dataset_content
+  name: GetDatasetContent
+  description: Retrieves the contents of a dataset as presigned URIs.
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset whose contents are retrieved.
+  - name: version_id
+    type: text
+    optional: true
+    description: >-
+      The version of the dataset whose contents are retrieved. You can also use the
+      strings "$LATEST" or "$LATEST_SUCCEEDED" to retrieve the contents of the latest or
+      latest successfully completed dataset. If not specified, "$LATEST_SUCCEEDED" is
+      the default.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_name}}/content
+    query:
+      versionId: "{{version_id}}"
+- key: create_dataset_content
+  name: CreateDatasetContent
+  description: >-
+    Creates the content of a dataset by applying a <code>queryAction</code> (a SQL
+    query) or a <code>containerAction</code> (executing a containerized application).
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset.
+  - name: body
+    type: json
+    description: "JSON body. Optional: versionId."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasets/{{dataset_name}}/content
+    body: "{{body}}"
+- key: delete_dataset_content
+  name: DeleteDatasetContent
+  description: Deletes the content of the specified dataset.
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset whose content is deleted.
+  - name: version_id
+    type: text
+    optional: true
+    description: >-
+      The version of the dataset whose content is deleted. You can also use the
+      strings "$LATEST" or "$LATEST_SUCCEEDED" to delete the latest or latest successfully
+      completed data set. If not specified, "$LATEST_SUCCEEDED" is the default.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasets/{{dataset_name}}/content
+    query:
+      versionId: "{{version_id}}"
+- key: list_dataset_contents
+  name: ListDatasetContents
+  description: Lists information about dataset contents that have been created.
+  params:
+  - name: dataset_name
+    type: text
+    description: The name of the dataset whose contents information you want to list.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this request.
+  - name: scheduled_on_or_after
+    type: timestamp
+    optional: true
+    description: >-
+      A filter to limit results to those dataset contents whose creation is scheduled
+      on or after the given time. See the field <code>triggers.schedule</code> in the
+      <code>CreateDataset</code> request. (timestamp)
+  - name: scheduled_before
+    type: timestamp
+    optional: true
+    description: >-
+      A filter to limit results to those dataset contents whose creation is scheduled
+      before the given time. See the field <code>triggers.schedule</code> in the
+      <code>CreateDataset</code> request. (timestamp)
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{dataset_name}}/contents
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      scheduledBefore: "{{scheduled_before}}"
+      scheduledOnOrAfter: "{{scheduled_on_or_after}}"
+- key: list_datastores
+  name: ListDatastores
+  description: Retrieves a list of data stores.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in this request.</p> <p>The default
+      value is 100.</p>
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /datastores
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_datastore
+  name: CreateDatastore
+  description: Creates a data store, which is a repository for messages.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: datastoreName. Optional: datastorePartitions, datastoreStorage, fileFormatConfiguration, retentionPeriod, tags."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datastores
+    body: "{{body}}"
+- key: describe_datastore
+  name: DescribeDatastore
+  description: Retrieves information about a data store.
+  params:
+  - name: datastore_name
+    type: text
+    description: The name of the data store
+  - name: include_statistics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, additional statistical information about the data store is included in
+      the response. This feature can't be used with a data store whose S3 storage is
+      customer-managed.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /datastores/{{datastore_name}}
+    query:
+      includeStatistics: "{{include_statistics}}"
+- key: update_datastore
+  name: UpdateDatastore
+  description: Used to update the settings of a data store.
+  params:
+  - name: datastore_name
+    type: text
+    description: The name of the data store to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: datastoreStorage, fileFormatConfiguration, retentionPeriod."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datastores/{{datastore_name}}
+    body: "{{body}}"
+- key: delete_datastore
+  name: DeleteDatastore
+  description: Deletes the specified data store.
+  params:
+  - name: datastore_name
+    type: text
+    description: The name of the data store to delete.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datastores/{{datastore_name}}
+- key: describe_logging_options
+  name: DescribeLoggingOptions
+  description: Retrieves the current settings of the IoT Analytics logging options.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /logging
+- key: put_logging_options
+  name: PutLoggingOptions
+  description: >-
+    <p>Sets or updates the IoT Analytics logging options.</p> <p>If you update the
+    value of any <code>loggingOptions</code> field, it takes up to one minute for the
+    change to take effect. Also, if you change the policy attached to the role you
+    specified in the <code>roleArn</code> field (for example, to correct an invalid
+    policy), it takes up to five minutes for that change to take effect. </p>
+  params:
+  - name: logging_options
+    type: json
+    description: Information about logging options.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /logging
+    body:
+      loggingOptions: "{{logging_options}}"
+- key: batch_put_message
+  name: BatchPutMessage
+  description: Sends messages to a channel.
+  params:
+  - name: channel_name
+    type: text
+    description: The name of the channel where the messages are sent.
+  - name: messages
+    type: json
+    description: "<p>The list of messages to be sent. Each message has the format: { \"messageId\": \"string\", \"payload\": \"string\"}.</p> <p>The field names of message payloads (data) that you send to IoT Analytics:</p> <ul> <li> <p>Must contain only alphanumeric characters and undescores (_). No other special character…"
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/batch
+    body:
+      channelName: "{{channel_name}}"
+      messages: "{{messages}}"
+- key: run_pipeline_activity
+  name: RunPipelineActivity
+  description: Simulates the results of running a pipeline activity on a message payload.
+  params:
+  - name: payloads
+    type: json
+    description: The sample message payloads on which the pipeline activity is run.
+  - name: pipeline_activity
+    type: json
+    description: An activity that performs a transformation on a message.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pipelineactivities/run
+    body:
+      payloads: "{{payloads}}"
+      pipelineActivity: "{{pipeline_activity}}"
+- key: list_pipelines
+  name: ListPipelines
+  description: Retrieves a list of pipelines.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in this request.</p> <p>The default
+      value is 100.</p>
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /pipelines
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_pipeline
+  name: CreatePipeline
+  description: >-
+    Creates a pipeline. A pipeline consumes messages from a channel and allows you
+    to process the messages before storing them in a data store. You must specify
+    both a <code>channel</code> and a <code>datastore</code> activity and, optionally,
+    as many as 23 additional activities in the <code>pipelineActivities</code> array.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: pipelineActivities, pipelineName. Optional: tags."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pipelines
+    body: "{{body}}"
+- key: describe_pipeline
+  name: DescribePipeline
+  description: Retrieves information about a pipeline.
+  params:
+  - name: pipeline_name
+    type: text
+    description: The name of the pipeline whose information is retrieved.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  request:
+    method: get
+    path: /pipelines/{{pipeline_name}}
+- key: update_pipeline
+  name: UpdatePipeline
+  description: >-
+    Updates the settings of a pipeline. You must specify both a
+    <code>channel</code> and a <code>datastore</code> activity and, optionally, as many as 23 additional
+    activities in the <code>pipelineActivities</code> array.
+  params:
+  - name: pipeline_name
+    type: text
+    description: The name of the pipeline to update.
+  - name: pipeline_activities
+    type: json
+    description: >-
+      <p>A list of <code>PipelineActivity</code> objects. Activities perform
+      transformations on your messages, such as removing, renaming or adding message
+      attributes; filtering messages based on attribute values; invoking your Lambda functions on
+      messages for advanced processing; or performing mathemati…
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /pipelines/{{pipeline_name}}
+    body:
+      pipelineActivities: "{{pipeline_activities}}"
+- key: delete_pipeline
+  name: DeletePipeline
+  description: Deletes the specified pipeline.
+  params:
+  - name: pipeline_name
+    type: text
+    description: The name of the pipeline to delete.
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /pipelines/{{pipeline_name}}
+- key: start_pipeline_reprocessing
+  name: StartPipelineReprocessing
+  description: Starts the reprocessing of raw message data through the pipeline.
+  params:
+  - name: pipeline_name
+    type: text
+    description: The name of the pipeline on which to start reprocessing.
+  - name: body
+    type: json
+    description: "JSON body. Optional: channelMessages, endTime, startTime."
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pipelines/{{pipeline_name}}/reprocessing
+    body: "{{body}}"
+- key: cancel_pipeline_reprocessing
+  name: CancelPipelineReprocessing
+  description: Cancels the reprocessing of data through the pipeline.
+  params:
+  - name: pipeline_name
+    type: text
+    description: The name of pipeline for which data reprocessing is canceled.
+  - name: reprocessing_id
+    type: text
+    description: >-
+      The ID of the reprocessing task (returned by
+      <code>StartPipelineReprocessing</code>).
+  folder: AWS IoT Analytics
+  connector: amazonaws_com_iotanalytics
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /pipelines/{{pipeline_name}}/reprocessing/{{reprocessing_id}}

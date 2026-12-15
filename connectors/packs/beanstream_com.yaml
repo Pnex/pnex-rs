@@ -1,0 +1,308 @@
+key: beanstream_com
+name: beanstream.com
+version: "0.1.0"
+connectors:
+- name: beanstream_com
+  kind: rest
+  host: www.beanstream.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: post_payments
+  name: Make Payment
+  description: >-
+    Make a payment using credit card, cash, cheque, profile, or token. Each payment
+    type has its own json definition passed in the body. For all payments you have
+    the standard Billing, Shipping, Comments, etc. fields that are optional. Only the
+    amount is required along with the payment data for card, cash, cheque, profile,
+    and token. You must change the payment_method for each payment type. Credit Card -
+    "card", Payment Profile - "payment_profile", Legato Token - "token", Cash -
+    "cash", Cheque - "c…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, payment_method. Optional: billing, card, comments, custom, customer_ip, language, order_number, payment_profile, shipping, term_url, token."
+  folder: Beanstream Payments/Payments
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments
+    body: "{{body}}"
+- key: get_payments_trans_id
+  name: Get payment
+  description: Get a previous payment (transaction).
+  params:
+  - name: trans_id
+    type: number
+    description: The transaction id.
+  folder: Beanstream Payments/Payments
+  connector: beanstream_com
+  kind: http
+  request:
+    method: get
+    path: /payments/{{trans_id}}
+- key: post_payments_trans_id_completions
+  name: Complete pre-auth
+  description: >-
+    Complete a pre-authorized payment. The amount of the transaction to complete
+    must be less than or equal to the original pre-auth amount. Complete must be set to
+    true.
+  params:
+  - name: trans_id
+    type: number
+    description: The transaction id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, payment_method. Optional: billing, card, comments, custom, customer_ip, language, order_number, payment_profile, shipping, term_url, token."
+  folder: Beanstream Payments/Payments
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/{{trans_id}}/completions
+    body: "{{body}}"
+- key: post_payments_trans_id_returns
+  name: Return payment
+  description: Return payment.
+  params:
+  - name: trans_id
+    type: number
+    description: The transaction id.
+  - name: body
+    type: json
+    description: "JSON body. Required: amount. Optional: order_number."
+  folder: Beanstream Payments/Payments
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/{{trans_id}}/returns
+    body: "{{body}}"
+- key: post_payments_trans_id_void
+  name: Void Transaction
+  description: >-
+    Void a transaction. You can void payments, returns, pre-auths, and completions.
+    It will cancel that transaction.
+  params:
+  - name: trans_id
+    type: number
+    description: The transaction id to void.
+  - name: amount
+    type: number
+    description: >-
+      The amount of the transaction to void. Must be equal to the original purchase
+      amount. You can void purchases as well as pre-auths and returns. The amount you
+      are voiding has to match the amount of that transaction.
+  folder: Beanstream Payments/Payments
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/{{trans_id}}/void
+    body:
+      amount: "{{amount}}"
+- key: post_profiles
+  name: Create Profile
+  description: >-
+    Create a new Payment Profile using either a card or a Legato token. You must
+    supply one of them.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: billing, card, comment, custom, language, token."
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profiles
+    body: "{{body}}"
+- key: get_profiles_profile_id
+  name: Get profile
+  description: Get a Payment Profile using the profile ID, also known as the Customer Code.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{profile_id}}
+- key: put_profiles_profile_id
+  name: Update Profile
+  description: >-
+    Create a new Payment Profile using either a card or a Legato token. You must
+    supply one of them.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  - name: body
+    type: json
+    description: "JSON body. Optional: billing, card, comment, custom, language."
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profiles/{{profile_id}}
+    body: "{{body}}"
+- key: delete_profiles_profile_id
+  name: Delete profile
+  description: Delete a Payment Profile using the profile ID, also known as the Customer Code.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profiles/{{profile_id}}
+- key: get_profiles_profile_id_cards
+  name: Get cards
+  description: Get all of the cards on the profile.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{profile_id}}/cards
+  records: /card
+- key: post_profiles_profile_id_cards
+  name: Add card
+  description: >-
+    Add a card to the profile. Note that there is a default limit of 1 card per
+    profile. You can change this in your Profiles settings in the back office.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiry_month, expiry_year, name, number."
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profiles/{{profile_id}}/cards
+    body: "{{body}}"
+- key: put_profiles_profile_id_cards_card_id
+  name: Update card
+  description: Update the details of a card on the profile.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  - name: card_id
+    type: number
+    description: The card id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiry_month, expiry_year, name, number."
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profiles/{{profile_id}}/cards/{{card_id}}
+    body: "{{body}}"
+- key: delete_profiles_profile_id_cards_card_id
+  name: Delete card
+  description: Delete a card on the profile.
+  params:
+  - name: profile_id
+    type: text
+    description: The profile id. (aka CustomerCode)
+  - name: card_id
+    type: number
+    description: The card id.
+  folder: Beanstream Payments/Profiles
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profiles/{{profile_id}}/cards/{{card_id}}
+- key: post_reports
+  name: Search Query
+  description: >-
+    Query for transactions using a date range and optional search criteria. This
+    method allows you to page your search results if you are expecting a lot of results
+    to be returned. The page start value begins at 1. If no records are found the
+    API will return a 404 error message. For details on the parameters and allowed
+    values for Criteria please visit the documentation
+    http://developer.beanstream.com/documentation/analyze-payments/search-specific-criteria/
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: end_date, end_row, name, start_date, start_row. Optional: criteria."
+  folder: Beanstream Payments/Reporting
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports
+    body: "{{body}}"
+- key: post_scripts_tokenization_tokens
+  name: Tokenize credit card
+  description: >-
+    NOTE that the full URL for this API call is
+    https://www.beanstream.com/scripts/tokenization/tokens. Turn a credit card into a token using this service. This
+    helps lessen your PCI scope by not passing the credit card information to your
+    server. Instead you turn the card number into a token in the client app, then send the
+    token to the server. When you send the token to Beanstream to make a payment,
+    Beanstream then looks up the card number from that token and makes the payment.
+    Tokens can also be…
+  params:
+  - name: cvd
+    type: text
+    description: >-
+      a 3 to 4 digit representation of CVD/CDD. This is the number usually found on
+      the back of the credit card.
+  - name: expiry_month
+    type: text
+    description: a 2 digit representation of the expiry month. For example March is 03.
+  - name: expiry_year
+    type: text
+    description: a 2 digit representation of the expiry year. For example 2016 is 16.
+  - name: number
+    type: text
+    description: The credit card number
+  folder: Beanstream Payments/Tokenization
+  connector: beanstream_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scripts/tokenization/tokens
+    body:
+      cvd: "{{cvd}}"
+      expiry_month: "{{expiry_month}}"
+      expiry_year: "{{expiry_year}}"
+      number: "{{number}}"

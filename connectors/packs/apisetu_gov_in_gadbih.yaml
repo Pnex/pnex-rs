@@ -1,0 +1,78 @@
+key: apisetu_gov_in_gadbih
+name: apisetu.gov.in:gadbih
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_gadbih
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /gadbih/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: ctcer
+  name: Caste Certificate
+  description: API to verify Caste Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: General Administration Department, Bihar/APIs
+  connector: apisetu_gov_in_gadbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ctcer/certificate
+    body: "{{body}}"
+- key: ewcer
+  name: Economically Weaker Section Certificate
+  description: API to verify Economically Weaker Section Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: General Administration Department, Bihar/APIs
+  connector: apisetu_gov_in_gadbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ewcer/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: General Administration Department, Bihar/APIs
+  connector: apisetu_gov_in_gadbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: rscer
+  name: Residence Certificate
+  description: API to verify Residence Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: General Administration Department, Bihar/APIs
+  connector: apisetu_gov_in_gadbih
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rscer/certificate
+    body: "{{body}}"

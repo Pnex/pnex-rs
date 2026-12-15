@@ -1,0 +1,826 @@
+key: azure_com_network_expressroutecircuit
+name: azure.com:network-expressRouteCircuit
+version: "0.1.0"
+connectors:
+- name: azure_com_network_expressroutecircuit
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: express_route_circuits_list_all
+  name: ExpressRouteCircuits_ListAll
+  description: Gets all the express route circuits in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/expressRouteCircuits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_service_providers_list
+  name: ExpressRouteServiceProviders_List
+  description: Gets all the available express route service providers.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteServiceProviders
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/expressRouteServiceProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuits_list
+  name: ExpressRouteCircuits_List
+  description: Gets all the express route circuits in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuits_get
+  name: ExpressRouteCircuits_Get
+  description: Gets information about the specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of express route circuit.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_create_or_update
+  name: ExpressRouteCircuits_CreateOrUpdate
+  description: Creates or updates an express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuits_update_tags
+  name: ExpressRouteCircuits_UpdateTags
+  description: Updates an express route circuit tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuits_delete
+  name: ExpressRouteCircuits_Delete
+  description: Deletes the specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_authorizations_list
+  name: ExpressRouteCircuitAuthorizations_List
+  description: Gets all authorizations in an express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuit_authorizations_get
+  name: ExpressRouteCircuitAuthorizations_Get
+  description: Gets the specified authorization from the specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: authorization_name
+    type: text
+    description: The name of the authorization.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations/{{authorization_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_authorizations_create_or_update
+  name: ExpressRouteCircuitAuthorizations_CreateOrUpdate
+  description: Creates or updates an authorization in the specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: authorization_name
+    type: text
+    description: The name of the authorization.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations/{{authorization_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuit_authorizations_delete
+  name: ExpressRouteCircuitAuthorizations_Delete
+  description: Deletes the specified authorization from the specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: authorization_name
+    type: text
+    description: The name of the authorization.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations/{{authorization_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_peerings_list
+  name: ExpressRouteCircuitPeerings_List
+  description: Gets all peerings in a specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuit_peerings_get
+  name: ExpressRouteCircuitPeerings_Get
+  description: Gets the specified peering for the express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_peerings_create_or_update
+  name: ExpressRouteCircuitPeerings_CreateOrUpdate
+  description: Creates or updates a peering in the specified express route circuits.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuit_peerings_delete
+  name: ExpressRouteCircuitPeerings_Delete
+  description: Deletes the specified peering from the specified express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_list_arp_table
+  name: ExpressRouteCircuits_ListArpTable
+  description: >-
+    Gets the currently advertised ARP table associated with the express route
+    circuit in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitArpTable
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/arpTables/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_connections_list
+  name: ExpressRouteCircuitConnections_List
+  description: >-
+    Gets all global reach connections associated with a private peering in an
+    express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitConnections
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuit_connections_get
+  name: ExpressRouteCircuitConnections_Get
+  description: >-
+    Gets the specified Express Route Circuit Connection from the specified express
+    route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: connection_name
+    type: text
+    description: The name of the express route circuit connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitConnections
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_connections_create_or_update
+  name: ExpressRouteCircuitConnections_CreateOrUpdate
+  description: >-
+    Creates or updates a Express Route Circuit Connection in the specified express
+    route circuits.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: connection_name
+    type: text
+    description: The name of the express route circuit connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitConnections
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuit_connections_delete
+  name: ExpressRouteCircuitConnections_Delete
+  description: >-
+    Deletes the specified Express Route Circuit Connection from the specified
+    express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: connection_name
+    type: text
+    description: The name of the express route circuit connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitConnections
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peer_express_route_circuit_connections_list
+  name: PeerExpressRouteCircuitConnections_List
+  description: >-
+    Gets all global reach peer connections associated with a private peering in an
+    express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PeerExpressRouteCircuitConnections
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/peerConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peer_express_route_circuit_connections_get
+  name: PeerExpressRouteCircuitConnections_Get
+  description: >-
+    Gets the specified Peer Express Route Circuit Connection from the specified
+    express route circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: connection_name
+    type: text
+    description: The name of the peer express route circuit connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/PeerExpressRouteCircuitConnections
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/peerConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_list_routes_table
+  name: ExpressRouteCircuits_ListRoutesTable
+  description: >-
+    Gets the currently advertised routes table associated with the express route
+    circuit in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitRoutesTable
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/routeTables/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_list_routes_table_summary
+  name: ExpressRouteCircuits_ListRoutesTableSummary
+  description: >-
+    Gets the currently advertised routes table summary associated with the express
+    route circuit in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitRoutesTableSummary
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/routeTablesSummary/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_get_peering_stats
+  name: ExpressRouteCircuits_GetPeeringStats
+  description: Gets all stats from an express route circuit in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitStats
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/stats
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_get_stats
+  name: ExpressRouteCircuits_GetStats
+  description: Gets all the stats from an express route circuit in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteCircuitStats
+  connector: azure_com_network_expressroutecircuit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/stats
+    query:
+      api-version: "{{api_version}}"

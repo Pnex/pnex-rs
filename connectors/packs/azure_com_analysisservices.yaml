@@ -1,0 +1,476 @@
+key: azure_com_analysisservices
+name: azure.com:analysisservices
+version: "0.1.0"
+connectors:
+- name: azure_com_analysisservices
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available consumption REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Operations
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AnalysisServices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_check_name_availability
+  name: Servers_CheckNameAvailability
+  description: Check the name availability in the target location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The region name which the operation will lookup into.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AnalysisServices/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: servers_list_operation_results
+  name: Servers_ListOperationResults
+  description: List the result of the specified operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The region name which the operation will lookup into.
+  - name: operation_id
+    type: text
+    description: The target operation Id.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AnalysisServices/locations/{{location}}/operationresults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: servers_list_operation_statuses
+  name: Servers_ListOperationStatuses
+  description: List the status of operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The region name which the operation will lookup into.
+  - name: operation_id
+    type: text
+    description: The target operation Id.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AnalysisServices/locations/{{location}}/operationstatuses/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: servers_list
+  name: Servers_List
+  description: Lists all the Analysis Services servers for the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.AnalysisServices/servers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_list_skus_for_new
+  name: Servers_ListSkusForNew
+  description: Lists eligible SKUs for Analysis Services resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.AnalysisServices/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_list_by_resource_group
+  name: Servers_ListByResourceGroup
+  description: Gets all the Analysis Services servers for the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_get_details
+  name: Servers_GetDetails
+  description: Gets details about the specified Analysis Services server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be a minimum of 3 characters,
+      and a maximum of 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: servers_create
+  name: Servers_Create
+  description: >-
+    Provisions the specified Analysis Services server based on the configuration
+    specified in the request.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be a minimum of 3 characters,
+      and a maximum of 63.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: servers_update
+  name: Servers_Update
+  description: Updates the current state of the specified Analysis Services server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be at least 3 characters in
+      length, and no more than 63.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, sku, tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: servers_delete
+  name: Servers_Delete
+  description: Deletes the specified Analysis Services server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be at least 3 characters in
+      length, and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: servers_dissociate_gateway
+  name: Servers_DissociateGateway
+  description: Dissociates a Unified Gateway associated with the server.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be at least 3 characters in
+      length, and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}/dissociateGateway
+    query:
+      api-version: "{{api_version}}"
+- key: servers_list_gateway_status
+  name: Servers_ListGatewayStatus
+  description: Return the gateway status of the specified Analysis Services server instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: The name of the Analysis Services server.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}/listGatewayStatus
+    query:
+      api-version: "{{api_version}}"
+- key: servers_resume
+  name: Servers_Resume
+  description: Resumes operation of the specified Analysis Services server instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be at least 3 characters in
+      length, and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}/resume
+    query:
+      api-version: "{{api_version}}"
+- key: servers_list_skus_for_existing
+  name: Servers_ListSkusForExisting
+  description: Lists eligible SKUs for an Analysis Services resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be at least 3 characters in
+      length, and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: servers_suspend
+  name: Servers_Suspend
+  description: Suspends operation of the specified Analysis Services server instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      A unique identifier for a Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the Azure Resource group of which a given Analysis Services server
+      is part. This name must be at least 1 character in length, and no more than 90.
+  - name: server_name
+    type: text
+    description: >-
+      The name of the Analysis Services server. It must be at least 3 characters in
+      length, and no more than 63.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AzureAnalysisServices/Servers
+  connector: azure_com_analysisservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AnalysisServices/servers/{{server_name}}/suspend
+    query:
+      api-version: "{{api_version}}"

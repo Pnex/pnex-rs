@@ -1,0 +1,568 @@
+key: graphhopper_com
+name: graphhopper.com
+version: "0.1.0"
+connectors:
+- name: graphhopper_com
+  kind: rest
+  host: graphhopper.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/1
+    auth: none
+queries:
+- key: solve_clustering_problem
+  name: POST Cluster Endpoint
+  description: >-
+    The Cluster endpoint is used with a POST request towards
+    `https://graphhopper.com/api/1/cluster?key=<your_key>`. The solution will be provided in the JSON
+    response. Please note that for problems that take longer than 10 seconds a bad request
+    error is returned. In this case please use the asynchronous [Batch Cluster
+    Endpoint](#operation/asyncClusteringProblem) instead.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: configuration, customers."
+  folder: GraphHopper Directions API/Cluster API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster
+    body: "{{body}}"
+- key: async_clustering_problem
+  name: Batch Cluster Endpoint
+  description: "Prefer the [synchronous endpoint](#operation/solveClusteringProblem) and use this Batch Cluster endpoint for long running problems only. The work flow is asynchronous:"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: configuration, customers."
+  folder: GraphHopper Directions API/Cluster API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster/calculate
+    body: "{{body}}"
+- key: get_cluster_solution
+  name: GET Batch Solution Endpoint
+  description: >-
+    This endpoint returns the solution of the clustering problems submitted to the
+    [Batch Cluster endpoint](#operation/asyncClusteringProblem). You can fetch it
+    with the job_id, you have been sent.
+  params:
+  - name: job_id
+    type: text
+    description: Request solution with jobId
+  folder: GraphHopper Directions API/Cluster API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /cluster/solution/{{job_id}}
+- key: get_geocode
+  name: Geocoding Endpoint
+  description: "### Introduction"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      If you do forward geocoding, this is `required` and is a textual description of
+      the address you are looking for.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Display the search results for the specified locale. Currently French (fr),
+      English (en), German (de) and Italian (it) are supported. If the locale wasn't found
+      the default (en) is used.
+  - name: limit
+    type: integer
+    optional: true
+    description: Specify the maximum number of results to return
+  - name: reverse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      It is `required` to be `true` if you want to do a reverse geocoding request. If
+      it is `true`, `point` must be defined as well, and `q` must not be used.
+  - name: debug
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If `true`, the output will be formatted.
+  - name: point
+    type: text
+    optional: true
+    description: "_Forward geocoding_: The location bias in the format 'latitude,longitude' e.g. point=45.93272,11.58803. _Reverse geocoding_: The location to find amenities, cities."
+  - name: provider
+    type: text
+    optional: true
+    description: >-
+      The provider parameter is currently under development and can fall back to
+      `default` at any time. The intend is to provide alternatives to our default geocoder.
+      Each provider has its own strenghts and might fit better for certain scenarios,
+      so it's worth to compare the different providers. To try i…
+  folder: GraphHopper Directions API/Geocoding API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /geocode
+    query:
+      debug: "{{debug}}"
+      limit: "{{limit}}"
+      locale: "{{locale}}"
+      point: "{{point}}"
+      provider: "{{provider}}"
+      q: "{{q}}"
+      reverse: "{{reverse}}"
+  records: /hits
+- key: get_isochrone
+  name: Isochrone Endpoint
+  description: "### Example You can get an example response via:"
+  params:
+  - name: point
+    type: text
+    description: Specify the start coordinate
+  - name: time_limit
+    type: integer
+    optional: true
+    description: Specify which time the vehicle should travel. In seconds.
+  - name: distance_limit
+    type: integer
+    optional: true
+    description: Specify which distance the vehicle should travel. In meters.
+  - name: vehicle
+    type: choice
+    values:
+    - car
+    - bike
+    - foot
+    - hike
+    - mtb
+    - racingbike
+    - scooter
+    - truck
+    - small_truck
+    optional: true
+    description: The vehicle profile for which the route should be calculated.
+  - name: buckets
+    type: integer
+    optional: true
+    description: >-
+      Number by which to divide the given `time_limit` to create `buckets` nested
+      isochrones of time intervals `time_limit-n*time_limit/buckets`. Applies analogously
+      to `distance_limit`.
+  - name: reverse_flow
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `false` the flow goes from point to the polygon, if `true` the flow goes
+      from the polygon "inside" to the point. Example use case for `false`&#58; *How many
+      potential customer can be reached within 30min travel time from your store* vs.
+      `true`&#58; *How many customers can reach your store within…
+  - name: weighting
+    type: choice
+    values:
+    - fastest
+    - shortest
+    optional: true
+    description: Use `"shortest"` to get an isodistance line instead of an isochrone.
+  folder: GraphHopper Directions API/Isochrone API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /isochrone
+    query:
+      buckets: "{{buckets}}"
+      distance_limit: "{{distance_limit}}"
+      point: "{{point}}"
+      reverse_flow: "{{reverse_flow}}"
+      time_limit: "{{time_limit}}"
+      vehicle: "{{vehicle}}"
+      weighting: "{{weighting}}"
+- key: post_gpx
+  name: Map-match a GPX file
+  description: "### Example You get an example response for a GPX via:"
+  params:
+  - name: gps_accuracy
+    type: integer
+    optional: true
+    description: Specify the precision of a point, in meter
+  - name: vehicle
+    type: text
+    optional: true
+    description: Specify the vehicle profile like car
+  folder: GraphHopper Directions API/Map Matching API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /match
+    query:
+      gps_accuracy: "{{gps_accuracy}}"
+      vehicle: "{{vehicle}}"
+- key: get_matrix
+  name: GET Matrix Endpoint
+  description: >-
+    With this Matrix Endpoint you submit the points and parameters via URL
+    parameters and is the most convenient as it works out-of-the-box in the browser. If
+    possible you should prefer using the [POST Matrix Endpoint](#operation/postMatrix)
+    that avoids problems with many locations and can also gzip the **request**. (Note,
+    that all endpoints return gzipped responses).
+  params:
+  - name: point
+    type: text
+    optional: true
+    description: >-
+      Specify multiple points in `latitude,longitude` for which the weight-, route-,
+      time- or distance-matrix should be calculated. In this case the starts are
+      identical to the destinations. If there are N points, then NxN entries will be
+      calculated. The order of the point parameter is important. Specify…
+  - name: from_point
+    type: text
+    optional: true
+    description: >-
+      The starting points for the routes in `latitude,longitude`. E.g. if you want to
+      calculate the three routes A-&gt;1, A-&gt;2, A-&gt;3 then you have one
+      from_point parameter and three to_point parameters.
+  - name: to_point
+    type: text
+    optional: true
+    description: The destination points for the routes in `latitude,longitude`.
+  - name: point_hint
+    type: text
+    optional: true
+    description: >-
+      Optional parameter. Specifies a hint for each `point` parameter to prefer a
+      certain street for the closest location lookup. E.g. if there is an address or house
+      with two or more neighboring streets you can control for which street the
+      closest location is looked up.
+  - name: from_point_hint
+    type: text
+    optional: true
+    description: For the from_point parameter. See point_hint
+  - name: to_point_hint
+    type: text
+    optional: true
+    description: For the to_point parameter. See point_hint
+  - name: snap_prevention
+    type: text
+    optional: true
+    description: >-
+      Optional parameter to avoid snapping to a certain road class or road
+      environment. Current supported values `motorway`, `trunk`, `ferry`, `tunnel`, `bridge` and
+      `ford`. Multiple values are specified like
+      `snap_prevention=ferry&snap_prevention=motorway`
+  - name: curbside
+    type: text
+    optional: true
+    description: >-
+      Optional parameter. It specifies on which side a point should be relative to
+      the driver when she leaves/arrives at a start/target/via point. You need to specify
+      this parameter for either none or all points. Only supported for motor vehicles
+      and OpenStreetMap.
+  - name: from_curbside
+    type: text
+    optional: true
+    description: Curbside setting for the from_point parameter. See curbside.
+  - name: to_curbside
+    type: text
+    optional: true
+    description: Curbside setting for the to_point parameter. See curbside.
+  - name: out_array
+    type: text
+    optional: true
+    description: >-
+      Specifies which arrays should be included in the response. Specify one or more
+      of the following options 'weights', 'times', 'distances'. To specify more than
+      one array use e.g. out_array=times&out_array=distances. The units of the entries of
+      distances are meters, of times are seconds and of weights…
+  - name: vehicle
+    type: choice
+    values:
+    - car
+    - bike
+    - foot
+    - hike
+    - mtb
+    - racingbike
+    - scooter
+    - truck
+    - small_truck
+    optional: true
+    description: The vehicle profile for which the matrix should be calculated.
+  folder: GraphHopper Directions API/Matrix API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /matrix
+    query:
+      curbside: "{{curbside}}"
+      from_curbside: "{{from_curbside}}"
+      from_point: "{{from_point}}"
+      from_point_hint: "{{from_point_hint}}"
+      out_array: "{{out_array}}"
+      point: "{{point}}"
+      point_hint: "{{point_hint}}"
+      snap_prevention: "{{snap_prevention}}"
+      to_curbside: "{{to_curbside}}"
+      to_point: "{{to_point}}"
+      to_point_hint: "{{to_point_hint}}"
+      vehicle: "{{vehicle}}"
+- key: post_matrix
+  name: POST Matrix Endpoint
+  description: "The [GET endpoint](#operation/getMatrix) has an URL length limitation, which hurts for many locations per request. In those cases use this POST endpoint with a JSON as input. The only parameter in the URL will be the key. Both request scenarios are identical except that all singular parameter names are named as their plural for a POST request. The effected parameters are: `points`, `from_points`, `to_points`, and `out_arrays`. For the remaining parameters please refer to the [guide of the GET e…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: GraphHopper Directions API/Matrix API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /matrix
+    body: "{{body}}"
+- key: calculate_matrix
+  name: Batch Matrix Endpoint
+  description: >-
+    Prefer the [synchronous endpoint](#operation/postMatrix) and use this Batch
+    endpoint for long running problems only.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: GraphHopper Directions API/Matrix API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /matrix/calculate
+    body: "{{body}}"
+- key: get_matrix_solution
+  name: GET Batch Matrix Endpoint
+  description: >-
+    This endpoint returns the solution of a JSON submitted to the Batch Matrix
+    endpoint. You can fetch it with the job_id, you have been sent.
+  params:
+  - name: job_id
+    type: text
+    description: Request solution with jobId
+  folder: GraphHopper Directions API/Matrix API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /matrix/solution/{{job_id}}
+- key: get_route
+  name: GET Route Endpoint
+  description: "The GET request is the most simple one: just specify the parameter in the URL and you are done. Can be tried directly in every browser."
+  params:
+  - name: point
+    type: text
+    description: "The points for which the route should be calculated. Format: `[latitude,longitude]`. Specify at least an origin and a destination. Via points are possible. The maximum number depends on your plan."
+  - name: point_hint
+    type: text
+    optional: true
+    description: >-
+      The `point_hint` is typically a road name to which the associated `point`
+      parameter should be snapped to. Specify no `point_hint` parameter or the same number
+      as you have `point` parameters.
+  - name: snap_prevention
+    type: text
+    optional: true
+    description: >-
+      Optional parameter to avoid snapping to a certain road class or road
+      environment. Currently supported values are `motorway`, `trunk`, `ferry`, `tunnel`,
+      `bridge` and `ford`. Multiple values are specified like
+      `snap_prevention=ferry&snap_prevention=motorway`.
+  - name: vehicle
+    type: choice
+    values:
+    - car
+    - bike
+    - foot
+    - hike
+    - mtb
+    - racingbike
+    - scooter
+    - truck
+    - small_truck
+    optional: true
+    description: The vehicle profile for which the route should be calculated.
+  - name: curbside
+    type: text
+    optional: true
+    description: >-
+      Optional parameter. It specifies on which side a point should be relative to
+      the driver when she leaves/arrives at a start/target/via point. You need to specify
+      this parameter for either none or all points. Only supported for motor vehicles
+      and OpenStreetMap.
+  - name: turn_costs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies if turn restrictions should be considered. Enabling this option
+      increases the route computation time. Only supported for motor vehicles and
+      OpenStreetMap.
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale of the resulting turn instructions. E.g. `pt_PT` for Portuguese or
+      `de` for German.
+  - name: elevation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, a third coordinate, the altitude, is included with all positions in
+      the response. This changes the format of the `points` and `snapped_waypoints`
+      fields of the response, in both their encodings. Unless you switch off the
+      `points_encoded` parameter, you need special code on the client sid…
+  - name: details
+    type: text
+    optional: true
+    description: "Optional parameter to retrieve path details. You can request additional details for the route: `street_name`, `time`, `distance`, `max_speed`, `toll`, `road_class`, `road_class_link`, `road_access`, `road_environment`, `lanes`, and `surface`. Read more about the usage of path details [here](https:/…"
+  - name: optimize
+    type: text
+    optional: true
+    description: >-
+      Normally, the calculated route will visit the points in the order you specified
+      them. If you have more than two points, you can set this parameter to `"true"`
+      and the points may be re-ordered to minimize the total travel time. Keep in mind
+      that the limits on the number of locations of the Route Opt…
+  - name: instructions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If instructions should be calculated and returned
+  - name: calc_points
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If the points for the route should be calculated at all.
+  folder: GraphHopper Directions API/Routing API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /route
+    query:
+      calc_points: "{{calc_points}}"
+      curbside: "{{curbside}}"
+      details: "{{details}}"
+      elevation: "{{elevation}}"
+      instructions: "{{instructions}}"
+      locale: "{{locale}}"
+      optimize: "{{optimize}}"
+      point: "{{point}}"
+      point_hint: "{{point_hint}}"
+      snap_prevention: "{{snap_prevention}}"
+      turn_costs: "{{turn_costs}}"
+      vehicle: "{{vehicle}}"
+  records: /paths
+- key: post_route
+  name: POST Route Endpoint
+  description: >-
+    Please see the [GET endpoint](#operation/getRoute) for a simpler method on how
+    to get started. If you are familiar with POST requests and JSON then do not
+    hesitate to continue here.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: algorithm, alternative_route.max_paths, alternative_route.max_share_factor, alternative_route.max_weight_factor, avoid, block_area, calc_points, ch.disable, curbsides, debug, details, elevation, heading_penalty, headings, instructions, locale, optimize, pass_through, point_hints, points, points_encoded, round_trip.distance, round_trip.seed, snap_preventions, vehicle, weighting."
+  folder: GraphHopper Directions API/Routing API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /route
+    body: "{{body}}"
+- key: get_route_info
+  name: Coverage information
+  description: >-
+    Use this to find out details about the supported vehicle profiles and features,
+    or if you just need to ping the server.
+  folder: GraphHopper Directions API/Routing API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /route/info
+- key: solve_vrp
+  name: POST route optimization problem
+  description: >-
+    To get started with the Route Optimization API, please read the
+    [introduction](#tag/Route-Optimization-API).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: algorithm, configuration, cost_matrices, objectives, relations, services, shipments, vehicle_types, vehicles."
+  folder: GraphHopper Directions API/Route Optimization API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vrp
+    body: "{{body}}"
+- key: async_vrp
+  name: POST route optimization problem (batch mode)
+  description: "To solve a vehicle routing problem, perform the following steps:"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: algorithm, configuration, cost_matrices, objectives, relations, services, shipments, vehicle_types, vehicles."
+  folder: GraphHopper Directions API/Route Optimization API
+  connector: graphhopper_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vrp/optimize
+    body: "{{body}}"
+- key: get_solution
+  name: GET the solution (batch mode)
+  description: "Take the job id and fetch the solution for the vehicle routing problem from this URL:"
+  params:
+  - name: job_id
+    type: text
+    description: Request solution with jobId
+  folder: GraphHopper Directions API/Route Optimization API
+  connector: graphhopper_com
+  kind: http
+  request:
+    method: get
+    path: /vrp/solution/{{job_id}}

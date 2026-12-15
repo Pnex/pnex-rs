@@ -1,0 +1,2034 @@
+key: stream_io_api_com
+name: stream-io-api.com
+version: "0.1.0"
+connectors:
+- name: stream_io_api_com
+  kind: rest
+  host: chat.stream-io-api.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_app
+  name: Get App Settings
+  description: This method returns the application settings
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /app
+- key: update_app
+  name: Update App Settings
+  description: This method updates one or more application settings
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: agora_options, apn_config, async_moderation_config, async_url_enrich_enabled, auto_translation_enabled, before_message_send_hook_url, cdn_expiration_seconds, channel_hide_members_only, custom_action_handler_url, disable_auth_checks, disable_permissions_checks, enforce_unique_usernames, file_upload_config, firebase_config, grants, hms_options, huawei_config, image_moderation_block_labels, image_moderation_enabled, image_moderation_labels, image_upload_config, migrate_permissions_to_v2, multi_tenant_enabled, permission_version, push_config, reminders_interval, revoke_tokens_issued_before, sqs_key, sqs_secret, sqs_url, user_search_disallowed_roles, video_provider, webhook_events, webhook_url, xiaomi_config."
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /app
+    body: "{{body}}"
+- key: list_block_lists
+  name: List block lists
+  description: Returns all available block lists
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /blocklists
+  records: /blocklists
+- key: create_block_list
+  name: Create block list
+  description: >-
+    Creates a new application blocklist, once created the blocklist can be used by
+    any channel type
+  params:
+  - name: name
+    type: text
+    description: Block list name
+  - name: words
+    type: json
+    description: List of words to block
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /blocklists
+    body:
+      name: "{{name}}"
+      words: "{{words}}"
+- key: get_block_list
+  name: Get block list
+  description: Returns block list by given name
+  params:
+  - name: name
+    type: text
+    description: Block list name
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /blocklists/{{name}}
+- key: update_block_list
+  name: Update block list
+  description: Updates contents of the block list
+  params:
+  - name: name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name, words."
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /blocklists/{{name}}
+    body: "{{body}}"
+- key: delete_block_list
+  name: Delete block list
+  description: Deletes previously created application blocklist
+  params:
+  - name: name
+    type: text
+    description: Block list name
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /blocklists/{{name}}
+- key: get_call_token_1
+  name: Get Call Token ()
+  description: Retrieves the token to join a call
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: user, user_id."
+  folder: Stream Chat API
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/
+    body: "{{body}}"
+- key: get_call_token_call_id_0
+  name: Get Call Token (call_id)
+  description: Retrieves the token to join a call
+  params:
+  - name: call_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: user, user_id."
+  folder: Stream Chat API
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/{{call_id}}
+    body: "{{body}}"
+- key: query_campaigns
+  name: Query campaigns
+  description: Query campaigns
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /campaigns
+  records: /campaigns
+- key: create_campaign
+  name: Create campaign
+  description: Creates a new campaign
+  params:
+  - name: campaign
+    type: json
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /campaigns
+    body:
+      campaign: "{{campaign}}"
+- key: update_campaign
+  name: Update campaign
+  description: Update an existing campaign
+  params:
+  - name: id
+    type: text
+  - name: campaign
+    type: json
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /campaigns/{{id}}
+    body:
+      campaign: "{{campaign}}"
+- key: delete_campaign
+  name: Delete campaign
+  description: Delete a campaign
+  params:
+  - name: id
+    type: text
+  - name: recipients
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /campaigns/{{id}}
+    query:
+      recipients: "{{recipients}}"
+- key: resume_campaign
+  name: Resume campaign
+  description: Resume a stopped campaign
+  params:
+  - name: id
+    type: text
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /campaigns/{{id}}/resume
+- key: schedule_campaign
+  name: Schedule campaign
+  description: Schedule a campaign
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: scheduled_for."
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /campaigns/{{id}}/schedule
+    body: "{{body}}"
+- key: stop_campaign
+  name: Stop campaign
+  description: Stop a running campaign
+  params:
+  - name: id
+    type: text
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /campaigns/{{id}}/stop
+- key: test_campaign
+  name: Test campaign
+  description: Test a campaign
+  params:
+  - name: id
+    type: text
+  - name: users
+    type: json
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /campaigns/{{id}}/test
+    body:
+      users: "{{users}}"
+- key: query_channels
+  name: Query channels
+  description: Query channels with filter query
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sort. Optional: client_id, connection_id, filter_conditions, limit, member_limit, message_limit, offset, presence, state, user, user_id, watch."
+  - name: client_id
+    type: text
+    optional: true
+  - name: connection_id
+    type: text
+    optional: true
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels
+    query:
+      client_id: "{{client_id}}"
+      connection_id: "{{connection_id}}"
+    body: "{{body}}"
+- key: delete_channels
+  name: Deletes channels asynchronously
+  description: Allows to delete several channels at once asynchronously
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cids, hard_delete."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/delete
+    body: "{{body}}"
+- key: mark_channels_read
+  name: Mark channels as read
+  description: >-
+    Marks channels as read up to the specific message. If no channels is given,
+    mark all channel as read
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/read
+    body: "{{body}}"
+- key: get_or_create_channel_type_1
+  name: Get or create channel (type)
+  description: >-
+    This method creates a channel or returns an existing one with matching
+    attributes
+  params:
+  - name: type
+    type: text
+    description: Channel type
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, connection_id, data, members, messages, presence, state, watch, watchers."
+  - name: client_id
+    type: text
+    optional: true
+  - name: connection_id
+    type: text
+    optional: true
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/query
+    query:
+      client_id: "{{client_id}}"
+      connection_id: "{{connection_id}}"
+    body: "{{body}}"
+- key: update_channel
+  name: Update channel
+  description: Change channel data
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: add_moderators, demote_moderators, remove_members. Optional: accept_invite, add_members, assign_roles, cooldown, data, hide_history, invites, message, reject_invite, skip_push, user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}
+    body: "{{body}}"
+- key: update_channel_partial
+  name: Partially update channel
+  description: Updates certain fields of the channel
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: set, unset. Optional: user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /channels/{{type}}/{{id}}
+    body: "{{body}}"
+- key: delete_channel
+  name: Delete channel
+  description: Deletes channel
+  params:
+  - name: type
+    type: text
+    description: Channel type to interact with
+  - name: id
+    type: text
+    description: Channel ID to interact with
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{type}}/{{id}}
+    query:
+      hard_delete: "{{hard_delete}}"
+- key: create_call
+  name: Create a call
+  description: Creates a call
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: id, type. Optional: options, user, user_id."
+  folder: Stream Chat API
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/call
+    body: "{{body}}"
+- key: send_event
+  name: Send event
+  description: Sends event to the channel
+  params:
+  - name: type
+    type: text
+    description: Channel type to interact with
+  - name: id
+    type: text
+    description: Channel ID to interact with
+  - name: event
+    type: json
+    description: Represents an BaseEvent that happened in Stream Chat
+  folder: Stream Chat API/Events
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/event
+    body:
+      event: "{{event}}"
+- key: delete_file
+  name: Delete file
+  description: Deletes previously uploaded file
+  params:
+  - name: type
+    type: text
+    description: Automatically added
+  - name: id
+    type: text
+    description: Automatically added
+  - name: url
+    type: text
+    optional: true
+    description: File URL to delete
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{type}}/{{id}}/file
+    query:
+      url: "{{url}}"
+- key: hide_channel
+  name: Hide channel
+  description: Marks channel as hidden for current user
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: clear_history, user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/hide
+    body: "{{body}}"
+- key: delete_image
+  name: Delete image
+  description: Deletes previously uploaded image
+  params:
+  - name: type
+    type: text
+    description: Automatically added
+  - name: id
+    type: text
+    description: Automatically added
+  - name: url
+    type: text
+    optional: true
+    description: File URL to delete
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{type}}/{{id}}/image
+    query:
+      url: "{{url}}"
+- key: send_message
+  name: Send new message
+  description: Sends new message to the specified channel
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: message. Optional: force_moderation, is_pending_message, pending_message_metadata, skip_enrich_url, skip_push."
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/message
+    body: "{{body}}"
+- key: get_many_messages
+  name: Get many messages
+  description: Returns list messages found by IDs
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: ids
+    type: text
+    optional: true
+    description: List of comma-separated IDs
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /channels/{{type}}/{{id}}/messages
+    query:
+      ids: "{{ids}}"
+  records: /messages
+- key: get_or_create_channel_type_id_0
+  name: Get or create channel (type, id)
+  description: >-
+    This method creates a channel or returns an existing one with matching
+    attributes
+  params:
+  - name: type
+    type: text
+    description: Channel type
+  - name: id
+    type: text
+    description: Channel ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, connection_id, data, members, messages, presence, state, watch, watchers."
+  - name: client_id
+    type: text
+    optional: true
+  - name: connection_id
+    type: text
+    optional: true
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/query
+    query:
+      client_id: "{{client_id}}"
+      connection_id: "{{connection_id}}"
+    body: "{{body}}"
+- key: mark_read
+  name: Mark read
+  description: Marks channel as read up to the specific message
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: message_id, user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/read
+    body: "{{body}}"
+- key: show_channel
+  name: Show channel
+  description: Shows previously hidden channel
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/show
+    body: "{{body}}"
+- key: stop_watching_channel
+  name: Stop watching channel
+  description: Call this method to stop receiving channel events
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, connection_id."
+  - name: client_id
+    type: text
+    optional: true
+  - name: connection_id
+    type: text
+    optional: true
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/stop-watching
+    query:
+      client_id: "{{client_id}}"
+      connection_id: "{{connection_id}}"
+    body: "{{body}}"
+- key: truncate_channel
+  name: Truncate channel
+  description: Truncates channel
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: hard_delete, message, skip_push, truncated_at, user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/truncate
+    body: "{{body}}"
+- key: mark_unread
+  name: Mark unread
+  description: Marks channel as unread from a specific message
+  params:
+  - name: type
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: message_id. Optional: user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{type}}/{{id}}/unread
+    body: "{{body}}"
+- key: list_channel_types
+  name: List channel types
+  description: Lists all available channel types
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /channeltypes
+- key: create_channel_type
+  name: Create channel type
+  description: Creates new channel type
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: automod, name. Optional: automod_behavior, blocklist, blocklist_behavior, commands, connect_events, custom_events, grants, max_message_length, message_retention, mutes, permissions, push_notifications, reactions, read_events, replies, search, typing_events, uploads, url_enrichment."
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channeltypes
+    body: "{{body}}"
+- key: get_channel_type
+  name: Get channel type
+  description: Gets channel type
+  params:
+  - name: name
+    type: text
+    description: Channel type name
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /channeltypes/{{name}}
+- key: update_channel_type
+  name: Update channel type
+  description: Updates channel type
+  params:
+  - name: name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: automod. Optional: NameFromPath, automod_behavior, automod_thresholds, blocklist, blocklist_behavior, commands, connect_events, custom_events, grants, max_message_length, message_retention, mutes, permissions, push_notifications, quotes, reactions, read_events, reminders, replies, search, typing_events, uploads, url_enrichment."
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channeltypes/{{name}}
+    body: "{{body}}"
+- key: delete_channel_type
+  name: Delete channel type
+  description: Deletes channel type
+  params:
+  - name: name
+    type: text
+    description: Channel type name
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channeltypes/{{name}}
+- key: check_push
+  name: Check push
+  description: >-
+    Sends a test message via push, this is a test endpoint to verify your push
+    settings
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: apn_template, firebase_data_template, firebase_template, message_id, push_provider_name, push_provider_type, skip_devices, user, user_id."
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_push
+    body: "{{body}}"
+- key: check_sqs
+  name: Check SQS
+  description: Validates Amazon SQS credentials
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: sqs_key, sqs_secret, sqs_url."
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_sqs
+    body: "{{body}}"
+- key: list_commands
+  name: List commands
+  description: Returns all custom commands
+  folder: Stream Chat API/Custom commands
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /commands
+  records: /commands
+- key: create_command
+  name: Create command
+  description: Creates custom chat command
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name. Optional: args, set."
+  folder: Stream Chat API/Custom commands
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /commands
+    body: "{{body}}"
+- key: get_command
+  name: Get command
+  description: Returns custom command by its name
+  params:
+  - name: name
+    type: text
+  folder: Stream Chat API/Custom commands
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /commands/{{name}}
+- key: update_command
+  name: Update command
+  description: Updates custom chat command
+  params:
+  - name: name
+    type: text
+    description: Unique command name
+  - name: body
+    type: json
+    description: "JSON body. Required: description. Optional: Name, args, set."
+  folder: Stream Chat API/Custom commands
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /commands/{{name}}
+    body: "{{body}}"
+- key: delete_command
+  name: Delete command
+  description: Deletes custom chat command
+  params:
+  - name: name
+    type: text
+  folder: Stream Chat API/Custom commands
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /commands/{{name}}
+- key: connect
+  name: Connect (WebSocket)
+  description: Establishes WebSocket connection for user
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /connect
+- key: list_devices
+  name: List devices
+  description: Returns all available devices
+  params:
+  - name: user_id
+    type: text
+    optional: true
+    description: "**Server-side only**. User ID which server acts upon"
+  folder: Stream Chat API/Devices
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /devices
+    query:
+      user_id: "{{user_id}}"
+  records: /devices
+- key: create_device
+  name: Create device
+  description: >-
+    Adds a new device to a user, if the same device already exists the call will
+    have no effect
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, push_provider, push_provider_name, user, user_id."
+  folder: Stream Chat API/Devices
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices
+    body: "{{body}}"
+- key: delete_device
+  name: Delete device
+  description: Deletes device
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Device ID to delete
+  - name: user_id
+    type: text
+    optional: true
+    description: "**Server-side only**. User ID which server acts upon"
+  folder: Stream Chat API/Devices
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /devices
+    query:
+      id: "{{id}}"
+      user_id: "{{user_id}}"
+- key: export_user
+  name: Export users
+  description: Exports user profile, reactions and messages for list of given users
+  params:
+  - name: user_ids
+    type: json
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /export/users
+    body:
+      user_ids: "{{user_ids}}"
+- key: export_channels
+  name: Export channels
+  description: Exports channel data to JSON file
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: channels, clear_deleted_message_text, export_users, include_truncated_messages, version."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /export_channels
+    body: "{{body}}"
+- key: get_export_channels_status
+  name: Export channels status
+  params:
+  - name: id
+    type: text
+    description: Task ID
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /export_channels/{{id}}
+- key: create_guest
+  name: Create guest
+  description: Creates guest user
+  params:
+  - name: user
+    type: json
+    description: Represents chat user
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /guest
+    body:
+      user: "{{user}}"
+- key: create_import_url
+  name: Create import URL
+  description: Creates a new import URL
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filename."
+  folder: Stream Chat API/Imports
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /import_urls
+    body: "{{body}}"
+- key: list_imports
+  name: Get import
+  description: Gets an import
+  folder: Stream Chat API/Imports
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /imports
+  records: /import_tasks
+- key: create_import
+  name: Create import
+  description: Creates a new import
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: path. Optional: mode."
+  folder: Stream Chat API/Imports
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /imports
+    body: "{{body}}"
+- key: get_import
+  name: Get import (get_import)
+  description: Gets an import
+  params:
+  - name: id
+    type: text
+  folder: Stream Chat API/Imports
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /imports/{{id}}
+- key: long_poll
+  name: Long Poll (Transport)
+  description: WebSocket fallback transport endpoint
+  params:
+  - name: connection_id
+    type: text
+    optional: true
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /longpoll
+    query:
+      connection_id: "{{connection_id}}"
+- key: query_members
+  name: Query members
+  description: Find and filter channel members
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /members
+  records: /members
+- key: get_message
+  name: Get message
+  description: Returns message by ID
+  params:
+  - name: id
+    type: text
+    description: Message ID
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}
+- key: update_message
+  name: Update message
+  description: Updates message with new data
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    description: "JSON body. Required: message. Optional: pending_message_metadata, skip_enrich_url."
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{id}}
+    body: "{{body}}"
+- key: update_message_partial
+  name: Partially message update
+  description: Updates certain fields of the message
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    description: "JSON body. Required: set, unset. Optional: skip_enrich_url, user, user_id."
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /messages/{{id}}
+    body: "{{body}}"
+- key: delete_message
+  name: Delete message
+  description: Deletes message
+  params:
+  - name: id
+    type: text
+    description: Message ID to delete
+  - name: hard
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete all message reactions and replies as well
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /messages/{{id}}
+    query:
+      hard: "{{hard}}"
+- key: run_message_action
+  name: Run message command action
+  description: Executes message command action with given parameters
+  params:
+  - name: id
+    type: text
+    description: Message ID
+  - name: body
+    type: json
+    description: "JSON body. Required: form_data. Optional: ID, user, user_id."
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{id}}/action
+    body: "{{body}}"
+- key: commit_message
+  name: Commit message
+  description: Commits a pending message, which will make it visible in the channel
+  params:
+  - name: id
+    type: text
+  folder: Stream Chat API
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{id}}/commit
+- key: send_reaction
+  name: Send reaction
+  description: Sends reaction to specified message
+  params:
+  - name: id
+    type: text
+    description: Message ID to send reaction for
+  - name: body
+    type: json
+    description: "JSON body. Required: reaction. Optional: ID, enforce_unique, skip_push."
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{id}}/reaction
+    body: "{{body}}"
+- key: delete_reaction
+  name: Delete reaction
+  description: Removes user reaction from the message
+  params:
+  - name: id
+    type: text
+    description: Message ID to remove reaction from
+  - name: type
+    type: text
+    description: Reaction type to remove
+  - name: user_id
+    type: text
+    optional: true
+    description: "**Server-side only**. User ID which server acts upon"
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /messages/{{id}}/reaction/{{type}}
+    query:
+      user_id: "{{user_id}}"
+- key: get_reactions
+  name: Get reactions
+  description: Returns list of reactions of specific message
+  params:
+  - name: id
+    type: text
+    description: Message ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{id}}/reactions
+  records: /reactions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translate_message
+  name: Translate message
+  description: Translates message to a given language using automated translation software
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: language
+    type: choice
+    values:
+    - af
+    - sq
+    - am
+    - ar
+    - az
+    - bn
+    - bs
+    - bg
+    - zh
+    - zh-TW
+    - hr
+    - cs
+    - da
+    - fa-AF
+    - nl
+    - en
+    - et
+    - fi
+    - fr
+    - fr-CA
+    - ka
+    - de
+    - el
+    - ha
+    - he
+    - hi
+    - hu
+    - id
+    - it
+    - ja
+    - ko
+    - lv
+    - ms
+    - fa
+    - ps
+    - pl
+    - pt
+    - ro
+    - ru
+    - sr
+    - sk
+    - sl
+    - so
+    - es
+    - es-MX
+    - sw
+    - sv
+    - tl
+    - ta
+    - th
+    - tr
+    - uk
+    - ur
+    - vi
+    description: Language to translate message to
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{id}}/translate
+    body:
+      language: "{{language}}"
+- key: get_replies
+  name: Get replies
+  description: Returns replies (thread) of the message
+  params:
+  - name: parent_id
+    type: text
+    description: ID of a message which replies to return
+  - name: id_gte
+    type: text
+    optional: true
+  - name: id_gt
+    type: text
+    optional: true
+  - name: id_lte
+    type: text
+    optional: true
+  - name: id_lt
+    type: text
+    optional: true
+  - name: created_at_after_or_equal
+    type: timestamp
+    optional: true
+  - name: created_at_after
+    type: timestamp
+    optional: true
+  - name: created_at_before_or_equal
+    type: timestamp
+    optional: true
+  - name: created_at_before
+    type: timestamp
+    optional: true
+  - name: id_around
+    type: text
+    optional: true
+  - name: created_at_around
+    type: timestamp
+    optional: true
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /messages/{{parent_id}}/replies
+    query:
+      created_at_after: "{{created_at_after}}"
+      created_at_after_or_equal: "{{created_at_after_or_equal}}"
+      created_at_around: "{{created_at_around}}"
+      created_at_before: "{{created_at_before}}"
+      created_at_before_or_equal: "{{created_at_before_or_equal}}"
+      id_around: "{{id_around}}"
+      id_gt: "{{id_gt}}"
+      id_gte: "{{id_gte}}"
+      id_lt: "{{id_lt}}"
+      id_lte: "{{id_lte}}"
+  records: /messages
+- key: ban
+  name: Ban user
+  description: Restricts user activity either in specific channel or globally
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: target_user_id. Optional: banned_by, banned_by_id, id, ip_ban, reason, shadow, timeout, type, user, user_id."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/ban
+    body: "{{body}}"
+- key: unban
+  name: Unban user
+  description: Removes previously applied ban
+  params:
+  - name: target_user_id
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /moderation/ban
+    query:
+      id: "{{id}}"
+      target_user_id: "{{target_user_id}}"
+      type: "{{type}}"
+- key: flag
+  name: Flag
+  description: Reports message or user for review by moderators
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: target_message_id, target_user_id, user, user_id."
+  folder: Stream Chat API/Moderation
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/flag
+    body: "{{body}}"
+- key: query_message_flags
+  name: Query Message Flags
+  description: Find and filter message flags
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /moderation/flags/message
+  records: /flags
+- key: mute_user
+  name: Mute user
+  description: Mutes one or several users
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: target_ids. Optional: timeout, user, user_id."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/mute
+    body: "{{body}}"
+- key: mute_channel
+  name: Mute channel
+  description: Mutes channel for user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channel_cids. Optional: expiration, user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/mute/channel
+    body: "{{body}}"
+- key: unflag
+  name: Unflag
+  description: Removes previously created user or message flag
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: target_message_id, target_user_id, user, user_id."
+  folder: Stream Chat API/Moderation
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/unflag
+    body: "{{body}}"
+- key: unmute_user
+  name: Unmute user
+  description: Unmutes previously muted user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: target_id, target_ids. Optional: timeout, user, user_id."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/unmute
+    body: "{{body}}"
+- key: unmute_channel
+  name: Unmute channel
+  description: Unmutes channel for user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channel_cid, channel_cids. Optional: expiration, user, user_id."
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /moderation/unmute/channel
+    body: "{{body}}"
+- key: get_og
+  name: Get OG
+  description: Get an OpenGraph attachment for a link
+  params:
+  - name: url
+    type: text
+    optional: true
+    description: URL to be scraped
+  folder: Stream Chat API/Messages
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /og
+    query:
+      url: "{{url}}"
+- key: list_permissions
+  name: List permissions
+  description: Lists all available permissions
+  folder: Stream Chat API/Permissions V2
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /permissions
+  records: /permissions
+- key: get_permission
+  name: Get permission
+  description: Gets custom permission
+  params:
+  - name: id
+    type: text
+    description: Permission ID
+  folder: Stream Chat API/Permissions V2
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /permissions/{{id}}
+- key: list_push_providers
+  name: List push providers
+  description: List details of all push providers.
+  folder: Stream Chat API/Push
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /push_providers
+  records: /push_providers
+- key: upsert_push_provider
+  name: Upsert a push provider
+  description: Upsert a push provider for v2 with multi bundle/package support
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: push_provider."
+  folder: Stream Chat API/Push
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /push_providers
+    body: "{{body}}"
+- key: delete_push_provider
+  name: Delete a push provider
+  description: >-
+    Delete a push provider from v2 with multi bundle/package support. v1 isn't
+    supported in this endpoint
+  params:
+  - name: type
+    type: choice
+    values:
+    - apn
+    - firebase
+    - huawei
+    - xiaomi
+  - name: name
+    type: text
+  folder: Stream Chat API/Push
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /push_providers/{{type}}/{{name}}
+- key: query_banned_users
+  name: Query Banned Users
+  description: Find and filter channel scoped or global user bans
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /query_banned_users
+  records: /bans
+- key: get_rate_limits
+  name: Get rate limits
+  description: Get rate limits usage and quotas
+  params:
+  - name: server_side
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include server-side platform limits or not
+  - name: android
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include Android platform limits or not
+  - name: ios
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include iOS platform limits or not
+  - name: web
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include web platform limits or not
+  - name: endpoints
+    type: text
+    optional: true
+    description: Specific endpoints to show limits for, as a comma-separated list of values
+  folder: Stream Chat API/Settings
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /rate_limits
+    query:
+      android: "{{android}}"
+      endpoints: "{{endpoints}}"
+      ios: "{{ios}}"
+      server_side: "{{server_side}}"
+      web: "{{web}}"
+- key: query_recipients
+  name: Query recipients
+  description: Query recipients
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /recipients
+  records: /recipients
+- key: list_roles
+  name: List roles
+  description: Lists all available roles
+  folder: Stream Chat API/Permissions V2
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /roles
+  records: /roles
+- key: create_role
+  name: Create role
+  description: Creates custom role
+  params:
+  - name: name
+    type: text
+    description: Role name
+  folder: Stream Chat API/Permissions V2
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles
+    body:
+      name: "{{name}}"
+- key: delete_role
+  name: Delete role
+  description: Deletes custom role
+  params:
+  - name: name
+    type: text
+    description: Role name
+  folder: Stream Chat API/Permissions V2
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{name}}
+- key: search
+  name: Search messages
+  description: Search messages across channels
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /search
+  records: /results
+- key: query_segments
+  name: Query segments
+  description: Query segments
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /segments
+  records: /segments
+- key: create_segment
+  name: Create segment
+  description: Create a segment
+  params:
+  - name: segment
+    type: json
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /segments
+    body:
+      segment: "{{segment}}"
+- key: update_segment
+  name: Update segment
+  description: Update an existing segment
+  params:
+  - name: id
+    type: text
+  - name: segment
+    type: json
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /segments/{{id}}
+    body:
+      segment: "{{segment}}"
+- key: delete_segment
+  name: Delete segment
+  description: Delete a segment
+  params:
+  - name: id
+    type: text
+  folder: Stream Chat API/Campaigns
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /segments/{{id}}
+- key: sync
+  name: Sync
+  description: Returns all events happened since client disconnect in specified channels
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: last_sync_at. Optional: channel_cids, client_id, connection_id, user, user_id, watch, with_inaccessible_cids."
+  - name: with_inaccessible_cids
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true this will add 'inaccessible_cids' to response type
+  - name: watch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to true this will start watching requested and newly added channels that
+      user has access to. If error occurred with this option enabled and it is not an
+      input error - channels will still be watched.
+  - name: client_id
+    type: text
+    optional: true
+  - name: connection_id
+    type: text
+    optional: true
+  folder: Stream Chat API/Channels
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync
+    query:
+      client_id: "{{client_id}}"
+      connection_id: "{{connection_id}}"
+      watch: "{{watch}}"
+      with_inaccessible_cids: "{{with_inaccessible_cids}}"
+    body: "{{body}}"
+- key: get_task
+  name: Get status of a task
+  description: Gets status of a task
+  params:
+  - name: id
+    type: text
+    description: Task ID
+  folder: Stream Chat API/Tasks
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{id}}
+- key: query_users
+  name: Query users
+  description: Find and filter users
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /users
+  records: /users
+- key: update_users
+  name: Upsert users
+  description: Update or create users in bulk
+  params:
+  - name: users
+    type: json
+    description: Object containing users
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body:
+      users: "{{users}}"
+- key: update_users_partial
+  name: Partially update user
+  description: Updates certain fields of the user
+  params:
+  - name: id
+    type: text
+    description: User ID to update
+  - name: set
+    type: json
+  - name: unset
+    type: json
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users
+    body:
+      id: "{{id}}"
+      set: "{{set}}"
+      unset: "{{unset}}"
+- key: deactivate_users
+  name: Deactivate users
+  description: Deactivate users in batches
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_ids. Optional: created_by_id, mark_messages_deleted."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/deactivate
+    body: "{{body}}"
+- key: delete_users
+  name: Delete Users
+  description: Deletes users and optionally all their belongings asynchronously.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_ids. Optional: conversations, messages, new_channel_owner_id, user."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/delete
+    body: "{{body}}"
+- key: reactivate_users
+  name: Reactivate users
+  description: Reactivate users in batches
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: user_ids. Optional: created_by_id, restore_messages."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/reactivate
+    body: "{{body}}"
+- key: restore_users
+  name: Restore users
+  description: Restore soft deleted users
+  params:
+  - name: user_ids
+    type: json
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/restore
+    body:
+      user_ids: "{{user_ids}}"
+- key: delete_user
+  name: Delete user
+  description: >-
+    Deletes user and optionally all their belongings. The Endpoint is deprecated,
+    please use 'Delete Users' endpoint instead
+  params:
+  - name: user_id
+    type: text
+    description: ID of user to delete
+  - name: mark_messages_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete user messages
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete all user data (messages, reactions, etc.)
+  - name: delete_conversation_channels
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Delete all one-to-one channels of the user
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+    query:
+      delete_conversation_channels: "{{delete_conversation_channels}}"
+      hard_delete: "{{hard_delete}}"
+      mark_messages_deleted: "{{mark_messages_deleted}}"
+- key: deactivate_user
+  name: Deactivate user
+  description: Deactivates user with possibility to activate it back
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: user_id. Optional: created_by_id, mark_messages_deleted."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/deactivate
+    body: "{{body}}"
+- key: send_user_custom_event
+  name: Send user event
+  description: Sends a custom event to a user
+  params:
+  - name: user_id
+    type: text
+  - name: event
+    type: json
+  folder: Stream Chat API/Events
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/event
+    body:
+      event: "{{event}}"
+- key: get_users_user_id_export
+  name: Export user
+  description: >-
+    Exports the user's profile, reactions and messages. Raises an error if a user
+    has more than 10k messages or reactions
+  params:
+  - name: user_id
+    type: text
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/export
+- key: reactivate_user
+  name: Reactivate user
+  description: Activates user who's been deactivated previously
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: user_id. Optional: created_by_id, name, restore_messages."
+  folder: Stream Chat API/Users
+  connector: stream_io_api_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/reactivate
+    body: "{{body}}"

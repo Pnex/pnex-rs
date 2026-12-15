@@ -1,0 +1,199 @@
+key: azure_com_sql_syncagents
+name: azure.com:sql-syncAgents
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_syncagents
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: sync_agents_list_by_server
+  name: SyncAgents_ListByServer
+  description: Lists sync agents in a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server on which the sync agent is hosted.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncAgents
+  connector: azure_com_sql_syncagents
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/syncAgents
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sync_agents_get
+  name: SyncAgents_Get
+  description: Gets a sync agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server on which the sync agent is hosted.
+  - name: sync_agent_name
+    type: text
+    description: The name of the sync agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncAgents
+  connector: azure_com_sql_syncagents
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/syncAgents/{{sync_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sync_agents_create_or_update
+  name: SyncAgents_CreateOrUpdate
+  description: Creates or updates a sync agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server on which the sync agent is hosted.
+  - name: sync_agent_name
+    type: text
+    description: The name of the sync agent.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncAgents
+  connector: azure_com_sql_syncagents
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/syncAgents/{{sync_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sync_agents_delete
+  name: SyncAgents_Delete
+  description: Deletes a sync agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server on which the sync agent is hosted.
+  - name: sync_agent_name
+    type: text
+    description: The name of the sync agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncAgents
+  connector: azure_com_sql_syncagents
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/syncAgents/{{sync_agent_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sync_agents_generate_key
+  name: SyncAgents_GenerateKey
+  description: Generates a sync agent key.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server on which the sync agent is hosted.
+  - name: sync_agent_name
+    type: text
+    description: The name of the sync agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncAgents
+  connector: azure_com_sql_syncagents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/syncAgents/{{sync_agent_name}}/generateKey
+    query:
+      api-version: "{{api_version}}"
+- key: sync_agents_list_linked_databases
+  name: SyncAgents_ListLinkedDatabases
+  description: Lists databases linked to a sync agent.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server on which the sync agent is hosted.
+  - name: sync_agent_name
+    type: text
+    description: The name of the sync agent.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SyncAgents
+  connector: azure_com_sql_syncagents
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/syncAgents/{{sync_agent_name}}/linkedDatabases
+    query:
+      api-version: "{{api_version}}"
+  records: /value

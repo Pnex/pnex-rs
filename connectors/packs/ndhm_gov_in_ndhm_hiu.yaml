@@ -1,0 +1,106 @@
+key: ndhm_gov_in_ndhm_hiu
+name: ndhm.gov.in:ndhm-hiu
+version: "0.1.0"
+connectors:
+- name: ndhm_gov_in_ndhm_hiu
+  kind: rest
+  host: dev.ndhm.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /gateway
+    auth: none
+queries:
+- key: get_v0_5_well_known_openid_configuration
+  name: Get openid configuration
+  folder: Health Repository Provider Specifications for HIU/Gateway
+  connector: ndhm_gov_in_ndhm_hiu
+  kind: http
+  request:
+    method: get
+    path: /v0.5/.well-known/openid-configuration
+- key: get_v0_5_certs
+  name: Get certs for JWT verification
+  folder: Health Repository Provider Specifications for HIU/Gateway
+  connector: ndhm_gov_in_ndhm_hiu
+  kind: http
+  request:
+    method: get
+    path: /v0.5/certs
+  records: /keys
+- key: post_v0_5_health_information_transfer
+  name: health information transfer API
+  description: "**NOTE**: This API is actually the callback URL that is passed as **dataPushUrl** in the data request API - /v0.5/health-information/hip/request. This API is directly called by HIP Data Bridge and is not mediated via CM, and hence not routed through the Gateway. 1. This API should be implemented at HIU side. It maybe implemented by the Data Bridge representing the HIU. 2. Entry elements maybe ***content*** or ***link***, although for version 1, entry ***content*** is preferred. 3. Entry ***cont…"
+  params:
+  - name: entries
+    type: json
+  - name: key_material
+    type: json
+  - name: page_count
+    type: integer
+    description: Total number of pages.
+  - name: page_number
+    type: integer
+    description: Current page number.
+  - name: transaction_id
+    type: uuid
+    description: Transaction Id issued when data requested.
+  folder: Health Repository Provider Specifications for HIU/data flow
+  connector: ndhm_gov_in_ndhm_hiu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/health-information/transfer
+    body:
+      entries: "{{entries}}"
+      keyMaterial: "{{key_material}}"
+      pageCount: "{{page_count}}"
+      pageNumber: "{{page_number}}"
+      transactionId: "{{transaction_id}}"
+- key: get_v0_5_heartbeat
+  name: Get consent request status
+  folder: Health Repository Provider Specifications for HIU/monitoring
+  connector: ndhm_gov_in_ndhm_hiu
+  kind: http
+  request:
+    method: get
+    path: /v0.5/heartbeat
+- key: post_v0_5_patients_on_find
+  name: Identification result for a consent-manager user-id
+  description: >-
+    If a patient is found then patient.name contains the patients name. Otherwise,
+    patient is not provided, and possibly error is raised for invalid requests Note
+    in addition to the "Authorization" header, one of the following headers must be
+    specified 1. specify **X-HIU-ID** if the requester is HIU (identified from /find
+    requester.id) 2. specify **X-HIP-ID** if the requester is HIP (identified from
+    /find requester.id)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requestId, resp, timestamp. Optional: error, patient."
+  folder: Health Repository Provider Specifications for HIU/identification
+  connector: ndhm_gov_in_ndhm_hiu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/patients/on-find
+    body: "{{body}}"
+- key: post_v0_5_sessions
+  name: Get access token
+  params:
+  - name: client_id
+    type: text
+  - name: client_secret
+    type: text
+  folder: Health Repository Provider Specifications for HIU/Gateway
+  connector: ndhm_gov_in_ndhm_hiu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v0.5/sessions
+    body:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"

@@ -1,0 +1,30 @@
+key: apisetu_gov_in_bhavishya
+name: apisetu.gov.in:bhavishya
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_bhavishya
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /bhavishya/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: pecer
+  name: Pension Certificate
+  description: API to verify Pension Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Pension and Pensioners Welfare/APIs
+  connector: apisetu_gov_in_bhavishya
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pecer/certificate
+    body: "{{body}}"

@@ -1,0 +1,815 @@
+key: nebl_io
+name: nebl.io
+version: "0.1.0"
+connectors:
+- name: nebl_io
+  kind: rest
+  host: ntp1node.nebl.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: json_rpc
+  name: Send a JSON-RPC call to a localhost neblio-Qt or nebliod node
+  description: >-
+    Call any Neblio RPC command from the Neblio API libraries. Useful for signing
+    transactions with a local node and other functions. Will not work from a browser
+    due to CORS restrictions. Requires a node to be running locally at 127.0.0.1
+  params:
+  - name: id
+    type: text
+    description: Identifier of RCP caller
+  - name: jsonrpc
+    type: text
+    description: JSON-RPC version
+  - name: method
+    type: text
+    description: Name of the Neblio RPC method to call
+  - name: params
+    type: json
+    description: Array of string params that should be passed to the RPC method.
+  folder: Neblio REST API Suite/JSON-RPC
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body:
+      id: "{{id}}"
+      jsonrpc: "{{jsonrpc}}"
+      method: "{{method}}"
+      params: "{{params}}"
+- key: get_address
+  name: Returns address object
+  description: Returns NEBL address object containing information on a specific address
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/addr/{{address}}
+- key: get_address_balance
+  name: Returns address balance in sats
+  description: Returns NEBL address balance in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/addr/{{address}}/balance
+- key: get_address_total_received
+  name: Returns total received by address in sats
+  description: Returns total NEBL received by address in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/addr/{{address}}/totalReceived
+- key: get_address_total_sent
+  name: Returns total sent by address in sats
+  description: Returns total NEBL sent by address in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/addr/{{address}}/totalSent
+- key: get_address_unconfirmed_balance
+  name: Returns address unconfirmed balance in sats
+  description: Returns NEBL address unconfirmed balance in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/addr/{{address}}/unconfirmedBalance
+- key: get_address_utxos
+  name: Returns all UTXOs at a given address
+  description: Returns information on each Unspent Transaction Output contained at an address
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/addr/{{address}}/utxo
+- key: get_block_index
+  name: Returns block hash of block
+  description: Returns the block hash of a block at a given block index
+  params:
+  - name: blockindex
+    type: number
+    description: Block Index
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/block-index/{{blockindex}}
+- key: get_block
+  name: Returns information regarding a Neblio block
+  description: Returns blockchain data for a given block based upon the block hash
+  params:
+  - name: blockhash
+    type: text
+    description: Block Hash
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/block/{{blockhash}}
+- key: get_raw_tx
+  name: Returns raw transaction hex
+  description: Returns raw transaction hex representing a NEBL transaction
+  params:
+  - name: txid
+    type: text
+    description: Transaction ID
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/rawtx/{{txid}}
+- key: get_status
+  name: Utility API for calling several blockchain node functions
+  description: >-
+    Utility API for calling several blockchain node functions - getInfo,
+    getDifficulty, getBestBlockHash, getLastBlockHash
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Function to call, getInfo, getDifficulty, getBestBlockHash, or getLastBlockHash
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/status
+    query:
+      q: "{{q}}"
+- key: get_sync
+  name: Get node sync status
+  description: Returns information on the node's sync progress
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/sync
+- key: send_tx
+  name: Broadcasts a signed raw transaction to the network (not NTP1 specific)
+  description: >-
+    Broadcasts a signed raw transaction to the network. If successful returns the
+    txid of the broadcast trasnaction.
+  params:
+  - name: rawtx
+    type: text
+    description: Signed raw tx hex to broadcast
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ins/tx/send
+    body:
+      rawtx: "{{rawtx}}"
+- key: get_tx
+  name: Returns transaction object
+  description: Returns NEBL transaction object representing a NEBL transaction
+  params:
+  - name: txid
+    type: text
+    description: Transaction ID
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/tx/{{txid}}
+- key: get_txs
+  name: Get transactions by block or address
+  description: Returns all transactions by block or address
+  params:
+  - name: address
+    type: text
+    optional: true
+    description: Address
+  - name: block
+    type: text
+    optional: true
+    description: Block Hash
+  - name: page_num
+    type: number
+    optional: true
+    description: Page number to display
+  folder: Neblio REST API Suite/Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ins/txs
+    query:
+      address: "{{address}}"
+      block: "{{block}}"
+      pageNum: "{{page_num}}"
+  records: /txs
+- key: get_address_info
+  name: Information On a Neblio Address
+  description: Returns both NEBL and NTP1 token UTXOs held at the given address.
+  params:
+  - name: address
+    type: text
+    description: Neblio Address to get information on.
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ntp1/addressinfo/{{address}}
+- key: broadcast_tx
+  name: Broadcasts a signed raw transaction to the network
+  description: >-
+    Broadcasts a signed raw transaction to the network. If successful returns the
+    txid of the broadcast trasnaction.
+  params:
+  - name: tx_hex
+    type: text
+    description: Signed raw tx hex to broadcast
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntp1/broadcast
+    body:
+      txHex: "{{tx_hex}}"
+- key: burn_token
+  name: Builds a transaction that burns an NTP1 Token
+  description: >-
+    Builds an unsigned raw transaction that burns an NTP1 token on the Neblio
+    blockchain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: burn, fee. Optional: from, transfer."
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntp1/burntoken
+    body: "{{body}}"
+- key: issue_token
+  name: Builds a transaction that issues a new NTP1 Token
+  description: >-
+    Builds an unsigned raw transaction that issues a new NTP1 token on the Neblio
+    blockchain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, divisibility, fee, issueAddress, reissuable, transfer. Optional: flags, metadata."
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntp1/issue
+    body: "{{body}}"
+- key: send_token
+  name: Builds a transaction that sends an NTP1 Token
+  description: >-
+    Builds an unsigned raw transaction that sends an NTP1 token on the Neblio
+    blockchain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fee, to. Optional: flags, from, metadata, sendutxo."
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ntp1/sendtoken
+    body: "{{body}}"
+- key: get_token_holders
+  name: Get Addresses Holding a Token
+  description: Returns the the the addresses holding a token and how many tokens are held
+  params:
+  - name: tokenid
+    type: text
+    description: TokenId to request metadata for
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ntp1/stakeholders/{{tokenid}}
+- key: get_token_id
+  name: Returns the tokenId representing a token
+  description: >-
+    Translates a token symbol to a tokenId if a token exists with that symbol on
+    the network
+  params:
+  - name: tokensymbol
+    type: text
+    description: Token symbol
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ntp1/tokenid/{{tokensymbol}}
+- key: get_token_metadata
+  name: Get Metadata of Token
+  description: Returns the metadata associated with a token.
+  params:
+  - name: tokenid
+    type: text
+    description: TokenId to request metadata for
+  - name: verbosity
+    type: number
+    optional: true
+    description: >-
+      0 (Default) is fastest, 1 contains token stats, 2 contains token holding
+      addresses
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ntp1/tokenmetadata/{{tokenid}}
+    query:
+      verbosity: "{{verbosity}}"
+- key: get_token_metadata_of_utxo
+  name: Get UTXO Metadata of Token
+  description: >-
+    Returns the metadata associated with a token for that specific utxo instead of
+    the issuance transaction.
+  params:
+  - name: tokenid
+    type: text
+    description: TokenId to request metadata for
+  - name: utxo
+    type: text
+    description: Specific UTXO to request metadata for
+  - name: verbosity
+    type: number
+    optional: true
+    description: >-
+      0 (Default) is fastest, 1 contains token stats, 2 contains token holding
+      addresses
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ntp1/tokenmetadata/{{tokenid}}/{{utxo}}
+    query:
+      verbosity: "{{verbosity}}"
+- key: get_transaction_info
+  name: Information On an NTP1 Transaction
+  description: Returns detailed information regarding an NTP1 transaction.
+  params:
+  - name: txid
+    type: text
+    description: Neblio txid to get information on.
+  folder: Neblio REST API Suite/NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /ntp1/transactioninfo/{{txid}}
+- key: testnet_get_faucet
+  name: Withdraws testnet NEBL to the specified address
+  description: >-
+    Withdraw testnet NEBL to your Neblio Testnet address. By default amount is
+    1500000000 or 15 NEBL and has a max of 50 NEBL. Only 2 withdrawals allowed per 24
+    hour period.
+  params:
+  - name: address
+    type: text
+    description: Your Neblio Testnet Address
+  - name: amount
+    type: number
+    optional: true
+    description: Amount of NEBL to withdrawal in satoshis
+  folder: Neblio REST API Suite/Testnet-Faucet
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/faucet
+    query:
+      address: "{{address}}"
+      amount: "{{amount}}"
+- key: testnet_get_address
+  name: Returns address object (testnet_get_address)
+  description: Returns NEBL address object containing information on a specific address
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/addr/{{address}}
+- key: testnet_get_address_balance
+  name: Returns address balance in sats (testnet_get_address_balance)
+  description: Returns NEBL address balance in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/addr/{{address}}/balance
+- key: testnet_get_address_total_received
+  name: Returns total received by address in sats (testnet_get_address_total_received)
+  description: Returns total NEBL received by address in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/addr/{{address}}/totalReceived
+- key: testnet_get_address_total_sent
+  name: Returns total sent by address in sats (testnet_get_address_total_sent)
+  description: Returns total NEBL sent by address in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/addr/{{address}}/totalSent
+- key: testnet_get_address_unconfirmed_balance
+  name: >-
+    Returns address unconfirmed balance in sats
+    (testnet_get_address_unconfirmed_balance)
+  description: Returns NEBL address unconfirmed balance in satoshis
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/addr/{{address}}/unconfirmedBalance
+- key: testnet_get_address_utxos
+  name: Returns all UTXOs at a given address (testnet_get_address_utxos)
+  description: Returns information on each Unspent Transaction Output contained at an address
+  params:
+  - name: address
+    type: text
+    description: Address
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/addr/{{address}}/utxo
+- key: testnet_get_block_index
+  name: Returns block hash of block (testnet_get_block_index)
+  description: Returns the block hash of a block at a given block index
+  params:
+  - name: blockindex
+    type: number
+    description: Block Index
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/block-index/{{blockindex}}
+- key: testnet_get_block
+  name: Returns information regarding a Neblio block (testnet_get_block)
+  description: Returns blockchain data for a given block based upon the block hash
+  params:
+  - name: blockhash
+    type: text
+    description: Block Hash
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/block/{{blockhash}}
+- key: testnet_get_raw_tx
+  name: Returns raw transaction hex (testnet_get_raw_tx)
+  description: Returns raw transaction hex representing a NEBL transaction
+  params:
+  - name: txid
+    type: text
+    description: Transaction ID
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/rawtx/{{txid}}
+- key: testnet_get_status
+  name: Utility API for calling several blockchain node functions (testnet_get_status)
+  description: >-
+    Utility API for calling several blockchain node functions - getInfo,
+    getDifficulty, getBestBlockHash, getLastBlockHash
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Function to call, getInfo, getDifficulty, getBestBlockHash, or getLastBlockHash
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/status
+    query:
+      q: "{{q}}"
+- key: testnet_get_sync
+  name: Get node sync status (testnet_get_sync)
+  description: Returns information on the node's sync progress
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/sync
+- key: testnet_send_tx
+  name: >-
+    Broadcasts a signed raw transaction to the network (not NTP1 specific)
+    (testnet_send_tx)
+  description: >-
+    Broadcasts a signed raw transaction to the network. If successful returns the
+    txid of the broadcast trasnaction.
+  params:
+  - name: rawtx
+    type: text
+    description: Signed raw tx hex to broadcast
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /testnet/ins/tx/send
+    body:
+      rawtx: "{{rawtx}}"
+- key: testnet_get_tx
+  name: Returns transaction object (testnet_get_tx)
+  description: Returns NEBL transaction object representing a NEBL transaction
+  params:
+  - name: txid
+    type: text
+    description: Transaction ID
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/tx/{{txid}}
+- key: testnet_get_txs
+  name: Get transactions by block or address (testnet_get_txs)
+  description: Returns all transactions by block or address
+  params:
+  - name: address
+    type: text
+    optional: true
+    description: Address
+  - name: block
+    type: text
+    optional: true
+    description: Block Hash
+  - name: page_num
+    type: number
+    optional: true
+    description: Page number to display
+  folder: Neblio REST API Suite/Testnet-Insight
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ins/txs
+    query:
+      address: "{{address}}"
+      block: "{{block}}"
+      pageNum: "{{page_num}}"
+  records: /txs
+- key: testnet_get_address_info
+  name: Information On a Neblio Address (testnet_get_address_info)
+  description: Returns both NEBL and NTP1 token UTXOs held at the given address.
+  params:
+  - name: address
+    type: text
+    description: Neblio Address to get information on.
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ntp1/addressinfo/{{address}}
+- key: testnet_broadcast_tx
+  name: Broadcasts a signed raw transaction to the network (testnet_broadcast_tx)
+  description: >-
+    Broadcasts a signed raw transaction to the network. If successful returns the
+    txid of the broadcast trasnaction.
+  params:
+  - name: tx_hex
+    type: text
+    description: Signed raw tx hex to broadcast
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /testnet/ntp1/broadcast
+    body:
+      txHex: "{{tx_hex}}"
+- key: testnet_burn_token
+  name: Builds a transaction that burns an NTP1 Token (testnet_burn_token)
+  description: >-
+    Builds an unsigned raw transaction that burns an NTP1 token on the Neblio
+    blockchain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: burn, fee. Optional: from, transfer."
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /testnet/ntp1/burntoken
+    body: "{{body}}"
+- key: testnet_issue_token
+  name: Builds a transaction that issues a new NTP1 Token (testnet_issue_token)
+  description: >-
+    Builds an unsigned raw transaction that issues a new NTP1 token on the Neblio
+    blockchain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, divisibility, fee, issueAddress, reissuable, transfer. Optional: flags, metadata."
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /testnet/ntp1/issue
+    body: "{{body}}"
+- key: testnet_send_token
+  name: Builds a transaction that sends an NTP1 Token (testnet_send_token)
+  description: >-
+    Builds an unsigned raw transaction that sends an NTP1 token on the Neblio
+    blockchain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fee, to. Optional: flags, from, metadata, sendutxo."
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /testnet/ntp1/sendtoken
+    body: "{{body}}"
+- key: testnet_get_token_holders
+  name: Get Addresses Holding a Token (testnet_get_token_holders)
+  description: Returns the the the addresses holding a token and how many tokens are held
+  params:
+  - name: tokenid
+    type: text
+    description: TokenId to request metadata for
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ntp1/stakeholders/{{tokenid}}
+- key: testnet_get_token_id
+  name: Returns the tokenId representing a token (testnet_get_token_id)
+  description: >-
+    Translates a token symbol to a tokenId if a token exists with that symbol on
+    the network
+  params:
+  - name: tokensymbol
+    type: text
+    description: Token symbol
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ntp1/tokenid/{{tokensymbol}}
+- key: testnet_get_token_metadata
+  name: Get Metadata of Token (testnet_get_token_metadata)
+  description: Returns the metadata associated with a token.
+  params:
+  - name: tokenid
+    type: text
+    description: TokenId to request metadata for
+  - name: verbosity
+    type: number
+    optional: true
+    description: >-
+      0 (Default) is fastest, 1 contains token stats, 2 contains token holding
+      addresses
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ntp1/tokenmetadata/{{tokenid}}
+    query:
+      verbosity: "{{verbosity}}"
+- key: testnet_get_token_metadata_of_utxo
+  name: Get UTXO Metadata of Token (testnet_get_token_metadata_of_utxo)
+  description: >-
+    Returns the metadata associated with a token for that specific utxo instead of
+    the issuance transaction.
+  params:
+  - name: tokenid
+    type: text
+    description: TokenId to request metadata for
+  - name: utxo
+    type: text
+    description: Specific UTXO to request metadata for
+  - name: verbosity
+    type: number
+    optional: true
+    description: >-
+      0 (Default) is fastest, 1 contains token stats, 2 contains token holding
+      addresses
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ntp1/tokenmetadata/{{tokenid}}/{{utxo}}
+    query:
+      verbosity: "{{verbosity}}"
+- key: testnet_get_transaction_info
+  name: Information On an NTP1 Transaction (testnet_get_transaction_info)
+  description: Returns detailed information regarding an NTP1 transaction.
+  params:
+  - name: txid
+    type: text
+    description: Neblio txid to get information on.
+  folder: Neblio REST API Suite/Testnet-NTP1
+  connector: nebl_io
+  kind: http
+  request:
+    method: get
+    path: /testnet/ntp1/transactioninfo/{{txid}}

@@ -1,0 +1,67 @@
+key: rapidapi_com_football_prediction
+name: rapidapi.com:football-prediction
+version: "0.1.0"
+connectors:
+- name: rapidapi_com_football_prediction
+  kind: rest
+  host: football-prediction-api.p.rapidapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_v2_list_federations
+  name: get_api_v2_list_federations
+  description: Returns an array of all the available federations.
+  folder: Football Prediction API
+  connector: rapidapi_com_football_prediction
+  kind: http
+  request:
+    method: get
+    path: /api/v2/list-federations
+  records: /data
+- key: get_api_v2_list_markets
+  name: get_api_v2_list_markets
+  description: Returns an array of all the supported prediction markets
+  folder: Football Prediction API
+  connector: rapidapi_com_football_prediction
+  kind: http
+  request:
+    method: get
+    path: /api/v2/list-markets
+- key: get_api_v2_performance_stats
+  name: get_api_v2_performance_stats
+  description: Returns predictions accuracy in the last 1, 7, 14, 30 days.
+  folder: Football Prediction API
+  connector: rapidapi_com_football_prediction
+  kind: http
+  request:
+    method: get
+    path: /api/v2/performance-stats
+- key: get_api_v2_predictions
+  name: get_api_v2_predictions
+  description: >-
+    This endpoint returns by default the next non-expired football predictions. URL
+    parameters can be specified to show specific date in the past or future or to
+    filter by federation and prediction market name.
+  folder: Football Prediction API
+  connector: rapidapi_com_football_prediction
+  kind: http
+  request:
+    method: get
+    path: /api/v2/predictions
+- key: get_api_v2_predictions_id
+  name: get_api_v2_predictions_id
+  description: Returns all predictions available for a match id.
+  params:
+  - name: id
+    type: integer
+    description: ID of match
+  folder: Football Prediction API
+  connector: rapidapi_com_football_prediction
+  kind: http
+  request:
+    method: get
+    path: /api/v2/predictions/{{id}}
+  records: /data

@@ -1,0 +1,100 @@
+key: azure_com_resources_subscriptions
+name: azure.com:resources-subscriptions
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_subscriptions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.Resources REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: SubscriptionClient/Operations
+  connector: azure_com_resources_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Resources/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: subscriptions_list
+  name: Subscriptions_List
+  description: Gets all subscriptions for a tenant.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: SubscriptionClient/Subscriptions
+  connector: azure_com_resources_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: subscriptions_get
+  name: Subscriptions_Get
+  description: Gets details about a specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: SubscriptionClient/Subscriptions
+  connector: azure_com_resources_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: subscriptions_list_locations
+  name: Gets all available geo-locations.
+  description: >-
+    This operation provides all the locations that are available for resource
+    providers; however, each resource provider may support a subset of this list.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: SubscriptionClient/Subscriptions
+  connector: azure_com_resources_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/locations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tenants_list
+  name: Tenants_List
+  description: Gets the tenants for your account.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: SubscriptionClient/Tenants
+  connector: azure_com_resources_subscriptions
+  kind: http
+  request:
+    method: get
+    path: /tenants
+    query:
+      api-version: "{{api_version}}"
+  records: /value

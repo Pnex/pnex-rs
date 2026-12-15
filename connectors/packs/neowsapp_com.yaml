@@ -1,0 +1,151 @@
+key: neowsapp_com
+name: neowsapp.com
+version: "0.1.0"
+connectors:
+- name: neowsapp_com
+  kind: rest
+  host: www.neowsapp.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: retrieve_near_earth_object_feed
+  name: Find Near Earth Objects by date
+  description: >-
+    Get a list of Near Earth Objects within a date range, The max range in one
+    query is 7 days
+  params:
+  - name: start_date
+    type: text
+    optional: true
+    description: "Start of date range search, format: yyyy-MM-dd - (ex: 2015-04-28)"
+  - name: end_date
+    type: text
+    optional: true
+    description: "End of date range search, format: yyyy-MM-dd - (ex: 2015-04-28). If left off search will extends 7 days from start_date"
+  - name: detailed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: detailed
+  folder: NeoWs - (Near Earth Object Web Service)/feed
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/feed
+    query:
+      detailed: "{{detailed}}"
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+- key: retrieve_neofeed_today
+  name: Find Near Earth Objects for today
+  description: Get a list of Near Earth Objects for today
+  params:
+  - name: detailed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: detailed
+  folder: NeoWs - (Near Earth Object Web Service)/feed
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/feed/today
+    query:
+      detailed: "{{detailed}}"
+- key: browse_near_earth_objects
+  name: Browse the Near Earth Objects service
+  description: Retieve a paginated list of Near Earth Objects
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: page
+  - name: size
+    type: integer
+    optional: true
+    description: size
+  folder: NeoWs - (Near Earth Object Web Service)/neo
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/neo/browse
+    query:
+      page: "{{page}}"
+      size: "{{size}}"
+- key: retrieve_sentry_risk_data
+  name: Retrieve Sentry (Impact Risk ) Near Earth Objects
+  description: Retrieves Near Earth Objects listed in the NASA sentry data set
+  params:
+  - name: is_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: show current list of Sentry objects, or show removed Sentry objects
+  - name: page
+    type: integer
+    optional: true
+    description: page
+  - name: size
+    type: integer
+    optional: true
+    description: size
+  folder: NeoWs - (Near Earth Object Web Service)/neosentry
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/neo/sentry
+    query:
+      is_active: "{{is_active}}"
+      page: "{{page}}"
+      size: "{{size}}"
+  records: /sentry_objects
+- key: retrieve_sentry_risk_data_by_id
+  name: Retrieve Sentry (Impact Risk ) Near Earth Objectby ID
+  description: Retrieves Sentry Near Earth Object by ID
+  params:
+  - name: asteroid_id
+    type: text
+    description: >-
+      ID of NearEarth object. ID can be SPK_ID, Asteroid des (designation) or Sentry
+      ID
+  folder: NeoWs - (Near Earth Object Web Service)/neosentry
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/neo/sentry/{{asteroid_id}}
+- key: retrieve_near_earth_object_by_id
+  name: Find Near Earth Objects by id
+  description: Retrieve a Near Earth Objects with a given id
+  params:
+  - name: asteroid_id
+    type: text
+    description: "ID of Near Earth Object - (ex: 3729835)"
+  folder: NeoWs - (Near Earth Object Web Service)/neo
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/neo/{{asteroid_id}}
+- key: retrieve_current_neo_statistics
+  name: Get the Near Earth Object data set totals
+  description: retrieveCurrentNeoStatistics
+  folder: NeoWs - (Near Earth Object Web Service)/stats
+  connector: neowsapp_com
+  kind: http
+  request:
+    method: get
+    path: /rest/v1/stats

@@ -1,0 +1,73 @@
+key: nbg_gr
+name: nbg.gr
+version: "0.1.0"
+connectors:
+- name: nbg_gr
+  kind: rest
+  host: apis.nbg.gr
+  port: 443
+  tls: true
+  rest:
+    base_path: /sandbox/uk.openbanking.accountinfo/oauth2/v3.1.5
+    auth: header
+    header_name: Client-Id
+queries:
+- key: post_sandbox
+  name: Create Sandbox
+  description: Create Sandbox
+  params:
+  - name: sandbox_id
+    type: text
+    description: Sandbox Id
+  folder: Account and Transaction API Specification - UK/Sandbox
+  connector: nbg_gr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sandbox
+    body:
+      sandboxId: "{{sandbox_id}}"
+- key: put_sandbox
+  name: Import Sandbox
+  description: Import Sandbox
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: sandboxId. Optional: users."
+  folder: Account and Transaction API Specification - UK/Sandbox
+  connector: nbg_gr
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sandbox
+    body: "{{body}}"
+- key: get_sandbox_sandbox_id
+  name: Export Sandbox
+  description: Export Sandbox
+  params:
+  - name: sandbox_id
+    type: text
+    description: Sandbox Id
+  folder: Account and Transaction API Specification - UK/Sandbox
+  connector: nbg_gr
+  kind: http
+  request:
+    method: get
+    path: /sandbox/{{sandbox_id}}
+- key: delete_sandbox_sandbox_id
+  name: Delete Sandbox
+  description: Delete Sandbox
+  params:
+  - name: sandbox_id
+    type: text
+    description: Sandbox Id
+  folder: Account and Transaction API Specification - UK/Sandbox
+  connector: nbg_gr
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sandbox/{{sandbox_id}}

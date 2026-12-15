@@ -1,0 +1,689 @@
+key: you_need_a_budget_ynab
+name: You Need A Budget (YNAB)
+version: "0.1.0"
+connectors:
+- name: you_need_a_budget_ynab
+  kind: rest
+  host: api.youneedabudget.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_budgets
+  name: List budgets
+  description: Returns budgets list with summary information
+  params:
+  - name: include_accounts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include the list of budget accounts
+  folder: YNAB API Endpoints/Budgets
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets
+    query:
+      include_accounts: "{{include_accounts}}"
+  records: /data/budgets
+- key: get_budget_by_id
+  name: Single budget
+  description: >-
+    Returns a single budget with all related entities. This resource is effectively
+    a full budget export.
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Budgets
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+- key: get_accounts
+  name: Account list
+  description: Returns all accounts
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Accounts
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/accounts
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+  records: /data/accounts
+- key: create_account
+  name: Create a new account
+  description: Creates a new account
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget (\"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)"
+  - name: account
+    type: json
+  folder: YNAB API Endpoints/Accounts
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /budgets/{{budget_id}}/accounts
+    body:
+      account: "{{account}}"
+- key: get_account_by_id
+  name: Single account
+  description: Returns a single account
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: account_id
+    type: uuid
+    description: The id of the account
+  folder: YNAB API Endpoints/Accounts
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/accounts/{{account_id}}
+- key: get_transactions_by_account
+  name: List account transactions
+  description: Returns all transactions for a specified account
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: account_id
+    type: text
+    description: The id of the account
+  - name: since_date
+    type: date
+    optional: true
+    description: >-
+      If specified, only transactions on or after this date will be included. The
+      date should be ISO formatted (e.g. 2016-12-30).
+  - name: type
+    type: choice
+    values:
+    - uncategorized
+    - unapproved
+    optional: true
+    description: >-
+      If specified, only transactions of the specified type will be included.
+      "uncategorized" and "unapproved" are currently supported.
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/accounts/{{account_id}}/transactions
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+      since_date: "{{since_date}}"
+      type: "{{type}}"
+  records: /data/transactions
+- key: get_categories
+  name: List categories
+  description: >-
+    Returns all categories grouped by category group. Amounts (budgeted, activity,
+    balance, etc.) are specific to the current budget month (UTC).
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Categories
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/categories
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+  records: /data/category_groups
+- key: get_category_by_id
+  name: Single category
+  description: >-
+    Returns a single category. Amounts (budgeted, activity, balance, etc.) are
+    specific to the current budget month (UTC).
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: category_id
+    type: text
+    description: The id of the category
+  folder: YNAB API Endpoints/Categories
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/categories/{{category_id}}
+- key: get_transactions_by_category
+  name: List category transactions
+  description: Returns all transactions for a specified category
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: category_id
+    type: text
+    description: The id of the category
+  - name: since_date
+    type: date
+    optional: true
+    description: >-
+      If specified, only transactions on or after this date will be included. The
+      date should be ISO formatted (e.g. 2016-12-30).
+  - name: type
+    type: choice
+    values:
+    - uncategorized
+    - unapproved
+    optional: true
+    description: >-
+      If specified, only transactions of the specified type will be included.
+      "uncategorized" and "unapproved" are currently supported.
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/categories/{{category_id}}/transactions
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+      since_date: "{{since_date}}"
+      type: "{{type}}"
+  records: /data/transactions
+- key: get_budget_months
+  name: List budget months
+  description: Returns all budget months
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Months
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/months
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+  records: /data/months
+- key: get_budget_month
+  name: Single budget month
+  description: Returns a single budget month
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: month
+    type: date
+    description: >-
+      The budget month in ISO format (e.g. 2016-12-01) ("current" can also be used to
+      specify the current calendar month (UTC))
+  folder: YNAB API Endpoints/Months
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/months/{{month}}
+- key: get_month_category_by_id
+  name: Single category for a specific budget month
+  description: >-
+    Returns a single category for a specific budget month. Amounts (budgeted,
+    activity, balance, etc.) are specific to the current budget month (UTC).
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: month
+    type: date
+    description: >-
+      The budget month in ISO format (e.g. 2016-12-01) ("current" can also be used to
+      specify the current calendar month (UTC))
+  - name: category_id
+    type: text
+    description: The id of the category
+  folder: YNAB API Endpoints/Categories
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/months/{{month}}/categories/{{category_id}}
+- key: update_month_category
+  name: Update a category for a specific month
+  description: Update a category for a specific month. Only `budgeted` amount can be updated.
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: month
+    type: date
+    description: >-
+      The budget month in ISO format (e.g. 2016-12-01) ("current" can also be used to
+      specify the current calendar month (UTC))
+  - name: category_id
+    type: text
+    description: The id of the category
+  - name: category
+    type: json
+  folder: YNAB API Endpoints/Categories
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /budgets/{{budget_id}}/months/{{month}}/categories/{{category_id}}
+    body:
+      category: "{{category}}"
+- key: get_payee_locations
+  name: List payee locations
+  description: Returns all payee locations
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  folder: YNAB API Endpoints/Payee Locations
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/payee_locations
+  records: /data/payee_locations
+- key: get_payee_location_by_id
+  name: Single payee location
+  description: Returns a single payee location
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: payee_location_id
+    type: text
+    description: id of payee location
+  folder: YNAB API Endpoints/Payee Locations
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/payee_locations/{{payee_location_id}}
+- key: get_payees
+  name: List payees
+  description: Returns all payees
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Payees
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/payees
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+  records: /data/payees
+- key: get_payee_by_id
+  name: Single payee
+  description: Returns a single payee
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: payee_id
+    type: text
+    description: The id of the payee
+  folder: YNAB API Endpoints/Payees
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/payees/{{payee_id}}
+- key: get_payee_locations_by_payee
+  name: List locations for a payee
+  description: Returns all payee locations for a specified payee
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: payee_id
+    type: text
+    description: id of payee
+  folder: YNAB API Endpoints/Payee Locations
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/payees/{{payee_id}}/payee_locations
+  records: /data/payee_locations
+- key: get_transactions_by_payee
+  name: List payee transactions
+  description: Returns all transactions for a specified payee
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: payee_id
+    type: text
+    description: The id of the payee
+  - name: since_date
+    type: date
+    optional: true
+    description: >-
+      If specified, only transactions on or after this date will be included. The
+      date should be ISO formatted (e.g. 2016-12-30).
+  - name: type
+    type: choice
+    values:
+    - uncategorized
+    - unapproved
+    optional: true
+    description: >-
+      If specified, only transactions of the specified type will be included.
+      "uncategorized" and "unapproved" are currently supported.
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/payees/{{payee_id}}/transactions
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+      since_date: "{{since_date}}"
+      type: "{{type}}"
+  records: /data/transactions
+- key: get_scheduled_transactions
+  name: List scheduled transactions
+  description: Returns all scheduled transactions
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Scheduled Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/scheduled_transactions
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+  records: /data/scheduled_transactions
+- key: get_scheduled_transaction_by_id
+  name: Single scheduled transaction
+  description: Returns a single scheduled transaction
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: scheduled_transaction_id
+    type: text
+    description: The id of the scheduled transaction
+  folder: YNAB API Endpoints/Scheduled Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/scheduled_transactions/{{scheduled_transaction_id}}
+- key: get_budget_settings_by_id
+  name: Budget Settings
+  description: Returns settings for a budget
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  folder: YNAB API Endpoints/Budgets
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/settings
+- key: get_transactions
+  name: List transactions
+  description: Returns budget transactions
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: since_date
+    type: date
+    optional: true
+    description: >-
+      If specified, only transactions on or after this date will be included. The
+      date should be ISO formatted (e.g. 2016-12-30).
+  - name: type
+    type: choice
+    values:
+    - uncategorized
+    - unapproved
+    optional: true
+    description: >-
+      If specified, only transactions of the specified type will be included.
+      "uncategorized" and "unapproved" are currently supported.
+  - name: last_knowledge_of_server
+    type: integer
+    optional: true
+    description: >-
+      The starting server knowledge. If provided, only entities that have changed
+      since `last_knowledge_of_server` will be included.
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/transactions
+    query:
+      last_knowledge_of_server: "{{last_knowledge_of_server}}"
+      since_date: "{{since_date}}"
+      type: "{{type}}"
+  records: /data/transactions
+- key: create_transaction
+  name: Create a single transaction or multiple transactions
+  description: >-
+    Creates a single transaction or multiple transactions. If you provide a body
+    containing a `transaction` object, a single transaction will be created and if you
+    provide a body containing a `transactions` array, multiple transactions will be
+    created. Scheduled transactions cannot be created on this endpoint.
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: body
+    type: json
+    description: "JSON body. Optional: transaction, transactions."
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /budgets/{{budget_id}}/transactions
+    body: "{{body}}"
+- key: update_transactions
+  name: Update multiple transactions
+  description: Updates multiple transactions, by `id` or `import_id`.
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: transactions
+    type: json
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /budgets/{{budget_id}}/transactions
+    body:
+      transactions: "{{transactions}}"
+- key: bulk_create_transactions
+  name: Bulk create transactions
+  description: >-
+    Creates multiple transactions. Although this endpoint is still supported, it is
+    recommended to use 'POST /budgets/{budget_id}/transactions' to create multiple
+    transactions.
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: transactions
+    type: json
+  folder: YNAB API Endpoints/Deprecated
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /budgets/{{budget_id}}/transactions/bulk
+    body:
+      transactions: "{{transactions}}"
+- key: import_transactions
+  name: Import transactions
+  description: >-
+    Imports available transactions on all linked accounts for the given budget.
+    Linked accounts allow transactions to be imported directly from a specified
+    financial institution and this endpoint initiates that import. Sending a request to this
+    endpoint is the equivalent of clicking "Import" on each account in the web
+    application or tapping the "New Transactions" banner in the mobile applications. The
+    response for this endpoint contains the transaction ids that have been imported.
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /budgets/{{budget_id}}/transactions/import
+- key: get_transaction_by_id
+  name: Single transaction
+  description: Returns a single transaction
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: transaction_id
+    type: text
+    description: The id of the transaction
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /budgets/{{budget_id}}/transactions/{{transaction_id}}
+- key: update_transaction
+  name: Updates an existing transaction
+  description: Updates a single transaction
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: transaction_id
+    type: text
+    description: The id of the transaction
+  - name: transaction
+    type: json
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /budgets/{{budget_id}}/transactions/{{transaction_id}}
+    body:
+      transaction: "{{transaction}}"
+- key: delete_transaction
+  name: Deletes an existing transaction
+  description: Deletes a transaction
+  params:
+  - name: budget_id
+    type: text
+    description: "The id of the budget. \"last-used\" can be used to specify the last used budget and \"default\" can be used if default budget selection is enabled (see: https://api.youneedabudget.com/#oauth-default-budget)."
+  - name: transaction_id
+    type: text
+    description: The id of the transaction
+  folder: YNAB API Endpoints/Transactions
+  connector: you_need_a_budget_ynab
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /budgets/{{budget_id}}/transactions/{{transaction_id}}
+- key: get_user
+  name: User info
+  description: Returns authenticated user information
+  folder: YNAB API Endpoints/User
+  connector: you_need_a_budget_ynab
+  kind: http
+  request:
+    method: get
+    path: /user

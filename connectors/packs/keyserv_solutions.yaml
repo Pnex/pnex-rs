@@ -1,0 +1,285 @@
+key: keyserv_solutions
+name: keyserv.solutions
+version: "0.1.0"
+connectors:
+- name: keyserv_solutions
+  kind: rest
+  host: keyserv.solutions
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: keys_api_current
+  name: KeysApi_Current
+  params:
+  - name: serial
+    type: text
+  folder: KeyServ/KeysApi
+  connector: keyserv_solutions
+  kind: http
+  request:
+    method: get
+    path: /v1/KeysApi/Current/{{serial}}
+- key: keys_api_expiry
+  name: KeysApi_Expiry
+  params:
+  - name: serial
+    type: text
+  folder: KeyServ/KeysApi
+  connector: keyserv_solutions
+  kind: http
+  request:
+    method: get
+    path: /v1/KeysApi/Expiry/{{serial}}
+- key: keys_api_find
+  name: KeysApi_Find
+  params:
+  - name: serial
+    type: text
+  folder: KeyServ/KeysApi
+  connector: keyserv_solutions
+  kind: http
+  request:
+    method: get
+    path: /v1/KeysApi/Find/{{serial}}
+- key: products_api_patch_product2
+  name: ProductsApi_PatchProduct2
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/ProductsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ProductsApi
+    body: "{{body}}"
+- key: products_api_patch_product
+  name: ProductsApi_PatchProduct
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/ProductsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/ProductsApi
+    body: "{{body}}"
+- key: products_api_count
+  name: ProductsApi_Count
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/ProductsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ProductsApi/Count
+    body: "{{body}}"
+- key: products_api_find
+  name: ProductsApi_Find
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: page
+    type: integer
+    optional: true
+  folder: KeyServ/ProductsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ProductsApi/Find
+    query:
+      page: "{{page}}"
+    body: "{{body}}"
+- key: products_api_list
+  name: ProductsApi_List
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: page
+    type: integer
+    optional: true
+  folder: KeyServ/ProductsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ProductsApi/List
+    query:
+      page: "{{page}}"
+    body: "{{body}}"
+- key: products_api_save
+  name: ProductsApi_Save
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/ProductsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ProductsApi/Save
+    body: "{{body}}"
+- key: subscriptions_api_put_subscription2
+  name: SubscriptionsApi_PutSubscription2
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi
+    body: "{{body}}"
+- key: subscriptions_api_put_subscription
+  name: SubscriptionsApi_PutSubscription
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/SubscriptionsApi
+    body: "{{body}}"
+- key: subscriptions_api_count
+  name: SubscriptionsApi_Count
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi/Count
+    body: "{{body}}"
+- key: subscriptions_api_disable2
+  name: SubscriptionsApi_Disable2
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi/Disable
+    body: "{{body}}"
+- key: subscriptions_api_disable
+  name: SubscriptionsApi_Disable
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/SubscriptionsApi/Disable
+    body: "{{body}}"
+- key: subscriptions_api_enable2
+  name: SubscriptionsApi_Enable2
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi/Enable
+    body: "{{body}}"
+- key: subscriptions_api_enable
+  name: SubscriptionsApi_Enable
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/SubscriptionsApi/Enable
+    body: "{{body}}"
+- key: subscriptions_api_find
+  name: SubscriptionsApi_Find
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi/Find
+    body: "{{body}}"
+- key: subscriptions_api_list
+  name: SubscriptionsApi_List
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: page
+    type: integer
+    optional: true
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi/List
+    query:
+      page: "{{page}}"
+    body: "{{body}}"
+- key: subscriptions_api_save
+  name: SubscriptionsApi_Save
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: KeyServ/SubscriptionsApi
+  connector: keyserv_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SubscriptionsApi/Save
+    body: "{{body}}"

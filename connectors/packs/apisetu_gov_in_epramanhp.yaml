@@ -1,0 +1,238 @@
+key: apisetu_gov_in_epramanhp
+name: apisetu.gov.in:epramanhp
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_epramanhp
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /epramanhp/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: agcer
+  name: Agriculture/ Agriculturist Certificate
+  description: API to verify Agriculture/ Agriculturist Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agcer/certificate
+    body: "{{body}}"
+- key: bacer
+  name: Backward Area Certificate
+  description: API to verify Backward Area Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bacer/certificate
+    body: "{{body}}"
+- key: bhcer
+  name: Bonafide Certificate
+  description: API to verify Bonafide Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bhcer/certificate
+    body: "{{body}}"
+- key: chcer
+  name: Character Certificate
+  description: API to verify Character Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chcer/certificate
+    body: "{{body}}"
+- key: dccer
+  name: Dogra Class Certificate
+  description: API to verify Dogra Class Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dccer/certificate
+    body: "{{body}}"
+- key: ffcer
+  name: Freedom Fighter Certificate
+  description: API to verify Freedom Fighter Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ffcer/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: lhcer
+  name: Legal Heir Certificate
+  description: API to verify Legal Heir Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lhcer/certificate
+    body: "{{body}}"
+- key: mncer
+  name: Minority Certificate
+  description: API to verify Minority Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mncer/certificate
+    body: "{{body}}"
+- key: obcer
+  name: OBC Certificate
+  description: API to verify OBC Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /obcer/certificate
+    body: "{{body}}"
+- key: psprt
+  name: Passport/ Passport Verification
+  description: API to verify Passport/ Passport Verification.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /psprt/certificate
+    body: "{{body}}"
+- key: racer
+  name: Rural Area Certificate
+  description: API to verify Rural Area Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /racer/certificate
+    body: "{{body}}"
+- key: rmcer
+  name: Marriage Certificate
+  description: API to verify Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmcer/certificate
+    body: "{{body}}"
+- key: shcer
+  name: SC/ST Certificate
+  description: API to verify SC/ST Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Department of Revenue, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_epramanhp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shcer/certificate
+    body: "{{body}}"

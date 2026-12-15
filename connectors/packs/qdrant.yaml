@@ -1,0 +1,1688 @@
+key: qdrant
+name: Qdrant
+version: "0.1.0"
+connectors:
+- name: qdrant
+  kind: rest
+  host: localhost
+  port: 6333
+  tls: false
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: root
+  name: Returns information about the running Qdrant instance
+  description: Returns information about the running Qdrant instance like version and commit id
+  folder: Qdrant API/Service
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_collections_aliases
+  name: List collections aliases
+  description: Get list of all existing collections aliases
+  folder: Qdrant API/Aliases
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /aliases
+  records: /result/aliases
+- key: cluster_status
+  name: Get cluster status info
+  description: Get information about the current state and composition of the cluster
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /cluster
+- key: remove_peer
+  name: Remove peer from the cluster
+  description: >-
+    Tries to remove peer from the cluster. Will return an error if peer has shards
+    on it.
+  params:
+  - name: peer_id
+    type: integer
+    description: Id of the peer
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true - removes peer even if it has shards/replicas on it.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cluster/peer/{{peer_id}}
+    query:
+      force: "{{force}}"
+      timeout: "{{timeout}}"
+- key: recover_current_peer
+  name: Tries to recover current peer Raft state.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster/recover
+- key: cluster_telemetry
+  name: Collect cluster telemetry data
+  description: >-
+    Get telemetry data, from the point of view of the cluster. This includes peers
+    info, collections info, shard transfers, and resharding status
+  params:
+  - name: details_level
+    type: integer
+    optional: true
+    description: The level of detail to include in the response
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for this request
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /cluster/telemetry
+    query:
+      details_level: "{{details_level}}"
+      timeout: "{{timeout}}"
+- key: get_collections
+  name: List collections
+  description: Get list name of all existing collections
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections
+  records: /result/collections
+- key: update_aliases
+  name: Update aliases of the collections
+  params:
+  - name: actions
+    type: json
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Aliases
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/aliases
+    query:
+      timeout: "{{timeout}}"
+    body:
+      actions: "{{actions}}"
+- key: get_collection
+  name: Collection info
+  description: Get detailed information about specified existing collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to retrieve
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}
+- key: create_collection
+  name: Create collection
+  description: Create new collection with given parameters
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the new collection
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: hnsw_config, id_tracker, metadata, on_disk_payload, optimizers_config, payload, quantization_config, replication_factor, shard_number, sharding_method, sparse_vectors, strict_mode_config, vectors, wal_config, write_consistency_factor."
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}
+    query:
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: update_collection
+  name: Update collection parameters
+  description: Update parameters of the existing collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: hnsw_config, metadata, optimizers_config, params, quantization_config, sparse_vectors, strict_mode_config, vectors."
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /collections/{{collection_name}}
+    query:
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: delete_collection
+  name: Delete collection
+  description: Drop collection and all associated data
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to delete
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_name}}
+    query:
+      timeout: "{{timeout}}"
+- key: get_collection_aliases
+  name: List aliases for collection
+  description: Get list of all aliases for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  folder: Qdrant API/Aliases
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/aliases
+  records: /result/aliases
+- key: collection_cluster_info
+  name: Collection cluster info
+  description: Get cluster information for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to retrieve the cluster info for
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/cluster
+- key: update_collection_cluster
+  name: Update collection cluster setup
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection on which to to apply the cluster update operation
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/cluster
+    query:
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: collection_exists
+  name: Check the existence of a collection
+  description: Returns "true" if the given collection name exists, and "false" otherwise
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/exists
+- key: facet
+  name: Facet a payload key with a given filter.
+  description: >-
+    Count points that satisfy the given filter for each unique value of a payload
+    key.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to facet in
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: key. Optional: exact, filter, limit, shard_key."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/facet
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: create_field_index
+  name: Create index for field in collection
+  description: Create index for field in collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: field_name. Optional: field_schema."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Indexes
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/index
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: delete_field_index
+  name: Delete index for field in collection
+  description: Delete field index for collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: field_name
+    type: text
+    description: Name of the field where to delete the index
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Indexes
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_name}}/index/{{field_name}}
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+- key: get_optimizations
+  name: Get optimization progress
+  description: Get progress of ongoing and completed optimizations for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: with
+    type: text
+    optional: true
+    description: "Comma-separated list of optional fields to include in the response. Possible values: queued, completed, idle_segments."
+  - name: completed_limit
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of completed optimizations to return. Ignored if `completed` is
+      not in the `with` parameter.
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/optimizations
+    query:
+      completed_limit: "{{completed_limit}}"
+      with: "{{with}}"
+- key: get_points
+  name: Get points
+  description: Retrieve multiple points by specified IDs
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to retrieve from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: ids. Optional: shard_key, with_payload, with_vector."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: upsert_points
+  name: Upsert points
+  description: >-
+    Perform insert + updates on points. If point with given ID already exists - it
+    will be overwritten.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to update from
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/points
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: batch_update
+  name: Batch update points
+  description: Apply a series of update operations for points, vectors and payloads
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to apply operations on
+  - name: operations
+    type: json
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/batch
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body:
+      operations: "{{operations}}"
+- key: count_points
+  name: Count points
+  description: Count points which matches given filtering condition
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to count in
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exact, filter, shard_key."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/count
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: delete_points
+  name: Delete points
+  description: Delete points
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to delete from
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/delete
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: set_payload
+  name: Set payload
+  description: Set payload values for points
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to set from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: payload. Optional: filter, key, points, shard_key."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/payload
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: overwrite_payload
+  name: Overwrite payload
+  description: Replace full payload of points with new one
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to set from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: payload. Optional: filter, key, points, shard_key."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/points/payload
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: clear_payload
+  name: Clear payload
+  description: Remove all payload for specified points
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to clear payload from
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/payload/clear
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: delete_payload
+  name: Delete payload
+  description: Delete specified key payload for points
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to delete from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: keys. Optional: filter, points, shard_key."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/payload/delete
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: query_points
+  name: Query points
+  description: >-
+    Universally query points. This endpoint covers all capabilities of search,
+    recommend, discover, filters. But also enables hybrid and multi-stage queries.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to query
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filter, limit, lookup_from, offset, params, prefetch, query, score_threshold, shard_key, using, with_payload, with_vector."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Search
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/query
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: query_batch_points
+  name: Query points in batch
+  description: >-
+    Universally query points in batch. This endpoint covers all capabilities of
+    search, recommend, discover, filters. But also enables hybrid and multi-stage
+    queries.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to query
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: searches. Optional: on_error."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Search
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/query/batch
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: query_points_groups
+  name: Query points, grouped by a given payload field
+  description: Universally query points, grouped by a given payload field
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to query
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: group_by. Optional: filter, group_size, limit, lookup_from, params, prefetch, query, score_threshold, shard_key, using, with_lookup, with_payload, with_vector."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Search
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/query/groups
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: scroll_points
+  name: Scroll points
+  description: >-
+    Scroll request - paginate over all points which matches given filtering
+    condition
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to retrieve from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filter, limit, offset, order_by, shard_key, with_payload, with_vector."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/scroll
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: search_matrix_offsets
+  name: Search points matrix distance offsets
+  description: Compute distance matrix for sampled points with an offset based output format
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to search in
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filter, limit, sample, shard_key, using."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Search
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/search/matrix/offsets
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: search_matrix_pairs
+  name: Search points matrix distance pairs
+  description: Compute distance matrix for sampled points with a pair based output format
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to search in
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filter, limit, sample, shard_key, using."
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Search
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/search/matrix/pairs
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: update_vectors
+  name: Update vectors
+  description: Update specified named vectors on points, keep unspecified vectors intact.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to update from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: points. Optional: shard_key, update_filter."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/points/vectors
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: delete_vectors
+  name: Delete vectors
+  description: Delete named vectors from the given points.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to delete from
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: vector. Optional: filter, points, shard_key."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/points/vectors/delete
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: get_point
+  name: Get point
+  description: Retrieve full information of single point by id
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to retrieve from
+  - name: id
+    type: text
+    description: Id of the point
+  - name: consistency
+    type: text
+    optional: true
+    description: Define read consistency guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: If set, overrides global timeout for this request. Unit is seconds.
+  folder: Qdrant API/Points
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/points/{{id}}
+    query:
+      consistency: "{{consistency}}"
+      timeout: "{{timeout}}"
+- key: list_shard_keys
+  name: List shard keys
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to list shard keys for
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/shards
+  records: /result/shard_keys
+- key: create_shard_key
+  name: Create shard key
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to create shards for
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: shard_key. Optional: initial_state, placement, replication_factor, shards_number."
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/shards
+    query:
+      timeout: "{{timeout}}"
+    body: "{{body}}"
+- key: delete_shard_key
+  name: Delete shard key
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection to create shards for
+  - name: shard_key
+    type: json
+  - name: timeout
+    type: integer
+    optional: true
+    description: >-
+      Wait for operation commit timeout in seconds. If timeout is reached - request
+      will return with service error.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/shards/delete
+    query:
+      timeout: "{{timeout}}"
+    body:
+      shard_key: "{{shard_key}}"
+- key: list_shard_snapshots
+  name: List shards snapshots for a collection
+  description: Get list of snapshots for a shard of a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: shard_id
+    type: integer
+    description: Id of the shard
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/shards/{{shard_id}}/snapshots
+  records: /result
+- key: create_shard_snapshot
+  name: Create shard snapshot
+  description: Create new snapshot of a shard for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection for which to create a snapshot
+  - name: shard_id
+    type: integer
+    description: Id of the shard
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/shards/{{shard_id}}/snapshots
+    query:
+      wait: "{{wait}}"
+- key: recover_shard_from_snapshot
+  name: Recover from a snapshot
+  description: >-
+    Recover shard of a local collection data from a snapshot. This will overwrite
+    any data, stored in this shard, for the collection.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: shard_id
+    type: integer
+    description: Id of the shard to recover
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: location. Optional: api_key, checksum, priority."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/shards/{{shard_id}}/snapshots/recover
+    query:
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: recover_shard_from_uploaded_snapshot
+  name: Recover shard from an uploaded snapshot
+  description: >-
+    Recover shard of a local collection from an uploaded snapshot. This will
+    overwrite any data, stored on this node, for the collection shard.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: shard_id
+    type: integer
+    description: Id of the shard to recover
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  - name: priority
+    type: choice
+    values:
+    - no_sync
+    - snapshot
+    - replica
+    optional: true
+    description: Defines source of truth for snapshot recovery
+  - name: checksum
+    type: text
+    optional: true
+    description: Optional SHA256 checksum to verify snapshot integrity before recovery.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/shards/{{shard_id}}/snapshots/upload
+    query:
+      checksum: "{{checksum}}"
+      priority: "{{priority}}"
+      wait: "{{wait}}"
+- key: delete_shard_snapshot
+  name: Delete shard snapshot
+  description: Delete snapshot of a shard for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection for which to delete a snapshot
+  - name: shard_id
+    type: integer
+    description: Id of the shard
+  - name: snapshot_name
+    type: text
+    description: Name of the snapshot to delete
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_name}}/shards/{{shard_id}}/snapshots/{{snapshot_name}}
+    query:
+      wait: "{{wait}}"
+- key: list_snapshots
+  name: List collection snapshots
+  description: Get list of snapshots for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_name}}/snapshots
+  records: /result
+- key: create_snapshot
+  name: Create collection snapshot
+  description: Create new snapshot for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection for which to create a snapshot
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/snapshots
+    query:
+      wait: "{{wait}}"
+- key: recover_from_snapshot
+  name: Recover from a snapshot (recover_from_snapshot)
+  description: >-
+    Recover local collection data from a snapshot. This will overwrite any data,
+    stored on this node, for the collection. If collection does not exist - it will be
+    created.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: location. Optional: api_key, checksum, priority."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/snapshots/recover
+    query:
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: recover_from_uploaded_snapshot
+  name: Recover from an uploaded snapshot
+  description: >-
+    Recover local collection data from an uploaded snapshot. This will overwrite
+    any data, stored on this node, for the collection. If collection does not exist -
+    it will be created.
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  - name: priority
+    type: choice
+    values:
+    - no_sync
+    - snapshot
+    - replica
+    optional: true
+    description: Defines source of truth for snapshot recovery
+  - name: checksum
+    type: text
+    optional: true
+    description: Optional SHA256 checksum to verify snapshot integrity before recovery.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection_name}}/snapshots/upload
+    query:
+      checksum: "{{checksum}}"
+      priority: "{{priority}}"
+      wait: "{{wait}}"
+- key: delete_snapshot
+  name: Delete collection snapshot
+  description: Delete snapshot for a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection for which to delete a snapshot
+  - name: snapshot_name
+    type: text
+    description: Name of the snapshot to delete
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_name}}/snapshots/{{snapshot_name}}
+    query:
+      wait: "{{wait}}"
+- key: create_vector_name
+  name: Create named vector
+  description: Create a new named vector on an existing collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: vector_name
+    type: text
+    description: Name of the vector to create
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection_name}}/vectors/{{vector_name}}
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: delete_vector_name
+  name: Delete named vector
+  description: Delete a named vector from a collection
+  params:
+  - name: collection_name
+    type: text
+    description: Name of the collection
+  - name: vector_name
+    type: text
+    description: Name of the vector to delete
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, wait for changes to actually happen
+  - name: ordering
+    type: choice
+    values:
+    - weak
+    - medium
+    - strong
+    optional: true
+    description: define ordering guarantees for the operation
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for the operation
+  folder: Qdrant API/Collections
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection_name}}/vectors/{{vector_name}}
+    query:
+      ordering: "{{ordering}}"
+      timeout: "{{timeout}}"
+      wait: "{{wait}}"
+- key: get_issues
+  name: Get issues
+  description: Get a report of performance issues and configuration suggestions
+  folder: Qdrant API/Beta
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /issues
+- key: clear_issues
+  name: Clear issues
+  description: Removes all issues reported so far
+  folder: Qdrant API/Beta
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /issues
+- key: get_quotas
+  name: Get global quotas
+  description: >-
+    Get the cluster-wide resource quota configuration, together with the current
+    utilization it is measured against. The configuration is the same on every peer,
+    but the reported utilization is for the node serving this request only - memory and
+    disk are node-local, so query each peer to see where the whole cluster stands.
+  folder: Qdrant API/Quotas
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /quotas
+- key: update_quotas
+  name: Set global quotas
+  description: >-
+    Replace the cluster-wide resource quota configuration. The new configuration is
+    propagated to every peer through consensus and persisted, so it survives restarts
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled, max_disk_usage_percent, max_resident_memory_percent, release_margin_percent."
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait until the new configuration is confirmed by consensus on this
+      peer. If false - the request returns as soon as the change is proposed.
+  folder: Qdrant API/Quotas
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quotas
+    query:
+      wait: "{{wait}}"
+    body: "{{body}}"
+- key: list_full_snapshots
+  name: List of storage snapshots
+  description: Get list of snapshots of the whole storage
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /snapshots
+  records: /result
+- key: create_full_snapshot
+  name: Create storage snapshot
+  description: Create new snapshot of the whole storage
+  params:
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /snapshots
+    query:
+      wait: "{{wait}}"
+- key: delete_full_snapshot
+  name: Delete storage snapshot
+  description: Delete snapshot of the whole storage
+  params:
+  - name: snapshot_name
+    type: text
+    description: Name of the full snapshot to delete
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait for changes to actually happen. If false - let changes happen in
+      background. Default is true.
+  folder: Qdrant API/Snapshots
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /snapshots/{{snapshot_name}}
+    query:
+      wait: "{{wait}}"
+- key: telemetry
+  name: Collect telemetry data
+  description: >-
+    Collect telemetry data including app info, system info, collections info,
+    cluster info, configs and statistics
+  params:
+  - name: anonymize
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, anonymize result
+  - name: details_level
+    type: integer
+    optional: true
+    description: Level of details in telemetry data. Minimal level is 0, maximal is infinity
+  - name: per_collection
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, include per-collection request statistics in the response
+  - name: timeout
+    type: integer
+    optional: true
+    description: Timeout for this request
+  folder: Qdrant API/Service
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /telemetry
+    query:
+      anonymize: "{{anonymize}}"
+      details_level: "{{details_level}}"
+      per_collection: "{{per_collection}}"
+      timeout: "{{timeout}}"

@@ -1,0 +1,859 @@
+key: vtex_local_logistics_api
+name: vtex.local:Logistics-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_logistics_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: add_blocked_delivery_windows
+  name: Add blocked delivery windows
+  description: >-
+    Adds blocked delivery windows for your store's shipping policies. > Note that,
+    while most of our API endpoints return time fields in UTC, this endpoint returns
+    time adjusted to the configured time zone of the account.
+  params:
+  - name: carrier_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Logistics API/Scheduled Delivery
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/carriers/{{carrier_id}}/adddayofweekblocked
+    body: "{{body}}"
+- key: retrieve_blocked_delivery_windows
+  name: Retrieve blocked delivery windows
+  description: >-
+    Lists all blocked delivery windows of your store's shipping policies, searching
+    by carrier ID. > Note that, while most of our API endpoints return time fields
+    in UTC, this endpoint returns **Scheduled Delivery** related time fields adjusted
+    to the configured time zone of the account.
+  params:
+  - name: carrier_id
+    type: text
+  folder: Logistics API/Scheduled Delivery
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/carriers/{{carrier_id}}/getdayofweekblocked
+- key: remove_blocked_delivery_windows
+  name: Remove blocked delivery windows
+  description: >-
+    Removes the blocked delivery windows set to your store's shipping policies. >
+    Note that, while most of our API endpoints return time fields in UTC, this
+    endpoint returns time adjusted to the configured time zone of the account.
+  params:
+  - name: carrier_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Logistics API/Scheduled Delivery
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/carriers/{{carrier_id}}/removedayofweekblocked
+    body: "{{body}}"
+- key: all_docks
+  name: List all docks
+  description: Informs a list of all docks.
+  folder: Logistics API/Docks
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/docks
+- key: create_update_dock
+  name: Create/update dock
+  description: Creates or updates docks to be used in your logistic operation.
+  params:
+  - name: address
+    type: json
+  - name: dock_time_fake
+    type: text
+  - name: freight_table_ids
+    type: json
+  - name: id
+    type: text
+  - name: name
+    type: text
+  - name: priority
+    type: integer
+  - name: sales_channel
+    type: text
+  - name: sales_channels
+    type: json
+  - name: time_fake_overhead
+    type: text
+  - name: wms_end_point
+    type: text
+  folder: Logistics API/Docks
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/docks
+    body:
+      address: "{{address}}"
+      dockTimeFake: "{{dock_time_fake}}"
+      freightTableIds: "{{freight_table_ids}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      priority: "{{priority}}"
+      salesChannel: "{{sales_channel}}"
+      salesChannels: "{{sales_channels}}"
+      timeFakeOverhead: "{{time_fake_overhead}}"
+      wmsEndPoint: "{{wms_end_point}}"
+- key: dock_by_id
+  name: List dock by ID
+  description: Informs a given dock's information, searching by dock ID.
+  params:
+  - name: dock_id
+    type: text
+  folder: Logistics API/Docks
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/docks/{{dock_id}}
+- key: dock
+  name: Delete dock
+  description: Deletes dock by dock ID.
+  params:
+  - name: dock_id
+    type: text
+  folder: Logistics API/Docks
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/logistics/pvt/configuration/docks/{{dock_id}}
+- key: activate_dock
+  name: Activate dock
+  description: Activates dock through dock ID.
+  params:
+  - name: dock_id
+    type: text
+  folder: Logistics API/Docks
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/docks/{{dock_id}}/activation
+- key: deactivate_dock
+  name: Deactivate dock
+  description: Deactivate dock by dock ID
+  params:
+  - name: dock_id
+    type: text
+  folder: Logistics API/Docks
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/docks/{{dock_id}}/deactivation
+- key: create_update_freight_values
+  name: Create/update freight values
+  description: >-
+    Creates or updates the freight values of your store's carriers. Learn more in
+    [Shipping rate
+    template](https://help.vtex.com/en/tutorial/planilha-de-frete--tutorials_127#).
+  params:
+  - name: carrier_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Logistics API/Freight Values
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/freights/{{carrier_id}}/values/update
+    body: "{{body}}"
+- key: freight_values
+  name: List freight values
+  description: >-
+    Lists freight values apointed to your store's carriers, searching by carrier ID
+    and postal code (`cep`).
+  params:
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  - name: cep
+    type: text
+    description: Postal code.
+  folder: Logistics API/Freight Values
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/freights/{{carrier_id}}/{{cep}}/values
+- key: paged_polygons
+  name: List paged polygons
+  description: Lists stored polygons.
+  params:
+  - name: page
+    type: text
+  - name: per_page
+    type: text
+  folder: Logistics API/Polygons
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/geoshape
+    query:
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+- key: create_update_polygon
+  name: Create/update polygon
+  description: >-
+    Creates or updates your store's polygons by geoshape coordinates and polygon
+    name.
+  params:
+  - name: geo_shape
+    type: json
+  - name: name
+    type: text
+  folder: Logistics API/Polygons
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/logistics/pvt/configuration/geoshape
+    body:
+      geoShape: "{{geo_shape}}"
+      name: "{{name}}"
+- key: polygonby_id
+  name: List polygon by ID
+  description: Lists your store's polygons by searching through polygon name
+  params:
+  - name: polygon_name
+    type: text
+  folder: Logistics API/Polygons
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/geoshape/{{polygon_name}}
+- key: delete_polygon
+  name: Delete polygon
+  description: Deletes polygon set up in your store, by polygon name.
+  params:
+  - name: polygon_name
+    type: text
+  folder: Logistics API/Polygons
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/logistics/pvt/configuration/geoshape/{{polygon_name}}
+- key: all_holidays
+  name: List all holidays
+  description: Lists information of all holidays.
+  folder: Logistics API/Holidays
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/holidays
+- key: holiday_by_id
+  name: List holiday by ID
+  description: Lists holiday's information by holiday ID.
+  params:
+  - name: holiday_id
+    type: text
+  folder: Logistics API/Holidays
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/holidays/{{holiday_id}}
+- key: create_update_holiday
+  name: Create/update holiday
+  description: Creates or updates holidays through holiday ID.
+  params:
+  - name: holiday_id
+    type: text
+  - name: name
+    type: text
+  - name: start_date
+    type: text
+  folder: Logistics API/Holidays
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/logistics/pvt/configuration/holidays/{{holiday_id}}
+    body:
+      name: "{{name}}"
+      startDate: "{{start_date}}"
+- key: holiday
+  name: Delete holiday
+  description: Deletes given holidays set up in your store.
+  params:
+  - name: holiday_id
+    type: text
+  folder: Logistics API/Holidays
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/logistics/pvt/configuration/holidays/{{holiday_id}}
+- key: list_all_pickup_ppoints
+  name: List all pickup points
+  description: Lists all of your store's pickup points.
+  folder: Logistics API/Pickup points
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/pickuppoints
+- key: getpaged
+  name: List paged Pickup Points
+  description: Lists paged pickup points in your store.
+  params:
+  - name: page
+    type: text
+  - name: page_size
+    type: text
+  - name: keyword
+    type: text
+  folder: Logistics API/Pickup points
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/pickuppoints/_search
+    query:
+      keyword: "{{keyword}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_by_id
+  name: List Pickup Point By ID
+  description: Lists your store's pickup points while searching by ID.
+  params:
+  - name: pickup_point_id
+    type: text
+  folder: Logistics API/Pickup points
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/pickuppoints/{{pickup_point_id}}
+- key: create_update_pickup_point
+  name: Create/Update Pickup Point
+  description: >-
+    Creates or updates [pickup
+    points](https://help.vtex.com/en/subcategory/pickup-points--1c5Btie9ou2Gg2iUo0ggqM#) in your store by Pickup Point ID.
+  params:
+  - name: pickup_point_id
+    type: text
+    description: Pickup Point ID. Cannot contain spaces.
+  - name: body
+    type: json
+    description: "JSON body. Required: address, businessHours, description, formatted_address, id, instructions, isActive, name, tagsLabel. Optional: isThirdPartyPickup."
+  folder: Logistics API/Pickup points
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/logistics/pvt/configuration/pickuppoints/{{pickup_point_id}}
+    body: "{{body}}"
+- key: delete
+  name: Delete Pickup Point
+  description: Deletes a given pickup point for your store, by pickup point ID.
+  params:
+  - name: pickup_point_id
+    type: text
+  folder: Logistics API/Pickup points
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/logistics/pvt/configuration/pickuppoints/{{pickup_point_id}}
+- key: all_warehouses
+  name: List all warehouses
+  description: Lists information about all warehouses set up in your store.
+  folder: Logistics API/Warehouses
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/warehouses
+- key: create_update_warehouse
+  name: Create/update warehouse
+  description: Creates or updates your store's warehouses
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+  - name: warehouse_docks
+    type: json
+  folder: Logistics API/Warehouses
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/warehouses
+    body:
+      id: "{{id}}"
+      name: "{{name}}"
+      warehouseDocks: "{{warehouse_docks}}"
+- key: warehouse_by_id
+  name: List warehouse by ID
+  description: Lists the information of a given warehouse, searching by warehouse ID.
+  params:
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Warehouses
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/configuration/warehouses/{{warehouse_id}}
+- key: remove_warehouse
+  name: Remove warehouse
+  description: Deletes given warehouse by warehouse ID.
+  params:
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Warehouses
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/logistics/pvt/configuration/warehouses/{{warehouse_id}}
+- key: activate_warehouse
+  name: Activate warehouse
+  description: Activates a given warehouse, by warehouse ID.
+  params:
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Warehouses
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/warehouses/{{warehouse_id}}/activation
+- key: deactivate_warehouse
+  name: Deactivate warehouse
+  description: Deactivates a given warehouse by warehouse ID.
+  params:
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Warehouses
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/configuration/warehouses/{{warehouse_id}}/deactivation
+- key: getinventorywithdispatchedreservations
+  name: List inventory with dispatched reservations
+  description: "Lists inventory with dispatched reservations. When the number of active reservations is more than 2000 the return is an error with status code 400 (BadRequest) and the message: Too many active reservations."
+  params:
+  - name: item_id
+    type: text
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/logistics/pvt/inventory/items/{{item_id}}/warehouses/{{warehouse_id}}/dispatched
+- key: inventoryperdock
+  name: List inventory per dock
+  description: Lists inventory information per dock set up in your store.
+  params:
+  - name: sku_id
+    type: text
+  - name: dock_id
+    type: text
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/inventory/items/{{sku_id}}/docks/{{dock_id}}
+- key: inventoryperdockandwarehouse
+  name: List inventory per dock and warehouse
+  description: Lists information of inventory per dock and warehouse.
+  params:
+  - name: sku_id
+    type: text
+  - name: dock_id
+    type: text
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/logistics/pvt/inventory/items/{{sku_id}}/docks/{{dock_id}}/warehouses/{{warehouse_id}}
+- key: inventoryperwarehouse
+  name: List inventory per warehouse
+  description: Lists inventory information per warehouse on your store.
+  params:
+  - name: sku_id
+    type: text
+  - name: warehouse_id
+    type: text
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/inventory/items/{{sku_id}}/warehouses/{{warehouse_id}}
+- key: get_supply_lots
+  name: List supply lots
+  description: Returns a list of the supply lots of an SKU in a specific warehouse.
+  params:
+  - name: sku_id
+    type: text
+    description: ID of the SKU.
+  - name: warehouse_id
+    type: text
+    description: ID of the warehouse where the SKU is located.
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/logistics/pvt/inventory/items/{{sku_id}}/warehouses/{{warehouse_id}}/supplyLots
+- key: save_supply_lot
+  name: Save supply lot
+  description: >-
+    Creates a new Supply Lot. A Supply Lot lets the store sell products that are
+    not currently available in stock but whose arrival is already scheduled.
+  params:
+  - name: sku_id
+    type: text
+    description: ID of the SKU whose availability is being scheduled.
+  - name: warehouse_id
+    type: text
+    description: ID of the warehouse where the SKU will arrive.
+  - name: supply_lot_id
+    type: text
+    description: ID of the Supply Lot in which the SKU's scheduling should be considered.
+  - name: date_of_supply_utc
+    type: text
+  - name: keep_selling_after_expiration
+    type: json
+  - name: quantity
+    type: number
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/logistics/pvt/inventory/items/{{sku_id}}/warehouses/{{warehouse_id}}/supplyLots/{{supply_lot_id}}
+    body:
+      dateOfSupplyUtc: "{{date_of_supply_utc}}"
+      keepSellingAfterExpiration: "{{keep_selling_after_expiration}}"
+      quantity: "{{quantity}}"
+- key: transfer_supply_lot
+  name: Transfer supply lot
+  description: Transfers an SKU from a Supply Lot to the currently available inventory.
+  params:
+  - name: sku_id
+    type: text
+    description: ID of the SKU.
+  - name: warehouse_id
+    type: text
+    description: ID of the warehouse where the SKU is located.
+  - name: supply_lot_id
+    type: text
+    description: >-
+      ID of the Supply Lot in which the SKU is currently located and from where it
+      will be transfered.
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/logistics/pvt/inventory/items/{{sku_id}}/warehouses/{{warehouse_id}}/supplyLots/{{supply_lot_id}}/transfer
+- key: create_reservation
+  name: Create reservation
+  description: >-
+    Creates
+    [reservation](https://help.vtex.com/en/tutorial/how-does-reservation-work--tutorials_92).
+  params:
+  - name: autorization_expiration_ttl
+    type: text
+  - name: delivery_item_options
+    type: json
+  - name: lock_id
+    type: text
+  - name: sales_channel
+    type: text
+  folder: Logistics API/Reservations
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/inventory/reservations
+    body:
+      autorizationExpirationTTL: "{{autorization_expiration_ttl}}"
+      deliveryItemOptions: "{{delivery_item_options}}"
+      lockId: "{{lock_id}}"
+      salesChannel: "{{sales_channel}}"
+- key: reservation_by_id
+  name: List reservation by ID
+  description: Lists reservation's information by ID.
+  params:
+  - name: reservation_id
+    type: text
+  folder: Logistics API/Reservations
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/inventory/reservations/{{reservation_id}}
+- key: acknowledgment_reservation
+  name: Acknowledgment reservation
+  description: Acknowledges reservations made by reservation ID.
+  params:
+  - name: reservation_id
+    type: text
+  folder: Logistics API/Reservations
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/inventory/reservations/{{reservation_id}}/acknowledge
+- key: cancel_reservation
+  name: Cancel reservation
+  description: Cancels reservation by reservation ID.
+  params:
+  - name: reservation_id
+    type: text
+  folder: Logistics API/Reservations
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/inventory/reservations/{{reservation_id}}/cancel
+- key: confirm_reservation
+  name: Confirm reservation
+  description: Confirms reservation by reservation ID.
+  params:
+  - name: reservation_id
+    type: text
+  folder: Logistics API/Reservations
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/inventory/reservations/{{reservation_id}}/confirm
+- key: reservationby_warehouseand_sku
+  name: List reservation by warehouse and SKU
+  description: Lists reservations in your store, by searching through warehouse and SKU.
+  params:
+  - name: warehouse_id
+    type: text
+  - name: sku_id
+    type: text
+  folder: Logistics API/Reservations
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/inventory/reservations/{{warehouse_id}}/{{sku_id}}
+- key: inventory_by_sku
+  name: List inventory by SKU
+  description: Lists your store's inventory by SKU ID
+  params:
+  - name: sku_id
+    type: text
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/inventory/skus/{{sku_id}}
+- key: update_inventory_by_skuand_warehouse
+  name: Update inventory by SKU and warehouse
+  description: Updates inventory for a given SKU and warehouse.
+  params:
+  - name: sku_id
+    type: text
+  - name: warehouse_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: quantity, timeToRefill (deprecated), unlimitedQuantity. Optional: dateUtcOnBalanceSystem."
+  folder: Logistics API/Inventory
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/logistics/pvt/inventory/skus/{{sku_id}}/warehouses/{{warehouse_id}}
+    body: "{{body}}"
+- key: get_api_logistics_pvt_shipping_policies
+  name: List shipping policies
+  description: >-
+    This endpoint lists existing shipping policies from carriers in your store. >
+    Note that, while most of our API endpoints return time fields in UTC, this
+    endpoint returns **Scheduled Delivery** related time fields adjusted to the configured
+    time zone of the account.
+  params:
+  - name: page
+    type: text
+    description: Desired number of pages to retrieve information from your Shipping Policies.
+  - name: per_page
+    type: text
+    description: >-
+      Desired number of items per page, to retrieve information from your Shipping
+      Policies.
+  folder: Logistics API/Shipping Policies
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/shipping-policies
+    query:
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+- key: post_api_logistics_pvt_shipping_policies
+  name: Create shipping policy
+  description: >-
+    This endpoint creates new shipping policies from carriers in your store. > Note
+    that, while most of our API endpoints return time fields in UTC, this endpoint
+    returns **Scheduled Delivery** related time fields adjusted to the configured time
+    zone of the account.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: businessHourSettings, cubicWeightSettings, deliveryScheduleSettings, id, isActive, maxDimension, maximumValueAceptable, minimumValueAceptable, modalSettings, name, numberOfItemsPerShipment, pickupPointsSettings, shippingMethod, weekendAndHolidays. Optional: carrierSchedule."
+  folder: Logistics API/Shipping Policies
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/shipping-policies
+    body: "{{body}}"
+- key: get_api_logistics_pvt_shipping_policies_id
+  name: Retrieve shipping policy by ID
+  description: >-
+    This endpoint lists existing [shipping
+    policies](https://help.vtex.com/en/tutorial/shipping-policy--tutorials_140) from carriers in your store, searching by
+    their IDs. > Note that, while most of our API endpoints return time fields in UTC,
+    this endpoint returns **Scheduled Delivery** related time fields adjusted to the
+    configured time zone of the account.
+  params:
+  - name: id
+    type: text
+    description: ID of the shipping policy.
+  folder: Logistics API/Shipping Policies
+  connector: vtex_local_logistics_api
+  kind: http
+  request:
+    method: get
+    path: /api/logistics/pvt/shipping-policies/{{id}}
+- key: put_api_logistics_pvt_shipping_policies_id
+  name: Update shipping policy
+  description: >-
+    This endpoint updates information on existing Shipping Policies from carriers.
+    > Note that, while most of our API endpoints return time fields in UTC, this
+    endpoint returns **Scheduled Delivery** related time fields adjusted to the
+    configured time zone of the account.
+  params:
+  - name: id
+    type: text
+    description: Shipping policy's ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: deliveryOnWeekends, isActive, maxDimension, name, shippingMethod. Optional: deliveryScheduleSettings."
+  folder: Logistics API/Shipping Policies
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/logistics/pvt/shipping-policies/{{id}}
+    body: "{{body}}"
+- key: delete_api_logistics_pvt_shipping_policies_id
+  name: Delete shipping policies by ID
+  description: >-
+    This endpoint deletes existing shipping policies from carriers in your store,
+    searching by their IDs.
+  params:
+  - name: id
+    type: text
+    description: ID of the shipping policy.
+  folder: Logistics API/Shipping Policies
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/logistics/pvt/shipping-policies/{{id}}
+- key: calculate_sla
+  name: Calculate SLA
+  description: >-
+    Endpoint used by the checkout to calculate the Service Level Agreement (SLA), a
+    contract between the store and shoppers on the order's fulfillment conditions,
+    such as the shipping estimated date. The calculation of the estimated date
+    considers the [shipping
+    policy](https://help.vtex.com/en/tutorial/shipping-policy--tutorials_140) and [loading
+    dock](https://help.vtex.com/en/tutorial/loading-dock--5DY8xHEjOLYDVL41Urd5qj) related to the order.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Logistics API/SLA
+  connector: vtex_local_logistics_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logistics/pvt/shipping/calculate
+    body: "{{body}}"

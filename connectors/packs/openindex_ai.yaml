@@ -1,0 +1,30 @@
+key: openindex_ai
+name: openindex.ai
+version: "0.1.0"
+connectors:
+- name: openindex_ai
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /sub
+    auth: bearer
+queries:
+- key: query_query_post
+  name: Query
+  description: >-
+    Accepts search query objects array each with query and optional filter. Break
+    down complex questions into sub-questions. Refine results by criteria, e.g. time /
+    source, don't do this often. Split queries if ResponseTooLargeError occurs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queries. Optional: namespace."
+  folder: OpenIndex Retrieval Plugin API
+  connector: openindex_ai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query
+    body: "{{body}}"

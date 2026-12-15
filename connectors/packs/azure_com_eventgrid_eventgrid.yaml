@@ -1,0 +1,1141 @@
+key: azure_com_eventgrid_eventgrid
+name: azure.com:eventgrid-EventGrid
+version: "0.1.0"
+connectors:
+- name: azure_com_eventgrid_eventgrid
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: List available operations.
+  description: >-
+    List the available operations supported by the Microsoft.EventGrid resource
+    provider.
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Operations
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EventGrid/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topic_types_list
+  name: List topic types.
+  description: List all registered topic types.
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/TopicTypes
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EventGrid/topicTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topic_types_get
+  name: Get a topic type.
+  description: Get information about a topic type.
+  params:
+  - name: topic_type_name
+    type: text
+    description: Name of the topic type.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/TopicTypes
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EventGrid/topicTypes/{{topic_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: topic_types_list_event_types
+  name: List event types.
+  description: List event types for a topic type.
+  params:
+  - name: topic_type_name
+    type: text
+    description: Name of the topic type.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/TopicTypes
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EventGrid/topicTypes/{{topic_type_name}}/eventTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_list_by_subscription
+  name: List domains under an Azure subscription.
+  description: List all the domains under an Azure subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.EventGrid/domains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_global_by_subscription
+  name: >-
+    Get an aggregated list of all global event subscriptions under an Azure
+    subscription.
+  description: >-
+    List all aggregated global event subscriptions under a specific Azure
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.EventGrid/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_regional_by_subscription
+  name: List all regional event subscriptions under an Azure subscription.
+  description: >-
+    List all event subscriptions from the given location under a specific Azure
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Name of the location.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.EventGrid/locations/{{location}}/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_regional_by_subscription_for_topic_type
+  name: >-
+    List all regional event subscriptions under an Azure subscription for a topic
+    type.
+  description: >-
+    List all event subscriptions from the given location under a specific Azure
+    subscription and topic type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Name of the location.
+  - name: topic_type_name
+    type: text
+    description: Name of the topic type.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.EventGrid/locations/{{location}}/topicTypes/{{topic_type_name}}/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_global_by_subscription_for_topic_type
+  name: List all global event subscriptions for a topic type.
+  description: >-
+    List all global event subscriptions under an Azure subscription for a topic
+    type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: topic_type_name
+    type: text
+    description: Name of the topic type.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.EventGrid/topicTypes/{{topic_type_name}}/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topics_list_by_subscription
+  name: List topics under an Azure subscription.
+  description: List all the topics under an Azure subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.EventGrid/topics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_list_by_resource_group
+  name: List domains under a resource group.
+  description: List all the domains under a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_get
+  name: Get a domain.
+  description: Get properties of a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domains_create_or_update
+  name: Create or update a domain.
+  description: Asynchronously creates or updates a new domain with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_update
+  name: Update a domain.
+  description: Asynchronously updates a domain with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domains_delete
+  name: Delete a domain.
+  description: Delete existing domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domains_list_shared_access_keys
+  name: List keys for a domain.
+  description: List the two keys used to publish to a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: domains_regenerate_key
+  name: Regenerate key for a domain.
+  description: Regenerate a shared access key for a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: key_name
+    type: text
+    description: Key name to regenerate key1 or key2.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Domains
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: domain_topics_list_by_domain
+  name: List domain topics.
+  description: List all the topics in a domain.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Domain name.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/DomainTopics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/topics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domain_topics_get
+  name: Get a domain topic.
+  description: Get properties of a domain topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: domain_topic_name
+    type: text
+    description: Name of the topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/DomainTopics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/topics/{{domain_topic_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domain_topics_create_or_update
+  name: Create or update a domain topic.
+  description: >-
+    Asynchronously creates or updates a new domain topic with the specified
+    parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: domain_topic_name
+    type: text
+    description: Name of the domain topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/DomainTopics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/topics/{{domain_topic_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domain_topics_delete
+  name: Delete a domain topic.
+  description: Delete existing domain topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the domain.
+  - name: domain_topic_name
+    type: text
+    description: Name of the domain topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/DomainTopics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/topics/{{domain_topic_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: event_subscriptions_list_by_domain_topic
+  name: List all event subscriptions for a specific domain topic.
+  description: List all event subscriptions that have been created for a specific domain topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: domain_name
+    type: text
+    description: Name of the top level domain.
+  - name: topic_name
+    type: text
+    description: Name of the domain topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/domains/{{domain_name}}/topics/{{topic_name}}/providers/Microsoft.EventGrid/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_global_by_resource_group
+  name: >-
+    List all global event subscriptions under an Azure subscription and resource
+    group.
+  description: >-
+    List all global event subscriptions under a specific Azure subscription and
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_regional_by_resource_group
+  name: >-
+    List all regional event subscriptions under an Azure subscription and resource
+    group.
+  description: >-
+    List all event subscriptions from the given location under a specific Azure
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: location
+    type: text
+    description: Name of the location.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/locations/{{location}}/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_regional_by_resource_group_for_topic_ty
+  name: >-
+    List all regional event subscriptions under an Azure subscription and resource
+    group for a topic type.
+  description: >-
+    List all event subscriptions from the given location under a specific Azure
+    subscription and resource group and topic type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: location
+    type: text
+    description: Name of the location.
+  - name: topic_type_name
+    type: text
+    description: Name of the topic type.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/locations/{{location}}/topicTypes/{{topic_type_name}}/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_list_global_by_resource_group_for_topic_type
+  name: List all global event subscriptions under a resource group for a topic type.
+  description: >-
+    List all global event subscriptions under a resource group for a specific topic
+    type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_type_name
+    type: text
+    description: Name of the topic type.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topicTypes/{{topic_type_name}}/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topics_list_by_resource_group
+  name: List topics under a resource group.
+  description: List all the topics under a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topics_get
+  name: Get a topic.
+  description: Get properties of a topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_name
+    type: text
+    description: Name of the topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics/{{topic_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: topics_create_or_update
+  name: Create a topic.
+  description: Asynchronously creates a new topic with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_name
+    type: text
+    description: Name of the topic.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics/{{topic_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: topics_update
+  name: Update a topic.
+  description: Asynchronously updates a topic with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_name
+    type: text
+    description: Name of the topic.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics/{{topic_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: topics_delete
+  name: Delete a topic.
+  description: Delete existing topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_name
+    type: text
+    description: Name of the topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics/{{topic_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: topics_list_shared_access_keys
+  name: List keys for a topic.
+  description: List the two keys used to publish to a topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_name
+    type: text
+    description: Name of the topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics/{{topic_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: topics_regenerate_key
+  name: Regenerate key for a topic.
+  description: Regenerate a shared access key for a topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: topic_name
+    type: text
+    description: Name of the topic.
+  - name: key_name
+    type: text
+    description: Key name to regenerate key1 or key2
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventGrid/topics/{{topic_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: event_subscriptions_list_by_resource
+  name: List all event subscriptions for a specific topic.
+  description: List all event subscriptions that have been created for a specific topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: provider_namespace
+    type: text
+    description: Namespace of the provider of the topic.
+  - name: resource_type_name
+    type: text
+    description: Name of the resource type.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{provider_namespace}}/{{resource_type_name}}/{{resource_name}}/providers/Microsoft.EventGrid/eventSubscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topics_list_event_types
+  name: List topic event types.
+  description: List event types for a topic.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the user's subscription.
+  - name: provider_namespace
+    type: text
+    description: Namespace of the provider of the topic.
+  - name: resource_type_name
+    type: text
+    description: Name of the topic type.
+  - name: resource_name
+    type: text
+    description: Name of the topic.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/Topics
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{provider_namespace}}/{{resource_type_name}}/{{resource_name}}/providers/Microsoft.EventGrid/eventTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: event_subscriptions_get
+  name: Get an event subscription.
+  description: Get properties of an event subscription.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the event subscription. The scope can be a subscription, or a
+      resource group, or a top level resource belonging to a resource provider namespace,
+      or an EventGrid topic. For example, use '/subscriptions/{subscriptionId}/' for a
+      subscription, '/subscriptions/{subscriptionId}/resourceGrou…
+  - name: event_subscription_name
+    type: text
+    description: Name of the event subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.EventGrid/eventSubscriptions/{{event_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: event_subscriptions_create_or_update
+  name: Create or update an event subscription.
+  description: >-
+    Asynchronously creates a new event subscription or updates an existing event
+    subscription based on the specified scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The identifier of the resource to which the event subscription needs to be
+      created or updated. The scope can be a subscription, or a resource group, or a top
+      level resource belonging to a resource provider namespace, or an EventGrid topic.
+      For example, use '/subscriptions/{subscriptionId}/' for a s…
+  - name: event_subscription_name
+    type: text
+    description: >-
+      Name of the event subscription. Event subscription names must be between 3 and
+      64 characters in length and should use alphanumeric letters only.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.EventGrid/eventSubscriptions/{{event_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: event_subscriptions_update
+  name: Update an event subscription.
+  description: Asynchronously updates an existing event subscription.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of existing event subscription. The scope can be a subscription, or a
+      resource group, or a top level resource belonging to a resource provider
+      namespace, or an EventGrid topic. For example, use '/subscriptions/{subscriptionId}/'
+      for a subscription, '/subscriptions/{subscriptionId}/resourc…
+  - name: event_subscription_name
+    type: text
+    description: Name of the event subscription to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: deadLetterDestination, destination, expirationTimeUtc, filter, labels, retryPolicy."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /{{scope}}/providers/Microsoft.EventGrid/eventSubscriptions/{{event_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: event_subscriptions_delete
+  name: Delete an event subscription.
+  description: Delete an existing event subscription.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the event subscription. The scope can be a subscription, or a
+      resource group, or a top level resource belonging to a resource provider namespace,
+      or an EventGrid topic. For example, use '/subscriptions/{subscriptionId}/' for a
+      subscription, '/subscriptions/{subscriptionId}/resourceGrou…
+  - name: event_subscription_name
+    type: text
+    description: Name of the event subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.EventGrid/eventSubscriptions/{{event_subscription_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: event_subscriptions_get_full_url
+  name: Get full URL of an event subscription.
+  description: Get the full endpoint URL for an event subscription.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the event subscription. The scope can be a subscription, or a
+      resource group, or a top level resource belonging to a resource provider namespace,
+      or an EventGrid topic. For example, use '/subscriptions/{subscriptionId}/' for a
+      subscription, '/subscriptions/{subscriptionId}/resourceGrou…
+  - name: event_subscription_name
+    type: text
+    description: Name of the event subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: EventGridManagementClient/EventSubscriptions
+  connector: azure_com_eventgrid_eventgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{scope}}/providers/Microsoft.EventGrid/eventSubscriptions/{{event_subscription_name}}/getFullUrl
+    query:
+      api-version: "{{api_version}}"

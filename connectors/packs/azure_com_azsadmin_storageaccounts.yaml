@@ -1,0 +1,125 @@
+key: azure_com_azsadmin_storageaccounts
+name: azure.com:azsadmin-storageaccounts
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_storageaccounts
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: storage_accounts_reclaim_storage_capacity
+  name: StorageAccounts_ReclaimStorageCapacity
+  description: Start reclaim storage capacity on deleted storage objects.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: location
+    type: text
+    description: Resource location.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_azsadmin_storageaccounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage.Admin/locations/{{location}}/reclaimStorageCapacity
+    query:
+      api-version: "{{api_version}}"
+- key: storage_accounts_list
+  name: StorageAccounts_List
+  description: Returns a list of storage accounts.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: location
+    type: text
+    description: Resource location.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  - name: summary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Switch for whether summary or detailed information is returned.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_azsadmin_storageaccounts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage.Admin/locations/{{location}}/storageaccounts
+    query:
+      api-version: "{{api_version}}"
+      summary: "{{summary}}"
+  records: /value
+- key: storage_accounts_get
+  name: StorageAccounts_Get
+  description: Returns the requested storage account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: location
+    type: text
+    description: Resource location.
+  - name: account_id
+    type: text
+    description: Internal storage account ID, which is not visible to tenant.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_azsadmin_storageaccounts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage.Admin/locations/{{location}}/storageaccounts/{{account_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_accounts_undelete
+  name: StorageAccounts_Undelete
+  description: >-
+    Undelete a deleted storage account with new account name if the a new name is
+    provided.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: location
+    type: text
+    description: Resource location.
+  - name: account_id
+    type: text
+    description: Internal storage account ID, which is not visible to tenant.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  - name: new_account_name
+    type: text
+    optional: true
+    description: New storage account name when doing undelete storage account operation.
+  folder: StorageManagementClient/StorageAccounts
+  connector: azure_com_azsadmin_storageaccounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage.Admin/locations/{{location}}/storageaccounts/{{account_id}}/undelete
+    query:
+      api-version: "{{api_version}}"
+      newAccountName: "{{new_account_name}}"

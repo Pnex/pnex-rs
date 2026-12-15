@@ -1,0 +1,30 @@
+key: apisetu_gov_in_sainikwelfarepud
+name: apisetu.gov.in:sainikwelfarepud
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_sainikwelfarepud
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /sainikwelfarepud/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: dpcer
+  name: Dependency Certificate
+  description: API to verify Dependency Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Sainik Welfare, Puducherry/APIs
+  connector: apisetu_gov_in_sainikwelfarepud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpcer/certificate
+    body: "{{body}}"

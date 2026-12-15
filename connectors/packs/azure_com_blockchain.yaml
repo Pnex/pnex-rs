@@ -1,0 +1,689 @@
+key: azure_com_blockchain
+name: azure.com:blockchain
+version: "0.1.0"
+connectors:
+- name: azure_com_blockchain
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists the available operations of Microsoft.Blockchain resource provider.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/Operation
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Blockchain/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blockchain_members_list_all
+  name: BlockchainMembers_ListAll
+  description: Lists the blockchain members for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Blockchain/blockchainMembers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blockchain_member_operation_results_get
+  name: BlockchainMemberOperationResults_Get
+  description: Get Async operation result.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: location_name
+    type: text
+    description: Location name.
+  - name: operation_id
+    type: text
+    description: Operation Id.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMemberOperationResult
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Blockchain/locations/{{location_name}}/blockchainMemberOperationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: locations_check_name_availability
+  name: Locations_CheckNameAvailability
+  description: To check whether a resource name is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: location_name
+    type: text
+    description: Location Name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/Location
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Blockchain/locations/{{location_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: locations_list_consortiums
+  name: Locations_ListConsortiums
+  description: Lists the available consortiums for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: location_name
+    type: text
+    description: Location Name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/Location
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Blockchain/locations/{{location_name}}/listConsortiums
+    query:
+      api-version: "{{api_version}}"
+- key: skus_list
+  name: Skus_List
+  description: Lists the Skus of the resource type.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/Sku
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Blockchain/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blockchain_members_list
+  name: BlockchainMembers_List
+  description: Lists the blockchain members for a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blockchain_members_get
+  name: BlockchainMembers_Get
+  description: Get details about a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: blockchain_members_create
+  name: BlockchainMembers_Create
+  description: Create a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: blockchain_members_update
+  name: BlockchainMembers_Update
+  description: Update a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: blockchain_members_delete
+  name: BlockchainMembers_Delete
+  description: Delete a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: blockchain_members_list_consortium_members
+  name: BlockchainMembers_ListConsortiumMembers
+  description: Lists the consortium members for a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/consortiumMembers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blockchain_members_list_api_keys
+  name: BlockchainMembers_ListApiKeys
+  description: Lists the API keys for a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/listApiKeys
+    query:
+      api-version: "{{api_version}}"
+- key: blockchain_members_list_regenerate_api_keys
+  name: BlockchainMembers_ListRegenerateApiKeys
+  description: Regenerate the API keys for a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: keyName, value."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/BlockchainMember
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/regenerateApiKeys
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: transaction_nodes_list
+  name: TransactionNodes_List
+  description: Lists the transaction nodes for a blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: transaction_nodes_get
+  name: TransactionNodes_Get
+  description: Get the details of the transaction node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: transaction_node_name
+    type: text
+    description: Transaction node name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes/{{transaction_node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transaction_nodes_create
+  name: TransactionNodes_Create
+  description: Create or update the transaction node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: transaction_node_name
+    type: text
+    description: Transaction node name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes/{{transaction_node_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: transaction_nodes_update
+  name: TransactionNodes_Update
+  description: Update the transaction node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: transaction_node_name
+    type: text
+    description: Transaction node name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes/{{transaction_node_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: transaction_nodes_delete
+  name: TransactionNodes_Delete
+  description: Delete the transaction node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: transaction_node_name
+    type: text
+    description: Transaction node name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes/{{transaction_node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transaction_nodes_list_api_keys
+  name: TransactionNodes_ListApiKeys
+  description: List the API keys for the transaction node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: transaction_node_name
+    type: text
+    description: Transaction node name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes/{{transaction_node_name}}/listApiKeys
+    query:
+      api-version: "{{api_version}}"
+- key: transaction_nodes_list_regenerate_api_keys
+  name: TransactionNodes_ListRegenerateApiKeys
+  description: Regenerate the API keys for the blockchain member.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets the subscription Id which uniquely identifies the Microsoft Azure
+      subscription. The subscription ID is part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: blockchain_member_name
+    type: text
+    description: Blockchain member name.
+  - name: transaction_node_name
+    type: text
+    description: Transaction node name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: keyName, value."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-06-01-preview
+    description: Client API Version.
+  folder: BlockchainManagementClient/TransactionNode
+  connector: azure_com_blockchain
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Blockchain/blockchainMembers/{{blockchain_member_name}}/transactionNodes/{{transaction_node_name}}/regenerateApiKeys
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

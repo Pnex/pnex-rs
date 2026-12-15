@@ -1,0 +1,101 @@
+key: byautomata_io
+name: byautomata.io
+version: "0.1.0"
+connectors:
+- name: byautomata_io
+  kind: rest
+  host: api.byautomata.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_contentpro_search
+  name: Send search terms to receive the most relevant articles and companies.
+  params:
+  - name: terms
+    type: text
+    description: >-
+      We provide information about related companies and articles based on the search
+      terms you provide. Separate search terms with commas. Ex.
+      https://api.byautomata.io/contentpro-search?terms=cloud+computing,enterprise,security
+  folder: Automata Market Intelligence API/contentpro-search
+  connector: byautomata_io
+  kind: http
+  request:
+    method: get
+    path: /contentpro-search
+    query:
+      terms: "{{terms}}"
+  records: /data
+- key: post_contentpro_similar_text
+  name: >-
+    The /contentpro-similar-text endpoint accepts and arbitrary piece of text and
+    returns similar articles and blogs written by companies.
+  params:
+  - name: text
+    type: text
+    description: Any piece of text
+  folder: Automata Market Intelligence API/contentpro-similar-text
+  connector: byautomata_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contentpro-similar-text
+    body:
+      text: "{{text}}"
+- key: get_search
+  name: >-
+    Send search terms to receive the most relevant companies along with text
+    snippets.
+  params:
+  - name: terms
+    type: text
+    description: >-
+      We provide information about related companies based on the search terms you
+      provide. Separate search terms with commas. Ex.
+      https://api.byautomata.io/search?link=cloud+computing,enterprise,security
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      Page number of search results. Ex.
+      https://api.byautomata.io/search?page=0&link=cloud+computing,enterprise,security
+  folder: Automata Market Intelligence API/search
+  connector: byautomata_io
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      page: "{{page}}"
+      terms: "{{terms}}"
+  records: /companies
+- key: get_similar
+  name: Send a company website to receive a list of companies related to them.
+  params:
+  - name: link
+    type: text
+    description: >-
+      We'll provide information about related companies based on the site you
+      provide. If a LinkedIn page is sent, we will try to identify the company related to the
+      page. Ex. https://api.byautomata.io/similar?link=ibm.com
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      Page number of search results. Ex.
+      https://api.byautomata.io/similar?link=ibm.com&page=1
+  folder: Automata Market Intelligence API/similar
+  connector: byautomata_io
+  kind: http
+  request:
+    method: get
+    path: /similar
+    query:
+      link: "{{link}}"
+      page: "{{page}}"
+  records: /companies

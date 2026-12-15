@@ -1,0 +1,80 @@
+key: amadeus_com_amadeus_flight_delay_prediction
+name: amadeus.com:amadeus-flight-delay-prediction
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_delay_prediction
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_flight_delay_prediction
+  name: Return the delay segment where the flight is likely to lay.
+  params:
+  - name: origin_location_code
+    type: text
+    description: >-
+      city/airport [IATA
+      code](http://www.iata.org/publications/Pages/code-search.aspx) from which the traveler is departing, e.g. PAR for Paris
+  - name: destination_location_code
+    type: text
+    description: >-
+      city/airport [IATA
+      code](http://www.iata.org/publications/Pages/code-search.aspx) to which the traveler is going, e.g. PAR for Paris
+  - name: departure_date
+    type: date
+    description: >-
+      the date on which the traveler will depart from the origin to go to the
+      destination. Dates are specified in the [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) YYYY-MM-DD format, e.g. 2019-12-25
+  - name: departure_time
+    type: text
+    description: >-
+      local time relative to originLocationCode on which the traveler will depart
+      from the origin. Time respects ISO 8601 standard. e.g. 13:22:00
+  - name: arrival_date
+    type: date
+    description: >-
+      the date on which the traveler will arrive to the destination from the origin.
+      Dates are specified in the [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      YYYY-MM-DD format, e.g. 2019-12-25
+  - name: arrival_time
+    type: text
+    description: >-
+      local time relative to destinationLocationCode on which the traveler will
+      arrive to destination. Time respects ISO 8601 standard. e.g. 13:22:00
+  - name: aircraft_code
+    type: text
+    description: IATA aircraft code (http://www.flugzeuginfo.net/table_accodes_iata_en.php)
+  - name: carrier_code
+    type: text
+    description: airline / carrier code
+  - name: flight_number
+    type: text
+    description: flight number as assigned by the carrier
+  - name: duration
+    type: text
+    description: >-
+      flight duration in [ISO8601](https://en.wikipedia.org/wiki/ISO_8601)
+      PnYnMnDTnHnMnS format, e.g. PT2H10M
+  folder: Flight Delay Prediction/flight-delay-prediction
+  connector: amadeus_com_amadeus_flight_delay_prediction
+  kind: http
+  request:
+    method: get
+    path: /travel/predictions/flight-delay
+    query:
+      aircraftCode: "{{aircraft_code}}"
+      arrivalDate: "{{arrival_date}}"
+      arrivalTime: "{{arrival_time}}"
+      carrierCode: "{{carrier_code}}"
+      departureDate: "{{departure_date}}"
+      departureTime: "{{departure_time}}"
+      destinationLocationCode: "{{destination_location_code}}"
+      duration: "{{duration}}"
+      flightNumber: "{{flight_number}}"
+      originLocationCode: "{{origin_location_code}}"
+  records: /data

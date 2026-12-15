@@ -1,0 +1,35 @@
+key: interzoid_com_getglobaltime
+name: interzoid.com:getglobaltime
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getglobaltime
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getglobaltime
+  name: Gets the current time for a global locale
+  description: >-
+    Gets the current time for a global locale (city, state, region, or country such
+    as Chicago, London, Paris, Seoul, Spain, Buenos Aires, Hawaii, Moscow, Tokyo,
+    Hanoi, etc.)
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: locale
+    type: text
+    description: Geographic locale to get the current time for
+  folder: Interzoid Get Global Time API/Current Global Time
+  connector: interzoid_com_getglobaltime
+  kind: http
+  request:
+    method: get
+    path: /getglobaltime
+    query:
+      license: "{{license}}"
+      locale: "{{locale}}"

@@ -1,0 +1,35 @@
+key: furkot_com
+name: furkot.com
+version: "0.1.0"
+connectors:
+- name: furkot_com
+  kind: rest
+  host: trips.furkot.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pub/api
+    auth: none
+queries:
+- key: get_trip
+  name: get_trip
+  description: list user's trips
+  folder: Furkot Trips
+  connector: furkot_com
+  kind: http
+  request:
+    method: get
+    path: /trip
+- key: get_trip_trip_id_stop
+  name: get_trip_trip_id_stop
+  description: list stops for a trip identified by {trip_id}
+  params:
+  - name: trip_id
+    type: text
+    description: id of the trip
+  folder: Furkot Trips
+  connector: furkot_com
+  kind: http
+  request:
+    method: get
+    path: /trip/{{trip_id}}/stop

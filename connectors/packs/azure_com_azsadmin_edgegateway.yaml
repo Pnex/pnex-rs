@@ -1,0 +1,71 @@
+key: azure_com_azsadmin_edgegateway
+name: azure.com:azsadmin-EdgeGateway
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_edgegateway
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: edge_gateways_list
+  name: EdgeGateways_List
+  description: Returns the list of all edge gateways at a certain location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/EdgeGateways
+  connector: azure_com_azsadmin_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/edgeGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: edge_gateways_get
+  name: EdgeGateways_Get
+  description: Returns the requested edge gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: edge_gateway
+    type: text
+    description: Name of the edge gateway.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/EdgeGateways
+  connector: azure_com_azsadmin_edgegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/edgeGateways/{{edge_gateway}}
+    query:
+      api-version: "{{api_version}}"

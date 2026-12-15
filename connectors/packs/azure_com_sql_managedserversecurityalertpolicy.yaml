@@ -1,0 +1,110 @@
+key: azure_com_sql_managedserversecurityalertpolicy
+name: azure.com:sql-ManagedServerSecurityAlertPolicy
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_managedserversecurityalertpolicy
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: managed_server_security_alert_policies_list_by_instance
+  name: ManagedServerSecurityAlertPolicies_ListByInstance
+  description: Get the managed server's threat detection policies.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedServerSecurityAlertPolicies
+  connector: azure_com_sql_managedserversecurityalertpolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/securityAlertPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_server_security_alert_policies_get
+  name: ManagedServerSecurityAlertPolicies_Get
+  description: Get a managed server's threat detection policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: security_alert_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the security alert policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedServerSecurityAlertPolicies
+  connector: azure_com_sql_managedserversecurityalertpolicy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/securityAlertPolicies/{{security_alert_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_server_security_alert_policies_create_or_update
+  name: ManagedServerSecurityAlertPolicies_CreateOrUpdate
+  description: Creates or updates a threat detection policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: managed_instance_name
+    type: text
+    description: The name of the managed instance.
+  - name: security_alert_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the security alert policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ManagedServerSecurityAlertPolicies
+  connector: azure_com_sql_managedserversecurityalertpolicy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/managedInstances/{{managed_instance_name}}/securityAlertPolicies/{{security_alert_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

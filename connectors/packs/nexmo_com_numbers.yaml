@@ -1,0 +1,137 @@
+key: nexmo_com_numbers
+name: nexmo.com:numbers
+version: "0.1.0"
+connectors:
+- name: nexmo_com_numbers
+  kind: rest
+  host: rest.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_owned_numbers
+  name: List the numbers you own
+  description: Retrieve all the inbound numbers associated with your Vonage account.
+  params:
+  - name: application_id
+    type: text
+    optional: true
+    description: The Application that you want to return the numbers for.
+  - name: has_application
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set this optional field to `true` to restrict your results to numbers
+      associated with an Application (any Application). Set to `false` to find all numbers not
+      associated with any Application. Omit the field to avoid filtering on whether or
+      not the number is assigned to an Application.
+  - name: country
+    type: text
+    optional: true
+    description: The two character country code in ISO 3166-1 alpha-2 format
+  - name: pattern
+    type: text
+    optional: true
+    description: >-
+      The number pattern you want to search for. Use in conjunction with
+      `search_pattern`.
+  - name: search_pattern
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    optional: true
+    description: "The strategy you want to use for matching:"
+  - name: size
+    type: integer
+    optional: true
+    description: Page size
+  - name: index
+    type: integer
+    optional: true
+    description: Page index
+  folder: Numbers API
+  connector: nexmo_com_numbers
+  kind: http
+  request:
+    method: get
+    path: /account/numbers
+    query:
+      application_id: "{{application_id}}"
+      country: "{{country}}"
+      has_application: "{{has_application}}"
+      index: "{{index}}"
+      pattern: "{{pattern}}"
+      search_pattern: "{{search_pattern}}"
+      size: "{{size}}"
+  records: /numbers
+- key: get_available_numbers
+  name: Search available numbers
+  description: Retrieve inbound numbers that are available for the specified country.
+  params:
+  - name: country
+    type: text
+    description: The two character country code to filter on (in ISO 3166-1 alpha-2 format)
+  - name: type
+    type: choice
+    values:
+    - landline
+    - mobile-lvn
+    - landline-toll-free
+    optional: true
+    description: Set this parameter to filter the type of number, such as mobile or landline
+  - name: pattern
+    type: text
+    optional: true
+    description: >-
+      The number pattern you want to search for. Use in conjunction with
+      `search_pattern`.
+  - name: search_pattern
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    optional: true
+    description: "The strategy you want to use for matching:"
+  - name: features
+    type: choice
+    values:
+    - SMS
+    - VOICE
+    - SMS,VOICE
+    - MMS
+    - SMS,MMS
+    - VOICE,MMS
+    - SMS,MMS,VOICE
+    optional: true
+    description: "Available features are `SMS`, `VOICE` and `MMS`. To look for numbers that support multiple features, use a comma-separated value: `SMS,MMS,VOICE`."
+  - name: size
+    type: integer
+    optional: true
+    description: Page size
+  - name: index
+    type: integer
+    optional: true
+    description: Page index
+  folder: Numbers API
+  connector: nexmo_com_numbers
+  kind: http
+  request:
+    method: get
+    path: /number/search
+    query:
+      country: "{{country}}"
+      features: "{{features}}"
+      index: "{{index}}"
+      pattern: "{{pattern}}"
+      search_pattern: "{{search_pattern}}"
+      size: "{{size}}"
+      type: "{{type}}"
+  records: /numbers

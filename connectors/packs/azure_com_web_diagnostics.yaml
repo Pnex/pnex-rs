@@ -1,0 +1,832 @@
+key: azure_com_web_diagnostics
+name: azure.com:web-Diagnostics
+version: "0.1.0"
+connectors:
+- name: azure_com_web_diagnostics
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: diagnostics_list_hosting_environment_detector_responses
+  name: List Hosting Environment Detector Responses
+  description: List Hosting Environment Detector Responses
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Site Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/detectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_hosting_environment_detector_response
+  name: Get Hosting Environment Detector Response
+  description: Get Hosting Environment Detector Response
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: App Service Environment Name
+  - name: detector_name
+    type: text
+    description: Detector Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/detectors/{{detector_name}}
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+- key: diagnostics_list_site_detector_responses
+  name: List Site Detector Responses
+  description: List Site Detector Responses
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/detectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_detector_response
+  name: Get site detector response
+  description: Get site detector response
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: detector_name
+    type: text
+    description: Detector Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/detectors/{{detector_name}}
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+- key: diagnostics_list_site_diagnostic_categories
+  name: Get Diagnostics Categories
+  description: Get Diagnostics Categories
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_diagnostic_category
+  name: Get Diagnostics Category
+  description: Get Diagnostics Category
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostics_list_site_analyses
+  name: Get Site Analyses
+  description: Get Site Analyses
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}/analyses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_analysis
+  name: Get Site Analysis
+  description: Get Site Analysis
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: analysis_name
+    type: text
+    description: Analysis Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}/analyses/{{analysis_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostics_execute_site_analysis
+  name: Execute Analysis
+  description: Execute Analysis
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Category Name
+  - name: analysis_name
+    type: text
+    description: Analysis Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}/analyses/{{analysis_name}}/execute
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+- key: diagnostics_list_site_detectors
+  name: Get Detectors
+  description: Get Detectors
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}/detectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_detector
+  name: Get Detector
+  description: Get Detector
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: detector_name
+    type: text
+    description: Detector Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}/detectors/{{detector_name}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_execute_site_detector
+  name: Execute Detector
+  description: Execute Detector
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: diagnostic_category
+    type: text
+    description: Category Name
+  - name: detector_name
+    type: text
+    description: Detector Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/diagnostics/{{diagnostic_category}}/detectors/{{detector_name}}/execute
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+- key: diagnostics_list_site_detector_responses_slot
+  name: List Site Detector Responses (diagnostics_list_site_detector_responses_slot)
+  description: List Site Detector Responses
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/detectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_detector_response_slot
+  name: Get site detector response (diagnostics_get_site_detector_response_slot)
+  description: Get site detector response
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: detector_name
+    type: text
+    description: Detector Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/detectors/{{detector_name}}
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+- key: diagnostics_list_site_diagnostic_categories_slot
+  name: Get Diagnostics Categories (diagnostics_list_site_diagnostic_categories_slot)
+  description: Get Diagnostics Categories
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_diagnostic_category_slot
+  name: Get Diagnostics Category (diagnostics_get_site_diagnostic_category_slot)
+  description: Get Diagnostics Category
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostics_list_site_analyses_slot
+  name: Get Site Analyses (diagnostics_list_site_analyses_slot)
+  description: Get Site Analyses
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}/analyses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_analysis_slot
+  name: Get Site Analysis (diagnostics_get_site_analysis_slot)
+  description: Get Site Analysis
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot - optional
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: analysis_name
+    type: text
+    description: Analysis Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}/analyses/{{analysis_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: diagnostics_execute_site_analysis_slot
+  name: Execute Analysis (diagnostics_execute_site_analysis_slot)
+  description: Execute Analysis
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: diagnostic_category
+    type: text
+    description: Category Name
+  - name: analysis_name
+    type: text
+    description: Analysis Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}/analyses/{{analysis_name}}/execute
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+- key: diagnostics_list_site_detectors_slot
+  name: Get Detectors (diagnostics_list_site_detectors_slot)
+  description: Get Detectors
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}/detectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_get_site_detector_slot
+  name: Get Detector (diagnostics_get_site_detector_slot)
+  description: Get Detector
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: diagnostic_category
+    type: text
+    description: Diagnostic Category
+  - name: detector_name
+    type: text
+    description: Detector Name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}/detectors/{{detector_name}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostics_execute_site_detector_slot
+  name: Execute Detector (diagnostics_execute_site_detector_slot)
+  description: Execute Detector
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site Name
+  - name: slot
+    type: text
+    description: Slot Name
+  - name: diagnostic_category
+    type: text
+    description: Category Name
+  - name: detector_name
+    type: text
+    description: Detector Resource Name
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: Start Time
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: End Time
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time Grain
+  folder: Diagnostics API Client/Diagnostics
+  connector: azure_com_web_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/slots/{{slot}}/diagnostics/{{diagnostic_category}}/detectors/{{detector_name}}/execute
+    query:
+      api-version: "{{api_version}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"

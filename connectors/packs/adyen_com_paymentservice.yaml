@@ -1,0 +1,265 @@
+key: adyen_com_paymentservice
+name: adyen.com:PaymentService
+version: "0.1.0"
+connectors:
+- name: adyen_com_paymentservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/servlet/Payment/v68
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_adjust_authorisation
+  name: Change the authorised amount
+  description: >-
+    Allows you to increase or decrease the authorised amount after the initial
+    authorisation has taken place. This functionality enables for example tipping,
+    improving the chances your authorisation will be valid, or charging the shopper when
+    they have already left the merchant premises.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, modificationAmount, originalReference. Optional: additionalData, mpiData, originalMerchantReference, platformChargebackLogic, reference, splits, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /adjustAuthorisation
+    body: "{{body}}"
+- key: post_authorise
+  name: Create an authorisation
+  description: >-
+    Creates a payment with a unique reference (`pspReference`) and attempts to
+    obtain an authorisation hold. For cards, this amount can be captured or cancelled
+    later. Non-card payment methods typically don't support this and will automatically
+    capture as part of the authorisation. > This endpoint is part of our [classic API
+    integration](https://docs.adyen.com/online-payments/classic-integrations/api-integration-ecommerce). If using a [newer integration](https://docs.adyen.com/online-payments), use…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount, reference. Optional: accountInfo, additionalAmount, additionalData, applicationInfo, bankAccount, billingAddress, browserInfo, captureDelayHours, card, dateOfBirth, dccQuote, deliveryAddress, deliveryDate, deviceFingerprint, entityType, fraudOffset, fundDestination, fundSource, fundingSource, installments, localizedShopperStatement, mandate, mcc, merchantOrderReference, merchantRiskIndicator, metadata, mpiData, nationality, orderReference, platformChargebackLogic, recurring, recurringProcessingModel, selectedBrand, selectedRecurringDetailReference, sessionId, shopperEmail, shopperIP, shopperInteraction, shopperLocale, shopperName, shopperReference, shopperStatement, socialSecurityNumber, splits, store, telephoneNumber, threeDS2RequestData, threeDSAuthenticationOnly, totalsGroup, trustedShopper."
+  folder: Adyen Payment API/General
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorise
+    body: "{{body}}"
+- key: post_authorise3d
+  name: Complete a 3DS authorisation
+  description: >-
+    For an authenticated 3D Secure session, completes the payment authorisation.
+    This endpoint must receive the `md` and `paResponse` parameters that you get from
+    the card issuer after a shopper pays via 3D Secure.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: md, merchantAccount, paResponse. Optional: accountInfo, additionalAmount, additionalData, amount, applicationInfo, billingAddress, browserInfo, captureDelayHours, dateOfBirth, dccQuote, deliveryAddress, deliveryDate, deviceFingerprint, fraudOffset, installments, localizedShopperStatement, mcc, merchantOrderReference, merchantRiskIndicator, metadata, orderReference, recurring, recurringProcessingModel, reference, selectedBrand, selectedRecurringDetailReference, sessionId, shopperEmail, shopperIP, shopperInteraction, shopperLocale, shopperName, shopperReference, shopperStatement, socialSecurityNumber, splits, store, telephoneNumber, threeDS2RequestData, threeDSAuthenticationOnly, totalsGroup, trustedShopper."
+  folder: Adyen Payment API/General
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorise3d
+    body: "{{body}}"
+- key: post_authorise3ds2
+  name: Complete a 3DS2 authorisation
+  description: >-
+    For an authenticated 3D Secure 2 session, completes the payment authorisation.
+    This endpoint must receive the `threeDS2Token` and `threeDS2Result` parameters.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount, reference. Optional: accountInfo, additionalAmount, additionalData, applicationInfo, billingAddress, browserInfo, captureDelayHours, dateOfBirth, dccQuote, deliveryAddress, deliveryDate, deviceFingerprint, fraudOffset, installments, localizedShopperStatement, mcc, merchantOrderReference, merchantRiskIndicator, metadata, orderReference, recurring, recurringProcessingModel, selectedBrand, selectedRecurringDetailReference, sessionId, shopperEmail, shopperIP, shopperInteraction, shopperLocale, shopperName, shopperReference, shopperStatement, socialSecurityNumber, splits, store, telephoneNumber, threeDS2RequestData, threeDS2Result, threeDS2Token, threeDSAuthenticationOnly, totalsGroup, trustedShopper."
+  folder: Adyen Payment API/General
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorise3ds2
+    body: "{{body}}"
+- key: post_cancel
+  name: Cancel an authorisation
+  description: >-
+    Cancels the authorisation hold on a payment, returning a unique reference for
+    this request. You can cancel payments after authorisation only for payment methods
+    that support distinct authorisations and captures.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, originalReference. Optional: additionalData, mpiData, originalMerchantReference, platformChargebackLogic, reference, splits, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancel
+    body: "{{body}}"
+- key: post_cancel_or_refund
+  name: Cancel or refund a payment
+  description: >-
+    Cancels a payment if it has not been captured yet, or refunds it if it has
+    already been captured. This is useful when it is not certain if the payment has been
+    captured or not (for example, when using auto-capture).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, originalReference. Optional: additionalData, mpiData, originalMerchantReference, platformChargebackLogic, reference, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cancelOrRefund
+    body: "{{body}}"
+- key: post_capture
+  name: Capture an authorisation
+  description: >-
+    Captures the authorisation hold on a payment, returning a unique reference for
+    this request. Usually the full authorisation amount is captured, however it's
+    also possible to capture a smaller amount, which results in cancelling the remaining
+    authorisation balance.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, modificationAmount, originalReference. Optional: additionalData, mpiData, originalMerchantReference, platformChargebackLogic, reference, splits, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /capture
+    body: "{{body}}"
+- key: post_donate
+  name: Create a donation
+  description: >-
+    Schedules a new payment to be created (including a new authorisation request)
+    for the specified donation using the payment details of the original payment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: donationAccount, merchantAccount, modificationAmount. Optional: originalReference, platformChargebackLogic, reference."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /donate
+    body: "{{body}}"
+- key: post_get_authentication_result
+  name: Get the 3DS authentication result
+  description: Return the authentication result after doing a 3D Secure authentication only.
+  params:
+  - name: merchant_account
+    type: text
+    description: The merchant account identifier, with which the authentication was processed.
+  - name: psp_reference
+    type: text
+    description: The pspReference identifier for the transaction.
+  folder: Adyen Payment API/General
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getAuthenticationResult
+    body:
+      merchantAccount: "{{merchant_account}}"
+      pspReference: "{{psp_reference}}"
+- key: post_refund
+  name: Refund a captured payment
+  description: >-
+    Refunds a payment that has previously been captured, returning a unique
+    reference for this request. Refunding can be done on the full captured amount or a
+    partial amount. Multiple (partial) refunds will be accepted as long as their sum
+    doesn't exceed the captured amount. Payments which have been authorised, but not
+    captured, cannot be refunded, use the /cancel method instead.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, modificationAmount, originalReference. Optional: additionalData, mpiData, originalMerchantReference, platformChargebackLogic, reference, splits, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /refund
+    body: "{{body}}"
+- key: post_retrieve3ds2_result
+  name: Get the 3DS2 authentication result
+  description: Retrieves the `threeDS2Result` after doing a 3D Secure 2 authentication only.
+  params:
+  - name: merchant_account
+    type: text
+    description: The merchant account identifier, with which you want to process the transaction.
+  - name: psp_reference
+    type: text
+    description: The pspReference returned in the /authorise call.
+  folder: Adyen Payment API/General
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /retrieve3ds2Result
+    body:
+      merchantAccount: "{{merchant_account}}"
+      pspReference: "{{psp_reference}}"
+- key: post_technical_cancel
+  name: Cancel an authorisation using your reference
+  description: >-
+    This endpoint allows you to cancel a payment if you do not have the PSP
+    reference of the original payment request available.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, originalMerchantReference. Optional: additionalData, modificationAmount, mpiData, platformChargebackLogic, reference, splits, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /technicalCancel
+    body: "{{body}}"
+- key: post_void_pending_refund
+  name: Cancel an in-person refund
+  description: >-
+    This endpoint allows you to cancel an unreferenced refund request before it has
+    been completed.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount. Optional: additionalData, modificationAmount, mpiData, originalMerchantReference, originalReference, platformChargebackLogic, reference, splits, tenderReference, uniqueTerminalId."
+  folder: Adyen Payment API/Modifications
+  connector: adyen_com_paymentservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voidPendingRefund
+    body: "{{body}}"

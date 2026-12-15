@@ -1,0 +1,2905 @@
+key: vikunja
+name: Vikunja
+version: "0.1.0"
+connectors:
+- name: vikunja
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_admin_overview
+  name: Admin overview
+  description: >-
+    Returns per-instance counts (users, projects, shares) plus version and license
+    info. Instance-admin only, gated by the admin_panel feature.
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /admin/overview
+- key: get_admin_projects
+  name: List projects (admin)
+  description: Paginated list of every project on the instance, regardless of ownership.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search projects by title, description or identifier.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /admin/projects
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: patch_admin_projects_id_owner
+  name: Reassign project owner (admin)
+  description: >-
+    Reassign a project's owner. The existing update endpoint doesn't allow owner
+    changes — this is the admin-only escape hatch.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: owner_id."
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /admin/projects/{{id}}/owner
+    body: "{{body}}"
+- key: get_admin_users
+  name: List users (admin)
+  description: >-
+    Paginated list of all users on the instance. Supports search by username/email.
+    Exposes fields hidden from the normal user API (is_admin, status).
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search string matched against username and email.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /admin/users
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_admin_users
+  name: Create a user (admin)
+  description: >-
+    Create a new local user account. Respects the admin-only fields `is_admin` and
+    `skip_email_confirm`. The public registration toggle is bypassed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, is_admin, language, name, password, skip_email_confirm, username."
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users
+    body: "{{body}}"
+- key: delete_admin_users_id
+  name: Delete a user (admin)
+  description: >-
+    Delete a user. With mode=now the user is removed immediately. With
+    mode=scheduled (the default, matching the CLI) the user receives a confirmation email and is
+    scheduled for deletion just like a self-initiated account deletion.
+  params:
+  - name: id
+    type: integer
+    description: User ID
+  - name: mode
+    type: text
+    optional: true
+    description: "Deletion mode: 'now' for immediate deletion, 'scheduled' (default) to trigger the email-confirmation self-deletion flow."
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/users/{{id}}
+    query:
+      mode: "{{mode}}"
+- key: patch_admin_users_id_admin
+  name: Promote or demote a user (admin)
+  description: >-
+    Toggle the instance-admin flag on a user. Demoting the last remaining admin is
+    refused with 400.
+  params:
+  - name: id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_admin."
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /admin/users/{{id}}/admin
+    body: "{{body}}"
+- key: patch_admin_users_id_status
+  name: Set a user's status (admin)
+  description: Change a user's status without requiring them to log in.
+  params:
+  - name: id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: Vikunja API/admin
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /admin/users/{{id}}/status
+    body: "{{body}}"
+- key: get_token_openid
+  name: Authenticate a user with OpenID Connect
+  description: >-
+    After a redirect from the OpenID Connect provider to the frontend has been made
+    with the authentication `code`, this endpoint can be used to obtain a jwt token
+    for that user and thus log them in.
+  params:
+  - name: provider
+    type: integer
+    description: The OpenID Connect provider key as returned by the /info endpoint
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, redirect_url, scope, totp_passcode."
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/openid/{{provider}}/callback
+    body: "{{body}}"
+- key: get_backgrounds_unsplash_search
+  name: Search for a background from unsplash
+  description: Search for a project background from unsplash
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search backgrounds from unsplash with this search term.
+  - name: p
+    type: integer
+    optional: true
+    description: >-
+      The page number. Used for pagination. If not provided, the first page of
+      results is returned.
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /backgrounds/unsplash/search
+    query:
+      p: "{{p}}"
+      s: "{{s}}"
+- key: put_filters
+  name: Creates a new saved filter
+  description: Creates a new saved filter
+  folder: Vikunja API/filter
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /filters
+- key: get_filters_id
+  name: Gets one saved filter
+  description: Returns a saved filter by its ID.
+  params:
+  - name: id
+    type: integer
+    description: Filter ID
+  folder: Vikunja API/filter
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /filters/{{id}}
+- key: post_filters_id
+  name: Updates a saved filter
+  description: Updates a saved filter by its ID.
+  params:
+  - name: id
+    type: integer
+    description: Filter ID
+  folder: Vikunja API/filter
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /filters/{{id}}
+- key: delete_filters_id
+  name: Removes a saved filter
+  description: Removes a saved filter by its ID.
+  params:
+  - name: id
+    type: integer
+    description: Filter ID
+  folder: Vikunja API/filter
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /filters/{{id}}
+- key: get_info
+  name: Info
+  description: Returns the version, frontendurl, motd and various settings of Vikunja
+  folder: Vikunja API/service
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: get_labels
+  name: Get all labels a user has access to
+  description: >-
+    Returns all labels which are either created by the user or associated with a
+    task the user has at least read-access to.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search labels by label text.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /labels
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_labels
+  name: Create a label
+  description: Creates a new label.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, description, hex_color, id, title, updated."
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /labels
+    body: "{{body}}"
+- key: get_labels_id
+  name: Gets one label
+  description: Returns one label by its ID.
+  params:
+  - name: id
+    type: integer
+    description: Label ID
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /labels/{{id}}
+- key: put_labels_id
+  name: Update a label
+  description: >-
+    Update an existing label. The user needs to be the creator of the label to be
+    able to do this.
+  params:
+  - name: id
+    type: integer
+    description: Label ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, description, hex_color, id, title, updated."
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /labels/{{id}}
+    body: "{{body}}"
+- key: delete_labels_id
+  name: Delete a label
+  description: >-
+    Delete an existing label. The user needs to be the creator of the label to be
+    able to do this.
+  params:
+  - name: id
+    type: integer
+    description: Label ID
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /labels/{{id}}
+- key: post_login
+  name: Login
+  description: Logs a user in. Returns a JWT-Token to authenticate further requests.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: long_token, password, totp_passcode, username."
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /login
+    body: "{{body}}"
+- key: get_migration_csv_status
+  name: Get CSV migration status
+  description: Returns if the current user already did the CSV migration or not.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/csv/status
+- key: get_migration_microsoft_todo_auth
+  name: Get the auth url from Microsoft Todo
+  description: >-
+    Returns the auth url where the user needs to get its auth code. This code can
+    then be used to migrate everything from Microsoft Todo to Vikunja.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/microsoft-todo/auth
+- key: post_migration_microsoft_todo_migrate
+  name: Migrate all projects, tasks etc. from Microsoft Todo
+  description: >-
+    Migrates all tasklinsts, tasks, notes and reminders from Microsoft Todo to
+    Vikunja.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, state."
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /migration/microsoft-todo/migrate
+    body: "{{body}}"
+- key: get_migration_microsoft_todo_status
+  name: Get migration status
+  description: >-
+    Returns if the current user already did the migation or not. This is useful to
+    show a confirmation message in the frontend if the user is trying to do the same
+    migration again.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/microsoft-todo/status
+- key: get_migration_ticktick_status
+  name: Get migration status (get_migration_ticktick_status)
+  description: >-
+    Returns if the current user already did the migation or not. This is useful to
+    show a confirmation message in the frontend if the user is trying to do the same
+    migration again.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/ticktick/status
+- key: get_migration_todoist_auth
+  name: Get the auth url from todoist
+  description: >-
+    Returns the auth url where the user needs to get its auth code. This code can
+    then be used to migrate everything from todoist to Vikunja.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/todoist/auth
+- key: post_migration_todoist_migrate
+  name: Migrate all lists, tasks etc. from todoist
+  description: >-
+    Migrates all projects, tasks, notes, reminders, subtasks and files from todoist
+    to vikunja.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, state."
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /migration/todoist/migrate
+    body: "{{body}}"
+- key: get_migration_todoist_status
+  name: Get migration status (get_migration_todoist_status)
+  description: >-
+    Returns if the current user already did the migation or not. This is useful to
+    show a confirmation message in the frontend if the user is trying to do the same
+    migration again.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/todoist/status
+- key: get_migration_trello_auth
+  name: Get the auth url from trello
+  description: >-
+    Returns the auth url where the user needs to get its auth code. This code can
+    then be used to migrate everything from trello to Vikunja.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/trello/auth
+- key: post_migration_trello_migrate
+  name: Migrate all projects, tasks etc. from trello
+  description: >-
+    Migrates all projects, tasks, notes, reminders, subtasks and files from trello
+    to vikunja.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, state."
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /migration/trello/migrate
+    body: "{{body}}"
+- key: get_migration_trello_status
+  name: Get migration status (get_migration_trello_status)
+  description: >-
+    Returns if the current user already did the migation or not. This is useful to
+    show a confirmation message in the frontend if the user is trying to do the same
+    migration again.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/trello/status
+- key: get_migration_vikunja_file_status
+  name: Get migration status (get_migration_vikunja_file_status)
+  description: >-
+    Returns if the current user already did the migation or not. This is useful to
+    show a confirmation message in the frontend if the user is trying to do the same
+    migration again.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/vikunja-file/status
+- key: get_migration_wekan_status
+  name: Get migration status (get_migration_wekan_status)
+  description: >-
+    Returns if the current user already did the migration or not. This is useful to
+    show a confirmation message in the frontend if the user is trying to do the same
+    migration again.
+  folder: Vikunja API/migration
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /migration/wekan/status
+- key: get_notifications
+  name: Get all notifications for the current user
+  description: >-
+    Returns an array with all notifications for the current user. Notifications
+    about a project the current user can no longer read are omitted; the filtering
+    happens in the query, so paging and the `x-pagination-*` headers all describe the
+    visible notifications only.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/subscriptions
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /notifications
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_notifications
+  name: Mark all notifications of a user as read
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications
+- key: delete_notifications
+  name: Delete all notifications of the current user
+  description: >-
+    Deletes every notification belonging to the authenticated user. Only the
+    caller's own notifications are affected.
+  folder: Vikunja API/subscriptions
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications
+- key: post_notifications_id
+  name: Mark a notification as (un-)read
+  description: >-
+    Marks a notification as either read or unread. A user can only mark their own
+    notifications as read.
+  params:
+  - name: id
+    type: integer
+    description: Notification ID
+  folder: Vikunja API/subscriptions
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/{{id}}
+- key: post_oauth_authorize
+  name: OAuth 2.0 authorize endpoint
+  description: >-
+    Creates an authorization code for an OAuth 2.0 client on behalf of the
+    authenticated user. PKCE is required. API tokens cannot be used to authorize a client.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, code_challenge, code_challenge_method, redirect_uri, response_type, state."
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/authorize
+    body: "{{body}}"
+- key: post_oauth_token
+  name: OAuth 2.0 token endpoint
+  description: "Exchanges an authorization code for an access token, or a refresh token for a new one. Part of the OAuth 2.0 Authorization Code flow with PKCE. Needs no authentication: the grant itself is the credential."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_id, code, code_verifier, grant_type, redirect_uri, refresh_token."
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/token
+    body: "{{body}}"
+- key: get_projects
+  name: Get all projects a user has access to
+  description: Returns all projects a user has access to.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search projects by title.
+  - name: is_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, also returns all archived projects.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      If set to `permissions`, Vikunja will return the max permission the current
+      user has on this project. You can currently only set this to `permissions`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      expand: "{{expand}}"
+      is_archived: "{{is_archived}}"
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_projects
+  name: Creates a new project
+  description: >-
+    Creates a new project. If a parent project is provided the user needs to have
+    write access to that project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: background_blur_hash, background_information, created, deleted_at, deleted_by, description, hex_color, id, identifier, is_archived, is_favorite, is_shared, max_permission, owner, parent_project_id, position, subscription, title, updated, views."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects
+    body: "{{body}}"
+- key: get_projects_id
+  name: Gets one project
+  description: Returns a project by its ID.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}
+- key: post_projects_id
+  name: Updates a project
+  description: Updates a project. This does not include adding a task (see below).
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: background_blur_hash, background_information, created, deleted_at, deleted_by, description, hex_color, id, identifier, is_archived, is_favorite, is_shared, max_permission, owner, parent_project_id, position, subscription, title, updated, views."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}
+    body: "{{body}}"
+- key: delete_projects_id
+  name: Deletes a project
+  description: >-
+    Moves a project and all its sub-projects to the trash. They are deleted
+    permanently after 30 days.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}
+- key: delete_projects_id_background
+  name: Remove a project background
+  description: >-
+    Removes a previously set project background, regardless of the project provider
+    used to set the background. It does not throw an error if the project does not
+    have a background.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}/background
+- key: post_projects_id_backgrounds_unsplash
+  name: Set an unsplash photo as project background
+  description: Sets a photo from unsplash as project background.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: blur_hash, id, info, thumb, url."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/backgrounds/unsplash
+    body: "{{body}}"
+- key: get_projects_id_projectusers
+  name: Get users
+  description: >-
+    Lists all users (without emailadresses). Also possible to search for a specific
+    user.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: s
+    type: text
+    optional: true
+    description: Search for a user by its name.
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/projectusers
+    query:
+      s: "{{s}}"
+- key: put_projects_id_tasks
+  name: Create a task
+  description: Inserts a task into a project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignees, attachments, bucket_id, buckets, comment_count, comments, cover_image_attachment_id, created, created_by, deleted_at, deleted_by, description, done, done_at, due_date, end_date, hex_color, id, identifier, index, is_favorite, is_unread, labels, percent_done, position, positions, priority, project_id, reactions, related_tasks, reminders, repeat_after, repeat_mode, start_date, subscription, time_entries_count, title, updated."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}/tasks
+    body: "{{body}}"
+- key: get_projects_id_teams
+  name: Get teams on a project
+  description: Returns a project with all teams which have access on a given project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: s
+    type: text
+    optional: true
+    description: Search teams by its name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/teams
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_projects_id_teams
+  name: Add a team to a project
+  description: Gives a team access to a project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, id, permission, team_id, updated."
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}/teams
+    body: "{{body}}"
+- key: get_projects_id_users
+  name: Get users on a project
+  description: Returns a project with all users which have access on a given project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: s
+    type: text
+    optional: true
+    description: Search users by its name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/users
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_projects_id_users
+  name: Add a user to a project
+  description: Gives a user access to a project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, id, permission, updated, username."
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}/users
+    body: "{{body}}"
+- key: get_projects_id_views_view_buckets
+  name: Get all kanban buckets of a project
+  description: >-
+    Returns all kanban buckets which belong to that project. Buckets are always
+    sorted by their `position` in ascending order. To get all buckets with their tasks,
+    use the tasks endpoint with a kanban view.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: view
+    type: integer
+    description: Project view ID
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      If set to `count`, each bucket includes the number of tasks in it. Costs one
+      query per bucket.
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/views/{{view}}/buckets
+    query:
+      expand: "{{expand}}"
+- key: put_projects_id_views_view_buckets
+  name: Create a new bucket
+  description: Creates a new kanban bucket on a project.
+  params:
+  - name: id
+    type: integer
+    description: Project Id
+  - name: view
+    type: integer
+    description: Project view ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: count, created, created_by, id, limit, position, project_view_id, tasks, title, updated."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}/views/{{view}}/buckets
+    body: "{{body}}"
+- key: get_projects_id_views_view_tasks
+  name: Get tasks in a project
+  description: >-
+    Returns all tasks for the selected project. When the requested view is a kanban
+    view, a list of buckets containing the tasks will be returned. Otherwise, a list
+    of tasks will be returned.
+  params:
+  - name: id
+    type: integer
+    description: The project ID.
+  - name: view
+    type: integer
+    description: The project view ID.
+  - name: include_subprojects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, also returns tasks from all descendant subprojects the user can
+      access. Their position in this view is stored separately from the one in their own
+      project's views.
+  - name: s
+    type: text
+    optional: true
+    description: Search tasks by task text.
+  - name: sort_by
+    type: text
+    optional: true
+    description: >-
+      The sorting parameter. You can pass this multiple times to get the tasks
+      ordered by multiple different parametes, along with `order_by`. Possible values to sort
+      by are `id`, `title`, `description`, `done`, `done_at`, `due_date`,
+      `created_by_id`, `project_id`, `repeat_after`, `priority`, `start_date…
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The ordering parameter. Possible values to order by are `asc` or `desc`.
+      Default is `asc`.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The filter query to match tasks by. Check out https://vikunja.io/docs/filters
+      for a full explanation of the feature.
+  - name: filter_timezone
+    type: text
+    optional: true
+    description: The time zone which should be used for date match (statements like
+  - name: filter_include_nulls
+    type: text
+    optional: true
+    description: >-
+      If set to true the result will include filtered fields whose value is set to
+      `null`. Available values are `true` or `false`. Defaults to `false`.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      If set to `subtasks`, Vikunja will fetch only tasks which do not have subtasks
+      and then in a second step, will fetch all of these subtasks. This may result in
+      more tasks than the pagination limit being returned, but all subtasks will be
+      present in the response. If set to `buckets`, the buckets of e…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/views/{{view}}/tasks
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      filter_include_nulls: "{{filter_include_nulls}}"
+      filter_timezone: "{{filter_timezone}}"
+      include_subprojects: "{{include_subprojects}}"
+      order_by: "{{order_by}}"
+      s: "{{s}}"
+      sort_by: "{{sort_by}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_projects_id_webhooks
+  name: Get all api webhook targets for the specified project
+  description: Get all api webhook targets for the specified project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/webhooks
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_projects_id_webhooks
+  name: Create a webhook target
+  description: >-
+    Create a webhook target which receives POST requests about specified events
+    from a project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: basic_auth_password, basic_auth_user, created, created_by, events, id, project_id, secret, target_url, updated, user_id."
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}/webhooks
+    body: "{{body}}"
+- key: post_projects_id_webhooks_webhook_id
+  name: Change a webhook target's events.
+  description: Change a webhook target's events. You cannot change other values of a webhook.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/webhooks/{{webhook_id}}
+- key: delete_projects_id_webhooks_webhook_id
+  name: Deletes an existing webhook target
+  description: Delete any of the project's webhook targets.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: webhook_id
+    type: integer
+    description: Webhook ID
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}/webhooks/{{webhook_id}}
+- key: put_projects_project_id_duplicate
+  name: Duplicate an existing project
+  description: >-
+    Copies the project, tasks, files, kanban data, assignees, comments,
+    attachments, labels, relations and backgrounds from one project to a new one. User/team
+    permissions and link shares are only copied when duplicate_shares is set to true. The
+    user needs read access in the project and write access in the parent of the new
+    project.
+  params:
+  - name: project_id
+    type: integer
+    description: The project ID to duplicate
+  - name: body
+    type: json
+    description: "JSON body. Optional: duplicate_shares, duplicated_project, parent_project_id."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/duplicate
+    body: "{{body}}"
+- key: post_projects_project_id_teams_team_id
+  name: Update a team <-> project relation
+  description: >-
+    Update a team <-> project relation. Mostly used to update the permission that
+    team has.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: team_id
+    type: integer
+    description: Team ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, id, permission, team_id, updated."
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/teams/{{team_id}}
+    body: "{{body}}"
+- key: delete_projects_project_id_teams_team_id
+  name: Delete a team from a project
+  description: Delets a team from a project. The team won't have access to the project anymore.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: team_id
+    type: integer
+    description: Team ID
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/teams/{{team_id}}
+- key: post_projects_project_id_users_user_id
+  name: Update a user <-> project relation
+  description: >-
+    Update a user <-> project relation. Mostly used to update the permission that
+    user has.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, id, permission, updated, username."
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/users/{{user_id}}
+    body: "{{body}}"
+- key: delete_projects_project_id_users_user_id
+  name: Delete a user from a project
+  description: Delets a user from a project. The user won't have access to the project anymore.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/users/{{user_id}}
+- key: post_projects_project_id_views_view_buckets_bucket_id
+  name: Update an existing bucket
+  description: Updates an existing kanban bucket.
+  params:
+  - name: project_id
+    type: integer
+    description: Project Id
+  - name: view
+    type: integer
+    description: Project view ID
+  - name: bucket_id
+    type: integer
+    description: Bucket Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: count, created, created_by, id, limit, position, project_view_id, tasks, title, updated."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/views/{{view}}/buckets/{{bucket_id}}
+    body: "{{body}}"
+- key: delete_projects_project_id_views_view_buckets_bucket_id
+  name: Deletes an existing bucket
+  description: >-
+    Deletes an existing kanban bucket and dissociates all of its task. It does not
+    delete any tasks. You cannot delete the last bucket on a project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project Id
+  - name: view
+    type: integer
+    description: Project view ID
+  - name: bucket_id
+    type: integer
+    description: Bucket Id
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/views/{{view}}/buckets/{{bucket_id}}
+- key: get_projects_project_shares
+  name: Get all link shares for a project
+  description: Returns all link shares which exist for a given project
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: s
+    type: text
+    optional: true
+    description: Search shares by hash.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project}}/shares
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_projects_project_shares
+  name: Share a project via link
+  description: >-
+    Share a project via link. The user needs to be admin of the project to be able
+    do this.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, hash, id, name, password, permission, shared_by, sharing_type, updated."
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project}}/shares
+    body: "{{body}}"
+- key: get_projects_project_shares_share
+  name: Get one link shares for a project
+  description: Returns one link share by its ID.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: share
+    type: integer
+    description: Share ID
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project}}/shares/{{share}}
+- key: delete_projects_project_shares_share
+  name: Remove a link share
+  description: >-
+    Remove a link share. The user needs to be admin of the project to be able do
+    this.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: share
+    type: integer
+    description: Share Link ID
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project}}/shares/{{share}}
+- key: get_projects_project_tasks_by_index_index
+  name: Get one task by its per-project index
+  description: >-
+    Returns a single task identified by its per-project index. Useful when
+    resolving human-readable references like "PROJ-42" to a canonical task object. The
+    `project` path parameter accepts either a numeric project id or the project's
+    identifier (e.g. "PROJ"); values consisting solely of digits are always interpreted as
+    ids. Note that task indexes are reassigned when a task is moved between projects, so
+    long-lived references should use the returned task id instead.
+  params:
+  - name: project
+    type: text
+    description: The project id or the project's identifier
+  - name: index
+    type: integer
+    description: The task's per-project index
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      If set to `subtasks`, Vikunja will fetch only tasks which do not have subtasks
+      and then in a second step, will fetch all of these subtasks. This may result in
+      more tasks than the pagination limit being returned, but all subtasks will be
+      present in the response. You can only set this to `subtasks`.
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project}}/tasks/by-index/{{index}}
+    query:
+      expand: "{{expand}}"
+- key: get_projects_project_views
+  name: Get all project views for a project
+  description: Returns all project views for a sepcific project
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project}}/views
+- key: put_projects_project_views
+  name: Create a project view
+  description: Create a project view in a specific project.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: bucket_configuration, bucket_configuration_mode, created, default_bucket_id, done_bucket_id, filter, id, position, project_id, title, updated, view_kind."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project}}/views
+    body: "{{body}}"
+- key: get_projects_project_views_id
+  name: Get one project view
+  description: Returns a project view by its ID.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: id
+    type: integer
+    description: Project View ID
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project}}/views/{{id}}
+- key: post_projects_project_views_id
+  name: Updates a project view
+  description: Updates a project view.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: id
+    type: integer
+    description: Project View ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: bucket_configuration, bucket_configuration_mode, created, default_bucket_id, done_bucket_id, filter, id, position, project_id, title, updated, view_kind."
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project}}/views/{{id}}
+    body: "{{body}}"
+- key: delete_projects_project_views_id
+  name: Delete a project view
+  description: Deletes a project view.
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: id
+    type: integer
+    description: Project View ID
+  folder: Vikunja API/project
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project}}/views/{{id}}
+- key: post_projects_project_views_view_buckets_bucket_tasks
+  name: Update a task bucket
+  description: Updates a task in a bucket
+  params:
+  - name: project
+    type: integer
+    description: Project ID
+  - name: view
+    type: integer
+    description: Project View ID
+  - name: bucket
+    type: integer
+    description: Bucket ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: bucket, bucket_id, project_view_id, task, task_id."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project}}/views/{{view}}/buckets/{{bucket}}/tasks
+    body: "{{body}}"
+- key: post_register
+  name: Register
+  description: Creates a new user account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, language, password, username."
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /register
+    body: "{{body}}"
+- key: get_routes
+  name: Get a list of all token api routes
+  description: >-
+    Returns a list of all API routes which are available to use with an api token,
+    not a user login.
+  folder: Vikunja API/api
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /routes
+- key: post_shares_share_auth
+  name: Get an auth token for a share
+  description: Get a jwt auth token for a shared project from a share hash.
+  params:
+  - name: share
+    type: text
+    description: The share hash
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Vikunja API/sharing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shares/{{share}}/auth
+    body: "{{body}}"
+- key: put_subscriptions_entity_entity_id
+  name: Subscribes the current user to an entity.
+  description: Subscribes the current user to an entity.
+  params:
+  - name: entity
+    type: text
+    description: The entity the user subscribes to. Can be either `project` or `task`.
+  - name: entity_id
+    type: text
+    description: The numeric id of the entity to subscribe to.
+  folder: Vikunja API/subscriptions
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{entity}}/{{entity_id}}
+- key: delete_subscriptions_entity_entity_id
+  name: Unsubscribe the current user from an entity.
+  description: >-
+    Unsubscribes the current user to an entity. If the subscription is inherited
+    from a parent project, an opt-out is stored for this entity instead.
+  params:
+  - name: entity
+    type: text
+    description: The entity the user subscribed to. Can be either `project` or `task`.
+  - name: entity_id
+    type: text
+    description: The numeric id of the subscribed entity to.
+  folder: Vikunja API/subscriptions
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{entity}}/{{entity_id}}
+- key: get_tasks
+  name: Get tasks
+  description: Returns all tasks on any project the user has access to.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search tasks by task text.
+  - name: sort_by
+    type: text
+    optional: true
+    description: >-
+      The sorting parameter. You can pass this multiple times to get the tasks
+      ordered by multiple different parametes, along with `order_by`. Possible values to sort
+      by are `id`, `title`, `description`, `done`, `done_at`, `due_date`,
+      `created_by_id`, `project_id`, `repeat_after`, `priority`, `start_date…
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The ordering parameter. Possible values to order by are `asc` or `desc`.
+      Default is `asc`.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      The filter query to match tasks by. Check out https://vikunja.io/docs/filters
+      for a full explanation of the feature.
+  - name: filter_timezone
+    type: text
+    optional: true
+    description: The time zone which should be used for date match (statements like
+  - name: filter_include_nulls
+    type: text
+    optional: true
+    description: >-
+      If set to true the result will include filtered fields whose value is set to
+      `null`. Available values are `true` or `false`. Defaults to `false`.
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      If set to `subtasks`, Vikunja will fetch only tasks which do not have subtasks
+      and then in a second step, will fetch all of these subtasks. This may result in
+      more tasks than the pagination limit being returned, but all subtasks will be
+      present in the response. If set to `buckets`, the buckets of e…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks
+    query:
+      expand: "{{expand}}"
+      filter: "{{filter}}"
+      filter_include_nulls: "{{filter_include_nulls}}"
+      filter_timezone: "{{filter_timezone}}"
+      order_by: "{{order_by}}"
+      s: "{{s}}"
+      sort_by: "{{sort_by}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_tasks_bulk
+  name: Update multiple tasks
+  description: >-
+    Updates multiple tasks atomically. All provided tasks must be writable by the
+    user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, task_ids, tasks, values."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/bulk
+    body: "{{body}}"
+- key: get_tasks_id
+  name: Get one task
+  description: Returns one task by its ID
+  params:
+  - name: id
+    type: integer
+    description: The task ID
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      If set to `subtasks`, Vikunja will fetch only tasks which do not have subtasks
+      and then in a second step, will fetch all of these subtasks. This may result in
+      more tasks than the pagination limit being returned, but all subtasks will be
+      present in the response. If set to `buckets`, the buckets of e…
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{id}}
+    query:
+      expand: "{{expand}}"
+- key: post_tasks_id
+  name: Update a task
+  description: >-
+    Updates a task. This includes marking it as done. Assignees you pass will be
+    updated, see their individual endpoints for more details on how this is done. To
+    update labels, see the description of the endpoint.
+  params:
+  - name: id
+    type: integer
+    description: The Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignees, attachments, bucket_id, buckets, comment_count, comments, cover_image_attachment_id, created, created_by, deleted_at, deleted_by, description, done, done_at, due_date, end_date, hex_color, id, identifier, index, is_favorite, is_unread, labels, percent_done, position, positions, priority, project_id, reactions, related_tasks, reminders, repeat_after, repeat_mode, start_date, subscription, time_entries_count, title, updated."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{id}}
+    body: "{{body}}"
+- key: delete_tasks_id
+  name: Delete a task
+  description: Deletes a task from a project. This does not mean "mark it done".
+  params:
+  - name: id
+    type: integer
+    description: Task ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{id}}
+- key: get_tasks_id_attachments
+  name: Get all attachments for one task.
+  description: Get all task attachments for one task.
+  params:
+  - name: id
+    type: integer
+    description: Task ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{id}}/attachments
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_tasks_id_attachments_attachment_id
+  name: Delete an attachment
+  description: Delete an attachment.
+  params:
+  - name: id
+    type: integer
+    description: Task ID
+  - name: attachment_id
+    type: integer
+    description: Attachment ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{id}}/attachments/{{attachment_id}}
+- key: post_tasks_id_position
+  name: Updates a task position
+  description: Updates a task position.
+  params:
+  - name: id
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: position, project_view_id, task_id."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{id}}/position
+    body: "{{body}}"
+- key: post_tasks_projecttask_read
+  name: Mark a task as read
+  description: Marks a task as read for the current user by removing the unread status entry.
+  params:
+  - name: projecttask
+    type: integer
+    description: Task ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{projecttask}}/read
+- key: get_tasks_task_id_assignees
+  name: Get all assignees for a task
+  description: Returns an array with all assignees for this task.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: s
+    type: text
+    optional: true
+    description: Search assignees by their username.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/assignees
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/assignees
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_tasks_task_id_assignees
+  name: Add a new assignee to a task
+  description: >-
+    Adds a new assignee to a task. The assignee needs to have access to the
+    project, the doer must be able to edit this task.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, user_id."
+  folder: Vikunja API/assignees
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/assignees
+    body: "{{body}}"
+- key: post_tasks_task_id_assignees_bulk
+  name: Add multiple new assignees to a task
+  description: >-
+    Adds multiple new assignees to a task. The assignee needs to have access to the
+    project, the doer must be able to edit this task. Every user not in the project
+    will be unassigned from the task, pass an empty array to unassign everyone.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignees."
+  folder: Vikunja API/assignees
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/assignees/bulk
+    body: "{{body}}"
+- key: delete_tasks_task_id_assignees_user_id
+  name: Delete an assignee
+  description: Un-assign a user from a task.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: user_id
+    type: integer
+    description: Assignee user ID
+  folder: Vikunja API/assignees
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/assignees/{{user_id}}
+- key: get_tasks_task_id_comments
+  name: Get all task comments
+  description: >-
+    Get all task comments. The user doing this need to have at least read access to
+    the task.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Sort order. Can be 'asc' for ascending or 'desc' for descending. Defaults to
+      'asc'.
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/comments
+    query:
+      order_by: "{{order_by}}"
+- key: put_tasks_task_id_comments
+  name: Create a new task comment
+  description: >-
+    Create a new task comment. The user doing this need to have at least write
+    access to the task this comment should belong to.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: author, comment, created, id, reactions, updated."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/comments
+    body: "{{body}}"
+- key: get_tasks_task_id_comments_comment_id
+  name: Get a task comment
+  description: >-
+    Get a task comment. The user doing this need to have at least read access to
+    the task this comment belongs to.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: comment_id
+    type: integer
+    description: Comment ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/comments/{{comment_id}}
+- key: post_tasks_task_id_comments_comment_id
+  name: Update an existing task comment
+  description: >-
+    Update an existing task comment. The user doing this need to have at least
+    write access to the task this comment belongs to.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: comment_id
+    type: integer
+    description: Comment ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/comments/{{comment_id}}
+- key: delete_tasks_task_id_comments_comment_id
+  name: Remove a task comment
+  description: >-
+    Remove a task comment. The user doing this need to have at least write access
+    to the task this comment belongs to.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: comment_id
+    type: integer
+    description: Comment ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/comments/{{comment_id}}
+- key: put_tasks_task_id_duplicate
+  name: Duplicate a task
+  description: >-
+    Copies a task with all its properties (labels, assignees, attachments,
+    reminders) into the same project. Creates a "copied from" relation between the new and
+    original task.
+  params:
+  - name: task_id
+    type: integer
+    description: The task ID to duplicate
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/duplicate
+- key: post_tasks_task_id_labels_bulk
+  name: Update all labels on a task.
+  description: >-
+    Updates all labels on a task. Every label which is not passed but exists on the
+    task will be deleted. Every label which does not exist on the task will be
+    added. All labels which are passed and already exist on the task won't be touched.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: labels."
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/labels/bulk
+    body: "{{body}}"
+- key: put_tasks_task_id_relations
+  name: Create a new relation between two tasks
+  description: >-
+    Creates a new relation between two tasks. The user needs to have update
+    permissions on the base task and at least read permissions on the other task. Both tasks
+    do not need to be on the same project. Take a look at the docs for available
+    task relation kinds.
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, other_task_id, relation_kind, task_id."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/relations
+    body: "{{body}}"
+- key: delete_tasks_task_id_relations_relation_kind_other_task_id
+  name: Remove a task relation
+  params:
+  - name: task_id
+    type: integer
+    description: Task ID
+  - name: relation_kind
+    type: text
+    description: The kind of the relation. See the TaskRelation type for more info.
+  - name: other_task_id
+    type: integer
+    description: The id of the other task.
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, other_task_id, relation_kind, task_id."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}/relations/{{relation_kind}}/{{other_task_id}}
+    body: "{{body}}"
+- key: get_tasks_task_labels
+  name: Get all labels on a task
+  description: Returns all labels which are assicociated with a given task.
+  params:
+  - name: task
+    type: integer
+    description: Task ID
+  - name: s
+    type: text
+    optional: true
+    description: Search labels by label text.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task}}/labels
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_tasks_task_labels
+  name: Add a label to a task
+  description: >-
+    Add a label to a task. The user needs to have write-access to the project to be
+    able do this.
+  params:
+  - name: task
+    type: integer
+    description: Task ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, label_id."
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task}}/labels
+    body: "{{body}}"
+- key: delete_tasks_task_labels_label
+  name: Remove a label from a task
+  description: >-
+    Remove a label from a task. The user needs to have write-access to the project
+    to be able do this.
+  params:
+  - name: task
+    type: integer
+    description: Task ID
+  - name: label
+    type: integer
+    description: Label ID
+  folder: Vikunja API/labels
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task}}/labels/{{label}}
+- key: get_teams
+  name: Get teams
+  description: Returns all teams the current user is part of.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search teams by its name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /teams
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_teams
+  name: Creates a new team
+  description: Creates a new team.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, description, external_id, id, is_public, members, name, updated."
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams
+    body: "{{body}}"
+- key: get_teams_id
+  name: Gets one team
+  description: Returns a team by its ID.
+  params:
+  - name: id
+    type: integer
+    description: Team ID
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /teams/{{id}}
+- key: post_teams_id
+  name: Updates a team
+  description: Updates a team.
+  params:
+  - name: id
+    type: integer
+    description: Team ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, description, external_id, id, is_public, members, name, updated."
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{id}}
+    body: "{{body}}"
+- key: delete_teams_id
+  name: Deletes a team
+  description: Delets a team. This will also remove the access for all users in that team.
+  params:
+  - name: id
+    type: integer
+    description: Team ID
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{id}}
+- key: put_teams_id_members
+  name: Add a user to a team
+  description: Add a user to a team.
+  params:
+  - name: id
+    type: integer
+    description: Team ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: admin, created, id, username."
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{id}}/members
+    body: "{{body}}"
+- key: post_teams_id_members_user_id_admin
+  name: Toggle a team member's admin status
+  description: If a user is team admin, this will make them member and vise-versa.
+  params:
+  - name: id
+    type: integer
+    description: Team ID
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{id}}/members/{{user_id}}/admin
+- key: delete_teams_id_members_username
+  name: Remove a user from a team
+  description: >-
+    Remove a user from a team. This will also revoke any access this user might
+    have via that team. A user can remove themselves from the team if they are not the
+    last user in the team.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the team you want to remove th user from
+  - name: username
+    type: integer
+    description: The username of the user you want to remove
+  folder: Vikunja API/team
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{id}}/members/{{username}}
+- key: delete_test_all
+  name: Truncate all tables
+  description: >-
+    Removes all data from every Vikunja table. Used by e2e tests to ensure clean
+    state before each test. Requires the testing token.
+  folder: Vikunja API/testing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /test/all
+- key: patch_test_table
+  name: Reset the db to a defined state
+  description: "Fills the specified table with the content provided in the payload. You need to enable the testing endpoint before doing this and provide the `Authorization: <token>` secret when making requests to this endpoint. See docs for more details."
+  params:
+  - name: table
+    type: text
+    description: The table to reset
+  folder: Vikunja API/testing
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /test/{{table}}
+- key: get_tokens
+  name: Get all api tokens of the current user
+  description: Returns all api tokens the current user has created.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: Search tokens by their title.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vikunja API/api
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /tokens
+    query:
+      s: "{{s}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_tokens
+  name: Create a new api token
+  description: Create a new api token to use on behalf of the user creating it.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, expires_at, id, owner_id, permissions, title, token."
+  folder: Vikunja API/api
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tokens
+    body: "{{body}}"
+- key: delete_tokens_token_id
+  name: Deletes an existing api token
+  description: Delete any of the user's api tokens.
+  params:
+  - name: token_id
+    type: integer
+    description: Token ID
+  folder: Vikunja API/api
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tokens/{{token_id}}
+- key: get_user
+  name: Get user information
+  description: Returns the current user object with their settings.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: post_user_confirm
+  name: Confirm the email of a new user
+  description: Confirms the email of a newly registered user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/confirm
+    body: "{{body}}"
+- key: post_user_deletion_cancel
+  name: Abort a user deletion request
+  description: Aborts an in-progress user deletion.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/deletion/cancel
+    body: "{{body}}"
+- key: post_user_deletion_confirm
+  name: Confirm a user deletion request
+  description: Confirms the deletion request of a user sent via email.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/deletion/confirm
+    body: "{{body}}"
+- key: post_user_deletion_request
+  name: Request the deletion of the user
+  description: >-
+    Requests the deletion of the current user. It will trigger an email which has
+    to be confirmed to start the deletion.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/deletion/request
+    body: "{{body}}"
+- key: get_user_export
+  name: Get current user data export
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/export
+- key: post_user_export_download
+  name: Download a user data export.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/export/download
+    body: "{{body}}"
+- key: post_user_export_request
+  name: Request a user data export.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/export/request
+    body: "{{body}}"
+- key: post_user_logout
+  name: Logout
+  description: >-
+    Destroys the current session and clears the refresh token cookie. For OpenID
+    Connect sessions the response includes an `oidc_logout_url` the client should
+    redirect to so the provider session is ended too.
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/logout
+- key: post_user_password
+  name: Change password
+  description: Lets the current user change its password.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: new_password, old_password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/password
+    body: "{{body}}"
+- key: post_user_password_reset
+  name: Resets a password
+  description: Resets a user email with a previously reset token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: new_password, token."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/password/reset
+    body: "{{body}}"
+- key: post_user_password_token
+  name: Request password reset token
+  description: Requests a token to reset a users password. The token is sent via email.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/password/token
+    body: "{{body}}"
+- key: get_user_settings_avatar
+  name: Return user avatar setting
+  description: Returns the current user's avatar setting.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/settings/avatar
+- key: post_user_settings_avatar
+  name: Set the user's avatar
+  description: >-
+    Changes the user avatar. Valid types are gravatar (uses the user email),
+    upload, initials, marble, ldap (synced from LDAP server), openid (synced from OpenID
+    provider), default.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatar_provider."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/avatar
+    body: "{{body}}"
+- key: post_user_settings_email
+  name: Update email address
+  description: Lets the current user change their email address.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: new_email, password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/email
+    body: "{{body}}"
+- key: post_user_settings_general
+  name: Change general user settings of the current user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: default_project_id, discoverable_by_email, discoverable_by_name, email_reminders_enabled, extra_settings_links, frontend_settings, language, name, overdue_tasks_reminders_enabled, overdue_tasks_reminders_time, timezone, week_start."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/general
+    body: "{{body}}"
+- key: get_user_settings_token_caldav
+  name: Returns the caldav tokens for the current user
+  description: Return the IDs and created dates of all caldav tokens for the current user.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/settings/token/caldav
+- key: put_user_settings_token_caldav
+  name: Generate a caldav token
+  description: >-
+    Generates a caldav token which can be used for the caldav api. It is not
+    possible to see the token again after it was generated.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/settings/token/caldav
+- key: delete_user_settings_token_caldav_id
+  name: Delete a caldav token by id
+  params:
+  - name: id
+    type: integer
+    description: Token ID
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/settings/token/caldav/{{id}}
+- key: get_user_settings_totp
+  name: Totp setting for the current user
+  description: Returns the current user totp setting or an error if it is not enabled.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/settings/totp
+- key: post_user_settings_totp_disable
+  name: Disable totp settings
+  description: >-
+    Disables any totp settings for the current user. Requires the current password
+    and a current totp passcode.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: long_token, password, totp_passcode, username."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/totp/disable
+    body: "{{body}}"
+- key: post_user_settings_totp_enable
+  name: Enable a previously enrolled totp setting.
+  description: >-
+    Enables a previously enrolled totp setting by providing a totp passcode and the
+    current password.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: passcode, password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/totp/enable
+    body: "{{body}}"
+- key: post_user_settings_totp_enroll
+  name: Enroll a user into totp
+  description: >-
+    Creates an initial setup for the user in the db. After this step, the user
+    needs to verify they have a working totp setup with the "enable totp" endpoint.
+    Requires the current password.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/totp/enroll
+    body: "{{body}}"
+- key: get_user_settings_totp_qrcode
+  name: Totp QR Code
+  description: Returns a qr code for easier setup at end user's devices.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/settings/totp/qrcode
+- key: get_user_settings_webhooks
+  name: Get all user-level webhook targets
+  description: Get all webhook targets configured for the current user (not project-specific).
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/settings/webhooks
+- key: put_user_settings_webhooks
+  name: Create a user-level webhook target
+  description: >-
+    Create a webhook target for the current user that receives events across all
+    projects.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: basic_auth_password, basic_auth_user, created, created_by, events, id, project_id, secret, target_url, updated, user_id."
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/settings/webhooks
+    body: "{{body}}"
+- key: get_user_settings_webhooks_events
+  name: Get available user-directed webhook events
+  description: Get all webhook events that can be used with user-level webhook targets.
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/settings/webhooks/events
+- key: post_user_settings_webhooks_id
+  name: Update a user-level webhook target
+  description: Update the events for a user-level webhook target.
+  params:
+  - name: id
+    type: integer
+    description: Webhook ID
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/settings/webhooks/{{id}}
+- key: delete_user_settings_webhooks_id
+  name: Delete a user-level webhook target
+  description: Delete a user-level webhook target.
+  params:
+  - name: id
+    type: integer
+    description: Webhook ID
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/settings/webhooks/{{id}}
+- key: get_user_timezones
+  name: Get all available time zones on this vikunja instance
+  description: >-
+    Because available time zones depend on the system Vikunja is running on, this
+    endpoint returns a project of all valid time zones this particular Vikunja
+    instance can handle. The project of time zones is not sorted, you should sort it on the
+    client.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /user/timezones
+- key: post_user_token
+  name: Renew link share token
+  description: Returns a new valid jwt link share token. Only works for link share tokens.
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/token
+- key: post_user_token_refresh
+  name: Refresh user token
+  description: Exchanges the refresh token cookie for a new short-lived JWT.
+  folder: Vikunja API/auth
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/token/refresh
+- key: get_users
+  name: Get users (get_users)
+  description: >-
+    Search for a user by its username, name or full email. Name (not username) or
+    email require that the user has enabled this in their settings, unless both users
+    share an external team (synced via OIDC/LDAP), in which case they can always find
+    each other.
+  params:
+  - name: s
+    type: text
+    optional: true
+    description: The search criteria.
+  folder: Vikunja API/user
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      s: "{{s}}"
+- key: get_webhooks_events
+  name: Get all possible webhook events
+  description: >-
+    Get all possible webhook events to use when creating or updating a webhook
+    target.
+  folder: Vikunja API/webhooks
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /webhooks/events
+- key: get_kind_id_reactions
+  name: Get all reactions for an entity
+  description: Returns all reactions for an entity
+  params:
+  - name: kind
+    type: integer
+    description: The kind of the entity. Can be either `tasks` or `comments` for task comments
+  - name: id
+    type: integer
+    description: Entity ID
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  request:
+    method: get
+    path: /{{kind}}/{{id}}/reactions
+- key: put_kind_id_reactions
+  name: Add a reaction to an entity
+  description: Add a reaction to an entity. Will do nothing if the reaction already exists.
+  params:
+  - name: kind
+    type: integer
+    description: The kind of the entity. Can be either `tasks` or `comments` for task comments
+  - name: id
+    type: integer
+    description: Entity ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, user, value."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{kind}}/{{id}}/reactions
+    body: "{{body}}"
+- key: post_kind_id_reactions_delete
+  name: Removes the user's reaction
+  description: Removes the reaction of that user on that entity.
+  params:
+  - name: kind
+    type: integer
+    description: The kind of the entity. Can be either `tasks` or `comments` for task comments
+  - name: id
+    type: integer
+    description: Entity ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, user, value."
+  folder: Vikunja API/task
+  connector: vikunja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{kind}}/{{id}}/reactions/delete
+    body: "{{body}}"

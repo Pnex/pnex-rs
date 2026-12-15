@@ -1,0 +1,770 @@
+key: ably_io
+name: ably.io
+version: "0.1.0"
+connectors:
+- name: ably_io
+  kind: rest
+  host: rest.ably.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_metadata_of_all_channels
+  name: Enumerate all active channels of the application
+  description: Enumerate all active channels of the application
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: limit
+    type: integer
+    optional: true
+  - name: prefix
+    type: text
+    optional: true
+    description: >-
+      Optionally limits the query to only those channels whose name starts with the
+      given prefix
+  - name: by
+    type: choice
+    values:
+    - value
+    - id
+    optional: true
+    description: >-
+      optionally specifies whether to return just channel names (by=id) or
+      ChannelDetails (by=value)
+  folder: Platform API/Status
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      by: "{{by}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      prefix: "{{prefix}}"
+- key: get_metadata_of_channel
+  name: Get metadata of a channel
+  description: Get metadata of a channel
+  params:
+  - name: channel_id
+    type: text
+    description: The [Channel's ID](https://www.ably.io/documentation/rest/channels).
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Status
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}
+    query:
+      format: "{{format}}"
+- key: get_messages_by_channel
+  name: Get message history for a channel
+  description: Get message history for a channel
+  params:
+  - name: channel_id
+    type: text
+    description: The [Channel's ID](https://www.ably.io/documentation/rest/channels).
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: start
+    type: text
+    optional: true
+  - name: end
+    type: text
+    optional: true
+  - name: direction
+    type: choice
+    values:
+    - forwards
+    - backwards
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Platform API/History
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/messages
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      format: "{{format}}"
+      start: "{{start}}"
+  paging:
+    paging: link
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: publish_messages_to_channel
+  name: Publish a message to a channel
+  description: Publish a message to the specified channel
+  params:
+  - name: channel_id
+    type: text
+    description: The [Channel's ID](https://www.ably.io/documentation/rest/channels).
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, connectionId, data, encoding, extras, id, name, timestamp."
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Publishing
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{channel_id}}/messages
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: get_presence_of_channel
+  name: Get presence of a channel
+  description: Get presence on a channel
+  params:
+  - name: channel_id
+    type: text
+    description: The [Channel's ID](https://www.ably.io/documentation/rest/channels).
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: client_id
+    type: text
+    optional: true
+  - name: connection_id
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Platform API/Status
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/presence
+    query:
+      clientId: "{{client_id}}"
+      connectionId: "{{connection_id}}"
+      format: "{{format}}"
+  paging:
+    paging: link
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_presence_history_of_channel
+  name: Get presence history of a channel
+  description: Get presence on a channel
+  params:
+  - name: channel_id
+    type: text
+    description: The [Channel's ID](https://www.ably.io/documentation/rest/channels).
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: start
+    type: text
+    optional: true
+  - name: end
+    type: text
+    optional: true
+  - name: direction
+    type: choice
+    values:
+    - forwards
+    - backwards
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Platform API/History
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/presence/history
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      format: "{{format}}"
+      start: "{{start}}"
+  paging:
+    paging: link
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: request_access_token
+  name: Request an access token
+  description: >-
+    This is the means by which clients obtain access tokens to use the service. You
+    can see how to construct an Ably TokenRequest in the [Ably TokenRequest
+    spec](https://www.ably.io/documentation/rest-api/token-request-spec) documentation,
+    although we recommend you use an Ably SDK rather to create a TokenRequest, as the
+    construction of a TokenRequest is complex. The resulting token response object
+    contains the token properties as defined in Ably TokenRequest spec. Authentication is
+    not required if…
+  params:
+  - name: key_name
+    type: text
+    description: >-
+      The [key
+      name](https://www.ably.io/documentation/rest-api/token-request-spec#api-key-format) comprises of the app ID and key ID of an API key.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Authentication
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/{{key_name}}/requestToken
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: get_push_subscriptions_on_channels
+  name: List channel subscriptions
+  description: Get a list of push notification subscriptions to channels.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: channel
+    type: text
+    optional: true
+    description: Filter to restrict to subscriptions associated with that channel.
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      Optional filter to restrict to devices associated with that deviceId. Cannot be
+      used with clientId.
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Optional filter to restrict to devices associated with that clientId. Cannot be
+      used with deviceId.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of records to return.
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /push/channelSubscriptions
+    query:
+      channel: "{{channel}}"
+      clientId: "{{client_id}}"
+      deviceId: "{{device_id}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+- key: subscribe_push_device_to_channel
+  name: Subscribe a device to a channel
+  description: >-
+    Subscribe either a single device or all devices associated with a client ID to
+    receive push notifications from messages sent to a channel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /push/channelSubscriptions
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: delete_push_device_details
+  name: Delete a registered device's update token
+  description: Delete a device details object.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: channel
+    type: text
+    optional: true
+    description: Filter to restrict to subscriptions associated with that channel.
+  - name: device_id
+    type: text
+    optional: true
+    description: Must be set when clientId is empty, cannot be used with clientId.
+  - name: client_id
+    type: text
+    optional: true
+    description: Must be set when deviceId is empty, cannot be used with deviceId.
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /push/channelSubscriptions
+    query:
+      channel: "{{channel}}"
+      clientId: "{{client_id}}"
+      deviceId: "{{device_id}}"
+      format: "{{format}}"
+- key: get_channels_with_push_subscribers
+  name: List all channels with at least one subscribed device
+  description: Returns a paginated response of channel names.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /push/channels
+    query:
+      format: "{{format}}"
+- key: get_registered_push_devices
+  name: List devices registered for receiving push notifications
+  description: List of device details of devices registed for push notifications.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: device_id
+    type: text
+    optional: true
+    description: Optional filter to restrict to devices associated with that deviceId.
+  - name: client_id
+    type: text
+    optional: true
+    description: Optional filter to restrict to devices associated with that clientId.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of records to return.
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /push/deviceRegistrations
+    query:
+      clientId: "{{client_id}}"
+      deviceId: "{{device_id}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+- key: register_push_device
+  name: Register a device for receiving push notifications
+  description: >-
+    Register a device’s details, including the information necessary to deliver
+    push notifications to it. Requires "push-admin" capability.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, deviceSecret, formFactor, id, metadata, platform, push.recipient, push.state."
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /push/deviceRegistrations
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: unregister_all_push_devices
+  name: Unregister matching devices for push notifications
+  description: >-
+    Unregisters devices. All their subscriptions for receiving push notifications
+    through channels will also be deleted.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: device_id
+    type: text
+    optional: true
+    description: >-
+      Optional filter to restrict to devices associated with that deviceId. Cannot be
+      used with clientId.
+  - name: client_id
+    type: text
+    optional: true
+    description: >-
+      Optional filter to restrict to devices associated with that clientId. Cannot be
+      used with deviceId.
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /push/deviceRegistrations
+    query:
+      clientId: "{{client_id}}"
+      deviceId: "{{device_id}}"
+      format: "{{format}}"
+- key: get_push_device_details
+  name: Get a device registration
+  description: Get the full details of a device.
+  params:
+  - name: device_id
+    type: text
+    description: Device's ID.
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /push/deviceRegistrations/{{device_id}}
+    query:
+      format: "{{format}}"
+- key: put_push_device_details
+  name: Update a device registration
+  description: >-
+    Device registrations can be upserted (the existing registration is replaced
+    entirely) with a PUT operation. Only clientId, metadata and push.recipient are
+    mutable.
+  params:
+  - name: device_id
+    type: text
+    description: Device's ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, deviceSecret, formFactor, id, metadata, platform, push.recipient, push.state."
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /push/deviceRegistrations/{{device_id}}
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: patch_push_device_details
+  name: Update a device registration (patch_push_device_details)
+  description: >-
+    Specific attributes of an existing registration can be updated. Only clientId,
+    metadata and push.recipient are mutable.
+  params:
+  - name: device_id
+    type: text
+    description: Device's ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, deviceSecret, formFactor, id, metadata, platform, push.recipient, push.state."
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /push/deviceRegistrations/{{device_id}}
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: unregister_push_device
+  name: Unregister a single device for push notifications
+  description: >-
+    Unregisters a single device by its device ID. All its subscriptions for
+    receiving push notifications through channels will also be deleted.
+  params:
+  - name: device_id
+    type: text
+    description: Device's ID.
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /push/deviceRegistrations/{{device_id}}
+    query:
+      format: "{{format}}"
+- key: update_push_device_details
+  name: Reset a registered device's update token
+  description: Gets an updated device details object.
+  params:
+  - name: device_id
+    type: text
+    description: Device's ID.
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /push/deviceRegistrations/{{device_id}}/resetUpdateToken
+    query:
+      format: "{{format}}"
+- key: publish_push_notification_to_devices
+  name: Publish a push notification to device(s)
+  description: >-
+    A convenience endpoint to deliver a push notification payload to a single
+    device or set of devices identified by their client identifier.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: recipient. Optional: push."
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Push
+  connector: ably_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /push/publish
+    query:
+      format: "{{format}}"
+    body: "{{body}}"
+- key: get_stats
+  name: Retrieve usage statistics for an application
+  description: >-
+    The Ably system can be queried to obtain usage statistics for a given
+    application, and results are provided aggregated across all channels in use in the
+    application in the specified period. Stats may be used to track usage against account
+    quotas.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  - name: start
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: end
+    type: text
+    optional: true
+  - name: direction
+    type: choice
+    values:
+    - forwards
+    - backwards
+    optional: true
+  - name: unit
+    type: choice
+    values:
+    - minute
+    - hour
+    - day
+    - month
+    optional: true
+    description: Specifies the unit of aggregation in the returned results.
+  folder: Platform API/Stats
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /stats
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      start: "{{start}}"
+      unit: "{{unit}}"
+- key: get_time
+  name: Get the service time
+  description: This returns the service time in milliseconds since the epoch.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+    - msgpack
+    - html
+    optional: true
+    description: The response format you would like
+  folder: Platform API/Stats
+  connector: ably_io
+  kind: http
+  request:
+    method: get
+    path: /time
+    query:
+      format: "{{format}}"

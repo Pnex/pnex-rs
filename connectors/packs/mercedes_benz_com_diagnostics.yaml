@@ -1,0 +1,92 @@
+key: mercedes_benz_com_diagnostics
+name: mercedes-benz.com:diagnostics
+version: "0.1.0"
+connectors:
+- name: mercedes_benz_com_diagnostics
+  kind: rest
+  host: api.mercedes-benz.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /remotediagnostic_tryout/v1
+    auth: none
+queries:
+- key: get_dtc_data_list_by_ecu_using_post
+  name: View the List of DTCs for specific vehicleId.
+  description: "This API creates a readout of DTCs for one vehicle. If the result is available immediately, the result is returned. If the result isn't available, a location to the DTC readout is returned. This location shall be polled until the result is available. INFO: GET Requests are not yet supported!"
+  params:
+  - name: vehicle_id
+    type: text
+    description: The vehicle identifier of the vehicle to read from.
+  - name: ecu_id
+    type: text
+    optional: true
+    description: "Return DTCs from this ECU id only. Default: Return DTCs from all ECUs."
+  - name: dtc_status
+    type: text
+    optional: true
+    description: "Returns DTCs with this statuses only. Default: Return DTCs with all statuses."
+  folder: Remote Diagnostic Support/Diagnostic Trouble Codes (DTC's)
+  connector: mercedes_benz_com_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vehicles/{{vehicle_id}}/dtcReadouts
+    query:
+      dtcStatus: "{{dtc_status}}"
+      ecuId: "{{ecu_id}}"
+- key: get_dtc_snapshot_readouts_using_post
+  name: View the List of DTC Snapshot for specific vehicleId.
+  description: "This API creates a readout of a DTC snapshot from one vehicle. If the result is available immediately, the result is returned. If the result isn't available, a location to the DTC snapshot readout is returned. This location shall be polled until the result is available. INFO: GET Requests are not yet supported!"
+  params:
+  - name: vehicle_id
+    type: text
+    description: The vehicle identifier of the vehicle to read from
+  - name: ecu_id
+    type: text
+    description: The id of the ECU to read from
+  - name: dtc_id
+    type: text
+    description: The id of the DTC associated with the snapshot
+  folder: Remote Diagnostic Support/Diagnostic Trouble Code (DTC) Snapshots
+  connector: mercedes_benz_com_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vehicles/{{vehicle_id}}/ecuId/{{ecu_id}}/dtcId/{{dtc_id}}/dtcSnapshotReadouts
+- key: get_ecu_data_list_by_vehicle_id_using_post
+  name: View the List of ECU for specific vehicleId.
+  description: "This API creates a readout of ECUs for one vehicle. If the result is available immediately, the result is returned. If the result isn't available, a location to the ECU readout is returned. This location shall be polled until the result is available. INFO: GET Requests are not yet supported!"
+  params:
+  - name: vehicle_id
+    type: text
+    description: The vehicle identifier of the vehicle to read from
+  - name: ecu_id
+    type: text
+    optional: true
+    description: "Return this ECU id only. Default: Return all ECUs."
+  folder: Remote Diagnostic Support/Electronical Control Units (ECU's)
+  connector: mercedes_benz_com_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vehicles/{{vehicle_id}}/ecuReadouts
+    query:
+      ecuId: "{{ecu_id}}"
+- key: get_resource_readouts_using_post
+  name: View the List of resources
+  description: "This API creates a readout of available resources to the accessing party for one vehicle. If the result is available immediately, the result is returned. If the result isn't available, a location to the resource readout is returned. This location shall be polled until the result is available. INFO: GET Requests are not yet supported!"
+  params:
+  - name: vehicle_id
+    type: text
+    description: vehicleId of the resources to be viewed
+  folder: Remote Diagnostic Support/Resources
+  connector: mercedes_benz_com_diagnostics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vehicles/{{vehicle_id}}/resourceReadouts

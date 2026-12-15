@@ -1,0 +1,71 @@
+key: azure_com_automation_softwareupdateconfigurationmachinerun
+name: azure.com:automation-softwareUpdateConfigurationMachineRun
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_softwareupdateconfigurationmachinerun
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: software_update_configuration_machine_runs_list
+  name: SoftwareUpdateConfigurationMachineRuns_List
+  description: Return list of software update configuration machine runs
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Update Management/Software Update Configuration Machine Run
+  connector: azure_com_automation_softwareupdateconfigurationmachinerun
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/softwareUpdateConfigurationMachineRuns
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: software_update_configuration_machine_runs_get_by_id
+  name: SoftwareUpdateConfigurationMachineRuns_GetById
+  description: Get a single software update configuration machine run by Id.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: software_update_configuration_machine_run_id
+    type: uuid
+    description: The Id of the software update configuration machine run.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Update Management/Software Update Configuration Machine Run
+  connector: azure_com_automation_softwareupdateconfigurationmachinerun
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/softwareUpdateConfigurationMachineRuns/{{software_update_configuration_machine_run_id}}
+    query:
+      api-version: "{{api_version}}"

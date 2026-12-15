@@ -1,0 +1,216 @@
+key: azure_com_mariadb_performancerecommendations
+name: azure.com:mariadb-PerformanceRecommendations
+version: "0.1.0"
+connectors:
+- name: azure_com_mariadb_performancerecommendations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: location_based_recommended_action_sessions_operation_status_get
+  name: LocationBasedRecommendedActionSessionsOperationStatus_Get
+  description: Recommendation action session operation status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: location_name
+    type: text
+    description: The name of the location.
+  - name: operation_id
+    type: text
+    description: The operation identifier.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MariaDBManagementClient/LocationBasedRecommendedActionSessionsOperationStatus
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DBforMariaDB/locations/{{location_name}}/recommendedActionSessionsAzureAsyncOperation/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: location_based_recommended_action_sessions_result_list
+  name: LocationBasedRecommendedActionSessionsResult_List
+  description: Recommendation action session operation result.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: location_name
+    type: text
+    description: The name of the location.
+  - name: operation_id
+    type: text
+    description: The operation identifier.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MariaDBManagementClient/LocationBasedRecommendedActionSessionsResult
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DBforMariaDB/locations/{{location_name}}/recommendedActionSessionsOperationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: advisors_list_by_server
+  name: Advisors_ListByServer
+  description: List recommendation action advisors.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MariaDBManagementClient/Advisors
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMariaDB/servers/{{server_name}}/advisors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: advisors_get
+  name: Advisors_Get
+  description: Get a recommendation action advisor.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: advisor_name
+    type: text
+    description: The advisor name for recommendation action.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MariaDBManagementClient/Advisors
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMariaDB/servers/{{server_name}}/advisors/{{advisor_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: create_recommended_action_session
+  name: CreateRecommendedActionSession
+  description: Create recommendation action session for the advisor.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: advisor_name
+    type: text
+    description: The advisor name for recommendation action.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  folder: MariaDBManagementClient/RecommendedActionSessions
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMariaDB/servers/{{server_name}}/advisors/{{advisor_name}}/createRecommendedActionSession
+    query:
+      api-version: "{{api_version}}"
+      databaseName: "{{database_name}}"
+- key: recommended_actions_list_by_server
+  name: RecommendedActions_ListByServer
+  description: Retrieve recommended actions from the advisor.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: advisor_name
+    type: text
+    description: The advisor name for recommendation action.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: session_id
+    type: text
+    optional: true
+    description: The recommendation action session identifier.
+  folder: MariaDBManagementClient/RecommendedActions
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMariaDB/servers/{{server_name}}/advisors/{{advisor_name}}/recommendedActions
+    query:
+      api-version: "{{api_version}}"
+      sessionId: "{{session_id}}"
+  records: /value
+- key: recommended_actions_get
+  name: RecommendedActions_Get
+  description: Retrieve recommended actions from the advisor.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: advisor_name
+    type: text
+    description: The advisor name for recommendation action.
+  - name: recommended_action_name
+    type: text
+    description: The recommended action name.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MariaDBManagementClient/RecommendedActions
+  connector: azure_com_mariadb_performancerecommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMariaDB/servers/{{server_name}}/advisors/{{advisor_name}}/recommendedActions/{{recommended_action_name}}
+    query:
+      api-version: "{{api_version}}"

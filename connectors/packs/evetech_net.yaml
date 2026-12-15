@@ -1,0 +1,6067 @@
+key: evetech_net
+name: evetech.net
+version: "0.1.0"
+connectors:
+- name: evetech_net
+  kind: rest
+  host: esi.evetech.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /latest
+    auth: none
+queries:
+- key: get_alliances
+  name: List all alliances
+  description: List all active player alliances
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Alliance
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /alliances/
+    query:
+      datasource: "{{datasource}}"
+- key: get_alliances_alliance_id
+  name: Get alliance information
+  description: Public information about an alliance
+  params:
+  - name: alliance_id
+    type: integer
+    description: An EVE alliance ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Alliance
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /alliances/{{alliance_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_alliances_alliance_id_contacts
+  name: Get alliance contacts
+  description: Return contacts of an alliance
+  params:
+  - name: alliance_id
+    type: integer
+    description: An EVE alliance ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /alliances/{{alliance_id}}/contacts/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_alliances_alliance_id_contacts_labels
+  name: Get alliance contact labels
+  description: Return custom labels for an alliance's contacts
+  params:
+  - name: alliance_id
+    type: integer
+    description: An EVE alliance ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /alliances/{{alliance_id}}/contacts/labels/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_alliances_alliance_id_corporations
+  name: List alliance's corporations
+  description: List all current member corporations of an alliance
+  params:
+  - name: alliance_id
+    type: integer
+    description: An EVE alliance ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Alliance
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /alliances/{{alliance_id}}/corporations/
+    query:
+      datasource: "{{datasource}}"
+- key: get_alliances_alliance_id_icons
+  name: Get alliance icon
+  description: Get the icon urls for a alliance
+  params:
+  - name: alliance_id
+    type: integer
+    description: An EVE alliance ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Alliance
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /alliances/{{alliance_id}}/icons/
+    query:
+      datasource: "{{datasource}}"
+- key: post_characters_affiliation
+  name: Character affiliation
+  description: Bulk lookup of character IDs to corporation, alliance and faction
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/affiliation/
+    query:
+      datasource: "{{datasource}}"
+    body: "{{body}}"
+- key: get_characters_character_id
+  name: Get character's public information
+  description: Public information about a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_characters_character_id_agents_research
+  name: Get agents research
+  description: "Return a list of agents research information for a character. The formula for finding the current research points with an agent is: currentPoints = remainderPoints + pointsPerDay * days(currentTime - researchStartDate)"
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/agents_research/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_assets
+  name: Get character assets
+  description: Return a list of the characters assets
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Assets
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/assets/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_characters_character_id_assets_locations
+  name: Get character asset locations
+  description: >-
+    Return locations for a set of item ids, which you can get from character assets
+    endpoint. Coordinates for items in hangars or stations are set to (0,0,0)
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Assets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/assets/locations/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: post_characters_character_id_assets_names
+  name: Get character asset names
+  description: >-
+    Return names for a set of item ids, which you can get from character assets
+    endpoint. Typically used for items that can customize names, like containers or
+    ships.
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Assets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/assets/names/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: get_characters_character_id_attributes
+  name: Get character attributes
+  description: Return attributes of a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Skills
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/attributes/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_blueprints
+  name: Get blueprints
+  description: Return a list of blueprints the character owns
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/blueprints/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_bookmarks
+  name: List bookmarks
+  description: A list of your character's personal bookmarks
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Bookmarks
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/bookmarks/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_bookmarks_folders
+  name: List bookmark folders
+  description: A list of your character's personal bookmark folders
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Bookmarks
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/bookmarks/folders/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_calendar
+  name: List calendar event summaries
+  description: >-
+    Get 50 event summaries from the calendar. If no from_event ID is given, the
+    resource will return the next 50 chronological event summaries from now. If a
+    from_event ID is specified, it will return the next 50 chronological event summaries
+    from after that event
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: from_event
+    type: integer
+    optional: true
+    description: The event ID to retrieve events from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Calendar
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/calendar/
+    query:
+      datasource: "{{datasource}}"
+      from_event: "{{from_event}}"
+      token: "{{token}}"
+- key: get_characters_character_id_calendar_event_id
+  name: Get an event
+  description: Get all the information for a specific event
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: event_id
+    type: integer
+    description: The id of the event requested
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Calendar
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/calendar/{{event_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: put_characters_character_id_calendar_event_id
+  name: Respond to an event
+  description: Set your response status to an event
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: event_id
+    type: integer
+    description: The ID of the event requested
+  - name: response
+    type: choice
+    values:
+    - accepted
+    - declined
+    - tentative
+    description: response string
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Calendar
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /characters/{{character_id}}/calendar/{{event_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body:
+      response: "{{response}}"
+- key: get_characters_character_id_calendar_event_id_attendees
+  name: Get attendees
+  description: Get all invited attendees for a given event
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: event_id
+    type: integer
+    description: The id of the event requested
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Calendar
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/calendar/{{event_id}}/attendees/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_clones
+  name: Get clones
+  description: A list of the character's clones
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Clones
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/clones/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  records: /jump_clones
+- key: get_characters_character_id_contacts
+  name: Get contacts
+  description: Return contacts of a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/contacts/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_characters_character_id_contacts
+  name: Add contacts
+  description: Bulk add contacts with same settings
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: standing
+    type: number
+    description: Standing for the contact
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: label_ids
+    type: text
+    optional: true
+    description: Add custom labels to the new contact
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: watched
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the contact should be watched, note this is only effective on characters
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/contacts/
+    query:
+      datasource: "{{datasource}}"
+      label_ids: "{{label_ids}}"
+      standing: "{{standing}}"
+      token: "{{token}}"
+      watched: "{{watched}}"
+    body: "{{body}}"
+- key: put_characters_character_id_contacts
+  name: Edit contacts
+  description: Bulk edit contacts with same settings
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: standing
+    type: number
+    description: Standing for the contact
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: label_ids
+    type: text
+    optional: true
+    description: Add custom labels to the contact
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: watched
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the contact should be watched, note this is only effective on characters
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /characters/{{character_id}}/contacts/
+    query:
+      datasource: "{{datasource}}"
+      label_ids: "{{label_ids}}"
+      standing: "{{standing}}"
+      token: "{{token}}"
+      watched: "{{watched}}"
+    body: "{{body}}"
+- key: delete_characters_character_id_contacts
+  name: Delete contacts
+  description: Bulk delete contacts
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: contact_ids
+    type: text
+    description: A list of contacts to delete
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /characters/{{character_id}}/contacts/
+    query:
+      contact_ids: "{{contact_ids}}"
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_contacts_labels
+  name: Get contact labels
+  description: Return custom labels for a character's contacts
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/contacts/labels/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_contracts
+  name: Get contracts
+  description: >-
+    Returns contracts available to a character, only if the character is issuer,
+    acceptor or assignee. Only returns contracts no older than 30 days, or if the
+    status is "in_progress".
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/contracts/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_contracts_contract_id_bids
+  name: Get contract bids
+  description: Lists bids on a particular auction contract
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: contract_id
+    type: integer
+    description: ID of a contract
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/contracts/{{contract_id}}/bids/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_contracts_contract_id_items
+  name: Get contract items
+  description: Lists items of a particular contract
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: contract_id
+    type: integer
+    description: ID of a contract
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/contracts/{{contract_id}}/items/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_corporationhistory
+  name: Get corporation history
+  description: Get a list of all the corporations a character has been a member of
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/corporationhistory/
+    query:
+      datasource: "{{datasource}}"
+- key: post_characters_character_id_cspa
+  name: Calculate a CSPA charge cost
+  description: >-
+    Takes a source character ID in the url and a set of target character ID's in
+    the body, returns a CSPA charge cost
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/cspa/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: get_characters_character_id_fatigue
+  name: Get jump fatigue
+  description: Return a character's jump activation and fatigue information
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/fatigue/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_fittings
+  name: Get fittings
+  description: Return fittings of a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fittings
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/fittings/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: post_characters_character_id_fittings
+  name: Create fitting
+  description: Save a new fitting for a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: description
+    type: text
+    description: description string
+  - name: items
+    type: json
+    description: items array
+  - name: name
+    type: text
+    description: name string
+  - name: ship_type_id
+    type: integer
+    description: ship_type_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fittings
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/fittings/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body:
+      description: "{{description}}"
+      items: "{{items}}"
+      name: "{{name}}"
+      ship_type_id: "{{ship_type_id}}"
+- key: delete_characters_character_id_fittings_fitting_id
+  name: Delete fitting
+  description: Delete a fitting from a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: fitting_id
+    type: integer
+    description: ID for a fitting of this character
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fittings
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /characters/{{character_id}}/fittings/{{fitting_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_fleet
+  name: Get character fleet info
+  description: Return the fleet ID the character is in, if any.
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/fleet/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_fw_stats
+  name: Overview of a character involved in faction warfare
+  description: Statistical overview of a character involved in faction warfare
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/fw/stats/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_implants
+  name: Get active implants
+  description: Return implants on the active clone of a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Clones
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/implants/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_industry_jobs
+  name: List character industry jobs
+  description: List industry jobs placed by a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: include_completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve completed character industry jobs. Only includes jobs from
+      the past 90 days
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/industry/jobs/
+    query:
+      datasource: "{{datasource}}"
+      include_completed: "{{include_completed}}"
+      token: "{{token}}"
+- key: get_characters_character_id_killmails_recent
+  name: Get a character's recent kills and losses
+  description: Return a list of a character's kills and losses going back 90 days
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Killmails
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/killmails/recent/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_location
+  name: Get character location
+  description: >-
+    Information about the characters current location. Returns the current solar
+    system id, and also the current station or structure ID if applicable
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Location
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/location/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_loyalty_points
+  name: Get loyalty points
+  description: >-
+    Return a list of loyalty points for all corporations the character has worked
+    for
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Loyalty
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/loyalty/points/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_mail
+  name: Return mail headers
+  description: >-
+    Return the 50 most recent mail headers belonging to the character that match
+    the query criteria. Queries can be filtered by label, and last_mail_id can be used
+    to paginate backwards
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: labels
+    type: text
+    optional: true
+    description: Fetch only mails that match one or more of the given labels
+  - name: last_mail_id
+    type: integer
+    optional: true
+    description: List only mail with an ID lower than the given ID, if present
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/mail/
+    query:
+      datasource: "{{datasource}}"
+      labels: "{{labels}}"
+      last_mail_id: "{{last_mail_id}}"
+      token: "{{token}}"
+- key: post_characters_character_id_mail
+  name: Send a new mail
+  description: Create and send a new mail
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: "JSON body. Required: body, recipients, subject. Optional: approved_cost."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/mail/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: get_characters_character_id_mail_labels
+  name: Get mail labels and unread counts
+  description: >-
+    Return a list of the users mail labels, unread counts for each label and a
+    total unread count.
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/mail/labels/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  records: /labels
+- key: post_characters_character_id_mail_labels
+  name: Create a mail label
+  description: Create a mail label
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: color."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /characters/{{character_id}}/mail/labels/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: delete_characters_character_id_mail_labels_label_id
+  name: Delete a mail label
+  description: Delete a mail label
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: label_id
+    type: integer
+    description: An EVE label id
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /characters/{{character_id}}/mail/labels/{{label_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_mail_lists
+  name: Return mailing list subscriptions
+  description: Return all mailing lists that the character is subscribed to
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/mail/lists/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_mail_mail_id
+  name: Return a mail
+  description: Return the contents of an EVE mail
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: mail_id
+    type: integer
+    description: An EVE mail ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/mail/{{mail_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: put_characters_character_id_mail_mail_id
+  name: Update metadata about a mail
+  description: Update metadata about a mail
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: mail_id
+    type: integer
+    description: An EVE mail ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: labels, read."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /characters/{{character_id}}/mail/{{mail_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: delete_characters_character_id_mail_mail_id
+  name: Delete a mail
+  description: Delete a mail
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: mail_id
+    type: integer
+    description: An EVE mail ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Mail
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /characters/{{character_id}}/mail/{{mail_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_medals
+  name: Get medals
+  description: Return a list of medals the character has
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/medals/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_mining
+  name: Character mining ledger
+  description: Paginated record of all mining done by a character for the past 30 days
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/mining/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_notifications
+  name: Get character notifications
+  description: Return character notifications
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/notifications/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_notifications_contacts
+  name: Get new contact notifications
+  description: Return notifications about having been added to someone's contact list
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/notifications/contacts/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_online
+  name: Get character online
+  description: Checks if the character is currently online
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Location
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/online/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_opportunities
+  name: Get a character's completed tasks
+  description: Return a list of tasks finished by a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Opportunities
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/opportunities/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_orders
+  name: List open orders from a character
+  description: List open market orders placed by a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/orders/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_orders_history
+  name: List historical orders by a character
+  description: >-
+    List cancelled and expired market orders placed by a character up to 90 days in
+    the past.
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/orders/history/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_planets
+  name: Get colonies
+  description: Returns a list of all planetary colonies owned by a character.
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Planetary Interaction
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/planets/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_planets_planet_id
+  name: Get colony layout
+  description: "Returns full details on the layout of a single planetary colony, including links, pins and routes. Note: Planetary information is only recalculated when the colony is viewed through the client. Information will not update until this criteria is met."
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: planet_id
+    type: integer
+    description: Planet id of the target planet
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Planetary Interaction
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/planets/{{planet_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_portrait
+  name: Get character portraits
+  description: Get portrait urls for a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/portrait/
+    query:
+      datasource: "{{datasource}}"
+- key: get_characters_character_id_roles
+  name: Get character corporation roles
+  description: Returns a character's corporation roles
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/roles/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  records: /roles
+- key: get_characters_character_id_search
+  name: Search on a string
+  description: Search for entities that match a given sub-string.
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: categories
+    type: text
+    description: Type of entities to search for
+  - name: search
+    type: text
+    description: The string to search on
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  - name: strict
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the search should be a strict match
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Search
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/search/
+    query:
+      categories: "{{categories}}"
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+      search: "{{search}}"
+      strict: "{{strict}}"
+      token: "{{token}}"
+- key: get_characters_character_id_ship
+  name: Get current ship
+  description: Get the current ship type, name and id
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Location
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/ship/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_skillqueue
+  name: Get character's skill queue
+  description: List the configured skill queue for the given character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Skills
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/skillqueue/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_skills
+  name: Get character skills
+  description: List all trained skills for the given character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Skills
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/skills/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  records: /skills
+- key: get_characters_character_id_standings
+  name: Get standings
+  description: Return character standings from agents, NPC corporations, and factions
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/standings/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_stats
+  name: Yearly aggregate stats
+  description: Returns aggregate yearly stats for a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/stats/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_titles
+  name: Get character corporation titles
+  description: Returns a character's titles
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Character
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/titles/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_wallet
+  name: Get a character's wallet balance
+  description: Returns a character's wallet balance
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Wallet
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/wallet/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_characters_character_id_wallet_journal
+  name: Get character wallet journal
+  description: Retrieve the given character's wallet journal going 30 days back
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Wallet
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/wallet/journal/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_characters_character_id_wallet_transactions
+  name: Get wallet transactions
+  description: Get wallet transactions of a character
+  params:
+  - name: character_id
+    type: integer
+    description: An EVE character ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: from_id
+    type: integer
+    optional: true
+    description: Only show transactions happened before the one referenced by this id
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Wallet
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /characters/{{character_id}}/wallet/transactions/
+    query:
+      datasource: "{{datasource}}"
+      from_id: "{{from_id}}"
+      token: "{{token}}"
+- key: get_contracts_public_bids_contract_id
+  name: Get public contract bids
+  description: Lists bids on a public auction contract
+  params:
+  - name: contract_id
+    type: integer
+    description: ID of a contract
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /contracts/public/bids/{{contract_id}}/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_contracts_public_items_contract_id
+  name: Get public contract items
+  description: Lists items of a public contract
+  params:
+  - name: contract_id
+    type: integer
+    description: ID of a contract
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /contracts/public/items/{{contract_id}}/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_contracts_public_region_id
+  name: Get public contracts
+  description: Returns a paginated list of all public contracts in the given region
+  params:
+  - name: region_id
+    type: integer
+    description: An EVE region id
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /contracts/public/{{region_id}}/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporation_corporation_id_mining_extractions
+  name: Moon extraction timers
+  description: >-
+    Extraction timers for all moon chunks being extracted by refineries belonging
+    to a corporation.
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporation/{{corporation_id}}/mining/extractions/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporation_corporation_id_mining_observers
+  name: Corporation mining observers
+  description: >-
+    Paginated list of all entities capable of observing and recording mining for a
+    corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporation/{{corporation_id}}/mining/observers/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporation_corporation_id_mining_observers_observer_id
+  name: Observed corporation mining
+  description: Paginated record of all mining seen by an observer
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: observer_id
+    type: integer
+    description: A mining observer id
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporation/{{corporation_id}}/mining/observers/{{observer_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_npccorps
+  name: Get npc corporations
+  description: Get a list of npc corporations
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/npccorps/
+    query:
+      datasource: "{{datasource}}"
+- key: get_corporations_corporation_id
+  name: Get corporation information
+  description: Public information about a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_corporations_corporation_id_alliancehistory
+  name: Get alliance history
+  description: Get a list of all the alliances a corporation has been a member of
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/alliancehistory/
+    query:
+      datasource: "{{datasource}}"
+- key: get_corporations_corporation_id_assets
+  name: Get corporation assets
+  description: Return a list of the corporation assets
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Assets
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/assets/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_corporations_corporation_id_assets_locations
+  name: Get corporation asset locations
+  description: >-
+    Return locations for a set of item ids, which you can get from corporation
+    assets endpoint. Coordinates for items in hangars or stations are set to (0,0,0)
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Assets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /corporations/{{corporation_id}}/assets/locations/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: post_corporations_corporation_id_assets_names
+  name: Get corporation asset names
+  description: >-
+    Return names for a set of item ids, which you can get from corporation assets
+    endpoint. Only valid for items that can customize names, like containers or ships
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Assets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /corporations/{{corporation_id}}/assets/names/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: get_corporations_corporation_id_blueprints
+  name: Get corporation blueprints
+  description: Returns a list of blueprints the corporation owns
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/blueprints/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_bookmarks
+  name: List corporation bookmarks
+  description: A list of your corporation's bookmarks
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Bookmarks
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/bookmarks/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_bookmarks_folders
+  name: List corporation bookmark folders
+  description: A list of your corporation's bookmark folders
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Bookmarks
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/bookmarks/folders/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_contacts
+  name: Get corporation contacts
+  description: Return contacts of a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/contacts/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_contacts_labels
+  name: Get corporation contact labels
+  description: Return custom labels for a corporation's contacts
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contacts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/contacts/labels/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_containers_logs
+  name: Get all corporation ALSC logs
+  description: >-
+    Returns logs recorded in the past seven days from all audit log secure
+    containers (ALSC) owned by a given corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/containers/logs/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_contracts
+  name: Get corporation contracts
+  description: >-
+    Returns contracts available to a corporation, only if the corporation is
+    issuer, acceptor or assignee. Only returns contracts no older than 30 days, or if the
+    status is "in_progress".
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/contracts/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_contracts_contract_id_bids
+  name: Get corporation contract bids
+  description: Lists bids on a particular auction contract
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: contract_id
+    type: integer
+    description: ID of a contract
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/contracts/{{contract_id}}/bids/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_contracts_contract_id_items
+  name: Get corporation contract items
+  description: Lists items of a particular contract
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: contract_id
+    type: integer
+    description: ID of a contract
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Contracts
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/contracts/{{contract_id}}/items/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_customs_offices
+  name: List corporation customs offices
+  description: List customs offices owned by a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Planetary Interaction
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/customs_offices/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_divisions
+  name: Get corporation divisions
+  description: >-
+    Return corporation hangar and wallet division names, only show if a division is
+    not using the default name
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/divisions/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_facilities
+  name: Get corporation facilities
+  description: Return a corporation's facilities
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/facilities/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_fw_stats
+  name: Overview of a corporation involved in faction warfare
+  description: Statistics about a corporation involved in faction warfare
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/fw/stats/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_icons
+  name: Get corporation icon
+  description: Get the icon urls for a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/icons/
+    query:
+      datasource: "{{datasource}}"
+- key: get_corporations_corporation_id_industry_jobs
+  name: List corporation industry jobs
+  description: List industry jobs run by a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: include_completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve completed corporation industry jobs. Only includes jobs
+      from the past 90 days
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/industry/jobs/
+    query:
+      datasource: "{{datasource}}"
+      include_completed: "{{include_completed}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_killmails_recent
+  name: Get a corporation's recent kills and losses
+  description: Get a list of a corporation's kills and losses going back 90 days
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Killmails
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/killmails/recent/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_medals
+  name: Get corporation medals
+  description: Returns a corporation's medals
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/medals/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_medals_issued
+  name: Get corporation issued medals
+  description: Returns medals issued by a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/medals/issued/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_members
+  name: Get corporation members
+  description: >-
+    Return the current member list of a corporation, the token's character need to
+    be a member of the corporation.
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/members/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_members_limit
+  name: Get corporation member limit
+  description: Return a corporation's member limit, not including CEO himself
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/members/limit/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_members_titles
+  name: Get corporation's members' titles
+  description: Returns a corporation's members' titles
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/members/titles/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_membertracking
+  name: Track corporation members
+  description: >-
+    Returns additional information about a corporation's members which helps
+    tracking their activities
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/membertracking/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_orders
+  name: List open orders from a corporation
+  description: List open market orders placed on behalf of a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/orders/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_orders_history
+  name: List historical orders from a corporation
+  description: >-
+    List cancelled and expired market orders placed on behalf of a corporation up
+    to 90 days in the past.
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/orders/history/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_roles
+  name: Get corporation member roles
+  description: >-
+    Return the roles of all members if the character has the personnel manager role
+    or any grantable role.
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/roles/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_roles_history
+  name: Get corporation member roles history
+  description: Return how roles have changed for a coporation's members, up to a month
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/roles/history/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_shareholders
+  name: Get corporation shareholders
+  description: Return the current shareholders of a corporation.
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/shareholders/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_standings
+  name: Get corporation standings
+  description: Return corporation standings from agents, NPC corporations, and factions
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/standings/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_starbases
+  name: Get corporation starbases (POSes)
+  description: Returns list of corporation starbases (POSes)
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/starbases/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_starbases_starbase_id
+  name: Get starbase (POS) detail
+  description: Returns various settings and fuels of a starbase (POS)
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: starbase_id
+    type: integer
+    description: An EVE starbase (POS) ID
+  - name: system_id
+    type: integer
+    description: The solar system this starbase (POS) is located in,
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/starbases/{{starbase_id}}/
+    query:
+      datasource: "{{datasource}}"
+      system_id: "{{system_id}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_structures
+  name: Get corporation structures
+  description: "Get a list of corporation structures. This route's version includes the changes to structures detailed in this blog: https://www.eveonline.com/article/upwell-2.0-structures-changes-coming-on-february-13th Note: this route will not return any flex structures owned by a corporation, use the v3 route to have those included in the response. A list of FLEX structures can be found here: https://support.eveonline.com/hc/en-us/articles/213021829-Upwell-Structures"
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/structures/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_titles
+  name: Get corporation titles
+  description: Returns a corporation's titles
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Corporation
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/titles/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_wallets
+  name: Returns a corporation's wallet balance
+  description: Get a corporation's wallets
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Wallet
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/wallets/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_corporations_corporation_id_wallets_division_journal
+  name: Get corporation wallet journal
+  description: "Retrieve the given corporation's wallet journal for the given division going 30 days back. Note: any journal records having to do with the new navigation structures from the release of Onslaught will not show up in this version. To see those, use the v4 version of this route."
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: division
+    type: integer
+    description: Wallet key of the division to fetch journals from
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Wallet
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/wallets/{{division}}/journal/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_corporations_corporation_id_wallets_division_transactions
+  name: Get corporation wallet transactions
+  description: Get wallet transactions of a corporation
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: division
+    type: integer
+    description: Wallet key of the division to fetch journals from
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: from_id
+    type: integer
+    optional: true
+    description: Only show journal entries happened before the transaction referenced by this id
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Wallet
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /corporations/{{corporation_id}}/wallets/{{division}}/transactions/
+    query:
+      datasource: "{{datasource}}"
+      from_id: "{{from_id}}"
+      token: "{{token}}"
+- key: get_dogma_attributes
+  name: Get attributes
+  description: Get a list of dogma attribute ids
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Dogma
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /dogma/attributes/
+    query:
+      datasource: "{{datasource}}"
+- key: get_dogma_attributes_attribute_id
+  name: Get attribute information
+  description: Get information on a dogma attribute
+  params:
+  - name: attribute_id
+    type: integer
+    description: A dogma attribute ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Dogma
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /dogma/attributes/{{attribute_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_dogma_dynamic_items_type_id_item_id
+  name: Get dynamic item information
+  description: Returns info about a dynamic item resulting from mutation with a mutaplasmid.
+  params:
+  - name: type_id
+    type: integer
+    description: type_id integer
+  - name: item_id
+    type: integer
+    description: item_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Dogma
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /dogma/dynamic/items/{{type_id}}/{{item_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_dogma_effects
+  name: Get effects
+  description: Get a list of dogma effect ids
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Dogma
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /dogma/effects/
+    query:
+      datasource: "{{datasource}}"
+- key: get_dogma_effects_effect_id
+  name: Get effect information
+  description: Get information on a dogma effect
+  params:
+  - name: effect_id
+    type: integer
+    description: A dogma effect ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Dogma
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /dogma/effects/{{effect_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_fleets_fleet_id
+  name: Get fleet information
+  description: Return details about a fleet
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fleets/{{fleet_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: put_fleets_fleet_id
+  name: Update fleet
+  description: Update settings about a fleet
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_free_move, motd."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fleets/{{fleet_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: get_fleets_fleet_id_members
+  name: Get fleet members
+  description: Return information about fleet members
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fleets/{{fleet_id}}/members/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+      token: "{{token}}"
+- key: post_fleets_fleet_id_members
+  name: Create fleet invitation
+  description: >-
+    Invite a character into the fleet. If a character has a CSPA charge set it is
+    not possible to invite them to the fleet using ESI
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: body
+    type: json
+    description: "JSON body. Required: character_id, role. Optional: squad_id, wing_id."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fleets/{{fleet_id}}/members/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: put_fleets_fleet_id_members_member_id
+  name: Move fleet member
+  description: Move a fleet member around
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: member_id
+    type: integer
+    description: The character ID of a member in this fleet
+  - name: body
+    type: json
+    description: "JSON body. Required: role. Optional: squad_id, wing_id."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fleets/{{fleet_id}}/members/{{member_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: delete_fleets_fleet_id_members_member_id
+  name: Kick fleet member
+  description: Kick a fleet member
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: member_id
+    type: integer
+    description: The character ID of a member in this fleet
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fleets/{{fleet_id}}/members/{{member_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: put_fleets_fleet_id_squads_squad_id
+  name: Rename fleet squad
+  description: Rename a fleet squad
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: squad_id
+    type: integer
+    description: The squad to rename
+  - name: name
+    type: text
+    description: name string
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fleets/{{fleet_id}}/squads/{{squad_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body:
+      name: "{{name}}"
+- key: delete_fleets_fleet_id_squads_squad_id
+  name: Delete fleet squad
+  description: Delete a fleet squad, only empty squads can be deleted
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: squad_id
+    type: integer
+    description: The squad to delete
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fleets/{{fleet_id}}/squads/{{squad_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_fleets_fleet_id_wings
+  name: Get fleet wings
+  description: Return information about wings in a fleet
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fleets/{{fleet_id}}/wings/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+      token: "{{token}}"
+- key: post_fleets_fleet_id_wings
+  name: Create fleet wing
+  description: Create a new wing in a fleet
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fleets/{{fleet_id}}/wings/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: put_fleets_fleet_id_wings_wing_id
+  name: Rename fleet wing
+  description: Rename a fleet wing
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: wing_id
+    type: integer
+    description: The wing to rename
+  - name: name
+    type: text
+    description: name string
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fleets/{{fleet_id}}/wings/{{wing_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body:
+      name: "{{name}}"
+- key: delete_fleets_fleet_id_wings_wing_id
+  name: Delete fleet wing
+  description: >-
+    Delete a fleet wing, only empty wings can be deleted. The wing may contain
+    squads, but the squads must be empty
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: wing_id
+    type: integer
+    description: The wing to delete
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fleets/{{fleet_id}}/wings/{{wing_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: post_fleets_fleet_id_wings_wing_id_squads
+  name: Create fleet squad
+  description: Create a new squad in a fleet
+  params:
+  - name: fleet_id
+    type: integer
+    description: ID for a fleet
+  - name: wing_id
+    type: integer
+    description: The wing_id to create squad in
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Fleets
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fleets/{{fleet_id}}/wings/{{wing_id}}/squads/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_fw_leaderboards
+  name: List of the top factions in faction warfare
+  description: >-
+    Top 4 leaderboard of factions for kills and victory points separated by total,
+    last week and yesterday
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fw/leaderboards/
+    query:
+      datasource: "{{datasource}}"
+- key: get_fw_leaderboards_characters
+  name: List of the top pilots in faction warfare
+  description: >-
+    Top 100 leaderboard of pilots for kills and victory points separated by total,
+    last week and yesterday
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fw/leaderboards/characters/
+    query:
+      datasource: "{{datasource}}"
+- key: get_fw_leaderboards_corporations
+  name: List of the top corporations in faction warfare
+  description: >-
+    Top 10 leaderboard of corporations for kills and victory points separated by
+    total, last week and yesterday
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fw/leaderboards/corporations/
+    query:
+      datasource: "{{datasource}}"
+- key: get_fw_stats
+  name: An overview of statistics about factions involved in faction warfare
+  description: Statistical overviews of factions involved in faction warfare
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fw/stats/
+    query:
+      datasource: "{{datasource}}"
+- key: get_fw_systems
+  name: Ownership of faction warfare systems
+  description: An overview of the current ownership of faction warfare solar systems
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fw/systems/
+    query:
+      datasource: "{{datasource}}"
+- key: get_fw_wars
+  name: Data about which NPC factions are at war
+  description: Data about which NPC factions are at war
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Faction Warfare
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /fw/wars/
+    query:
+      datasource: "{{datasource}}"
+- key: get_incursions
+  name: List incursions
+  description: Return a list of current incursions
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Incursions
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /incursions/
+    query:
+      datasource: "{{datasource}}"
+- key: get_industry_facilities
+  name: List industry facilities
+  description: Return a list of industry facilities
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /industry/facilities/
+    query:
+      datasource: "{{datasource}}"
+- key: get_industry_systems
+  name: List solar system cost indices
+  description: Return cost indices for solar systems
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Industry
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /industry/systems/
+    query:
+      datasource: "{{datasource}}"
+- key: get_insurance_prices
+  name: List insurance levels
+  description: Return available insurance levels for all ship types
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Insurance
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /insurance/prices/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_killmails_killmail_id_killmail_hash
+  name: Get a single killmail
+  description: Return a single killmail from its ID and hash
+  params:
+  - name: killmail_id
+    type: integer
+    description: The killmail ID to be queried
+  - name: killmail_hash
+    type: text
+    description: The killmail hash for verification
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Killmails
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /killmails/{{killmail_id}}/{{killmail_hash}}/
+    query:
+      datasource: "{{datasource}}"
+  records: /attackers
+- key: get_loyalty_stores_corporation_id_offers
+  name: List loyalty store offers
+  description: Return a list of offers from a specific corporation's loyalty store
+  params:
+  - name: corporation_id
+    type: integer
+    description: An EVE corporation ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Loyalty
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /loyalty/stores/{{corporation_id}}/offers/
+    query:
+      datasource: "{{datasource}}"
+- key: get_markets_groups
+  name: Get item groups
+  description: Get a list of item groups
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/groups/
+    query:
+      datasource: "{{datasource}}"
+- key: get_markets_groups_market_group_id
+  name: Get item group information
+  description: Get information on an item group
+  params:
+  - name: market_group_id
+    type: integer
+    description: An Eve item group ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/groups/{{market_group_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+  records: /types
+- key: get_markets_prices
+  name: List market prices
+  description: Return a list of prices
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/prices/
+    query:
+      datasource: "{{datasource}}"
+- key: get_markets_structures_structure_id
+  name: List orders in a structure
+  description: Return all orders in a structure
+  params:
+  - name: structure_id
+    type: integer
+    description: Return orders in this structure
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/structures/{{structure_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_markets_region_id_history
+  name: List historical market statistics in a region
+  description: Return a list of historical market statistics for the specified type in a region
+  params:
+  - name: region_id
+    type: integer
+    description: Return statistics in this region
+  - name: type_id
+    type: integer
+    description: Return statistics for this type
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/{{region_id}}/history/
+    query:
+      datasource: "{{datasource}}"
+      type_id: "{{type_id}}"
+- key: get_markets_region_id_orders
+  name: List orders in a region
+  description: Return a list of orders in a region
+  params:
+  - name: region_id
+    type: integer
+    description: Return orders in this region
+  - name: order_type
+    type: choice
+    values:
+    - buy
+    - sell
+    - all
+    description: >-
+      Filter buy/sell orders, return all orders by default. If you query without
+      type_id, we always return both buy and sell orders
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: type_id
+    type: integer
+    optional: true
+    description: Return orders only for this type
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/{{region_id}}/orders/
+    query:
+      datasource: "{{datasource}}"
+      order_type: "{{order_type}}"
+      type_id: "{{type_id}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_markets_region_id_types
+  name: List type IDs relevant to a market
+  description: >-
+    Return a list of type IDs that have active orders in the region, for efficient
+    market indexing.
+  params:
+  - name: region_id
+    type: integer
+    description: Return statistics in this region
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Market
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /markets/{{region_id}}/types/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_opportunities_groups
+  name: Get opportunities groups
+  description: Return a list of opportunities groups
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Opportunities
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /opportunities/groups/
+    query:
+      datasource: "{{datasource}}"
+- key: get_opportunities_groups_group_id
+  name: Get opportunities group
+  description: Return information of an opportunities group
+  params:
+  - name: group_id
+    type: integer
+    description: ID of an opportunities group
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Opportunities
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /opportunities/groups/{{group_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_opportunities_tasks
+  name: Get opportunities tasks
+  description: Return a list of opportunities tasks
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Opportunities
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /opportunities/tasks/
+    query:
+      datasource: "{{datasource}}"
+- key: get_opportunities_tasks_task_id
+  name: Get opportunities task
+  description: Return information of an opportunities task
+  params:
+  - name: task_id
+    type: integer
+    description: ID of an opportunities task
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Opportunities
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /opportunities/tasks/{{task_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_route_origin_destination
+  name: Get route
+  description: Get the systems between origin and destination
+  params:
+  - name: origin
+    type: integer
+    description: origin solar system ID
+  - name: destination
+    type: integer
+    description: destination solar system ID
+  - name: avoid
+    type: text
+    optional: true
+    description: avoid solar system ID(s)
+  - name: connections
+    type: text
+    optional: true
+    description: connected solar system pairs
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: flag
+    type: choice
+    values:
+    - shortest
+    - secure
+    - insecure
+    optional: true
+    description: route security preference
+  folder: EVE Swagger Interface/Routes
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /route/{{origin}}/{{destination}}/
+    query:
+      avoid: "{{avoid}}"
+      connections: "{{connections}}"
+      datasource: "{{datasource}}"
+      flag: "{{flag}}"
+- key: get_search
+  name: Search on a string (get_search)
+  description: Search for entities that match a given sub-string.
+  params:
+  - name: categories
+    type: text
+    description: Type of entities to search for
+  - name: search
+    type: text
+    description: The string to search on
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  - name: strict
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the search should be a strict match
+  folder: EVE Swagger Interface/Search
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /search/
+    query:
+      categories: "{{categories}}"
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+      search: "{{search}}"
+      strict: "{{strict}}"
+- key: get_sovereignty_campaigns
+  name: List sovereignty campaigns
+  description: Shows sovereignty data for campaigns.
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Sovereignty
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /sovereignty/campaigns/
+    query:
+      datasource: "{{datasource}}"
+- key: get_sovereignty_map
+  name: List sovereignty of systems
+  description: Shows sovereignty information for solar systems
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Sovereignty
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /sovereignty/map/
+    query:
+      datasource: "{{datasource}}"
+- key: get_sovereignty_structures
+  name: List sovereignty structures
+  description: Shows sovereignty data for structures.
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Sovereignty
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /sovereignty/structures/
+    query:
+      datasource: "{{datasource}}"
+- key: get_status
+  name: Retrieve the uptime and player counts
+  description: EVE Server status
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Status
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /status/
+    query:
+      datasource: "{{datasource}}"
+- key: post_ui_autopilot_waypoint
+  name: Set Autopilot Waypoint
+  description: Set a solar system as autopilot waypoint
+  params:
+  - name: add_to_beginning
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether this solar system should be added to the beginning of all waypoints
+  - name: clear_other_waypoints
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether clean other waypoints beforing adding this one
+  - name: destination_id
+    type: integer
+    description: The destination to travel to, can be solar system, station or structure's id
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/User Interface
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ui/autopilot/waypoint/
+    query:
+      add_to_beginning: "{{add_to_beginning}}"
+      clear_other_waypoints: "{{clear_other_waypoints}}"
+      datasource: "{{datasource}}"
+      destination_id: "{{destination_id}}"
+      token: "{{token}}"
+- key: post_ui_openwindow_contract
+  name: Open Contract Window
+  description: Open the contract window inside the client
+  params:
+  - name: contract_id
+    type: integer
+    description: The contract to open
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/User Interface
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ui/openwindow/contract/
+    query:
+      contract_id: "{{contract_id}}"
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: post_ui_openwindow_information
+  name: Open Information Window
+  description: >-
+    Open the information window for a character, corporation or alliance inside the
+    client
+  params:
+  - name: target_id
+    type: integer
+    description: The target to open
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/User Interface
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ui/openwindow/information/
+    query:
+      datasource: "{{datasource}}"
+      target_id: "{{target_id}}"
+      token: "{{token}}"
+- key: post_ui_openwindow_marketdetails
+  name: Open Market Details
+  description: Open the market details window for a specific typeID inside the client
+  params:
+  - name: type_id
+    type: integer
+    description: The item type to open in market window
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/User Interface
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ui/openwindow/marketdetails/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+      type_id: "{{type_id}}"
+- key: post_ui_openwindow_newmail
+  name: Open New Mail Window
+  description: Open the New Mail window, according to settings from the request if applicable
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: body, recipients, subject. Optional: to_corp_or_alliance_id, to_mailing_list_id."
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/User Interface
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ui/openwindow/newmail/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+    body: "{{body}}"
+- key: get_universe_ancestries
+  name: Get ancestries
+  description: Get all character ancestries
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/ancestries/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_universe_asteroid_belts_asteroid_belt_id
+  name: Get asteroid belt information
+  description: Get information on an asteroid belt
+  params:
+  - name: asteroid_belt_id
+    type: integer
+    description: asteroid_belt_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/asteroid_belts/{{asteroid_belt_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_bloodlines
+  name: Get bloodlines
+  description: Get a list of bloodlines
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/bloodlines/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_universe_categories
+  name: Get item categories
+  description: Get a list of item categories
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/categories/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_categories_category_id
+  name: Get item category information
+  description: Get information of an item category
+  params:
+  - name: category_id
+    type: integer
+    description: An Eve item category ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/categories/{{category_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+  records: /groups
+- key: get_universe_constellations
+  name: Get constellations
+  description: Get a list of constellations
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/constellations/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_constellations_constellation_id
+  name: Get constellation information
+  description: Get information on a constellation
+  params:
+  - name: constellation_id
+    type: integer
+    description: constellation_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/constellations/{{constellation_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+  records: /systems
+- key: get_universe_factions
+  name: Get factions
+  description: Get a list of factions
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/factions/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_universe_graphics
+  name: Get graphics
+  description: Get a list of graphics
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/graphics/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_graphics_graphic_id
+  name: Get graphic information
+  description: Get information on a graphic
+  params:
+  - name: graphic_id
+    type: integer
+    description: graphic_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/graphics/{{graphic_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_groups
+  name: Get item groups (get_universe_groups)
+  description: Get a list of item groups
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/groups/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_universe_groups_group_id
+  name: Get item group information (get_universe_groups_group_id)
+  description: Get information on an item group
+  params:
+  - name: group_id
+    type: integer
+    description: An Eve item group ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/groups/{{group_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+  records: /types
+- key: post_universe_ids
+  name: Bulk names to IDs
+  description: "Resolve a set of names to IDs in the following categories: agents, alliances, characters, constellations, corporations factions, inventory_types, regions, stations, and systems. Only exact matches will be returned. All names searched for are cached for 12 hours"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /universe/ids/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+    body: "{{body}}"
+- key: get_universe_moons_moon_id
+  name: Get moon information
+  description: Get information on a moon
+  params:
+  - name: moon_id
+    type: integer
+    description: moon_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/moons/{{moon_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: post_universe_names
+  name: Get names and categories for a set of ID's
+  description: "Resolve a set of IDs to names and categories. Supported ID's for resolving are: Characters, Corporations, Alliances, Stations, Solar Systems, Constellations, Regions, Types"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /universe/names/
+    query:
+      datasource: "{{datasource}}"
+    body: "{{body}}"
+- key: get_universe_planets_planet_id
+  name: Get planet information
+  description: Get information on a planet
+  params:
+  - name: planet_id
+    type: integer
+    description: planet_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/planets/{{planet_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_races
+  name: Get character races
+  description: Get a list of character races
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/races/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_universe_regions
+  name: Get regions
+  description: Get a list of regions
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/regions/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_regions_region_id
+  name: Get region information
+  description: Get information on a region
+  params:
+  - name: region_id
+    type: integer
+    description: region_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/regions/{{region_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+  records: /constellations
+- key: get_universe_schematics_schematic_id
+  name: Get schematic information
+  description: Get information on a planetary factory schematic
+  params:
+  - name: schematic_id
+    type: integer
+    description: A PI schematic ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Planetary Interaction
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/schematics/{{schematic_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_stargates_stargate_id
+  name: Get stargate information
+  description: Get information on a stargate
+  params:
+  - name: stargate_id
+    type: integer
+    description: stargate_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/stargates/{{stargate_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_stars_star_id
+  name: Get star information
+  description: Get information on a star
+  params:
+  - name: star_id
+    type: integer
+    description: star_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/stars/{{star_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_stations_station_id
+  name: Get station information
+  description: Get information on a station
+  params:
+  - name: station_id
+    type: integer
+    description: station_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/stations/{{station_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_structures
+  name: List all public structures
+  description: List all public structures
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: filter
+    type: choice
+    values:
+    - market
+    - manufacturing_basic
+    optional: true
+    description: Only list public structures that have this service online
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/structures/
+    query:
+      datasource: "{{datasource}}"
+      filter: "{{filter}}"
+- key: get_universe_structures_structure_id
+  name: Get structure information
+  description: >-
+    Returns information on requested structure if you are on the ACL. Otherwise,
+    returns "Forbidden" for all inputs.
+  params:
+  - name: structure_id
+    type: integer
+    description: An Eve structure ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: token
+    type: text
+    optional: true
+    description: Access token to use if unable to set a header
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/structures/{{structure_id}}/
+    query:
+      datasource: "{{datasource}}"
+      token: "{{token}}"
+- key: get_universe_system_jumps
+  name: Get system jumps
+  description: >-
+    Get the number of jumps in solar systems within the last hour ending at the
+    timestamp of the Last-Modified header, excluding wormhole space. Only systems with
+    jumps will be listed
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/system_jumps/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_system_kills
+  name: Get system kills
+  description: >-
+    Get the number of ship, pod and NPC kills per solar system within the last hour
+    ending at the timestamp of the Last-Modified header, excluding wormhole space.
+    Only systems with kills will be listed
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/system_kills/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_systems
+  name: Get solar systems
+  description: Get a list of solar systems
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/systems/
+    query:
+      datasource: "{{datasource}}"
+- key: get_universe_systems_system_id
+  name: Get solar system information
+  description: Get information on a solar system.
+  params:
+  - name: system_id
+    type: integer
+    description: system_id integer
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/systems/{{system_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_universe_types
+  name: Get types
+  description: Get a list of type ids
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/types/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_universe_types_type_id
+  name: Get type information
+  description: Get information on a type
+  params:
+  - name: type_id
+    type: integer
+    description: An Eve item type ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: language
+    type: choice
+    values:
+    - de
+    - en-us
+    - fr
+    - ja
+    - ru
+    - zh
+    optional: true
+    description: Language to use in the response, takes precedence over Accept-Language
+  folder: EVE Swagger Interface/Universe
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /universe/types/{{type_id}}/
+    query:
+      datasource: "{{datasource}}"
+      language: "{{language}}"
+- key: get_wars
+  name: List wars
+  description: Return a list of wars
+  params:
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: max_war_id
+    type: integer
+    optional: true
+    description: Only return wars with ID smaller than this
+  folder: EVE Swagger Interface/Wars
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /wars/
+    query:
+      datasource: "{{datasource}}"
+      max_war_id: "{{max_war_id}}"
+- key: get_wars_war_id
+  name: Get war information
+  description: Return details about a war
+  params:
+  - name: war_id
+    type: integer
+    description: ID for a war
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  folder: EVE Swagger Interface/Wars
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /wars/{{war_id}}/
+    query:
+      datasource: "{{datasource}}"
+- key: get_wars_war_id_killmails
+  name: List kills for a war
+  description: Return a list of kills related to a war
+  params:
+  - name: war_id
+    type: integer
+    description: A valid war ID
+  - name: datasource
+    type: choice
+    values:
+    - tranquility
+    - singularity
+    optional: true
+    description: The server name you would like data from
+  - name: pages
+    type: integer
+    default: 5
+  folder: EVE Swagger Interface/Wars
+  connector: evetech_net
+  kind: http
+  request:
+    method: get
+    path: /wars/{{war_id}}/killmails/
+    query:
+      datasource: "{{datasource}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"

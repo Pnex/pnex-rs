@@ -1,0 +1,1777 @@
+key: twilio_com_twilio_taskrouter_v1
+name: twilio.com:twilio_taskrouter_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_taskrouter_v1
+  kind: rest
+  host: taskrouter.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_workspace
+  name: ListWorkspace
+  params:
+  - name: friendly_name
+    type: text
+    optional: true
+    description: >-
+      The `friendly_name` of the Workspace resources to read. For example `Customer
+      Support` or `2014 Election Campaign`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /workspaces
+- key: create_workspace
+  name: CreateWorkspace
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces
+- key: fetch_workspace
+  name: FetchWorkspace
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Workspace resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{sid}}
+- key: update_workspace
+  name: UpdateWorkspace
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Workspace resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{sid}}
+- key: delete_workspace
+  name: DeleteWorkspace
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Workspace resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{sid}}
+- key: list_activity
+  name: ListActivity
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Activity resources to read.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the Activity resources to read.
+  - name: available
+    type: text
+    optional: true
+    description: >-
+      Whether return only Activity resources that are available or unavailable. A
+      value of `true` returns only available activities. Values of '1' or `yes` also
+      indicate `true`. All other values represent `false` and return activities that are
+      unavailable.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Activities
+    query:
+      Available: "{{available}}"
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /activities
+- key: create_activity
+  name: CreateActivity
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace that the new Activity belongs to.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Activities
+- key: fetch_activity
+  name: FetchActivity
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Activity resources to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Activity resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Activities/{{sid}}
+- key: update_activity
+  name: UpdateActivity
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Activity resources to update.
+  - name: sid
+    type: text
+    description: The SID of the Activity resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Activities/{{sid}}
+- key: delete_activity
+  name: DeleteActivity
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Activity resources to delete.
+  - name: sid
+    type: text
+    description: The SID of the Activity resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{workspace_sid}}/Activities/{{sid}}
+- key: fetch_workspace_cumulative_statistics
+  name: FetchWorkspaceCumulativeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace to fetch.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that occurred on or before this date, specified in GMT as an
+      [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate cumulative statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed. For example, `5,30` would show splits of Tas…
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/CumulativeStatistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: list_event
+  name: ListEvent
+  params:
+  - name: workspace_sid
+    type: text
+    description: >-
+      The SID of the Workspace with the Events to read. Returns only the Events that
+      pertain to the specified Workspace.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include Events that occurred on or before this date, specified in GMT as
+      an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: event_type
+    type: text
+    optional: true
+    description: The type of Events to read. Returns only Events of the type specified.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      The period of events to read in minutes. Returns only Events that occurred
+      since this many minutes in the past. The default is `15` minutes. Task Attributes for
+      Events occuring more 43,200 minutes ago will be redacted.
+  - name: reservation_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the Reservation with the Events to read. Returns only Events that
+      pertain to the specified Reservation.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include Events from on or after this date and time, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format. Task Attributes for Events
+      older than 30 days will be redacted.
+  - name: task_queue_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the TaskQueue with the Events to read. Returns only the Events that
+      pertain to the specified TaskQueue.
+  - name: task_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the Task with the Events to read. Returns only the Events that
+      pertain to the specified Task.
+  - name: worker_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the Worker with the Events to read. Returns only the Events that
+      pertain to the specified Worker.
+  - name: workflow_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the Workflow with the Events to read. Returns only the Events that
+      pertain to the specified Workflow.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      The TaskChannel with the Events to read. Returns only the Events that pertain
+      to the specified TaskChannel.
+  - name: sid
+    type: text
+    optional: true
+    description: The SID of the Event resource to read.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Events
+    query:
+      EndDate: "{{end_date}}"
+      EventType: "{{event_type}}"
+      Minutes: "{{minutes}}"
+      ReservationSid: "{{reservation_sid}}"
+      Sid: "{{sid}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+      TaskQueueSid: "{{task_queue_sid}}"
+      TaskSid: "{{task_sid}}"
+      WorkerSid: "{{worker_sid}}"
+      WorkflowSid: "{{workflow_sid}}"
+  records: /events
+- key: fetch_event
+  name: FetchEvent
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Event to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Event resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Events/{{sid}}
+- key: fetch_workspace_real_time_statistics
+  name: FetchWorkspaceRealTimeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace to fetch.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate real-time statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/RealTimeStatistics
+    query:
+      TaskChannel: "{{task_channel}}"
+- key: fetch_workspace_statistics
+  name: FetchWorkspaceStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace to fetch.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in GMT
+      as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate statistics on this TaskChannel. Can be the TaskChannel's SID or
+      its `unique_name`, such as `voice`, `sms`, or `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed. For example, `5,30` would show splits of Tas…
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Statistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: list_task_channel
+  name: ListTaskChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task Channel to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/TaskChannels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /channels
+- key: create_task_channel
+  name: CreateTaskChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace that the new Task Channel belongs to.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/TaskChannels
+- key: fetch_task_channel
+  name: FetchTaskChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task Channel to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Task Channel resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/TaskChannels/{{sid}}
+- key: update_task_channel
+  name: UpdateTaskChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task Channel to update.
+  - name: sid
+    type: text
+    description: The SID of the Task Channel resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/TaskChannels/{{sid}}
+- key: delete_task_channel
+  name: DeleteTaskChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task Channel to delete.
+  - name: sid
+    type: text
+    description: The SID of the Task Channel resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{workspace_sid}}/TaskChannels/{{sid}}
+- key: list_task_queue
+  name: ListTaskQueue
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to read.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the TaskQueue resources to read.
+  - name: evaluate_worker_attributes
+    type: text
+    optional: true
+    description: >-
+      The attributes of the Workers to read. Returns the TaskQueues with Workers that
+      match the attributes specified in this parameter.
+  - name: worker_sid
+    type: text
+    optional: true
+    description: The SID of the Worker with the TaskQueue resources to read.
+  - name: ordering
+    type: text
+    optional: true
+    description: Sorting parameter for TaskQueues
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues
+    query:
+      EvaluateWorkerAttributes: "{{evaluate_worker_attributes}}"
+      FriendlyName: "{{friendly_name}}"
+      Ordering: "{{ordering}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      WorkerSid: "{{worker_sid}}"
+  records: /task_queues
+- key: create_task_queue
+  name: CreateTaskQueue
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace that the new TaskQueue belongs to.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues
+- key: list_task_queues_statistics
+  name: ListTaskQueuesStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueues to read.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in GMT
+      as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the TaskQueue statistics to read.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default is
+      15 minutes.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate statistics on this TaskChannel. Can be the TaskChannel's SID or
+      its `unique_name`, such as `voice`, `sms`, or `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues/Statistics
+    query:
+      EndDate: "{{end_date}}"
+      FriendlyName: "{{friendly_name}}"
+      Minutes: "{{minutes}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+  records: /task_queues_statistics
+- key: fetch_task_queue
+  name: FetchTaskQueue
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to fetch.
+  - name: sid
+    type: text
+    description: The SID of the TaskQueue resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues/{{sid}}
+- key: update_task_queue
+  name: UpdateTaskQueue
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to update.
+  - name: sid
+    type: text
+    description: The SID of the TaskQueue resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues/{{sid}}
+- key: delete_task_queue
+  name: DeleteTaskQueue
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to delete.
+  - name: sid
+    type: text
+    description: The SID of the TaskQueue resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues/{{sid}}
+- key: fetch_task_queue_cumulative_statistics
+  name: FetchTaskQueueCumulativeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to fetch.
+  - name: task_queue_sid
+    type: text
+    description: The SID of the TaskQueue for which to fetch statistics.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in GMT
+      as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default is
+      15 minutes.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate cumulative statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed. TaskRouter will calculate statistics on up t…
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Workspaces/{{workspace_sid}}/TaskQueues/{{task_queue_sid}}/CumulativeStatistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: fetch_task_queue_real_time_statistics
+  name: FetchTaskQueueRealTimeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to fetch.
+  - name: task_queue_sid
+    type: text
+    description: The SID of the TaskQueue for which to fetch statistics.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      The TaskChannel for which to fetch statistics. Can be the TaskChannel's SID or
+      its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Workspaces/{{workspace_sid}}/TaskQueues/{{task_queue_sid}}/RealTimeStatistics
+    query:
+      TaskChannel: "{{task_channel}}"
+- key: fetch_task_queue_statistics
+  name: FetchTaskQueueStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskQueue to fetch.
+  - name: task_queue_sid
+    type: text
+    description: The SID of the TaskQueue for which to fetch statistics.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in GMT
+      as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default is
+      15 minutes.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate real-time and cumulative statistics for the specified
+      TaskChannel. Can be the TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or
+      `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/TaskQueues/{{task_queue_sid}}/Statistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: list_task
+  name: ListTask
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Tasks to read.
+  - name: priority
+    type: integer
+    optional: true
+    description: >-
+      The priority value of the Tasks to read. Returns the list of all Tasks in the
+      Workspace with the specified priority.
+  - name: assignment_status
+    type: text
+    optional: true
+    description: "The `assignment_status` of the Tasks you want to read. Can be: `pending`, `reserved`, `assigned`, `canceled`, `wrapping`, or `completed`. Returns all Tasks in the Workspace with the specified `assignment_status`."
+  - name: workflow_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the Workflow with the Tasks to read. Returns the Tasks controlled by
+      the Workflow identified by this SID.
+  - name: workflow_name
+    type: text
+    optional: true
+    description: >-
+      The friendly name of the Workflow with the Tasks to read. Returns the Tasks
+      controlled by the Workflow identified by this friendly name.
+  - name: task_queue_sid
+    type: text
+    optional: true
+    description: >-
+      The SID of the TaskQueue with the Tasks to read. Returns the Tasks waiting in
+      the TaskQueue identified by this SID.
+  - name: task_queue_name
+    type: text
+    optional: true
+    description: >-
+      The `friendly_name` of the TaskQueue with the Tasks to read. Returns the Tasks
+      waiting in the TaskQueue identified by this friendly name.
+  - name: evaluate_task_attributes
+    type: text
+    optional: true
+    description: >-
+      The attributes of the Tasks to read. Returns the Tasks that match the
+      attributes specified in this parameter.
+  - name: ordering
+    type: text
+    optional: true
+    description: "How to order the returned Task resources. y default, Tasks are sorted by ascending DateCreated. This value is specified as: `Attribute:Order`, where `Attribute` can be either `Priority` or `DateCreated` and `Order` can be either `asc` or `desc`. For example, `Priority:desc` returns Tasks ordered in…"
+  - name: has_addons
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to read Tasks with addons. If `true`, returns only Tasks with addons.
+      If `false`, returns only Tasks without addons.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks
+    query:
+      AssignmentStatus: "{{assignment_status}}"
+      EvaluateTaskAttributes: "{{evaluate_task_attributes}}"
+      HasAddons: "{{has_addons}}"
+      Ordering: "{{ordering}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      Priority: "{{priority}}"
+      TaskQueueName: "{{task_queue_name}}"
+      TaskQueueSid: "{{task_queue_sid}}"
+      WorkflowName: "{{workflow_name}}"
+      WorkflowSid: "{{workflow_sid}}"
+  records: /tasks
+- key: create_task
+  name: CreateTask
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace that the new Task belongs to.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks
+- key: fetch_task
+  name: FetchTask
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Task resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks/{{sid}}
+- key: update_task
+  name: UpdateTask
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task to update.
+  - name: sid
+    type: text
+    description: The SID of the Task resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks/{{sid}}
+- key: delete_task
+  name: DeleteTask
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Task to delete.
+  - name: sid
+    type: text
+    description: The SID of the Task resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks/{{sid}}
+- key: list_task_reservation
+  name: ListTaskReservation
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskReservation resources to read.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the reserved Task resource with the TaskReservation resources to
+      read.
+  - name: reservation_status
+    type: choice
+    values:
+    - pending
+    - accepted
+    - rejected
+    - timeout
+    - canceled
+    - rescinded
+    - wrapping
+    - completed
+    optional: true
+    description: "Returns the list of reservations for a task with a specified ReservationStatus. Can be: `pending`, `accepted`, `rejected`, or `timeout`."
+  - name: worker_sid
+    type: text
+    optional: true
+    description: The SID of the reserved Worker resource to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks/{{task_sid}}/Reservations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      ReservationStatus: "{{reservation_status}}"
+      WorkerSid: "{{worker_sid}}"
+  records: /reservations
+- key: fetch_task_reservation
+  name: FetchTaskReservation
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskReservation resource to fetch.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the reserved Task resource with the TaskReservation resource to
+      fetch.
+  - name: sid
+    type: text
+    description: The SID of the TaskReservation resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks/{{task_sid}}/Reservations/{{sid}}
+- key: update_task_reservation
+  name: UpdateTaskReservation
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the TaskReservation resources to update.
+  - name: task_sid
+    type: text
+    description: >-
+      The SID of the reserved Task resource with the TaskReservation resources to
+      update.
+  - name: sid
+    type: text
+    description: The SID of the TaskReservation resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Tasks/{{task_sid}}/Reservations/{{sid}}
+- key: list_worker
+  name: ListWorker
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workers to read.
+  - name: activity_name
+    type: text
+    optional: true
+    description: The `activity_name` of the Worker resources to read.
+  - name: activity_sid
+    type: text
+    optional: true
+    description: The `activity_sid` of the Worker resources to read.
+  - name: available
+    type: text
+    optional: true
+    description: >-
+      Whether to return only Worker resources that are available or unavailable. Can
+      be `true`, `1`, or `yes` to return Worker resources that are available, and
+      `false`, or any value returns the Worker resources that are not available.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the Worker resources to read.
+  - name: target_workers_expression
+    type: text
+    optional: true
+    description: >-
+      Filter by Workers that would match an expression on a TaskQueue. This is
+      helpful for debugging which Workers would match a potential queue.
+  - name: task_queue_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the TaskQueue that the Workers to read are eligible for.
+  - name: task_queue_sid
+    type: text
+    optional: true
+    description: The SID of the TaskQueue that the Workers to read are eligible for.
+  - name: ordering
+    type: text
+    optional: true
+    description: Sorting parameter for Workers
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers
+    query:
+      ActivityName: "{{activity_name}}"
+      ActivitySid: "{{activity_sid}}"
+      Available: "{{available}}"
+      FriendlyName: "{{friendly_name}}"
+      Ordering: "{{ordering}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      TargetWorkersExpression: "{{target_workers_expression}}"
+      TaskQueueName: "{{task_queue_name}}"
+      TaskQueueSid: "{{task_queue_sid}}"
+  records: /workers
+- key: create_worker
+  name: CreateWorker
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace that the new Worker belongs to.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Workers
+- key: fetch_workers_cumulative_statistics
+  name: FetchWorkersCumulativeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the resource to fetch.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in
+      [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate cumulative statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/CumulativeStatistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: fetch_workers_real_time_statistics
+  name: FetchWorkersRealTimeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the resource to fetch.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate real-time statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/RealTimeStatistics
+    query:
+      TaskChannel: "{{task_channel}}"
+  records: /activity_statistics
+- key: fetch_worker_statistics
+  name: FetchWorkerStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Worker to fetch.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in GMT
+      as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: task_queue_sid
+    type: text
+    optional: true
+    description: The SID of the TaskQueue for which to fetch Worker statistics.
+  - name: task_queue_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the TaskQueue for which to fetch Worker statistics.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: Only include Workers with `friendly_name` values that match this parameter.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate statistics on this TaskChannel. Can be the TaskChannel's SID or
+      its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/Statistics
+    query:
+      EndDate: "{{end_date}}"
+      FriendlyName: "{{friendly_name}}"
+      Minutes: "{{minutes}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+      TaskQueueName: "{{task_queue_name}}"
+      TaskQueueSid: "{{task_queue_sid}}"
+- key: fetch_worker
+  name: FetchWorker
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Worker to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Worker resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{sid}}
+- key: update_worker
+  name: UpdateWorker
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Worker to update.
+  - name: sid
+    type: text
+    description: The SID of the Worker resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{sid}}
+- key: delete_worker
+  name: DeleteWorker
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Worker to delete.
+  - name: sid
+    type: text
+    description: The SID of the Worker resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{sid}}
+- key: list_worker_channel
+  name: ListWorkerChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerChannels to read.
+  - name: worker_sid
+    type: text
+    description: The SID of the Worker with the WorkerChannels to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /channels
+- key: fetch_worker_channel
+  name: FetchWorkerChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerChannel to fetch.
+  - name: worker_sid
+    type: text
+    description: The SID of the Worker with the WorkerChannel to fetch.
+  - name: sid
+    type: text
+    description: The SID of the WorkerChannel to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Channels/{{sid}}
+- key: update_worker_channel
+  name: UpdateWorkerChannel
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerChannel to update.
+  - name: worker_sid
+    type: text
+    description: The SID of the Worker with the WorkerChannel to update.
+  - name: sid
+    type: text
+    description: The SID of the WorkerChannel to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Channels/{{sid}}
+- key: list_worker_reservation
+  name: ListWorkerReservation
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerReservation resources to read.
+  - name: worker_sid
+    type: text
+    description: >-
+      The SID of the reserved Worker resource with the WorkerReservation resources to
+      read.
+  - name: reservation_status
+    type: choice
+    values:
+    - pending
+    - accepted
+    - rejected
+    - timeout
+    - canceled
+    - rescinded
+    - wrapping
+    - completed
+    optional: true
+    description: "Returns the list of reservations for a worker with a specified ReservationStatus. Can be: `pending`, `accepted`, `rejected`, `timeout`, `canceled`, or `rescinded`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Reservations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      ReservationStatus: "{{reservation_status}}"
+  records: /reservations
+- key: fetch_worker_reservation
+  name: FetchWorkerReservation
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerReservation resource to fetch.
+  - name: worker_sid
+    type: text
+    description: >-
+      The SID of the reserved Worker resource with the WorkerReservation resource to
+      fetch.
+  - name: sid
+    type: text
+    description: The SID of the WorkerReservation resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Reservations/{{sid}}
+- key: update_worker_reservation
+  name: UpdateWorkerReservation
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerReservation resources to update.
+  - name: worker_sid
+    type: text
+    description: >-
+      The SID of the reserved Worker resource with the WorkerReservation resources to
+      update.
+  - name: sid
+    type: text
+    description: The SID of the WorkerReservation resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Reservations/{{sid}}
+- key: fetch_worker_instance_statistics
+  name: FetchWorkerInstanceStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the WorkerChannel to fetch.
+  - name: worker_sid
+    type: text
+    description: The SID of the Worker with the WorkerChannel to fetch.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that occurred on or before this date, specified in GMT as an
+      [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate statistics on this TaskChannel. Can be the TaskChannel's SID or
+      its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workers/{{worker_sid}}/Statistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: list_workflow
+  name: ListWorkflow
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workflow to read.
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The `friendly_name` of the Workflow resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /workflows
+- key: create_workflow
+  name: CreateWorkflow
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace that the new Workflow to create belongs to.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows
+- key: fetch_workflow
+  name: FetchWorkflow
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workflow to fetch.
+  - name: sid
+    type: text
+    description: The SID of the Workflow resource to fetch.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows/{{sid}}
+- key: update_workflow
+  name: UpdateWorkflow
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workflow to update.
+  - name: sid
+    type: text
+    description: The SID of the Workflow resource to update.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows/{{sid}}
+- key: delete_workflow
+  name: DeleteWorkflow
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workflow to delete.
+  - name: sid
+    type: text
+    description: The SID of the Workflow resource to delete.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows/{{sid}}
+- key: fetch_workflow_cumulative_statistics
+  name: FetchWorkflowCumulativeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the resource to fetch.
+  - name: workflow_sid
+    type: text
+    description: >-
+      Returns the list of Tasks that are being controlled by the Workflow with the
+      specified Sid value.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that occurred on or before this date, specified in GMT as an
+      [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate cumulative statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed. For example, `5,30` would show splits of Tas…
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows/{{workflow_sid}}/CumulativeStatistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"
+- key: fetch_workflow_real_time_statistics
+  name: FetchWorkflowRealTimeStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workflow to fetch.
+  - name: workflow_sid
+    type: text
+    description: >-
+      Returns the list of Tasks that are being controlled by the Workflow with the
+      specified SID value.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate real-time statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows/{{workflow_sid}}/RealTimeStatistics
+    query:
+      TaskChannel: "{{task_channel}}"
+- key: fetch_workflow_statistics
+  name: FetchWorkflowStatistics
+  params:
+  - name: workspace_sid
+    type: text
+    description: The SID of the Workspace with the Workflow to fetch.
+  - name: workflow_sid
+    type: text
+    description: >-
+      Returns the list of Tasks that are being controlled by the Workflow with the
+      specified SID value.
+  - name: minutes
+    type: integer
+    optional: true
+    description: >-
+      Only calculate statistics since this many minutes in the past. The default 15
+      minutes. This is helpful for displaying statistics for the last 15 minutes, 240
+      minutes (4 hours), and 480 minutes (8 hours) to see trends.
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and later, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Only calculate statistics from this date and time and earlier, specified in GMT
+      as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date-time.
+  - name: task_channel
+    type: text
+    optional: true
+    description: >-
+      Only calculate real-time statistics on this TaskChannel. Can be the
+      TaskChannel's SID or its `unique_name`, such as `voice`, `sms`, or `default`.
+  - name: split_by_wait_time
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of values that describes the thresholds, in seconds, to
+      calculate statistics on. For each threshold specified, the number of Tasks
+      canceled and reservations accepted above and below the specified thresholds in seconds
+      are computed. For example, `5,30` would show splits of Tas…
+  folder: Twilio - Taskrouter
+  connector: twilio_com_twilio_taskrouter_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Workspaces/{{workspace_sid}}/Workflows/{{workflow_sid}}/Statistics
+    query:
+      EndDate: "{{end_date}}"
+      Minutes: "{{minutes}}"
+      SplitByWaitTime: "{{split_by_wait_time}}"
+      StartDate: "{{start_date}}"
+      TaskChannel: "{{task_channel}}"

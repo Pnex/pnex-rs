@@ -1,0 +1,235 @@
+key: amazonaws_com_braket
+name: amazonaws.com:braket
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_braket
+  kind: rest
+  host: braket.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_device
+  name: GetDevice
+  description: >-
+    <p>Retrieves the devices available in Amazon Braket.</p> <note> <p>For
+    backwards compatibility with older versions of BraketSchemas, OpenQASM information is
+    omitted from GetDevice API calls. To get this information the user-agent needs to
+    present a recent version of the BraketSchemas (1.8.0 or later). The Braket SDK
+    automatically reports this for you. If you do not see OpenQASM results in the
+    GetDevice response when using a Braket SDK, you may need to set AWS_EXECUTION_ENV
+    environment variable…
+  params:
+  - name: device_arn
+    type: text
+    description: The ARN of the device to retrieve.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  request:
+    method: get
+    path: /device/{{device_arn}}
+- key: search_devices
+  name: SearchDevices
+  description: Searches for devices using the specified filters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: filters. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /devices
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_job
+  name: CreateJob
+  description: Creates an Amazon Braket job.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: algorithmSpecification, clientToken, deviceConfig, instanceConfig, jobName, outputDataConfig, roleArn. Optional: checkpointConfig, hyperParameters, inputDataConfig, stoppingCondition, tags."
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /job
+    body: "{{body}}"
+- key: get_job
+  name: GetJob
+  description: Retrieves the specified Amazon Braket job.
+  params:
+  - name: job_arn
+    type: text
+    description: The ARN of the job to retrieve.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  request:
+    method: get
+    path: /job/{{job_arn}}
+- key: cancel_job
+  name: CancelJob
+  description: Cancels an Amazon Braket job.
+  params:
+  - name: job_arn
+    type: text
+    description: The ARN of the Amazon Braket job to cancel.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /job/{{job_arn}}/cancel
+- key: search_jobs
+  name: SearchJobs
+  description: Searches for Amazon Braket jobs that match the specified filter values.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: filters. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_quantum_task
+  name: CreateQuantumTask
+  description: Creates a quantum task.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: action, clientToken, deviceArn, outputS3Bucket, outputS3KeyPrefix, shots. Optional: deviceParameters, jobToken, tags."
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quantum-task
+    body: "{{body}}"
+- key: get_quantum_task
+  name: GetQuantumTask
+  description: Retrieves the specified quantum task.
+  params:
+  - name: quantum_task_arn
+    type: text
+    description: the ARN of the task to retrieve.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  request:
+    method: get
+    path: /quantum-task/{{quantum_task_arn}}
+- key: cancel_quantum_task
+  name: CancelQuantumTask
+  description: Cancels the specified task.
+  params:
+  - name: quantum_task_arn
+    type: text
+    description: The ARN of the task to cancel.
+  - name: client_token
+    type: text
+    description: The client token associated with the request.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quantum-task/{{quantum_task_arn}}/cancel
+    body:
+      clientToken: "{{client_token}}"
+- key: search_quantum_tasks
+  name: SearchQuantumTasks
+  description: Searches for tasks that match the specified filter values.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: filters. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quantum-tasks
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Shows the tags associated with this resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: Specify the <code>resourceArn</code> for the resource whose tags to display.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Add a tag to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      Specify the <code>resourceArn</code> of the resource to which a tag will be
+      added.
+  - name: tags
+    type: json
+    description: Specify the tags to add to the resource.
+  folder: Braket
+  connector: amazonaws_com_braket
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

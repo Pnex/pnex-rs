@@ -1,0 +1,5175 @@
+key: immich
+name: Immich
+version: "0.1.0"
+connectors:
+- name: immich
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: bearer
+queries:
+- key: get_activities
+  name: List all activities
+  description: >-
+    Returns a list of activities for the selected asset or album. The activities
+    are returned in sorted order, with the oldest activities appearing first.
+  params:
+  - name: album_id
+    type: uuid
+    description: Album ID
+  - name: asset_id
+    type: uuid
+    optional: true
+    description: Asset ID (if activity is for an asset)
+  - name: level
+    type: choice
+    values:
+    - album
+    - asset
+    optional: true
+    description: Reaction level
+  - name: type
+    type: choice
+    values:
+    - comment
+    - like
+    optional: true
+    description: Reaction type
+  - name: user_id
+    type: uuid
+    optional: true
+    description: Filter by user ID
+  folder: Immich/Activities
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /activities
+    query:
+      albumId: "{{album_id}}"
+      assetId: "{{asset_id}}"
+      level: "{{level}}"
+      type: "{{type}}"
+      userId: "{{user_id}}"
+- key: create_activity
+  name: Create an activity
+  description: Create a like or a comment for an album, or an asset in an album.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: albumId, type. Optional: assetId, comment."
+  folder: Immich/Activities
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /activities
+    body: "{{body}}"
+- key: get_activity_statistics
+  name: Retrieve activity statistics
+  description: Returns the number of likes and comments for a given album or asset in an album.
+  params:
+  - name: album_id
+    type: uuid
+    description: Album ID
+  - name: asset_id
+    type: uuid
+    optional: true
+    description: Asset ID (if activity is for an asset)
+  folder: Immich/Activities
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /activities/statistics
+    query:
+      albumId: "{{album_id}}"
+      assetId: "{{asset_id}}"
+- key: delete_activity
+  name: Delete an activity
+  description: Removes a like or comment from a given album or asset in an album.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Activities
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /activities/{{id}}
+- key: unlink_all_oauth_accounts_admin
+  name: Unlink all OAuth accounts
+  description: Unlinks all OAuth accounts associated with user accounts in the system.
+  folder: Immich/Authentication (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/auth/unlink-all
+- key: get_admin_config
+  name: Get the admin configuration
+  description: Retrieve admin configuration.
+  folder: Immich/Config (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/config
+- key: update_admin_config
+  name: Update the system configuration
+  description: Update the system configuration with a new system configuration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: backup, ffmpeg, image, integrityChecks, job, library, logging, machineLearning, map, metadata, newVersionCheck, nightlyTasks, notifications, oauth, passkey, passwordLogin, reverseGeocoding, server, storageTemplate, templates, theme, trash, upload, user."
+  folder: Immich/Config (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/config
+    body: "{{body}}"
+- key: get_admin_config_defaults
+  name: Get the system configuration defaults
+  description: Retrieve the default value of every system configuration property.
+  folder: Immich/Config (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/config/defaults
+- key: get_admin_config_fields
+  name: Get the admin configuration fields
+  description: >-
+    Retrieve, for every configuration property, the effective value, every source
+    that sets it (default, database, config file, or environment variable), and
+    whether it can be changed.
+  folder: Immich/Config (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/config/fields
+- key: get_admin_storage_template_options
+  name: Get storage template options
+  description: >-
+    Retrieve the storage template variables and the preset templates, each with an
+    example path.
+  folder: Immich/Config (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/config/storage-template
+- key: preview_storage_template
+  name: Preview a storage template
+  description: Render an example path from the provided storage template.
+  params:
+  - name: template
+    type: text
+    description: Storage template
+  folder: Immich/Config (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/config/storage-template/preview
+    body:
+      template: "{{template}}"
+- key: list_database_backups
+  name: List database backups
+  description: Get the list of the successful and failed backups
+  folder: Immich/Database Backups (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/database-backups
+  records: /backups
+- key: delete_database_backup
+  name: Delete database backup
+  description: Delete a backup by its filename
+  params:
+  - name: backups
+    type: json
+    description: Backup filenames to delete
+  folder: Immich/Database Backups (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/database-backups
+    body:
+      backups: "{{backups}}"
+- key: start_database_restore_flow
+  name: Start database backup restore flow
+  description: >-
+    Put Immich into maintenance mode to restore a backup (Immich must not be
+    configured)
+  folder: Immich/Database Backups (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/database-backups/start-restore
+- key: get_integrity_report
+  name: Get integrity report by type
+  description: Get all flagged items by integrity report type
+  params:
+  - name: type
+    type: choice
+    values:
+    - untracked_file
+    - missing_file
+    - checksum_mismatch
+    description: Integrity report type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/integrity/report
+    query:
+      type: "{{type}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /nextCursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: delete_integrity_report
+  name: Delete integrity report item
+  description: >-
+    Delete a given report item and perform corresponding deletion (e.g. trash
+    asset, delete file)
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/integrity/report/{{id}}
+- key: get_integrity_report_summary
+  name: Get integrity report summary
+  description: Get a count of the items flagged in each integrity report
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/integrity/summary
+- key: set_maintenance_mode
+  name: Set maintenance mode
+  description: Put Immich into or take it out of maintenance mode
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: action. Optional: restoreBackupFilename, rollbackRepositoryId, rollbackSnapshotId."
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/maintenance
+    body: "{{body}}"
+- key: detect_prior_install
+  name: Detect existing install
+  description: Collect integrity checks and other heuristics about local data.
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/maintenance/detect-install
+  records: /storage
+- key: maintenance_login
+  name: Log into maintenance mode
+  description: >-
+    Login with maintenance token or cookie to receive current information and
+    perform further actions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/maintenance/login
+    body: "{{body}}"
+- key: get_maintenance_status
+  name: Get maintenance mode status
+  description: Fetch information about the currently running maintenance action.
+  folder: Immich/Maintenance (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/maintenance/status
+- key: create_notification
+  name: Create a notification
+  description: Create a new notification for a specific user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title, userId. Optional: data, description, level, readAt, type."
+  folder: Immich/Notifications (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/notifications
+    body: "{{body}}"
+- key: get_notification_template_admin
+  name: Render email template
+  description: Retrieve a preview of the provided email template.
+  params:
+  - name: name
+    type: text
+  - name: template
+    type: text
+    description: Template name
+  folder: Immich/Notifications (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/notifications/templates/{{name}}
+    body:
+      template: "{{template}}"
+- key: preview_notification_template_admin
+  name: Preview email template
+  description: Render the provided email template as an HTML document.
+  params:
+  - name: name
+    type: choice
+    values:
+    - test
+    - welcome
+    - reset-password
+    - album-invite
+    - album-update
+    description: Email template name
+  - name: template
+    type: text
+    description: Template name
+  folder: Immich/Notifications (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/notifications/templates/{{name}}/preview
+    body:
+      template: "{{template}}"
+- key: send_test_apprise_admin
+  name: Test Apprise connection
+  description: >-
+    Check that the Apprise API server can be reached with the provided login,
+    without sending anything.
+  params:
+  - name: config_id
+    type: text
+    description: Apprise configuration ID the username and password belong to
+  - name: enabled
+    type: json
+    description: Whether Apprise notifications are enabled
+  - name: password
+    type: text
+    description: Apprise API password
+  - name: timeout
+    type: integer
+    description: Request timeout in seconds
+  - name: url
+    type: text
+    description: Apprise API server URL
+  - name: username
+    type: text
+    description: Apprise API username
+  folder: Immich/Notifications (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/notifications/test-apprise
+    body:
+      configId: "{{config_id}}"
+      enabled: "{{enabled}}"
+      password: "{{password}}"
+      timeout: "{{timeout}}"
+      url: "{{url}}"
+      username: "{{username}}"
+- key: send_test_email_admin
+  name: Send test email
+  description: Send a test email using the provided SMTP configuration.
+  params:
+  - name: enabled
+    type: json
+    description: Whether SMTP email notifications are enabled
+  - name: from
+    type: text
+    description: Email address to send from
+  - name: reply_to
+    type: text
+    description: Email address for replies
+  - name: transport
+    type: json
+  folder: Immich/Notifications (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/notifications/test-email
+    body:
+      enabled: "{{enabled}}"
+      from: "{{from}}"
+      replyTo: "{{reply_to}}"
+      transport: "{{transport}}"
+- key: search_users_admin
+  name: Search users
+  description: Search for users.
+  params:
+  - name: id
+    type: uuid
+    optional: true
+    description: User ID filter
+  - name: with_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include deleted users
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/users
+    query:
+      id: "{{id}}"
+      withDeleted: "{{with_deleted}}"
+- key: create_user_admin
+  name: Create a user
+  description: Create a new user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, name. Optional: avatarColor, isAdmin, notify, password, pinCode, quotaSizeInBytes, shouldChangePassword, storageLabel."
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users
+    body: "{{body}}"
+- key: get_user_admin
+  name: Retrieve a user
+  description: Retrieve a specific user by their ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{id}}
+- key: update_user_admin
+  name: Update a user
+  description: Update an existing user.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatarColor, email, isAdmin, name, password, pinCode, quotaSizeInBytes, shouldChangePassword, storageLabel."
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /admin/users/{{id}}
+    body: "{{body}}"
+- key: delete_user_admin
+  name: Delete a user
+  description: Delete a user.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: force."
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/users/{{id}}
+    body: "{{body}}"
+- key: get_user_calendar_heatmap_admin
+  name: Retrieve calendar heatmap activity
+  description: Retrieve activity counts for a specified period, in a calendar heatmap format.
+  params:
+  - name: id
+    type: uuid
+  - name: from
+    type: date
+    optional: true
+    description: Start date in UTC
+  - name: to
+    type: date
+    optional: true
+    description: End date in UTC
+  - name: type
+    type: choice
+    values:
+    - Upload
+    - Taken
+    optional: true
+    description: Type of calendar heatmap
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{id}}/calendar-heatmap
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+      type: "{{type}}"
+  records: /series
+- key: get_user_preferences_admin
+  name: Retrieve user preferences
+  description: Retrieve the preferences of a specific user.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{id}}/preferences
+- key: update_user_preferences_admin
+  name: Update user preferences
+  description: Update the preferences of a specific user.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: albums, appriseNotifications, avatar, cast, download, emailNotifications, folders, memories, people, purchase, ratings, recentlyAdded, sharedLinks, tags."
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /admin/users/{{id}}/preferences
+    body: "{{body}}"
+- key: restore_user_admin
+  name: Restore a deleted user
+  description: Restore a previously deleted user.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/{{id}}/restore
+- key: get_user_sessions_admin
+  name: Retrieve user sessions
+  description: Retrieve all sessions for a specific user.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{id}}/sessions
+- key: get_user_statistics_admin
+  name: Retrieve user statistics
+  description: Retrieve asset statistics for a specific user.
+  params:
+  - name: id
+    type: uuid
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by favorite status
+  - name: is_trashed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by trash status
+  - name: visibility
+    type: choice
+    values:
+    - archive
+    - timeline
+    - hidden
+    - locked
+    optional: true
+    description: Asset visibility
+  folder: Immich/Users (admin)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{id}}/statistics
+    query:
+      isFavorite: "{{is_favorite}}"
+      isTrashed: "{{is_trashed}}"
+      visibility: "{{visibility}}"
+- key: get_all_albums
+  name: List all albums
+  description: Retrieve a list of albums available to the authenticated user.
+  params:
+  - name: asset_id
+    type: uuid
+    optional: true
+    description: Filter albums containing this asset ID (ignores other parameters)
+  - name: id
+    type: uuid
+    optional: true
+    description: Album ID
+  - name: is_owned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filter by ownership: true = only owned, false = only shared-with-me, undefined = no filter"
+  - name: is_shared
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filter by shared status: true = only shared, false = not shared, undefined = no filter"
+  - name: name
+    type: text
+    optional: true
+    description: Album name (exact match)
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /albums
+    query:
+      assetId: "{{asset_id}}"
+      id: "{{id}}"
+      isOwned: "{{is_owned}}"
+      isShared: "{{is_shared}}"
+      name: "{{name}}"
+- key: create_album
+  name: Create an album
+  description: Create a new album. The album can also be created with initial users and assets.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: albumName. Optional: albumUsers, assetIds, description."
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /albums
+    body: "{{body}}"
+- key: add_assets_to_albums
+  name: Add assets to albums
+  description: Send a list of asset IDs and album IDs to add each asset to each album.
+  params:
+  - name: album_ids
+    type: json
+    description: Album IDs
+  - name: asset_ids
+    type: json
+    description: Asset IDs
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /albums/assets
+    body:
+      albumIds: "{{album_ids}}"
+      assetIds: "{{asset_ids}}"
+- key: get_album_statistics
+  name: Retrieve album statistics
+  description: Returns statistics about the albums available to the authenticated user.
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /albums/statistics
+- key: get_album_info
+  name: Retrieve an album
+  description: Retrieve information about a specific album by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /albums/{{id}}
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: update_album_info
+  name: Update an album
+  description: >-
+    Update the information of a specific album by its ID. This endpoint can be used
+    to update the album name, description, sort order, etc. However, it is not used
+    to add or remove assets or users from the album.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: albumName, albumThumbnailAssetId, description, isActivityEnabled, isPinned, order."
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /albums/{{id}}
+    body: "{{body}}"
+- key: delete_album
+  name: Delete an album
+  description: >-
+    Delete a specific album by its ID. Note the album is initially trashed and then
+    immediately scheduled for deletion, but relies on a background job to complete
+    the process.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /albums/{{id}}
+- key: add_assets_to_album
+  name: Add assets to an album
+  description: Add multiple assets to a specific album by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /albums/{{id}}/assets
+    body:
+      ids: "{{ids}}"
+- key: remove_asset_from_album
+  name: Remove assets from an album
+  description: Remove multiple assets from a specific album by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /albums/{{id}}/assets
+    body:
+      ids: "{{ids}}"
+- key: get_album_map_markers
+  name: Retrieve album map markers
+  description: Retrieve map marker information for a specific album by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /albums/{{id}}/map-markers
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: update_album_user
+  name: Update user role
+  description: Change the role for a specific user in a specific album.
+  params:
+  - name: id
+    type: uuid
+    description: Album ID
+  - name: user_id
+    type: uuid
+    description: Album user ID
+  - name: role
+    type: choice
+    values:
+    - editor
+    - owner
+    - viewer
+    description: Album user role
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /albums/{{id}}/user/{{user_id}}
+    body:
+      role: "{{role}}"
+- key: remove_user_from_album
+  name: Remove user from album
+  description: Remove a user from an album. Use an ID of "me" to leave a shared album.
+  params:
+  - name: id
+    type: uuid
+    description: Album ID
+  - name: user_id
+    type: uuid
+    description: Album user ID
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /albums/{{id}}/user/{{user_id}}
+- key: add_users_to_album
+  name: Share album with users
+  description: >-
+    Share an album with multiple users. Each user can be given a specific role in
+    the album.
+  params:
+  - name: id
+    type: uuid
+  - name: album_users
+    type: json
+    description: Album users to add
+  folder: Immich/Albums
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /albums/{{id}}/users
+    body:
+      albumUsers: "{{album_users}}"
+- key: get_api_keys
+  name: List all API keys
+  description: Retrieve all API keys of the current user.
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /api-keys
+- key: create_api_key
+  name: Create an API key
+  description: Creates a new API key. It will be limited to the permissions specified.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissions. Optional: name."
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api-keys
+    body: "{{body}}"
+- key: get_my_api_key
+  name: Retrieve the current API key
+  description: Retrieve the API key that is used to access this endpoint.
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /api-keys/me
+  records: /permissions
+- key: get_api_key
+  name: Retrieve an API key
+  description: Retrieve an API key by its ID. The current user must own this API key.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /api-keys/{{id}}
+- key: update_api_key
+  name: Update an API key
+  description: >-
+    Updates the name and permissions of an API key by its ID. The current user must
+    own this API key.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, permissions."
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api-keys/{{id}}
+    body: "{{body}}"
+- key: delete_api_key
+  name: Delete an API key
+  description: Deletes an API key identified by its ID. The current user must own this API key.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api-keys/{{id}}
+- key: rotate_api_key
+  name: Rotate an API key
+  description: >-
+    Generates a new secret for an API key, immediately invalidating the previous
+    one. The current user must own this API key.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/API keys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api-keys/{{id}}/rotate
+- key: search_asset_files
+  name: Search asset files
+  description: Returns all matching asset files.
+  params:
+  - name: asset_id
+    type: uuid
+    description: Asset ID to filter files by
+  - name: is_edited
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The file was generated from an edit
+  - name: is_progressive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The file is a progressively encoded JPEG
+  - name: is_transparent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The file is transparent
+  - name: type
+    type: choice
+    values:
+    - fullsize
+    - preview
+    - thumbnail
+    - sidecar
+    - encoded_video
+    optional: true
+    description: Filter by type of file
+  folder: Immich/Asset files
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /asset-files
+    query:
+      assetId: "{{asset_id}}"
+      isEdited: "{{is_edited}}"
+      isProgressive: "{{is_progressive}}"
+      isTransparent: "{{is_transparent}}"
+      type: "{{type}}"
+- key: get_asset_file
+  name: Retrieve an asset file
+  description: Returns metadata about a specific asset file.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Asset files
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /asset-files/{{id}}
+- key: delete_asset_file
+  name: Delete an asset file
+  description: Delete a file and remove it from the database.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Asset files
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /asset-files/{{id}}
+- key: update_assets
+  name: Update assets
+  description: Updates multiple assets at the same time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: dateTimeOriginal, dateTimeRelative, description, duplicateId, isFavorite, latitude, longitude, rating, timeZone, visibility."
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /assets
+    body: "{{body}}"
+- key: delete_assets
+  name: Delete assets
+  description: Deletes multiple assets at the same time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: force."
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets
+    body: "{{body}}"
+- key: check_bulk_upload
+  name: Check bulk upload
+  description: >-
+    Determine which assets have already been uploaded to the server based on their
+    SHA1 checksums.
+  params:
+  - name: assets
+    type: json
+    description: Assets to check
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/bulk-upload-check
+    body:
+      assets: "{{assets}}"
+- key: copy_asset
+  name: Copy asset
+  description: Copy asset information like albums, tags, etc. from one asset to another.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceId, targetId. Optional: albums, favorite, sharedLinks, sidecar, stack."
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assets/copy
+    body: "{{body}}"
+- key: run_asset_jobs
+  name: Run an asset job
+  description: Run a specific job on a set of assets.
+  params:
+  - name: asset_ids
+    type: json
+    description: Asset IDs
+  - name: name
+    type: choice
+    values:
+    - refresh-faces
+    - refresh-metadata
+    - regenerate-thumbnail
+    - transcode-video
+    description: Job name
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/jobs
+    body:
+      assetIds: "{{asset_ids}}"
+      name: "{{name}}"
+- key: update_bulk_asset_metadata
+  name: Upsert asset metadata
+  description: Upsert metadata key-value pairs for multiple assets.
+  params:
+  - name: items
+    type: json
+    description: Metadata items to upsert
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assets/metadata
+    body:
+      items: "{{items}}"
+- key: delete_bulk_asset_metadata
+  name: Delete asset metadata
+  description: Delete metadata key-value pairs for multiple assets.
+  params:
+  - name: items
+    type: json
+    description: Metadata items to delete
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets/metadata
+    body:
+      items: "{{items}}"
+- key: get_asset_statistics
+  name: Get asset statistics
+  description: Retrieve various statistics about the assets owned by the authenticated user.
+  params:
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by favorite status
+  - name: is_trashed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by trash status
+  - name: visibility
+    type: choice
+    values:
+    - archive
+    - timeline
+    - hidden
+    - locked
+    optional: true
+    description: Asset visibility
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /assets/statistics
+    query:
+      isFavorite: "{{is_favorite}}"
+      isTrashed: "{{is_trashed}}"
+      visibility: "{{visibility}}"
+- key: get_asset_info
+  name: Retrieve an asset
+  description: Retrieve detailed information about a specific asset.
+  params:
+  - name: id
+    type: uuid
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /assets/{{id}}
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: update_asset
+  name: Update an asset
+  description: Update information of a specific asset.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: dateTimeOriginal, description, isFavorite, latitude, livePhotoVideoId, longitude, rating, visibility."
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /assets/{{id}}
+    body: "{{body}}"
+- key: get_asset_edits
+  name: Retrieve edits for an existing asset
+  description: >-
+    Retrieve a series of edit actions (crop, rotate, mirror) associated with the
+    specified asset.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /assets/{{id}}/edits
+  records: /edits
+- key: edit_asset
+  name: Apply edits to an existing asset
+  description: Apply a series of edit actions (crop, rotate, mirror) to the specified asset.
+  params:
+  - name: id
+    type: uuid
+  - name: edits
+    type: json
+    description: List of edit actions to apply (crop, rotate, or mirror)
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assets/{{id}}/edits
+    body:
+      edits: "{{edits}}"
+- key: remove_asset_edits
+  name: Remove edits from an existing asset
+  description: >-
+    Removes all edit actions (crop, rotate, mirror) associated with the specified
+    asset.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets/{{id}}/edits
+- key: get_asset_metadata
+  name: Get asset metadata
+  description: Retrieve all metadata key-value pairs associated with the specified asset.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /assets/{{id}}/metadata
+- key: update_asset_metadata
+  name: Update asset metadata
+  description: Update or add metadata key-value pairs for the specified asset.
+  params:
+  - name: id
+    type: uuid
+  - name: items
+    type: json
+    description: Metadata items to upsert
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assets/{{id}}/metadata
+    body:
+      items: "{{items}}"
+- key: get_asset_metadata_by_key
+  name: Retrieve asset metadata by key
+  description: >-
+    Retrieve the value of a specific metadata key associated with the specified
+    asset.
+  params:
+  - name: id
+    type: uuid
+    description: Asset ID
+  - name: key
+    type: text
+    description: Metadata key
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /assets/{{id}}/metadata/{{key}}
+- key: delete_asset_metadata
+  name: Delete asset metadata by key
+  description: Delete a specific metadata key-value pair associated with the specified asset.
+  params:
+  - name: id
+    type: uuid
+    description: Asset ID
+  - name: key
+    type: text
+    description: Metadata key
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets/{{id}}/metadata/{{key}}
+- key: get_asset_ocr
+  name: Retrieve asset OCR data
+  description: >-
+    Retrieve all OCR (Optical Character Recognition) data associated with the
+    specified asset.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /assets/{{id}}/ocr
+- key: end_session
+  name: End HLS streaming session
+  description: Releases server resources for the streaming session.
+  params:
+  - name: id
+    type: uuid
+  - name: session_id
+    type: uuid
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Assets
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assets/{{id}}/video/stream/{{session_id}}
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: sign_up_admin
+  name: Register admin
+  description: Create the first admin user in the system.
+  params:
+  - name: email
+    type: text
+    description: User email
+  - name: name
+    type: text
+    description: User name
+  - name: password
+    type: text
+    description: User password
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/admin-sign-up
+    body:
+      email: "{{email}}"
+      name: "{{name}}"
+      password: "{{password}}"
+- key: change_password
+  name: Change password
+  description: Change the password of the current user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: newPassword, password. Optional: invalidateSessions."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/change-password
+    body: "{{body}}"
+- key: create_auth_code
+  name: Create app login code
+  description: Create a one-time code that the mobile app exchanges for a session.
+  params:
+  - name: code_challenge
+    type: text
+    description: PKCE code challenge (S256, base64url)
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/code
+    body:
+      codeChallenge: "{{code_challenge}}"
+- key: exchange_auth_code
+  name: Exchange app login code
+  description: Exchange a one-time code and its code verifier for a session.
+  params:
+  - name: code
+    type: text
+    description: One-time code
+  - name: code_verifier
+    type: text
+    description: PKCE code verifier (base64url)
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/exchange
+    body:
+      code: "{{code}}"
+      codeVerifier: "{{code_verifier}}"
+- key: login
+  name: Login
+  description: Login with username and password and receive a session token.
+  params:
+  - name: email
+    type: text
+    description: User email
+  - name: password
+    type: text
+    description: User password
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/login
+    body:
+      email: "{{email}}"
+      password: "{{password}}"
+- key: logout
+  name: Logout
+  description: Logout the current user and invalidate the session token.
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/logout
+- key: setup_pin_code
+  name: Setup pin code
+  description: Setup a new pin code for the current user.
+  params:
+  - name: pin_code
+    type: text
+    description: PIN code (6 digits)
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/pin-code
+    body:
+      pinCode: "{{pin_code}}"
+- key: change_pin_code
+  name: Change pin code
+  description: Change the pin code for the current user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: newPinCode. Optional: password, pinCode."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /auth/pin-code
+    body: "{{body}}"
+- key: reset_pin_code
+  name: Reset pin code
+  description: Reset the pin code for the current user by providing the account password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password, pinCode."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/pin-code
+    body: "{{body}}"
+- key: lock_auth_session
+  name: Lock auth session
+  description: Remove elevated access to locked assets from the current session.
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/session/lock
+- key: unlock_auth_session
+  name: Unlock auth session
+  description: >-
+    Temporarily grant the session elevated access to locked assets by providing the
+    correct PIN code.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: password, pinCode."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/session/unlock
+    body: "{{body}}"
+- key: get_auth_status
+  name: Retrieve auth status
+  description: >-
+    Get information about the current session, including whether the user has a
+    password, and if the session can access locked assets.
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /auth/status
+- key: validate_access_token
+  name: Validate access token
+  description: Validate the current authorization method is still valid.
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/validateToken
+- key: get_cluster_group_requests
+  name: Retrieve cluster group requests
+  description: Retrieve the pending requests for the current user to join a cluster group.
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /cluster-groups/requests
+- key: delete_cluster_group_request
+  name: Decline a cluster group request
+  description: Delete a pending request to join a cluster group.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cluster-groups/requests/{{id}}
+- key: accept_cluster_group_request
+  name: Accept a cluster group request
+  description: Join the cluster group the request was created for.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster-groups/requests/{{id}}/accept
+- key: leave_cluster_group
+  name: Leave a cluster group
+  description: Move the current user into a new cluster group of their own.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster-groups/{{id}}/leave
+- key: cluster_group_regenerate_people
+  name: Regenerate people of users in cluster group
+  description: Forcefully re-run facial recognition for all faces of users in this group.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster-groups/{{id}}/regenerate-people
+- key: get_cluster_group_requests_for_group
+  name: Retrieve the requests sent by a cluster group
+  description: Retrieve the pending requests for other users to join the cluster group.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /cluster-groups/{{id}}/requests
+- key: create_cluster_group_request
+  name: Create a cluster group request
+  description: Ask another user to join the cluster group of the current user.
+  params:
+  - name: id
+    type: uuid
+  - name: user_id
+    type: uuid
+    description: User to invite into the cluster group
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cluster-groups/{{id}}/requests
+    body:
+      userId: "{{user_id}}"
+- key: get_cluster_group_users
+  name: Retrieve the users of a cluster group
+  description: Retrieve the users that are a member of the cluster group.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Cluster groups
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /cluster-groups/{{id}}/users
+- key: get_user_config
+  name: Get the configuration with user visibility
+  description: >-
+    Retrieve the system configuration properties that are visible to logged in
+    users.
+  folder: Immich/Config (user)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /config
+- key: get_user_config_defaults
+  name: Get the default configuration with user visibility
+  description: >-
+    Retrieve the default value of the configuration properties that are visible to
+    logged in users.
+  folder: Immich/Config (user)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /config/defaults
+- key: download_archive
+  name: Download asset archive
+  description: >-
+    Download a ZIP archive containing the specified assets. The assets must have
+    been previously requested via the "getDownloadInfo" endpoint.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assetIds. Optional: archiveName, edited."
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Download
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /download/archive
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+    body: "{{body}}"
+- key: get_download_info
+  name: Retrieve download information
+  description: >-
+    Retrieve information about how to request a download for the specified assets
+    or album. The response includes groups of assets that can be downloaded together.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: albumId, archiveSize, assetIds, userId."
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Download
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /download/info
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+    body: "{{body}}"
+- key: get_asset_duplicates
+  name: Retrieve duplicates
+  description: Retrieve a list of duplicate assets available to the authenticated user.
+  folder: Immich/Duplicates
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /duplicates
+- key: delete_duplicates
+  name: Delete duplicates
+  description: Delete multiple duplicate assets specified by their IDs.
+  params:
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Duplicates
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /duplicates
+    body:
+      ids: "{{ids}}"
+- key: resolve_duplicates
+  name: Resolve duplicate groups
+  description: >-
+    Resolve duplicate groups by synchronizing metadata across assets and
+    deleting/trashing duplicates.
+  params:
+  - name: groups
+    type: json
+    description: List of duplicate groups to resolve
+  folder: Immich/Duplicates
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /duplicates/resolve
+    body:
+      groups: "{{groups}}"
+- key: delete_duplicate
+  name: Dismiss a duplicate group
+  description: >-
+    Dismiss a duplicate group by its ID, unlinking all assets in the group without
+    deleting them.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Duplicates
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /duplicates/{{id}}
+- key: get_faces
+  name: Retrieve faces for asset
+  description: Retrieve all faces belonging to an asset.
+  params:
+  - name: id
+    type: uuid
+    description: Face ID
+  folder: Immich/Faces
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /faces
+    query:
+      id: "{{id}}"
+- key: create_face
+  name: Create a face
+  description: >-
+    Create a new face that has not been discovered by facial recognition. The
+    content of the bounding box is considered a face.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assetId, height, imageHeight, imageWidth, personId, width, x, y. Optional: userId."
+  folder: Immich/Faces
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /faces
+    body: "{{body}}"
+- key: reassign_faces_by_id
+  name: Re-assign a face to another person
+  description: >-
+    Re-assign the face provided in the body to the person identified by the id in
+    the path parameter.
+  params:
+  - name: id
+    type: uuid
+  - name: id_2
+    type: uuid
+    description: Face ID
+  folder: Immich/Faces
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /faces/{{id}}
+    body:
+      id: "{{id_2}}"
+- key: delete_face
+  name: Delete a face
+  description: Delete a face identified by the id. Optionally can be force deleted.
+  params:
+  - name: id
+    type: uuid
+  - name: force
+    type: json
+    description: Force delete even if person has other faces
+  folder: Immich/Faces
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /faces/{{id}}
+    body:
+      force: "{{force}}"
+- key: get_queues_legacy
+  name: Retrieve queue counts and status
+  description: Retrieve the counts of the current queue, as well as the current status.
+  folder: Immich/Jobs
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /jobs
+- key: create_job
+  name: Create a manual job
+  description: >-
+    Run a specific job. Most jobs are queued automatically, but this endpoint
+    allows for manual creation of a handful of jobs, including various cleanup tasks, as
+    well as creating a new database backup.
+  params:
+  - name: name
+    type: choice
+    values:
+    - person-cleanup
+    - tag-cleanup
+    - user-cleanup
+    - memory-cleanup
+    - memory-create
+    - backup-database
+    - integrity-missing-files
+    - integrity-untracked-files
+    - integrity-checksum-mismatch
+    - integrity-missing-files-refresh
+    - integrity-untracked-files-refresh
+    - integrity-checksum-mismatch-refresh
+    - integrity-missing-files-delete-all
+    - integrity-untracked-files-delete-all
+    - integrity-checksum-mismatch-delete-all
+    description: Manual job name
+  folder: Immich/Jobs
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs
+    body:
+      name: "{{name}}"
+- key: run_queue_command_legacy
+  name: Run jobs
+  description: >-
+    Queue all assets for a specific job type. Defaults to only queueing assets that
+    have not yet been processed, but the force command can be used to re-process all
+    assets.
+  params:
+  - name: name
+    type: choice
+    values:
+    - thumbnailGeneration
+    - metadataExtraction
+    - videoConversion
+    - faceDetection
+    - facialRecognition
+    - smartSearch
+    - duplicateDetection
+    - backgroundTask
+    - storageTemplateMigration
+    - migration
+    - search
+    - sidecar
+    - library
+    - notifications
+    - backupDatabase
+    - ocr
+    - workflow
+    - integrityCheck
+    - editor
+    description: Queue name
+  - name: body
+    type: json
+    description: "JSON body. Required: command. Optional: force."
+  folder: Immich/Jobs
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{name}}
+    body: "{{body}}"
+- key: get_all_libraries
+  name: Retrieve libraries
+  description: Retrieve a list of external libraries.
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /libraries
+- key: create_library
+  name: Create a library
+  description: Create a new external library.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ownerId. Optional: exclusionPatterns, importPaths, name."
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libraries
+    body: "{{body}}"
+- key: get_library
+  name: Retrieve a library
+  description: Retrieve an external library by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /libraries/{{id}}
+- key: update_library
+  name: Update a library
+  description: Update an existing external library.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: exclusionPatterns, importPaths, name."
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /libraries/{{id}}
+    body: "{{body}}"
+- key: delete_library
+  name: Delete a library
+  description: Delete an external library by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /libraries/{{id}}
+- key: scan_library
+  name: Scan a library
+  description: Queue a scan for the external library to find and import new assets.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libraries/{{id}}/scan
+- key: get_library_statistics
+  name: Retrieve library statistics
+  description: >-
+    Retrieve statistics for a specific external library, including number of
+    videos, images, and storage usage.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /libraries/{{id}}/statistics
+- key: validate
+  name: Validate library settings
+  description: Validate the settings of an external library.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: exclusionPatterns, importPaths."
+  folder: Immich/Libraries
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /libraries/{{id}}/validate
+    body: "{{body}}"
+- key: get_map_markers
+  name: Retrieve map markers
+  description: >-
+    Retrieve a list of latitude and longitude coordinates for every asset with
+    location data.
+  params:
+  - name: file_created_after
+    type: timestamp
+    optional: true
+    description: Filter assets created after this date
+  - name: file_created_before
+    type: timestamp
+    optional: true
+    description: Filter assets created before this date
+  - name: is_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by archived status
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by favorite status
+  - name: with_partners
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include partner assets
+  - name: with_shared_albums
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include shared album assets
+  folder: Immich/Map
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /map/markers
+    query:
+      fileCreatedAfter: "{{file_created_after}}"
+      fileCreatedBefore: "{{file_created_before}}"
+      isArchived: "{{is_archived}}"
+      isFavorite: "{{is_favorite}}"
+      withPartners: "{{with_partners}}"
+      withSharedAlbums: "{{with_shared_albums}}"
+- key: reverse_geocode
+  name: Reverse geocode coordinates
+  description: >-
+    Retrieve location information (e.g., city, country) for given latitude and
+    longitude coordinates.
+  params:
+  - name: lat
+    type: number
+    description: Latitude (-90 to 90)
+  - name: lon
+    type: number
+    description: Longitude (-180 to 180)
+  folder: Immich/Map
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /map/reverse-geocode
+    query:
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+- key: search_memories
+  name: Retrieve memories
+  description: >-
+    Retrieve a list of memories. Memories are sorted descending by creation date by
+    default, although they can also be sorted in ascending order, or randomly.
+  params:
+  - name: for
+    type: date
+    optional: true
+    description: Filter by date
+  - name: id
+    type: uuid
+    optional: true
+    description: Memory ID
+  - name: is_saved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by saved status
+  - name: is_trashed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include trashed memories
+  - name: is_upcoming
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by memories that have not been shown yet
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    - random
+    optional: true
+    description: Sort order
+  - name: type
+    type: choice
+    values:
+    - on_this_day
+    - birthday
+    optional: true
+    description: Memory type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /memories
+    query:
+      for: "{{for}}"
+      id: "{{id}}"
+      isSaved: "{{is_saved}}"
+      isTrashed: "{{is_trashed}}"
+      isUpcoming: "{{is_upcoming}}"
+      order: "{{order}}"
+      type: "{{type}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_memory
+  name: Create a memory
+  description: >-
+    Create a new memory by providing a name, description, and a list of asset IDs
+    to include in the memory.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data, memoryAt, type. Optional: assetIds, hideAt, isSaved, seenAt, showAt."
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /memories
+    body: "{{body}}"
+- key: memories_statistics
+  name: Retrieve memories statistics
+  description: >-
+    Retrieve statistics about memories, such as total count and other relevant
+    metrics.
+  params:
+  - name: for
+    type: date
+    optional: true
+    description: Filter by date
+  - name: id
+    type: uuid
+    optional: true
+    description: Memory ID
+  - name: is_saved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by saved status
+  - name: is_trashed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include trashed memories
+  - name: is_upcoming
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by memories that have not been shown yet
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    - random
+    optional: true
+    description: Sort order
+  - name: page
+    type: integer
+    optional: true
+    description: Page number
+  - name: size
+    type: integer
+    optional: true
+    description: Number of memories to return
+  - name: type
+    type: choice
+    values:
+    - on_this_day
+    - birthday
+    optional: true
+    description: Memory type
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /memories/statistics
+    query:
+      for: "{{for}}"
+      id: "{{id}}"
+      isSaved: "{{is_saved}}"
+      isTrashed: "{{is_trashed}}"
+      isUpcoming: "{{is_upcoming}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      size: "{{size}}"
+      type: "{{type}}"
+- key: get_memory
+  name: Retrieve a memory
+  description: Retrieve a specific memory by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /memories/{{id}}
+- key: update_memory
+  name: Update a memory
+  description: Update an existing memory by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: isSaved, memoryAt, seenAt."
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /memories/{{id}}
+    body: "{{body}}"
+- key: delete_memory
+  name: Delete a memory
+  description: Delete a specific memory by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /memories/{{id}}
+- key: add_memory_assets
+  name: Add assets to a memory
+  description: Add a list of asset IDs to a specific memory.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /memories/{{id}}/assets
+    body:
+      ids: "{{ids}}"
+- key: remove_memory_assets
+  name: Remove assets from a memory
+  description: Remove a list of asset IDs from a specific memory.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Memories
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /memories/{{id}}/assets
+    body:
+      ids: "{{ids}}"
+- key: get_notifications
+  name: Retrieve notifications
+  description: Retrieve a list of notifications.
+  params:
+  - name: id
+    type: uuid
+    optional: true
+    description: Filter by notification ID
+  - name: level
+    type: choice
+    values:
+    - success
+    - error
+    - warning
+    - info
+    optional: true
+    description: Notification level
+  - name: type
+    type: choice
+    values:
+    - JobFailed
+    - BackupFailed
+    - SystemMessage
+    - AlbumInvite
+    - AlbumUpdate
+    - ClusterGroupRequest
+    - Custom
+    optional: true
+    description: Notification type
+  - name: unread
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by unread status
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /notifications
+    query:
+      id: "{{id}}"
+      level: "{{level}}"
+      type: "{{type}}"
+      unread: "{{unread}}"
+- key: update_notifications
+  name: Update notifications
+  description: >-
+    Update a list of notifications. Allows to bulk-set the read status of
+    notifications.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: readAt."
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications
+    body: "{{body}}"
+- key: delete_notifications
+  name: Delete notifications
+  description: Delete a list of notifications at once.
+  params:
+  - name: ids
+    type: json
+    description: Notification IDs to delete
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications
+    body:
+      ids: "{{ids}}"
+- key: get_apprise_tags
+  name: Retrieve Apprise tags
+  description: Retrieve the tags in the Apprise configuration set by the administrator.
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /notifications/apprise/tags
+  records: /tags
+- key: get_notification
+  name: Get a notification
+  description: Retrieve a specific notification identified by id.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /notifications/{{id}}
+- key: update_notification
+  name: Update a notification
+  description: Update a specific notification to set its read status.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: readAt."
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /notifications/{{id}}
+    body: "{{body}}"
+- key: delete_notification
+  name: Delete a notification
+  description: Delete a specific notification.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Notifications
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /notifications/{{id}}
+- key: start_oauth
+  name: Start OAuth
+  description: Initiate the OAuth authorization process.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: redirectUri. Optional: codeChallenge, state."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/authorize
+    body: "{{body}}"
+- key: finish_oauth
+  name: Finish OAuth
+  description: >-
+    Complete the OAuth authorization process by exchanging the authorization code
+    for a session token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: codeVerifier, state."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/callback
+    body: "{{body}}"
+- key: link_oauth_account
+  name: Link OAuth account
+  description: Link an OAuth account to the authenticated user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: codeVerifier, state."
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/link
+    body: "{{body}}"
+- key: redirect_oauth_to_mobile
+  name: Redirect OAuth to mobile
+  description: >-
+    Requests to this URL are automatically forwarded to the mobile app, and is used
+    in some cases for OAuth redirecting.
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /oauth/mobile-redirect
+- key: unlink_oauth_account
+  name: Unlink OAuth account
+  description: Unlink the OAuth account from the authenticated user.
+  folder: Immich/Authentication
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/unlink
+- key: get_partners
+  name: Retrieve partners
+  description: Retrieve a list of partners with whom assets are shared.
+  params:
+  - name: direction
+    type: choice
+    values:
+    - shared-by
+    - shared-with
+    description: Partner direction
+  folder: Immich/Partners
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /partners
+    query:
+      direction: "{{direction}}"
+- key: create_partner
+  name: Create a partner
+  description: Create a new partner to share assets with.
+  params:
+  - name: shared_with_id
+    type: uuid
+    description: User ID to share with
+  folder: Immich/Partners
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partners
+    body:
+      sharedWithId: "{{shared_with_id}}"
+- key: update_partner
+  name: Update a partner
+  description: Specify whether a partner's assets should appear in the user's timeline.
+  params:
+  - name: id
+    type: uuid
+  - name: in_timeline
+    type: json
+    description: Show partner assets in timeline
+  folder: Immich/Partners
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /partners/{{id}}
+    body:
+      inTimeline: "{{in_timeline}}"
+- key: remove_partner
+  name: Remove a partner
+  description: Stop sharing assets with a partner.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Partners
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /partners/{{id}}
+- key: search_passkeys
+  name: Search passkeys
+  description: Search the passkeys of the current user.
+  params:
+  - name: id
+    type: uuid
+    optional: true
+    description: Filter by passkey ID
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /passkeys
+    query:
+      id: "{{id}}"
+- key: finish_authentication
+  name: Finish passkey authentication
+  description: Verify the response from the authenticator and receive a session token.
+  params:
+  - name: response
+    type: json
+    description: Response returned by @simplewebauthn/browser's `startAuthentication()`
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /passkeys/authentication/finish
+    body:
+      response: "{{response}}"
+- key: start_authentication
+  name: Start passkey authentication
+  description: Generate the options used by the browser to sign in with a passkey.
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /passkeys/authentication/start
+- key: finish_registration
+  name: Finish passkey registration
+  description: >-
+    Verify the response from the authenticator and save the new passkey for the
+    current user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: response. Optional: name."
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /passkeys/registration/finish
+    body: "{{body}}"
+- key: start_registration
+  name: Start passkey registration
+  description: >-
+    Generate the options used by the browser to create a new passkey for the
+    current user.
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /passkeys/registration/start
+- key: get_passkey
+  name: Retrieve a passkey
+  description: Retrieve a passkey by its ID. The current user must own this passkey.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /passkeys/{{id}}
+- key: update_passkey
+  name: Update a passkey
+  description: Update the name of a passkey by its ID. The current user must own this passkey.
+  params:
+  - name: id
+    type: uuid
+  - name: name
+    type: text
+    description: Passkey name
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /passkeys/{{id}}
+    body:
+      name: "{{name}}"
+- key: delete_passkey
+  name: Delete a passkey
+  description: Delete a passkey by its ID. The current user must own this passkey.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Passkeys
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /passkeys/{{id}}
+- key: get_all_people
+  name: Get all people
+  description: Retrieve a list of all people.
+  params:
+  - name: closest_asset_id
+    type: uuid
+    optional: true
+    description: Closest asset ID for similarity search
+  - name: closest_person_id
+    type: uuid
+    optional: true
+    description: Closest person ID for similarity search
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by favorite status
+  - name: is_hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by hidden status
+  - name: name
+    type: text
+    optional: true
+    description: Filter by person name
+  - name: shared_by_id
+    type: uuid
+    optional: true
+    description: Only include people to which the user gave access
+  - name: shared_with_id
+    type: uuid
+    optional: true
+    description: Only include people to which the user was given access
+  - name: with_hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include hidden people
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Immich/People
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /people
+    query:
+      closestAssetId: "{{closest_asset_id}}"
+      closestPersonId: "{{closest_person_id}}"
+      isFavorite: "{{is_favorite}}"
+      isHidden: "{{is_hidden}}"
+      name: "{{name}}"
+      sharedById: "{{shared_by_id}}"
+      sharedWithId: "{{shared_with_id}}"
+      withHidden: "{{with_hidden}}"
+  records: /people
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_person
+  name: Create a person
+  description: Create a new person that can have multiple faces assigned to them.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: birthDate, color, isFavorite, isHidden, name."
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /people
+    body: "{{body}}"
+- key: update_people
+  name: Update people
+  description: Bulk update multiple people at once.
+  params:
+  - name: people
+    type: json
+    description: People to update
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /people
+    body:
+      people: "{{people}}"
+- key: delete_people
+  name: Delete people
+  description: Bulk delete a list of people at once.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: userId."
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /people
+    body: "{{body}}"
+- key: merge_people
+  name: Merge people
+  description: >-
+    Merge an ordered list of people together into a single person. The final name
+    and birth date are always the first defined value, following the order. Also
+    automatically merges people for other users in the cluster group, skipping people that
+    would result in overriding a previously set name or birth date.
+  params:
+  - name: ids
+    type: json
+    description: Person IDs to merge
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /people/merge
+    body:
+      ids: "{{ids}}"
+- key: get_users_for_people
+  name: Get people access
+  description: Retrieve a list of users and the people to which they have been given access
+  params:
+  - name: direction
+    type: choice
+    values:
+    - shared-by
+    - shared-with
+    optional: true
+    description: Sharing direction
+  - name: person_id
+    type: uuid
+    optional: true
+    description: Person ID
+  - name: role
+    type: choice
+    values:
+    - read
+    - write
+    - admin
+    optional: true
+    description: Role of user
+  - name: shared_by_id
+    type: uuid
+    optional: true
+    description: User ID of the user that gave access
+  - name: shared_with_id
+    type: uuid
+    optional: true
+    description: User ID of the user that was given access
+  folder: Immich/People
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /people/users
+    query:
+      direction: "{{direction}}"
+      personId: "{{person_id}}"
+      role: "{{role}}"
+      sharedById: "{{shared_by_id}}"
+      sharedWithId: "{{shared_with_id}}"
+- key: upsert_people_users
+  name: Upsert user access
+  description: Give users access to people
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: role, sharedWithIds. Optional: personIds, type."
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /people/users
+    body: "{{body}}"
+- key: remove_users_from_people
+  name: Remove users from people
+  description: Remove user access to people
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /people/users
+    body: "{{body}}"
+- key: get_person
+  name: Get a person
+  description: Retrieve a person by id.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/People
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}
+- key: update_person
+  name: Update person
+  description: Update an individual person.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: birthDate, color, featureFaceAssetId, isFavorite, isHidden, name, userId."
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /people/{{id}}
+    body: "{{body}}"
+- key: delete_person
+  name: Delete person
+  description: Delete an individual person.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: userId."
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /people/{{id}}
+    body: "{{body}}"
+- key: merge_person_legacy
+  name: Merge people (merge_person_legacy)
+  description: Merge a list of people into the person specified in the path parameter.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: Person IDs to merge
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /people/{{id}}/merge
+    body:
+      ids: "{{ids}}"
+- key: reassign_faces
+  name: Reassign faces
+  description: Bulk reassign a list of faces to a different person.
+  params:
+  - name: id
+    type: uuid
+  - name: data
+    type: json
+    description: Face update items
+  folder: Immich/People
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /people/{{id}}/reassign
+    body:
+      data: "{{data}}"
+- key: get_person_statistics
+  name: Get person statistics
+  description: Retrieve statistics about a specific person.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/People
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}/statistics
+- key: search_plugins
+  name: List all plugins
+  description: Retrieve a list of plugins available to the authenticated user.
+  params:
+  - name: description
+    type: text
+    optional: true
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the plugin is enabled
+  - name: id
+    type: uuid
+    optional: true
+    description: Plugin ID
+  - name: name
+    type: text
+    optional: true
+  - name: title
+    type: text
+    optional: true
+  - name: version
+    type: text
+    optional: true
+  folder: Immich/Plugins
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /plugins
+    query:
+      description: "{{description}}"
+      enabled: "{{enabled}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      title: "{{title}}"
+      version: "{{version}}"
+- key: search_plugin_methods
+  name: Retrieve plugin methods
+  description: Retrieve a list of plugin methods
+  params:
+  - name: description
+    type: text
+    optional: true
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the plugin method is enabled
+  - name: id
+    type: uuid
+    optional: true
+    description: Plugin method ID
+  - name: name
+    type: text
+    optional: true
+  - name: plugin_name
+    type: text
+    optional: true
+    description: Plugin name
+  - name: plugin_version
+    type: text
+    optional: true
+    description: Plugin version
+  - name: title
+    type: text
+    optional: true
+  - name: trigger
+    type: choice
+    values:
+    - AssetCreate
+    - AssetMetadataExtraction
+    - AssetOcrExtraction
+    - AssetTagged
+    optional: true
+    description: Workflow trigger
+  - name: type
+    type: choice
+    values:
+    - AssetV1
+    optional: true
+    description: Workflow types
+  folder: Immich/Plugins
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /plugins/methods
+    query:
+      description: "{{description}}"
+      enabled: "{{enabled}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      pluginName: "{{plugin_name}}"
+      pluginVersion: "{{plugin_version}}"
+      title: "{{title}}"
+      trigger: "{{trigger}}"
+      type: "{{type}}"
+- key: search_plugin_templates
+  name: Retrieve workflow templates
+  description: Retrieve workflow templates provided by installed plugins
+  folder: Immich/Plugins
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /plugins/templates
+- key: get_plugin
+  name: Retrieve a plugin
+  description: Retrieve information about a specific plugin by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Plugins
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /plugins/{{id}}
+- key: get_public_config
+  name: Get the public configuration
+  description: Retrieve the system configuration properties that are visible to everyone.
+  folder: Immich/Config (public)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /public/config
+- key: get_public_config_defaults
+  name: Get the public configuration defaults
+  description: >-
+    Retrieve the default value of the configuration properties that are visible to
+    everyone.
+  folder: Immich/Config (public)
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /public/config/defaults
+- key: get_queues
+  name: List all queues
+  description: Retrieves a list of queues.
+  folder: Immich/Queues
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /queues
+- key: get_queue
+  name: Retrieve a queue
+  description: Retrieves a specific queue by its name.
+  params:
+  - name: name
+    type: choice
+    values:
+    - thumbnailGeneration
+    - metadataExtraction
+    - videoConversion
+    - faceDetection
+    - facialRecognition
+    - smartSearch
+    - duplicateDetection
+    - backgroundTask
+    - storageTemplateMigration
+    - migration
+    - search
+    - sidecar
+    - library
+    - notifications
+    - backupDatabase
+    - ocr
+    - workflow
+    - integrityCheck
+    - editor
+    description: Queue name
+  folder: Immich/Queues
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /queues/{{name}}
+- key: update_queue
+  name: Update a queue
+  description: Change the paused status of a specific queue.
+  params:
+  - name: name
+    type: choice
+    values:
+    - thumbnailGeneration
+    - metadataExtraction
+    - videoConversion
+    - faceDetection
+    - facialRecognition
+    - smartSearch
+    - duplicateDetection
+    - backgroundTask
+    - storageTemplateMigration
+    - migration
+    - search
+    - sidecar
+    - library
+    - notifications
+    - backupDatabase
+    - ocr
+    - workflow
+    - integrityCheck
+    - editor
+    description: Queue name
+  - name: body
+    type: json
+    description: "JSON body. Optional: isPaused."
+  folder: Immich/Queues
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /queues/{{name}}
+    body: "{{body}}"
+- key: get_queue_jobs
+  name: Retrieve queue jobs
+  description: Retrieves a list of queue jobs from the specified queue.
+  params:
+  - name: name
+    type: choice
+    values:
+    - thumbnailGeneration
+    - metadataExtraction
+    - videoConversion
+    - faceDetection
+    - facialRecognition
+    - smartSearch
+    - duplicateDetection
+    - backgroundTask
+    - storageTemplateMigration
+    - migration
+    - search
+    - sidecar
+    - library
+    - notifications
+    - backupDatabase
+    - ocr
+    - workflow
+    - integrityCheck
+    - editor
+    description: Queue name
+  - name: status
+    type: text
+    optional: true
+    description: Filter jobs by status
+  folder: Immich/Queues
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /queues/{{name}}/jobs
+    query:
+      status: "{{status}}"
+- key: empty_queue
+  name: Empty a queue
+  description: Removes all jobs from the specified queue.
+  params:
+  - name: name
+    type: choice
+    values:
+    - thumbnailGeneration
+    - metadataExtraction
+    - videoConversion
+    - faceDetection
+    - facialRecognition
+    - smartSearch
+    - duplicateDetection
+    - backgroundTask
+    - storageTemplateMigration
+    - migration
+    - search
+    - sidecar
+    - library
+    - notifications
+    - backupDatabase
+    - ocr
+    - workflow
+    - integrityCheck
+    - editor
+    description: Queue name
+  - name: body
+    type: json
+    description: "JSON body. Optional: failed."
+  folder: Immich/Queues
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /queues/{{name}}/jobs
+    body: "{{body}}"
+- key: get_assets_by_city
+  name: Retrieve assets by city
+  description: >-
+    Retrieve a list of assets with each asset belonging to a different city. This
+    endpoint is used on the places pages to show a single thumbnail for each city the
+    user has assets in.
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /search/cities
+- key: get_explore_data
+  name: Retrieve explore data
+  description: Retrieve data for the explore section, such as popular people and places.
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /search/explore
+- key: search_large_assets
+  name: Search large assets
+  description: Search for assets that are considered large based on specified criteria.
+  params:
+  - name: album_ids
+    type: text
+    optional: true
+    description: Filter by album IDs
+  - name: city
+    type: text
+    optional: true
+    description: Filter by city name
+  - name: country
+    type: text
+    optional: true
+    description: Filter by country name
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Filter by creation date (after)
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Filter by creation date (before)
+  - name: is_encoded
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by encoded status
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by favorite status
+  - name: is_motion
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by motion photo status
+  - name: is_not_in_album
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter assets not in any album
+  - name: is_offline
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by offline status
+  - name: lens_model
+    type: text
+    optional: true
+    description: Filter by lens model
+  - name: library_id
+    type: uuid
+    optional: true
+    description: Library ID to filter by
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/large-assets
+    query:
+      albumIds: "{{album_ids}}"
+      city: "{{city}}"
+      country: "{{country}}"
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      isEncoded: "{{is_encoded}}"
+      isFavorite: "{{is_favorite}}"
+      isMotion: "{{is_motion}}"
+      isNotInAlbum: "{{is_not_in_album}}"
+      isOffline: "{{is_offline}}"
+      lensModel: "{{lens_model}}"
+      libraryId: "{{library_id}}"
+- key: search_assets
+  name: Search assets by metadata
+  description: Search for assets based on various metadata criteria.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: albumIds, checksum, city, country, createdAfter, createdBefore, cursor, description, encodedVideoPath, filter, id, isEncoded, isFavorite, isMotion, isNotInAlbum, isOffline, lensModel, libraryId, make, model, ocr, order, orderBy, originalFileName, originalPath, page, personIds, previewPath, rating, size, state, tagIds, takenAfter, takenBefore, thumbnailPath, trashedAfter, trashedBefore, type, updatedAfter, updatedBefore, visibility, withDeleted, withExif, withPeople, withStacked."
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/metadata
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+    body: "{{body}}"
+- key: search_person
+  name: Search people
+  description: Search for people by name.
+  params:
+  - name: name
+    type: text
+    description: Person name to search for
+  - name: with_hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include hidden people
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /search/person
+    query:
+      name: "{{name}}"
+      withHidden: "{{with_hidden}}"
+- key: search_places
+  name: Search places
+  description: Search for places by name.
+  params:
+  - name: name
+    type: text
+    description: Place name to search for
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /search/places
+    query:
+      name: "{{name}}"
+- key: search_random
+  name: Search random assets
+  description: Retrieve a random selection of assets based on the provided criteria.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: albumIds, city, country, createdAfter, createdBefore, filter, isEncoded, isFavorite, isMotion, isNotInAlbum, isOffline, lensModel, libraryId, make, model, ocr, personIds, rating, size, state, tagIds, takenAfter, takenBefore, trashedAfter, trashedBefore, type, updatedAfter, updatedBefore, visibility, withDeleted, withExif, withPeople, withStacked."
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/random
+    body: "{{body}}"
+- key: search_smart
+  name: Smart asset search
+  description: >-
+    Perform a smart search for assets by using machine learning vectors to
+    determine relevance.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: albumIds, city, country, createdAfter, createdBefore, cursor, filter, isEncoded, isFavorite, isMotion, isNotInAlbum, isOffline, language, lensModel, libraryId, make, model, ocr, page, personIds, query, queryAssetId, rating, size, state, tagIds, takenAfter, takenBefore, trashedAfter, trashedBefore, type, updatedAfter, updatedBefore, visibility, withDeleted, withExif."
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/smart
+    body: "{{body}}"
+- key: search_asset_statistics
+  name: Search asset statistics
+  description: >-
+    Retrieve statistical data about assets based on search criteria, such as the
+    total matching count.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: albumIds, city, country, createdAfter, createdBefore, description, filter, isEncoded, isFavorite, isMotion, isNotInAlbum, isOffline, lensModel, libraryId, make, model, ocr, personIds, rating, state, tagIds, takenAfter, takenBefore, trashedAfter, trashedBefore, type, updatedAfter, updatedBefore, visibility."
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/statistics
+    body: "{{body}}"
+- key: get_search_suggestions
+  name: Retrieve search suggestions
+  description: >-
+    Retrieve search suggestions based on partial input. This endpoint is used for
+    typeahead search features.
+  params:
+  - name: type
+    type: choice
+    values:
+    - country
+    - state
+    - city
+    - camera-make
+    - camera-model
+    - camera-lens-model
+    description: Suggestion type
+  - name: country
+    type: text
+    optional: true
+    description: Filter by country
+  - name: include_null
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include null values in suggestions
+  - name: lens_model
+    type: text
+    optional: true
+    description: Filter by lens model
+  - name: make
+    type: text
+    optional: true
+    description: Filter by camera make
+  - name: model
+    type: text
+    optional: true
+    description: Filter by camera model
+  - name: state
+    type: text
+    optional: true
+    description: Filter by state/province
+  folder: Immich/Search
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /search/suggestions
+    query:
+      country: "{{country}}"
+      includeNull: "{{include_null}}"
+      lensModel: "{{lens_model}}"
+      make: "{{make}}"
+      model: "{{model}}"
+      state: "{{state}}"
+      type: "{{type}}"
+- key: get_about_info
+  name: Get server information
+  description: Retrieve a list of information about the server.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/about
+- key: get_apk_links
+  name: Get APK links
+  description: Retrieve links to the APKs for the current server version.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/apk-links
+- key: get_server_config
+  name: Get config
+  description: Retrieve the current server configuration.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/config
+- key: get_server_features
+  name: Get features
+  description: Retrieve available features supported by this server.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/features
+- key: get_server_license
+  name: Get product key
+  description: >-
+    Retrieve information about whether the server currently has a product key
+    registered.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/license
+- key: set_server_license
+  name: Set server product key
+  description: Validate and set the server product key if successful.
+  params:
+  - name: activation_key
+    type: text
+    description: Activation key
+  - name: license_key
+    type: text
+    description: "License key (format: /^IM(SV|CL)(-[\\dA-Za-z]{4}){8}$/)"
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /server/license
+    body:
+      activationKey: "{{activation_key}}"
+      licenseKey: "{{license_key}}"
+- key: delete_server_license
+  name: Delete server product key
+  description: Delete the currently set server product key.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /server/license
+- key: get_supported_media_types
+  name: Get supported media types
+  description: Retrieve all media types supported by the server.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/media-types
+- key: ping_server
+  name: Ping
+  description: Pong
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/ping
+- key: get_server_statistics
+  name: Get statistics
+  description: Retrieve statistics about the entire Immich instance such as asset counts.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/statistics
+  records: /usageByUser
+- key: get_storage
+  name: Get storage
+  description: Retrieve the current storage utilization information of the server.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/storage
+- key: get_server_version
+  name: Get server version
+  description: Retrieve the current server version in semantic versioning (semver) format.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/version
+- key: get_version_check
+  name: Get version check status
+  description: Retrieve information about the last time the version check ran.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/version-check
+- key: get_version_history
+  name: Get version history
+  description: Retrieve a list of past versions the server has been on.
+  folder: Immich/Server
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /server/version-history
+- key: get_sessions
+  name: Retrieve sessions
+  description: Retrieve a list of sessions for the user.
+  folder: Immich/Sessions
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /sessions
+- key: create_session
+  name: Create a session
+  description: >-
+    Create a session as a child to the current session. This endpoint is used for
+    casting.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: deviceOS, deviceType, duration."
+  folder: Immich/Sessions
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sessions
+    body: "{{body}}"
+- key: delete_all_sessions
+  name: Delete all sessions
+  description: Delete all sessions for the user. This will not delete the current session.
+  folder: Immich/Sessions
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sessions
+- key: update_session
+  name: Update a session
+  description: Update a specific session identified by id.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: isPendingSyncReset."
+  folder: Immich/Sessions
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sessions/{{id}}
+    body: "{{body}}"
+- key: delete_session
+  name: Delete a session
+  description: Delete a specific session by id.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Sessions
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sessions/{{id}}
+- key: lock_session
+  name: Lock a session
+  description: Lock a specific session by id.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Sessions
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sessions/{{id}}/lock
+- key: get_all_shared_links
+  name: Retrieve all shared links
+  description: Retrieve a list of all shared links.
+  params:
+  - name: album_id
+    type: uuid
+    optional: true
+    description: Filter by album ID
+  - name: id
+    type: uuid
+    optional: true
+    description: Filter by shared link ID
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /shared-links
+    query:
+      albumId: "{{album_id}}"
+      id: "{{id}}"
+- key: create_shared_link
+  name: Create a shared link
+  description: Create a new shared link.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: albumId, allowDownload, allowUpload, assetIds, description, expiresAt, password, showMetadata, slug."
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shared-links
+    body: "{{body}}"
+- key: shared_link_login
+  name: Shared link login
+  description: Login to a password protected shared link
+  params:
+  - name: password
+    type: text
+    description: Shared link password
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shared-links/login
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+    body:
+      password: "{{password}}"
+- key: get_my_shared_link
+  name: Retrieve current shared link
+  description: Retrieve the current shared link associated with authentication method.
+  params:
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /shared-links/me
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: get_shared_link_by_id
+  name: Retrieve a shared link
+  description: Retrieve a specific shared link by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /shared-links/{{id}}
+- key: update_shared_link
+  name: Update a shared link
+  description: Update an existing shared link by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: allowDownload, allowUpload, description, expiresAt, password, showMetadata, slug."
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /shared-links/{{id}}
+    body: "{{body}}"
+- key: remove_shared_link
+  name: Delete a shared link
+  description: Delete a specific shared link by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shared-links/{{id}}
+- key: add_shared_link_assets
+  name: Add assets to a shared link
+  description: >-
+    Add assets to a specific shared link by its ID. This endpoint is only relevant
+    for shared link of type individual.
+  params:
+  - name: id
+    type: uuid
+  - name: asset_ids
+    type: json
+    description: Asset IDs
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shared-links/{{id}}/assets
+    body:
+      assetIds: "{{asset_ids}}"
+- key: remove_shared_link_assets
+  name: Remove assets from a shared link
+  description: >-
+    Remove assets from a specific shared link by its ID. This endpoint is only
+    relevant for shared link of type individual.
+  params:
+  - name: id
+    type: uuid
+  - name: asset_ids
+    type: json
+    description: Asset IDs
+  folder: Immich/Shared links
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shared-links/{{id}}/assets
+    body:
+      assetIds: "{{asset_ids}}"
+- key: search_stacks
+  name: Retrieve stacks
+  description: Retrieve a list of stacks.
+  params:
+  - name: primary_asset_id
+    type: uuid
+    optional: true
+    description: Filter by primary asset ID
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /stacks
+    query:
+      primaryAssetId: "{{primary_asset_id}}"
+- key: create_stack
+  name: Create a stack
+  description: >-
+    Create a new stack by providing a name and a list of asset IDs to include in
+    the stack. If any of the provided asset IDs are primary assets of an existing
+    stack, the existing stack will be merged into the newly created stack.
+  params:
+  - name: asset_ids
+    type: json
+    description: Asset IDs (first becomes primary, min 2)
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stacks
+    body:
+      assetIds: "{{asset_ids}}"
+- key: delete_stacks
+  name: Delete stacks
+  description: Delete multiple stacks by providing a list of stack IDs.
+  params:
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stacks
+    body:
+      ids: "{{ids}}"
+- key: get_stack
+  name: Retrieve a stack
+  description: Retrieve a specific stack by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /stacks/{{id}}
+- key: update_stack
+  name: Update a stack
+  description: Update an existing stack by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: primaryAssetId."
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /stacks/{{id}}
+    body: "{{body}}"
+- key: delete_stack
+  name: Delete a stack
+  description: Delete a specific stack by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stacks/{{id}}
+- key: remove_asset_from_stack
+  name: Remove an asset from a stack
+  description: Remove a specific asset from a stack by providing the stack ID and asset ID.
+  params:
+  - name: id
+    type: uuid
+  - name: asset_id
+    type: uuid
+  folder: Immich/Stacks
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /stacks/{{id}}/assets/{{asset_id}}
+- key: get_sync_ack
+  name: Retrieve acknowledgements
+  description: Retrieve the synchronization acknowledgments for the current session.
+  folder: Immich/Sync
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /sync/ack
+- key: send_sync_ack
+  name: Acknowledge changes
+  description: >-
+    Send a list of synchronization acknowledgements to confirm that the latest
+    changes have been received.
+  params:
+  - name: acks
+    type: json
+    description: Acknowledgment IDs (max 1000)
+  folder: Immich/Sync
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/ack
+    body:
+      acks: "{{acks}}"
+- key: delete_sync_ack
+  name: Delete acknowledgements
+  description: Delete specific synchronization acknowledgments.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: types."
+  folder: Immich/Sync
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sync/ack
+    body: "{{body}}"
+- key: get_sync_stream
+  name: Stream sync changes
+  description: >-
+    Retrieve a JSON lines streamed response of changes for synchronization. This
+    endpoint is used by the mobile app to efficiently stay up to date with changes.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: types. Optional: reset."
+  folder: Immich/Sync
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sync/stream
+    body: "{{body}}"
+- key: get_config
+  name: Get system configuration
+  description: Retrieve the current system configuration.
+  folder: Immich/System config
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /system-config
+- key: update_config
+  name: Update system configuration
+  description: Update the system configuration with a new system configuration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: backup, ffmpeg, image, integrityChecks, job, library, logging, machineLearning, map, metadata, newVersionCheck, nightlyTasks, notifications, oauth, passkey, passwordLogin, reverseGeocoding, server, storageTemplate, templates, theme, trash, upload, user."
+  folder: Immich/System config
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /system-config
+    body: "{{body}}"
+- key: get_config_defaults
+  name: Get system configuration defaults
+  description: Retrieve the default values for the system configuration.
+  folder: Immich/System config
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /system-config/defaults
+- key: get_storage_template_options
+  name: Get storage template options (get_storage_template_options)
+  description: Retrieve exemplary storage template options.
+  folder: Immich/System config
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /system-config/storage-template-options
+- key: get_admin_onboarding
+  name: Retrieve admin onboarding
+  description: Retrieve the current admin onboarding status.
+  folder: Immich/System metadata
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /system-metadata/admin-onboarding
+- key: update_admin_onboarding
+  name: Update admin onboarding
+  description: Update the admin onboarding status.
+  params:
+  - name: is_onboarded
+    type: json
+    description: Is admin onboarded
+  folder: Immich/System metadata
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system-metadata/admin-onboarding
+    body:
+      isOnboarded: "{{is_onboarded}}"
+- key: get_reverse_geocoding_state
+  name: Retrieve reverse geocoding state
+  description: Retrieve the current state of the reverse geocoding import.
+  folder: Immich/System metadata
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /system-metadata/reverse-geocoding-state
+- key: get_version_check_state
+  name: Retrieve version check state
+  description: Retrieve the current state of the version check process.
+  folder: Immich/System metadata
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /system-metadata/version-check-state
+- key: get_all_tags
+  name: Retrieve tags
+  description: Retrieve a list of all tags.
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /tags
+- key: create_tag
+  name: Create a tag
+  description: Create a new tag by providing a name and optional color.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: color, parentId."
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body: "{{body}}"
+- key: upsert_tags
+  name: Upsert tags
+  description: Create or update multiple tags in a single request.
+  params:
+  - name: tags
+    type: json
+    description: Tag names to upsert
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags
+    body:
+      tags: "{{tags}}"
+- key: bulk_tag_assets
+  name: Tag assets
+  description: Add multiple tags to multiple assets in a single request.
+  params:
+  - name: asset_ids
+    type: json
+    description: Asset IDs
+  - name: tag_ids
+    type: json
+    description: Tag IDs
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/assets
+    body:
+      assetIds: "{{asset_ids}}"
+      tagIds: "{{tag_ids}}"
+- key: bulk_untag_assets
+  name: Untag assets
+  description: Remove multiple tags from multiple assets in a single request.
+  params:
+  - name: asset_ids
+    type: json
+    description: Asset IDs
+  - name: tag_ids
+    type: json
+    description: Tag IDs
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/assets
+    body:
+      assetIds: "{{asset_ids}}"
+      tagIds: "{{tag_ids}}"
+- key: query_tags_for_assets
+  name: Retrieve tags for assets
+  description: Retrieve all tags associated with the specified assets.
+  params:
+  - name: asset_ids
+    type: json
+    description: Asset IDs to retrieve tags for
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/assets/search
+    body:
+      assetIds: "{{asset_ids}}"
+- key: get_tag_by_id
+  name: Retrieve a tag
+  description: Retrieve a specific tag by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /tags/{{id}}
+- key: update_tag
+  name: Update a tag
+  description: Update an existing tag identified by its ID.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: color, name."
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tags/{{id}}
+    body: "{{body}}"
+- key: delete_tag
+  name: Delete a tag
+  description: Delete a specific tag by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{id}}
+- key: tag_assets
+  name: Tag assets (tag_assets)
+  description: Add a tag to all the specified assets.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/{{id}}/assets
+    body:
+      ids: "{{ids}}"
+- key: untag_assets
+  name: Untag assets (untag_assets)
+  description: Remove a tag from all the specified assets.
+  params:
+  - name: id
+    type: uuid
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Tags
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{id}}/assets
+    body:
+      ids: "{{ids}}"
+- key: get_time_bucket
+  name: Get time bucket
+  description: Retrieve a string of all asset ids in a given time bucket.
+  params:
+  - name: time_bucket
+    type: text
+    description: Time bucket identifier in YYYY-MM-DDT00:00:00.000Z format
+  - name: album_id
+    type: uuid
+    optional: true
+    description: Filter assets belonging to a specific album
+  - name: bbox
+    type: text
+    optional: true
+    description: Bounding box coordinates as west,south,east,north (WGS84)
+  - name: has_coordinates
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter by GPS coordinates (true for assets with coordinates only, false for
+      assets without)
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter by favorite status (true for favorites only, false for non-favorites
+      only)
+  - name: is_trashed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter by trash status (true for trashed assets only, false for non-trashed
+      only)
+  - name: key
+    type: text
+    optional: true
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      Sort order for assets within time buckets (ASC for oldest first, DESC for
+      newest first)
+  - name: order_by
+    type: choice
+    values:
+    - takenAt
+    - createdAt
+    optional: true
+    description: >-
+      Date to group and order assets by (takenAt for date taken, createdAt for date
+      added to Immich)
+  - name: person_id
+    type: uuid
+    optional: true
+    description: Filter assets containing a specific person (face recognition)
+  - name: slug
+    type: text
+    optional: true
+  - name: tag_id
+    type: uuid
+    optional: true
+    description: Filter assets with a specific tag
+  folder: Immich/Timeline
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /timeline/bucket
+    query:
+      albumId: "{{album_id}}"
+      bbox: "{{bbox}}"
+      hasCoordinates: "{{has_coordinates}}"
+      isFavorite: "{{is_favorite}}"
+      isTrashed: "{{is_trashed}}"
+      key: "{{key}}"
+      order: "{{order}}"
+      orderBy: "{{order_by}}"
+      personId: "{{person_id}}"
+      slug: "{{slug}}"
+      tagId: "{{tag_id}}"
+      timeBucket: "{{time_bucket}}"
+- key: get_time_buckets
+  name: Get time buckets
+  description: Retrieve a list of all minimal time buckets.
+  params:
+  - name: album_id
+    type: uuid
+    optional: true
+    description: Filter assets belonging to a specific album
+  - name: bbox
+    type: text
+    optional: true
+    description: Bounding box coordinates as west,south,east,north (WGS84)
+  - name: has_coordinates
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter by GPS coordinates (true for assets with coordinates only, false for
+      assets without)
+  - name: is_favorite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter by favorite status (true for favorites only, false for non-favorites
+      only)
+  - name: is_trashed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Filter by trash status (true for trashed assets only, false for non-trashed
+      only)
+  - name: key
+    type: text
+    optional: true
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      Sort order for assets within time buckets (ASC for oldest first, DESC for
+      newest first)
+  - name: order_by
+    type: choice
+    values:
+    - takenAt
+    - createdAt
+    optional: true
+    description: >-
+      Date to group and order assets by (takenAt for date taken, createdAt for date
+      added to Immich)
+  - name: person_id
+    type: uuid
+    optional: true
+    description: Filter assets containing a specific person (face recognition)
+  - name: slug
+    type: text
+    optional: true
+  - name: tag_id
+    type: uuid
+    optional: true
+    description: Filter assets with a specific tag
+  - name: user_id
+    type: uuid
+    optional: true
+    description: Filter assets by specific user ID
+  folder: Immich/Timeline
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /timeline/buckets
+    query:
+      albumId: "{{album_id}}"
+      bbox: "{{bbox}}"
+      hasCoordinates: "{{has_coordinates}}"
+      isFavorite: "{{is_favorite}}"
+      isTrashed: "{{is_trashed}}"
+      key: "{{key}}"
+      order: "{{order}}"
+      orderBy: "{{order_by}}"
+      personId: "{{person_id}}"
+      slug: "{{slug}}"
+      tagId: "{{tag_id}}"
+      userId: "{{user_id}}"
+- key: empty_trash
+  name: Empty trash
+  description: Permanently delete all items in the trash.
+  folder: Immich/Trash
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /trash/empty
+- key: restore_trash
+  name: Restore trash
+  description: Restore all items in the trash.
+  folder: Immich/Trash
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /trash/restore
+- key: restore_assets
+  name: Restore assets
+  description: Restore specific assets from the trash.
+  params:
+  - name: ids
+    type: json
+    description: IDs to process
+  folder: Immich/Trash
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /trash/restore/assets
+    body:
+      ids: "{{ids}}"
+- key: get_upload_status
+  name: Get upload status
+  description: >-
+    Returns the offset of a resumable upload in the Upload-Offset header. HEAD
+    returns the same headers.
+  params:
+  - name: id
+    type: uuid
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Upload
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /uploads/{{id}}
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: cancel_upload
+  name: Cancel an upload
+  description: Cancels a resumable upload and removes the data received so far.
+  params:
+  - name: id
+    type: uuid
+  - name: key
+    type: text
+    optional: true
+  - name: slug
+    type: text
+    optional: true
+  folder: Immich/Upload
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /uploads/{{id}}
+    query:
+      key: "{{key}}"
+      slug: "{{slug}}"
+- key: search_users
+  name: Get all users
+  description: Retrieve a list of all users on the server.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: get_my_user
+  name: Get current user
+  description: Retrieve information about the user making the API request.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users/me
+- key: update_my_user
+  name: Update current user
+  description: Update the current user making the API request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: avatarColor, email, name."
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/me
+    body: "{{body}}"
+- key: get_my_calendar_heatmap
+  name: Retrieve calendar heatmap activity (get_my_calendar_heatmap)
+  description: Retrieve activity counts for a specified period, in a calendar heatmap format.
+  params:
+  - name: from
+    type: date
+    optional: true
+    description: Start date in UTC
+  - name: to
+    type: date
+    optional: true
+    description: End date in UTC
+  - name: type
+    type: choice
+    values:
+    - Upload
+    - Taken
+    optional: true
+    description: Type of calendar heatmap
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users/me/calendar-heatmap
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+      type: "{{type}}"
+  records: /series
+- key: get_user_license
+  name: Retrieve user product key
+  description: >-
+    Retrieve information about whether the current user has a registered product
+    key.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users/me/license
+- key: set_user_license
+  name: Set user product key
+  description: Register a product key for the current user.
+  params:
+  - name: activation_key
+    type: text
+    description: Activation key
+  - name: license_key
+    type: text
+    description: "License key (format: /^IM(SV|CL)(-[\\dA-Za-z]{4}){8}$/)"
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/me/license
+    body:
+      activationKey: "{{activation_key}}"
+      licenseKey: "{{license_key}}"
+- key: delete_user_license
+  name: Delete user product key
+  description: Delete the registered product key for the current user.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/license
+- key: get_user_onboarding
+  name: Retrieve user onboarding
+  description: Retrieve the onboarding status of the current user.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users/me/onboarding
+- key: set_user_onboarding
+  name: Update user onboarding
+  description: Update the onboarding status of the current user.
+  params:
+  - name: is_onboarded
+    type: json
+    description: Is user onboarded
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/me/onboarding
+    body:
+      isOnboarded: "{{is_onboarded}}"
+- key: delete_user_onboarding
+  name: Delete user onboarding
+  description: Delete the onboarding status of the current user.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/onboarding
+- key: get_my_preferences
+  name: Get my preferences
+  description: Retrieve the preferences for the current user.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users/me/preferences
+- key: update_my_preferences
+  name: Update my preferences
+  description: Update the preferences of the current user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: albums, appriseNotifications, avatar, cast, download, emailNotifications, folders, memories, people, purchase, ratings, recentlyAdded, sharedLinks, tags."
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/me/preferences
+    body: "{{body}}"
+- key: delete_profile_image
+  name: Delete user profile image
+  description: Delete the profile image of the current user.
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/profile-image
+- key: get_user
+  name: Retrieve a user (get_user)
+  description: Retrieve a specific user by their ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Users
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: get_assets_by_original_path
+  name: Retrieve assets by original path
+  description: Retrieve assets that are children of a specific folder.
+  params:
+  - name: path
+    type: text
+  folder: Immich/Views
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /view/folder
+    query:
+      path: "{{path}}"
+- key: get_unique_original_paths
+  name: Retrieve unique paths
+  description: Retrieve a list of unique folder paths from asset original paths.
+  folder: Immich/Views
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /view/folder/unique-paths
+- key: search_workflows
+  name: List all workflows
+  description: Retrieve a list of workflows available to the authenticated user.
+  params:
+  - name: description
+    type: text
+    optional: true
+    description: Workflow description
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Workflow enabled
+  - name: id
+    type: uuid
+    optional: true
+    description: Workflow ID
+  - name: logging
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Workflow logs run results
+  - name: name
+    type: text
+    optional: true
+    description: Workflow name
+  - name: trigger
+    type: choice
+    values:
+    - AssetCreate
+    - AssetMetadataExtraction
+    - AssetOcrExtraction
+    - AssetTagged
+    optional: true
+    description: Workflow trigger type
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /workflows
+    query:
+      description: "{{description}}"
+      enabled: "{{enabled}}"
+      id: "{{id}}"
+      logging: "{{logging}}"
+      name: "{{name}}"
+      trigger: "{{trigger}}"
+- key: create_workflow
+  name: Create a workflow
+  description: >-
+    Create a new workflow, the workflow can also be created with empty filters and
+    actions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: trigger. Optional: description, enabled, logging, name, steps."
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workflows
+    body: "{{body}}"
+- key: get_workflow_triggers
+  name: List all workflow triggers
+  description: Retrieve a list of all available workflow triggers.
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /workflows/triggers
+- key: get_workflow
+  name: Retrieve a workflow
+  description: Retrieve information about a specific workflow by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /workflows/{{id}}
+- key: update_workflow
+  name: Update a workflow
+  description: >-
+    Update the information of a specific workflow by its ID. This endpoint can be
+    used to update the workflow name, description, trigger type, filters and actions
+    order, etc.
+  params:
+  - name: id
+    type: uuid
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, enabled, logging, name, steps, trigger."
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /workflows/{{id}}
+    body: "{{body}}"
+- key: delete_workflow
+  name: Delete a workflow
+  description: Delete a workflow by its ID.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workflows/{{id}}
+- key: get_workflow_logs
+  name: Retrieve workflow logs
+  description: Retrieve logs of a workflows runs by ID
+  params:
+  - name: id
+    type: uuid
+  - name: before
+    type: timestamp
+    optional: true
+    description: Filter by runs before a date/time
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of logs
+  - name: result
+    type: choice
+    values:
+    - completed
+    - halted
+    - error
+    optional: true
+    description: Filter by run result
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /workflows/{{id}}/logs
+    query:
+      before: "{{before}}"
+      limit: "{{limit}}"
+      result: "{{result}}"
+- key: get_workflow_for_share
+  name: Retrieve a workflow (get_workflow_for_share)
+  description: Retrieve a workflow details without ids, default values, etc.
+  params:
+  - name: id
+    type: uuid
+  folder: Immich/Workflows
+  connector: immich
+  kind: http
+  request:
+    method: get
+    path: /workflows/{{id}}/share
+  records: /steps

@@ -1,0 +1,94 @@
+key: apisetu_gov_in_pseb
+name: apisetu.gov.in:pseb
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_pseb
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /pseb/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cemst
+  name: Class VIII Marksheet
+  description: API to verify Class VIII Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Punjab School Education Board, Punjab/APIs
+  connector: apisetu_gov_in_pseb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cemst/certificate
+    body: "{{body}}"
+- key: cfmst
+  name: Class V Marksheet
+  description: API to verify Class V Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Punjab School Education Board, Punjab/APIs
+  connector: apisetu_gov_in_pseb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cfmst/certificate
+    body: "{{body}}"
+- key: hscer
+  name: Class XII Marksheet
+  description: API to verify Class XII Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Punjab School Education Board, Punjab/APIs
+  connector: apisetu_gov_in_pseb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hscer/certificate
+    body: "{{body}}"
+- key: micer
+  name: Migration Certificate
+  description: API to verify Migration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Punjab School Education Board, Punjab/APIs
+  connector: apisetu_gov_in_pseb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /micer/certificate
+    body: "{{body}}"
+- key: sscer
+  name: Class X Marksheet
+  description: API to verify Class X Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Punjab School Education Board, Punjab/APIs
+  connector: apisetu_gov_in_pseb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sscer/certificate
+    body: "{{body}}"

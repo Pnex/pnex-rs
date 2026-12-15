@@ -1,0 +1,127 @@
+key: azure_com_mysql_queryperformanceinsights
+name: azure.com:mysql-QueryPerformanceInsights
+version: "0.1.0"
+connectors:
+- name: azure_com_mysql_queryperformanceinsights
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: query_texts_list_by_server
+  name: QueryTexts_ListByServer
+  description: Retrieve the Query-Store query texts for specified queryIds.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: query_ids
+    type: text
+    description: The query identifiers
+  folder: MySQLManagementClient/QueryTexts
+  connector: azure_com_mysql_queryperformanceinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/queryTexts
+    query:
+      api-version: "{{api_version}}"
+      queryIds: "{{query_ids}}"
+  records: /value
+- key: query_texts_get
+  name: QueryTexts_Get
+  description: Retrieve the Query-Store query texts for the queryId.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: query_id
+    type: text
+    description: The Query-Store query identifier.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MySQLManagementClient/QueryTexts
+  connector: azure_com_mysql_queryperformanceinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/queryTexts/{{query_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: top_query_statistics_get
+  name: TopQueryStatistics_Get
+  description: Retrieve the query statistic for specified identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: query_statistic_id
+    type: text
+    description: The Query Statistic identifier.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MySQLManagementClient/TopQueryStatistics
+  connector: azure_com_mysql_queryperformanceinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/topQueryStatistics/{{query_statistic_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: wait_statistics_get
+  name: WaitStatistics_Get
+  description: Retrieve wait statistics for specified identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: wait_statistics_id
+    type: text
+    description: The Wait Statistic identifier.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: MySQLManagementClient/WaitStatistics
+  connector: azure_com_mysql_queryperformanceinsights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DBforMySQL/servers/{{server_name}}/waitStatistics/{{wait_statistics_id}}
+    query:
+      api-version: "{{api_version}}"

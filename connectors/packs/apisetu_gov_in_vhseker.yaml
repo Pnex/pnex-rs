@@ -1,0 +1,30 @@
+key: apisetu_gov_in_vhseker
+name: apisetu.gov.in:vhseker
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_vhseker
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /vhseker/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: vochse
+  name: Vocational Higher Secondary
+  description: API to verify Vocational Higher Secondary.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Board of Vocational Higher Secondary Examinations, Kerala/APIs
+  connector: apisetu_gov_in_vhseker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vochse/certificate
+    body: "{{body}}"

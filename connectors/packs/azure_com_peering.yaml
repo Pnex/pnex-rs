@@ -1,0 +1,692 @@
+key: azure_com_peering
+name: azure.com:peering
+version: "0.1.0"
+connectors:
+- name: azure_com_peering
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available API operations for peering resources.
+  params:
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Operations
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Peering/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: check_service_provider_availability
+  name: CheckServiceProviderAvailability
+  description: >-
+    Checks if the peering service provider is present within 1000 distance of
+    customer's location
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: peeringServiceLocation, peeringServiceProvider."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/CheckServiceProviderAvailability
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/CheckServiceProviderAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: legacy_peerings_list
+  name: LegacyPeerings_List
+  description: >-
+    Lists all of the legacy peerings under the given subscription matching the
+    specified kind and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: peering_location
+    type: text
+    description: The location of the peering.
+  - name: kind
+    type: choice
+    values:
+    - Direct
+    - Exchange
+    description: The kind of the peering.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/LegacyPeerings
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/legacyPeerings
+    query:
+      api-version: "{{api_version}}"
+      kind: "{{kind}}"
+      peeringLocation: "{{peering_location}}"
+  records: /value
+- key: peer_asns_list_by_subscription
+  name: PeerAsns_ListBySubscription
+  description: Lists all of the peer ASNs under the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeerAsns
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peerAsns
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peer_asns_get
+  name: PeerAsns_Get
+  description: Gets the peer ASN with the specified name under the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: peer_asn_name
+    type: text
+    description: The peer ASN name.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeerAsns
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peerAsns/{{peer_asn_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peer_asns_create_or_update
+  name: PeerAsns_CreateOrUpdate
+  description: >-
+    Creates a new peer ASN or updates an existing peer ASN with the specified name
+    under the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: peer_asn_name
+    type: text
+    description: The peer ASN name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeerAsns
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peerAsns/{{peer_asn_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: peer_asns_delete
+  name: PeerAsns_Delete
+  description: >-
+    Deletes an existing peer ASN with the specified name under the given
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: peer_asn_name
+    type: text
+    description: The peer ASN name.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeerAsns
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peerAsns/{{peer_asn_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peering_locations_list
+  name: PeeringLocations_List
+  description: Lists all of the available peering locations for the specified kind of peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: kind
+    type: choice
+    values:
+    - Direct
+    - Exchange
+    description: The kind of the peering.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringLocations
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peeringLocations
+    query:
+      api-version: "{{api_version}}"
+      kind: "{{kind}}"
+  records: /value
+- key: peering_service_locations_list
+  name: PeeringServiceLocations_List
+  description: >-
+    Lists all of the available peering service locations for the specified kind of
+    peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServiceLocations
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peeringServiceLocations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peering_service_providers_list
+  name: PeeringServiceProviders_List
+  description: >-
+    Lists all of the available peering service locations for the specified kind of
+    peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServiceProviders
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peeringServiceProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peering_services_list_by_subscription
+  name: PeeringServices_ListBySubscription
+  description: Lists all of the peerings under the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServices
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peeringServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peerings_list_by_subscription
+  name: Peerings_ListBySubscription
+  description: Lists all of the peerings under the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Peerings
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Peering/peerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peering_services_list_by_resource_group
+  name: PeeringServices_ListByResourceGroup
+  description: >-
+    Lists all of the peering services under the given subscription and resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServices
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peering_services_get
+  name: PeeringServices_Get
+  description: >-
+    Gets an existing peering service with the specified name under the given
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_service_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServices
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peering_services_create_or_update
+  name: PeeringServices_CreateOrUpdate
+  description: >-
+    Creates a new peering service or updates an existing peering with the specified
+    name under the given subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_service_name
+    type: text
+    description: The name of the peering service.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServices
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: peering_services_update
+  name: PeeringServices_Update
+  description: >-
+    Updates tags for a peering service with the specified name under the given
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_service_name
+    type: text
+    description: The name of the peering service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServices
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: peering_services_delete
+  name: PeeringServices_Delete
+  description: >-
+    Deletes an existing peering service with the specified name under the given
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_service_name
+    type: text
+    description: The name of the peering service.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServices
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: prefixes_list_by_peering_service
+  name: Prefixes_ListByPeeringService
+  description: Lists the peerings prefix in the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: peering_service_name
+    type: text
+    description: The peering service name.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServicePrefixes
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}/prefixes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peering_service_prefixes_get
+  name: PeeringServicePrefixes_Get
+  description: Gets the peering service prefix.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: peering_service_name
+    type: text
+    description: The peering service name.
+  - name: prefix_name
+    type: text
+    description: The prefix name.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServicePrefixes
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}/prefixes/{{prefix_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peering_service_prefixes_create_or_update
+  name: PeeringServicePrefixes_CreateOrUpdate
+  description: Creates or updates the peering prefix.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: peering_service_name
+    type: text
+    description: The peering service name.
+  - name: prefix_name
+    type: text
+    description: The prefix name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServicePrefixes
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}/prefixes/{{prefix_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: peering_service_prefixes_delete
+  name: PeeringServicePrefixes_Delete
+  description: removes the peering prefix.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: peering_service_name
+    type: text
+    description: The peering service name.
+  - name: prefix_name
+    type: text
+    description: The prefix name
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/PeeringServicePrefixes
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peeringServices/{{peering_service_name}}/prefixes/{{prefix_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peerings_list_by_resource_group
+  name: Peerings_ListByResourceGroup
+  description: Lists all of the peerings under the given subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Peerings
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: peerings_get
+  name: Peerings_Get
+  description: >-
+    Gets an existing peering with the specified name under the given subscription
+    and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Peerings
+  connector: azure_com_peering
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: peerings_create_or_update
+  name: Peerings_CreateOrUpdate
+  description: >-
+    Creates a new peering or updates an existing peering with the specified name
+    under the given subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind, location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Peerings
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: peerings_update
+  name: Peerings_Update
+  description: >-
+    Updates tags for a peering with the specified name under the given subscription
+    and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Peerings
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: peerings_delete
+  name: Peerings_Delete
+  description: >-
+    Deletes an existing peering with the specified name under the given
+    subscription and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: PeeringManagementClient/Peerings
+  connector: azure_com_peering
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Peering/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,38 @@
+key: apimatic_io
+name: apimatic.io
+version: "0.1.0"
+connectors:
+- name: apimatic_io
+  kind: rest
+  host: apimatic.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/transform
+    auth: basic
+queries:
+- key: convert_api
+  name: Transform API Descriptions from/to various formats
+  description: >-
+    Transform API Descriptions from/to various formats e.g., Swagger, API
+    Blueprint, RAML, WADL, Google Discovery, I/O Docs.
+  params:
+  - name: format
+    type: choice
+    values:
+    - swagger10
+    - swagger20
+    - swaggeryaml
+    - apiblueprint
+    - wadl2009
+    - raml
+    - apimatic
+  folder: APIMATIC API Transformer
+  connector: apimatic_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transform
+    query:
+      format: "{{format}}"

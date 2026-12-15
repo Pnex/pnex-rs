@@ -1,0 +1,761 @@
+key: redhat_com
+name: redhat.com
+version: "0.1.0"
+connectors:
+- name: redhat_com
+  kind: rest
+  host: cloud.redhat.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: post_graph_ql
+  name: Perform a GraphQL Query
+  description: Performs a GraphQL Query
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: operationName, variables."
+  folder: Catalog Inventory
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /graphql
+    body: "{{body}}"
+- key: get_documentation
+  name: Return this API document in JSON format
+  folder: Catalog Inventory
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /openapi.json
+- key: list_service_credential_types
+  name: List ServiceCredentialTypes
+  description: Returns an array of ServiceCredentialType objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceCredentialType
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_credential_types
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_credential_type
+  name: Show an existing ServiceCredentialType
+  description: Returns a ServiceCredentialType object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServiceCredentialType
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_credential_types/{{id}}
+- key: list_service_credentials
+  name: List ServiceCredentials
+  description: Returns an array of ServiceCredential objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceCredential
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_credentials
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_credential
+  name: Show an existing ServiceCredential
+  description: Returns a ServiceCredential object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServiceCredential
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_credentials/{{id}}
+- key: list_service_instances
+  name: List ServiceInstances
+  description: Returns an array of ServiceInstance objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceInstance
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_instances
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_instance
+  name: Show an existing ServiceInstance
+  description: Returns a ServiceInstance object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServiceInstance
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_instances/{{id}}
+- key: list_service_inventories
+  name: List ServiceInventories
+  description: Returns an array of ServiceInventory objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceInventory
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_inventories
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_inventory
+  name: Show an existing ServiceInventory
+  description: Returns a ServiceInventory object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServiceInventory
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_inventories/{{id}}
+- key: tag_service_inventory
+  name: Tag a ServiceInventory
+  description: Tags a ServiceInventory object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Catalog Inventory/ServiceInventory
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service_inventories/{{id}}/tag
+    body: "{{body}}"
+- key: list_service_inventory_tags
+  name: List Tags for ServiceInventory
+  description: Returns an array of Tag objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceInventory
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_inventories/{{id}}/tags
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: untag_service_inventory
+  name: Untag a ServiceInventory
+  description: Untags a ServiceInventory object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Catalog Inventory/ServiceInventory
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service_inventories/{{id}}/untag
+    body: "{{body}}"
+- key: list_service_offering_nodes
+  name: List ServiceOfferingNodes
+  description: Returns an array of ServiceOfferingNode objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceOfferingNode
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offering_nodes
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_offering_node
+  name: Show an existing ServiceOfferingNode
+  description: Returns a ServiceOfferingNode object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServiceOfferingNode
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offering_nodes/{{id}}
+- key: list_service_offerings
+  name: List ServiceOfferings
+  description: Returns an array of ServiceOffering objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offerings
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_offering
+  name: Show an existing ServiceOffering
+  description: Returns a ServiceOffering object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offerings/{{id}}
+- key: applied_inventories_tags_for_service_offering
+  name: Invokes computing of ServiceInventories tags for given ServiceOffering
+  description: Returns an array of inventories tags
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: service_parameters."
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service_offerings/{{id}}/applied_inventories_tags
+    body: "{{body}}"
+- key: order_service_offering
+  name: Order an existing ServiceOffering
+  description: Returns a Task id
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: provider_control_parameters, service_parameters, service_plan_id."
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /service_offerings/{{id}}/order
+    body: "{{body}}"
+- key: list_service_offering_service_instances
+  name: List ServiceInstances for ServiceOffering
+  description: Returns an array of ServiceInstance objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offerings/{{id}}/service_instances
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_service_offering_service_offering_nodes
+  name: List ServiceOfferingNodes for ServiceOffering
+  description: Returns an array of ServiceOfferingNode objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offerings/{{id}}/service_offering_nodes
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_service_offering_service_plans
+  name: List ServicePlans for ServiceOffering
+  description: Returns an array of ServicePlan objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServiceOffering
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_offerings/{{id}}/service_plans
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_service_plans
+  name: List ServicePlans
+  description: Returns an array of ServicePlan objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/ServicePlan
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_plans
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_service_plan
+  name: Show an existing ServicePlan
+  description: Returns a ServicePlan object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/ServicePlan
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /service_plans/{{id}}
+- key: list_sources
+  name: List Sources
+  description: Returns an array of Source objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_source
+  name: Show an existing Source
+  description: Returns a Source object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}
+- key: incremental_refresh_source
+  name: Incremental Refresh an existing Source
+  description: Incremental Refresh a source object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sources/{{id}}/incremental_refresh
+- key: refresh_source
+  name: Refresh an existing Source
+  description: Refresh a source object
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sources/{{id}}/refresh
+- key: list_source_service_instances
+  name: List ServiceInstances for Source
+  description: Returns an array of ServiceInstance objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}/service_instances
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_source_service_inventories
+  name: List ServiceInventories for Source
+  description: Returns an array of ServiceInventory objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}/service_inventories
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_source_service_offering_nodes
+  name: List ServiceOfferingNodes for Source
+  description: Returns an array of ServiceOfferingNode objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}/service_offering_nodes
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_source_service_offerings
+  name: List ServiceOfferings for Source
+  description: Returns an array of ServiceOffering objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}/service_offerings
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_source_service_plans
+  name: List ServicePlans for Source
+  description: Returns an array of ServicePlan objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}/service_plans
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_source_tasks
+  name: List Tasks for Source
+  description: Returns an array of Task objects
+  params:
+  - name: id
+    type: text
+    description: ID of the resource
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Source
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /sources/{{id}}/tasks
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_tags
+  name: List Tags
+  description: Returns an array of Tag objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Tags
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /tags
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_tasks
+  name: List Tasks
+  description: Returns an array of Task objects
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog Inventory/Task
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /tasks
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_task
+  name: Show an existing Task
+  description: Returns a Task object
+  params:
+  - name: id
+    type: text
+    description: UUID of task
+  folder: Catalog Inventory/Task
+  connector: redhat_com
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{id}}
+- key: update_task
+  name: Update an existing Task
+  description: Updates a Task object
+  params:
+  - name: id
+    type: text
+    description: UUID of task
+  - name: body
+    type: json
+    description: "JSON body. Optional: archived_at, child_task_id, completed_at, controller_message_id, created_at, id, input, message, name, output, owner, source_id, state, status, target_source_ref, target_type, type, updated_at."
+  folder: Catalog Inventory/Task
+  connector: redhat_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tasks/{{id}}
+    body: "{{body}}"

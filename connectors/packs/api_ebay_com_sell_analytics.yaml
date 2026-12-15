@@ -1,0 +1,121 @@
+key: api_ebay_com_sell_analytics
+name: api.ebay.com:sell-analytics
+version: "0.1.0"
+connectors:
+- name: api_ebay_com_sell_analytics
+  kind: rest
+  host: api.ebay.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /sell/analytics/v1
+    auth: none
+queries:
+- key: get_customer_service_metric
+  name: getCustomerServiceMetric
+  description: "Use this method to retrieve a seller's performance and rating for the customer service metric. Control the response from the getCustomerServiceMetric method using the following path and query parameters: customer_service_metric_type controls the type of customer service transactions evaluated for the metric rating. evaluation_type controls the period you want to review. evaluation_marketplace_id specifies the target marketplace for the evaluation. Currently, metric data is returned for only pee…"
+  params:
+  - name: customer_service_metric_type
+    type: text
+    description: "Use this path parameter to specify the type of customer service metrics and benchmark data you want returned for the seller. Supported types are: ITEM_NOT_AS_DESCRIBED ITEM_NOT_RECEIVED"
+  - name: evaluation_type
+    type: text
+    description: "Use this path parameter to specify the type of the seller evaluation you want returned, either: CURRENT &ndash; A monthly evaluation that occurs on the 20th of every month. PROJECTED &ndash; A daily evaluation that provides a projection of how the seller is currently performing with regards to the…"
+  - name: evaluation_marketplace_id
+    type: text
+    description: >-
+      Use this query parameter to specify the Marketplace ID to evaluate for the
+      customer service metrics and benchmark data. For the list of supported marketplaces,
+      see Analytics API requirements and restrictions. For implementation help, refer
+      to eBay API documentation at https://developer.ebay.com/dev…
+  folder: Seller Service Metrics API/customer_service_metric
+  connector: api_ebay_com_sell_analytics
+  kind: http
+  request:
+    method: get
+    path: /customer_service_metric/{{customer_service_metric_type}}/{{evaluation_type}}
+    query:
+      evaluation_marketplace_id: "{{evaluation_marketplace_id}}"
+- key: find_seller_standards_profiles
+  name: findSellerStandardsProfiles
+  description: >-
+    This call retrieves all the standards profiles for the associated seller. A
+    standards profile is a set of eBay seller metrics and the seller's associated
+    compliance values (either TOP_RATED, ABOVE_STANDARD, or BELOW_STANDARD). A seller's
+    multiple profiles are distinguished by two criteria, a &quot;program&quot; and a
+    &quot;cycle.&quot; A profile's program is one of three regions where the seller may
+    have done business, or PROGRAM_GLOBAL to indicate all marketplaces where the
+    seller has done bus…
+  folder: Seller Service Metrics API/seller_standards_profile
+  connector: api_ebay_com_sell_analytics
+  kind: http
+  request:
+    method: get
+    path: /seller_standards_profile
+  records: /standardsProfiles
+- key: get_seller_standards_profile
+  name: getSellerStandardsProfile
+  description: >-
+    This call retrieves a single standards profile for the associated seller. A
+    standards profile is a set of eBay seller metrics and the seller's associated
+    compliance values (either TOP_RATED, ABOVE_STANDARD, or BELOW_STANDARD). A seller can
+    have multiple profiles distinguished by two criteria, a &quot;program&quot; and a
+    &quot;cycle.&quot; A profile's program is one of three regions where the seller
+    may have done business, or PROGRAM_GLOBAL to indicate all marketplaces where the
+    seller has done…
+  params:
+  - name: program
+    type: text
+    description: >-
+      This input value specifies the region used to determine the seller's standards
+      profile. Supply one of the four following values, PROGRAM_DE, PROGRAM_UK,
+      PROGRAM_US, or PROGRAM_GLOBAL.
+  - name: cycle
+    type: text
+    description: >-
+      The period covered by the returned standards profile evaluation. Supply one of
+      two values, CURRENT means the response reflects eBay's most recent monthly
+      standards evaluation and PROJECTED means the response reflect the seller's projected
+      monthly evaluation, as calculated at the time of the request.
+  folder: Seller Service Metrics API/seller_standards_profile
+  connector: api_ebay_com_sell_analytics
+  kind: http
+  request:
+    method: get
+    path: /seller_standards_profile/{{program}}/{{cycle}}
+- key: get_traffic_report
+  name: getTrafficReport
+  description: "This method returns a report that details the user traffic received by a seller's listings. A traffic report gives sellers the ability to review how often their listings appeared on eBay, how many times their listings are viewed, and how many purchases were made. The report also returns the report's start and end dates, and the date the information was last updated. When using this call: Be sure to URL-encode the values you pass in query parameters, as described in URI parameters. See the reque…"
+  params:
+  - name: dimension
+    type: text
+    optional: true
+    description: "This query parameter specifies the dimension, or &quot;attribute,&quot; that is applied to the report metric. Valid values: DAY or LISTING Examples If you specify dimension=DAY and metric=CLICK_THROUGH_RATE, the traffic report contains the number of times an item displayed on a search results page…"
+  - name: filter
+    type: text
+    optional: true
+    description: "This query parameter refines the information returned in the traffic report. Configure the following properties of the filter parameter to tune the traffic report to your needs: date_range Limits the report to the specified range of dates. Format the date range by enclosing the earliest date and en…"
+  - name: metric
+    type: text
+    optional: true
+    description: "This query parameter specifies the metrics you want covered in the report. Specify a comma-separated list of the metrics you want included in the report. Valid values: CLICK_THROUGH_RATE The number of times an item displays on the search results page divided by the number of times buyers clicked th…"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      This query parameter sorts the report on the specified metric. The metric you
+      specify must be included in the configuration of the report's metric parameter.
+      Sorting is helpful when you want to review how a specific metric is performing,
+      such as the CLICK_THROUGH_RATE. Reports can be sorted in asce…
+  folder: Seller Service Metrics API/traffic_report
+  connector: api_ebay_com_sell_analytics
+  kind: http
+  request:
+    method: get
+    path: /traffic_report
+    query:
+      dimension: "{{dimension}}"
+      filter: "{{filter}}"
+      metric: "{{metric}}"
+      sort: "{{sort}}"
+  records: /records

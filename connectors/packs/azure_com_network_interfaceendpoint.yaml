@@ -1,0 +1,147 @@
+key: azure_com_network_interfaceendpoint
+name: azure.com:network-interfaceEndpoint
+version: "0.1.0"
+connectors:
+- name: azure_com_network_interfaceendpoint
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: interface_endpoints_list_by_subscription
+  name: InterfaceEndpoints_ListBySubscription
+  description: Gets all interface endpoints in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/InterfaceEndpoints
+  connector: azure_com_network_interfaceendpoint
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/interfaceEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: interface_endpoints_list
+  name: InterfaceEndpoints_List
+  description: Gets all interface endpoints in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/InterfaceEndpoints
+  connector: azure_com_network_interfaceendpoint
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/interfaceEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: interface_endpoints_get
+  name: InterfaceEndpoints_Get
+  description: Gets the specified interface endpoint by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: interface_endpoint_name
+    type: text
+    description: The name of the interface endpoint.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/InterfaceEndpoints
+  connector: azure_com_network_interfaceendpoint
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/interfaceEndpoints/{{interface_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: interface_endpoints_create_or_update
+  name: InterfaceEndpoints_CreateOrUpdate
+  description: Creates or updates an interface endpoint in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: interface_endpoint_name
+    type: text
+    description: The name of the interface endpoint.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/InterfaceEndpoints
+  connector: azure_com_network_interfaceendpoint
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/interfaceEndpoints/{{interface_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: interface_endpoints_delete
+  name: InterfaceEndpoints_Delete
+  description: Deletes the specified interface endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: interface_endpoint_name
+    type: text
+    description: The name of the interface endpoint.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/InterfaceEndpoints
+  connector: azure_com_network_interfaceendpoint
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/interfaceEndpoints/{{interface_endpoint_name}}
+    query:
+      api-version: "{{api_version}}"

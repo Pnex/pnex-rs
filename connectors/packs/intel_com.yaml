@@ -1,0 +1,322 @@
+key: intel_com
+name: intel.com
+version: "0.1.0"
+connectors:
+- name: intel_com
+  kind: rest
+  host: productapi.intel.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: client_id
+queries:
+- key: get_code_name
+  name: 5. Get list of codename details for Intel products.
+  description: Use this to get codename details for Intel products. No pagination supported.
+  params:
+  - name: locale_geo_id
+    type: choice
+    values:
+    - zh-TW
+    - de-DE
+    - en-US
+    - es-ES
+    - fr-FR
+    - it-IT
+    - ja-JP
+    - ko-KR
+    - nl-NL
+    - pl-PL
+    - pt-BR
+    - ru-RU
+    - sv-SE
+    - th-TH
+    - tr-TR
+    - ur-PK
+    - id-ID
+    - uk-UA
+    - vi-VN
+    - si-LK
+    - en-NE
+    - zh-CN
+    - en-UK
+    - es-MX
+    - pt-PT
+    - bn-BD
+    - en-EG
+    - en-AU
+    - en-CA
+    - en-NZ
+    - en-IE
+    - en-VE
+    - en-CO
+    - en-PE
+    - en-AR
+    - en-PH
+    - es-CL
+    - en-HK
+    - en-IN
+    - en-MY
+    - en-SG
+    - en-ZA
+    - es-XL
+    - fr-CA
+    - en-XR
+    - en-XA
+    description: Locale and Geo code used to get localised data.<br/><br/>
+  folder: Intel Product Catalogue Service/products
+  connector: intel_com
+  kind: http
+  request:
+    method: get
+    path: /api/products/get-codename
+    query:
+      locale_geo_id: "{{locale_geo_id}}"
+  records: /result
+- key: getorderinginfo
+  name: 3. Get ordering info for product id's requested.
+  description: >-
+    Use this to fetch ordering info details for Intel products. No pagination
+    supported.
+  params:
+  - name: product_id
+    type: text
+    description: "Filter ordering info details based on one or multiple product id's. Values must be enclosed in [ square brackets ] and each value must be in \"double quotes\". Use comma to add multiple values. <br/><br/>Example: [\"123003\"]"
+  - name: locale_geo_id
+    type: choice
+    values:
+    - zh-TW
+    - de-DE
+    - en-US
+    - es-ES
+    - fr-FR
+    - it-IT
+    - ja-JP
+    - ko-KR
+    - nl-NL
+    - pl-PL
+    - pt-BR
+    - ru-RU
+    - sv-SE
+    - th-TH
+    - tr-TR
+    - ur-PK
+    - id-ID
+    - uk-UA
+    - vi-VN
+    - si-LK
+    - en-NE
+    - zh-CN
+    - en-UK
+    - es-MX
+    - pt-PT
+    - bn-BD
+    - en-EG
+    - en-AU
+    - en-CA
+    - en-NZ
+    - en-IE
+    - en-VE
+    - en-CO
+    - en-PE
+    - en-AR
+    - en-PH
+    - es-CL
+    - en-HK
+    - en-IN
+    - en-MY
+    - en-SG
+    - en-ZA
+    - es-XL
+    - fr-CA
+    - en-XR
+    - en-XA
+    description: Locale and Geo code used to get localised data.<br/><br/>
+  folder: Intel Product Catalogue Service/products
+  connector: intel_com
+  kind: http
+  request:
+    method: get
+    path: /api/products/get-ordering-info
+    query:
+      locale_geo_id: "{{locale_geo_id}}"
+      product_id: "{{product_id}}"
+  records: /result
+- key: get_product_list
+  name: 1. Find products by product id or category id
+  description: >-
+    Use this to get basic details of products with pagination. Can be used to
+    generate listing page for products.
+  params:
+  - name: locale_geo_id
+    type: choice
+    values:
+    - zh-TW
+    - de-DE
+    - en-US
+    - es-ES
+    - fr-FR
+    - it-IT
+    - ja-JP
+    - ko-KR
+    - nl-NL
+    - pl-PL
+    - pt-BR
+    - ru-RU
+    - sv-SE
+    - th-TH
+    - tr-TR
+    - ur-PK
+    - id-ID
+    - uk-UA
+    - vi-VN
+    - si-LK
+    - en-NE
+    - zh-CN
+    - en-UK
+    - es-MX
+    - pt-PT
+    - bn-BD
+    - en-EG
+    - en-AU
+    - en-CA
+    - en-NZ
+    - en-IE
+    - en-VE
+    - en-CO
+    - en-PE
+    - en-AR
+    - en-PH
+    - es-CL
+    - en-HK
+    - en-IN
+    - en-MY
+    - en-SG
+    - en-ZA
+    - es-XL
+    - fr-CA
+    - en-XR
+    - en-XA
+    description: Locale and Geo code used to get localised data.<br/><br/>
+  - name: category_id
+    type: text
+    optional: true
+    description: "Filter products based on one or multiple category id. Either category id or product id is mandatory for any request. Values must be enclosed in [ square brackets ] and each value must be in \"double quotes\". Use comma to add multiple values. <br/><br/>Example: [\"873\"]<br/><br/>Categories Available:<…"
+  - name: product_id
+    type: text
+    optional: true
+    description: "Filter products based on one or multiple product id. Either category id or product id is mandatory for any request. Values must be enclosed in [ square brackets ] and each value must be in \"double quotes\". Use comma to add multiple values. <br/><br/>Example: [\"123003\"]<br/><br/>"
+  - name: highlights
+    type: text
+    optional: true
+    description: "Specification values which needs to be pulled from product data. Values must be enclosed in [ square brackets ] and each value must be in \"double quotes\". Use comma to add multiple values. <br/><br/>Example: [\"CoreCount\", \"StatusCodeText\"]<br/><br/>"
+  - name: sort
+    type: text
+    optional: true
+    description: "Indicates sorting fields. Accepts array of objects in format like: [{\"field\":\"name\",\"order\":\"ASC\"}].<br/><br/>Any specification that we get from get-product-info can be used to sort result. Other generic sort field is \"name\".<br/><br/>"
+  - name: filters
+    type: text
+    optional: true
+    description: "Allows to filter data.<br/><br/>Format of filter: [{\"type\":\"specvalue\",\"name\":\"ThreadCount\",\"gteq\":\"4\"}]<br/><br/><b>Available operators are:</b> \"eq\": equal to, \"neq\": not equal to, \"lteq\": less than or equal to, \"gteq\": greater than or equal to, \"swc\": starts with characters, \"nswc\": not starting…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Intel Product Catalogue Service/products
+  connector: intel_com
+  kind: http
+  request:
+    method: get
+    path: /api/products/get-products
+    query:
+      category_id: "{{category_id}}"
+      filters: "{{filters}}"
+      highlights: "{{highlights}}"
+      locale_geo_id: "{{locale_geo_id}}"
+      product_id: "{{product_id}}"
+      sort: "{{sort}}"
+  records: /result
+  paging:
+    paging: page
+    page_param: page_no
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_product_info
+  name: 2. Get complete product info with product id.
+  description: Use this to get complete product info. No pagination supported.
+  params:
+  - name: locale_geo_id
+    type: choice
+    values:
+    - zh-TW
+    - de-DE
+    - en-US
+    - es-ES
+    - fr-FR
+    - it-IT
+    - ja-JP
+    - ko-KR
+    - nl-NL
+    - pl-PL
+    - pt-BR
+    - ru-RU
+    - sv-SE
+    - th-TH
+    - tr-TR
+    - ur-PK
+    - id-ID
+    - uk-UA
+    - vi-VN
+    - si-LK
+    - en-NE
+    - zh-CN
+    - en-UK
+    - es-MX
+    - pt-PT
+    - bn-BD
+    - en-EG
+    - en-AU
+    - en-CA
+    - en-NZ
+    - en-IE
+    - en-VE
+    - en-CO
+    - en-PE
+    - en-AR
+    - en-PH
+    - es-CL
+    - en-HK
+    - en-IN
+    - en-MY
+    - en-SG
+    - en-ZA
+    - es-XL
+    - fr-CA
+    - en-XR
+    - en-XA
+    description: Locale and Geo code used to get localised data.<br/><br/>
+  - name: product_id
+    type: text
+    description: "Product id's that needs to be filtered. Only max of 40 products are supported now. Values must be enclosed in [ square brackets ] and each value must be in \"double quotes\". Use comma to add multiple values.<br/><br/>Example: [\"223\",\"224\"]"
+  - name: include_reference
+    type: text
+    optional: true
+    description: >-
+      If send "true", this will fetch variant/compatible info into result set.
+      Default is false.
+  folder: Intel Product Catalogue Service/products
+  connector: intel_com
+  kind: http
+  request:
+    method: get
+    path: /api/products/get-products-info
+    query:
+      include_reference: "{{include_reference}}"
+      locale_geo_id: "{{locale_geo_id}}"
+      product_id: "{{product_id}}"
+  records: /result

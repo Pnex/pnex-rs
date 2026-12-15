@@ -1,0 +1,5208 @@
+key: box
+name: Box
+version: "0.1.0"
+connectors:
+- name: box
+  kind: rest
+  host: api.box.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /2.0
+    auth: none
+queries:
+- key: get_collaboration_whitelist_entries
+  name: List allowed collaboration domains
+  description: >-
+    Returns the list domains that have been deemed safe to create collaborations
+    for within the current enterprise.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Domain restrictions for collaborations
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collaboration_whitelist_entries
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_collaboration_whitelist_entries
+  name: Add domain to list of allowed collaboration domains
+  description: Creates a new entry in the list of allowed domains to allow collaboration for.
+  params:
+  - name: direction
+    type: choice
+    values:
+    - inbound
+    - outbound
+    - both
+    description: The direction in which to allow collaborations.
+  - name: domain
+    type: text
+    description: The domain to add to the list of allowed domains.
+  folder: Box Platform API/Domain restrictions for collaborations
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collaboration_whitelist_entries
+    body:
+      direction: "{{direction}}"
+      domain: "{{domain}}"
+- key: get_collaboration_whitelist_entries_id
+  name: Get allowed collaboration domain
+  description: >-
+    Returns a domain that has been deemed safe to create collaborations for within
+    the current enterprise.
+  params:
+  - name: collaboration_whitelist_entry_id
+    type: text
+    description: The ID of the entry in the list.
+  folder: Box Platform API/Domain restrictions for collaborations
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collaboration_whitelist_entries/{{collaboration_whitelist_entry_id}}
+- key: delete_collaboration_whitelist_entries_id
+  name: Remove domain from list of allowed collaboration domains
+  description: >-
+    Removes a domain from the list of domains that have been deemed safe to create
+    collaborations for within the current enterprise.
+  params:
+  - name: collaboration_whitelist_entry_id
+    type: text
+    description: The ID of the entry in the list.
+  folder: Box Platform API/Domain restrictions for collaborations
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collaboration_whitelist_entries/{{collaboration_whitelist_entry_id}}
+- key: get_collaboration_whitelist_exempt_targets
+  name: List users exempt from collaboration domain restrictions
+  description: >-
+    Returns a list of users who have been exempt from the collaboration domain
+    restrictions.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Domain restrictions (User exemptions)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collaboration_whitelist_exempt_targets
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_collaboration_whitelist_exempt_targets
+  name: Create user exemption from collaboration domain restrictions
+  description: >-
+    Exempts a user from the restrictions set out by the allowed list of domains for
+    collaborations.
+  params:
+  - name: user
+    type: json
+    description: The user to exempt.
+  folder: Box Platform API/Domain restrictions (User exemptions)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collaboration_whitelist_exempt_targets
+    body:
+      user: "{{user}}"
+- key: get_collaboration_whitelist_exempt_targets_id
+  name: Get user exempt from collaboration domain restrictions
+  description: Returns a users who has been exempt from the collaboration domain restrictions.
+  params:
+  - name: collaboration_whitelist_exempt_target_id
+    type: text
+    description: The ID of the exemption to the list.
+  folder: Box Platform API/Domain restrictions (User exemptions)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: >-
+      /collaboration_whitelist_exempt_targets/{{collaboration_whitelist_exempt_target_id}}
+- key: delete_collaboration_whitelist_exempt_targets_id
+  name: Remove user from list of users exempt from domain restrictions
+  description: >-
+    Removes a user's exemption from the restrictions set out by the allowed list of
+    domains for collaborations.
+  params:
+  - name: collaboration_whitelist_exempt_target_id
+    type: text
+    description: The ID of the exemption to the list.
+  folder: Box Platform API/Domain restrictions (User exemptions)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /collaboration_whitelist_exempt_targets/{{collaboration_whitelist_exempt_target_id}}
+- key: get_collaborations
+  name: List pending collaborations
+  description: Retrieves all pending collaboration invites for this user.
+  params:
+  - name: status
+    type: choice
+    values:
+    - pending
+    description: The status of the collaborations to retrieve
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Collaborations (List)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collaborations
+    query:
+      fields: "{{fields}}"
+      status: "{{status}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_collaborations
+  name: Create collaboration
+  description: Adds a collaboration for a single user or a single group to a file or folder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: accessible_by, item, role. Optional: can_view_path, expires_at."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: notify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Determines if users should receive email notification for the action performed.
+  folder: Box Platform API/Collaborations
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collaborations
+    query:
+      fields: "{{fields}}"
+      notify: "{{notify}}"
+    body: "{{body}}"
+- key: get_collaborations_id
+  name: Get collaboration
+  description: Retrieves a single collaboration.
+  params:
+  - name: collaboration_id
+    type: text
+    description: The ID of the collaboration
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Collaborations
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collaborations/{{collaboration_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_collaborations_id
+  name: Update collaboration
+  description: >-
+    Updates a collaboration. Can be used to change the owner of an item, or to
+    accept collaboration invites.
+  params:
+  - name: collaboration_id
+    type: text
+    description: The ID of the collaboration
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: role. Optional: can_view_path, expires_at, status."
+  folder: Box Platform API/Collaborations
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collaborations/{{collaboration_id}}
+    body: "{{body}}"
+- key: delete_collaborations_id
+  name: Remove collaboration
+  description: Deletes a single collaboration.
+  params:
+  - name: collaboration_id
+    type: text
+    description: The ID of the collaboration
+  folder: Box Platform API/Collaborations
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collaborations/{{collaboration_id}}
+- key: get_collections
+  name: List all collections
+  description: Retrieves all collections for a given user.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Collections
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collections
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_collections_id_items
+  name: List collection items
+  description: Retrieves the files and/or folders contained within this collection.
+  params:
+  - name: collection_id
+    type: text
+    description: The ID of the collection.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Collections
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection_id}}/items
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_comments
+  name: Create comment
+  description: >-
+    Adds a comment by the user to a specific file, or as a reply to an other
+    comment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: message. Optional: item, tagged_message."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Comments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /comments
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_comments_id
+  name: Get comment
+  description: >-
+    Retrieves the message and metadata for a specific comment, as well as
+    information on the user who created the comment.
+  params:
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Comments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /comments/{{comment_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_comments_id
+  name: Update comment
+  description: Update the message of a comment.
+  params:
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Comments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /comments/{{comment_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: delete_comments_id
+  name: Remove comment
+  description: Permanently deletes a comment.
+  params:
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  folder: Box Platform API/Comments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /comments/{{comment_id}}
+- key: get_device_pinners_id
+  name: Get device pin
+  description: Retrieves information about an individual device pin.
+  params:
+  - name: device_pinner_id
+    type: text
+    description: The ID of the device pin
+  folder: Box Platform API/Device pinners
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /device_pinners/{{device_pinner_id}}
+- key: delete_device_pinners_id
+  name: Remove device pin
+  description: Deletes an individual device pin.
+  params:
+  - name: device_pinner_id
+    type: text
+    description: The ID of the device pin
+  folder: Box Platform API/Device pinners
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /device_pinners/{{device_pinner_id}}
+- key: get_enterprises_id_device_pinners
+  name: List enterprise device pins
+  description: Retrieves all the device pins within an enterprise.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise
+  - name: direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: >-
+      The direction to sort results in. This can be either in alphabetical ascending
+      (`ASC`) or descending (`DESC`) order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Device pinners
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /enterprises/{{enterprise_id}}/device_pinners
+    query:
+      direction: "{{direction}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_events
+  name: List user and enterprise events
+  description: >-
+    Returns up to a year of past events for a given user or for the entire
+    enterprise.
+  params:
+  - name: stream_type
+    type: choice
+    values:
+    - all
+    - changes
+    - sync
+    - admin_logs
+    - admin_logs_streaming
+    optional: true
+    description: Defines the type of events that are returned
+  - name: stream_position
+    type: text
+    optional: true
+    description: The location in the event stream to start receiving events from.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limits the number of events returned
+  - name: event_type
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of events to filter by. This can only be used when
+      requesting the events with a `stream_type` of `admin_logs` or `adming_logs_streaming`.
+      For any other `stream_type` this value will be ignored.
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: >-
+      The lower bound date and time to return events for. This can only be used when
+      requesting the events with a `stream_type` of `admin_logs`. For any other
+      `stream_type` this value will be ignored.
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: >-
+      The upper bound date and time to return events for. This can only be used when
+      requesting the events with a `stream_type` of `admin_logs`. For any other
+      `stream_type` this value will be ignored.
+  folder: Box Platform API/Events
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      created_after: "{{created_after}}"
+      created_before: "{{created_before}}"
+      event_type: "{{event_type}}"
+      limit: "{{limit}}"
+      stream_position: "{{stream_position}}"
+      stream_type: "{{stream_type}}"
+  records: /entries
+- key: get_file_requests_id
+  name: Get file request
+  description: Retrieves the information about a file request.
+  params:
+  - name: file_request_id
+    type: text
+    description: The unique identifier that represent a file request.
+  folder: Box Platform API/File requests
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /file_requests/{{file_request_id}}
+- key: put_file_requests_id
+  name: Update file request
+  description: >-
+    Updates a file request. This can be used to activate or deactivate a file
+    request.
+  params:
+  - name: file_request_id
+    type: text
+    description: The unique identifier that represent a file request.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, expires_at, is_description_required, is_email_required, status, title."
+  folder: Box Platform API/File requests
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /file_requests/{{file_request_id}}
+    body: "{{body}}"
+- key: delete_file_requests_id
+  name: Delete file request
+  description: Deletes a file request permanently.
+  params:
+  - name: file_request_id
+    type: text
+    description: The unique identifier that represent a file request.
+  folder: Box Platform API/File requests
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /file_requests/{{file_request_id}}
+- key: post_file_requests_id_copy
+  name: Copy file request
+  description: >-
+    Copies an existing file request that is already present on one folder, and
+    applies it to another folder.
+  params:
+  - name: file_request_id
+    type: text
+    description: The unique identifier that represent a file request.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: folder. Optional: description, expires_at, is_description_required, is_email_required, status, title."
+  folder: Box Platform API/File requests
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /file_requests/{{file_request_id}}/copy
+    body: "{{body}}"
+- key: get_file_version_legal_holds
+  name: List file version legal holds
+  description: Get a list of file versions on legal hold for a legal hold assignment.
+  params:
+  - name: policy_id
+    type: text
+    description: The ID of the legal hold policy to get the file version legal holds for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/File version legal holds
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /file_version_legal_holds
+    query:
+      policy_id: "{{policy_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_file_version_legal_holds_id
+  name: Get file version legal hold
+  description: Retrieves information about the legal hold policies assigned to a file version.
+  params:
+  - name: file_version_legal_hold_id
+    type: text
+    description: The ID of the file version legal hold
+  folder: Box Platform API/File version legal holds
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /file_version_legal_holds/{{file_version_legal_hold_id}}
+- key: get_file_version_retentions
+  name: List file version retentions
+  description: Retrieves all file version retentions for the given enterprise.
+  params:
+  - name: file_id
+    type: text
+    optional: true
+    description: Filters results by files with this ID.
+  - name: file_version_id
+    type: text
+    optional: true
+    description: Filters results by file versions with this ID.
+  - name: policy_id
+    type: text
+    optional: true
+    description: Filters results by the retention policy with this ID.
+  - name: disposition_action
+    type: choice
+    values:
+    - permanently_delete
+    - remove_retention
+    optional: true
+    description: Filters results by the retention policy with this disposition action.
+  - name: disposition_before
+    type: text
+    optional: true
+    description: >-
+      Filters results by files that will have their disposition come into effect
+      before this date.
+  - name: disposition_after
+    type: text
+    optional: true
+    description: >-
+      Filters results by files that will have their disposition come into effect
+      after this date.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/File version retentions
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /file_version_retentions
+    query:
+      disposition_action: "{{disposition_action}}"
+      disposition_after: "{{disposition_after}}"
+      disposition_before: "{{disposition_before}}"
+      file_id: "{{file_id}}"
+      file_version_id: "{{file_version_id}}"
+      policy_id: "{{policy_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_file_version_retentions_id
+  name: Get retention on file
+  description: Returns information about a file version retention.
+  params:
+  - name: file_version_retention_id
+    type: text
+    description: The ID of the file version retention
+  folder: Box Platform API/File version retentions
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /file_version_retentions/{{file_version_retention_id}}
+- key: post_files_content
+  name: Upload file
+  description: >-
+    Uploads a small file to Box. For file sizes over 50MB we recommend using the
+    Chunk Upload APIs.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Uploads
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/content
+    query:
+      fields: "{{fields}}"
+- key: post_files_upload_sessions
+  name: Create upload session
+  description: Creates an upload session for a new file.
+  params:
+  - name: file_name
+    type: text
+    description: The name of new file
+  - name: file_size
+    type: integer
+    description: The total number of bytes of the file to be uploaded
+  - name: folder_id
+    type: text
+    description: The ID of the folder to upload the new file to.
+  folder: Box Platform API/Uploads (Chunked)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/upload_sessions
+    body:
+      file_name: "{{file_name}}"
+      file_size: "{{file_size}}"
+      folder_id: "{{folder_id}}"
+- key: get_files_upload_sessions_id
+  name: Get upload session
+  description: Return information about an upload session.
+  params:
+  - name: upload_session_id
+    type: text
+    description: The ID of the upload session.
+  folder: Box Platform API/Uploads (Chunked)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/upload_sessions/{{upload_session_id}}
+- key: delete_files_upload_sessions_id
+  name: Remove upload session
+  description: Abort an upload session and discard all data uploaded.
+  params:
+  - name: upload_session_id
+    type: text
+    description: The ID of the upload session.
+  folder: Box Platform API/Uploads (Chunked)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/upload_sessions/{{upload_session_id}}
+- key: get_files_upload_sessions_id_parts
+  name: List parts
+  description: Return a list of the chunks uploaded to the upload session so far.
+  params:
+  - name: upload_session_id
+    type: text
+    description: The ID of the upload session.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Uploads (Chunked)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/upload_sessions/{{upload_session_id}}/parts
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_files_id
+  name: Restore file
+  description: Restores a file that has been moved to the trash.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, parent."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Trashed files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: put_files_id
+  name: Update file
+  description: >-
+    Updates a file. This can be used to rename or move a file, create a shared
+    link, or lock a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, disposition_at, lock, name, parent, permissions, shared_link, tags."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{file_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: delete_files_id
+  name: Delete file
+  description: Deletes a file, either permanently or by moving it to the trash.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}
+- key: get_files_id_collaborations
+  name: List file collaborations
+  description: >-
+    Retrieves a list of pending and active collaborations for a file. This returns
+    all the users that have access to the file or have been invited to the file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return per page.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      Defines the position marker at which to begin returning results. This is used
+      when paginating using marker-based pagination.
+  folder: Box Platform API/Collaborations (List)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/collaborations
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+  records: /entries
+- key: get_files_id_comments
+  name: List file comments
+  description: Retrieves a list of comments for a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Comments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/comments
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_files_id_content
+  name: Download file
+  description: Returns the contents of a file in binary format.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: version
+    type: text
+    optional: true
+    description: The file version to download
+  - name: access_token
+    type: text
+    optional: true
+    description: >-
+      An optional access token that can be used to pre-authenticate this request,
+      which means that a download link can be shared with a browser or a third party
+      service without them needing to know how to handle the authentication. When using this
+      parameter, please make sure that the access token is suff…
+  folder: Box Platform API/Downloads
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/content
+    query:
+      access_token: "{{access_token}}"
+      version: "{{version}}"
+- key: post_files_id_content
+  name: Upload file version
+  description: >-
+    Update a file's content. For file sizes over 50MB we recommend using the Chunk
+    Upload APIs.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Uploads
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/content
+    query:
+      fields: "{{fields}}"
+- key: post_files_id_copy
+  name: Copy file
+  description: Creates a copy of a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent. Optional: name, version."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/copy
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_files_id_metadata
+  name: List metadata instances on file
+  description: Retrieves all metadata for a given file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Metadata instances (Files)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/metadata
+  records: /entries
+- key: get_files_id_metadata_enterprise_security_classification_6_vmvoc
+  name: Get classification on file
+  description: Retrieves the classification metadata instance that has been applied to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Classifications on files
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+- key: post_files_id_metadata_enterprise_security_classification_6_vmvo
+  name: Add classification to file
+  description: >-
+    Adds a classification to a file by specifying the label of the classification
+    to add.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Box__Security__Classification__Key."
+  folder: Box Platform API/Classifications on files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+    body: "{{body}}"
+- key: put_files_id_metadata_enterprise_security_classification_6_vmvoc
+  name: Update classification on file
+  description: Updates a classification on a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Classifications on files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{file_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+    body: "{{body}}"
+- key: delete_files_id_metadata_enterprise_security_classification_6_vm
+  name: Remove classification from file
+  description: Removes any classifications from a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Classifications on files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+- key: get_files_id_metadata_global_box_skills_cards
+  name: List Box Skill cards on file
+  description: List the Box Skills metadata cards that are attached to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Skills
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/metadata/global/boxSkillsCards
+- key: post_files_id_metadata_global_box_skills_cards
+  name: Create Box Skill cards on file
+  description: Applies one or more Box Skills metadata cards to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: cards
+    type: json
+    description: A list of Box Skill cards to apply to this file.
+  folder: Box Platform API/Skills
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/metadata/global/boxSkillsCards
+    body:
+      cards: "{{cards}}"
+- key: put_files_id_metadata_global_box_skills_cards
+  name: Update Box Skill cards on file
+  description: Updates one or more Box Skills metadata cards to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Skills
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{file_id}}/metadata/global/boxSkillsCards
+    body: "{{body}}"
+- key: delete_files_id_metadata_global_box_skills_cards
+  name: Remove Box Skill cards from file
+  description: Removes any Box Skills cards metadata from a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Skills
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/metadata/global/boxSkillsCards
+- key: get_files_id_metadata_id_id
+  name: Get metadata instance on file
+  description: Retrieves the instance of a metadata template that has been applied to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Metadata instances (Files)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/metadata/{{scope}}/{{template_key}}
+- key: post_files_id_metadata_id_id
+  name: Create metadata instance on file
+  description: Applies an instance of a metadata template to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Metadata instances (Files)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/metadata/{{scope}}/{{template_key}}
+    body: "{{body}}"
+- key: put_files_id_metadata_id_id
+  name: Update metadata instance on file
+  description: Updates a piece of metadata on a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Metadata instances (Files)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{file_id}}/metadata/{{scope}}/{{template_key}}
+    body: "{{body}}"
+- key: delete_files_id_metadata_id_id
+  name: Remove metadata instance from file
+  description: Deletes a piece of file metadata.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Metadata instances (Files)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/metadata/{{scope}}/{{template_key}}
+- key: get_files_id_tasks
+  name: List tasks on file
+  description: >-
+    Retrieves a list of all the tasks for a file. This endpoint does not support
+    pagination.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Tasks
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/tasks
+  records: /entries
+- key: get_files_id_trash
+  name: Get trashed file
+  description: Retrieves a file that has been moved to the trash.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Trashed files
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/trash
+    query:
+      fields: "{{fields}}"
+- key: delete_files_id_trash
+  name: Permanently remove file
+  description: Permanently deletes a file that is in the trash. This action cannot be undone.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Trashed files
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/trash
+- key: post_files_id_upload_sessions
+  name: Create upload session for existing file
+  description: Creates an upload session for an existing file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file_size. Optional: file_name."
+  folder: Box Platform API/Uploads (Chunked)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/upload_sessions
+    body: "{{body}}"
+- key: get_files_id_versions
+  name: List all file versions
+  description: Retrieve a list of the past versions for a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/File versions
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/versions
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_files_id_versions_current
+  name: Promote file version
+  description: Promote a specific version of a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, type."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/File versions
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/versions/current
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_files_id_versions_id
+  name: Get file version
+  description: Retrieve a specific version of a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: file_version_id
+    type: text
+    description: The ID of the file version
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/File versions
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/versions/{{file_version_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_files_id_versions_id
+  name: Restore file version
+  description: >-
+    Restores a specific version of a file after it was deleted. Don't use this
+    endpoint to restore Box Notes, as it works with file formats such as PDF, DOC, PPTX
+    or similar.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: file_version_id
+    type: text
+    description: The ID of the file version
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: trashed_at."
+  folder: Box Platform API/File versions
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{file_id}}/versions/{{file_version_id}}
+    body: "{{body}}"
+- key: delete_files_id_versions_id
+  name: Remove file version
+  description: Move a file version to the trash.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: file_version_id
+    type: text
+    description: The ID of the file version
+  folder: Box Platform API/File versions
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/versions/{{file_version_id}}
+- key: get_files_id_watermark
+  name: Get watermark on file
+  description: Retrieve the watermark for a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Watermarks (Files)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/watermark
+- key: put_files_id_watermark
+  name: Apply watermark to file
+  description: Applies or update a watermark on a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  - name: watermark
+    type: json
+    description: The watermark to imprint on the file
+  folder: Box Platform API/Watermarks (Files)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /files/{{file_id}}/watermark
+    body:
+      watermark: "{{watermark}}"
+- key: delete_files_id_watermark
+  name: Remove watermark from file
+  description: Removes the watermark from a file.
+  params:
+  - name: file_id
+    type: text
+    description: The unique identifier that represents a file.
+  folder: Box Platform API/Watermarks (Files)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/watermark
+- key: get_folder_locks
+  name: List folder locks
+  description: Retrieves folder lock details for a given folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Folder Locks
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folder_locks
+    query:
+      folder_id: "{{folder_id}}"
+  records: /entries
+- key: post_folder_locks
+  name: Create folder lock
+  description: >-
+    Creates a folder lock on a folder, preventing it from being moved and/or
+    deleted.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: folder. Optional: locked_operations."
+  folder: Box Platform API/Folder Locks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folder_locks
+    body: "{{body}}"
+- key: delete_folder_locks_id
+  name: Delete folder lock
+  description: Deletes a folder lock on a given folder.
+  params:
+  - name: folder_lock_id
+    type: text
+    description: The ID of the folder lock.
+  folder: Box Platform API/Folder Locks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folder_locks/{{folder_lock_id}}
+- key: post_folders
+  name: Create folder
+  description: Creates a new empty folder within the specified parent folder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, parent. Optional: folder_upload_email, sync_state."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_folders_trash_items
+  name: List trashed items
+  description: Retrieves the files and folders that have been moved to the trash.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: usemarker
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to use marker-based pagination instead of offset-based
+      pagination. Only one pagination method can be used at a time.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      Defines the position marker at which to begin returning results. This is used
+      when paginating using marker-based pagination.
+  - name: direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: >-
+      The direction to sort results in. This can be either in alphabetical ascending
+      (`ASC`) or descending (`DESC`) order.
+  - name: sort
+    type: choice
+    values:
+    - id
+    - name
+    - date
+    - size
+    optional: true
+    description: Defines the **second** attribute by which items are sorted.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Trashed items
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/trash/items
+    query:
+      direction: "{{direction}}"
+      fields: "{{fields}}"
+      marker: "{{marker}}"
+      sort: "{{sort}}"
+      usemarker: "{{usemarker}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_folders_id
+  name: Get folder information
+  description: Retrieves details for a folder, including the first 100 entries in the folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Folders
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}
+    query:
+      fields: "{{fields}}"
+- key: post_folders_id
+  name: Restore folder
+  description: Restores a folder that has been moved to the trash.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, parent."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Trashed folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: put_folders_id
+  name: Update folder
+  description: >-
+    Updates a folder. This can be also be used to move the folder, create shared
+    links, update collaborations, and more.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: can_non_owners_invite, can_non_owners_view_collaborators, collections, description, folder_upload_email, is_collaboration_restricted_to_enterprise, name, parent, shared_link, sync_state, tags."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /folders/{{folder_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: delete_folders_id
+  name: Delete folder
+  description: Deletes a folder, either permanently or by moving it to the trash.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Delete a folder that is not empty by recursively deleting the folder and all of
+      its content.
+  folder: Box Platform API/Folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_id}}
+    query:
+      recursive: "{{recursive}}"
+- key: get_folders_id_collaborations
+  name: List folder collaborations
+  description: >-
+    Retrieves a list of pending and active collaborations for a folder. This
+    returns all the users that have access to the folder or have been invited to the folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Collaborations (List)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/collaborations
+    query:
+      fields: "{{fields}}"
+  records: /entries
+- key: post_folders_id_copy
+  name: Copy folder
+  description: Creates a copy of a folder within a destination folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier of the folder to copy.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent. Optional: name."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_id}}/copy
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_folders_id_items
+  name: List items in folder
+  description: >-
+    Retrieves a page of items in a folder. These items can be files, folders, and
+    web links.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: usemarker
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to use marker-based pagination instead of offset-based
+      pagination. Only one pagination method can be used at a time.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      Defines the position marker at which to begin returning results. This is used
+      when paginating using marker-based pagination.
+  - name: sort
+    type: choice
+    values:
+    - id
+    - name
+    - date
+    - size
+    optional: true
+    description: Defines the **second** attribute by which items are sorted.
+  - name: direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: >-
+      The direction to sort results in. This can be either in alphabetical ascending
+      (`ASC`) or descending (`DESC`) order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Folders
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/items
+    query:
+      direction: "{{direction}}"
+      fields: "{{fields}}"
+      marker: "{{marker}}"
+      sort: "{{sort}}"
+      usemarker: "{{usemarker}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_folders_id_metadata
+  name: List metadata instances on folder
+  description: >-
+    Retrieves all metadata for a given folder. This can not be used on the root
+    folder with ID `0`.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Metadata instances (Folders)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/metadata
+  records: /entries
+- key: get_folders_id_metadata_enterprise_security_classification_6_vmv
+  name: Get classification on folder
+  description: >-
+    Retrieves the classification metadata instance that has been applied to a
+    folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Classifications on folders
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+- key: post_folders_id_metadata_enterprise_security_classification_6_vm
+  name: Add classification to folder
+  description: >-
+    Adds a classification to a folder by specifying the label of the classification
+    to add.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Box__Security__Classification__Key."
+  folder: Box Platform API/Classifications on folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+    body: "{{body}}"
+- key: put_folders_id_metadata_enterprise_security_classification_6_vmv
+  name: Update classification on folder
+  description: Updates a classification on a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Classifications on folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /folders/{{folder_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+    body: "{{body}}"
+- key: delete_folders_id_metadata_enterprise_security_classification_6_
+  name: Remove classification from folder
+  description: Removes any classifications from a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Classifications on folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_id}}/metadata/enterprise/securityClassification-6VMVochwUWo
+- key: get_folders_id_metadata_id_id
+  name: Get metadata instance on folder
+  description: >-
+    Retrieves the instance of a metadata template that has been applied to a
+    folder. This can not be used on the root folder with ID `0`.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Metadata instances (Folders)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/metadata/{{scope}}/{{template_key}}
+- key: post_folders_id_metadata_id_id
+  name: Create metadata instance on folder
+  description: Applies an instance of a metadata template to a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Metadata instances (Folders)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_id}}/metadata/{{scope}}/{{template_key}}
+    body: "{{body}}"
+- key: put_folders_id_metadata_id_id
+  name: Update metadata instance on folder
+  description: Updates a piece of metadata on a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Metadata instances (Folders)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /folders/{{folder_id}}/metadata/{{scope}}/{{template_key}}
+    body: "{{body}}"
+- key: delete_folders_id_metadata_id_id
+  name: Remove metadata instance from folder
+  description: Deletes a piece of folder metadata.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Metadata instances (Folders)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_id}}/metadata/{{scope}}/{{template_key}}
+- key: get_folders_id_trash
+  name: Get trashed folder
+  description: Retrieves a folder that has been moved to the trash.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Trashed folders
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/trash
+    query:
+      fields: "{{fields}}"
+- key: delete_folders_id_trash
+  name: Permanently remove folder
+  description: Permanently deletes a folder that is in the trash. This action cannot be undone.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Trashed folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_id}}/trash
+- key: get_folders_id_watermark
+  name: Get watermark for folder
+  description: Retrieve the watermark for a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Watermarks (Folders)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_id}}/watermark
+- key: put_folders_id_watermark
+  name: Apply watermark to folder
+  description: Applies or update a watermark on a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: watermark
+    type: json
+    description: The watermark to imprint on the folder
+  folder: Box Platform API/Watermarks (Folders)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /folders/{{folder_id}}/watermark
+    body:
+      watermark: "{{watermark}}"
+- key: delete_folders_id_watermark
+  name: Remove watermark from folder
+  description: Removes the watermark from a folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  folder: Box Platform API/Watermarks (Folders)
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_id}}/watermark
+- key: post_group_memberships
+  name: Add user to group
+  description: >-
+    Creates a group membership. Only users with admin-level permissions will be
+    able to use this API.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: group, user. Optional: configurable_permissions, role."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Group memberships
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group_memberships
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_group_memberships_id
+  name: Get group membership
+  description: >-
+    Retrieves a specific group membership. Only admins of this group or users with
+    admin-level permissions will be able to use this API.
+  params:
+  - name: group_membership_id
+    type: text
+    description: The ID of the group membership.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Group memberships
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /group_memberships/{{group_membership_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_group_memberships_id
+  name: Update group membership
+  description: >-
+    Updates a user's group membership. Only admins of this group or users with
+    admin-level permissions will be able to use this API.
+  params:
+  - name: group_membership_id
+    type: text
+    description: The ID of the group membership.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: configurable_permissions, role."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Group memberships
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /group_memberships/{{group_membership_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: delete_group_memberships_id
+  name: Remove user from group
+  description: >-
+    Deletes a specific group membership. Only admins of this group or users with
+    admin-level permissions will be able to use this API.
+  params:
+  - name: group_membership_id
+    type: text
+    description: The ID of the group membership.
+  folder: Box Platform API/Group memberships
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /group_memberships/{{group_membership_id}}
+- key: get_groups
+  name: List groups for enterprise
+  description: >-
+    Retrieves all of the groups for a given enterprise. The user must have admin
+    permissions to inspect enterprise's groups.
+  params:
+  - name: filter_term
+    type: text
+    optional: true
+    description: Limits the results to only groups whose `name` starts with the search term.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Groups
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      fields: "{{fields}}"
+      filter_term: "{{filter_term}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_groups
+  name: Create group
+  description: >-
+    Creates a new group of users in an enterprise. Only users with admin
+    permissions can create new groups.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, external_sync_identifier, invitability_level, member_viewability_level, provenance."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Groups
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: post_groups_terminate_sessions
+  name: Create jobs to terminate user group session
+  description: >-
+    Validates the roles and permissions of the group, and creates asynchronous jobs
+    to terminate the group's sessions. Returns the status for the POST request.
+  params:
+  - name: group_ids
+    type: json
+    description: A list of group IDs
+  folder: Box Platform API/Groups
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/terminate_sessions
+    body:
+      group_ids: "{{group_ids}}"
+- key: get_groups_id
+  name: Get group
+  description: >-
+    Retrieves information about a group. Only members of this group or users with
+    admin-level permissions will be able to use this API.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Groups
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_groups_id
+  name: Update group
+  description: >-
+    Updates a specific group. Only admins of this group or users with admin-level
+    permissions will be able to use this API.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, external_sync_identifier, invitability_level, member_viewability_level, name, provenance."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Groups
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{group_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: delete_groups_id
+  name: Remove group
+  description: >-
+    Permanently deletes a group. Only users with admin-level permissions will be
+    able to use this API.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  folder: Box Platform API/Groups
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}
+- key: get_groups_id_collaborations
+  name: List group collaborations
+  description: >-
+    Retrieves all the collaborations for a group. The user must have admin
+    permissions to inspect enterprise's groups.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Collaborations (List)
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/collaborations
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_groups_id_memberships
+  name: List members of group
+  description: >-
+    Retrieves all the members for a group. Only members of this group or users with
+    admin-level permissions will be able to use this API.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Group memberships
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}/memberships
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_invites
+  name: Create user invite
+  description: Invites an existing external user to join an enterprise.
+  params:
+  - name: actionable_by
+    type: json
+    description: The user to invite
+  - name: enterprise
+    type: json
+    description: The enterprise to invite the user to
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Invites
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invites
+    query:
+      fields: "{{fields}}"
+    body:
+      actionable_by: "{{actionable_by}}"
+      enterprise: "{{enterprise}}"
+- key: get_invites_id
+  name: Get user invite status
+  description: Returns the status of a user invite.
+  params:
+  - name: invite_id
+    type: text
+    description: The ID of an invite.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Invites
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /invites/{{invite_id}}
+    query:
+      fields: "{{fields}}"
+- key: get_legal_hold_policies
+  name: List all legal hold policies
+  description: Retrieves a list of legal hold policies that belong to an enterprise.
+  params:
+  - name: policy_name
+    type: text
+    optional: true
+    description: >-
+      Limits results to policies for which the names start with this search term.
+      This is a case-insensitive prefix.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Legal hold policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /legal_hold_policies
+    query:
+      fields: "{{fields}}"
+      policy_name: "{{policy_name}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_legal_hold_policies
+  name: Create legal hold policy
+  description: Create a new legal hold policy.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: policy_name. Optional: description, filter_ended_at, filter_started_at, is_ongoing."
+  folder: Box Platform API/Legal hold policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_hold_policies
+    body: "{{body}}"
+- key: get_legal_hold_policies_id
+  name: Get legal hold policy
+  description: Retrieve a legal hold policy.
+  params:
+  - name: legal_hold_policy_id
+    type: text
+    description: The ID of the legal hold policy
+  folder: Box Platform API/Legal hold policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /legal_hold_policies/{{legal_hold_policy_id}}
+- key: put_legal_hold_policies_id
+  name: Update legal hold policy
+  description: Update legal hold policy.
+  params:
+  - name: legal_hold_policy_id
+    type: text
+    description: The ID of the legal hold policy
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, policy_name, release_notes."
+  folder: Box Platform API/Legal hold policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /legal_hold_policies/{{legal_hold_policy_id}}
+    body: "{{body}}"
+- key: delete_legal_hold_policies_id
+  name: Remove legal hold policy
+  description: Delete an existing legal hold policy.
+  params:
+  - name: legal_hold_policy_id
+    type: text
+    description: The ID of the legal hold policy
+  folder: Box Platform API/Legal hold policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /legal_hold_policies/{{legal_hold_policy_id}}
+- key: get_legal_hold_policy_assignments
+  name: List legal hold policy assignments
+  description: Retrieves a list of items a legal hold policy has been assigned to.
+  params:
+  - name: policy_id
+    type: text
+    description: The ID of the legal hold policy
+  - name: assign_to_type
+    type: choice
+    values:
+    - file
+    - file_version
+    - folder
+    - user
+    optional: true
+    description: Filters the results by the type of item the policy was applied to.
+  - name: assign_to_id
+    type: text
+    optional: true
+    description: Filters the results by the ID of item the policy was applied to.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Legal hold policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /legal_hold_policy_assignments
+    query:
+      assign_to_id: "{{assign_to_id}}"
+      assign_to_type: "{{assign_to_type}}"
+      fields: "{{fields}}"
+      policy_id: "{{policy_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_legal_hold_policy_assignments
+  name: Assign legal hold policy
+  description: Assign a legal hold to a file, file version, folder, or user.
+  params:
+  - name: assign_to
+    type: json
+    description: The item to assign the policy to
+  - name: policy_id
+    type: text
+    description: The ID of the policy to assign.
+  folder: Box Platform API/Legal hold policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_hold_policy_assignments
+    body:
+      assign_to: "{{assign_to}}"
+      policy_id: "{{policy_id}}"
+- key: get_legal_hold_policy_assignments_id
+  name: Get legal hold policy assignment
+  description: Retrieve a legal hold policy assignment.
+  params:
+  - name: legal_hold_policy_assignment_id
+    type: text
+    description: The ID of the legal hold policy assignment
+  folder: Box Platform API/Legal hold policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /legal_hold_policy_assignments/{{legal_hold_policy_assignment_id}}
+- key: delete_legal_hold_policy_assignments_id
+  name: Unassign legal hold policy
+  description: Remove a legal hold from an item.
+  params:
+  - name: legal_hold_policy_assignment_id
+    type: text
+    description: The ID of the legal hold policy assignment
+  folder: Box Platform API/Legal hold policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /legal_hold_policy_assignments/{{legal_hold_policy_assignment_id}}
+- key: get_legal_hold_policy_assignments_id_file_versions_on_hold
+  name: List previous file versions for legal hold policy assignment
+  description: Get a list of previous file versions for a legal hold assignment.
+  params:
+  - name: legal_hold_policy_assignment_id
+    type: text
+    description: The ID of the legal hold policy assignment
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Legal hold policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: >-
+      /legal_hold_policy_assignments/{{legal_hold_policy_assignment_id}}/file_versions_on_hold
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_legal_hold_policy_assignments_id_files_on_hold
+  name: List current file versions for legal hold policy assignment
+  description: Get a list of current file versions for a legal hold assignment.
+  params:
+  - name: legal_hold_policy_assignment_id
+    type: text
+    description: The ID of the legal hold policy assignment
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Legal hold policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /legal_hold_policy_assignments/{{legal_hold_policy_assignment_id}}/files_on_hold
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_metadata_cascade_policies
+  name: List metadata cascade policies
+  description: >-
+    Retrieves a list of all the metadata cascade policies that are applied to a
+    given folder. This can not be used on the root folder with ID `0`.
+  params:
+  - name: folder_id
+    type: text
+    description: >-
+      Specifies which folder to return policies for. This can not be used on the root
+      folder with ID `0`.
+  - name: owner_enterprise_id
+    type: text
+    optional: true
+    description: >-
+      The ID of the enterprise ID for which to find metadata cascade policies. If not
+      specified, it defaults to the current enterprise.
+  - name: offset
+    type: integer
+    optional: true
+    description: The offset of the item at which to begin the response.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Metadata cascade policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_cascade_policies
+    query:
+      folder_id: "{{folder_id}}"
+      offset: "{{offset}}"
+      owner_enterprise_id: "{{owner_enterprise_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_metadata_cascade_policies
+  name: Create metadata cascade policy
+  description: >-
+    Creates a new metadata cascade policy that applies a given metadata template to
+    a given folder and automatically cascades it down to any files within that
+    folder.
+  params:
+  - name: folder_id
+    type: text
+    description: >-
+      The ID of the folder to apply the policy to. This folder will need to already
+      have an instance of the targeted metadata template applied to it.
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: >-
+      The scope of the targeted metadata template. This template will need to already
+      have an instance applied to the targeted folder.
+  - name: template_key
+    type: text
+    description: >-
+      The key of the targeted metadata template. This template will need to already
+      have an instance applied to the targeted folder.
+  folder: Box Platform API/Metadata cascade policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata_cascade_policies
+    body:
+      folder_id: "{{folder_id}}"
+      scope: "{{scope}}"
+      templateKey: "{{template_key}}"
+- key: get_metadata_cascade_policies_id
+  name: Get metadata cascade policy
+  description: Retrieve a specific metadata cascade policy assigned to a folder.
+  params:
+  - name: metadata_cascade_policy_id
+    type: text
+    description: The ID of the metadata cascade policy.
+  folder: Box Platform API/Metadata cascade policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_cascade_policies/{{metadata_cascade_policy_id}}
+- key: delete_metadata_cascade_policies_id
+  name: Remove metadata cascade policy
+  description: Deletes a metadata cascade policy.
+  params:
+  - name: metadata_cascade_policy_id
+    type: text
+    description: The ID of the metadata cascade policy.
+  folder: Box Platform API/Metadata cascade policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata_cascade_policies/{{metadata_cascade_policy_id}}
+- key: post_metadata_cascade_policies_id_apply
+  name: Force-apply metadata cascade policy to folder
+  description: >-
+    Force the metadata on a folder with a metadata cascade policy to be applied to
+    all of its children. This can be used after creating a new cascade policy to
+    enforce the metadata to be cascaded down to all existing files within that folder.
+  params:
+  - name: metadata_cascade_policy_id
+    type: text
+    description: The ID of the cascade policy to force-apply.
+  - name: conflict_resolution
+    type: choice
+    values:
+    - none
+    - overwrite
+    description: >-
+      Describes the desired behavior when dealing with the conflict where a metadata
+      template already has an instance applied to a child.
+  folder: Box Platform API/Metadata cascade policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata_cascade_policies/{{metadata_cascade_policy_id}}/apply
+    body:
+      conflict_resolution: "{{conflict_resolution}}"
+- key: post_metadata_queries_execute_read
+  name: Query files/folders by metadata
+  description: >-
+    Create a search using SQL-like syntax to return items that match specific
+    metadata.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: ancestor_folder_id, from. Optional: fields, limit, marker, order_by, query, query_params."
+  folder: Box Platform API/Search
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata_queries/execute_read
+    body: "{{body}}"
+- key: get_metadata_query_indices
+  name: List metadata query indices
+  description: Retrieves the metadata query indices for a given scope and template key.
+  params:
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Search
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_query_indices
+    query:
+      scope: "{{scope}}"
+      template_key: "{{template_key}}"
+  records: /entries
+- key: get_metadata_templates
+  name: Find metadata template by instance ID
+  description: >-
+    Finds a metadata template by searching for the ID of an instance of the
+    template.
+  params:
+  - name: metadata_instance_id
+    type: uuid
+    description: The ID of an instance of the metadata template to find.
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_templates
+    query:
+      metadata_instance_id: "{{metadata_instance_id}}"
+  records: /entries
+- key: get_metadata_templates_enterprise
+  name: List all metadata templates for enterprise
+  description: >-
+    Used to retrieve all metadata templates created to be used specifically within
+    the user's enterprise
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_templates/enterprise
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_metadata_templates_enterprise_security_classification_6_vmvo
+  name: List all classifications
+  description: >-
+    Retrieves the classification metadata template and lists all the
+    classifications available to this enterprise.
+  folder: Box Platform API/Classifications
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_templates/enterprise/securityClassification-6VMVochwUWo/schema
+  records: /fields
+- key: delete_metadata_templates_enterprise_security_classification_6_v
+  name: Delete all classifications
+  description: Delete all classifications by deleting the classification metadata template.
+  folder: Box Platform API/Classifications
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata_templates/enterprise/securityClassification-6VMVochwUWo/schema
+- key: get_metadata_templates_global
+  name: List all global metadata templates
+  description: >-
+    Used to retrieve all generic, global metadata templates available to all
+    enterprises using Box.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_templates/global
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_metadata_templates_schema
+  name: Create metadata template
+  description: Creates a new metadata template that can be applied to files and folders.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: displayName, scope. Optional: copyInstanceOnItemCopy, fields, hidden, templateKey."
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata_templates/schema
+    body: "{{body}}"
+- key: get_metadata_templates_id_id_schema
+  name: Get metadata template by name
+  description: Retrieves a metadata template by its `scope` and `templateKey` values.
+  params:
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_templates/{{scope}}/{{template_key}}/schema
+  records: /fields
+- key: put_metadata_templates_id_id_schema
+  name: Update metadata template
+  description: Updates a metadata template.
+  params:
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /metadata_templates/{{scope}}/{{template_key}}/schema
+    body: "{{body}}"
+- key: delete_metadata_templates_id_id_schema
+  name: Remove metadata template
+  description: >-
+    Delete a metadata template and its instances. This deletion is permanent and
+    can not be reversed.
+  params:
+  - name: scope
+    type: choice
+    values:
+    - global
+    - enterprise
+    description: The scope of the metadata template
+  - name: template_key
+    type: text
+    description: The name of the metadata template
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /metadata_templates/{{scope}}/{{template_key}}/schema
+- key: get_metadata_templates_id
+  name: Get metadata template by ID
+  description: Retrieves a metadata template by its ID.
+  params:
+  - name: template_id
+    type: text
+    description: The ID of the template
+  folder: Box Platform API/Metadata templates
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /metadata_templates/{{template_id}}
+- key: post_oauth2_revoke
+  name: Revoke access token
+  description: >-
+    Revoke an active Access Token, effectively logging a user out that has been
+    previously authenticated.
+  folder: Box Platform API/Authorization
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/revoke
+- key: post_oauth2_token
+  name: Request access token
+  description: >-
+    Request an Access Token using either a client-side obtained OAuth 2.0
+    authorization code or a server-side JWT assertion.
+  folder: Box Platform API/Authorization
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/token
+- key: get_recent_items
+  name: List recently accessed items
+  description: >-
+    Returns information about the recent items accessed by a user, either in the
+    last 90 days or up to the last 1000 items accessed.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Recent items
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /recent_items
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_retention_policies
+  name: List retention policies
+  description: Retrieves all of the retention policies for an enterprise.
+  params:
+  - name: policy_name
+    type: text
+    optional: true
+    description: Filters results by a case sensitive prefix of the name of retention policies.
+  - name: policy_type
+    type: choice
+    values:
+    - finite
+    - indefinite
+    optional: true
+    description: Filters results by the type of retention policy.
+  - name: created_by_user_id
+    type: text
+    optional: true
+    description: Filters results by the ID of the user who created policy.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Retention policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /retention_policies
+    query:
+      created_by_user_id: "{{created_by_user_id}}"
+      fields: "{{fields}}"
+      policy_name: "{{policy_name}}"
+      policy_type: "{{policy_type}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_retention_policies
+  name: Create retention policy
+  description: Creates a retention policy.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: disposition_action, policy_name, policy_type. Optional: are_owners_notified, can_owner_extend_retention, custom_notification_recipients, description, retention_length, retention_type."
+  folder: Box Platform API/Retention policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /retention_policies
+    body: "{{body}}"
+- key: get_retention_policies_id
+  name: Get retention policy
+  description: Retrieves a retention policy.
+  params:
+  - name: retention_policy_id
+    type: text
+    description: The ID of the retention policy.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Retention policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /retention_policies/{{retention_policy_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_retention_policies_id
+  name: Update retention policy
+  description: Updates a retention policy.
+  params:
+  - name: retention_policy_id
+    type: text
+    description: The ID of the retention policy.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: are_owners_notified, can_owner_extend_retention, custom_notification_recipients, description, disposition_action, policy_name, retention_length, retention_type, status."
+  folder: Box Platform API/Retention policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /retention_policies/{{retention_policy_id}}
+    body: "{{body}}"
+- key: delete_retention_policies_id
+  name: Delete retention policy
+  description: Permanently deletes a retention policy.
+  params:
+  - name: retention_policy_id
+    type: text
+    description: The ID of the retention policy.
+  folder: Box Platform API/Retention policies
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /retention_policies/{{retention_policy_id}}
+- key: get_retention_policies_id_assignments
+  name: List retention policy assignments
+  description: >-
+    Returns a list of all retention policy assignments associated with a specified
+    retention policy.
+  params:
+  - name: retention_policy_id
+    type: text
+    description: The ID of the retention policy.
+  - name: type
+    type: choice
+    values:
+    - folder
+    - enterprise
+    - metadata_template
+    optional: true
+    description: The type of the retention policy assignment to retrieve.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Retention policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /retention_policies/{{retention_policy_id}}/assignments
+    query:
+      fields: "{{fields}}"
+      type: "{{type}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_retention_policy_assignments
+  name: Assign retention policy
+  description: Assigns a retention policy to an item.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: assign_to, policy_id. Optional: filter_fields, start_date_field."
+  folder: Box Platform API/Retention policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /retention_policy_assignments
+    body: "{{body}}"
+- key: get_retention_policy_assignments_id
+  name: Get retention policy assignment
+  description: Retrieves a retention policy assignment
+  params:
+  - name: retention_policy_assignment_id
+    type: text
+    description: The ID of the retention policy assignment.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Retention policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /retention_policy_assignments/{{retention_policy_assignment_id}}
+    query:
+      fields: "{{fields}}"
+- key: delete_retention_policy_assignments_id
+  name: Remove retention policy assignment
+  description: Removes a retention policy assignment applied to content.
+  params:
+  - name: retention_policy_assignment_id
+    type: text
+    description: The ID of the retention policy assignment.
+  folder: Box Platform API/Retention policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /retention_policy_assignments/{{retention_policy_assignment_id}}
+- key: get_retention_policy_assignments_id_file_versions_under_retentio
+  name: Get file versions under retention
+  description: >-
+    Returns a list of file versions under retention for a retention policy
+    assignment.
+  params:
+  - name: retention_policy_assignment_id
+    type: text
+    description: The ID of the retention policy assignment.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Retention policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: >-
+      /retention_policy_assignments/{{retention_policy_assignment_id}}/file_versions_under_retention
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_retention_policy_assignments_id_files_under_retention
+  name: Get files under retention
+  description: Returns a list of files under retention for a retention policy assignment.
+  params:
+  - name: retention_policy_assignment_id
+    type: text
+    description: The ID of the retention policy assignment.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Retention policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: >-
+      /retention_policy_assignments/{{retention_policy_assignment_id}}/files_under_retention
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_search
+  name: Search for content
+  description: >-
+    Searches for files, folders, web links, and shared files across the users
+    content or across the entire enterprise.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      The string to search for. This query is matched against item names,
+      descriptions, text content of files, and various other fields of the different item types.
+  - name: scope
+    type: choice
+    values:
+    - user_content
+    - enterprise_content
+    optional: true
+    description: >-
+      Limits the search results to either the files that the user has access to, or
+      to files available to the entire enterprise.
+  - name: file_extensions
+    type: text
+    optional: true
+    description: >-
+      Limits the search results to any files that match any of the provided file
+      extensions. This list is a comma-separated list of file extensions without the dots.
+  - name: created_at_range
+    type: text
+    optional: true
+    description: Limits the search results to any items created within a given date range.
+  - name: updated_at_range
+    type: text
+    optional: true
+    description: Limits the search results to any items updated within a given date range.
+  - name: size_range
+    type: text
+    optional: true
+    description: >-
+      Limits the search results to any items with a size within a given file size
+      range. This applied to files and folders.
+  - name: owner_user_ids
+    type: text
+    optional: true
+    description: >-
+      Limits the search results to any items that are owned by the given list of
+      owners, defined as a list of comma separated user IDs.
+  - name: recent_updater_user_ids
+    type: text
+    optional: true
+    description: >-
+      Limits the search results to any items that have been updated by the given list
+      of users, defined as a list of comma separated user IDs.
+  - name: ancestor_folder_ids
+    type: text
+    optional: true
+    description: >-
+      Limits the search results to items within the given list of folders, defined as
+      a comma separated lists of folder IDs.
+  - name: content_types
+    type: text
+    optional: true
+    description: >-
+      Limits the search results to any items that match the search query for a
+      specific part of the file, for example the file description.
+  - name: type
+    type: choice
+    values:
+    - file
+    - folder
+    - web_link
+    optional: true
+    description: >-
+      Limits the search results to any items of this type. This parameter only takes
+      one value. By default the API returns items that match any of these types.
+  - name: trash_content
+    type: choice
+    values:
+    - non_trashed_only
+    - trashed_only
+    optional: true
+    description: Determines if the search should look in the trash for items.
+  folder: Box Platform API/Search
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      ancestor_folder_ids: "{{ancestor_folder_ids}}"
+      content_types: "{{content_types}}"
+      created_at_range: "{{created_at_range}}"
+      file_extensions: "{{file_extensions}}"
+      owner_user_ids: "{{owner_user_ids}}"
+      query: "{{query}}"
+      recent_updater_user_ids: "{{recent_updater_user_ids}}"
+      scope: "{{scope}}"
+      size_range: "{{size_range}}"
+      trash_content: "{{trash_content}}"
+      type: "{{type}}"
+      updated_at_range: "{{updated_at_range}}"
+- key: get_shield_information_barrier_reports
+  name: List shield information barrier reports
+  description: Lists shield information barrier reports with specific IDs.
+  params:
+  - name: shield_information_barrier_id
+    type: text
+    description: The ID of the shield information barrier.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Shield information barrier reports
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barrier_reports
+    query:
+      shield_information_barrier_id: "{{shield_information_barrier_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_shield_information_barrier_reports
+  name: Create shield information barrier report
+  description: Creates a shield information barrier report for a given barrier.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: shield_information_barrier."
+  folder: Box Platform API/Shield information barrier reports
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shield_information_barrier_reports
+    body: "{{body}}"
+- key: get_shield_information_barrier_reports_id
+  name: Get shield information barrier report by ID
+  description: Retrieves a shield information barrier report by its ID.
+  params:
+  - name: shield_information_barrier_report_id
+    type: text
+    description: The ID of the shield information barrier Report.
+  folder: Box Platform API/Shield information barrier reports
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barrier_reports/{{shield_information_barrier_report_id}}
+- key: get_shield_information_barrier_segment_members
+  name: List shield information barrier segment members
+  description: Lists shield information barrier segment members based on provided segment IDs.
+  params:
+  - name: shield_information_barrier_segment_id
+    type: text
+    description: The ID of the shield information barrier segment.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Shield information barrier segment members
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barrier_segment_members
+    query:
+      shield_information_barrier_segment_id: "{{shield_information_barrier_segment_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_shield_information_barrier_segment_members
+  name: Create shield information barrier segment member
+  description: Creates a new shield information barrier segment member.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: shield_information_barrier_segment, user. Optional: shield_information_barrier, type."
+  folder: Box Platform API/Shield information barrier segment members
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shield_information_barrier_segment_members
+    body: "{{body}}"
+- key: get_shield_information_barrier_segment_members_id
+  name: Get shield information barrier segment member by ID
+  description: Retrieves a shield information barrier segment member by its ID.
+  params:
+  - name: shield_information_barrier_segment_member_id
+    type: text
+    description: The ID of the shield information barrier segment Member.
+  folder: Box Platform API/Shield information barrier segment members
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: >-
+      /shield_information_barrier_segment_members/{{shield_information_barrier_segment_member_id}}
+- key: delete_shield_information_barrier_segment_members_id
+  name: Delete shield information barrier segment member by ID
+  description: Deletes a shield information barrier segment member based on provided ID.
+  params:
+  - name: shield_information_barrier_segment_member_id
+    type: text
+    description: The ID of the shield information barrier segment Member.
+  folder: Box Platform API/Shield information barrier segment members
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /shield_information_barrier_segment_members/{{shield_information_barrier_segment_member_id}}
+- key: get_shield_information_barrier_segment_restrictions
+  name: List shield information barrier segment restrictions
+  description: >-
+    Lists shield information barrier segment restrictions based on provided segment
+    ID.
+  params:
+  - name: shield_information_barrier_segment_id
+    type: text
+    description: The ID of the shield information barrier segment.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Shield information barrier segment restrictions
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barrier_segment_restrictions
+    query:
+      shield_information_barrier_segment_id: "{{shield_information_barrier_segment_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_shield_information_barrier_segment_restrictions
+  name: Create shield information barrier segment restriction
+  description: Creates a shield information barrier segment restriction object.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: restricted_segment, shield_information_barrier_segment, type. Optional: shield_information_barrier."
+  folder: Box Platform API/Shield information barrier segment restrictions
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shield_information_barrier_segment_restrictions
+    body: "{{body}}"
+- key: get_shield_information_barrier_segment_restrictions_id
+  name: Get shield information barrier segment restriction by ID
+  description: Retrieves a shield information barrier segment restriction based on provided ID.
+  params:
+  - name: shield_information_barrier_segment_restriction_id
+    type: text
+    description: The ID of the shield information barrier segment Restriction.
+  folder: Box Platform API/Shield information barrier segment restrictions
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: >-
+      /shield_information_barrier_segment_restrictions/{{shield_information_barrier_segment_restriction_id}}
+- key: delete_shield_information_barrier_segment_restrictions_id
+  name: Delete shield information barrier segment restriction by ID
+  description: Delete shield information barrier segment restriction based on provided ID.
+  params:
+  - name: shield_information_barrier_segment_restriction_id
+    type: text
+    description: The ID of the shield information barrier segment Restriction.
+  folder: Box Platform API/Shield information barrier segment restrictions
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /shield_information_barrier_segment_restrictions/{{shield_information_barrier_segment_restriction_id}}
+- key: get_shield_information_barrier_segments
+  name: List shield information barrier segments
+  description: >-
+    Retrieves a list of shield information barrier segment objects for the
+    specified Information Barrier ID.
+  params:
+  - name: shield_information_barrier_id
+    type: text
+    description: The ID of the shield information barrier.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Shield information barrier segments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barrier_segments
+    query:
+      shield_information_barrier_id: "{{shield_information_barrier_id}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_shield_information_barrier_segments
+  name: Create shield information barrier segment
+  description: Creates a shield information barrier segment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, shield_information_barrier. Optional: description."
+  folder: Box Platform API/Shield information barrier segments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shield_information_barrier_segments
+    body: "{{body}}"
+- key: get_shield_information_barrier_segments_id
+  name: Get shield information barrier segment with specified ID
+  description: Retrieves shield information barrier segment based on provided ID..
+  params:
+  - name: shield_information_barrier_segment_id
+    type: text
+    description: The ID of the shield information barrier segment.
+  folder: Box Platform API/Shield information barrier segments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barrier_segments/{{shield_information_barrier_segment_id}}
+- key: put_shield_information_barrier_segments_id
+  name: Update shield information barrier segment with specified ID
+  description: Updates the shield information barrier segment based on provided ID..
+  params:
+  - name: shield_information_barrier_segment_id
+    type: text
+    description: The ID of the shield information barrier segment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name."
+  folder: Box Platform API/Shield information barrier segments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shield_information_barrier_segments/{{shield_information_barrier_segment_id}}
+    body: "{{body}}"
+- key: delete_shield_information_barrier_segments_id
+  name: Delete shield information barrier segment
+  description: Deletes the shield information barrier segment based on provided ID.
+  params:
+  - name: shield_information_barrier_segment_id
+    type: text
+    description: The ID of the shield information barrier segment.
+  folder: Box Platform API/Shield information barrier segments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shield_information_barrier_segments/{{shield_information_barrier_segment_id}}
+- key: get_shield_information_barriers
+  name: List shield information barriers
+  description: >-
+    Retrieves a list of shield information barrier objects for the enterprise of
+    JWT.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Shield information barriers
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barriers
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_shield_information_barriers
+  name: Create shield information barrier
+  description: >-
+    Creates a shield information barrier to separate individuals/groups within the
+    same firm and prevents confidential information passing between them.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: created_at, created_by, enabled_at, enabled_by, enterprise, id, status, type, updated_at, updated_by."
+  folder: Box Platform API/Shield information barriers
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shield_information_barriers
+    body: "{{body}}"
+- key: post_shield_information_barriers_change_status
+  name: Add changed status of shield information barrier with specified ID
+  description: Change status of shield information barrier with the specified ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the shield information barrier.
+  - name: status
+    type: choice
+    values:
+    - pending
+    - disabled
+    description: The desired status for the shield information barrier.
+  folder: Box Platform API/Shield information barriers
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shield_information_barriers/change_status
+    body:
+      id: "{{id}}"
+      status: "{{status}}"
+- key: get_shield_information_barriers_id
+  name: Get shield information barrier with specified ID
+  description: Get shield information barrier based on provided ID..
+  params:
+  - name: shield_information_barrier_id
+    type: text
+    description: The ID of the shield information barrier.
+  folder: Box Platform API/Shield information barriers
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /shield_information_barriers/{{shield_information_barrier_id}}
+- key: get_sign_requests
+  name: List sign requests
+  description: >-
+    Gets sign requests created by a user. If the `sign_files` and/or
+    `parent_folder` are deleted, the sign request will not return in the list.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Box Sign
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /sign_requests
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_sign_requests
+  name: Create sign request
+  description: >-
+    Creates a sign request. This involves preparing a document for signing and
+    sending the sign request to signers.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent_folder, signers, source_files. Optional: are_reminders_enabled, are_text_signatures_enabled, days_valid, declined_redirect_url, email_message, email_subject, external_id, is_document_preparation_needed, is_phone_verification_required_to_view, name, prefill_tags, redirect_url, signature_color."
+  folder: Box Platform API/Box Sign
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sign_requests
+    body: "{{body}}"
+- key: get_sign_requests_id
+  name: Get sign request by ID
+  description: Gets a sign request by ID.
+  params:
+  - name: sign_request_id
+    type: text
+    description: The ID of the sign request
+  folder: Box Platform API/Box Sign
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /sign_requests/{{sign_request_id}}
+- key: post_sign_requests_id_cancel
+  name: Cancel sign request
+  description: Cancels a sign request.
+  params:
+  - name: sign_request_id
+    type: text
+    description: The ID of the sign request
+  folder: Box Platform API/Box Sign
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sign_requests/{{sign_request_id}}/cancel
+- key: post_sign_requests_id_resend
+  name: Resend sign request
+  description: Resends a sign request email to all outstanding signers.
+  params:
+  - name: sign_request_id
+    type: text
+    description: The ID of the sign request
+  folder: Box Platform API/Box Sign
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sign_requests/{{sign_request_id}}/resend
+- key: put_skill_invocations_id
+  name: Update all Box Skill cards on file
+  description: >-
+    An alternative method that can be used to overwrite and update all Box Skill
+    metadata cards on a file.
+  params:
+  - name: skill_id
+    type: text
+    description: The ID of the skill to apply this metadata for.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: file, metadata, status. Optional: file_version, usage."
+  folder: Box Platform API/Skills
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /skill_invocations/{{skill_id}}
+    body: "{{body}}"
+- key: get_storage_policies
+  name: List storage policies
+  description: Fetches all the storage policies in the enterprise.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Storage policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /storage_policies
+    query:
+      fields: "{{fields}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: get_storage_policies_id
+  name: Get storage policy
+  description: Fetches a specific storage policy.
+  params:
+  - name: storage_policy_id
+    type: text
+    description: The ID of the storage policy.
+  folder: Box Platform API/Storage policies
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /storage_policies/{{storage_policy_id}}
+- key: get_storage_policy_assignments
+  name: List storage policy assignments
+  description: Fetches all the storage policy assignment for an enterprise or user.
+  params:
+  - name: resolved_for_type
+    type: choice
+    values:
+    - user
+    - enterprise
+    description: The target type to return assignments for
+  - name: resolved_for_id
+    type: text
+    description: The ID of the user or enterprise to return assignments for
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Storage policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /storage_policy_assignments
+    query:
+      resolved_for_id: "{{resolved_for_id}}"
+      resolved_for_type: "{{resolved_for_type}}"
+  records: /entries
+  paging:
+    paging: cursor
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_storage_policy_assignments
+  name: Assign storage policy
+  description: Creates a storage policy assignment for an enterprise or user.
+  params:
+  - name: assigned_to
+    type: json
+    description: The user or enterprise to assign the storage policy to.
+  - name: storage_policy
+    type: json
+    description: The storage policy to assign to the user or enterprise
+  folder: Box Platform API/Storage policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storage_policy_assignments
+    body:
+      assigned_to: "{{assigned_to}}"
+      storage_policy: "{{storage_policy}}"
+- key: get_storage_policy_assignments_id
+  name: Get storage policy assignment
+  description: Fetches a specific storage policy assignment.
+  params:
+  - name: storage_policy_assignment_id
+    type: text
+    description: The ID of the storage policy assignment.
+  folder: Box Platform API/Storage policy assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /storage_policy_assignments/{{storage_policy_assignment_id}}
+- key: put_storage_policy_assignments_id
+  name: Update storage policy assignment
+  description: Updates a specific storage policy assignment.
+  params:
+  - name: storage_policy_assignment_id
+    type: text
+    description: The ID of the storage policy assignment.
+  - name: storage_policy
+    type: json
+    description: The storage policy to assign to the user or enterprise
+  folder: Box Platform API/Storage policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /storage_policy_assignments/{{storage_policy_assignment_id}}
+    body:
+      storage_policy: "{{storage_policy}}"
+- key: delete_storage_policy_assignments_id
+  name: Unassign storage policy
+  description: Delete a storage policy assignment.
+  params:
+  - name: storage_policy_assignment_id
+    type: text
+    description: The ID of the storage policy assignment.
+  folder: Box Platform API/Storage policy assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /storage_policy_assignments/{{storage_policy_assignment_id}}
+- key: post_task_assignments
+  name: Assign task
+  description: Assigns a task to a user.
+  params:
+  - name: assign_to
+    type: json
+    description: The user to assign the task to.
+  - name: task
+    type: json
+    description: The task to assign to a user.
+  folder: Box Platform API/Task assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /task_assignments
+    body:
+      assign_to: "{{assign_to}}"
+      task: "{{task}}"
+- key: get_task_assignments_id
+  name: Get task assignment
+  description: Retrieves information about a task assignment.
+  params:
+  - name: task_assignment_id
+    type: text
+    description: The ID of the task assignment.
+  folder: Box Platform API/Task assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /task_assignments/{{task_assignment_id}}
+- key: put_task_assignments_id
+  name: Update task assignment
+  description: >-
+    Updates a task assignment. This endpoint can be used to update the state of a
+    task assigned to a user.
+  params:
+  - name: task_assignment_id
+    type: text
+    description: The ID of the task assignment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, resolution_state."
+  folder: Box Platform API/Task assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /task_assignments/{{task_assignment_id}}
+    body: "{{body}}"
+- key: delete_task_assignments_id
+  name: Unassign task
+  description: Deletes a specific task assignment.
+  params:
+  - name: task_assignment_id
+    type: text
+    description: The ID of the task assignment.
+  folder: Box Platform API/Task assignments
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /task_assignments/{{task_assignment_id}}
+- key: post_tasks
+  name: Create task
+  description: >-
+    Creates a single task on a file. This task is not assigned to any user and will
+    need to be assigned separately.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: item. Optional: action, completion_rule, due_at, message."
+  folder: Box Platform API/Tasks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks
+    body: "{{body}}"
+- key: get_tasks_id
+  name: Get task
+  description: Retrieves information about a specific task.
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the task.
+  folder: Box Platform API/Tasks
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}
+- key: put_tasks_id
+  name: Update task
+  description: >-
+    Updates a task. This can be used to update a task's configuration, or to update
+    its completion state.
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the task.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, completion_rule, due_at, message."
+  folder: Box Platform API/Tasks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}
+    body: "{{body}}"
+- key: delete_tasks_id
+  name: Remove task
+  description: Removes a task from a file.
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the task.
+  folder: Box Platform API/Tasks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}
+- key: get_tasks_id_assignments
+  name: List task assignments
+  description: Lists all of the assignments for a given task.
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the task.
+  folder: Box Platform API/Task assignments
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/assignments
+  records: /entries
+- key: get_terms_of_service_user_statuses
+  name: List terms of service user statuses
+  description: >-
+    Retrieves an overview of users and their status for a terms of service,
+    including Whether they have accepted the terms and when.
+  params:
+  - name: tos_id
+    type: text
+    description: The ID of the terms of service.
+  - name: user_id
+    type: text
+    optional: true
+    description: Limits results to the given user ID.
+  folder: Box Platform API/Terms of service user statuses
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /terms_of_service_user_statuses
+    query:
+      tos_id: "{{tos_id}}"
+      user_id: "{{user_id}}"
+  records: /entries
+- key: post_terms_of_service_user_statuses
+  name: Create terms of service status for new user
+  description: Sets the status for a terms of service for a user.
+  params:
+  - name: is_accepted
+    type: json
+    description: Whether the user has accepted the terms.
+  - name: tos
+    type: json
+    description: The terms of service to set the status for.
+  - name: user
+    type: json
+    description: The user to set the status for.
+  folder: Box Platform API/Terms of service user statuses
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /terms_of_service_user_statuses
+    body:
+      is_accepted: "{{is_accepted}}"
+      tos: "{{tos}}"
+      user: "{{user}}"
+- key: put_terms_of_service_user_statuses_id
+  name: Update terms of service status for existing user
+  description: Updates the status for a terms of service for a user.
+  params:
+  - name: terms_of_service_user_status_id
+    type: text
+    description: The ID of the terms of service status.
+  - name: is_accepted
+    type: json
+    description: Whether the user has accepted the terms.
+  folder: Box Platform API/Terms of service user statuses
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /terms_of_service_user_statuses/{{terms_of_service_user_status_id}}
+    body:
+      is_accepted: "{{is_accepted}}"
+- key: get_terms_of_services
+  name: List terms of services
+  description: Returns the current terms of service text and settings for the enterprise.
+  params:
+  - name: tos_type
+    type: choice
+    values:
+    - external
+    - managed
+    optional: true
+    description: Limits the results to the terms of service of the given type.
+  folder: Box Platform API/Terms of service
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /terms_of_services
+    query:
+      tos_type: "{{tos_type}}"
+  records: /entries
+- key: post_terms_of_services
+  name: Create terms of service
+  description: Creates a terms of service for a given enterprise and type of user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: status, text. Optional: tos_type."
+  folder: Box Platform API/Terms of service
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /terms_of_services
+    body: "{{body}}"
+- key: get_terms_of_services_id
+  name: Get terms of service
+  description: Fetches a specific terms of service.
+  params:
+  - name: terms_of_service_id
+    type: text
+    description: The ID of the terms of service.
+  folder: Box Platform API/Terms of service
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /terms_of_services/{{terms_of_service_id}}
+- key: put_terms_of_services_id
+  name: Update terms of service
+  description: Updates a specific terms of service.
+  params:
+  - name: terms_of_service_id
+    type: text
+    description: The ID of the terms of service.
+  - name: status
+    type: choice
+    values:
+    - enabled
+    - disabled
+    description: Whether this terms of service is active.
+  - name: text
+    type: text
+    description: The terms of service text to display to users.
+  folder: Box Platform API/Terms of service
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /terms_of_services/{{terms_of_service_id}}
+    body:
+      status: "{{status}}"
+      text: "{{text}}"
+- key: get_users
+  name: List enterprise users
+  description: >-
+    Returns a list of all users for the Enterprise along with their `user_id`,
+    `public_name`, and `login`.
+  params:
+  - name: filter_term
+    type: text
+    optional: true
+    description: >-
+      Limits the results to only users who's `name` or `login` start with the search
+      term.
+  - name: user_type
+    type: choice
+    values:
+    - all
+    - managed
+    - external
+    optional: true
+    description: Limits the results to the kind of user specified.
+  - name: external_app_user_id
+    type: text
+    optional: true
+    description: Limits the results to app users with the given `external_app_user_id` value.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: usemarker
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to use marker-based pagination instead of offset-based
+      pagination. Only one pagination method can be used at a time.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      Defines the position marker at which to begin returning results. This is used
+      when paginating using marker-based pagination.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      external_app_user_id: "{{external_app_user_id}}"
+      fields: "{{fields}}"
+      filter_term: "{{filter_term}}"
+      marker: "{{marker}}"
+      usemarker: "{{usemarker}}"
+      user_type: "{{user_type}}"
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_users
+  name: Create user
+  description: >-
+    Creates a new managed user in an enterprise. This endpoint is only available to
+    users and applications with the right admin permissions.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: address, can_see_managed_users, external_app_user_id, is_exempt_from_device_limits, is_exempt_from_login_verification, is_external_collab_restricted, is_platform_access_only, is_sync_enabled, job_title, language, login, phone, role, space_amount, status, timezone, tracking_codes."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: get_users_me
+  name: Get current user
+  description: Retrieves information about the user who is currently authenticated.
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /users/me
+    query:
+      fields: "{{fields}}"
+- key: post_users_terminate_sessions
+  name: Create jobs to terminate users session
+  description: >-
+    Validates the roles and permissions of the user, and creates asynchronous jobs
+    to terminate the user's sessions. Returns the status for the POST request.
+  params:
+  - name: user_ids
+    type: json
+    description: A list of user IDs
+  - name: user_logins
+    type: json
+    description: A list of user logins
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/terminate_sessions
+    body:
+      user_ids: "{{user_ids}}"
+      user_logins: "{{user_logins}}"
+- key: get_users_id
+  name: Get user
+  description: Retrieves information about a user in the enterprise.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+    query:
+      fields: "{{fields}}"
+- key: put_users_id
+  name: Update user
+  description: >-
+    Updates a managed or app user in an enterprise. This endpoint is only available
+    to users and applications with the right admin permissions.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, can_see_managed_users, enterprise, external_app_user_id, is_exempt_from_device_limits, is_exempt_from_login_verification, is_external_collab_restricted, is_password_reset_required, is_sync_enabled, job_title, language, login, name, notification_email, notify, phone, role, space_amount, status, timezone, tracking_codes."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: delete_users_id
+  name: Delete user
+  description: >-
+    Deletes a user. By default this will fail if the user still owns any content.
+    Move their owned content first before proceeding, or use the `force` field to
+    delete the user and their files.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: notify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the user will receive email notification of the deletion
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the user should be deleted even if this user still own files
+  folder: Box Platform API/Users
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+    query:
+      force: "{{force}}"
+      notify: "{{notify}}"
+- key: post_users_id_avatar
+  name: Add or update user avatar
+  description: Adds or updates a user avatar.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  folder: Box Platform API/User avatars
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/avatar
+- key: delete_users_id_avatar
+  name: Delete user avatar
+  description: Removes an existing user avatar. You cannot reverse this operation.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  folder: Box Platform API/User avatars
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/avatar
+- key: get_users_id_email_aliases
+  name: List user's email aliases
+  description: >-
+    Retrieves all email aliases for a user. The collection does not include the
+    primary login for the user.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  folder: Box Platform API/Email aliases
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/email_aliases
+  records: /entries
+- key: post_users_id_email_aliases
+  name: Create email alias
+  description: Adds a new email alias to a user account..
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: email
+    type: text
+    description: The email address to add to the account as an alias.
+  folder: Box Platform API/Email aliases
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/email_aliases
+    body:
+      email: "{{email}}"
+- key: delete_users_id_email_aliases_id
+  name: Remove email alias
+  description: Removes an email alias from a user.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: email_alias_id
+    type: text
+    description: The ID of the email alias.
+  folder: Box Platform API/Email aliases
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/email_aliases/{{email_alias_id}}
+- key: put_users_id_folders_0
+  name: Transfer owned folders
+  description: >-
+    Move all of the items (files, folders and workflows) owned by a user into
+    another user's account
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: owned_by
+    type: json
+    description: The user who the folder will be transferred to
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  - name: notify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Determines if users should receive email notification for the action performed.
+  folder: Box Platform API/Transfer folders
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/folders/0
+    query:
+      fields: "{{fields}}"
+      notify: "{{notify}}"
+    body:
+      owned_by: "{{owned_by}}"
+- key: get_users_id_memberships
+  name: List user's groups
+  description: >-
+    Retrieves all the groups for a user. Only members of this group or users with
+    admin-level permissions will be able to use this API.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Group memberships
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/memberships
+  records: /entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_web_links
+  name: Create web link
+  description: Creates a web link object within a folder.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent, url. Optional: description, name, shared_link."
+  folder: Box Platform API/Web links
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /web_links
+    body: "{{body}}"
+- key: get_web_links_id
+  name: Get web link
+  description: Retrieve information about a web link.
+  params:
+  - name: web_link_id
+    type: text
+    description: The ID of the web link.
+  folder: Box Platform API/Web links
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /web_links/{{web_link_id}}
+- key: post_web_links_id
+  name: Restore web link
+  description: Restores a web link that has been moved to the trash.
+  params:
+  - name: web_link_id
+    type: text
+    description: The ID of the web link.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, parent."
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Trashed web links
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /web_links/{{web_link_id}}
+    query:
+      fields: "{{fields}}"
+    body: "{{body}}"
+- key: put_web_links_id
+  name: Update web link
+  description: Updates a web link object.
+  params:
+  - name: web_link_id
+    type: text
+    description: The ID of the web link.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name, parent, shared_link, url."
+  folder: Box Platform API/Web links
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /web_links/{{web_link_id}}
+    body: "{{body}}"
+- key: delete_web_links_id
+  name: Remove web link
+  description: Deletes a web link.
+  params:
+  - name: web_link_id
+    type: text
+    description: The ID of the web link.
+  folder: Box Platform API/Web links
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /web_links/{{web_link_id}}
+- key: get_web_links_id_trash
+  name: Get trashed web link
+  description: Retrieves a web link that has been moved to the trash.
+  params:
+  - name: web_link_id
+    type: text
+    description: The ID of the web link.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of attributes to include in the response. This can be
+      used to request fields that are not normally returned in a standard response.
+  folder: Box Platform API/Trashed web links
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /web_links/{{web_link_id}}/trash
+    query:
+      fields: "{{fields}}"
+- key: delete_web_links_id_trash
+  name: Permanently remove web link
+  description: >-
+    Permanently deletes a web link that is in the trash. This action cannot be
+    undone.
+  params:
+  - name: web_link_id
+    type: text
+    description: The ID of the web link.
+  folder: Box Platform API/Trashed web links
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /web_links/{{web_link_id}}/trash
+- key: get_webhooks
+  name: List all webhooks
+  description: Returns all defined webhooks for the requesting application.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Webhooks
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /webhooks
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_webhooks
+  name: Create webhook
+  description: Creates a webhook.
+  params:
+  - name: address
+    type: text
+    description: The URL that is notified by this webhook
+  - name: target
+    type: json
+    description: The item that will trigger the webhook
+  - name: triggers
+    type: json
+    description: An array of event names that this webhook is to be triggered for
+  folder: Box Platform API/Webhooks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks
+    body:
+      address: "{{address}}"
+      target: "{{target}}"
+      triggers: "{{triggers}}"
+- key: get_webhooks_id
+  name: Get webhook
+  description: Retrieves a specific webhook
+  params:
+  - name: webhook_id
+    type: text
+    description: The ID of the webhook.
+  folder: Box Platform API/Webhooks
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{webhook_id}}
+- key: put_webhooks_id
+  name: Update webhook
+  description: Updates a webhook.
+  params:
+  - name: webhook_id
+    type: text
+    description: The ID of the webhook.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, target, triggers."
+  folder: Box Platform API/Webhooks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: delete_webhooks_id
+  name: Remove webhook
+  description: Deletes a webhook.
+  params:
+  - name: webhook_id
+    type: text
+    description: The ID of the webhook.
+  folder: Box Platform API/Webhooks
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{webhook_id}}
+- key: get_workflows
+  name: List workflows
+  description: >-
+    Returns list of workflows that act on a given `folder ID`, and have a flow with
+    a trigger type of `WORKFLOW_MANUAL_START`.
+  params:
+  - name: folder_id
+    type: text
+    description: The unique identifier that represent a folder.
+  - name: trigger_type
+    type: text
+    optional: true
+    description: Type of trigger to search for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Box Platform API/Workflows
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /workflows
+    query:
+      folder_id: "{{folder_id}}"
+      trigger_type: "{{trigger_type}}"
+  records: /entries
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_marker
+    cursor_param: marker
+    max_pages: "{{pages}}"
+- key: post_workflows_id_start
+  name: Starts workflow based on request body
+  description: Initiates a flow with a trigger type of `WORKFLOW_MANUAL_START`.
+  params:
+  - name: workflow_id
+    type: text
+    description: The ID of the workflow.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: files, flow, folder. Optional: outcomes, type."
+  folder: Box Platform API/Workflows
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workflows/{{workflow_id}}/start
+    body: "{{body}}"
+- key: post_zip_downloads
+  name: Create zip download
+  description: >-
+    Creates a request to download multiple files and folders as a single `zip`
+    archive file. This API does not return the archive but instead performs all the
+    checks to ensure that the user has access to all the items, and then returns a
+    `download_url` and a `status_url` that can be used to download the archive.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: items. Optional: download_file_name."
+  folder: Box Platform API/Zip Downloads
+  connector: box
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /zip_downloads
+    body: "{{body}}"
+- key: get_zip_downloads_id_status
+  name: Get zip download status
+  description: >-
+    Returns the download status of a `zip` archive, allowing an application to
+    inspect the progress of the download as well as the number of items that might have
+    been skipped.
+  params:
+  - name: zip_download_id
+    type: text
+    description: The unique identifier that represent this `zip` archive.
+  folder: Box Platform API/Zip Downloads
+  connector: box
+  kind: http
+  request:
+    method: get
+    path: /zip_downloads/{{zip_download_id}}/status

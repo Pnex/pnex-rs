@@ -1,0 +1,29 @@
+key: tyk_com
+name: tyk.com
+version: "0.1.0"
+connectors:
+- name: tyk_com
+  kind: rest
+  host: tyk.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_tyk_apis
+  name: post_tyk_apis
+  description: Create an *API Definition* object
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: api_id, auth, definition, enable_jwt, enable_signature_checking, hmac_allowed_clock_skew, id, jwt_identity_base_field, jwt_policy_field_name, jwt_signing_method, jwt_source, name, notifications, oauth_meta, org_id, slug, uptime_tests, use_basic_auth, use_keyless, use_oauth2, version_data."
+  folder: Gateway REST API
+  connector: tyk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tyk/apis/
+    body: "{{body}}"

@@ -1,0 +1,37 @@
+key: azure_com_monitor_metricnamespaces_api
+name: azure.com:monitor-metricNamespaces_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_metricnamespaces_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metric_namespaces_list
+  name: MetricNamespaces_List
+  description: Lists the metric namespaces for the resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: start_time
+    type: text
+    optional: true
+    description: The ISO 8601 conform Date start time from which to query for metric namespaces.
+  folder: MonitorManagementClient/metricNamespaces
+  connector: azure_com_monitor_metricnamespaces_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/metricNamespaces
+    query:
+      api-version: "{{api_version}}"
+      startTime: "{{start_time}}"
+  records: /value

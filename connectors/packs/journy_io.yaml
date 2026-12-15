@@ -1,0 +1,241 @@
+key: journy_io
+name: journy.io
+version: "0.1.0"
+connectors:
+- name: journy_io
+  kind: rest
+  host: api.journy.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: delete_account
+  name: Delete account
+  description: Endpoint used to delete an account.
+  params:
+  - name: identification
+    type: json
+    description: Account identification requires an accountId, domain or both
+  folder: Developer documentation/Accounts
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts
+    body:
+      identification: "{{identification}}"
+- key: upsert_account
+  name: Create or update account
+  description: Endpoint used to create or update an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identification. Optional: properties."
+  folder: Developer documentation/Accounts
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/upsert
+    body: "{{body}}"
+- key: add_user_to_account
+  name: Add users to an account
+  description: You can add up to 100 users to an account.
+  params:
+  - name: account
+    type: json
+    description: Account identification requires an accountId, domain or both
+  - name: users
+    type: json
+  folder: Developer documentation/Accounts
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/users/add
+    body:
+      account: "{{account}}"
+      users: "{{users}}"
+- key: remove_user_from_account
+  name: Remove user from account
+  description: You can remove up to 100 users from an account.
+  params:
+  - name: account
+    type: json
+    description: Account identification requires an accountId, domain or both
+  - name: users
+    type: json
+  folder: Developer documentation/Accounts
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/users/remove
+    body:
+      account: "{{account}}"
+      users: "{{users}}"
+- key: get_events
+  name: Get events
+  description: Endpoint to list events.
+  folder: Developer documentation/Events
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /events
+  records: /data
+- key: track_journey_event
+  name: Track event
+  description: Endpoint used to track an event for a user or an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identification, name. Optional: metadata, triggeredAt."
+  folder: Developer documentation/Events
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /events
+    body: "{{body}}"
+- key: link
+  name: Link web activity to user
+  description: >-
+    💡 You don't need to use this endpoint if you use our JavaScript snippet in your
+    application.
+  params:
+  - name: device_id
+    type: text
+  - name: identification
+    type: json
+    description: User identification requires a userId, email or both
+  folder: Developer documentation/Users
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /link
+    body:
+      deviceId: "{{device_id}}"
+      identification: "{{identification}}"
+- key: get_account_properties
+  name: Get account properties
+  description: Endpoint to list account properties.
+  folder: Developer documentation/Properties
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /properties/accounts
+  records: /data
+- key: get_user_properties
+  name: Get user properties
+  description: Endpoint to list user properties.
+  folder: Developer documentation/Properties
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /properties/users
+  records: /data
+- key: get_account_segments
+  name: Get account segments
+  description: Endpoint to list account segments.
+  folder: Developer documentation/Segments
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /segments/accounts
+  records: /data
+- key: get_user_segments
+  name: Get user segments
+  description: Endpoint to list user segments.
+  folder: Developer documentation/Segments
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /segments/users
+  records: /data
+- key: track_event
+  name: Track event (track_event)
+  description: Endpoint used to track an event for a user or an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identification, name. Optional: metadata, triggeredAt."
+  folder: Developer documentation/Track
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /track
+    body: "{{body}}"
+- key: get_tracking_snippet
+  name: Get snippet for a website
+  description: Endpoint used to get a snippet for a website.
+  params:
+  - name: domain
+    type: text
+    description: The domain you want to receive a snippet for
+  folder: Developer documentation/Websites
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /tracking/snippet
+    query:
+      domain: "{{domain}}"
+- key: delete_user
+  name: Delete user
+  description: Endpoint to delete a user.
+  params:
+  - name: identification
+    type: json
+    description: User identification requires a userId, email or both
+  folder: Developer documentation/Users
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users
+    body:
+      identification: "{{identification}}"
+- key: upsert_user
+  name: Create or update user
+  description: Endpoint to create or update a user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identification. Optional: properties."
+  folder: Developer documentation/Users
+  connector: journy_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/upsert
+    body: "{{body}}"
+- key: get_validity
+  name: Validate API key
+  description: >-
+    Endpoint used to test the validity and some basic information about a specific
+    API Key.
+  folder: Developer documentation/Validation
+  connector: journy_io
+  kind: http
+  request:
+    method: get
+    path: /validate
+  records: /data/permissions

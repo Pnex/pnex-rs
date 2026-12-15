@@ -1,0 +1,1630 @@
+key: noosh_com
+name: noosh.com
+version: "0.1.0"
+connectors:
+- name: noosh_com
+  kind: rest
+  host: example.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /v1
+    auth: basic
+queries:
+- key: get_file_tags
+  name: List Tags from Workgroup and Project.
+  description: List Tags from Workgroup and Project.
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/File
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/fileTags
+  records: /result
+- key: get_files
+  name: List Files from Project. Works for Regular and Remote Files
+  description: List Files from Project. Works for Regular and Remote Files
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/File
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/files
+- key: upload_file
+  name: Upload File to Project. A multipart/form-data request with a name "file"
+  description: Upload File to Project. A multipart/form-data request with a name "file"
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/File
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/files
+- key: get_file
+  name: Get File from Project. Works for Regular and Remote Files
+  description: Get File from Project. Works for Regular and Remote Files
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: file_id
+    type: text
+  folder: Noosh API application/File
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/files/{{file_id}}
+- key: get_spec
+  name: List a specific spec of project Level
+  description: List a specific spec of project Level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: spec_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/specs/{{spec_id}}
+- key: put_spec
+  name: Update a specific Spec
+  description: Update a specific Spec
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: spec_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: first_level_custom_fields, header_custom_fields, product_type_id, quantity_1, quantity_2, quantity_3, quantity_4, quantity_5, second_level_custom_fields, sku, spec_name, spec_type_id, versions."
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/specs/{{spec_id}}
+    body: "{{body}}"
+- key: post_team_member_of_project
+  name: >-
+    Invite a team member or all the members of team template for the specific
+    project.
+  description: >-
+    Invite a team member or all the members of team template for the specific
+    project.
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: role_id, team_template_id, user_id."
+  folder: Noosh API application/Team Member
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /1.1/workgroups/{{workgroup_id}}/projects/{{project_id}}/teammembers
+    body: "{{body}}"
+- key: get_spec_type_fields
+  name: Get Spec Type Fields
+  description: Get Spec Type Fields
+  params:
+  - name: workgroup_id
+    type: text
+  - name: spec_type_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /1.1/workgroups/{{workgroup_id}}/specTypes/{{spec_type_id}}/specTypeFields
+- key: get_country_list
+  name: List all countries
+  description: List all countries
+  folder: Noosh API application/Country
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/countries
+  records: /result
+- key: get_workgroup_list
+  name: List the workgroups
+  description: List the workgroups
+  params:
+  - name: workgroup_name
+    type: text
+    optional: true
+    description: Workgroup Name
+  - name: workgroup_types
+    type: text
+    optional: true
+    description: >-
+      1000001 for Buyer, 1000002 for supplier, 1000003 for agent, 1000004 for
+      Broker/Outsourcer and 1000005 for Partner
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups
+    query:
+      workgroup_name: "{{workgroup_name}}"
+      workgroup_types: "{{workgroup_types}}"
+  records: /results
+- key: get_automatic_invitation_list
+  name: List current user's automatic invitations info
+  description: List current user's automatic invitations info
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/My Info
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/automaticInvitations
+  records: /results
+- key: get_billing_recipients
+  name: List Billing Recipients
+  description: List Billing Recipients
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Contact
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/billingRecipients
+  records: /results
+- key: get_buy_order_list_of_workgroup
+  name: List the buy orders of workgroup
+  description: List the buy orders of workgroup
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/buyOrders
+  records: /results
+- key: get_buy_order_of_workgroup
+  name: Get a specific buy order of workgroup
+  description: Get a specific buy order of workgroup
+  params:
+  - name: workgroup_id
+    type: text
+  - name: order_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/buyOrders/{{order_id}}
+- key: get_client_workgroup_list
+  name: List client workgroups
+  description: List client workgroups
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/clientWorkgroups
+  records: /results
+- key: get_specific_client_workgroup
+  name: Get a specific client workgroups
+  description: Get a specific client workgroups
+  params:
+  - name: workgroup_id
+    type: text
+  - name: client_workgroup_id
+    type: text
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/clientWorkgroups/{{client_workgroup_id}}
+- key: get_project_category_list_of_client
+  name: List the project categories of client side
+  description: List the project categories of client side
+  params:
+  - name: workgroup_id
+    type: text
+  - name: client_workgroup_id
+    type: text
+  folder: Noosh API application/Project Category
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/clientWorkgroups/{{client_workgroup_id}}/projectCategory
+  records: /results
+- key: get_project_home_user_field_list_of_client
+  name: List projec home user fields of client workgroup
+  description: List projec home user fields of client workgroup
+  params:
+  - name: workgroup_id
+    type: text
+  - name: client_workgroup_id
+    type: text
+  folder: Noosh API application/User Fields
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/clientWorkgroups/{{client_workgroup_id}}/projectHomeUserFields
+  records: /results
+- key: get_project_status_of_client
+  name: List the project status of client
+  description: List the project status of client
+  params:
+  - name: workgroup_id
+    type: text
+  - name: client_workgroup_id
+    type: text
+  folder: Noosh API application/Project Status
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/clientWorkgroups/{{client_workgroup_id}}/projectStatus
+  records: /results
+- key: get_contact_list
+  name: List the contacts
+  description: List the contacts
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Contact
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/contacts
+  records: /results
+- key: get_contact_user_info
+  name: Contact Info
+  description: Contact Info
+  params:
+  - name: workgroup_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Noosh API application/Contact
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/contacts/{{user_id}}
+- key: get_wg_task_status_list_of_workgroup
+  name: Get custom task status of workgroup level
+  description: Get custom task status of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/customTaskStatus
+  records: /result
+- key: get_custom_task_types_of_wg
+  name: Get custom task types of workgroup level
+  description: Get custom task types of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/customTaskTypes
+  records: /results
+- key: get_deactivation_reason_list
+  name: List all deactivation reasons
+  description: List all deactivation reasons
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Deactivation Reason
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/deactivationReasons
+  records: /results
+- key: task_priority_list
+  name: Get default task priority list
+  description: Get default task priority list
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/defaultTaskPriority
+  records: /results
+- key: get_default_task_status_list
+  name: Get default task status list
+  description: Get default task status list
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/defaultTaskStatus
+  records: /results
+- key: get_workgroup_detail
+  name: Detail workgroup info
+  description: Detail workgroup info
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/detail
+- key: put_workgroup
+  name: Update a specific Workgroup
+  description: Update a specific Workgroup
+  params:
+  - name: workgroup_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address_line1, address_line2, address_line3, city, country, custom_fields, decimal_places, postal, state, workgroup_name."
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/workgroups/{{workgroup_id}}/detail
+    body: "{{body}}"
+- key: get_exchange_rate_list
+  name: Get Exchange Rate List
+  description: Get Exchange Rate List
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Exchange Rate
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/exchangeRate
+- key: post_exchange_rate
+  name: Create Exchange Rates
+  description: Create Exchange Rates
+  params:
+  - name: workgroup_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exchange_rates."
+  folder: Noosh API application/Exchange Rate
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/exchangeRate
+    body: "{{body}}"
+- key: get_my_time_card_list
+  name: List my time cards
+  description: List my time cards
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Time Card
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/myTimeCards
+  records: /results
+- key: get_my_time_card
+  name: Get a specific my time cards
+  description: Get a specific my time cards
+  params:
+  - name: workgroup_id
+    type: text
+  - name: time_card_id
+    type: text
+  folder: Noosh API application/Time Card
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/myTimeCards/{{time_card_id}}
+- key: get_product_type_list_of_workgroup
+  name: Get product type of workgroup level
+  description: Get product type of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/productTypes
+  records: /result
+- key: get_spec_product_type_list_of_workgroup
+  name: Get product type of spec level by workgroupId
+  description: Get product type of spec level by workgroupId
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/productTypesOfSpecTypes
+  records: /result
+- key: post_spec_product_type_list_of_workgroup
+  name: Register product types for spec types
+  description: Register product types for spec types
+  params:
+  - name: workgroup_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enableDifferentiatePrdTypePreference, spec_prdType_list."
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/productTypesOfSpecTypes
+    body: "{{body}}"
+- key: upload_profile_image
+  name: Upload Profile Image. A multipart/form-data request with a name "file"
+  description: Upload Profile Image. A multipart/form-data request with a name "file"
+  params:
+  - name: workgroup_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Noosh API application/My Info
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/profileImage
+    body: "{{body}}"
+- key: get_project_category_list
+  name: List the project categories
+  description: List the project categories
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Project Category
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projectCategory
+  records: /results
+- key: get_project_home_user_fields_list
+  name: List projec home user fields
+  description: List projec home user fields
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/User Fields
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projectHomeUserFields
+  records: /results
+- key: get_project_status
+  name: List the project status
+  description: List the project status
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Project Status
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projectStatus
+  records: /results
+- key: get_project_list
+  name: List the projects
+  description: List the projects
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects
+  records: /results
+- key: post_project
+  name: Create a Project
+  description: Create a Project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: project_status_id. Optional: client_account, client_user_id, client_workgroup_id, comments, completion_date, custom_fields, deactivation_reason_id, is_active, is_hot, is_paper_direct, project_category_id, project_description, project_name, project_number, project_owner_user_id."
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects
+    body: "{{body}}"
+- key: get_project
+  name: Get a specific Project
+  description: Get a specific Project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}
+- key: put_project
+  name: Update a specific Project
+  description: Update a specific Project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: project_status_id. Optional: client_account, client_user_id, client_workgroup_id, comments, completion_date, custom_fields, deactivation_reason_id, is_active, is_hot, is_paper_direct, project_category_id, project_description, project_name, project_number, project_owner_user_id."
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}
+    body: "{{body}}"
+- key: patch_project
+  name: Patch a specific Project
+  description: Patch a specific Project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: client_user_id, client_workgroup_id, comments, completion_date, custom_fields, deactivation_reason_id, is_active, is_hot, project_category_id, project_description, project_name, project_number, project_status_id."
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}
+    body: "{{body}}"
+- key: delete_project
+  name: Archieve a specific Project
+  description: Archieve a specific Project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}
+- key: get_buy_order_list
+  name: List the buy orders
+  description: List the buy orders
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/buyOrders
+  records: /results
+- key: post_buy_order
+  name: Create a quick buy order
+  description: Create a quick buy order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: buyer_user_id, comments, custom_fields, invoice_or_billing_recipient, order_completion_date, order_items, other_selection_reason, payment_method_id, payment_reference_no, sellOrder, shipping, supplier_reference, supplier_selection_reason_id, supplier_user_id, tax, title."
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/buyOrders
+    body: "{{body}}"
+- key: get_buy_order
+  name: Get a specific buy order
+  description: Get a specific buy order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: order_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/buyOrders/{{order_id}}
+- key: put_buy_order
+  name: Update a specific buy order
+  description: Update a specific buy order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, budget_type_field_id, comments, custom_fields, order_completion_date, order_id, other_selection_reason, overs_percent, payment_method_id, payment_reference_no, reject_reason, supplier_selection_reason_id, unders_percent."
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/buyOrders/{{order_id}}
+    body: "{{body}}"
+- key: attach_project
+  name: Attach children projects to specific Project
+  description: Attach children projects to specific Project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: childProjectIds."
+  folder: Noosh API application/Project
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/children
+    body: "{{body}}"
+- key: get_estimate_list
+  name: List the Estimates
+  description: List the Estimates
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Estimate
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/estimates
+  records: /result
+- key: post_estimate
+  name: Create a Estimate
+  description: Create a Estimate
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: comments, description, estimate_items, estimate_title, expiration_date, owner_reference, rfe_id."
+  folder: Noosh API application/Estimate
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/estimates
+    body: "{{body}}"
+- key: get_estimate
+  name: Get a specific estimate of project
+  description: Get a specific estimate of project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: estimate_id
+    type: text
+  folder: Noosh API application/Estimate
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/estimates/{{estimate_id}}
+- key: get_invoices
+  name: List invoices by a specific order
+  description: List invoices by a specific order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: order_id
+    type: text
+  folder: Noosh API application/Invoice
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/invoices/orders/{{order_id}}
+  records: /result
+- key: get_invoice
+  name: List a specific invoice of project Level
+  description: List a specific invoice of project Level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: invoice_id
+    type: text
+  folder: Noosh API application/Invoice
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/invoices/{{invoice_id}}
+- key: get_invoice_files
+  name: List files of invoice Level
+  description: List files of invoice Level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: invoice_id
+    type: text
+  folder: Noosh API application/Invoice
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/invoices/{{invoice_id}}/files
+  records: /result
+- key: get_member_roles
+  name: List all the role options for the user
+  description: List all the role options for the user
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Noosh API application/Team Member Role
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/memberroles/{{user_id}}
+  records: /result
+- key: get_order
+  name: Get a specific buy/sell order
+  description: Get a specific buy/sell order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: order_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/orders/{{order_id}}
+- key: get_quote_list
+  name: List the quotes
+  description: List the quotes
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Quote
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/quotes
+  records: /result
+- key: get_quote
+  name: Get a specific quote of project
+  description: Get a specific quote of project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: quote_id
+    type: text
+  folder: Noosh API application/Quote
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/quotes/{{quote_id}}
+- key: put_quote
+  name: Accept / Reject a Quote
+  description: Accept / Reject a Quote
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: quote_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, po_number, quote_id, state_change_comments."
+  folder: Noosh API application/Quote
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/quotes/{{quote_id}}
+    body: "{{body}}"
+- key: get_rfe_list
+  name: List the RFES
+  description: List the RFES
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/RFE
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/rfes
+  records: /results
+- key: post_rfe
+  name: Create a RFE
+  description: Create a RFE
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, details, estimate_due_date, proposed_order_completion_date, rfe_number, rfe_title, specs, supplier_user_ids."
+  folder: Noosh API application/RFE
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/rfes
+    body: "{{body}}"
+- key: get_rfe
+  name: Get a specific Rfe
+  description: Get a specific Rfe
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: rfe_id
+    type: text
+  folder: Noosh API application/RFE
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/rfes/{{rfe_id}}
+- key: get_rfq_list
+  name: List the rfqs
+  description: List the rfqs
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Rfq
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/rfqs
+  records: /result
+- key: get_rfq
+  name: Get a specific Rfq
+  description: Get a specific Rfq
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: rfq_id
+    type: text
+  folder: Noosh API application/Rfq
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/rfqs/{{rfq_id}}
+- key: get_sell_order_list
+  name: List the sell orders
+  description: List the sell orders
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/sellOrders
+  records: /results
+- key: get_sell_order
+  name: Get a specific sell order
+  description: Get a specific sell order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: order_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/sellOrders/{{order_id}}
+- key: put_sell_order
+  name: Update / Accept or Reject a specific sell order
+  description: Update / Accept or Reject a specific sell order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, budget_type_field_id, comments, custom_fields, order_completion_date, order_id, other_selection_reason, overs_percent, payment_method_id, payment_reference_no, reject_reason, supplier_selection_reason_id, unders_percent."
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/sellOrders/{{order_id}}
+    body: "{{body}}"
+- key: get_shipment_list
+  name: List shipments of project
+  description: List shipments of project
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Shipment
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/shipments
+  records: /result
+- key: post_shipment
+  name: Create a shipment
+  description: Create a shipment
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address_line1, address_line2, address_line3, batch_label, city, company_name, country_iso_code, delivery_date, description_or_title, email, first_name, inner_carton_label, last_name, middle_name, outer_carton_label, pallet_lablel, poof_type, postal_code, request_type, requested_quantity, shipment_custom_fields, shipment_request_custom_fields, shipping_carrier, shipping_instruction, shpping_method, spec_ids, state, work_phone_number, workgroup_name."
+  folder: Noosh API application/Shipment
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/shipments
+    body: "{{body}}"
+- key: get_shipment
+  name: Get a specific shipment.
+  description: Get a specific shipment.
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: shipment_id
+    type: text
+  folder: Noosh API application/Shipment
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/shipments/{{shipment_id}}
+- key: put_shipment_location
+  name: Update a specific shipment location
+  description: Update a specific shipment location
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: shipment_id
+    type: text
+  - name: location_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: due_date, qty_received, qty_requested, qty_shipped, received_date, shipped_date, shipping_cost, type."
+  folder: Noosh API application/Shipment
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/shipments/{{shipment_id}}/locations/{{location_id}}
+    body: "{{body}}"
+- key: get_spec_list
+  name: List specs of project Level
+  description: List specs of project Level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/specs
+  records: /results
+- key: post_spec
+  name: Create a Spec
+  description: Create a Spec
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: jsonBody, product_type_id, quantity_1, quantity_2, quantity_3, quantity_4, quantity_5, sku, spec_name, spec_template_id, spec_type_id, versions."
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/specs
+    body: "{{body}}"
+- key: get_v1_workgroups_workgroup_id_projects_project_id_specs_spec_id
+  name: >-
+    List a specific spec of project Level
+    (get_v1_workgroups_workgroup_id_projects_project_id_specs_spec_id)
+  description: List a specific spec of project Level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: spec_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/specs/{{spec_id}}
+  records: /results
+- key: put_v1_workgroups_workgroup_id_projects_project_id_specs_spec_id
+  name: >-
+    Update a specific Spec
+    (put_v1_workgroups_workgroup_id_projects_project_id_specs_spec_id)
+  description: Update a specific Spec
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: spec_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inks_and_paper, product_type_id, quantity_1, quantity_2, quantity_3, quantity_4, quantity_5, sku, spec_name."
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/specs/{{spec_id}}
+    body: "{{body}}"
+- key: get_task_list_of_project
+  name: Get task list of project level
+  description: Get task list of project level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/tasks
+  records: /results
+- key: post_task_for_project
+  name: Create a new task
+  description: Create a new task
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: actual_duration, actual_duration_hour, actual_end_date, actual_start_date, assign_to_user_id, comments, contributors, custom_status_id, description, name, percentage_complete, priority, revised_duration, revised_duration_hour, revised_end_date, revised_start_date, status_id, task_id, task_type_id."
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/tasks
+    body: "{{body}}"
+- key: get_task_of_project
+  name: Get a sepcific task of project level
+  description: Get a sepcific task of project level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: task_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/tasks/{{task_id}}
+- key: get_team_member_list_of_client_project
+  name: List team member of client project side.
+  description: List team member of client project side.
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Team Member
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/teamMembersOfClientProject
+  records: /results
+- key: get_team_member_list_of_project
+  name: List team member of project.
+  description: List team member of project.
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  folder: Noosh API application/Team Member
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/teammembers
+  records: /results
+- key: post_v1_workgroups_workgroup_id_projects_project_id_teammembers
+  name: Deprecated, please use 1.1 Version
+  description: Deprecated, please use 1.1 Version
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: role_id
+    type: integer
+  - name: user_id
+    type: integer
+  folder: Noosh API application/Team Member
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/teammembers
+    body:
+      role_id: "{{role_id}}"
+      user_id: "{{user_id}}"
+- key: delete_team_member_of_project
+  name: Delete a team member for the specific project.
+  description: Delete a team member for the specific project.
+  params:
+  - name: workgroup_id
+    type: text
+  - name: project_id
+    type: text
+  - name: teammember_id
+    type: text
+  folder: Noosh API application/Team Member
+  connector: noosh_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/workgroups/{{workgroup_id}}/projects/{{project_id}}/teammembers/{{teammember_id}}
+- key: get_quote_state_list
+  name: List the quote states
+  description: List the quote states
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Quote
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/quoteStates
+  records: /results
+- key: get_v1_workgroups_workgroup_id_quotes
+  name: List the quotes of workgroup level
+  description: List the quotes of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Quote
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/quotes
+- key: get_received_time_card_list
+  name: List received time cards
+  description: List received time cards
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Time Card
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/receivedTimeCards
+  records: /results
+- key: get_received_time_card
+  name: List a specific received time cards
+  description: List a specific received time cards
+  params:
+  - name: workgroup_id
+    type: text
+  - name: time_card_id
+    type: text
+  folder: Noosh API application/Time Card
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/receivedTimeCards/{{time_card_id}}
+- key: get_sell_order_list_of_workgroup
+  name: List the sell orders of workgrop
+  description: List the sell orders of workgrop
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/sellOrders
+  records: /results
+- key: get_sell_order_of_workgroup
+  name: Get a specific sell order (get_sell_order_of_workgroup)
+  description: Get a specific sell order
+  params:
+  - name: workgroup_id
+    type: text
+  - name: order_id
+    type: text
+  folder: Noosh API application/Order
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/sellOrders/{{order_id}}
+- key: get_spec_template_list
+  name: List Spec Templates of Workgroup Level
+  description: List Spec Templates of Workgroup Level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Spec Template
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/specTemplates
+  records: /results
+- key: get_spec_template
+  name: Get a specific Spec Template
+  description: Get a specific Spec Template
+  params:
+  - name: workgroup_id
+    type: text
+  - name: spec_template_id
+    type: text
+  folder: Noosh API application/Spec Template
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/specTemplates/{{spec_template_id}}
+- key: get_v1_workgroups_workgroup_id_spec_types_spec_type_id_spec_type
+  name: >-
+    Get Spec Type Fields
+    (get_v1_workgroups_workgroup_id_spec_types_spec_type_id_spec_type)
+  description: Get Spec Type Fields
+  params:
+  - name: workgroup_id
+    type: text
+  - name: spec_type_id
+    type: text
+  folder: Noosh API application/Spec
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/specTypes/{{spec_type_id}}/specTypeFields
+  records: /result
+- key: get_supplier_workgroup_list
+  name: List supplier workgroups
+  description: List supplier workgroups
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/supplierWorkgroups
+  records: /result
+- key: get_supplier_workgroup_detail
+  name: Get the specific supplier of My Group
+  description: Get the specific supplier of My Group
+  params:
+  - name: workgroup_id
+    type: text
+  - name: bu_supplier_workgroup_id
+    type: text
+  folder: Noosh API application/Workgroup
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/supplierWorkgroups/{{bu_supplier_workgroup_id}}
+- key: get_task_types_of_workgroup
+  name: Get task types of workgroup level
+  description: Get task types of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/taskTypes
+  records: /results
+- key: get_task_list_of_workgroup
+  name: Get task list of workgroup level
+  description: Get task list of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/tasks
+  records: /results
+- key: get_task_of_workgroup
+  name: Get a sepcific task of workgroup level
+  description: Get a sepcific task of workgroup level
+  params:
+  - name: workgroup_id
+    type: text
+  - name: task_id
+    type: text
+  folder: Noosh API application/Task
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/tasks/{{task_id}}
+- key: get_team_template_list
+  name: List current user's team templates info
+  description: List current user's team templates info
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/My Info
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/teamTemplates
+  records: /results
+- key: get_team_template_detail
+  name: Get current user's team template detal info
+  description: Get current user's team template detal info
+  params:
+  - name: workgroup_id
+    type: text
+  - name: team_template_id
+    type: text
+  folder: Noosh API application/My Info
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/teamTemplates/{{team_template_id}}
+- key: get_workgroup_member_list
+  name: List the workgroup members
+  description: List the workgroup members
+  params:
+  - name: workgroup_id
+    type: text
+  folder: Noosh API application/Workgroup Members
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/workgroupMembers
+  records: /results
+- key: get_workgroup_member_info
+  name: Workgroup Member Info
+  description: Workgroup Member Info
+  params:
+  - name: workgroup_id
+    type: text
+  - name: user_id
+    type: text
+  folder: Noosh API application/Workgroup Members
+  connector: noosh_com
+  kind: http
+  request:
+    method: get
+    path: /v1/workgroups/{{workgroup_id}}/workgroupMembers/{{user_id}}

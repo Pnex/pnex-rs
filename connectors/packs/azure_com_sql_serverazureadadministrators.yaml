@@ -1,0 +1,144 @@
+key: azure_com_sql_serverazureadadministrators
+name: azure.com:sql-ServerAzureADAdministrators
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_serverazureadadministrators
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: server_azure_adadministrators_list_by_server
+  name: ServerAzureADAdministrators_ListByServer
+  description: Gets a list of server Administrators.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerAzureADAdministrators
+  connector: azure_com_sql_serverazureadadministrators
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/administrators
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: server_azure_adadministrators_get
+  name: ServerAzureADAdministrators_Get
+  description: Gets a server Administrator.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: administrator_name
+    type: choice
+    values:
+    - ActiveDirectory
+    description: The name of server active directory administrator.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerAzureADAdministrators
+  connector: azure_com_sql_serverazureadadministrators
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/administrators/{{administrator_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_azure_adadministrators_create_or_update
+  name: ServerAzureADAdministrators_CreateOrUpdate
+  description: >-
+    Creates a new Server Active Directory Administrator or updates an existing
+    server Active Directory Administrator.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: administrator_name
+    type: choice
+    values:
+    - ActiveDirectory
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerAzureADAdministrators
+  connector: azure_com_sql_serverazureadadministrators
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/administrators/{{administrator_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: server_azure_adadministrators_delete
+  name: ServerAzureADAdministrators_Delete
+  description: Deletes an existing server Active Directory Administrator.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: administrator_name
+    type: choice
+    values:
+    - ActiveDirectory
+    description: The name of server active directory administrator.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerAzureADAdministrators
+  connector: azure_com_sql_serverazureadadministrators
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/administrators/{{administrator_name}}
+    query:
+      api-version: "{{api_version}}"

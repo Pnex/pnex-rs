@@ -1,0 +1,787 @@
+key: parliament_uk_members
+name: parliament.uk:members
+version: "0.1.0"
+connectors:
+- name: parliament_uk_members
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_location_browse_location_type_location_name
+  name: Returns a list of locations, both parent and child
+  params:
+  - name: location_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    description: Location by type of location
+  - name: location_name
+    type: text
+    description: Location by name specified
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Browse/{{location_type}}/{{location_name}}
+- key: get_api_location_constituency_search
+  name: Returns a list of constituencies
+  params:
+  - name: search_text
+    type: text
+    optional: true
+    description: Constituencies containing serach term in their name
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20. Maximum is 20
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/Search
+    query:
+      searchText: "{{search_text}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+  records: /items
+- key: get_api_location_constituency_id
+  name: Returns a constituency by ID
+  params:
+  - name: id
+    type: integer
+    description: Constituency by ID
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}
+- key: get_api_location_constituency_id_election_result_latest
+  name: Returns latest election result by constituency id
+  params:
+  - name: id
+    type: integer
+    description: Latest election result by constituency id
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}/ElectionResult/Latest
+  records: /links
+- key: get_api_location_constituency_id_election_result_election_id
+  name: Returns an election result by constituency and election id
+  params:
+  - name: id
+    type: integer
+    description: Election result by constituency id
+  - name: election_id
+    type: integer
+    description: Election result by election id
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}/ElectionResult/{{election_id}}
+- key: get_api_location_constituency_id_election_results
+  name: Returns a list of election results by constituency ID
+  params:
+  - name: id
+    type: integer
+    description: Elections results by constituency ID
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}/ElectionResults
+  records: /value
+- key: get_api_location_constituency_id_geometry
+  name: Returns geometry by constituency ID
+  params:
+  - name: id
+    type: integer
+    description: Geometry by constituency ID
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}/Geometry
+  records: /links
+- key: get_api_location_constituency_id_representations
+  name: Returns a list of representations by constituency ID
+  params:
+  - name: id
+    type: integer
+    description: Representations by constituency ID
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}/Representations
+  records: /value
+- key: get_api_location_constituency_id_synopsis
+  name: Returns a synopsis by constituency ID
+  params:
+  - name: id
+    type: integer
+    description: Synopsis by constituency ID
+  folder: Members API/Location
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Location/Constituency/{{id}}/Synopsis
+  records: /links
+- key: get_api_lords_interests_register
+  name: Returns a list of registered interests
+  params:
+  - name: search_term
+    type: text
+    optional: true
+    description: Registered interests containing search term
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Registered interests that have been deleted
+  - name: pages
+    type: integer
+    default: 5
+  folder: Members API/LordsInterests
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/LordsInterests/Register
+    query:
+      includeDeleted: "{{include_deleted}}"
+      searchTerm: "{{search_term}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_lords_interests_staff
+  name: Returns a list of staff
+  params:
+  - name: search_term
+    type: text
+    optional: true
+    description: Staff containing search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Members API/LordsInterests
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/LordsInterests/Staff
+    query:
+      searchTerm: "{{search_term}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_members_history
+  name: >-
+    Return members by ID with list of their historical names, parties and
+    memberships
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: List of MemberIds to find
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/History
+    query:
+      ids: "{{ids}}"
+- key: get_api_members_search
+  name: Returns a list of current members of the Commons or Lords
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Members where name contains term specified
+  - name: location
+    type: text
+    optional: true
+    description: Members where postcode or geographical location matches the term specified
+  - name: post_title
+    type: text
+    optional: true
+    description: Members which have held the post specified
+  - name: party_id
+    type: integer
+    optional: true
+    description: Members which are currently affiliated with party with party ID
+  - name: house
+    type: choice
+    values:
+    - "1"
+    - "2"
+    optional: true
+    description: Members where their most recent house is the house specified
+  - name: constituency_id
+    type: integer
+    optional: true
+    description: Members which currently hold the constituency with constituency id
+  - name: name_starts_with
+    type: text
+    optional: true
+    description: Members with surname begining with letter(s) specified
+  - name: gender
+    type: text
+    optional: true
+    description: Members with the gender specified
+  - name: membership_started_since
+    type: timestamp
+    optional: true
+    description: Members who started on or after the date given
+  - name: membership_ended_membership_ended_since
+    type: timestamp
+    optional: true
+    description: Members who left the House on or after the date given
+  - name: membership_ended_membership_end_reason_ids
+    type: text
+    optional: true
+  - name: membership_in_date_range_was_member_on_or_after
+    type: timestamp
+    optional: true
+    description: Members who were active on or after the date specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/Search
+    query:
+      ConstituencyId: "{{constituency_id}}"
+      Gender: "{{gender}}"
+      House: "{{house}}"
+      Location: "{{location}}"
+      MembershipEnded.MembershipEndReasonIds: "{{membership_ended_membership_end_reason_ids}}"
+      MembershipEnded.MembershipEndedSince: "{{membership_ended_membership_ended_since}}"
+      MembershipInDateRange.WasMemberOnOrAfter: "{{membership_in_date_range_was_member_on_or_after}}"
+      MembershipStartedSince: "{{membership_started_since}}"
+      Name: "{{name}}"
+      NameStartsWith: "{{name_starts_with}}"
+      PartyId: "{{party_id}}"
+      PostTitle: "{{post_title}}"
+  records: /items
+- key: get_api_members_search_historical
+  name: Returns a list of members of the Commons or Lords
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Members with names containing the term specified
+  - name: date_to_search_for
+    type: timestamp
+    optional: true
+    description: Members that were an active member of the Commons or Lords on the date specified
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20. Maximum is 20
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/SearchHistorical
+    query:
+      dateToSearchFor: "{{date_to_search_for}}"
+      name: "{{name}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+  records: /items
+- key: get_api_members_id
+  name: Return member by ID
+  params:
+  - name: id
+    type: integer
+    description: Member by ID specified
+  - name: details_for_date
+    type: timestamp
+    optional: true
+    description: Member object will be populated with details from the date specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}
+    query:
+      detailsForDate: "{{details_for_date}}"
+- key: get_api_members_id_biography
+  name: Return biography of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Biography of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Biography
+  records: /links
+- key: get_api_members_id_contact
+  name: Return list of contact details of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Contact details of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Contact
+  records: /value
+- key: get_api_members_id_contribution_summary
+  name: Return contribution summary of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Contribution summary of Member by ID specified
+  - name: pages
+    type: integer
+    default: 5
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/ContributionSummary
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_members_id_edms
+  name: Return list of early day motions of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Early day motions of Member by ID specified
+  - name: pages
+    type: integer
+    default: 5
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Edms
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_members_id_experience
+  name: Return experience of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Experience of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Experience
+  records: /value
+- key: get_api_members_id_focus
+  name: Return list of areas of focus of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Areas of focus of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Focus
+  records: /value
+- key: get_api_members_id_latest_election_result
+  name: Return latest election result of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Latest election result of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/LatestElectionResult
+  records: /links
+- key: get_api_members_id_portrait
+  name: Return portrait of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Portrait of Member by ID specified
+  - name: crop_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+  - name: web_version
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Portrait
+    query:
+      cropType: "{{crop_type}}"
+      webVersion: "{{web_version}}"
+- key: get_api_members_id_portrait_url
+  name: Return portrait url of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Portrait url of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/PortraitUrl
+  records: /links
+- key: get_api_members_id_registered_interests
+  name: Return list of registered interests of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Registered interests of Member by ID specified
+  - name: house
+    type: choice
+    values:
+    - "1"
+    - "2"
+    optional: true
+    description: Registered interests of Member by House specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/RegisteredInterests
+    query:
+      house: "{{house}}"
+  records: /value
+- key: get_api_members_id_staff
+  name: Return list of staff of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Staff of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Staff
+  records: /value
+- key: get_api_members_id_synopsis
+  name: Return synopsis of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Synopsis of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Synopsis
+  records: /links
+- key: get_api_members_id_thumbnail
+  name: Return thumbnail of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Thumbnail of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Thumbnail
+- key: get_api_members_id_thumbnail_url
+  name: Return thumbnail url of member by ID
+  params:
+  - name: id
+    type: integer
+    description: Thumbnail url of Member by ID specified
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/ThumbnailUrl
+  records: /links
+- key: get_api_members_id_voting
+  name: Return list of votes by member by ID
+  params:
+  - name: id
+    type: integer
+    description: Votes by Member by ID specified
+  - name: house
+    type: choice
+    values:
+    - "1"
+    - "2"
+  - name: pages
+    type: integer
+    default: 5
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/Voting
+    query:
+      house: "{{house}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_members_id_written_questions
+  name: Return list of written questions by member by ID
+  params:
+  - name: id
+    type: integer
+    description: Written questions by Member by ID specified
+  - name: pages
+    type: integer
+    default: 5
+  folder: Members API/Members
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Members/{{id}}/WrittenQuestions
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_parties_get_active_house
+  name: Returns a list of current parties with at least one active member.
+  params:
+  - name: house
+    type: choice
+    values:
+    - "1"
+    - "2"
+    description: Current parties by house
+  folder: Members API/Parties
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Parties/GetActive/{{house}}
+  records: /items
+- key: get_api_parties_lords_by_type_for_date
+  name: Returns the composition of the House of Lords by peerage type.
+  params:
+  - name: for_date
+    type: timestamp
+    description: Composition of the Lords for date specified.
+  folder: Members API/Parties
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Parties/LordsByType/{{for_date}}
+  records: /items
+- key: get_api_parties_state_of_the_parties_house_for_date
+  name: Returns current state of parties
+  params:
+  - name: house
+    type: choice
+    values:
+    - "1"
+    - "2"
+    description: State of parties in Commons or Lords.
+  - name: for_date
+    type: timestamp
+    description: State of parties for the date specified
+  folder: Members API/Parties
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Parties/StateOfTheParties/{{house}}/{{for_date}}
+  records: /items
+- key: get_api_posts_departments_type
+  name: Returns a list of departments.
+  params:
+  - name: type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    description: Departments by type
+  folder: Members API/Posts
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/Departments/{{type}}
+- key: get_api_posts_government_posts
+  name: Returns a list of government posts.
+  params:
+  - name: department_id
+    type: integer
+    optional: true
+    description: Government posts by department ID
+  folder: Members API/Posts
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/GovernmentPosts
+    query:
+      departmentId: "{{department_id}}"
+- key: get_api_posts_opposition_posts
+  name: Returns a list of opposition posts.
+  params:
+  - name: department_id
+    type: integer
+    optional: true
+    description: Opposition posts by department ID
+  folder: Members API/Posts
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/OppositionPosts
+    query:
+      departmentId: "{{department_id}}"
+- key: get_api_posts_speaker_and_deputies_for_date
+  name: Returns a list containing the speaker and deputy speakers.
+  params:
+  - name: for_date
+    type: timestamp
+    description: Speaker and deputy speakers for date specified
+  folder: Members API/Posts
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/SpeakerAndDeputies/{{for_date}}
+- key: get_api_posts_spokespersons
+  name: Returns a list of spokespersons.
+  params:
+  - name: party_id
+    type: integer
+    optional: true
+    description: Spokespersons by party ID
+  folder: Members API/Posts
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/Spokespersons
+    query:
+      partyId: "{{party_id}}"
+- key: get_api_reference_answering_bodies
+  name: Returns a list of answering bodies.
+  params:
+  - name: id
+    type: integer
+    optional: true
+  - name: name_contains
+    type: text
+    optional: true
+  folder: Members API/Reference
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Reference/AnsweringBodies
+    query:
+      id: "{{id}}"
+      nameContains: "{{name_contains}}"
+- key: get_api_reference_departments
+  name: Returns a list of departments. (get_api_reference_departments)
+  params:
+  - name: id
+    type: integer
+    optional: true
+  - name: name_contains
+    type: text
+    optional: true
+  folder: Members API/Reference
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Reference/Departments
+    query:
+      id: "{{id}}"
+      nameContains: "{{name_contains}}"
+- key: get_api_reference_departments_id_logo
+  name: Returns department logo.
+  params:
+  - name: id
+    type: integer
+    description: Logo by department ID
+  folder: Members API/Reference
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Reference/Departments/{{id}}/Logo
+- key: get_api_reference_policy_interests
+  name: Returns a list of policy interest.
+  folder: Members API/Reference
+  connector: parliament_uk_members
+  kind: http
+  request:
+    method: get
+    path: /api/Reference/PolicyInterests

@@ -1,0 +1,912 @@
+key: getgo_com_gotowebinar
+name: getgo.com:gotowebinar
+version: "0.1.0"
+connectors:
+- name: getgo_com_gotowebinar
+  kind: rest
+  host: api.getgo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /G2W/rest
+    auth: none
+queries:
+- key: get_all_account_webinars
+  name: Get all webinars for an account
+  description: >-
+    Retrieves the list of webinars for an account within a given date range.
+    __*Page*__ and __*size*__ parameters are optional. Default __*page*__ is 0 and default
+    __*size*__ is 20. For technical reasons, this call cannot be executed from this
+    documentation. Please use the curl command to execute it.
+  params:
+  - name: account_key
+    type: integer
+    description: The key of the account
+  - name: from_time
+    type: timestamp
+    description: >-
+      A required start of datetime range in ISO8601 UTC format, e.g.
+      2015-07-13T10:00:00Z
+  - name: to_time
+    type: timestamp
+    description: >-
+      A required end of datetime range in ISO8601 UTC format, e.g.
+      2015-07-13T22:00:00Z
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_key}}/webinars
+    query:
+      fromTime: "{{from_time}}"
+      toTime: "{{to_time}}"
+  records: /_embedded/webinars
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_historical_webinars
+  name: Get historical webinars
+  description: >-
+    Returns details for completed webinars for the specified organizer and
+    completed webinars of other organizers where the specified organizer is a co-organizer.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: from_time
+    type: timestamp
+    description: >-
+      A required start of datetime range in ISO8601 UTC format, e.g.
+      2015-07-13T10:00:00Z
+  - name: to_time
+    type: timestamp
+    description: >-
+      A required end of datetime range in ISO8601 UTC format, e.g.
+      2015-07-13T22:00:00Z
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/historicalWebinars
+    query:
+      fromTime: "{{from_time}}"
+      toTime: "{{to_time}}"
+- key: get_organizer_sessions
+  name: Get organizer sessions
+  description: Retrieve all completed sessions of all the webinars of a given organizer.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: from_time
+    type: timestamp
+    description: >-
+      A required start of datetime range in ISO8601 UTC format, e.g.
+      2015-07-13T10:00:00Z
+  - name: to_time
+    type: timestamp
+    description: >-
+      A required end of datetime range in ISO8601 UTC format, e.g.
+      2015-07-13T22:00:00Z
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/sessions
+    query:
+      fromTime: "{{from_time}}"
+      toTime: "{{to_time}}"
+- key: get_upcoming_webinars
+  name: Get upcoming webinars
+  description: >-
+    Returns webinars scheduled for the future for the specified organizer and
+    webinars of other organizers where the specified organizer is a co-organizer.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/upcomingWebinars
+- key: get_all_webinars
+  name: Get all webinars
+  description: Returns webinars scheduled for the future for a specified organizer.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars
+- key: create_webinar
+  name: Create webinar
+  description: "Creates a single session webinar, a sequence of webinars or a series of webinars depending on the type field in the body: \"single_session\" creates a single webinar session, \"sequence\" creates a webinar with multiple meeting times where attendees are expected to be the same for all sessions, and \"series\" creates a webinar with multiple meetings times where attendees choose only one to attend. The default, if no type is declared, is single_session. A sequence webinar requires a \"recurrenceStart\"…"
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: body
+    type: json
+    description: "JSON body. Required: subject, times. Optional: description, isPasswordProtected, timeZone, type."
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/webinars
+    body: "{{body}}"
+- key: get_webinar
+  name: Get webinar
+  description: >-
+    Retrieve information on a specific webinar. If the type of the webinar is
+    'sequence', a sequence of future times will be provided. Webinars of type 'series' are
+    treated the same as normal webinars - each session in the webinar series has a
+    different webinarKey. If an organizer cancels a webinar, then a request to get
+    that webinar would return a '404 Not Found' error.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}
+- key: update_webinar
+  name: Update webinar
+  description: >-
+    Updates a webinar. The call requires at least one of the parameters in the
+    request body. The request completely replaces the existing session, series, or
+    sequence and so must include the full definition of each as for the Create call. Set
+    notifyParticipants=true to send update emails to registrants.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, locale, subject, timeZone, times."
+  - name: notify_participants
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines whether to send notifications to participants
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}
+    query:
+      notifyParticipants: "{{notify_participants}}"
+    body: "{{body}}"
+- key: cancel_webinar
+  name: Cancel webinar
+  description: >-
+    Cancels a specific webinar. If the webinar is a series or sequence, this call
+    deletes all scheduled sessions. To send cancellation emails to registrants set
+    sendCancellationEmails=true in the request. When the cancellation emails are sent,
+    the default generated message is used in the cancellation email body.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: send_cancellation_emails
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether cancellation notice emails should be sent. The default value
+      is false
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}
+    query:
+      sendCancellationEmails: "{{send_cancellation_emails}}"
+- key: get_attendees_for_all_webinar_sessions
+  name: Get attendees for all webinar sessions
+  description: Returns all attendees for all sessions of the specified webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/attendees
+- key: get_audio_information
+  name: Get audio information
+  description: Retrieves the audio/conferencing information for a specific webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/audio
+- key: update_audio_information
+  name: Update audio information
+  description: Updates the audio/conferencing settings for a specific webinar
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: privateInfo, pstnInfo."
+  - name: notify_participants
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines whether to send notifications to participants
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/audio
+    query:
+      notifyParticipants: "{{notify_participants}}"
+    body: "{{body}}"
+- key: get_coorganizers
+  name: Get co-organizers
+  description: >-
+    Returns the co-organizers for the specified webinar. The original organizer who
+    created the webinar is filtered out of the list. If the webinar has no
+    co-organizers, an empty array is returned. Co-organizers that do not have a GoToWebinar
+    account are returned as external co-organizers. For those organizers no surname is
+    returned.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Co-organizers
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/coorganizers
+- key: create_coorganizers
+  name: Create co-organizers
+  description: >-
+    Creates co-organizers for the specified webinar. For co-organizers that have a
+    GoToWebinar account you have to set the parameter 'external' to 'false'. In this
+    case you have to pass the parameter 'organizerKey' only. For co-organizers that
+    have no GoToWebinar account you have to set the parameter 'external' to 'true'. In
+    this case you have to pass the parameters 'givenName' and 'email'. Since there
+    is no parameter for 'surname' you should pass first and last name to the parameter
+    'givenName'.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GoToWebinar/Co-organizers
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/coorganizers
+    body: "{{body}}"
+- key: delete_coorganizer
+  name: Delete co-organizer
+  description: Deletes an internal co-organizer specified by the coorganizerKey (memberKey).
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: coorganizer_key
+    type: integer
+    description: The key of the internal or external co-organizer (memberKey)
+  - name: external
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default only internal co-organizers (with a GoToWebinar account) can be
+      deleted. If you want to use this call for external co-organizers you have to set this
+      parameter to 'true'.
+  folder: GoToWebinar/Co-organizers
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/coorganizers/{{coorganizer_key}}
+    query:
+      external: "{{external}}"
+- key: resend_coorganizer_invitation
+  name: Resend invitation
+  description: Resends an invitation email to the specified co-organizer
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: coorganizer_key
+    type: integer
+    description: The key of the internal or external co-organizer (memberKey)
+  - name: external
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default only internal co-organizers (with a GoToWebinar account) will
+      retrieve the resent invitation email. If you want to use this call for external
+      co-organizers you have to set this parameter to 'true'.
+  folder: GoToWebinar/Co-organizers
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/coorganizers/{{coorganizer_key}}/resendInvitation
+    query:
+      external: "{{external}}"
+- key: get_webinar_meeting_times
+  name: Get webinar meeting times
+  description: Retrieves the meeting times for a webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/meetingtimes
+- key: get_panelists
+  name: Get webinar panelists
+  description: Retrieves all the panelists for a specific webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Panelists
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/panelists
+- key: create_panelists
+  name: Create Panelists
+  description: Create panelists for a specified webinar
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GoToWebinar/Panelists
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/panelists
+    body: "{{body}}"
+- key: delete_webinar_panelist
+  name: Delete webinar panelist
+  description: Removes a webinar panelist.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: panelist_key
+    type: integer
+    description: The key of the webinar panelist
+  folder: GoToWebinar/Panelists
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/panelists/{{panelist_key}}
+- key: resend_panelist_invitation
+  name: Resend panelist invitation
+  description: Resend the panelist invitation email.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: panelist_key
+    type: integer
+    description: The key of the webinar panelist
+  folder: GoToWebinar/Panelists
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/panelists/{{panelist_key}}/resendInvitation
+- key: get_performance_for_all_webinar_sessions
+  name: Get performance for all webinar sessions
+  description: Gets performance details for all sessions of a specific webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Webinars
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/performance
+- key: get_all_registrants_for_webinar
+  name: Get registrants
+  description: >-
+    Retrieve registration details for all registrants of a specific webinar.
+    Registrant details will not include all fields captured when creating the registrant.
+    To see all data, use the API call 'Get Registrant'. Registrants can have one of
+    the following states; <br>WAITING - registrant registered and is awaiting approval
+    (where organizer has required approval), <br>APPROVED - registrant registered and
+    is approved, and <br>DENIED - registrant registered and was denied.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Registrants
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/registrants
+- key: create_registrant
+  name: Create registrant
+  description: >-
+    Register an attendee for a scheduled webinar. The response contains the
+    registrantKey and join URL for the registrant. An email will be sent to the registrant
+    unless the organizer turns off the confirmation email setting from the GoToWebinar
+    website. Please note that you must provide all required fields including custom
+    fields defined during the webinar creation. Use the API call 'Get registration
+    fields' to get a list of all fields, if they are required, and their possible
+    values. At this time…
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: body
+    type: json
+    description: "JSON body. Required: email, firstName, lastName. Optional: address, city, country, industry, jobTitle, numberOfEmployees, organization, phone, purchasingRole, purchasingTimeFrame, questionsAndComments, responses, source, state, zipCode."
+  - name: resend_confirmation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether the confirmation email should be resent when a registrant is
+      re-registered. The default value is false.
+  folder: GoToWebinar/Registrants
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/registrants
+    query:
+      resendConfirmation: "{{resend_confirmation}}"
+    body: "{{body}}"
+- key: get_registration_fields
+  name: Get registration fields
+  description: >-
+    Retrieve required, optional registration, and custom questions for a specified
+    webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Registrants
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/registrants/fields
+  records: /fields
+- key: get_registrant
+  name: Get registrant
+  description: Retrieve registration details for a specific registrant.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToWebinar/Registrants
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/registrants/{{registrant_key}}
+- key: delete_registrant
+  name: Delete registrant
+  description: >-
+    Removes a webinar registrant from current registrations for the specified
+    webinar. The webinar must be a scheduled, future webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToWebinar/Registrants
+  connector: getgo_com_gotowebinar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/registrants/{{registrant_key}}
+- key: get_all_sessions
+  name: Get webinar sessions
+  description: Retrieves details for all past sessions of a specific webinar.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions
+- key: get_webinar_session
+  name: Get webinar session
+  description: >-
+    Retrieves attendance details for a specific webinar session that has ended. If
+    attendees attended the session ('registrantsAttended'), specific attendance
+    details, such as attendenceTime for a registrant, will also be retrieved. For
+    technical reasons, this call cannot be executed from this documentation. Please use the
+    curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}
+- key: get_attendees
+  name: Get session attendees
+  description: >-
+    Retrieve details for all attendees of a specific webinar session. For technical
+    reasons, this call cannot be executed from this documentation. Please use the
+    curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  folder: GoToWebinar/Attendees
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/attendees
+- key: get_attendee
+  name: Get attendee
+  description: >-
+    Retrieve registration details for a particular attendee of a specific webinar
+    session. For technical reasons, this call cannot be executed from this
+    documentation. Please use the curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToWebinar/Attendees
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/attendees/{{registrant_key}}
+- key: get_attendee_poll_answers
+  name: Get attendee poll answers
+  description: >-
+    Get poll answers from a particular attendee of a specific webinar session. For
+    technical reasons, this call cannot be executed from this documentation. Please
+    use the curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToWebinar/Attendees
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/attendees/{{registrant_key}}/polls
+- key: get_attendee_questions
+  name: Get attendee questions
+  description: >-
+    Get questions asked by an attendee during a webinar session. For technical
+    reasons, this call cannot be executed from this documentation. Please use the curl
+    command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToWebinar/Attendees
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/attendees/{{registrant_key}}/questions
+- key: get_attendee_survey_answers
+  name: Get attendee survey answers
+  description: >-
+    Retrieve survey answers from a particular attendee during a webinar session.
+    For technical reasons, this call cannot be executed from this documentation. Please
+    use the curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToWebinar/Attendees
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/attendees/{{registrant_key}}/surveys
+- key: get_performance
+  name: Get session performance
+  description: >-
+    Get performance details for a session. For technical reasons, this call cannot
+    be executed from this documentation. Please use the curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/performance
+- key: get_polls
+  name: Get session polls
+  description: >-
+    Retrieve all collated attendee questions and answers for polls from a specific
+    webinar session. For technical reasons, this call cannot be executed from this
+    documentation. Please use the curl command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/polls
+- key: get_questions
+  name: Get session questions
+  description: >-
+    Retrieve questions and answers for a past webinar session. For technical
+    reasons, this call cannot be executed from this documentation. Please use the curl
+    command to execute it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/questions
+- key: get_surveys
+  name: Get session surveys
+  description: >-
+    Retrieve surveys for a past webinar session. For technical reasons, this call
+    cannot be executed from this documentation. Please use the curl command to execute
+    it.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: webinar_key
+    type: integer
+    description: The key of the webinar
+  - name: session_key
+    type: integer
+    description: The key of the webinar session
+  folder: GoToWebinar/Sessions
+  connector: getgo_com_gotowebinar
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/webinars/{{webinar_key}}/sessions/{{session_key}}/surveys

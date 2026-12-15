@@ -1,0 +1,29 @@
+key: azure_com_hdinsight_operations
+name: azure.com:hdinsight-operations
+version: "0.1.0"
+connectors:
+- name: azure_com_hdinsight_operations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available HDInsight REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Operations
+  connector: azure_com_hdinsight_operations
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.HDInsight/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

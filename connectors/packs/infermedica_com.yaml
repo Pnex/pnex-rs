@@ -1,0 +1,523 @@
+key: infermedica_com
+name: infermedica.com
+version: "0.1.0"
+connectors:
+- name: infermedica_com
+  kind: rest
+  host: api.infermedica.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_concepts
+  name: getConcepts
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: ids
+  - name: types
+    type: text
+    optional: true
+    description: types
+  folder: Infermedica API/concepts
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /concepts
+    query:
+      ids: "{{ids}}"
+      types: "{{types}}"
+- key: get_concept
+  name: getConcept
+  params:
+  - name: id
+    type: text
+    description: concept id
+  folder: Infermedica API/concepts
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /concepts/{{id}}
+- key: get_all_conditions
+  name: List all conditions
+  description: Returns a list of all available conditions.
+  params:
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: enable_triage_5
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: enable 5-level triage values
+  folder: Infermedica API/conditions
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /conditions
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      enable_triage_5: "{{enable_triage_5}}"
+- key: get_condition
+  name: Get condition by id
+  description: Returns details of a single condition specified by id parameter.
+  params:
+  - name: id
+    type: text
+    description: condition id
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: enable_triage_5
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: enable 5-level triage values
+  folder: Infermedica API/conditions
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /conditions/{{id}}
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      enable_triage_5: "{{enable_triage_5}}"
+- key: compute_diagnosis
+  name: Query diagnostic engine
+  description: >-
+    Suggests possible diagnoses and relevant observations based on provided patient
+    information.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: age, sex. Optional: evaluated_at, evidence, extras."
+  folder: Infermedica API/diagnosis
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /diagnosis
+    body: "{{body}}"
+- key: compute_explanation
+  name: Query diagnostic engine for explanation
+  description: Explains which evidence impact probability of selected condition.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: age, sex, target. Optional: evaluated_at, evidence, extras."
+  folder: Infermedica API/explain
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /explain
+    body: "{{body}}"
+- key: get_database_info
+  name: Get database information
+  description: Returns information about data used by diagnostic engine.
+  params:
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  folder: Infermedica API/info
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /info
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+- key: get_all_lab_tests
+  name: List all lab tests
+  description: Returns a list of all available lab tests.
+  params:
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  folder: Infermedica API/lab_tests
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /lab_tests
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+- key: get_lab_test
+  name: Get lab test by id
+  description: Returns details of a single lab test specified by id parameter.
+  params:
+  - name: id
+    type: text
+    description: lab test id
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  folder: Infermedica API/lab_tests
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /lab_tests/{{id}}
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+  records: /results
+- key: get_matching_observation
+  name: Find observation matching given phrase
+  description: Returns a single observation matching given phrase.
+  params:
+  - name: phrase
+    type: text
+    description: phrase to match
+  - name: sex
+    type: choice
+    values:
+    - male
+    - female
+    optional: true
+    description: sex filter
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  folder: Infermedica API/lookup
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /lookup
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      phrase: "{{phrase}}"
+      sex: "{{sex}}"
+- key: get_mentions
+  name: Find mentions of observations in given text
+  description: Returns list of mentions of observation found in given text.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: concept_types, context, correct_spelling, include_tokens."
+  folder: Infermedica API/parse
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /parse
+    body: "{{body}}"
+- key: compute_rationale
+  name: Query diagnostic engine for question rationale
+  description: Returns rationale behind the question asked by the system.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: age, sex. Optional: evaluated_at, evidence, extras."
+  folder: Infermedica API/rationale
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rationale
+    body: "{{body}}"
+- key: compute_red_flags
+  name: Query the diagnostic engine for possible red flag symptoms
+  description: Suggests possible red flag symptoms based on provided patient information.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: age, sex. Optional: evaluated_at, evidence, extras."
+  - name: max_results
+    type: integer
+    optional: true
+    description: maximum number of results
+  folder: Infermedica API/red_flags
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /red_flags
+    query:
+      max_results: "{{max_results}}"
+    body: "{{body}}"
+- key: get_all_risk_factors
+  name: List all risk factors
+  description: Returns a list of all available risk factors.
+  params:
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: enable_triage_5
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: enable 5-level triage values
+  folder: Infermedica API/risk_factors
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /risk_factors
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      enable_triage_5: "{{enable_triage_5}}"
+- key: get_risk_factor
+  name: Get risk factor by id
+  description: Returns details of a single risk factor specified by id parameter.
+  params:
+  - name: id
+    type: text
+    description: risk factor id
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: enable_triage_5
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: enable 5-level triage values
+  folder: Infermedica API/risk_factors
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /risk_factors/{{id}}
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      enable_triage_5: "{{enable_triage_5}}"
+- key: get_matching_observations
+  name: Find observations matching given phrase
+  description: Returns list of observations matching the given phrase.
+  params:
+  - name: phrase
+    type: text
+    description: phrase to match
+  - name: sex
+    type: choice
+    values:
+    - male
+    - female
+    optional: true
+    description: sex filter
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: max_results
+    type: integer
+    optional: true
+    description: maximum number of results
+  - name: type
+    type: text
+    optional: true
+    description: type of results
+  folder: Infermedica API/search
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      max_results: "{{max_results}}"
+      phrase: "{{phrase}}"
+      sex: "{{sex}}"
+      type: "{{type}}"
+- key: get_suggestions
+  name: Query diagnostic engine for related symptoms
+  description: Suggests possible symptoms based on provided patient information.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: age, evaluated_at, evidence, extras, sex."
+  - name: max_results
+    type: integer
+    optional: true
+    description: maximum number of results
+  folder: Infermedica API/suggest
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suggest
+    query:
+      max_results: "{{max_results}}"
+    body: "{{body}}"
+- key: get_all_symptoms
+  name: List all symptoms
+  description: Returns a list of all available symptoms.
+  params:
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: enable_triage_5
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: enable 5-level triage values
+  folder: Infermedica API/symptoms
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /symptoms
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      enable_triage_5: "{{enable_triage_5}}"
+- key: get_symptom
+  name: Get symptoms by id
+  description: Returns details of a single symptom specified by id parameter.
+  params:
+  - name: id
+    type: text
+    description: symptoms id
+  - name: age_value
+    type: integer
+    optional: true
+    description: age value
+  - name: age_unit
+    type: choice
+    values:
+    - year
+    - month
+    optional: true
+    description: unit in which age value was provided
+  - name: enable_triage_5
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: enable 5-level triage values
+  folder: Infermedica API/symptoms
+  connector: infermedica_com
+  kind: http
+  request:
+    method: get
+    path: /symptoms/{{id}}
+    query:
+      age.unit: "{{age_unit}}"
+      age.value: "{{age_value}}"
+      enable_triage_5: "{{enable_triage_5}}"
+- key: compute_triage
+  name: Query diagnostic engine for triage level
+  description: Estimates triage level based on provided patient information.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: age, sex. Optional: evaluated_at, evidence, extras."
+  folder: Infermedica API/triage
+  connector: infermedica_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /triage
+    body: "{{body}}"

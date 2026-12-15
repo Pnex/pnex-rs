@@ -1,0 +1,36 @@
+key: azure_com_azsadmin_acquisitions
+name: azure.com:azsadmin-acquisitions
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_acquisitions
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: acquisitions_list
+  name: Acquisitions_List
+  description: Returns a list of BLOB acquisitions.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: location
+    type: text
+    description: Resource location.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Acquisitions
+  connector: azure_com_azsadmin_acquisitions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Storage.Admin/locations/{{location}}/acquisitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value

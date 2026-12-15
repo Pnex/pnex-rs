@@ -1,0 +1,38 @@
+key: evemarketer_com
+name: evemarketer.com
+version: "0.1.0"
+connectors:
+- name: evemarketer_com
+  kind: rest
+  host: api.evemarketer.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /ec
+    auth: none
+queries:
+- key: post_marketstat_json
+  name: JSON Marketstat
+  params:
+  - name: typeid
+    type: text
+    description: "TypeID. Multiple TypeIDs can be specified in the following format (up to 200 TypeIDs per request): typeid=34&typeid=35 or typeid=34,35"
+  - name: regionlimit
+    type: integer
+    optional: true
+    description: Limit the statistics to a single region.
+  - name: usesystem
+    type: integer
+    optional: true
+    description: Limit the statistics to a single region.
+  folder: EVEMarketer Marketstat API/marketstat
+  connector: evemarketer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /marketstat/json
+    query:
+      regionlimit: "{{regionlimit}}"
+      typeid: "{{typeid}}"
+      usesystem: "{{usesystem}}"

@@ -1,0 +1,381 @@
+key: chaingateway_io
+name: chaingateway.io
+version: "0.1.0"
+connectors:
+- name: chaingateway_io
+  kind: rest
+  host: eu.eth.chaingateway.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: clear_address
+  name: clearAddress
+  description: >-
+    Sends all available ethereum funds of an address to a specified receiver
+    address.
+  params:
+  - name: ethereumaddress
+    type: text
+  - name: newaddress
+    type: text
+  - name: password
+    type: text
+  folder: Chaingateway.io/Transaction Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clearAddress
+    body:
+      ethereumaddress: "{{ethereumaddress}}"
+      newaddress: "{{newaddress}}"
+      password: "{{password}}"
+- key: delete_address
+  name: deleteAddress
+  description: Deletes an existing ethereum address. Be careful when using this function.
+  params:
+  - name: ethereumaddress
+    type: text
+  - name: password
+    type: text
+  folder: Chaingateway.io/Address Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteAddress
+    body:
+      ethereumaddress: "{{ethereumaddress}}"
+      password: "{{password}}"
+- key: export_address
+  name: exportAddress
+  description: Returns all ethereum addresses created with an account.
+  params:
+  - name: ethaddress
+    type: text
+  - name: password
+    type: text
+  folder: Chaingateway.io/Address Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exportAddress
+    body:
+      ethaddress: "{{ethaddress}}"
+      password: "{{password}}"
+- key: get_block
+  name: getBlock
+  description: Returns information of an ethereum block with or without transactions
+  params:
+  - name: block
+    type: text
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getBlock
+    body:
+      block: "{{block}}"
+- key: get_ethereum_balance
+  name: getEthereumBalance
+  description: Returns the ethereum balance of a given address.
+  params:
+  - name: ethereumaddress
+    type: text
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getEthereumBalance
+    body:
+      ethereumaddress: "{{ethereumaddress}}"
+- key: get_exchange_rate
+  name: getExchangeRate
+  description: Returns the current Ethereum price in Euro or US Dollar.
+  params:
+  - name: currency
+    type: text
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getExchangeRate
+    body:
+      currency: "{{currency}}"
+- key: get_gas_price
+  name: getGasPrice
+  description: Returns the current gas price in GWEI.
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getGasPrice
+- key: get_last_block_number
+  name: getLastBlockNumber
+  description: Returns the block number of the last mined ethereum block.
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getLastBlockNumber
+- key: get_token
+  name: getToken
+  description: >-
+    Returns information about a specific ERC20 token like name, symbol, decimal
+    places and total supply.
+  params:
+  - name: contractaddress
+    type: text
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getToken
+    body:
+      contractaddress: "{{contractaddress}}"
+- key: get_token_balance
+  name: getTokenBalance
+  description: Returns the token balance of a given address.
+  params:
+  - name: contractaddress
+    type: text
+  - name: ethereumaddress
+    type: text
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getTokenBalance
+    body:
+      contractaddress: "{{contractaddress}}"
+      ethereumaddress: "{{ethereumaddress}}"
+- key: get_transactions
+  name: getTransactions
+  description: >-
+    Returns information like confirmations, token contract address, amount, gas
+    price and more of a given transaction.
+  params:
+  - name: txid
+    type: text
+  folder: Chaingateway.io/Info Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getTransactions
+    body:
+      txid: "{{txid}}"
+- key: import_address
+  name: importAddress
+  description: Returns all ethereum addresses created with an account.
+  params:
+  - name: content
+    type: json
+  - name: filename
+    type: text
+  - name: password
+    type: text
+  folder: Chaingateway.io/Address Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /importAddress
+    body:
+      content: "{{content}}"
+      filename: "{{filename}}"
+      password: "{{password}}"
+- key: list_addresses
+  name: listAddresses
+  description: Returns all ethereum addresses created with an account.
+  folder: Chaingateway.io/Address Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listAddresses
+- key: list_failed_ipns
+  name: listFailedIPNs
+  description: Returns all subscriptions/IPNs created with an account.
+  folder: Chaingateway.io/Subscription IPN Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listFailedIPNs
+- key: list_subscribed_addresses
+  name: listSubscribedAddresses
+  description: Returns all subscriptions/IPNs created with an account.
+  folder: Chaingateway.io/Subscription IPN Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listSubscribedAddresses
+- key: new_address
+  name: newAddress
+  description: >-
+    Generates a new ethereum addresses you can use to send or receive funds. Do not
+    lose the password! We can't restore access to an address if you lose it.
+  params:
+  - name: password
+    type: text
+  folder: Chaingateway.io/Address Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /newAddress
+    body:
+      password: "{{password}}"
+- key: resend_failed_ipn
+  name: resendFailedIPN
+  description: Returns all subscriptions/IPNs created with an account.
+  params:
+  - name: id
+    type: integer
+  folder: Chaingateway.io/Subscription IPN Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /resendFailedIPN
+    body:
+      id: "{{id}}"
+- key: send_ethereum
+  name: sendEthereum
+  description: >-
+    Sends ethereum from an address controlled by the account to a specified
+    receiver address.
+  params:
+  - name: amount
+    type: number
+  - name: from
+    type: text
+  - name: password
+    type: text
+  - name: to
+    type: text
+  folder: Chaingateway.io/Transaction Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendEthereum
+    body:
+      amount: "{{amount}}"
+      from: "{{from}}"
+      password: "{{password}}"
+      to: "{{to}}"
+- key: send_token
+  name: sendToken
+  description: >-
+    Sends ERC20 tokens from an address controlled by the account to a specified
+    receiver address. The token contract address is needed to specify the token. The use
+    of the identifier parameter is recommend and awaits an unique string. Whenever a
+    transaction is beeing sent, the identifier is checked and the transaction gets
+    dropped if there is one with that identifier already.
+  params:
+  - name: amount
+    type: integer
+  - name: contractaddress
+    type: text
+  - name: from
+    type: text
+  - name: identifier
+    type: text
+  - name: password
+    type: text
+  - name: to
+    type: text
+  folder: Chaingateway.io/Transaction Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sendToken
+    body:
+      amount: "{{amount}}"
+      contractaddress: "{{contractaddress}}"
+      from: "{{from}}"
+      identifier: "{{identifier}}"
+      password: "{{password}}"
+      to: "{{to}}"
+- key: subscribe_address
+  name: subscribeAddress
+  description: >-
+    Creates a new subscription/IPN for the given address (and contractaddress). You
+    will receive a notification to the given url every time a deposit is received.
+    Unsubscribe the address before sending tokens/ETH from it or you won't get
+    reliable notifications anymore.
+  params:
+  - name: contractaddress
+    type: text
+  - name: ethereumaddress
+    type: text
+  - name: url
+    type: text
+  folder: Chaingateway.io/Subscription IPN Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscribeAddress
+    body:
+      contractaddress: "{{contractaddress}}"
+      ethereumaddress: "{{ethereumaddress}}"
+      url: "{{url}}"
+- key: unsubscribe_address
+  name: unsubscribeAddress
+  description: >-
+    Deletes an existing subscription/IPN for the given address (and
+    contractaddress).
+  params:
+  - name: contractaddress
+    type: text
+  - name: ethereumaddress
+    type: text
+  - name: url
+    type: text
+  folder: Chaingateway.io/Subscription IPN Requests
+  connector: chaingateway_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unsubscribeAddress
+    body:
+      contractaddress: "{{contractaddress}}"
+      ethereumaddress: "{{ethereumaddress}}"
+      url: "{{url}}"

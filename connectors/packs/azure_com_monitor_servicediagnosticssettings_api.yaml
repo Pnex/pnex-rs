@@ -1,0 +1,77 @@
+key: azure_com_monitor_servicediagnosticssettings_api
+name: azure.com:monitor-serviceDiagnosticsSettings_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_servicediagnosticssettings_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: service_diagnostic_settings_get
+  name: ServiceDiagnosticSettings_Get
+  description: "Gets the active diagnostic settings for the specified resource. **WARNING**: This method will be deprecated in future releases."
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/ServiceDiagnosticSettings
+  connector: azure_com_monitor_servicediagnosticssettings_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings/service
+    query:
+      api-version: "{{api_version}}"
+- key: service_diagnostic_settings_create_or_update
+  name: ServiceDiagnosticSettings_CreateOrUpdate
+  description: "Create or update new diagnostic settings for the specified resource. **WARNING**: This method will be deprecated in future releases."
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/ServiceDiagnosticSettings
+  connector: azure_com_monitor_servicediagnosticssettings_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings/service
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_diagnostic_settings_update
+  name: ServiceDiagnosticSettings_Update
+  description: "Updates an existing ServiceDiagnosticSettingsResource. To update other fields use the CreateOrUpdate method. **WARNING**: This method will be deprecated in future releases."
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient
+  connector: azure_com_monitor_servicediagnosticssettings_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettings/service
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

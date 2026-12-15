@@ -1,0 +1,31 @@
+key: azure_com_subscription_operations
+name: azure.com:subscription-operations
+version: "0.1.0"
+connectors:
+- name: azure_com_subscription_operations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.Subscription API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. Current version is
+      2015-06-01
+  folder: SubscriptionClient
+  connector: azure_com_subscription_operations
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Subscription/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

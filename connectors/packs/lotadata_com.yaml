@@ -1,0 +1,215 @@
+key: lotadata_com
+name: lotadata.com
+version: "0.1.0"
+connectors:
+- name: lotadata_com
+  kind: rest
+  host: api2.lotadata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_events
+  name: >-
+    Find event occurrences in the area. Returns results at specific place and time,
+    event groups are expanded for every occurrence.
+  params:
+  - name: fieldset
+    type: choice
+    values:
+    - summary
+    - detail
+    - context
+    - minicontext
+    description: Return results starting at specified offset (summary, context, detail)
+  - name: category
+    type: text
+    optional: true
+    description: List of required EventCategory ids (Tier 1)
+  - name: activity
+    type: text
+    optional: true
+    description: List of required activity type ids (compliment to category)
+  - name: ambience
+    type: text
+    optional: true
+    description: List of required ambience ids
+  - name: genre
+    type: text
+    optional: true
+    description: List of required genre ids
+  - name: name
+    type: text
+    optional: true
+    description: Matching on event and place names
+  - name: q
+    type: text
+    optional: true
+    description: Text query matching titles, description, various text, tags, category
+  - name: from_day
+    type: text
+    optional: true
+    description: Start on or after date specified (2015-10-16)
+  - name: to_day
+    type: text
+    optional: true
+    description: Start on or before date specified (2015-10-16)
+  - name: capacity_min
+    type: number
+    optional: true
+    description: Min capacity at location
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LotaData/Events
+  connector: lotadata_com
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      activity: "{{activity}}"
+      ambience: "{{ambience}}"
+      capacity_min: "{{capacity_min}}"
+      category: "{{category}}"
+      fieldset: "{{fieldset}}"
+      from_day: "{{from_day}}"
+      genre: "{{genre}}"
+      name: "{{name}}"
+      q: "{{q}}"
+      to_day: "{{to_day}}"
+  records: /events
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_events_id
+  name: Get Specific event details.
+  params:
+  - name: id
+    type: text
+    description: event @id
+  - name: fieldset
+    type: choice
+    values:
+    - summary
+    - detail
+    - context
+    - minicontext
+    optional: true
+  folder: LotaData/Events
+  connector: lotadata_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}
+    query:
+      fieldset: "{{fieldset}}"
+- key: get_places
+  name: Venues, landmarks, regions, these are all places to search.
+  params:
+  - name: fieldset
+    type: choice
+    values:
+    - summary
+    - detail
+    - context
+    description: Return results starting at specified offset (summary, context, detail)
+  - name: category
+    type: text
+    optional: true
+    description: List of required PlaceCategory ids (Tier 1)
+  - name: function
+    type: text
+    optional: true
+    description: List of required PlaceFunction ids (Tier 2)
+  - name: ambience
+    type: text
+    optional: true
+    description: List of required ambience ids
+  - name: tag
+    type: text
+    optional: true
+    description: List of required tags
+  - name: type
+    type: text
+    optional: true
+    description: Specific PlaceType to return
+  - name: name
+    type: text
+    optional: true
+    description: Match on place names
+  - name: exact
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Require an exact name match
+  - name: capacity_min
+    type: number
+    optional: true
+    description: Min capacity at location
+  - name: capacity_max
+    type: number
+    optional: true
+    description: Min capacity at location
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LotaData/Places
+  connector: lotadata_com
+  kind: http
+  request:
+    method: get
+    path: /places
+    query:
+      ambience: "{{ambience}}"
+      capacity_max: "{{capacity_max}}"
+      capacity_min: "{{capacity_min}}"
+      category: "{{category}}"
+      exact: "{{exact}}"
+      fieldset: "{{fieldset}}"
+      function: "{{function}}"
+      name: "{{name}}"
+      tag: "{{tag}}"
+      type: "{{type}}"
+  records: /places
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_places_id
+  name: Get specific place details
+  params:
+  - name: id
+    type: text
+    description: place @id
+  - name: fieldset
+    type: choice
+    values:
+    - summary
+    - detail
+    - context
+    - minicontext
+    optional: true
+  folder: LotaData/Places
+  connector: lotadata_com
+  kind: http
+  request:
+    method: get
+    path: /places/{{id}}
+    query:
+      fieldset: "{{fieldset}}"

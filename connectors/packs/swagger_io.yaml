@@ -1,0 +1,275 @@
+key: swagger_io
+name: swagger.io
+version: "0.1.0"
+connectors:
+- name: swagger_io
+  kind: rest
+  host: generator.swagger.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: client_options
+  name: Gets languages supported by the client generator
+  folder: Swagger Generator/clients
+  connector: swagger_io
+  kind: http
+  request:
+    method: get
+    path: /gen/clients
+- key: get_client_options
+  name: Returns options for a client library
+  params:
+  - name: language
+    type: choice
+    values:
+    - ada
+    - akka-scala
+    - android
+    - apex
+    - bash
+    - clojure
+    - cpprest
+    - csharp
+    - csharp-dotnet2
+    - cwiki
+    - dart
+    - dart-jaguar
+    - dynamic-html
+    - eiffel
+    - elixir
+    - elm
+    - erlang-client
+    - flash
+    - go
+    - groovy
+    - haskell-http-client
+    - html
+    - html2
+    - java
+    - javascript
+    - javascript-closure-angular
+    - jaxrs-cxf-client
+    - jmeter
+    - kotlin
+    - lua
+    - objc
+    - perl
+    - php
+    - powershell
+    - python
+    - qt5cpp
+    - r
+    - ruby
+    - rust
+    - scala
+    - scalaz
+    - swagger
+    - swagger-yaml
+    - swift
+    - swift3
+    - swift4
+    - swift5
+    - tizen
+    - typescript-angular
+    - typescript-angularjs
+    - typescript-aurelia
+    - typescript-fetch
+    - typescript-inversify
+    - typescript-jquery
+    - typescript-node
+    - ue4cpp
+    description: The target language for the client library
+  folder: Swagger Generator/clients
+  connector: swagger_io
+  kind: http
+  request:
+    method: get
+    path: /gen/clients/{{language}}
+- key: generate_client
+  name: Generates a client library
+  description: Accepts a `GeneratorInput` options map for spec location and generation options
+  params:
+  - name: language
+    type: choice
+    values:
+    - ada
+    - akka-scala
+    - android
+    - apex
+    - bash
+    - clojure
+    - cpprest
+    - csharp
+    - csharp-dotnet2
+    - cwiki
+    - dart
+    - dart-jaguar
+    - dynamic-html
+    - eiffel
+    - elixir
+    - elm
+    - erlang-client
+    - flash
+    - go
+    - groovy
+    - haskell-http-client
+    - html
+    - html2
+    - java
+    - javascript
+    - javascript-closure-angular
+    - jaxrs-cxf-client
+    - jmeter
+    - kotlin
+    - lua
+    - objc
+    - perl
+    - php
+    - powershell
+    - python
+    - qt5cpp
+    - r
+    - ruby
+    - rust
+    - scala
+    - scalaz
+    - swagger
+    - swagger-yaml
+    - swift
+    - swift3
+    - swift4
+    - swift5
+    - tizen
+    - typescript-angular
+    - typescript-angularjs
+    - typescript-aurelia
+    - typescript-fetch
+    - typescript-inversify
+    - typescript-jquery
+    - typescript-node
+    - ue4cpp
+    description: The target language for the client library
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizationValue, options, securityDefinition, spec, swaggerUrl, usingFlattenSpec."
+  folder: Swagger Generator/clients
+  connector: swagger_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /gen/clients/{{language}}
+    body: "{{body}}"
+- key: server_options
+  name: Gets languages supported by the server generator
+  folder: Swagger Generator/servers
+  connector: swagger_io
+  kind: http
+  request:
+    method: get
+    path: /gen/servers
+- key: get_server_options
+  name: Returns options for a server framework
+  params:
+  - name: framework
+    type: choice
+    values:
+    - ada-server
+    - aspnetcore
+    - erlang-server
+    - finch
+    - go-server
+    - haskell
+    - inflector
+    - java-pkmst
+    - java-play-framework
+    - java-vertx
+    - jaxrs
+    - jaxrs-cxf
+    - jaxrs-cxf-cdi
+    - jaxrs-resteasy
+    - jaxrs-resteasy-eap
+    - jaxrs-spec
+    - kotlin-server
+    - lumen
+    - msf4j
+    - nancyfx
+    - nodejs-server
+    - php-silex
+    - php-symfony
+    - pistache-server
+    - python-flask
+    - rails5
+    - restbed
+    - rust-server
+    - scala-lagom-server
+    - scalatra
+    - sinatra
+    - slim
+    - spring
+    - undertow
+    - ze-ph
+    description: The target language for the server framework
+  folder: Swagger Generator/servers
+  connector: swagger_io
+  kind: http
+  request:
+    method: get
+    path: /gen/servers/{{framework}}
+- key: generate_server_for_language
+  name: Generates a server library
+  description: Accepts a `GeneratorInput` options map for spec location and generation options.
+  params:
+  - name: framework
+    type: choice
+    values:
+    - ada-server
+    - aspnetcore
+    - erlang-server
+    - finch
+    - go-server
+    - haskell
+    - inflector
+    - java-pkmst
+    - java-play-framework
+    - java-vertx
+    - jaxrs
+    - jaxrs-cxf
+    - jaxrs-cxf-cdi
+    - jaxrs-resteasy
+    - jaxrs-resteasy-eap
+    - jaxrs-spec
+    - kotlin-server
+    - lumen
+    - msf4j
+    - nancyfx
+    - nodejs-server
+    - php-silex
+    - php-symfony
+    - pistache-server
+    - python-flask
+    - rails5
+    - restbed
+    - rust-server
+    - scala-lagom-server
+    - scalatra
+    - sinatra
+    - slim
+    - spring
+    - undertow
+    - ze-ph
+    description: framework
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizationValue, options, securityDefinition, spec, swaggerUrl, usingFlattenSpec."
+  folder: Swagger Generator/servers
+  connector: swagger_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /gen/servers/{{framework}}
+    body: "{{body}}"

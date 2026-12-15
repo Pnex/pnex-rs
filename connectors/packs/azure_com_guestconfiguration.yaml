@@ -1,0 +1,217 @@
+key: azure_com_guestconfiguration
+name: azure.com:guestconfiguration
+version: "0.1.0"
+connectors:
+- name: azure_com_guestconfiguration
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available GuestConfiguration REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/Operations
+  connector: azure_com_guestconfiguration
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.GuestConfiguration/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_configuration_assignments_list
+  name: GuestConfigurationAssignments_List
+  description: List all guest configuration assignments for a virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: vm_name
+    type: text
+    description: The name of the virtual machine.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/GuestConfigurationAssignments
+  connector: azure_com_guestconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{vm_name}}/providers/Microsoft.GuestConfiguration/guestConfigurationAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_configuration_assignments_get
+  name: GuestConfigurationAssignments_Get
+  description: Get information about a guest configuration assignment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: vm_name
+    type: text
+    description: The name of the virtual machine.
+  - name: guest_configuration_assignment_name
+    type: text
+    description: The guest configuration assignment name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/GuestConfigurationAssignments
+  connector: azure_com_guestconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{vm_name}}/providers/Microsoft.GuestConfiguration/guestConfigurationAssignments/{{guest_configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: guest_configuration_assignments_create_or_update
+  name: GuestConfigurationAssignments_CreateOrUpdate
+  description: Creates an association between a VM and guest configuration
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: vm_name
+    type: text
+    description: The name of the virtual machine.
+  - name: guest_configuration_assignment_name
+    type: text
+    description: Name of the guest configuration assignment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/GuestConfigurationAssignments
+  connector: azure_com_guestconfiguration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{vm_name}}/providers/Microsoft.GuestConfiguration/guestConfigurationAssignments/{{guest_configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: guest_configuration_assignments_delete
+  name: GuestConfigurationAssignments_Delete
+  description: Delete a guest configuration assignment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: vm_name
+    type: text
+    description: The name of the virtual machine.
+  - name: guest_configuration_assignment_name
+    type: text
+    description: Name of the guest configuration assignment
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/GuestConfigurationAssignments
+  connector: azure_com_guestconfiguration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{vm_name}}/providers/Microsoft.GuestConfiguration/guestConfigurationAssignments/{{guest_configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: guest_configuration_assignment_reports_list
+  name: GuestConfigurationAssignmentReports_List
+  description: List all reports for the guest configuration assignment, latest report first.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: vm_name
+    type: text
+    description: The name of the virtual machine.
+  - name: guest_configuration_assignment_name
+    type: text
+    description: The guest configuration assignment name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/GuestConfigurationAssignmentReports
+  connector: azure_com_guestconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{vm_name}}/providers/Microsoft.GuestConfiguration/guestConfigurationAssignments/{{guest_configuration_assignment_name}}/reports
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: guest_configuration_assignment_reports_get
+  name: GuestConfigurationAssignmentReports_Get
+  description: Get a report for the guest configuration assignment, by reportId.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription ID which uniquely identify Microsoft Azure subscription. The
+      subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: vm_name
+    type: text
+    description: The name of the virtual machine.
+  - name: guest_configuration_assignment_name
+    type: text
+    description: The guest configuration assignment name.
+  - name: report_id
+    type: text
+    description: The GUID for the guest configuration assignment report.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: GuestConfiguration/GuestConfigurationAssignmentReports
+  connector: azure_com_guestconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{vm_name}}/providers/Microsoft.GuestConfiguration/guestConfigurationAssignments/{{guest_configuration_assignment_name}}/reports/{{report_id}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,120 @@
+key: sportsdata_io_nhl_v3_projections
+name: sportsdata.io:nhl-v3-projections
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nhl_v3_projections
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/nhl/projections
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: dfs_slates_by_date
+  name: DFS Slates by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-DEC-01</code>, <code>2018-FEB-15</code>."
+  folder: NHL v3 Projections
+  connector: sportsdata_io_nhl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByDate/{{date}}
+- key: injured_players
+  name: Injured Players
+  description: >-
+    This endpoint provides all currently injured NHL players, along with injury
+    details.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NHL v3 Projections
+  connector: sportsdata_io_nhl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuredPlayers
+- key: projected_player_game_stats_by_date_winjuries_dfs_salaries
+  name: Projected Player Game Stats by Date (w/ Injuries, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-JAN-31</code>, <code>2017-OCT-01</code>."
+  folder: NHL v3 Projections
+  connector: sportsdata_io_nhl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByDate/{{date}}
+- key: projected_player_game_stats_by_player_winjuries_dfs_salaries
+  name: Projected Player Game Stats by Player (w/ Injuries, DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-JAN-31</code>, <code>2017-OCT-01</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>30000378</code>.
+  folder: NHL v3 Projections
+  connector: sportsdata_io_nhl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByPlayer/{{date}}/{{playerid}}
+- key: starting_goaltenders_by_date
+  name: Starting Goaltenders by Date
+  description: >-
+    This endpoint provides the projected & confirmed starting goaltenders for NHL
+    games on a given date.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2021-OCT-12</code>, <code>2021-DEC-09</code>."
+  folder: NHL v3 Projections
+  connector: sportsdata_io_nhl_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/StartingGoaltendersByDate/{{date}}

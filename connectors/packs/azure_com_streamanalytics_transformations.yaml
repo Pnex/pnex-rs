@@ -1,0 +1,124 @@
+key: azure_com_streamanalytics_transformations
+name: azure.com:streamanalytics-transformations
+version: "0.1.0"
+connectors:
+- name: azure_com_streamanalytics_transformations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: transformations_get
+  name: Transformations_Get
+  description: Gets details about the specified transformation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: transformation_name
+    type: text
+    description: The name of the transformation.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Transformations
+  connector: azure_com_streamanalytics_transformations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/transformations/{{transformation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transformations_create_or_replace
+  name: Transformations_CreateOrReplace
+  description: >-
+    Creates a transformation or replaces an already existing transformation under
+    an existing streaming job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: transformation_name
+    type: text
+    description: The name of the transformation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Transformations
+  connector: azure_com_streamanalytics_transformations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/transformations/{{transformation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: transformations_update
+  name: Transformations_Update
+  description: >-
+    Updates an existing transformation under an existing streaming job. This can be
+    used to partially update (ie. update one or two properties) a transformation
+    without affecting the rest the job or transformation definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: job_name
+    type: text
+    description: The name of the streaming job.
+  - name: transformation_name
+    type: text
+    description: The name of the transformation.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Transformations
+  connector: azure_com_streamanalytics_transformations
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StreamAnalytics/streamingjobs/{{job_name}}/transformations/{{transformation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

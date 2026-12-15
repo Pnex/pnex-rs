@@ -1,0 +1,38 @@
+key: adyen_com_testcardservice
+name: adyen.com:TestCardService
+version: "0.1.0"
+connectors:
+- name: adyen_com_testcardservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/services/TestCard/v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_create_test_card_ranges
+  name: Creates one or more test card ranges.
+  description: Creates one or more test card ranges.
+  params:
+  - name: account_code
+    type: text
+    description: The code of the account, for which the test card ranges should be created.
+  - name: account_type_code
+    type: text
+    description: The type of the account, for which the test card ranges should be created.
+  - name: test_card_ranges
+    type: json
+    description: A list of test card ranges to create.
+  folder: Adyen Test Cards API/General
+  connector: adyen_com_testcardservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createTestCardRanges
+    body:
+      accountCode: "{{account_code}}"
+      accountTypeCode: "{{account_type_code}}"
+      testCardRanges: "{{test_card_ranges}}"

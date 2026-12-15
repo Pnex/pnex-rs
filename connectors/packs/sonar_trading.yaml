@@ -1,0 +1,117 @@
+key: sonar_trading
+name: sonar.trading
+version: "0.1.0"
+connectors:
+- name: sonar_trading
+  kind: rest
+  host: sonar.trading
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_convert
+  name: Convert a currency amount to multiple other currencies
+  params:
+  - name: from
+    type: text
+    description: Currency you want to convert. For example, EUR
+  - name: to
+    type: text
+    description: Comma separated list of currencies codes. For example, USD
+  - name: amount
+    type: text
+    optional: true
+    description: >-
+      This parameter can be used to specify the amount you want to convert. If an
+      amount is not specified then 1 is assumed.
+  - name: decimal_places
+    type: text
+    optional: true
+    description: >-
+      This parameter can be used to specify the number of decimal places included in
+      the output. If an amount is not specified then 12 is assumed.
+  folder: Sonar Trading/Currencies
+  connector: sonar_trading
+  kind: http
+  request:
+    method: get
+    path: /convert
+    query:
+      amount: "{{amount}}"
+      decimal_places: "{{decimal_places}}"
+      from: "{{from}}"
+      to: "{{to}}"
+- key: get_country_currencies
+  name: Return a list of all currencies of countries, available via service
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Parameter used to specify the language in which you would like the currency
+      names to be provided. If not specified, EN is used. Now availeble only EN language.
+  folder: Sonar Trading/Currencies
+  connector: sonar_trading
+  kind: http
+  request:
+    method: get
+    path: /country/currencies
+    query:
+      language: "{{language}}"
+- key: get_digital_currencies
+  name: Return a list of all digital currencies, available via service
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Parameter used to specify the language in which you would like the currency
+      names to be provided. If not specified, EN is used. Now availeble only EN language.
+  folder: Sonar Trading/Currencies
+  connector: sonar_trading
+  kind: http
+  request:
+    method: get
+    path: /digital/currencies
+    query:
+      language: "{{language}}"
+- key: get_history
+  name: Return a historic rate for a currencies
+  params:
+  - name: from
+    type: text
+    description: Currency you want to convert. For example, EUR
+  - name: to
+    type: text
+    description: Comma separated list of currencies codes. For example, USD
+  - name: date
+    type: text
+    description: >-
+      UTC date should be in the form of YYYY-MM-DD, for example, 2018-06-20. Data
+      available from 2018-06-19 only.
+  - name: amount
+    type: text
+    optional: true
+    description: >-
+      This parameter can be used to specify the amount you want to convert. If an
+      amount is not specified then 1 is assumed.
+  - name: decimal_places
+    type: text
+    optional: true
+    description: >-
+      This parameter can be used to specify the number of decimal places included in
+      the output. If an amount is not specified then 4 is assumed.
+  folder: Sonar Trading/Currencies
+  connector: sonar_trading
+  kind: http
+  request:
+    method: get
+    path: /history
+    query:
+      amount: "{{amount}}"
+      date: "{{date}}"
+      decimal_places: "{{decimal_places}}"
+      from: "{{from}}"
+      to: "{{to}}"

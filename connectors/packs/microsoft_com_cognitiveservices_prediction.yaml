@@ -1,0 +1,122 @@
+key: microsoft_com_cognitiveservices_prediction
+name: microsoft.com:cognitiveservices-Prediction
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_prediction
+  kind: rest
+  host: southcentralus.api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /customvision/v3.0/prediction
+    auth: header
+    header_name: Prediction-Key
+queries:
+- key: classify_image_url
+  name: Classify an image url and saves the result.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: published_name
+    type: text
+    description: Specifies the name of the model to evaluate against.
+  - name: url
+    type: text
+    description: Url of the image.
+  - name: application
+    type: text
+    optional: true
+    description: Optional. Specifies the name of application using the endpoint.
+  folder: Custom Vision Prediction Client/ImagePredictionApi
+  connector: microsoft_com_cognitiveservices_prediction
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{project_id}}/classify/iterations/{{published_name}}/url
+    query:
+      application: "{{application}}"
+    body:
+      url: "{{url}}"
+- key: classify_image_url_with_no_store
+  name: Classify an image url without saving the result.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: published_name
+    type: text
+    description: Specifies the name of the model to evaluate against.
+  - name: url
+    type: text
+    description: Url of the image.
+  - name: application
+    type: text
+    optional: true
+    description: Optional. Specifies the name of application using the endpoint.
+  folder: Custom Vision Prediction Client/ImagePredictionApi
+  connector: microsoft_com_cognitiveservices_prediction
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{project_id}}/classify/iterations/{{published_name}}/url/nostore
+    query:
+      application: "{{application}}"
+    body:
+      url: "{{url}}"
+- key: detect_image_url
+  name: Detect objects in an image url and saves the result.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: published_name
+    type: text
+    description: Specifies the name of the model to evaluate against.
+  - name: url
+    type: text
+    description: Url of the image.
+  - name: application
+    type: text
+    optional: true
+    description: Optional. Specifies the name of application using the endpoint.
+  folder: Custom Vision Prediction Client/ImagePredictionApi
+  connector: microsoft_com_cognitiveservices_prediction
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{project_id}}/detect/iterations/{{published_name}}/url
+    query:
+      application: "{{application}}"
+    body:
+      url: "{{url}}"
+- key: detect_image_url_with_no_store
+  name: Detect objects in an image url without saving the result.
+  params:
+  - name: project_id
+    type: uuid
+    description: The project id.
+  - name: published_name
+    type: text
+    description: Specifies the name of the model to evaluate against.
+  - name: url
+    type: text
+    description: Url of the image.
+  - name: application
+    type: text
+    optional: true
+    description: Optional. Specifies the name of application using the endpoint.
+  folder: Custom Vision Prediction Client/ImagePredictionApi
+  connector: microsoft_com_cognitiveservices_prediction
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{project_id}}/detect/iterations/{{published_name}}/url/nostore
+    query:
+      application: "{{application}}"
+    body:
+      url: "{{url}}"

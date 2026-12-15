@@ -1,0 +1,306 @@
+key: azure_com_apimanagement_apimusers
+name: azure.com:apimanagement-apimusers
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimusers
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: user_list_by_service
+  name: User_ListByService
+  description: Lists a collection of registered users in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: expand_groups
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Detailed Group in response.
+  folder: ApiManagementClient/User
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users
+    query:
+      api-version: "{{api_version}}"
+      expandGroups: "{{expand_groups}}"
+  records: /value
+- key: user_get
+  name: User_Get
+  description: Gets the details of the user specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/User
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: user_create_or_update
+  name: User_CreateOrUpdate
+  description: Creates or Updates a user.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/User
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: user_confirmation_password_send
+  name: UserConfirmationPassword_Send
+  description: Sends confirmation
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/UserConfirmationPasswordSend
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}/confirmations/password/send
+    query:
+      api-version: "{{api_version}}"
+- key: user_generate_sso_url
+  name: User_GenerateSsoUrl
+  description: >-
+    Retrieves a redirection URL containing an authentication token for signing a
+    given user into the developer portal.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Users
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}/generateSsoUrl
+    query:
+      api-version: "{{api_version}}"
+- key: user_group_list
+  name: UserGroup_List
+  description: Lists all user groups.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/UserGroup
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}/groups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: user_identities_list
+  name: UserIdentities_List
+  description: List of all user identities.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/UserIdentity
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}/identities
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: user_subscription_list
+  name: UserSubscription_List
+  description: Lists the collection of subscriptions of the specified user.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/UserSubscription
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}/subscriptions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: user_get_shared_access_token
+  name: User_GetSharedAccessToken
+  description: Gets the Shared Access Authorization Token for the User.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: user_id
+    type: text
+    description: User identifier. Must be unique in the current API Management service instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/UserToken
+  connector: azure_com_apimanagement_apimusers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/users/{{user_id}}/token
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

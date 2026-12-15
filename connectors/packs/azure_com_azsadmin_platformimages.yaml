@@ -1,0 +1,151 @@
+key: azure_com_azsadmin_platformimages
+name: azure.com:azsadmin-PlatformImages
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_platformimages
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: platform_images_list
+  name: Returns all platform images.
+  description: Returns a list of all platform images.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/PlatformImages
+  connector: azure_com_azsadmin_platformimages
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/artifactTypes/platformImage
+    query:
+      api-version: "{{api_version}}"
+- key: platform_images_get
+  name: Returns the requested platform image.
+  description: Returns the specific platform image matching publisher, offer, skus and version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: publisher
+    type: text
+    description: Name of the publisher.
+  - name: offer
+    type: text
+    description: Name of the offer.
+  - name: sku
+    type: text
+    description: Name of the SKU.
+  - name: version
+    type: text
+    description: The version of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/PlatformImages
+  connector: azure_com_azsadmin_platformimages
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/artifactTypes/platformImage/publishers/{{publisher}}/offers/{{offer}}/skus/{{sku}}/versions/{{version}}
+    query:
+      api-version: "{{api_version}}"
+- key: platform_images_create
+  name: Creates a platform image.
+  description: Creates a new platform image with given publisher, offer, skus and version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: publisher
+    type: text
+    description: Name of the publisher.
+  - name: offer
+    type: text
+    description: Name of the offer.
+  - name: sku
+    type: text
+    description: Name of the SKU.
+  - name: version
+    type: text
+    description: The version of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/PlatformImages
+  connector: azure_com_azsadmin_platformimages
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/artifactTypes/platformImage/publishers/{{publisher}}/offers/{{offer}}/skus/{{sku}}/versions/{{version}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: platform_images_delete
+  name: Deletes a platform image matching publisher, offer, skus and version
+  description: Delete a platform image
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: publisher
+    type: text
+    description: Name of the publisher.
+  - name: offer
+    type: text
+    description: Name of the offer.
+  - name: sku
+    type: text
+    description: Name of the SKU.
+  - name: version
+    type: text
+    description: The version of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: Compute Admin Client/PlatformImages
+  connector: azure_com_azsadmin_platformimages
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/artifactTypes/platformImage/publishers/{{publisher}}/offers/{{offer}}/skus/{{sku}}/versions/{{version}}
+    query:
+      api-version: "{{api_version}}"

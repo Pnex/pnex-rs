@@ -1,0 +1,28 @@
+key: amadeus_com_amadeus_trip_parser
+name: amadeus.com:amadeus-trip-parser
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_trip_parser
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v3
+    auth: none
+queries:
+- key: post_trip_parser_request
+  name: POST Trip Parser request
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: metaData, payload."
+  folder: Trip Parser/Trip
+  connector: amadeus_com_amadeus_trip_parser
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /travel/trip-parser
+    body: "{{body}}"

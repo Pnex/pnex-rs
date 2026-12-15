@@ -1,0 +1,67 @@
+key: ipqualityscore_com
+name: ipqualityscore.com
+version: "0.1.0"
+connectors:
+- name: ipqualityscore_com
+  kind: rest
+  host: ipqualityscore.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: email_validation
+  name: Email Validation
+  description: Email Validation
+  params:
+  - name: your_api_key_here
+    type: text
+    description: (Required) YOUR_API_KEY_HERE
+  - name: user_email_here
+    type: text
+    description: (Required) USER_EMAIL_HERE
+  folder: IPQualityScore API/email_validation
+  connector: ipqualityscore_com
+  kind: http
+  request:
+    method: get
+    path: /json/email/{{your_api_key_here}}/{{user_email_here}}
+- key: phone_validation
+  name: Phone Validation
+  description: Phone Validation
+  params:
+  - name: your_api_key_here
+    type: text
+    description: (Required) YOUR_API_KEY_HERE
+  - name: user_phone_here
+    type: text
+    description: (Required) USER_PHONE_HERE
+  - name: country
+    type: text
+    optional: true
+    description: country
+  folder: IPQualityScore API/phone_validation
+  connector: ipqualityscore_com
+  kind: http
+  request:
+    method: get
+    path: /json/phone/{{your_api_key_here}}/{{user_phone_here}}
+    query:
+      country: "{{country}}"
+- key: malicious_url_scanner
+  name: Malicious URL Scanner
+  description: Malicious URL Scanner
+  params:
+  - name: your_api_key_here
+    type: text
+    description: (Required) YOUR_API_KEY_HERE
+  - name: url_here
+    type: text
+    description: (Required) URL_HERE
+  folder: IPQualityScore API/malicious_url_scanner
+  connector: ipqualityscore_com
+  kind: http
+  request:
+    method: get
+    path: /json/url/{{your_api_key_here}}/{{url_here}}

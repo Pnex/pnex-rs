@@ -1,0 +1,1434 @@
+key: openaq
+name: OpenAQ
+version: "0.1.0"
+connectors:
+- name: openaq
+  kind: rest
+  host: openaq.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: favico_favicon_ico_get
+  name: Favico
+  folder: OpenAQ
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /favicon.ico
+- key: pong_ping_get
+  name: Pong
+  description: "Sanity check. This will let the user know that the service is operational. And this path operation will: * show a lifesign"
+  folder: OpenAQ
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /ping
+- key: cities_getv1_v1_cities_get
+  name: Provides a simple listing of cities within the platform
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain city or cities. (ex. ?city=Chicago or
+      ?city=Chicago&city=Boston)
+  - name: entity
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/cities
+    query:
+      city: "{{city}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      entity: "{{entity}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: countries_getv1_v1_countries_get
+  name: Countries Getv1
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/countries
+    query:
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: countries_get_v1_countries_country_id_get
+  name: Countries Get
+  params:
+  - name: country_id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/countries/{{country_id}}
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: latest_v1_get_v1_latest_get
+  name: Latest V1 Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain city or cities. (ex. ?city=Chicago or
+      ?city=Chicago&city=Boston)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/latest
+    query:
+      city: "{{city}}"
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: latest_v1_get_v1_latest_location_id_get
+  name: Latest V1 Get (latest_v1_get_v1_latest_location_id_get)
+  params:
+  - name: location_id
+    type: integer
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/latest/{{location_id}}
+    query:
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: locationsv1_get_v1_locations_get
+  name: Locationsv1 Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain city or cities. (ex. ?city=Chicago or
+      ?city=Chicago&city=Boston)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/locations
+    query:
+      city: "{{city}}"
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: locationsv1_get_v1_locations_location_id_get
+  name: Locationsv1 Get (locationsv1_get_v1_locations_location_id_get)
+  params:
+  - name: location_id
+    type: integer
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/locations/{{location_id}}
+    query:
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: measurements_get_v1_v1_measurements_get
+  name: Measurements Get V1
+  params:
+  - name: format
+    type: text
+    optional: true
+  - name: date_from
+    type: text
+    optional: true
+  - name: date_to
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+    description: Change the number of results returned.
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: offset
+    type: integer
+    optional: true
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/measurements
+    query:
+      coordinates: "{{coordinates}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      format: "{{format}}"
+      has_geo: "{{has_geo}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+- key: parameters_getv1_v1_parameters_get
+  name: Parameters Getv1
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: source_name
+    type: text
+    optional: true
+  - name: source_id
+    type: text
+    optional: true
+  - name: source_slug
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/parameters
+    query:
+      order_by: "{{order_by}}"
+      page: "{{page}}"
+      sourceId: "{{source_id}}"
+      sourceName: "{{source_name}}"
+      sourceSlug: "{{source_slug}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: sources_v1_get_v1_sources_get
+  name: Sources V1 Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: name
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v1
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v1/sources
+    query:
+      name: "{{name}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: averages_v2_get_v2_averages_get
+  name: Averages V2 Get
+  params:
+  - name: spatial
+    type: choice
+    values:
+    - country
+    - location
+    - project
+    - total
+    description: An enumeration.
+  - name: temporal
+    type: choice
+    values:
+    - day
+    - month
+    - year
+    - moy
+    - dow
+    - hour
+    - hod
+    description: An enumeration.
+  - name: date_from
+    type: text
+    optional: true
+  - name: date_to
+    type: text
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: project_id
+    type: integer
+    optional: true
+  - name: project
+    type: text
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/averages
+    query:
+      country_id: "{{country_id}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      project: "{{project}}"
+      project_id: "{{project_id}}"
+      spatial: "{{spatial}}"
+      temporal: "{{temporal}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cities_get_v2_cities_get
+  name: >-
+    Provides a simple listing of cities within the platform
+    (cities_get_v2_cities_get)
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain city or cities. (ex. ?city=Chicago or
+      ?city=Chicago&city=Boston)
+  - name: entity
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/cities
+    query:
+      city: "{{city}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      entity: "{{entity}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: countries_get_v2_countries_get
+  name: Countries Get (countries_get_v2_countries_get)
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/countries
+    query:
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: countries_get_v2_countries_country_id_get
+  name: Countries Get (countries_get_v2_countries_country_id_get)
+  params:
+  - name: country_id
+    type: text
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/countries/{{country_id}}
+    query:
+      country: "{{country}}"
+      page: "{{page}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: latest_get_v2_latest_get
+  name: Latest Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain city or cities. (ex. ?city=Chicago or
+      ?city=Chicago&city=Boston)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/latest
+    query:
+      city: "{{city}}"
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: latest_get_v2_latest_location_id_get
+  name: Latest Get (latest_get_v2_latest_location_id_get)
+  params:
+  - name: location_id
+    type: integer
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/latest/{{location_id}}
+    query:
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: locations_get_v2_locations_get
+  name: Locations Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain city or cities. (ex. ?city=Chicago or
+      ?city=Chicago&city=Boston)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/locations
+    query:
+      city: "{{city}}"
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: mobilegentilejson_v2_locations_tiles_mobile_generalized_tiles_js
+  name: Mobilegentilejson
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/tiles/mobile-generalized/tiles.json
+  records: /data
+- key: mobiletilejson_v2_locations_tiles_mobile_tiles_json_get
+  name: Mobiletilejson
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/tiles/mobile/tiles.json
+  records: /data
+- key: tilejson_v2_locations_tiles_tiles_json_get
+  name: Tilejson
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/tiles/tiles.json
+  records: /data
+- key: locations_get_v2_locations_location_id_get
+  name: Locations Get (locations_get_v2_locations_location_id_get)
+  params:
+  - name: location_id
+    type: integer
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/{{location_id}}
+    query:
+      coordinates: "{{coordinates}}"
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      has_geo: "{{has_geo}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: mfr_get_v2_manufacturers_get
+  name: Mfr Get
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/manufacturers
+  records: /results
+- key: measurements_get_v2_measurements_get
+  name: Measurements Get
+  params:
+  - name: format
+    type: text
+    optional: true
+  - name: date_from
+    type: text
+    optional: true
+  - name: date_to
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+    description: Change the number of results returned.
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: offset
+    type: integer
+    optional: true
+  - name: has_geo
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: coordinates
+    type: text
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/measurements
+    query:
+      coordinates: "{{coordinates}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      format: "{{format}}"
+      has_geo: "{{has_geo}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      radius: "{{radius}}"
+      unit: "{{unit}}"
+- key: model_get_v2_models_get
+  name: Model Get
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/models
+  records: /results
+- key: parameters_get_v2_parameters_get
+  name: Parameters Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: source_name
+    type: text
+    optional: true
+  - name: source_id
+    type: text
+    optional: true
+  - name: source_slug
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/parameters
+    query:
+      order_by: "{{order_by}}"
+      page: "{{page}}"
+      sourceId: "{{source_id}}"
+      sourceName: "{{source_name}}"
+      sourceSlug: "{{source_slug}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: projects_get_v2_projects_get
+  name: Projects Get
+  params:
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: project_id
+    type: integer
+    optional: true
+  - name: project
+    type: text
+    optional: true
+  - name: is_mobile
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: is_analysis
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/projects
+    query:
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      isAnalysis: "{{is_analysis}}"
+      isMobile: "{{is_mobile}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      project: "{{project}}"
+      project_id: "{{project_id}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: projects_get_v2_projects_project_id_get
+  name: Projects Get (projects_get_v2_projects_project_id_get)
+  params:
+  - name: project_id
+    type: integer
+  - name: country_id
+    type: text
+    optional: true
+    description: Limit results by a certain country using two letter country code. (ex. /US)
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Limit results by a certain country using two letter country code. (ex.
+      ?country=US or ?country=US&country=MX)
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: parameter_id
+    type: integer
+    optional: true
+  - name: parameter
+    type: text
+    optional: true
+  - name: unit
+    type: text
+    optional: true
+  - name: project
+    type: text
+    optional: true
+  - name: is_mobile
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: is_analysis
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}
+    query:
+      country: "{{country}}"
+      country_id: "{{country_id}}"
+      isAnalysis: "{{is_analysis}}"
+      isMobile: "{{is_mobile}}"
+      page: "{{page}}"
+      parameter: "{{parameter}}"
+      parameter_id: "{{parameter_id}}"
+      project: "{{project}}"
+      unit: "{{unit}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: sources_get_v2_sources_get
+  name: Sources Get
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Paginate through results.
+  - name: source_name
+    type: text
+    optional: true
+  - name: source_id
+    type: text
+    optional: true
+  - name: source_slug
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/sources
+    query:
+      page: "{{page}}"
+      sourceId: "{{source_id}}"
+      sourceName: "{{source_name}}"
+      sourceSlug: "{{source_slug}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: readme_get_v2_sources_readme_slug_get
+  name: Readme Get
+  params:
+  - name: slug
+    type: text
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/sources/readme/{{slug}}
+- key: summary_get_v2_summary_get
+  name: Summary Get
+  folder: OpenAQ/v2
+  connector: openaq
+  kind: http
+  request:
+    method: get
+    path: /v2/summary
+  records: /results

@@ -1,0 +1,385 @@
+key: azure_com_network_expressroutecrossconnection
+name: azure.com:network-expressRouteCrossConnection
+version: "0.1.0"
+connectors:
+- name: azure_com_network_expressroutecrossconnection
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: express_route_cross_connections_list
+  name: ExpressRouteCrossConnections_List
+  description: Retrieves all the ExpressRouteCrossConnections in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnections
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/expressRouteCrossConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_cross_connections_list_by_resource_group
+  name: ExpressRouteCrossConnections_ListByResourceGroup
+  description: Retrieves all the ExpressRouteCrossConnections in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnections
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_cross_connections_get
+  name: ExpressRouteCrossConnections_Get
+  description: Gets details about the specified ExpressRouteCrossConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group (peering location of the circuit).
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection (service key of the circuit).
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnections
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_cross_connections_create_or_update
+  name: ExpressRouteCrossConnections_CreateOrUpdate
+  description: Update the specified ExpressRouteCrossConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnections
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_cross_connections_update_tags
+  name: ExpressRouteCrossConnections_UpdateTags
+  description: Updates an express route cross connection tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the cross connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnections
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_cross_connection_peerings_list
+  name: ExpressRouteCrossConnectionPeerings_List
+  description: Gets all peerings in a specified ExpressRouteCrossConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnectionPeerings
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_cross_connection_peerings_get
+  name: ExpressRouteCrossConnectionPeerings_Get
+  description: Gets the specified peering for the ExpressRouteCrossConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnectionPeerings
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_cross_connection_peerings_create_or_update
+  name: ExpressRouteCrossConnectionPeerings_CreateOrUpdate
+  description: Creates or updates a peering in the specified ExpressRouteCrossConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnectionPeerings
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_cross_connection_peerings_delete
+  name: ExpressRouteCrossConnectionPeerings_Delete
+  description: Deletes the specified peering from the ExpressRouteCrossConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnectionPeerings
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_cross_connections_list_arp_table
+  name: ExpressRouteCrossConnections_ListArpTable
+  description: >-
+    Gets the currently advertised ARP table associated with the express route cross
+    connection in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnectionArpTable
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings/{{peering_name}}/arpTables/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_cross_connections_list_routes_table
+  name: ExpressRouteCrossConnections_ListRoutesTable
+  description: >-
+    Gets the currently advertised routes table associated with the express route
+    cross connection in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ExpressRouteCrossConnection REST APIs/ExpressRouteCrossConnectionRouteTable
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings/{{peering_name}}/routeTables/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_cross_connections_list_routes_table_summary
+  name: ExpressRouteCrossConnections_ListRoutesTableSummary
+  description: >-
+    Gets the route table summary associated with the express route cross connection
+    in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cross_connection_name
+    type: text
+    description: The name of the ExpressRouteCrossConnection.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: >-
+    ExpressRouteCrossConnection REST
+    APIs/ExpressRouteCrossConnectionRouteTableSummary
+  connector: azure_com_network_expressroutecrossconnection
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCrossConnections/{{cross_connection_name}}/peerings/{{peering_name}}/routeTablesSummary/{{device_path}}
+    query:
+      api-version: "{{api_version}}"

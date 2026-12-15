@@ -1,0 +1,201 @@
+key: azure_com_monitor_actiongroups_api
+name: azure.com:monitor-actionGroups_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_actiongroups_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: action_groups_list_by_subscription_id
+  name: ActionGroups_ListBySubscriptionId
+  description: Get a list of all action groups in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/microsoft.insights/actionGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: action_groups_list_by_resource_group
+  name: ActionGroups_ListByResourceGroup
+  description: Get a list of all action groups in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/actionGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: action_groups_get
+  name: ActionGroups_Get
+  description: Get an action group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: action_group_name
+    type: text
+    description: The name of the action group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/actionGroups/{{action_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: action_groups_create_or_update
+  name: ActionGroups_CreateOrUpdate
+  description: Create a new action group or update an existing one.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: action_group_name
+    type: text
+    description: The name of the action group.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/actionGroups/{{action_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: action_groups_update
+  name: ActionGroups_Update
+  description: >-
+    Updates an existing action group's tags. To update other fields use the
+    CreateOrUpdate method.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: action_group_name
+    type: text
+    description: The name of the action group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/actionGroups/{{action_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: action_groups_delete
+  name: ActionGroups_Delete
+  description: Delete an action group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: action_group_name
+    type: text
+    description: The name of the action group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/actionGroups/{{action_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: action_groups_enable_receiver
+  name: ActionGroups_EnableReceiver
+  description: >-
+    Enable a receiver in an action group. This changes the receiver's status from
+    Disabled to Enabled. This operation is only supported for Email or SMS receivers.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: action_group_name
+    type: text
+    description: The name of the action group.
+  - name: receiver_name
+    type: text
+    description: The name of the receiver to resubscribe.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Action Groups
+  connector: azure_com_monitor_actiongroups_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.insights/actionGroups/{{action_group_name}}/subscribe
+    query:
+      api-version: "{{api_version}}"
+    body:
+      receiverName: "{{receiver_name}}"

@@ -1,0 +1,366 @@
+key: azure_com_advisor
+name: azure.com:advisor
+version: "0.1.0"
+connectors:
+- name: azure_com_advisor
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: recommendation_metadata_list
+  name: Gets the list of metadata entities.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Metadata
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Advisor/metadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: recommendation_metadata_get
+  name: Gets the metadata entity.
+  params:
+  - name: name
+    type: text
+    description: Name of metadata entity.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Metadata
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Advisor/metadata/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: operations_list
+  name: Operations_List
+  description: Lists all the available Advisor REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Operations
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Advisor/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configurations_list_by_subscription
+  name: Retrieve Azure Advisor configurations.
+  description: >-
+    Retrieve Azure Advisor configurations and also retrieve configurations of
+    contained resource groups.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Configurations
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Advisor/configurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configurations_create_in_subscription
+  name: Create/Overwrite Azure Advisor configuration.
+  description: >-
+    Create/Overwrite Azure Advisor configuration and also delete all configurations
+    of contained resource groups.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Configurations
+  connector: azure_com_advisor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Advisor/configurations
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: recommendations_generate
+  name: Recommendations_Generate
+  description: >-
+    Initiates the recommendation generation or computation process for a
+    subscription. This operation is asynchronous. The generated recommendations are stored in a
+    cache in the Advisor service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/GenerateRecommendations
+  connector: azure_com_advisor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Advisor/generateRecommendations
+    query:
+      api-version: "{{api_version}}"
+- key: recommendations_get_generate_status
+  name: Recommendations_GetGenerateStatus
+  description: >-
+    Retrieves the status of the recommendation computation or generation process.
+    Invoke this API after calling the generation recommendation. The URI of this API
+    is returned in the Location field of the response header.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: operation_id
+    type: uuid
+    description: >-
+      The operation ID, which can be found from the Location field in the generate
+      recommendation response header.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/GenerateRecommendations
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Advisor/generateRecommendations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: recommendations_list
+  name: Recommendations_List
+  description: >-
+    Obtains cached recommendations for a subscription. The recommendations are
+    generated or computed by invoking generateRecommendations.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/GetRecommendations
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Advisor/recommendations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: suppressions_list
+  name: Suppressions_List
+  description: >-
+    Retrieves the list of snoozed or dismissed suppressions for a subscription. The
+    snoozed or dismissed attribute of a recommendation is referred to as a
+    suppression.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Suppressions
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Advisor/suppressions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configurations_list_by_resource_group
+  name: Retrieve Azure Advisor configurations. (configurations_list_by_resource_group)
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group
+    type: text
+    description: The name of the Azure resource group.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Configurations
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Advisor/configurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configurations_create_in_resource_group
+  name: >-
+    Create/Overwrite Azure Advisor configuration.
+    (configurations_create_in_resource_group)
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group
+    type: text
+    description: The name of the Azure resource group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Configurations
+  connector: azure_com_advisor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Advisor/configurations
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: recommendations_get
+  name: Recommendations_Get
+  description: Obtains details of a cached recommendation.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified Azure Resource Manager identifier of the resource to which
+      the recommendation applies.
+  - name: recommendation_id
+    type: text
+    description: The recommendation ID.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/GetRecommendations
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.Advisor/recommendations/{{recommendation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: suppressions_get
+  name: Suppressions_Get
+  description: Obtains the details of a suppression.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified Azure Resource Manager identifier of the resource to which
+      the recommendation applies.
+  - name: recommendation_id
+    type: text
+    description: The recommendation ID.
+  - name: name
+    type: text
+    description: The name of the suppression.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Suppressions
+  connector: azure_com_advisor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.Advisor/recommendations/{{recommendation_id}}/suppressions/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: suppressions_create
+  name: Suppressions_Create
+  description: >-
+    Enables the snoozed or dismissed attribute of a recommendation. The snoozed or
+    dismissed attribute is referred to as a suppression. Use this API to create or
+    update the snoozed or dismissed status of a recommendation.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified Azure Resource Manager identifier of the resource to which
+      the recommendation applies.
+  - name: recommendation_id
+    type: text
+    description: The recommendation ID.
+  - name: name
+    type: text
+    description: The name of the suppression.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Suppressions
+  connector: azure_com_advisor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.Advisor/recommendations/{{recommendation_id}}/suppressions/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: suppressions_delete
+  name: Suppressions_Delete
+  description: >-
+    Enables the activation of a snoozed or dismissed recommendation. The snoozed or
+    dismissed attribute of a recommendation is referred to as a suppression.
+  params:
+  - name: resource_uri
+    type: text
+    description: >-
+      The fully qualified Azure Resource Manager identifier of the resource to which
+      the recommendation applies.
+  - name: recommendation_id
+    type: text
+    description: The recommendation ID.
+  - name: name
+    type: text
+    description: The name of the suppression.
+  - name: api_version
+    type: text
+    description: The version of the API to be used with the client request.
+  folder: AdvisorManagementClient/Suppressions
+  connector: azure_com_advisor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.Advisor/recommendations/{{recommendation_id}}/suppressions/{{name}}
+    query:
+      api-version: "{{api_version}}"

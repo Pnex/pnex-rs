@@ -1,0 +1,29 @@
+key: selectpdf_com
+name: selectpdf.com
+version: "0.1.0"
+connectors:
+- name: selectpdf_com
+  kind: rest
+  host: selectpdf.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_api2_convert
+  name: Performs a html to pdf conversion
+  description: Converts provided HTML string or url to PDF
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: key. Optional: base_url, html, margin_bottom, margin_left, margin_right, margin_top, page_orientation, page_size, url."
+  folder: SelectPdf HTML To PDF API
+  connector: selectpdf_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/convert
+    body: "{{body}}"

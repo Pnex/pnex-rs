@@ -1,0 +1,487 @@
+key: azure_com_storagecache
+name: azure.com:storagecache
+version: "0.1.0"
+connectors:
+- name: azure_com_storagecache
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Resource Provider operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Operations
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.StorageCache/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: caches_list
+  name: Caches_List
+  description: Returns all Caches the user has access to under a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.StorageCache/caches
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: skus_list
+  name: Skus_List
+  description: Get the list of StorageCache.Cache SKUs available to this subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/SKUs
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.StorageCache/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: usage_models_list
+  name: UsageModels_List
+  description: Get the list of Cache Usage Models available to this subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/UsageModels
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.StorageCache/usageModels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: caches_list_by_resource_group
+  name: Caches_ListByResourceGroup
+  description: Returns all Caches the user has access to under a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: caches_get
+  name: Caches_Get
+  description: Returns a Cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: caches_create_or_update
+  name: Caches_CreateOrUpdate
+  description: Create or update a Cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: caches_update
+  name: Caches_Update
+  description: Update a Cache instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: caches_delete
+  name: Caches_Delete
+  description: Schedules a Cache for deletion.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: caches_flush
+  name: Caches_Flush
+  description: >-
+    Tells a Cache to write all dirty data to the Storage Target(s). During the
+    flush, clients will see errors returned until the flush is complete.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/flush
+    query:
+      api-version: "{{api_version}}"
+- key: caches_start
+  name: Caches_Start
+  description: Tells a Stopped state Cache to transition to Active state.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: caches_stop
+  name: Caches_Stop
+  description: Tells an Active Cache to transition to Stopped state.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: storage_targets_list_by_cache
+  name: StorageTargets_ListByCache
+  description: Returns a list of Storage Targets for the specified Cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/StorageTargets
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/storageTargets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_targets_get
+  name: StorageTargets_Get
+  description: Returns a Storage Target from a Cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: storage_target_name
+    type: text
+    description: Name of the Storage Target.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/StorageTargets
+  connector: azure_com_storagecache
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/storageTargets/{{storage_target_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_targets_create_or_update
+  name: StorageTargets_CreateOrUpdate
+  description: >-
+    Create or update a Storage Target. This operation is allowed at any time, but
+    if the Cache is down or unhealthy, the actual creation/modification of the Storage
+    Target may be delayed until the Cache is healthy again.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: storage_target_name
+    type: text
+    description: Name of the Storage Target.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/StorageTargets
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/storageTargets/{{storage_target_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_targets_delete
+  name: StorageTargets_Delete
+  description: >-
+    Removes a Storage Target from a Cache. This operation is allowed at any time,
+    but if the Cache is down or unhealthy, the actual removal of the Storage Target
+    may be delayed until the Cache is healthy again. Note that if the Cache has data to
+    flush to the Storage Target, the data will be flushed before the Storage Target
+    will be deleted.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: storage_target_name
+    type: text
+    description: Name of Storage Target.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/StorageTargets
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/storageTargets/{{storage_target_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: caches_upgrade_firmware
+  name: Caches_UpgradeFirmware
+  description: >-
+    Upgrade a Cache's firmware if a new version is available. Otherwise, this
+    operation has no effect.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Target resource group.
+  - name: cache_name
+    type: text
+    description: Name of Cache.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Storage Cache Mgmt Client/Caches
+  connector: azure_com_storagecache
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.StorageCache/caches/{{cache_name}}/upgrade
+    query:
+      api-version: "{{api_version}}"

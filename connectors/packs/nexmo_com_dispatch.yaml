@@ -1,0 +1,27 @@
+key: nexmo_com_dispatch
+name: nexmo.com:dispatch
+version: "0.1.0"
+connectors:
+- name: nexmo_com_dispatch
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v0.1/dispatch
+    auth: bearer
+queries:
+- key: create_workflow
+  name: Create a workflow
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: template, workflow."
+  folder: Dispatch API
+  connector: nexmo_com_dispatch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"

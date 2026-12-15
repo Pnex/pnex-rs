@@ -1,0 +1,185 @@
+key: amazonaws_com_marketplace_catalog
+name: amazonaws.com:marketplace-catalog
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_marketplace_catalog
+  kind: rest
+  host: catalog.marketplace.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_change_sets
+  name: ListChangeSets
+  description: >-
+    <p>Returns the list of change sets owned by the account being used to make the
+    call. You can filter this list by providing any combination of
+    <code>entityId</code>, <code>ChangeSetName</code>, and status. If you provide more than one filter,
+    the API operation applies a logical AND between the filters.</p> <p>You can
+    describe a change during the 60-day request history retention period for API
+    calls.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Catalog. Optional: FilterList, MaxResults, NextToken, Sort."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListChangeSets
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_entities
+  name: ListEntities
+  description: Provides the list of entities of a given type.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Catalog, EntityType. Optional: FilterList, MaxResults, NextToken, OwnershipType, Sort."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListEntities
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Lists all tags that have been added to a resource (either an <a
+    href="https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/welcome.html#catalog-api-entities">entity</a> or <a href="https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/welcome.html#working-with-change-sets">change set</a>).
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      Required. The Amazon Resource Name (ARN) associated with the resource you want
+      to list tags on.
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListTagsForResource
+    body:
+      ResourceArn: "{{resource_arn}}"
+- key: put_resource_policy
+  name: PutResourcePolicy
+  description: "Attaches a resource-based policy to an Entity. Examples of an entity include: <code>AmiProduct</code> and <code>ContainerProduct</code>."
+  params:
+  - name: policy
+    type: text
+    description: The policy document to set; formatted in JSON.
+  - name: resource_arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Entity resource you want to associate
+      with a resource policy.
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutResourcePolicy
+    body:
+      Policy: "{{policy}}"
+      ResourceArn: "{{resource_arn}}"
+- key: start_change_set
+  name: StartChangeSet
+  description: >-
+    <p>Allows you to request changes for your entities. Within a single
+    <code>ChangeSet</code>, you can't start the same change type against the same entity
+    multiple times. Additionally, when a <code>ChangeSet</code> is running, all the entities
+    targeted by the different changes are locked until the change set has completed
+    (either succeeded, cancelled, or failed). If you try to start a change set
+    containing a change against an entity that is already locked, you will receive a
+    <code>ResourceInUseEx…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Catalog, ChangeSet. Optional: ChangeSetName, ChangeSetTags, ClientRequestToken."
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartChangeSet
+    body: "{{body}}"
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Tags a resource (either an <a
+    href="https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/welcome.html#catalog-api-entities">entity</a> or <a
+    href="https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/welcome.html#working-with-change-sets">change set</a>).
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      Required. The Amazon Resource Name (ARN) associated with the resource you want
+      to tag.
+  - name: tags
+    type: json
+    description: "Required. A list of objects specifying each key name and value. Number of objects allowed: 1-50."
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TagResource
+    body:
+      ResourceArn: "{{resource_arn}}"
+      Tags: "{{tags}}"
+- key: untag_resource
+  name: UntagResource
+  description: >-
+    Removes a tag or list of tags from a resource (either an <a
+    href="https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/welcome.html#catalog-api-entities">entity</a> or <a href="https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/welcome.html#working-with-change-sets">change set</a>).
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      Required. The Amazon Resource Name (ARN) associated with the resource you want
+      to remove the tag from.
+  - name: tag_keys
+    type: json
+    description: "Required. A list of key names of tags to be removed. Number of strings allowed: 0-256."
+  folder: AWS Marketplace Catalog Service
+  connector: amazonaws_com_marketplace_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UntagResource
+    body:
+      ResourceArn: "{{resource_arn}}"
+      TagKeys: "{{tag_keys}}"

@@ -1,0 +1,27 @@
+key: esgenterprise_com
+name: esgenterprise.com
+version: "0.1.0"
+connectors:
+- name: esgenterprise_com
+  kind: rest
+  host: tf689y3hbj.execute-api.us-east-1.amazonaws.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /prod/authorization
+    auth: none
+queries:
+- key: get_search
+  name: List all company ESG Ratings
+  params:
+  - name: q
+    type: text
+    description: Company name or stock symbol
+  folder: ESG Rating Data/rating
+  connector: esgenterprise_com
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      q: "{{q}}"

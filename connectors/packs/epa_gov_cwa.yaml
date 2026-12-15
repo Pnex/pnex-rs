@@ -1,0 +1,936 @@
+key: epa_gov_cwa
+name: epa.gov:cwa
+version: "0.1.0"
+connectors:
+- name: epa_gov_cwa
+  kind: rest
+  host: echodata.epa.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /echo
+    auth: none
+queries:
+- key: get_cwa_rest_services_get_download
+  name: Clean Water Act (CWA) Download Data Service
+  description: >-
+    Based on the QID obtained from a get_facilities or get_facility_info query,
+    return a comma separated value (CSV) file of the facilities found.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: text
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - CSV = Facility results formatted as comma delimited file download (default)."
+  - name: qcolumns
+    type: text
+    optional: true
+    description: >-
+      Used to customize service output. A list of comma-separated column IDs of
+      output objects that will be returned in the service query object or download. Use the
+      metadata service endpoint for a complete list of Ids and definitions.
+  - name: p_pretty_print
+    type: number
+    optional: true
+    description: >-
+      Optional flag to request GeoJSON formatted results to be pretty printed. Only
+      provide a numeric value when the output needs to be human readable as pretty
+      printing has a performance cost.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_download
+    query:
+      output: "{{output}}"
+      p_pretty_print: "{{p_pretty_print}}"
+      qcolumns: "{{qcolumns}}"
+      qid: "{{qid}}"
+- key: get_cwa_rest_services_get_facilities
+  name: Clean Water Act (CWA) Facility Search Service
+  description: >-
+    Validates query search parameters and returns query identifier. Use the
+    responseset parameter to set the page size
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: p_fn
+    type: text
+    optional: true
+    description: >-
+      Facility Name Filter. Enter one or more case-insensitive facility names to
+      filter results. Provide multiple values as a comma-delimited list. See p_fntype for
+      additional modifiers.
+  - name: p_sa
+    type: text
+    optional: true
+    description: Facility street address. Enter a complete or partial street address.
+  - name: p_sa1
+    type: text
+    optional: true
+    description: >-
+      Facility street address. Enter a complete or partial street address. Note that
+      p_sa1 is culmulative with p_sa.
+  - name: p_ct
+    type: text
+    optional: true
+    description: >-
+      Facility City Filter. Enter a single case-insensitive city name to filter
+      results.
+  - name: p_co
+    type: text
+    optional: true
+    description: >-
+      Facility County Filter. Provide a single county name in combination with a
+      state value provided via p_st.
+  - name: p_fips
+    type: text
+    optional: true
+    description: >-
+      FIPS Code Filter. Enter a single 5-character Federal Information Processing
+      Standards (FIPS) state + county value to restrict results. E.g. to limit results to
+      Kenosha County, Wisconsin, use 55059.
+  - name: p_st
+    type: text
+    optional: true
+    description: >-
+      Facility State and State-Equivalent Filter. Provide one or more USPS postal
+      abbreviations for states and state-equivalents to filter results. Provide multiple
+      values as a comma-delimited list.
+  - name: p_zip
+    type: text
+    optional: true
+    description: >-
+      5-Digit ZIP Code Filter. Provide one or more 5-digit postal zip codes to filter
+      results. May contain multiple comma-separated values.
+  - name: p_frs
+    type: text
+    optional: true
+    description: >-
+      Facility Registry Service ID Filter. Enter a single 12-digit FRS identifier to
+      filter results.
+  - name: p_reg
+    type: choice
+    values:
+    - "01"
+    - "02"
+    - "03"
+    - "04"
+    - "05"
+    - "06"
+    - "07"
+    - "08"
+    - "09"
+    - "10"
+    optional: true
+    description: >-
+      EPA Region Filter. Provide a single value of 01 thru 10 to restrict results to
+      a single EPA region.
+  - name: p_sic
+    type: text
+    optional: true
+    description: >-
+      Standard Industrial Classification (SIC) Code Filter. Enter a single 4-digit
+      SIC Code to filter results. If more complex filtering is required, use p_sic2 and
+      p_sic4.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_facilities
+    query:
+      output: "{{output}}"
+      p_co: "{{p_co}}"
+      p_ct: "{{p_ct}}"
+      p_fips: "{{p_fips}}"
+      p_fn: "{{p_fn}}"
+      p_frs: "{{p_frs}}"
+      p_reg: "{{p_reg}}"
+      p_sa: "{{p_sa}}"
+      p_sa1: "{{p_sa1}}"
+      p_sic: "{{p_sic}}"
+      p_st: "{{p_st}}"
+      p_zip: "{{p_zip}}"
+- key: get_cwa_rest_services_get_facility_info
+  name: Clean Water Act (CWA) Facility Enhanced Search Service
+  description: >-
+    Returns either an array of Facilities or an array of Clusters that meet the
+    specified search criteria.
+  params:
+  - name: output
+    type: text
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language. - CSV = Facility results formatted a…"
+  - name: p_fn
+    type: text
+    optional: true
+    description: >-
+      Facility Name Filter. Enter one or more case-insensitive facility names to
+      filter results. Provide multiple values as a comma-delimited list. See p_fntype for
+      additional modifiers.
+  - name: p_sa
+    type: text
+    optional: true
+    description: Facility street address. Enter a complete or partial street address.
+  - name: p_sa1
+    type: text
+    optional: true
+    description: >-
+      Facility street address. Enter a complete or partial street address. Note that
+      p_sa1 is culmulative with p_sa.
+  - name: p_ct
+    type: text
+    optional: true
+    description: >-
+      Facility City Filter. Enter a single case-insensitive city name to filter
+      results.
+  - name: p_co
+    type: text
+    optional: true
+    description: >-
+      Facility County Filter. Provide a single county name in combination with a
+      state value provided via p_st.
+  - name: p_fips
+    type: text
+    optional: true
+    description: >-
+      FIPS Code Filter. Enter a single 5-character Federal Information Processing
+      Standards (FIPS) state + county value to restrict results. E.g. to limit results to
+      Kenosha County, Wisconsin, use 55059.
+  - name: p_st
+    type: text
+    optional: true
+    description: >-
+      Facility State and State-Equivalent Filter. Provide one or more USPS postal
+      abbreviations for states and state-equivalents to filter results. Provide multiple
+      values as a comma-delimited list.
+  - name: p_zip
+    type: text
+    optional: true
+    description: >-
+      5-Digit ZIP Code Filter. Provide one or more 5-digit postal zip codes to filter
+      results. May contain multiple comma-separated values.
+  - name: p_frs
+    type: text
+    optional: true
+    description: >-
+      Facility Registry Service ID Filter. Enter a single 12-digit FRS identifier to
+      filter results.
+  - name: p_reg
+    type: choice
+    values:
+    - "01"
+    - "02"
+    - "03"
+    - "04"
+    - "05"
+    - "06"
+    - "07"
+    - "08"
+    - "09"
+    - "10"
+    optional: true
+    description: >-
+      EPA Region Filter. Provide a single value of 01 thru 10 to restrict results to
+      a single EPA region.
+  - name: p_sic
+    type: text
+    optional: true
+    description: >-
+      Standard Industrial Classification (SIC) Code Filter. Enter a single 4-digit
+      SIC Code to filter results. If more complex filtering is required, use p_sic2 and
+      p_sic4.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_facility_info
+    query:
+      output: "{{output}}"
+      p_co: "{{p_co}}"
+      p_ct: "{{p_ct}}"
+      p_fips: "{{p_fips}}"
+      p_fn: "{{p_fn}}"
+      p_frs: "{{p_frs}}"
+      p_reg: "{{p_reg}}"
+      p_sa: "{{p_sa}}"
+      p_sa1: "{{p_sa1}}"
+      p_sic: "{{p_sic}}"
+      p_st: "{{p_st}}"
+      p_zip: "{{p_zip}}"
+- key: get_cwa_rest_services_get_geojson
+  name: Clean Water Act (CWA) GeoJSON Service
+  description: >-
+    Based on the QID obtained from a get_facilities or get_facility_info query,
+    return GeoJSON of the facilities found.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: text
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - GEOJSON = Facility results formatted as GeoJSON feature collection (default). - GEOJSONP = Facility results formatted as GeoJSON feature collection with Padding. - GEOJSOND = Facility results formatted as GeoJSON feature collection download."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: newsort
+    type: number
+    optional: true
+    description: >-
+      Output Sort Column. Enter the number of the column on which the data will be
+      sorted. If unpopulated results will sort on the first column.
+  - name: descending
+    type: text
+    optional: true
+    description: >-
+      Output Sort Column Descending Flag. Enter Y to column identified in the newsort
+      parameter descending. Enter N to use ascending sort order. Used only when
+      newsort parameter is populated.
+  - name: qcolumns
+    type: text
+    optional: true
+    description: >-
+      Used to customize service output. A list of comma-separated column IDs of
+      output objects that will be returned in the service query object or download. Use the
+      metadata service endpoint for a complete list of Ids and definitions.
+  - name: p_pretty_print
+    type: number
+    optional: true
+    description: >-
+      Optional flag to request GeoJSON formatted results to be pretty printed. Only
+      provide a numeric value when the output needs to be human readable as pretty
+      printing has a performance cost.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_geojson
+    query:
+      callback: "{{callback}}"
+      descending: "{{descending}}"
+      newsort: "{{newsort}}"
+      output: "{{output}}"
+      p_pretty_print: "{{p_pretty_print}}"
+      qcolumns: "{{qcolumns}}"
+      qid: "{{qid}}"
+  records: /features
+- key: get_cwa_rest_services_get_info_clusters
+  name: Clean Water Act (CWA) Info Clusters Service
+  description: >-
+    Based on the QID obtained from a clustered get_facility_info query, download
+    cluster facility information as either a CSV or GEOJSON file.
+  params:
+  - name: p_qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: text
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - CSV = Facility results formatted as comma delimited file download (default). - GEOJSOND = Facility results formatted as GeoJSON feature collection download."
+  - name: p_pretty_print
+    type: number
+    optional: true
+    description: >-
+      Optional flag to request GeoJSON formatted results to be pretty printed. Only
+      provide a numeric value when the output needs to be human readable as pretty
+      printing has a performance cost.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_info_clusters
+    query:
+      output: "{{output}}"
+      p_pretty_print: "{{p_pretty_print}}"
+      p_qid: "{{p_qid}}"
+- key: get_cwa_rest_services_get_map
+  name: Clean Water Act (CWA) Map Service
+  description: >-
+    The purpose of the GET_MAP service is to display facility coordinates and
+    facility clusters related to a get_facilities facility query. Currently, the maximum
+    number of coordinates returned is 500. GET_MAP performs automatic clustering at
+    the state, county, and zip code levels to maximize the number of coordinates
+    returned.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: p_id
+    type: text
+    description: >-
+      Nine-character code used to uniquely identify a permitted NPDES facility. The
+      NPDES permit program regulates the direct discharge of pollutants into US waters.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: tablelist
+    type: text
+    optional: true
+    description: Table List Flag. Enter a Y to display the first page of facility results.
+  - name: c1_lat
+    type: number
+    optional: true
+    description: >-
+      Latitude of 1st corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  - name: c1_long
+    type: number
+    optional: true
+    description: >-
+      Longitude of 1st corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  - name: c2_lat
+    type: number
+    optional: true
+    description: >-
+      Latitude of 2nd corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  - name: c2_long
+    type: number
+    optional: true
+    description: >-
+      Longitude of 2nd corner of box that bounds the resulting facilities. The
+      latitude and longitude of both corners of the bounding box must be provided.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_map
+    query:
+      c1_lat: "{{c1_lat}}"
+      c1_long: "{{c1_long}}"
+      c2_lat: "{{c2_lat}}"
+      c2_long: "{{c2_long}}"
+      callback: "{{callback}}"
+      output: "{{output}}"
+      p_id: "{{p_id}}"
+      qid: "{{qid}}"
+      tablelist: "{{tablelist}}"
+- key: get_cwa_rest_services_get_qid
+  name: Clean Water Act (CWA) Paginated Results Service
+  description: >-
+    GET_QID is passed with a query ID corresponding to a previously run
+    get_facilities query. It then returns a Facility object containing all matching facilities.
+    The main purpose of GET_QID is for large querysets that contain multiple pages
+    (responsesets) of output. GET_QID allows for pagination and for the selection and
+    sorting of columns.
+  params:
+  - name: qid
+    type: text
+    description: Query ID Selector. Enter the QueryID number from a previously run query.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: pageno
+    type: number
+    optional: true
+    description: >-
+      Indicates the number of the page to display. It is used only when the results
+      are paginated.
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: newsort
+    type: number
+    optional: true
+    description: >-
+      Output Sort Column. Enter the number of the column on which the data will be
+      sorted. If unpopulated results will sort on the first column.
+  - name: descending
+    type: text
+    optional: true
+    description: >-
+      Output Sort Column Descending Flag. Enter Y to column identified in the newsort
+      parameter descending. Enter N to use ascending sort order. Used only when
+      newsort parameter is populated.
+  - name: qcolumns
+    type: text
+    optional: true
+    description: >-
+      Used to customize service output. A list of comma-separated column IDs of
+      output objects that will be returned in the service query object or download. Use the
+      metadata service endpoint for a complete list of Ids and definitions.
+  folder: >-
+    U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Facility
+    Information
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.get_qid
+    query:
+      callback: "{{callback}}"
+      descending: "{{descending}}"
+      newsort: "{{newsort}}"
+      output: "{{output}}"
+      pageno: "{{pageno}}"
+      qcolumns: "{{qcolumns}}"
+      qid: "{{qid}}"
+- key: get_cwa_rest_services_metadata
+  name: Clean Water Act (CWA) Metadata Service
+  description: >-
+    Returns the JSON Object Name and ColumnId for usage with the qcolumns parameter
+    for get_qid, get_facility_info and other service endpoints.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Metadata
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /cwa_rest_services.metadata
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+- key: get_rest_lookups_bp_tribes
+  name: ECHO BP Tribes Lookup Service
+  description: >-
+    Returns the EPA Standard Indian Tribes and Native Alaskan Villages tribal_id
+    and tribe_name.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.bp_tribes
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_cwa_parameters
+  name: ECHO CWA Parameter Lookup Service
+  description: >-
+    Look up Clean Water Act parameter codes and descriptions in the Integrated
+    Compliance Information System - National Pollutant Discharge Elimination System
+    (ICIS-NPDES) by code or term.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.cwa_parameters
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_cwa_pollutants
+  name: ECHO CWA Pollutants Lookup Service
+  description: Look up Clean Water Act pollutants by name
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.cwa_pollutants
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_federal_agencies
+  name: ECHO Federal Agency Lookup Service
+  description: Look up Federal Agency Code
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.federal_agencies
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_icis_inspection_types
+  name: ECHO ICIS NPDES Inspection Types Lookup Service
+  description: Returns the ICIS NPDES Compliance Monitoring Type Code and Description.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.icis_inspection_types
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_icis_law_sections
+  name: ECHO ICIS NPDES Law Sections Lookup Service
+  description: Returns the ICIS NPDES Law Section Descriptions.
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: statute_code
+    type: text
+    optional: true
+  - name: status_flag
+    type: text
+    optional: true
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  - name: sort_order
+    type: number
+    optional: true
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.icis_law_sections
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+      sort_order: "{{sort_order}}"
+      status_flag: "{{status_flag}}"
+      statute_code: "{{statute_code}}"
+- key: get_rest_lookups_naics_codes
+  name: ECHO NAICS Codes Lookup Service
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  - name: search_code
+    type: text
+    optional: true
+    description: Enter a partial or complete code value.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.naics_codes
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_code: "{{search_code}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_npdes_parameters
+  name: ECHO NPDES Parameters Lookup Service
+  description: >-
+    ICIS Limit Parameter Code and Name lookup based on the supply of a partial
+    parameter name. (NPDES = National Pollutant Discharge Elimination System)
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: search_term
+    type: text
+    optional: true
+    description: Enter a partial or complete search phrase or word.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.npdes_parameters
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      search_term: "{{search_term}}"
+- key: get_rest_lookups_wbd_code_lu
+  name: ECHO WBD Code Lookup Service
+  description: >-
+    USGS Watershed Boundary Dataset (WBD) Name lookup based on a supplied WBD Code
+    and Watershed Level
+  params:
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: wbd_code
+    type: text
+    optional: true
+    description: Two-digit watershed code [Hydrologic Unit Code (HUC)].
+  - name: wbd_level
+    type: text
+    optional: true
+    description: >-
+      The number of digits of the watershed code [Hydrologic Unit Code (HUC)]
+      returned in the ValueCode. Must be an even number between 4 and 12.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.wbd_code_lu
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      wbd_code: "{{wbd_code}}"
+      wbd_level: "{{wbd_level}}"
+- key: get_rest_lookups_wbd_name_lu
+  name: ECHO WBD Name Lookup Service
+  description: >-
+    USGS Watershed Boundary Dataset (WBD) Code lookup based on a supplied WBD Name
+    and Watershed Level
+  params:
+  - name: wbd_name
+    type: text
+    description: Watershed Name Filter.
+  - name: output
+    type: choice
+    values:
+    - JSONP
+    - JSON
+    - XML
+    optional: true
+    description: "Output Format Flag. Enter one of the following keywords: - JSON = Data model formatted as Javascript Object Notation (default). - JSONP = Data model formatted as Javascript Object Notation with Padding. - XML = Data model formatted as Extensible Markup Language."
+  - name: callback
+    type: text
+    optional: true
+    description: >-
+      JSONP Callback. For use with JSONP and GEOJSONP output only. Enter a name of
+      the function in which to wrap the JSON response.
+  - name: wbd_level
+    type: text
+    optional: true
+    description: >-
+      The number of digits of the watershed code [Hydrologic Unit Code (HUC)]
+      returned in the ValueCode. Must be an even number between 4 and 12.
+  folder: U.S. EPA Enforcement and Compliance History Online (ECHO) -…/Lookups
+  connector: epa_gov_cwa
+  kind: http
+  request:
+    method: get
+    path: /rest_lookups.wbd_name_lu
+    query:
+      callback: "{{callback}}"
+      output: "{{output}}"
+      wbd_level: "{{wbd_level}}"
+      wbd_name: "{{wbd_name}}"

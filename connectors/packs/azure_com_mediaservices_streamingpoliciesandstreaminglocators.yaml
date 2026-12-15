@@ -1,0 +1,303 @@
+key: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+name: azure.com:mediaservices-StreamingPoliciesAndStreamingLocators
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: streaming_locators_list
+  name: List Streaming Locators
+  description: Lists the Streaming Locators in the account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingLocators
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: streaming_locators_get
+  name: Get a Streaming Locator
+  description: Get the details of a Streaming Locator in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_locator_name
+    type: text
+    description: The Streaming Locator name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingLocators/{{streaming_locator_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_locators_create
+  name: Create a Streaming Locator
+  description: Create a Streaming Locator in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_locator_name
+    type: text
+    description: The Streaming Locator name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingLocators/{{streaming_locator_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: streaming_locators_delete
+  name: Delete a Streaming Locator
+  description: Deletes a Streaming Locator in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_locator_name
+    type: text
+    description: The Streaming Locator name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingLocators/{{streaming_locator_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_locators_list_content_keys
+  name: List Content Keys
+  description: List Content Keys used by this Streaming Locator
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_locator_name
+    type: text
+    description: The Streaming Locator name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingLocators/{{streaming_locator_name}}/listContentKeys
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_locators_list_paths
+  name: List Paths
+  description: List Paths supported by this Streaming Locator
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_locator_name
+    type: text
+    description: The Streaming Locator name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingLocators/{{streaming_locator_name}}/listPaths
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_policies_list
+  name: List Streaming Policies
+  description: Lists the Streaming Policies in the account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: streaming_policies_get
+  name: Get a Streaming Policy
+  description: Get the details of a Streaming Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_policy_name
+    type: text
+    description: The Streaming Policy name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingPolicies/{{streaming_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: streaming_policies_create
+  name: Create a Streaming Policy
+  description: Create a Streaming Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_policy_name
+    type: text
+    description: The Streaming Policy name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingPolicies/{{streaming_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: streaming_policies_delete
+  name: Delete a Streaming Policy
+  description: Deletes a Streaming Policy in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: streaming_policy_name
+    type: text
+    description: The Streaming Policy name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_streamingpoliciesandstreaminglocators
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/streamingPolicies/{{streaming_policy_name}}
+    query:
+      api-version: "{{api_version}}"

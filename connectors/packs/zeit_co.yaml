@@ -1,0 +1,103 @@
+key: zeit_co
+name: zeit.co
+version: "0.1.0"
+connectors:
+- name: zeit_co
+  kind: rest
+  host: api.zeit.co
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_webhooks
+  name: Get a list of existent webhooks
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: A team id in case you want to act on behalf of a team
+  folder: ZEIT API/webhooks
+  connector: zeit_co
+  kind: http
+  request:
+    method: get
+    path: /v1/integrations/webhooks
+    query:
+      teamId: "{{team_id}}"
+- key: create_webhook
+  name: Create a new webhook
+  params:
+  - name: name
+    type: text
+    description: A name to assign to the webhook
+  - name: url
+    type: text
+    description: The URL ZEIT will post to when events happen
+  - name: team_id
+    type: text
+    optional: true
+    description: A team id in case you want to act on behalf of a team
+  folder: ZEIT API/webhooks
+  connector: zeit_co
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/integrations/webhooks
+    query:
+      teamId: "{{team_id}}"
+    body:
+      name: "{{name}}"
+      url: "{{url}}"
+- key: delete_webhooks
+  name: Remove a webhook by id
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: A team id in case you want to act on behalf of a team
+  folder: ZEIT API/webhooks
+  connector: zeit_co
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/integrations/webhooks/:id
+    query:
+      teamId: "{{team_id}}"
+- key: get_domains
+  name: Gets a list of domains registered for the authenticating user.
+  params:
+  - name: team_id
+    type: text
+    optional: true
+    description: A team id in case you want to act on behalf of a team
+  folder: ZEIT API/domains
+  connector: zeit_co
+  kind: http
+  request:
+    method: get
+    path: /v4/domains
+    query:
+      teamId: "{{team_id}}"
+  records: /domains
+- key: get_domain
+  name: Get a domain for the authenticated user by name
+  params:
+  - name: name
+    type: text
+    description: A team id in case you want to act on behalf of a team
+  - name: team_id
+    type: text
+    optional: true
+    description: A team id in case you want to act on behalf of a team
+  folder: ZEIT API/domains
+  connector: zeit_co
+  kind: http
+  request:
+    method: get
+    path: /v4/domains/{{name}}
+    query:
+      teamId: "{{team_id}}"

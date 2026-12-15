@@ -1,0 +1,654 @@
+key: lufthansa_com_partner
+name: lufthansa.com:partner
+version: "0.1.0"
+connectors:
+- name: lufthansa_com_partner
+  kind: rest
+  host: api.lufthansa.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: oauth2_client_credentials
+    token_url: https://api.lufthansa.com/v1/partners/oauth/token
+queries:
+- key: baggage_trip_and_contact
+  name: Baggage Trip and Contact
+  description: >-
+    Retrieve passenger trip, contact and baggage details. This service is only
+    accessible for LH privileged partners
+  params:
+  - name: search_id
+    type: text
+    description: Bag tag number, PNR, boarding card or FQTV ID
+  folder: LH Partner API/Baggage
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /baggage/baggagetripandcontact/{{search_id}}
+- key: all_fares
+  name: All Fares
+  description: "Retrieves all available fares for a specific Origin & Destination pair on a given date. Available fares are: One-way and Return for 4U. Return only for OS"
+  params:
+  - name: catalogues
+    type: text
+    description: Specifies in which catalogue the fares need to be searched (e.g.'4U;OS').
+  - name: origin
+    type: text
+    description: Enter journey origin (e.g 'FRA').
+  - name: destination
+    type: text
+    description: Enter journey destination (e.g 'MAD').
+  - name: travel_date
+    type: text
+    description: Enter journey travel-date (e.g 2016-10-20)
+  - name: return_date
+    type: text
+    optional: true
+    description: Enter journey return-date (e.g 2016-10-31)'.
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Enter the required cabin class (e.g econonmy, business etc.). (Acceptable values are: \"\", \"economy\", \"premium economy\", \"business\", \"first\")"
+  - name: travelers
+    type: text
+    optional: true
+    description: >-
+      Specifies the type and number of travelers (e.g. '(adult=2;child=2;infant=1)')
+      For LH only (adult=1) possible.
+  - name: fare_family
+    type: text
+    optional: true
+    description: "Mandatory for 4U. Specifies, which fares to be returned, such as basic, smart, best, smartflex, bestflex . (Acceptable values are: \"\", \"basic\", \"smart\", \"best\", \"smartflex\", \"bestflex\")"
+  - name: trackingid
+    type: text
+    optional: true
+    description: Austrian Airlines only - specify the web tracking id to be used in OS Deep link.
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/allfares
+    query:
+      cabin-class: "{{cabin_class}}"
+      catalogues: "{{catalogues}}"
+      destination: "{{destination}}"
+      fare-family: "{{fare_family}}"
+      origin: "{{origin}}"
+      return-date: "{{return_date}}"
+      trackingid: "{{trackingid}}"
+      travel-date: "{{travel_date}}"
+      travelers: "{{travelers}}"
+- key: best_fares
+  name: Best Fares
+  description: >-
+    Retrieve best fares for the requested journey across multiple days or multiple
+    months.
+  params:
+  - name: catalogues
+    type: text
+    description: Search fares from these carriers' catalogues (e.g. '4U;OS;LH')
+  - name: origin
+    type: text
+    description: Journey origin. 3-letter IATA airport code (e.g. 'FRA')
+  - name: destination
+    type: text
+    description: Journey destination. 3-letter IATA airport code (e.g. 'MAD')
+  - name: travel_date
+    type: text
+    description: Journey travel-date (YYYY-MM-DD)
+  - name: trip_duration
+    type: text
+    description: Trip duration in days (e.g. '7')
+  - name: range
+    type: text
+    description: "Fare range: 'byday' or 'bymonth' (Acceptable values are: \"byday\", \"bymonth\")"
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Cabin class: 'economy', 'premium_economy', 'business', 'first' (Acceptable values are: \"\", \"economy\", \"premium_economy\", \"business\", \"first\")"
+  - name: country
+    type: text
+    optional: true
+    description: Country code of requestor. 2-letter ISO 3166-1 country code (e.g. 'de')
+  - name: trackingid
+    type: text
+    optional: true
+    description: Austrian Airlines only - specify the web tracking id to be used in OS Deep link.
+  - name: fare_family
+    type: text
+    optional: true
+    description: "Fare family: basic, smart, best, smartflex, bestflex - Germanwings only (Acceptable values are: \"\", \"basic\", \"smart\", \"best\", \"smartflex\", \"bestflex\")"
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/bestfares
+    query:
+      cabin-class: "{{cabin_class}}"
+      catalogues: "{{catalogues}}"
+      country: "{{country}}"
+      destination: "{{destination}}"
+      fare-family: "{{fare_family}}"
+      origin: "{{origin}}"
+      range: "{{range}}"
+      trackingid: "{{trackingid}}"
+      travel-date: "{{travel_date}}"
+      trip-duration: "{{trip_duration}}"
+- key: deep_links
+  name: Deep Links
+  description: Returns valid deep links for the provided input parameters
+  params:
+  - name: catalogues
+    type: text
+    description: Carrier for which the deep link will be created (e.g. 'LH')
+  - name: trackingid
+    type: text
+    description: Deep link tracking ID
+  - name: country
+    type: text
+    description: 2-letter ISO 3166-1 country code
+  - name: lang
+    type: text
+    description: 2-letter ISO 3166-1 language code
+  - name: origin
+    type: text
+    optional: true
+    description: Journey origin. 3-letter IATA airport or city code (e.g. 'FRA')
+  - name: origin_name
+    type: text
+    optional: true
+    description: Journey origin airport or city name (e.g. 'frankfurt')
+  - name: destination
+    type: text
+    optional: true
+    description: Journey destination. 3-letter IATA airport or city code (e.g. 'MAD')
+  - name: destination_name
+    type: text
+    optional: true
+    description: Journey destination airport or city name (e.g. 'madrid')
+  - name: travel_date
+    type: text
+    optional: true
+    description: Journey travel-date (YYYY-MM-DD)
+  - name: return_date
+    type: text
+    optional: true
+    description: Journey return-date (YYYY-MM-DD)
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Cabin class: 'economy', 'premium_economy', 'business', 'first' (Acceptable values are: \"\", \"economy\", \"premium_economy\", \"business\", \"first\")"
+  - name: outbound_segments
+    type: text
+    optional: true
+    description: Outbound flight segments in the sequence of travel (e.g. 'LH096;LH480')
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/deeplink
+    query:
+      cabin-class: "{{cabin_class}}"
+      catalogues: "{{catalogues}}"
+      country: "{{country}}"
+      destination: "{{destination}}"
+      destination-name: "{{destination_name}}"
+      lang: "{{lang}}"
+      origin: "{{origin}}"
+      origin-name: "{{origin_name}}"
+      outbound-segments: "{{outbound_segments}}"
+      return-date: "{{return_date}}"
+      trackingid: "{{trackingid}}"
+      travel-date: "{{travel_date}}"
+- key: lh_deep_links_ffp
+  name: LH Deep Links - FFP
+  description: Returns valid LH deep links (FFP - links to flight selection screen on LH.COM)
+  params:
+  - name: catalogues
+    type: text
+    description: Carrier for which the deep link will be created (e.g. 'LH')
+  - name: origin
+    type: text
+    description: Journey origin. 3-letter IATA airport or city code (e.g. 'FRA')
+  - name: destination
+    type: text
+    description: Journey destination. 3-letter IATA airport or city code (e.g. 'MAD')
+  - name: travel_date
+    type: text
+    description: Journey travel-date (YYYY-MM-DD)
+  - name: trackingid
+    type: text
+    description: Deep link tracking ID
+  - name: country
+    type: text
+    description: 2-letter ISO 3166-1 country code
+  - name: lang
+    type: text
+    description: 2-letter ISO 3166-1 language code
+  - name: return_date
+    type: text
+    optional: true
+    description: Journey return-date (YYYY-MM-DD)
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Cabin class: 'economy', 'premium_economy', 'business', 'first' (Acceptable values are: \"\", \"economy\", \"premium_economy\", \"business\", \"first\")"
+  - name: travelers
+    type: text
+    optional: true
+    description: Type and number of travelers (e.g. '(adult=2;child=2;infant=1)')
+  - name: partnerid
+    type: text
+    optional: true
+    description: Deep link partner id (e.g. '1247')
+  - name: encryption_key
+    type: text
+    optional: true
+    description: Deep link encryption-key
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/deeplink/ffp
+    query:
+      cabin-class: "{{cabin_class}}"
+      catalogues: "{{catalogues}}"
+      country: "{{country}}"
+      destination: "{{destination}}"
+      encryption-key: "{{encryption_key}}"
+      lang: "{{lang}}"
+      origin: "{{origin}}"
+      partnerid: "{{partnerid}}"
+      return-date: "{{return_date}}"
+      trackingid: "{{trackingid}}"
+      travel-date: "{{travel_date}}"
+      travelers: "{{travelers}}"
+- key: lh_deep_links_itco
+  name: LH Deep Links - ITCO
+  description: Returns valid LH deep links (ITCO - links to shopping cart on LH.COM)
+  params:
+  - name: catalogues
+    type: text
+    description: Carrier for which the deep link will be created (e.g. 'LH')
+  - name: origin
+    type: text
+    description: Journey origin. 3-letter IATA airport or city code (e.g. 'FRA')
+  - name: destination
+    type: text
+    description: Journey destination. 3-letter IATA airport or city code (e.g. 'MAD')
+  - name: travel_date
+    type: text
+    description: Journey travel-date (YYYY-MM-DD)
+  - name: outbound_segments
+    type: text
+    description: Outbound flight segments in the sequence of travel (e.g. 'LH096;LH480')
+  - name: fare
+    type: text
+    description: Travel fare (e.g. '1341.45')
+  - name: fare_currency
+    type: text
+    description: Fare currency (e.g. 'EUR')
+  - name: trackingid
+    type: text
+    description: Deep link tracking ID
+  - name: country
+    type: text
+    description: 2-letter ISO 3166-1 country code
+  - name: lang
+    type: text
+    description: 2-letter ISO 3166-1 language code
+  - name: return_date
+    type: text
+    optional: true
+    description: Journey return-date (YYYY-MM-DD)
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Cabin class: 'economy', 'premium_economy', 'business', 'first' (Acceptable values are: \"\", \"economy\", \"premium_economy\", \"business\", \"first\")"
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/deeplink/itco
+    query:
+      cabin-class: "{{cabin_class}}"
+      catalogues: "{{catalogues}}"
+      country: "{{country}}"
+      destination: "{{destination}}"
+      fare: "{{fare}}"
+      fare-currency: "{{fare_currency}}"
+      lang: "{{lang}}"
+      origin: "{{origin}}"
+      outbound-segments: "{{outbound_segments}}"
+      return-date: "{{return_date}}"
+      trackingid: "{{trackingid}}"
+      travel-date: "{{travel_date}}"
+- key: fares
+  name: Fares
+  description: >-
+    Retrieve all available fares per fare family for a specific Origin &
+    Destination on a given date
+  params:
+  - name: catalogues
+    type: text
+    description: >-
+      Search fares from these carriers' catalogues - currently active for Germanwings
+      only (4U)
+  - name: segments
+    type: text
+    description: >-
+      Journey details e.g.
+      (origin=TXL;destination=CGN;travel-date=2016-12-15;return-date=2016-12-20;cabin=Economy)
+  - name: carriers
+    type: text
+    description: Include fares for these carriers e.g. ('4U;LH')
+  - name: travelers
+    type: text
+    optional: true
+    description: Type and number of travelers e.g. (adult=1;child=1;infant=1)
+  - name: fare_types
+    type: text
+    optional: true
+    description: "Fares family: basic,smart, best, smartflex, bestflex - Germanwings only (Acceptable values are: \"\", \"basic\", \"smart\", \"best\", \"smartflex\", \"bestflex\")"
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/fares
+    query:
+      carriers: "{{carriers}}"
+      catalogues: "{{catalogues}}"
+      fare-types: "{{fare_types}}"
+      segments: "{{segments}}"
+      travelers: "{{travelers}}"
+- key: lowest_fares
+  name: Lowest Fares
+  description: "Retrieve lowest fare for a specific Origin & Destination pair on a given date. Available fares are: One-way and Return for 4U. Return only for OS & LH"
+  params:
+  - name: catalogues
+    type: text
+    description: Search fares from these carriers' catalogues e.g. '4U;OS;LH'
+  - name: origin
+    type: text
+    description: Journey origin. 3-letter IATA aiport code e.g. 'FRA'
+  - name: destination
+    type: text
+    description: Journey destination. 3-letter IATA airport code e.g. 'MAD'
+  - name: travel_date
+    type: text
+    description: Journey travel-date YYYY-MM-DD
+  - name: return_date
+    type: text
+    optional: true
+    description: Journey return-date - mandatory for OS and LH searches YYYY-MM-DD
+  - name: cabin_class
+    type: text
+    optional: true
+    description: "Cabin class: 'economy', 'premium_economy', 'business', 'first' (Acceptable values are: \"\", \"economy\", \"premium_economy\", \"business\", \"first\")"
+  - name: travelers
+    type: text
+    optional: true
+    description: >-
+      Type and number of travelers e.g. '(adult=2;child=2;infant=1)'. For LH only
+      (adult=1) possible
+  - name: fare_family
+    type: text
+    optional: true
+    description: "Fare family: basic, smart, best, smartflex, bestflex - Germanwings only (Acceptable values are: \"\", \"basic\", \"smart\", \"best\", \"smartflex\", \"bestflex\")"
+  - name: country
+    type: text
+    optional: true
+    description: Country code of requestor. 2-letter ISO 3166-1 country code (e.g. 'de')
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/lowestfares
+    query:
+      cabin-class: "{{cabin_class}}"
+      catalogues: "{{catalogues}}"
+      country: "{{country}}"
+      destination: "{{destination}}"
+      fare-family: "{{fare_family}}"
+      origin: "{{origin}}"
+      return-date: "{{return_date}}"
+      travel-date: "{{travel_date}}"
+      travelers: "{{travelers}}"
+- key: fares_subscriptions
+  name: Fares Subscriptions
+  description: >-
+    Create a subscription for best price O&D. Receive regular updates on lowest
+    fares
+  params:
+  - name: origin
+    type: text
+    description: Journey origin. 3-leter IATA airport code (e.g. 'FRA')
+  - name: destination
+    type: text
+    description: Journey destination. 3-letter IATA airport code (e.g. 'MAD')
+  - name: cabin_class
+    type: text
+    description: "Cabin class: 'economy', 'premium_economy', 'business', 'first' (Acceptable values are: \"\", \"economy\", \"premium_economy\", \"business\", \"first\")"
+  - name: trip_duration
+    type: text
+    description: Trip duration in days (e.g. '7')
+  - name: email
+    type: text
+    description: Email Address')
+  - name: lang
+    type: text
+    description: 2-letter ISO 3166-1 language code
+  - name: country
+    type: text
+    optional: true
+    description: 2-letter ISO 3166-1 country code
+  - name: trackingid
+    type: text
+    optional: true
+    description: Tracking parameter
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/fares/subscriptions
+    query:
+      cabin-class: "{{cabin_class}}"
+      country: "{{country}}"
+      destination: "{{destination}}"
+      email: "{{email}}"
+      lang: "{{lang}}"
+      origin: "{{origin}}"
+      trackingid: "{{trackingid}}"
+      trip-duration: "{{trip_duration}}"
+- key: ond_route
+  name: OND Route
+  description: Returns LH route origin & destination information
+  params:
+  - name: origin
+    type: text
+    description: >-
+      Enter either the orgin city or orgin country code (e.g 'FRA' or 'DE'). Enter
+      '*' for all
+  - name: destination
+    type: text
+    description: >-
+      Enter either the destination city or country code (e.g 'MAD' or 'ES'). Enter
+      '*' for all
+  - name: catalogues
+    type: text
+    optional: true
+    description: Carrier for which the OND will be retrieved (e.g. 'LH')
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Number of records returned per request. Defaults to 20, maximum is 100 (if a
+      value bigger than 100 is given, 100 will be taken)
+  - name: offset
+    type: text
+    optional: true
+    description: Number of records skipped. Defaults to 0
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/ond/route/{{origin}}/{{destination}}
+    query:
+      catalogues: "{{catalogues}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: ond_status
+  name: OND Status
+  description: >-
+    Returns LH network route status information. Search for recently added or
+    retired routes
+  params:
+  - name: catalogues
+    type: text
+    optional: true
+    description: Carrier for which the OND will be retrieved (e.g. 'LH')
+  - name: new_routes
+    type: text
+    optional: true
+    description: "Enter if newly added routes should be returned in the response. (Acceptable values are: \"\", \"true\", \"false\")"
+  - name: old_routes
+    type: text
+    optional: true
+    description: "Enter if old (deleted) routes should be returned in the response. (Acceptable values are: \"\", \"true\", \"false\")"
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/ond/status
+    query:
+      catalogues: "{{catalogues}}"
+      new-routes: "{{new_routes}}"
+      old-routes: "{{old_routes}}"
+- key: top_ond
+  name: Top OND
+  description: Returns LH Top routes per country or across all countries
+  params:
+  - name: catalogues
+    type: text
+    optional: true
+    description: Carrier for which the OND will be retrieved (e.g. 'LH')
+  - name: origin
+    type: text
+    optional: true
+    description: >-
+      Enter the origin country code (e.g. 'DE'). Leave empty to search Top OND across
+      all countries
+  folder: LH Partner API/Offers
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /offers/ond/top
+    query:
+      catalogues: "{{catalogues}}"
+      origin: "{{origin}}"
+- key: orders
+  name: Orders
+  description: >-
+    Retrieve order by ID and optionally name. This service is only accessible for
+    LH privileged partners
+  params:
+  - name: order_id
+    type: text
+    description: Unique order identifier
+  - name: name
+    type: text
+    description: Surname of traveller
+  folder: LH Partner API/Orders
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /orders/orders/{{order_id}}/{{name}}
+- key: auto_check_in
+  name: Auto Check-In
+  description: >-
+    Trigger an automatic check-in given a ticket number. This service is only
+    accessible for LH privileged partners
+  params:
+  - name: ticketnumber
+    type: text
+    description: Ticket number
+  - name: email_address
+    type: text
+    description: Email address
+  folder: LH Partner API/Preflight
+  connector: lufthansa_com_partner
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /preflight/autocheckin/{{ticketnumber}}
+    query:
+      emailAddress: "{{email_address}}"
+- key: price_offers
+  name: Price Offers
+  description: Retrieve a best price offer given an origin and destination.
+  params:
+  - name: origin
+    type: text
+    description: Departure city. 3-letter IATA city code
+  - name: destination
+    type: text
+    description: Destination city. 3-letter IATA city code
+  - name: departure_date
+    type: text
+    description: Departure date in local time (YYYY-MM-DD)
+  - name: return_date
+    type: text
+    description: Return date in local time (YYYY-MM-DD)
+  - name: service
+    type: text
+    optional: true
+    description: Optional parameter.
+  folder: LH Partner API/Promotions
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /promotions/priceoffers/flights/ond/{{origin}}/{{destination}}
+    query:
+      departureDate: "{{departure_date}}"
+      returnDate: "{{return_date}}"
+      service: "{{service}}"
+- key: seat_details
+  name: Seat Details
+  description: >-
+    A description of all available seat details by aircraft type. You can retrieve
+    the full set or details for a particular aircraft type.
+  params:
+  - name: aircraft_code
+    type: text
+    description: Aircraft type. 3-character IATA equipment code
+  - name: cabin_code
+    type: text
+    description: "Cabin class: M, E, C, F (Acceptable values are: \"\", \"M\", \"E\", \"C\", \"F\")"
+  - name: lang
+    type: text
+    optional: true
+    description: 2-letter ISO 3166-1 language code
+  folder: LH Partner API/Reference Data
+  connector: lufthansa_com_partner
+  kind: http
+  request:
+    method: get
+    path: /references/seatdetails/{{aircraft_code}}/{{cabin_code}}
+    query:
+      lang: "{{lang}}"

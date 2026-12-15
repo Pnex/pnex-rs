@@ -1,0 +1,65 @@
+key: azure_com_azsadmin_regionhealth
+name: azure.com:azsadmin-RegionHealth
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_regionhealth
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: region_healths_list
+  name: RegionHealths_List
+  description: Returns the list of all health status for the region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/RegionHealths
+  connector: azure_com_azsadmin_regionhealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: region_healths_get
+  name: RegionHealths_Get
+  description: Returns the requested health status of a region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: Name of the region
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/RegionHealths
+  connector: azure_com_azsadmin_regionhealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.InfrastructureInsights.Admin/regionHealths/{{location}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,871 @@
+key: hhs_gov
+name: hhs.gov
+version: "0.1.0"
+connectors:
+- name: hhs_gov
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: none
+queries:
+- key: get_resources_json
+  name: Get Resources by search query
+  description: Global search
+  params:
+  - name: q
+    type: text
+    description: The search query supplied by the user
+  folder: HHS Media Services API/resources
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources.json
+    query:
+      q: "{{q}}"
+- key: get_resources_campaigns_json
+  name: Get Campaigns
+  description: Media Listings for a specific campaign
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: "* Set of fields to sort the records by."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/campaigns
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/campaigns.json
+    query:
+      sort: "{{sort}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_campaigns_id_json
+  name: Get Campaign by ID
+  description: Information about a specific campaign
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  folder: HHS Media Services API/campaigns
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/campaigns/{{id}}.json
+  records: /results
+- key: get_resources_campaigns_id_media_json
+  name: Get MediaItems by Campaign ID
+  description: Campaign Listings
+  params:
+  - name: id
+    type: integer
+    description: The id of the campaign to find media items for
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/campaigns
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/campaigns/{{id}}/media.json
+    query:
+      sort: "{{sort}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_campaigns_id_syndicate_format
+  name: Get MediaItems for Campaign
+  description: MediaItem
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  - name: format
+    type: text
+    description: Automatically added
+  - name: display_method
+    type: text
+    optional: true
+    description: "Method used to render an html request. Accepts one: [mv, list, feed]"
+  folder: HHS Media Services API/campaigns
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/campaigns/{{id}}/syndicate.{{format}}
+    query:
+      displayMethod: "{{display_method}}"
+  records: /results
+- key: get_resources_languages_json
+  name: Get Languages
+  description: Language Listings
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/languages
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/languages.json
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_languages_id_json
+  name: Get Language by ID
+  description: Information about a specific language
+  params:
+  - name: id
+    type: integer
+    description: The id of the language to look up
+  folder: HHS Media Services API/languages
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/languages/{{id}}.json
+- key: get_resources_media_json
+  name: Get MediaItems
+  description: Media Items Listings
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: "* Set of fields to sort the records by."
+  - name: order
+    type: text
+    optional: true
+    description: "* The ascending or descending order."
+  - name: media_types
+    type: text
+    optional: true
+    description: Find all media items belonging to the specified media type[s].
+  - name: name
+    type: text
+    optional: true
+    description: Find all media items containing the provided name, case insensitive.
+  - name: collection_id
+    type: integer
+    optional: true
+    description: Restrict filtering to media items in a specific collection.
+  - name: name_contains
+    type: text
+    optional: true
+    description: Find all media items containing the partial name, case insensitive.
+  - name: description_contains
+    type: text
+    optional: true
+    description: >-
+      Find all media items containing the provided partial description, case
+      insensitive.
+  - name: source_url
+    type: text
+    optional: true
+    description: Find all media items which have the provided sourceUrl, case insensitive.
+  - name: source_url_contains
+    type: text
+    optional: true
+    description: >-
+      Find all media items which contain the provided partial sourceUrl, case
+      insensitive.
+  - name: custom_thumbnail_url
+    type: text
+    optional: true
+    description: >-
+      Find all media items which have the provided customThumbnailUrl, case
+      insensitive.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media.json
+    query:
+      collectionId: "{{collection_id}}"
+      customThumbnailUrl: "{{custom_thumbnail_url}}"
+      descriptionContains: "{{description_contains}}"
+      mediaTypes: "{{media_types}}"
+      name: "{{name}}"
+      nameContains: "{{name_contains}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      sourceUrl: "{{source_url}}"
+      sourceUrlContains: "{{source_url_contains}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_media_featured_json
+  name: Get the list of featured content in the syndication system
+  description: Get the list of featured content in the syndication system
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/featured.json
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_media_most_popular_media_format
+  name: Get MediaItems by popularity
+  description: Get the media with the highest ratings.
+  params:
+  - name: format
+    type: text
+    description: Automatically added
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/mostPopularMedia.{{format}}
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_media_search_results_json
+  name: Get MediaItems by search query
+  description: Full search
+  params:
+  - name: q
+    type: text
+    description: The search query supplied by the user
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/searchResults.json
+    query:
+      q: "{{q}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_media_id_json
+  name: Get MediaItem by ID
+  description: Information about a specific media item
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}.json
+- key: get_resources_media_id_content
+  name: Get content for MediaItem
+  description: The actual media content (html, image, etc...)
+  params:
+  - name: id
+    type: integer
+    description: The id of the media to show content for.
+  - name: called_by_build
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The method that called this method
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/content
+    query:
+      calledByBuild: "{{called_by_build}}"
+- key: get_resources_media_id_embed_json
+  name: Get embed code for MediaItem
+  description: >-
+    Get the javascript or iframe embed code for this item (to embed it on a web
+    page).
+  params:
+  - name: id
+    type: integer
+    description: The id of the media to get embed code for.
+  - name: flavor
+    type: text
+    optional: true
+    description: Currently supports 'iframe', defaults to 'javascript'.
+  - name: width
+    type: integer
+    optional: true
+    description: The width of the generated iframe.
+  - name: height
+    type: integer
+    optional: true
+    description: The height of the generated iframe.
+  - name: iframe_name
+    type: text
+    optional: true
+    description: The name of the iframe element
+  - name: exclude_jquery
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should a reference to the JQuery Library be omitted?
+  - name: exclude_div
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should the div to insert content into be omitted?
+  - name: div_id
+    type: text
+    optional: true
+    description: Should the div to insert content into have a specific name?
+  - name: display_method
+    type: text
+    optional: true
+    description: "Method used to render an html request. Accepts one: [mv, list, feed]"
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/embed.json
+    query:
+      displayMethod: "{{display_method}}"
+      divId: "{{div_id}}"
+      excludeDiv: "{{exclude_div}}"
+      excludeJquery: "{{exclude_jquery}}"
+      flavor: "{{flavor}}"
+      height: "{{height}}"
+      iframeName: "{{iframe_name}}"
+      width: "{{width}}"
+- key: get_resources_media_id_preview_jpg
+  name: Get Tag by ID
+  description: Get the jpg preview of the content item where applicable.
+  params:
+  - name: id
+    type: integer
+    description: The id of the media to get a preview for.
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/preview.jpg
+- key: get_resources_media_id_related_media_format
+  name: Get related MediaItems by ID
+  description: Get the media related to the current media item.
+  params:
+  - name: id
+    type: integer
+    description: The id of the media item to get related media for
+  - name: format
+    type: text
+    description: Automatically added
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/relatedMedia.{{format}}
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_media_id_syndicate_format
+  name: Get syndicated content for MediaItem
+  description: Get syndicated content.
+  params:
+  - name: id
+    type: integer
+    description: The id of the media to show embed code for.
+  - name: format
+    type: text
+    description: Automatically added
+  - name: css_class
+    type: text
+    optional: true
+    description: The css class to target for extraction.
+  - name: strip_styles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove in-line styles from content.
+  - name: strip_scripts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove script tags from content.
+  - name: strip_images
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove image tags from content.
+  - name: strip_breaks
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove break tags from content.
+  - name: strip_classes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Remove class attributes from content (except 'syndicate').
+  - name: font_size
+    type: integer
+    optional: true
+    description: Set font size (in points) of p, div, and span tags.
+  - name: image_float
+    type: text
+    optional: true
+    description: >-
+      Accepts valid CSS float options, such as 'left' or 'right'. Will inject a style
+      into the content before rendering.
+  - name: image_margin
+    type: text
+    optional: true
+    description: >-
+      Accepts 4 CSV values representing pixel sizes of margin similar to CSS. Default
+      format is 'north,east,south,west' - for example '0,10,10,0' would put a 10 pixel
+      margin on the right and bottom sides of an image. Will inject a style into the
+      content before rendering.
+  - name: autoplay
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If content is a video, the embeded video will auto play when loaded.
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/syndicate.{{format}}
+    query:
+      autoplay: "{{autoplay}}"
+      cssClass: "{{css_class}}"
+      font-size: "{{font_size}}"
+      imageFloat: "{{image_float}}"
+      imageMargin: "{{image_margin}}"
+      stripBreaks: "{{strip_breaks}}"
+      stripClasses: "{{strip_classes}}"
+      stripImages: "{{strip_images}}"
+      stripScripts: "{{strip_scripts}}"
+      stripStyles: "{{strip_styles}}"
+  records: /results
+- key: get_resources_media_id_thumbnail_jpg
+  name: Get JPG thumbnail for MediaItem
+  description: Get the jpg thumbnail of the content item where applicable.
+  params:
+  - name: id
+    type: integer
+    description: The id of the media to get a thumbnail for.
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/thumbnail.jpg
+- key: get_resources_media_id_youtube_meta_data_json
+  name: Get Youtube metadata for MediaItem
+  description: Youtube meta-data for a video item.
+  params:
+  - name: id
+    type: integer
+    description: The id of the video to show meta data for.
+  folder: HHS Media Services API/media
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/media/{{id}}/youtubeMetaData.json
+  records: /results
+- key: get_resources_media_types_format
+  name: Get MediaTypes
+  description: Information about media types
+  params:
+  - name: format
+    type: text
+    description: Automatically added
+  folder: HHS Media Services API/mediaTypes
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/mediaTypes.{{format}}
+- key: get_resources_sources_json
+  name: Get Sources
+  description: Source Listings
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/sources
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/sources.json
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_sources_id_json
+  name: Get Source by ID
+  description: Information about a specific source.
+  params:
+  - name: id
+    type: integer
+    description: The id of the source to look up
+  folder: HHS Media Services API/sources
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/sources/{{id}}.json
+- key: get_resources_sources_id_syndicate_format
+  name: Get MediaItems for Source
+  description: MediaItem
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  - name: format
+    type: text
+    description: Automatically added
+  - name: display_method
+    type: text
+    optional: true
+    description: "Method used to render an html request. Accepts one: [mv, list, feed]"
+  folder: HHS Media Services API/sources
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/sources/{{id}}/syndicate.{{format}}
+    query:
+      displayMethod: "{{display_method}}"
+- key: get_resources_tags_format
+  name: Get Tags
+  description: List of Tags
+  params:
+  - name: format
+    type: text
+    description: Automatically added
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: name
+    type: text
+    optional: true
+    description: Return tags[s] matching the supplied name
+  - name: name_contains
+    type: text
+    optional: true
+    description: Return tags which contain the supplied partial name.
+  - name: media_id
+    type: integer
+    optional: true
+    description: Return tags associated with the supplied media id.
+  - name: type_id
+    type: integer
+    optional: true
+    description: Return tags belonging to the supplied tag type id.
+  - name: type_name
+    type: text
+    optional: true
+    description: Return tags belonging to the supplied tag type name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags.{{format}}
+    query:
+      mediaId: "{{media_id}}"
+      name: "{{name}}"
+      nameContains: "{{name_contains}}"
+      sort: "{{sort}}"
+      typeId: "{{type_id}}"
+      typeName: "{{type_name}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_tags_tag_languages_format
+  name: Get TagLanguages
+  description: List of Tag Languages
+  params:
+  - name: format
+    type: text
+    description: Automatically added
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags/tagLanguages.{{format}}
+- key: get_resources_tags_tag_types_format
+  name: Get MediaItems for Tag
+  description: List of Types
+  params:
+  - name: format
+    type: text
+    description: Automatically added
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags/tagTypes.{{format}}
+- key: get_resources_tags_id_format
+  name: Get Tag by ID (get_resources_tags_id_format)
+  description: Information about a specific tag
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  - name: format
+    type: text
+    description: Automatically added
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags/{{id}}.{{format}}
+- key: get_resources_tags_id_media_format
+  name: Get MediaItems for Tag (get_resources_tags_id_media_format)
+  description: MediaItem
+  params:
+  - name: id
+    type: integer
+    description: The id of the tag to look up
+  - name: format
+    type: text
+    description: Automatically added
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags/{{id}}/media.{{format}}
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_tags_id_related_format
+  name: Get related Tags by ID
+  description: Information about related tags to a specific tag
+  params:
+  - name: id
+    type: integer
+    description: The id of the tag to look up
+  - name: format
+    type: text
+    description: Automatically added
+  - name: sort
+    type: text
+    optional: true
+    description: The name of the property to which sorting will be applied
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags/{{id}}/related.{{format}}
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resources_tags_id_syndicate_format
+  name: Get MediaItems for Tag (get_resources_tags_id_syndicate_format)
+  description: MediaItem
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  - name: format
+    type: text
+    description: Automatically added
+  - name: display_method
+    type: text
+    optional: true
+    description: "Method used to render an html request. Accepts one: [mv, list, feed]"
+  folder: HHS Media Services API/tags
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/tags/{{id}}/syndicate.{{format}}
+    query:
+      displayMethod: "{{display_method}}"
+- key: get_resources_user_media_lists_id_json
+  name: Get UserMediaList by ID
+  description: Get a specific user media list.
+  params:
+  - name: id
+    type: integer
+    description: The id of the record to look up
+  - name: display_method
+    type: text
+    optional: true
+    description: "Method used to render an html request. Accepts one: [mv, list, feed]"
+  folder: HHS Media Services API/userMediaLists
+  connector: hhs_gov
+  kind: http
+  request:
+    method: get
+    path: /resources/userMediaLists/{{id}}.json
+    query:
+      displayMethod: "{{display_method}}"

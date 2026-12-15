@@ -1,0 +1,228 @@
+key: isbndb_com
+name: isbndb.com
+version: "0.1.0"
+connectors:
+- name: isbndb_com
+  kind: rest
+  host: api.isbndb.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: get_author_name
+  name: Gets author details
+  description: Returns the name and a list of books by the author.
+  params:
+  - name: name
+    type: text
+    description: The name of an author in the Author's database
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      The number of page to retrieve, please note the API will not return more than
+      10,000 results no matter how you paginate them
+  - name: page_size
+    type: text
+    optional: true
+    description: How many items should be returned per page, maximum of 1,000
+  folder: ISBNdb API/Author
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /author/{{name}}
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_authors_query
+  name: Search authors
+  description: This returns a list of authors whos name matches the given query
+  params:
+  - name: query
+    type: text
+    description: A string to search for in the Author’s database
+  - name: page_size
+    type: text
+    optional: true
+    description: How many items should be returned per page, maximum of 1,000
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      The number of page to retrieve, please note the API will not return more than
+      10,000 results no matter how you paginate them
+  folder: ISBNdb API/Author
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /authors/{{query}}
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_book_isbn
+  name: Gets book details
+  description: Returns the book details
+  params:
+  - name: isbn
+    type: text
+    description: an ISBN 10 or ISBN 13 in the Books database
+  folder: ISBNdb API/Book
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /book/{{isbn}}
+- key: get_books_query
+  name: Search books
+  description: This returns a list of books that match the query
+  params:
+  - name: query
+    type: text
+    description: A string to search for in the Book’s database
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      The number of page to retrieve, please note the API will not return more than
+      10,000 results no matter how you paginate them
+  - name: author
+    type: text
+    optional: true
+    description: Filters the query results by author
+  - name: page_size
+    type: text
+    optional: true
+    description: How many items should be returned per page, maximum of 1,000
+  folder: ISBNdb API/Book
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /books/{{query}}
+    query:
+      author: "{{author}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_publisher_name
+  name: Gets publisher details
+  description: Returns details and a list of books by the publisher.
+  params:
+  - name: name
+    type: text
+    description: The name of a publisher in the Publisher's database
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      The number of page to retrieve, please note the API will not return more than
+      10,000 results no matter how you paginate them
+  - name: page_size
+    type: text
+    optional: true
+    description: How many items should be returned per page, maximum of 1,000
+  folder: ISBNdb API/Publisher
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /publisher/{{name}}
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_publishers_query
+  name: Search publishers
+  description: This returns a list of publishers that match the given query
+  params:
+  - name: query
+    type: text
+    description: A string to search for in the Publisher’s database
+  - name: page_size
+    type: text
+    optional: true
+    description: How many items should be returned per page, maximum of 1,000
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      The number of page to retrieve, please note the API will not return more than
+      10,000 results no matter how you paginate them
+  folder: ISBNdb API/Publisher
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /publishers/{{query}}
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_search
+  name: Search all ISBNDB databases
+  description: >-
+    Uses a free query string compatible with ElasticSearch 6 to search in any of
+    the ISBNDB's databases
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: A query string compatible with ElasticSearch 6
+  folder: ISBNdb API/Search
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      q: "{{q}}"
+- key: get_stats
+  name: Gets status on the ISBNDB Database
+  description: Returns a status object about the ISBNDB database.
+  folder: ISBNdb API/Stats
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /stats
+- key: get_subject_name
+  name: Gets subject details
+  description: Returns details and a list of books with subject.
+  params:
+  - name: name
+    type: text
+    description: A subject in the Subject's database
+  folder: ISBNdb API/Subject
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /subject/{{name}}
+- key: get_subjects_query
+  name: Search subjects
+  description: This returns a list of subjects that match the given query
+  params:
+  - name: query
+    type: text
+    description: A string to search for in the Subject’s database
+  - name: page_size
+    type: text
+    optional: true
+    description: How many items should be returned per page, maximum of 1,000
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      The number of page to retrieve, please note the API will not return more than
+      10,000 results no matter how you paginate them
+  folder: ISBNdb API/Subject
+  connector: isbndb_com
+  kind: http
+  request:
+    method: get
+    path: /subjects/{{query}}
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"

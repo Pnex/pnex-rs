@@ -1,0 +1,36 @@
+key: azure_com_monitor_calculatebaseline_api
+name: azure.com:monitor-calculateBaseline_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_calculatebaseline_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metric_baseline_calculate_baseline
+  name: MetricBaseline_CalculateBaseline
+  description: "**Lists the baseline values for a resource**."
+  params:
+  - name: resource_uri
+    type: text
+    description: "The identifier of the resource. It has the following structure: subscriptions/{subscriptionName}/resourceGroups/{resourceGroupName}/providers/{providerName}/{resourceName}. For example: subscriptions/b368ca2f-e298-46b7-b0ab-012281956afa/resourceGroups/vms/providers/Microsoft.Compute/virtualMachines…"
+  - name: body
+    type: json
+    description: "JSON body. Required: sensitivities, values. Optional: timestamps."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/Baseline
+  connector: azure_com_monitor_calculatebaseline_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{resource_uri}}/providers/microsoft.insights/calculatebaseline
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

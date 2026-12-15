@@ -1,0 +1,98 @@
+key: azure_com_azsadmin_commerce
+name: azure.com:azsadmin-Commerce
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_commerce
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Returns the list of supported REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: CommerceManagementClient/Commerce
+  connector: azure_com_azsadmin_commerce
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Commerce.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: subscriber_usage_aggregates_list
+  name: SubscriberUsageAggregates_List
+  description: >-
+    Gets a collection of SubscriberUsageAggregates, which are UsageAggregates from
+    users.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  - name: reported_start_time
+    type: timestamp
+    description: The reported start time (inclusive).
+  - name: reported_end_time
+    type: timestamp
+    description: The reported end time (exclusive).
+  - name: aggregation_granularity
+    type: text
+    optional: true
+    description: The aggregation granularity.
+  - name: subscriber_id
+    type: text
+    optional: true
+    description: The tenant subscription identifier.
+  - name: continuation_token
+    type: text
+    optional: true
+    description: The continuation token.
+  folder: CommerceManagementClient/Commerce
+  connector: azure_com_azsadmin_commerce
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Commerce.Admin/subscriberUsageAggregates
+    query:
+      aggregationGranularity: "{{aggregation_granularity}}"
+      api-version: "{{api_version}}"
+      continuationToken: "{{continuation_token}}"
+      reportedEndTime: "{{reported_end_time}}"
+      reportedStartTime: "{{reported_start_time}}"
+      subscriberId: "{{subscriber_id}}"
+  records: /value
+- key: update_encryption
+  name: UpdateEncryption
+  description: Update the encryption.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure
+      subscription.The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: CommerceManagementClient/Commerce
+  connector: azure_com_azsadmin_commerce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Commerce.Admin/updateEncryption
+    query:
+      api-version: "{{api_version}}"

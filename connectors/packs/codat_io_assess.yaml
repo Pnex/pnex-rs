@@ -1,0 +1,935 @@
+key: codat_io_assess
+name: codat.io:assess
+version: "0.1.0"
+connectors:
+- name: codat_io_assess
+  kind: rest
+  host: api.codat.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_accounts_for_enhanced_balance_sheet
+  name: Enhanced Balance Sheet Accounts
+  description: >-
+    The Enhanced Balance Sheet Accounts endpoint returns a list of categorized
+    accounts that appear on a company’s Balance Sheet along with a balance per financial
+    statement date.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/reports/enhancedBalanceSheet/accounts
+    query:
+      numberOfPeriods: "{{number_of_periods}}"
+      reportDate: "{{report_date}}"
+  records: /reportItems
+- key: get_enhanced_cash_flow_transactions
+  name: Get enhanced cash flow report
+  description: >-
+    The Enhanced Cash Flow Transactions endpoint provides a fully categorized list
+    of banking transactions for a company. Accounts and transaction data are obtained
+    from the company's banking data sources.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/reports/enhancedCashFlow/transactions
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+- key: get_enhanced_invoices_report
+  name: Enhanced Invoices Report
+  description: Gets a list of invoices linked to the corresponding banking transaction
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/reports/enhancedInvoices
+    query:
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /reportItems
+- key: get_accounts_for_enhanced_profit_and_loss
+  name: Enhanced Profit and Loss Accounts
+  description: >-
+    The Enhanced Profit and Loss Accounts endpoint returns a list of categorized
+    accounts that appear on a company’s Profit and Loss. It also includes a balance per
+    the financial statement date.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: /companies/{{company_id}}/reports/enhancedProfitAndLoss/accounts
+    query:
+      numberOfPeriods: "{{number_of_periods}}"
+      reportDate: "{{report_date}}"
+  records: /reportItems
+- key: list_available_account_categories
+  name: List account categories
+  description: Lists available account categories Codat's categorisation engine can provide.
+  folder: Assess API/Categories
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: /data/assess/accounts/categories
+- key: get_data_integrity_details
+  name: Lists data integrity details for date type
+  description: >-
+    Gets record-by-record match results for a given company and datatype,
+    optionally restricted by a Codat query string.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: data_type
+    type: choice
+    values:
+    - banking-accounts
+    - banking-transactions
+    - bankAccounts
+    - accountTransactions
+    description: A key for a Codat data type.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Assess API/Data integrity
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/assess/dataTypes/{{data_type}}/dataIntegrity/details
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: get_data_integrity_status
+  name: Get data integrity status
+  description: Gets match status for a given company and datatype.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: data_type
+    type: choice
+    values:
+    - banking-accounts
+    - banking-transactions
+    - bankAccounts
+    - accountTransactions
+    description: A key for a Codat data type.
+  folder: Assess API/Data integrity
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/assess/dataTypes/{{data_type}}/dataIntegrity/status
+  records: /metadata
+- key: get_data_integrity_summaries
+  name: Get data integrity summary
+  description: >-
+    Gets match summary for a given company and datatype, optionally restricted by a
+    Codat query string.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: data_type
+    type: choice
+    values:
+    - banking-accounts
+    - banking-transactions
+    - bankAccounts
+    - accountTransactions
+    description: A key for a Codat data type.
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  folder: Assess API/Data integrity
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/assess/dataTypes/{{data_type}}/dataIntegrity/summaries
+    query:
+      query: "{{query}}"
+  records: /summaries
+- key: get_excel_report_generation_status
+  name: Get status of Excel report
+  description: Returns the status of the latest report requested.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: report_type
+    type: choice
+    values:
+    - audit
+    - enhancedFinancials
+    description: The type of report you want to generate and download.
+  folder: Assess API/Excel reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: /data/companies/{{company_id}}/assess/excel
+    query:
+      reportType: "{{report_type}}"
+- key: generate_excel_report
+  name: Generate an Excel report
+  description: Generate an Excel report which can subsequently be downloaded.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: report_type
+    type: choice
+    values:
+    - audit
+    - enhancedFinancials
+    description: The type of report you want to generate and download.
+  folder: Assess API/Excel reports
+  connector: codat_io_assess
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data/companies/{{company_id}}/assess/excel
+    query:
+      reportType: "{{report_type}}"
+- key: download_excel_report
+  name: Download generated excel report
+  description: Download the previously generated Excel report to a local drive.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: report_type
+    type: choice
+    values:
+    - audit
+    - enhancedFinancials
+    description: The type of report you want to generate and download.
+  folder: Assess API/Excel reports
+  connector: codat_io_assess
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data/companies/{{company_id}}/assess/excel/download
+    query:
+      reportType: "{{report_type}}"
+- key: get_accounting_marketing_metrics
+  name: Get the marketing metrics from an accounting source for a given company.
+  description: Request an Excel report for download.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: period_unit
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    - Year
+    description: The period unit of time returned.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  - name: show_input_values
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, then the system includes the input values within the response.
+  folder: Assess API/Excel reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/accountingMetrics/marketing
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      periodUnit: "{{period_unit}}"
+      reportDate: "{{report_date}}"
+      showInputValues: "{{show_input_values}}"
+- key: list_accounts_categories
+  name: List suggested and confirmed account categories
+  description: >-
+    Lists suggested and confirmed chart of account categories for the given company
+    and data connection.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: page
+    type: integer
+    description: Page number. [Read more](https://docs.codat.io/using-the-api/paging).
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      Number of records to return in a page. [Read
+      more](https://docs.codat.io/using-the-api/paging).
+  - name: query
+    type: text
+    optional: true
+    description: Codat query string. [Read more](https://docs.codat.io/using-the-api/querying).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      Field to order results by. [Read
+      more](https://docs.codat.io/using-the-api/ordering-results).
+  folder: Assess API/Categories
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/accounts/categories
+    query:
+      orderBy: "{{order_by}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+      query: "{{query}}"
+  records: /results
+- key: update_accounts_categories
+  name: Confirm categories for accounts
+  description: >-
+    Comfirms the categories for all or a batch of accounts for a specific
+    connection.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: categories."
+  folder: Assess API/Categories
+  connector: codat_io_assess
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/accounts/categories
+    body: "{{body}}"
+- key: get_account_category
+  name: Get suggested and/or confirmed category for a specific account
+  description: Get category for specific nominal account.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: account_id
+    type: text
+    description: Nominal account id
+  folder: Assess API/Categories
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/accounts/{{account_id}}/categories
+- key: update_account_category
+  name: Patch account categories
+  description: Update category for a specific nominal account
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: account_id
+    type: text
+    description: Nominal account id
+  - name: confirmed
+    type: json
+  folder: Assess API/Categories
+  connector: codat_io_assess
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/accounts/{{account_id}}/categories
+    body:
+      confirmed: "{{confirmed}}"
+- key: get_commerce_customer_retention_metrics
+  name: Get the customer retention metrics for a specific company.
+  description: >-
+    Gets the customer retention metrics for a specific company connection, over one
+    or more periods of time.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: period_unit
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    - Year
+    description: The period unit of time returned.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/commerceMetrics/customerRetention
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      periodUnit: "{{period_unit}}"
+      reportDate: "{{report_date}}"
+- key: get_commerce_lifetime_value_metrics
+  name: Get the lifetime value metric for a specific company.
+  description: >-
+    Gets the lifetime value metric for a specific company connection, over one or
+    more periods of time.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: period_unit
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    - Year
+    description: The period unit of time returned.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/commerceMetrics/lifetimeValue
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      periodUnit: "{{period_unit}}"
+      reportDate: "{{report_date}}"
+- key: get_commerce_orders_metrics
+  name: Get order information for a specific company
+  description: >-
+    Gets the order information for a specific company connection, over one or more
+    periods of time.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: period_unit
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    - Year
+    description: The period unit of time returned.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/commerceMetrics/orders
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      periodUnit: "{{period_unit}}"
+      reportDate: "{{report_date}}"
+- key: get_commerce_refunds_metrics
+  name: Get the refunds information for a specific company
+  description: >-
+    Gets the refunds information for a specific company connection, over one or
+    more periods of time.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: period_unit
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    - Year
+    description: The period unit of time returned.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/commerceMetrics/refunds
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      periodUnit: "{{period_unit}}"
+      reportDate: "{{report_date}}"
+- key: get_commerce_revenue_metrics
+  name: Commerce Revenue Metrics
+  description: >-
+    Get the revenue and revenue growth for a specific company connection, over one
+    or more periods of time.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: period_unit
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    - Year
+    description: The period unit of time returned.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/commerceMetrics/revenue
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      periodUnit: "{{period_unit}}"
+      reportDate: "{{report_date}}"
+- key: get_enhanced_balance_sheet
+  name: Enhanced Balance Sheet
+  description: >-
+    Gets a fully categorized balance sheet statement for a given company, over one
+    or more period(s).
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/enhancedBalanceSheet
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      reportDate: "{{report_date}}"
+- key: get_enhanced_profit_and_loss
+  name: Enhanced Profit and Loss
+  description: >-
+    Gets a fully categorized profit and loss statement for a given company, over
+    one or more period(s).
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: include_display_names
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Shows the dimensionDisplayName and itemDisplayName in measures to make the
+      report data human-readable.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/enhancedProfitAndLoss
+    query:
+      includeDisplayNames: "{{include_display_names}}"
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      reportDate: "{{report_date}}"
+- key: get_enhanced_financial_metrics
+  name: List financial metrics
+  description: >-
+    Gets all the available financial metrics for a given company, over one or more
+    periods.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  - name: report_date
+    type: text
+    description: >-
+      The date in which the report is created up to. Users must specify a specific
+      date, however the response will be provided for the full month.
+  - name: period_length
+    type: integer
+    description: The number of months per period. E.g. 2 = 2 months per period.
+  - name: number_of_periods
+    type: integer
+    description: >-
+      The number of periods to return. There will be no pagination as a query
+      parameter, however Codat will limit the number of periods to request to 12 periods.
+  - name: show_metric_inputs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, then the system includes the input values within the response.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/financialMetrics
+    query:
+      numberOfPeriods: "{{number_of_periods}}"
+      periodLength: "{{period_length}}"
+      reportDate: "{{report_date}}"
+      showMetricInputs: "{{show_metric_inputs}}"
+- key: get_recurring_revenue_metrics
+  name: Get key metrics for subscription revenue
+  description: Gets key metrics for subscription revenue.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/subscriptions/mrr
+- key: request_recurring_revenue_metrics
+  name: Request production of key subscription revenue metrics
+  description: Request production of key subscription revenue metrics.
+  params:
+  - name: company_id
+    type: uuid
+    description: Unique identifier for your SMB in Codat.
+  - name: connection_id
+    type: uuid
+    description: Unique identifier for a company's data connection.
+  folder: Assess API/Reports
+  connector: codat_io_assess
+  kind: http
+  request:
+    method: get
+    path: >-
+      /data/companies/{{company_id}}/connections/{{connection_id}}/assess/subscriptions/process

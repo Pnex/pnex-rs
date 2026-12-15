@@ -1,0 +1,1208 @@
+key: svix
+name: Svix
+version: "0.1.0"
+connectors:
+- name: svix
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: list_applications_api_v1_app_get
+  name: List Applications
+  description: List of all the organization's applications.
+  params:
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Svix API/Application
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/
+    query:
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+  records: /data
+- key: create_application_api_v1_app_post
+  name: Create Application
+  description: Create a new application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: metadata, rateLimit, uid."
+  - name: get_if_exists
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Get an existing application, or create a new one if doesn't exist. It's two
+      separate functions in the libs.
+  folder: Svix API/Application
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/
+    query:
+      get_if_exists: "{{get_if_exists}}"
+    body: "{{body}}"
+- key: get_application_api_v1_app_app_id_get
+  name: Get Application
+  description: Get an application.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  folder: Svix API/Application
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/
+- key: update_application_api_v1_app_app_id_put
+  name: Update Application
+  description: Update an application.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: metadata, rateLimit, uid."
+  folder: Svix API/Application
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/app/{{app_id}}/
+    body: "{{body}}"
+- key: delete_application_api_v1_app_app_id_delete
+  name: Delete Application
+  description: Delete an application.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  folder: Svix API/Application
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/app/{{app_id}}/
+- key: list_attempts_by_endpoint_api_v1_app_app_id_attempt_endpoint_end
+  name: List Attempts By Endpoint
+  description: List attempts by endpoint id
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: "The sending status of the message: - Success = 0 - Pending = 1 - Fail = 2 - Sending = 3"
+  - name: status_code_class
+    type: choice
+    values:
+    - "0"
+    - "100"
+    - "200"
+    - "300"
+    - "400"
+    - "500"
+    optional: true
+    description: "The different classes of HTTP status codes: - CodeNone = 0 - Code1xx = 100 - Code2xx = 200 - Code3xx = 300 - Code4xx = 400 - Code5xx = 500"
+  - name: event_types
+    type: text
+    optional: true
+  - name: channel
+    type: text
+    optional: true
+  - name: before
+    type: timestamp
+    optional: true
+  - name: after
+    type: timestamp
+    optional: true
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/attempt/endpoint/{{endpoint_id}}/
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      channel: "{{channel}}"
+      event_types: "{{event_types}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+      status: "{{status}}"
+      status_code_class: "{{status_code_class}}"
+  records: /data
+- key: list_attempts_by_msg_api_v1_app_app_id_attempt_msg_msg_id_get
+  name: List Attempts By Msg
+  description: List attempts by message id
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: endpoint_id
+    type: text
+    optional: true
+    description: The endpoint's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: "The sending status of the message: - Success = 0 - Pending = 1 - Fail = 2 - Sending = 3"
+  - name: status_code_class
+    type: choice
+    values:
+    - "0"
+    - "100"
+    - "200"
+    - "300"
+    - "400"
+    - "500"
+    optional: true
+    description: "The different classes of HTTP status codes: - CodeNone = 0 - Code1xx = 100 - Code2xx = 200 - Code3xx = 300 - Code4xx = 400 - Code5xx = 500"
+  - name: event_types
+    type: text
+    optional: true
+  - name: channel
+    type: text
+    optional: true
+  - name: before
+    type: timestamp
+    optional: true
+  - name: after
+    type: timestamp
+    optional: true
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/attempt/msg/{{msg_id}}/
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      channel: "{{channel}}"
+      endpoint_id: "{{endpoint_id}}"
+      event_types: "{{event_types}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+      status: "{{status}}"
+      status_code_class: "{{status_code_class}}"
+  records: /data
+- key: list_endpoints_api_v1_app_app_id_endpoint_get
+  name: List Endpoints
+  description: List the application's endpoints.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/
+    query:
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+  records: /data
+- key: create_endpoint_api_v1_app_app_id_endpoint_post
+  name: Create Endpoint
+  description: Create a new endpoint for the application.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Required: url, version. Optional: channels, description, disabled, filterTypes, metadata, rateLimit, secret, uid."
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/endpoint/
+    body: "{{body}}"
+- key: get_endpoint_api_v1_app_app_id_endpoint_endpoint_id_get
+  name: Get Endpoint
+  description: Get an application.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/
+- key: update_endpoint_api_v1_app_app_id_endpoint_endpoint_id_put
+  name: Update Endpoint
+  description: Update an endpoint.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Required: url, version. Optional: channels, description, disabled, filterTypes, metadata, rateLimit, uid."
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/
+    body: "{{body}}"
+- key: delete_endpoint_api_v1_app_app_id_endpoint_endpoint_id_delete
+  name: Delete Endpoint
+  description: Delete an endpoint.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/
+- key: get_endpoint_headers_api_v1_app_app_id_endpoint_endpoint_id_head
+  name: Get Endpoint Headers
+  description: Get the additional headers to be sent with the webhook
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/headers/
+  records: /sensitive
+- key: update_endpoint_headers_api_v1_app_app_id_endpoint_endpoint_id_h
+  name: Update Endpoint Headers
+  description: Set the additional headers to be sent with the webhook
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: headers
+    type: json
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/headers/
+    body:
+      headers: "{{headers}}"
+- key: patch_endpoint_headers_api_v1_app_app_id_endpoint_endpoint_id_he
+  name: Patch Endpoint Headers
+  description: Partially set the additional headers to be sent with the webhook
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: headers
+    type: json
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/headers/
+    body:
+      headers: "{{headers}}"
+- key: list_attempted_messages_api_v1_app_app_id_endpoint_endpoint_id_m
+  name: List Attempted Messages
+  description: >-
+    List messages for a particular endpoint. Additionally includes metadata about
+    the latest message attempt.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: channel
+    type: text
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: "The sending status of the message: - Success = 0 - Pending = 1 - Fail = 2 - Sending = 3"
+  - name: before
+    type: timestamp
+    optional: true
+  - name: after
+    type: timestamp
+    optional: true
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/msg/
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      channel: "{{channel}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+      status: "{{status}}"
+  records: /data
+- key: recover_failed_webhooks_api_v1_app_app_id_endpoint_endpoint_id_r
+  name: Recover Failed Webhooks
+  description: Resend all failed messages since a given time.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Required: since. Optional: until."
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/recover/
+    body: "{{body}}"
+- key: replay_missing_webhooks_api_v1_app_app_id_endpoint_endpoint_id_r
+  name: Replay Missing Webhooks
+  description: >-
+    Replays messages to the endpoint. Only messages that were created after `since`
+    will be sent. Messages that were previously sent to the endpoint are not resent.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Required: since. Optional: until."
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/replay-missing/
+    body: "{{body}}"
+- key: get_endpoint_secret_api_v1_app_app_id_endpoint_endpoint_id_secre
+  name: Get Endpoint Secret
+  description: Get the endpoint's signing secret.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/secret/
+- key: rotate_endpoint_secret_api_v1_app_app_id_endpoint_endpoint_id_se
+  name: Rotate Endpoint Secret
+  description: >-
+    Rotates the endpoint's signing secret. The previous secret will be valid for
+    the next 24 hours.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/secret/rotate/
+    body: "{{body}}"
+- key: get_endpoint_stats_api_v1_app_app_id_endpoint_endpoint_id_stats_
+  name: Get Endpoint Stats
+  description: Get basic statistics for the endpoint.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: since
+    type: timestamp
+    optional: true
+  - name: until
+    type: timestamp
+    optional: true
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/stats/
+    query:
+      since: "{{since}}"
+      until: "{{until}}"
+- key: get_endpoint_transformation_api_v1_app_app_id_endpoint_endpoint_
+  name: Get Endpoint Transformation
+  description: Get the transformation code associated with this endpoint
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/transformation/
+- key: set_endpoint_transformation_api_v1_app_app_id_endpoint_endpoint_
+  name: Set Endpoint Transformation
+  description: Set or unset the transformation code associated with this endpoint
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, enabled."
+  folder: Svix API/Endpoint
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/app/{{app_id}}/endpoint/{{endpoint_id}}/transformation/
+    body: "{{body}}"
+- key: list_integrations_api_v1_app_app_id_integration_get
+  name: List Integrations
+  description: List the application's integrations.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/integration/
+    query:
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+  records: /data
+- key: create_integration_api_v1_app_app_id_integration_post
+  name: Create Integration
+  description: Create an integration.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: name
+    type: text
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/integration/
+    body:
+      name: "{{name}}"
+- key: get_integration_api_v1_app_app_id_integration_integ_id_get
+  name: Get Integration
+  description: Get an integration.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: integ_id
+    type: text
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/integration/{{integ_id}}/
+- key: update_integration_api_v1_app_app_id_integration_integ_id_put
+  name: Update Integration
+  description: Update an integration.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: integ_id
+    type: text
+  - name: name
+    type: text
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/app/{{app_id}}/integration/{{integ_id}}/
+    body:
+      name: "{{name}}"
+- key: delete_integration_api_v1_app_app_id_integration_integ_id_delete
+  name: Delete Integration
+  description: Delete an integration and revoke it's key.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: integ_id
+    type: text
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/app/{{app_id}}/integration/{{integ_id}}/
+- key: get_integration_key_api_v1_app_app_id_integration_integ_id_key_g
+  name: Get Integration Key
+  description: Get an integration's key.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: integ_id
+    type: text
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/integration/{{integ_id}}/key/
+- key: rotate_integration_key_api_v1_app_app_id_integration_integ_id_ke
+  name: Rotate Integration Key
+  description: Rotate the integration's key. The previous key will be immediately revoked.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: integ_id
+    type: text
+  folder: Svix API/Integration
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/integration/{{integ_id}}/key/rotate/
+- key: list_messages_api_v1_app_app_id_msg_get
+  name: List Messages
+  description: List all of the application's messages.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: event_types
+    type: text
+    optional: true
+  - name: channel
+    type: text
+    optional: true
+  - name: before
+    type: timestamp
+    optional: true
+  - name: after
+    type: timestamp
+    optional: true
+  folder: Svix API/Message
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/msg/
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      channel: "{{channel}}"
+      event_types: "{{event_types}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+  records: /data
+- key: create_message_api_v1_app_app_id_msg_post
+  name: Create Message
+  description: Creates a new message and dispatches it to all of the application's endpoints.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Required: eventType, payload. Optional: application, channels, eventId, payloadRetentionPeriod."
+  - name: with_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Svix API/Message
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/msg/
+    query:
+      with_content: "{{with_content}}"
+    body: "{{body}}"
+- key: get_message_api_v1_app_app_id_msg_msg_id_get
+  name: Get Message
+  description: Get a message by its ID or eventID.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  folder: Svix API/Message
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/
+  records: /channels
+- key: list_attempts_api_v1_app_app_id_msg_msg_id_attempt_get
+  name: List Attempts
+  description: "Deprecated: Please use \"List Attempts by Endpoint\" and \"List Attempts by Msg\" instead."
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: endpoint_id
+    type: text
+    optional: true
+    description: The endpoint's ID or UID
+  - name: event_types
+    type: text
+    optional: true
+  - name: channel
+    type: text
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: "The sending status of the message: - Success = 0 - Pending = 1 - Fail = 2 - Sending = 3"
+  - name: before
+    type: timestamp
+    optional: true
+  - name: after
+    type: timestamp
+    optional: true
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/attempt/
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      channel: "{{channel}}"
+      endpoint_id: "{{endpoint_id}}"
+      event_types: "{{event_types}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+      status: "{{status}}"
+  records: /data
+- key: get_attempt_api_v1_app_app_id_msg_msg_id_attempt_attempt_id_get
+  name: Get Attempt
+  description: "`msg_id`: Use a message id or a message `eventId`"
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: attempt_id
+    type: text
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/attempt/{{attempt_id}}/
+- key: expunge_attempt_content_api_v1_app_app_id_msg_msg_id_attempt_att
+  name: Delete attempt response body
+  description: >-
+    Deletes the given attempt's response body. Useful when an endpoint accidentally
+    returned sensitive content.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: attempt_id
+    type: text
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/attempt/{{attempt_id}}/content/
+- key: expunge_message_payload_api_v1_app_app_id_msg_msg_id_content_del
+  name: Delete message payload
+  description: >-
+    Delete the given message's payload. Useful in cases when a message was
+    accidentally sent with sensitive content.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  folder: Svix API/Message
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/content/
+- key: list_attempted_destinations_api_v1_app_app_id_msg_msg_id_endpoin
+  name: List Attempted Destinations
+  description: "`msg_id`: Use a message id or a message `eventId`"
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/endpoint/
+    query:
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+  records: /data
+- key: list_attempts_for_endpoint_api_v1_app_app_id_msg_msg_id_endpoint
+  name: List Attempts For Endpoint
+  description: "DEPRECATED: please use list_attempts with endpoint_id as a query parameter instead."
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: event_types
+    type: text
+    optional: true
+  - name: channel
+    type: text
+    optional: true
+  - name: status
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: "The sending status of the message: - Success = 0 - Pending = 1 - Fail = 2 - Sending = 3"
+  - name: before
+    type: timestamp
+    optional: true
+  - name: after
+    type: timestamp
+    optional: true
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/endpoint/{{endpoint_id}}/attempt/
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      channel: "{{channel}}"
+      event_types: "{{event_types}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+      status: "{{status}}"
+  records: /data
+- key: resend_webhook_api_v1_app_app_id_msg_msg_id_endpoint_endpoint_id
+  name: Resend Webhook
+  description: Resend a message to the specified endpoint.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: msg_id
+    type: text
+    description: The message's ID or eventID
+  - name: endpoint_id
+    type: text
+    description: The endpoint's ID or UID
+  folder: Svix API/Message Attempt
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/app/{{app_id}}/msg/{{msg_id}}/endpoint/{{endpoint_id}}/resend/
+- key: get_app_portal_access_api_v1_auth_app_portal_access_app_id_post
+  name: Get Consumer App Portal Access
+  description: >-
+    Use this function to get magic links (and authentication codes) for connecting
+    your users to the Consumer Application Portal.
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Optional: featureFlags."
+  folder: Svix API/Authentication
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/auth/app-portal-access/{{app_id}}/
+    body: "{{body}}"
+- key: expire_all_api_v1_auth_app_app_id_expire_all_post
+  name: Expire All
+  description: Expire all of the tokens associated with a specific Application
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiry."
+  folder: Svix API/Authentication
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/auth/app/{{app_id}}/expire-all/
+    body: "{{body}}"
+- key: get_dashboard_access_api_v1_auth_dashboard_access_app_id_post
+  name: Get Dashboard Access
+  description: "DEPRECATED: Please use `app-portal-access` instead."
+  params:
+  - name: app_id
+    type: text
+    description: The application's ID or UID
+  folder: Svix API/Authentication
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/auth/dashboard-access/{{app_id}}/
+- key: logout_api_v1_auth_logout_post
+  name: Logout
+  description: Logout an app token.
+  folder: Svix API/Authentication
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/auth/logout/
+- key: list_background_tasks_api_v1_background_task_get
+  name: List Background Tasks
+  description: List background tasks executed in the past 90 days.
+  params:
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Svix API/Background Tasks
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/background-task/
+    query:
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+  records: /data
+- key: get_background_task_api_v1_background_task_task_id_get
+  name: Get Background Task
+  description: Get a background task by ID.
+  params:
+  - name: task_id
+    type: text
+  folder: Svix API/Background Tasks
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/background-task/{{task_id}}/
+- key: list_event_types_api_v1_event_type_get
+  name: List Event Types
+  description: Return the list of event types.
+  params:
+  - name: iterator
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: with_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: include_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Svix API/Event Type
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/event-type/
+    query:
+      include_archived: "{{include_archived}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+      with_content: "{{with_content}}"
+  records: /data
+- key: create_event_type_api_v1_event_type_post
+  name: Create Event Type
+  description: Create new or unarchive existing event type.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: description, name. Optional: archived, featureFlag, schemas."
+  folder: Svix API/Event Type
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/event-type/
+    body: "{{body}}"
+- key: get_event_type_api_v1_event_type_event_type_name_get
+  name: Get Event Type
+  description: Get an event type.
+  params:
+  - name: event_type_name
+    type: text
+  folder: Svix API/Event Type
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/event-type/{{event_type_name}}/
+- key: update_event_type_api_v1_event_type_event_type_name_put
+  name: Update Event Type
+  description: Update an event type.
+  params:
+  - name: event_type_name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: description. Optional: archived, featureFlag, schemas."
+  folder: Svix API/Event Type
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/event-type/{{event_type_name}}/
+    body: "{{body}}"
+- key: delete_event_type_api_v1_event_type_event_type_name_delete
+  name: Archive Event Type
+  description: Archive an event type.
+  params:
+  - name: event_type_name
+    type: text
+  - name: expunge
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Svix API/Event Type
+  connector: svix
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/event-type/{{event_type_name}}/
+    query:
+      expunge: "{{expunge}}"
+- key: health_api_v1_health_get
+  name: Health
+  description: Verify the API server is up and running.
+  folder: Svix API/Health
+  connector: svix
+  kind: http
+  request:
+    method: get
+    path: /api/v1/health/

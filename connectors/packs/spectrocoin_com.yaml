@@ -1,0 +1,28 @@
+key: spectrocoin_com
+name: spectrocoin.com
+version: "0.1.0"
+connectors:
+- name: spectrocoin_com
+  kind: rest
+  host: spectrocoin.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/merchant/1
+    auth: none
+queries:
+- key: create_order
+  name: Create merchant order
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: apiId, merchantId, payCurrency, receiveCurrency, sign. Optional: callbackUrl, culture, description, failureUrl, orderId, payAmount, payerEmail, payerName, payerSurname, receiveAmount, successUrl."
+  folder: SpectroCoin Merchant/createOrder
+  connector: spectrocoin_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/createOrder
+    body: "{{body}}"

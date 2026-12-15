@@ -1,0 +1,192 @@
+key: nexmo_com_reports
+name: nexmo.com:reports
+version: "0.1.0"
+connectors:
+- name: nexmo_com_reports
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_reports
+  name: List reports
+  description: List reports created by the specified account based on filtered provided.
+  params:
+  - name: account_id
+    type: text
+    description: The account for which the list of reports will be queried.
+  - name: status
+    type: text
+    description: >-
+      A comma-separated list of report status values. Reports with any of the
+      statuses specified are returned. The values in the comma-seperated list specified for
+      `status` can be any of `PENDING`, `PROCESSING`, `SUCCESS`, `ABORTED`, `FAILED`,
+      `TRUNCATED`.
+  - name: date_from
+    type: date
+    optional: true
+    description: >-
+      ISO-8601 extended time zone offset or ISO-8601 UTC zone offset formatted date
+      from which the list of reports will be queried. Format
+      `yyyy-mm-ddThh:mm:ss[.sss]±hh:mm` or `yyyy-mm-ddThh:mm:ss[.sss]Z`.
+  - name: date_to
+    type: date
+    optional: true
+    description: >-
+      ISO-8601 extended time zone offset or ISO-8601 UTC zone offset formatted date
+      until which the list of reports will be queried. Format
+      `yyyy-mm-ddThh:mm:ss[.sss]±hh:mm` or `yyyy-mm-ddThh:mm:ss[.sss]Z`.
+  folder: Reports API
+  connector: nexmo_com_reports
+  kind: http
+  request:
+    method: get
+    path: /v2/reports
+    query:
+      account_id: "{{account_id}}"
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+      status: "{{status}}"
+  records: /reports
+- key: create_async_report
+  name: Create an asynchronous report
+  description: Request a report on your account activity
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Reports API
+  connector: nexmo_com_reports
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/reports
+    body: "{{body}}"
+- key: get_records
+  name: Load records synchronously
+  description: Fetch usage data synchronously
+  params:
+  - name: account_id
+    type: text
+    description: The account for which the list of reports will be queried.
+  - name: product
+    type: choice
+    values:
+    - SMS
+    - VOICE-CALL
+    - VOICE-FAILED
+    - IN-APP-VOICE
+    - WEBSOCKET-CALL
+    - VERIFY-API
+    - NUMBER-INSIGHT
+    - MESSAGES
+    - ASR
+    - CONVERSATIONS
+    - REPORTS-USAGE
+    description: The product to return records for
+  - name: direction
+    type: choice
+    values:
+    - inbound
+    - outbound
+    optional: true
+    description: >-
+      Direction of the communication, either `inbound` (received by our services), or
+      `outbound` (originated from our services). Required for products `SMS` and
+      `MESSAGES`. Optional for `VOICE-CALL`. Invalid for `IN-APP-VOICE`, `CONVERSATIONS`,
+      `NUMBER-INSIGHT`, `VERIFY-API`.
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      The UUID of the message or call to be searched for. You can specify a
+      comma-separated list of UUIDs. If UUIDs are not found they are listed in the response in
+      the `ids_not_found` field.
+  - name: date_start
+    type: date
+    optional: true
+    description: >-
+      ISO-8601 extended time zone offset or ISO-8601 UTC zone offset formatted date
+      (format `yyyy-mm-ddThh:mm:ss[.sss]±hh:mm` or `yyyy-mm-ddThh:mm:ss[.sss]Z`) for
+      when reports should begin.
+  - name: date_end
+    type: date
+    optional: true
+    description: "**Must be no more than 24 hours later than `date_start`**"
+  - name: include_message
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include the message contents in the records. Only applicable for use with
+      products `SMS` and `MESSAGES`, where it is optional.
+  - name: show_concatenated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates whether the SMS was split up into multiple parts (due to its length).
+  - name: status
+    type: choice
+    values:
+    - delivered
+    - expired
+    - failed
+    - rejected
+    - accepted
+    - buffered
+    - unknown
+    - deleted
+    optional: true
+    description: The SMS status to search for. Optional where product is `SMS`.
+  folder: Reports API
+  connector: nexmo_com_reports
+  kind: http
+  request:
+    method: get
+    path: /v2/reports/records
+    query:
+      account_id: "{{account_id}}"
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      direction: "{{direction}}"
+      id: "{{id}}"
+      include_message: "{{include_message}}"
+      product: "{{product}}"
+      show_concatenated: "{{show_concatenated}}"
+      status: "{{status}}"
+- key: get_report
+  name: Get status of report
+  description: Retrieve status and metadata about a requested report.
+  params:
+  - name: report_id
+    type: text
+    description: UUID of the report request (`request_id` in response).
+  folder: Reports API
+  connector: nexmo_com_reports
+  kind: http
+  request:
+    method: get
+    path: /v2/reports/{{report_id}}
+- key: cancel_report
+  name: Cancel the execution of a report
+  description: Cancel the execution of a pending or processing report.
+  params:
+  - name: report_id
+    type: text
+    description: UUID of the report
+  folder: Reports API
+  connector: nexmo_com_reports
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/reports/{{report_id}}

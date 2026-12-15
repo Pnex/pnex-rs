@@ -1,0 +1,161 @@
+key: patrowl_local
+name: patrowl.local
+version: "0.1.0"
+connectors:
+- name: patrowl_local
+  kind: rest
+  host: patrowl.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_default_page
+  name: Index page
+  description: Return index page
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /
+- key: clean_scans_page
+  name: Clean all scans
+  description: Clean all current scans.
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /clean
+- key: clean_scan_page
+  name: Clean scan
+  description: Clean scan identified by id.
+  params:
+  - name: scan_id
+    type: integer
+    description: Numeric ID of the scan to clean
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /clean/{{scan_id}}
+- key: get_finding_page
+  name: Get findings on finished scans
+  description: Get findings on finished scans.
+  params:
+  - name: scan_id
+    type: integer
+    description: Numeric ID of the scan to get findings
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /getfindings/{{scan_id}}
+- key: get_info_page
+  name: Engine info page
+  description: Return information on engine.
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: get_liveness_page
+  name: Liveness page
+  description: Return liveness page
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /liveness
+- key: get_readiness_page
+  name: Readiness page
+  description: Return liveness page
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /readiness
+- key: reload_configuration_page
+  name: Configuration reloading page
+  description: Reload the configuration file.
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /reloadconfig
+- key: start_scan_page
+  name: Start a new scan
+  description: Start a new scan.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: assets, options, scan_id."
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /startscan
+    body: "{{body}}"
+- key: status_scans_page
+  name: Status on all scans
+  description: Status all current scans.
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /status
+- key: status_scan_page
+  name: Status of a scan
+  description: Status of a scan identified by id.
+  params:
+  - name: scan_id
+    type: integer
+    description: Numeric ID of the scan to get status
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /status/{{scan_id}}
+- key: stop_scan_page
+  name: Stop a scan
+  description: Stop a scan identified by id.
+  params:
+  - name: scan_id
+    type: integer
+    description: Numeric ID of the scan to stop
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /stop/{{scan_id}}
+- key: stop_scans_page
+  name: Stop all scans
+  description: Stop all current scans.
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /stopscans
+- key: get_test_page
+  name: Test page
+  description: Return test page
+  folder: Swagger API-REST for Patrowl Engines/patrowl-engine
+  connector: patrowl_local
+  kind: http
+  request:
+    method: get
+    path: /test

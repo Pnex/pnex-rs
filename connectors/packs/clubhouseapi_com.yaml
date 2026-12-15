@@ -1,0 +1,617 @@
+key: clubhouseapi_com
+name: clubhouseapi.com
+version: "0.1.0"
+connectors:
+- name: clubhouseapi_com
+  kind: rest
+  host: www.clubhouseapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: post_call_phone_number_auth
+  name: Call phone number auth.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /call_phone_number_auth
+    body: "{{body}}"
+- key: get_check_for_update
+  name: >-
+    Clubhouse uses this to check for updates when app is not installed from App
+    Store (eg TestFlight)
+  params:
+  - name: is_testflight
+    type: integer
+    optional: true
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /check_for_update
+    query:
+      is_testflight: "{{is_testflight}}"
+- key: post_check_waitlist_status
+  name: checks waitlist status.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check_waitlist_status
+- key: post_complete_phone_number_auth
+  name: Call phone number auth. (post_complete_phone_number_auth)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /complete_phone_number_auth
+    body: "{{body}}"
+- key: post_create_channel
+  name: creates a channel
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /create_channel
+    body: "{{body}}"
+- key: post_follow
+  name: follows a user
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /follow
+    body: "{{body}}"
+- key: get_get_actionable_notifications
+  name: get actionable notifications (the bell again)
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_actionable_notifications
+- key: get_get_all_topics
+  name: gets all topics.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_all_topics
+- key: get_get_channels
+  name: get all channels
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_channels
+- key: post_get_club
+  name: gets club by id
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_club
+    body: "{{body}}"
+- key: post_get_clubs_for_topic
+  name: looks up clubs by topic.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_clubs_for_topic
+    body: "{{body}}"
+- key: post_get_create_channel_targets
+  name: is fetched when you tap Create Room
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_create_channel_targets
+    body: "{{body}}"
+- key: get_get_events
+  name: the Upcoming for You page
+  params:
+  - name: is_filtered
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+  - name: page
+    type: integer
+    optional: true
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_events
+    query:
+      is_filtered: "{{is_filtered}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: post_get_following
+  name: >-
+    get a list of the users and clubs that this user is following. Returned users
+    have bios truncated to ~80 characters.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_following
+    body: "{{body}}"
+- key: get_get_notifications
+  name: get notifications (the bell icon)
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+  - name: page
+    type: integer
+    optional: true
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_notifications
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: post_get_online_friends
+  name: gets online friends on the app homepage.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_online_friends
+    body: "{{body}}"
+- key: post_get_profile
+  name: looks up user profile by ID.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_profile
+    body: "{{body}}"
+- key: post_get_release_notes
+  name: gets release notes.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_release_notes
+- key: get_get_settings
+  name: get notification settings
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_settings
+- key: post_get_suggested_club_invites
+  name: find users to invite to clubs based on phone number
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_suggested_club_invites
+    body: "{{body}}"
+- key: get_get_suggested_follows_all
+  name: gets suggested follows during signup
+  params:
+  - name: in_onboarding
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+  - name: page
+    type: integer
+    optional: true
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_suggested_follows_all
+    query:
+      in_onboarding: "{{in_onboarding}}"
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: post_get_suggested_follows_friends_only
+  name: find people to follow by uploading contacts during signup
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_suggested_follows_friends_only
+    body: "{{body}}"
+- key: post_get_suggested_follows_similar
+  name: find similar users. (The Sparkles button on Clubhouse's profile page)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_suggested_follows_similar
+    body: "{{body}}"
+- key: post_get_suggested_invites
+  name: find users to invite based on phone number.
+  description: >-
+    (also see https://zerforschung.org/posts/clubhouse-telefonnummern-en/ for
+    @zerforschung's analysis of the privacy implications of this API)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_suggested_invites
+    body: "{{body}}"
+- key: post_get_suggested_speakers
+  name: gets suggested users when you start a private room
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_suggested_speakers
+    body: "{{body}}"
+- key: post_get_topic
+  name: looks up topic by ID.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get_topic
+    body: "{{body}}"
+- key: get_get_users_for_topic
+  name: looks up users by topic.
+  params:
+  - name: topic_id
+    type: integer
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+  - name: page
+    type: integer
+    optional: true
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_users_for_topic
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+      topic_id: "{{topic_id}}"
+- key: get_get_welcome_channel
+  name: called during signup
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  request:
+    method: get
+    path: /get_welcome_channel
+- key: post_invite_from_waitlist
+  name: wave to another user on the waitlist to give them access
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invite_from_waitlist
+    body: "{{body}}"
+- key: post_invite_to_app
+  name: invite a user to the app, using one of your invites
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invite_to_app
+    body: "{{body}}"
+- key: post_join_channel
+  name: join a channel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /join_channel
+    body: "{{body}}"
+- key: post_leave_channel
+  name: leave a channel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /leave_channel
+    body: "{{body}}"
+- key: post_me
+  name: gets user
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me
+    body: "{{body}}"
+- key: post_record_action_trails
+  name: analytics
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /record_action_trails
+    body: "{{body}}"
+- key: post_refresh_token
+  name: gets an access_token from a refresh_token.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /refresh_token
+    body: "{{body}}"
+- key: post_resend_phone_number_auth
+  name: Resend phone number auth.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /resend_phone_number_auth
+    body: "{{body}}"
+- key: post_search_clubs
+  name: search clubs.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search_clubs
+    body: "{{body}}"
+- key: post_search_users
+  name: search for users
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search_users
+    body: "{{body}}"
+- key: post_start_phone_number_auth
+  name: Starts phone number auth.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /start_phone_number_auth
+    body: "{{body}}"
+- key: post_update_notifications
+  name: updates notification during signup.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /update_notifications
+    body: "{{body}}"
+- key: post_update_username
+  name: edits username.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Clubhouse API
+  connector: clubhouseapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /update_username
+    body: "{{body}}"

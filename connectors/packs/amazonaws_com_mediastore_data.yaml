@@ -1,0 +1,101 @@
+key: amazonaws_com_mediastore_data
+name: amazonaws.com:mediastore-data
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mediastore_data
+  kind: rest
+  host: data.mediastore.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_items
+  name: ListItems
+  description: >-
+    Provides a list of metadata entries about folders and objects in the specified
+    folder.
+  params:
+  - name: path
+    type: text
+    optional: true
+    description: "The path in the container from which to retrieve items. Format: &lt;folder name&gt;/&lt;folder name&gt;/&lt;file name&gt;"
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return per API request. For example, you
+      submit a <code>ListItems</code> request with <code>MaxResults</code> set at 500.
+      Although 2,000 items match your request, the service returns no more than the first
+      500 items. (The service also returns a <code>NextToken</c…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that identifies which batch of results that you want to see. For
+      example, you submit a <code>ListItems</code> request with <code>MaxResults</code>
+      set at 500. The service returns the first batch of results (up to 500) and a
+      <code>NextToken</code> value. To see the next batch of results…
+  folder: AWS Elemental MediaStore Data Plane
+  connector: amazonaws_com_mediastore_data
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      Path: "{{path}}"
+- key: get_object
+  name: GetObject
+  description: >-
+    Downloads the object at the specified path. If the object’s upload availability
+    is set to <code>streaming</code>, AWS Elemental MediaStore downloads the object
+    even if it’s still uploading the object.
+  params:
+  - name: path
+    type: text
+    description: "<p>The path (including the file name) where the object is stored in the container. Format: &lt;folder name&gt;/&lt;folder name&gt;/&lt;file name&gt;</p> <p>For example, to upload the file <code>mlaw.avi</code> to the folder path <code>premium\\canada</code> in the container <code>movies</code>, ente…"
+  folder: AWS Elemental MediaStore Data Plane
+  connector: amazonaws_com_mediastore_data
+  kind: http
+  request:
+    method: get
+    path: /{{path}}
+- key: put_object
+  name: PutObject
+  description: >-
+    Uploads an object to the specified path. Object sizes are limited to 25 MB for
+    standard upload availability and 10 MB for streaming upload availability.
+  params:
+  - name: path
+    type: text
+    description: "<p>The path (including the file name) where the object is stored in the container. Format: &lt;folder name&gt;/&lt;folder name&gt;/&lt;file name&gt;</p> <p>For example, to upload the file <code>mlaw.avi</code> to the folder path <code>premium\\canada</code> in the container <code>movies</code>, ente…"
+  - name: body
+    type: text
+    description: The bytes to be stored.
+  folder: AWS Elemental MediaStore Data Plane
+  connector: amazonaws_com_mediastore_data
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{path}}
+    body:
+      Body: "{{body}}"
+- key: delete_object
+  name: DeleteObject
+  description: Deletes an object at the specified path.
+  params:
+  - name: path
+    type: text
+    description: "The path (including the file name) where the object is stored in the container. Format: &lt;folder name&gt;/&lt;folder name&gt;/&lt;file name&gt;"
+  folder: AWS Elemental MediaStore Data Plane
+  connector: amazonaws_com_mediastore_data
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{path}}

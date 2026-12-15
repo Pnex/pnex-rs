@@ -1,0 +1,349 @@
+key: microsoft_com_cognitiveservices_newssearch
+name: microsoft.com:cognitiveservices-NewsSearch
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_newssearch
+  kind: rest
+  host: api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bing/v7.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: news_category
+  name: >-
+    The News Category API lets you search on Bing and get back a list of top news
+    articles by category. This section provides technical details about the…
+  params:
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      The category of articles to return. For example, Sports articles or
+      Entertainment articles. For a list of possible categories, see [News Categories by
+      Market](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-news-api-v7-reference#categories-by-market). Use this parameter only with N…
+  - name: headline_count
+    type: integer
+    optional: true
+    description: >-
+      The number of headline articles to return in the response. The default is 12.
+      Specify this parameter only if you do not specify the
+      [category](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-news-api-v7-reference#category)
+      parameter.
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: original_img
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether the image's contentUrl contains a URL
+      that points to a thumbnail of the original article's image or the image itself. If
+      the article includes an image, and this parameter is set to true, the image's
+      contentUrl property contains a URL that you may use to downl…
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter news for adult content. The following are the possible filter values. Off: Return news articles with adult text, images, or videos. Moderate: Return news articles with adult text but not adult images or videos. Strict: Do not return news articles with adult text, images, or videos. If the re…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: text_decorations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether display strings contain decoration
+      markers such as hit highlighting characters. If true, the strings may include
+      markers. The default is false. To specify whether to use Unicode characters or HTML tags
+      as the markers, see the [textFormat](https://docs.microso…
+  - name: text_format
+    type: choice
+    values:
+    - Raw
+    - Html
+    optional: true
+    description: >-
+      The type of markers to use for text decorations (see the textDecorations query
+      parameter). Possible values are Raw—Use Unicode characters to mark content that
+      needs special formatting. The Unicode characters are in the range E000 through
+      E019. For example, Bing uses E000 and E001 to mark the beginn…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: News Search Client/NewsCategory
+  connector: microsoft_com_cognitiveservices_newssearch
+  kind: http
+  request:
+    method: get
+    path: /news
+    query:
+      category: "{{category}}"
+      cc: "{{cc}}"
+      headlineCount: "{{headline_count}}"
+      mkt: "{{mkt}}"
+      originalImg: "{{original_img}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+      textDecorations: "{{text_decorations}}"
+      textFormat: "{{text_format}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /value
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: news_search
+  name: >-
+    The News Search API lets you send a search query to Bing and get back a list of
+    news that are relevant to the search query. This section provides tec…
+  params:
+  - name: q
+    type: text
+    description: >-
+      The user's search query string. The query string cannot be empty. The query
+      string may contain [Bing Advanced
+      Operators](http://msdn.microsoft.com/library/ff795620.aspx). For example, to limit news to a specific domain, use the
+      [site:](http://msdn.microsoft.com/library/ff795613.aspx) operator. Use…
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: freshness
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    optional: true
+    description: "Filter news by the date and time that Bing discovered the news. The following are the possible filter values. Day: Return news discovered within the last 24 hours. Week: Return news discovered within the last 7 days. Month: Return news discovered within the last 30 days. Use this parameter only wit…"
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: original_img
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether the image's contentUrl contains a URL
+      that points to a thumbnail of the original article's image or the image itself. If
+      the article includes an image, and this parameter is set to true, the image's
+      contentUrl property contains a URL that you may use to downl…
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter news for adult content. The following are the possible filter values. Off: Return news articles with adult text, images, or videos. Moderate: Return news articles with adult text but not adult images or videos. Strict: Do not return news articles with adult text, images, or videos. If the re…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: sort_by
+    type: text
+    optional: true
+    description: "The order to return the news in. The following are the possible case-insensitive values. Date: If the request is through the News Search API, the response returns news articles sorted by date from the most recent to the oldest. If the request is through the News Trending Topics API, the response re…"
+  - name: text_decorations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether display strings contain decoration
+      markers such as hit highlighting characters. If true, the strings may include
+      markers. The default is false. To specify whether to use Unicode characters or HTML tags
+      as the markers, see the [textFormat](https://docs.microso…
+  - name: text_format
+    type: choice
+    values:
+    - Raw
+    - Html
+    optional: true
+    description: >-
+      The type of markers to use for text decorations (see the textDecorations query
+      parameter). Possible values are Raw—Use Unicode characters to mark content that
+      needs special formatting. The Unicode characters are in the range E000 through
+      E019. For example, Bing uses E000 and E001 to mark the beginn…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: News Search Client/NewsSearch
+  connector: microsoft_com_cognitiveservices_newssearch
+  kind: http
+  request:
+    method: get
+    path: /news/search
+    query:
+      cc: "{{cc}}"
+      freshness: "{{freshness}}"
+      mkt: "{{mkt}}"
+      originalImg: "{{original_img}}"
+      q: "{{q}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+      sortBy: "{{sort_by}}"
+      textDecorations: "{{text_decorations}}"
+      textFormat: "{{text_format}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /value
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: news_trending
+  name: >-
+    The News Trending Topics API lets you search on Bing and get back a list of
+    trending news topics that are currently trending on Bing. This section pr…
+  params:
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter news for adult content. The following are the possible filter values. Off: Return news articles with adult text, images, or videos. Moderate: Return news articles with adult text but not adult images or videos. Strict: Do not return news articles with adult text, images, or videos. If the re…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: since
+    type: integer
+    optional: true
+    description: >-
+      The Unix epoch time (Unix timestamp) that Bing uses to select the trending
+      topics. Bing returns trending topics that it discovered on or after the specified
+      date and time, not the date the topic was published. To use this parameter, also
+      specify the sortBy parameter. Use this parameter only with th…
+  - name: sort_by
+    type: text
+    optional: true
+    description: "The order to return the news in. The following are the possible case-insensitive values. Date: If the request is through the News Search API, the response returns news articles sorted by date from the most recent to the oldest. If the request is through the News Trending Topics API, the response re…"
+  - name: text_decorations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether display strings contain decoration
+      markers such as hit highlighting characters. If true, the strings may include
+      markers. The default is false. To specify whether to use Unicode characters or HTML tags
+      as the markers, see the [textFormat](https://docs.microso…
+  - name: text_format
+    type: choice
+    values:
+    - Raw
+    - Html
+    optional: true
+    description: >-
+      The type of markers to use for text decorations (see the textDecorations query
+      parameter). Possible values are Raw—Use Unicode characters to mark content that
+      needs special formatting. The Unicode characters are in the range E000 through
+      E019. For example, Bing uses E000 and E001 to mark the beginn…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: News Search Client/NewsTrendingTopics
+  connector: microsoft_com_cognitiveservices_newssearch
+  kind: http
+  request:
+    method: get
+    path: /news/trendingtopics
+    query:
+      cc: "{{cc}}"
+      mkt: "{{mkt}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+      since: "{{since}}"
+      sortBy: "{{sort_by}}"
+      textDecorations: "{{text_decorations}}"
+      textFormat: "{{text_format}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /value
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

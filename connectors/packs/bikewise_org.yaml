@@ -1,0 +1,214 @@
+key: bikewise_org
+name: bikewise.org
+version: "0.1.0"
+connectors:
+- name: bikewise_org
+  kind: rest
+  host: bikewise.org
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_version_incidents_format
+  name: Paginated incidents matching parameters
+  description: >-
+    <p>If you’d like more detailed information about bike incidents, use this
+    endpoint. For mapping, <code>locations</code> is probably a better bet.</p>
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: <p>Page of results to fetch.</p>
+  - name: per_page
+    type: integer
+    optional: true
+    description: <p>Number of results to return per page.</p>
+  - name: occurred_before
+    type: integer
+    optional: true
+    description: <p>End of period</p>
+  - name: occurred_after
+    type: integer
+    optional: true
+    description: <p>Start of period</p>
+  - name: incident_type
+    type: choice
+    values:
+    - crash
+    - hazard
+    - theft
+    - unconfirmed
+    - infrastructure_issue
+    - chop_shop
+    optional: true
+    description: <p>Only incidents of specific type</p>
+  - name: proximity
+    type: text
+    optional: true
+    description: <p>Center of location for proximity search</p>
+  - name: proximity_square
+    type: integer
+    optional: true
+    description: <p>Size of the proximity search</p>
+  - name: query
+    type: text
+    optional: true
+    description: <p>Full text search of incidents</p>
+  folder: BikeWise API v2/incidents
+  connector: bikewise_org
+  kind: http
+  request:
+    method: get
+    path: /v2/incidents
+    query:
+      incident_type: "{{incident_type}}"
+      occurred_after: "{{occurred_after}}"
+      occurred_before: "{{occurred_before}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      proximity: "{{proximity}}"
+      proximity_square: "{{proximity_square}}"
+      query: "{{query}}"
+- key: get_version_incidents_id_format
+  name: GET--version-incidents--id---format-
+  params:
+  - name: id
+    type: integer
+    description: <p>Incident ID</p>
+  folder: BikeWise API v2/incidents
+  connector: bikewise_org
+  kind: http
+  request:
+    method: get
+    path: /v2/incidents/{{id}}
+- key: get_version_locations_format
+  name: Unpaginated geojson response
+  description: >-
+    <p><strong>This endpoint behaves exactly like</strong> <code>incidents</code>,
+    but returns a valid geojson <code>FeatureCollection</code> that looks like
+    this:</p>
+  params:
+  - name: occurred_before
+    type: integer
+    optional: true
+    description: <p>End of period</p>
+  - name: occurred_after
+    type: integer
+    optional: true
+    description: <p>Start of period</p>
+  - name: incident_type
+    type: choice
+    values:
+    - crash
+    - hazard
+    - theft
+    - unconfirmed
+    - infrastructure_issue
+    - chop_shop
+    optional: true
+    description: <p>Only incidents of specific type</p>
+  - name: proximity
+    type: text
+    optional: true
+    description: <p>Center of location for proximity search</p>
+  - name: proximity_square
+    type: integer
+    optional: true
+    description: <p>Size of the proximity search</p>
+  - name: query
+    type: text
+    optional: true
+    description: <p>Full text search of incidents</p>
+  - name: limit
+    type: integer
+    optional: true
+    description: <p>Max number of results to return. Defaults to 100</p>
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: <p>Give ‘em all to me. Will ignore limit</p>
+  folder: BikeWise API v2/locations
+  connector: bikewise_org
+  kind: http
+  request:
+    method: get
+    path: /v2/locations
+    query:
+      all: "{{all}}"
+      incident_type: "{{incident_type}}"
+      limit: "{{limit}}"
+      occurred_after: "{{occurred_after}}"
+      occurred_before: "{{occurred_before}}"
+      proximity: "{{proximity}}"
+      proximity_square: "{{proximity_square}}"
+      query: "{{query}}"
+- key: get_version_locations_markers_format
+  name: Unpaginated geojson response with simplestyled markers
+  description: >-
+    <p>This behaves exactly like the root <code>locations</code> endpoint, but
+    returns <a href="https://github.com/mapbox/simplestyle-spec">simplestyled markers</a>
+    (<a href="https://www.mapbox.com/guides/markers/#simple-style">mapbox styled
+    markers</a>)</p>
+  params:
+  - name: occurred_before
+    type: integer
+    optional: true
+    description: <p>End of period</p>
+  - name: occurred_after
+    type: integer
+    optional: true
+    description: <p>Start of period</p>
+  - name: incident_type
+    type: choice
+    values:
+    - crash
+    - hazard
+    - theft
+    - unconfirmed
+    - infrastructure_issue
+    - chop_shop
+    optional: true
+    description: <p>Only incidents of specific type</p>
+  - name: proximity
+    type: text
+    optional: true
+    description: <p>Center of location for proximity search</p>
+  - name: proximity_square
+    type: integer
+    optional: true
+    description: <p>Size of the proximity search</p>
+  - name: query
+    type: text
+    optional: true
+    description: <p>Full text search of incidents</p>
+  - name: limit
+    type: integer
+    optional: true
+    description: <p>Max number of results to return. Defaults to 100</p>
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: <p>Give ‘em all to me. Will ignore limit</p>
+  folder: BikeWise API v2/locations
+  connector: bikewise_org
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/markers
+    query:
+      all: "{{all}}"
+      incident_type: "{{incident_type}}"
+      limit: "{{limit}}"
+      occurred_after: "{{occurred_after}}"
+      occurred_before: "{{occurred_before}}"
+      proximity: "{{proximity}}"
+      proximity_square: "{{proximity_square}}"
+      query: "{{query}}"

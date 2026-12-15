@@ -1,0 +1,35 @@
+key: freetv_app_com
+name: freetv-app.com
+version: "0.1.0"
+connectors:
+- name: freetv_app_com
+  kind: rest
+  host: staging2.freetv-app.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_latest_news
+  name: Query the latest news
+  description: Get the current latest news to user
+  params:
+  - name: mobile
+    type: choice
+    values:
+    - "1"
+  - name: funcs
+    type: choice
+    values:
+    - getLatestNewsForChatGPT
+  folder: News Plugin
+  connector: freetv_app_com
+  kind: http
+  request:
+    method: get
+    path: /services
+    query:
+      funcs: "{{funcs}}"
+      mobile: "{{mobile}}"
+  records: /getLatestNewsForChatGPT

@@ -1,0 +1,780 @@
+key: art19_com
+name: art19.com
+version: "0.1.0"
+connectors:
+- name: art19_com
+  kind: rest
+  host: art19.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_classification_inclusions
+  name: Get ClassificationInclusion records
+  description: >-
+    Classification Inclusions connect classifications with entities like series,
+    episodes, or campaigns, amongst others.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: classification_id
+    type: uuid
+    optional: true
+    description: >-
+      Limit the result to classification inclusions linked to a classification with
+      this ID.
+  - name: classification_type
+    type: choice
+    values:
+    - AlternateFeedType
+    - Genre
+    - Industry
+    - Language
+    - MediaRating
+    optional: true
+    description: >-
+      The type of classification that the classification inclusions are linked to.
+      Depending on the permissions of your credential, only a subset of these types are
+      usable.
+  - name: classified_id
+    type: uuid
+    optional: true
+    description: >-
+      Limit the result to classification inclusions linked to a resource with this
+      ID. You will have to use this filter together with either `classified_type` or
+      `classification_type`.
+  - name: classified_type
+    type: choice
+    values:
+    - Series
+    - Season
+    - Episode
+    optional: true
+    description: Limit the result to classification inclusions linked to this type of entity.
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to classification inclusions linked to a classification
+      containing the parameter value disregarding case.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/ClassificationInclusion
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /classification_inclusions
+    query:
+      classification_id: "{{classification_id}}"
+      classification_type: "{{classification_type}}"
+      classified_id: "{{classified_id}}"
+      classified_type: "{{classified_type}}"
+      "ids[]": "{{ids}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_classification_inclusions_id
+  name: Get a specific classification inclusion
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the classification inclusion resource to load.
+  folder: ART19 Content API Documentation/ClassificationInclusion
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /classification_inclusions/{{id}}
+- key: get_classifications
+  name: Get a list of classifications
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: type
+    type: choice
+    values:
+    - AlternateFeedType
+    - Genre
+    - Industry
+    - Language
+    - MediaRating
+    optional: true
+    description: >-
+      Limit the result to classifications of this type. The possible values for types
+      depends on the privileges of the provided credential.
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to classifications with a value containing the parameter value
+      disregarding case.
+  - name: is_country
+    type: text
+    optional: true
+    description: >-
+      If this parameter is provided and not empty, limit the result to
+      classifications of type `Geography` representing countries. The credential must have at least
+      one privilege with a network, series, or advertiser profile.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Classification
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /classifications
+    query:
+      "ids[]": "{{ids}}"
+      is_country: "{{is_country}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_classifications_id
+  name: Get a specific classification
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the classification resource to load.
+  folder: ART19 Content API Documentation/Classification
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /classifications/{{id}}
+- key: get_credits
+  name: Get a list of credits
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: creditable_id
+    type: uuid
+    optional: true
+    description: >-
+      Limit the result to credits for the entity with this ID only. If the entity is
+      not published, the credential needs to have the right privilege to list the
+      credits for it.
+  - name: creditable_type
+    type: choice
+    values:
+    - Series
+    - Season
+    - Episode
+    optional: true
+    description: >-
+      Limit the result to credits linked to this type of entity only. Depending on
+      the privileges of the credential, this list might be further reduced to only
+      published entities.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Credit
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /credits
+    query:
+      creditable_id: "{{creditable_id}}"
+      creditable_type: "{{creditable_type}}"
+      "ids[]": "{{ids}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_credits_id
+  name: Get a specific credit
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the credit resource to load.
+  folder: ART19 Content API Documentation/Credit
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /credits/{{id}}
+- key: get_episodes
+  name: Get a list of episodes
+  description: >-
+    One initial filter must be provided (`ids`, `series_id`, or `season_id`),
+    otherwise a `400 Bad Request` response will be returned. Additional filters are
+    allowed.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: included_in_inventory_calendar
+    type: uuid
+    optional: true
+    description: >-
+      Limit the result to episodes usable with an inventory management calendar for
+      the provided AdDeal ID.
+  - name: month
+    type: text
+    optional: true
+    description: Limit the result to episodes released in this month.
+  - name: published
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, limit the result to published episodes only. If `false`, limit the
+      result to _unpublished_ episodes only.
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to episodes with a title containing this parameter in a
+      case-insensitive way.
+  - name: released_after
+    type: timestamp
+    optional: true
+    description: Limit the result to episodes released after this timestamp.
+  - name: released_before
+    type: timestamp
+    optional: true
+    description: Limit the result to episodes released before this timestamp.
+  - name: rss
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, limit the result to published and released episodes holding an
+      available media file. If this is `true`, it also changes the default sort order to
+      `-released_at`.
+  - name: season_id
+    type: uuid
+    optional: true
+    description: Limit result to episodes linked to this season.
+  - name: series_id
+    type: uuid
+    optional: true
+    description: Limit the result to episodes linked to this series.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Episode
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /episodes
+    query:
+      "ids[]": "{{ids}}"
+      included_in_inventory_calendar: "{{included_in_inventory_calendar}}"
+      month: "{{month}}"
+      published: "{{published}}"
+      q: "{{q}}"
+      released_after: "{{released_after}}"
+      released_before: "{{released_before}}"
+      rss: "{{rss}}"
+      season_id: "{{season_id}}"
+      series_id: "{{series_id}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_episodes_id
+  name: Get a specific episode
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the episode resource to load.
+  folder: ART19 Content API Documentation/Episode
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{id}}
+- key: get_episodes_id_next_sibling
+  name: Get the episode released right after the specified one
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the episode to find the one episode released right after it.
+  - name: rss
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, get the next released and published episode with an available media
+      file.
+  folder: ART19 Content API Documentation/Episode
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{id}}/next_sibling
+    query:
+      rss: "{{rss}}"
+- key: get_episodes_id_previous_sibling
+  name: Get the episode released right before the specified one
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the episode to find the one episode released right before it.
+  - name: rss
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, get the previously released and published episode with an available
+      media file.
+  folder: ART19 Content API Documentation/Episode
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{id}}/previous_sibling
+    query:
+      rss: "{{rss}}"
+- key: get_images
+  name: Get a list of images
+  description: >-
+    An image represents a piece of artwork attached to some entity like a series,
+    season, or episode, and is _owned_ by an entity called the `bucket`. An image is
+    also a container for several `MediaAssets` representing the physical files for
+    various styles used.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  folder: ART19 Content API Documentation/Image
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /images
+    query:
+      "ids[]": "{{ids}}"
+  records: /data
+- key: get_images_id
+  name: Get a specific image
+  description: >-
+    An image represents a piece of artwork attached to some entity like a series,
+    season, or episode, and is _owned_ by an entity called the `bucket`. An image is
+    also a container for several `MediaAssets` representing the physical files for
+    various styles used.
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the image resource to load.
+  folder: ART19 Content API Documentation/Image
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}
+- key: get_media_assets
+  name: Get a list of media assets
+  description: >-
+    A media asset is part of a collection of assets or files representing an image
+    or a piece of audio content like an episode or an ad. Images, for example, have
+    differently sized versions for better rendering performance, and a piece of audio
+    content usually comes in different encoding formats.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  folder: ART19 Content API Documentation/MediaAsset
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /media_assets
+    query:
+      "ids[]": "{{ids}}"
+  records: /data
+- key: get_media_assets_id
+  name: Get a specific media asset
+  description: >-
+    A media asset is part of a collection of assets or files representing an image
+    or a piece of audio content like an episode or an ad. Images, for example, have
+    differently sized versions for better rendering performance, and a piece of audio
+    content usually comes in different encoding formats.
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the media asset resource to load.
+  folder: ART19 Content API Documentation/MediaAsset
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /media_assets/{{id}}
+- key: get_networks
+  name: Get a list of networks
+  description: "### Deprecations"
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to networks with a name containing this parameter in a
+      case-insensitive way.
+  - name: ad_rep_account_id
+    type: uuid
+    optional: true
+    description: >-
+      Limit the result to networks containing at least one series with an ad deal of
+      this Ad Ops profile.
+  - name: ad_deal_status
+    type: text
+    optional: true
+    description: >-
+      Limit the result to networks containing at least one series with an ad deal
+      matching one of the values in this parameter.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Network
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /networks
+    query:
+      ad_deal_status: "{{ad_deal_status}}"
+      ad_rep_account_id: "{{ad_rep_account_id}}"
+      "ids[]": "{{ids}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_networks_id
+  name: Get a specific network
+  description: "### Deprecations"
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the network resource to load.
+  folder: ART19 Content API Documentation/Network
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /networks/{{id}}
+- key: get_people
+  name: Get a list of people
+  description: >-
+    Each series, season, and episode has a Credits section where you may add people
+    and roles. This is an internal tool to recognize contributors. It is not related
+    to ART19 users or account permissions. Each Person added will have no additional
+    access or permissions granted as a result of being included in the Credits
+    section.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to people with a full name containing this parameter in a
+      case-insensitive way.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Person
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /people
+    query:
+      "ids[]": "{{ids}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_people_id
+  name: Get a specific person
+  description: >-
+    Each series, season, and episode has a Credits section where you may add people
+    and roles. This is an internal tool to recognize contributors. It is not related
+    to ART19 users or account permissions. Each Person added will have no additional
+    access or permissions granted as a result of being included in the Credits
+    section.
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the person resource to load.
+  folder: ART19 Content API Documentation/Person
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /people/{{id}}
+- key: get_seasons
+  name: Get a list of seasons
+  description: >-
+    When retrieving a list of seasons, the result is automatically filtered
+    depending on the privileges the used credential holds. If there are no specific
+    privileges to a series or network, only active seasons for active series are included.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: series_id
+    type: uuid
+    optional: true
+    description: Limit the result to seasons owned by this series.
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to seasons with a title containing this parameter in a
+      case-insensitive way.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Season
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /seasons
+    query:
+      "ids[]": "{{ids}}"
+      q: "{{q}}"
+      series_id: "{{series_id}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_seasons_id
+  name: Get a specific season
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the season resource to load.
+  folder: ART19 Content API Documentation/Season
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /seasons/{{id}}
+- key: get_series
+  name: Get a list of series
+  description: >-
+    When retrieving a list of series, the result is automatically filtered
+    depending on the privileges the used credential holds. All credentials will have access
+    to active series with a public page enabled (on ART19). Utilizing a filter to
+    limit the result to series associated with your account is recommended.
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      The list of IDs to filter by. Repeat this parameter for each ID you want to
+      include in the filter. The brackets *MUST* be percent-encoded, per the requirements
+      in [RFC 3986 § 3.4](https://tools.ietf.org/html/rfc3986#section-3.4).
+  - name: ad_rep_account_id
+    type: uuid
+    optional: true
+    description: Limit the result to series with an ad deal of this Ad Ops profile.
+  - name: network_id
+    type: uuid
+    optional: true
+    description: Limit the result to series owned by this network.
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Limit the result to series with a title or slug containing this parameter in a
+      case-insensitive way.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Specify how to sort the result. Please refer to either the top section or the
+      [JSON:API specification](https://jsonapi.org/format/#fetching-sorting) on how
+      sorting works in general.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ART19 Content API Documentation/Series
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /series
+    query:
+      ad_rep_account_id: "{{ad_rep_account_id}}"
+      "ids[]": "{{ids}}"
+      network_id: "{{network_id}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_id
+  name: Get a specific series
+  params:
+  - name: id
+    type: uuid
+    description: The ID of the series resource to load.
+  folder: ART19 Content API Documentation/Series
+  connector: art19_com
+  kind: http
+  request:
+    method: get
+    path: /series/{{id}}

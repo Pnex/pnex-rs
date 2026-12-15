@@ -1,0 +1,47 @@
+key: amadeus_com_amadeus_on_demand_flight_status
+name: amadeus.com:amadeus-on-demand-flight-status
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_on_demand_flight_status
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_flights_status
+  name: Retrieves a unique flight by search criteria.
+  params:
+  - name: carrier_code
+    type: text
+    description: >-
+      2 to 3-character IATA carrier code ([IATA table
+      codes](http://www.iata.org/publications/Pages/code-search.aspx)).
+  - name: flight_number
+    type: text
+    description: 1 to 4-digit number of the flight. e.g. 4537
+  - name: scheduled_departure_date
+    type: date
+    description: >-
+      scheduled departure date of the flight, local to the departure airport, format
+      YYYY-MM-DD.
+  - name: operational_suffix
+    type: text
+    optional: true
+    description: >-
+      1-letter operational suffix assigned by the carrier to differentiate flight in
+      case of delay changing the departure date e.g. A
+  folder: On-Demand Flight Status/flights
+  connector: amadeus_com_amadeus_on_demand_flight_status
+  kind: http
+  request:
+    method: get
+    path: /schedule/flights
+    query:
+      carrierCode: "{{carrier_code}}"
+      flightNumber: "{{flight_number}}"
+      operationalSuffix: "{{operational_suffix}}"
+      scheduledDepartureDate: "{{scheduled_departure_date}}"
+  records: /data

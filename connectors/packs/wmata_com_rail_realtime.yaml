@@ -1,0 +1,30 @@
+key: wmata_com_rail_realtime
+name: wmata.com:rail-realtime
+version: "0.1.0"
+connectors:
+- name: wmata_com_rail_realtime
+  kind: rest
+  host: api.wmata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /StationPrediction.svc
+    auth: header
+    header_name: api_key
+queries:
+- key: p_547636a6f918230da855363f
+  name: JSON - Next Trains
+  description: "<h4 class=\"text-primary\">Description</h4> <p>Returns next train arrival information for one or more stations. Will return an empty set of results when no predictions are available. Use <span class= \"text-info\">All</span> for the StationCodes parameter to return predictions for all stations.</p> <p>For terminal stations (e.g.: Greenbelt, Shady Grove, etc.), predictions may be displayed twice.</p> <p>Some stations have two platforms (e.g.: Gallery Place, Fort Totten, L'Enfant Plaza, and Metro Cen…"
+  params:
+  - name: station_codes
+    type: choice
+    values:
+    - B03
+    - All
+    description: Comma-separated list of station codes. For all predictions, use "All".
+  folder: Real-Time Rail Predictions
+  connector: wmata_com_rail_realtime
+  kind: http
+  request:
+    method: get
+    path: /json/GetPrediction/{{station_codes}}

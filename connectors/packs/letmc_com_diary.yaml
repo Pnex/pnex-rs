@@ -1,0 +1,365 @@
+key: letmc_com_diary
+name: letmc.com:diary
+version: "0.1.0"
+connectors:
+- name: letmc_com_diary
+  kind: rest
+  host: live-api.letmc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: ApiKey
+queries:
+- key: diary_controller_get_allocations
+  name: >-
+    Get a list of all available allocations for a date + 7 days for a specified
+    appointment type
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: preferred_date
+    type: timestamp
+    description: The date to search from
+  - name: appointment_type
+    type: text
+    description: The unique appointment type identifier
+  - name: lettings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Sales or Lettings property?
+  - name: property_identifier
+    type: text
+    optional: true
+    description: >-
+      The unique property identifier (Sales or Lettings) determines branch and
+      property type
+  - name: branch_id
+    type: text
+    optional: true
+    description: Branch ID to check appointments (required if no property submitted)
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/allocations
+    query:
+      appointmentType: "{{appointment_type}}"
+      branchID: "{{branch_id}}"
+      lettings: "{{lettings}}"
+      preferredDate: "{{preferred_date}}"
+      propertyIdentifier: "{{property_identifier}}"
+- key: diary_controller_get_appointment
+  name: Get an appointment by ID
+  params:
+  - name: short_name
+    type: text
+    description: Company short name
+  - name: appointment_id
+    type: text
+    description: Appointment ID
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/appointment
+    query:
+      appointmentID: "{{appointment_id}}"
+- key: diary_controller_post_appointment
+  name: Post an appointment into a valid diary allocation
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: body
+    type: json
+    description: "JSON body. Optional: AllocationDetails, AppointmentType, ExtraComments, Guests, Subject."
+  - name: property_identifier
+    type: text
+    description: The unique property identifier (Sales or Lettings)
+  - name: lettings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Sales or Lettings property?
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/diary/{{short_name}}/appointment
+    query:
+      lettings: "{{lettings}}"
+      propertyIdentifier: "{{property_identifier}}"
+    body: "{{body}}"
+- key: diary_controller_put_appointment
+  name: Update an existing appointment using its unique identifier
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: body
+    type: json
+    description: "JSON body. Optional: AllocationDetails, AppointmentType, ExtraComments, Guests, Subject."
+  - name: appointment_id
+    type: text
+    description: The unique appointment id
+  - name: lettings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Sales or Lettings property?
+  - name: allow_marketing_correspondence
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Sales or Lettings property?
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v3/diary/{{short_name}}/appointment
+    query:
+      AllowMarketingCorrespondence: "{{allow_marketing_correspondence}}"
+      appointmentID: "{{appointment_id}}"
+      lettings: "{{lettings}}"
+    body: "{{body}}"
+- key: diary_controller_delete_appointment
+  name: Delete an existing appointment using its unique identifier
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: appointment_id
+    type: text
+    description: The unique appointment id
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v3/diary/{{short_name}}/appointment
+    query:
+      appointmentID: "{{appointment_id}}"
+- key: diary_controller_add_feedback
+  name: Submit appointment feedback
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: body
+    type: json
+    description: "JSON body. Optional: AppointmentID, Feedback, PropertyID."
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/diary/{{short_name}}/appointment/feedback
+    body: "{{body}}"
+- key: diary_controller_cancel_appointment
+  name: Cancel an existing appointment using its unique identifier
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: appointment_id
+    type: text
+    description: The unique appointment id
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v3/diary/{{short_name}}/appointment/{{appointment_id}}/cancel
+- key: diary_controller_get_appointments_between_dates
+  name: >-
+    A collection of diary appointments linked to a company filtered between
+    specific dates and by appointment type
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: start_date
+    type: timestamp
+    description: The search from date
+  - name: end_date
+    type: timestamp
+    description: The search to date
+  - name: appointment_types_to_search
+    type: text
+    description: The appointment IDs to search for
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/appointmentsbetweendates
+    query:
+      appointmentTypesToSearch: "{{appointment_types_to_search}}"
+      branchID: "{{branch_id}}"
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: diary_controller_get_appointment_types
+  name: A collection of all diary appointment types
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/appointmenttypes
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: company_controller_get_branches
+  name: All branches defined for a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: agentOS API V3, Diary Call Group/CompanyController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/company/branches
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v3_diary_short_name_company_branches_branch_id
+  name: Get a specific branch given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  folder: agentOS API V3, Diary Call Group/CompanyController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/company/branches/{{branch_id}}
+- key: diary_controller_get_recurring_appointments
+  name: Retrieves all recurring appointments:-
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: appointment_types_to_search
+    type: text
+    description: The appointment IDs to search for
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{short_name}}/recurringappointment
+    query:
+      appointmentTypesToSearch: "{{appointment_types_to_search}}"
+      branchID: "{{branch_id}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: diary_controller_search_guest
+  name: Match Guest Parameters with existing applicants
+  params:
+  - name: shortname
+    type: text
+  - name: branch_id
+    type: text
+  - name: forename
+    type: text
+  - name: emailaddress
+    type: text
+  - name: surname
+    type: text
+  - name: offset
+    type: integer
+  - name: count
+    type: integer
+  folder: agentOS API V3, Diary Call Group/DiaryController
+  connector: letmc_com_diary
+  kind: http
+  request:
+    method: get
+    path: /v3/diary/{{shortname}}/{{branch_id}}/guest/search
+    query:
+      count: "{{count}}"
+      emailaddress: "{{emailaddress}}"
+      forename: "{{forename}}"
+      offset: "{{offset}}"
+      surname: "{{surname}}"

@@ -1,0 +1,46 @@
+key: apisetu_gov_in_landrecordskar
+name: apisetu.gov.in:landrecordskar
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_landrecordskar
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /landrecordskar/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cncer
+  name: Conversion Certificate
+  description: API to verify Conversion Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Revenue Department - Land Records, Karnataka/APIs
+  connector: apisetu_gov_in_landrecordskar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cncer/certificate
+    body: "{{body}}"
+- key: mutan
+  name: Mutation Report/ePattadar Passbook
+  description: API to verify Mutation Report/ePattadar Passbook.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Revenue Department - Land Records, Karnataka/APIs
+  connector: apisetu_gov_in_landrecordskar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mutan/certificate
+    body: "{{body}}"

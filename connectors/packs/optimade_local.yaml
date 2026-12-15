@@ -1,0 +1,374 @@
+key: optimade_local
+name: optimade.local
+version: "0.1.0"
+connectors:
+- name: optimade_local
+  kind: rest
+  host: optimade.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_info_info_get
+  name: Get Info
+  folder: OPTIMADE API/Info
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: get_entry_info_info_entry_get
+  name: Get Entry Info
+  params:
+  - name: entry
+    type: text
+  folder: OPTIMADE API/Info
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /info/{{entry}}
+- key: get_links_links_get
+  name: Get Links
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      A filter string, in the format described in section API Filtering Format
+      Specification of the specification.
+  - name: response_format
+    type: text
+    optional: true
+    description: "The output format requested (see section Response Format). Defaults to the format string 'json', which specifies the standard output format described in this specification. Example: `http://example.com/v1/structures?response_format=xml`"
+  - name: email_address
+    type: text
+    optional: true
+    description: "An email address of the user making the request. The email SHOULD be that of a person and not an automatic system. Example: `http://example.com/v1/structures?email_address=user@example.com`"
+  - name: response_fields
+    type: text
+    optional: true
+    description: "A comma-delimited set of fields to be provided in the output. If provided, these fields MUST be returned along with the REQUIRED fields. Other OPTIONAL fields MUST NOT be returned when this parameter is present. Example: `http://example.com/v1/structures?response_fields=last_modified,nsites`"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      If supporting sortable queries, an implementation MUST use the `sort` query
+      parameter with format as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-sorting).
+  - name: page_limit
+    type: integer
+    optional: true
+    description: >-
+      Sets a numerical limit on the number of entries returned. See [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-pagination). The API implementation MUST
+      return no more than the number specified. It MAY return fewer. The database MAY
+      have a maximum limit and not accept larger numbers (in which…
+  - name: page_offset
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _offset-based_ pagination: using `page_offset` and `page_limit` is RECOMMENDED. Example: Skip 50 structures and fetch up to 100: `/structures?page_offset=50&page_limit=100`."
+  - name: page_number
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _page-based_ pagination: using `page_number` and `page_limit` is RECOMMENDED. It is RECOMMENDED that the first page has number 1, i.e., that `page_number` is 1-based. Example: Fetch page 2 of up to 50 structures per page: `/structures?page_number=2&page_limit=50`."
+  - name: page_cursor
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _cursor-based_ pagination: using `page_cursor` and `page_limit` is RECOMMENDED."
+  - name: page_above
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _value-based_ pagination: using `page_above`/`page_below` and `page_limit` is RECOMMENDED. Example: Fetch up to 100 structures above sort-field value 4000 (in this example, server chooses to fetch results sorted by increasing `id`, so `page_above` value refers to an `id` va…"
+  - name: page_below
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _value-based_ pagination: using `page_above`/`page_below` and `page_limit` is RECOMMENDED."
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A server MAY implement the JSON API concept of returning [compound
+      documents](https://jsonapi.org/format/1.0/#document-compound-documents) by utilizing the
+      `include` query parameter as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-includes).
+  folder: OPTIMADE API/Links
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /links
+    query:
+      email_address: "{{email_address}}"
+      filter: "{{filter}}"
+      include: "{{include}}"
+      page_above: "{{page_above}}"
+      page_below: "{{page_below}}"
+      page_cursor: "{{page_cursor}}"
+      page_limit: "{{page_limit}}"
+      page_number: "{{page_number}}"
+      page_offset: "{{page_offset}}"
+      response_fields: "{{response_fields}}"
+      response_format: "{{response_format}}"
+      sort: "{{sort}}"
+  records: /errors
+- key: get_references_references_get
+  name: Get References
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      A filter string, in the format described in section API Filtering Format
+      Specification of the specification.
+  - name: response_format
+    type: text
+    optional: true
+    description: "The output format requested (see section Response Format). Defaults to the format string 'json', which specifies the standard output format described in this specification. Example: `http://example.com/v1/structures?response_format=xml`"
+  - name: email_address
+    type: text
+    optional: true
+    description: "An email address of the user making the request. The email SHOULD be that of a person and not an automatic system. Example: `http://example.com/v1/structures?email_address=user@example.com`"
+  - name: response_fields
+    type: text
+    optional: true
+    description: "A comma-delimited set of fields to be provided in the output. If provided, these fields MUST be returned along with the REQUIRED fields. Other OPTIONAL fields MUST NOT be returned when this parameter is present. Example: `http://example.com/v1/structures?response_fields=last_modified,nsites`"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      If supporting sortable queries, an implementation MUST use the `sort` query
+      parameter with format as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-sorting).
+  - name: page_limit
+    type: integer
+    optional: true
+    description: >-
+      Sets a numerical limit on the number of entries returned. See [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-pagination). The API implementation MUST
+      return no more than the number specified. It MAY return fewer. The database MAY
+      have a maximum limit and not accept larger numbers (in which…
+  - name: page_offset
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _offset-based_ pagination: using `page_offset` and `page_limit` is RECOMMENDED. Example: Skip 50 structures and fetch up to 100: `/structures?page_offset=50&page_limit=100`."
+  - name: page_number
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _page-based_ pagination: using `page_number` and `page_limit` is RECOMMENDED. It is RECOMMENDED that the first page has number 1, i.e., that `page_number` is 1-based. Example: Fetch page 2 of up to 50 structures per page: `/structures?page_number=2&page_limit=50`."
+  - name: page_cursor
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _cursor-based_ pagination: using `page_cursor` and `page_limit` is RECOMMENDED."
+  - name: page_above
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _value-based_ pagination: using `page_above`/`page_below` and `page_limit` is RECOMMENDED. Example: Fetch up to 100 structures above sort-field value 4000 (in this example, server chooses to fetch results sorted by increasing `id`, so `page_above` value refers to an `id` va…"
+  - name: page_below
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _value-based_ pagination: using `page_above`/`page_below` and `page_limit` is RECOMMENDED."
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A server MAY implement the JSON API concept of returning [compound
+      documents](https://jsonapi.org/format/1.0/#document-compound-documents) by utilizing the
+      `include` query parameter as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-includes).
+  folder: OPTIMADE API/References
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /references
+    query:
+      email_address: "{{email_address}}"
+      filter: "{{filter}}"
+      include: "{{include}}"
+      page_above: "{{page_above}}"
+      page_below: "{{page_below}}"
+      page_cursor: "{{page_cursor}}"
+      page_limit: "{{page_limit}}"
+      page_number: "{{page_number}}"
+      page_offset: "{{page_offset}}"
+      response_fields: "{{response_fields}}"
+      response_format: "{{response_format}}"
+      sort: "{{sort}}"
+  records: /errors
+- key: get_single_reference_references_entry_id_get
+  name: Get Single Reference
+  params:
+  - name: entry_id
+    type: text
+  - name: response_format
+    type: text
+    optional: true
+    description: "The output format requested (see section Response Format). Defaults to the format string 'json', which specifies the standard output format described in this specification. Example: `http://example.com/v1/structures?response_format=xml`"
+  - name: email_address
+    type: text
+    optional: true
+    description: "An email address of the user making the request. The email SHOULD be that of a person and not an automatic system. Example: `http://example.com/v1/structures?email_address=user@example.com`"
+  - name: response_fields
+    type: text
+    optional: true
+    description: "A comma-delimited set of fields to be provided in the output. If provided, these fields MUST be returned along with the REQUIRED fields. Other OPTIONAL fields MUST NOT be returned when this parameter is present. Example: `http://example.com/v1/structures?response_fields=last_modified,nsites`"
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A server MAY implement the JSON API concept of returning [compound
+      documents](https://jsonapi.org/format/1.0/#document-compound-documents) by utilizing the
+      `include` query parameter as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-includes).
+  - name: api_hint
+    type: text
+    optional: true
+    description: >-
+      If the client provides the parameter, the value SHOULD have the format `vMAJOR`
+      or `vMAJOR.MINOR`, where MAJOR is a major version and MINOR is a minor version
+      of the API. For example, if a client appends `api_hint=v1.0` to the query string,
+      the hint provided is for major version 1 and minor version…
+  folder: OPTIMADE API/References
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /references/{{entry_id}}
+    query:
+      api_hint: "{{api_hint}}"
+      email_address: "{{email_address}}"
+      include: "{{include}}"
+      response_fields: "{{response_fields}}"
+      response_format: "{{response_format}}"
+- key: get_structures_structures_get
+  name: Get Structures
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      A filter string, in the format described in section API Filtering Format
+      Specification of the specification.
+  - name: response_format
+    type: text
+    optional: true
+    description: "The output format requested (see section Response Format). Defaults to the format string 'json', which specifies the standard output format described in this specification. Example: `http://example.com/v1/structures?response_format=xml`"
+  - name: email_address
+    type: text
+    optional: true
+    description: "An email address of the user making the request. The email SHOULD be that of a person and not an automatic system. Example: `http://example.com/v1/structures?email_address=user@example.com`"
+  - name: response_fields
+    type: text
+    optional: true
+    description: "A comma-delimited set of fields to be provided in the output. If provided, these fields MUST be returned along with the REQUIRED fields. Other OPTIONAL fields MUST NOT be returned when this parameter is present. Example: `http://example.com/v1/structures?response_fields=last_modified,nsites`"
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      If supporting sortable queries, an implementation MUST use the `sort` query
+      parameter with format as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-sorting).
+  - name: page_limit
+    type: integer
+    optional: true
+    description: >-
+      Sets a numerical limit on the number of entries returned. See [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-pagination). The API implementation MUST
+      return no more than the number specified. It MAY return fewer. The database MAY
+      have a maximum limit and not accept larger numbers (in which…
+  - name: page_offset
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _offset-based_ pagination: using `page_offset` and `page_limit` is RECOMMENDED. Example: Skip 50 structures and fetch up to 100: `/structures?page_offset=50&page_limit=100`."
+  - name: page_number
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _page-based_ pagination: using `page_number` and `page_limit` is RECOMMENDED. It is RECOMMENDED that the first page has number 1, i.e., that `page_number` is 1-based. Example: Fetch page 2 of up to 50 structures per page: `/structures?page_number=2&page_limit=50`."
+  - name: page_cursor
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _cursor-based_ pagination: using `page_cursor` and `page_limit` is RECOMMENDED."
+  - name: page_above
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _value-based_ pagination: using `page_above`/`page_below` and `page_limit` is RECOMMENDED. Example: Fetch up to 100 structures above sort-field value 4000 (in this example, server chooses to fetch results sorted by increasing `id`, so `page_above` value refers to an `id` va…"
+  - name: page_below
+    type: integer
+    optional: true
+    description: "RECOMMENDED for use with _value-based_ pagination: using `page_above`/`page_below` and `page_limit` is RECOMMENDED."
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A server MAY implement the JSON API concept of returning [compound
+      documents](https://jsonapi.org/format/1.0/#document-compound-documents) by utilizing the
+      `include` query parameter as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-includes).
+  folder: OPTIMADE API/Structures
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /structures
+    query:
+      email_address: "{{email_address}}"
+      filter: "{{filter}}"
+      include: "{{include}}"
+      page_above: "{{page_above}}"
+      page_below: "{{page_below}}"
+      page_cursor: "{{page_cursor}}"
+      page_limit: "{{page_limit}}"
+      page_number: "{{page_number}}"
+      page_offset: "{{page_offset}}"
+      response_fields: "{{response_fields}}"
+      response_format: "{{response_format}}"
+      sort: "{{sort}}"
+  records: /errors
+- key: get_single_structure_structures_entry_id_get
+  name: Get Single Structure
+  params:
+  - name: entry_id
+    type: text
+  - name: response_format
+    type: text
+    optional: true
+    description: "The output format requested (see section Response Format). Defaults to the format string 'json', which specifies the standard output format described in this specification. Example: `http://example.com/v1/structures?response_format=xml`"
+  - name: email_address
+    type: text
+    optional: true
+    description: "An email address of the user making the request. The email SHOULD be that of a person and not an automatic system. Example: `http://example.com/v1/structures?email_address=user@example.com`"
+  - name: response_fields
+    type: text
+    optional: true
+    description: "A comma-delimited set of fields to be provided in the output. If provided, these fields MUST be returned along with the REQUIRED fields. Other OPTIONAL fields MUST NOT be returned when this parameter is present. Example: `http://example.com/v1/structures?response_fields=last_modified,nsites`"
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A server MAY implement the JSON API concept of returning [compound
+      documents](https://jsonapi.org/format/1.0/#document-compound-documents) by utilizing the
+      `include` query parameter as specified by [JSON API
+      1.0](https://jsonapi.org/format/1.0/#fetching-includes).
+  - name: api_hint
+    type: text
+    optional: true
+    description: >-
+      If the client provides the parameter, the value SHOULD have the format `vMAJOR`
+      or `vMAJOR.MINOR`, where MAJOR is a major version and MINOR is a minor version
+      of the API. For example, if a client appends `api_hint=v1.0` to the query string,
+      the hint provided is for major version 1 and minor version…
+  folder: OPTIMADE API/Structures
+  connector: optimade_local
+  kind: http
+  request:
+    method: get
+    path: /structures/{{entry_id}}
+    query:
+      api_hint: "{{api_hint}}"
+      email_address: "{{email_address}}"
+      include: "{{include}}"
+      response_fields: "{{response_fields}}"
+      response_format: "{{response_format}}"

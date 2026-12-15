@@ -1,0 +1,34 @@
+key: interzoid_com_getareacodefromnumber
+name: interzoid.com:getareacodefromnumber
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getareacodefromnumber
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getareacodefromnumber
+  name: Gets area code information from a telephone number
+  description: >-
+    The area code will be parsed out of a telephone number and used to retrieve
+    information about the area code.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: number
+    type: text
+    description: Telephone number to retrieve area code information
+  folder: Interzoid Get Area Code From Number API/Area Code Information
+  connector: interzoid_com_getareacodefromnumber
+  kind: http
+  request:
+    method: get
+    path: /getareacodefromnumber
+    query:
+      license: "{{license}}"
+      number: "{{number}}"

@@ -1,0 +1,781 @@
+key: wordnik_com
+name: wordnik.com
+version: "0.1.0"
+connectors:
+- name: wordnik_com
+  kind: rest
+  host: api.wordnik.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v4
+    auth: none
+queries:
+- key: get_audio
+  name: Fetches audio metadata for a word.
+  description: >-
+    The metadata includes a time-expiring fileUrl which allows reading the audio
+    file directly from the API. Currently only audio pronunciations from the American
+    Heritage Dictionary in mp3 format are supported.
+  params:
+  - name: word
+    type: text
+    description: Word to get audio for.
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/audio
+    query:
+      limit: "{{limit}}"
+      useCanonical: "{{use_canonical}}"
+- key: get_definitions
+  name: Return definitions for a word
+  params:
+  - name: word
+    type: text
+    description: Word to return definitions for
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  - name: part_of_speech
+    type: choice
+    values:
+    - noun
+    - adjective
+    - verb
+    - adverb
+    - interjection
+    - pronoun
+    - preposition
+    - abbreviation
+    - affix
+    - article
+    - auxiliary-verb
+    - conjunction
+    - definite-article
+    - family-name
+    - given-name
+    - idiom
+    - imperative
+    - noun-plural
+    - noun-posessive
+    - past-participle
+    - phrasal-prefix
+    - proper-noun
+    - proper-noun-plural
+    - proper-noun-posessive
+    - suffix
+    - verb-intransitive
+    - verb-transitive
+    optional: true
+    description: CSV list of part-of-speech types
+  - name: include_related
+    type: text
+    optional: true
+    description: Return related words with definitions
+  - name: source_dictionaries
+    type: choice
+    values:
+    - all
+    - ahd-5
+    - century
+    - wiktionary
+    - webster
+    - wordnet
+    optional: true
+    description: >-
+      Source dictionary to return definitions from. If 'all' is received, results are
+      returned from all sources. If multiple values are received (e.g.
+      'century,wiktionary'), results are returned from the first specified dictionary that has
+      definitions. If left blank, results are returned from the first d…
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: include_tags
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: Return a closed set of XML tags in response
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/definitions
+    query:
+      includeRelated: "{{include_related}}"
+      includeTags: "{{include_tags}}"
+      limit: "{{limit}}"
+      partOfSpeech: "{{part_of_speech}}"
+      sourceDictionaries: "{{source_dictionaries}}"
+      useCanonical: "{{use_canonical}}"
+- key: get_etymologies
+  name: Fetches etymology data
+  params:
+  - name: word
+    type: text
+    description: Word to return
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/etymologies
+    query:
+      useCanonical: "{{use_canonical}}"
+- key: get_examples
+  name: Returns examples for a word
+  params:
+  - name: word
+    type: text
+    description: Word to return examples for
+  - name: include_duplicates
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: Show duplicate examples from different sources
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/examples
+    query:
+      includeDuplicates: "{{include_duplicates}}"
+      useCanonical: "{{use_canonical}}"
+  records: /examples
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_word_frequency
+  name: Returns word usage over time
+  params:
+  - name: word
+    type: text
+    description: Word to return
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: start_year
+    type: integer
+    optional: true
+    description: Starting Year
+  - name: end_year
+    type: integer
+    optional: true
+    description: Ending Year
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/frequency
+    query:
+      endYear: "{{end_year}}"
+      startYear: "{{start_year}}"
+      useCanonical: "{{use_canonical}}"
+  records: /frequency
+- key: get_hyphenation
+  name: Returns syllable information for a word
+  params:
+  - name: word
+    type: text
+    description: Word to get syllables for
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return a correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: source_dictionary
+    type: choice
+    values:
+    - ahd-5
+    - century
+    - wiktionary
+    - webster
+    - wordnet
+    optional: true
+    description: "Get from a single dictionary. Valid options: ahd-5, century, wiktionary, webster, and wordnet."
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/hyphenation
+    query:
+      limit: "{{limit}}"
+      sourceDictionary: "{{source_dictionary}}"
+      useCanonical: "{{use_canonical}}"
+- key: get_phrases
+  name: Fetches bi-gram phrases for a word
+  params:
+  - name: word
+    type: text
+    description: Word to fetch phrases for
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  - name: wlmi
+    type: integer
+    optional: true
+    description: Minimum WLMI for the phrase
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/phrases
+    query:
+      limit: "{{limit}}"
+      useCanonical: "{{use_canonical}}"
+      wlmi: "{{wlmi}}"
+- key: get_text_pronunciations
+  name: Returns text pronunciations for a given word
+  params:
+  - name: word
+    type: text
+    description: Word to get pronunciations for
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return a correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: source_dictionary
+    type: choice
+    values:
+    - ahd-5
+    - century
+    - cmu
+    - macmillan
+    - wiktionary
+    - webster
+    - wordnet
+    optional: true
+    description: Get from a single dictionary
+  - name: type_format
+    type: choice
+    values:
+    - ahd-5
+    - arpabet
+    - gcide-diacritical
+    - IPA
+    optional: true
+    description: Text pronunciation type
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/pronunciations
+    query:
+      limit: "{{limit}}"
+      sourceDictionary: "{{source_dictionary}}"
+      typeFormat: "{{type_format}}"
+      useCanonical: "{{use_canonical}}"
+- key: get_related_words
+  name: Given a word as a string, returns relationships from the Word Graph
+  params:
+  - name: word
+    type: text
+    description: Word to fetch relationships for
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  - name: relationship_types
+    type: choice
+    values:
+    - synonym
+    - antonym
+    - variant
+    - equivalent
+    - cross-reference
+    - related-word
+    - rhyme
+    - form
+    - etymologically-related-term
+    - hypernym
+    - hyponym
+    - inflected-form
+    - primary
+    - same-context
+    - verb-form
+    - verb-stem
+    - has_topic
+    optional: true
+    description: Limits the total results per type of relationship type
+  - name: limit_per_relationship_type
+    type: integer
+    optional: true
+    description: Restrict to the supplied relationship types
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/relatedWords
+    query:
+      limitPerRelationshipType: "{{limit_per_relationship_type}}"
+      relationshipTypes: "{{relationship_types}}"
+      useCanonical: "{{use_canonical}}"
+- key: get_scrabble_score
+  name: Returns the Scrabble score for a word
+  params:
+  - name: word
+    type: text
+    description: Word to get scrabble score for.
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/scrabbleScore
+- key: get_top_example
+  name: Returns a top example for a word
+  params:
+  - name: word
+    type: text
+    description: Word to fetch examples for
+  - name: use_canonical
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: >-
+      If true will try to return the correct word root ('cats' -> 'cat'). If false
+      returns exactly what was requested.
+  folder: Wordnik/word
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /word.json/{{word}}/topExample
+    query:
+      useCanonical: "{{use_canonical}}"
+- key: get_random_word
+  name: Returns a single random WordObject
+  params:
+  - name: has_dictionary_def
+    type: text
+    optional: true
+    description: Only return words with dictionary definitions
+  - name: include_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      CSV part-of-speech values to include (allowable values are noun, adjective,
+      verb, adverb, interjection, pronoun, preposition, abbreviation, affix, article,
+      auxiliary-verb, conjunction, definite-article, family-name, given-name, idiom,
+      imperative, noun-plural, noun-posessive, past-participle, phrasa…
+  - name: exclude_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      CSV part-of-speech values to exclude (allowable values are noun, adjective,
+      verb, adverb, interjection, pronoun, preposition, abbreviation, affix, article,
+      auxiliary-verb, conjunction, definite-article, family-name, given-name, idiom,
+      imperative, noun-plural, noun-posessive, past-participle, phrasa…
+  - name: min_corpus_count
+    type: integer
+    optional: true
+    description: Minimum corpus frequency for terms
+  - name: max_corpus_count
+    type: integer
+    optional: true
+    description: Maximum corpus frequency for terms
+  - name: min_dictionary_count
+    type: integer
+    optional: true
+    description: Minimum dictionary count
+  - name: max_dictionary_count
+    type: integer
+    optional: true
+    description: Maximum dictionary count
+  - name: min_length
+    type: integer
+    optional: true
+    description: Minimum word length
+  - name: max_length
+    type: integer
+    optional: true
+    description: Maximum word length
+  folder: Wordnik/words
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /words.json/randomWord
+    query:
+      excludePartOfSpeech: "{{exclude_part_of_speech}}"
+      hasDictionaryDef: "{{has_dictionary_def}}"
+      includePartOfSpeech: "{{include_part_of_speech}}"
+      maxCorpusCount: "{{max_corpus_count}}"
+      maxDictionaryCount: "{{max_dictionary_count}}"
+      maxLength: "{{max_length}}"
+      minCorpusCount: "{{min_corpus_count}}"
+      minDictionaryCount: "{{min_dictionary_count}}"
+      minLength: "{{min_length}}"
+  records: /suggestions
+- key: get_random_words
+  name: Returns an array of random WordObjects
+  params:
+  - name: has_dictionary_def
+    type: text
+    optional: true
+    description: Only return words with dictionary definitions
+  - name: include_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      CSV part-of-speech values to include (allowable values are noun, adjective,
+      verb, adverb, interjection, pronoun, preposition, abbreviation, affix, article,
+      auxiliary-verb, conjunction, definite-article, family-name, given-name, idiom,
+      imperative, noun-plural, noun-posessive, past-participle, phrasa…
+  - name: exclude_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      CSV part-of-speech values to exclude (allowable values are noun, adjective,
+      verb, adverb, interjection, pronoun, preposition, abbreviation, affix, article,
+      auxiliary-verb, conjunction, definite-article, family-name, given-name, idiom,
+      imperative, noun-plural, noun-posessive, past-participle, phrasa…
+  - name: min_corpus_count
+    type: integer
+    optional: true
+    description: Minimum corpus frequency for terms
+  - name: max_corpus_count
+    type: integer
+    optional: true
+    description: Maximum corpus frequency for terms
+  - name: min_dictionary_count
+    type: integer
+    optional: true
+    description: Minimum dictionary count
+  - name: max_dictionary_count
+    type: integer
+    optional: true
+    description: Maximum dictionary count
+  - name: min_length
+    type: integer
+    optional: true
+    description: Minimum word length
+  - name: max_length
+    type: integer
+    optional: true
+    description: Maximum word length
+  - name: sort_by
+    type: choice
+    values:
+    - alpha
+    - count
+    optional: true
+    description: Attribute to sort by
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  folder: Wordnik/words
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /words.json/randomWords
+    query:
+      excludePartOfSpeech: "{{exclude_part_of_speech}}"
+      hasDictionaryDef: "{{has_dictionary_def}}"
+      includePartOfSpeech: "{{include_part_of_speech}}"
+      limit: "{{limit}}"
+      maxCorpusCount: "{{max_corpus_count}}"
+      maxDictionaryCount: "{{max_dictionary_count}}"
+      maxLength: "{{max_length}}"
+      minCorpusCount: "{{min_corpus_count}}"
+      minDictionaryCount: "{{min_dictionary_count}}"
+      minLength: "{{min_length}}"
+      sortBy: "{{sort_by}}"
+      sortOrder: "{{sort_order}}"
+- key: reverse_dictionary
+  name: Reverse dictionary search
+  params:
+  - name: query
+    type: text
+    description: Search term
+  - name: find_sense_for_word
+    type: text
+    optional: true
+    description: Restricts words and finds closest sense
+  - name: include_source_dictionaries
+    type: choice
+    values:
+    - ahd-5
+    - century
+    - cmu
+    - macmillan
+    - wiktionary
+    - webster
+    - wordnet
+    optional: true
+    description: Only include these comma-delimited source dictionaries
+  - name: exclude_source_dictionaries
+    type: choice
+    values:
+    - ahd-5
+    - century
+    - cmu
+    - macmillan
+    - wiktionary
+    - webster
+    - wordnet
+    optional: true
+    description: Exclude these comma-delimited source dictionaries
+  - name: include_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      Only include these comma-delimited parts of speech (allowable values are noun,
+      adjective, verb, adverb, interjection, pronoun, preposition, abbreviation, affix,
+      article, auxiliary-verb, conjunction, definite-article, family-name, given-name,
+      idiom, imperative, noun-plural, noun-posessive, past-part…
+  - name: exclude_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      Exclude these comma-delimited parts of speech (allowable values are noun,
+      adjective, verb, adverb, interjection, pronoun, preposition, abbreviation, affix,
+      article, auxiliary-verb, conjunction, definite-article, family-name, given-name,
+      idiom, imperative, noun-plural, noun-posessive, past-participl…
+  - name: min_corpus_count
+    type: integer
+    optional: true
+    description: Minimum corpus frequency for terms
+  - name: max_corpus_count
+    type: integer
+    optional: true
+    description: Maximum corpus frequency for terms
+  - name: min_length
+    type: integer
+    optional: true
+    description: Minimum word length
+  - name: max_length
+    type: integer
+    optional: true
+    description: Maximum word length
+  - name: expand_terms
+    type: text
+    optional: true
+    description: Expand terms
+  - name: include_tags
+    type: choice
+    values:
+    - "false"
+    - "true"
+    optional: true
+    description: Return a closed set of XML tags in response
+  folder: Wordnik/words
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /words.json/reverseDictionary
+    query:
+      excludePartOfSpeech: "{{exclude_part_of_speech}}"
+      excludeSourceDictionaries: "{{exclude_source_dictionaries}}"
+      expandTerms: "{{expand_terms}}"
+      findSenseForWord: "{{find_sense_for_word}}"
+      includePartOfSpeech: "{{include_part_of_speech}}"
+      includeSourceDictionaries: "{{include_source_dictionaries}}"
+      includeTags: "{{include_tags}}"
+      maxCorpusCount: "{{max_corpus_count}}"
+      maxLength: "{{max_length}}"
+      minCorpusCount: "{{min_corpus_count}}"
+      minLength: "{{min_length}}"
+      query: "{{query}}"
+  records: /results
+- key: search_words
+  name: Searches words
+  params:
+  - name: query
+    type: text
+    description: Search query
+  - name: allow_regex
+    type: text
+    optional: true
+    description: Search term is a Regular Expression
+  - name: case_sensitive
+    type: text
+    optional: true
+    description: Search case sensitive
+  - name: include_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      Only include these comma-delimited parts of speech (allowable values are noun,
+      adjective, verb, adverb, interjection, pronoun, preposition, abbreviation, affix,
+      article, auxiliary-verb, conjunction, definite-article, family-name, given-name,
+      idiom, imperative, noun-plural, noun-posessive, past-part…
+  - name: exclude_part_of_speech
+    type: text
+    optional: true
+    description: >-
+      Exclude these comma-delimited parts of speech (allowable values are noun,
+      adjective, verb, adverb, interjection, pronoun, preposition, abbreviation, affix,
+      article, auxiliary-verb, conjunction, definite-article, family-name, given-name,
+      idiom, imperative, noun-plural, noun-posessive, past-participl…
+  - name: min_corpus_count
+    type: integer
+    optional: true
+    description: Minimum corpus frequency for terms
+  - name: max_corpus_count
+    type: integer
+    optional: true
+    description: Maximum corpus frequency for terms
+  - name: min_dictionary_count
+    type: integer
+    optional: true
+    description: Minimum number of dictionary entries for words returned
+  - name: max_dictionary_count
+    type: integer
+    optional: true
+    description: Maximum dictionary definition count
+  - name: min_length
+    type: integer
+    optional: true
+    description: Minimum word length
+  - name: max_length
+    type: integer
+    optional: true
+    description: Maximum word length
+  - name: skip
+    type: integer
+    optional: true
+    description: Results to skip
+  folder: Wordnik/words
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /words.json/search/{{query}}
+    query:
+      allowRegex: "{{allow_regex}}"
+      caseSensitive: "{{case_sensitive}}"
+      excludePartOfSpeech: "{{exclude_part_of_speech}}"
+      includePartOfSpeech: "{{include_part_of_speech}}"
+      maxCorpusCount: "{{max_corpus_count}}"
+      maxDictionaryCount: "{{max_dictionary_count}}"
+      maxLength: "{{max_length}}"
+      minCorpusCount: "{{min_corpus_count}}"
+      minDictionaryCount: "{{min_dictionary_count}}"
+      minLength: "{{min_length}}"
+      skip: "{{skip}}"
+- key: get_word_of_the_day
+  name: Returns a specific WordOfTheDay
+  params:
+  - name: date
+    type: text
+    optional: true
+    description: Fetches by date in yyyy-MM-dd
+  folder: Wordnik/words
+  connector: wordnik_com
+  kind: http
+  request:
+    method: get
+    path: /words.json/wordOfTheDay
+    query:
+      date: "{{date}}"

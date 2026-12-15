@@ -1,0 +1,360 @@
+key: azure_com_sql_blobauditing
+name: azure.com:sql-blobAuditing
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_blobauditing
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: server_blob_auditing_policies_list_by_server
+  name: ServerBlobAuditingPolicies_ListByServer
+  description: Lists auditing settings of a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/auditingSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: server_blob_auditing_policies_get
+  name: ServerBlobAuditingPolicies_Get
+  description: Gets a server's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/auditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: server_blob_auditing_policies_create_or_update
+  name: ServerBlobAuditingPolicies_CreateOrUpdate
+  description: Creates or updates a server's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/auditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: database_blob_auditing_policies_list_by_database
+  name: DatabaseBlobAuditingPolicies_ListByDatabase
+  description: Lists auditing settings of a database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/auditingSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_blob_auditing_policies_get
+  name: DatabaseBlobAuditingPolicies_Get
+  description: Gets a database's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/auditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: database_blob_auditing_policies_create_or_update
+  name: DatabaseBlobAuditingPolicies_CreateOrUpdate
+  description: Creates or updates a database's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/auditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: extended_database_blob_auditing_policies_get
+  name: ExtendedDatabaseBlobAuditingPolicies_Get
+  description: Gets an extended database's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/extendedAuditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: extended_database_blob_auditing_policies_create_or_update
+  name: ExtendedDatabaseBlobAuditingPolicies_CreateOrUpdate
+  description: Creates or updates an extended database's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/extendedAuditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: extended_server_blob_auditing_policies_get
+  name: ExtendedServerBlobAuditingPolicies_Get
+  description: Gets an extended server's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/extendedAuditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: extended_server_blob_auditing_policies_create_or_update
+  name: ExtendedServerBlobAuditingPolicies_CreateOrUpdate
+  description: Creates or updates an extended server's blob auditing policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: blob_auditing_policy_name
+    type: choice
+    values:
+    - default
+    description: The name of the blob auditing policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/BlobAuditing
+  connector: azure_com_sql_blobauditing
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/extendedAuditingSettings/{{blob_auditing_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

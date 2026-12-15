@@ -1,0 +1,61 @@
+key: azure_com_blueprint_assignmentoperation
+name: azure.com:blueprint-assignmentOperation
+version: "0.1.0"
+connectors:
+- name: azure_com_blueprint_assignmentoperation
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: assignment_operations_list
+  name: AssignmentOperations_List
+  description: List operations for given blueprint assignment within a subscription.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: assignment_name
+    type: text
+    description: Name of the blueprint assignment.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/AssignmentOperations
+  connector: azure_com_blueprint_assignmentoperation
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments/{{assignment_name}}/assignmentOperations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: assignment_operations_get
+  name: AssignmentOperations_Get
+  description: Get a blueprint assignment operation.
+  params:
+  - name: scope
+    type: text
+    description: "The scope of the resource. Valid scopes are: management group (format: '/providers/Microsoft.Management/managementGroups/{managementGroup}'), subscription (format: '/subscriptions/{subscriptionId}'). For blueprint assignments management group scope is reserved for future use."
+  - name: assignment_name
+    type: text
+    description: Name of the blueprint assignment.
+  - name: assignment_operation_name
+    type: text
+    description: Name of the blueprint assignment operation.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: BlueprintClient/AssignmentOperations
+  connector: azure_com_blueprint_assignmentoperation
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Blueprint/blueprintAssignments/{{assignment_name}}/assignmentOperations/{{assignment_operation_name}}
+    query:
+      api-version: "{{api_version}}"

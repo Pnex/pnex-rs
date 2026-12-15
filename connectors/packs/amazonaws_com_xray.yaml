@@ -1,0 +1,617 @@
+key: amazonaws_com_xray
+name: amazonaws.com:xray
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_xray
+  kind: rest
+  host: xray.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_group
+  name: CreateGroup
+  description: Creates a group resource with a name and a filter expression.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: GroupName. Optional: FilterExpression, InsightsConfiguration, Tags."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateGroup
+    body: "{{body}}"
+- key: create_sampling_rule
+  name: CreateSamplingRule
+  description: >-
+    Creates a rule to control sampling behavior for instrumented applications.
+    Services retrieve rules with <a
+    href="https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingRules.html">GetSamplingRules</a>, and evaluate each rule in ascending
+    order of <i>priority</i> for each request. If a rule matches, the service
+    records a trace, borrowing it from the reservoir size. After 10 seconds, the service
+    reports back to X-Ray with <a
+    href="https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTar…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: SamplingRule. Optional: Tags."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateSamplingRule
+    body: "{{body}}"
+- key: delete_group
+  name: DeleteGroup
+  description: Deletes a group resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: GroupARN, GroupName."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteGroup
+    body: "{{body}}"
+- key: delete_resource_policy
+  name: DeleteResourcePolicy
+  description: Deletes a resource policy from the target Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PolicyName. Optional: PolicyRevisionId."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteResourcePolicy
+    body: "{{body}}"
+- key: delete_sampling_rule
+  name: DeleteSamplingRule
+  description: Deletes a sampling rule.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: RuleARN, RuleName."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteSamplingRule
+    body: "{{body}}"
+- key: get_encryption_config
+  name: GetEncryptionConfig
+  description: Retrieves the current encryption configuration for X-Ray data.
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /EncryptionConfig
+- key: get_group
+  name: GetGroup
+  description: Retrieves group resource details.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: GroupARN, GroupName."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetGroup
+    body: "{{body}}"
+- key: get_sampling_rules
+  name: GetSamplingRules
+  description: Retrieves all sampling rules.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetSamplingRules
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_groups
+  name: GetGroups
+  description: Retrieves all active group details.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Groups
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_insight
+  name: GetInsight
+  description: >-
+    Retrieves the summary information of an insight. This includes impact to
+    clients and root cause services, the top anomalous services, the category, the state of
+    the insight, and the start and end time of the insight.
+  params:
+  - name: insight_id
+    type: text
+    description: >-
+      The insight's unique identifier. Use the GetInsightSummaries action to retrieve
+      an InsightId.
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Insight
+    body:
+      InsightId: "{{insight_id}}"
+- key: get_insight_events
+  name: GetInsightEvents
+  description: >-
+    X-Ray reevaluates insights periodically until they're resolved, and records
+    each intermediate state as an event. You can review an insight's events in the
+    Impact Timeline on the Inspect page in the X-Ray console.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: InsightId. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /InsightEvents
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_insight_impact_graph
+  name: GetInsightImpactGraph
+  description: >-
+    Retrieves a service graph structure filtered by the specified insight. The
+    service graph is limited to only structural information. For a complete service
+    graph, use this API with the GetServiceGraph API.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, InsightId, StartTime. Optional: NextToken."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /InsightImpactGraph
+    body: "{{body}}"
+- key: get_insight_summaries
+  name: GetInsightSummaries
+  description: >-
+    Retrieves the summaries of all insights in the specified group matching the
+    provided filter values.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, StartTime. Optional: GroupARN, GroupName, MaxResults, NextToken, States."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /InsightSummaries
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_resource_policies
+  name: ListResourcePolicies
+  description: Returns the list of resource policies in the target Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListResourcePolicies
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    Returns a list of tags that are applied to the specified Amazon Web Services
+    X-Ray group or sampling rule.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ResourceARN. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListTagsForResource
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: put_encryption_config
+  name: PutEncryptionConfig
+  description: Updates the encryption configuration for X-Ray data.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Type. Optional: KeyId."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutEncryptionConfig
+    body: "{{body}}"
+- key: put_resource_policy
+  name: PutResourcePolicy
+  description: >-
+    Sets the resource policy to grant one or more Amazon Web Services services and
+    accounts permissions to access X-Ray. Each resource policy will be associated
+    with a specific Amazon Web Services account. Each Amazon Web Services account can
+    have a maximum of 5 resource policies, and each policy name must be unique within
+    that account. The maximum size of each resource policy is 5KB.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PolicyDocument, PolicyName. Optional: BypassPolicyLockoutCheck, PolicyRevisionId."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutResourcePolicy
+    body: "{{body}}"
+- key: get_sampling_statistic_summaries
+  name: GetSamplingStatisticSummaries
+  description: Retrieves information about recent sampling results for all sampling rules.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SamplingStatisticSummaries
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_sampling_targets
+  name: GetSamplingTargets
+  description: >-
+    Requests a sampling quota for rules that the service is using to sample
+    requests.
+  params:
+  - name: sampling_statistics_documents
+    type: json
+    description: Information about rules that the service is using to sample requests.
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SamplingTargets
+    body:
+      SamplingStatisticsDocuments: "{{sampling_statistics_documents}}"
+- key: get_service_graph
+  name: GetServiceGraph
+  description: >-
+    Retrieves a document that describes services that process incoming requests,
+    and downstream services that they call as a result. Root services process incoming
+    requests and make calls to downstream services. Root services are applications
+    that use the <a href="https://docs.aws.amazon.com/xray/index.html">Amazon Web
+    Services X-Ray SDK</a>. Downstream services can be other applications, Amazon Web
+    Services resources, HTTP web APIs, or SQL databases.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, StartTime. Optional: GroupARN, GroupName, NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ServiceGraph
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: tag_resource
+  name: TagResource
+  description: Applies tags to an existing Amazon Web Services X-Ray group or sampling rule.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Number (ARN) of an X-Ray group or sampling rule.
+  - name: tags
+    type: json
+    description: >-
+      <p>A map that contains one or more tag keys and tag values to attach to an
+      X-Ray group or sampling rule. For more information about ways to use tags, see <a
+      href="https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html">Tagging Amazon
+      Web Services resources</a> in the <i>Amazon Web Services…
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TagResource
+    body:
+      ResourceARN: "{{resource_arn}}"
+      Tags: "{{tags}}"
+- key: put_telemetry_records
+  name: PutTelemetryRecords
+  description: Used by the Amazon Web Services X-Ray daemon to upload telemetry.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TelemetryRecords. Optional: EC2InstanceId, Hostname, ResourceARN."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TelemetryRecords
+    body: "{{body}}"
+- key: get_time_series_service_statistics
+  name: GetTimeSeriesServiceStatistics
+  description: Get an aggregation of service statistics defined by a specific time range.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, StartTime. Optional: EntitySelectorExpression, ForecastStatistics, GroupARN, GroupName, NextToken, Period."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TimeSeriesServiceStatistics
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_trace_graph
+  name: GetTraceGraph
+  description: Retrieves a service graph for one or more specific trace IDs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TraceIds. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TraceGraph
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: put_trace_segments
+  name: PutTraceSegments
+  description: >-
+    <p>Uploads segment documents to Amazon Web Services X-Ray. The <a
+    href="https://docs.aws.amazon.com/xray/index.html">X-Ray SDK</a> generates segment documents
+    and sends them to the X-Ray daemon, which uploads them in batches. A segment
+    document can be a completed segment, an in-progress segment, or an array of
+    subsegments.</p> <p>Segments must include the following fields. For the full segment
+    document schema, see <a
+    href="https://docs.aws.amazon.com/xray/latest/devguide/xray-api-segmentdocumen…
+  params:
+  - name: trace_segment_documents
+    type: json
+    description: >-
+      A string containing a JSON document defining one or more segments or
+      subsegments.
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TraceSegments
+    body:
+      TraceSegmentDocuments: "{{trace_segment_documents}}"
+- key: get_trace_summaries
+  name: GetTraceSummaries
+  description: >-
+    <p>Retrieves IDs and annotations for traces available for a specified time
+    frame using an optional filter. To get the full traces, pass the trace IDs to
+    <code>BatchGetTraces</code>.</p> <p>A filter expression can target traced requests that
+    hit specific service nodes or edges, have errors, or come from a known user. For
+    example, the following filter expression targets traces that pass through
+    <code>api.example.com</code>:</p> <p> <code>service("api.example.com")</code> </p>
+    <p>This filter expre…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTime, StartTime. Optional: FilterExpression, NextToken, Sampling, SamplingStrategy, TimeRangeType."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TraceSummaries
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: batch_get_traces
+  name: BatchGetTraces
+  description: >-
+    Retrieves a list of traces specified by ID. Each trace is a collection of
+    segment documents that originates from a single request. Use
+    <code>GetTraceSummaries</code> to get a list of trace IDs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TraceIds. Optional: NextToken."
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Traces
+    query:
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: untag_resource
+  name: UntagResource
+  description: >-
+    Removes tags from an Amazon Web Services X-Ray group or sampling rule. You
+    cannot edit or delete system tags (those with an <code>aws:</code> prefix).
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Number (ARN) of an X-Ray group or sampling rule.
+  - name: tag_keys
+    type: json
+    description: >-
+      Keys for one or more tags that you want to remove from an X-Ray group or
+      sampling rule.
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UntagResource
+    body:
+      ResourceARN: "{{resource_arn}}"
+      TagKeys: "{{tag_keys}}"
+- key: update_group
+  name: UpdateGroup
+  description: Updates a group resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: FilterExpression, GroupARN, GroupName, InsightsConfiguration."
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateGroup
+    body: "{{body}}"
+- key: update_sampling_rule
+  name: UpdateSamplingRule
+  description: Modifies a sampling rule's configuration.
+  params:
+  - name: sampling_rule_update
+    type: json
+    description: A document specifying changes to a sampling rule's configuration.
+  folder: AWS X-Ray
+  connector: amazonaws_com_xray
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateSamplingRule
+    body:
+      SamplingRuleUpdate: "{{sampling_rule_update}}"

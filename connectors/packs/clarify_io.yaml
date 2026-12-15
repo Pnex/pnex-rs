@@ -1,0 +1,405 @@
+key: clarify_io
+name: clarify.io
+version: "0.1.0"
+connectors:
+- name: clarify_io
+  kind: rest
+  host: api.clarify.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v1_bundles
+  name: List bundles
+  description: >-
+    Gets the list of bundles. Links to each item are in the _links with link
+    relation <b>items</b>.<br/><br/>After getting the initial list, use the <b>first</b>,
+    <b>last</b>, <b>next</b>, <b>prev</b> link relations to get more bundles in the
+    list. Note that <b>next</b> will not be available at the end of the list and
+    <b>prev</b> will not be available at the start of the list. If the results are exactly
+    one page neither <b>prev</b> nor <b>next</b> will be available.<br/><br/>The
+    <b>embed</b> parame…
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: limit results to specified number of bundles. Default is 10. Max 100.
+  - name: embed
+    type: text
+    optional: true
+    description: "list of link relations to embed in the result collection. Zero or more of: items, tracks, metadata, insights. List is space or comma separated single string or an array of strings"
+  - name: iterator
+    type: text
+    optional: true
+    description: >-
+      optional opaque value, automatically provided in next/prev links, or literal
+      "first", "last"
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles
+    query:
+      embed: "{{embed}}"
+      iterator: "{{iterator}}"
+      limit: "{{limit}}"
+- key: get_v1_bundles_bundle_id
+  name: Get a bundle
+  description: Get a bundle that has previously been created.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  - name: embed
+    type: text
+    optional: true
+    description: "list of link relations to embed in the result bundle. Zero or more of: tracks, metadata, insights. List is space or comma separated single string or an array of strings"
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles/{{bundle_id}}
+    query:
+      embed: "{{embed}}"
+- key: delete_v1_bundles_bundle_id
+  name: Delete a bundle
+  description: >-
+    Delete a bundle and its related metadata and tracks. This will only delete
+    media stored on Clarify systems and not delete the source media on remote
+    systems.<br/><br/>Successful response will be a HTTP code 204 with an empty body.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bundles/{{bundle_id}}
+- key: get_v1_bundles_bundle_id_insights
+  name: Get bundle insights
+  description: >-
+    Gets the insights for a bundle.<br/><br/>URLs of the available insights for the
+    bundle are in the _links object, with the link relations (keys) of the format
+    <b>insight:insight_name</b>.<br/><br/>Documentation on the insights available and
+    the data returned can be found at <a target="clarify"
+    href="http://docs.clarify.io/insights/">http://docs.clarify.io/insights/</a>
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles/{{bundle_id}}/insights
+- key: v1bundlesbundle_idinsightsinsight_id
+  name: Get bundle insight
+  description: >-
+    Gets a particular insight for a bundle. Typically, you will hit this endpoint
+    from a link contained in a response to
+    <b>/v1/bundles/{bundle_id}/insights</b><br/><br/>The insight response may contain a <b>data</b> object containing
+    insight-specific data and/or an array of objects called <b>track_data</b>, where the array
+    indexes correspond to the tracks in the bundle. Each object in the array contains
+    the <b>track_id</b>, <b>track_label</b> and insight-specific data related to
+    that insight. For…
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  - name: insight_id
+    type: text
+    description: id of an insight
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles/{{bundle_id}}/insights/{{insight_id}}
+- key: get_v1_bundles_bundle_id_metadata
+  name: Get bundle metadata
+  description: Gets the metadata for a bundle.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles/{{bundle_id}}/metadata
+- key: delete_v1_bundles_bundle_id_metadata
+  name: Delete bundle metadata
+  description: >-
+    Delete the metadata of a bundle and set data to {} (empty object.) This is
+    functionally equivalent to an update metadata request with data set to
+    {}.<br/><br/>Successful response will be a HTTP code 204 with an empty body.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bundles/{{bundle_id}}/metadata
+- key: get_v1_bundles_bundle_id_tracks
+  name: Get bundle tracks
+  description: >-
+    Gets the array of tracks for a bundle. This includes the specification of the
+    media and the status of fetching and processing it.<br/><br/>Media for tracks is
+    fetched asynchronously. Until media has been retrieved, a track&apos;s
+    <b>duration</b> and <b>size</b> will both be set to -1.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles/{{bundle_id}}/tracks
+- key: delete_v1_bundles_bundle_id_tracks
+  name: Delete bundle tracks
+  description: >-
+    Delete tracks of a bundle. This will only delete media stored on Clarify
+    systems and not delete the source media on remote systems.<br/><br/>Successful response
+    will be a HTTP code 204 with an empty body.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bundles/{{bundle_id}}/tracks
+- key: get_v1_bundles_bundle_id_tracks_track_id
+  name: Get bundle track
+  description: >-
+    Gets a single track in a bundle. This includes the specification of the media
+    and the status of fetching and processing it.<br/><br/>Media for a track is
+    fetched asynchronously. Until media has been retrieved, a track&apos;s <b>duration</b>
+    and <b>size</b> will both be set to -1.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  - name: track_id
+    type: text
+    description: id of a track
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/bundles/{{bundle_id}}/tracks/{{track_id}}
+- key: delete_v1_bundles_bundle_id_tracks_track_id
+  name: Delete a bundle track
+  description: >-
+    Delete a track of a bundle. This will only delete media stored on Clarify
+    systems and not delete the source media on remote systems.<br/><br/>Successful
+    response will be a HTTP code 204 with an empty body.
+  params:
+  - name: bundle_id
+    type: text
+    description: id of a bundle
+  - name: track_id
+    type: text
+    description: id of a track
+  folder: api.clarify.io/bundles
+  connector: clarify_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bundles/{{bundle_id}}/tracks/{{track_id}}
+- key: v1reportsscores
+  name: Generate Group Report <span class="label">beta</span>
+  description: >-
+    Analyzes bundle content over a series of time periods grouped by the value of
+    <b>group_field</b> metadata field and generates a report of top
+    scores.<br/><br/><b>interval</b> specifies the duration of each time period in the report. For
+    example, you can generate a report that gives monthly statistics. If there are no
+    bundles for a given period, that period will not be present in the
+    report.<br/><br/><b>score_field</b> specifies a bundle, insights, or metadata field to use as a
+    score. The scores…
+  params:
+  - name: interval
+    type: choice
+    values:
+    - year
+    - quarter
+    - month
+    - week
+    - day
+    - hour
+    description: Duration of report periods. Default is month.
+  - name: score_field
+    type: text
+    description: >-
+      A bundle/metadata field to use as a score. Ex.
+      insights.spoken_words.listener_score.
+  - name: group_field
+    type: text
+    description: A metadata field by which to group scores, typically a user or team id field.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      filter expression, typically programmatically generated based on input controls
+      and data segregation rules etc. Up to 500 characters.
+  - name: language
+    type: choice
+    values:
+    - en
+    - en-UK
+    - en-US
+    - es
+    - fr
+    optional: true
+    description: Language to search in, specified with an RFC5646 code. Default is "en"
+  folder: api.clarify.io/reports
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/reports/scores
+    query:
+      filter: "{{filter}}"
+      group_field: "{{group_field}}"
+      interval: "{{interval}}"
+      language: "{{language}}"
+      score_field: "{{score_field}}"
+- key: v1reportstrends
+  name: Generate Trends Report <span class="label">beta</span>
+  description: >-
+    Analyzes bundle content over a series of time periods and generates a trend
+    report.<br/><br/><b>interval</b> specifies the duration of each time period in the
+    report. For example, you can generate a report that gives monthly statistics. If
+    there are no bundles for a given period, that period will not be present in the
+    report.<br/><br/><b>content</b> specifies the content type to analyze and include
+    in the report. These can include tracks and insights. Multiple values can be
+    specified to generat…
+  params:
+  - name: interval
+    type: choice
+    values:
+    - year
+    - quarter
+    - month
+    - week
+    - day
+    - hour
+    description: Duration of report periods. Default is month.
+  - name: content
+    type: text
+    optional: true
+    description: >-
+      Content reported in each period. Zero or more of tracks, spoken_words,
+      spoken_keywords. List is space or comma separated single string or an array of strings.
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      filter expression, typically programmatically generated based on input controls
+      and data segregation rules etc. Up to 500 characters.
+  - name: language
+    type: choice
+    values:
+    - en
+    - en-UK
+    - en-US
+    - es
+    - fr
+    optional: true
+    description: Language to search in, specified with an RFC5646 code. Default is "en"
+  folder: api.clarify.io/reports
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/reports/trends
+    query:
+      content: "{{content}}"
+      filter: "{{filter}}"
+      interval: "{{interval}}"
+      language: "{{language}}"
+- key: v1search
+  name: Search bundles
+  description: >-
+    Searches the bundles and returns a list of matching bundles, along with what
+    matched and where for each bundle.<br/><br/><b>query</b> is used to search for text
+    in the audio and metadata. It uses a simple query language similar to Google. At
+    its simplest, it can be a space separated list of words (ex. <code>open
+    voice</code>) which will find all bundles matching all the words. To search for a phrase,
+    put it in quotes (ex. <code>"open source"</code>) You can exclude bundles that
+    contain a word b…
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: search terms, typically as typed into a search field. Up to 120 characters.
+  - name: query_fields
+    type: text
+    optional: true
+    description: >-
+      list of insights, metadata, and bundle fields to search with the query. Use
+      insights.spoken_words for searching audio, metadata.* for all metadata fields,
+      bundle.* for all bundle fields, * for audio and all fields. Default is
+      insights.spoken_words and metadata.*. List is space or comma separated si…
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      filter expression, typically programmatically generated based on input controls
+      and data segregation rules etc. Up to 500 characters.
+  - name: language
+    type: choice
+    values:
+    - en
+    - en-UK
+    - en-US
+    - es
+    - fr
+    optional: true
+    description: Language to search in, specified with an RFC5646 code. Default is "en"
+  - name: limit
+    type: integer
+    optional: true
+    description: limit results to specified number of bundles. Default is 10. Max 100.
+  - name: embed
+    type: text
+    optional: true
+    description: "list of link relations to embed in the result collection. Zero or more of: items, tracks, metadata, insights. List is space or comma separated single string or an array of strings"
+  - name: iterator
+    type: text
+    optional: true
+    description: opaque value, automatically provided in next/prev links
+  folder: api.clarify.io/search
+  connector: clarify_io
+  kind: http
+  request:
+    method: get
+    path: /v1/search
+    query:
+      embed: "{{embed}}"
+      filter: "{{filter}}"
+      iterator: "{{iterator}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      query: "{{query}}"
+      query_fields: "{{query_fields}}"

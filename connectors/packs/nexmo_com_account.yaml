@@ -1,0 +1,150 @@
+key: nexmo_com_account
+name: nexmo.com:account
+version: "0.1.0"
+connectors:
+- name: nexmo_com_account
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get_account_balance
+  name: Get Account Balance
+  description: Retrieve the current balance of your Vonage API account
+  params:
+  - name: api_key
+    type: text
+    description: >-
+      Your Vonage API key. You can find this in the
+      [dashboard](https://dashboard.nexmo.com)
+  - name: api_secret
+    type: text
+    description: >-
+      Your Vonage API secret. You can find this in the
+      [dashboard](https://dashboard.nexmo.com)
+  folder: Account API/Balance
+  connector: nexmo_com_account
+  kind: http
+  request:
+    method: get
+    path: /account/get-balance
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+- key: register_sender
+  name: Register an email sender
+  description: Register an email sender with an API Key for using email with Verify V2.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: provider, value. Optional: application_ids, name."
+  - name: api_key
+    type: text
+    description: >-
+      Your Vonage API key. You can find this in the
+      [dashboard](https://dashboard.nexmo.com)
+  - name: api_secret
+    type: text
+    description: >-
+      Your Vonage API secret. You can find this in the
+      [dashboard](https://dashboard.nexmo.com)
+  folder: Account API/Configuration
+  connector: nexmo_com_account
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/register-sender
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+    body: "{{body}}"
+- key: change_account_settings
+  name: Change Account Settings
+  description: "Update the default webhook URLs associated with your account: * Callback URL for incoming SMS messages * Callback URL for delivery receipts"
+  params:
+  - name: api_key
+    type: text
+    description: >-
+      Your Vonage API key. You can find this in the
+      [dashboard](https://dashboard.nexmo.com)
+  - name: api_secret
+    type: text
+    description: >-
+      Your Vonage API secret. You can find this in the
+      [dashboard](https://dashboard.nexmo.com)
+  folder: Account API/Configuration
+  connector: nexmo_com_account
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/settings
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+- key: retrieve_apisecrets
+  name: Retrieve API Secrets
+  params:
+  - name: api_key
+    type: text
+    description: The API key to manage secrets for
+  folder: Account API/Secret Management
+  connector: nexmo_com_account
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{api_key}}/secrets
+  records: /_embedded/secrets
+- key: create_apisecret
+  name: Create API Secret
+  params:
+  - name: api_key
+    type: text
+    description: The API key to manage secrets for
+  - name: secret
+    type: text
+    description: "The new secret must follow these rules:"
+  folder: Account API/Secret Management
+  connector: nexmo_com_account
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{api_key}}/secrets
+    body:
+      secret: "{{secret}}"
+- key: retrieve_apisecret
+  name: Retrieve one API Secret
+  params:
+  - name: api_key
+    type: text
+    description: The API key to manage secrets for
+  - name: secret_id
+    type: text
+    description: ID of the API Secret
+  folder: Account API/Secret Management
+  connector: nexmo_com_account
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{api_key}}/secrets/{{secret_id}}
+- key: revoke_apisecret
+  name: Revoke an API Secret
+  params:
+  - name: api_key
+    type: text
+    description: The API key to manage secrets for
+  - name: secret_id
+    type: text
+    description: ID of the API Secret
+  folder: Account API/Secret Management
+  connector: nexmo_com_account
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{api_key}}/secrets/{{secret_id}}

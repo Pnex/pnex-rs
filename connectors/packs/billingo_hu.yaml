@@ -1,0 +1,661 @@
+key: billingo_hu
+name: billingo.hu
+version: "0.1.0"
+connectors:
+- name: billingo_hu
+  kind: rest
+  host: api.billingo.hu
+  port: 443
+  tls: true
+  rest:
+    base_path: /v3
+    auth: header
+    header_name: X-API-KEY
+queries:
+- key: list_bank_account
+  name: List all bank account
+  description: >-
+    Returns a list of your bank accounts. The bank accounts are returned sorted by
+    creation date, with the most recent bank account appearing first.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billingo API v3/BankAccount
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /bank-accounts
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_bank_account
+  name: Create a bank account
+  description: >-
+    Create a new bank account. Returns a bank account object if the create is
+    succeded.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number, currency, name. Optional: account_number_iban, id, need_qr, swift."
+  folder: Billingo API v3/BankAccount
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bank-accounts
+    body: "{{body}}"
+- key: get_bank_account
+  name: Retrieve a bank account
+  description: Retrieves the details of an existing bank account.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/BankAccount
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /bank-accounts/{{id}}
+- key: update_bank_account
+  name: Update a bank account
+  description: >-
+    Update an existing bank accounts. Returns a bank account object if the update
+    is succeded.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: account_number, currency, name. Optional: account_number_iban, id, need_qr, swift."
+  folder: Billingo API v3/BankAccount
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bank-accounts/{{id}}
+    body: "{{body}}"
+- key: delete_bank_account
+  name: Delete a bank account
+  description: Delete an existing bank account.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/BankAccount
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bank-accounts/{{id}}
+- key: get_conversion_rate
+  name: Get currencies exchange rate.
+  description: Return with the exchange value of given currencies.
+  params:
+  - name: from
+    type: choice
+    values:
+    - AUD
+    - BGN
+    - BRL
+    - CAD
+    - CHF
+    - CNY
+    - CZK
+    - DKK
+    - EUR
+    - GBP
+    - HKD
+    - HRK
+    - HUF
+    - IDR
+    - ILS
+    - INR
+    - ISK
+    - JPY
+    - KRW
+    - LTL
+    - LVL
+    - MXN
+    - MYR
+    - NOK
+    - NZD
+    - PHP
+    - PLN
+    - RON
+    - RSD
+    - RUB
+    - SEK
+    - SGD
+    - THB
+    - TRY
+    - UAH
+    - USD
+    - ZAR
+  - name: to
+    type: choice
+    values:
+    - AUD
+    - BGN
+    - BRL
+    - CAD
+    - CHF
+    - CNY
+    - CZK
+    - DKK
+    - EUR
+    - GBP
+    - HKD
+    - HRK
+    - HUF
+    - IDR
+    - ILS
+    - INR
+    - ISK
+    - JPY
+    - KRW
+    - LTL
+    - LVL
+    - MXN
+    - MYR
+    - NOK
+    - NZD
+    - PHP
+    - PLN
+    - RON
+    - RSD
+    - RUB
+    - SEK
+    - SGD
+    - THB
+    - TRY
+    - UAH
+    - USD
+    - ZAR
+  folder: Billingo API v3/Currency
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /currencies
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: list_document_block
+  name: List all document blocks
+  description: >-
+    Returns a list of your document blocks. The document blocks are returned sorted
+    by creation date, with the most recent document blocks appearing first.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billingo API v3/DocumentBlock
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /document-blocks
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_document
+  name: List all documents
+  description: >-
+    Returns a list of your documents. The documents are returned sorted by creation
+    date, with the most recent documents appearing first.
+  params:
+  - name: block_id
+    type: integer
+    optional: true
+    description: Filter documents by the identifier of your DocumentBlock.
+  - name: partner_id
+    type: integer
+    optional: true
+    description: Filter documents by the identifier of your Partner.
+  - name: payment_method
+    type: choice
+    values:
+    - aruhitel
+    - bankcard
+    - barion
+    - barter
+    - cash
+    - cash_on_delivery
+    - coupon
+    - elore_utalas
+    - ep_kartya
+    - kompenzacio
+    - levonas
+    - online_bankcard
+    - payoneer
+    - paypal
+    - paypal_utolag
+    - payu
+    - pick_pack_pont
+    - postai_csekk
+    - postautalvany
+    - skrill
+    - szep_card
+    - transferwise
+    - upwork
+    - utalvany
+    - valto
+    - wire_transfer
+    optional: true
+    description: Filter documents by PaymentMethod value.
+  - name: payment_status
+    type: choice
+    values:
+    - expired
+    - none
+    - outstanding
+    - paid
+    - partially_paid
+    optional: true
+    description: Filter documents by PaymentStatus value.
+  - name: start_date
+    type: date
+    optional: true
+    description: Filter documents by date.
+  - name: end_date
+    type: date
+    optional: true
+    description: Filter documents by date.
+  - name: start_number
+    type: integer
+    optional: true
+    description: >-
+      Starting number of the document, should not contain year or any other
+      formatting. Required if `start_year` given
+  - name: end_number
+    type: integer
+    optional: true
+    description: >-
+      Ending number of the document, should not contain year or any other formatting.
+      Required if `end_year` given
+  - name: start_year
+    type: integer
+    optional: true
+    description: Year for `start_number` parameter. Required if `start_number` given.
+  - name: end_year
+    type: integer
+    optional: true
+    description: Year for `end_number` parameter. Required if `end_number` given.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /documents
+    query:
+      block_id: "{{block_id}}"
+      end_date: "{{end_date}}"
+      end_number: "{{end_number}}"
+      end_year: "{{end_year}}"
+      partner_id: "{{partner_id}}"
+      payment_method: "{{payment_method}}"
+      payment_status: "{{payment_status}}"
+      start_date: "{{start_date}}"
+      start_number: "{{start_number}}"
+      start_year: "{{start_year}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_document
+  name: Create a document
+  description: Create a new document. Returns a document object if the create is succeded.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: block_id, currency, due_date, fulfillment_date, language, partner_id, payment_method, type. Optional: bank_account_id, comment, conversion_rate, electronic, items, paid, settings, vendor_id."
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents
+    body: "{{body}}"
+- key: get_document
+  name: Retrieve a document
+  description: Retrieves the details of an existing document.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /documents/{{id}}
+  records: /items
+- key: cancel_document
+  name: Cancel a document
+  description: >-
+    Cancel a document. Returns a cancellation document object if the cancellation
+    is succeded.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{id}}/cancel
+- key: create_document_from_proforma
+  name: Create a document from proforma.
+  description: >-
+    Create a new document from proforma. Returns a document object if the create is
+    succeded.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{id}}/create-from-proforma
+- key: get_online_szamla_status
+  name: Retrieve a document Online Számla status
+  description: Retrieves the details of an existing document status.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /documents/{{id}}/online-szamla
+  records: /messages
+- key: get_payment
+  name: Retrieve a payment histroy
+  description: Retrieves the details of payment history an existing document.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /documents/{{id}}/payments
+- key: update_payment
+  name: Update payment history
+  description: >-
+    Update payment history an existing document. Returns a payment history object
+    if the update is succeded.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /documents/{{id}}/payments
+    body: "{{body}}"
+- key: delete_payment
+  name: Delete all payment history on document
+  description: Delete all exist payment history on document.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/{{id}}/payments
+- key: get_public_url
+  name: Retrieve a document download public url.
+  description: Retrieves public url to download an existing document.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /documents/{{id}}/public-url
+- key: send_document
+  name: Send invoice to given email adresses.
+  description: Returns a list of emails, where the invoice is sent.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: emails."
+  folder: Billingo API v3/Document
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{id}}/send
+    body: "{{body}}"
+- key: get_organization_data
+  name: Retrieve a organization data.
+  description: Retrieves the data of organization.
+  folder: Billingo API v3/Organization
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /organization
+- key: list_partner
+  name: List all partners
+  description: >-
+    Returns a list of your partners. The partners are returned sorted by creation
+    date, with the most recent partners appearing first.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billingo API v3/Partner
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /partners
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_partner
+  name: Create a partner
+  description: Create a new partner. Returns a partner object if the create is succeded.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, name. Optional: account_number, emails, general_ledger_number, iban, phone, swift, taxcode."
+  folder: Billingo API v3/Partner
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /partners
+    body: "{{body}}"
+- key: get_partner
+  name: Retrieve a partner
+  description: Retrieves the details of an existing partner.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Partner
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /partners/{{id}}
+- key: update_partner
+  name: Update a partner
+  description: Update an existing partner. Returns a partner object if the update is succeded.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: address, name. Optional: account_number, emails, general_ledger_number, iban, phone, swift, taxcode."
+  folder: Billingo API v3/Partner
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /partners/{{id}}
+    body: "{{body}}"
+- key: delete_partner
+  name: Delete a partner
+  description: Delete an existing partner.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Partner
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /partners/{{id}}
+- key: list_product
+  name: List all product
+  description: >-
+    Returns a list of your products. The partners are returned sorted by creation
+    date, with the most recent partners appearing first.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Billingo API v3/Product
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /products
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_product
+  name: Create a product
+  description: Create a new product. Returns a product object if the create is succeded.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, name, unit, vat. Optional: comment, general_ledger_number, general_ledger_taxcode, id, net_unit_price."
+  folder: Billingo API v3/Product
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products
+    body: "{{body}}"
+- key: get_product
+  name: Retrieve a product
+  description: Retrieves the details of an existing product.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Product
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}
+- key: update_product
+  name: Update a product
+  description: Update an existing product. Returns a product object if the update is succeded.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: currency, name, unit, vat. Optional: comment, general_ledger_number, general_ledger_taxcode, id, net_unit_price."
+  folder: Billingo API v3/Product
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{id}}
+    body: "{{body}}"
+- key: delete_product
+  name: Delete a product
+  description: Delete an existing product.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Product
+  connector: billingo_hu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}
+- key: get_id
+  name: Convert legacy ID to v3 ID.
+  description: Retrieves the API v3 ID.
+  params:
+  - name: id
+    type: integer
+  folder: Billingo API v3/Util
+  connector: billingo_hu
+  kind: http
+  request:
+    method: get
+    path: /utils/convert-legacy-id/{{id}}

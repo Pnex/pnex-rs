@@ -1,0 +1,205 @@
+key: nexmo_com_voice
+name: nexmo.com:voice
+version: "0.1.0"
+connectors:
+- name: nexmo_com_voice
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1/calls
+    auth: bearer
+queries:
+- key: get_calls
+  name: Get details of your calls
+  description: Get details of your calls
+  params:
+  - name: status
+    type: choice
+    values:
+    - started
+    - ringing
+    - answered
+    - machine
+    - completed
+    - busy
+    - cancelled
+    - failed
+    - rejected
+    - timeout
+    - unanswered
+    optional: true
+    description: Filter by call status
+  - name: date_start
+    type: timestamp
+    optional: true
+    description: Return the records that occurred after this point in time
+  - name: date_end
+    type: timestamp
+    optional: true
+    description: Return the records that occurred before this point in time
+  - name: page_size
+    type: integer
+    optional: true
+    description: Return this amount of records in the response
+  - name: record_index
+    type: integer
+    optional: true
+    description: Return calls from this index in the response
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Either ascending or descending order.
+  - name: conversation_uuid
+    type: uuid
+    optional: true
+    description: Return all the records associated with a specific conversation.
+  folder: Voice API/Calls
+  connector: nexmo_com_voice
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      conversation_uuid: "{{conversation_uuid}}"
+      date_end: "{{date_end}}"
+      date_start: "{{date_start}}"
+      order: "{{order}}"
+      page_size: "{{page_size}}"
+      record_index: "{{record_index}}"
+      status: "{{status}}"
+  records: /_embedded/calls
+- key: create_call
+  name: Create an outbound call
+  description: Create an outbound Call
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Voice API/Calls
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"
+- key: get_call
+  name: Get detail of a specific call
+  description: Get detail of a specific call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call
+  folder: Voice API/Calls
+  connector: nexmo_com_voice
+  kind: http
+  request:
+    method: get
+    path: /{{uuid}}
+- key: update_call
+  name: Modify an in progress call
+  description: Modify an in progress call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Voice API/Calls
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{uuid}}
+    body: "{{body}}"
+- key: start_dtmf
+  name: Play DTMF tones into a call
+  description: Play DTMF tones into a call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call Leg
+  - name: body
+    type: json
+    description: "JSON body. Optional: digits."
+  folder: Voice API/Play DTMF
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{uuid}}/dtmf
+    body: "{{body}}"
+- key: start_stream
+  name: Play an audio file into a call
+  description: Play an audio file into a call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call Leg
+  - name: body
+    type: json
+    description: "JSON body. Required: stream_url. Optional: level, loop."
+  folder: Voice API/Stream Audio
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{uuid}}/stream
+    body: "{{body}}"
+- key: stop_stream
+  name: Stop playing an audio file into a call
+  description: Stop playing an audio file into a call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call Leg
+  folder: Voice API/Stream Audio
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{uuid}}/stream
+- key: start_talk
+  name: Play text to speech into a call
+  description: Play text to speech into a call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call Leg
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: text. Optional: language, level, loop, premium, style, voice_name."
+  folder: Voice API/Play TTS
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{uuid}}/talk
+    body: "{{body}}"
+- key: stop_talk
+  name: Stop text to speech in a call
+  description: Stop text to speech in a call
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the Call Leg
+  folder: Voice API/Play TTS
+  connector: nexmo_com_voice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{uuid}}/talk

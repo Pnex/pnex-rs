@@ -1,0 +1,575 @@
+key: azure_com_machinelearningservices_machinelearningservices
+name: azure.com:machinelearningservices-machineLearningServices
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningservices_machinelearningservices
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: >-
+    Lists all of the available Azure Machine Learning Workspaces REST API
+    operations.
+  params:
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Operation
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.MachineLearningServices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: quotas_list
+  name: Quotas_List
+  description: Gets the currently assigned Workspace Quotas based on VMFamily.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: location
+    type: text
+    description: The location for which resource usage is queried.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Quota
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearningServices/locations/{{location}}/Quotas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: quotas_update
+  name: Quotas_Update
+  description: Update quota for each VM family in workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: location
+    type: text
+    description: The location for update quota is queried.
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Quota
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearningServices/locations/{{location}}/updateQuotas
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: usages_list
+  name: Usages_List
+  description: >-
+    Gets the current usage information as well as limits for AML resources for
+    given subscription and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: location
+    type: text
+    description: The location for which resource usage is queried.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  - name: expand_children
+    type: text
+    optional: true
+    description: Specifies if detailed usages of child resources are required.
+  folder: Azure Machine Learning Workspaces/Usage
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearningServices/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+      expandChildren: "{{expand_children}}"
+  records: /value
+- key: virtual_machine_sizes_list
+  name: VirtualMachineSizes_List
+  description: Returns supported VM Sizes in a location
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: location
+    type: text
+    description: The location upon which virtual-machine-sizes is queried.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/VirtualMachineSizes
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearningServices/locations/{{location}}/vmSizes
+    query:
+      api-version: "{{api_version}}"
+  records: /amlCompute
+- key: workspaces_list_by_subscription
+  name: Workspaces_ListBySubscription
+  description: >-
+    Lists all the available machine learning workspaces under the specified
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearningServices/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list_by_resource_group
+  name: Workspaces_ListByResourceGroup
+  description: >-
+    Lists all the available machine learning workspaces under the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_get
+  name: Workspaces_Get
+  description: Gets the properties of the specified machine learning workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_create_or_update
+  name: Workspaces_CreateOrUpdate
+  description: Creates or updates a workspace with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_update
+  name: Workspaces_Update
+  description: Updates a machine learning workspace with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_delete
+  name: Workspaces_Delete
+  description: Deletes a machine learning workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machine_learning_compute_list_by_workspace
+  name: MachineLearningCompute_ListByWorkspace
+  description: Gets computes in specified workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/OperationalizationClusters
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: machine_learning_compute_get
+  name: MachineLearningCompute_Get
+  description: >-
+    Gets compute definition by its name. Any secrets (storage keys, service
+    credentials, etc) are not returned - use 'keys' nested resource to get them.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: compute_name
+    type: text
+    description: Name of the Azure Machine Learning compute.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/OperationalizationClusters
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes/{{compute_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machine_learning_compute_create_or_update
+  name: MachineLearningCompute_CreateOrUpdate
+  description: >-
+    Creates or updates compute. This call will overwrite a compute if it exists.
+    This is a nonrecoverable operation. If your intent is to create a new compute, do a
+    GET first to verify that it does not exist yet.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: compute_name
+    type: text
+    description: Name of the Azure Machine Learning compute.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/OperationalizationClusters
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes/{{compute_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_learning_compute_update
+  name: MachineLearningCompute_Update
+  description: >-
+    Updates properties of a compute. This call will overwrite a compute if it
+    exists. This is a nonrecoverable operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: compute_name
+    type: text
+    description: Name of the Azure Machine Learning compute.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/OperationalizationClusters
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes/{{compute_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_learning_compute_delete
+  name: MachineLearningCompute_Delete
+  description: Deletes specified Machine Learning compute.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: compute_name
+    type: text
+    description: Name of the Azure Machine Learning compute.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  - name: underlying_resource_action
+    type: choice
+    values:
+    - Delete
+    - Detach
+    description: >-
+      Delete the underlying compute if 'Delete', or detach the underlying compute
+      from workspace if 'Detach'.
+  folder: Azure Machine Learning Workspaces/OperationalizationClusters
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes/{{compute_name}}
+    query:
+      api-version: "{{api_version}}"
+      underlyingResourceAction: "{{underlying_resource_action}}"
+- key: machine_learning_compute_list_keys
+  name: MachineLearningCompute_ListKeys
+  description: >-
+    Gets secrets related to Machine Learning compute (storage keys, service
+    credentials, etc).
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: compute_name
+    type: text
+    description: Name of the Azure Machine Learning compute.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/OperationalizationClusters
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes/{{compute_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: machine_learning_compute_list_nodes
+  name: MachineLearningCompute_ListNodes
+  description: >-
+    Get the details (e.g IP address, port etc) of all the compute nodes in the
+    compute.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: compute_name
+    type: text
+    description: Name of the Azure Machine Learning compute.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/MachineLearningComputes
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/computes/{{compute_name}}/listNodes
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_list_keys
+  name: Workspaces_ListKeys
+  description: >-
+    Lists all the keys associated with this workspace. This includes keys for the
+    storage account, app insights and password for container registry
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_resync_keys
+  name: Workspaces_ResyncKeys
+  description: >-
+    Resync all the keys associated with this workspace. This includes keys for the
+    storage account, app insights and password for container registry
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which workspace is located.
+  - name: workspace_name
+    type: text
+    description: Name of Azure Machine Learning workspace.
+  - name: api_version
+    type: text
+    description: Version of Azure Machine Learning resource provider API.
+  folder: Azure Machine Learning Workspaces/Workspaces
+  connector: azure_com_machinelearningservices_machinelearningservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/resyncKeys
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,1550 @@
+key: pandascore_co
+name: pandascore.co
+version: "0.1.0"
+connectors:
+- name: pandascore_co
+  kind: rest
+  host: api.pandascore.co
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_additions
+  name: List additions
+  description: Get the latest additions.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Filter by result type(s)
+  - name: since
+    type: timestamp
+    optional: true
+    description: Filter out older results
+  - name: videogame
+    type: text
+    optional: true
+    description: Filter by videogame(s)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Incidents
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /additions
+    query:
+      since: "{{since}}"
+      type: "{{type}}"
+      videogame: "{{videogame}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_changes
+  name: List changes
+  description: Get the latest updates.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Filter by result type(s)
+  - name: since
+    type: timestamp
+    optional: true
+    description: Filter out older results
+  - name: videogame
+    type: text
+    optional: true
+    description: Filter by videogame(s)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Incidents
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /changes
+    query:
+      since: "{{since}}"
+      type: "{{type}}"
+      videogame: "{{videogame}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_deletions
+  name: List deletions
+  description: Get the latest deleted documents
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Filter by result type(s)
+  - name: since
+    type: timestamp
+    optional: true
+    description: Filter out older results
+  - name: videogame
+    type: text
+    optional: true
+    description: Filter by videogame(s)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Incidents
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /deletions
+    query:
+      since: "{{since}}"
+      type: "{{type}}"
+      videogame: "{{videogame}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_incidents
+  name: List changes, additions and deletions
+  description: Get the latest updates and additions.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Filter by result type(s)
+  - name: since
+    type: timestamp
+    optional: true
+    description: Filter out older results
+  - name: videogame
+    type: text
+    optional: true
+    description: Filter by videogame(s)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Incidents
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /incidents
+    query:
+      since: "{{since}}"
+      type: "{{type}}"
+      videogame: "{{videogame}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues
+  name: List leagues
+  description: List leagues
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues_league_id_or_slug
+  name: Get a league
+  description: Get a single league by ID or by slug
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}
+- key: get_leagues_league_id_or_slug_matches
+  name: Get matches for a league
+  description: List matches of the given league
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}/matches
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues_league_id_or_slug_matches_past
+  name: Get past matches for league
+  description: List past matches for the given league
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}/matches/past
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues_league_id_or_slug_matches_running
+  name: Get running matches for league
+  description: List currently running matches for the given league
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}/matches/running
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues_league_id_or_slug_matches_upcoming
+  name: Get upcoming matches for league
+  description: List upcoming matches for the given league
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}/matches/upcoming
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues_league_id_or_slug_series
+  name: List series of a league
+  description: List series for the given league
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}/series
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_leagues_league_id_or_slug_tournaments
+  name: Get tournaments for a league
+  description: List tournaments of the given league
+  params:
+  - name: league_id_or_slug
+    type: text
+    description: A league ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Leagues
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /leagues/{{league_id_or_slug}}/tournaments
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_lives
+  name: List lives matches
+  description: >-
+    List currently running live matches, available from pandascore with live
+    websocket data.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /lives
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_matches
+  name: List matches
+  description: List matches
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /matches
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_matches_past
+  name: Get past matches
+  description: List past matches
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /matches/past
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_matches_running
+  name: Get running matches
+  description: List currently running matches
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /matches/running
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_matches_upcoming
+  name: Get upcoming matches
+  description: List upcoming matches
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /matches/upcoming
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_matches_match_id_or_slug
+  name: Get a match
+  description: Get a single match by ID or by slug
+  params:
+  - name: match_id_or_slug
+    type: text
+    description: A match ID or slug
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /matches/{{match_id_or_slug}}
+  records: /results
+- key: get_matches_match_id_or_slug_opponents
+  name: Get match's opponents
+  description: List opponents (player or teams) for the given match
+  params:
+  - name: match_id_or_slug
+    type: text
+    description: A match ID or slug
+  folder: PandaScore REST API for All Videogames/Matches
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /matches/{{match_id_or_slug}}/opponents
+- key: get_players
+  name: List players
+  description: List players
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Players
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /players
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_players_player_id_or_slug
+  name: Get a player
+  description: Get a single player by ID or by slug
+  params:
+  - name: player_id_or_slug
+    type: text
+    description: A player ID or slug
+  folder: PandaScore REST API for All Videogames/Players
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /players/{{player_id_or_slug}}
+- key: get_players_player_id_or_slug_matches
+  name: Get matches for a player
+  description: >-
+    List matches for the given player. Only matches with detailed stats. Available
+    with the plan _Historical data_.
+  params:
+  - name: player_id_or_slug
+    type: text
+    description: A player ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Players
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /players/{{player_id_or_slug}}/matches
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series
+  name: List series
+  description: List series
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_past
+  name: Get past series
+  description: List past series
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/past
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_running
+  name: Get running series
+  description: List currently running series
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/running
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_upcoming
+  name: Get upcoming series
+  description: List upcoming series
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/upcoming
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_serie_id_or_slug
+  name: Get a serie
+  description: Get a single serie by ID or by slug
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: A serie ID or slug
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}
+- key: get_series_serie_id_or_slug_matches
+  name: Get matches for a serie
+  description: List matches of the given serie
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: A serie ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}/matches
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_serie_id_or_slug_matches_past
+  name: Get past matches for serie
+  description: List past matches for the given serie
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: A serie ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}/matches/past
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_serie_id_or_slug_matches_running
+  name: Get running matches for serie
+  description: List currently running matches for the given serie
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: A serie ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}/matches/running
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_serie_id_or_slug_matches_upcoming
+  name: Get upcoming matches for serie
+  description: List upcoming matches for the given serie
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: A serie ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}/matches/upcoming
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_serie_id_or_slug_players
+  name: Get players for a serie
+  description: List players for the given serie
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: Automatically added
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}/players
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_series_serie_id_or_slug_tournaments
+  name: Get tournaments for a serie
+  description: List tournaments of the given serie
+  params:
+  - name: serie_id_or_slug
+    type: text
+    description: A serie ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Series
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /series/{{serie_id_or_slug}}/tournaments
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_teams
+  name: List teams
+  description: List teams
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Teams
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /teams
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_teams_team_id_or_slug
+  name: Get a team
+  description: Get a single team by ID or by slug
+  params:
+  - name: team_id_or_slug
+    type: text
+    description: A team ID or slug
+  folder: PandaScore REST API for All Videogames/Teams
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id_or_slug}}
+- key: get_teams_team_id_or_slug_leagues
+  name: Get leagues for a team
+  description: List leagues in which the given team was part of
+  params:
+  - name: team_id_or_slug
+    type: text
+    description: A team ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Teams
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id_or_slug}}/leagues
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_teams_team_id_or_slug_matches
+  name: Get matches for team
+  description: List matches for the given team
+  params:
+  - name: team_id_or_slug
+    type: text
+    description: A team ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Teams
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id_or_slug}}/matches
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_teams_team_id_or_slug_series
+  name: Get series for a team
+  description: List series in which the given team was part of
+  params:
+  - name: team_id_or_slug
+    type: text
+    description: A team ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Teams
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id_or_slug}}/series
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_teams_team_id_or_slug_tournaments
+  name: Get tournaments for a team
+  description: List tournaments in which the given team was part of
+  params:
+  - name: team_id_or_slug
+    type: text
+    description: A team ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Teams
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id_or_slug}}/tournaments
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments
+  name: List tournaments
+  description: List tournaments
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_past
+  name: Get past tournaments
+  description: List past tournaments
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/past
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_running
+  name: Get running tournaments
+  description: List currently running tournaments
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/running
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_upcoming
+  name: Get upcoming tournaments
+  description: List upcoming tournaments
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/upcoming
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_tournament_id_or_slug
+  name: Get a tournament
+  description: Get a single tournament by ID or by slug
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: A tournament ID or slug
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}
+- key: get_tournaments_tournament_id_or_slug_brackets
+  name: Get a tournament's brackets
+  description: Get the brackets of the given tournament
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: A tournament ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}/brackets
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_tournament_id_or_slug_matches
+  name: Get matches for tournament
+  description: List matches for the given tournament
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: A tournament ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}/matches
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_tournament_id_or_slug_players
+  name: Get players for a tournament
+  description: List players for the given tournament
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: Automatically added
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}/players
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_tournament_id_or_slug_rosters
+  name: Get rosters for a tournament
+  description: List participants (player or team) for a given tournament.
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: A tournament ID or slug
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}/rosters
+- key: get_tournaments_tournament_id_or_slug_standings
+  name: Get tournament standings
+  description: Get the current standings for a given tournament
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: A tournament ID or slug
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}/standings
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tournaments_tournament_id_or_slug_teams
+  name: Get teams for a tournament
+  description: List teams for the given tournament
+  params:
+  - name: tournament_id_or_slug
+    type: text
+    description: A tournament ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/tournaments
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /tournaments/{{tournament_id_or_slug}}/teams
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_videogames
+  name: List videogames
+  description: List videogames
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Videogames
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /videogames
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_videogames_videogame_id_or_slug
+  name: Get a videogame
+  description: Get a single videogame by ID or by slug
+  params:
+  - name: videogame_id_or_slug
+    type: text
+    description: A videogame ID or slug
+  folder: PandaScore REST API for All Videogames/Videogames
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /videogames/{{videogame_id_or_slug}}
+- key: get_videogames_videogame_id_or_slug_leagues
+  name: get_videogames_videogameIdOrSlug_leagues
+  params:
+  - name: videogame_id_or_slug
+    type: text
+    description: A videogame ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Videogames
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /videogames/{{videogame_id_or_slug}}/leagues
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_videogames_videogame_id_or_slug_series
+  name: List series for a videogame
+  description: List series for the given videogame
+  params:
+  - name: videogame_id_or_slug
+    type: text
+    description: A videogame ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Videogames
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /videogames/{{videogame_id_or_slug}}/series
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_videogames_videogame_id_or_slug_tournaments
+  name: Get tournaments for a videogame
+  description: List tournaments of the given videogame
+  params:
+  - name: videogame_id_or_slug
+    type: text
+    description: A videogame ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Videogames
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /videogames/{{videogame_id_or_slug}}/tournaments
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_videogames_videogame_id_or_slug_versions
+  name: List videogame versions
+  description: List available versions for a given videogame
+  params:
+  - name: videogame_id_or_slug
+    type: text
+    description: A videogame ID or slug
+  - name: sort
+    type: text
+    optional: true
+    description: Options to sort results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PandaScore REST API for All Videogames/Videogames
+  connector: pandascore_co
+  kind: http
+  request:
+    method: get
+    path: /videogames/{{videogame_id_or_slug}}/versions
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

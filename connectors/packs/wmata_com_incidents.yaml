@@ -1,0 +1,68 @@
+key: wmata_com_incidents
+name: wmata.com:incidents
+version: "0.1.0"
+connectors:
+- name: wmata_com_incidents
+  kind: rest
+  host: api.wmata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /Incidents.svc
+    auth: header
+    header_name: api_key
+queries:
+- key: p_54763641281d830c946a3d75
+  name: JSON - Bus Incidents
+  description: "<h4 class=\"text-primary\">Description</h4> <p>Returns a set of reported bus incidents/delays for a given Route. Omit the Route to return all reported items.</p> <p>Note that the Route parameter accepts only base route names and no variations, i.e.: use 10A instead of 10Av1 and 10Av2.</p> <p>Bus incidents/delays are refreshed once every 20 to 30 seconds approximately.</p> <h4 class=\"text-primary\">Response Elements</h4> <table class=\"table table-condensed table-hover\"> <thead> <tr> <th class=\"col-…"
+  params:
+  - name: route
+    type: choice
+    values:
+    - "90"
+    - X1
+    optional: true
+    description: "Base bus route; variations are not recognized (i.e.: C2 instead of C2v1, C2v2, etc.)."
+  folder: Incidents
+  connector: wmata_com_incidents
+  kind: http
+  request:
+    method: get
+    path: /json/BusIncidents
+    query:
+      Route: "{{route}}"
+- key: p_54763641281d830c946a3d76
+  name: JSON - Elevator/Escalator Outages
+  description: <h4 class="text-primary">Description</h4>
+  params:
+  - name: station_code
+    type: choice
+    values:
+    - A03
+    - E09
+    optional: true
+    description: Station code. Use the Station List method to return a list of all station codes.
+  folder: Incidents
+  connector: wmata_com_incidents
+  kind: http
+  request:
+    method: get
+    path: /json/ElevatorIncidents
+    query:
+      StationCode: "{{station_code}}"
+- key: p_54763641281d830c946a3d77
+  name: JSON - Rail Incidents
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns reported rail incidents
+    (significant disruptions and delays to normal service). The data is identical to
+    WMATA's <a href= "http://www.metroalerts.info/rss.aspx?rs">Metrorail Service Status
+    feed</a>.</p> <p>Rail incidents are refreshed once every 20 to 30 seconds
+    approximately.</p> <h4 class="text-primary">Response Elements</h4> <table class="table
+    table-condensed table-hover"> <thead> <tr> <th class="col-md-3">Element</th>
+    <th>Description</th…
+  folder: Incidents
+  connector: wmata_com_incidents
+  kind: http
+  request:
+    method: get
+    path: /json/Incidents

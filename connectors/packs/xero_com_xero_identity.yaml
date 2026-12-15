@@ -1,0 +1,43 @@
+key: xero_com_xero_identity
+name: xero.com:xero-identity
+version: "0.1.0"
+connectors:
+- name: xero_com_xero_identity
+  kind: rest
+  host: api.xero.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get_connections
+  name: Retrieves the connections for this user
+  description: Override the base server url that include version
+  params:
+  - name: auth_event_id
+    type: uuid
+    optional: true
+    description: Filter by authEventId
+  folder: Xero OAuth 2 Identity Service API/identity
+  connector: xero_com_xero_identity
+  kind: http
+  request:
+    method: get
+    path: /Connections
+    query:
+      authEventId: "{{auth_event_id}}"
+- key: delete_connection
+  name: Deletes a connection for this user (i.e. disconnect a tenant)
+  description: Override the base server url that include version
+  params:
+  - name: id
+    type: uuid
+    description: Unique identifier for retrieving single object
+  folder: Xero OAuth 2 Identity Service API/identity
+  connector: xero_com_xero_identity
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Connections/{{id}}

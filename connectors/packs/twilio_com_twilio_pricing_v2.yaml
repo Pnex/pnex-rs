@@ -1,0 +1,153 @@
+key: twilio_com_twilio_pricing_v2
+name: twilio.com:twilio_pricing_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_pricing_v2
+  kind: rest
+  host: pricing.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_trunking_country
+  name: ListTrunkingCountry
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Pricing
+  connector: twilio_com_twilio_pricing_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Trunking/Countries
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /countries
+- key: fetch_trunking_country
+  name: FetchTrunkingCountry
+  description: Fetch a specific Country.
+  params:
+  - name: iso_country
+    type: text
+    description: >-
+      The [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) of the
+      origin-based voice pricing information to fetch.
+  folder: Twilio - Pricing
+  connector: twilio_com_twilio_pricing_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Trunking/Countries/{{iso_country}}
+- key: fetch_trunking_number
+  name: FetchTrunkingNumber
+  description: >-
+    Fetch pricing information for a specific destination and, optionally,
+    origination phone number.
+  params:
+  - name: destination_number
+    type: text
+    description: >-
+      The destination phone number, in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format, for which to fetch the origin-based voice pricing information.
+      E.164 format consists of a + followed by the country code and subscriber number.
+  - name: origination_number
+    type: text
+    optional: true
+    description: >-
+      The origination phone number, in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format, for which to fetch the origin-based voice pricing information.
+      E.164 format consists of a + followed by the country code and subscriber number.
+  folder: Twilio - Pricing
+  connector: twilio_com_twilio_pricing_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Trunking/Numbers/{{destination_number}}
+    query:
+      OriginationNumber: "{{origination_number}}"
+- key: list_voice_country
+  name: ListVoiceCountry
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Pricing
+  connector: twilio_com_twilio_pricing_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Voice/Countries
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /countries
+- key: fetch_voice_country
+  name: FetchVoiceCountry
+  description: Fetch a specific Country.
+  params:
+  - name: iso_country
+    type: text
+    description: >-
+      The [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) of the
+      origin-based voice pricing information to fetch.
+  folder: Twilio - Pricing
+  connector: twilio_com_twilio_pricing_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Voice/Countries/{{iso_country}}
+- key: fetch_voice_number
+  name: FetchVoiceNumber
+  description: >-
+    Fetch pricing information for a specific destination and, optionally,
+    origination phone number.
+  params:
+  - name: destination_number
+    type: text
+    description: >-
+      The destination phone number, in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format, for which to fetch the origin-based voice pricing information.
+      E.164 format consists of a + followed by the country code and subscriber number.
+  - name: origination_number
+    type: text
+    optional: true
+    description: >-
+      The origination phone number, in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format, for which to fetch the origin-based voice pricing information.
+      E.164 format consists of a + followed by the country code and subscriber number.
+  folder: Twilio - Pricing
+  connector: twilio_com_twilio_pricing_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Voice/Numbers/{{destination_number}}
+    query:
+      OriginationNumber: "{{origination_number}}"

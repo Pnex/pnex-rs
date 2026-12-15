@@ -1,0 +1,241 @@
+key: bclaws_ca
+name: bclaws.ca
+version: "0.1.0"
+connectors:
+- name: bclaws_ca
+  kind: rest
+  host: www.bclaws.ca
+  port: 80
+  tls: false
+  rest:
+    base_path: /civix
+    auth: none
+queries:
+- key: get_content_aspect_id
+  name: >-
+    Describes the documents and directories available within a specific 'aspect'
+    (content group) of the BCLaws library
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  folder: BC Laws/content
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: /content/{{aspect_id}}
+- key: get_content_aspect_id_civix_document_id
+  name: >-
+    Lists the metadata available for the specified index or directory from the
+    BCLaws legislative respository
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  - name: civix_document_id
+    type: text
+    description: The document identification code for an index or directory
+  folder: BC Laws/content
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: /content/{{aspect_id}}/{{civix_document_id}}
+- key: get_document_id_aspect_id_civix_index_id_civix_document_id
+  name: >-
+    Retrieves a specific document from the BCLaws legislative repository (HTML
+    format)
+  description: "The /document API allows you to retrieve actual documents from the BCLaws legislative repository. To retrieve a document from the repository you need the aspect identifier and two other specific pieces of information about the document: the index identifier and the document identifier. These unique identifiers can be retrieved from the /content API."
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  - name: civix_index_id
+    type: text
+    description: Index identification code
+  - name: civix_document_id
+    type: text
+    description: The document identification code for an index or directory
+  folder: BC Laws/document
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: /document/id/{{aspect_id}}/{{civix_index_id}}/{{civix_document_id}}
+- key: get_document_id_aspect_id_civix_index_id_civix_document_id_searc
+  name: >-
+    Retrieves a specific document from the BCLaws legislative repository with
+    search text highlighted (HTML format)
+  description: "The /document API allows you to retrieve actual documents from the BCLaws legislative repository. To retrieve a document from the repository you need the aspect identifier and two other specific pieces of information about the document: the index identifier and the document identifier. These unique identifiers can be retrieved from the /content API."
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  - name: civix_index_id
+    type: text
+    description: Index identification code
+  - name: civix_document_id
+    type: text
+    description: The document identification code for an index or directory
+  - name: search_string
+    type: text
+    description: The text to search for within the document
+  folder: BC Laws/document
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: >-
+      /document/id/{{aspect_id}}/{{civix_index_id}}/{{civix_document_id}}/search/{{search_string}}
+- key: get_document_id_aspect_id_civix_index_id_civix_document_id_xml
+  name: >-
+    Retrieves a specific document from the BCLaws legislative repository (XML
+    format)
+  description: "The /document API allows you to retrieve actual documents from the BCLaws legislative repository. To retrieve a document from the repository you need the aspect identifier and two other specific pieces of information about the document: the index identifier and the document identifier. These unique identifiers can be retrieved from the /content API."
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  - name: civix_index_id
+    type: text
+    description: Index identification code
+  - name: civix_document_id
+    type: text
+    description: The document identification code for an index or directory
+  folder: BC Laws/document
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: /document/id/{{aspect_id}}/{{civix_index_id}}/{{civix_document_id}}/xml
+- key: get_document_id_aspect_id_civix_index_id_civix_document_id_xml_s
+  name: >-
+    Retrieves a specific document from the BCLaws legislative repository with
+    search text highlighted (XML format)
+  description: "The /document API allows you to retrieve actual documents from the BCLaws legislative repository. To retrieve a document from the repository you need the aspect identifier and two other specific pieces of information about the document: the index identifier and the document identifier. These unique identifiers can be retrieved from the /content API."
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  - name: civix_index_id
+    type: text
+    description: Index identification code
+  - name: civix_document_id
+    type: text
+    description: The document identification code for an index or directory
+  - name: search_string
+    type: text
+    description: The text to search for within the document
+  folder: BC Laws/document
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: >-
+      /document/id/{{aspect_id}}/{{civix_index_id}}/{{civix_document_id}}/xml/search/{{search_string}}
+- key: get_search_aspect_id_fullsearch
+  name: >-
+    A listing of metadata available for the specified aspect and search term from
+    the BCLaws legislative repository
+  params:
+  - name: aspect_id
+    type: choice
+    values:
+    - complete
+    - corpreg
+    - bcgaz1
+    - bcgaz2
+    - oic
+    - psl
+    - ecb
+    - hscr
+    - arch_oic
+    description: The identifier of the 'aspect' (content group) to search
+  - name: q
+    type: text
+    description: query term
+  - name: s
+    type: text
+    description: first hit (start index)
+  - name: e
+    type: integer
+    description: last hit (end index)
+  - name: n_frag
+    type: integer
+    description: number of fragment snippets to return (< 10)
+  - name: l_frag
+    type: integer
+    description: length of fragment snippets (< 200)
+  folder: BC Laws/search
+  connector: bclaws_ca
+  kind: http
+  request:
+    method: get
+    path: /search/{{aspect_id}}/fullsearch
+    query:
+      e: "{{e}}"
+      lFrag: "{{l_frag}}"
+      nFrag: "{{n_frag}}"
+      q: "{{q}}"
+      s: "{{s}}"

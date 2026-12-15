@@ -1,0 +1,113 @@
+key: afterbanks_com
+name: afterbanks.com
+version: "0.1.0"
+connectors:
+- name: afterbanks_com
+  kind: rest
+  host: www.afterbanks.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_forms
+  name: Lista de bancos soportados
+  description: >-
+    Obtén una lista completa de los bancos soportados, así como los nombres de los
+    campos necesarios para dibujar un formulario de login similar al oritinal del
+    banco.
+  params:
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      Código del país, formato ISO 3166-1 alpha-2
+      (https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Por ejemplo ES para España. Si no se proporciona ningún código,
+      se devolverá la lista completa.
+  folder: Afterbanks API/forms
+  connector: afterbanks_com
+  kind: http
+  request:
+    method: get
+    path: /forms
+    query:
+      country_code: "{{country_code}}"
+- key: post_me
+  name: Información de uso de mi licencia
+  description: Devuelve información sobre mi licencia y uso de llamadas
+  params:
+  - name: servicekey
+    type: text
+    description: >-
+      Licencia que identifica al cliente. Si no tienes una, puedes solicitarla en
+      https://www.afterbanks.com
+  folder: Afterbanks API/User
+  connector: afterbanks_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me
+    query:
+      servicekey: "{{servicekey}}"
+- key: post_service_v3
+  name: Posición global y movimientos hasta una fecha dada.
+  description: "Este endpoint devuelve el listado de productos y los movimientos para cada uno de los productos desde la fecha solicidata hasta el día actual. Existe un sandbox donde probar llamadas: https://www.afterbanks.com/sandbox/"
+  params:
+  - name: servicekey
+    type: text
+    description: >-
+      Licencia que identifica al cliente. Si no tienes una, puedes solicitarla en
+      https://www.afterbanks.com
+  - name: service
+    type: text
+    description: >-
+      Identificador único para cada banco. El listado de bancos soportados se obtiene
+      de https://www.afterbanks.com/forms/
+  - name: user
+    type: text
+    description: Usuario
+  - name: pass
+    type: text
+    description: Contraseña
+  - name: startdate
+    type: text
+    description: >-
+      Fecha desde la que queremos obtener los movimientos en formato dd-mm-aaaa.
+      Obligatorio cuando el valor de "products" es distinto de GLOBAL.
+  - name: document_type
+    type: number
+    optional: true
+    description: >-
+      Algunos bancos, en su formulario de login, solicitan el tipo de documento. En
+      estos casos, se deberá identificar un número entero (de 0 a 4), que corresponde
+      con su posición en el formulario de login del banco.
+  - name: pass2
+    type: text
+    optional: true
+    description: Algunos bancos utilizan una segunda contraseña.
+  - name: products
+    type: text
+    optional: true
+    description: >-
+      Nombres de productos bancarios (cuentas corrientes, tarjetas, etc), separados
+      por coma. Cabe destacar que en la primera llamada a la API, aún no conocemos los
+      nombres de los productos que el usuario tiene contratados, por lo que este
+      parámetro estará vacío.
+  folder: Afterbanks API/serviceV3
+  connector: afterbanks_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /serviceV3
+    query:
+      documentType: "{{document_type}}"
+      pass: "{{pass}}"
+      pass2: "{{pass2}}"
+      products: "{{products}}"
+      service: "{{service}}"
+      servicekey: "{{servicekey}}"
+      startdate: "{{startdate}}"
+      user: "{{user}}"

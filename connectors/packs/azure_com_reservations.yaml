@@ -1,0 +1,333 @@
+key: azure_com_reservations
+name: azure.com:reservations
+version: "0.1.0"
+connectors:
+- name: azure_com_reservations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: reservation_order_calculate
+  name: Calculate price for a `ReservationOrder`.
+  description: Calculate price for placing a `ReservationOrder`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, sku."
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation, Calculate
+  connector: azure_com_reservations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Capacity/calculatePrice
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: operation_list
+  name: Get operations.
+  description: List all the operations.
+  params:
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Operation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Capacity/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reservation_order_list
+  name: Get all `ReservationOrder`s.
+  description: >-
+    List of all the `ReservationOrder`s that the user has access to in the current
+    tenant.
+  params:
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Capacity/reservationOrders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reservation_order_get
+  name: Get a specific `ReservationOrder`.
+  description: Get the details of the `ReservationOrder`.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: reservation_order_purchase
+  name: Purchase `ReservationOrder`
+  description: Purchase `ReservationOrder` and create resource under the specified URI.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, sku."
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation, Purchase
+  connector: azure_com_reservations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: reservation_merge
+  name: Merges two `Reservation`s.
+  description: >-
+    Merge the specified `Reservation`s into a new `Reservation`. The two
+    `Reservation`s being merged must have same properties.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation, Merge
+  connector: azure_com_reservations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/merge
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: reservation_list
+  name: Get `Reservation`s in a given reservation Order
+  description: List `Reservation`s within a single `ReservationOrder`.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/reservations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reservation_get
+  name: Get `Reservation` details.
+  description: Get specific `Reservation` details.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: reservation_id
+    type: text
+    description: Id of the Reservation Item
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  - name: expand
+    type: text
+    optional: true
+    description: Supported value of this query is renewProperties
+  folder: Azure Reservation/Reservation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/reservations/{{reservation_id}}
+    query:
+      api-version: "{{api_version}}"
+      expand: "{{expand}}"
+- key: reservation_update
+  name: Updates a `Reservation`.
+  description: Updates the applied scopes of the `Reservation`.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: reservation_id
+    type: text
+    description: Id of the Reservation Item
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation
+  connector: azure_com_reservations
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/reservations/{{reservation_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: reservation_available_scopes
+  name: Get Available Scopes for `Reservation`.
+  description: Get Available Scopes for `Reservation`.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: reservation_id
+    type: text
+    description: Id of the Reservation Item
+  - name: body
+    type: json
+    description: JSON body.
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation, AvailableScopes
+  connector: azure_com_reservations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/reservations/{{reservation_id}}/availableScopes
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: reservation_list_revisions
+  name: Get `Reservation` revisions.
+  description: List of all the revisions for the `Reservation`.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: reservation_id
+    type: text
+    description: Id of the Reservation Item
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/reservations/{{reservation_id}}/revisions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: reservation_split
+  name: Split the `Reservation`.
+  description: >-
+    Split a `Reservation` into two `Reservation`s with specified quantity
+    distribution.
+  params:
+  - name: reservation_order_id
+    type: text
+    description: Order Id of the reservation
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/Reservation, Split
+  connector: azure_com_reservations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Capacity/reservationOrders/{{reservation_order_id}}/split
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_applied_reservation_list
+  name: Get list of applicable `Reservation`s.
+  description: >-
+    Get applicable `Reservation`s that are applied to this subscription or a
+    resource group under this subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Id of the subscription
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  folder: Azure Reservation/AppliedReservation
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/appliedReservations
+    query:
+      api-version: "{{api_version}}"
+- key: get_catalog
+  name: >-
+    Get the regions and skus that are available for RI purchase for the specified
+    Azure subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Id of the subscription
+  - name: api_version
+    type: text
+    description: Supported version for this document is 2019-04-01
+  - name: reserved_resource_type
+    type: text
+    description: The type of the resource for which the skus should be provided.
+  - name: location
+    type: text
+    optional: true
+    description: >-
+      Filters the skus based on the location specified in this parameter. This can be
+      an azure region or global
+  folder: Azure Reservation/Catalog
+  connector: azure_com_reservations
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Capacity/catalogs
+    query:
+      api-version: "{{api_version}}"
+      location: "{{location}}"
+      reservedResourceType: "{{reserved_resource_type}}"

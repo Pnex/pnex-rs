@@ -1,0 +1,189 @@
+key: parliament_uk_erskine_may
+name: parliament.uk:erskine-may
+version: "0.1.0"
+connectors:
+- name: parliament_uk_erskine_may
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_chapter_chapter_number
+  name: Returns a single chapter overview by chapter number.
+  params:
+  - name: chapter_number
+    type: integer
+    description: Chapter overview with the chapter number specified
+  folder: Erskine May API/Chapter
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Chapter/{{chapter_number}}
+- key: get_api_index_term_browse
+  name: Returns a list of index terms by start letter.
+  params:
+  - name: start_letter
+    type: text
+    optional: true
+    description: Index terms by start letter
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20, maximum is 20.
+  folder: Erskine May API/IndexTerm
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/IndexTerm/browse
+    query:
+      skip: "{{skip}}"
+      startLetter: "{{start_letter}}"
+      take: "{{take}}"
+- key: get_api_index_term_index_term_id
+  name: Returns an index term by id.
+  params:
+  - name: index_term_id
+    type: integer
+    description: Index term by if
+  folder: Erskine May API/IndexTerm
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/IndexTerm/{{index_term_id}}
+- key: get_api_part
+  name: Returns a list of all parts.
+  folder: Erskine May API/Part
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Part
+- key: get_api_part_part_number
+  name: Returns a part by part number.
+  params:
+  - name: part_number
+    type: integer
+    description: Part by part number
+  folder: Erskine May API/Part
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Part/{{part_number}}
+- key: get_api_search_index_term_search_results_search_term
+  name: Returns a list of index terms which contain the search term.
+  params:
+  - name: search_term
+    type: text
+    description: Index terms which contain search term.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20, maximum is 20.
+  folder: Erskine May API/Search
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Search/IndexTermSearchResults/{{search_term}}
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_api_search_paragraph_reference
+  name: Returns a section overview by reference.
+  params:
+  - name: reference
+    type: text
+    description: Section overview by reference.
+  folder: Erskine May API/Search
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Search/Paragraph/{{reference}}
+- key: get_api_search_paragraph_search_results_search_term
+  name: Returns a list of paragraphs which contain the search term.
+  params:
+  - name: search_term
+    type: text
+    description: Paragraphs which contain search term in their content.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20, maximum is 20.
+  folder: Erskine May API/Search
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Search/ParagraphSearchResults/{{search_term}}
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_api_search_section_search_results_search_term
+  name: Returns a list of sections which contain the search term.
+  params:
+  - name: search_term
+    type: text
+    description: Sections which contain search term in their title.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of records to skip from the first, default is 0.
+  - name: take
+    type: integer
+    optional: true
+    description: The number of records to return, default is 20, maximum is 20.
+  folder: Erskine May API/Search
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Search/SectionSearchResults/{{search_term}}
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_api_section_section_id
+  name: Returns a section by section id.
+  params:
+  - name: section_id
+    type: integer
+    description: Section by id.
+  folder: Erskine May API/Section
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Section/{{section_id}}
+- key: get_api_section_section_id_step
+  name: Returns a section overview by section id and step.
+  params:
+  - name: section_id
+    type: integer
+    description: Section by id.
+  - name: step
+    type: integer
+    description: Number of sections to step over from given section.
+  folder: Erskine May API/Section
+  connector: parliament_uk_erskine_may
+  kind: http
+  request:
+    method: get
+    path: /api/Section/{{section_id}},{{step}}

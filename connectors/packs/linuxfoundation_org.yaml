@@ -1,0 +1,71 @@
+key: linuxfoundation_org
+name: linuxfoundation.org
+version: "0.1.0"
+connectors:
+- name: linuxfoundation_org
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: health_check
+  name: Get API Health Status
+  folder: Reimbursements API
+  connector: linuxfoundation_org
+  kind: http
+  request:
+    method: get
+    path: /health
+  records: /Healths
+- key: create_reimbursement
+  name: Create Reimbursement
+  description: Create a new Reimbursement policy
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: Categories, Owner, ProjectName, ProjectURL. Optional: Beneficiaries, EntityType."
+  folder: Reimbursements API/reimbursement
+  connector: linuxfoundation_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reimbursement/{{project_id}}
+    body: "{{body}}"
+- key: update_reimbursement
+  name: Update Reimbursement
+  description: Update an existing Reimbursement policy
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: Categories, Owner, ProjectURL. Optional: Beneficiaries, EntityType."
+  folder: Reimbursements API/reimbursement
+  connector: linuxfoundation_org
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /reimbursement/{{project_id}}
+    body: "{{body}}"
+- key: reset_policy
+  name: Reset Policy
+  description: Reset an existing policy to match with templatePolicy
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PolicyID. Optional: TemplatePolicyID."
+  folder: Reimbursements API
+  connector: linuxfoundation_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reset
+    body: "{{body}}"

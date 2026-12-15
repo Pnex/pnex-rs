@@ -1,0 +1,683 @@
+key: haloapi_com_stats
+name: haloapi.com:stats
+version: "0.1.0"
+connectors:
+- name: haloapi_com_stats
+  kind: rest
+  host: www.haloapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /stats
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: halo_5_match_result_arena
+  name: Halo 5 - Match Result - Arena
+  description: >-
+    <p>Retrieves detailed statistics for a Match with the Arena Game Mode.</p> <br
+    /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 12,
+    2018:</strong></p> <ul> <li>Updated the documentation for "PlayerScore".</li> </ul> </div>
+    <div class="panel-body"> <p><strong>December 22, 2017:</strong></p> <ul>
+    <li>Added Game Mode clarifications to the Endpoint description.</li> </ul> </div> <div
+    class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Renamed
+    Endpoint from "Pos…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/arena/matches/{{match_id}}
+- key: halo_5_match_result_campaign
+  name: Halo 5 - Match Result - Campaign
+  description: >-
+    <p>Retrieves detailed statistics for a Match with the Campaign Game Mode.</p>
+    <p>Every time a player plays a portion of a Campaign Mission, a Match will be
+    generated whether the player finishes the Mission or not. If the "Match" ends because
+    the Mission was completed, this will be indicated in the response.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 22,
+    2017:</strong></p> <ul> <li>Added Game Mode clarifications to the Endpoint description.</li>
+    </ul> </div> <div…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/campaign/matches/{{match_id}}
+- key: halo_5_company
+  name: Halo 5 - Company
+  description: >-
+    <p>Retrieves information about the Company. The response will contain the
+    Company's name, status, and members.</p> <br /> <h4>Changelog</h4> <div
+    class="panel-body"> <p><strong>July 14, 2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul>
+    </div>
+  params:
+  - name: company_id
+    type: text
+    description: >-
+      The ID for the Company. The Company ID for a player can be retrieved from the
+      Profile APIs via the "Halo 5 - Player Apperance" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/companies/{{company_id}}
+- key: halo_5_company_commendations
+  name: Halo 5 - Company Commendations
+  description: >-
+    <p>Retrieves the commendation state for a Company.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>July 14, 2017:</strong></p> <ul> <li>Added
+    Endpoint.</li> </ul> </div>
+  params:
+  - name: company_id
+    type: text
+    description: >-
+      The ID for the Company. The Company ID for a player can be retrieved from the
+      Profile APIs via the "Halo 5 - Player Apperance" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/companies/{{company_id}}/commendations
+- key: halo_5_match_result_custom
+  name: Halo 5 - Match Result - Custom
+  description: >-
+    <p>Retrieves detailed statistics for a Match with the Custom Game Mode. Games
+    with the Custom Game Mode are played on Xbox Live Servers. For games played on
+    Local Servers, use the "Halo 5 - Match Result - Custom Local" Endpoint.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 12,
+    2018:</strong></p> <ul> <li>Updated the documentation for "PlayerScore".</li> </ul> </div> <div
+    class="panel-body"> <p><strong>December 22, 2017:</strong></p> <ul> <li>Added
+    Game Mode clarifi…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/custom/matches/{{match_id}}
+- key: halo_5_match_result_custom_local
+  name: Halo 5 - Match Result - Custom Local
+  description: >-
+    <p>Retrieves detailed statistics for a Match with the Custom Local Game Mode.
+    Games with the Custom Local Game Mode are played on Local Servers. For games
+    played on Xbox Live Servers, use the "Halo 5 - Match Result - Custom" Endpoint.</p>
+    <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 12,
+    2018:</strong></p> <ul> <li>Updated the documentation for "PlayerScore".</li> </ul>
+    </div> <div class="panel-body"> <p><strong>December 22, 2017:</strong></p> <ul>
+    <li>Added Endpoint.</…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/customlocal/matches/{{match_id}}
+- key: halo_5_match_events
+  name: Halo 5 - Match Events
+  description: >-
+    <p>Retrieves a set of Events related to the Match specified. Events are only
+    available once the Match has completed.</p> <p>The set of Events may grow over time
+    as data becomes available.</p> <p>This Endpoint does not have the accuracy
+    guarantees of other Endpoints have, so please use with caution. This endpoint may not
+    return Matches before December 1, 2015.</p> <br /> <h4>Changelog</h4> <div
+    class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Renamed
+    Endpoint from "Events…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/matches/{{match_id}}/events
+- key: halo_5_leaderboard_player_csr
+  name: Halo 5 - Leaderboard - Player CSR
+  description: >-
+    <p>Retrieves the Leaderboard for Player CSRs. The Leaderboard consists of the
+    top Players with a CSR of 1800 or above for a given Playlist in a Season.</p> <br
+    /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>March 6,
+    2018:</strong></p> <ul> <li>Fixed documentation typos for the names of the "Player" and
+    "Gamertag" properties.</li> </ul> </div> <div class="panel-body"> <p><strong>July 31,
+    2017:</strong></p> <ul> <li>Clarified documentation for which players are included
+    in the leaderbo…
+  params:
+  - name: season_id
+    type: text
+    description: The ID for the Season.
+  - name: playlist_id
+    type: text
+    description: The ID for the Playlist.
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the client would
+      like returned in the response.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/player-leaderboards/csr/{{season_id}}/{{playlist_id}}
+    query:
+      count: "{{count}}"
+- key: halo_5_player_commendations
+  name: Halo 5 - Player Commendations
+  description: >-
+    <p>Retrieves the commendation state for a Player.</p> <br /> <h4>Changelog</h4>
+    <div class="panel-body"> <p><strong>July 14, 2017:</strong></p> <ul> <li>Added
+    Endpoint.</li> </ul> </div>
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/players/{{player}}/commendations
+- key: halo_5_player_match_history
+  name: Halo 5 - Player Match History
+  description: >-
+    <p>Retrieves a list of Matches that the Player has participated in and which
+    have completed processing. If the Player is currently in a match, it is not
+    returned in this API.</p> <p>This endpoint will include games played on Local Servers
+    with the Custom Local Game Mode for games that occurred or after December 22,
+    2017.</p> <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 1,
+    2019:</strong></p> <ul> <li>Enabled support for viewing the time component of the
+    "MatchCompletedD…
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      Indicates what Game Mode(s) the client is interested in getting Matches for
+      (arena, campaign, custom, customlocal, or warzone).
+  - name: start
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the starting index (0-based) for which the batch
+      of results will begin at. For example, "start=0" indicates that the first
+      qualifying result will be returned, no items are 'skipped'. Passing "start=10"
+      indicates that the result will begin with the 11th item, the first…
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the client would
+      like returned in the response.
+  - name: include_times
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to "true", this indicates that the time component of the
+      "MatchCompletedDate" field should be populated.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/players/{{player}}/matches
+    query:
+      count: "{{count}}"
+      include-times: "{{include_times}}"
+      modes: "{{modes}}"
+      start: "{{start}}"
+- key: halo_5_player_service_records_arena
+  name: Halo 5 - Player Service Records - Arena
+  description: >-
+    <p>Retrieves Service Records for the Arena Game Mode for one or more players. A
+    Service Record contains a player's lifetime statistics in the Game Mode.</p> <br
+    /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>June 29,
+    2018:</strong></p> <ul> <li>Added support for Social (Unranked) Playlists.</li> </ul> </div>
+    <div class="panel-body"> <p><strong>December 22, 2017:</strong></p> <ul> <li>Added
+    Game Mode clarifications to the Endpoint description.</li> </ul> </div> <div
+    class="panel-body"…
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 32 Gamertags may be specified.
+  - name: season_id
+    type: text
+    optional: true
+    description: >-
+      When specified, this indicates the Season to request the Arena Playlist Stats
+      for. If this is not specified, the default is the current Season. Seasons are
+      available via the Metadata API. Social (Unranked) Arena Playlist Stats can be
+      retrieved by specifying "NonSeasonal".
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/servicerecords/arena
+    query:
+      players: "{{players}}"
+      seasonId: "{{season_id}}"
+- key: halo_5_player_service_records_campaign
+  name: Halo 5 - Player Service Records - Campaign
+  description: "<p>Retrieves Service Records for the Campaign Game Mode for one or more players. A Service Record contains a player's lifetime statistics in the Game Mode.</p> <br /> <h4>Changelog</h4> <div class=\"panel-body\"> <p><strong>December 22, 2017:</strong></p> <ul> <li>Added Game Mode clarifications to the Endpoint description.</li> </ul> </div> <div class=\"panel-body\"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Renamed Endpoint from \"Service Record: Campaign\" to \"Halo 5 - Player Service Reco…"
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 32 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/servicerecords/campaign
+    query:
+      players: "{{players}}"
+- key: halo_5_player_service_records_custom
+  name: Halo 5 - Player Service Records - Custom
+  description: >-
+    <p>Retrieves Service Records for the Custom Game Mode for one or more players.
+    A Service Record contains a player's lifetime statistics in the Game Mode. Games
+    with the Custom Game Mode are played on Xbox Live Servers. For games played on
+    Local Servers, use the "Halo 5 - Player Service Records - Custom Local"
+    Endpoint.</p> <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 22,
+    2017:</strong></p> <ul> <li>Added Game Mode clarifications to the Endpoint
+    description.</li> </ul>…
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 32 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/servicerecords/custom
+    query:
+      players: "{{players}}"
+- key: halo_5_player_service_records_custom_local
+  name: Halo 5 - Player Service Records - Custom Local
+  description: >-
+    <p>Retrieves Service Records for the Custom Local Game Mode for one or more
+    players. A Service Record contains a player's lifetime statistics in the Game Mode.
+    Games with the Custom Local Game Mode are played on Local Servers. For games
+    played on Xbox Live Servers, use the "Halo 5 - Player Service Records - Custom"
+    Endpoint. A player's Custom Local Service Record summarizes games played on or after
+    December 22, 2017.</p> <br /> <h4>Changelog</h4> <div class="panel-body">
+    <p><strong>December 22,…
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 32 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/servicerecords/customlocal
+    query:
+      players: "{{players}}"
+- key: halo_5_player_service_records_warzone
+  name: Halo 5 - Player Service Records - Warzone
+  description: "<p>Retrieves Service Records for the Warzone Game Mode for one or more players. A Service Record contains a player's lifetime statistics in the Game Mode.</p> <br /> <h4>Changelog</h4> <div class=\"panel-body\"> <p><strong>December 22, 2017:</strong></p> <ul> <li>Added Game Mode clarifications to the Endpoint description.</li> </ul> </div> <div class=\"panel-body\"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Renamed Endpoint from \"Service Record: Warzone\" to \"Halo 5 - Player Service Record…"
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 32 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/servicerecords/warzone
+    query:
+      players: "{{players}}"
+- key: halo_5_match_result_warzone
+  name: Halo 5 - Match Result - Warzone
+  description: "<p>Retrieves detailed statistics for a Match with the Warzone Game Mode.</p> <br /> <h4>Changelog</h4> <div class=\"panel-body\"> <p><strong>December 22, 2017:</strong></p> <ul> <li>Added Game Mode clarifications to the Endpoint description.</li> </ul> </div> <div class=\"panel-body\"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Renamed Endpoint from \"Post-Game Carnage Report: Warzone\" to \"Halo 5 - Match Result - Warzone\".</li> <li>Removed \"{title}\" Request Parameter.</li> <li>Updated the d…"
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5/warzone/matches/{{match_id}}
+- key: halo_5_pc_match_result_custom
+  name: Halo 5 PC - Match Result - Custom
+  description: >-
+    <p>Retrieves detailed statistics for a Match with the Custom Game Mode. Games
+    with the Custom Game Mode are played on Xbox Live Servers. For games played on
+    Local Servers, use the "Halo 5 - Match Result - Custom Local" Endpoint.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 12,
+    2018:</strong></p> <ul> <li>Updated the documentation for "PlayerScore".</li> </ul> </div> <div
+    class="panel-body"> <p><strong>December 22, 2017:</strong></p> <ul> <li>Added
+    Game Mode clarifi…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo 5 PC - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5pc/custom/matches/{{match_id}}
+- key: halo_5_pc_player_match_history
+  name: Halo 5 PC - Player Match History
+  description: >-
+    <p>Retrieves a list of Matches that the Player has participated in and which
+    have completed processing. If the Player is currently in a match, it is not
+    returned in this API.</p> <p>This endpoint will include games played on Local Servers
+    with the Custom Local Game Mode for games that occurred or after December 22,
+    2017.</p> <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 1,
+    2019:</strong></p> <ul> <li>Enabled support for viewing the time component of the
+    "MatchCompletedD…
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  - name: modes
+    type: text
+    optional: true
+    description: >-
+      Indicates what Game Mode(s) the client is interested in getting Matches for
+      (arena, campaign, custom, or warzone).
+  - name: start
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the starting index (0-based) for which the batch
+      of results will begin at. For example, "start=0" indicates that the first
+      qualifying result will be returned, no items are 'skipped'. Passing "start=10"
+      indicates that the result will begin with the 11th item, the first…
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the client would
+      like returned in the response.
+  - name: include_times
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to "true", this indicates that the time component of the
+      "MatchCompletedDate" field should be populated.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5pc/players/{{player}}/matches
+    query:
+      count: "{{count}}"
+      include-times: "{{include_times}}"
+      modes: "{{modes}}"
+      start: "{{start}}"
+- key: halo_5_pc_player_service_records_custom
+  name: Halo 5 PC - Player Service Records - Custom
+  description: >-
+    <p>Retrieves Service Records for the Custom Game Mode for one or more players.
+    A Service Record contains a player's lifetime statistics in the Game Mode. Games
+    with the Custom Game Mode are played on Xbox Live Servers. For games played on
+    Local Servers, use the "Halo 5 - Player Service Records - Custom Local"
+    Endpoint.</p> <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>December 22,
+    2017:</strong></p> <ul> <li>Added Game Mode clarifications to the Endpoint
+    description.</li> </ul>…
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 32 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /h5pc/servicerecords/custom
+    query:
+      players: "{{players}}"
+- key: halo_wars_2_match_result
+  name: Halo Wars 2 - Match Result
+  description: >-
+    <p>Retrieves detailed statistics for a Match. Matches can be retrieved before
+    they are completed; however, the data for in-progress Matches is only updated
+    every few minutes.</p> <br /> <h4>Changelog</h4> <div class="panel-body">
+    <p><strong>September 5, 2017:</strong></p> <ul> <li>Documented new game mode "Terminus
+    Firefight".</li> </ul> </div> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo Wars 2 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/matches/{{match_id}}
+- key: halo_wars_2_match_events
+  name: Halo Wars 2 - Match Events
+  description: >-
+    <p>Retrieves a set of Events related to the Match specified. Events are only
+    available once the Match has completed. Events are not available for Matches played
+    with the Custom Match Type.</p> <p>The set of Events may grow over time as data
+    becomes available.</p> <br /> <h4>Changelog</h4> <div class="panel-body">
+    <p><strong>September 5, 2017:</strong></p> <ul> <li>Documented new game mode "Terminus
+    Firefight".</li> </ul> </div> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p>…
+  params:
+  - name: match_id
+    type: text
+    description: >-
+      An ID that uniquely identifies a Match. Match IDs can be retrieved from the
+      "Halo Wars 2 - Player Match History" Endpoint.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/matches/{{match_id}}/events
+- key: halo_wars_2_leaderboard_player_csr
+  name: Halo Wars 2 - Leaderboard - Player CSR
+  description: >-
+    <p>Retrieves the Leaderboard for Player CSRs. The Leaderboard consists of the
+    top Players with a CSR of 1800 or above for a given Playlist in a Season.</p> <br
+    /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>March 6,
+    2018:</strong></p> <ul> <li>Fixed documentation typos for the names of the "Player" and
+    "Gamertag" properties.</li> </ul> </div> <div class="panel-body"> <p><strong>July 31,
+    2017:</strong></p> <ul> <li>Clarified documentation for which players are included
+    in the leaderbo…
+  params:
+  - name: season_id
+    type: text
+    description: The ID for the Season.
+  - name: playlist_id
+    type: text
+    description: The ID for the Playlist.
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the client would
+      like returned in the response.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/player-leaderboards/csr/{{season_id}}/{{playlist_id}}
+    query:
+      count: "{{count}}"
+- key: halo_wars_2_player_campaign_progress
+  name: Halo Wars 2 - Player Campaign Progress
+  description: >-
+    <p>Retrieves the Campaign Progress state for a Player.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul>
+    <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/players/{{player}}/campaign-progress
+- key: halo_wars_2_player_match_history
+  name: Halo Wars 2 - Player Match History
+  description: >-
+    <p>Retrieves a list of Matches that the Player has participated in. If the
+    Player is currently in a Match, it is not returned in this API.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>September 5, 2017:</strong></p> <ul>
+    <li>Documented new game mode "Terminus Firefight".</li> </ul> </div> <div
+    class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Added
+    Endpoint.</li> </ul> </div>
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  - name: match_type
+    type: text
+    optional: true
+    description: >-
+      Indicates what Match Type the client is interested in getting Matches for
+      ("custom" or "matchmaking").
+  - name: start
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the starting index (0-based) for which the batch
+      of results will begin at. For example, "start=0" indicates that the first
+      qualifying result will be returned, no items are 'skipped'. Passing "start=10"
+      indicates that the result will begin with the 11th item, the first…
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the client would
+      like returned in the response.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/players/{{player}}/matches
+    query:
+      count: "{{count}}"
+      matchType: "{{match_type}}"
+      start: "{{start}}"
+- key: halo_wars_2_player_stats_summary
+  name: Halo Wars 2 - Player Stats Summary
+  description: "<p>Retrieves high-level aggregations across the lifetime of a Player.</p> <br /> <h4>Changelog</h4> <div class=\"panel-body\"> <p><strong>September 5, 2017:</strong></p> <ul> <li>Added additional fields: \"GameMode\" and \"HighestObjectiveScoreByTeamSize\".</li> <li>Documented new game mode \"Terminus Firefight\".</li> </ul> </div> <div class=\"panel-body\"> <p><strong>February 21, 2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>"
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/players/{{player}}/stats
+- key: halo_wars_2_player_season_stats_summary
+  name: Halo Wars 2 - Player Season Stats Summary
+  description: "<p>Retrieves high-level aggregations across a Season for a Player.</p> <br /> <h4>Changelog</h4> <div class=\"panel-body\"> <p><strong>September 5, 2017:</strong></p> <ul> <li>Added additional pivots of data: \"CustomModeStats\", \"SinglePlayerModeStats\", \"MultiplayerModeStats\", \"SocialModeStats\", and \"RankedModeStats\".</li> <li>Added additional fields to the \"Summary\" contract: \"GameMode\" and \"HighestObjectiveScoreByTeamSize\".</li> <li>Documented new game mode \"Terminus Firefight\".</li> </ul> </div…"
+  params:
+  - name: player
+    type: text
+    description: The Player's Gamertag.
+  - name: season_id
+    type: text
+    description: >-
+      A Season ID or "current" for the current Season. Seasons are available via the
+      Metadata API.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/players/{{player}}/stats/seasons/{{season_id}}
+- key: halo_wars_2_player_playlist_ratings
+  name: Halo Wars 2 - Player Playlist Ratings
+  description: >-
+    <p>Retrieves Playlist Ratings in the current season for one or more
+    Players.</p> <br /> <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21,
+    2017:</strong></p> <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: playlist_id
+    type: text
+    description: The ID of the Playlist to get Ratings for.
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 6 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/playlist/{{playlist_id}}/rating
+    query:
+      players: "{{players}}"
+- key: halo_wars_2_player_xps
+  name: Halo Wars 2 - Player XPs
+  description: >-
+    <p>Retrieves XP and Rank information for one or more players.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21, 2017:</strong></p>
+    <ul> <li>Added Endpoint.</li> </ul> </div>
+  params:
+  - name: players
+    type: text
+    description: A comma-separated list of Gamertags. Up to 6 Gamertags may be specified.
+  folder: Stats
+  connector: haloapi_com_stats
+  kind: http
+  request:
+    method: get
+    path: /hw2/xp
+    query:
+      players: "{{players}}"

@@ -1,0 +1,132 @@
+key: ote_godaddy_com_shoppers
+name: ote-godaddy.com:shoppers
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_shoppers
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: create_subaccount
+  name: Create a Subaccount owned by the authenticated Reseller
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, nameFirst, nameLast, password. Optional: externalId, marketId."
+  connector: ote_godaddy_com_shoppers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/shoppers/subaccount
+    body: "{{body}}"
+- key: get
+  name: Get details for the specified Shopper
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: shopper_id
+    type: text
+    description: Shopper whose details are to be retrieved
+  - name: includes
+    type: text
+    optional: true
+    description: Additional properties to be included in the response shopper object
+  connector: ote_godaddy_com_shoppers
+  kind: http
+  request:
+    method: get
+    path: /v1/shoppers/{{shopper_id}}
+    query:
+      includes: "{{includes}}"
+- key: update
+  name: Update details for the specified Shopper
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: shopper_id
+    type: text
+    description: The ID of the Shopper to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, externalId, marketId, nameFirst, nameLast."
+  connector: ote_godaddy_com_shoppers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/shoppers/{{shopper_id}}
+    body: "{{body}}"
+- key: delete
+  name: Request the deletion of a shopper profile
+  description: >-
+    <strong>Notes:</strong><ul><li>Shopper deletion is not supported in
+    OTE</li><li>**shopperId** is **not the same** as **customerId**. **shopperId** is a number
+    of max length 10 digits (*ex:* 1234567890) whereas **customerId** is a UUIDv4
+    (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: shopper_id
+    type: text
+    description: "The ID of the shopper to delete. Must agree with the shopper id on the token or header, if present. *Note*: **shopperId** is **not the same** as **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede…"
+  - name: audit_client_ip
+    type: text
+    description: The client IP of the user who originated the request leading to this call.
+  connector: ote_godaddy_com_shoppers
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/shoppers/{{shopper_id}}
+    query:
+      auditClientIp: "{{audit_client_ip}}"
+- key: change_password
+  name: Set subaccount's password
+  description: >-
+    <strong>Notes:</strong><ul><li>Password set is only supported by API Resellers
+    setting subaccount passwords.</li><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890)
+    whereas **customerId** is a UUIDv4 (*ex:*
+    295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: shopper_id
+    type: text
+    description: Shopper whose password will be set
+  - name: body
+    type: json
+    description: "JSON body. Optional: secret."
+  connector: ote_godaddy_com_shoppers
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/shoppers/{{shopper_id}}/factors/password
+    body: "{{body}}"
+- key: get_status
+  name: Get details for the specified Shopper (get_status)
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: shopper_id
+    type: text
+    description: >-
+      The ID of the shopper to retrieve. Must agree with the shopper id on the token
+      or header, if present
+  - name: audit_client_ip
+    type: text
+    description: The client IP of the user who originated the request leading to this call.
+  connector: ote_godaddy_com_shoppers
+  kind: http
+  request:
+    method: get
+    path: /v1/shoppers/{{shopper_id}}/status
+    query:
+      auditClientIp: "{{audit_client_ip}}"

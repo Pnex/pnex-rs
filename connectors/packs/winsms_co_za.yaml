@@ -1,0 +1,204 @@
+key: winsms_co_za
+name: winsms.co.za
+version: "0.1.0"
+connectors:
+- name: winsms_co_za
+  kind: rest
+  host: www.winsms.co.za
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/rest/v1
+    auth: header
+    header_name: AUTHORIZATION
+queries:
+- key: get_credit_balance
+  name: Get your current WinSMS credit balance
+  description: Get the current remaining credit balance for the account.
+  folder: WINSMS/credits
+  connector: winsms_co_za
+  kind: http
+  request:
+    method: get
+    path: /credits/balance
+- key: transfer_credits
+  name: Transfer credits between main and sub accounts.
+  description: Transfer credits between accounts. - From Main account to Sub account.
+  params:
+  - name: receiving_account_number
+    type: integer
+    description: The WinSMS account number of the account to which credits will be added.
+  - name: sending_account_number
+    type: integer
+    description: The WinSMS account number of the account from which credits will be deducted.
+  - name: transfer_quantity
+    type: integer
+    description: >-
+      The number of credits to transfer from the sending account to the receiving
+      account.
+  folder: WINSMS/credits
+  connector: winsms_co_za
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /credits/transfer
+    body:
+      receivingAccountNumber: "{{receiving_account_number}}"
+      sendingAccountNumber: "{{sending_account_number}}"
+      transferQuantity: "{{transfer_quantity}}"
+- key: get_short_code_messages
+  name: Get a list of incoming short/long code messages
+  description: "***Only available to users with a [WinSMS Short/Long Code](https://support.winsms.co.za/winsms-long-short-code-system/).*** Get a list of all incoming short/long code messages received by the account."
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WINSMS/shortcode
+  connector: winsms_co_za
+  kind: http
+  request:
+    method: get
+    path: /shortcode/incoming
+  records: /shortcodeMessages
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_incoming_messages
+  name: Get a list of incoming SMS messages
+  description: Get a list of all incoming SMS messages received by the account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  request:
+    method: get
+    path: /sms/incoming
+  records: /incomingMessages
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_optout_messages
+  name: Get a list of incoming opt-out SMS messages
+  description: >-
+    Get a list of all opt-out SMS messages received by the account, as well as all
+    manually added opt-out numbers.<br>
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  request:
+    method: get
+    path: /sms/incoming/optout
+  records: /incomingOptoutMessages
+- key: sms_send
+  name: Send SMS messages
+  description: >-
+    Submit 1 or more SMS messages to be sent by WinSMS. Maximum 1000 recipients per
+    request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: message, recipients. Optional: maxSegments, scheduledTime."
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/outgoing/send
+    body: "{{body}}"
+- key: sms_send_batch
+  name: Send multiple different SMS messages
+  description: >-
+    Submit multiple different SMS messages to be sent to multiple recipients.
+    Maximum 1000 recipients across all messages.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: messages."
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/outgoing/sendmulti
+    body: "{{body}}"
+- key: sms_status
+  name: Get SMS delivery statuses
+  description: Get a list of previously submitted SMS message delivery statuses.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/outgoing/status
+    body: "{{body}}"
+- key: get_scheduled_messages
+  name: Get a list of scheduled SMS messages
+  description: Get a list of all scheduled SMS messages that have not yet been sent.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  request:
+    method: get
+    path: /sms/scheduled
+  records: /scheduledMessages
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_scheduled_messages
+  name: Delete scheduled SMS messages and refund credits
+  description: Delete a list of previously scheduled SMS messages that have not yet been sent.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: WINSMS/sms
+  connector: winsms_co_za
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms/scheduled/delete
+    body: "{{body}}"
+- key: get_sub_accounts
+  name: Get a list of all Sub Accounts.
+  description: Get a list of all the Sub Accounts owned by the Main Account.
+  folder: WINSMS/subaccounts
+  connector: winsms_co_za
+  kind: http
+  request:
+    method: get
+    path: /subaccounts
+  records: /subAccounts

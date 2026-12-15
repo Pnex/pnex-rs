@@ -1,0 +1,89 @@
+key: azure_com_operationalinsights_swagger
+name: azure.com:operationalinsights-swagger
+version: "0.1.0"
+connectors:
+- name: azure_com_operationalinsights_swagger
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: query_get
+  name: Execute an Analytics query
+  description: Executes an Analytics query for data
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics workspace.
+  - name: query
+    type: text
+    description: >-
+      The Analytics query. Learn more about the [Analytics query
+      syntax](https://azure.microsoft.com/documentation/articles/app-insights-analytics-reference/)
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      Optional. The timespan over which to query data. This is an ISO8601 time period
+      value. This timespan is applied in addition to any that are specified in the
+      query expression.
+  folder: Azure Log Analytics
+  connector: azure_com_operationalinsights_swagger
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/query
+    query:
+      apiVersion: "{{api_version}}"
+      query: "{{query}}"
+      timespan: "{{timespan}}"
+  records: /tables
+- key: query_execute
+  name: Execute an Analytics query (query_execute)
+  description: >-
+    Executes an Analytics query for data.
+    [Here](https://dev.loganalytics.io/documentation/Using-the-API) is an example for using POST with an Analytics query.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: Name of the Log Analytics workspace.
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: timespan, workspaces."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Azure Log Analytics
+  connector: azure_com_operationalinsights_swagger
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/workspaces/{{workspace_name}}/query
+    query:
+      apiVersion: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,102 @@
+key: amazonaws_com_iot_jobs_data
+name: amazonaws.com:iot-jobs-data
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iot_jobs_data
+  kind: rest
+  host: data.jobs.iot.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_pending_job_executions
+  name: GetPendingJobExecutions
+  description: Gets the list of all jobs for a thing that are not in a terminal status.
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing that is executing the job.
+  folder: AWS IoT Jobs Data Plane
+  connector: amazonaws_com_iot_jobs_data
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}/jobs
+- key: start_next_pending_job_execution
+  name: StartNextPendingJobExecution
+  description: >-
+    Gets and starts the next pending (status IN_PROGRESS or QUEUED) job execution
+    for a thing.
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing associated with the device.
+  - name: body
+    type: json
+    description: "JSON body. Optional: statusDetails, stepTimeoutInMinutes."
+  folder: AWS IoT Jobs Data Plane
+  connector: amazonaws_com_iot_jobs_data
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /things/{{thing_name}}/jobs/$next
+    body: "{{body}}"
+- key: describe_job_execution
+  name: DescribeJobExecution
+  description: Gets details of a job execution.
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name associated with the device the job execution is running on.
+  - name: job_id
+    type: text
+    description: The unique identifier assigned to this job when it was created.
+  - name: include_job_document
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. When set to true, the response contains the job document. The default
+      is false.
+  - name: execution_number
+    type: integer
+    optional: true
+    description: >-
+      Optional. A number that identifies a particular job execution on a particular
+      device. If not specified, the latest job execution is returned.
+  folder: AWS IoT Jobs Data Plane
+  connector: amazonaws_com_iot_jobs_data
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}/jobs/{{job_id}}
+    query:
+      executionNumber: "{{execution_number}}"
+      includeJobDocument: "{{include_job_document}}"
+- key: update_job_execution
+  name: UpdateJobExecution
+  description: Updates the status of a job execution.
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing associated with the device.
+  - name: job_id
+    type: text
+    description: The unique identifier assigned to this job when it was created.
+  - name: body
+    type: json
+    description: "JSON body. Required: status. Optional: executionNumber, expectedVersion, includeJobDocument, includeJobExecutionState, statusDetails, stepTimeoutInMinutes."
+  folder: AWS IoT Jobs Data Plane
+  connector: amazonaws_com_iot_jobs_data
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /things/{{thing_name}}/jobs/{{job_id}}
+    body: "{{body}}"

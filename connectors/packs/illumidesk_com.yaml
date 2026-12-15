@@ -1,0 +1,3097 @@
+key: illumidesk_com
+name: illumidesk.com
+version: "0.1.0"
+connectors:
+- name: illumidesk_com
+  kind: rest
+  host: api.illumidesk.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: auth_jwt_token_auth
+  name: Create JSON Web Token (JWT)
+  params:
+  - name: password
+    type: text
+    description: User password.
+  - name: username
+    type: text
+    description: User name.
+  folder: IllumiDesk/auth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/jwt-token-auth/
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: auth_jwt_token_refresh
+  name: Refresh a JSON Web Token (JWT)
+  description: Obtains a new JSON Web Token using existing user credentials.
+  params:
+  - name: token
+    type: text
+    description: Refreshed token.
+  folder: IllumiDesk/auth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/jwt-token-refresh/
+    body:
+      token: "{{token}}"
+- key: auth_jwt_token_verify
+  name: Validate JSON Web Token (JWT)
+  description: Checks veraciy of token.
+  params:
+  - name: token
+    type: text
+    description: JSON Web Token (JWT).
+  folder: IllumiDesk/auth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/jwt-token-verify/
+    body:
+      token: "{{token}}"
+- key: oauth_login
+  name: oauth_login
+  params:
+  - name: provider
+    type: choice
+    values:
+    - github
+    - google
+    - slack
+    description: OAuth2 provider
+  folder: IllumiDesk/auth
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /auth/login/{{provider}}/
+- key: auth_register
+  name: Register a user
+  description: User registration requires confirming email address to activate user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: password, profile, username. Optional: email, first_name, last_name."
+  folder: IllumiDesk/auth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/register/
+    body: "{{body}}"
+- key: me
+  name: >-
+    A convenience endpoint that is equivalent to GET /v1/users/profiles/<my user
+    id>/
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/me
+- key: servers_options_sizes_list
+  name: Retrieve available server sizes
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Set limit when retrieving items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when retrieving items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Set order when retrieving items.
+  folder: IllumiDesk/servers
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/servers/options/server-size/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: servers_options_server_size_create
+  name: Create a new server size item
+  description: Only super users with on-premises version have acceess to this endpoint.
+  params:
+  - name: active
+    type: json
+    description: Active or not active.
+  - name: cpu
+    type: integer
+    description: CPU set for server size.
+  - name: memory
+    type: integer
+    description: Memory set for server size.
+  - name: name
+    type: text
+    description: Server size name.
+  folder: IllumiDesk/servers
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/servers/options/server-size/
+    body:
+      active: "{{active}}"
+      cpu: "{{cpu}}"
+      memory: "{{memory}}"
+      name: "{{name}}"
+- key: servers_options_resources_read
+  name: Get a server size by id
+  params:
+  - name: size
+    type: text
+    description: Server size unique identifier expressed as UUID or name.
+  folder: IllumiDesk/servers
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/servers/options/server-size/{{size}}/
+- key: servers_options_server_size_replace
+  name: Replace a server size by id
+  description: Only super users with on-premises version have acceess to this endpoint.
+  params:
+  - name: size
+    type: text
+    description: Server size unique identifier expressed as UUID or name.
+  - name: active
+    type: json
+    description: Active or not active.
+  - name: cpu
+    type: integer
+    description: CPU set for server size.
+  - name: memory
+    type: integer
+    description: Memory set for server size.
+  - name: name
+    type: text
+    description: Server size name.
+  folder: IllumiDesk/servers
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/servers/options/server-size/{{size}}/
+    body:
+      active: "{{active}}"
+      cpu: "{{cpu}}"
+      memory: "{{memory}}"
+      name: "{{name}}"
+- key: servers_options_server_size_update
+  name: Update a server size by id
+  description: Only super users with on-premises version have acceess to this endpoint.
+  params:
+  - name: size
+    type: text
+    description: Server size unique identifier expressed as UUID or name.
+  - name: active
+    type: json
+    description: Active or not active.
+  - name: cpu
+    type: integer
+    description: CPU set for server size.
+  - name: memory
+    type: integer
+    description: Memory set for server size.
+  - name: name
+    type: text
+    description: Server size name.
+  folder: IllumiDesk/servers
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/servers/options/server-size/{{size}}/
+    body:
+      active: "{{active}}"
+      cpu: "{{cpu}}"
+      memory: "{{memory}}"
+      name: "{{name}}"
+- key: servers_options_server_size_delete
+  name: Delete a server size by id
+  description: Only super users with on-premises version have acceess to this endpoint.
+  params:
+  - name: size
+    type: text
+    description: Server size unique identifier expressed as UUID or name.
+  folder: IllumiDesk/servers
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/servers/options/server-size/{{size}}/
+- key: teams_list
+  name: Get teams
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting data.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting data.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: teams_create
+  name: Create a new team
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: avatar, avatar_url, description, location, website."
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/
+    body: "{{body}}"
+- key: teams_read
+  name: Get a team
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/
+- key: teams_replace
+  name: Replace a team
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: avatar, avatar_url, description, location, website."
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/teams/{{team}}/
+    body: "{{body}}"
+- key: teams_update
+  name: Update a team
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: avatar, avatar_url, description, location, website."
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/teams/{{team}}/
+    body: "{{body}}"
+- key: teams_delete
+  name: Delete a team
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/teams/{{team}}/
+- key: teams_billing_invoices_list
+  name: Get team invoices
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/billing/invoices/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: teams_billing_invoices_read
+  name: Get an invoice
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Invoice unique identifier expressed as UUID.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/billing/invoices/{{id}}/
+- key: teams_billing_invoice_items_list
+  name: Get team invoice items for a given invoice.
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: invoice_id
+    type: text
+    description: Invoice id, expressed as UUID.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/billing/invoices/{{invoice_id}}/invoice-items/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: teams_billing_invoice_items_read
+  name: Get a specific team InvoiceItem.
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: invoice_id
+    type: text
+    description: Invoice id, expressed as UUID.
+  - name: id
+    type: text
+    description: InvoiceItem id, expressed as UUID.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/billing/invoices/{{invoice_id}}/invoice-items/{{id}}
+- key: teams_billing_subscriptions_list
+  name: Get active team subscriptons
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/billing/subscriptions/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: teams_billing_subscriptions_create
+  name: Create a new team subscription
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: plan
+    type: text
+    description: Plan unique identifier.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/{{team}}/billing/subscriptions/
+    body:
+      plan: "{{plan}}"
+- key: teams_billing_subscriptions_read
+  name: Get team subscriptions
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Unique identifier expressed as UUID.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/billing/subscriptions/{{id}}/
+- key: teams_billing_subscriptions_delete
+  name: Delete a subscription
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Subscription unique identifier expressed as UUID.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/teams/{{team}}/billing/subscriptions/{{id}}/
+- key: teams_groups_list
+  name: Get team groups
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting data.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting data.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/groups/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: teams_groups_read
+  name: Get team group
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: group
+    type: text
+    description: Group unique identifier expressed as UUID or name.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/teams/{{team}}/groups/{{group}}/
+- key: teams_groups_replace
+  name: Patch team group
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: group
+    type: text
+    description: Group unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, parent, private."
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/teams/{{team}}/groups/{{group}}/
+    body: "{{body}}"
+- key: teams_groups_update
+  name: Patch team group (teams_groups_update)
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: group
+    type: text
+    description: Group unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, parent, private."
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/teams/{{team}}/groups/{{group}}/
+    body: "{{body}}"
+- key: teams_groups_delete
+  name: Delete team group
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: group
+    type: text
+    description: Group unique identifier expressed as UUID or name.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/teams/{{team}}/groups/{{group}}/
+- key: teams_groups_add_to_group
+  name: Add user to group
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: group
+    type: text
+    description: Group unique identifier expressed as UUID or name.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/{{team}}/groups/{{group}}/add/
+- key: teams_groups_remove_from_group
+  name: User removed from group
+  params:
+  - name: team
+    type: text
+    description: Team unique identifier expressed as UUID or name.
+  - name: group
+    type: text
+    description: Group unique identifier expressed as UUID or name.
+  folder: IllumiDesk/teams
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/teams/{{team}}/groups/{{group}}/remove/
+- key: users_list
+  name: Get user list
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: Limit user list.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting users.
+  - name: username
+    type: text
+    optional: true
+    description: User username.
+  - name: email
+    type: text
+    optional: true
+    description: User email.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting users.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/profiles/
+    query:
+      email: "{{email}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+      username: "{{username}}"
+- key: users_create
+  name: Create new user
+  description: Only admin users can create new users. New users have active status by default.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: password, profile, username. Optional: email, first_name, last_name."
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/users/profiles/
+    body: "{{body}}"
+- key: users_read
+  name: Retrieve a user
+  params:
+  - name: user
+    type: text
+    description: Unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/profiles/{{user}}/
+- key: users_update
+  name: Update a user
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: password, profile, username. Optional: email, first_name, last_name."
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/users/profiles/{{user}}/
+    body: "{{body}}"
+- key: users_delete
+  name: Delete a user
+  params:
+  - name: user
+    type: text
+    description: User identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/users/profiles/{{user}}/
+- key: users_api_key_list
+  name: Retrieve account's API key
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{user}}/api-key/
+- key: user_avatar_get
+  name: Retrieve user's avatar
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUIDor username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{user}}/avatar/
+- key: user_avatar_set
+  name: Add user avatar
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/users/{{user}}/avatar/
+- key: user_avatar_update
+  name: Update a project file
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/users/{{user}}/avatar/
+- key: user_avatar_delete
+  name: Delete avatar
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/users/{{user}}/avatar/
+- key: users_emails_list
+  name: Retrieve account email addresses
+  params:
+  - name: user
+    type: text
+    description: User unique identifier as expressed as UUID or username.
+  - name: limit
+    type: text
+    optional: true
+    description: Limite when getting email list.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting email list.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting email list.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{user}}/emails/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: users_emails_create
+  name: Create an email address
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address. Optional: public, unsubscribed."
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/users/{{user}}/emails/
+    body: "{{body}}"
+- key: users_emails_read
+  name: Retrieve a user's email addresses
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  - name: email_id
+    type: text
+    description: Email unique identifier expressed as UUID.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{user}}/emails/{{email_id}}/
+- key: users_emails_replace
+  name: Replace an email address
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  - name: email_id
+    type: text
+    description: Email unique identifier expressed as UUID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address. Optional: public, unsubscribed."
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/users/{{user}}/emails/{{email_id}}/
+    body: "{{body}}"
+- key: users_emails_update
+  name: Update an email address
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  - name: email_id
+    type: text
+    description: Email unique identifier expressed as UUID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address. Optional: public, unsubscribed."
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/users/{{user}}/emails/{{email_id}}/
+    body: "{{body}}"
+- key: users_emails_delete
+  name: Delete an email address
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  - name: email_id
+    type: text
+    description: Email unique identifier expressed as UUID.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/users/{{user}}/emails/{{email_id}}/
+- key: users_ssh_key_list
+  name: Retrieve an SSH key
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{user}}/ssh-key/
+- key: users_ssh_key_reset
+  name: Recreate an SSH key
+  params:
+  - name: user
+    type: text
+    description: User unique identifier expressed as UUID or username.
+  folder: IllumiDesk/users
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/users/{{user}}/ssh-key/reset/
+- key: billing_cards_list
+  name: Get credit cards
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: limit
+    type: text
+    optional: true
+    description: Set limit when retrieving credit or debit cards.
+  - name: offset
+    type: text
+    optional: true
+    description: Set offset when retriving cards.
+  - name: ordering
+    type: text
+    optional: true
+    description: Order when retrieving cards.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/cards/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: billing_cards_create
+  name: Create new credit card
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address_city, address_country, address_line1, address_line2, address_state, address_zip, exp_month, exp_year, name, token."
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/billing/cards/
+    body: "{{body}}"
+- key: billing_cards_read
+  name: Get credit card by id
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: User unique identifier expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/cards/{{id}}/
+- key: billing_cards_replace
+  name: Replace a credit card
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address_city, address_country, address_line1, address_line2, address_state, address_zip, exp_month, exp_year, name."
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/billing/cards/{{id}}/
+    body: "{{body}}"
+- key: billing_cards_update
+  name: Update a credit card
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: Card unique identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address_city, address_country, address_line1, address_line2, address_state, address_zip, exp_month, exp_year, name."
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/billing/cards/{{id}}/
+    body: "{{body}}"
+- key: billing_cards_delete
+  name: Delete a credit card
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: Card unique identifier expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/billing/cards/{{id}}/
+- key: billing_invoices_list
+  name: Get invoices
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/invoices/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: billing_invoices_read
+  name: Get an invoice (billing_invoices_read)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: Invoice unique identifier expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/invoices/{{id}}/
+- key: billing_invoice_items_list
+  name: Get invoice items for a given invoice.
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: invoice_id
+    type: text
+    description: Invoice id, expressed as UUID.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/invoices/{{invoice_id}}/invoice-items/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: billing_invoice_items_read
+  name: Get a specific InvoiceItem.
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: invoice_id
+    type: text
+    description: Invoice id, expressed as UUID.
+  - name: id
+    type: text
+    description: InvoiceItem id, expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/invoices/{{invoice_id}}/invoice-items/{{id}}
+- key: billing_plans_list
+  name: Get billing plans
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/plans/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: billing_plans_read
+  name: Get a billing plan
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: Plan unique identifier expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/plans/{{id}}/
+- key: billing_subscriptions_list
+  name: Get active subscriptons
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/subscriptions/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: billing_subscriptions_create
+  name: Create a new subscription
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: plan
+    type: text
+    description: Plan unique identifier.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/billing/subscriptions/
+    body:
+      plan: "{{plan}}"
+- key: billing_subscriptions_read
+  name: Get a subscriptions
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: Unique identifier expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/billing/subscriptions/{{id}}/
+- key: billing_subscriptions_delete
+  name: Delete a subscription (billing_subscriptions_delete)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: id
+    type: text
+    description: Subscription unique identifier expressed as UUID.
+  folder: IllumiDesk/billing
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/billing/subscriptions/{{id}}/
+- key: notifications_list
+  name: Get notifications of all types and entities for the authenticated user.
+  params:
+  - name: namespace
+    type: text
+    description: User or team data.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  - name: read
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When true, get only read notifications. When false, get only unread
+      notifications. Default behavior is to return both read and unread.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/notifications/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+      read: "{{read}}"
+- key: notifications_update_list
+  name: Mark a list of notifications as either read or unread.
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: notifications
+    type: json
+    description: An array of notification IDs to update.
+  - name: read
+    type: json
+    description: Mark the notification as either read or unread
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/notifications/
+    body:
+      notifications: "{{notifications}}"
+      read: "{{read}}"
+- key: notifications_list_entity
+  name: >-
+    Get notifications of all types and entities for the authenticated user.
+    (notifications_list_entity)
+  params:
+  - name: namespace
+    type: text
+    description: User or team data.
+  - name: entity
+    type: choice
+    values:
+    - billing
+    description: Entity to filter notifications by.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting items.
+  - name: read
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When true, get only read notifications. When false, get only unread
+      notifications. Default behavior is to return both read and unread.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/notifications/entity/{{entity}}
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+      read: "{{read}}"
+- key: notifications_update_entity_list
+  name: >-
+    Mark a list of notifications as either read or unread.
+    (notifications_update_entity_list)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: entity
+    type: choice
+    values:
+    - billing
+    description: Entity to filter notifications by.
+  - name: notifications
+    type: json
+    description: An array of notification IDs to update.
+  - name: read
+    type: json
+    description: Mark the notification as either read or unread
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/notifications/entity/{{entity}}
+    body:
+      notifications: "{{notifications}}"
+      read: "{{read}}"
+- key: notification_settings_read
+  name: Retrieve global notification settings for the authenticated user
+  params:
+  - name: namespace
+    type: text
+    description: User or team data.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/notifications/settings/
+- key: notification_settings_create
+  name: Create global notification settings
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: emails_enabled
+    type: json
+    description: Turn emails on or off.
+  - name: enabled
+    type: json
+    description: Turn notifications on or off entirely.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/notifications/settings/
+    body:
+      emails_enabled: "{{emails_enabled}}"
+      enabled: "{{enabled}}"
+- key: notification_settings_update
+  name: Modify global notification settings.
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: emails_enabled
+    type: json
+    description: Turn emails on or off.
+  - name: enabled
+    type: json
+    description: Turn notifications on or off entirely.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/notifications/settings/
+    body:
+      emails_enabled: "{{emails_enabled}}"
+      enabled: "{{enabled}}"
+- key: notification_settings_entity_read
+  name: >-
+    Retrieve global notification settings for the authenticated user
+    (notification_settings_entity_read)
+  params:
+  - name: namespace
+    type: text
+    description: User or team data.
+  - name: entity
+    type: choice
+    values:
+    - billing
+    description: Entity whose settings should be retrieved.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/notifications/settings/entity/{{entity}}
+- key: notification_settings_entity_create
+  name: Create global notification settings (notification_settings_entity_create)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: entity
+    type: choice
+    values:
+    - billing
+    description: Entity whose settings should be retrieved.
+  - name: emails_enabled
+    type: json
+    description: Turn emails on or off.
+  - name: enabled
+    type: json
+    description: Turn notifications on or off entirely.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/notifications/settings/entity/{{entity}}
+    body:
+      emails_enabled: "{{emails_enabled}}"
+      enabled: "{{enabled}}"
+- key: notification_settings_entity_update
+  name: Modify global notification settings. (notification_settings_entity_update)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: entity
+    type: choice
+    values:
+    - billing
+    description: Entity whose settings should be retrieved.
+  - name: emails_enabled
+    type: json
+    description: Turn emails on or off.
+  - name: enabled
+    type: json
+    description: Turn notifications on or off entirely.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/notifications/settings/entity/{{entity}}
+    body:
+      emails_enabled: "{{emails_enabled}}"
+      enabled: "{{enabled}}"
+- key: notification_read
+  name: Retrieve a specific notification.
+  params:
+  - name: namespace
+    type: text
+    description: User or team data.
+  - name: notification_id
+    type: text
+    description: Notification UUID.
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/notifications/{{notification_id}}
+- key: notification_update
+  name: Mark a specific notification as either read or unread.
+  params:
+  - name: namespace
+    type: text
+    description: User or team data.
+  - name: notification_id
+    type: text
+    description: Notification UUID.
+  - name: read
+    type: json
+    description: Mark the notification as either read or unread
+  folder: IllumiDesk/notifications
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/notifications/{{notification_id}}
+    body:
+      read: "{{read}}"
+- key: oauth_applications_list
+  name: Retrieve oauth applications
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: limit
+    type: text
+    optional: true
+    description: Set limit when retrieving items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when retrieving items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Set order when retrieving items.
+  folder: IllumiDesk/oauth
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/oauth/applications/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: oauth_application_create
+  name: Create a new OAuth2 application
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorization_grant_type, client_type, name. Optional: redirect_uris."
+  folder: IllumiDesk/oauth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/oauth/applications/
+    body: "{{body}}"
+- key: oauth_application_read
+  name: Get an application by id
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: application
+    type: text
+    description: Application unique identifier expressed as UUID or name.
+  folder: IllumiDesk/oauth
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/oauth/applications/{{application}}/
+- key: oauth_application_replace
+  name: Replace an application by id
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: application
+    type: text
+    description: Application unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorization_grant_type, client_type, name. Optional: redirect_uris."
+  folder: IllumiDesk/oauth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/oauth/applications/{{application}}/
+    body: "{{body}}"
+- key: oauth_application_update
+  name: Update an application by id
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: application
+    type: text
+    description: Application unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorization_grant_type, client_type, name. Optional: redirect_uris."
+  folder: IllumiDesk/oauth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/oauth/applications/{{application}}/
+    body: "{{body}}"
+- key: oauth_application_delete
+  name: Delete an application by id
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: application
+    type: text
+    description: Application unique identifier expressed as UUID or name.
+  folder: IllumiDesk/oauth
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/oauth/applications/{{application}}/
+- key: projects_list
+  name: Get available projects
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting data.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting data.
+  - name: private
+    type: text
+    optional: true
+    description: Private project or public project.
+  - name: name
+    type: text
+    optional: true
+    description: Project name.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting projects.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/
+    query:
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+      private: "{{private}}"
+- key: projects_create
+  name: Create a new project
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, private."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/
+    body: "{{body}}"
+- key: project_copy
+  name: Copy a project to your own account.
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: body
+    type: json
+    description: "JSON body. Required: project. Optional: name."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/project-copy/
+    body: "{{body}}"
+- key: projects_read
+  name: Get a project
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/
+  records: /collaborators
+- key: projects_replace
+  name: Replace a project
+  params:
+  - name: namespace
+    type: text
+    description: User or team namespace.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, private."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/projects/{{project}}/
+    body: "{{body}}"
+- key: projects_update
+  name: Update a project
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: description, private."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/
+    body: "{{body}}"
+- key: projects_delete
+  name: Delete a project
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/
+- key: projects_collaborators_list
+  name: Get project collaborators
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when retrieving items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when retrieving items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when retrieving items.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/collaborators/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: projects_collaborators_create
+  name: Create project collaborators
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: member, permissions. Optional: owner."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/collaborators/
+    body: "{{body}}"
+- key: projects_collaborators_read
+  name: Get a project collaborator
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier.
+  - name: collaborator
+    type: text
+    description: Collaborator unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/collaborators/{{collaborator}}/
+- key: projects_collaborators_update
+  name: Update project collaborator
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+  - name: collaborator
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: member, permissions. Optional: owner."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/collaborators/{{collaborator}}/
+    body: "{{body}}"
+- key: projects_collaborators_delete
+  name: Delete a project collaborator
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier.
+  - name: collaborator
+    type: text
+    description: Collaborator unique identifier.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/collaborators/{{collaborator}}/
+- key: projects_deployments_list
+  name: Retrieve deployments
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit results when getting deployment list.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset results when getting deployment list.
+  - name: name
+    type: text
+    optional: true
+    description: Server name.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering option when getting deployment list.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/
+    query:
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: projects_deployments_create
+  name: Create a new deployment
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifer expressed as UUID or name.
+  - name: config
+    type: json
+  - name: framework
+    type: choice
+    values:
+    - tensorflow
+    description: Framework that the deployment will have access to.
+  - name: name
+    type: text
+    description: Deployment name.
+  - name: runtime
+    type: choice
+    values:
+    - python2.7
+    description: Language runtime the deployment will use.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/
+    body:
+      config: "{{config}}"
+      framework: "{{framework}}"
+      name: "{{name}}"
+      runtime: "{{runtime}}"
+- key: projects_deployments_read
+  name: Retrieve a deployment
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: deployment
+    type: text
+    description: Deployment unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/{{deployment}}/
+- key: projects_deployments_replace
+  name: Replace a deployment
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: deployment
+    type: text
+    description: Deployment unique identifier expressed as UUID or name.
+  - name: config
+    type: json
+  - name: framework
+    type: choice
+    values:
+    - tensorflow
+    description: Framework that the deployment will have access to.
+  - name: name
+    type: text
+    description: Deployment name.
+  - name: runtime
+    type: choice
+    values:
+    - python2.7
+    description: Language runtime the deployment will use.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/{{deployment}}/
+    body:
+      config: "{{config}}"
+      framework: "{{framework}}"
+      name: "{{name}}"
+      runtime: "{{runtime}}"
+- key: projects_deployments_update
+  name: Update a deployment
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: deployment
+    type: text
+    description: Deployment unique identifier expressed as UUID or name.
+  - name: config
+    type: json
+  - name: framework
+    type: choice
+    values:
+    - tensorflow
+    description: Framework that the deployment will have access to.
+  - name: name
+    type: text
+    description: Deployment name.
+  - name: runtime
+    type: choice
+    values:
+    - python2.7
+    description: Language runtime the deployment will use.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/{{deployment}}/
+    body:
+      config: "{{config}}"
+      framework: "{{framework}}"
+      name: "{{name}}"
+      runtime: "{{runtime}}"
+- key: projects_deployment_delete
+  name: Delete a deployment
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier.
+  - name: deployment
+    type: text
+    description: User unique identifier.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/{{deployment}}/
+- key: projects_deployments_deploy
+  name: Deploy an existing model
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: deployment
+    type: text
+    description: Deployment unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/deployments/{{deployment}}/deploy/
+- key: projects_project_files_list
+  name: Get project files
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Unique identifier for project file expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting project file list.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting project file list.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering of list values when getting project file list.
+  - name: filename
+    type: text
+    optional: true
+    description: >-
+      Exact file name, relative to the project root. If no such file is found, an
+      empty list will be returned.
+  - name: content
+    type: text
+    optional: true
+    description: Determines whether or not content is returned as base64. Defaults to false.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/project_files/
+    query:
+      content: "{{content}}"
+      filename: "{{filename}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: projects_project_files_read
+  name: Get a project file
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifer.
+  - name: id
+    type: text
+    description: File unique identifier.
+  - name: content
+    type: text
+    optional: true
+    description: Determines whether or not content is returned as base64. Defaults to false.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/project_files/{{id}}/
+    query:
+      content: "{{content}}"
+- key: projects_project_files_delete
+  name: Delete a project file
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifer.
+  - name: id
+    type: text
+    description: File unique identifier.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/project_files/{{id}}/
+- key: projects_servers_list
+  name: Retrieve servers
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit results when getting server list.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset results when getting server list.
+  - name: name
+    type: text
+    optional: true
+    description: Server name.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering option when getting server list.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/
+    query:
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: projects_servers_create
+  name: Create a new server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifer expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: config, connected, host, image_name, server_size, startup_script."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/
+    body: "{{body}}"
+- key: projects_servers_statuses
+  name: Retrieve server statuses
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/statuses/
+- key: projects_servers_read
+  name: Retrieve a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/
+- key: projects_servers_replace
+  name: Replace a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: config, connected, host, image_name, server_size, startup_script."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/
+    body: "{{body}}"
+- key: projects_servers_update
+  name: Update a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name. Optional: config, connected, host, image_name, server_size, startup_script."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/
+    body: "{{body}}"
+- key: projects_servers_delete
+  name: Delete a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier.
+  - name: server
+    type: text
+    description: User unique identifier.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/
+- key: projects_servers_api_key
+  name: Get server API key
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/api-key/
+- key: projects_servers_auth
+  name: Server api key validation
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/auth/
+- key: projects_servers_run_stats_create
+  name: Create a new server's run statistics
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exit_code, size, stacktrace, start, stop."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/run-stats/
+    body: "{{body}}"
+- key: projects_servers_run_stats_read
+  name: Retrieve statistics for a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Run statistics unique identifier expressed as UUID.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/run-stats/{{id}}/
+- key: projects_servers_run_stats_replace
+  name: Replace a server's statistics
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Server run statistics expressed as UUID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exit_code, size, stacktrace, start, stop."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/run-stats/{{id}}/
+    body: "{{body}}"
+- key: projects_servers_run_stats_update
+  name: Update a server's statistics
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Server run statistics unique identifier expressed as UUID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exit_code, size, stacktrace, start, stop."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/run-stats/{{id}}/
+    body: "{{body}}"
+- key: projects_servers_run_stats_delete
+  name: Delete a server's statistics
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Server run statistics unique identifier expressed as UUID.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/run-stats/{{id}}/
+- key: projects_servers_ssh_tunnels_list
+  name: Get SSH Tunnels associated to a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit retrieved items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset retrieved items.
+  - name: ordering
+    type: text
+    optional: true
+    description: Order retrieved items.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/ssh-tunnels/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: projects_servers_ssh_tunnels_create
+  name: Create SSH Tunnel associated to a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: endpoint
+    type: text
+    description: SSH tunnel endpoint.
+  - name: host
+    type: text
+    description: SSH tunnel host.
+  - name: local_port
+    type: integer
+    description: SSH tunnel local port.
+  - name: name
+    type: text
+    description: SSH tunnel name.
+  - name: remote_port
+    type: integer
+    description: SSH tunnel remote port.
+  - name: username
+    type: text
+    description: User name to establish SSH tunnel.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/ssh-tunnels/
+    body:
+      endpoint: "{{endpoint}}"
+      host: "{{host}}"
+      local_port: "{{local_port}}"
+      name: "{{name}}"
+      remote_port: "{{remote_port}}"
+      username: "{{username}}"
+- key: projects_servers_ssh_tunnels_read
+  name: Get an SSH Tunnel associated to a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: tunnel
+    type: text
+    description: SSH tunnel unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/ssh-tunnels/{{tunnel}}/
+- key: projects_servers_ssh_tunnels_replace
+  name: Replace SSH Tunnel associated to a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: tunnel
+    type: text
+    description: SSH tunnel unique identifier expressed as UUID or name.
+  - name: endpoint
+    type: text
+    description: SSH tunnel endpoint.
+  - name: host
+    type: text
+    description: SSH tunnel host.
+  - name: local_port
+    type: integer
+    description: SSH tunnel local port.
+  - name: name
+    type: text
+    description: SSH tunnel name.
+  - name: remote_port
+    type: integer
+    description: SSH tunnel remote port.
+  - name: username
+    type: text
+    description: User name to establish SSH tunnel.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/ssh-tunnels/{{tunnel}}/
+    body:
+      endpoint: "{{endpoint}}"
+      host: "{{host}}"
+      local_port: "{{local_port}}"
+      name: "{{name}}"
+      remote_port: "{{remote_port}}"
+      username: "{{username}}"
+- key: projects_servers_ssh_tunnels_update
+  name: Update an SSH Tunnel associated to a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+  - name: server
+    type: text
+  - name: tunnel
+    type: text
+  - name: endpoint
+    type: text
+    description: SSH tunnel endpoint.
+  - name: host
+    type: text
+    description: SSH tunnel host.
+  - name: local_port
+    type: integer
+    description: SSH tunnel local port.
+  - name: name
+    type: text
+    description: SSH tunnel name.
+  - name: remote_port
+    type: integer
+    description: SSH tunnel remote port.
+  - name: username
+    type: text
+    description: User name to establish SSH tunnel.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/ssh-tunnels/{{tunnel}}/
+    body:
+      endpoint: "{{endpoint}}"
+      host: "{{host}}"
+      local_port: "{{local_port}}"
+      name: "{{name}}"
+      remote_port: "{{remote_port}}"
+      username: "{{username}}"
+- key: projects_servers_ssh_tunnels_delete
+  name: Delete an SSH Tunnel associated to a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: tunnel
+    type: text
+    description: SSH tunnel unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/ssh-tunnels/{{tunnel}}/
+- key: projects_servers_start
+  name: Start a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/start/
+- key: projects_servers_stats_read
+  name: Retrieve a server's statistics
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Server statistics unique identifier expressed as UUID.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/stats/{{id}}/
+- key: projects_servers_stats_replace
+  name: Replace a server's statistics (projects_servers_stats_replace)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Server statistics unique identifier expressed as UUID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, non_field_errors, size, start, stop."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/stats/{{id}}/
+    body: "{{body}}"
+- key: projects_servers_stats_update
+  name: Update a server's statistics (projects_servers_stats_update)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Server statistics unique identifier expressed as UUID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, non_field_errors, size, start, stop."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/stats/{{id}}/
+    body: "{{body}}"
+- key: projects_servers_stats_delete
+  name: Delete a server's statistics (projects_servers_stats_delete)
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: id
+    type: text
+    description: Stats unique identifier expressed as UUID.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/stats/{{id}}/
+- key: projects_servers_stop
+  name: Stop a server
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/stop/
+- key: service_trigger_list
+  name: Retrieve server triggers
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: name
+    type: text
+    optional: true
+    description: Trigger name.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit when getting triggers.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset when getting triggers.
+  - name: ordering
+    type: text
+    optional: true
+    description: Ordering when getting triggers.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/triggers/
+    query:
+      limit: "{{limit}}"
+      name: "{{name}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+- key: service_trigger_create
+  name: Create a new server trigger
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, operation, webhook."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/triggers/
+    body: "{{body}}"
+- key: service_trigger_read
+  name: Get a server trigger
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: trigger
+    type: text
+    description: Trigger unique identifier.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/triggers/{{trigger}}/
+- key: service_trigger_replace
+  name: Replace a server trigger
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: trigger
+    type: text
+    description: Trigger unique identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, operation, webhook."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/triggers/{{trigger}}/
+    body: "{{body}}"
+- key: service_trigger_update
+  name: Update a server trigger
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: trigger
+    type: text
+    description: Trigger identifier expressed as UUID or name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, operation, webhook."
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/triggers/{{trigger}}/
+    body: "{{body}}"
+- key: service_trigger_delete
+  name: Delete a server trigger
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: project
+    type: text
+    description: Project unique identifier expressed as UUID or name.
+  - name: server
+    type: text
+    description: Server unique identifier expressed as UUID or name.
+  - name: trigger
+    type: text
+    description: Trigger identifier expressed as UUID or name.
+  folder: IllumiDesk/projects
+  connector: illumidesk_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/{{namespace}}/projects/{{project}}/servers/{{server}}/triggers/{{trigger}}/
+- key: search
+  name: Get a search results
+  params:
+  - name: namespace
+    type: text
+    description: User or team name.
+  - name: q
+    type: text
+    description: Search string.
+  - name: type
+    type: choice
+    values:
+    - users
+    - projects
+    - servers
+    optional: true
+    description: Limit results to specific types.
+  - name: limit
+    type: text
+    optional: true
+    description: Limit data when getting items.
+  - name: offset
+    type: text
+    optional: true
+    description: Offset data when getting items.
+  folder: IllumiDesk/search
+  connector: illumidesk_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{namespace}}/search/
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      q: "{{q}}"
+      type: "{{type}}"

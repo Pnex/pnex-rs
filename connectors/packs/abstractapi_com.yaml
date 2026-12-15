@@ -1,0 +1,35 @@
+key: abstractapi_com
+name: abstractapi.com
+version: "0.1.0"
+connectors:
+- name: abstractapi_com
+  kind: rest
+  host: ipgeolocation.abstractapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v1
+  name: get_v1
+  description: Retrieve the location of an IP address
+  params:
+  - name: api_key
+    type: text
+  - name: ip_address
+    type: text
+    optional: true
+  - name: fields
+    type: text
+    optional: true
+  folder: IP geolocation API
+  connector: abstractapi_com
+  kind: http
+  request:
+    method: get
+    path: /v1/
+    query:
+      api_key: "{{api_key}}"
+      fields: "{{fields}}"
+      ip_address: "{{ip_address}}"

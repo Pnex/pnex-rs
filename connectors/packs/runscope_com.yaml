@@ -1,0 +1,501 @@
+key: runscope_com
+name: runscope.com
+version: "0.1.0"
+connectors:
+- name: runscope_com
+  kind: rest
+  host: api.runscope.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_account
+  name: Account Resource
+  description: Information about the authorized account.
+  folder: Runscope API/Account
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /account
+  records: /data/teams
+- key: get_buckets
+  name: Returns a list of buckets.
+  folder: Runscope API/Buckets
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets
+  records: /data
+- key: post_buckets
+  name: Create a new bucket
+  params:
+  - name: name
+    type: text
+    description: Name of this bucket
+  - name: team_id
+    type: text
+    description: Unique identifier for the team to create this bucket for.
+  folder: Runscope API/Buckets
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets
+    body:
+      name: "{{name}}"
+      team_id: "{{team_id}}"
+- key: get_buckets_bucket_key
+  name: Returns a single bucket resource.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  folder: Runscope API/Buckets
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}
+- key: delete_buckets_bucket_key
+  name: Delete a single bucket resource.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  folder: Runscope API/Buckets
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_key}}
+- key: get_buckets_bucket_key_environments
+  name: Returns list of shared environments for a specified bucket.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  folder: Runscope API/Shared Environments
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/environments
+- key: post_buckets_bucket_key_environments
+  name: Create new shared environment.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: auth, client_certificate, emails, exported_at, headers, id, initial_script_hash, initial_variables, integrations, parent_environment_id, preserve_cookies, regions, remote_agents, retry_on_failure, script, script_library, stop_on_failure, test_id, verify_ssl, version, webhooks."
+  folder: Runscope API/Shared Environments
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_key}}/environments
+    body: "{{body}}"
+- key: put_buckets_bucket_key_environments_environment_id
+  name: Update the details of a shared environment.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: environment_id
+    type: text
+    description: Unique identifier for a test environment
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: auth, client_certificate, emails, exported_at, headers, id, initial_script_hash, initial_variables, integrations, parent_environment_id, preserve_cookies, regions, remote_agents, retry_on_failure, script, script_library, stop_on_failure, test_id, verify_ssl, version, webhooks."
+  folder: Runscope API/Shared Environments
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /buckets/{{bucket_key}}/environments/{{environment_id}}
+    body: "{{body}}"
+- key: get_buckets_bucket_key_errors
+  name: Retrieve a list of error messages in a bucket
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: count
+    type: integer
+    optional: true
+    description: Maxiumum number of messages to return. Default 50, max 1000.
+  - name: since
+    type: integer
+    optional: true
+    description: Only return messages after the given Unix timestamp
+  - name: before
+    type: integer
+    optional: true
+    description: Only return messages before the given Unix timestamp
+  folder: Runscope API/Messages
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/errors
+    query:
+      before: "{{before}}"
+      count: "{{count}}"
+      since: "{{since}}"
+- key: get_buckets_bucket_key_messages
+  name: Retrieve a list of messages in a bucket
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: count
+    type: integer
+    optional: true
+    description: Maxiumum number of messages to return. Default 50, max 1000.
+  - name: since
+    type: integer
+    optional: true
+    description: Only return messages after the given Unix timestamp
+  - name: before
+    type: integer
+    optional: true
+    description: Only return messages before the given Unix timestamp
+  folder: Runscope API/Messages
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/messages
+    query:
+      before: "{{before}}"
+      count: "{{count}}"
+      since: "{{since}}"
+- key: post_buckets_bucket_key_messages
+  name: Create a message
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: body
+    type: json
+    description: "JSON body. Optional: request, response."
+  folder: Runscope API/Messages
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_key}}/messages
+    body: "{{body}}"
+- key: delete_buckets_bucket_key_messages
+  name: Clear a bucket (remove all messages).
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  folder: Runscope API/Messages
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_key}}/messages
+- key: get_buckets_bucket_key_messages_message_id
+  name: Retrieve the details for a single message.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: message_id
+    type: text
+    description: The unique identifier for this message
+  folder: Runscope API/Messages
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/messages/{{message_id}}
+- key: get_buckets_bucket_key_tests
+  name: Returns a list of tests.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  folder: Runscope API/Tests
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/tests
+  records: /data
+- key: post_buckets_bucket_key_tests
+  name: Create a test.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: created_at, created_by, default_environment_id, description, id, last_run, trigger_url."
+  folder: Runscope API/Tests
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_key}}/tests
+    body: "{{body}}"
+- key: get_buckets_bucket_key_tests_test_id
+  name: Retrieve the details of a given test by ID.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  folder: Runscope API/Tests
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}
+- key: put_buckets_bucket_key_tests_test_id
+  name: >-
+    Modify a test's name, description, default environment and its steps. To modify
+    other individual properties of a test, make requests to the steps, en…
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  folder: Runscope API/Tests
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}
+- key: delete_buckets_bucket_key_tests_test_id
+  name: >-
+    Delete a test, including all steps, schedules, test-specific environments and
+    results.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  folder: Runscope API/Tests
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}
+- key: get_buckets_bucket_key_tests_test_id_environments
+  name: >-
+    Return details of the test's environments (only those that belong to the
+    specified test)
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  folder: Runscope API/Test Environments
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/environments
+  records: /data
+- key: post_buckets_bucket_key_tests_test_id_environments
+  name: Create new test environment.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: auth, client_certificate, emails, exported_at, headers, id, initial_script_hash, initial_variables, integrations, parent_environment_id, preserve_cookies, regions, remote_agents, retry_on_failure, script, script_library, stop_on_failure, test_id, verify_ssl, version, webhooks."
+  folder: Runscope API/Test Environments
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/environments
+    body: "{{body}}"
+- key: put_buckets_bucket_key_tests_test_id_environments_environment_id
+  name: Update the details of a test environment.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  - name: environment_id
+    type: text
+    description: Unique identifier for a test environment
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: auth, client_certificate, emails, exported_at, headers, id, initial_script_hash, initial_variables, integrations, parent_environment_id, preserve_cookies, regions, remote_agents, retry_on_failure, script, script_library, stop_on_failure, test_id, verify_ssl, version, webhooks."
+  folder: Runscope API/Test Environments
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/environments/{{environment_id}}
+    body: "{{body}}"
+- key: get_buckets_bucket_key_tests_test_id_metrics
+  name: Return details of the test metrics for the specified timeframe.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  folder: Runscope API/Tests
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/metrics
+  records: /response_times
+- key: get_buckets_bucket_key_tests_test_id_steps
+  name: List test steps for a test.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  folder: Runscope API/Test Steps
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/steps
+- key: post_buckets_bucket_key_tests_test_id_steps
+  name: Add new test step.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  - name: body
+    type: json
+    description: "JSON body. Optional: step_type."
+  folder: Runscope API/Test Steps
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/steps
+    body: "{{body}}"
+- key: put_buckets_bucket_key_tests_test_id_steps_step_id
+  name: Update the details of a single test step.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  - name: step_id
+    type: text
+    description: Unique identifier for a test step
+  - name: body
+    type: json
+    description: "JSON body. Optional: step_type."
+  folder: Runscope API/Test Steps
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/steps/{{step_id}}
+    body: "{{body}}"
+- key: delete_buckets_bucket_key_tests_test_id_steps_step_id
+  name: Delete a step from a test.
+  params:
+  - name: bucket_key
+    type: text
+    description: Unique identifier for a bucket
+  - name: test_id
+    type: text
+    description: Unique identifier for a test
+  - name: step_id
+    type: text
+    description: Unique identifier for a test step
+  folder: Runscope API/Test Steps
+  connector: runscope_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_key}}/tests/{{test_id}}/steps/{{step_id}}
+- key: get_teams_team_id_agents
+  name: Team agents list
+  description: List currently connected agents associated with a given team.
+  params:
+  - name: team_id
+    type: text
+    description: Unique identifier for team
+  folder: Runscope API/Account
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/agents
+- key: get_teams_team_id_integrations
+  name: Team integrations list
+  description: Returns a list of integrations configured for the team.
+  params:
+  - name: team_id
+    type: text
+    description: Unique identifier for team
+  folder: Runscope API/Account
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/integrations
+  records: /data
+- key: get_teams_team_id_people
+  name: Teams Resource
+  description: List people and integrations associated with a given team.
+  params:
+  - name: team_id
+    type: text
+    description: Unique identifier for team
+  folder: Runscope API/Account
+  connector: runscope_com
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/people

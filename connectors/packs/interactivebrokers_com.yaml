@@ -1,0 +1,258 @@
+key: interactivebrokers_com
+name: interactivebrokers.com
+version: "0.1.0"
+connectors:
+- name: interactivebrokers_com
+  kind: rest
+  host: www.interactivebrokers.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /tradingapi/v1
+    auth: header
+    header_name: portal
+queries:
+- key: get_accounts
+  name: Brokerage Accounts
+  description: Allows the caller to request a list of accounts associated with the session.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  folder: IBKR 3rd Party Web API/Account & Portfolio
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      account: "{{account}}"
+  records: /accounts
+- key: post_accounts_account_order_impact
+  name: Return margin impact info
+  description: >-
+    This endpoint allows the consumer to check the impact that an order would have
+    on the account, including margin, NLV and estimated commission costs. To specify
+    the contract, you provide a value for the ContractId field, OR
+    Ticker/ListingExchange/InstrumentType=STK for stocks OR Ticker/Currency/InstrumentType=CASH for FX.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  - name: body
+    type: json
+    description: "JSON body. Optional: Aux Price, ContractId, Currency, CustomerOrderId, InstrumentType, ListingExchange, Order Type, Price, Quantity, Side, Ticker, Time in Force."
+  folder: IBKR 3rd Party Web API/Order Margin Requirements
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{account}}/order_impact
+    body: "{{body}}"
+- key: get_accounts_account_orders
+  name: Open Orders
+  description: Returns a list of orders for the account passed in the URL
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  folder: IBKR 3rd Party Web API/Orders
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account}}/orders
+- key: post_accounts_account_orders
+  name: Place Order
+  description: Places order
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  - name: body
+    type: json
+    description: "JSON body. Optional: Aux Price, ContractId, Currency, CustomerOrderId, GermanHftAlgo, InstrumentType, ListingExchange, Mifid2Algo, Mifid2DecisionMaker, Mifid2ExecutionAlgo, Mifid2ExecutionTrader, Order Type, OrderRestrictions, Outside RTH, Price, Quantity, Side, Ticker, Time in Force."
+  folder: IBKR 3rd Party Web API/Orders
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/{{account}}/orders
+    body: "{{body}}"
+- key: get_accounts_account_orders_customer_order_id
+  name: Return specific order info
+  description: >-
+    Returns the order with the referenced Customer Order ID for the account passed
+    in the URL.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  - name: customer_order_id
+    type: text
+    description: Customer Order ID
+  folder: IBKR 3rd Party Web API/Orders
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account}}/orders/{{customer_order_id}}
+- key: put_accounts_account_orders_customer_order_id
+  name: Modify Order
+  description: >-
+    Allows the caller to modify the order with the referenced Customer Order ID
+    specified in the URL. A separate Customer Order ID must be provided in the request
+    body for the modification.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  - name: customer_order_id
+    type: text
+    description: Customer Order ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: Aux Price, CustomerOrderId, GermanHftAlgo, Mifid2Algo, Mifid2DecisionMaker, Mifid2ExecutionAlgo, Mifid2ExecutionTrader, Order Type, OrigCustomerOrderId, Outside RTH, Price, Quantity, Side, Time in Force."
+  folder: IBKR 3rd Party Web API/Orders
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{account}}/orders/{{customer_order_id}}
+    body: "{{body}}"
+- key: delete_accounts_account_orders_customer_order_id
+  name: Cancel Order
+  description: >-
+    Cancels the order with the referenced Customer Order ID for the account passed
+    in the URL.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  - name: customer_order_id
+    type: text
+    description: Customer Order ID
+  folder: IBKR 3rd Party Web API/Orders
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{account}}/orders/{{customer_order_id}}
+- key: get_accounts_account_positions
+  name: Account Positions
+  description: Returns a list of positions for the indicated account.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  folder: IBKR 3rd Party Web API/Account & Portfolio
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account}}/positions
+- key: get_accounts_account_summary
+  name: Account Values Summary
+  description: >-
+    Returns a list of account and margin balances associated with the account
+    passed in the URL
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  folder: IBKR 3rd Party Web API/Account & Portfolio
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account}}/summary
+  records: /Ledger
+- key: get_accounts_account_trades
+  name: Returns trades in account
+  description: >-
+    Returns a list of trades for the account starting at the given 'since' date to
+    the current time (now()). Timezone is UTC. Any request with a future since date
+    or going further than one week will result in an HTTP 400 bad request response.
+    Calling /trades without since will return all trades for the past 24 hours.
+  params:
+  - name: account
+    type: text
+    description: Account Number
+  folder: IBKR 3rd Party Web API/Trades
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account}}/trades
+- key: get_marketdata_exchange_components
+  name: Exchange Components
+  description: >-
+    This endpoint provides a bit mapping for the bid/ask/last 'market' values in
+    the snapshot response.
+  folder: IBKR 3rd Party Web API/Market Data
+  connector: interactivebrokers_com
+  kind: http
+  request:
+    method: get
+    path: /marketdata/exchange_components
+- key: post_oauth_access_token
+  name: Obtain a access token
+  description: >-
+    Obtain an access token using the request token and the verification code you
+    received after the user provided authorization. See section 6.3 of the OAuth v1.0a
+    specification for more details.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: oauth_consumer_key, oauth_nonce, oauth_signature, oauth_signature_method, oauth_timestamp, oauth_token, oauth_verifier."
+  folder: IBKR 3rd Party Web API/OAuth
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/access_token
+    body: "{{body}}"
+- key: post_oauth_live_session_token
+  name: Obtain a live session token
+  description: >-
+    In order to access protected IB resources, a live session token is required.
+    This endpoint allows consumers to obtain a live session token to access these
+    resources using an OAuth access token and the Diffie-Hellman prime and generator
+    supplied during the registration process. Note this is an additional IB-specific step,
+    and not part of the OAuth v1.0a specification. Please refer to the "OAuth at
+    Interactive Brokers" document for more details.
+    https://www.interactivebrokers.com/webtradingapi/oa…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: diffie_hellman_challenge, oauth_consumer_key, oauth_nonce, oauth_signature, oauth_signature_method, oauth_timestamp, oauth_token."
+  folder: IBKR 3rd Party Web API/OAuth
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/live_session_token
+    body: "{{body}}"
+- key: post_oauth_request_token
+  name: Obtain a request token
+  description: >-
+    Obtain a request token. See section 6.1 of the OAuth v1.0a specification for
+    more information. http://oauth.net/core/1.0a/#auth_step1
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: oauth_callback, oauth_consumer_key, oauth_nonce, oauth_signature, oauth_signature_method, oauth_timestamp."
+  folder: IBKR 3rd Party Web API/OAuth
+  connector: interactivebrokers_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth/request_token
+    body: "{{body}}"

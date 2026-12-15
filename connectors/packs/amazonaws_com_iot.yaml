@@ -1,0 +1,5212 @@
+key: amazonaws_com_iot
+name: amazonaws.com:iot
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iot
+  kind: rest
+  host: iot.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: accept_certificate_transfer
+  name: AcceptCertificateTransfer
+  description: >-
+    <p>Accepts a pending certificate transfer. The default state of the certificate
+    is INACTIVE.</p> <p>To check for pending certificate transfers, call
+    <a>ListCertificates</a> to enumerate your certificates.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">AcceptCertificateTransfer</a>
+    action.</p>
+  params:
+  - name: certificate_id
+    type: text
+    description: >-
+      The ID of the certificate. (The last part of the certificate ARN contains the
+      certificate ID.)
+  - name: set_as_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether the certificate is active.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accept-certificate-transfer/{{certificate_id}}
+    query:
+      setAsActive: "{{set_as_active}}"
+- key: list_active_violations
+  name: ListActiveViolations
+  description: >-
+    <p>Lists the active violations for a given Device Defender security
+    profile.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListActiveViolations</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    optional: true
+    description: The name of the thing whose active violations are listed.
+  - name: security_profile_name
+    type: text
+    optional: true
+    description: >-
+      The name of the Device Defender security profile for which violations are
+      listed.
+  - name: behavior_criteria_type
+    type: choice
+    values:
+    - STATIC
+    - STATISTICAL
+    - MACHINE_LEARNING
+    optional: true
+    description: The criteria for a behavior.
+  - name: list_suppressed_alerts
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: A list of all suppressed alerts.
+  - name: verification_state
+    type: choice
+    values:
+    - FALSE_POSITIVE
+    - BENIGN_POSITIVE
+    - TRUE_POSITIVE
+    - UNKNOWN
+    optional: true
+    description: The verification state of the violation (detect alarm).
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /active-violations
+    query:
+      behaviorCriteriaType: "{{behavior_criteria_type}}"
+      listSuppressedAlerts: "{{list_suppressed_alerts}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      securityProfileName: "{{security_profile_name}}"
+      thingName: "{{thing_name}}"
+      verificationState: "{{verification_state}}"
+- key: list_attached_policies
+  name: ListAttachedPolicies
+  description: >-
+    <p>Lists the policies attached to the specified thing group.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListAttachedPolicies</a> action.</p>
+  params:
+  - name: target
+    type: text
+    description: >-
+      The group or principal for which the policies will be listed. Valid principals
+      are CertificateArn
+      (arn:aws:iot:<i>region</i>:<i>accountId</i>:cert/<i>certificateId</i>), thingGroupArn
+      (arn:aws:iot:<i>region</i>:<i>accountId</i>:thinggroup/<i>groupName</i>) and CognitoId (<i>region</i>:<i>id</i>).
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true, recursively list attached policies.
+  - name: marker
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /attached-policies/{{target}}
+    query:
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+      recursive: "{{recursive}}"
+- key: describe_account_audit_configuration
+  name: DescribeAccountAuditConfiguration
+  description: >-
+    <p>Gets information about the Device Defender audit settings for this account.
+    Settings include how audit notifications are sent and which audit checks are
+    enabled or disabled.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeAccountAuditConfiguration</a> action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /audit/configuration
+- key: update_account_audit_configuration
+  name: UpdateAccountAuditConfiguration
+  description: >-
+    <p>Configures or reconfigures the Device Defender audit settings for this
+    account. Settings include how audit notifications are sent and which audit checks are
+    enabled or disabled.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateAccountAuditConfiguration</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: auditCheckConfigurations, auditNotificationTargetConfigurations, roleArn."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /audit/configuration
+    body: "{{body}}"
+- key: delete_account_audit_configuration
+  name: DeleteAccountAuditConfiguration
+  description: >-
+    <p>Restores the default settings for Device Defender audits for this account.
+    Any configuration data you entered is deleted and all audit checks are reset to
+    disabled. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteAccountAuditConfiguration</a> action.</p>
+  params:
+  - name: delete_scheduled_audits
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, all scheduled audits are deleted.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /audit/configuration
+    query:
+      deleteScheduledAudits: "{{delete_scheduled_audits}}"
+- key: list_audit_findings
+  name: ListAuditFindings
+  description: >-
+    <p>Lists the findings (results) of a Device Defender audit or of the audits
+    performed during a specified time period. (Findings are retained for 90 days.)</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListAuditFindings</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: checkName, endTime, listSuppressedFindings, maxResults, nextToken, resourceIdentifier, startTime, taskId."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/findings
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_audit_finding
+  name: DescribeAuditFinding
+  description: >-
+    <p>Gets information about a single audit finding. Properties include the reason
+    for noncompliance, the severity of the issue, and the start time when the audit
+    that returned the finding.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeAuditFinding</a> action.</p>
+  params:
+  - name: finding_id
+    type: text
+    description: >-
+      A unique identifier for a single audit finding. You can use this identifier to
+      apply mitigation actions to the finding.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /audit/findings/{{finding_id}}
+- key: describe_audit_mitigation_actions_task
+  name: DescribeAuditMitigationActionsTask
+  description: >-
+    Gets information about an audit mitigation task that is used to apply
+    mitigation actions to a set of audit findings. Properties include the actions being
+    applied, the audit checks to which they're being applied, the task status, and
+    aggregated task statistics.
+  params:
+  - name: task_id
+    type: text
+    description: The unique identifier for the audit mitigation task.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /audit/mitigationactions/tasks/{{task_id}}
+- key: start_audit_mitigation_actions_task
+  name: StartAuditMitigationActionsTask
+  description: >-
+    <p>Starts a task that applies a set of mitigation actions to the specified
+    target.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StartAuditMitigationActionsTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: >-
+      A unique identifier for the task. You can use this identifier to check the
+      status of the task or to cancel it.
+  - name: audit_check_to_actions_mapping
+    type: json
+    description: >-
+      For an audit check, specifies which mitigation actions to apply. Those actions
+      must be defined in your Amazon Web Services accounts.
+  - name: client_request_token
+    type: text
+    description: >-
+      Each audit mitigation task must have a unique client request token. If you try
+      to start a new task with the same token as a task that already exists, an
+      exception occurs. If you omit this value, a unique client request token is generated
+      automatically.
+  - name: target
+    type: json
+    description: >-
+      Used in MitigationActionParams, this information identifies the target findings
+      to which the mitigation actions are applied. Only one entry appears.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/mitigationactions/tasks/{{task_id}}
+    body:
+      auditCheckToActionsMapping: "{{audit_check_to_actions_mapping}}"
+      clientRequestToken: "{{client_request_token}}"
+      target: "{{target}}"
+- key: cancel_audit_mitigation_actions_task
+  name: CancelAuditMitigationActionsTask
+  description: >-
+    <p>Cancels a mitigation action task that is in progress. If the task is not in
+    progress, an InvalidRequestException occurs.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CancelAuditMitigationActionsTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The unique identifier for the task that you want to cancel.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /audit/mitigationactions/tasks/{{task_id}}/cancel
+- key: list_scheduled_audits
+  name: ListScheduledAudits
+  description: >-
+    <p>Lists all of your scheduled audits.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListScheduledAudits</a> action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time. The default is 25.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /audit/scheduledaudits
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_scheduled_audit
+  name: DescribeScheduledAudit
+  description: >-
+    <p>Gets information about a scheduled audit.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeScheduledAudit</a>
+    action.</p>
+  params:
+  - name: scheduled_audit_name
+    type: text
+    description: The name of the scheduled audit whose information you want to get.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /audit/scheduledaudits/{{scheduled_audit_name}}
+- key: create_scheduled_audit
+  name: CreateScheduledAudit
+  description: >-
+    <p>Creates a scheduled audit that is run at a specified time interval.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateScheduledAudit</a> action.</p>
+  params:
+  - name: scheduled_audit_name
+    type: text
+    description: The name you want to give to the scheduled audit. (Max. 128 chars)
+  - name: body
+    type: json
+    description: "JSON body. Required: frequency, targetCheckNames. Optional: dayOfMonth, dayOfWeek, tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/scheduledaudits/{{scheduled_audit_name}}
+    body: "{{body}}"
+- key: update_scheduled_audit
+  name: UpdateScheduledAudit
+  description: >-
+    <p>Updates a scheduled audit, including which checks are performed and how
+    often the audit takes place.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateScheduledAudit</a> action.</p>
+  params:
+  - name: scheduled_audit_name
+    type: text
+    description: The name of the scheduled audit. (Max. 128 chars)
+  - name: body
+    type: json
+    description: "JSON body. Optional: dayOfMonth, dayOfWeek, frequency, targetCheckNames."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /audit/scheduledaudits/{{scheduled_audit_name}}
+    body: "{{body}}"
+- key: delete_scheduled_audit
+  name: DeleteScheduledAudit
+  description: >-
+    <p>Deletes a scheduled audit.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteScheduledAudit</a> action.</p>
+  params:
+  - name: scheduled_audit_name
+    type: text
+    description: The name of the scheduled audit you want to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /audit/scheduledaudits/{{scheduled_audit_name}}
+- key: create_audit_suppression
+  name: CreateAuditSuppression
+  description: >-
+    <p> Creates a Device Defender audit suppression. </p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateAuditSuppression</a>
+    action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: checkName, clientRequestToken, resourceIdentifier. Optional: description, expirationDate, suppressIndefinitely."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/suppressions/create
+    body: "{{body}}"
+- key: delete_audit_suppression
+  name: DeleteAuditSuppression
+  description: >-
+    <p> Deletes a Device Defender audit suppression. </p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteAuditSuppression</a>
+    action.</p>
+  params:
+  - name: check_name
+    type: text
+    description: >-
+      An audit check name. Checks must be enabled for your account. (Use
+      <code>DescribeAccountAuditConfiguration</code> to see the list of all checks, including those
+      that are enabled or use <code>UpdateAccountAuditConfiguration</code> to select
+      which checks are enabled.)
+  - name: resource_identifier
+    type: json
+    description: Information that identifies the noncompliant resource.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/suppressions/delete
+    body:
+      checkName: "{{check_name}}"
+      resourceIdentifier: "{{resource_identifier}}"
+- key: describe_audit_suppression
+  name: DescribeAuditSuppression
+  description: Gets information about a Device Defender audit suppression.
+  params:
+  - name: check_name
+    type: text
+    description: >-
+      An audit check name. Checks must be enabled for your account. (Use
+      <code>DescribeAccountAuditConfiguration</code> to see the list of all checks, including those
+      that are enabled or use <code>UpdateAccountAuditConfiguration</code> to select
+      which checks are enabled.)
+  - name: resource_identifier
+    type: json
+    description: Information that identifies the noncompliant resource.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/suppressions/describe
+    body:
+      checkName: "{{check_name}}"
+      resourceIdentifier: "{{resource_identifier}}"
+- key: list_audit_suppressions
+  name: ListAuditSuppressions
+  description: >-
+    <p> Lists your Device Defender audit listings. </p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListAuditSuppressions</a>
+    action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ascendingOrder, checkName, maxResults, nextToken, resourceIdentifier."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/suppressions/list
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: update_audit_suppression
+  name: UpdateAuditSuppression
+  description: Updates a Device Defender audit suppression.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: checkName, resourceIdentifier. Optional: description, expirationDate, suppressIndefinitely."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /audit/suppressions/update
+    body: "{{body}}"
+- key: start_on_demand_audit_task
+  name: StartOnDemandAuditTask
+  description: >-
+    <p>Starts an on-demand Device Defender audit.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StartOnDemandAuditTask</a>
+    action.</p>
+  params:
+  - name: target_check_names
+    type: json
+    description: >-
+      Which checks are performed during the audit. The checks you specify must be
+      enabled for your account or an exception occurs. Use
+      <code>DescribeAccountAuditConfiguration</code> to see the list of all checks, including those that are enabled
+      or <code>UpdateAccountAuditConfiguration</code> to select w…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /audit/tasks
+    body:
+      targetCheckNames: "{{target_check_names}}"
+- key: describe_audit_task
+  name: DescribeAuditTask
+  description: >-
+    <p>Gets information about a Device Defender audit.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeAuditTask</a>
+    action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The ID of the audit whose information you want to get.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /audit/tasks/{{task_id}}
+- key: cancel_audit_task
+  name: CancelAuditTask
+  description: >-
+    <p>Cancels an audit that is in progress. The audit can be either scheduled or
+    on demand. If the audit isn't in progress, an "InvalidRequestException"
+    occurs.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CancelAuditTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: >-
+      The ID of the audit you want to cancel. You can only cancel an audit that is
+      "IN_PROGRESS".
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /audit/tasks/{{task_id}}/cancel
+- key: describe_authorizer
+  name: DescribeAuthorizer
+  description: >-
+    <p>Describes an authorizer.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeAuthorizer</a> action.</p>
+  params:
+  - name: authorizer_name
+    type: text
+    description: The name of the authorizer to describe.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /authorizer/{{authorizer_name}}
+- key: create_authorizer
+  name: CreateAuthorizer
+  description: >-
+    <p>Creates an authorizer.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateAuthorizer</a> action.</p>
+  params:
+  - name: authorizer_name
+    type: text
+    description: The authorizer name.
+  - name: body
+    type: json
+    description: "JSON body. Required: authorizerFunctionArn. Optional: enableCachingForHttp, signingDisabled, status, tags, tokenKeyName, tokenSigningPublicKeys."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorizer/{{authorizer_name}}
+    body: "{{body}}"
+- key: update_authorizer
+  name: UpdateAuthorizer
+  description: >-
+    <p>Updates an authorizer.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateAuthorizer</a> action.</p>
+  params:
+  - name: authorizer_name
+    type: text
+    description: The authorizer name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizerFunctionArn, enableCachingForHttp, status, tokenKeyName, tokenSigningPublicKeys."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /authorizer/{{authorizer_name}}
+    body: "{{body}}"
+- key: delete_authorizer
+  name: DeleteAuthorizer
+  description: >-
+    <p>Deletes an authorizer.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteAuthorizer</a> action.</p>
+  params:
+  - name: authorizer_name
+    type: text
+    description: The name of the authorizer to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /authorizer/{{authorizer_name}}
+- key: test_invoke_authorizer
+  name: TestInvokeAuthorizer
+  description: >-
+    <p>Tests a custom authorization behavior by invoking a specified custom
+    authorizer. Use this to test and debug the custom authorization behavior of devices that
+    connect to the IoT device gateway.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">TestInvokeAuthorizer</a> action.</p>
+  params:
+  - name: authorizer_name
+    type: text
+    description: The custom authorizer name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: httpContext, mqttContext, tlsContext, token, tokenSignature."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorizer/{{authorizer_name}}/test
+    body: "{{body}}"
+- key: list_authorizers
+  name: ListAuthorizers
+  description: >-
+    <p>Lists the authorizers registered in your account.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListAuthorizers</a>
+    action.</p>
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: marker
+    type: text
+    optional: true
+    description: A marker used to get the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the list of authorizers in ascending alphabetical order.
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    optional: true
+    description: The status of the list authorizers request.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /authorizers/
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+      status: "{{status}}"
+- key: get_behavior_model_training_summaries
+  name: GetBehaviorModelTrainingSummaries
+  description: >-
+    <p> Returns a Device Defender's ML Detect Security Profile training model's
+    status. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetBehaviorModelTrainingSummaries</a> action.</p>
+  params:
+  - name: security_profile_name
+    type: text
+    optional: true
+    description: The name of the security profile.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time. The default is 10.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /behavior-model-training/summaries
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      securityProfileName: "{{security_profile_name}}"
+- key: list_billing_groups
+  name: ListBillingGroups
+  description: >-
+    <p>Lists the billing groups you have created.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListBillingGroups</a>
+    action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per request.
+  - name: name_prefix_filter
+    type: text
+    optional: true
+    description: Limit the results to billing groups whose names have the given prefix.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /billing-groups
+    query:
+      maxResults: "{{max_results}}"
+      namePrefixFilter: "{{name_prefix_filter}}"
+      nextToken: "{{next_token}}"
+- key: add_thing_to_billing_group
+  name: AddThingToBillingGroup
+  description: >-
+    <p>Adds a thing to a billing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">AddThingToBillingGroup</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingGroupArn, billingGroupName, thingArn, thingName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /billing-groups/addThingToBillingGroup
+    body: "{{body}}"
+- key: remove_thing_from_billing_group
+  name: RemoveThingFromBillingGroup
+  description: >-
+    <p>Removes the given thing from the billing group.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">RemoveThingFromBillingGroup</a> action.</p> <note> <p>This call is asynchronous. It might take several seconds for the detachment to propagate.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingGroupArn, billingGroupName, thingArn, thingName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /billing-groups/removeThingFromBillingGroup
+    body: "{{body}}"
+- key: describe_billing_group
+  name: DescribeBillingGroup
+  description: >-
+    <p>Returns information about a billing group.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeBillingGroup</a>
+    action.</p>
+  params:
+  - name: billing_group_name
+    type: text
+    description: The name of the billing group.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /billing-groups/{{billing_group_name}}
+- key: create_billing_group
+  name: CreateBillingGroup
+  description: >-
+    <p>Creates a billing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateBillingGroup</a> action.</p>
+  params:
+  - name: billing_group_name
+    type: text
+    description: The name you wish to give to the billing group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingGroupProperties, tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /billing-groups/{{billing_group_name}}
+    body: "{{body}}"
+- key: update_billing_group
+  name: UpdateBillingGroup
+  description: >-
+    <p>Updates information about the billing group.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateBillingGroup</a>
+    action.</p>
+  params:
+  - name: billing_group_name
+    type: text
+    description: The name of the billing group.
+  - name: body
+    type: json
+    description: "JSON body. Required: billingGroupProperties. Optional: expectedVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /billing-groups/{{billing_group_name}}
+    body: "{{body}}"
+- key: delete_billing_group
+  name: DeleteBillingGroup
+  description: >-
+    <p>Deletes the billing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteBillingGroup</a> action.</p>
+  params:
+  - name: billing_group_name
+    type: text
+    description: The name of the billing group.
+  - name: expected_version
+    type: integer
+    optional: true
+    description: >-
+      The expected version of the billing group. If the version of the billing group
+      does not match the expected version specified in the request, the
+      <code>DeleteBillingGroup</code> request is rejected with a <code>VersionConflictException</code>.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /billing-groups/{{billing_group_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+- key: list_things_in_billing_group
+  name: ListThingsInBillingGroup
+  description: >-
+    <p>Lists the things you have added to the given billing group.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingsInBillingGroup</a> action.</p>
+  params:
+  - name: billing_group_name
+    type: text
+    description: The name of the billing group.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per request.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /billing-groups/{{billing_group_name}}/things
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: register_cacertificate
+  name: RegisterCACertificate
+  description: >-
+    <p>Registers a CA certificate with Amazon Web Services IoT Core. There is no
+    limit to the number of CA certificates you can register in your Amazon Web Services
+    account. You can register up to 10 CA certificates with the same <code>CA
+    subject field</code> per Amazon Web Services account.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">RegisterCACertificate</a>
+    action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: caCertificate. Optional: certificateMode, registrationConfig, tags, verificationCertificate."
+  - name: set_as_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>A boolean value that specifies if the CA certificate is set to active.</p> <p>Valid values: <code>ACTIVE | INACTIVE</code> </p>"
+  - name: allow_auto_registration
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Allows this CA certificate to be used for auto registration of device
+      certificates.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cacertificate
+    query:
+      allowAutoRegistration: "{{allow_auto_registration}}"
+      setAsActive: "{{set_as_active}}"
+    body: "{{body}}"
+- key: describe_cacertificate
+  name: DescribeCACertificate
+  description: >-
+    <p>Describes a registered CA certificate.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeCACertificate</a>
+    action.</p>
+  params:
+  - name: ca_certificate_id
+    type: text
+    description: The CA certificate identifier.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /cacertificate/{{ca_certificate_id}}
+- key: update_cacertificate
+  name: UpdateCACertificate
+  description: >-
+    <p>Updates a registered CA certificate.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateCACertificate</a> action.</p>
+  params:
+  - name: ca_certificate_id
+    type: text
+    description: The CA certificate identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: registrationConfig, removeAutoRegistration."
+  - name: new_status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    optional: true
+    description: >-
+      <p>The updated status of the CA certificate.</p> <p> <b>Note:</b> The status
+      value REGISTER_INACTIVE is deprecated and should not be used.</p>
+  - name: new_auto_registration_status
+    type: choice
+    values:
+    - ENABLE
+    - DISABLE
+    optional: true
+    description: "The new value for the auto registration status. Valid values are: \"ENABLE\" or \"DISABLE\"."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cacertificate/{{ca_certificate_id}}
+    query:
+      newAutoRegistrationStatus: "{{new_auto_registration_status}}"
+      newStatus: "{{new_status}}"
+    body: "{{body}}"
+- key: delete_cacertificate
+  name: DeleteCACertificate
+  description: >-
+    <p>Deletes a registered CA certificate.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteCACertificate</a> action.</p>
+  params:
+  - name: ca_certificate_id
+    type: text
+    description: >-
+      The ID of the certificate to delete. (The last part of the certificate ARN
+      contains the certificate ID.)
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cacertificate/{{ca_certificate_id}}
+- key: list_cacertificates
+  name: ListCACertificates
+  description: >-
+    <p>Lists the CA certificates registered for your Amazon Web Services
+    account.</p> <p>The results are paginated with a default page size of 25. You can use the
+    returned marker to retrieve additional results.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListCACertificates</a>
+    action.</p>
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The result page size.
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Determines the order of the results.
+  - name: template_name
+    type: text
+    optional: true
+    description: The name of the provisioning template.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /cacertificates
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+      templateName: "{{template_name}}"
+- key: cancel_certificate_transfer
+  name: CancelCertificateTransfer
+  description: >-
+    <p>Cancels a pending transfer for the specified certificate.</p> <p>
+    <b>Note</b> Only the transfer source account can use this operation to cancel a transfer.
+    (Transfer destinations can use <a>RejectCertificateTransfer</a> instead.) After
+    transfer, IoT returns the certificate to the source account in the INACTIVE state.
+    After the destination account has accepted the transfer, the transfer cannot be
+    cancelled.</p> <p>After a certificate transfer is cancelled, the status of the
+    certificate change…
+  params:
+  - name: certificate_id
+    type: text
+    description: >-
+      The ID of the certificate. (The last part of the certificate ARN contains the
+      certificate ID.)
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /cancel-certificate-transfer/{{certificate_id}}
+- key: register_certificate
+  name: RegisterCertificate
+  description: >-
+    <p>Registers a device certificate with IoT in the same <a
+    href="https://docs.aws.amazon.com/iot/latest/apireference/API_CertificateDescription.html#iot-Type-CertificateDescription-certificateMode">certificate mode</a> as the signing CA. If you have more than one CA certificate that has the same subject field, you must specify the CA certificate that was used to sign the device certificate being registered.</p> <p>Requires permission to access the <a href="https://docs.aws.amazon.com/service-aut…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: certificatePem. Optional: caCertificatePem, status."
+  - name: set_as_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "<p>A boolean value that specifies if the certificate is set to active.</p> <p>Valid values: <code>ACTIVE | INACTIVE</code> </p>"
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificate/register
+    query:
+      setAsActive: "{{set_as_active}}"
+    body: "{{body}}"
+- key: register_certificate_without_ca
+  name: RegisterCertificateWithoutCA
+  description: >-
+    Register a certificate that does not have a certificate authority (CA). For
+    supported certificates, consult <a
+    href="https://docs.aws.amazon.com/iot/latest/developerguide/x509-client-certs.html#x509-cert-algorithms"> Certificate signing
+    algorithms supported by IoT</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: certificatePem. Optional: status."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificate/register-no-ca
+    body: "{{body}}"
+- key: list_certificates
+  name: ListCertificates
+  description: >-
+    <p>Lists the certificates registered in your Amazon Web Services account.</p>
+    <p>The results are paginated with a default page size of 25. You can use the
+    returned marker to retrieve additional results.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListCertificates</a> action.</p>
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The result page size.
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies the order for results. If True, the results are returned in ascending
+      order, based on the creation date.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /certificates
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+- key: create_certificate_from_csr
+  name: CreateCertificateFromCsr
+  description: >-
+    <p>Creates an X.509 certificate using the specified certificate signing
+    request. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateCertificateFromCsr</a> action. </p> <note> <p>The CSR must include a public key that is either an RSA key with a length of at least 2048 bits or an ECC key from NIST P-25 or NIST P-384 curves. For supported certificates, consult <a href="https://…
+  params:
+  - name: certificate_signing_request
+    type: text
+    description: The certificate signing request (CSR).
+  - name: set_as_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether the certificate is active.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /certificates
+    query:
+      setAsActive: "{{set_as_active}}"
+    body:
+      certificateSigningRequest: "{{certificate_signing_request}}"
+- key: list_certificates_by_ca
+  name: ListCertificatesByCA
+  description: >-
+    <p>List the device certificates signed by the specified CA certificate.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListCertificatesByCA</a> action.</p>
+  params:
+  - name: ca_certificate_id
+    type: text
+    description: >-
+      The ID of the CA certificate. This operation will list all registered device
+      certificate that were signed by this CA certificate.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The result page size.
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies the order for results. If True, the results are returned in ascending
+      order, based on the creation date.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /certificates-by-ca/{{ca_certificate_id}}
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+- key: list_outgoing_certificates
+  name: ListOutgoingCertificates
+  description: >-
+    <p>Lists certificates that are being transferred but not yet accepted.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListOutgoingCertificates</a> action.</p>
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The result page size.
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies the order for results. If True, the results are returned in ascending
+      order, based on the creation date.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /certificates-out-going
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+- key: describe_certificate
+  name: DescribeCertificate
+  description: >-
+    <p>Gets information about the specified certificate.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeCertificate</a>
+    action.</p>
+  params:
+  - name: certificate_id
+    type: text
+    description: >-
+      The ID of the certificate. (The last part of the certificate ARN contains the
+      certificate ID.)
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /certificates/{{certificate_id}}
+- key: delete_certificate
+  name: DeleteCertificate
+  description: >-
+    <p>Deletes the specified certificate.</p> <p>A certificate cannot be deleted if
+    it has a policy or IoT thing attached to it or if its status is set to ACTIVE.
+    To delete a certificate, first use the <a>DetachPolicy</a> action to detach all
+    policies. Next, use the <a>UpdateCertificate</a> action to set the certificate to
+    the INACTIVE status.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permi…
+  params:
+  - name: certificate_id
+    type: text
+    description: >-
+      The ID of the certificate. (The last part of the certificate ARN contains the
+      certificate ID.)
+  - name: force_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Forces the deletion of a certificate if it is inactive and is not attached to
+      an IoT thing.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /certificates/{{certificate_id}}
+    query:
+      forceDelete: "{{force_delete}}"
+- key: confirm_topic_rule_destination
+  name: ConfirmTopicRuleDestination
+  description: >-
+    <p>Confirms a topic rule destination. When you create a rule requiring a
+    destination, IoT sends a confirmation message to the endpoint or base address you
+    specify. The message includes a token which you pass back when calling
+    <code>ConfirmTopicRuleDestination</code> to confirm that you own or have access to the
+    endpoint.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ConfirmTopi…
+  params:
+  - name: confirmation_token
+    type: text
+    description: >-
+      The token used to confirm ownership or access to the topic rule confirmation
+      URL.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /confirmdestination/{{confirmation_token}}
+- key: describe_custom_metric
+  name: DescribeCustomMetric
+  description: >-
+    <p> Gets information about a Device Defender detect custom metric. </p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeCustomMetric</a> action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the custom metric.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /custom-metric/{{metric_name}}
+- key: create_custom_metric
+  name: CreateCustomMetric
+  description: >-
+    <p> Use this API to define a Custom Metric published by your devices to Device
+    Defender. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateCustomMetric</a> action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: >-
+      The name of the custom metric. This will be used in the metric report submitted
+      from the device/thing. The name can't begin with <code>aws:</code>. You can't
+      change the name after you define it.
+  - name: body
+    type: json
+    description: "JSON body. Required: clientRequestToken, metricType. Optional: displayName, tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom-metric/{{metric_name}}
+    body: "{{body}}"
+- key: update_custom_metric
+  name: UpdateCustomMetric
+  description: >-
+    <p>Updates a Device Defender detect custom metric. </p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateCustomMetric</a>
+    action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the custom metric. Cannot be updated.
+  - name: display_name
+    type: text
+    description: >-
+      Field represents a friendly name in the console for the custom metric, it
+      doesn't have to be unique. Don't use this name as the metric identifier in the device
+      metric report. Can be updated.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /custom-metric/{{metric_name}}
+    body:
+      displayName: "{{display_name}}"
+- key: delete_custom_metric
+  name: DeleteCustomMetric
+  description: >-
+    <p> Deletes a Device Defender detect custom metric. </p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteCustomMetric</a>
+    action.</p> <note> <p>Before you can delete a custom metric, you must first
+    remove the custom metric from all security profiles it's a part of. The security
+    profile associated with the custom metric can be found using the <a
+    href="https://docs.aws.amazon.com…
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the custom metric.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custom-metric/{{metric_name}}
+- key: list_custom_metrics
+  name: ListCustomMetrics
+  description: >-
+    <p> Lists your Device Defender detect custom metrics. </p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListCustomMetrics</a>
+    action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time. The default is 25.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /custom-metrics
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_default_authorizer
+  name: DescribeDefaultAuthorizer
+  description: >-
+    <p>Describes the default authorizer.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeDefaultAuthorizer</a>
+    action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /default-authorizer
+- key: set_default_authorizer
+  name: SetDefaultAuthorizer
+  description: >-
+    <p>Sets the default authorizer. This will be used if a websocket connection is
+    made without specifying an authorizer.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">SetDefaultAuthorizer</a> action.</p>
+  params:
+  - name: authorizer_name
+    type: text
+    description: The authorizer name.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /default-authorizer
+    body:
+      authorizerName: "{{authorizer_name}}"
+- key: clear_default_authorizer
+  name: ClearDefaultAuthorizer
+  description: >-
+    <p>Clears the default authorizer.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ClearDefaultAuthorizer</a> action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /default-authorizer
+- key: list_topic_rule_destinations
+  name: ListTopicRuleDestinations
+  description: >-
+    <p>Lists all the topic rule destinations in your Amazon Web Services
+    account.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListTopicRuleDestinations</a> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /destinations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_topic_rule_destination
+  name: CreateTopicRuleDestination
+  description: >-
+    <p>Creates a topic rule destination. The destination must be confirmed prior to
+    use.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateTopicRuleDestination</a> action.</p>
+  params:
+  - name: destination_configuration
+    type: json
+    description: Configuration of the topic rule destination.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /destinations
+    body:
+      destinationConfiguration: "{{destination_configuration}}"
+- key: update_topic_rule_destination
+  name: UpdateTopicRuleDestination
+  description: >-
+    <p>Updates a topic rule destination. You use this to change the status,
+    endpoint URL, or confirmation URL of the destination.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateTopicRuleDestination</a>
+    action.</p>
+  params:
+  - name: arn
+    type: text
+    description: The ARN of the topic rule destination.
+  - name: status
+    type: choice
+    values:
+    - ENABLED
+    - IN_PROGRESS
+    - DISABLED
+    - ERROR
+    - DELETING
+    description: >-
+      <p>The status of the topic rule destination. Valid values are:</p> <dl>
+      <dt>IN_PROGRESS</dt> <dd> <p>A topic rule destination was created but has not been
+      confirmed. You can set <code>status</code> to <code>IN_PROGRESS</code> by calling
+      <code>UpdateTopicRuleDestination</code>. Calling <code>UpdateT…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /destinations
+    body:
+      arn: "{{arn}}"
+      status: "{{status}}"
+- key: get_topic_rule_destination
+  name: GetTopicRuleDestination
+  description: >-
+    <p>Gets information about a topic rule destination.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetTopicRuleDestination</a> action.</p>
+  params:
+  - name: arn
+    type: text
+    description: The ARN of the topic rule destination.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /destinations/{{arn}}
+- key: delete_topic_rule_destination
+  name: DeleteTopicRuleDestination
+  description: >-
+    <p>Deletes a topic rule destination.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteTopicRuleDestination</a>
+    action.</p>
+  params:
+  - name: arn
+    type: text
+    description: The ARN of the topic rule destination to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /destinations/{{arn}}
+- key: list_detect_mitigation_actions_executions
+  name: ListDetectMitigationActionsExecutions
+  description: >-
+    <p> Lists mitigation actions executions for a Device Defender ML Detect
+    Security Profile. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListDetectMitigationActionsExecutions</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    optional: true
+    description: The unique identifier of the task.
+  - name: violation_id
+    type: text
+    optional: true
+    description: The unique identifier of the violation.
+  - name: thing_name
+    type: text
+    optional: true
+    description: The name of the thing whose mitigation actions are listed.
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      A filter to limit results to those found after the specified time. You must
+      specify either the startTime and endTime or the taskId, but not both.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      The end of the time period for which ML Detect mitigation actions executions
+      are returned.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time. The default is 25.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /detect/mitigationactions/executions
+    query:
+      endTime: "{{end_time}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      startTime: "{{start_time}}"
+      taskId: "{{task_id}}"
+      thingName: "{{thing_name}}"
+      violationId: "{{violation_id}}"
+- key: describe_detect_mitigation_actions_task
+  name: DescribeDetectMitigationActionsTask
+  description: >-
+    <p> Gets information about a Device Defender ML Detect mitigation action. </p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeDetectMitigationActionsTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The unique identifier of the task.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /detect/mitigationactions/tasks/{{task_id}}
+- key: start_detect_mitigation_actions_task
+  name: StartDetectMitigationActionsTask
+  description: >-
+    <p> Starts a Device Defender ML Detect mitigation actions task. </p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StartDetectMitigationActionsTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The unique identifier of the task.
+  - name: body
+    type: json
+    description: "JSON body. Required: actions, clientRequestToken, target. Optional: includeOnlyActiveViolations, includeSuppressedAlerts, violationEventOccurrenceRange."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /detect/mitigationactions/tasks/{{task_id}}
+    body: "{{body}}"
+- key: cancel_detect_mitigation_actions_task
+  name: CancelDetectMitigationActionsTask
+  description: >-
+    <p> Cancels a Device Defender ML Detect mitigation action. </p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CancelDetectMitigationActionsTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The unique identifier of the task.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /detect/mitigationactions/tasks/{{task_id}}/cancel
+- key: list_dimensions
+  name: ListDimensions
+  description: >-
+    <p>List the set of dimensions that are defined for your Amazon Web Services
+    accounts.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListDimensions</a> action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to retrieve at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /dimensions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_dimension
+  name: DescribeDimension
+  description: >-
+    <p>Provides details about a dimension that is defined in your Amazon Web
+    Services accounts.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeDimension</a> action.</p>
+  params:
+  - name: name
+    type: text
+    description: The unique identifier for the dimension.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /dimensions/{{name}}
+- key: create_dimension
+  name: CreateDimension
+  description: >-
+    <p>Create a dimension that you can use to limit the scope of a metric used in a
+    security profile for IoT Device Defender. For example, using a
+    <code>TOPIC_FILTER</code> dimension, you can narrow down the scope of the metric only to MQTT
+    topics whose name match the pattern specified in the dimension.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateDimension</a> action.</p>
+  params:
+  - name: name
+    type: text
+    description: >-
+      A unique identifier for the dimension. Choose something that describes the type
+      and value to make it easy to remember what it does.
+  - name: body
+    type: json
+    description: "JSON body. Required: clientRequestToken, stringValues, type. Optional: tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dimensions/{{name}}
+    body: "{{body}}"
+- key: update_dimension
+  name: UpdateDimension
+  description: >-
+    <p>Updates the definition for a dimension. You cannot change the type of a
+    dimension after it is created (you can delete it and recreate it).</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateDimension</a> action.</p>
+  params:
+  - name: name
+    type: text
+    description: >-
+      A unique identifier for the dimension. Choose something that describes the type
+      and value to make it easy to remember what it does.
+  - name: string_values
+    type: json
+    description: >-
+      Specifies the value or list of values for the dimension. For
+      <code>TOPIC_FILTER</code> dimensions, this is a pattern used to match the MQTT topic (for example,
+      "admin/#").
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dimensions/{{name}}
+    body:
+      stringValues: "{{string_values}}"
+- key: delete_dimension
+  name: DeleteDimension
+  description: >-
+    <p>Removes the specified dimension from your Amazon Web Services accounts.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteDimension</a> action.</p>
+  params:
+  - name: name
+    type: text
+    description: The unique identifier for the dimension that you want to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dimensions/{{name}}
+- key: list_domain_configurations
+  name: ListDomainConfigurations
+  description: >-
+    <p>Gets a list of domain configurations for the user. This list is sorted
+    alphabetically by domain configuration name.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListDomainConfigurations</a>
+    action.</p>
+  params:
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The result page size.
+  - name: service_type
+    type: choice
+    values:
+    - DATA
+    - CREDENTIAL_PROVIDER
+    - JOBS
+    optional: true
+    description: The type of service delivered by the endpoint.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /domainConfigurations
+    query:
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+      serviceType: "{{service_type}}"
+- key: describe_domain_configuration
+  name: DescribeDomainConfiguration
+  description: >-
+    <p>Gets summary information about a domain configuration.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeDomainConfiguration</a> action.</p>
+  params:
+  - name: domain_configuration_name
+    type: text
+    description: The name of the domain configuration.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /domainConfigurations/{{domain_configuration_name}}
+- key: create_domain_configuration
+  name: CreateDomainConfiguration
+  description: >-
+    <p>Creates a domain configuration.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateDomainConfiguration</a> action.</p>
+  params:
+  - name: domain_configuration_name
+    type: text
+    description: The name of the domain configuration. This value must be unique to a region.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizerConfig, domainName, serverCertificateArns, serviceType, tags, validationCertificateArn."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domainConfigurations/{{domain_configuration_name}}
+    body: "{{body}}"
+- key: update_domain_configuration
+  name: UpdateDomainConfiguration
+  description: >-
+    <p>Updates values stored in the domain configuration. Domain configurations for
+    default endpoints can't be updated.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateDomainConfiguration</a> action.</p>
+  params:
+  - name: domain_configuration_name
+    type: text
+    description: The name of the domain configuration to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorizerConfig, domainConfigurationStatus, removeAuthorizerConfig."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domainConfigurations/{{domain_configuration_name}}
+    body: "{{body}}"
+- key: delete_domain_configuration
+  name: DeleteDomainConfiguration
+  description: >-
+    <p>Deletes the specified domain configuration.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteDomainConfiguration</a>
+    action.</p>
+  params:
+  - name: domain_configuration_name
+    type: text
+    description: The name of the domain configuration to be deleted.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domainConfigurations/{{domain_configuration_name}}
+- key: create_dynamic_thing_group
+  name: CreateDynamicThingGroup
+  description: >-
+    <p>Creates a dynamic thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateDynamicThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The dynamic thing group name to create.
+  - name: body
+    type: json
+    description: "JSON body. Required: queryString. Optional: indexName, queryVersion, tags, thingGroupProperties."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dynamic-thing-groups/{{thing_group_name}}
+    body: "{{body}}"
+- key: update_dynamic_thing_group
+  name: UpdateDynamicThingGroup
+  description: >-
+    <p>Updates a dynamic thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateDynamicThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The name of the dynamic thing group to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: thingGroupProperties. Optional: expectedVersion, indexName, queryString, queryVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dynamic-thing-groups/{{thing_group_name}}
+    body: "{{body}}"
+- key: delete_dynamic_thing_group
+  name: DeleteDynamicThingGroup
+  description: >-
+    <p>Deletes a dynamic thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteDynamicThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The name of the dynamic thing group to delete.
+  - name: expected_version
+    type: integer
+    optional: true
+    description: The expected version of the dynamic thing group to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dynamic-thing-groups/{{thing_group_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+- key: get_effective_policies
+  name: GetEffectivePolicies
+  description: >-
+    <p>Gets a list of the policies that have an effect on the authorization
+    behavior of the specified device when it connects to the IoT device gateway.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetEffectivePolicies</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cognitoIdentityPoolId, principal."
+  - name: thing_name
+    type: text
+    optional: true
+    description: The thing name.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /effective-policies
+    query:
+      thingName: "{{thing_name}}"
+    body: "{{body}}"
+- key: describe_endpoint
+  name: DescribeEndpoint
+  description: >-
+    <p>Returns a unique endpoint specific to the Amazon Web Services account making
+    the call.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeEndpoint</a> action.</p>
+  params:
+  - name: endpoint_type
+    type: text
+    optional: true
+    description: >-
+      <p>The endpoint type. Valid endpoint types include:</p> <ul> <li> <p>
+      <code>iot:Data</code> - Returns a VeriSign signed data endpoint.</p> </li> </ul> <ul> <li>
+      <p> <code>iot:Data-ATS</code> - Returns an ATS signed data endpoint.</p> </li>
+      </ul> <ul> <li> <p> <code>iot:CredentialProvider</code> - R…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /endpoint
+    query:
+      endpointType: "{{endpoint_type}}"
+- key: describe_event_configurations
+  name: DescribeEventConfigurations
+  description: >-
+    <p>Describes event configurations.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeEventConfigurations</a> action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /event-configurations
+- key: update_event_configurations
+  name: UpdateEventConfigurations
+  description: >-
+    <p>Updates the event configurations.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateEventConfigurations</a>
+    action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: eventConfigurations."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /event-configurations
+    body: "{{body}}"
+- key: describe_fleet_metric
+  name: DescribeFleetMetric
+  description: >-
+    <p>Gets information about the specified fleet metric.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeFleetMetric</a> action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the fleet metric to describe.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /fleet-metric/{{metric_name}}
+- key: create_fleet_metric
+  name: CreateFleetMetric
+  description: >-
+    <p>Creates a fleet metric.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateFleetMetric</a> action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the fleet metric to create.
+  - name: body
+    type: json
+    description: "JSON body. Required: aggregationField, aggregationType, period, queryString. Optional: description, indexName, queryVersion, tags, unit."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /fleet-metric/{{metric_name}}
+    body: "{{body}}"
+- key: update_fleet_metric
+  name: UpdateFleetMetric
+  description: >-
+    <p>Updates the data for a fleet metric.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateFleetMetric</a> action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the fleet metric to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: indexName. Optional: aggregationField, aggregationType, description, expectedVersion, period, queryString, queryVersion, unit."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /fleet-metric/{{metric_name}}
+    body: "{{body}}"
+- key: delete_fleet_metric
+  name: DeleteFleetMetric
+  description: >-
+    <p>Deletes the specified fleet metric. Returns successfully with no error if
+    the deletion is successful or you specify a fleet metric that doesn't exist.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteFleetMetric</a> action.</p>
+  params:
+  - name: metric_name
+    type: text
+    description: The name of the fleet metric to delete.
+  - name: expected_version
+    type: integer
+    optional: true
+    description: The expected version of the fleet metric to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /fleet-metric/{{metric_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+- key: list_fleet_metrics
+  name: ListFleetMetrics
+  description: >-
+    <p>Lists all your fleet metrics. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListFleetMetrics</a> action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <code>null</code> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /fleet-metrics
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_indexing_configuration
+  name: GetIndexingConfiguration
+  description: >-
+    <p>Gets the indexing configuration.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetIndexingConfiguration</a> action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /indexing/config
+- key: update_indexing_configuration
+  name: UpdateIndexingConfiguration
+  description: >-
+    <p>Updates the search configuration.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateIndexingConfiguration</a>
+    action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: thingGroupIndexingConfiguration, thingIndexingConfiguration."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexing/config
+    body: "{{body}}"
+- key: list_indices
+  name: ListIndices
+  description: >-
+    <p>Lists the search indices.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListIndices</a> action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token used to get the next set of results, or <code>null</code> if there
+      are no additional results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /indices
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_buckets_aggregation
+  name: GetBucketsAggregation
+  description: >-
+    <p>Aggregates on indexed data with search queries pertaining to particular
+    fields. </p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetBucketsAggregation</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: aggregationField, bucketsAggregationType, queryString. Optional: indexName, queryVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indices/buckets
+    body: "{{body}}"
+- key: get_cardinality
+  name: GetCardinality
+  description: >-
+    <p>Returns the approximate count of unique values that match the query.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetCardinality</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queryString. Optional: aggregationField, indexName, queryVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indices/cardinality
+    body: "{{body}}"
+- key: get_percentiles
+  name: GetPercentiles
+  description: "<p>Groups the aggregated values that match the query into percentile groupings. The default percentile groupings are: 1,5,25,50,75,95,99, although you can specify your own when you call <code>GetPercentiles</code>. This function returns a value for each percentile group specified (or the default percentile groupings). The percentile group \"1\" contains the aggregated field value that occurs in approximately one percent of the values that match the query. The percentile group \"5\" contains the agg…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queryString. Optional: aggregationField, indexName, percents, queryVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indices/percentiles
+    body: "{{body}}"
+- key: search_index
+  name: SearchIndex
+  description: >-
+    <p>The query search index.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">SearchIndex</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queryString. Optional: indexName, maxResults, nextToken, queryVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indices/search
+    body: "{{body}}"
+- key: get_statistics
+  name: GetStatistics
+  description: >-
+    <p>Returns the count, average, sum, minimum, maximum, sum of squares, variance,
+    and standard deviation for the specified aggregated field. If the aggregation
+    field is of type <code>String</code>, only the count statistic is returned.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetStatistics</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queryString. Optional: aggregationField, indexName, queryVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indices/statistics
+    body: "{{body}}"
+- key: describe_index
+  name: DescribeIndex
+  description: >-
+    <p>Describes a search index.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeIndex</a> action.</p>
+  params:
+  - name: index_name
+    type: text
+    description: The index name.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /indices/{{index_name}}
+- key: list_job_templates
+  name: ListJobTemplates
+  description: >-
+    <p>Returns a list of job templates.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListJobTemplates</a> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in the list.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to use to return the next set of results in the list.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /job-templates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_job_template
+  name: DescribeJobTemplate
+  description: Returns information about a job template.
+  params:
+  - name: job_template_id
+    type: text
+    description: The unique identifier of the job template.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /job-templates/{{job_template_id}}
+- key: create_job_template
+  name: CreateJobTemplate
+  description: >-
+    <p>Creates a job template.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateJobTemplate</a> action.</p>
+  params:
+  - name: job_template_id
+    type: text
+    description: >-
+      A unique identifier for the job template. We recommend using a UUID.
+      Alpha-numeric characters, "-", and "_" are valid for use here.
+  - name: body
+    type: json
+    description: "JSON body. Required: description. Optional: abortConfig, document, documentSource, jobArn, jobExecutionsRetryConfig, jobExecutionsRolloutConfig, maintenanceWindows, presignedUrlConfig, tags, timeoutConfig."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /job-templates/{{job_template_id}}
+    body: "{{body}}"
+- key: delete_job_template
+  name: DeleteJobTemplate
+  description: Deletes the specified job template.
+  params:
+  - name: job_template_id
+    type: text
+    description: The unique identifier of the job template to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /job-templates/{{job_template_id}}
+- key: list_jobs
+  name: ListJobs
+  description: >-
+    <p>Lists jobs.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListJobs</a> action.</p>
+  params:
+  - name: status
+    type: choice
+    values:
+    - IN_PROGRESS
+    - CANCELED
+    - COMPLETED
+    - DELETION_IN_PROGRESS
+    - SCHEDULED
+    optional: true
+    description: An optional filter that lets you search for jobs that have the specified status.
+  - name: target_selection
+    type: choice
+    values:
+    - CONTINUOUS
+    - SNAPSHOT
+    optional: true
+    description: >-
+      <p>Specifies whether the job will continue to run (CONTINUOUS), or will be
+      complete after all those things specified as targets have completed the job
+      (SNAPSHOT). If continuous, the job may also be run on a thing when a change is detected in
+      a target. For example, a job will run on a thing when the…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  - name: thing_group_name
+    type: text
+    optional: true
+    description: A filter that limits the returned jobs to those for the specified group.
+  - name: thing_group_id
+    type: text
+    optional: true
+    description: A filter that limits the returned jobs to those for the specified group.
+  - name: namespace_id
+    type: text
+    optional: true
+    description: >-
+      <p>The namespace used to indicate that a job is a customer-managed job.</p>
+      <p>When you specify a value for this parameter, Amazon Web Services IoT Core sends
+      jobs notifications to MQTT topics that contain the value in the following
+      format.</p> <p> <code>$aws/things/<i>THING_NAME</i>/jobs/<i>JOB_ID…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /jobs
+    query:
+      maxResults: "{{max_results}}"
+      namespaceId: "{{namespace_id}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+      targetSelection: "{{target_selection}}"
+      thingGroupId: "{{thing_group_id}}"
+      thingGroupName: "{{thing_group_name}}"
+- key: describe_job
+  name: DescribeJob
+  description: >-
+    <p>Describes a job.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeJob</a> action.</p>
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier you assigned to this job when it was created.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}
+- key: create_job
+  name: CreateJob
+  description: >-
+    <p>Creates a job.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateJob</a> action.</p>
+  params:
+  - name: job_id
+    type: text
+    description: >-
+      A job identifier which must be unique for your Amazon Web Services account. We
+      recommend using a UUID. Alpha-numeric characters, "-" and "_" are valid for use
+      here.
+  - name: body
+    type: json
+    description: "JSON body. Required: targets. Optional: abortConfig, description, document, documentParameters, documentSource, jobExecutionsRetryConfig, jobExecutionsRolloutConfig, jobTemplateArn, namespaceId, presignedUrlConfig, schedulingConfig, tags, targetSelection, timeoutConfig."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_id}}
+    body: "{{body}}"
+- key: update_job
+  name: UpdateJob
+  description: >-
+    <p>Updates supported fields of the specified job.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateJob</a> action.</p>
+  params:
+  - name: job_id
+    type: text
+    description: The ID of the job to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: abortConfig, description, jobExecutionsRetryConfig, jobExecutionsRolloutConfig, presignedUrlConfig, timeoutConfig."
+  - name: namespace_id
+    type: text
+    optional: true
+    description: >-
+      <p>The namespace used to indicate that a job is a customer-managed job.</p>
+      <p>When you specify a value for this parameter, Amazon Web Services IoT Core sends
+      jobs notifications to MQTT topics that contain the value in the following
+      format.</p> <p> <code>$aws/things/<i>THING_NAME</i>/jobs/<i>JOB_ID…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /jobs/{{job_id}}
+    query:
+      namespaceId: "{{namespace_id}}"
+    body: "{{body}}"
+- key: delete_job
+  name: DeleteJob
+  description: >-
+    <p>Deletes a job and its related job executions.</p> <p>Deleting a job may take
+    time, depending on the number of job executions created for the job and various
+    other factors. While the job is being deleted, the status of the job will be
+    shown as "DELETION_IN_PROGRESS". Attempting to delete or cancel a job whose status is
+    already "DELETION_IN_PROGRESS" will result in an error.</p> <p>Only 10 jobs may
+    have status "DELETION_IN_PROGRESS" at the same time, or a LimitExceededException
+    will occur.</p>…
+  params:
+  - name: job_id
+    type: text
+    description: >-
+      <p>The ID of the job to be deleted.</p> <p>After a job deletion is completed,
+      you may reuse this jobId when you create a new job. However, this is not
+      recommended, and you must ensure that your devices are not using the jobId to refer to the
+      deleted job.</p>
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <p>(Optional) When true, you can delete a job which is "IN_PROGRESS".
+      Otherwise, you can only delete a job which is in a terminal state ("COMPLETED" or
+      "CANCELED") or an exception will occur. The default is false.</p> <note> <p>Deleting a
+      job which is "IN_PROGRESS", will cause a device which is exe…
+  - name: namespace_id
+    type: text
+    optional: true
+    description: >-
+      <p>The namespace used to indicate that a job is a customer-managed job.</p>
+      <p>When you specify a value for this parameter, Amazon Web Services IoT Core sends
+      jobs notifications to MQTT topics that contain the value in the following
+      format.</p> <p> <code>$aws/things/<i>THING_NAME</i>/jobs/<i>JOB_ID…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /jobs/{{job_id}}
+    query:
+      force: "{{force}}"
+      namespaceId: "{{namespace_id}}"
+- key: cancel_job
+  name: CancelJob
+  description: >-
+    <p>Cancels a job.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CancelJob</a> action.</p>
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier you assigned to this job when it was created.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, reasonCode."
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <p>(Optional) If <code>true</code> job executions with status "IN_PROGRESS" and
+      "QUEUED" are canceled, otherwise only job executions with status "QUEUED" are
+      canceled. The default is <code>false</code>.</p> <p>Canceling a job which is
+      "IN_PROGRESS", will cause a device which is executing the job to…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_id}}/cancel
+    query:
+      force: "{{force}}"
+    body: "{{body}}"
+- key: get_job_document
+  name: GetJobDocument
+  description: >-
+    <p>Gets a job document.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetJobDocument</a> action.</p>
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier you assigned to this job when it was created.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}/job-document
+- key: associate_targets_with_job
+  name: AssociateTargetsWithJob
+  description: "<p>Associates a group with a continuous job. The following criteria must be met: </p> <ul> <li> <p>The job must have been created with the <code>targetSelection</code> field set to \"CONTINUOUS\".</p> </li> <li> <p>The job status must currently be \"IN_PROGRESS\".</p> </li> <li> <p>The total number of targets associated with a job must not exceed 100.</p> </li> </ul> <p>Requires permission to access the <a href=\"https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#aws…"
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier you assigned to this job when it was created.
+  - name: body
+    type: json
+    description: "JSON body. Required: targets. Optional: comment."
+  - name: namespace_id
+    type: text
+    optional: true
+    description: >-
+      <p>The namespace used to indicate that a job is a customer-managed job.</p>
+      <p>When you specify a value for this parameter, Amazon Web Services IoT Core sends
+      jobs notifications to MQTT topics that contain the value in the following
+      format.</p> <p> <code>$aws/things/<i>THING_NAME</i>/jobs/<i>JOB_ID…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{job_id}}/targets
+    query:
+      namespaceId: "{{namespace_id}}"
+    body: "{{body}}"
+- key: list_job_executions_for_job
+  name: ListJobExecutionsForJob
+  description: >-
+    <p>Lists the job executions for a job.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListJobExecutionsForJob</a>
+    action.</p>
+  params:
+  - name: job_id
+    type: text
+    description: The unique identifier you assigned to this job when it was created.
+  - name: status
+    type: choice
+    values:
+    - QUEUED
+    - IN_PROGRESS
+    - SUCCEEDED
+    - FAILED
+    - TIMED_OUT
+    - REJECTED
+    - REMOVED
+    - CANCELED
+    optional: true
+    description: The status of the job.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}/things
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: create_keys_and_certificate
+  name: CreateKeysAndCertificate
+  description: >-
+    <p>Creates a 2048-bit RSA key pair and issues an X.509 certificate using the
+    issued public key. You can also call <code>CreateKeysAndCertificate</code> over
+    MQTT from a device, for more information, see <a
+    href="https://docs.aws.amazon.com/iot/latest/developerguide/provision-wo-cert.html#provision-mqtt-api">Provisioning
+    MQTT API</a>.</p> <p> <b>Note</b> This is the only time IoT issues the private
+    key for this certificate, so it is important to keep it in a secure location.</p>
+    <p>Requires perm…
+  params:
+  - name: set_as_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether the certificate is active.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys-and-certificate
+    query:
+      setAsActive: "{{set_as_active}}"
+- key: get_logging_options
+  name: GetLoggingOptions
+  description: "<p>Gets the logging options.</p> <p>NOTE: use of this command is not recommended. Use <code>GetV2LoggingOptions</code> instead.</p> <p>Requires permission to access the <a href=\"https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions\">GetLoggingOptions</a> action.</p>"
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /loggingOptions
+- key: set_logging_options
+  name: SetLoggingOptions
+  description: "<p>Sets the logging options.</p> <p>NOTE: use of this command is not recommended. Use <code>SetV2LoggingOptions</code> instead.</p> <p>Requires permission to access the <a href=\"https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions\">SetLoggingOptions</a> action.</p>"
+  params:
+  - name: logging_options_payload
+    type: json
+    description: Describes the logging options payload.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /loggingOptions
+    body:
+      loggingOptionsPayload: "{{logging_options_payload}}"
+- key: list_managed_job_templates
+  name: ListManagedJobTemplates
+  description: Returns a list of managed job templates.
+  params:
+  - name: template_name
+    type: text
+    optional: true
+    description: >-
+      An optional parameter for template name. If specified, only the versions of the
+      managed job templates that have the specified template name will be returned.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of entries that can be returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /managed-job-templates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      templateName: "{{template_name}}"
+- key: describe_managed_job_template
+  name: DescribeManagedJobTemplate
+  description: View details of a managed job template.
+  params:
+  - name: template_name
+    type: text
+    description: The unique name of a managed job template, which is required.
+  - name: template_version
+    type: text
+    optional: true
+    description: >-
+      An optional parameter to specify version of a managed template. If not
+      specified, the pre-defined default version is returned.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /managed-job-templates/{{template_name}}
+    query:
+      templateVersion: "{{template_version}}"
+- key: list_mitigation_actions
+  name: ListMitigationActions
+  description: >-
+    <p>Gets a list of all mitigation actions that match the specified filter
+    criteria.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListMitigationActions</a> action.</p>
+  params:
+  - name: action_type
+    type: choice
+    values:
+    - UPDATE_DEVICE_CERTIFICATE
+    - UPDATE_CA_CERTIFICATE
+    - ADD_THINGS_TO_THING_GROUP
+    - REPLACE_DEFAULT_POLICY_VERSION
+    - ENABLE_IOT_LOGGING
+    - PUBLISH_FINDING_TO_SNS
+    optional: true
+    description: >-
+      Specify a value to limit the result to mitigation actions with a specific
+      action type.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time. The default is 25.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /mitigationactions/actions
+    query:
+      actionType: "{{action_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_mitigation_action
+  name: DescribeMitigationAction
+  description: >-
+    <p>Gets information about a mitigation action.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeMitigationAction</a>
+    action.</p>
+  params:
+  - name: action_name
+    type: text
+    description: The friendly name that uniquely identifies the mitigation action.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /mitigationactions/actions/{{action_name}}
+- key: create_mitigation_action
+  name: CreateMitigationAction
+  description: >-
+    <p>Defines an action that can be applied to audit findings by using
+    StartAuditMitigationActionsTask. Only certain types of mitigation actions can be applied to
+    specific check names. For more information, see <a
+    href="https://docs.aws.amazon.com/iot/latest/developerguide/device-defender-mitigation-actions.html">Mitigation
+    actions</a>. Each mitigation action can apply only one type of change.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/lates…
+  params:
+  - name: action_name
+    type: text
+    description: >-
+      A friendly name for the action. Choose a friendly name that accurately
+      describes the action (for example, <code>EnableLoggingAction</code>).
+  - name: body
+    type: json
+    description: "JSON body. Required: actionParams, roleArn. Optional: tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mitigationactions/actions/{{action_name}}
+    body: "{{body}}"
+- key: update_mitigation_action
+  name: UpdateMitigationAction
+  description: >-
+    <p>Updates the definition for the specified mitigation action.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateMitigationAction</a> action.</p>
+  params:
+  - name: action_name
+    type: text
+    description: >-
+      The friendly name for the mitigation action. You cannot change the name by
+      using <code>UpdateMitigationAction</code>. Instead, you must delete and recreate the
+      mitigation action with the new name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: actionParams, roleArn."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /mitigationactions/actions/{{action_name}}
+    body: "{{body}}"
+- key: delete_mitigation_action
+  name: DeleteMitigationAction
+  description: >-
+    <p>Deletes a defined mitigation action from your Amazon Web Services
+    accounts.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteMitigationAction</a> action.</p>
+  params:
+  - name: action_name
+    type: text
+    description: The name of the mitigation action that you want to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mitigationactions/actions/{{action_name}}
+- key: list_otaupdates
+  name: ListOTAUpdates
+  description: >-
+    <p>Lists OTA updates.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListOTAUpdates</a> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to retrieve the next set of results.
+  - name: ota_update_status
+    type: choice
+    values:
+    - CREATE_PENDING
+    - CREATE_IN_PROGRESS
+    - CREATE_COMPLETE
+    - CREATE_FAILED
+    - DELETE_IN_PROGRESS
+    - DELETE_FAILED
+    optional: true
+    description: The OTA update job status.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /otaUpdates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      otaUpdateStatus: "{{ota_update_status}}"
+- key: get_otaupdate
+  name: GetOTAUpdate
+  description: >-
+    <p>Gets an OTA update.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetOTAUpdate</a> action.</p>
+  params:
+  - name: ota_update_id
+    type: text
+    description: The OTA update ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /otaUpdates/{{ota_update_id}}
+- key: create_otaupdate
+  name: CreateOTAUpdate
+  description: >-
+    <p>Creates an IoT OTA update on a target group of things or groups.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateOTAUpdate</a> action.</p>
+  params:
+  - name: ota_update_id
+    type: text
+    description: The ID of the OTA update to be created.
+  - name: body
+    type: json
+    description: "JSON body. Required: files, roleArn, targets. Optional: additionalParameters, awsJobAbortConfig, awsJobExecutionsRolloutConfig, awsJobPresignedUrlConfig, awsJobTimeoutConfig, description, protocols, tags, targetSelection."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /otaUpdates/{{ota_update_id}}
+    body: "{{body}}"
+- key: delete_otaupdate
+  name: DeleteOTAUpdate
+  description: >-
+    <p>Delete an OTA update.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteOTAUpdate</a> action.</p>
+  params:
+  - name: ota_update_id
+    type: text
+    description: The ID of the OTA update to delete.
+  - name: delete_stream
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When true, the stream created by the OTAUpdate process is deleted when the OTA
+      update is deleted. Ignored if the stream specified in the OTAUpdate is supplied
+      by the user.
+  - name: force_delete_awsjob
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When true, deletes the IoT job created by the OTAUpdate process even if it is
+      "IN_PROGRESS". Otherwise, if the job is not in a terminal state ("COMPLETED" or
+      "CANCELED") an exception will occur. The default is false.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /otaUpdates/{{ota_update_id}}
+    query:
+      deleteStream: "{{delete_stream}}"
+      forceDeleteAWSJob: "{{force_delete_awsjob}}"
+- key: list_policies
+  name: ListPolicies
+  description: >-
+    <p>Lists your policies.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListPolicies</a> action.</p>
+  params:
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The result page size.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies the order for results. If true, the results are returned in ascending
+      creation order.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /policies
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+- key: get_policy
+  name: GetPolicy
+  description: >-
+    <p>Gets information about the specified policy with the policy document of the
+    default version.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetPolicy</a> action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The name of the policy.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /policies/{{policy_name}}
+- key: create_policy
+  name: CreatePolicy
+  description: >-
+    <p>Creates an IoT policy.</p> <p>The created policy is the default version for
+    the policy. This operation creates a policy version with a version identifier of
+    <b>1</b> and sets <b>1</b> as the policy's default version.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreatePolicy</a>
+    action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The policy name.
+  - name: body
+    type: json
+    description: "JSON body. Required: policyDocument. Optional: tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policies/{{policy_name}}
+    body: "{{body}}"
+- key: delete_policy
+  name: DeletePolicy
+  description: >-
+    <p>Deletes the specified policy.</p> <p>A policy cannot be deleted if it has
+    non-default versions or it is attached to any certificate.</p> <p>To delete a
+    policy, use the <a>DeletePolicyVersion</a> action to delete all non-default versions
+    of the policy; use the <a>DetachPolicy</a> action to detach the policy from any
+    certificate; and then use the DeletePolicy action to delete the policy.</p> <p>When
+    a policy is deleted using DeletePolicy, its default version is deleted with
+    it.</p> <note> <p>B…
+  params:
+  - name: policy_name
+    type: text
+    description: The name of the policy to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /policies/{{policy_name}}
+- key: list_policy_versions
+  name: ListPolicyVersions
+  description: >-
+    <p>Lists the versions of the specified policy and identifies the default
+    version.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListPolicyVersions</a> action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The policy name.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /policies/{{policy_name}}/version
+- key: create_policy_version
+  name: CreatePolicyVersion
+  description: >-
+    <p>Creates a new version of the specified IoT policy. To update a policy,
+    create a new policy version. A managed policy can have up to five versions. If the
+    policy has five versions, you must use <a>DeletePolicyVersion</a> to delete an
+    existing version before you create a new one.</p> <p>Optionally, you can set the new
+    version as the policy's default version. The default version is the operative
+    version (that is, the version that is in effect for the certificates to which the
+    policy is attached…
+  params:
+  - name: policy_name
+    type: text
+    description: The policy name.
+  - name: policy_document
+    type: text
+    description: >-
+      The JSON document that describes the policy. Minimum length of 1. Maximum
+      length of 2048, excluding whitespace.
+  - name: set_as_default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether the policy version is set as the default. When this parameter
+      is true, the new policy version becomes the operative version (that is, the
+      version that is in effect for the certificates to which the policy is attached).
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policies/{{policy_name}}/version
+    query:
+      setAsDefault: "{{set_as_default}}"
+    body:
+      policyDocument: "{{policy_document}}"
+- key: get_policy_version
+  name: GetPolicyVersion
+  description: >-
+    <p>Gets information about the specified policy version.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetPolicyVersion</a>
+    action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The name of the policy.
+  - name: policy_version_id
+    type: text
+    description: The policy version ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /policies/{{policy_name}}/version/{{policy_version_id}}
+- key: set_default_policy_version
+  name: SetDefaultPolicyVersion
+  description: >-
+    <p>Sets the specified version of the specified policy as the policy's default
+    (operative) version. This action affects all certificates to which the policy is
+    attached. To list the principals the policy is attached to, use the
+    <a>ListPrincipalPolicies</a> action.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">SetDefaultPolicyVersion</a> action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The policy name.
+  - name: policy_version_id
+    type: text
+    description: The policy version ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /policies/{{policy_name}}/version/{{policy_version_id}}
+- key: delete_policy_version
+  name: DeletePolicyVersion
+  description: >-
+    <p>Deletes the specified version of the specified policy. You cannot delete the
+    default version of a policy using this action. To delete the default version of
+    a policy, use <a>DeletePolicy</a>. To find out which version of a policy is
+    marked as the default version, use ListPolicyVersions.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeletePolicyVersion</a>
+    action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The name of the policy.
+  - name: policy_version_id
+    type: text
+    description: The policy version ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /policies/{{policy_name}}/version/{{policy_version_id}}
+- key: list_targets_for_policy
+  name: ListTargetsForPolicy
+  description: >-
+    <p>List targets for the specified policy.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListTargetsForPolicy</a>
+    action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The policy name.
+  - name: marker
+    type: text
+    optional: true
+    description: A marker used to get the next set of results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /policy-targets/{{policy_name}}
+    query:
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+- key: list_provisioning_templates
+  name: ListProvisioningTemplates
+  description: >-
+    <p>Lists the provisioning templates in your Amazon Web Services account.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListProvisioningTemplates</a> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token to retrieve the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /provisioning-templates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_provisioning_template
+  name: CreateProvisioningTemplate
+  description: >-
+    <p>Creates a provisioning template.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateProvisioningTemplate</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: provisioningRoleArn, templateBody, templateName. Optional: description, enabled, preProvisioningHook, tags, type."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /provisioning-templates
+    body: "{{body}}"
+- key: describe_provisioning_template
+  name: DescribeProvisioningTemplate
+  description: >-
+    <p>Returns information about a provisioning template.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeProvisioningTemplate</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the provisioning template.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /provisioning-templates/{{template_name}}
+- key: update_provisioning_template
+  name: UpdateProvisioningTemplate
+  description: >-
+    <p>Updates a provisioning template.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateProvisioningTemplate</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the provisioning template.
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultVersionId, description, enabled, preProvisioningHook, provisioningRoleArn, removePreProvisioningHook."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /provisioning-templates/{{template_name}}
+    body: "{{body}}"
+- key: delete_provisioning_template
+  name: DeleteProvisioningTemplate
+  description: >-
+    <p>Deletes a provisioning template.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteProvisioningTemplate</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the fleet provision template to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /provisioning-templates/{{template_name}}
+- key: create_provisioning_claim
+  name: CreateProvisioningClaim
+  description: >-
+    <p>Creates a provisioning claim.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateProvisioningClaim</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the provisioning template to use.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /provisioning-templates/{{template_name}}/provisioning-claim
+- key: list_provisioning_template_versions
+  name: ListProvisioningTemplateVersions
+  description: >-
+    <p>A list of provisioning template versions.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListProvisioningTemplateVersions</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the provisioning template.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token to retrieve the next set of results.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /provisioning-templates/{{template_name}}/versions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_provisioning_template_version
+  name: CreateProvisioningTemplateVersion
+  description: >-
+    <p>Creates a new version of a provisioning template.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateProvisioningTemplateVersion</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the provisioning template.
+  - name: template_body
+    type: text
+    description: The JSON formatted contents of the provisioning template.
+  - name: set_as_default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Sets a fleet provision template version as the default version.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /provisioning-templates/{{template_name}}/versions
+    query:
+      setAsDefault: "{{set_as_default}}"
+    body:
+      templateBody: "{{template_body}}"
+- key: describe_provisioning_template_version
+  name: DescribeProvisioningTemplateVersion
+  description: >-
+    <p>Returns information about a provisioning template version.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeProvisioningTemplateVersion</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The template name.
+  - name: version_id
+    type: integer
+    description: The provisioning template version ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /provisioning-templates/{{template_name}}/versions/{{version_id}}
+- key: delete_provisioning_template_version
+  name: DeleteProvisioningTemplateVersion
+  description: >-
+    <p>Deletes a provisioning template version.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteProvisioningTemplateVersion</a> action.</p>
+  params:
+  - name: template_name
+    type: text
+    description: The name of the provisioning template version to delete.
+  - name: version_id
+    type: integer
+    description: The provisioning template version ID to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /provisioning-templates/{{template_name}}/versions/{{version_id}}
+- key: get_registration_code
+  name: GetRegistrationCode
+  description: >-
+    <p>Gets a registration code used to register a CA certificate with IoT.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetRegistrationCode</a> action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /registrationcode
+- key: delete_registration_code
+  name: DeleteRegistrationCode
+  description: >-
+    <p>Deletes a CA certificate registration code.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteRegistrationCode</a>
+    action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /registrationcode
+- key: reject_certificate_transfer
+  name: RejectCertificateTransfer
+  description: >-
+    <p>Rejects a pending certificate transfer. After IoT rejects a certificate
+    transfer, the certificate status changes from <b>PENDING_TRANSFER</b> to
+    <b>INACTIVE</b>.</p> <p>To check for pending certificate transfers, call
+    <a>ListCertificates</a> to enumerate your certificates.</p> <p>This operation can only be called by
+    the transfer destination. After it is called, the certificate will be returned to
+    the source's account in the INACTIVE state.</p> <p>Requires permission to access
+    the <a href="ht…
+  params:
+  - name: certificate_id
+    type: text
+    description: >-
+      The ID of the certificate. (The last part of the certificate ARN contains the
+      certificate ID.)
+  - name: body
+    type: json
+    description: "JSON body. Optional: rejectReason."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /reject-certificate-transfer/{{certificate_id}}
+    body: "{{body}}"
+- key: list_role_aliases
+  name: ListRoleAliases
+  description: >-
+    <p>Lists the role aliases registered in your account.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListRoleAliases</a>
+    action.</p>
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: marker
+    type: text
+    optional: true
+    description: A marker used to get the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the list of role aliases in ascending alphabetical order.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /role-aliases
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      marker: "{{marker}}"
+      pageSize: "{{page_size}}"
+- key: describe_role_alias
+  name: DescribeRoleAlias
+  description: >-
+    <p>Describes a role alias.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeRoleAlias</a> action.</p>
+  params:
+  - name: role_alias
+    type: text
+    description: The role alias to describe.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /role-aliases/{{role_alias}}
+- key: create_role_alias
+  name: CreateRoleAlias
+  description: >-
+    <p>Creates a role alias.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateRoleAlias</a> action.</p>
+  params:
+  - name: role_alias
+    type: text
+    description: >-
+      The role alias that points to a role ARN. This allows you to change the role
+      without having to update the device.
+  - name: body
+    type: json
+    description: "JSON body. Required: roleArn. Optional: credentialDurationSeconds, tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /role-aliases/{{role_alias}}
+    body: "{{body}}"
+- key: update_role_alias
+  name: UpdateRoleAlias
+  description: >-
+    <p>Updates a role alias.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateRoleAlias</a> action.</p>
+  params:
+  - name: role_alias
+    type: text
+    description: The role alias to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: credentialDurationSeconds, roleArn."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /role-aliases/{{role_alias}}
+    body: "{{body}}"
+- key: delete_role_alias
+  name: DeleteRoleAlias
+  description: >-
+    <p>Deletes a role alias</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteRoleAlias</a> action.</p>
+  params:
+  - name: role_alias
+    type: text
+    description: The role alias to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /role-aliases/{{role_alias}}
+- key: list_topic_rules
+  name: ListTopicRules
+  description: >-
+    <p>Lists the rules for the specific topic.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListTopicRules</a> action.</p>
+  params:
+  - name: topic
+    type: text
+    optional: true
+    description: The topic.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: rule_disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether the rule is disabled.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /rules
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      ruleDisabled: "{{rule_disabled}}"
+      topic: "{{topic}}"
+- key: get_topic_rule
+  name: GetTopicRule
+  description: >-
+    <p>Gets information about the rule.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetTopicRule</a> action.</p>
+  params:
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /rules/{{rule_name}}
+- key: create_topic_rule
+  name: CreateTopicRule
+  description: >-
+    <p>Creates a rule. Creating rules is an administrator-level action. Any user
+    who has permission to create rules will be able to access data processed by the
+    rule.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateTopicRule</a> action.</p>
+  params:
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: topic_rule_payload
+    type: json
+    description: Describes a rule.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/{{rule_name}}
+    body:
+      topicRulePayload: "{{topic_rule_payload}}"
+- key: replace_topic_rule
+  name: ReplaceTopicRule
+  description: >-
+    <p>Replaces the rule. You must specify all parameters for the new rule.
+    Creating rules is an administrator-level action. Any user who has permission to create
+    rules will be able to access data processed by the rule.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ReplaceTopicRule</a>
+    action.</p>
+  params:
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: topic_rule_payload
+    type: json
+    description: Describes a rule.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rules/{{rule_name}}
+    body:
+      topicRulePayload: "{{topic_rule_payload}}"
+- key: delete_topic_rule
+  name: DeleteTopicRule
+  description: >-
+    <p>Deletes the rule.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteTopicRule</a> action.</p>
+  params:
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/{{rule_name}}
+- key: disable_topic_rule
+  name: DisableTopicRule
+  description: >-
+    <p>Disables the rule.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DisableTopicRule</a> action.</p>
+  params:
+  - name: rule_name
+    type: text
+    description: The name of the rule to disable.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/{{rule_name}}/disable
+- key: enable_topic_rule
+  name: EnableTopicRule
+  description: >-
+    <p>Enables the rule.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">EnableTopicRule</a> action.</p>
+  params:
+  - name: rule_name
+    type: text
+    description: The name of the topic rule to enable.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/{{rule_name}}/enable
+- key: validate_security_profile_behaviors
+  name: ValidateSecurityProfileBehaviors
+  description: >-
+    <p>Validates a Device Defender security profile behaviors specification.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ValidateSecurityProfileBehaviors</a> action.</p>
+  params:
+  - name: behaviors
+    type: json
+    description: Specifies the behaviors that, when violated by a device (thing), cause an alert.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /security-profile-behaviors/validate
+    body:
+      behaviors: "{{behaviors}}"
+- key: list_security_profiles
+  name: ListSecurityProfiles
+  description: >-
+    <p>Lists the Device Defender security profiles you've created. You can filter
+    security profiles by dimension or custom metric.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListSecurityProfiles</a>
+    action.</p> <note> <p> <code>dimensionName</code> and <code>metricName</code> cannot
+    be used in the same request.</p> </note>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: dimension_name
+    type: text
+    optional: true
+    description: >-
+      A filter to limit results to the security profiles that use the defined
+      dimension. Cannot be used with <code>metricName</code>
+  - name: metric_name
+    type: text
+    optional: true
+    description: The name of the custom metric. Cannot be used with <code>dimensionName</code>.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /security-profiles
+    query:
+      dimensionName: "{{dimension_name}}"
+      maxResults: "{{max_results}}"
+      metricName: "{{metric_name}}"
+      nextToken: "{{next_token}}"
+- key: describe_security_profile
+  name: DescribeSecurityProfile
+  description: >-
+    <p>Gets information about a Device Defender security profile.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeSecurityProfile</a> action.</p>
+  params:
+  - name: security_profile_name
+    type: text
+    description: The name of the security profile whose information you want to get.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /security-profiles/{{security_profile_name}}
+- key: create_security_profile
+  name: CreateSecurityProfile
+  description: >-
+    <p>Creates a Device Defender security profile.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateSecurityProfile</a>
+    action.</p>
+  params:
+  - name: security_profile_name
+    type: text
+    description: The name you are giving to the security profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalMetricsToRetain, additionalMetricsToRetainV2, alertTargets, behaviors, securityProfileDescription, tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /security-profiles/{{security_profile_name}}
+    body: "{{body}}"
+- key: update_security_profile
+  name: UpdateSecurityProfile
+  description: >-
+    <p>Updates a Device Defender security profile.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateSecurityProfile</a>
+    action.</p>
+  params:
+  - name: security_profile_name
+    type: text
+    description: The name of the security profile you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalMetricsToRetain, additionalMetricsToRetainV2, alertTargets, behaviors, deleteAdditionalMetricsToRetain, deleteAlertTargets, deleteBehaviors, securityProfileDescription."
+  - name: expected_version
+    type: integer
+    optional: true
+    description: >-
+      The expected version of the security profile. A new version is generated
+      whenever the security profile is updated. If you specify a value that is different from
+      the actual version, a <code>VersionConflictException</code> is thrown.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /security-profiles/{{security_profile_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+    body: "{{body}}"
+- key: delete_security_profile
+  name: DeleteSecurityProfile
+  description: >-
+    <p>Deletes a Device Defender security profile.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteSecurityProfile</a>
+    action.</p>
+  params:
+  - name: security_profile_name
+    type: text
+    description: The name of the security profile to be deleted.
+  - name: expected_version
+    type: integer
+    optional: true
+    description: >-
+      The expected version of the security profile. A new version is generated
+      whenever the security profile is updated. If you specify a value that is different from
+      the actual version, a <code>VersionConflictException</code> is thrown.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /security-profiles/{{security_profile_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+- key: list_targets_for_security_profile
+  name: ListTargetsForSecurityProfile
+  description: >-
+    <p>Lists the targets (thing groups) associated with a given Device Defender
+    security profile.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListTargetsForSecurityProfile</a> action.</p>
+  params:
+  - name: security_profile_name
+    type: text
+    description: The security profile.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token for the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /security-profiles/{{security_profile_name}}/targets
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_streams
+  name: ListStreams
+  description: >-
+    <p>Lists all of the streams in your Amazon Web Services account.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListStreams</a> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at a time.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to get the next set of results.
+  - name: is_ascending_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true to return the list of streams in ascending order.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /streams
+    query:
+      isAscendingOrder: "{{is_ascending_order}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_stream
+  name: DescribeStream
+  description: >-
+    <p>Gets information about a stream.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeStream</a> action.</p>
+  params:
+  - name: stream_id
+    type: text
+    description: The stream ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /streams/{{stream_id}}
+- key: create_stream
+  name: CreateStream
+  description: >-
+    <p>Creates a stream for delivering one or more large files in chunks over MQTT.
+    A stream transports data bytes in chunks or blocks packaged as MQTT messages
+    from a source like S3. You can have one or more files associated with a stream.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateStream</a> action.</p>
+  params:
+  - name: stream_id
+    type: text
+    description: The stream ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: files, roleArn. Optional: description, tags."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /streams/{{stream_id}}
+    body: "{{body}}"
+- key: update_stream
+  name: UpdateStream
+  description: >-
+    <p>Updates an existing stream. The stream version will be incremented by
+    one.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateStream</a> action.</p>
+  params:
+  - name: stream_id
+    type: text
+    description: The stream ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, files, roleArn."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /streams/{{stream_id}}
+    body: "{{body}}"
+- key: delete_stream
+  name: DeleteStream
+  description: >-
+    <p>Deletes a stream.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteStream</a> action.</p>
+  params:
+  - name: stream_id
+    type: text
+    description: The stream ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /streams/{{stream_id}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds to or modifies the tags of the given resource. Tags are metadata which
+    can be used to manage a resource.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">TagResource</a> action.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: tags
+    type: json
+    description: The new or modified tags for the resource.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body:
+      resourceArn: "{{resource_arn}}"
+      tags: "{{tags}}"
+- key: detach_policy
+  name: DetachPolicy
+  description: >-
+    <p>Detaches a policy from the specified target.</p> <note> <p>Because of the
+    distributed nature of Amazon Web Services, it can take up to five minutes after a
+    policy is detached before it's ready to be deleted.</p> </note> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DetachPolicy</a>
+    action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The policy to detach.
+  - name: target
+    type: text
+    description: The target from which the policy will be detached.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /target-policies/{{policy_name}}
+    body:
+      target: "{{target}}"
+- key: attach_policy
+  name: AttachPolicy
+  description: >-
+    <p>Attaches the specified policy to the specified principal (certificate or
+    other credential).</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">AttachPolicy</a> action.</p>
+  params:
+  - name: policy_name
+    type: text
+    description: The name of the policy to attach.
+  - name: target
+    type: text
+    description: >-
+      The <a
+      href="https://docs.aws.amazon.com/iot/latest/developerguide/security-iam.html">identity</a> to which the policy is attached. For example, a thing group
+      or a certificate.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /target-policies/{{policy_name}}
+    body:
+      target: "{{target}}"
+- key: test_authorization
+  name: TestAuthorization
+  description: >-
+    <p>Tests if a specified principal is authorized to perform an IoT action on a
+    specified resource. Use this to test and debug the authorization behavior of
+    devices that connect to the IoT device gateway.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">TestAuthorization</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: authInfos. Optional: cognitoIdentityPoolId, policyNamesToAdd, policyNamesToSkip, principal."
+  - name: client_id
+    type: text
+    optional: true
+    description: The MQTT client ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /test-authorization
+    query:
+      clientId: "{{client_id}}"
+    body: "{{body}}"
+- key: list_thing_groups
+  name: ListThingGroups
+  description: >-
+    <p>List the thing groups in your account.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingGroups</a> action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: parent_group
+    type: text
+    optional: true
+    description: A filter that limits the results to those with the specified parent group.
+  - name: name_prefix_filter
+    type: text
+    optional: true
+    description: A filter that limits the results to those with the specified name prefix.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, return child groups as well.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-groups
+    query:
+      maxResults: "{{max_results}}"
+      namePrefixFilter: "{{name_prefix_filter}}"
+      nextToken: "{{next_token}}"
+      parentGroup: "{{parent_group}}"
+      recursive: "{{recursive}}"
+- key: add_thing_to_thing_group
+  name: AddThingToThingGroup
+  description: >-
+    <p>Adds a thing to a thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">AddThingToThingGroup</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: overrideDynamicGroups, thingArn, thingGroupArn, thingGroupName, thingName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /thing-groups/addThingToThingGroup
+    body: "{{body}}"
+- key: remove_thing_from_thing_group
+  name: RemoveThingFromThingGroup
+  description: >-
+    <p>Remove the specified thing from the specified group.</p> <p>You must specify
+    either a <code>thingGroupArn</code> or a <code>thingGroupName</code> to identify
+    the thing group and either a <code>thingArn</code> or a <code>thingName</code>
+    to identify the thing to remove from the thing group. </p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">RemoveThingFromThingGroup</a> action.</…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: thingArn, thingGroupArn, thingGroupName, thingName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /thing-groups/removeThingFromThingGroup
+    body: "{{body}}"
+- key: update_thing_groups_for_thing
+  name: UpdateThingGroupsForThing
+  description: >-
+    <p>Updates the groups to which the thing belongs.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateThingGroupsForThing</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: overrideDynamicGroups, thingGroupsToAdd, thingGroupsToRemove, thingName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /thing-groups/updateThingGroupsForThing
+    body: "{{body}}"
+- key: describe_thing_group
+  name: DescribeThingGroup
+  description: >-
+    <p>Describe a thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The name of the thing group.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-groups/{{thing_group_name}}
+- key: create_thing_group
+  name: CreateThingGroup
+  description: >-
+    <p>Create a thing group.</p> <note> <p>This is a control plane operation. See
+    <a
+    href="https://docs.aws.amazon.com/iot/latest/developerguide/iot-authorization.html">Authorization</a> for information about authorizing control plane
+    actions.</p> </note> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The thing group name to create.
+  - name: body
+    type: json
+    description: "JSON body. Optional: parentGroupName, tags, thingGroupProperties."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /thing-groups/{{thing_group_name}}
+    body: "{{body}}"
+- key: update_thing_group
+  name: UpdateThingGroup
+  description: >-
+    <p>Update a thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The thing group to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: thingGroupProperties. Optional: expectedVersion."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /thing-groups/{{thing_group_name}}
+    body: "{{body}}"
+- key: delete_thing_group
+  name: DeleteThingGroup
+  description: >-
+    <p>Deletes a thing group.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteThingGroup</a> action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The name of the thing group to delete.
+  - name: expected_version
+    type: integer
+    optional: true
+    description: The expected version of the thing group to delete.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /thing-groups/{{thing_group_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+- key: list_things_in_thing_group
+  name: ListThingsInThingGroup
+  description: >-
+    <p>Lists the things in the specified group.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingsInThingGroup</a>
+    action.</p>
+  params:
+  - name: thing_group_name
+    type: text
+    description: The thing group name.
+  - name: recursive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true, list things in this thing group and in all child groups as well.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-groups/{{thing_group_name}}/things
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      recursive: "{{recursive}}"
+- key: list_thing_registration_tasks
+  name: ListThingRegistrationTasks
+  description: >-
+    <p>List bulk thing provisioning tasks.</p> <p>Requires permission to access the
+    <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingRegistrationTasks</a>
+    action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  - name: status
+    type: choice
+    values:
+    - InProgress
+    - Completed
+    - Failed
+    - Cancelled
+    - Cancelling
+    optional: true
+    description: The status of the bulk thing provisioning task.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-registration-tasks
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: start_thing_registration_task
+  name: StartThingRegistrationTask
+  description: >-
+    <p>Creates a bulk thing provisioning task.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StartThingRegistrationTask</a>
+    action.</p>
+  params:
+  - name: input_file_bucket
+    type: text
+    description: The S3 bucket that contains the input file.
+  - name: input_file_key
+    type: text
+    description: >-
+      The name of input file within the S3 bucket. This file contains a newline
+      delimited JSON file. Each line contains the parameter values to provision one device
+      (thing).
+  - name: role_arn
+    type: text
+    description: The IAM role ARN that grants permission the input file.
+  - name: template_body
+    type: text
+    description: The provisioning template.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /thing-registration-tasks
+    body:
+      inputFileBucket: "{{input_file_bucket}}"
+      inputFileKey: "{{input_file_key}}"
+      roleArn: "{{role_arn}}"
+      templateBody: "{{template_body}}"
+- key: describe_thing_registration_task
+  name: DescribeThingRegistrationTask
+  description: >-
+    <p>Describes a bulk thing provisioning task.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeThingRegistrationTask</a> action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-registration-tasks/{{task_id}}
+- key: stop_thing_registration_task
+  name: StopThingRegistrationTask
+  description: >-
+    <p>Cancels a bulk thing provisioning task.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StopThingRegistrationTask</a>
+    action.</p>
+  params:
+  - name: task_id
+    type: text
+    description: The bulk thing provisioning task ID.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /thing-registration-tasks/{{task_id}}/cancel
+- key: list_thing_types
+  name: ListThingTypes
+  description: >-
+    <p>Lists the existing thing types.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingTypes</a> action.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: thing_type_name
+    type: text
+    optional: true
+    description: The name of the thing type.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-types
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      thingTypeName: "{{thing_type_name}}"
+- key: describe_thing_type
+  name: DescribeThingType
+  description: >-
+    <p>Gets information about the specified thing type.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeThingType</a>
+    action.</p>
+  params:
+  - name: thing_type_name
+    type: text
+    description: The name of the thing type.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /thing-types/{{thing_type_name}}
+- key: create_thing_type
+  name: CreateThingType
+  description: >-
+    <p>Creates a new thing type.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateThingType</a> action.</p>
+  params:
+  - name: thing_type_name
+    type: text
+    description: The name of the thing type.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags, thingTypeProperties."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /thing-types/{{thing_type_name}}
+    body: "{{body}}"
+- key: delete_thing_type
+  name: DeleteThingType
+  description: >-
+    <p>Deletes the specified thing type. You cannot delete a thing type if it has
+    things associated with it. To delete a thing type, first mark it as deprecated by
+    calling <a>DeprecateThingType</a>, then remove any associated things by calling
+    <a>UpdateThing</a> to change the thing type on any associated thing, and finally
+    use <a>DeleteThingType</a> to delete the thing type.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_aws…
+  params:
+  - name: thing_type_name
+    type: text
+    description: The name of the thing type.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /thing-types/{{thing_type_name}}
+- key: deprecate_thing_type
+  name: DeprecateThingType
+  description: >-
+    <p>Deprecates a thing type. You can not associate new things with deprecated
+    thing type.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeprecateThingType</a> action.</p>
+  params:
+  - name: thing_type_name
+    type: text
+    description: The name of the thing type to deprecate.
+  - name: body
+    type: json
+    description: "JSON body. Optional: undoDeprecate."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /thing-types/{{thing_type_name}}/deprecate
+    body: "{{body}}"
+- key: list_things
+  name: ListThings
+  description: >-
+    <p>Lists your things. Use the <b>attributeName</b> and <b>attributeValue</b>
+    parameters to filter your things. For example, calling <code>ListThings</code> with
+    attributeName=Color and attributeValue=Red retrieves all things in the registry
+    that contain an attribute <b>Color</b> with the value <b>Red</b>. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/iot/latest/developerguide/thing-registry.html#list-things">List Things</a> from the <i>Amazon Web Services IoT
+    Core Developer Gui…
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  - name: attribute_name
+    type: text
+    optional: true
+    description: The attribute name used to search for things.
+  - name: attribute_value
+    type: text
+    optional: true
+    description: The attribute value used to search for things.
+  - name: thing_type_name
+    type: text
+    optional: true
+    description: The name of the thing type used to search for things.
+  - name: use_prefix_attribute_value
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <p>When <code>true</code>, the action returns the thing resources with
+      attribute values that start with the <code>attributeValue</code> provided.</p> <p>When
+      <code>false</code>, or not present, the action returns only the thing resources
+      with attribute values that match the entire <code>attributeVa…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /things
+    query:
+      attributeName: "{{attribute_name}}"
+      attributeValue: "{{attribute_value}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      thingTypeName: "{{thing_type_name}}"
+      usePrefixAttributeValue: "{{use_prefix_attribute_value}}"
+- key: register_thing
+  name: RegisterThing
+  description: >-
+    <p>Provisions a thing in the device registry. RegisterThing calls other IoT
+    control plane APIs. These calls might exceed your account level <a
+    href="https://docs.aws.amazon.com/general/latest/gr/aws_service_limits.html#limits_iot"> IoT
+    Throttling Limits</a> and cause throttle errors. Please contact <a
+    href="https://console.aws.amazon.com/support/home">Amazon Web Services Customer Support</a> to raise
+    your throttling limits if necessary.</p> <p>Requires permission to access the <a
+    href="https://…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: templateBody. Optional: parameters."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /things
+    body: "{{body}}"
+- key: describe_thing
+  name: DescribeThing
+  description: >-
+    <p>Gets information about the specified thing.</p> <p>Requires permission to
+    access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeThing</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}
+- key: create_thing
+  name: CreateThing
+  description: >-
+    <p>Creates a thing record in the registry. If this call is made multiple times
+    using the same thing name and configuration, the call will succeed. If this call
+    is made with the same thing name but different configuration a
+    <code>ResourceAlreadyExistsException</code> is thrown.</p> <note> <p>This is a control plane
+    operation. See <a
+    href="https://docs.aws.amazon.com/iot/latest/developerguide/iot-authorization.html">Authorization</a> for information about authorizing control plane
+    actions.</p> </…
+  params:
+  - name: thing_name
+    type: text
+    description: >-
+      <p>The name of the thing to create.</p> <p>You can't change a thing's name
+      after you create it. To change a thing's name, you must create a new thing, give it
+      the new name, and then delete the old thing.</p>
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributePayload, billingGroupName, thingTypeName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /things/{{thing_name}}
+    body: "{{body}}"
+- key: update_thing
+  name: UpdateThing
+  description: >-
+    <p>Updates the data for a thing.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateThing</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: >-
+      <p>The name of the thing to update.</p> <p>You can't change a thing's name. To
+      change a thing's name, you must create a new thing, give it the new name, and
+      then delete the old thing.</p>
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributePayload, expectedVersion, removeThingType, thingTypeName."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /things/{{thing_name}}
+    body: "{{body}}"
+- key: delete_thing
+  name: DeleteThing
+  description: >-
+    <p>Deletes the specified thing. Returns successfully with no error if the
+    deletion is successful or you specify a thing that doesn't exist.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteThing</a>
+    action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing to delete.
+  - name: expected_version
+    type: integer
+    optional: true
+    description: >-
+      The expected version of the thing record in the registry. If the version of the
+      record in the registry does not match the expected version specified in the
+      request, the <code>DeleteThing</code> request is rejected with a
+      <code>VersionConflictException</code>.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /things/{{thing_name}}
+    query:
+      expectedVersion: "{{expected_version}}"
+- key: list_job_executions_for_thing
+  name: ListJobExecutionsForThing
+  description: >-
+    <p>Lists the job executions for the specified thing.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListJobExecutionsForThing</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name.
+  - name: status
+    type: choice
+    values:
+    - QUEUED
+    - IN_PROGRESS
+    - SUCCEEDED
+    - FAILED
+    - TIMED_OUT
+    - REJECTED
+    - REMOVED
+    - CANCELED
+    optional: true
+    description: An optional filter that lets you search for jobs that have the specified status.
+  - name: namespace_id
+    type: text
+    optional: true
+    description: >-
+      <p>The namespace used to indicate that a job is a customer-managed job.</p>
+      <p>When you specify a value for this parameter, Amazon Web Services IoT Core sends
+      jobs notifications to MQTT topics that contain the value in the following
+      format.</p> <p> <code>$aws/things/<i>THING_NAME</i>/jobs/<i>JOB_ID…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token to retrieve the next set of results.
+  - name: job_id
+    type: text
+    optional: true
+    description: The unique identifier you assigned to this job when it was created.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}/jobs
+    query:
+      jobId: "{{job_id}}"
+      maxResults: "{{max_results}}"
+      namespaceId: "{{namespace_id}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: describe_job_execution
+  name: DescribeJobExecution
+  description: >-
+    <p>Describes a job execution.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DescribeJobExecution</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing on which the job execution is running.
+  - name: job_id
+    type: text
+    description: The unique identifier you assigned to this job when it was created.
+  - name: execution_number
+    type: integer
+    optional: true
+    description: >-
+      A string (consisting of the digits "0" through "9" which is used to specify a
+      particular job execution on a particular device.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}/jobs/{{job_id}}
+    query:
+      executionNumber: "{{execution_number}}"
+- key: cancel_job_execution
+  name: CancelJobExecution
+  description: >-
+    <p>Cancels the execution of a job for a given thing.</p> <p>Requires permission
+    to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CancelJobExecution</a>
+    action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing whose execution of the job will be canceled.
+  - name: job_id
+    type: text
+    description: The ID of the job to be canceled.
+  - name: body
+    type: json
+    description: "JSON body. Optional: expectedVersion, statusDetails."
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <p>(Optional) If <code>true</code> the job execution will be canceled if it has
+      status IN_PROGRESS or QUEUED, otherwise the job execution will be canceled only
+      if it has status QUEUED. If you attempt to cancel a job execution that is
+      IN_PROGRESS, and you do not set <code>force</code> to <code>true<…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /things/{{thing_name}}/jobs/{{job_id}}/cancel
+    query:
+      force: "{{force}}"
+    body: "{{body}}"
+- key: delete_job_execution
+  name: DeleteJobExecution
+  description: >-
+    <p>Deletes a job execution.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteJobExecution</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing whose job execution will be deleted.
+  - name: job_id
+    type: text
+    description: The ID of the job whose execution on a particular device will be deleted.
+  - name: execution_number
+    type: integer
+    description: >-
+      <p>The ID of the job execution to be deleted. The <code>executionNumber</code>
+      refers to the execution of a particular job on a particular device.</p> <p>Note
+      that once a job execution is deleted, the <code>executionNumber</code> may be
+      reused by IoT, so be sure you get and use the correct value he…
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <p>(Optional) When true, you can delete a job execution which is "IN_PROGRESS".
+      Otherwise, you can only delete a job execution which is in a terminal state
+      ("SUCCEEDED", "FAILED", "REJECTED", "REMOVED" or "CANCELED") or an exception will
+      occur. The default is false.</p> <note> <p>Deleting a job exe…
+  - name: namespace_id
+    type: text
+    optional: true
+    description: >-
+      <p>The namespace used to indicate that a job is a customer-managed job.</p>
+      <p>When you specify a value for this parameter, Amazon Web Services IoT Core sends
+      jobs notifications to MQTT topics that contain the value in the following
+      format.</p> <p> <code>$aws/things/<i>THING_NAME</i>/jobs/<i>JOB_ID…
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /things/{{thing_name}}/jobs/{{job_id}}/executionNumber/{{execution_number}}
+    query:
+      force: "{{force}}"
+      namespaceId: "{{namespace_id}}"
+- key: list_thing_principals
+  name: ListThingPrincipals
+  description: >-
+    <p>Lists the principals associated with the specified thing. A principal can be
+    X.509 certificates, IAM users, groups, and roles, Amazon Cognito identities or
+    federated identities.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingPrincipals</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The name of the thing.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return in this operation.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}/principals
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_thing_groups_for_thing
+  name: ListThingGroupsForThing
+  description: >-
+    <p>List the thing groups to which the specified thing belongs.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListThingGroupsForThing</a> action.</p>
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /things/{{thing_name}}/thing-groups
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: untag_resource
+  name: UntagResource
+  description: >-
+    <p>Removes the given tags (metadata) from the resource.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UntagResource</a>
+    action.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource.
+  - name: tag_keys
+    type: json
+    description: A list of the keys of the tags to be removed from the resource.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /untag
+    body:
+      resourceArn: "{{resource_arn}}"
+      tagKeys: "{{tag_keys}}"
+- key: list_v2_logging_levels
+  name: ListV2LoggingLevels
+  description: >-
+    <p>Lists logging levels.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListV2LoggingLevels</a> action.</p>
+  params:
+  - name: target_type
+    type: choice
+    values:
+    - DEFAULT
+    - THING_GROUP
+    - CLIENT_ID
+    - SOURCE_IP
+    - PRINCIPAL_ID
+    optional: true
+    description: >-
+      The type of resource for which you are configuring logging. Must be
+      <code>THING_Group</code>.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      To retrieve the next set of results, the <code>nextToken</code> value from a
+      previous response; otherwise <b>null</b> to receive the first set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at one time.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /v2LoggingLevel
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      targetType: "{{target_type}}"
+- key: set_v2_logging_level
+  name: SetV2LoggingLevel
+  description: >-
+    <p>Sets the logging level.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">SetV2LoggingLevel</a> action.</p>
+  params:
+  - name: log_level
+    type: choice
+    values:
+    - DEBUG
+    - INFO
+    - ERROR
+    - WARN
+    - DISABLED
+    description: The log level.
+  - name: log_target
+    type: json
+    description: A log target.
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2LoggingLevel
+    body:
+      logLevel: "{{log_level}}"
+      logTarget: "{{log_target}}"
+- key: get_v2_logging_options
+  name: GetV2LoggingOptions
+  description: >-
+    <p>Gets the fine grained logging options.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetV2LoggingOptions</a> action.</p>
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  request:
+    method: get
+    path: /v2LoggingOptions
+- key: set_v2_logging_options
+  name: SetV2LoggingOptions
+  description: >-
+    <p>Sets the logging options for the V2 logging service.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">SetV2LoggingOptions</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultLogLevel, disableAllLogs, roleArn."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2LoggingOptions
+    body: "{{body}}"
+- key: put_verification_state_on_violation
+  name: PutVerificationStateOnViolation
+  description: >-
+    Set a verification state and provide a description of that verification state
+    on a violation (detect alarm).
+  params:
+  - name: violation_id
+    type: text
+    description: The violation ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: verificationState. Optional: verificationStateDescription."
+  folder: AWS IoT
+  connector: amazonaws_com_iot
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /violations/verification-state/{{violation_id}}
+    body: "{{body}}"

@@ -1,0 +1,536 @@
+key: vtex_local_customer_credit_api
+name: vtex.local:Customer-Credit-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_customer_credit_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: searchallaccounts
+  name: Search all accounts
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/accounts
+  records: /data
+- key: openan_account
+  name: Open an Account
+  description: Open an account.
+  params:
+  - name: credit_limit
+    type: text
+  - name: description
+    type: text
+  - name: document
+    type: text
+  - name: document_type
+    type: text
+  - name: email
+    type: text
+  - name: tolerance
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/creditcontrol/accounts
+    body:
+      creditLimit: "{{credit_limit}}"
+      description: "{{description}}"
+      document: "{{document}}"
+      documentType: "{{document_type}}"
+      email: "{{email}}"
+      tolerance: "{{tolerance}}"
+- key: openor_change_account
+  name: Open or Change Account
+  description: Open or Change an account.
+  params:
+  - name: account_id
+    type: text
+    description: It must be an alphanumeric value
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, id. Optional: creditLimit, document."
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/accounts/{{account_id}}
+    body: "{{body}}"
+- key: retrievea_accountby_id
+  name: Retrieve an Account by Id
+  description: Retrieve an account by id.
+  params:
+  - name: credit_account_id
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/accounts/{{credit_account_id}}
+- key: updateemailanddescriptionofaaccount
+  name: Update email and description of a account
+  description: Update a checking account.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: description
+    type: text
+  - name: email
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/accounts/{{credit_account_id}}
+    body:
+      description: "{{description}}"
+      email: "{{email}}"
+- key: closean_account
+  name: Close an Account
+  description: Closes an account.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: document, documentType, email."
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/creditcontrol/accounts/{{credit_account_id}}
+    body: "{{body}}"
+- key: changecreditlimitofan_account
+  name: Change credit limit of an Account
+  description: Increase the credit limit of an account.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identifier
+  - name: value
+    type: integer
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/creditlimit
+    body:
+      value: "{{value}}"
+- key: addanaccount_holder
+  name: Add an account Holder
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: claims
+    type: json
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/holders
+    body:
+      claims: "{{claims}}"
+- key: deleteanaccountholder
+  name: Delete an account holder
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: holder_id
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/holders/{{holder_id}}
+- key: searchallinvoicesofa_account
+  name: Retrieve invoice by creditAccountId
+  description: >-
+    Returns associated invoices by specified creditAccountId, the param that
+    identifies a client in VTEX's system.
+  params:
+  - name: credit_account_id
+    type: text
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/invoices
+  records: /data
+- key: retrieve_invoiceby_id
+  name: Retrieve Invoice by Id
+  description: >-
+    Returns associated data for the specified Invoice Id, like status and value,
+    for example.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: invoice_id
+    type: text
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/invoices/{{invoice_id}}
+- key: change_invoice
+  name: Change Invoice
+  description: Updates invoice's attributes `status`, `paymentLink` and `observation`.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: invoice_id
+    type: text
+  - name: observation
+    type: text
+  - name: payment_link
+    type: text
+  - name: status
+    type: text
+    description: >-
+      Invoice's status. It must be completed with &quot;Paid&quot;,
+      &quot;Cancelled&quot; or &quot;Open&quot; value.
+  - name: friendly_id
+    type: text
+    optional: true
+    description: Invoice's identification
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/invoices/{{invoice_id}}
+    query:
+      friendlyId: "{{friendly_id}}"
+    body:
+      observation: "{{observation}}"
+      paymentLink: "{{payment_link}}"
+      status: "{{status}}"
+- key: cancel_invoice
+  name: Cancel Invoice
+  description: Changes invoice's status from ancells invoice by specified Id.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: invoice_id
+    type: text
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/invoices/{{invoice_id}}
+- key: markaninvoiceas_paid
+  name: Mark an invoice as Paid
+  description: Pay an invoice.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: invoice_id
+    type: text
+  - name: value
+    type: text
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/creditcontrol/accounts/{{credit_account_id}}/invoices/{{invoice_id}}/payments
+    body:
+      value: "{{value}}"
+- key: postponeaninvoice
+  name: Postpone an invoice
+  description: Postpone an invoice.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: invoice_id
+    type: text
+  - name: due_days
+    type: text
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/creditcontrol/accounts/{{credit_account_id}}/invoices/{{invoice_id}}/postponement
+    body:
+      dueDays: "{{due_days}}"
+- key: accountstatements
+  name: Account statements
+  description: Get the account statements.
+  params:
+  - name: credit_account_id
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/statements
+  records: /statements
+- key: decreasebalanceofanaccount
+  name: Decrease balance of an account
+  description: Create a debit value updating the account BALANCE.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: statement_id
+    type: text
+  - name: value
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/statements/{{statement_id}}
+    body:
+      value: "{{value}}"
+- key: changetoleranceofanaccount
+  name: Change tolerance of an account
+  description: Increase the credit limit of a checking account.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: value
+    type: number
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/tolerance
+    body:
+      value: "{{value}}"
+- key: createa_pre_authorization
+  name: Create a Pre Authorization
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: expiration_date
+    type: text
+    description: date in ISO8601 (UTC) dateformat (optional default is 1(one) day)
+  - name: installments
+    type: text
+  - name: settle
+    type: json
+  - name: value
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/creditcontrol/accounts/{{credit_account_id}}/transaction
+    body:
+      expirationDate: "{{expiration_date}}"
+      installments: "{{installments}}"
+      settle: "{{settle}}"
+      value: "{{value}}"
+- key: createa_pre_authorization_usingid
+  name: Create a Pre Authorization (using id)
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: transaction_id
+    type: text
+  - name: expiration_date
+    type: text
+    description: date in ISO8601 (UTC) dateformat (optional default is 1(one) day)
+  - name: installments
+    type: text
+  - name: settle
+    type: json
+  - name: value
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/creditcontrol/accounts/{{credit_account_id}}/transactions/{{transaction_id}}
+    body:
+      expirationDate: "{{expiration_date}}"
+      installments: "{{installments}}"
+      settle: "{{settle}}"
+      value: "{{value}}"
+- key: cancela_pre_authorization
+  name: Cancel a Pre Authorization
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: transaction_id
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/creditcontrol/accounts/{{credit_account_id}}/transactions/{{transaction_id}}
+- key: partialor_total_refunda_settlement
+  name: Partial or Total Refund a Settlement
+  description: Refund a value from a already settled transaction.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: transaction_id
+    type: text
+  - name: value
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/creditcontrol/accounts/{{credit_account_id}}/transactions/{{transaction_id}}/refunds
+    body:
+      value: "{{value}}"
+- key: createor_update_settlement
+  name: Create or Update Settlement
+  description: Debit a value from checking account.
+  params:
+  - name: credit_account_id
+    type: text
+    description: Credit account's identification
+  - name: transaction_id
+    type: text
+  - name: value
+    type: text
+  folder: Customer Credit API/Account
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/creditcontrol/accounts/{{credit_account_id}}/transactions/{{transaction_id}}/settlement
+    body:
+      value: "{{value}}"
+- key: searchallinvoices
+  name: Search all invoices
+  description: Returns all invoices according to the informed query params in the request.
+  params:
+  - name: from
+    type: text
+    optional: true
+  - name: to
+    type: text
+    optional: true
+  - name: created_date_from
+    type: text
+    optional: true
+  - name: created_date_to
+    type: text
+    optional: true
+  - name: value
+    type: number
+    optional: true
+    description: Invoice's value. It must be completed with a decimal value.
+  - name: status
+    type: text
+    optional: true
+    description: Invoice's status. It must be completed with "Paid", "Cancelled" or "Open" value.
+  - name: friendly_id
+    type: text
+    optional: true
+    description: Invoice's identifier
+  - name: credit_account_id
+    type: text
+    optional: true
+    description: Credit account's identifier
+  folder: Customer Credit API/Invoices
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/invoices
+    query:
+      createdDateFrom: "{{created_date_from}}"
+      createdDateTo: "{{created_date_to}}"
+      creditAccountId: "{{credit_account_id}}"
+      friendlyId: "{{friendly_id}}"
+      from: "{{from}}"
+      status: "{{status}}"
+      to: "{{to}}"
+      value: "{{value}}"
+  records: /data
+- key: retrievestoreconfiguration
+  name: Retrieve store configuration
+  description: Get store configuration data.
+  folder: Customer Credit API/Store Configuration
+  connector: vtex_local_customer_credit_api
+  kind: http
+  request:
+    method: get
+    path: /api/creditcontrol/storeconfig
+- key: createorchangestoreconfiguration
+  name: Create or change store configuration
+  description: Create or change store configuration data.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: automaticCheckingAccountCreationEnabled, dailyInterestRate, defaultCreditValue, invoicePostponementLimit, maxPostponementDays, maxPreAuthorizationGrowthRate, myCreditsEnabled, postponementEnabled, taxRate, toleranceEnabled. Optional: notificationsSettings."
+  folder: Customer Credit API/Store Configuration
+  connector: vtex_local_customer_credit_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/creditcontrol/storeconfig
+    body: "{{body}}"

@@ -1,0 +1,70 @@
+key: azure_com_network_availabledelegations
+name: azure.com:network-availableDelegations
+version: "0.1.0"
+connectors:
+- name: azure_com_network_availabledelegations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: available_delegations_list
+  name: AvailableDelegations_List
+  description: >-
+    Gets all of the available subnet delegations for this subscription in this
+    region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location of the subnet.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_availabledelegations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/availableDelegations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: available_resource_group_delegations_list
+  name: AvailableResourceGroupDelegations_List
+  description: >-
+    Gets all of the available subnet delegations for this resource group in this
+    region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: location
+    type: text
+    description: The location of the domain name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_availabledelegations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/locations/{{location}}/availableDelegations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

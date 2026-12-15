@@ -1,0 +1,172 @@
+key: azure_com_automation_python2package
+name: azure.com:automation-python2package
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_python2package
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: python2_package_list_by_automation_account
+  name: Python2Package_ListByAutomationAccount
+  description: Retrieve a list of python 2 packages.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Python2Package
+  connector: azure_com_automation_python2package
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/python2Packages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: python2_package_get
+  name: Python2Package_Get
+  description: Retrieve the python 2 package identified by package name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: package_name
+    type: text
+    description: The python package name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Python2Package
+  connector: azure_com_automation_python2package
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/python2Packages/{{package_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: python2_package_create_or_update
+  name: Python2Package_CreateOrUpdate
+  description: Create or Update the python 2 package identified by package name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: package_name
+    type: text
+    description: The name of python package.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Python2Package
+  connector: azure_com_automation_python2package
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/python2Packages/{{package_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: python2_package_update
+  name: Python2Package_Update
+  description: Update the python 2 package identified by package name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: package_name
+    type: text
+    description: The name of python package.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Python2Package
+  connector: azure_com_automation_python2package
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/python2Packages/{{package_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: python2_package_delete
+  name: Python2Package_Delete
+  description: Delete the python 2 package by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: package_name
+    type: text
+    description: The python package name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Python2Package
+  connector: azure_com_automation_python2package
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/python2Packages/{{package_name}}
+    query:
+      api-version: "{{api_version}}"

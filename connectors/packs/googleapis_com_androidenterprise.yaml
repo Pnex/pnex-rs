@@ -1,0 +1,6195 @@
+key: googleapis_com_androidenterprise
+name: googleapis.com:androidenterprise
+version: "0.1.0"
+connectors:
+- name: googleapis_com_androidenterprise
+  kind: rest
+  host: androidenterprise.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: androidenterprise_enterprises_list
+  name: androidenterprise.enterprises.list
+  description: >-
+    Looks up an enterprise by domain name. This is only supported for enterprises
+    created via the Google-initiated creation flow. Lookup of the id is not needed for
+    enterprises created via the EMM-initiated flow since the EMM learns the
+    enterprise ID in the callback specified in the Enterprises.generateSignupUrl call.
+  params:
+  - name: domain
+    type: text
+    description: Required. The exact primary domain name of the enterprise to look up.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      domain: "{{domain}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /enterprise
+- key: androidenterprise_enterprises_acknowledge_notification_set
+  name: androidenterprise.enterprises.acknowledgeNotificationSet
+  description: >-
+    Acknowledges notifications that were received from
+    Enterprises.PullNotificationSet to prevent subsequent calls from returning the same notifications.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: notification_set_id
+    type: text
+    optional: true
+    description: >-
+      The notification set ID as returned by Enterprises.PullNotificationSet. This
+      must be provided.
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/acknowledgeNotificationSet
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      notificationSetId: "{{notification_set_id}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_complete_signup
+  name: androidenterprise.enterprises.completeSignup
+  description: >-
+    Completes the signup flow, by specifying the Completion token and Enterprise
+    token. This request must not be called multiple times for a given Enterprise Token.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: completion_token
+    type: text
+    optional: true
+    description: The Completion token initially returned by GenerateSignupUrl.
+  - name: enterprise_token
+    type: text
+    optional: true
+    description: The Enterprise token appended to the Callback URL.
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/completeSignup
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      completionToken: "{{completion_token}}"
+      enterpriseToken: "{{enterprise_token}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_enroll
+  name: androidenterprise.enterprises.enroll
+  description: Enrolls an enterprise with the calling EMM.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: administrator, googleAuthenticationSettings, id, name, primaryDomain."
+  - name: token
+    type: text
+    description: Required. The token provided by the enterprise to register the EMM.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/enroll
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      token: "{{token}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_enterprises_pull_notification_set
+  name: androidenterprise.enterprises.pullNotificationSet
+  description: >-
+    Pulls and returns a notification set for the enterprises associated with the
+    service account authenticated for the request. The notification set may be empty if
+    no notification are pending. A notification set returned needs to be
+    acknowledged within 20 seconds by calling Enterprises.AcknowledgeNotificationSet, unless the
+    notification set is empty. Notifications that are not acknowledged within the 20
+    seconds will eventually be included again in the response to another
+    PullNotificationSet reques…
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: request_mode
+    type: choice
+    values:
+    - waitForNotifications
+    - returnImmediately
+    optional: true
+    description: >-
+      The request mode for pulling notifications. Specifying waitForNotifications
+      will cause the request to block and wait until one or more notifications are
+      present, or return an empty notification list if no notifications are present after some
+      time. Specifying returnImmediately will cause the request…
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/pullNotificationSet
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      requestMode: "{{request_mode}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_generate_signup_url
+  name: androidenterprise.enterprises.generateSignupUrl
+  description: Generates a sign-up URL.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: callback_url
+    type: text
+    optional: true
+    description: >-
+      The callback URL to which the Admin will be redirected after successfully
+      creating an enterprise. Before redirecting there the system will add a single query
+      parameter to this URL named "enterpriseToken" which will contain an opaque token to
+      be used for the CompleteSignup request. Beware that this…
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/signupUrl
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      callbackUrl: "{{callback_url}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_get
+  name: androidenterprise.enterprises.get
+  description: Retrieves the name and domain of an enterprise.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_set_account
+  name: androidenterprise.enterprises.setAccount
+  description: Sets the account that will be used to authenticate to the API as the enterprise.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountEmail."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/account
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_enterprises_create_enrollment_token
+  name: androidenterprise.enterprises.createEnrollmentToken
+  description: >-
+    Returns a token for device enrollment. The DPC can encode this token within the
+    QR/NFC/zero-touch enrollment payload or fetch it before calling the on-device
+    API to authenticate the user. The token can be generated for each device or reused
+    across multiple devices.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: device_type
+    type: choice
+    values:
+    - unknown
+    - dedicatedDevice
+    - knowledgeWorker
+    optional: true
+    description: Whether it’s a dedicated device or a knowledge worker device.
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/createEnrollmentToken
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      deviceType: "{{device_type}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_create_web_token
+  name: androidenterprise.enterprises.createWebToken
+  description: >-
+    Returns a unique token to access an embeddable UI. To generate a web UI, pass
+    the generated token into the managed Google Play javascript API. Each token may
+    only be used to start one UI session. See the javascript API documentation for
+    further information.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: managedConfigurations, parent, permission, playSearch, privateApps, storeBuilder, webApps, zeroTouch."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/createWebToken
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_grouplicenses_list
+  name: androidenterprise.grouplicenses.list
+  description: >-
+    Retrieves IDs of all products for which the enterprise has a group license.
+    **Note:** This item has been deprecated. New integrations cannot use this method and
+    can refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/grouplicenses
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/groupLicenses
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /groupLicense
+- key: androidenterprise_grouplicenses_get
+  name: androidenterprise.grouplicenses.get
+  description: >-
+    Retrieves details of an enterprise's group license for a product. **Note:**
+    This item has been deprecated. New integrations cannot use this method and can refer
+    to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: group_license_id
+    type: text
+    description: >-
+      The ID of the product the group license is for, e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/grouplicenses
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/groupLicenses/{{group_license_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_grouplicenseusers_list
+  name: androidenterprise.grouplicenseusers.list
+  description: >-
+    Retrieves the IDs of the users who have been granted entitlements under the
+    license. **Note:** This item has been deprecated. New integrations cannot use this
+    method and can refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: group_license_id
+    type: text
+    description: >-
+      The ID of the product the group license is for, e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/grouplicenseusers
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/groupLicenses/{{group_license_id}}/users
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /user
+- key: androidenterprise_products_list
+  name: androidenterprise.products.list
+  description: >-
+    Finds approved products that match a query, or all approved products if there
+    is no query. **Note:** This item has been deprecated. New integrations cannot use
+    this method and can refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: approved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specifies whether to search among all products (false) or among only products
+      that have been approved (true). Only "true" is supported, and should be specified.
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/products
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      approved: "{{approved}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /product
+- key: androidenterprise_products_get
+  name: androidenterprise.products.get
+  description: Retrieves details of a product for display to an enterprise admin.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product, e.g. "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /features
+- key: androidenterprise_products_get_app_restrictions_schema
+  name: androidenterprise.products.getAppRestrictionsSchema
+  description: >-
+    Retrieves the schema that defines the configurable properties for this product.
+    All products have a schema, but this schema may be empty if no managed
+    configurations have been defined. This schema can be used to populate a UI that allows an
+    admin to configure the product. To apply a managed configuration based on the
+    schema obtained using this API, see Managed Configurations through Play.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}/appRestrictionsSchema
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /restrictions
+- key: androidenterprise_products_approve
+  name: androidenterprise.products.approve
+  description: >-
+    Approves the specified product and the relevant app permissions, if any. The
+    maximum number of products that you can approve per enterprise customer is 1,000.
+    To learn how to use managed Google Play to design and create a store layout to
+    display approved products to your users, see Store Layout Design. **Note:** This
+    item has been deprecated. New integrations cannot use this method and can refer to
+    our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: approvalUrlInfo, approvedPermissions."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}/approve
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_products_generate_approval_url
+  name: androidenterprise.products.generateApprovalUrl
+  description: >-
+    Generates a URL that can be rendered in an iframe to display the permissions
+    (if any) of a product. An enterprise admin must view these permissions and accept
+    them on behalf of their organization in order to approve that product. Admins
+    should accept the displayed permissions by interacting with a separate UI element in
+    the EMM console, which in turn should trigger the use of this URL as the
+    approvalUrlInfo.approvalUrl property in a Products.approve call to approve the product.
+    This URL can onl…
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}/generateApprovalUrl
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_managedconfigurationssettings_list
+  name: androidenterprise.managedconfigurationssettings.list
+  description: Lists all the managed configurations settings for the specified app.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product for which the managed configurations settings applies to.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/managedconfigurationssettings
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}/managedConfigurationsSettings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /managedConfigurationsSettings
+- key: androidenterprise_products_get_permissions
+  name: androidenterprise.products.getPermissions
+  description: Retrieves the Android app permissions required by this app.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}/permissions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /permission
+- key: androidenterprise_products_unapprove
+  name: androidenterprise.products.unapprove
+  description: >-
+    Unapproves the specified product (and the relevant app permissions, if any)
+    **Note:** This item has been deprecated. New integrations cannot use this method and
+    can refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: product_id
+    type: text
+    description: The ID of the product.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/products
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/products/{{product_id}}/unapprove
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_send_test_push_notification
+  name: androidenterprise.enterprises.sendTestPushNotification
+  description: >-
+    Sends a test notification to validate the EMM integration with the Google Cloud
+    Pub/Sub service for this enterprise.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/sendTestPushNotification
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_get_service_account
+  name: androidenterprise.enterprises.getServiceAccount
+  description: >-
+    Returns a service account and credentials. The service account can be bound to
+    the enterprise by calling setAccount. The service account is unique to this
+    enterprise and EMM, and will be deleted if the enterprise is unbound. The credentials
+    contain private key data and are not stored server-side. This method can only be
+    called after calling Enterprises.Enroll or Enterprises.CompleteSignup, and before
+    Enterprises.SetAccount; at other times it will return an error. Subsequent calls
+    after the firs…
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: key_type
+    type: choice
+    values:
+    - googleCredentials
+    - pkcs12
+    optional: true
+    description: The type of credential to return with the service account. Required.
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/serviceAccount
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      keyType: "{{key_type}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_serviceaccountkeys_list
+  name: androidenterprise.serviceaccountkeys.list
+  description: >-
+    Lists all active credentials for the service account associated with this
+    enterprise. Only the ID and key type are returned. The calling service account must
+    have been retrieved by calling Enterprises.GetServiceAccount and must have been set
+    as the enterprise service account by calling Enterprises.SetAccount.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/serviceaccountkeys
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/serviceAccountKeys
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /serviceAccountKey
+- key: androidenterprise_serviceaccountkeys_insert
+  name: androidenterprise.serviceaccountkeys.insert
+  description: >-
+    Generates new credentials for the service account associated with this
+    enterprise. The calling service account must have been retrieved by calling
+    Enterprises.GetServiceAccount and must have been set as the enterprise service account by
+    calling Enterprises.SetAccount. Only the type of the key should be populated in the
+    resource to be inserted.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: data, id, publicData, type."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/serviceaccountkeys
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/serviceAccountKeys
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_serviceaccountkeys_delete
+  name: androidenterprise.serviceaccountkeys.delete
+  description: >-
+    Removes and invalidates the specified credentials for the service account
+    associated with this enterprise. The calling service account must have been retrieved
+    by calling Enterprises.GetServiceAccount and must have been set as the enterprise
+    service account by calling Enterprises.SetAccount.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: key_id
+    type: text
+    description: The ID of the key.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/serviceaccountkeys
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/serviceAccountKeys/{{key_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_get_store_layout
+  name: androidenterprise.enterprises.getStoreLayout
+  description: >-
+    Returns the store layout for the enterprise. If the store layout has not been
+    set, returns "basic" as the store layout type and no homepage.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_set_store_layout
+  name: androidenterprise.enterprises.setStoreLayout
+  description: >-
+    Sets the store layout for the enterprise. By default, storeLayoutType is set to
+    "basic" and the basic store layout is enabled. The basic layout only contains
+    apps approved by the admin, and that have been added to the available product set
+    for a user (using the setAvailableProductSet call). Apps on the page are sorted in
+    order of their product ID value. If you create a custom store layout (by setting
+    storeLayoutType = "custom" and setting a homepage), the basic store layout is
+    disabled.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: homepageId, storeLayoutType."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_storelayoutpages_list
+  name: androidenterprise.storelayoutpages.list
+  description: Retrieves the details of all pages in the store.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/storelayoutpages
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /page
+- key: androidenterprise_storelayoutpages_insert
+  name: androidenterprise.storelayoutpages.insert
+  description: Inserts a new store page.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, link, name."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/storelayoutpages
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_storelayoutpages_get
+  name: androidenterprise.storelayoutpages.get
+  description: Retrieves details of a store page.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/storelayoutpages
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_storelayoutpages_update
+  name: androidenterprise.storelayoutpages.update
+  description: Updates the content of a store page.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, link, name."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/storelayoutpages
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_storelayoutpages_delete
+  name: androidenterprise.storelayoutpages.delete
+  description: Deletes a store page.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/storelayoutpages
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_storelayoutclusters_list
+  name: androidenterprise.storelayoutclusters.list
+  description: Retrieves the details of all clusters on the specified page.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/storelayoutclusters
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}/clusters
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /cluster
+- key: androidenterprise_storelayoutclusters_insert
+  name: androidenterprise.storelayoutclusters.insert
+  description: Inserts a new cluster in a page.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name, orderInPage, productId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/storelayoutclusters
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}/clusters
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_storelayoutclusters_get
+  name: androidenterprise.storelayoutclusters.get
+  description: Retrieves details of a cluster.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/storelayoutclusters
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}/clusters/{{cluster_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_storelayoutclusters_update
+  name: androidenterprise.storelayoutclusters.update
+  description: Updates a cluster.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name, orderInPage, productId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/storelayoutclusters
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}/clusters/{{cluster_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: androidenterprise_storelayoutclusters_delete
+  name: androidenterprise.storelayoutclusters.delete
+  description: Deletes a cluster.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: page_id
+    type: text
+    description: The ID of the page.
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/storelayoutclusters
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/storeLayout/pages/{{page_id}}/clusters/{{cluster_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_enterprises_unenroll
+  name: androidenterprise.enterprises.unenroll
+  description: Unenrolls an enterprise from the calling EMM.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/enterprises
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/unenroll
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_users_list
+  name: androidenterprise.users.list
+  description: >-
+    Looks up a user by primary email address. This is only supported for
+    Google-managed users. Lookup of the id is not needed for EMM-managed users because the id
+    is already returned in the result of the Users.insert call.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: email
+    type: text
+    description: Required. The exact primary email address of the user to look up.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/users
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      email: "{{email}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /user
+- key: androidenterprise_users_insert
+  name: androidenterprise.users.insert
+  description: >-
+    Creates a new EMM-managed user. The Users resource passed in the body of the
+    request should include an accountIdentifier and an accountType. If a corresponding
+    user already exists with the same account identifier, the user will be updated
+    with the resource. In this case only the displayName field can be changed.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountIdentifier, accountType, displayName, id, managementType, primaryEmail."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/users
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_users_get
+  name: androidenterprise.users.get
+  description: Retrieves a user's details.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_users_update
+  name: androidenterprise.users.update
+  description: >-
+    Updates the details of an EMM-managed user. Can be used with EMM-managed users
+    only (not Google managed users). Pass the new details in the Users resource in
+    the request body. Only the displayName field can be changed. Other fields must
+    either be unset or have the currently active value.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountIdentifier, accountType, displayName, id, managementType, primaryEmail."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_users_delete
+  name: androidenterprise.users.delete
+  description: Deleted an EMM-managed user.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_users_generate_authentication_token
+  name: androidenterprise.users.generateAuthenticationToken
+  description: >-
+    Generates an authentication token which the device policy client can use to
+    provision the given EMM-managed user account on a device. The generated token is
+    single-use and expires after a few minutes. You can provision a maximum of 10
+    devices per user. This call only works with EMM-managed accounts.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/authenticationToken
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_users_get_available_product_set
+  name: androidenterprise.users.getAvailableProductSet
+  description: >-
+    Retrieves the set of products a user is entitled to access. **Note:** This item
+    has been deprecated. New integrations cannot use this method and can refer to
+    our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/availableProductSet
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_users_set_available_product_set
+  name: androidenterprise.users.setAvailableProductSet
+  description: >-
+    Modifies the set of products that a user is entitled to access (referred to as
+    *whitelisted* products). Only products that are approved or products that were
+    previously approved (products with revoked approval) can be whitelisted. **Note:**
+    This item has been deprecated. New integrations cannot use this method and can
+    refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: productId, productSetBehavior, productVisibility."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/availableProductSet
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_users_revoke_device_access
+  name: androidenterprise.users.revokeDeviceAccess
+  description: >-
+    Revokes access to all devices currently provisioned to the user. The user will
+    no longer be able to use the managed Play store on any of their managed devices.
+    This call only works with EMM-managed accounts.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/users
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/deviceAccess
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_devices_list
+  name: androidenterprise.devices.list
+  description: Retrieves the IDs of all of a user's devices.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/devices
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /device
+- key: androidenterprise_devices_get
+  name: androidenterprise.devices.get
+  description: Retrieves the details of a device.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/devices
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_devices_update
+  name: androidenterprise.devices.update
+  description: >-
+    Updates the device policy. To ensure the policy is properly enforced, you need
+    to prevent unmanaged accounts from accessing Google Play by setting the
+    allowed_accounts in the managed configuration for the Google Play package. See restrict
+    accounts in Google Play. When provisioning a new device, you should set the device
+    policy using this method before adding the managed Google Play Account to the
+    device, otherwise the policy will not be applied for a short period of time after
+    adding the accoun…
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: androidId, device, latestBuildFingerprint, maker, managementType, model, policy, product, report, retailBrand, sdkVersion."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/devices
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: androidenterprise_devices_force_report_upload
+  name: androidenterprise.devices.forceReportUpload
+  description: >-
+    Uploads a report containing any changes in app states on the device since the
+    last report was generated. You can call this method up to 3 times every 24 hours
+    for a given device. If you exceed the quota, then the Google Play EMM API returns
+    HTTP 429 Too Many Requests.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/devices
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/forceReportUpload
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_installs_list
+  name: androidenterprise.installs.list
+  description: Retrieves the details of all apps installed on the specified device.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/installs
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/installs
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /install
+- key: androidenterprise_installs_get
+  name: androidenterprise.installs.get
+  description: Retrieves details of an installation of an app on a device.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: install_id
+    type: text
+    description: >-
+      The ID of the product represented by the install, e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/installs
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/installs/{{install_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+- key: androidenterprise_installs_update
+  name: androidenterprise.installs.update
+  description: >-
+    Requests to install the latest version of an app to a device. If the app is
+    already installed, then it is updated to the latest version if necessary.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: install_id
+    type: text
+    description: >-
+      The ID of the product represented by the install, e.g.
+      "app:com.google.android.gm".
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: installState, productId, versionCode."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Google Play EMM API/installs
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/installs/{{install_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: androidenterprise_installs_delete
+  name: androidenterprise.installs.delete
+  description: >-
+    Requests to remove an app from a device. A call to get or list will still show
+    the app as installed on the device until it is actually removed.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: install_id
+    type: text
+    description: >-
+      The ID of the product represented by the install, e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/installs
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/installs/{{install_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+- key: androidenterprise_managedconfigurationsfordevice_list
+  name: androidenterprise.managedconfigurationsfordevice.list
+  description: >-
+    Lists all the per-device managed configurations for the specified device. Only
+    the ID is set.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/managedconfigurationsfordevice
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/managedConfigurationsForDevice
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /managedConfigurationForDevice
+- key: androidenterprise_managedconfigurationsfordevice_get
+  name: androidenterprise.managedconfigurationsfordevice.get
+  description: Retrieves details of a per-device managed configuration.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: managed_configuration_for_device_id
+    type: text
+    description: >-
+      The ID of the managed configuration (a product ID), e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/managedconfigurationsfordevice
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/managedConfigurationsForDevice/{{managed_configuration_for_device_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+- key: androidenterprise_managedconfigurationsfordevice_update
+  name: androidenterprise.managedconfigurationsfordevice.update
+  description: >-
+    Adds or updates a per-device managed configuration for an app for the specified
+    device.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: managed_configuration_for_device_id
+    type: text
+    description: >-
+      The ID of the managed configuration (a product ID), e.g.
+      "app:com.google.android.gm".
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: configurationVariables, kind, managedProperty, productId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Google Play EMM API/managedconfigurationsfordevice
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/managedConfigurationsForDevice/{{managed_configuration_for_device_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: androidenterprise_managedconfigurationsfordevice_delete
+  name: androidenterprise.managedconfigurationsfordevice.delete
+  description: Removes a per-device managed configuration for an app for the specified device.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The Android ID of the device.
+  - name: managed_configuration_for_device_id
+    type: text
+    description: >-
+      The ID of the managed configuration (a product ID), e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/managedconfigurationsfordevice
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/managedConfigurationsForDevice/{{managed_configuration_for_device_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+- key: androidenterprise_devices_get_state
+  name: androidenterprise.devices.getState
+  description: >-
+    Retrieves whether a device's access to Google services is enabled or disabled.
+    The device state takes effect only if enforcing EMM policies on Android devices
+    is enabled in the Google Admin Console. Otherwise, the device state is ignored and
+    all devices are allowed access to Google services. This is only supported for
+    Google-managed users.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/devices
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/state
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_devices_set_state
+  name: androidenterprise.devices.setState
+  description: >-
+    Sets whether a device's access to Google services is enabled or disabled. The
+    device state takes effect only if enforcing EMM policies on Android devices is
+    enabled in the Google Admin Console. Otherwise, the device state is ignored and all
+    devices are allowed access to Google services. This is only supported for
+    Google-managed users.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: device_id
+    type: text
+    description: The ID of the device.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountState."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/devices
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/devices/{{device_id}}/state
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: androidenterprise_entitlements_list
+  name: androidenterprise.entitlements.list
+  description: >-
+    Lists all entitlements for the specified user. Only the ID is set. **Note:**
+    This item has been deprecated. New integrations cannot use this method and can
+    refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/entitlements
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/entitlements
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /entitlement
+- key: androidenterprise_entitlements_get
+  name: androidenterprise.entitlements.get
+  description: >-
+    Retrieves details of an entitlement. **Note:** This item has been deprecated.
+    New integrations cannot use this method and can refer to our new recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: entitlement_id
+    type: text
+    description: The ID of the entitlement (a product ID), e.g. "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/entitlements
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/entitlements/{{entitlement_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_entitlements_update
+  name: androidenterprise.entitlements.update
+  description: >-
+    Adds or updates an entitlement to an app for a user. **Note:** This item has
+    been deprecated. New integrations cannot use this method and can refer to our new
+    recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: entitlement_id
+    type: text
+    description: The ID of the entitlement (a product ID), e.g. "app:com.google.android.gm".
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: productId, reason."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/entitlements
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/entitlements/{{entitlement_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: androidenterprise_entitlements_delete
+  name: androidenterprise.entitlements.delete
+  description: >-
+    Removes an entitlement to an app for a user. **Note:** This item has been
+    deprecated. New integrations cannot use this method and can refer to our new
+    recommendations.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: entitlement_id
+    type: text
+    description: The ID of the entitlement (a product ID), e.g. "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/entitlements
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/entitlements/{{entitlement_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_managedconfigurationsforuser_list
+  name: androidenterprise.managedconfigurationsforuser.list
+  description: >-
+    Lists all the per-user managed configurations for the specified user. Only the
+    ID is set.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/managedconfigurationsforuser
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/managedConfigurationsForUser
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /managedConfigurationForUser
+- key: androidenterprise_managedconfigurationsforuser_get
+  name: androidenterprise.managedconfigurationsforuser.get
+  description: >-
+    Retrieves details of a per-user managed configuration for an app for the
+    specified user.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: managed_configuration_for_user_id
+    type: text
+    description: >-
+      The ID of the managed configuration (a product ID), e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/managedconfigurationsforuser
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/managedConfigurationsForUser/{{managed_configuration_for_user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_managedconfigurationsforuser_update
+  name: androidenterprise.managedconfigurationsforuser.update
+  description: >-
+    Adds or updates the managed configuration settings for an app for the specified
+    user. If you support the Managed configurations iframe, you can apply managed
+    configurations to a user by specifying an mcmId and its associated configuration
+    variables (if any) in the request. Alternatively, all EMMs can apply managed
+    configurations by passing a list of managed properties.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: managed_configuration_for_user_id
+    type: text
+    description: >-
+      The ID of the managed configuration (a product ID), e.g.
+      "app:com.google.android.gm".
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: configurationVariables, kind, managedProperty, productId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Google Play EMM API/managedconfigurationsforuser
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/managedConfigurationsForUser/{{managed_configuration_for_user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: androidenterprise_managedconfigurationsforuser_delete
+  name: androidenterprise.managedconfigurationsforuser.delete
+  description: Removes a per-user managed configuration for an app for the specified user.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: managed_configuration_for_user_id
+    type: text
+    description: >-
+      The ID of the managed configuration (a product ID), e.g.
+      "app:com.google.android.gm".
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/managedconfigurationsforuser
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /androidenterprise/v1/enterprises/{{enterprise_id}}/users/{{user_id}}/managedConfigurationsForUser/{{managed_configuration_for_user_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_webapps_list
+  name: androidenterprise.webapps.list
+  description: Retrieves the details of all web apps for a given enterprise.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/webapps
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/webApps
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /webApp
+- key: androidenterprise_webapps_insert
+  name: androidenterprise.webapps.insert
+  description: Creates a new web app for the enterprise.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: displayMode, icons, isPublished, startUrl, title, versionCode, webAppId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/webapps
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/webApps
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_webapps_get
+  name: androidenterprise.webapps.get
+  description: Gets an existing web app.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: web_app_id
+    type: text
+    description: The ID of the web app.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/webapps
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/webApps/{{web_app_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_webapps_update
+  name: androidenterprise.webapps.update
+  description: Updates an existing web app.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: web_app_id
+    type: text
+    description: The ID of the web app.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: displayMode, icons, isPublished, startUrl, title, versionCode, webAppId."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Play EMM API/webapps
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/webApps/{{web_app_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: androidenterprise_webapps_delete
+  name: androidenterprise.webapps.delete
+  description: Deletes an existing web app.
+  params:
+  - name: enterprise_id
+    type: text
+    description: The ID of the enterprise.
+  - name: web_app_id
+    type: text
+    description: The ID of the web app.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Play EMM API/webapps
+  connector: googleapis_com_androidenterprise
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /androidenterprise/v1/enterprises/{{enterprise_id}}/webApps/{{web_app_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: androidenterprise_permissions_get
+  name: androidenterprise.permissions.get
+  description: >-
+    Retrieves details of an Android app permission for display to an enterprise
+    admin.
+  params:
+  - name: permission_id
+    type: text
+    description: The ID of the permission.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: language
+    type: text
+    optional: true
+    description: The BCP47 tag for the user's preferred language (e.g. "en-US", "de")
+  folder: Google Play EMM API/permissions
+  connector: googleapis_com_androidenterprise
+  kind: http
+  request:
+    method: get
+    path: /androidenterprise/v1/permissions/{{permission_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      language: "{{language}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"

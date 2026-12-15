@@ -1,0 +1,2499 @@
+key: apptigent_com
+name: apptigent.com
+version: "0.1.0"
+connectors:
+- name: apptigent_com
+  kind: rest
+  host: connect.apptigent.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/utilities
+    auth: header
+    header_name: X-IBM-Client-Id
+queries:
+- key: add_to_collection
+  name: Collections - Add to collection
+  description: Add an item to a collection
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input. Optional: index, item, items."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AddToCollection
+    body: "{{body}}"
+- key: csv_to_json
+  name: Data - CSV to JSON
+  description: Convert a CSV string to a JSON array
+  params:
+  - name: header
+    type: json
+    description: Include header row
+  - name: input
+    type: text
+    description: CSV string
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CSVtoJSON
+    body:
+      header: "{{header}}"
+      input: "{{input}}"
+- key: calculate_absolute
+  name: Math - Calculate Absolute
+  description: Calculate the absolute value of a number
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateAbsolute
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_addition
+  name: Math - Calculate Addition
+  description: Calculate the sum of two numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value
+  - name: value
+    type: number
+    description: Addend, subtrahend, factor, divisor or radicand
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateAddition
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      value: "{{value}}"
+- key: calculate_average
+  name: Math - Calculate average
+  description: Calculate the average of two or more numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: json
+    description: Colllection of values to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateAverage
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_cosine
+  name: Math - Calculate Cosine
+  description: Calculate the cosine value of an angle
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateCosine
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_division
+  name: Math - Calculate Division
+  description: Calculate the quotient of two numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value
+  - name: value
+    type: number
+    description: Addend, subtrahend, factor, divisor or radicand
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateDivision
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      value: "{{value}}"
+- key: calculate_logarithm
+  name: Math - Calculate Logarithm
+  description: Calculate the logarithm of a number
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateLogarithm
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_median
+  name: Math - Calculate median
+  description: Calculate the median of two or more numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: json
+    description: Colllection of values to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateMedian
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_min_max
+  name: Math - Calculate minimum or maximum
+  description: Calculate the minimum or maximum value in a sequence of numbers
+  params:
+  - name: input
+    type: json
+    description: Colllection of values to calculate
+  - name: type
+    type: choice
+    values:
+    - Minimum
+    - Maximum
+    description: Minimum or Maximum
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateMinMax
+    body:
+      input: "{{input}}"
+      type: "{{type}}"
+- key: calculate_modulo
+  name: Math - Calculate Modulo
+  description: Calculate the remainder of dividing two numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value
+  - name: value
+    type: number
+    description: Addend, subtrahend, factor, divisor or radicand
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateModulo
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      value: "{{value}}"
+- key: calculate_multiplication
+  name: Math - Calculate Multiplication
+  description: Calculate the product of two numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value
+  - name: value
+    type: number
+    description: Addend, subtrahend, factor, divisor or radicand
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateMultiplication
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      value: "{{value}}"
+- key: calculate_nth_root
+  name: Math - Calculate Nth Root
+  description: Calculate the n-th root of a number
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value
+  - name: value
+    type: number
+    description: Addend, subtrahend, factor, divisor or radicand
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateNthRoot
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      value: "{{value}}"
+- key: calculate_power
+  name: Math - Calculate power
+  description: Raise number to a specified power
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Number to raise
+  - name: power
+    type: number
+    description: Power
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculatePower
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      power: "{{power}}"
+- key: calculate_sine
+  name: Math - Calculate Sine
+  description: Calculate the sine value of an angle
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateSine
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_square_root
+  name: Math - Calculate Square Root
+  description: Calculate the square root of a number
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateSquareRoot
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_subtraction
+  name: Math - Calculate Subtraction
+  description: Calculate the difference between two numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value
+  - name: value
+    type: number
+    description: Addend, subtrahend, factor, divisor or radicand
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateSubtraction
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+      value: "{{value}}"
+- key: calculate_sum
+  name: Math - Calculate sum
+  description: Calculate the sum of two or more numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: json
+    description: Colllection of values to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateSum
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_tangent
+  name: Math - Calculate Tangent
+  description: Calculate the tangent value of an angle
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateTangent
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: calculate_variance
+  name: Math - Calculate variance
+  description: Calculate the statistical variance of two or more numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: json
+    description: Colllection of values to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CalculateVariance
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: collection_contains_number
+  name: Collections - Contains number
+  description: Determine if a collection contains a specific number
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input, match. Optional: type."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CollectionContainsNumber
+    body: "{{body}}"
+- key: collection_contains_string
+  name: Collections - Contains string
+  description: Determine if any items in a collection contain a specific string
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input, match. Optional: ignorecase, trim."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CollectionContainsString
+    body: "{{body}}"
+- key: collection_ends_with_string
+  name: Collections - Ends with string
+  description: Determine if any items in a collection end with a specific string
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input, match. Optional: ignorecase, trim."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CollectionEndsWithString
+    body: "{{body}}"
+- key: collection_starts_with_string
+  name: Collections - Starts with string
+  description: Determine if any items in a collection start with a specific string
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input, match. Optional: ignorecase, trim."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CollectionStartsWithString
+    body: "{{body}}"
+- key: collection_to_json
+  name: Collections - Collection to JSON
+  description: Convert a collection to a named JSON object
+  params:
+  - name: input
+    type: json
+    description: Collection containing strings to convert
+  - name: name
+    type: text
+    description: Collection name
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CollectionToJSON
+    body:
+      input: "{{input}}"
+      name: "{{name}}"
+- key: collection_to_xml
+  name: Collections - Collection to XML
+  description: Convert a collection to an XML string
+  params:
+  - name: child
+    type: text
+    description: Name of child XML node(s)
+  - name: input
+    type: json
+    description: Collection containing strings to convert
+  - name: root
+    type: text
+    description: Name of root XML node
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CollectionToXML
+    body:
+      child: "{{child}}"
+      input: "{{input}}"
+      root: "{{root}}"
+- key: compare_strings
+  name: Text - Compare strings
+  description: Perform a comparison of two strings
+  params:
+  - name: compare
+    type: text
+    description: Comparison string
+  - name: input
+    type: text
+    description: Original string
+  - name: lower
+    type: text
+    description: Convert strings to lowercase before comparison
+  - name: trim
+    type: text
+    description: Trim strings before comparison
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CompareStrings
+    body:
+      compare: "{{compare}}"
+      input: "{{input}}"
+      lower: "{{lower}}"
+      trim: "{{trim}}"
+- key: contains_string
+  name: Text - Contains string
+  description: Determine if a string contains another string
+  params:
+  - name: find
+    type: text
+    description: Text to match
+  - name: input
+    type: text
+    description: Text to search
+  - name: lower
+    type: text
+    description: Convert strings to lowercase
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ContainsString
+    body:
+      find: "{{find}}"
+      input: "{{input}}"
+      lower: "{{lower}}"
+- key: convert_angle
+  name: Math - Convert angle
+  description: Convert value from one angle measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Arcminute
+    - Arcsecond
+    - Centiradian
+    - Deciradian
+    - Degree
+    - Gradian
+    - Microdegree
+    - Microradian
+    - Millidegree
+    - Milliradian
+    - Nanodegree
+    - Nanoradian
+    - Radian
+    - Revolution
+  - name: target
+    type: choice
+    values:
+    - Arcminute
+    - Arcsecond
+    - Centiradian
+    - Deciradian
+    - Degree
+    - Gradian
+    - Microdegree
+    - Microradian
+    - Millidegree
+    - Milliradian
+    - Nanodegree
+    - Nanoradian
+    - Radian
+    - Revolution
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertAngle
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_area
+  name: Math - Convert area
+  description: Convert value from one area measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Acre
+    - Hectare
+    - SquareCentimeter
+    - SquareDecimeter
+    - SquareFoot
+    - SquareInch
+    - SquareKilometer
+    - SquareMeter
+    - SquareMicrometer
+    - SquareMile
+    - SquareMillimeter
+    - SquareYard
+  - name: target
+    type: choice
+    values:
+    - Acre
+    - Hectare
+    - SquareCentimeter
+    - SquareDecimeter
+    - SquareFoot
+    - SquareInch
+    - SquareKilometer
+    - SquareMeter
+    - SquareMicrometer
+    - SquareMile
+    - SquareMillimeter
+    - SquareYard
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertArea
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_case
+  name: Text - Convert case
+  description: Convert string to upper, lower or title case
+  params:
+  - name: alphacase
+    type: choice
+    values:
+    - Upper
+    - Lower
+    - Title
+    description: Case of conversion result
+  - name: input
+    type: text
+    description: String containing the text to convert
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertCase
+    body:
+      alphacase: "{{alphacase}}"
+      input: "{{input}}"
+- key: convert_currency
+  name: Currency - Convert currency
+  description: Calculate monetary value in a different currency
+  params:
+  - name: input
+    type: number
+    description: Amount to convert
+  - name: source
+    type: choice
+    values:
+    - USD
+    - AUD
+    - BGN
+    - BRL
+    - CAD
+    - CHF
+    - CNY
+    - CZK
+    - DKK
+    - EUR
+    - GBP
+    - HKD
+    - HRK
+    - HUF
+    - IDR
+    - ILS
+    - INR
+    - ISK
+    - JPY
+    - KRW
+    - MXN
+    - MYR
+    - NOK
+    - NZD
+    - PHP
+    - PLN
+    - RON
+    - RUB
+    - SGD
+    - SEK
+    - THB
+    - TRY
+    - ZAR
+  - name: target
+    type: choice
+    values:
+    - USD
+    - AUD
+    - BGN
+    - BRL
+    - CAD
+    - CHF
+    - CNY
+    - CZK
+    - DKK
+    - EUR
+    - GBP
+    - HKD
+    - HRK
+    - HUF
+    - IDR
+    - ILS
+    - INR
+    - ISK
+    - JPY
+    - KRW
+    - MXN
+    - MYR
+    - NOK
+    - NZD
+    - PHP
+    - PLN
+    - RON
+    - RUB
+    - SGD
+    - SEK
+    - THB
+    - TRY
+    - ZAR
+  folder: PowerTools Developer/Finance
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertCurrency
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_distance
+  name: Math - Convert distance
+  description: Convert value from one distance measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Centimeter
+    - Decimeter
+    - Fathom
+    - Foot
+    - Hectometer
+    - Inch
+    - Kilometer
+    - LightYear
+    - Meter
+    - Micrometer
+    - Mile
+    - Millimeter
+    - Nanometer
+    - NauticalMile
+    - Yard
+  - name: target
+    type: choice
+    values:
+    - Centimeter
+    - Decimeter
+    - Fathom
+    - Foot
+    - Hectometer
+    - Inch
+    - Kilometer
+    - LightYear
+    - Meter
+    - Micrometer
+    - Mile
+    - Millimeter
+    - Nanometer
+    - NauticalMile
+    - Yard
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertDistance
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_duration
+  name: Math - Convert duration
+  description: Convert value from one duration measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Day
+    - Hour
+    - Microsecond
+    - Millisecond
+    - Minute
+    - Month
+    - Nanosecond
+    - Second
+    - Week
+    - Year
+  - name: target
+    type: choice
+    values:
+    - Day
+    - Hour
+    - Microsecond
+    - Millisecond
+    - Minute
+    - Month
+    - Nanosecond
+    - Second
+    - Week
+    - Year
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertDuration
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_energy
+  name: Math - Convert energy
+  description: Convert value from one energy measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - BritishThermalUnit
+    - Calorie
+    - ElectronVolt
+    - FootPound
+    - GigawattHour
+    - Joule
+    - Kilocalorie
+    - Kilojoule
+    - KilowattHour
+    - Megajoule
+    - MegawattHour
+    - TerawattHour
+    - Therm (EU)
+    - Therm (UK)
+    - Therm (US)
+    - WattHour
+  - name: target
+    type: choice
+    values:
+    - BritishThermalUnit
+    - Calorie
+    - ElectronVolt
+    - FootPound
+    - GigawattHour
+    - Joule
+    - Kilocalorie
+    - Kilojoule
+    - KilowattHour
+    - Megajoule
+    - MegawattHour
+    - TerawattHour
+    - Therm (EU)
+    - Therm (UK)
+    - Therm (US)
+    - WattHour
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertEnergy
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_power
+  name: Math - Convert power
+  description: Convert value from one power measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - BritishThermalUnitPerHour
+    - Decawatt
+    - Deciwatt
+    - ElectricalHorsepower
+    - Femtowatt
+    - Gigawatt
+    - HydraulicHorsepower
+    - Kilowatt
+    - MechanicalHorsepower
+    - Megawatt
+    - Microwatt
+    - Milliwatt
+    - Nanowatt
+    - Petawatt
+    - Picowatt
+    - Terawatt
+    - Watt
+  - name: target
+    type: choice
+    values:
+    - BritishThermalUnitPerHour
+    - Decawatt
+    - Deciwatt
+    - ElectricalHorsepower
+    - Femtowatt
+    - Gigawatt
+    - HydraulicHorsepower
+    - Kilowatt
+    - MechanicalHorsepower
+    - Megawatt
+    - Microwatt
+    - Milliwatt
+    - Nanowatt
+    - Petawatt
+    - Picowatt
+    - Terawatt
+    - Watt
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertPower
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_speed
+  name: Math - Convert speed
+  description: Convert value from one speed measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - CentimeterPerHour
+    - CentimeterPerMinute
+    - CentimeterPerSecond
+    - DecimeterPerMinute
+    - DecimeterPerSecond
+    - FootPerHour
+    - FootPerMinute
+    - FootPerSecond
+    - InchPerHour
+    - InchPerMinute
+    - InchPerSecond
+    - KilometerPerHour
+    - KilometerPerMinute
+    - KilometerPerSecond
+    - Knot
+    - MeterPerHour
+    - MeterPerMinute
+    - MeterPerSecond
+    - MicrometerPerMinute
+    - MicrometerPerSecond
+    - MilePerHour
+    - MillimeterPerHour
+    - MillimeterPerMinute
+    - MillimeterPerSecond
+    - NanometerPerMinute
+    - NanometerPerSecond
+    - YardPerHour
+    - YardPerMinute
+    - YardPerSecond
+  - name: target
+    type: choice
+    values:
+    - CentimeterPerHour
+    - CentimeterPerMinute
+    - CentimeterPerSecond
+    - DecimeterPerMinute
+    - DecimeterPerSecond
+    - FootPerHour
+    - FootPerMinute
+    - FootPerSecond
+    - InchPerHour
+    - InchPerMinute
+    - InchPerSecond
+    - KilometerPerHour
+    - KilometerPerMinute
+    - KilometerPerSecond
+    - Knot
+    - MeterPerHour
+    - MeterPerMinute
+    - MeterPerSecond
+    - MicrometerPerMinute
+    - MicrometerPerSecond
+    - MilePerHour
+    - MillimeterPerHour
+    - MillimeterPerMinute
+    - MillimeterPerSecond
+    - NanometerPerMinute
+    - NanometerPerSecond
+    - YardPerHour
+    - YardPerMinute
+    - YardPerSecond
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertSpeed
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_temperature
+  name: Math - Convert temperature
+  description: Convert value from one temperature measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Celsius
+    - Fahrenheit
+    - Newton
+    - Kelvin
+  - name: target
+    type: choice
+    values:
+    - Celsius
+    - Fahrenheit
+    - Newton
+    - Kelvin
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertTemperature
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_volume
+  name: Math - Convert volume
+  description: Convert value from one volume measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Centiliter
+    - CubicCentimeter
+    - CubicDecimeter
+    - CubicFoot
+    - CubicHectometer
+    - CubicInch
+    - CubicKilometer
+    - CubicMeter
+    - CubicMillimeter
+    - CubicYard
+    - Deciliter
+    - ImperialBeerBarrel
+    - ImperialGallon
+    - ImperialOunce
+    - ImperialPint
+    - Kiloliter
+    - Liter
+    - Microliter
+    - Milliliter
+    - Gallon
+    - Cup
+    - Ounce
+    - Pint
+    - Quart
+    - Tablespoon
+    - Teaspoon
+  - name: target
+    type: choice
+    values:
+    - Centiliter
+    - CubicCentimeter
+    - CubicDecimeter
+    - CubicFoot
+    - CubicHectometer
+    - CubicInch
+    - CubicKilometer
+    - CubicMeter
+    - CubicMillimeter
+    - CubicYard
+    - Deciliter
+    - ImperialBeerBarrel
+    - ImperialGallon
+    - ImperialOunce
+    - ImperialPint
+    - Kiloliter
+    - Liter
+    - Microliter
+    - Milliliter
+    - Gallon
+    - Cup
+    - Ounce
+    - Pint
+    - Quart
+    - Tablespoon
+    - Teaspoon
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertVolume
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: convert_weight
+  name: Math - Convert weight
+  description: Convert value from one weight measurement to another
+  params:
+  - name: input
+    type: number
+  - name: source
+    type: choice
+    values:
+    - Centigram
+    - Decagram
+    - Decigram
+    - Grain
+    - Gram
+    - Hectogram
+    - Kilogram
+    - Microgram
+    - Milligram
+    - Nanogram
+    - Ounce
+    - Pound
+    - Stone
+    - Solar Mass
+    - Earth Mass
+    - Slug
+    - Short Ton
+    - Long Ton
+    - Ton
+    - Megaton
+    - Short Hundredweight
+    - Long Hundredweight
+  - name: target
+    type: choice
+    values:
+    - Centigram
+    - Decagram
+    - Decigram
+    - Grain
+    - Gram
+    - Hectogram
+    - Kilogram
+    - Microgram
+    - Milligram
+    - Nanogram
+    - Ounce
+    - Pound
+    - Stone
+    - Ton
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConvertWeight
+    body:
+      input: "{{input}}"
+      source: "{{source}}"
+      target: "{{target}}"
+- key: count_collection
+  name: Collections - Count collection
+  description: Count a collection of items
+  params:
+  - name: input
+    type: json
+    description: Collection of items to count
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CountCollection
+    body:
+      input: "{{input}}"
+- key: date_time_difference
+  name: DateTime - DateTime difference
+  description: Calculate the difference between two dates
+  params:
+  - name: date_time1
+    type: text
+    description: First date/time value
+  - name: date_time2
+    type: text
+    description: Second date/time value
+  folder: PowerTools Developer/DateTime
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DateTimeDifference
+    body:
+      dateTime1: "{{date_time1}}"
+      dateTime2: "{{date_time2}}"
+- key: date_time_info
+  name: DateTime - Get date and time information
+  description: >-
+    Retrieve useful date and time information, such as day of year, total seconds
+    and ticks
+  params:
+  - name: culture
+    type: choice
+    values:
+    - en-US
+    - af-ZA
+    - ar-AE
+    - ar-BH
+    - ar-DZ
+    - ar-EG
+    - ar-IQ
+    - ar-JO
+    - ar-KW
+    - ar-LB
+    - ar-LY
+    - ar-MA
+    - ar-OM
+    - ar-QA
+    - ar-SA
+    - ar-SY
+    - ar-TN
+    - ar-YE
+    - az-AZ
+    - be-BY
+    - bg-BG
+    - bs-BA
+    - ca-ES
+    - cs-CZ
+    - cy-GB
+    - da-DK
+    - de-AT
+    - de-CH
+    - de-DE
+    - de-LI
+    - de-LU
+    - el-GR
+    - en-AU
+    - en-BZ
+    - en-CA
+    - en-CB
+    - en-GB
+    - en-IE
+    - en-JM
+    - en-NZ
+    - en-PH
+    - en-TT
+    - en-ZA
+    - en-ZW
+    - es-AR
+    - es-BO
+    - es-CL
+    - es-CO
+    - es-CR
+    - es-DO
+    - es-EC
+    - es-ES
+    - es-GT
+    - es-HN
+    - es-MX
+    - es-NI
+    - es-PA
+    - es-PE
+    - es-PR
+    - es-PY
+    - es-SV
+    - es-UY
+    - es-VE
+    - et-EE
+    - eu-ES
+    - fa-IR
+    - fi-FI
+    - fo-FO
+    - fr-BE
+    - fr-CA
+    - fr-CH
+    - fr-FR
+    - fr-LU
+    - fr-MC
+    - gl-ES
+    - gu-IN
+    - he-IL
+    - hi-IN
+    - hr-BA
+    - hr-HR
+    - hu-HU
+    - hy-AM
+    - id-ID
+    - is-IS
+    - it-CH
+    - it-IT
+    - ja-JP
+    - ka-GE
+    - kk-KZ
+    - kn-IN
+    - ko-KR
+    - ky-KG
+    - lt-LT
+    - lv-LV
+    - mi-NZ
+    - mn-MN
+    - mr-IN
+    - ms-BN
+    - ms-MY
+    - mt-MT
+    - nl-BE
+    - nl-NL
+    - nn-NO
+    - ns-ZA
+    - pa-IN
+    - pl-PL
+    - ps-AR
+    - pt-BR
+    - pt-PT
+    - ro-RO
+    - ru-RU
+    - sa-IN
+    - sk-SK
+    - sl-SI
+    - sq-AL
+    - sr-BA
+    - sr-SP
+    - sv-FI
+    - sv-SE
+    - sw-KE
+    - ta-IN
+    - te-IN
+    - th-TH
+    - tl-PH
+    - tn-ZA
+    - tr-TR
+    - uk-UA
+    - ur-PK
+    - uz-UZ
+    - vi-VN
+    - zh-CN
+    - zh-HK
+    - zh-MO
+    - zh-SG
+    - zh-TW
+    - zu-ZA
+    description: Language culture
+  - name: input
+    type: text
+    description: Source date and time
+  folder: PowerTools Developer/DateTime
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DateTimeInfo
+    body:
+      culture: "{{culture}}"
+      input: "{{input}}"
+- key: decode_string
+  name: Text - Decode string
+  description: Decode a string encoded with Base64 encoding
+  params:
+  - name: source
+    type: text
+    description: Encoded string variable or text value
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DecodeString
+    body:
+      source: "{{source}}"
+- key: encode_string
+  name: Text - Encode string
+  description: Encode a string using Base64 encoding
+  params:
+  - name: source
+    type: text
+    description: String variable or text value
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /EncodeString
+    body:
+      source: "{{source}}"
+- key: filter_collection
+  name: Collections - Filter collection
+  description: Filter a collection of strings by keyword
+  params:
+  - name: input
+    type: json
+    description: Collection of strings to filter
+  - name: keywords
+    type: text
+    description: Keywords (separate multiple values with commas)
+  - name: match
+    type: choice
+    values:
+    - Any
+    - All
+    - None
+    description: Match type
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /FilterCollection
+    body:
+      input: "{{input}}"
+      keywords: "{{keywords}}"
+      match: "{{match}}"
+- key: format_currency
+  name: Currency - Format currency
+  description: Apply currency symbol to a numeric value
+  params:
+  - name: input
+    type: number
+    description: Amount to format
+  - name: target
+    type: choice
+    values:
+    - USD
+    - AUD
+    - BGN
+    - BRL
+    - CAD
+    - CHF
+    - CNY
+    - CZK
+    - DKK
+    - EUR
+    - GBP
+    - HKD
+    - HRK
+    - HUF
+    - IDR
+    - ILS
+    - INR
+    - ISK
+    - JPY
+    - KRW
+    - MXN
+    - MYR
+    - NOK
+    - NZD
+    - PHP
+    - PLN
+    - RON
+    - RUB
+    - SGD
+    - SEK
+    - THB
+    - TRY
+    - ZAR
+  folder: PowerTools Developer/Finance
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /FormatCurrency
+    body:
+      input: "{{input}}"
+      target: "{{target}}"
+- key: format_date_time
+  name: DateTime - Format date and time
+  description: Create a date/time string in a specific format
+  params:
+  - name: culture
+    type: choice
+    values:
+    - en-US
+    - af-ZA
+    - ar-AE
+    - ar-BH
+    - ar-DZ
+    - ar-EG
+    - ar-IQ
+    - ar-JO
+    - ar-KW
+    - ar-LB
+    - ar-LY
+    - ar-MA
+    - ar-OM
+    - ar-QA
+    - ar-SA
+    - ar-SY
+    - ar-TN
+    - ar-YE
+    - az-AZ
+    - be-BY
+    - bg-BG
+    - bs-BA
+    - ca-ES
+    - cs-CZ
+    - cy-GB
+    - da-DK
+    - de-AT
+    - de-CH
+    - de-DE
+    - de-LI
+    - de-LU
+    - el-GR
+    - en-AU
+    - en-BZ
+    - en-CA
+    - en-CB
+    - en-GB
+    - en-IE
+    - en-JM
+    - en-NZ
+    - en-PH
+    - en-TT
+    - en-ZA
+    - en-ZW
+    - es-AR
+    - es-BO
+    - es-CL
+    - es-CO
+    - es-CR
+    - es-DO
+    - es-EC
+    - es-ES
+    - es-GT
+    - es-HN
+    - es-MX
+    - es-NI
+    - es-PA
+    - es-PE
+    - es-PR
+    - es-PY
+    - es-SV
+    - es-UY
+    - es-VE
+    - et-EE
+    - eu-ES
+    - fa-IR
+    - fi-FI
+    - fo-FO
+    - fr-BE
+    - fr-CA
+    - fr-CH
+    - fr-FR
+    - fr-LU
+    - fr-MC
+    - gl-ES
+    - gu-IN
+    - he-IL
+    - hi-IN
+    - hr-BA
+    - hr-HR
+    - hu-HU
+    - hy-AM
+    - id-ID
+    - is-IS
+    - it-CH
+    - it-IT
+    - ja-JP
+    - ka-GE
+    - kk-KZ
+    - kn-IN
+    - ko-KR
+    - ky-KG
+    - lt-LT
+    - lv-LV
+    - mi-NZ
+    - mn-MN
+    - mr-IN
+    - ms-BN
+    - ms-MY
+    - mt-MT
+    - nl-BE
+    - nl-NL
+    - nn-NO
+    - ns-ZA
+    - pa-IN
+    - pl-PL
+    - ps-AR
+    - pt-BR
+    - pt-PT
+    - ro-RO
+    - ru-RU
+    - sa-IN
+    - sk-SK
+    - sl-SI
+    - sq-AL
+    - sr-BA
+    - sr-SP
+    - sv-FI
+    - sv-SE
+    - sw-KE
+    - ta-IN
+    - te-IN
+    - th-TH
+    - tl-PH
+    - tn-ZA
+    - tr-TR
+    - uk-UA
+    - ur-PK
+    - uz-UZ
+    - vi-VN
+    - zh-CN
+    - zh-HK
+    - zh-MO
+    - zh-SG
+    - zh-TW
+    - zu-ZA
+    description: Language culture
+  - name: format
+    type: text
+    description: Output format
+  - name: input
+    type: text
+    description: Source date and time
+  folder: PowerTools Developer/DateTime
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /FormatDateTime
+    body:
+      culture: "{{culture}}"
+      format: "{{format}}"
+      input: "{{input}}"
+- key: generate_guid
+  name: Text - Generate GUID
+  description: Generate a globally unique identifier
+  params:
+  - name: uppercase
+    type: text
+    description: All uppercase alpha characters
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GenerateGuid
+    body:
+      uppercase: "{{uppercase}}"
+- key: generate_hash
+  name: Text - Generate hash
+  description: Generate a hash value from a string
+  params:
+  - name: algorithm
+    type: choice
+    values:
+    - MD5
+    - SHA1
+    - SHA256
+    - SHA384
+    - SHA512
+    description: Hash algorithm
+  - name: input
+    type: text
+    description: Hash source string
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GenerateHash
+    body:
+      algorithm: "{{algorithm}}"
+      input: "{{input}}"
+- key: generate_qrcode
+  name: Files - Generate QR code
+  description: Generate a QR code image
+  params:
+  - name: input
+    type: text
+    description: Text value(s) (vertical bar delimited by type)
+  - name: payload
+    type: choice
+    values:
+    - Plain Text (string)
+    - Bitcoin Payment (address|amount|label|message)
+    - Bookmark (url|title)
+    - >-
+      Calendar Event (subject|description|location|start|end|allDayEvent['true' or
+      'false']|format ['universal' or 'iCal'])
+    - Geolocation (latitude|longitude)
+    - Mail (recipient|subject|message)
+    - Phone Number (string)
+    - SMS (number|message)
+    - URL (string)
+    - WiFi (ssid|password|authenticationMode ['WEP', 'WPA' or 'WPA2'])
+    description: Payload type
+  folder: PowerTools Developer/Files
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GenerateQRCode
+    body:
+      input: "{{input}}"
+      payload: "{{payload}}"
+- key: json_to_csv
+  name: Data - JSON to CSV
+  description: Convert a JSON array to CSV string
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: header, input. Optional: omit, order."
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /JSONtoCSV
+    body: "{{body}}"
+- key: json_to_html
+  name: Data - JSON to HTML Table
+  description: Convert a JSON array to an HTML table
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: header, input. Optional: alternate, attributes, omit, order."
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /JSONtoHTML
+    body: "{{body}}"
+- key: json_to_xml
+  name: Data - JSON to XML
+  description: Convert a JSON object to an XML string
+  params:
+  - name: input
+    type: text
+    description: JSON array object
+  - name: root
+    type: text
+    description: Name of root node
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /JSONtoXML
+    body:
+      input: "{{input}}"
+      root: "{{root}}"
+- key: join_strings
+  name: Text - Join strings
+  description: Join a collection of strings
+  params:
+  - name: input
+    type: json
+    description: Collection of strings to be joined
+  - name: lower
+    type: text
+    description: Convert strings in collection to lowercase
+  - name: separator
+    type: text
+    description: Separator character
+  - name: trim
+    type: text
+    description: Trim strings in collection
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /JoinStrings
+    body:
+      input: "{{input}}"
+      lower: "{{lower}}"
+      separator: "{{separator}}"
+      trim: "{{trim}}"
+- key: market_index
+  name: Finance - Market index
+  description: Get current and historical market index information
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: symbol. Optional: date."
+  folder: PowerTools Developer/Finance
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /MarketIndex
+    body: "{{body}}"
+- key: query_json
+  name: Data - Query JSON
+  description: Query a JSON object using a JSONPath expression
+  params:
+  - name: input
+    type: text
+    description: XML or JSON string
+  - name: query
+    type: text
+    description: XPath or JSONPath query
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /QueryJSON
+    body:
+      input: "{{input}}"
+      query: "{{query}}"
+- key: query_xml
+  name: Data - Query XML
+  description: Query an XML string using an XPath expression
+  params:
+  - name: input
+    type: text
+    description: XML or JSON string
+  - name: query
+    type: text
+    description: XPath or JSONPath query
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /QueryXML
+    body:
+      input: "{{input}}"
+      query: "{{query}}"
+- key: random_number
+  name: Math - Random number
+  description: Generate a random number within a specified range
+  params:
+  - name: end
+    type: number
+    description: End of range
+  - name: start
+    type: number
+    description: Start of range
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RandomNumber
+    body:
+      end: "{{end}}"
+      start: "{{start}}"
+- key: redact_string
+  name: Text - Redact string
+  description: Redact a strng containing sensitive content
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: source. Optional: regex, value, values."
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RedactString
+    body: "{{body}}"
+- key: remove_from_collection
+  name: Collections - Remove from collection
+  description: Remove an item from a collection
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input. Optional: index, item, items."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RemoveFromCollection
+    body: "{{body}}"
+- key: replace_string
+  name: Text - Replace string
+  description: Replace one value with another in a string
+  params:
+  - name: replacement
+    type: text
+    description: Replacement text
+  - name: source
+    type: text
+    description: String containing the text to be replaced
+  - name: value
+    type: text
+    description: Text to replace
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ReplaceString
+    body:
+      replacement: "{{replacement}}"
+      source: "{{source}}"
+      value: "{{value}}"
+- key: replace_values_in_collection
+  name: Collections - Replace values in collection
+  description: Replace whole or partial strings in a collection
+  params:
+  - name: ignore_case
+    type: text
+    description: Ignore case
+  - name: input
+    type: json
+    description: Collection of strings
+  - name: match
+    type: text
+    description: Match value
+  - name: replacement
+    type: text
+    description: Replacement value
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ReplaceValuesInCollection
+    body:
+      ignoreCase: "{{ignore_case}}"
+      input: "{{input}}"
+      match: "{{match}}"
+      replacement: "{{replacement}}"
+- key: round_number
+  name: Math - Round number
+  description: Round a numeric value up or down
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: number
+    description: Numeric value to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RoundNumber
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: shorten_link
+  name: Text - Shorten hyperlink
+  description: Generate a simple, short URL from a complex URL
+  params:
+  - name: source
+    type: text
+    description: String variable or text value
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ShortenLink
+    body:
+      source: "{{source}}"
+- key: sort_collection
+  name: Collections - Sort collection
+  description: Sort a collection of strings
+  params:
+  - name: input
+    type: json
+    description: Collection of strings to sort
+  - name: order
+    type: choice
+    values:
+    - Ascending
+    - Descending
+    description: Sort order
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SortCollection
+    body:
+      input: "{{input}}"
+      order: "{{order}}"
+- key: split_collection
+  name: Collections - Split collection
+  description: Split a collection of items by matching value or index
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input. Optional: index, match."
+  folder: PowerTools Developer/Collections
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SplitCollection
+    body: "{{body}}"
+- key: split_string
+  name: Text - Split string
+  description: Split a string based upon one or more characters
+  params:
+  - name: characters
+    type: text
+    description: One or more characters that will be used to split the text
+  - name: input
+    type: text
+    description: Text to split
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SplitString
+    body:
+      characters: "{{characters}}"
+      input: "{{input}}"
+- key: standard_deviation
+  name: Math - Calculate standard deviation
+  description: Calculate the standard deviation of two or more numbers
+  params:
+  - name: decimals
+    type: number
+    description: Round to number of decimal places
+  - name: input
+    type: json
+    description: Colllection of values to calculate
+  folder: PowerTools Developer/Math
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StandardDeviation
+    body:
+      decimals: "{{decimals}}"
+      input: "{{input}}"
+- key: stock_prices
+  name: Finance - Stock prices
+  description: Get current and historical stock price information
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: symbols. Optional: date, exchange."
+  folder: PowerTools Developer/Finance
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StockPrices
+    body: "{{body}}"
+- key: string_to_file
+  name: Text - String to File
+  description: Convert text string to file
+  params:
+  - name: extension
+    type: choice
+    values:
+    - TXT
+    - CSV
+    - HTML
+    - XML
+    - CSS
+    - JSON
+    - JS
+    description: File extension
+  - name: filename
+    type: text
+    description: Name of file (without extension)
+  - name: input
+    type: text
+    description: Text string (body of file)
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StringToFile
+    body:
+      extension: "{{extension}}"
+      filename: "{{filename}}"
+      input: "{{input}}"
+- key: text_to_speech
+  name: Text - Text to Speech
+  description: Convert text to an audio file using AI-driven speech synthesis.
+  params:
+  - name: text
+    type: text
+    description: Text to convert (10,000 characters max)
+  - name: type
+    type: choice
+    values:
+    - PlainText
+    - SSML
+    description: Text or file type
+  - name: voice
+    type: choice
+    values:
+    - ar-EG, Hoda (Female)
+    - ar-SA, Naayf (Male)
+    - bg-BG, Ivan (Male)
+    - ca-ES, Herena (Female)
+    - cs-CZ, Jakub (Male)
+    - da-DK, Helle (Female)
+    - de-AT, Michael (Male)
+    - de-CH, Karsten (Male)
+    - de-DE, Hedda (Female)
+    - de-DE, Stefan (Male)
+    - el-GR, Stefanos (Male)
+    - en-AU, Catherine (Female)
+    - en-AU, Hayley (Female)
+    - en-CA, Heather (Female)
+    - en-CA, Linda (Female)
+    - en-GB, George (Male)
+    - en-GB, Hazel (Female)
+    - en-GB, Susan (Female)
+    - en-IE, Sean (Male)
+    - en-IN, Heera (Female)
+    - en-IN, Priya (Female)
+    - en-IN, Ravi (Male)
+    - en-US, Aria (Female)
+    - en-US, Benjamin (Male)
+    - en-US, Guy (Male)
+    - en-US, Zira (Female)
+    - es-ES, Helena (Female)
+    - es-ES, Laura (Female)
+    - es-ES, Pablo (Male)
+    - es-MX, Hilda (Female)
+    - es-MX, Raul (Male)
+    - fi-FI, Heidi (Female)
+    - fr-CA, Caroline (Female)
+    - fr-CA, Harmonie (Female)
+    - fr-CH, Guillaume (Male)
+    - fr-FR, Hortense (Female)
+    - fr-FR, Julie (Female)
+    - fr-FR, Paul (Male)
+    - he-IL, Asaf (Male)
+    - hi-IN, Hemant (Male)
+    - hi-IN, Kalpana (Female)
+    - hr-HR, Matej (Male)
+    - hu-HU, Szabolcs (Male)
+    - id-ID, Andika (Male)
+    - it-IT, Cosimo (Male)
+    - it-IT, Lucia (Female)
+    - ja-JP, Ayumi (Female)
+    - ja-JP, Haruka (Female)
+    - ja-JP, Ichiro (Male)
+    - ko-KR, Heami (Female)
+    - ms-MY, Rizwan (Male)
+    - nb-NO, Hulda (Female)
+    - nl-NL, Hanna (Female)
+    - pl-PL, Paulina (Female)
+    - pt-BR, Daniel (Male)
+    - pt-BR, Heloisa (Female)
+    - pt-PT, Helia (Female)
+    - ro-RO, Andrei (Male)
+    - ru-RU, Ekaterina (Female)
+    - ru-RU, Irina (Female)
+    - ru-RU, Pavel (Male)
+    - sk-SK, Filip (Male)
+    - sl-SI, Lado (Male)
+    - sv-SE, Hedvig (Female)
+    - ta-IN, Valluvar (Male)
+    - te-IN, Chitra (Female)
+    - th-TH, Pattara (Male)
+    - tr-TR, Seda (Female)
+    - vi-VN, An (Male)
+    - zh-CN, Huihui (Female)
+    - zh-CN, Kangkang (Male)
+    - zh-CN, Yaoyao (Female)
+    - zh-HK, Danny (Male)
+    - zh-HK, Tracy (Female)
+    - zh-TW, HanHan (Female)
+    - zh-TW, Yating (Female)
+    - zh-TW, Zhiwei (Male)
+    description: Voice locale (must match language of input text)
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TextToSpeech
+    body:
+      text: "{{text}}"
+      type: "{{type}}"
+      voice: "{{voice}}"
+- key: translate_string
+  name: Text - Translate string
+  description: Translate a string into a different language
+  params:
+  - name: input
+    type: text
+    description: String containing the text to be translated
+  - name: language
+    type: choice
+    values:
+    - Arabic
+    - Chinese (Simplified)
+    - Czech
+    - Danish
+    - Dutch
+    - English
+    - Finnish
+    - French
+    - German
+    - Greek
+    - Hindi
+    - Hungarian
+    - Italian
+    - Japanese
+    - Klingon
+    - Korean
+    - Norweigan
+    - Polish
+    - Portuguese
+    - Russian
+    - Spanish
+    - Swedish
+    - Turkish
+    - Vietnamese
+    - Welsh
+    description: Translation language
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TranslateString
+    body:
+      input: "{{input}}"
+      language: "{{language}}"
+- key: trim_string
+  name: Text - Trim string
+  description: Trim leading or trailing whitespace from a string
+  params:
+  - name: source
+    type: text
+    description: String containing the text to be trimmed
+  - name: type
+    type: choice
+    values:
+    - Start
+    - End
+    - Both
+    description: Type of white space to remove
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TrimString
+    body:
+      source: "{{source}}"
+      type: "{{type}}"
+- key: url_decode
+  name: Text - Decode URL
+  description: Decode an encoded URL
+  params:
+  - name: source
+    type: text
+    description: Encoded string variable or text value
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /URLDecode
+    body:
+      source: "{{source}}"
+- key: url_encode
+  name: Text - Encode URL
+  description: Generate an encoded string from a complex hyperlink
+  params:
+  - name: source
+    type: text
+    description: String variable or text value
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /URLEncode
+    body:
+      source: "{{source}}"
+- key: validate_email
+  name: Text - Validate email
+  description: Determine if an email address is valid
+  params:
+  - name: source
+    type: text
+    description: String variable or text value
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ValidateEmail
+    body:
+      source: "{{source}}"
+- key: verify_hash
+  name: Text - Verify hash
+  description: Verify a hashed value against the original source string
+  params:
+  - name: algorithm
+    type: choice
+    values:
+    - MD5
+    - SHA1
+    - SHA256
+    - SHA384
+    - SHA512
+    description: Hash algorithm
+  - name: hash
+    type: text
+    description: Hashed result
+  - name: input
+    type: text
+    description: Original source string
+  folder: PowerTools Developer/Text
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /VerifyHash
+    body:
+      algorithm: "{{algorithm}}"
+      hash: "{{hash}}"
+      input: "{{input}}"
+- key: world_time
+  name: DateTime - Get world time
+  description: Convert date and time from one time zone to another
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: input, source, target. Optional: format."
+  folder: PowerTools Developer/DateTime
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /WorldTime
+    body: "{{body}}"
+- key: xml_to_json
+  name: Data - XML to JSON
+  description: Convert an XML string to a JSON object
+  params:
+  - name: input
+    type: text
+    description: XML string
+  folder: PowerTools Developer/Data
+  connector: apptigent_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /XMLtoJSON
+    body:
+      input: "{{input}}"

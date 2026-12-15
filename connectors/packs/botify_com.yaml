@@ -1,0 +1,811 @@
+key: botify_com
+name: botify.com
+version: "0.1.0"
+connectors:
+- name: botify_com
+  kind: rest
+  host: api.botify.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_project_analyses
+  name: List all analyses for a project
+  description: List all analyses for a project
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Project
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_analysis_summary
+  name: Get an Analysis detail
+  description: Get an Analysis detail
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}
+- key: get_crawl_statistics
+  name: Return global statistics for an analysis
+  description: Return global statistics for an analysis
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/crawl_statistics
+- key: get_crawl_statistics_by_frequency
+  name: Return crawl statistics grouped by time frequency (1 min, 5 mins or 60 min)
+  description: >-
+    Return crawl statistics grouped by time frequency (1 min, 5 mins or 60 min) for
+    an analysis
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: frequency
+    type: choice
+    values:
+    - 1mn
+    - 5mn
+    - 60mn
+    description: Aggregation frequency
+  - name: limit
+    type: integer
+    optional: true
+    description: max number of elements to retrieve
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/crawl_statistics/time
+    query:
+      frequency: "{{frequency}}"
+      limit: "{{limit}}"
+- key: get_crawl_statistics_urls
+  name: >-
+    Return a list of 1000 latest URLs crawled (all crawled URLs or only URLS with
+    HTTP errors)
+  description: >-
+    Return a list of 1000 latest URLs crawled (all crawled URLs or only URLS with
+    HTTP errors)
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: list_type
+    type: choice
+    values:
+    - crawled
+    - errors
+    description: URLs list type (crawled URLs or error URLs)
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/crawl_statistics/urls/{{list_type}}
+- key: get_ganalytics_orphan_urls
+  name: List of Orphan URLs
+  description: "List of Orphan URLs. URLs which generated visits from the selected source according to Google Analytics data, but were not crawled with by the Botify crawler (either because no links to them were found on the website, or because the crawler was not allowed to follow these links according to the project settings). For a search engine (medium: origanic; sources: all, aol, ask, baidu, bing, google, naver, yahoo, yandex) or a social network (medium: social; sources: all, facebook, google+, linkedin…"
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: medium
+    type: choice
+    values:
+    - organic
+    - social
+    description: "Type of traffic, value: 'organic' (from search engine)or 'social' (from a social network)"
+  - name: source
+    type: choice
+    values:
+    - all
+    - aol
+    - ask
+    - baidu
+    - bing
+    - facebook
+    - google
+    - google+
+    - linkedin
+    - naver
+    - pinterest
+    - reddit
+    - tumblr
+    - twitter
+    - yahoo
+    - yandex
+    description: "Traffic source, value: name of the search engine or social network"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/ganalytics/orphan_urls/{{medium}}/{{source}}
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_links_percentiles
+  name: Get inlinks percentiles
+  description: Get inlinks percentiles
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/links/percentiles
+  records: /percentiles
+- key: get_page_rank_lost
+  name: Lost pagerank
+  description: Lost pagerank
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/pagerank/lost
+- key: get_sitemaps_report
+  name: >-
+    Get global information of the sitemaps found (sitemaps indexes, invalid
+    sitemaps urls, etc
+  description: >-
+    Get global information of the sitemaps found (sitemaps indexes, invalid
+    sitemaps urls, etc.)
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/sitemaps/report
+- key: get_sitemaps_samples_out_of_config
+  name: Sample list of URLs which were found in your sitemaps but outside of the
+  description: >-
+    Sample list of URLs which were found in your sitemaps but outside of the crawl
+    perimeter defined for the project, for instance domain/subdomain or protocol
+    (HTTP/HTTPS) not allowed in the crawl settings.
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/sitemaps/samples/out_of_config
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_sitemaps_samples_sitemaps_only
+  name: Sample list of URLs which were found in your sitemaps, within the project
+  description: >-
+    Sample list of URLs which were found in your sitemaps, within the project
+    allowed scope (allowed domains/subdomains/protocols), but not found by the Botify
+    crawler.
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/sitemaps/samples/sitemap_only
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_links_top_domains
+  name: Top domains
+  description: Top domains
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/top_domains/domains
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_links_top_subdomains
+  name: Top subddomains
+  description: Top subddomains
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/features/top_domains/subdomains
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_urls
+  name: Executes a query and returns a paginated response
+  description: Executes a query and returns a paginated response
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fields, filters, sort."
+  - name: area
+    type: choice
+    values:
+    - current
+    - disappeared
+    - new
+    - search_engines_orphans
+    optional: true
+    description: Analysis context to execute the query
+  - name: page
+    type: integer
+    optional: true
+    description: Page Number
+  - name: size
+    type: integer
+    optional: true
+    description: Page Size
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls
+    query:
+      area: "{{area}}"
+      page: "{{page}}"
+      size: "{{size}}"
+    body: "{{body}}"
+- key: get_urls_aggs
+  name: Query aggregator
+  description: Query aggregator. It accepts multiple queries
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: area
+    type: choice
+    values:
+    - current
+    - disappeared
+    - new
+    - search_engines_orphans
+    optional: true
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/aggs
+    query:
+      area: "{{area}}"
+    body: "{{body}}"
+- key: get_urls_datamodel
+  name: Gets an Analysis datamodel
+  description: Gets an Analysis datamodel
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: area
+    type: choice
+    values:
+    - current
+    - disappeared
+    - new
+    - search_engines_orphans
+    optional: true
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/datamodel
+    query:
+      area: "{{area}}"
+- key: get_urls_exports
+  name: A list of the CSV Exports requests and their current status
+  description: A list of the CSV Exports requests and their current status
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/export
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_urls_export
+  name: >-
+    Creates a new UrlExport object and starts a task that will export the results
+    into a csv
+  description: >-
+    Creates a new UrlExport object and starts a task that will export the results
+    into a csv. Returns the model id that manages the task
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fields, filters, sort."
+  - name: area
+    type: choice
+    values:
+    - current
+    - disappeared
+    - new
+    - search_engines_orphans
+    optional: true
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/export
+    query:
+      area: "{{area}}"
+    body: "{{body}}"
+- key: get_urls_export_status
+  name: Checks the status of an CSVUrlExportJob object
+  description: >-
+    Checks the status of an CSVUrlExportJob object. Returns json object with the
+    status.
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: url_export_id
+    type: text
+    description: Url Export ID
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/export/{{url_export_id}}
+- key: get_urls_suggested_filters
+  name: Return most frequent segments (= suggested patterns in the previous version)
+  description: >-
+    Return most frequent segments (= suggested patterns in the previous version)
+    for a Botify Query.
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: aggs, filters."
+  - name: area
+    type: choice
+    values:
+    - current
+    - new
+    optional: true
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/suggested_filters
+    query:
+      area: "{{area}}"
+    body: "{{body}}"
+- key: get_url_detail
+  name: Gets the detail of an URL for an analysis
+  description: Gets the detail of an URL for an analysis
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: analysis_slug
+    type: text
+    description: Analysis' identifier
+  - name: url
+    type: text
+    description: (Urlencoded) Searched URL
+  - name: fields
+    type: text
+    optional: true
+    description: comma separated list of fields to return (c.f. URLs Datamodel)
+  folder: Botify API/Analysis
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /analyses/{{username}}/{{project_slug}}/{{analysis_slug}}/urls/{{url}}
+    query:
+      fields: "{{fields}}"
+- key: get_user_projects
+  name: List all active projects for the user
+  description: List all active projects for the user
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/User
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{username}}
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: test_url_rewriting_rules
+  name: Match and replace parts of a URL based on rules passed in POST data
+  description: Match and replace parts of a URL based on rules passed in POST data.
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  folder: Botify API/Project
+  connector: botify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{username}}/{{project_slug}}/features/url_rewriting/rules_validator
+- key: get_saved_filters
+  name: List all the project's saved filters (each filter's name, ID and filter value)
+  description: List all the project's saved filters (each filter's name, ID and filter value)
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Botify API/Project
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{username}}/{{project_slug}}/filters
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_saved_filter
+  name: Retrieves a specific saved filter's name, ID and filter value
+  description: Retrieves a specific saved filter's name, ID and filter value
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: identifier
+    type: text
+    description: Saved Filter's identifier
+  folder: Botify API/Project
+  connector: botify_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{username}}/{{project_slug}}/filters/{{identifier}}
+- key: get_project_urls_aggs
+  name: Project Query aggregator
+  description: >-
+    Project Query aggregator. It accepts multiple queries that will be executed on
+    all completed analyses in the project
+  params:
+  - name: username
+    type: text
+    description: User's identifier
+  - name: project_slug
+    type: text
+    description: Project's identifier
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: area
+    type: choice
+    values:
+    - current
+    - disappeared
+    - new
+    optional: true
+    description: Analysis context to execute the queries
+  - name: last_analysis_slug
+    type: text
+    optional: true
+    description: Last analysis on the trend
+  - name: nb_analyses
+    type: integer
+    optional: true
+    description: Max number of analysis to return
+  folder: Botify API/Project
+  connector: botify_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{username}}/{{project_slug}}/urls/aggs
+    query:
+      area: "{{area}}"
+      last_analysis_slug: "{{last_analysis_slug}}"
+      nb_analyses: "{{nb_analyses}}"
+    body: "{{body}}"

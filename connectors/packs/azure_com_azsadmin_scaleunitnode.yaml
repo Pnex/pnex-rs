@@ -1,0 +1,261 @@
+key: azure_com_azsadmin_scaleunitnode
+name: azure.com:azsadmin-ScaleUnitNode
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_scaleunitnode
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: scale_unit_nodes_list
+  name: ScaleUnitNodes_List
+  description: Returns a list of all scale unit nodes in a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: scale_unit_nodes_get
+  name: ScaleUnitNodes_Get
+  description: Return the requested scale unit node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}
+    query:
+      api-version: "{{api_version}}"
+- key: scale_unit_nodes_power_off
+  name: ScaleUnitNodes_PowerOff
+  description: Power off a scale unit node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}/PowerOff
+    query:
+      api-version: "{{api_version}}"
+- key: scale_unit_nodes_power_on
+  name: ScaleUnitNodes_PowerOn
+  description: Power on a scale unit node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}/PowerOn
+    query:
+      api-version: "{{api_version}}"
+- key: scale_unit_nodes_repair
+  name: ScaleUnitNodes_Repair
+  description: Repairs a node of the cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: body
+    type: json
+    description: "JSON body. Optional: biosVersion, bmcIpv4Address, clusterName, computerName, macAddress, model, serialNumber, vendor."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}/Repair
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: scale_unit_nodes_shutdown
+  name: ScaleUnitNodes_Shutdown
+  description: Shutdown a scale unit node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}/Shutdown
+    query:
+      api-version: "{{api_version}}"
+- key: scale_unit_nodes_start_maintenance_mode
+  name: ScaleUnitNodes_StartMaintenanceMode
+  description: Start maintenance mode for a scale unit node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}/StartMaintenanceMode
+    query:
+      api-version: "{{api_version}}"
+- key: scale_unit_nodes_stop_maintenance_mode
+  name: ScaleUnitNodes_StopMaintenanceMode
+  description: Stop maintenance mode for a scale unit node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit_node
+    type: text
+    description: Name of the scale unit node.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnitNodes
+  connector: azure_com_azsadmin_scaleunitnode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnitNodes/{{scale_unit_node}}/StopMaintenanceMode
+    query:
+      api-version: "{{api_version}}"

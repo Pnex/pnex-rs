@@ -1,0 +1,340 @@
+key: azure_com_resources_policy
+name: azure.com:resources-policy
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_policy
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: policy_assignments_list
+  name: PolicyAssignments_List
+  description: Gets all the policy assignments for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policyassignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_definitions_list
+  name: PolicyDefinitions_List
+  description: Gets all the policy definitions for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policydefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_definitions_get
+  name: PolicyDefinitions_Get
+  description: Gets the policy definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policydefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_definitions_create_or_update
+  name: PolicyDefinitions_CreateOrUpdate
+  description: Creates or updates a policy definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to create.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policydefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_definitions_delete
+  name: PolicyDefinitions_Delete
+  description: Deletes a policy definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: policy_definition_name
+    type: text
+    description: The name of the policy definition to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyDefinitions
+  connector: azure_com_resources_policy
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/policydefinitions/{{policy_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_assignments_list_for_resource_group
+  name: PolicyAssignments_ListForResourceGroup
+  description: Gets policy assignments for the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains policy assignments.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/policyAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_assignments_list_for_resource
+  name: PolicyAssignments_ListForResource
+  description: Gets policy assignments for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the resource. The name is case
+      insensitive.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource path.
+  - name: resource_type
+    type: text
+    description: The resource type.
+  - name: resource_name
+    type: text
+    description: The name of the resource with policy assignments.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/policyassignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_assignments_get_by_id
+  name: Gets a policy assignment by ID.
+  description: >-
+    When providing a scope for the assignment, use
+    '/subscriptions/{subscription-id}/' for subscriptions,
+    '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}' for resource groups, and
+    '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}/providers/{resource-provider-namespace}/{resource-type}/{resource-name}' for resources.
+  params:
+  - name: policy_assignment_id
+    type: text
+    description: >-
+      The ID of the policy assignment to get. Use the format
+      '/{scope}/providers/Microsoft.Authorization/policyAssignments/{policy-assignment-name}'.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: /{{policy_assignment_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_assignments_create_by_id
+  name: Creates a policy assignment by ID.
+  description: >-
+    Policy assignments are inherited by child resources. For example, when you
+    apply a policy to a resource group that policy is assigned to all resources in the
+    group. When providing a scope for the assignment, use
+    '/subscriptions/{subscription-id}/' for subscriptions,
+    '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}' for resource groups, and
+    '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}/providers/{resource-provider-namespace}/{resource-type}/{resourc…
+  params:
+  - name: policy_assignment_id
+    type: text
+    description: >-
+      The ID of the policy assignment to create. Use the format
+      '/{scope}/providers/Microsoft.Authorization/policyAssignments/{policy-assignment-name}'.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{policy_assignment_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_assignments_delete_by_id
+  name: Deletes a policy assignment by ID.
+  description: >-
+    When providing a scope for the assignment, use
+    '/subscriptions/{subscription-id}/' for subscriptions,
+    '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}' for resource groups, and
+    '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}/providers/{resource-provider-namespace}/{resource-type}/{resource-name}' for resources.
+  params:
+  - name: policy_assignment_id
+    type: text
+    description: >-
+      The ID of the policy assignment to delete. Use the format
+      '/{scope}/providers/Microsoft.Authorization/policyAssignments/{policy-assignment-name}'.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{policy_assignment_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_assignments_get
+  name: PolicyAssignments_Get
+  description: Gets a policy assignment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the policy assignment.
+  - name: policy_assignment_name
+    type: text
+    description: The name of the policy assignment to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/policyassignments/{{policy_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_assignments_create
+  name: Creates a policy assignment.
+  description: >-
+    Policy assignments are inherited by child resources. For example, when you
+    apply a policy to a resource group that policy is assigned to all resources in the
+    group.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the policy assignment.
+  - name: policy_assignment_name
+    type: text
+    description: The name of the policy assignment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/policyassignments/{{policy_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_assignments_delete
+  name: PolicyAssignments_Delete
+  description: Deletes a policy assignment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the policy assignment.
+  - name: policy_assignment_name
+    type: text
+    description: The name of the policy assignment to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: PolicyClient/PolicyAssignments
+  connector: azure_com_resources_policy
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/policyassignments/{{policy_assignment_name}}
+    query:
+      api-version: "{{api_version}}"

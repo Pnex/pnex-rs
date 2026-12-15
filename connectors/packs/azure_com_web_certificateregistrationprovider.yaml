@@ -1,0 +1,33 @@
+key: azure_com_web_certificateregistrationprovider
+name: azure.com:web-CertificateRegistrationProvider
+version: "0.1.0"
+connectors:
+- name: azure_com_web_certificateregistrationprovider
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: certificate_registration_provider_list_operations
+  name: >-
+    Implements Csm operations Api to exposes the list of available Csm Apis under
+    the resource provider
+  description: >-
+    Implements Csm operations Api to exposes the list of available Csm Apis under
+    the resource provider
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  folder: CertificateRegistrationProvider API Client/CertificateRegistrationProvider
+  connector: azure_com_web_certificateregistrationprovider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CertificateRegistration/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

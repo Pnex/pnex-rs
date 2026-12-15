@@ -1,0 +1,478 @@
+key: azure_com_web_resourceprovider
+name: azure.com:web-ResourceProvider
+version: "0.1.0"
+connectors:
+- name: azure_com_web_resourceprovider
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_publishing_user
+  name: Gets publishing user
+  description: Gets publishing user
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Web/publishingUsers/web
+    query:
+      api-version: "{{api_version}}"
+- key: update_publishing_user
+  name: Updates publishing user
+  description: Updates publishing user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Web/publishingUsers/web
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: list_source_controls
+  name: Gets the source controls available for Azure websites.
+  description: Gets the source controls available for Azure websites.
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Web/sourcecontrols
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_source_control
+  name: Gets source control token
+  description: Gets source control token
+  params:
+  - name: source_control_type
+    type: text
+    description: Type of source control
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Web/sourcecontrols/{{source_control_type}}
+    query:
+      api-version: "{{api_version}}"
+- key: update_source_control
+  name: Updates source control token
+  description: Updates source control token
+  params:
+  - name: source_control_type
+    type: text
+    description: Type of source control
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Web/sourcecontrols/{{source_control_type}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: list_billing_meters
+  name: Gets a list of meters for a given location.
+  description: Gets a list of meters for a given location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  - name: billing_location
+    type: text
+    optional: true
+    description: Azure Location of billable resource
+  - name: os_type
+    type: text
+    optional: true
+    description: App Service OS type meters used for
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/billingMeters
+    query:
+      api-version: "{{api_version}}"
+      billingLocation: "{{billing_location}}"
+      osType: "{{os_type}}"
+  records: /value
+- key: check_name_availability
+  name: Check if a resource name is available.
+  description: Check if a resource name is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: body
+    type: json
+    description: "JSON body. Required: name, type. Optional: isFqdn."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/checknameavailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: get_subscription_deployment_locations
+  name: Gets list of available geo regions plus ministamps
+  description: Gets list of available geo regions plus ministamps
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/deploymentLocations
+    query:
+      api-version: "{{api_version}}"
+- key: list_geo_regions
+  name: Get a list of available geographical regions.
+  description: Get a list of available geographical regions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  - name: sku
+    type: choice
+    values:
+    - Free
+    - Shared
+    - Basic
+    - Standard
+    - Premium
+    - Dynamic
+    - Isolated
+    - PremiumV2
+    - ElasticPremium
+    - ElasticIsolated
+    optional: true
+    description: Name of SKU used to filter the regions.
+  - name: linux_workers_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> if you want to filter to only regions that support
+      Linux workers.
+  - name: xenon_workers_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> if you want to filter to only regions that support
+      Xenon workers.
+  - name: linux_dynamic_workers_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> if you want to filter to only regions that support
+      Linux Consumption Workers.
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/geoRegions
+    query:
+      api-version: "{{api_version}}"
+      linuxDynamicWorkersEnabled: "{{linux_dynamic_workers_enabled}}"
+      linuxWorkersEnabled: "{{linux_workers_enabled}}"
+      sku: "{{sku}}"
+      xenonWorkersEnabled: "{{xenon_workers_enabled}}"
+  records: /value
+- key: list_site_identifiers_assigned_to_host_name
+  name: List all apps that are assigned to a hostname.
+  description: List all apps that are assigned to a hostname.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Web/listSitesAssignedToHostName
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: list_premier_add_on_offers
+  name: List all premier add-on offers.
+  description: List all premier add-on offers.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/premieraddonoffers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: list_skus
+  name: List all SKUs.
+  description: List all SKUs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /skus
+- key: verify_hosting_environment_vnet
+  name: >-
+    Verifies if this VNET is compatible with an App Service Environment by
+    analyzing the Network Security Group rules.
+  description: >-
+    Verifies if this VNET is compatible with an App Service Environment by
+    analyzing the Network Security Group rules.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Web/verifyHostingEnvironmentVnet
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: move
+  name: Move resources between resource groups.
+  description: Move resources between resource groups.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: body
+    type: json
+    description: "JSON body. Optional: resources, targetResourceGroup."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/moveResources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: validate
+  name: Validate if a resource can be created.
+  description: Validate if a resource can be created.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: location
+    type: text
+    description: Expected location of the resource.
+  - name: name
+    type: text
+    description: Resource name to verify.
+  - name: properties
+    type: json
+    description: App properties used for validation.
+  - name: type
+    type: choice
+    values:
+    - ServerFarm
+    - Site
+    description: Resource type used for verification.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/validate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      location: "{{location}}"
+      name: "{{name}}"
+      properties: "{{properties}}"
+      type: "{{type}}"
+- key: validate_container_settings
+  name: Validate if the container settings are correct.
+  description: Validate if the container settings are correct.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: body
+    type: json
+    description: "JSON body. Optional: baseUrl, password, platform, repository, tag, username."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/validateContainerSettings
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: validate_move
+  name: Validate whether a resource can be moved.
+  description: Validate whether a resource can be moved.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: body
+    type: json
+    description: "JSON body. Optional: resources, targetResourceGroup."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: API Client
+  connector: azure_com_web_resourceprovider
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/validateMoveResources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

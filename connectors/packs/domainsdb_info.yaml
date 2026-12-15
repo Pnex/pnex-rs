@@ -1,0 +1,453 @@
+key: domainsdb_info
+name: domainsdb.info
+version: "0.1.0"
+connectors:
+- name: domainsdb_info
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_search_domain_item
+  name: Domains Database Search
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  - name: domain
+    type: text
+    optional: true
+    description: Domain includes
+  - name: zone
+    type: text
+    optional: true
+    description: In Zone
+  - name: country
+    type: text
+    optional: true
+    description: Hosting Country
+  - name: is_dead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Dead or Not, default not
+  - name: a
+    type: text
+    optional: true
+    description: A record includes
+  - name: ns
+    type: text
+    optional: true
+    description: NS record includes
+  - name: cname
+    type: text
+    optional: true
+    description: CNAME record includes
+  - name: mx
+    type: text
+    optional: true
+    description: MX record includes
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/search
+    query:
+      A: "{{a}}"
+      CNAME: "{{cname}}"
+      MX: "{{mx}}"
+      NS: "{{ns}}"
+      api_key: "{{api_key}}"
+      country: "{{country}}"
+      date: "{{date}}"
+      domain: "{{domain}}"
+      isDead: "{{is_dead}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      zone: "{{zone}}"
+  records: /domains
+- key: get_tld_domain_item
+  name: Get TLD records
+  params:
+  - name: zone_id
+    type: text
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  - name: domain
+    type: text
+    optional: true
+    description: Domain includes
+  - name: country
+    type: text
+    optional: true
+    description: Hosting Country
+  - name: is_dead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Dead or Not, default not
+  - name: a
+    type: text
+    optional: true
+    description: A record includes
+  - name: ns
+    type: text
+    optional: true
+    description: NS record includes
+  - name: cname
+    type: text
+    optional: true
+    description: CNAME record includes
+  - name: mx
+    type: text
+    optional: true
+    description: MX record includes
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/tld/{{zone_id}}
+    query:
+      A: "{{a}}"
+      CNAME: "{{cname}}"
+      MX: "{{mx}}"
+      NS: "{{ns}}"
+      api_key: "{{api_key}}"
+      country: "{{country}}"
+      date: "{{date}}"
+      domain: "{{domain}}"
+      isDead: "{{is_dead}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+- key: get_domains_tld_zone_id_download
+  name: Download Whole Dataset for TLD
+  params:
+  - name: zone_id
+    type: text
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/tld/{{zone_id}}/download
+    query:
+      api_key: "{{api_key}}"
+      date: "{{date}}"
+- key: get_domains_tld_zone_id_search
+  name: Domains Search for TLD
+  params:
+  - name: zone_id
+    type: text
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  - name: domain
+    type: text
+    optional: true
+    description: Domain includes
+  - name: country
+    type: text
+    optional: true
+    description: Hosting Country
+  - name: is_dead
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Dead or Not, default not
+  - name: a
+    type: text
+    optional: true
+    description: A record includes
+  - name: ns
+    type: text
+    optional: true
+    description: NS record includes
+  - name: cname
+    type: text
+    optional: true
+    description: CNAME record includes
+  - name: mx
+    type: text
+    optional: true
+    description: MX record includes
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/tld/{{zone_id}}/search
+    query:
+      A: "{{a}}"
+      CNAME: "{{cname}}"
+      MX: "{{mx}}"
+      NS: "{{ns}}"
+      api_key: "{{api_key}}"
+      country: "{{country}}"
+      date: "{{date}}"
+      domain: "{{domain}}"
+      isDead: "{{is_dead}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+  records: /domains
+- key: get_domains_updates_added
+  name: Get added domains, latest if date not specified
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/updates/added
+    query:
+      api_key: "{{api_key}}"
+      date: "{{date}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+  records: /domains
+- key: get_domains_updates_added_download
+  name: Download added domains, latest if date not specified
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/updates/added/download
+    query:
+      api_key: "{{api_key}}"
+      date: "{{date}}"
+- key: get_domains_updates_deleted
+  name: Get deleted domains, latest if date not specified
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/updates/deleted
+    query:
+      api_key: "{{api_key}}"
+      date: "{{date}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+  records: /domains
+- key: get_domains_updates_deleted_download
+  name: Download deleted domains, latest if date not specified
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  - name: date
+    type: text
+    optional: true
+    description: Request date
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/updates/deleted/download
+    query:
+      api_key: "{{api_key}}"
+      date: "{{date}}"
+- key: get_domains_updates_list
+  name: List of updates
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  folder: Domains-Index API/domains
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /domains/updates/list
+    query:
+      api_key: "{{api_key}}"
+- key: get_api_info_item
+  name: get_api_info_item
+  params:
+  - name: api_key
+    type: text
+    optional: true
+    description: API key
+  folder: Domains-Index API/info
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /info/api
+    query:
+      api_key: "{{api_key}}"
+- key: get_statistics_collection
+  name: Returns overall stagtistics
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  folder: Domains-Index API/info
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /info/stat/
+    query:
+      limit: "{{limit}}"
+      page: "{{page}}"
+- key: get_statistics_item
+  name: Returns statistics for specific zone
+  params:
+  - name: zone
+    type: text
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  folder: Domains-Index API/info
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /info/stat/{{zone}}
+    query:
+      limit: "{{limit}}"
+      page: "{{page}}"
+- key: get_info_tld
+  name: Returns overall Tld info
+  folder: Domains-Index API/info
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /info/tld/
+- key: get_info_tld_zone
+  name: Returns statistics for specific zone (get_info_tld_zone)
+  params:
+  - name: zone
+    type: text
+  - name: page
+    type: text
+    optional: true
+    description: Search page to request
+  - name: limit
+    type: integer
+    optional: true
+    description: Results per page
+  folder: Domains-Index API/info
+  connector: domainsdb_info
+  kind: http
+  request:
+    method: get
+    path: /info/tld/{{zone}}
+    query:
+      limit: "{{limit}}"
+      page: "{{page}}"

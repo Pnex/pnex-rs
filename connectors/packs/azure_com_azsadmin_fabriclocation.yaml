@@ -1,0 +1,65 @@
+key: azure_com_azsadmin_fabriclocation
+name: azure.com:azsadmin-FabricLocation
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_fabriclocation
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: fabric_locations_list
+  name: FabricLocations_List
+  description: Returns a list of all fabric locations.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/FabricLocations
+  connector: azure_com_azsadmin_fabriclocation
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: fabric_locations_get
+  name: FabricLocations_Get
+  description: Returns the requested fabric location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: fabric_location
+    type: text
+    description: Fabric location.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/FabricLocations
+  connector: azure_com_azsadmin_fabriclocation
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{fabric_location}}
+    query:
+      api-version: "{{api_version}}"

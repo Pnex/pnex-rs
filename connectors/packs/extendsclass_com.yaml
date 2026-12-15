@@ -1,0 +1,69 @@
+key: extendsclass_com
+name: extendsclass.com
+version: "0.1.0"
+connectors:
+- name: extendsclass_com
+  kind: rest
+  host: extendsclass.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/json-storage
+    auth: none
+queries:
+- key: post_bin
+  name: Create a json bin
+  folder: JSON storage
+  connector: extendsclass_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bin
+- key: get_bin_id
+  name: Return a json bin
+  params:
+  - name: id
+    type: text
+  folder: JSON storage
+  connector: extendsclass_com
+  kind: http
+  request:
+    method: get
+    path: /bin/{{id}}
+- key: put_bin_id
+  name: Update a json bin
+  params:
+  - name: id
+    type: text
+  folder: JSON storage
+  connector: extendsclass_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bin/{{id}}
+- key: patch_bin_id
+  name: Partially update a json bin with JSON Merge Patch
+  params:
+  - name: id
+    type: text
+  folder: JSON storage
+  connector: extendsclass_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /bin/{{id}}
+- key: delete_bin_id
+  name: Delete a json bin
+  params:
+  - name: id
+    type: text
+  folder: JSON storage
+  connector: extendsclass_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bin/{{id}}

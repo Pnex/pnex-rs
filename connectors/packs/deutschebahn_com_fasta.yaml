@@ -1,0 +1,78 @@
+key: deutschebahn_com_fasta
+name: deutschebahn.com:fasta
+version: "0.1.0"
+connectors:
+- name: deutschebahn_com_fasta
+  kind: rest
+  host: api.deutschebahn.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /fasta/v2
+    auth: header
+    header_name: Authorization
+queries:
+- key: find_facilities
+  name: findFacilities
+  description: Access to public facilities (escalators and elevators) in railway stations
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Type of the facility.
+  - name: state
+    type: text
+    optional: true
+    description: Operational state of the facility.
+  - name: equipmentnumbers
+    type: text
+    optional: true
+    description: List of equipmentnumbers to select.
+  - name: stationnumber
+    type: integer
+    optional: true
+    description: Number of the station the facilities belong to.
+  - name: area
+    type: text
+    optional: true
+    description: "Geo coordinate rectangle in WGS84-format to filter facilities by geographical position. Parameters must be 4 numbers exactly as follows: longitudeWest, latitudeSouth, longitudeEast, latitudeNorth."
+  folder: FaSta - Station Facilities Status
+  connector: deutschebahn_com_fasta
+  kind: http
+  request:
+    method: get
+    path: /facilities
+    query:
+      area: "{{area}}"
+      equipmentnumbers: "{{equipmentnumbers}}"
+      state: "{{state}}"
+      stationnumber: "{{stationnumber}}"
+      type: "{{type}}"
+- key: get_facility_by_equipment_number
+  name: getFacilityByEquipmentNumber
+  description: Returns the facility identified by its equipmentnumber.
+  params:
+  - name: equipmentnumber
+    type: integer
+    description: Equipmentnumber of the facility to fetch.
+  folder: FaSta - Station Facilities Status
+  connector: deutschebahn_com_fasta
+  kind: http
+  request:
+    method: get
+    path: /facilities/{{equipmentnumber}}
+- key: find_station_by_station_number
+  name: findStationByStationNumber
+  description: >-
+    Returns information about a station (and its corresponding facilities)
+    identified by a stationnumber.
+  params:
+  - name: stationnumber
+    type: integer
+    description: Number of the station to fetch.
+  folder: FaSta - Station Facilities Status
+  connector: deutschebahn_com_fasta
+  kind: http
+  request:
+    method: get
+    path: /stations/{{stationnumber}}

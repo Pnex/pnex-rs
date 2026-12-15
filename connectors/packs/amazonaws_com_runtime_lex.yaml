@@ -1,0 +1,122 @@
+key: amazonaws_com_runtime_lex
+name: amazonaws.com:runtime.lex
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_runtime_lex
+  kind: rest
+  host: runtime.lex.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: put_session
+  name: PutSession
+  description: >-
+    <p>Creates a new session or modifies an existing session with an Amazon Lex
+    bot. Use this operation to enable your application to set the state of the bot.</p>
+    <p>For more information, see <a
+    href="https://docs.aws.amazon.com/lex/latest/dg/how-session-api.html">Managing Sessions</a>.</p>
+  params:
+  - name: bot_name
+    type: text
+    description: The name of the bot that contains the session data.
+  - name: bot_alias
+    type: text
+    description: The alias in use for the bot that contains the session data.
+  - name: user_id
+    type: text
+    description: >-
+      The ID of the client application user. Amazon Lex uses this to identify a
+      user's conversation with your bot.
+  - name: body
+    type: json
+    description: "JSON body. Optional: activeContexts, dialogAction, recentIntentSummaryView, sessionAttributes."
+  folder: Amazon Lex Runtime Service
+  connector: amazonaws_com_runtime_lex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bot/{{bot_name}}/alias/{{bot_alias}}/user/{{user_id}}/session
+    body: "{{body}}"
+- key: delete_session
+  name: DeleteSession
+  description: Removes session information for a specified bot, alias, and user ID.
+  params:
+  - name: bot_name
+    type: text
+    description: The name of the bot that contains the session data.
+  - name: bot_alias
+    type: text
+    description: The alias in use for the bot that contains the session data.
+  - name: user_id
+    type: text
+    description: The identifier of the user associated with the session data.
+  folder: Amazon Lex Runtime Service
+  connector: amazonaws_com_runtime_lex
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bot/{{bot_name}}/alias/{{bot_alias}}/user/{{user_id}}/session
+- key: get_session
+  name: GetSession
+  description: Returns session information for a specified bot, alias, and user ID.
+  params:
+  - name: bot_name
+    type: text
+    description: The name of the bot that contains the session data.
+  - name: bot_alias
+    type: text
+    description: The alias in use for the bot that contains the session data.
+  - name: user_id
+    type: text
+    description: >-
+      The ID of the client application user. Amazon Lex uses this to identify a
+      user's conversation with your bot.
+  - name: checkpoint_label_filter
+    type: text
+    optional: true
+    description: >-
+      <p>A string used to filter the intents returned in the
+      <code>recentIntentSummaryView</code> structure. </p> <p>When you specify a filter, only intents with
+      their <code>checkpointLabel</code> field set to that string are returned.</p>
+  folder: Amazon Lex Runtime Service
+  connector: amazonaws_com_runtime_lex
+  kind: http
+  request:
+    method: get
+    path: /bot/{{bot_name}}/alias/{{bot_alias}}/user/{{user_id}}/session/
+    query:
+      checkpointLabelFilter: "{{checkpoint_label_filter}}"
+- key: post_text
+  name: PostText
+  description: "<p>Sends user input to Amazon Lex. Client applications can use this API to send requests to Amazon Lex at runtime. Amazon Lex then interprets the user input using the machine learning model it built for the bot. </p> <p> In response, Amazon Lex returns the next <code>message</code> to convey to the user an optional <code>responseCard</code> to display. Consider the following example messages: </p> <ul> <li> <p> For a user input \"I would like a pizza\", Amazon Lex might return a response with a m…"
+  params:
+  - name: bot_name
+    type: text
+    description: The name of the Amazon Lex bot.
+  - name: bot_alias
+    type: text
+    description: The alias of the Amazon Lex bot.
+  - name: user_id
+    type: text
+    description: >-
+      <p>The ID of the client application user. Amazon Lex uses this to identify a
+      user's conversation with your bot. At runtime, each request must contain the
+      <code>userID</code> field.</p> <p>To decide the user ID to use for your application,
+      consider the following factors.</p> <ul> <li> <p>The <code>u…
+  - name: body
+    type: json
+    description: "JSON body. Required: inputText. Optional: activeContexts, requestAttributes, sessionAttributes."
+  folder: Amazon Lex Runtime Service
+  connector: amazonaws_com_runtime_lex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bot/{{bot_name}}/alias/{{bot_alias}}/user/{{user_id}}/text
+    body: "{{body}}"

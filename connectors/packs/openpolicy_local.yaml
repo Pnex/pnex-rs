@@ -1,0 +1,370 @@
+key: openpolicy_local
+name: openpolicy.local
+version: "0.1.0"
+connectors:
+- name: openpolicy_local
+  kind: rest
+  host: openpolicy.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_simple_query
+  name: Execute a simple query
+  description: "This API queries the document at */data/system/main* by default (however, you can [configure OPA](https://www.openpolicyagent.org/docs/latest/configuration/) to use a different path to serve these queries). That document defines the response. For example, use the following in `PUT /v1/policies/{path}`) to define a rule that will produce a value for the */data/system/main* document:"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  folder: Open Policy Agent (OPA) REST API/Query API
+  connector: openpolicy_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    query:
+      pretty: "{{pretty}}"
+    body: "{{body}}"
+- key: get_health
+  name: Health
+  description: This API endpoint verifies that the server is operational.
+  params:
+  - name: bundles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Reports on bundle activation status (useful for 'ready' checks at startup).
+  - name: plugins
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Reports on plugin status
+  folder: Open Policy Agent (OPA) REST API/Health API
+  connector: openpolicy_local
+  kind: http
+  request:
+    method: get
+    path: /health
+    query:
+      bundles: "{{bundles}}"
+      plugins: "{{plugins}}"
+- key: post_compile
+  name: Compile
+  description: "This API endpoint allows you to partially evaluate Rego queries and obtain a simplified version of the policy. The example below assumes that OPA has been given the following policy (use `PUT /v1/policies/{path}`):"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  - name: explain
+    type: text
+    optional: true
+    description: >-
+      If set to *full*, response will include query explanations in addition to the
+      result.
+  - name: metrics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, compiler performance metrics will be returned in the response.
+  - name: instrument
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, response will return additional performance metrics in addition to the
+      result and the standard metrics.
+  folder: Open Policy Agent (OPA) REST API/Compile API
+  connector: openpolicy_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/compile
+    query:
+      explain: "{{explain}}"
+      instrument: "{{instrument}}"
+      metrics: "{{metrics}}"
+      pretty: "{{pretty}}"
+    body: "{{body}}"
+- key: get_config
+  name: Get configurations
+  description: This API endpoint responds with active configuration (result response)
+  params:
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  folder: Open Policy Agent (OPA) REST API/Config API
+  connector: openpolicy_local
+  kind: http
+  request:
+    method: get
+    path: /v1/config
+    query:
+      pretty: "{{pretty}}"
+- key: get_document
+  name: Get a document
+  description: This API endpoint returns the document specified by `path`.
+  params:
+  - name: path
+    type: text
+    description: >-
+      A backslash (/) delimited path to access values inside object and array
+      documents. If the path points to an array, the server will attempt to convert the array
+      index to an integer. If the path element cannot be converted to an integer, the
+      server will respond with 404.
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  - name: provenance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, response will include build and version information in addition to the
+      result.
+  - name: explain
+    type: text
+    optional: true
+    description: >-
+      If set to *full*, response will include query explanations in addition to the
+      result.
+  - name: metrics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, compiler performance metrics will be returned in the response.
+  - name: instrument
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, response will return additional performance metrics in addition to the
+      result and the standard metrics.
+  folder: Open Policy Agent (OPA) REST API/Data API
+  connector: openpolicy_local
+  kind: http
+  request:
+    method: get
+    path: /v1/data/{{path}}
+    query:
+      explain: "{{explain}}"
+      instrument: "{{instrument}}"
+      metrics: "{{metrics}}"
+      pretty: "{{pretty}}"
+      provenance: "{{provenance}}"
+  records: /result
+- key: put_document
+  name: Create or overwrite a document
+  description: >-
+    If the path does not refer to an existing document (for example
+    *us-west/servers*), the server will attempt to create all the necessary containing documents.
+  params:
+  - name: path
+    type: text
+    description: >-
+      A backslash (/) delimited path to access values inside object and array
+      documents. If the path points to an array, the server will attempt to convert the array
+      index to an integer. If the path element cannot be converted to an integer, the
+      server will respond with 404.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Open Policy Agent (OPA) REST API/Data API
+  connector: openpolicy_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/data/{{path}}
+    body: "{{body}}"
+- key: patch_document
+  name: Update a document
+  description: >-
+    This API endpoint updates an existing document on the server by describing the
+    changes required (using [JSON patch operations](http://jsonpatch.com/))
+  params:
+  - name: path
+    type: text
+    description: >-
+      A backslash (/) delimited path to access values inside object and array
+      documents. If the path points to an array, the server will attempt to convert the array
+      index to an integer. If the path element cannot be converted to an integer, the
+      server will respond with 404.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Open Policy Agent (OPA) REST API/Data API
+  connector: openpolicy_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/data/{{path}}
+    body: "{{body}}"
+- key: delete_document
+  name: Delete a document
+  description: This API endpoint deletes an existing document from the server
+  params:
+  - name: path
+    type: text
+    description: >-
+      A backslash (/) delimited path to access values inside object and array
+      documents. If the path points to an array, the server will attempt to convert the array
+      index to an integer. If the path element cannot be converted to an integer, the
+      server will respond with 404.
+  folder: Open Policy Agent (OPA) REST API/Data API
+  connector: openpolicy_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/data/{{path}}
+- key: get_policies
+  name: List policies
+  description: >-
+    This API endpoint responds with a list of all policy modules on the server
+    (result response)
+  params:
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  folder: Open Policy Agent (OPA) REST API/Policy API
+  connector: openpolicy_local
+  kind: http
+  request:
+    method: get
+    path: /v1/policies
+    query:
+      pretty: "{{pretty}}"
+  records: /result
+- key: get_policy_module
+  name: Get a policy module
+  description: This API endpoint returns the details of the specified policy module (`{id}`)
+  params:
+  - name: id
+    type: text
+    description: The name of a policy module
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  folder: Open Policy Agent (OPA) REST API/Policy API
+  connector: openpolicy_local
+  kind: http
+  request:
+    method: get
+    path: /v1/policies/{{id}}
+    query:
+      pretty: "{{pretty}}"
+  records: /result
+- key: delete_policy_module
+  name: Delete a policy module
+  description: This API endpoint removes an existing policy module from the server
+  params:
+  - name: id
+    type: text
+    description: The name of a policy module
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  folder: Open Policy Agent (OPA) REST API/Policy API
+  connector: openpolicy_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/policies/{{id}}
+    query:
+      pretty: "{{pretty}}"
+- key: get_query
+  name: Execute an ad-hoc query (simple)
+  description: This API endpoint returns bindings for the variables in the query.
+  params:
+  - name: q
+    type: text
+    description: >-
+      The [URL-encoded](https://www.w3schools.com/tags/ref_urlencode.ASP) ad-hoc
+      query to execute.
+  - name: pretty
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, response will be in a human-readable format.
+  - name: explain
+    type: text
+    optional: true
+    description: >-
+      If set to *full*, response will include query explanations in addition to the
+      result.
+  - name: metrics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, compiler performance metrics will be returned in the response.
+  folder: Open Policy Agent (OPA) REST API/Query API
+  connector: openpolicy_local
+  kind: http
+  request:
+    method: get
+    path: /v1/query
+    query:
+      explain: "{{explain}}"
+      metrics: "{{metrics}}"
+      pretty: "{{pretty}}"
+      q: "{{q}}"
+  records: /result

@@ -1,0 +1,1946 @@
+key: avaza_com
+name: avaza.com
+version: "0.1.0"
+connectors:
+- name: avaza_com
+  kind: rest
+  host: api.avaza.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: schedule_series_add_booking
+  name: Create new Schedule Booking
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CategoryIDFK, DurationType, EndDate, HoursPerDay, Notes, ProjectIDFK, ScheduleOnDaysOff, StartDate, TaskIDFK, TotalDuration, UserIDFK."
+  folder: Avaza API Documentation/ScheduleSeries
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ScheduleSeries/AddBooking
+    body: "{{body}}"
+- key: schedule_series_add_leave
+  name: Create new Leave Booking
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: LeaveEndDate, LeaveHoursPerDay, LeaveNotes, LeaveNotify, LeaveStartDate, LeaveTypeIDFK, LeaveUserIDFK."
+  folder: Avaza API Documentation/ScheduleSeries
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ScheduleSeries/AddLeave
+    body: "{{body}}"
+- key: schedule_series_edit_booking
+  name: Edit Booking
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CategoryIDFK, DurationType, EndDate, HoursPerDay, Notes, ProjectIDFK, ScheduleOnDaysOff, ScheduleSeriesID, StartDate, TaskIDFK, TotalDuration, UserIDFK."
+  folder: Avaza API Documentation/ScheduleSeries
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ScheduleSeries/EditBooking
+    body: "{{body}}"
+- key: schedule_series_edit_leave
+  name: Edit Leave Booking
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: EndDate, HoursPerDay, LeaveTypeIDFK, Notes, ScheduleSeriesID, StartDate, UserIDFK."
+  folder: Avaza API Documentation/ScheduleSeries
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ScheduleSeries/EditLeave
+    body: "{{body}}"
+- key: account_get
+  name: Account Details
+  folder: Avaza API Documentation/Account
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Account
+- key: bill_get
+  name: Gets list of Bills
+  description: "TransactionStatusCode values are: \"Draft\", \"Verified\", \"Late\", \"Paid\", \"Partial\", \"Void\""
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: company_idfk
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Bill
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Bill
+    query:
+      CompanyIDFK: "{{company_idfk}}"
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+  records: /Bills
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: bill_post
+  name: Create a new draft Bill
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BillNumber, BillTemplateIDFK, CompanyIDFK, CompanyName, CurrencyCode, DateIssued, DueDate, Email, ExchangeRate, Firstname, Lastname, LineItems, Notes, PaymentTerms, Subject, SupplierPONumber, TransactionPrefix, TransactionTaxConfigCode."
+  folder: Avaza API Documentation/Bill
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Bill
+    body: "{{body}}"
+- key: bill_get_by_id
+  name: Gets a Bill by Bill ID
+  params:
+  - name: id
+    type: integer
+    description: Bill Transaction ID number
+  folder: Avaza API Documentation/Bill
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Bill/{{id}}
+- key: bill_payment_get
+  name: Gets list of Bill Payments
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/BillPayment
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/BillPayment
+    query:
+      UpdatedAfter: "{{updated_after}}"
+  records: /Payments
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: bill_payment_post
+  name: Create new Bill Payment and optionally assign payment allocations to Bills
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Amount, CompanyIDFK, CurrencyCode, DateIssued, ExchangeRate, Notes, PaymentAllocations, PaymentNumber, PaymentProviderCode, TransactionPrefix, TransactionReference."
+  folder: Avaza API Documentation/BillPayment
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/BillPayment
+    body: "{{body}}"
+- key: bill_payment_get_by_id
+  name: Gets a Bill Payment by Payment Transaction ID
+  params:
+  - name: id
+    type: integer
+    description: Invoice Transaction ID Number
+  folder: Avaza API Documentation/BillPayment
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/BillPayment/{{id}}
+- key: company_get
+  name: Gets list of Companies
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: "(optional) Supply one of: \"DateUpdated\", \"DateCreated\", \"CompanyName\",\"DateUpdated desc\",\"DateCreated desc\", \"CompanyName desc\""
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Company
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Company
+    query:
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+  records: /Companies
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: company_post
+  name: Create a Company
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CompanyName. Optional: BillingAddress, BillingAddressCity, BillingAddressLine, BillingAddressPostCode, BillingAddressState, BillingCountryCode, Comments, CurrencyCode, Fax, Phone, TaxNumber, website."
+  folder: Avaza API Documentation/Company
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Company
+    body: "{{body}}"
+- key: company_put
+  name: Update a Company record.
+  description: >-
+    Requires CompanyID and a list of field names to update. The FieldsToUpdate
+    field accepts a string array containing field names that should be updated.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BillingAddress, BillingAddressCity, BillingAddressLine, BillingAddressPostCode, BillingAddressState, BillingCountryCode, Comments, CompanyID, CompanyName, Fax, FieldsToUpdate, Phone, TaxNumber, website."
+  folder: Avaza API Documentation/Company
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/Company
+    body: "{{body}}"
+- key: company_lookup
+  name: Gets minimal list of Companies.
+  description: >-
+    Certain roles see a restricted set of companies based on their project
+    memberships
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Search string to match against Company title
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Company
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Company/Lookup
+    query:
+      search: "{{search}}"
+  records: /Companies
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: company_get_by_id
+  name: Gets Company by Company ID
+  params:
+  - name: id
+    type: integer
+    description: Company ID Number
+  folder: Avaza API Documentation/Company
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Company/{{id}}
+- key: contact_get
+  name: Gets list of Contacts
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: company_idfk
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Contact
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Contact
+    query:
+      CompanyIDFK: "{{company_idfk}}"
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+  records: /Contacts
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: contact_post
+  name: Create a Contact
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ContactEmail, Firstname, Lastname. Optional: CompanyBillingAddress, CompanyBillingAddressCity, CompanyBillingAddressCountryCode, CompanyBillingAddressLine, CompanyBillingAddressPostCode, CompanyBillingAddressState, CompanyIDFK, CompanyName, CurrencyCode, Mobile, Phone, PositionTitle, UpdateExisting."
+  folder: Avaza API Documentation/Contact
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Contact
+    body: "{{body}}"
+- key: contact_get_by_id
+  name: Gets Contact by Contact ID
+  params:
+  - name: id
+    type: integer
+    description: Contact ID number
+  folder: Avaza API Documentation/Contact
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Contact/{{id}}
+- key: credit_note_get
+  name: Gets list of CreditNotes
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/CreditNote
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/CreditNote
+    query:
+      UpdatedAfter: "{{updated_after}}"
+  records: /CreditNotes
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: credit_note_get_by_id
+  name: Gets Credit Note by CreditNoteID
+  params:
+  - name: id
+    type: integer
+    description: Credit Note ID Number
+  folder: Avaza API Documentation/CreditNote
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/CreditNote/{{id}}
+- key: currency_get
+  name: Gets list of Currencies
+  folder: Avaza API Documentation/Currency
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Currency
+  records: /Currencies
+- key: estimate_get
+  name: Gets list of Estimates
+  description: "EstimateStatusCode values are: \"Draft\", \"Sent\", \"Accepted\", \"Converted\", \"Expired\", \"Rejected\""
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: company_idfk
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Estimate
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Estimate
+    query:
+      CompanyIDFK: "{{company_idfk}}"
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+  records: /Estimates
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: estimate_post
+  name: Create a new draft Estimate
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CompanyIDFK, CompanyName, CurrencyCode, CustomerPONumber, DateIssued, DueDate, Email, EstimateNumber, EstimatePrefix, EstimateTaxConfigCode, ExchangeRate, Firstname, InvoiceTemplateIDFK, Lastname, LineItems, Notes, Subject."
+  folder: Avaza API Documentation/Estimate
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Estimate
+    body: "{{body}}"
+- key: estimate_get_by_id
+  name: Gets Estimate by Estimate ID
+  params:
+  - name: id
+    type: integer
+    description: Estimate Estimate ID number
+  folder: Avaza API Documentation/Estimate
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Estimate/{{id}}
+- key: expense_get
+  name: Gets list of Expenses
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: expense_date_from
+    type: timestamp
+    optional: true
+  - name: expense_date_to
+    type: timestamp
+    optional: true
+  - name: user_email
+    type: text
+    optional: true
+  - name: user_id
+    type: integer
+    optional: true
+  - name: category_name
+    type: text
+    optional: true
+  - name: customer_id
+    type: integer
+    optional: true
+  - name: project_id
+    type: integer
+    optional: true
+  - name: is_chargeable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: is_invoiced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Expense
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Expense
+    query:
+      CategoryName: "{{category_name}}"
+      CustomerID: "{{customer_id}}"
+      ExpenseDateFrom: "{{expense_date_from}}"
+      ExpenseDateTo: "{{expense_date_to}}"
+      ProjectID: "{{project_id}}"
+      UpdatedAfter: "{{updated_after}}"
+      UserEmail: "{{user_email}}"
+      UserID: "{{user_id}}"
+      isChargeable: "{{is_chargeable}}"
+      isInvoiced: "{{is_invoiced}}"
+  records: /Expenses
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: expense_post
+  name: Create an Expense
+  description: Create an Expense
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Amount, CurrencyCode, CustomerIDFK, CustomerName, ExchangeRate, ExpenseCategoryIDFK, ExpenseCategoryName, ExpenseDate, ExpensePaymentMethodIDFK, FileAttachmentIDs, GroupTripName, Merchant, MerchantTaxNumber, Notes, ProjectIDFK, ProjectName, Quantity, TaskIDFK, TaxIDFK, TaxName, TransactionTaxConfigCode, UserEmail, UserIDFK, VerifyAndSave, isChargeable, isReimbursable."
+  folder: Avaza API Documentation/Expense
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Expense
+    body: "{{body}}"
+- key: expense_put
+  name: Update an Expense
+  description: Update an Expense
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ExpenseID, FieldsToUpdate. Optional: Amount, CurrencyCode, CustomerIDFK, ExchangeRate, ExpenseCategoryIDFK, ExpenseDate, ExpensePaymentMethodIDFK, FileAttachmentIDs, GroupTripName, Merchant, MerchantTaxNumber, Notes, ProjectIDFK, Quantity, TaskIDFK, TaxIDFK, TransactionTaxConfigCode, VerifyAndSave, isChargeable, isReimbursable."
+  folder: Avaza API Documentation/Expense
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/Expense
+    body: "{{body}}"
+- key: expense_delete
+  name: Delete a Timesheet Entry
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Avaza API Documentation/Expense
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/Expense
+    body: "{{body}}"
+- key: expense_get_by_id
+  name: Gets an Expense Entry by Expense ID
+  params:
+  - name: id
+    type: integer
+    description: Expense ID number
+  folder: Avaza API Documentation/Expense
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Expense/{{id}}
+- key: expense_approval
+  name: Submit Expenses for Approval.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      The user to submit the Expenses for. Defaults to current user. Only allowed to
+      be different from the current user when the current user has rights to
+      Impersonate other users.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send email alerts to expense approvers. Defaults to true
+  folder: Avaza API Documentation/Expense
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/ExpenseApproval/Submit
+    query:
+      SendNotifications: "{{send_notifications}}"
+      UserID: "{{user_id}}"
+    body: "{{body}}"
+- key: expense_category_get
+  name: Gets list of Expense Categories
+  description: The default sort order is by Name asc
+  params:
+  - name: is_enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional filter on for enabled/disabled categories. Defaults to true.
+  folder: Avaza API Documentation/ExpenseCategory
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ExpenseCategory
+    query:
+      isEnabled: "{{is_enabled}}"
+  records: /Categories
+- key: expense_group_lookup
+  name: Gets minimal list of Expense Groups.
+  description: >-
+    Expense Groups are for adhoc grouping of reported expenses. e.g. for expenses
+    incurred on a Trip
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Search string to match against Expense Group Name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/ExpenseGroup
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ExpenseGroup/Lookup
+    query:
+      search: "{{search}}"
+  records: /ExpenseGroups
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: expense_merchange_lookup
+  name: Gets minimal list of Expense Merchants.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Search string to match against Expense Group Name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/ExpenseMerchant
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ExpenseMerchant/Lookup
+    query:
+      search: "{{search}}"
+  records: /ExpenseMerchants
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: expense_payment_method_lookup
+  name: Gets minimal list of Expense Payment Methods.
+  folder: Avaza API Documentation/ExpensePaymentMethod
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ExpensePaymentMethod/Lookup
+  records: /ExpensePaymentMethods
+- key: expense_summary_get
+  name: Gets Basic Summary of Expense Statistics
+  params:
+  - name: model_group_by
+    type: text
+    optional: true
+    description: "(Optional) Combine one, two or three levels of Grouping. Combine these possible grouping values: \"Category\", \"ChargeableStatus\", \"Merchant\", \"ApprovalStatus\", \"ReimbursementStatus\", \"Customer\", \"Project\", \"User\", \"Task\", \"Year\", \"Month\", \"Day\", \"Week\"."
+  - name: model_expense_date_from
+    type: timestamp
+    optional: true
+    description: >-
+      (Required) Filter for expenses with expense dates greater or equal to the
+      specified date. e.g. 2019-01-25.
+  - name: model_expense_date_to
+    type: timestamp
+    optional: true
+    description: >-
+      (Required) Filter for expenses with an expense date smaller or equal to the
+      specified date. e.g. 2019-01-25.
+  - name: model_user_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) Defaults to the current user. Provide one or more UserIDs of Users
+      whose expenses should be retrieved. If the current user doesn't have impersonation
+      rights, then they will only see their own data.
+  - name: model_project_id
+    type: integer
+    optional: true
+    description: (Optional) Filter by Project
+  folder: Avaza API Documentation/ExpenseSummary
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ExpenseSummary
+    query:
+      model.expenseDateFrom: "{{model_expense_date_from}}"
+      model.expenseDateTo: "{{model_expense_date_to}}"
+      model.groupBy: "{{model_group_by}}"
+      model.projectID: "{{model_project_id}}"
+      model.userID: "{{model_user_id}}"
+- key: fixed_amount_get
+  name: Gets list of Fixed Amounts
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: entry_date_from
+    type: timestamp
+    optional: true
+  - name: entry_date_to
+    type: timestamp
+    optional: true
+  - name: project_id
+    type: integer
+    optional: true
+    description: (Optional) The ProjectID of a Project to filter Fixed Amounts for
+  - name: task_id
+    type: integer
+    optional: true
+    description: (Optional) The TaskID of a Task to filter Fixed Amounts for
+  - name: is_invoiced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: "Optional sorting instruction. Currently possible values: \"DateUpdated\", \"DateCreated\", \"DateUpdated desc\", \"DateCreated desc\",\"EntryDate\", \"EntryDate desc\", \"StartTimeLocal\",\"StartTimeLocal desc\", \"TimeSheetEntryID\", \"TimeSheetEntryID desc\""
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/FixedAmount
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/FixedAmount
+    query:
+      EntryDateFrom: "{{entry_date_from}}"
+      EntryDateTo: "{{entry_date_to}}"
+      ProjectID: "{{project_id}}"
+      Sort: "{{sort}}"
+      TaskID: "{{task_id}}"
+      UpdatedAfter: "{{updated_after}}"
+      isInvoiced: "{{is_invoiced}}"
+  records: /FixedAmounts
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: inventory_get
+  name: Gets list of Inventory
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Inventory
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Inventory
+    query:
+      UpdatedAfter: "{{updated_after}}"
+  records: /Inventory
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: inventory_get_by_id
+  name: Gets InventoryItem by InventoryItem ID
+  params:
+  - name: id
+    type: integer
+    description: InventoryItem ID number
+  folder: Avaza API Documentation/Inventory
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Inventory/{{id}}
+- key: invoice_get
+  name: Gets list of Invoices
+  description: "TransactionStatusCode values are: \"Draft\", \"Sent\", \"Late\", \"Paid\", \"Partial\", \"Void\""
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: company_idfk
+    type: integer
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Invoice
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Invoice
+    query:
+      CompanyIDFK: "{{company_idfk}}"
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+  records: /Invoices
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: invoice_post
+  name: Create a new draft invoice
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CompanyIDFK, CompanyName, CurrencyCode, CustomerPONumber, DateIssued, DueDate, Email, ExchangeRate, Firstname, InvoiceNumber, InvoiceTemplateIDFK, Lastname, LineItems, Notes, PaymentTerms, Subject, TransactionPrefix, TransactionTaxConfigCode."
+  folder: Avaza API Documentation/Invoice
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Invoice
+    body: "{{body}}"
+- key: invoice_get_by_id
+  name: Gets Invoice by Invoice ID
+  params:
+  - name: id
+    type: integer
+    description: Invoice Transaction ID number
+  folder: Avaza API Documentation/Invoice
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Invoice/{{id}}
+- key: payment_get
+  name: Gets list of Payments
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Payment
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Payment
+    query:
+      UpdatedAfter: "{{updated_after}}"
+  records: /Payments
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: payment_post
+  name: Create new Payment and optionally assign payment allocations to Invoices
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Amount, CustomerIDFK, DateIssued, ExchangeRate, Notes, PaymentAllocations, PaymentNumber, PaymentProviderCode, TransactionPrefix, TransactionReference."
+  folder: Avaza API Documentation/Payment
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Payment
+    body: "{{body}}"
+- key: payment_get_by_id
+  name: Gets Payment by Payment Transaction ID
+  params:
+  - name: id
+    type: integer
+    description: Invoice Transaction ID Number
+  folder: Avaza API Documentation/Payment
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Payment/{{id}}
+- key: project_get
+  name: Gets list of Projects
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: Only show project records updated after a certain date (UTC)
+  - name: sort
+    type: text
+    optional: true
+    description: "A column to sort on. Current possible values: \"DateUpdated\", \"DateCreated\", \"DateUpdated desc\", \"DateCreated desc\""
+  - name: timesheet_user_id
+    type: integer
+    optional: true
+    description: Filter to the projects that the supplied UserID can add timesheets to
+  - name: include_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include Archived Projects in the results
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Project
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Project
+    query:
+      Sort: "{{sort}}"
+      TimesheetUserID: "{{timesheet_user_id}}"
+      UpdatedAfter: "{{updated_after}}"
+      includeArchived: "{{include_archived}}"
+  records: /Projects
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: project_post
+  name: Create a Project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ProjectTitle. Optional: BudgetAmount, BudgetHours, CompanyIDFK, CompanyName, CurrencyCode, EndDate, PopulateDefaultProjectMembers, ProjectCategoryIDFK, ProjectCode, ProjectNotes, ProjectStatusCode, StartDate, TimesheetApprovalRequiredbyDefault, isTaskRequiredOnTimesheet."
+  folder: Avaza API Documentation/Project
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Project
+    body: "{{body}}"
+- key: project_put
+  name: Update an Project
+  description: Update a Project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BudgetAmount, BudgetHours, EndDate, FieldsToUpdate, ProjectBillableTypeCode, ProjectBudgetTypeCode, ProjectCategoryIDFK, ProjectID, ProjectNotes, ProjectStatusCode, ProjectTitle, StartDate, TimesheetApprovalRequiredbyDefault, isTaskRequiredOnTimesheet."
+  folder: Avaza API Documentation/Project
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/Project
+    body: "{{body}}"
+- key: project_lookup
+  name: Gets minimal list of active Projects for the current user
+  params:
+  - name: timesheet_user_id
+    type: integer
+    optional: true
+    description: Optionally Filter to the projects that the supplied UserID can add timesheets to
+  - name: company_idfk
+    type: integer
+    optional: true
+    description: Optionally Filter for a specific Company ID
+  - name: search
+    type: text
+    optional: true
+    description: Search string to match against Project title and Customer name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Project
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Project/Lookup
+    query:
+      CompanyIDFK: "{{company_idfk}}"
+      TimesheetUserID: "{{timesheet_user_id}}"
+      search: "{{search}}"
+  records: /companies
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: project_get_by_id
+  name: Gets Project by Project ID
+  params:
+  - name: id
+    type: integer
+    description: Project ID number
+  folder: Avaza API Documentation/Project
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Project/{{id}}
+- key: project_member_get
+  name: Gets list of Project Members
+  description: Include at least one of ProjectID or UserID parameters.
+  params:
+  - name: project_id
+    type: integer
+    optional: true
+    description: Get Project members filtered by ProjectID
+  - name: user_id
+    type: integer
+    optional: true
+    description: Get Project members filtered by UserID
+  folder: Avaza API Documentation/ProjectMember
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectMember
+    query:
+      ProjectID: "{{project_id}}"
+      UserID: "{{user_id}}"
+  records: /ProjectMembers
+- key: project_member_post
+  name: Assign a user as a Member of a Project
+  description: >-
+    the Amount columns for Cost, Budget, Rates should be specified as a decimal.
+    Financial amounts assume the currency of the Customer company. Budget units depend
+    on the Budget method set on the Project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BudgetAmount, CostAmount, ProjectIDFK, RateAmount, UserIDFK, canCommentOnTasks, canCreateTasks, canDeleteTasks, canUpdateTasks, isProjectManager, isTimesheetAllowed, isTimesheetApprovalRequired, isTimesheetApprover."
+  folder: Avaza API Documentation/ProjectMember
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/ProjectMember
+    body: "{{body}}"
+- key: project_member_put
+  name: Update a Member of a Project
+  description: >-
+    Fields are only updated if their field name is in the FieldsToUpdate string
+    collection. The Amount columns for Cost, Budget, Rates if specified should be a
+    decimal. Financial amounts assume the currency of the parent Company. Budget units
+    depend on the Budget method set on the Project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FieldsToUpdate, ProjectIDFK, UserIDFK. Optional: BudgetAmount, CostAmount, RateAmount, canCommentOnTasks, canCreateTasks, canDeleteTasks, canUpdateTasks, isProjectManager, isTimesheetAllowed, isTimesheetApprovalRequired, isTimesheetApprover."
+  folder: Avaza API Documentation/ProjectMember
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/ProjectMember
+    body: "{{body}}"
+- key: project_timesheet_category_get
+  name: Gets list of Project Timesheet Categories
+  description: The default sort order is by isBillable desc, Name asc
+  params:
+  - name: project_id
+    type: integer
+    optional: true
+    description: Get categories filtered by ProjectID
+  folder: Avaza API Documentation/ProjectTimesheetCategory
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ProjectTimesheetCategory
+    query:
+      ProjectID: "{{project_id}}"
+  records: /Categories
+- key: project_timesheet_category_post
+  name: Assign a TimeSheetCategory to a Project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BudgetHours, CostAmount, ProjectIDFK, RateAmount, TimesheetCategoryIDFK, isBillable, isPayable."
+  folder: Avaza API Documentation/ProjectTimesheetCategory
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/ProjectTimesheetCategory
+    body: "{{body}}"
+- key: schedule_assignment_get
+  name: Gets list of Schedule Assignments.
+  description: Schedule assignments are per-day, and link to a parent Schedule Series.
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: Limit results to records updated after the specified date
+  - name: schedule_date_from
+    type: timestamp
+    optional: true
+    description: Filter for schedule assignement that are on or after a specific date
+  - name: schedule_date_to
+    type: timestamp
+    optional: true
+    description: Filter for schedules that are on or before a specific date
+  - name: schedule_series_id
+    type: integer
+    optional: true
+    description: Filter to records for a particular Schedule Series
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      The UserID of a schedule user to filter assignments for. Only api users with
+      Admin role can see all schedules across all users. Users with ScheduleUser role can
+      access their own ScheduleSeries.
+  - name: user_email
+    type: text
+    optional: true
+    description: The email of the user who has been scheduled
+  - name: sort
+    type: text
+    optional: true
+    description: "Optional sorting instruction. Currently possible values: \"DateUpdated\", \"DateCreated\", \"DateUpdated desc\", \"DateCreated desc\""
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/ScheduleAssignment
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ScheduleAssignment
+    query:
+      ScheduleDateFrom: "{{schedule_date_from}}"
+      ScheduleDateTo: "{{schedule_date_to}}"
+      ScheduleSeriesID: "{{schedule_series_id}}"
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+      UserEmail: "{{user_email}}"
+      UserID: "{{user_id}}"
+  records: /ScheduleAssignments
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: schedule_series_get
+  name: Gets list of Schedule Series
+  description: >-
+    Schedule Series represents a strip of time assigned to a user over a date
+    range, for a certain number of hours per day. They can be for Leave or for project
+    work Bookings.
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: Limit results to records updated after the specified date
+  - name: schedule_start_date_from
+    type: timestamp
+    optional: true
+    description: Filter for schedules that start on or after a specific date
+  - name: schedule_start_date_to
+    type: timestamp
+    optional: true
+    description: Filter for schedules that start on or before a specific date
+  - name: schedule_end_date_from
+    type: timestamp
+    optional: true
+    description: Filter for schedules that end on or after a specific date
+  - name: schedule_end_date_to
+    type: timestamp
+    optional: true
+    description: Filter for schedules that end on or before a specific date
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      The UserID of a schedule user to filter assignments for. Only api users with
+      Admin role can see all schedules across all users. Users with ScheduleUser role can
+      access their own ScheduleSeries.
+  - name: user_email
+    type: text
+    optional: true
+    description: The email of the user who has been scheduled
+  - name: time_sheet_category_id
+    type: integer
+    optional: true
+    description: Filter for schedule records linked to a specific timesheeet category
+  - name: time_sheet_category_name
+    type: text
+    optional: true
+    description: >-
+      Filter for schedule records with a specific timesheeet category name (exact
+      string match)
+  - name: leave_type_id
+    type: integer
+    optional: true
+    description: Filter to records of a particular leave type
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/ScheduleSeries
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/ScheduleSeries
+    query:
+      LeaveTypeID: "{{leave_type_id}}"
+      ScheduleEndDateFrom: "{{schedule_end_date_from}}"
+      ScheduleEndDateTo: "{{schedule_end_date_to}}"
+      ScheduleStartDateFrom: "{{schedule_start_date_from}}"
+      ScheduleStartDateTo: "{{schedule_start_date_to}}"
+      TimeSheetCategoryID: "{{time_sheet_category_id}}"
+      TimeSheetCategoryName: "{{time_sheet_category_name}}"
+      UpdatedAfter: "{{updated_after}}"
+      UserEmail: "{{user_email}}"
+      UserID: "{{user_id}}"
+  records: /ScheduleSeries
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: section_get
+  name: Gets list of Sections
+  params:
+  - name: project_id
+    type: integer
+    description: Get sections for Project with ProjectID
+  folder: Avaza API Documentation/Section
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Section
+    query:
+      ProjectID: "{{project_id}}"
+  records: /Sections
+- key: section_post
+  name: Create a Section
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: EndDateUTC, ProjectIDFK, StartDateUTC, Title."
+  folder: Avaza API Documentation/Section
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Section
+    body: "{{body}}"
+- key: section_delete
+  name: Delete a Section
+  params:
+  - name: section_id
+    type: integer
+  folder: Avaza API Documentation/Section
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/Section
+    query:
+      SectionID: "{{section_id}}"
+- key: task_get
+  name: Gets list of Tasks
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+    description: Optional filter to records updated after a specific date.
+  - name: sort
+    type: text
+    optional: true
+    description: "Optional sorting instruction. Currently possible values: \"DateUpdated\", \"DateCreated\", \"DateUpdated desc\", \"DateCreated desc\", \"SectionTitle\", \"Title\""
+  - name: is_complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional filter to only display tasks linked to a Task Status where
+      isComplete=false, or where isComplete=true
+  - name: project_id
+    type: integer
+    optional: true
+    description: Optional filter to only display tasks belonging to a specific ProjectID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Task
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Task
+    query:
+      ProjectID: "{{project_id}}"
+      Sort: "{{sort}}"
+      UpdatedAfter: "{{updated_after}}"
+      isComplete: "{{is_complete}}"
+  records: /Tasks
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: task_post
+  name: Create a Task
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ProjectIDFK, SectionIDFK, Title. Optional: AccountTaskTypeIDFK, AssignedToUserIDFKs, DateDue, DateStart, Description, EstimatedEffort, Tags, TaskPriorityCode."
+  folder: Avaza API Documentation/Task
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Task
+    body: "{{body}}"
+- key: task_put
+  name: Update a Task.
+  description: >-
+    Requires TaskID and a list of field names to update. The FieldsToUpdate field
+    accepts a string array containing field names that should be updated.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FieldsToUpdate, TaskID. Optional: AssignedToUserIDFK, DateDue, DateStart, Description, EstimatedEffort, PercentComplete, SectionIDFK, Tags, TaskPriorityCode, TaskStatusCode, Title."
+  folder: Avaza API Documentation/Task
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/Task
+    body: "{{body}}"
+- key: task_delete
+  name: Delete a Task
+  params:
+  - name: task_id
+    type: integer
+  folder: Avaza API Documentation/Task
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/Task
+    query:
+      TaskID: "{{task_id}}"
+- key: task_lookup
+  name: Gets minimal list of Tasks for the current user
+  description: Groups Tasks by Section. Default sort is by Section Title followed by Task Title
+  params:
+  - name: project_id
+    type: integer
+    description: (required) The ProjectID to use when filtering Tasks
+  - name: hide_completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: (optional) true/false to hide completed tasks. Defaults false
+  - name: search
+    type: text
+    optional: true
+    description: (optional) Search string to match against Task title. Performs begins-with match
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Task
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Task/Lookup
+    query:
+      hideCompleted: "{{hide_completed}}"
+      projectID: "{{project_id}}"
+      search: "{{search}}"
+  records: /sections
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: task_get_by_id
+  name: Gets Task by Task ID
+  params:
+  - name: id
+    type: integer
+    description: Task ID number
+  folder: Avaza API Documentation/Task
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Task/{{id}}
+- key: task_status_get
+  name: Gets list of Task Statuses
+  folder: Avaza API Documentation/TaskStatus
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/TaskStatus
+  records: /statuses
+- key: task_type_get
+  name: Gets list of Task Types
+  folder: Avaza API Documentation/TaskType
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/TaskType
+  records: /tasktypes
+- key: tax_get
+  name: Get List of Taxes configured in the Avaza account.
+  folder: Avaza API Documentation/Tax
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Tax
+  records: /Taxes
+- key: timesheet_get
+  name: Gets list of Timsheets
+  params:
+  - name: updated_after
+    type: timestamp
+    optional: true
+  - name: entry_date_from
+    type: timestamp
+    optional: true
+  - name: entry_date_to
+    type: timestamp
+    optional: true
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      The UserID of a timesheet user to filter timesheets for. Only api users with
+      certain higher roles can see timesheets across multiple users.
+  - name: user_email
+    type: text
+    optional: true
+  - name: category_name
+    type: text
+    optional: true
+  - name: project_id
+    type: integer
+    optional: true
+  - name: is_billable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: is_invoiced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: is_timer_running
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Avaza API Documentation/Timesheet
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Timesheet
+    query:
+      CategoryName: "{{category_name}}"
+      EntryDateFrom: "{{entry_date_from}}"
+      EntryDateTo: "{{entry_date_to}}"
+      ProjectID: "{{project_id}}"
+      UpdatedAfter: "{{updated_after}}"
+      UserEmail: "{{user_email}}"
+      UserID: "{{user_id}}"
+      isBillable: "{{is_billable}}"
+      isInvoiced: "{{is_invoiced}}"
+      isTimerRunning: "{{is_timer_running}}"
+  records: /Timesheets
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: timesheet_post
+  name: Create a new Timesheet Entry
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CustomMetadata, Duration, EntryDate, Notes, ProjectIDFK, TaskIDFK, TimesheetCategoryIDFK, UserIDFK, hasStartEndTime, isInvoiced."
+  folder: Avaza API Documentation/Timesheet
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Timesheet
+    body: "{{body}}"
+- key: timesheet_put
+  name: Update a Timesheet
+  description: >-
+    The FieldsToUpdate field expects a string array collection of the field names
+    you would like updated. Valid fields to update inlcude "ProjectIDFK",
+    "TimeSheetCategoryIDFK", "TaskIDFK", "Duration", "EntryDate", "Notes", "hasStartEndTime",
+    "CustomMetadata". If you intend to provide start/end times on timesheets, this is
+    achieved by including the start time in the EntryDate field (Iso date format),
+    along with a Duration (decimal format).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FieldsToUpdate, ProjectIDFK, TimeSheetEntryID. Optional: CustomMetadata, Duration, EntryDate, Notes, TaskIDFK, TimesheetCategoryIDFK, hasStartEndTime."
+  folder: Avaza API Documentation/Timesheet
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/Timesheet
+    body: "{{body}}"
+- key: timesheet_get_by_id
+  name: Gets a Timesheet Entry by Timesheet ID
+  params:
+  - name: id
+    type: integer
+    description: Timesheet ID number
+  folder: Avaza API Documentation/Timesheet
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Timesheet/{{id}}
+- key: timesheet_delete
+  name: Delete a Timesheet Entry (timesheet_delete)
+  params:
+  - name: id
+    type: integer
+    description: The id of the timesheet entry to be deleted
+  folder: Avaza API Documentation/Timesheet
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/Timesheet/{{id}}
+- key: timesheet_submission_post
+  name: Submit Timesheets for Approval.
+  description: >-
+    Either provide a a specific Day (WholeDayOf) or any day in a Week (WholeWeekOf)
+    to submit all draft timesheets in that day or week
+  params:
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send email alerts to timesheet approvers. Defaults to true
+  - name: whole_week_of
+    type: timestamp
+    optional: true
+    description: >-
+      A date (yyyy-MM-dd) that falls within a Week to have all timesheets in that
+      week submitted. Respects the First Day of Week setting in your account Timesheet
+      Settings to determine the week range.
+  - name: whole_day_of
+    type: timestamp
+    optional: true
+    description: A date (yyyy-MM-dd) to submit all timesheets on this day
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      The user to submit timesheets for. Defaults to current user. Only allowed to be
+      different from the current user when the current user has rights to Impersonate
+      other users.
+  folder: Avaza API Documentation/TimesheetSubmission
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/TimesheetSubmission
+    query:
+      SendNotifications: "{{send_notifications}}"
+      UserID: "{{user_id}}"
+      WholeDayOf: "{{whole_day_of}}"
+      WholeWeekOf: "{{whole_week_of}}"
+- key: timesheet_summary_get
+  name: Gets Basic Summary of Timesheet Statistics
+  params:
+  - name: model_group_by
+    type: text
+    optional: true
+    description: "(Optional) Combine one, two or three levels of Grouping. Combine these possible grouping values: \"Customer\", \"Project\", \"Category\", \"User\", \"Task\", \"Year\", \"Month\", \"Day\", \"Week\"."
+  - name: model_entry_date_from
+    type: timestamp
+    optional: true
+    description: >-
+      (Required) Filter for timesheets greater or equal to the specified date. e.g.
+      2019-01-25. You can optionally include a time component, otherwise it assumes 00:00
+  - name: model_entry_date_to
+    type: timestamp
+    optional: true
+    description: >-
+      (Required) Filter for timesheets with an entry date smaller or equal to the
+      specified date. e.g. 2019-01-25. You can optionally include a time component,
+      otherwise it assumes 00:00
+  - name: model_user_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) Defaults to the current user. Provide one or more UserIDs of Users
+      whose timesheets should be retrieved. If the current user doesn't have
+      impersonation rights, then they will only see their own data.
+  - name: model_project_id
+    type: integer
+    optional: true
+    description: (Optional) Filter by Project
+  - name: model_is_billable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: (Optional) Filter by the billable status of Timesheets.
+  - name: model_is_invoiced
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: (Optional) Filter for timesheets by whether they have been Invoiced or not.
+  folder: Avaza API Documentation/TimesheetSummary
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/TimesheetSummary
+    query:
+      model.entryDateFrom: "{{model_entry_date_from}}"
+      model.entryDateTo: "{{model_entry_date_to}}"
+      model.groupBy: "{{model_group_by}}"
+      model.isBillable: "{{model_is_billable}}"
+      model.isInvoiced: "{{model_is_invoiced}}"
+      model.projectID: "{{model_project_id}}"
+      model.userID: "{{model_user_id}}"
+- key: timesheet_timer_get_running_timer
+  name: Gets the Running Timer if there is one for a user.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      Optional - User ID number if impersonating a different user. Otherwise assumes
+      the current user. Only users with certain security roles have permission to
+      impersonate other users
+  folder: Avaza API Documentation/TimesheetTimer
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/TimesheetTimer
+    query:
+      UserID: "{{user_id}}"
+- key: timesheet_timer_start_timer
+  name: Starts a Timer running on an existing Timesheet Entry
+  params:
+  - name: id
+    type: integer
+    description: >-
+      id of timesheet entry that should be used as the basis for running a timer. If
+      the existing timesheet is not on the current day, or you have start/end times
+      enabled, then a new timesheet will be created for the timer.
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      Optional - User ID number if impersonating a different user. Otherwise assumes
+      the current user. Only users with certain security roles have permission to
+      impersonate other users
+  folder: Avaza API Documentation/TimesheetTimer
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/TimesheetTimer/{{id}}
+    query:
+      UserID: "{{user_id}}"
+- key: timesheet_timer_stop_timer
+  name: Stop the timer running on an existing Timesheet Entry
+  params:
+  - name: id
+    type: integer
+    description: The ID of the existing timesheet entry that needs its timer stopped
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      Optional - User ID number if impersonating a different user. Otherwise assumes
+      the current user. Only users with certain security roles have permission to
+      impersonate other users
+  folder: Avaza API Documentation/TimesheetTimer
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/TimesheetTimer/{{id}}
+    query:
+      UserID: "{{user_id}}"
+- key: user_profile_get
+  name: Get Collection of Users who have roles in the current Avaza account.
+  description: >-
+    Admin and Invoice Managers can see all. Other users are limited to seeing their
+    own profile.
+  params:
+  - name: roles
+    type: text
+    optional: true
+    description: >-
+      Optional list of comma separated role codes to filter users by (e.g.
+      "TimesheetUser,Admin")
+  - name: tags
+    type: text
+    optional: true
+  - name: current_user_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional boolean (true/false) to filter to only show current authenticated user
+      (always true for non Admin/InvoiceManager users)
+  - name: company_idfk
+    type: integer
+    optional: true
+    description: Optionally filter by Company ID
+  folder: Avaza API Documentation/UserProfile
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/UserProfile
+    query:
+      CompanyIDFK: "{{company_idfk}}"
+      CurrentUserOnly: "{{current_user_only}}"
+      Roles: "{{roles}}"
+      Tags: "{{tags}}"
+  records: /Users
+- key: webhook_get
+  name: Get list of Webhook Subscriptions
+  folder: Avaza API Documentation/Webhook
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Webhook
+  records: /Webhooks
+- key: webhook_post
+  name: Subscribe to Webhook. On success, returns ID of webhook subscription.
+  description: "When you receive a webhook, you should respond with Http 200 OK Status Code, otherwise we will retry. To create a webhook, you need both the webhook_notifications scope, as well as the scope for the required entity being monitored. Event values are: \"company_created\", \"company_deleted\", \"company_updated\", \"contact_created\", \"contact_deleted\", \"contact_updated\", \"invoice_created\", \"invoice_sent\",\"invoice_updated\",\"invoice_deleted\", \"project_created\", \"project_deleted\", \"project_updated\", \"task_c…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: event, target_url. Optional: secret."
+  folder: Avaza API Documentation/Webhook
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/Webhook
+    body: "{{body}}"
+- key: webhook_delete_by_url
+  name: Delete webhook subscription by URL
+  params:
+  - name: target_url
+    type: text
+    description: Target URL that should be used to delete subscriptions
+  folder: Avaza API Documentation/Webhook
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/Webhook
+    query:
+      target_url: "{{target_url}}"
+- key: webhook_get_by_id
+  name: Get Webhook Subscription by SubscriptionID
+  params:
+  - name: id
+    type: integer
+  folder: Avaza API Documentation/Webhook
+  connector: avaza_com
+  kind: http
+  request:
+    method: get
+    path: /api/Webhook/{{id}}
+- key: webhook_delete
+  name: Delete Webhook Subscription by ID
+  params:
+  - name: id
+    type: integer
+    description: Subscription id to be deleted
+  folder: Avaza API Documentation/Webhook
+  connector: avaza_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/Webhook/{{id}}

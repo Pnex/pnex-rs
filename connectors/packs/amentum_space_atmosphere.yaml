@@ -1,0 +1,160 @@
+key: amentum_space_atmosphere
+name: amentum.space:atmosphere
+version: "0.1.0"
+connectors:
+- name: amentum_space_atmosphere
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_api_endpoints_jb2008_sample_atmosphere
+  name: Compute atmospheric density and temperatures
+  description: under given conditions.
+  params:
+  - name: year
+    type: integer
+    description: Year in YYYY format
+  - name: month
+    type: integer
+    description: Month in MM format
+  - name: day
+    type: integer
+    description: Day in DD format
+  - name: altitude
+    type: number
+    description: Altitude in (km)
+  - name: geodetic_latitude
+    type: number
+    description: GeodeticLatitude (deg) -90 to 90 deg
+  - name: geodetic_longitude
+    type: number
+    description: GeodeticLongitude (deg) 0 to 360 deg
+  - name: utc
+    type: number
+    description: Coordinated Universal Time (hrs)
+  folder: Atmosphere API/jb2008
+  connector: amentum_space_atmosphere
+  kind: http
+  request:
+    method: get
+    path: /jb2008
+    query:
+      altitude: "{{altitude}}"
+      day: "{{day}}"
+      geodetic_latitude: "{{geodetic_latitude}}"
+      geodetic_longitude: "{{geodetic_longitude}}"
+      month: "{{month}}"
+      utc: "{{utc}}"
+      year: "{{year}}"
+- key: app_api_endpoints_nrlmsise00_sample_atmosphere
+  name: Compute atmospheric composition, density, and temperatures
+  description: at specified conditions.
+  params:
+  - name: year
+    type: integer
+    description: Year in YYYY format
+  - name: month
+    type: integer
+    description: Month in MM format
+  - name: day
+    type: integer
+    description: Day in DD format
+  - name: altitude
+    type: number
+    description: Altitude in (km)
+  - name: geodetic_latitude
+    type: number
+    description: GeodeticLatitude (deg) -90 to 90 deg
+  - name: geodetic_longitude
+    type: number
+    description: GeodeticLongitude (deg) 0 to 360 deg
+  - name: utc
+    type: number
+    description: Coordinated Universal Time (hrs)
+  - name: f107a
+    type: number
+    optional: true
+    description: >-
+      (Optional) 81 day average of F10.7 flux (SFU) centered on the specified day.
+      F107 and F107A values correspond to the 10.7 cm radio flux at the actual distance
+      of Earth from Sun rather than radio flux at 1 AU. F107, F107A, AP effects can be
+      neglected below 80 km. If unspecified, values provided by t…
+  - name: f107
+    type: number
+    optional: true
+    description: >-
+      (Optional) Daily F10.7 cm radio flux for previous day (SFU). F107 and F107A
+      values correspond to the 10.7 cm radio flux at the actual distance of Earth from Sun
+      rather than radio flux at 1 AU. F107, F107A, AP effects can be neglected below
+      80 km. If unspecified, values provided by the US National O…
+  - name: ap
+    type: number
+    optional: true
+    description: >-
+      (Optional) The Ap-index provides a daily average level for geomagnetic activity
+      F107, F107A, AP effects can be neglected below 80 km. If unspecified, the
+      average of values in the 24 hours preceding the date-time are automatically calculated
+      from data provided by GFZ German Research Centre for Geosc…
+  folder: Atmosphere API/nrlmsise00
+  connector: amentum_space_atmosphere
+  kind: http
+  request:
+    method: get
+    path: /nrlmsise00
+    query:
+      altitude: "{{altitude}}"
+      ap: "{{ap}}"
+      day: "{{day}}"
+      f107: "{{f107}}"
+      f107a: "{{f107a}}"
+      geodetic_latitude: "{{geodetic_latitude}}"
+      geodetic_longitude: "{{geodetic_longitude}}"
+      month: "{{month}}"
+      utc: "{{utc}}"
+      year: "{{year}}"
+- key: app_api_wfs_endpoints_wfs_get_values
+  name: Forecast winds, ion and molecular densities, and temperatures in the atmosphere
+  description: "at a given position and time on 42-48 hour forecast horizon (10 minute resolution). NOTE: latitudes outside the interval (-90,90) are clipped to the endpoints; longitudes outside (0,360) are wrapped."
+  params:
+  - name: latitude
+    type: number
+    description: Latitude (deg) -90 to 90 deg
+  - name: longitude
+    type: number
+    description: Longitude (deg) 0 to 360 deg or -180 to 180 deg
+  - name: altitude
+    type: number
+    description: Altitude in (km)
+  - name: year
+    type: integer
+    description: Year in YYYY format
+  - name: month
+    type: integer
+    description: Month in MM format
+  - name: day
+    type: integer
+    description: Day in DD format
+  - name: hour
+    type: integer
+    description: UTC Hour of the day in 24 hour format
+  - name: minute
+    type: integer
+    description: Minute of the given hour
+  folder: Atmosphere API/wam-ipe
+  connector: amentum_space_atmosphere
+  kind: http
+  request:
+    method: get
+    path: /wam-ipe
+    query:
+      altitude: "{{altitude}}"
+      day: "{{day}}"
+      hour: "{{hour}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      minute: "{{minute}}"
+      month: "{{month}}"
+      year: "{{year}}"

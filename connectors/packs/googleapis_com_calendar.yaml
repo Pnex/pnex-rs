@@ -1,0 +1,2860 @@
+key: googleapis_com_calendar
+name: googleapis.com:calendar
+version: "0.1.0"
+connectors:
+- name: googleapis_com_calendar
+  kind: rest
+  host: www.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /calendar/v3
+    auth: none
+queries:
+- key: calendar_calendars_insert
+  name: calendar.calendars.insert
+  description: Creates a secondary calendar.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conferenceProperties, description, etag, id, kind, location, summary, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendars
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendars_get
+  name: calendar.calendars.get
+  description: Returns metadata for a calendar.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendars
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /calendars/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_calendars_update
+  name: calendar.calendars.update
+  description: Updates metadata for a calendar.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conferenceProperties, description, etag, id, kind, location, summary, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendars
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /calendars/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendars_patch
+  name: calendar.calendars.patch
+  description: Updates metadata for a calendar. This method supports patch semantics.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: conferenceProperties, description, etag, id, kind, location, summary, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendars
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /calendars/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendars_delete
+  name: calendar.calendars.delete
+  description: >-
+    Deletes a secondary calendar. Use calendars.clear for clearing all events on
+    primary calendars.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendars
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /calendars/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_acl_list
+  name: calendar.acl.list
+  description: Returns the rules in the access control list for the calendar.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: show_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include deleted ACLs in the result. Deleted ACLs are represented by
+      role equal to "none". Deleted ACLs will always be included if syncToken is
+      provided. Optional. The default is False.
+  - name: sync_token
+    type: text
+    optional: true
+    description: >-
+      Token obtained from the nextSyncToken field returned on the last page of
+      results from the previous list request. It makes the result of this list request
+      contain only entries that have changed since then. All entries deleted since the
+      previous list request will always be in the result set and it is…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /calendars/{{calendar_id}}/acl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      showDeleted: "{{show_deleted}}"
+      syncToken: "{{sync_token}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: calendar_acl_insert
+  name: calendar.acl.insert
+  description: Creates an access control rule.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: etag, id, kind, role, scope."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to send notifications about the calendar sharing change. Optional. The
+      default is True.
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/acl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_acl_watch
+  name: calendar.acl.watch
+  description: Watch for changes to ACL resources.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of entries returned on one result page. By default the value is
+      100 entries. The page size can never be larger than 250 entries. Optional.
+  - name: page_token
+    type: text
+    optional: true
+    description: Token specifying which result page to return. Optional.
+  - name: show_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include deleted ACLs in the result. Deleted ACLs are represented by
+      role equal to "none". Deleted ACLs will always be included if syncToken is
+      provided. Optional. The default is False.
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/acl/watch
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      showDeleted: "{{show_deleted}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_acl_get
+  name: calendar.acl.get
+  description: Returns an access control rule.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: rule_id
+    type: text
+    description: ACL rule identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /calendars/{{calendar_id}}/acl/{{rule_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_acl_update
+  name: calendar.acl.update
+  description: Updates an access control rule.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: rule_id
+    type: text
+    description: ACL rule identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: etag, id, kind, role, scope."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to send notifications about the calendar sharing change. Note that
+      there are no notifications on access removal. Optional. The default is True.
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /calendars/{{calendar_id}}/acl/{{rule_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_acl_patch
+  name: calendar.acl.patch
+  description: Updates an access control rule. This method supports patch semantics.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: rule_id
+    type: text
+    description: ACL rule identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: etag, id, kind, role, scope."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to send notifications about the calendar sharing change. Note that
+      there are no notifications on access removal. Optional. The default is True.
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /calendars/{{calendar_id}}/acl/{{rule_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_acl_delete
+  name: calendar.acl.delete
+  description: Deletes an access control rule.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: rule_id
+    type: text
+    description: ACL rule identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/acl
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /calendars/{{calendar_id}}/acl/{{rule_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_calendars_clear
+  name: calendar.calendars.clear
+  description: >-
+    Clears a primary calendar. This operation deletes all events associated with
+    the primary calendar of an account.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendars
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/clear
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_events_list
+  name: calendar.events.list
+  description: Returns events on the specified calendar.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: always_include_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated and ignored. A value will always be returned in the email field for
+      the organizer, creator and attendees, even if no real email address is available
+      (i.e. a generated, non-working value will be provided).
+  - name: event_types
+    type: text
+    optional: true
+    description: "Event types to return. Optional. Possible values are: - \"default\" - \"focusTime\" - \"outOfOffice\"This parameter can be repeated multiple times to return events of different types. Currently, this is the only allowed value for this field: - [\"default\", \"focusTime\", \"outOfOffice\"] This value will be th…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /calendars/{{calendar_id}}/events
+    query:
+      alt: "{{alt}}"
+      alwaysIncludeEmail: "{{always_include_email}}"
+      eventTypes: "{{event_types}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: calendar_events_insert
+  name: calendar.events.insert
+  description: Creates an event.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anyoneCanAddSelf, attachments, attendees, attendeesOmitted, colorId, conferenceData, created, creator, description, end, endTimeUnspecified, etag, eventType, extendedProperties, gadget, guestsCanInviteOthers, guestsCanModify, guestsCanSeeOtherGuests, hangoutLink, htmlLink, iCalUID, id, kind, location, locked, organizer, originalStartTime, privateCopy, recurrence, recurringEventId, reminders, sequence, source, start, status, summary, transparency, updated, visibility, workingLocationProperties."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: conference_data_version
+    type: integer
+    optional: true
+    description: >-
+      Version number of conference data supported by the API client. Version 0
+      assumes no conference data support and ignores conference data in the event's body.
+      Version 1 enables support for copying of ConferenceData as well as for creating new
+      conferences using the createRequest field of conferenceDat…
+  - name: max_attendees
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of attendees to include in the response. If there are more
+      than the specified number of attendees, only the participant is returned. Optional.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated. Please use sendUpdates instead.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/events
+    query:
+      alt: "{{alt}}"
+      conferenceDataVersion: "{{conference_data_version}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxAttendees: "{{max_attendees}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_events_import
+  name: calendar.events.import
+  description: >-
+    Imports an event. This operation is used to add a private copy of an existing
+    event to a calendar.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anyoneCanAddSelf, attachments, attendees, attendeesOmitted, colorId, conferenceData, created, creator, description, end, endTimeUnspecified, etag, eventType, extendedProperties, gadget, guestsCanInviteOthers, guestsCanModify, guestsCanSeeOtherGuests, hangoutLink, htmlLink, iCalUID, id, kind, location, locked, organizer, originalStartTime, privateCopy, recurrence, recurringEventId, reminders, sequence, source, start, status, summary, transparency, updated, visibility, workingLocationProperties."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: conference_data_version
+    type: integer
+    optional: true
+    description: >-
+      Version number of conference data supported by the API client. Version 0
+      assumes no conference data support and ignores conference data in the event's body.
+      Version 1 enables support for copying of ConferenceData as well as for creating new
+      conferences using the createRequest field of conferenceDat…
+  - name: supports_attachments
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether API client performing operation supports event attachments. Optional.
+      The default is False.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/events/import
+    query:
+      alt: "{{alt}}"
+      conferenceDataVersion: "{{conference_data_version}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAttachments: "{{supports_attachments}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_events_quick_add
+  name: calendar.events.quickAdd
+  description: Creates an event based on a simple text string.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: text
+    type: text
+    description: The text describing the event to be created.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated. Please use sendUpdates instead.
+  - name: send_updates
+    type: choice
+    values:
+    - all
+    - externalOnly
+    - none
+    optional: true
+    description: Guests who should receive notifications about the creation of the new event.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/events/quickAdd
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      sendUpdates: "{{send_updates}}"
+      text: "{{text}}"
+      userIp: "{{user_ip}}"
+- key: calendar_events_watch
+  name: calendar.events.watch
+  description: Watch for changes to Events resources.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: always_include_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated and ignored. A value will always be returned in the email field for
+      the organizer, creator and attendees, even if no real email address is available
+      (i.e. a generated, non-working value will be provided).
+  - name: event_types
+    type: text
+    optional: true
+    description: "Event types to return. Optional. Possible values are: - \"default\" - \"focusTime\" - \"outOfOffice\"This parameter can be repeated multiple times to return events of different types. Currently, this is the only allowed value for this field: - [\"default\", \"focusTime\", \"outOfOffice\"] This value will be th…"
+  - name: i_cal_uid
+    type: text
+    optional: true
+    description: >-
+      Specifies an event ID in the iCalendar format to be provided in the response.
+      Optional. Use this if you want to search for an event by its iCalendar ID.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/events/watch
+    query:
+      alt: "{{alt}}"
+      alwaysIncludeEmail: "{{always_include_email}}"
+      eventTypes: "{{event_types}}"
+      fields: "{{fields}}"
+      iCalUID: "{{i_cal_uid}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_events_get
+  name: calendar.events.get
+  description: >-
+    Returns an event based on its Google Calendar ID. To retrieve an event using
+    its iCalendar ID, call the events.list method using the iCalUID parameter.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: event_id
+    type: text
+    description: Event identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: always_include_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated and ignored. A value will always be returned in the email field for
+      the organizer, creator and attendees, even if no real email address is available
+      (i.e. a generated, non-working value will be provided).
+  - name: max_attendees
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of attendees to include in the response. If there are more
+      than the specified number of attendees, only the participant is returned. Optional.
+  - name: time_zone
+    type: text
+    optional: true
+    description: >-
+      Time zone used in the response. Optional. The default is the time zone of the
+      calendar.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /calendars/{{calendar_id}}/events/{{event_id}}
+    query:
+      alt: "{{alt}}"
+      alwaysIncludeEmail: "{{always_include_email}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxAttendees: "{{max_attendees}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      timeZone: "{{time_zone}}"
+      userIp: "{{user_ip}}"
+- key: calendar_events_update
+  name: calendar.events.update
+  description: Updates an event.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: event_id
+    type: text
+    description: Event identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anyoneCanAddSelf, attachments, attendees, attendeesOmitted, colorId, conferenceData, created, creator, description, end, endTimeUnspecified, etag, eventType, extendedProperties, gadget, guestsCanInviteOthers, guestsCanModify, guestsCanSeeOtherGuests, hangoutLink, htmlLink, iCalUID, id, kind, location, locked, organizer, originalStartTime, privateCopy, recurrence, recurringEventId, reminders, sequence, source, start, status, summary, transparency, updated, visibility, workingLocationProperties."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: always_include_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated and ignored. A value will always be returned in the email field for
+      the organizer, creator and attendees, even if no real email address is available
+      (i.e. a generated, non-working value will be provided).
+  - name: conference_data_version
+    type: integer
+    optional: true
+    description: >-
+      Version number of conference data supported by the API client. Version 0
+      assumes no conference data support and ignores conference data in the event's body.
+      Version 1 enables support for copying of ConferenceData as well as for creating new
+      conferences using the createRequest field of conferenceDat…
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /calendars/{{calendar_id}}/events/{{event_id}}
+    query:
+      alt: "{{alt}}"
+      alwaysIncludeEmail: "{{always_include_email}}"
+      conferenceDataVersion: "{{conference_data_version}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_events_patch
+  name: calendar.events.patch
+  description: Updates an event. This method supports patch semantics.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: event_id
+    type: text
+    description: Event identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anyoneCanAddSelf, attachments, attendees, attendeesOmitted, colorId, conferenceData, created, creator, description, end, endTimeUnspecified, etag, eventType, extendedProperties, gadget, guestsCanInviteOthers, guestsCanModify, guestsCanSeeOtherGuests, hangoutLink, htmlLink, iCalUID, id, kind, location, locked, organizer, originalStartTime, privateCopy, recurrence, recurringEventId, reminders, sequence, source, start, status, summary, transparency, updated, visibility, workingLocationProperties."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: always_include_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated and ignored. A value will always be returned in the email field for
+      the organizer, creator and attendees, even if no real email address is available
+      (i.e. a generated, non-working value will be provided).
+  - name: conference_data_version
+    type: integer
+    optional: true
+    description: >-
+      Version number of conference data supported by the API client. Version 0
+      assumes no conference data support and ignores conference data in the event's body.
+      Version 1 enables support for copying of ConferenceData as well as for creating new
+      conferences using the createRequest field of conferenceDat…
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /calendars/{{calendar_id}}/events/{{event_id}}
+    query:
+      alt: "{{alt}}"
+      alwaysIncludeEmail: "{{always_include_email}}"
+      conferenceDataVersion: "{{conference_data_version}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_events_delete
+  name: calendar.events.delete
+  description: Deletes an event.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: event_id
+    type: text
+    description: Event identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated. Please use sendUpdates instead.
+  - name: send_updates
+    type: choice
+    values:
+    - all
+    - externalOnly
+    - none
+    optional: true
+    description: Guests who should receive notifications about the deletion of the event.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /calendars/{{calendar_id}}/events/{{event_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      sendUpdates: "{{send_updates}}"
+      userIp: "{{user_ip}}"
+- key: calendar_events_instances
+  name: calendar.events.instances
+  description: Returns instances of the specified recurring event.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: event_id
+    type: text
+    description: Recurring event identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: always_include_email
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated and ignored. A value will always be returned in the email field for
+      the organizer, creator and attendees, even if no real email address is available
+      (i.e. a generated, non-working value will be provided).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /calendars/{{calendar_id}}/events/{{event_id}}/instances
+    query:
+      alt: "{{alt}}"
+      alwaysIncludeEmail: "{{always_include_email}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: calendar_events_move
+  name: calendar.events.move
+  description: Moves an event to another calendar, i.e. changes an event's organizer.
+  params:
+  - name: calendar_id
+    type: text
+    description: Calendar identifier of the source calendar where the event currently is on.
+  - name: event_id
+    type: text
+    description: Event identifier.
+  - name: destination
+    type: text
+    description: Calendar identifier of the target calendar where the event is to be moved to.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: send_notifications
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated. Please use sendUpdates instead.
+  - name: send_updates
+    type: choice
+    values:
+    - all
+    - externalOnly
+    - none
+    optional: true
+    description: >-
+      Guests who should receive notifications about the change of the event's
+      organizer.
+  folder: Calendar API/events
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calendars/{{calendar_id}}/events/{{event_id}}/move
+    query:
+      alt: "{{alt}}"
+      destination: "{{destination}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      sendNotifications: "{{send_notifications}}"
+      sendUpdates: "{{send_updates}}"
+      userIp: "{{user_ip}}"
+- key: calendar_channels_stop
+  name: calendar.channels.stop
+  description: Stop watching resources through this channel
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/channels
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/stop
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_colors_get
+  name: calendar.colors.get
+  description: Returns the color definitions for calendars and events.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/colors
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /colors
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_freebusy_query
+  name: calendar.freebusy.query
+  description: Returns free/busy information for a set of calendars.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: calendarExpansionMax, groupExpansionMax, items, timeMax, timeMin, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/freebusy
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /freeBusy
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendar_list_list
+  name: calendar.calendarList.list
+  description: Returns the calendars on the user's calendar list.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: min_access_role
+    type: choice
+    values:
+    - freeBusyReader
+    - owner
+    - reader
+    - writer
+    optional: true
+    description: >-
+      The minimum access role for the user in the returned entries. Optional. The
+      default is no restriction.
+  - name: show_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include deleted calendar list entries in the result. Optional. The
+      default is False.
+  - name: show_hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to show hidden entries. Optional. The default is False.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /users/me/calendarList
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      minAccessRole: "{{min_access_role}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      showDeleted: "{{show_deleted}}"
+      showHidden: "{{show_hidden}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: calendar_calendar_list_insert
+  name: calendar.calendarList.insert
+  description: Inserts an existing calendar into the user's calendar list.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accessRole, backgroundColor, colorId, conferenceProperties, defaultReminders, deleted, description, etag, foregroundColor, hidden, id, kind, location, notificationSettings, primary, selected, summary, summaryOverride, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: color_rgb_format
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to use the foregroundColor and backgroundColor fields to write the
+      calendar colors (RGB). If this feature is used, the index-based colorId field will be
+      set to the best matching option automatically. Optional. The default is False.
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/calendarList
+    query:
+      alt: "{{alt}}"
+      colorRgbFormat: "{{color_rgb_format}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendar_list_watch
+  name: calendar.calendarList.watch
+  description: Watch for changes to CalendarList resources.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of entries returned on one result page. By default the value is
+      100 entries. The page size can never be larger than 250 entries. Optional.
+  - name: min_access_role
+    type: choice
+    values:
+    - freeBusyReader
+    - owner
+    - reader
+    - writer
+    optional: true
+    description: >-
+      The minimum access role for the user in the returned entries. Optional. The
+      default is no restriction.
+  - name: page_token
+    type: text
+    optional: true
+    description: Token specifying which result page to return. Optional.
+  - name: show_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include deleted calendar list entries in the result. Optional. The
+      default is False.
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/calendarList/watch
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxResults: "{{max_results}}"
+      minAccessRole: "{{min_access_role}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      showDeleted: "{{show_deleted}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendar_list_get
+  name: calendar.calendarList.get
+  description: Returns a calendar from the user's calendar list.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /users/me/calendarList/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_calendar_list_update
+  name: calendar.calendarList.update
+  description: Updates an existing calendar on the user's calendar list.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accessRole, backgroundColor, colorId, conferenceProperties, defaultReminders, deleted, description, etag, foregroundColor, hidden, id, kind, location, notificationSettings, primary, selected, summary, summaryOverride, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: color_rgb_format
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to use the foregroundColor and backgroundColor fields to write the
+      calendar colors (RGB). If this feature is used, the index-based colorId field will be
+      set to the best matching option automatically. Optional. The default is False.
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/me/calendarList/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      colorRgbFormat: "{{color_rgb_format}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendar_list_patch
+  name: calendar.calendarList.patch
+  description: >-
+    Updates an existing calendar on the user's calendar list. This method supports
+    patch semantics.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accessRole, backgroundColor, colorId, conferenceProperties, defaultReminders, deleted, description, etag, foregroundColor, hidden, id, kind, location, notificationSettings, primary, selected, summary, summaryOverride, timeZone."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: color_rgb_format
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to use the foregroundColor and backgroundColor fields to write the
+      calendar colors (RGB). If this feature is used, the index-based colorId field will be
+      set to the best matching option automatically. Optional. The default is False.
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/me/calendarList/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      colorRgbFormat: "{{color_rgb_format}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_calendar_list_delete
+  name: calendar.calendarList.delete
+  description: Removes a calendar from the user's calendar list.
+  params:
+  - name: calendar_id
+    type: text
+    description: >-
+      Calendar identifier. To retrieve calendar IDs call the calendarList.list
+      method. If you want to access the primary calendar of the currently logged in user, use
+      the "primary" keyword.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/calendarList
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/calendarList/{{calendar_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: calendar_settings_list
+  name: calendar.settings.list
+  description: Returns all user settings for the authenticated user.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: sync_token
+    type: text
+    optional: true
+    description: >-
+      Token obtained from the nextSyncToken field returned on the last page of
+      results from the previous list request. It makes the result of this list request
+      contain only entries that have changed since then. If the syncToken expires, the server
+      will respond with a 410 GONE response code and the client…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Calendar API/settings
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /users/me/settings
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      syncToken: "{{sync_token}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: calendar_settings_watch
+  name: calendar.settings.watch
+  description: Watch for changes to Settings resources.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Maximum number of entries returned on one result page. By default the value is
+      100 entries. The page size can never be larger than 250 entries. Optional.
+  - name: page_token
+    type: text
+    optional: true
+    description: Token specifying which result page to return. Optional.
+  - name: sync_token
+    type: text
+    optional: true
+    description: >-
+      Token obtained from the nextSyncToken field returned on the last page of
+      results from the previous list request. It makes the result of this list request
+      contain only entries that have changed since then. If the syncToken expires, the server
+      will respond with a 410 GONE response code and the client…
+  folder: Calendar API/settings
+  connector: googleapis_com_calendar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/settings/watch
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      maxResults: "{{max_results}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      syncToken: "{{sync_token}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: calendar_settings_get
+  name: calendar.settings.get
+  description: Returns a single user setting.
+  params:
+  - name: setting
+    type: text
+    description: The id of the user setting.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Calendar API/settings
+  connector: googleapis_com_calendar
+  kind: http
+  request:
+    method: get
+    path: /users/me/settings/{{setting}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"

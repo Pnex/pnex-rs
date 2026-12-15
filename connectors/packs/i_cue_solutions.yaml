@@ -1,0 +1,862 @@
+key: i_cue_solutions
+name: i-cue.solutions
+version: "0.1.0"
+connectors:
+- name: i_cue_solutions
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_administration_entity
+  name: Get all organizations
+  description: This is an iCUE only endpoint or Enterprise feature.
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /administration/entity
+- key: post_administration_entity
+  name: Create organization
+  description: This is an iCUE only endpoint or Enterprise feature.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, email, name."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/entity
+    body: "{{body}}"
+- key: put_administration_entity
+  name: Pause organization
+  description: This is an iCUE only endpoint or Enterprise feature.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, isActive."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /administration/entity
+    body: "{{body}}"
+- key: delete_administration_entity_id
+  name: Delete organization
+  description: This is an iCUE only endpoint or Enterprise feature.
+  params:
+  - name: id
+    type: integer
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /administration/entity/{{id}}
+- key: post_administration_file_to_json
+  name: Transform data file to JSON format
+  description: Transform data file to JSON format
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/file-to-json
+- key: get_administration_model
+  name: Get all common Models
+  description: Returns models that are common for all Organizations
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /administration/model
+- key: post_administration_model
+  name: Register new forecasting model
+  description: Register new forecasting model for all organziations
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: key, name."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/model
+    body: "{{body}}"
+- key: get_administration_model_entity_id
+  name: Get Models for Organization
+  description: Returns models registered for Organization
+  params:
+  - name: entity_id
+    type: integer
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /administration/model/{{entity_id}}
+- key: post_administration_model_entity_id
+  name: Register new forecasting model (post_administration_model_entity_id)
+  description: Register new forecasting model for single organziation
+  params:
+  - name: entity_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: key, name."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/model/{{entity_id}}
+    body: "{{body}}"
+- key: post_administration_planning_level_lock
+  name: Lock planning level
+  description: Lock planning level against modification. This is an Enterprise feature.
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/planning-level/lock
+- key: delete_administration_planning_level_entity_id_id
+  name: Delete planning level
+  description: Delete planning level. This is an Enterprise feature.
+  params:
+  - name: entity_id
+    type: integer
+  - name: id
+    type: integer
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /administration/planning-level/{{entity_id}}/{{id}}
+- key: post_administration_token
+  name: Issue a token
+  description: This is an iCUE only endpoint.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: entityToken, expirationDate, userToken."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/token
+    body: "{{body}}"
+- key: post_administration_user
+  name: Create user
+  description: >-
+    Create new user for entity/organization. This can be done by entity
+    administrator.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, entityToken, firstname, isActive, lastname, phone."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administration/user
+    body: "{{body}}"
+- key: put_administration_user
+  name: Update user
+  description: Update user
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /administration/user
+- key: put_administration_user_lock
+  name: Lock user
+  description: After lock user won't be able to use iCUE API endpoints.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: entityId, id, isActive."
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /administration/user/lock
+    body: "{{body}}"
+- key: get_administration_user_entity_id
+  name: Get all users
+  description: Get all users
+  params:
+  - name: entity_id
+    type: integer
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /administration/user/{{entity_id}}
+- key: delete_administration_user_entity_id_id
+  name: Delete user
+  description: Delete user
+  params:
+  - name: entity_id
+    type: integer
+  - name: id
+    type: integer
+  folder: Growth Services/Administration
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /administration/user/{{entity_id}}/{{id}}
+- key: post_forecast
+  name: Forecasts only, for faster results
+  description: >-
+    To support maximum operation and integration speed, this endpoint only returns
+    the calculated forecast.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, override, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast
+    body: "{{body}}"
+- key: post_forecast_ai
+  name: Forecast utilizing advanced machine learning models
+  description: >-
+    Forecast AI is utilizing advanced machine learning models. Please be mindful of
+    enhanced execution times (~1-2s per timeseries).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/AI
+    body: "{{body}}"
+- key: post_forecast_ai_history_and_forecast
+  name: History and forecast utilizing advanced machine learning models
+  description: >-
+    History and forecast utilizing advanced machine learning models. Please be
+    mindful of enhanced execution times (~1-2s per timeseries).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/AI/history-and-forecast
+    body: "{{body}}"
+- key: post_forecast_file_to_forecast
+  name: Forecast from file
+  description: >-
+    Forecast from file allows for quick analysis via Microsoft Excel and CSV file
+    format. Please check documentation link for help.
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/file-to-forecast
+- key: post_forecast_forecast_bottom_up
+  name: Bottom up forecasting
+  description: >-
+    Calculate forecast by timeseries and sum results up to establish forecast for
+    top level timeseries.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, override, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/forecast-bottom-up
+    body: "{{body}}"
+- key: post_forecast_forecast_top_down
+  name: Top down forecasting
+  description: >-
+    Calculate forecast based on sum of of lower level timeseries and distribute
+    forecast down based on ratios. Great feature for planning levels with dynamic
+    timeseries.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, override, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/forecast-top-down
+    body: "{{body}}"
+- key: post_forecast_full_detail
+  name: Full forecast result details, including error, trend seasonality and outlier
+  description: >-
+    Response provides full forecast result details, including error, trend
+    seasonality and outlier. Great for advanced analysis.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, override, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/full-detail
+    body: "{{body}}"
+- key: post_forecast_history_and_forecast
+  name: History and forecast for fast timeseries view
+  description: >-
+    Reponse provides history and forecast per timeseries. Great for visualizing
+    results.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, override, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/history-and-forecast
+    body: "{{body}}"
+- key: post_forecast_optimal_parameter
+  name: Get optimal parameter per method
+  description: >-
+    Use the optimal parameter sets created by iCUE to set the method parameters of
+    your internal planning system.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, startDate. Optional: data, override, params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/optimal-parameter
+    body: "{{body}}"
+- key: post_forecast_rerun
+  name: Rerun previously uploaded planning level
+  description: Rerun previously uploaded planning level.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId. Optional: params."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /forecast/rerun
+    body: "{{body}}"
+- key: get_forecast_result_job_id
+  name: Forecast result
+  description: Get result for forecast job
+  params:
+  - name: job_id
+    type: integer
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /forecast/result/{{job_id}}
+- key: get_forecast_status_job_id
+  name: Forecast status
+  description: Get status for forecast job
+  params:
+  - name: job_id
+    type: integer
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /forecast/status/{{job_id}}
+- key: get_hyperparameter
+  name: Get hyperparameters
+  description: Get entity global hyperparameters.
+  folder: Growth Services/Hyperparameter Management
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /hyperparameter
+- key: post_hyperparameter
+  name: Set hyperparameters
+  description: >-
+    Set entity global hyperparameters. Hyperparameters can be overwritten by user
+    and planning level (add to JSON body).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: abcClassificationThresholdA, abcClassificationThresholdB, abcClassificationThresholdC, discardData, errorType, holdOutPeriod, noFcst, outlierDetection, periodicity, xyzClassificationThresholdX, xyzClassificationThresholdY, xyzClassificationThresholdZ."
+  folder: Growth Services/Hyperparameter Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hyperparameter
+    body: "{{body}}"
+- key: post_inventory_amazon_ipi
+  name: Calculate Amazon Inventory Performance Index (IPI)
+  description: Calculate Amazon Inventory Performance Index (IPI)
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/amazon-ipi
+- key: post_inventory_caryying_cost
+  name: Carrying Cost
+  description: Carrying Cost
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/caryying-cost
+- key: post_inventory_eoq
+  name: Calculate economic order quantity
+  description: Calculate economic order quantity
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/eoq
+- key: post_inventory_fill_rate
+  name: Calculate fill rate
+  description: Calculate fill rate
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/fill-rate
+- key: post_inventory_financial_imapct_forecast_accuracy
+  name: Calculate financial impact of forecast accuracy
+  description: Calculate financial impact of forecast accuracy
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/financial-imapct-forecast-accuracy
+- key: post_inventory_inventory_turnover
+  name: Inventroy Turn-over
+  description: Inventroy Turn-over
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/inventory-turnover
+- key: post_inventory_ltd
+  name: Calculate lead time demand
+  description: Calculate lead time demand
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/ltd
+- key: post_inventory_moq
+  name: Calculate minimum order quantity
+  description: Calculate minimum order quantity
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/moq
+- key: post_inventory_optimal_service_level
+  name: Calculate optimal service level
+  description: Calculate optimal service level
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/optimal-service-level
+- key: post_inventory_reorder_point
+  name: Re-order Point
+  description: Re-order Point
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/reorder-point
+- key: post_inventory_safety_stock
+  name: Safety Stock
+  description: Safety Stock
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/safety-stock
+- key: post_inventory_service_level
+  name: Calculate service level
+  description: Calculate service level
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/service-level
+- key: post_inventory_turns
+  name: Calculate inventory turns
+  description: Calculate inventory turns
+  folder: Growth Services/Inventory Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventory/turns
+- key: post_lifecycle_many_to_one
+  name: Map from old product to new product to create artifical history
+  description: >-
+    Supports the creation of artificial startup history for new products, based on
+    a flexible mapping of old to new. This is an Enterprise feature.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: planningLevelId. Optional: data, ratios."
+  folder: Growth Services/Product Lifecycle Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lifecycle/many-to-one
+    body: "{{body}}"
+- key: post_lifecycle_one_to_one
+  name: >-
+    Map from old product to new product to create artifical history
+    (post_lifecycle_one_to_one)
+  description: >-
+    Supports the creation of artificial startup history for new products, based on
+    a flexible mapping of old to new. This is an Enterprise feature.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: planningLevelId. Optional: data, ratio."
+  folder: Growth Services/Product Lifecycle Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lifecycle/one-to-one
+    body: "{{body}}"
+- key: post_outlier
+  name: Get outlier
+  description: >-
+    Identify outliers (single and repetitive spikes, seasonality, masked outliers,
+    trend and level jumps, amongst other topics) and use for cleansing of the history
+    stream prior to forecast claculation. Depending on math model used, this
+    approach often improves results dramatically, as it removes disturbances.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: planningLevelId, startDate. Optional: data."
+  folder: Growth Services/Insight-Driven Planning (Forecast & Optimization)
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /outlier
+    body: "{{body}}"
+- key: post_portfolio
+  name: ABCxyz Analysis
+  description: >-
+    Calculate and retrieve results of ABC (pareto analysis) and xyz (Coefficient of
+    variation) per timeseries and planning level. This analysis is a powerful means
+    to estbalish a proper planning cadence, best accuracy messures and optimal
+    hyperparameters for the organization. It provides a balanced and actionable overview of
+    the entire product portfolio.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: planningLevelId, startDate. Optional: data."
+  folder: Growth Services/Portfolio Performance Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio
+    body: "{{body}}"
+- key: post_portfolio_abc
+  name: ABC Analysis
+  description: >-
+    Calculate and retrieve results of ABC (pareto analysis) per timeseries and
+    planning level.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: planningLevelId, startDate. Optional: data."
+  folder: Growth Services/Portfolio Performance Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/abc
+    body: "{{body}}"
+- key: post_portfolio_file_to_portfolio
+  name: ABCxyz Analysis (post_portfolio_file_to_portfolio)
+  description: >-
+    Calculate and retrieve results of ABC (pareto analysis) and xyz (Coefficient of
+    variation) per timeseries and planning level. This analysis is a powerful means
+    to estbalish a proper planning cadence, best accuracy messures and optimal
+    hyperparameters for the organization. It provides a balanced and actionable overview of
+    the entire product portfolio.
+  folder: Growth Services/Portfolio Performance Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/file-to-portfolio
+- key: post_portfolio_forecast_performance_rewind
+  name: >-
+    Planning level rewind to calculate and measure performance potential (internal
+    versus iCUE).
+  description: >-
+    Planning level rewind to calculate and measure performance potential (internal
+    versus iCUE).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, planningLevelId, rewindTimeFrame, startDate. Optional: costOfError, data, params."
+  folder: Growth Services/Portfolio Performance Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/forecast-performance-rewind
+    body: "{{body}}"
+- key: post_portfolio_xyz
+  name: xyz Analysis
+  description: >-
+    Calculate and retrieve results of xyz (Coefficient of variation) per timeseries
+    and planning level.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: planningLevelId, startDate. Optional: data."
+  folder: Growth Services/Portfolio Performance Management
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/xyz
+    body: "{{body}}"
+- key: post_pricing_bundle_pricing
+  name: Bundle pricing
+  description: Bundle pricing
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/bundle-pricing
+- key: post_pricing_competitive_pricing
+  name: post_pricing_competitive_pricing
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/competitive-pricing
+- key: post_pricing_cost_plus_pricing
+  name: post_pricing_cost_plus_pricing
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/cost-plus-pricing
+- key: post_pricing_decoy_pricing
+  name: post_pricing_decoy_pricing
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/decoy-pricing
+- key: post_pricing_odd_pricing
+  name: post_pricing_odd_pricing
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/odd-pricing
+- key: post_pricing_penetration_pricing
+  name: post_pricing_penetration_pricing
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/penetration-pricing
+- key: post_pricing_price_elasticity_of_demand
+  name: post_pricing_price_elasticity_of_demand
+  folder: Growth Services/Pricing
+  connector: i_cue_solutions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pricing/price-elasticity-of-demand
+- key: get_report_performance_sku_rationalization_planning_level_id
+  name: SKU rationalization report
+  description: SKU rationalization report
+  params:
+  - name: planning_level_id
+    type: integer
+  folder: Growth Services/Reporting and Monitoring
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /report/performance/sku-rationalization/{{planning_level_id}}
+- key: get_report_performance_planning_level_id
+  name: Month over month performance per planning level
+  description: Month over month performance per planning level
+  params:
+  - name: planning_level_id
+    type: text
+  folder: Growth Services/Reporting and Monitoring
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /report/performance/{{planning_level_id}}
+- key: get_report_planning_level_organization
+  name: Get list of plannign levels by organization
+  description: Get list of plannign levels by organization
+  folder: Growth Services/Reporting and Monitoring
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /report/planning-level/organization
+- key: get_report_planning_level_user
+  name: Get list of plannign levels by user
+  description: Get list of plannign levels by user
+  folder: Growth Services/Reporting and Monitoring
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /report/planning-level/user
+- key: get_report_user
+  name: Get usage statistics per user
+  description: Get usage statistics per user
+  folder: Growth Services/Reporting and Monitoring
+  connector: i_cue_solutions
+  kind: http
+  request:
+    method: get
+    path: /report/user

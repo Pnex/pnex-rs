@@ -1,0 +1,86 @@
+key: axesso_de
+name: axesso.de
+version: "0.1.0"
+connectors:
+- name: axesso_de
+  kind: rest
+  host: api.axesso.de
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: request_buy_recommendation
+  name: request buy recommendations to a given product
+  params:
+  - name: url
+    type: text
+    description: The url of the requested product.
+  folder: Axesso Api/amz
+  connector: axesso_de
+  kind: http
+  request:
+    method: get
+    path: /amz/amazon-lookup-buy-recommendations
+    query:
+      url: "{{url}}"
+  records: /buyRecommendations
+- key: request_product
+  name: lookup product information
+  params:
+  - name: url
+    type: text
+    description: The url of the requested product.
+  - name: size
+    type: text
+    optional: true
+    description: Size parameter if available.
+  folder: Axesso Api/amz
+  connector: axesso_de
+  kind: http
+  request:
+    method: get
+    path: /amz/amazon-lookup-product
+    query:
+      size: "{{size}}"
+      url: "{{url}}"
+  records: /features
+- key: keyword_search
+  name: fetch results auf a keyword search on Amazon
+  params:
+  - name: keyword
+    type: text
+    description: keyword to search
+  - name: domain_code
+    type: text
+    description: domain for the search
+  - name: sort_by
+    type: text
+    optional: true
+    description: sort option
+  - name: number_of_products
+    type: integer
+    optional: true
+    description: number of the results (max 20)
+  folder: Axesso Api/amz
+  connector: axesso_de
+  kind: http
+  request:
+    method: get
+    path: /amz/amazon-search-by-keyword
+    query:
+      domainCode: "{{domain_code}}"
+      keyword: "{{keyword}}"
+      numberOfProducts: "{{number_of_products}}"
+      sortBy: "{{sort_by}}"
+  records: /foundProducts
+- key: sort_options
+  name: request available sort options to use in keyword search
+  folder: Axesso Api/amz
+  connector: axesso_de
+  kind: http
+  request:
+    method: get
+    path: /amz/sort-options
+  records: /sortOptions

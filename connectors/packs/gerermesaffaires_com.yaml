@@ -1,0 +1,5970 @@
+key: gerermesaffaires_com
+name: gerermesaffaires.com
+version: "0.1.0"
+connectors:
+- name: gerermesaffaires_com
+  kind: rest
+  host: sandbox.gerermesaffaires.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: oauth2_client_credentials
+    token_url: https://sandbox.gerermesaffaires.com/openid/v1/token
+queries:
+- key: get_box_menus
+  name: get_box_menus
+  description: Returns predefined folders and workbooks of the Box for all the spaces
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /box/menus
+  records: /Menus
+- key: get_business_groups
+  name: get_business_groups
+  description: Returns a list of groups custom ordered by name
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name of the group
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /business-groups
+    query:
+      Name: "{{name}}"
+- key: post_business_groups
+  name: post_business_groups
+  description: Adds a group (only for managers and ADN collaborators)
+  params:
+  - name: name
+    type: text
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /business-groups
+    body:
+      Name: "{{name}}"
+- key: patch_business_groups
+  name: patch_business_groups
+  description: Modifies an object
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /business-groups
+    body: "{{body}}"
+- key: get_business_groups_all
+  name: get_business_groups_all
+  description: Returns list of groups custom for managers
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name of the group
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /business-groups/all
+    query:
+      Name: "{{name}}"
+- key: get_business_groups_id
+  name: get_business_groups_id
+  description: Returns a group
+  params:
+  - name: id
+    type: text
+    description: Id of the group
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /business-groups/{{id}}
+- key: get_business_groups_id_spaces
+  name: get_business_groups_id_spaces
+  description: Returns spaces of the business group with id
+  params:
+  - name: id
+    type: text
+    description: Id of the group
+  - name: name
+    type: text
+    optional: true
+    description: Name of the space
+  - name: type
+    type: choice
+    values:
+    - private
+    - enterprise
+    - company
+    - association
+    optional: true
+    description: Type of the space
+  - name: registration_number
+    type: text
+    optional: true
+    description: registration number of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /business-groups/{{id}}/spaces
+    query:
+      Name: "{{name}}"
+      RegistrationNumber: "{{registration_number}}"
+      Type: "{{type}}"
+- key: delete_business_groups_id_spaces_space_id
+  name: delete_business_groups_id_spaces_space_id
+  description: Remove a customer space from partner
+  params:
+  - name: id
+    type: text
+    description: Id of the group of the customer space
+  - name: space_id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /business-groups/{{id}}/spaces/{{space_id}}
+- key: post_business_groups_id_spaces_space_id_legal_entities_person_id
+  name: post_business_groups_id_spaces_space_id_legal_entities_person_id
+  description: send an invitation to manager the private space of personId
+  params:
+  - name: id
+    type: text
+    description: Id of the group
+  - name: space_id
+    type: text
+    description: Id of the company space which contains the customer folder
+  - name: person_id
+    type: text
+    description: Id of the person customer
+  - name: folder_id
+    type: text
+    description: Id of the folder customer
+  - name: body
+    type: json
+    description: "JSON body. Required: Role. Optional: Groups."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /business-groups/{{id}}/spaces/{{space_id}}/legal-entities/{{person_id}}/customers/{{folder_id}}/guest-in-space
+    body: "{{body}}"
+- key: post_business_groups_id_spaces_space_id_legal_entities_person__2
+  name: post_business_groups_id_spaces_space_id_legal_entities_person__2
+  description: Add a Space in a group
+  params:
+  - name: id
+    type: text
+    description: Id of the group
+  - name: space_id
+    type: text
+    description: Id of the company space which contains the customer folder
+  - name: person_id
+    type: text
+    description: Id of the person customer
+  - name: folder_id
+    type: text
+    description: Id of the folder customer
+  - name: body
+    type: json
+    description: "JSON body. Required: Type. Optional: Logo, Name, TemplateSpaceId."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /business-groups/{{id}}/spaces/{{space_id}}/legal-entities/{{person_id}}/customers/{{folder_id}}/spaces
+    body: "{{body}}"
+- key: get_hub_business_groups_id_menus
+  name: get_hub_business_groups_id_menus
+  description: >-
+    Returns predefined folders and workbooks of the Hub for all the spaces of the
+    business group
+  params:
+  - name: id
+    type: text
+    description: Id of the business group
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /hub/business-groups/{{id}}/menus
+  records: /Menus
+- key: post_hub_documents
+  name: post_hub_documents
+  description: >-
+    Add a document (this document is analyzed to be saved in the correct folder and
+    correct space)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: File, Title. Optional: Accounting, AddContractAllowed, Author, Comment, Date."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hub/documents
+    body: "{{body}}"
+- key: get_hub_menus
+  name: get_hub_menus
+  description: Returns predefined folders and workbooks of the Hub for all the spaces
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /hub/menus
+  records: /Menus
+- key: get_hub_menus_all
+  name: get_hub_menus_all
+  description: >-
+    Returns predefined folders and workbooks of the Hub for all the spaces and
+    customer spaces
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /hub/menus/all
+  records: /Menus
+- key: post_hub_payslips
+  name: post_hub_payslips
+  description: >-
+    Add a payslip (this document is analyzed to be saved in the correct folder and
+    correct space)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: File, Title. Optional: Accounting, AddContractAllowed, Author, Comment, Date."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hub/payslips
+    body: "{{body}}"
+- key: post_hub_spaces_space_id_documents
+  name: post_hub_spaces_space_id_documents
+  description: >-
+    Add a document in a space (this document is analyzed to be saved in the correct
+    folder)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: File, Title. Optional: Accounting, Author, Code, Comment, Date."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hub/spaces/{{space_id}}/documents
+    body: "{{body}}"
+- key: get_hub_spaces_space_id_menus
+  name: get_hub_spaces_space_id_menus
+  description: Returns predefined folders and workbooks of the Hub for the space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /hub/spaces/{{space_id}}/menus
+- key: post_hub_spaces_space_id_payslips
+  name: post_hub_spaces_space_id_payslips
+  description: >-
+    Add a payslip in a space (this document is analyzed to be saved in the correct
+    folder)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: File, Title. Optional: Accounting, Author, Code, Comment, Date."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hub/spaces/{{space_id}}/payslips
+    body: "{{body}}"
+- key: get_menus
+  name: get_menus
+  description: Returns predefined entries
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /menus
+  records: /SubMenus
+- key: post_menus_menu_id_documents
+  name: post_menus_menu_id_documents
+  description: add a document to the target menuId
+  params:
+  - name: menu_id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: File, Title. Optional: Author, Comment, Date."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /menus/{{menu_id}}/documents
+    body: "{{body}}"
+- key: get_profile
+  name: get_profile
+  description: Returns status of member
+  params:
+  - name: contract
+    type: text
+    optional: true
+    description: to get a contract (if not signed error 404 + html contract)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /profile
+    query:
+      Contract: "{{contract}}"
+- key: post_profile
+  name: post_profile
+  description: create infos of profile
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Birth, BirthName, Email, FirstName, Name, Sex. Optional: IDFile."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile
+    body: "{{body}}"
+- key: patch_profile
+  name: patch_profile
+  description: modify infos of profile
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Birth, BirthName, Email, FirstName, IDFile, Name, Sex."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /profile
+    body: "{{body}}"
+- key: patch_profile_email
+  name: patch_profile_email
+  description: modify email of profile
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /profile/email
+    body: "{{body}}"
+- key: get_profile_id_file
+  name: get_profile_id_file
+  description: Returns status of member
+  params:
+  - name: contract
+    type: text
+    optional: true
+    description: to get a contract (if not signed error 404 + html contract)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /profile/id-file
+    query:
+      Contract: "{{contract}}"
+- key: patch_profile_mobile
+  name: patch_profile_mobile
+  description: modify mobile of profile
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /profile/mobile
+    body: "{{body}}"
+- key: get_registration
+  name: get_registration
+  description: >-
+    Returns the method to get the validation code or the link to register after
+    invitation
+  params:
+  - name: code
+    type: text
+    description: Code of the invitation
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /registration
+    query:
+      Code: "{{code}}"
+- key: post_registration
+  name: post_registration
+  description: complete the invitation
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Code, Secret."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registration
+    body: "{{body}}"
+- key: get_session
+  name: get_session
+  description: Returns member id of user logged
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /session
+- key: get_spaces
+  name: get_spaces
+  description: Returns spaces of my group
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name of the space
+  - name: type
+    type: choice
+    values:
+    - private
+    - enterprise
+    - company
+    - association
+    optional: true
+    description: Type of the space
+  - name: registration_number
+    type: text
+    optional: true
+    description: registration number of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces
+    query:
+      Name: "{{name}}"
+      RegistrationNumber: "{{registration_number}}"
+      Type: "{{type}}"
+- key: post_spaces
+  name: post_spaces
+  description: Add a Space in my group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name, Type. Optional: LegalStatut, Logo, RegistrationNumber, TemplateSpaceId."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces
+    body: "{{body}}"
+- key: get_spaces_all
+  name: get_spaces_all
+  description: Returns all spaces
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name of the space
+  - name: type
+    type: choice
+    values:
+    - private
+    - enterprise
+    - company
+    - association
+    optional: true
+    description: Type of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/all
+    query:
+      Name: "{{name}}"
+      Type: "{{type}}"
+- key: get_spaces_id
+  name: get_spaces_id
+  description: Returns a space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}
+- key: patch_spaces_id
+  name: patch_spaces_id
+  description: Modify a Space (except private)
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Optional: Logo, Name, TemplateSpaceId."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}
+    body: "{{body}}"
+- key: delete_spaces_id
+  name: delete_spaces_id
+  description: Delete a Space (only space not delivered to customer)
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}
+- key: get_spaces_id_accounting_year
+  name: get_spaces_id_accounting_year
+  description: Returns list of accounting years for the space {id}
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: end
+    type: text
+    optional: true
+    description: End date of the accounting year (YYYYMM or YYYYMMDD) (range not available)
+  - name: effective_date
+    type: text
+    optional: true
+    description: Effective date inside the accounting year (range not available)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/accounting-year
+    query:
+      EffectiveDate: "{{effective_date}}"
+      End: "{{end}}"
+- key: post_spaces_id_accounting_year
+  name: post_spaces_id_accounting_year
+  description: Create a accounting year for the space id
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: End. Optional: About, Comment, Home, Keywords, Level, NetIncome, NetPosition, Start, Tax, TaxableIncome, Turnover."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/accounting-year
+    body: "{{body}}"
+- key: get_spaces_id_collective_decision
+  name: get_spaces_id_collective_decision
+  description: Returns list of collective decisions for the space {id}
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: date
+    type: text
+    optional: true
+    description: Date of the collective decision YYYMMDD
+  - name: event
+    type: text
+    optional: true
+    description: Event of the collective decision (see post for the list of events)
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: has_company_registration_certificate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true returns only invoices with a CompanyRegistrationCertificate
+  - name: has_status
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true returns only invoices with a Status
+  - name: has_sirene_register
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true returns only invoices with a SireneRegister
+  - name: has_minutes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true returns only invoices with Minutes
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/collective-decision
+    query:
+      Date: "{{date}}"
+      Event: "{{event}}"
+      HasCompanyRegistrationCertificate: "{{has_company_registration_certificate}}"
+      HasMinutes: "{{has_minutes}}"
+      HasSireneRegister: "{{has_sirene_register}}"
+      HasStatus: "{{has_status}}"
+      Range: "{{range}}"
+- key: post_spaces_id_collective_decision
+  name: post_spaces_id_collective_decision
+  description: Create a colletive decision for the space id
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: Date, Event. Optional: About, Comment, DividendDistributions, DividendDistributionsDate, Home, Keywords, Level."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/collective-decision
+    body: "{{body}}"
+- key: get_spaces_id_company_entities
+  name: get_spaces_id_company_entities
+  description: Returns list of company entities
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the company entity
+  - name: legal_name
+    type: text
+    optional: true
+    description: Legal name of the company entity
+  - name: registration_number
+    type: text
+    optional: true
+    description: registration number of the company entity
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/company-entities
+    query:
+      LegalName: "{{legal_name}}"
+      Name: "{{name}}"
+      RegistrationNumber: "{{registration_number}}"
+- key: post_spaces_id_company_entities
+  name: post_spaces_id_company_entities
+  description: Add a Company Entity in a Space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: LegalName, Name. Optional: ApeCode, ArchivalDate, Comment, LegalStatut, RegistrationNumber, Type, VatNumber."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/company-entities
+    body: "{{body}}"
+- key: get_spaces_id_company_entities_all
+  name: get_spaces_id_company_entities_all
+  description: Returns list of company entities even company entities archived
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the company entity
+  - name: registration_number
+    type: text
+    optional: true
+    description: registration number of the company entity
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/company-entities/all
+    query:
+      Name: "{{name}}"
+      RegistrationNumber: "{{registration_number}}"
+- key: get_spaces_id_company_entities_company_id
+  name: get_spaces_id_company_entities_company_id
+  description: Returns a compay entity
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: company_id
+    type: text
+    description: Id of the company entity
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/company-entities/{{company_id}}
+- key: patch_spaces_id_company_entities_company_id
+  name: patch_spaces_id_company_entities_company_id
+  description: Modify a company entity
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: company_id
+    type: text
+    description: Id of the company entity to modify
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApeCode, ArchivalDate, Comment, LegalName, LegalStatut, Name, RegistrationNumber, Type, VatNumber."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/company-entities/{{company_id}}
+    body: "{{body}}"
+- key: get_spaces_id_company_entities_person_id_details
+  name: get_spaces_id_company_entities_person_id_details
+  description: Returns all details of a company entity
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the company entity to get
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/company-entities/{{person_id}}/details
+- key: post_spaces_id_company_entities_person_id_details
+  name: post_spaces_id_company_entities_person_id_details
+  description: Replace or Add a contact detail for a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person or memberId
+  - name: body
+    type: json
+    description: "JSON body. Required: Designation. Optional: Address, Email, Phone."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/company-entities/{{person_id}}/details
+    body: "{{body}}"
+- key: delete_spaces_id_company_entities_person_id_details_designation
+  name: delete_spaces_id_company_entities_person_id_details_designation
+  description: delete a contact detail for a company entity
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person or memberId
+  - name: designation
+    type: text
+    description: designation
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/company-entities/{{person_id}}/details/{{designation}}
+- key: post_spaces_id_documents_download
+  name: post_spaces_id_documents_download
+  description: create an archive with documents
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: json
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/documents/download
+    body:
+      DocumentId: "{{document_id}}"
+- key: get_spaces_id_folders_folder_id_persons_member_id
+  name: get_spaces_id_folders_folder_id_persons_member_id
+  description: return the access of a person in a customer contract
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: id of the customer folder
+  - name: member_id
+    type: text
+    description: memberId of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/folders/{{folder_id}}/persons/{{member_id}}
+- key: patch_spaces_id_folders_folder_id_persons_member_id
+  name: patch_spaces_id_folders_folder_id_persons_member_id
+  description: Add/Modify/Delete a person in a customer contract (except manager)
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: id of the customer folder
+  - name: member_id
+    type: text
+    description: memberId of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: Groups, IsAdmin, Role."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/folders/{{folder_id}}/persons/{{member_id}}
+    body: "{{body}}"
+- key: patch_spaces_id_folders_folder_id_persons_member_id_activeaccess
+  name: patch_spaces_id_folders_folder_id_persons_member_id_activeaccess
+  description: open an access
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: id of the customer folder
+  - name: member_id
+    type: text
+    description: memberId of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/folders/{{folder_id}}/persons/{{member_id}}/activeaccess
+- key: patch_spaces_id_folders_folder_id_persons_member_id_unactiveacce
+  name: patch_spaces_id_folders_folder_id_persons_member_id_unactiveacce
+  description: close an access
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: id of the customer folder
+  - name: member_id
+    type: text
+    description: memberId of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/folders/{{folder_id}}/persons/{{member_id}}/unactiveaccess
+- key: post_spaces_id_folders_folder_id_persons_person_id_guest_in_spac
+  name: post_spaces_id_folders_folder_id_persons_person_id_guest_in_spac
+  description: invite a owner in a space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder customer
+  - name: person_id
+    type: text
+    description: Id of the person to invite to his space
+  - name: body
+    type: json
+    description: "JSON body. Optional: PersonId."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/folders/{{folder_id}}/persons/{{person_id}}/guest-in-space
+    body: "{{body}}"
+- key: get_spaces_id_groups
+  name: get_spaces_id_groups
+  description: Returns list of groups
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the groups
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/groups
+    query:
+      Name: "{{name}}"
+- key: post_spaces_id_groups
+  name: post_spaces_id_groups
+  description: Add a group in a Space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: EndDate."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/groups
+    body: "{{body}}"
+- key: get_spaces_id_groups_all
+  name: get_spaces_id_groups_all
+  description: Returns list of groups even archived of the space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the group
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/groups/all
+    query:
+      Name: "{{name}}"
+- key: get_spaces_id_groups_group_id
+  name: get_spaces_id_groups_group_id
+  description: Returns a group
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: group_id
+    type: text
+    description: Id of the group
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/groups/{{group_id}}
+- key: patch_spaces_id_groups_group_id
+  name: patch_spaces_id_groups_group_id
+  description: Modify a group
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: group_id
+    type: text
+    description: Id of the group to modify
+  - name: body
+    type: json
+    description: "JSON body. Optional: EndDate, Name."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/groups/{{group_id}}
+    body: "{{body}}"
+- key: patch_spaces_id_groups_group_id_folders_folder_id
+  name: patch_spaces_id_groups_group_id_folders_folder_id
+  description: Add access to a folder for a group
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: group_id
+    type: text
+    description: Id of the group to modify
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: right
+    type: choice
+    values:
+    - read
+    - write
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/groups/{{group_id}}/folders/{{folder_id}}
+    body:
+      Right: "{{right}}"
+- key: delete_spaces_id_groups_group_id_folders_folder_id
+  name: delete_spaces_id_groups_group_id_folders_folder_id
+  description: delete access to a folder for a group
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: group_id
+    type: text
+    description: Id of the group to modify
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/groups/{{group_id}}/folders/{{folder_id}}
+- key: patch_spaces_id_groups_group_id_persons_member_id
+  name: patch_spaces_id_groups_group_id_persons_member_id
+  description: Add a person to a group
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: group_id
+    type: text
+    description: Id of the group to modify
+  - name: member_id
+    type: text
+    description: MemberId of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/groups/{{group_id}}/persons/{{member_id}}
+- key: delete_spaces_id_groups_group_id_persons_member_id
+  name: delete_spaces_id_groups_group_id_persons_member_id
+  description: Delete a person of a group
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: group_id
+    type: text
+    description: Id of the group to modify
+  - name: member_id
+    type: text
+    description: MemberId of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/groups/{{group_id}}/persons/{{member_id}}
+- key: get_spaces_id_legal
+  name: get_spaces_id_legal
+  description: Returns legal information of a space (except private)
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/legal
+- key: patch_spaces_id_legal
+  name: patch_spaces_id_legal
+  description: Modify legal information of a Space (except private)
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Optional: IdentificationNumber, RegistrationDate, RegistrationNumber, VATNumber."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/legal
+    body: "{{body}}"
+- key: get_spaces_id_logo
+  name: get_spaces_id_logo
+  description: Returns a space with the logo
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/logo
+- key: get_spaces_id_persons
+  name: get_spaces_id_persons
+  description: Returns list of persons
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: function
+    type: text
+    optional: true
+    description: Function of the person
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: name
+    type: text
+    optional: true
+    description: Name of the person
+  - name: validated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Status of the person
+  - name: email
+    type: text
+    optional: true
+    description: Email of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons
+    query:
+      Email: "{{email}}"
+      Function: "{{function}}"
+      Name: "{{name}}"
+      Range: "{{range}}"
+      Validated: "{{validated}}"
+- key: post_spaces_id_persons
+  name: post_spaces_id_persons
+  description: Add a Person in a Space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: FirstName, Name, Sex. Optional: Address, ArchivalDate, Birth, Comment, Email, Mobile."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/persons
+    body: "{{body}}"
+- key: get_spaces_id_persons_all
+  name: get_spaces_id_persons_all
+  description: Returns list of persons even persons archived
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the person
+  - name: function
+    type: text
+    optional: true
+    description: Function of the person
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: validated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Status of the person
+  - name: email
+    type: text
+    optional: true
+    description: Email of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons/all
+    query:
+      Email: "{{email}}"
+      Function: "{{function}}"
+      Name: "{{name}}"
+      Range: "{{range}}"
+      Validated: "{{validated}}"
+- key: patch_spaces_id_persons_member_id_player
+  name: patch_spaces_id_persons_member_id_player
+  description: Modify the role of a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: member_id
+    type: text
+    description: memberId of the person
+  - name: body
+    type: json
+    description: "JSON body. Required: Player. Optional: ClientManagement, IsAdmin, PlayerEnd."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/persons/{{member_id}}/player
+    body: "{{body}}"
+- key: get_spaces_id_persons_person_id
+  name: get_spaces_id_persons_person_id
+  description: Returns a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to get or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons/{{person_id}}
+- key: patch_spaces_id_persons_person_id
+  name: patch_spaces_id_persons_person_id
+  description: Modify a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to modify or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: Address, ArchivalDate, Birth, Comment, Email, FirstName, Mobile, Name, Sex."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/persons/{{person_id}}
+    body: "{{body}}"
+- key: delete_spaces_id_persons_person_id
+  name: delete_spaces_id_persons_person_id
+  description: delete a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to modify or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/persons/{{person_id}}
+- key: get_spaces_id_persons_person_id_details
+  name: get_spaces_id_persons_person_id_details
+  description: Returns all details of a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to get or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons/{{person_id}}/details
+- key: post_spaces_id_persons_person_id_details
+  name: post_spaces_id_persons_person_id_details
+  description: Replace or Add a contact detail for a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person or memberId
+  - name: body
+    type: json
+    description: "JSON body. Required: Designation. Optional: Address, Email, Phone."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/persons/{{person_id}}/details
+    body: "{{body}}"
+- key: delete_spaces_id_persons_person_id_details_designation
+  name: delete_spaces_id_persons_person_id_details_designation
+  description: delete a contact detail for a person
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person or memberId
+  - name: designation
+    type: text
+    description: designation
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/persons/{{person_id}}/details/{{designation}}
+- key: get_spaces_id_persons_person_id_folders
+  name: get_spaces_id_persons_person_id_folders
+  description: Returns list of folders with exceptionnal access of the person personId
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to get folders
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons/{{person_id}}/folders
+    query:
+      Range: "{{range}}"
+- key: get_spaces_id_persons_person_id_groups
+  name: get_spaces_id_persons_person_id_groups
+  description: Returns list of groups of the person personId
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to get groups
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons/{{person_id}}/groups
+- key: get_spaces_id_persons_person_id_portfolios
+  name: get_spaces_id_persons_person_id_portfolios
+  description: Returns list of portfolios of the person personId
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person to get portfolios
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/persons/{{person_id}}/portfolios
+- key: post_spaces_id_persons_person_id_portfolios
+  name: post_spaces_id_persons_person_id_portfolios
+  description: Create a portfolio for the person personId
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: person_id
+    type: text
+    description: Id of the person who will be the owner of the portfolio
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: About, ArchivalDate, Designation, Home, Keywords, Level, Name."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/persons/{{person_id}}/portfolios
+    body: "{{body}}"
+- key: patch_spaces_id_portfolios_portfolio_id_persons_member_id
+  name: patch_spaces_id_portfolios_portfolio_id_persons_member_id
+  description: Add/Modify/Delete a person in a portfolio (except manager)
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: portfolio_id
+    type: text
+    description: id of the portfolio
+  - name: member_id
+    type: text
+    description: memberId of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: Apply, Groups, IsAdmin, Role."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{id}}/portfolios/{{portfolio_id}}/persons/{{member_id}}
+    body: "{{body}}"
+- key: get_spaces_id_professional_vehicles
+  name: get_spaces_id_professional_vehicles
+  description: Returns list of professionalvehicles for the space {id}
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: designation
+    type: text
+    optional: true
+    description: designation of the vehicle
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/professional-vehicles
+    query:
+      Designation: "{{designation}}"
+- key: post_spaces_id_professional_vehicles
+  name: post_spaces_id_professional_vehicles
+  description: Create a professional vehicle for the space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: Designation. Optional: About, Brand, Comment, CompanyTax, DateIn, DateOut, Home, Keywords, Level, Model, RegistrationDate, RegistrationNumber, Type, Value."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/professional-vehicles
+    body: "{{body}}"
+- key: get_spaces_id_settings_nf203_logs
+  name: get_spaces_id_settings_nf203_logs
+  description: Returns state of activation of logs
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/settings/nf203/logs
+- key: post_spaces_id_settings_nf203_logs
+  name: post_spaces_id_settings_nf203_logs
+  description: Enable/Disable logs
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Enabled."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/settings/nf203/logs
+    body: "{{body}}"
+- key: get_spaces_id_status
+  name: get_spaces_id_status
+  description: Returns all status of the space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/status
+- key: post_spaces_id_status
+  name: post_spaces_id_status
+  description: Replace or Add a status
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: Code, Label. Optional: Comment."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/status
+    body: "{{body}}"
+- key: delete_spaces_id_status_code
+  name: delete_spaces_id_status_code
+  description: delete a status of the space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: code
+    type: text
+    description: code of the status
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/status/{{code}}
+- key: get_spaces_id_tax_contracts
+  name: get_spaces_id_tax_contracts
+  description: Returns list of tax contracts for the space {id}
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/tax-contracts
+- key: post_spaces_id_tax_contracts
+  name: post_spaces_id_tax_contracts
+  description: Create a tax contract for the space
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: "JSON body. Required: Designation. Optional: About, Comment, End, Home, Keywords, Level, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/tax-contracts
+    body: "{{body}}"
+- key: get_spaces_id_triggers
+  name: get_spaces_id_triggers
+  description: Returns list of triggers for the space {id}
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{id}}/triggers
+- key: post_spaces_id_triggers_name
+  name: post_spaces_id_triggers_name
+  description: Creates a trigger for the space id
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    description: trigger name
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{id}}/triggers/{{name}}
+- key: delete_spaces_id_triggers_name
+  name: delete_spaces_id_triggers_name
+  description: Deletes a trigger for the space id
+  params:
+  - name: id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    description: trigger name
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{id}}/triggers/{{name}}
+- key: patch_spaces_space_id_common_folders_id
+  name: patch_spaces_space_id_common_folders_id
+  description: Modify a common folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, ArchivalDate, Home, Keywords, Level, Name."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/common-folders/{{id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_common_folders_id
+  name: delete_spaces_space_id_common_folders_id
+  description: Delete a common folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/common-folders/{{id}}
+- key: get_spaces_space_id_company_entities_id_follow_ups
+  name: get_spaces_space_id_company_entities_id_follow_ups
+  description: Returns folder of the company entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the company entity
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/company-entities/{{id}}/follow-ups
+- key: get_spaces_space_id_customers
+  name: get_spaces_space_id_customers
+  description: Returns folder with Id and customer data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: customer_number
+    type: text
+    optional: true
+    description: CustomerNumber of the customer
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/customers
+    query:
+      CustomerNumber: "{{customer_number}}"
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_customers_all
+  name: get_spaces_space_id_customers_all
+  description: Returns folder with Id and customer data (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: customer_number
+    type: text
+    optional: true
+    description: CustomerNumber of the employee
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/customers/all
+    query:
+      CustomerNumber: "{{customer_number}}"
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_documents
+  name: get_spaces_space_id_documents
+  description: Returns documents of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: full_text
+    type: text
+    optional: true
+    description: Text to find
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: class
+    type: text
+    optional: true
+    description: class of the document to find
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents
+    query:
+      Class: "{{class}}"
+      FullText: "{{full_text}}"
+      Range: "{{range}}"
+- key: patch_spaces_space_id_documents_document_id
+  name: patch_spaces_space_id_documents_document_id
+  description: modify a doc
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: "JSON body. Optional: Accounting, Author, Code, Comment, Date, Title."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/documents/{{document_id}}
+    body: "{{body}}"
+- key: get_spaces_space_id_documents_document_id_extend
+  name: get_spaces_space_id_documents_document_id_extend
+  description: read the data of a document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{document_id}}/extend
+- key: post_spaces_space_id_documents_document_id_extend
+  name: post_spaces_space_id_documents_document_id_extend
+  description: Add a data to a document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/documents/{{document_id}}/extend
+    body: "{{body}}"
+- key: get_spaces_space_id_documents_document_id_folders
+  name: get_spaces_space_id_documents_document_id_folders
+  description: Returns versions of the document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{document_id}}/folders
+- key: post_spaces_space_id_documents_document_id_mailing
+  name: post_spaces_space_id_documents_document_id_mailing
+  description: send by mail a document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: "JSON body. Optional: Address, Name."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/documents/{{document_id}}/mailing
+    body: "{{body}}"
+- key: get_spaces_space_id_documents_document_id_mailingprice
+  name: get_spaces_space_id_documents_document_id_mailingprice
+  description: returns the number of pages and the price of the pdf to send by mail
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{document_id}}/mailingprice
+- key: get_spaces_space_id_documents_document_id_versions
+  name: get_spaces_space_id_documents_document_id_versions
+  description: Returns versions of the document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{document_id}}/versions
+- key: post_spaces_space_id_documents_document_id_versions
+  name: post_spaces_space_id_documents_document_id_versions
+  description: Add a version to a document and set it as current
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: "JSON body. Required: File, Title. Optional: Author, Code, Comment, Date."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/documents/{{document_id}}/versions
+    body: "{{body}}"
+- key: get_spaces_space_id_documents_document_id_versions_current
+  name: get_spaces_space_id_documents_document_id_versions_current
+  description: Returns current version of the document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{document_id}}/versions/current
+  records: /Class
+- key: get_spaces_space_id_documents_id_access
+  name: get_spaces_space_id_documents_id_access
+  description: Returns accesses of one document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{id}}/access
+- key: get_spaces_space_id_documents_id_accounting
+  name: get_spaces_space_id_documents_id_accounting
+  description: Returns the document with the accounting property
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{id}}/accounting
+- key: get_spaces_space_id_documents_id_download
+  name: get_spaces_space_id_documents_id_download
+  description: Returns content of one document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/documents/{{id}}/download
+- key: get_spaces_space_id_employees
+  name: get_spaces_space_id_employees
+  description: Returns folders with Id and employee data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: ssnumber
+    type: text
+    optional: true
+    description: SSNumber of the employee
+  - name: employee_number
+    type: text
+    optional: true
+    description: EmployeeNumber of the employee
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/employees
+    query:
+      EmployeeNumber: "{{employee_number}}"
+      SSNumber: "{{ssnumber}}"
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_employees_all
+  name: get_spaces_space_id_employees_all
+  description: Returns folders with Id and employee data (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: ssnumber
+    type: text
+    optional: true
+    description: SSNumber of the employee
+  - name: employee_number
+    type: text
+    optional: true
+    description: EmployeeNumber of the employee
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/employees/all
+    query:
+      EmployeeNumber: "{{employee_number}}"
+      SSNumber: "{{ssnumber}}"
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_employers
+  name: get_spaces_space_id_employers
+  description: Returns folders with Id and employer data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: employee_number
+    type: text
+    optional: true
+    description: EmployeeNumber of the employer contract
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/employers
+    query:
+      EmployeeNumber: "{{employee_number}}"
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_employers_all
+  name: get_spaces_space_id_employers_all
+  description: Returns folders with Id and employer data (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: employee_number
+    type: text
+    optional: true
+    description: EmployeeNumber of the employer contract
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/employers/all
+    query:
+      EmployeeNumber: "{{employee_number}}"
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_extend
+  name: get_spaces_space_id_extend
+  description: read the data of a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/extend
+- key: post_spaces_space_id_extend
+  name: post_spaces_space_id_extend
+  description: Add a data to a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/extend
+    body: "{{body}}"
+- key: get_spaces_space_id_folders
+  name: get_spaces_space_id_folders
+  description: Returns folders of the space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the folder
+  - name: keywords
+    type: text
+    optional: true
+    description: keywords attached to the folder
+  - name: root_folders
+    type: choice
+    values:
+    - all
+    optional: true
+    description: only root folders
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: class
+    type: text
+    optional: true
+    description: class of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders
+    query:
+      Class: "{{class}}"
+      Keywords: "{{keywords}}"
+      Name: "{{name}}"
+      Range: "{{range}}"
+      RootFolders: "{{root_folders}}"
+- key: get_spaces_space_id_folders_all
+  name: get_spaces_space_id_folders_all
+  description: Returns folders of the space (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: name
+    type: text
+    optional: true
+    description: Name of the folder
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: keywords
+    type: text
+    optional: true
+    description: keywords attached to the folder
+  - name: class
+    type: text
+    optional: true
+    description: class of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/all
+    query:
+      Class: "{{class}}"
+      Keywords: "{{keywords}}"
+      Name: "{{name}}"
+      Range: "{{range}}"
+- key: patch_spaces_space_id_folders_folder_id_bank_statements_document
+  name: patch_spaces_space_id_folders_folder_id_bank_statements_document
+  description: modify a bank statement
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Balance, Number, StatementDate."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/bank-statements/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_bank_statements_documen
+  name: delete_spaces_space_id_folders_folder_id_bank_statements_documen
+  description: delete a bank statement
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/bank-statements/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_contractual_documents_do
+  name: patch_spaces_space_id_folders_folder_id_contractual_documents_do
+  description: modify a contractual document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Amount, Designation, Reference, StartDate, Type."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/contractual-documents/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_contractual_documents_d
+  name: delete_spaces_space_id_folders_folder_id_contractual_documents_d
+  description: delete a contractual document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/contractual-documents/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_corporate_tax_declaratio
+  name: patch_spaces_space_id_folders_folder_id_corporate_tax_declaratio
+  description: modify a coporate tax declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Amount, DeclarationDate, Order, Rate, TaxBase."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /spaces/{{space_id}}/folders/{{folder_id}}/corporate-tax-declarations/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_corporate_tax_declarati
+  name: delete_spaces_space_id_folders_folder_id_corporate_tax_declarati
+  description: delete a corporate tax declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /spaces/{{space_id}}/folders/{{folder_id}}/corporate-tax-declarations/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_expense_proofs_document_
+  name: patch_spaces_space_id_folders_folder_id_expense_proofs_document_
+  description: modify an expense report
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Account, ArchivalDate, BeforeVAT, ExpenseDate, ExpenseReportId, Provider, Reason, Status, VAT."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/expense-proofs/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_expense_proofs_document
+  name: delete_spaces_space_id_folders_folder_id_expense_proofs_document
+  description: delete an expense proof
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/expense-proofs/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_expense_reports_document
+  name: patch_spaces_space_id_folders_folder_id_expense_reports_document
+  description: modify an expense report
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: BeforeVAT, ExpenseDate, InclVAT, ProcessingDate, VAT."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/expense-reports/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_expense_reports_documen
+  name: delete_spaces_space_id_folders_folder_id_expense_reports_documen
+  description: delete an expense report
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/expense-reports/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_invoices_document_id
+  name: patch_spaces_space_id_folders_folder_id_invoices_document_id
+  description: modify a invoice
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: BeforeVAT, DueDate, InclVAT, InvoiceDate, Number, PaymentDate, Type, VAT."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/invoices/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_invoices_document_id
+  name: delete_spaces_space_id_folders_folder_id_invoices_document_id
+  description: delete an invoice document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/invoices/{{document_id}}
+- key: get_spaces_space_id_folders_folder_id_nominative_social_declarat
+  name: get_spaces_space_id_folders_folder_id_nominative_social_declarat
+  description: get a nominative social declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /spaces/{{space_id}}/folders/{{folder_id}}/nominative-social-declarations/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_other_taxes_document_id
+  name: patch_spaces_space_id_folders_folder_id_other_taxes_document_id
+  description: modify an other tax declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Amount, DeclarationDate, Reference."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/other-taxes/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_other_taxes_document_id
+  name: delete_spaces_space_id_folders_folder_id_other_taxes_document_id
+  description: delete a tax declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/other-taxes/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_payrolls_document_id
+  name: patch_spaces_space_id_folders_folder_id_payrolls_document_id
+  description: modify a payroll
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Begin, EmployeeContributions, EmployerContributions, End, NetAmount, TotalGrossAmount."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/payrolls/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_payrolls_document_id
+  name: delete_spaces_space_id_folders_folder_id_payrolls_document_id
+  description: delete a payroll
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/payrolls/{{document_id}}
+- key: post_spaces_space_id_folders_folder_id_payrolls_document_id_refr
+  name: post_spaces_space_id_folders_folder_id_payrolls_document_id_refr
+  description: recalculate a payroll
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/payrolls/{{document_id}}/refresh
+- key: patch_spaces_space_id_folders_folder_id_payslips_document_id
+  name: patch_spaces_space_id_folders_folder_id_payslips_document_id
+  description: modify a payslip
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Begin, EmployeeContributions, EmployerContributions, End, FixedGrossAmount, NetAmount, TotalGrossAmount, Vacation, VariableGrossAmount."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/payslips/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_payslips_document_id
+  name: delete_spaces_space_id_folders_folder_id_payslips_document_id
+  description: delete a payslip
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/payslips/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_social_contracts_documen
+  name: patch_spaces_space_id_folders_folder_id_social_contracts_documen
+  description: modify a social contract
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ContractDate, ContractDuration, ContractualChange, Position, WageDevelopments."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/social-contracts/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_social_contracts_docume
+  name: delete_spaces_space_id_folders_folder_id_social_contracts_docume
+  description: delete a social contract
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/social-contracts/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_social_declarations_docu
+  name: patch_spaces_space_id_folders_folder_id_social_declarations_docu
+  description: modify a social declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Amount, DeclarationDate."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/social-declarations/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_social_declarations_doc
+  name: delete_spaces_space_id_folders_folder_id_social_declarations_doc
+  description: delete a social declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/social-declarations/{{document_id}}
+- key: patch_spaces_space_id_folders_folder_id_vat_declarations_documen
+  name: patch_spaces_space_id_folders_folder_id_vat_declarations_documen
+  description: modify a vat declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Begin, CollectedVAT, CreditVAT, DeductibleVAT, End, ExemptTurnover, Number, PayableVAT, TaxableTurnover."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/vat-declarations/{{document_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_folder_id_vat_declarations_docume
+  name: delete_spaces_space_id_folders_folder_id_vat_declarations_docume
+  description: delete a VAT declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: folder_id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{folder_id}}/vat-declarations/{{document_id}}
+- key: get_spaces_space_id_folders_id
+  name: get_spaces_space_id_folders_id
+  description: Returns folder with Id
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}
+- key: patch_spaces_space_id_folders_id
+  name: patch_spaces_space_id_folders_id
+  description: Modify a Folder (except Name, Class, ModificationDate and ArchivalDate)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Home, Keywords, Level."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}
+    body: "{{body}}"
+- key: patch_spaces_space_id_folders_id_accounting_year
+  name: patch_spaces_space_id_folders_id_accounting_year
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    AccountingYear data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, End, Home, Keywords, Level, NetIncome, NetPosition, Start, Tax, TaxableIncome, Turnover."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/accounting-year
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_accounting_year
+  name: delete_spaces_space_id_folders_id_accounting_year
+  description: delete an AccountingYear
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/accounting-year
+- key: get_spaces_space_id_folders_id_accountings
+  name: get_spaces_space_id_folders_id_accountings
+  description: >-
+    Returns accountings documents of the folder (results and taxation or
+    accountingyear)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  - name: folder_date
+    type: text
+    optional: true
+    description: date range of attachment
+  - name: title
+    type: text
+    optional: true
+    description: Title of the accounting document
+  - name: workbook
+    type: text
+    optional: true
+    description: workbook of the accounting
+  - name: class
+    type: text
+    optional: true
+    description: class of the accounting
+  - name: accounted_on
+    type: text
+    optional: true
+    description: accountedon of the accounting (boolean available)
+  - name: with_folders
+    type: text
+    optional: true
+    description: if present, the folders containing the documents are returned
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/accountings
+    query:
+      AccountedOn: "{{accounted_on}}"
+      Class: "{{class}}"
+      Date: "{{date}}"
+      FolderDate: "{{folder_date}}"
+      Range: "{{range}}"
+      Title: "{{title}}"
+      WithFolders: "{{with_folders}}"
+      Workbook: "{{workbook}}"
+- key: get_spaces_space_id_folders_id_accountings_journal
+  name: get_spaces_space_id_folders_id_accountings_journal
+  description: journal of accountings document delivered to a customer
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the customer folder
+  - name: delivery_date
+    type: text
+    optional: true
+    description: delivery dates of the document
+  - name: accounting_date
+    type: text
+    optional: true
+    description: accounting dates of the document
+  - name: number
+    type: integer
+    optional: true
+    description: numbers of the document
+  - name: workbook
+    type: text
+    optional: true
+    description: workbook of the document
+  - name: year_month
+    type: text
+    optional: true
+    description: yearmonth of the document
+  - name: class
+    type: text
+    optional: true
+    description: class of the document
+  - name: code
+    type: text
+    optional: true
+    description: code of the document
+  - name: target_folder_name
+    type: text
+    optional: true
+    description: Name of the target folder of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/accountings-journal
+    query:
+      AccountingDate: "{{accounting_date}}"
+      Class: "{{class}}"
+      Code: "{{code}}"
+      DeliveryDate: "{{delivery_date}}"
+      Number: "{{number}}"
+      TargetFolderName: "{{target_folder_name}}"
+      Workbook: "{{workbook}}"
+      YearMonth: "{{year_month}}"
+- key: get_spaces_space_id_folders_id_bank
+  name: get_spaces_space_id_folders_id_bank
+  description: Returns folder with Id and bank data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/bank
+- key: patch_spaces_space_id_folders_id_bank
+  name: patch_spaces_space_id_folders_id_bank
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Bank data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, ContractReference, Designation, End, Home, Keywords, Level, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/bank
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_bank
+  name: delete_spaces_space_id_folders_id_bank
+  description: >-
+    Delete a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Bank data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/bank
+- key: get_spaces_space_id_folders_id_bank_statements
+  name: get_spaces_space_id_folders_id_bank_statements
+  description: Returns bank statements of the folder bank
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder bank
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: number
+    type: text
+    optional: true
+    description: Number of the bank statement
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/bank-statements
+    query:
+      Date: "{{date}}"
+      Number: "{{number}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_bank_statements
+  name: post_spaces_space_id_folders_id_bank_statements
+  description: Add a bank statement in a folder bank
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder bank
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/bank-statements
+    body: "{{body}}"
+- key: patch_spaces_space_id_folders_id_collective_decision
+  name: patch_spaces_space_id_folders_id_collective_decision
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Collective Decision data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, Date, DividendDistributions, DividendDistributionsDate, Event, Home, Keywords, Level."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/collective-decision
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_common_folders
+  name: get_spaces_space_id_folders_id_common_folders
+  description: Returns common folders of a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: name
+    type: text
+    optional: true
+    description: Name of the folder
+  - name: keywords
+    type: text
+    optional: true
+    description: keywords attached to the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/common-folders
+    query:
+      Keywords: "{{keywords}}"
+      Name: "{{name}}"
+- key: post_spaces_space_id_folders_id_common_folders
+  name: post_spaces_space_id_folders_id_common_folders
+  description: Add a common folder in another folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: About, ArchivalDate, Home, Keywords, Level, Rights."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/common-folders
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_common_folders_all
+  name: get_spaces_space_id_folders_id_common_folders_all
+  description: Returns common folders (even archived) of a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: name
+    type: text
+    optional: true
+    description: Name of the folder
+  - name: keywords
+    type: text
+    optional: true
+    description: keywords attached to the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/common-folders/all
+    query:
+      Keywords: "{{keywords}}"
+      Name: "{{name}}"
+- key: get_spaces_space_id_folders_id_contracting_partner
+  name: get_spaces_space_id_folders_id_contracting_partner
+  description: Returns all contracting partners of a contract
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder (contract)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/contracting-partner
+- key: get_spaces_space_id_folders_id_contracting_partner_space
+  name: get_spaces_space_id_folders_id_contracting_partner_space
+  description: Returns collector space of a contract
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder (contract)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/contracting-partner/space
+- key: get_spaces_space_id_folders_id_contractual_documents
+  name: get_spaces_space_id_folders_id_contractual_documents
+  description: Returns documents of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  - name: folder_date
+    type: text
+    optional: true
+    description: date range of attachment
+  - name: type
+    type: choice
+    values:
+    - contract
+    - engagement-letter
+    - amendment
+    - purchase-order
+    - delivery-order
+    - quotation
+    - other
+    optional: true
+    description: Type of the document
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/contractual-documents
+    query:
+      Date: "{{date}}"
+      FolderDate: "{{folder_date}}"
+      Range: "{{range}}"
+      Type: "{{type}}"
+- key: post_spaces_space_id_folders_id_contractual_documents
+  name: post_spaces_space_id_folders_id_contractual_documents
+  description: Add a document in a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/contractual-documents
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_contractual_relationship
+  name: get_spaces_space_id_folders_id_contractual_relationship
+  description: Returns folder with Id and contractual-relationship data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/contractual-relationship
+- key: get_spaces_space_id_folders_id_coporate_tax_declarations
+  name: get_spaces_space_id_folders_id_coporate_tax_declarations
+  description: Returns corporate tax declarations
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder result and taxation
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/coporate-tax-declarations
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_coporate_tax_declarations
+  name: post_spaces_space_id_folders_id_coporate_tax_declarations
+  description: Add a corporate tax declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder result and taxation
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/coporate-tax-declarations
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_customer
+  name: get_spaces_space_id_folders_id_customer
+  description: Returns folder with Id and customer data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/customer
+- key: patch_spaces_space_id_folders_id_customer
+  name: patch_spaces_space_id_folders_id_customer
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Customer data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, CustomerNumber, Designation, End, Home, KeepOld, Keywords, Level, PortfolioId, SecondaryPortfolioId, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/customer
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_customer
+  name: delete_spaces_space_id_folders_id_customer
+  description: delete a customer
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/customer
+- key: get_spaces_space_id_folders_id_deliveries_journal
+  name: get_spaces_space_id_folders_id_deliveries_journal
+  description: journal of documents delivered to a customer
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the customer folder
+  - name: delivery_date
+    type: text
+    optional: true
+    description: delivery dates of the document
+  - name: accounting_date
+    type: text
+    optional: true
+    description: accounting dates of the document
+  - name: number
+    type: integer
+    optional: true
+    description: numbers of the document
+  - name: class
+    type: text
+    optional: true
+    description: class of the document
+  - name: target_folder_name
+    type: text
+    optional: true
+    description: Name of the target folder of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/deliveries-journal
+    query:
+      AccountingDate: "{{accounting_date}}"
+      Class: "{{class}}"
+      DeliveryDate: "{{delivery_date}}"
+      Number: "{{number}}"
+      TargetFolderName: "{{target_folder_name}}"
+- key: get_spaces_space_id_folders_id_documents
+  name: get_spaces_space_id_folders_id_documents
+  description: Returns documents of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  - name: title
+    type: text
+    optional: true
+    description: Title of the document
+  - name: folder_date
+    type: text
+    optional: true
+    description: date range of attachment
+  - name: class
+    type: text
+    optional: true
+    description: Class of document
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/documents
+    query:
+      Class: "{{class}}"
+      Date: "{{date}}"
+      FolderDate: "{{folder_date}}"
+      Range: "{{range}}"
+      Title: "{{title}}"
+- key: post_spaces_space_id_folders_id_documents
+  name: post_spaces_space_id_folders_id_documents
+  description: Add a document in a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/documents
+    body: "{{body}}"
+- key: patch_spaces_space_id_folders_id_documents_document_id_detach
+  name: patch_spaces_space_id_folders_id_documents_document_id_detach
+  description: Detach a doc of a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: document_id
+    type: text
+    description: Id of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/documents/{{document_id}}/detach
+- key: get_spaces_space_id_folders_id_employee
+  name: get_spaces_space_id_folders_id_employee
+  description: Returns folder with Id and employee data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/employee
+- key: patch_spaces_space_id_folders_id_employee
+  name: patch_spaces_space_id_folders_id_employee
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Employee data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, ContractType, EmployeeNumber, End, Function, Home, Keywords, Level, PostalMail, SSNumber, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/employee
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_employee
+  name: delete_spaces_space_id_folders_id_employee
+  description: >-
+    Delete a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Employee data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/employee
+- key: get_spaces_space_id_folders_id_expense_proofs
+  name: get_spaces_space_id_folders_id_expense_proofs
+  description: Returns expense proofs of the folder (social, followup or exchange)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  - name: folder_date
+    type: text
+    optional: true
+    description: date range of attachment
+  - name: status
+    type: choice
+    values:
+    - R
+    - W
+    - V
+    optional: true
+    description: Status of the expense proof
+  - name: no_expense_report
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: To return expense proofs not attached to an expense report
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/expense-proofs
+    query:
+      Date: "{{date}}"
+      FolderDate: "{{folder_date}}"
+      NoExpenseReport: "{{no_expense_report}}"
+      Range: "{{range}}"
+      Status: "{{status}}"
+- key: post_spaces_space_id_folders_id_expense_proofs
+  name: post_spaces_space_id_folders_id_expense_proofs
+  description: Add a expense proof in a folder followup or exchange
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/expense-proofs
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_expense_reports
+  name: get_spaces_space_id_folders_id_expense_reports
+  description: Returns expense reports of the folder (social or followup)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  - name: folder_date
+    type: text
+    optional: true
+    description: date range of attachment
+  - name: with_extend
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If present returns also the data extend
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: processing_date
+    type: text
+    optional: true
+    description: range of processing date (boolean available)
+  - name: expense_date
+    type: text
+    optional: true
+    description: range of ExpenseDate (valid available)
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: order of sort (if absent default is asc)
+  - name: sort_name
+    type: choice
+    values:
+    - ExpenseDate
+    - InclVAT
+    - Title
+    optional: true
+    description: name of value for sort
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/expense-reports
+    query:
+      Date: "{{date}}"
+      ExpenseDate: "{{expense_date}}"
+      FolderDate: "{{folder_date}}"
+      ProcessingDate: "{{processing_date}}"
+      Range: "{{range}}"
+      SortName: "{{sort_name}}"
+      SortOrder: "{{sort_order}}"
+      WithExtend: "{{with_extend}}"
+- key: post_spaces_space_id_folders_id_expense_reports
+  name: post_spaces_space_id_folders_id_expense_reports
+  description: Add a expense report in a folder followup
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/expense-reports
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_expense_reports_expense_report_id
+  name: get_spaces_space_id_folders_id_expense_reports_expense_report_id
+  description: Returns expense proofs linked to the expenseReportId
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: expense_report_id
+    type: text
+    description: Id of the expense report
+  - name: date
+    type: text
+    optional: true
+    description: Date of the documents (YYYY or YYYYMM or YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - R
+    - W
+    - V
+    optional: true
+    description: Status of the expense proof
+  - name: folder_date
+    type: text
+    optional: true
+    description: Date of upload of the document (YYYY or YYYYMM or YYYYMMDD)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /spaces/{{space_id}}/folders/{{id}}/expense-reports/{{expense_report_id}}/expense-proofs
+    query:
+      Date: "{{date}}"
+      FolderDate: "{{folder_date}}"
+      Status: "{{status}}"
+- key: get_spaces_space_id_folders_id_insurance
+  name: get_spaces_space_id_folders_id_insurance
+  description: Returns folder with Id and insurance data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/insurance
+- key: patch_spaces_space_id_folders_id_insurance
+  name: patch_spaces_space_id_folders_id_insurance
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Insurance data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, CustomerNumber, Designation, End, Home, Keywords, Level, PolicyNumber, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/insurance
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_insurance
+  name: delete_spaces_space_id_folders_id_insurance
+  description: >-
+    Delete a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Insurance data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/insurance
+- key: get_spaces_space_id_folders_id_invoices
+  name: get_spaces_space_id_folders_id_invoices
+  description: >-
+    Returns invoices of the folder (customer, provider, accountingyear or root
+    folders customers or providers)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: title
+    type: text
+    optional: true
+    description: Title of the documents
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  - name: number
+    type: text
+    optional: true
+    description: Number of the invoice
+  - name: incl_vat
+    type: number
+    optional: true
+    description: amount incl. VAT
+  - name: before_vat
+    type: number
+    optional: true
+    description: amount before VAT
+  - name: due_date
+    type: text
+    optional: true
+    description: date due payment
+  - name: payment_date
+    type: text
+    optional: true
+    description: date of payment (boolean and valid available)
+  - name: invoice_date
+    type: text
+    optional: true
+    description: range date of invoice
+  - name: folder_date
+    type: text
+    optional: true
+    description: date range of attachment
+  - name: accounted_on
+    type: text
+    optional: true
+    description: value of AccountedOn (boolean available but not range)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/invoices
+    query:
+      AccountedOn: "{{accounted_on}}"
+      BeforeVAT: "{{before_vat}}"
+      Date: "{{date}}"
+      DueDate: "{{due_date}}"
+      FolderDate: "{{folder_date}}"
+      InclVAT: "{{incl_vat}}"
+      InvoiceDate: "{{invoice_date}}"
+      Number: "{{number}}"
+      PaymentDate: "{{payment_date}}"
+      Title: "{{title}}"
+- key: post_spaces_space_id_folders_id_invoices
+  name: post_spaces_space_id_folders_id_invoices
+  description: Add a invoice in a folder of a customer or a provider
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/invoices
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_legal_entity
+  name: get_spaces_space_id_folders_id_legal_entity
+  description: Returns legal entity of a follow up folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder (followup)
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/legal-entity
+- key: get_spaces_space_id_folders_id_loan
+  name: get_spaces_space_id_folders_id_loan
+  description: Returns folder with Id and loan data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/loan
+- key: patch_spaces_space_id_folders_id_loan
+  name: patch_spaces_space_id_folders_id_loan
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Loan data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Amount, Category, Comment, Designation, DueAmount, End, Home, Keywords, Level, MonthsNumber, Rate, Start, TotalCost."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/loan
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_loan
+  name: delete_spaces_space_id_folders_id_loan
+  description: >-
+    Delete a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Loan data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/loan
+- key: get_spaces_space_id_folders_id_messages
+  name: get_spaces_space_id_folders_id_messages
+  description: Returns messages of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: text
+    type: text
+    optional: true
+    description: Name of the message
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  - name: message_date
+    type: text
+    optional: true
+    description: date of the message
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/messages
+    query:
+      MessageDate: "{{message_date}}"
+      Range: "{{range}}"
+      Text: "{{text}}"
+- key: post_spaces_space_id_folders_id_messages
+  name: post_spaces_space_id_folders_id_messages
+  description: Write a message in the journal of a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Required: Text. Optional: Level, MessageDate, Notify."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/messages
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_messages_message_id
+  name: get_spaces_space_id_folders_id_messages_message_id
+  description: Returns message with Id
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: message_id
+    type: text
+    description: Id of the mesage
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/messages/{{message_id}}
+- key: patch_spaces_space_id_folders_id_messages_message_id
+  name: patch_spaces_space_id_folders_id_messages_message_id
+  description: Modify a Message
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: message_id
+    type: text
+    description: Id of the message
+  - name: body
+    type: json
+    description: "JSON body. Optional: Level, MessageDate, Notify, Text."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/messages/{{message_id}}
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_nominative_social_declarations
+  name: get_spaces_space_id_folders_id_nominative_social_declarations
+  description: Returns nominative social declarations of the folder social
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder social
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/nominative-social-declarations
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: get_spaces_space_id_folders_id_other_taxes
+  name: get_spaces_space_id_folders_id_other_taxes
+  description: Returns other taxes declarations
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder taxcontract
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/other-taxes
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_other_taxes
+  name: post_spaces_space_id_folders_id_other_taxes
+  description: Add a tax declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder tax contract
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/other-taxes
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_passwords
+  name: get_spaces_space_id_folders_id_passwords
+  description: Returns identifiers/passwords of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/passwords
+- key: post_spaces_space_id_folders_id_passwords
+  name: post_spaces_space_id_folders_id_passwords
+  description: Write a identifier/password in aa folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Required: Designation. Optional: Comment, Ident, Link, Password."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/passwords
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_passwords_password_id
+  name: get_spaces_space_id_folders_id_passwords_password_id
+  description: Returns password with Id
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: password_id
+    type: text
+    description: Id of the password
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/passwords/{{password_id}}
+- key: patch_spaces_space_id_folders_id_passwords_password_id
+  name: patch_spaces_space_id_folders_id_passwords_password_id
+  description: Modify a Password
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: password_id
+    type: text
+    description: Id of the password
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comment, Designation, Ident, Link, Password."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/passwords/{{password_id}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_passwords_password_id
+  name: delete_spaces_space_id_folders_id_passwords_password_id
+  description: delete a password
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: password_id
+    type: text
+    description: Id of the password
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/passwords/{{password_id}}
+- key: get_spaces_space_id_folders_id_payrolls
+  name: get_spaces_space_id_folders_id_payrolls
+  description: Returns payrolls of the folder social
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder social
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: begin
+    type: text
+    optional: true
+    description: begin date of the payrolls
+  - name: end
+    type: text
+    optional: true
+    description: end date of the payrolls
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/payrolls
+    query:
+      Begin: "{{begin}}"
+      Date: "{{date}}"
+      End: "{{end}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_payrolls
+  name: post_spaces_space_id_folders_id_payrolls
+  description: Add a payroll in a folder social
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder social
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/payrolls
+    body: "{{body}}"
+- key: post_spaces_space_id_folders_id_payrolls_payroll_id_nominative_s
+  name: post_spaces_space_id_folders_id_payrolls_payroll_id_nominative_s
+  description: Add a nominative social declaration in a folder social
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder social
+  - name: payroll_id
+    type: text
+    description: Id of the payroll
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /spaces/{{space_id}}/folders/{{id}}/payrolls/{{payroll_id}}/nominative-social-declaration
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_payrolls_payroll_id_nominative
+  name: delete_spaces_space_id_folders_id_payrolls_payroll_id_nominative
+  description: delete a nominative social declaration in a folder social
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder social
+  - name: payroll_id
+    type: text
+    description: Id of the payroll
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /spaces/{{space_id}}/folders/{{id}}/payrolls/{{payroll_id}}/nominative-social-declaration
+- key: get_spaces_space_id_folders_id_payslips
+  name: get_spaces_space_id_folders_id_payslips
+  description: Returns payslips of the folder employee
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder employee
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/payslips
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_payslips
+  name: post_spaces_space_id_folders_id_payslips
+  description: Add a payslip in a folder employee
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder employee
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/payslips
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_portfolio_portfolio_id
+  name: delete_spaces_space_id_folders_id_portfolio_portfolio_id
+  description: delete a secondary portfolio of a customer contract
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: portfolio_id
+    type: text
+    description: Id of the portfolio
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/portfolio/{{portfolio_id}}
+- key: patch_spaces_space_id_folders_id_professional_vehicle
+  name: patch_spaces_space_id_folders_id_professional_vehicle
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Professional Vehicle data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Brand, Comment, CompanyTax, DateIn, DateOut, Designation, Home, Keywords, Level, Model, RegistrationDate, RegistrationNumber, Type, Value."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/professional-vehicle
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_professional_vehicle
+  name: delete_spaces_space_id_folders_id_professional_vehicle
+  description: delete a Professional Vehicle
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/professional-vehicle
+- key: get_spaces_space_id_folders_id_provider
+  name: get_spaces_space_id_folders_id_provider
+  description: Returns folder with Id and provider data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/provider
+- key: patch_spaces_space_id_folders_id_provider
+  name: patch_spaces_space_id_folders_id_provider
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Provider data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, Designation, End, Home, Keywords, Level, ProviderNumber, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/provider
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_provider
+  name: delete_spaces_space_id_folders_id_provider
+  description: delete a provider
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/provider
+- key: get_spaces_space_id_folders_id_required_documents
+  name: get_spaces_space_id_folders_id_required_documents
+  description: list of the required documents for a person
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder either exchange either followup
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/required-documents
+- key: post_spaces_space_id_folders_id_required_documents_requireddocum
+  name: post_spaces_space_id_folders_id_required_documents_requireddocum
+  description: Add a required document to a line
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder exchange or followup
+  - name: requireddocumentid
+    type: text
+    description: Id of the requireddocument
+  - name: file
+    type: json
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/required-documents/{{requireddocumentid}}
+    body:
+      File: "{{file}}"
+- key: patch_spaces_space_id_folders_id_required_documents_requireddocu
+  name: patch_spaces_space_id_folders_id_required_documents_requireddocu
+  description: Modify the status of a requireddocument
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder exchange or followup
+  - name: requireddocumentid
+    type: text
+    description: Id of the requireddocument
+  - name: body
+    type: json
+    description: "JSON body. Optional: Status."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/required-documents/{{requireddocumentid}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_required_documents_requireddoc
+  name: delete_spaces_space_id_folders_id_required_documents_requireddoc
+  description: delete a document from a required document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder exchange or followup
+  - name: requireddocumentid
+    type: text
+    description: Id of the requireddocument
+  - name: document_id
+    type: text
+    description: Id of the document to delete
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /spaces/{{space_id}}/folders/{{id}}/required-documents/{{requireddocumentid}}/documents/{{document_id}}
+- key: get_spaces_space_id_folders_id_sections
+  name: get_spaces_space_id_folders_id_sections
+  description: Returns sections of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/sections
+- key: get_spaces_space_id_folders_id_social_contracts
+  name: get_spaces_space_id_folders_id_social_contracts
+  description: Returns social contracts of the folder employee
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder employee
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/social-contracts
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_social_contracts
+  name: post_spaces_space_id_folders_id_social_contracts
+  description: Add a social contract in a folder employee
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder employee
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/social-contracts
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_social_declarations
+  name: get_spaces_space_id_folders_id_social_declarations
+  description: Returns social declarations
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder socialregime
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/social-declarations
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_social_declarations
+  name: post_spaces_space_id_folders_id_social_declarations
+  description: Add a social declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder social regime
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/social-declarations
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_social_regimes
+  name: get_spaces_space_id_folders_id_social_regimes
+  description: Returns folder with Id and social regime data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/social-regimes
+- key: patch_spaces_space_id_folders_id_social_regimes
+  name: patch_spaces_space_id_folders_id_social_regimes
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and
+    Social Regime data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, Designation, End, Home, Keywords, Level, Periodicity, Start, Type."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/social-regimes
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_social_regimes
+  name: delete_spaces_space_id_folders_id_social_regimes
+  description: delete a social regime
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/social-regimes
+- key: get_spaces_space_id_folders_id_sum_invoices
+  name: get_spaces_space_id_folders_id_sum_invoices
+  description: >-
+    Returns sum of invoices of the folder (customer, provider, accountingyear or
+    root folders customers or providers)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: number
+    type: text
+    optional: true
+    description: Number of the invoice
+  - name: incl_vat
+    type: number
+    optional: true
+    description: amount incl. VAT
+  - name: before_vat
+    type: number
+    optional: true
+    description: amount before VAT
+  - name: due_date
+    type: text
+    optional: true
+    description: range date due payment
+  - name: payment_date
+    type: text
+    optional: true
+    description: range date of payment
+  - name: invoice_date
+    type: text
+    optional: true
+    description: range date of invoice
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/sum-invoices
+    query:
+      BeforeVAT: "{{before_vat}}"
+      DueDate: "{{due_date}}"
+      InclVat: "{{incl_vat}}"
+      InvoiceDate: "{{invoice_date}}"
+      Number: "{{number}}"
+      PaymentDate: "{{payment_date}}"
+- key: patch_spaces_space_id_folders_id_tax_contract
+  name: patch_spaces_space_id_folders_id_tax_contract
+  description: >-
+    Modify a Folder (except Name, Class, ModificationDate and ArchivalDate) and Tax
+    Contract data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, ArchivalDate, Comment, Designation, End, Home, Keywords, Level, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/folders/{{id}}/tax-contract
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_tax_contract
+  name: delete_spaces_space_id_folders_id_tax_contract
+  description: >-
+    Delete a Folder (except Name, Class, ModificationDate and ArchivalDate) and tax
+    contract data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/tax-contract
+- key: get_spaces_space_id_folders_id_vat_declarations
+  name: get_spaces_space_id_folders_id_vat_declarations
+  description: Returns vat declarations
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder result and taxation
+  - name: date
+    type: text
+    optional: true
+    description: range date of the documents
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/vat-declarations
+    query:
+      Date: "{{date}}"
+      Range: "{{range}}"
+- key: post_spaces_space_id_folders_id_vat_declarations
+  name: post_spaces_space_id_folders_id_vat_declarations
+  description: Add a vat declaration
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder result and taxation
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/vat-declarations
+    body: "{{body}}"
+- key: get_spaces_space_id_folders_id_document_class
+  name: get_spaces_space_id_folders_id_document_class
+  description: Returns document of documentClass (without specific data) of the folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: document_class
+    type: text
+    description: class of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/folders/{{id}}/{{document_class}}
+- key: post_spaces_space_id_folders_id_document_class
+  name: post_spaces_space_id_folders_id_document_class
+  description: Add a document in a folder
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: document_class
+    type: text
+    description: class of the document
+  - name: body
+    type: json
+    description: JSON body.
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/folders/{{id}}/{{document_class}}
+    body: "{{body}}"
+- key: delete_spaces_space_id_folders_id_document_class
+  name: delete_spaces_space_id_folders_id_document_class
+  description: delete a class document
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: document_class
+    type: text
+    description: class of the document
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/folders/{{id}}/{{document_class}}
+- key: get_spaces_space_id_legal_entities_id_banks
+  name: get_spaces_space_id_legal_entities_id_banks
+  description: Returns list of bank folders for a legal-entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal-entity
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/banks
+- key: post_spaces_space_id_legal_entities_id_banks
+  name: post_spaces_space_id_legal_entities_id_banks
+  description: Add a folder for a bank
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the bank or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, ContractReference, Designation, End, Home, Keywords, Level, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/banks
+    body: "{{body}}"
+- key: get_spaces_space_id_legal_entities_id_banks_all
+  name: get_spaces_space_id_legal_entities_id_banks_all
+  description: Returns folder of the banks even archived
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the bank
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/banks/all
+- key: get_spaces_space_id_legal_entities_id_contracts
+  name: get_spaces_space_id_legal_entities_id_contracts
+  description: Returns all contract folders of the legal entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal entity or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/contracts
+- key: get_spaces_space_id_legal_entities_id_contractual_relationships
+  name: get_spaces_space_id_legal_entities_id_contractual_relationships
+  description: Returns folder of the others contract with legal entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal-entity or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/contractual-relationships
+- key: get_spaces_space_id_legal_entities_id_contractual_relationships_
+  name: get_spaces_space_id_legal_entities_id_contractual_relationships_
+  description: Returns folder of the others contract with legal entity (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal-entity or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/contractual-relationships/all
+- key: get_spaces_space_id_legal_entities_id_customers
+  name: get_spaces_space_id_legal_entities_id_customers
+  description: Returns folder of the customer
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the customer or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/customers
+- key: post_spaces_space_id_legal_entities_id_customers
+  name: post_spaces_space_id_legal_entities_id_customers
+  description: Add a folder for a customer
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the customer or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, CustomerNumber, Designation, End, Home, Keywords, Level, PortfolioId, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/customers
+    body: "{{body}}"
+- key: get_spaces_space_id_legal_entities_id_customers_all
+  name: get_spaces_space_id_legal_entities_id_customers_all
+  description: Returns folder of the customers (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the customer or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/customers/all
+- key: get_spaces_space_id_legal_entities_id_insurances
+  name: get_spaces_space_id_legal_entities_id_insurances
+  description: Returns list of insurance folders for a legal-entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the insurance
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/insurances
+- key: post_spaces_space_id_legal_entities_id_insurances
+  name: post_spaces_space_id_legal_entities_id_insurances
+  description: Add a folder for a insurance
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the insurance or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, CustomerNumber, Designation, End, Home, Keywords, Level, PolicyNumber, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/insurances
+    body: "{{body}}"
+- key: get_spaces_space_id_legal_entities_id_insurances_all
+  name: get_spaces_space_id_legal_entities_id_insurances_all
+  description: Returns folder of the insurances even archived
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the insurance
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/insurances/all
+- key: get_spaces_space_id_legal_entities_id_loans
+  name: get_spaces_space_id_legal_entities_id_loans
+  description: Returns folder of the loan
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the loan
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/loans
+- key: post_spaces_space_id_legal_entities_id_loans
+  name: post_spaces_space_id_legal_entities_id_loans
+  description: Add a folder for a loan
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the loan or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Amount, Category, Comment, Designation, DueAmount, End, Home, Keywords, Level, MonthsNumber, Rate, Start, TotalCost."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/loans
+    body: "{{body}}"
+- key: get_spaces_space_id_legal_entities_id_loans_all
+  name: get_spaces_space_id_legal_entities_id_loans_all
+  description: Returns folder of the loans even archived
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the loan
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/loans/all
+- key: get_spaces_space_id_legal_entities_id_providers
+  name: get_spaces_space_id_legal_entities_id_providers
+  description: Returns list of providers folders for a legal-entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the provider or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/providers
+- key: post_spaces_space_id_legal_entities_id_providers
+  name: post_spaces_space_id_legal_entities_id_providers
+  description: Add a folder for a provider
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the provider or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, Designation, End, Home, Keywords, Level, ProviderNumber, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/providers
+    body: "{{body}}"
+- key: get_spaces_space_id_legal_entities_id_providers_all
+  name: get_spaces_space_id_legal_entities_id_providers_all
+  description: Returns folder of the providers even archived
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the provider or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/providers/all
+- key: get_spaces_space_id_legal_entities_id_social_regimes
+  name: get_spaces_space_id_legal_entities_id_social_regimes
+  description: Returns list of social regimes folders for a legal-entity
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal entity or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/social-regimes
+- key: post_spaces_space_id_legal_entities_id_social_regimes
+  name: post_spaces_space_id_legal_entities_id_social_regimes
+  description: Add a folder for a social regime
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal entity or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, Designation, End, Home, Keywords, Level, Periodicity, Start, Type."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/social-regimes
+    body: "{{body}}"
+- key: get_spaces_space_id_legal_entities_id_social_regimes_all
+  name: get_spaces_space_id_legal_entities_id_social_regimes_all
+  description: Returns folder of the social regimes even archived
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the legal entity or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/legal-entities/{{id}}/social-regimes/all
+- key: get_spaces_space_id_loans
+  name: get_spaces_space_id_loans
+  description: Returns list of all loan folders of the space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/loans
+- key: get_spaces_space_id_loans_all
+  name: get_spaces_space_id_loans_all
+  description: Returns list of all loan folders even archived of the space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/loans/all
+- key: post_spaces_space_id_persons_id_call_for_document
+  name: post_spaces_space_id_persons_id_call_for_document
+  description: invite a person to collect documents
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person or memberId
+  - name: body
+    type: json
+    description: "JSON body. Optional: Categories, ClientManagement, Comment, Contact, IsAdmin, Message, Player, PlayerEnd, Signature, Subject."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/persons/{{id}}/call-for-document
+    body: "{{body}}"
+- key: patch_spaces_space_id_persons_id_call_for_document
+  name: patch_spaces_space_id_persons_id_call_for_document
+  description: modify the invitation of a person to collect documents
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: Categories, ClientManagement, IsAdmin, Player, PlayerEnd."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/persons/{{id}}/call-for-document
+    body: "{{body}}"
+- key: get_spaces_space_id_persons_id_employees
+  name: get_spaces_space_id_persons_id_employees
+  description: Returns folder of the employee
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/persons/{{id}}/employees
+- key: post_spaces_space_id_persons_id_employees
+  name: post_spaces_space_id_persons_id_employees
+  description: Add a folder for a employee
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the employee
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Comment, ContractType, EmployeeNumber, End, Function, Home, Keywords, Level, PostalMail, SSNumber, Start."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/persons/{{id}}/employees
+    body: "{{body}}"
+- key: get_spaces_space_id_persons_id_employees_all
+  name: get_spaces_space_id_persons_id_employees_all
+  description: Returns folder of all employees (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/persons/{{id}}/employees/all
+- key: get_spaces_space_id_persons_id_exchange
+  name: get_spaces_space_id_persons_id_exchange
+  description: Returns folder exchange of the person
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/persons/{{id}}/exchange
+- key: get_spaces_space_id_persons_id_follow_ups
+  name: get_spaces_space_id_persons_id_follow_ups
+  description: Returns folder of the person
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person or memberId
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/persons/{{id}}/follow-ups
+- key: post_spaces_space_id_persons_id_guest_in_space
+  name: post_spaces_space_id_persons_id_guest_in_space
+  description: invite a person in a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientManagement, Comment, Contact, Folders, GroupIds, IsAdmin, MemberId, Message, Player, PlayerEnd, Signature, Subject."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/persons/{{id}}/guest-in-space
+    body: "{{body}}"
+- key: patch_spaces_space_id_persons_id_guest_in_space
+  name: patch_spaces_space_id_persons_id_guest_in_space
+  description: invite a person in a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientManagement, Folders, GroupIds, IsAdmin, Player, PlayerEnd."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/persons/{{id}}/guest-in-space
+    body: "{{body}}"
+- key: delete_spaces_space_id_persons_id_guest_in_space
+  name: delete_spaces_space_id_persons_id_guest_in_space
+  description: delete the invitation of a person in a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/persons/{{id}}/guest-in-space
+- key: get_spaces_space_id_persons_id_invitation
+  name: get_spaces_space_id_persons_id_invitation
+  description: Returns invitation of a person
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/persons/{{id}}/invitation
+- key: post_spaces_space_id_persons_id_invitation
+  name: post_spaces_space_id_persons_id_invitation
+  description: create an invitation in a space for a person
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientManagement, EmployeeAccess, Folders, GroupIds, IsAdmin, Player, PlayerEnd."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/persons/{{id}}/invitation
+    body: "{{body}}"
+- key: patch_spaces_space_id_persons_id_invitation
+  name: patch_spaces_space_id_persons_id_invitation
+  description: modify an invitation
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientManagement, EmployeeAccess, Folders, GroupIds, IsAdmin, Player, PlayerEnd."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/persons/{{id}}/invitation
+    body: "{{body}}"
+- key: delete_spaces_space_id_persons_id_invitation
+  name: delete_spaces_space_id_persons_id_invitation
+  description: delete the invitation of a person in a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spaces/{{space_id}}/persons/{{id}}/invitation
+- key: post_spaces_space_id_persons_id_invitation_invitation_id_send
+  name: post_spaces_space_id_persons_id_invitation_invitation_id_send
+  description: send the invitation of a person in a space
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: id
+    type: text
+    description: Id of the person
+  - name: invitation_id
+    type: text
+    description: Id of the invitation
+  - name: body
+    type: json
+    description: "JSON body. Optional: Contact, Message, Signature, Subject."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spaces/{{space_id}}/persons/{{id}}/invitation/{{invitation_id}}/send
+    body: "{{body}}"
+- key: get_spaces_space_id_persons_member_id_folders_id
+  name: get_spaces_space_id_persons_member_id_folders_id
+  description: Returns folderId with the access of the person
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: member_id
+    type: text
+    description: memberId of the person
+  - name: id
+    type: text
+    description: Id of the folder
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/persons/{{member_id}}/folders/{{id}}
+- key: patch_spaces_space_id_persons_member_id_folders_id
+  name: patch_spaces_space_id_persons_member_id_folders_id
+  description: Modify an access
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: member_id
+    type: text
+    description: memberId of the person
+  - name: id
+    type: text
+    description: Id of the folder
+  - name: body
+    type: json
+    description: "JSON body. Optional: About, Home, Keywords, Level, Right."
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spaces/{{space_id}}/persons/{{member_id}}/folders/{{id}}
+    body: "{{body}}"
+- key: get_spaces_space_id_providers
+  name: get_spaces_space_id_providers
+  description: Returns folder with Id and provider data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/providers
+    query:
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_providers_all
+  name: get_spaces_space_id_providers_all
+  description: Returns folder with Id and provider data (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/providers/all
+    query:
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_search
+  name: get_spaces_space_id_search
+  description: Research text inside documents, folders or messages
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: query
+    type: text
+    optional: true
+    description: Text to find
+  - name: range
+    type: text
+    optional: true
+    description: index range of the results
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/search
+    query:
+      Query: "{{query}}"
+      Range: "{{range}}"
+- key: get_spaces_space_id_social_regimes
+  name: get_spaces_space_id_social_regimes
+  description: Returns folder with Id and social regime data
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/social-regimes
+    query:
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_social_regimes_all
+  name: get_spaces_space_id_social_regimes_all
+  description: Returns folder with Id and social regime data (even archived)
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: with_contracting_partner
+    type: text
+    optional: true
+    description: if present returns infos of the ContractingPartner too
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/social-regimes/all
+    query:
+      WithContractingPartner: "{{with_contracting_partner}}"
+- key: get_spaces_space_id_spaces_invoicings
+  name: get_spaces_space_id_spaces_invoicings
+  description: Returns CSV Invoicings of the spaces for the account of the spaceId
+  params:
+  - name: space_id
+    type: text
+    description: Id of the space
+  - name: date
+    type: text
+    optional: true
+    description: date range of the documents
+  folder: GererMesAffaires {REST:API}
+  connector: gerermesaffaires_com
+  kind: http
+  request:
+    method: get
+    path: /spaces/{{space_id}}/spaces-invoicings
+    query:
+      Date: "{{date}}"

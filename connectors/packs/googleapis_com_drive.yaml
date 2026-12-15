@@ -1,0 +1,3670 @@
+key: googleapis_com_drive
+name: googleapis.com:drive
+version: "0.1.0"
+connectors:
+- name: googleapis_com_drive
+  kind: rest
+  host: www.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /drive/v3
+    auth: none
+queries:
+- key: drive_about_get
+  name: drive.about.get
+  description: Gets information about the user, the user's Drive, and system capabilities.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/about
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /about
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_changes_list
+  name: drive.changes.list
+  description: Lists the changes for a user or shared drive.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: drive_id
+    type: text
+    optional: true
+    description: >-
+      The shared drive from which changes are returned. If specified the change IDs
+      will be reflective of the shared drive; use the combined drive ID and change ID as
+      an identifier.
+  - name: include_corpus_removals
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether changes should include the file resource if the file is still
+      accessible by the user at the time of the request, even when a file was removed from the
+      list of changes and there will be no further change entries for this file.
+  - name: include_items_from_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether both My Drive and shared drive items should be included in results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/changes
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /changes
+    query:
+      alt: "{{alt}}"
+      driveId: "{{drive_id}}"
+      fields: "{{fields}}"
+      includeCorpusRemovals: "{{include_corpus_removals}}"
+      includeItemsFromAllDrives: "{{include_items_from_all_drives}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /changes
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_changes_get_start_page_token
+  name: drive.changes.getStartPageToken
+  description: Gets the starting pageToken for listing future changes.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: drive_id
+    type: text
+    optional: true
+    description: >-
+      The ID of the shared drive for which the starting pageToken for listing future
+      changes from that shared drive is returned.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  - name: supports_team_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated use supportsAllDrives instead.
+  - name: team_drive_id
+    type: text
+    optional: true
+    description: Deprecated use driveId instead.
+  folder: Drive API/changes
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /changes/startPageToken
+    query:
+      alt: "{{alt}}"
+      driveId: "{{drive_id}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      supportsTeamDrives: "{{supports_team_drives}}"
+      teamDriveId: "{{team_drive_id}}"
+      userIp: "{{user_ip}}"
+- key: drive_changes_watch
+  name: drive.changes.watch
+  description: >-
+    Subscribes to changes for a user. To use this method, you must include the
+    pageToken query parameter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: page_token
+    type: text
+    description: >-
+      The token for continuing a previous list request on the next page. This should
+      be set to the value of 'nextPageToken' from the previous response or to the
+      response from the getStartPageToken method.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: drive_id
+    type: text
+    optional: true
+    description: >-
+      The shared drive from which changes are returned. If specified the change IDs
+      will be reflective of the shared drive; use the combined drive ID and change ID as
+      an identifier.
+  - name: include_corpus_removals
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether changes should include the file resource if the file is still
+      accessible by the user at the time of the request, even when a file was removed from the
+      list of changes and there will be no further change entries for this file.
+  - name: include_items_from_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether both My Drive and shared drive items should be included in results.
+  folder: Drive API/changes
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /changes/watch
+    query:
+      alt: "{{alt}}"
+      driveId: "{{drive_id}}"
+      fields: "{{fields}}"
+      includeCorpusRemovals: "{{include_corpus_removals}}"
+      includeItemsFromAllDrives: "{{include_items_from_all_drives}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      pageToken: "{{page_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_channels_stop
+  name: drive.channels.stop
+  description: Stop watching resources through this channel
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/channels
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/stop
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_drives_list
+  name: drive.drives.list
+  description: Lists the user's shared drives.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: q
+    type: text
+    optional: true
+    description: Query string for searching shared drives.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then all shared
+      drives of the domain in which the requester is an administrator are returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /drives
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      q: "{{q}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+  records: /drives
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_drives_create
+  name: drive.drives.create
+  description: Creates a shared drive.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: backgroundImageFile, backgroundImageLink, capabilities, colorRgb, createdTime, hidden, id, kind, name, orgUnitId, restrictions, themeId."
+  - name: request_id
+    type: text
+    description: >-
+      An ID, such as a random UUID, which uniquely identifies this user's request for
+      idempotent creation of a shared drive. A repeated request by the same user and
+      with the same request ID will avoid creating duplicates by attempting to create
+      the same shared drive. If the shared drive already exists a…
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /drives
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      requestId: "{{request_id}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_drives_get
+  name: drive.drives.get
+  description: Gets a shared drive's metadata by ID.
+  params:
+  - name: drive_id
+    type: text
+    description: The ID of the shared drive.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then the requester
+      will be granted access if they are an administrator of the domain to which the
+      shared drive belongs.
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /drives/{{drive_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+- key: drive_drives_update
+  name: drive.drives.update
+  description: Updates the metadata for a shared drive.
+  params:
+  - name: drive_id
+    type: text
+    description: The ID of the shared drive.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: backgroundImageFile, backgroundImageLink, capabilities, colorRgb, createdTime, hidden, id, kind, name, orgUnitId, restrictions, themeId."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator. If set to true, then the requester
+      is granted access if they're an administrator of the domain to which the shared
+      drive belongs.
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /drives/{{drive_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_drives_delete
+  name: drive.drives.delete
+  description: >-
+    Permanently deletes a shared drive for which the user is an organizer. The
+    shared drive cannot contain any untrashed items.
+  params:
+  - name: drive_id
+    type: text
+    description: The ID of the shared drive.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: allow_item_deletion
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether any items inside the shared drive should also be deleted. This option
+      is only supported when useDomainAdminAccess is also set to true.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then the requester
+      will be granted access if they are an administrator of the domain to which the
+      shared drive belongs.
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /drives/{{drive_id}}
+    query:
+      allowItemDeletion: "{{allow_item_deletion}}"
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+- key: drive_drives_hide
+  name: drive.drives.hide
+  description: Hides a shared drive from the default view.
+  params:
+  - name: drive_id
+    type: text
+    description: The ID of the shared drive.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /drives/{{drive_id}}/hide
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_drives_unhide
+  name: drive.drives.unhide
+  description: Restores a shared drive to the default view.
+  params:
+  - name: drive_id
+    type: text
+    description: The ID of the shared drive.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/drives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /drives/{{drive_id}}/unhide
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_list
+  name: drive.files.list
+  description: Lists or searches files.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: corpora
+    type: text
+    optional: true
+    description: "Groupings of files to which the query applies. Supported groupings are: 'user' (files created by, opened by, or shared directly with the user), 'drive' (files in the specified shared drive as indicated by the 'driveId'), 'domain' (files shared to the user's domain), and 'allDrives' (A combination o…"
+  - name: corpus
+    type: choice
+    values:
+    - domain
+    - user
+    optional: true
+    description: "The source of files to list. Deprecated: use 'corpora' instead."
+  - name: drive_id
+    type: text
+    optional: true
+    description: ID of the shared drive to search.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files
+    query:
+      alt: "{{alt}}"
+      corpora: "{{corpora}}"
+      corpus: "{{corpus}}"
+      driveId: "{{drive_id}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /files
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_files_create
+  name: drive.files.create
+  description: Creates a file.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: enforce_single_parent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated. Creating files in multiple folders is no longer supported.
+  - name: ignore_default_visibility
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to ignore the domain's default visibility settings for the created
+      file. Domain administrators can choose to make all uploaded files visible to the
+      domain by default; this parameter bypasses that behavior for the request. Permissions
+      are still inherited from parent folders.
+  - name: include_labels
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of IDs of labels to include in the labelInfo part of the
+      response.
+  - name: include_permissions_for_view
+    type: text
+    optional: true
+    description: >-
+      Specifies which additional view's permissions to include in the response. Only
+      'published' is supported.
+  - name: keep_revision_forever
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to set the 'keepForever' field in the new head revision. This is only
+      applicable to files with binary content in Google Drive. Only 200 revisions for
+      the file can be kept forever. If the limit is reached, try deleting pinned
+      revisions.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files
+    query:
+      alt: "{{alt}}"
+      enforceSingleParent: "{{enforce_single_parent}}"
+      fields: "{{fields}}"
+      ignoreDefaultVisibility: "{{ignore_default_visibility}}"
+      includeLabels: "{{include_labels}}"
+      includePermissionsForView: "{{include_permissions_for_view}}"
+      keepRevisionForever: "{{keep_revision_forever}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_generate_ids
+  name: drive.files.generateIds
+  description: Generates a set of file IDs which can be provided in create or copy requests.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: count
+    type: integer
+    optional: true
+    description: The number of IDs to return.
+  - name: space
+    type: text
+    optional: true
+    description: "The space in which the IDs can be used to create new files. Supported values are 'drive' and 'appDataFolder'. (Default: 'drive')"
+  - name: type
+    type: text
+    optional: true
+    description: "The type of items which the IDs can be used for. Supported values are 'files' and 'shortcuts'. Note that 'shortcuts' are only supported in the drive 'space'. (Default: 'files')"
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/generateIds
+    query:
+      alt: "{{alt}}"
+      count: "{{count}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      space: "{{space}}"
+      type: "{{type}}"
+      userIp: "{{user_ip}}"
+  records: /ids
+- key: drive_files_empty_trash
+  name: drive.files.emptyTrash
+  description: Permanently deletes all of the user's trashed files.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: drive_id
+    type: text
+    optional: true
+    description: If set, empties the trash of the provided shared drive.
+  - name: enforce_single_parent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated. If an item is not in a shared drive and its last parent is deleted
+      but the item itself is not, the item will be placed under its owner's root.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/trash
+    query:
+      alt: "{{alt}}"
+      driveId: "{{drive_id}}"
+      enforceSingleParent: "{{enforce_single_parent}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_get
+  name: drive.files.get
+  description: Gets a file's metadata or content by ID.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: acknowledge_abuse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the user is acknowledging the risk of downloading known malware or
+      other abusive files. This is only applicable when alt=media.
+  - name: include_labels
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of IDs of labels to include in the labelInfo part of the
+      response.
+  - name: include_permissions_for_view
+    type: text
+    optional: true
+    description: >-
+      Specifies which additional view's permissions to include in the response. Only
+      'published' is supported.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}
+    query:
+      acknowledgeAbuse: "{{acknowledge_abuse}}"
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeLabels: "{{include_labels}}"
+      includePermissionsForView: "{{include_permissions_for_view}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_update
+  name: drive.files.update
+  description: >-
+    Updates a file's metadata and/or content. When calling this method, only
+    populate fields in the request that you want to modify. When updating fields, some
+    fields might change automatically, such as modifiedDate. This method supports patch
+    semantics.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: add_parents
+    type: text
+    optional: true
+    description: A comma-separated list of parent IDs to add.
+  - name: enforce_single_parent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated. Adding files to multiple folders is no longer supported. Use
+      shortcuts instead.
+  - name: include_labels
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of IDs of labels to include in the labelInfo part of the
+      response.
+  - name: include_permissions_for_view
+    type: text
+    optional: true
+    description: >-
+      Specifies which additional view's permissions to include in the response. Only
+      'published' is supported.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{file_id}}
+    query:
+      addParents: "{{add_parents}}"
+      alt: "{{alt}}"
+      enforceSingleParent: "{{enforce_single_parent}}"
+      fields: "{{fields}}"
+      includeLabels: "{{include_labels}}"
+      includePermissionsForView: "{{include_permissions_for_view}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_delete
+  name: drive.files.delete
+  description: >-
+    Permanently deletes a file owned by the user without moving it to the trash. If
+    the file belongs to a shared drive the user must be an organizer on the parent.
+    If the target is a folder, all descendants owned by the user are also deleted.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: enforce_single_parent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated. If an item is not in a shared drive and its last parent is deleted
+      but the item itself is not, the item will be placed under its owner's root.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  - name: supports_team_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated use supportsAllDrives instead.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}
+    query:
+      alt: "{{alt}}"
+      enforceSingleParent: "{{enforce_single_parent}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      supportsTeamDrives: "{{supports_team_drives}}"
+      userIp: "{{user_ip}}"
+- key: drive_comments_list
+  name: drive.comments.list
+  description: Lists a file's comments.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include deleted comments. Deleted comments will not include their
+      original content.
+  - name: start_modified_time
+    type: text
+    optional: true
+    description: >-
+      The minimum value of 'modifiedTime' for the result comments (RFC 3339
+      date-time).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/comments
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/comments
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeDeleted: "{{include_deleted}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      startModifiedTime: "{{start_modified_time}}"
+      userIp: "{{user_ip}}"
+  records: /comments
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_comments_create
+  name: drive.comments.create
+  description: Creates a comment on a file.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anchor, author, content, createdTime, deleted, htmlContent, id, kind, modifiedTime, quotedFileContent, replies, resolved."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/comments
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/comments
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_comments_get
+  name: drive.comments.get
+  description: Gets a comment by ID.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to return deleted comments. Deleted comments will not include their
+      original content.
+  folder: Drive API/comments
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/comments/{{comment_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeDeleted: "{{include_deleted}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_comments_update
+  name: drive.comments.update
+  description: Updates a comment with patch semantics.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anchor, author, content, createdTime, deleted, htmlContent, id, kind, modifiedTime, quotedFileContent, replies, resolved."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/comments
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{file_id}}/comments/{{comment_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_comments_delete
+  name: drive.comments.delete
+  description: Deletes a comment.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/comments
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/comments/{{comment_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_replies_list
+  name: drive.replies.list
+  description: Lists a comment's replies.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include deleted replies. Deleted replies will not include their
+      original content.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/replies
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/comments/{{comment_id}}/replies
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeDeleted: "{{include_deleted}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /replies
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_replies_create
+  name: drive.replies.create
+  description: Creates a reply to a comment.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, author, content, createdTime, deleted, htmlContent, id, kind, modifiedTime."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/replies
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/comments/{{comment_id}}/replies
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_replies_get
+  name: drive.replies.get
+  description: Gets a reply by ID.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: reply_id
+    type: text
+    description: The ID of the reply.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to return deleted replies. Deleted replies will not include their
+      original content.
+  folder: Drive API/replies
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/comments/{{comment_id}}/replies/{{reply_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeDeleted: "{{include_deleted}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_replies_update
+  name: drive.replies.update
+  description: Updates a reply with patch semantics.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: reply_id
+    type: text
+    description: The ID of the reply.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, author, content, createdTime, deleted, htmlContent, id, kind, modifiedTime."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/replies
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{file_id}}/comments/{{comment_id}}/replies/{{reply_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_replies_delete
+  name: drive.replies.delete
+  description: Deletes a reply.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  - name: reply_id
+    type: text
+    description: The ID of the reply.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/replies
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/comments/{{comment_id}}/replies/{{reply_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_copy
+  name: drive.files.copy
+  description: >-
+    Creates a copy of a file and applies any requested updates with patch
+    semantics. Folders cannot be copied.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: appProperties, capabilities, contentHints, contentRestrictions, copyRequiresWriterPermission, createdTime, description, driveId, explicitlyTrashed, exportLinks, fileExtension, folderColorRgb, fullFileExtension, hasAugmentedPermissions, hasThumbnail, headRevisionId, iconLink, id, imageMediaMetadata, isAppAuthorized, kind, labelInfo, lastModifyingUser, linkShareMetadata, md5Checksum, mimeType, modifiedByMe, modifiedByMeTime, modifiedTime, name, originalFilename, ownedByMe, owners, parents, permissionIds, permissions, properties, quotaBytesUsed, resourceKey, sha1Checksum, sha256Checksum, shared, sharedWithMeTime, sharingUser, shortcutDetails, size, spaces, starred, teamDriveId, thumbnailLink, thumbnailVersion, trashed, trashedTime, trashingUser, version, videoMediaMetadata, viewedByMe, viewedByMeTime, viewersCanCopyContent, webContentLink, webViewLink, writersCanShare."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: enforce_single_parent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Deprecated. Copying files into multiple folders is no longer supported. Use
+      shortcuts instead.
+  - name: ignore_default_visibility
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to ignore the domain's default visibility settings for the created
+      file. Domain administrators can choose to make all uploaded files visible to the
+      domain by default; this parameter bypasses that behavior for the request. Permissions
+      are still inherited from parent folders.
+  - name: include_labels
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of IDs of labels to include in the labelInfo part of the
+      response.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/copy
+    query:
+      alt: "{{alt}}"
+      enforceSingleParent: "{{enforce_single_parent}}"
+      fields: "{{fields}}"
+      ignoreDefaultVisibility: "{{ignore_default_visibility}}"
+      includeLabels: "{{include_labels}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_files_export
+  name: drive.files.export
+  description: >-
+    Exports a Google Workspace document to the requested MIME type and returns
+    exported byte content. Note that the exported content is limited to 10MB.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: mime_type
+    type: text
+    description: The MIME type of the format requested for this export.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/export
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      mimeType: "{{mime_type}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_list_labels
+  name: drive.files.listLabels
+  description: Lists the labels on a file.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/listLabels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /labels
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_files_modify_labels
+  name: drive.files.modifyLabels
+  description: Modifies the set of labels on a file.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file for which the labels are modified.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: kind, labelModifications."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/modifyLabels
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_permissions_list
+  name: drive.permissions.list
+  description: Lists a file's or shared drive's permissions.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file or shared drive.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: include_permissions_for_view
+    type: text
+    optional: true
+    description: >-
+      Specifies which additional view's permissions to include in the response. Only
+      'published' is supported.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/permissions
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/permissions
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includePermissionsForView: "{{include_permissions_for_view}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      userIp: "{{user_ip}}"
+  records: /permissions
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_permissions_create
+  name: drive.permissions.create
+  description: >-
+    Creates a permission for a file or shared drive. For more information on
+    creating permissions, see Share files, folders & drives.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file or shared drive.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowFileDiscovery, deleted, displayName, domain, emailAddress, expirationTime, id, kind, pendingOwner, permissionDetails, photoLink, role, teamDrivePermissionDetails, type, view."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: email_message
+    type: text
+    optional: true
+    description: A plain text custom message to include in the notification email.
+  - name: enforce_single_parent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated. See moveToNewOwnersRoot for details.
+  - name: move_to_new_owners_root
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      This parameter will only take effect if the item is not in a shared drive and
+      the request is attempting to transfer the ownership of the item. If set to true,
+      the item will be moved to the new owner's My Drive root folder and all prior
+      parents removed. If set to false, parents are not changed.
+  folder: Drive API/permissions
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/permissions
+    query:
+      alt: "{{alt}}"
+      emailMessage: "{{email_message}}"
+      enforceSingleParent: "{{enforce_single_parent}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      moveToNewOwnersRoot: "{{move_to_new_owners_root}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_permissions_get
+  name: drive.permissions.get
+  description: Gets a permission by ID.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: permission_id
+    type: text
+    description: The ID of the permission.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  - name: supports_team_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated use supportsAllDrives instead.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then the requester
+      will be granted access if the file ID parameter refers to a shared drive and the
+      requester is an administrator of the domain to which the shared drive belongs.
+  folder: Drive API/permissions
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/permissions/{{permission_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      supportsTeamDrives: "{{supports_team_drives}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+- key: drive_permissions_update
+  name: drive.permissions.update
+  description: Updates a permission with patch semantics.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file or shared drive.
+  - name: permission_id
+    type: text
+    description: The ID of the permission.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowFileDiscovery, deleted, displayName, domain, emailAddress, expirationTime, id, kind, pendingOwner, permissionDetails, photoLink, role, teamDrivePermissionDetails, type, view."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: remove_expiration
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to remove the expiration date.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  folder: Drive API/permissions
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{file_id}}/permissions/{{permission_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      removeExpiration: "{{remove_expiration}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_permissions_delete
+  name: drive.permissions.delete
+  description: Deletes a permission.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file or shared drive.
+  - name: permission_id
+    type: text
+    description: The ID of the permission.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: supports_all_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the requesting application supports both My Drives and shared drives.
+  - name: supports_team_drives
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Deprecated use supportsAllDrives instead.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then the requester
+      will be granted access if the file ID parameter refers to a shared drive and the
+      requester is an administrator of the domain to which the shared drive belongs.
+  folder: Drive API/permissions
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/permissions/{{permission_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      supportsAllDrives: "{{supports_all_drives}}"
+      supportsTeamDrives: "{{supports_team_drives}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+- key: drive_revisions_list
+  name: drive.revisions.list
+  description: Lists a file's revisions.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/revisions
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/revisions
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+  records: /revisions
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_revisions_get
+  name: drive.revisions.get
+  description: Gets a revision's metadata or content by ID.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: revision_id
+    type: text
+    description: The ID of the revision.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: acknowledge_abuse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the user is acknowledging the risk of downloading known malware or
+      other abusive files. This is only applicable when alt=media.
+  folder: Drive API/revisions
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /files/{{file_id}}/revisions/{{revision_id}}
+    query:
+      acknowledgeAbuse: "{{acknowledge_abuse}}"
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_revisions_update
+  name: drive.revisions.update
+  description: Updates a revision with patch semantics.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: revision_id
+    type: text
+    description: The ID of the revision.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exportLinks, id, keepForever, kind, lastModifyingUser, md5Checksum, mimeType, modifiedTime, originalFilename, publishAuto, published, publishedLink, publishedOutsideDomain, size."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/revisions
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /files/{{file_id}}/revisions/{{revision_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_revisions_delete
+  name: drive.revisions.delete
+  description: >-
+    Permanently deletes a file version. You can only delete revisions for files
+    with binary content in Google Drive, like images or videos. Revisions for other
+    files, like Google Docs or Sheets, and the last remaining file version can't be
+    deleted.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: revision_id
+    type: text
+    description: The ID of the revision.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/revisions
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /files/{{file_id}}/revisions/{{revision_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+- key: drive_files_watch
+  name: drive.files.watch
+  description: Subscribes to changes to a file.
+  params:
+  - name: file_id
+    type: text
+    description: The ID of the file.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: acknowledge_abuse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the user is acknowledging the risk of downloading known malware or
+      other abusive files. This is only applicable when alt=media.
+  - name: include_labels
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of IDs of labels to include in the labelInfo part of the
+      response.
+  - name: include_permissions_for_view
+    type: text
+    optional: true
+    description: >-
+      Specifies which additional view's permissions to include in the response. Only
+      'published' is supported.
+  folder: Drive API/files
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /files/{{file_id}}/watch
+    query:
+      acknowledgeAbuse: "{{acknowledge_abuse}}"
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      includeLabels: "{{include_labels}}"
+      includePermissionsForView: "{{include_permissions_for_view}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_teamdrives_list
+  name: drive.teamdrives.list
+  description: Deprecated use drives.list instead.
+  params:
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: q
+    type: text
+    optional: true
+    description: Query string for searching Team Drives.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then all Team
+      Drives of the domain in which the requester is an administrator are returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Drive API/teamdrives
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /teamdrives
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      q: "{{q}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+  records: /teamDrives
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: drive_teamdrives_create
+  name: drive.teamdrives.create
+  description: Deprecated use drives.create instead.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: backgroundImageFile, backgroundImageLink, capabilities, colorRgb, createdTime, id, kind, name, orgUnitId, restrictions, themeId."
+  - name: request_id
+    type: text
+    description: >-
+      An ID, such as a random UUID, which uniquely identifies this user's request for
+      idempotent creation of a Team Drive. A repeated request by the same user and
+      with the same request ID will avoid creating duplicates by attempting to create the
+      same Team Drive. If the Team Drive already exists a 409 er…
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/teamdrives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teamdrives
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      requestId: "{{request_id}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_teamdrives_get
+  name: drive.teamdrives.get
+  description: Deprecated use drives.get instead.
+  params:
+  - name: team_drive_id
+    type: text
+    description: The ID of the Team Drive
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then the requester
+      will be granted access if they are an administrator of the domain to which the
+      Team Drive belongs.
+  folder: Drive API/teamdrives
+  connector: googleapis_com_drive
+  kind: http
+  request:
+    method: get
+    path: /teamdrives/{{team_drive_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+- key: drive_teamdrives_update
+  name: drive.teamdrives.update
+  description: Deprecated use drives.update instead
+  params:
+  - name: team_drive_id
+    type: text
+    description: The ID of the Team Drive
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: backgroundImageFile, backgroundImageLink, capabilities, colorRgb, createdTime, id, kind, name, orgUnitId, restrictions, themeId."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: use_domain_admin_access
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Issue the request as a domain administrator; if set to true, then the requester
+      will be granted access if they are an administrator of the domain to which the
+      Team Drive belongs.
+  folder: Drive API/teamdrives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /teamdrives/{{team_drive_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      useDomainAdminAccess: "{{use_domain_admin_access}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: drive_teamdrives_delete
+  name: drive.teamdrives.delete
+  description: Deprecated use drives.delete instead.
+  params:
+  - name: team_drive_id
+    type: text
+    description: The ID of the Team Drive
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Drive API/teamdrives
+  connector: googleapis_com_drive
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teamdrives/{{team_drive_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      userIp: "{{user_ip}}"

@@ -1,0 +1,473 @@
+key: rbaskets_in
+name: rbaskets.in
+version: "0.1.0"
+connectors:
+- name: rbaskets_in
+  kind: rest
+  host: rbaskets.in
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_api_baskets
+  name: Get baskets
+  description: Fetches a list of basket names managed by service. Require master token.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Query string to filter result, only those basket names that match the query
+      will be included in response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /api/baskets
+    query:
+      q: "{{q}}"
+  records: /names
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_baskets_name
+  name: Get basket settings
+  description: Retrieves configuration settings of this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /api/baskets/{{name}}
+- key: post_api_baskets_name
+  name: Create new basket
+  description: Creates a new basket with this name.
+  params:
+  - name: name
+    type: text
+    description: The name of new basket
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: capacity, expand_path, forward_url, insecure_tls, proxy_response."
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/baskets/{{name}}
+    body: "{{body}}"
+- key: put_api_baskets_name
+  name: Update basket settings
+  description: Updates configuration settings of this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: body
+    type: json
+    description: "JSON body. Optional: capacity, expand_path, forward_url, insecure_tls, proxy_response."
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/baskets/{{name}}
+    body: "{{body}}"
+- key: delete_api_baskets_name
+  name: Delete basket
+  description: Permanently deletes this basket and all collected requests.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/baskets/{{name}}
+- key: get_api_baskets_name_requests
+  name: Get collected requests
+  description: Fetches collection of requests collected by this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Query string to filter result, only requests that match the query will be
+      included in response
+  - name: in
+    type: choice
+    values:
+    - any
+    - body
+    - query
+    - headers
+    optional: true
+    description: "Defines what is taken into account when filtering is applied: `body` - search in content body of collected requests, `query` - search among query parameters of collected requests, `headers` - search among request header values, `any` - search anywhere; default `any`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Request Baskets API/requests
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /api/baskets/{{name}}/requests
+    query:
+      in: "{{in}}"
+      q: "{{q}}"
+  records: /requests
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_api_baskets_name_requests
+  name: Delete all requests
+  description: Deletes all requests collected by this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  folder: Request Baskets API/requests
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/baskets/{{name}}/requests
+- key: get_api_baskets_name_responses_method
+  name: Get response settings
+  description: >-
+    Retrieves information about configured response of the basket. Service will
+    reply with this response to any HTTP request sent to the basket with appropriate
+    HTTP method.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: method
+    type: choice
+    values:
+    - GET
+    - HEAD
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - CONNECT
+    - OPTIONS
+    - TRACE
+    description: The HTTP method this response is configured for
+  folder: Request Baskets API/responses
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /api/baskets/{{name}}/responses/{{method}}
+- key: put_api_baskets_name_responses_method
+  name: Update response settings
+  description: >-
+    Allows to configure HTTP response of this basket. The service will reply with
+    configured response to any HTTP request sent to the basket with appropriate HTTP
+    method.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: method
+    type: choice
+    values:
+    - GET
+    - HEAD
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - CONNECT
+    - OPTIONS
+    - TRACE
+    description: The HTTP method this response is configured for
+  - name: body
+    type: json
+    description: "JSON body. Optional: body, headers, is_template, status."
+  folder: Request Baskets API/responses
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/baskets/{{name}}/responses/{{method}}
+    body: "{{body}}"
+- key: get_api_stats
+  name: Get baskets statistics
+  description: >-
+    Get service statistics about baskets and collected HTTP requests. Require
+    master token.
+  params:
+  - name: max
+    type: integer
+    optional: true
+    description: Maximum number of basket names to return; default 5
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /api/stats
+    query:
+      max: "{{max}}"
+- key: get_api_version
+  name: Get service version
+  description: Get service version.
+  folder: Request Baskets API/service
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /api/version
+- key: get_baskets
+  name: Get baskets (get_baskets)
+  description: Fetches a list of basket names managed by service. Require master token.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Query string to filter result, only those basket names that match the query
+      will be included in response
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /baskets
+    query:
+      q: "{{q}}"
+  records: /names
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_baskets_name
+  name: Get basket settings (get_baskets_name)
+  description: Retrieves configuration settings of this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /baskets/{{name}}
+- key: post_baskets_name
+  name: Create new basket (post_baskets_name)
+  description: Creates a new basket with this name.
+  params:
+  - name: name
+    type: text
+    description: The name of new basket
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: capacity, expand_path, forward_url, insecure_tls, proxy_response."
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /baskets/{{name}}
+    body: "{{body}}"
+- key: put_baskets_name
+  name: Update basket settings (put_baskets_name)
+  description: Updates configuration settings of this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: body
+    type: json
+    description: "JSON body. Optional: capacity, expand_path, forward_url, insecure_tls, proxy_response."
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /baskets/{{name}}
+    body: "{{body}}"
+- key: delete_baskets_name
+  name: Delete basket (delete_baskets_name)
+  description: Permanently deletes this basket and all collected requests.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  folder: Request Baskets API/baskets
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /baskets/{{name}}
+- key: get_baskets_name_requests
+  name: Get collected requests (get_baskets_name_requests)
+  description: Fetches collection of requests collected by this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Query string to filter result, only requests that match the query will be
+      included in response
+  - name: in
+    type: choice
+    values:
+    - any
+    - body
+    - query
+    - headers
+    optional: true
+    description: "Defines what is taken into account when filtering is applied: `body` - search in content body of collected requests, `query` - search among query parameters of collected requests, `headers` - search among request header values, `any` - search anywhere; default `any`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Request Baskets API/requests
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /baskets/{{name}}/requests
+    query:
+      in: "{{in}}"
+      q: "{{q}}"
+  records: /requests
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_baskets_name_requests
+  name: Delete all requests (delete_baskets_name_requests)
+  description: Deletes all requests collected by this basket.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  folder: Request Baskets API/requests
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /baskets/{{name}}/requests
+- key: get_baskets_name_responses_method
+  name: Get response settings (get_baskets_name_responses_method)
+  description: >-
+    Retrieves information about configured response of the basket. Service will
+    reply with this response to any HTTP request sent to the basket with appropriate
+    HTTP method.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: method
+    type: choice
+    values:
+    - GET
+    - HEAD
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - CONNECT
+    - OPTIONS
+    - TRACE
+    description: The HTTP method this response is configured for
+  folder: Request Baskets API/responses
+  connector: rbaskets_in
+  kind: http
+  request:
+    method: get
+    path: /baskets/{{name}}/responses/{{method}}
+- key: put_baskets_name_responses_method
+  name: Update response settings (put_baskets_name_responses_method)
+  description: >-
+    Allows to configure HTTP response of this basket. The service will reply with
+    configured response to any HTTP request sent to the basket with appropriate HTTP
+    method.
+  params:
+  - name: name
+    type: text
+    description: The basket name
+  - name: method
+    type: choice
+    values:
+    - GET
+    - HEAD
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - CONNECT
+    - OPTIONS
+    - TRACE
+    description: The HTTP method this response is configured for
+  - name: body
+    type: json
+    description: "JSON body. Optional: body, headers, is_template, status."
+  folder: Request Baskets API/responses
+  connector: rbaskets_in
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /baskets/{{name}}/responses/{{method}}
+    body: "{{body}}"

@@ -1,0 +1,125 @@
+key: p_6_dot_authentiqio_appspot_com
+name: 6-dot-authentiqio.appspot.com
+version: "0.1.0"
+connectors:
+- name: p_6_dot_authentiqio_appspot_com
+  kind: rest
+  host: 6-dot-authentiqio.appspot.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: key_revoke_nosecret
+  name: key_revoke_nosecret
+  description: Revoke an Authentiq ID using email & phone.
+  params:
+  - name: email
+    type: text
+    description: primary email associated to Key (ID)
+  - name: phone
+    type: text
+    description: primary phone number, international representation
+  - name: code
+    type: text
+    optional: true
+    description: verification code sent by email
+  folder: Authentiq API/key
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /key
+    query:
+      code: "{{code}}"
+      email: "{{email}}"
+      phone: "{{phone}}"
+- key: key_retrieve
+  name: key_retrieve
+  description: Get public details of an Authentiq ID.
+  params:
+  - name: pk
+    type: text
+    description: Public Signing Key - Authentiq ID (43 chars)
+  folder: Authentiq API/key
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  request:
+    method: get
+    path: /key/{{pk}}
+- key: key_revoke
+  name: key_revoke
+  description: Revoke an Identity (Key) with a revocation secret
+  params:
+  - name: pk
+    type: text
+    description: Public Signing Key - Authentiq ID (43 chars)
+  - name: secret
+    type: text
+    description: revokation secret
+  folder: Authentiq API/key
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /key/{{pk}}
+    query:
+      secret: "{{secret}}"
+- key: sign_retrieve
+  name: sign_retrieve
+  description: get the status / current content of a verification job
+  params:
+  - name: job
+    type: text
+    description: Job ID (20 chars)
+  folder: Authentiq API/scope
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  request:
+    method: get
+    path: /scope/{{job}}
+- key: sign_confirm
+  name: sign_confirm
+  description: this is a scope confirmation
+  params:
+  - name: job
+    type: text
+    description: Job ID (20 chars)
+  folder: Authentiq API/scope
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scope/{{job}}
+- key: sign_update
+  name: sign_update
+  description: "authority updates a JWT with its signature See: https://github.com/skion/authentiq/wiki/JWT-Examples"
+  params:
+  - name: job
+    type: text
+    description: Job ID (20 chars)
+  folder: Authentiq API/scope
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scope/{{job}}
+- key: sign_delete
+  name: sign_delete
+  description: delete a verification job
+  params:
+  - name: job
+    type: text
+    description: Job ID (20 chars)
+  folder: Authentiq API/scope
+  connector: p_6_dot_authentiqio_appspot_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scope/{{job}}

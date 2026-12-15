@@ -1,0 +1,29 @@
+key: azure_com_applicationinsights_aioperations_api
+name: azure.com:applicationinsights-aiOperations_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_aioperations_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available insights REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient/Operations
+  connector: azure_com_applicationinsights_aioperations_api
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Insights/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

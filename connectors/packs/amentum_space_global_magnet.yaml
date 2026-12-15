@@ -1,0 +1,43 @@
+key: amentum_space_global_magnet
+name: amentum.space:global-magnet
+version: "0.1.0"
+connectors:
+- name: amentum_space_global_magnet
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /wmm
+    auth: none
+queries:
+- key: app_api_wmm_endpoints_wmm_magnetic_field
+  name: >-
+    Calculate magnetic declination, inclination, total field intensity, and grid
+    variation
+  description: at specified conditions.
+  params:
+  - name: altitude
+    type: number
+    description: Geodetic Altitude 0 km to 600 km.
+  - name: latitude
+    type: number
+    description: Geodetic Latitude. -90 deg (S) to 90 deg (N).
+  - name: longitude
+    type: number
+    description: Geodetic Longitude. -180 deg (W) to 180 deg (E).
+  - name: year
+    type: number
+    description: >-
+      Year as a decimal in the range 2015-2025 (2017.5 would be half way through
+      2017).
+  folder: Geomag API
+  connector: amentum_space_global_magnet
+  kind: http
+  request:
+    method: get
+    path: /magnetic_field
+    query:
+      altitude: "{{altitude}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      year: "{{year}}"

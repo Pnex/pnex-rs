@@ -1,0 +1,72 @@
+key: va_gov_benefits
+name: va.gov:benefits
+version: "0.1.0"
+connectors:
+- name: va_gov_benefits
+  kind: rest
+  host: sandbox-api.va.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /services/vba_documents/v1
+    auth: header
+    header_name: apikey
+queries:
+- key: put_benefits_document_upload
+  name: Accepts document upload.
+  description: >-
+    Accepts document metadata, document binary, and attachment binaries. Full URL,
+    including query parameters, provided from POST `/document_uploads`.
+  folder: Benefits Intake/VBA Documents
+  connector: va_gov_benefits
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /path
+- key: post_benefits_document_upload
+  name: Get a location for subsequent document upload PUT request
+  folder: Benefits Intake/VBA Documents
+  connector: va_gov_benefits
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads
+- key: get_benefits_document_upload_status_report
+  name: Get a bulk status report for a list of previous uploads
+  params:
+  - name: ids
+    type: json
+    description: List of IDs for previous document upload submissions
+  folder: Benefits Intake/VBA Documents
+  connector: va_gov_benefits
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/report
+    body:
+      ids: "{{ids}}"
+- key: post_benefits_document_upload_validate_document
+  name: Validate an individual document against system file requirements
+  description: "Using this endpoint will decrease the likelihood of errors associated with individual documents during the submission process. Validations performed: * Document is a valid PDF (Note: `Content-Type` header value must be \"application/pdf\") * Document does not have a user password (an owner password is acceptable) * File size does not exceed 100 MB * Page size does not exceed 21\" x 21\""
+  folder: Benefits Intake/VBA Documents
+  connector: va_gov_benefits
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /uploads/validate_document
+- key: get_benefits_document_upload_status
+  name: Get status for a previous benefits document upload
+  params:
+  - name: id
+    type: uuid
+    description: ID as returned by a previous create upload request
+  folder: Benefits Intake/VBA Documents
+  connector: va_gov_benefits
+  kind: http
+  request:
+    method: get
+    path: /uploads/{{id}}

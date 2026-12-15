@@ -1,0 +1,1182 @@
+key: apideck_com_crm
+name: apideck.com:crm
+version: "0.1.0"
+connectors:
+- name: apideck_com_crm
+  kind: rest
+  host: unify.apideck.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: activities_all
+  name: List activities
+  description: List activities
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Activities
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/activities
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: activities_add
+  name: Create activity
+  description: Create activity
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: account_id, activity_date, activity_datetime, all_day_event, archived, asset_id, attendees, campaign_id, case_id, child, company_id, contact_id, contract_id, created_at, created_by, custom_fields, custom_object_id, deleted, description, done, downstream_id, duration_minutes, duration_seconds, end_date, end_datetime, event_sub_type, group_event, group_event_type, id, lead_id, location, location_address, note, opportunity_id, owner_id, private, product_id, recurrent, reminder_datetime, reminder_set, show_as, solution_id, start_datetime, title, updated_at, updated_by, user_id, video_conference_id, video_conference_url."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Activities
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/activities
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: activities_one
+  name: Get activity
+  description: Get activity
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Activities
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/activities/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: activities_update
+  name: Update activity
+  description: Update activity
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: account_id, activity_date, activity_datetime, all_day_event, archived, asset_id, attendees, campaign_id, case_id, child, company_id, contact_id, contract_id, created_at, created_by, custom_fields, custom_object_id, deleted, description, done, downstream_id, duration_minutes, duration_seconds, end_date, end_datetime, event_sub_type, group_event, group_event_type, id, lead_id, location, location_address, note, opportunity_id, owner_id, private, product_id, recurrent, reminder_datetime, reminder_set, show_as, solution_id, start_datetime, title, updated_at, updated_by, user_id, video_conference_id, video_conference_url."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Activities
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/activities/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: activities_delete
+  name: Delete activity
+  description: Delete activity
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Activities
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/activities/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: companies_all
+  name: List companies
+  description: List companies
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Companies
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/companies
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: companies_add
+  name: Create company
+  description: Create company
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: abn_branch, abn_or_tfn, acn, addresses, annual_revenue, bank_accounts, birthday, created_at, created_by, currency, custom_fields, deleted, description, emails, fax, first_name, id, image, industry, interaction_count, last_activity_at, last_name, number_of_employees, owner_id, ownership, parent_id, payee_number, phone_numbers, read_only, row_type, sales_tax_number, salutation, social_links, status, tags, updated_at, updated_by, vat_number, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Companies
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/companies
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: companies_one
+  name: Get company
+  description: Get company
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Companies
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/companies/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: companies_update
+  name: Update company
+  description: Update company
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: abn_branch, abn_or_tfn, acn, addresses, annual_revenue, bank_accounts, birthday, created_at, created_by, currency, custom_fields, deleted, description, emails, fax, first_name, id, image, industry, interaction_count, last_activity_at, last_name, number_of_employees, owner_id, ownership, parent_id, payee_number, phone_numbers, read_only, row_type, sales_tax_number, salutation, social_links, status, tags, updated_at, updated_by, vat_number, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Companies
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/companies/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: companies_delete
+  name: Delete company
+  description: Delete company
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Companies
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/companies/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: contacts_all
+  name: List contacts
+  description: List contacts
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Contacts
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/contacts
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: contacts_add
+  name: Create contact
+  description: Create contact
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: active, addresses, birthday, company_id, company_name, created_at, current_balance, custom_fields, department, description, email_domain, emails, fax, first_call_at, first_email_at, first_name, gender, id, image, language, last_activity_at, last_name, lead_id, lead_source, middle_name, owner_id, phone_numbers, photo_url, prefix, social_links, status, suffix, tags, title, type, updated_at, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Contacts
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/contacts
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: contacts_one
+  name: Get contact
+  description: Get contact
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Contacts
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/contacts/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: contacts_update
+  name: Update contact
+  description: Update contact
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: active, addresses, birthday, company_id, company_name, created_at, current_balance, custom_fields, department, description, email_domain, emails, fax, first_call_at, first_email_at, first_name, gender, id, image, language, last_activity_at, last_name, lead_id, lead_source, middle_name, owner_id, phone_numbers, photo_url, prefix, social_links, status, suffix, tags, title, type, updated_at, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Contacts
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/contacts/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: contacts_delete
+  name: Delete contact
+  description: Delete contact
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Contacts
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/contacts/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: leads_all
+  name: List leads
+  description: List leads
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Leads
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/leads
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: leads_add
+  name: Create lead
+  description: Create lead
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: company_name, name. Optional: addresses, company_id, contact_id, created_at, currency, custom_fields, description, emails, fax, first_name, id, language, last_name, lead_source, monetary_amount, owner_id, phone_numbers, prefix, social_links, status, tags, title, updated_at, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Leads
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/leads
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: leads_one
+  name: Get lead
+  description: Get lead
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Leads
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/leads/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: leads_update
+  name: Update lead
+  description: Update lead
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: company_name, name. Optional: addresses, company_id, contact_id, created_at, currency, custom_fields, description, emails, fax, first_name, id, language, last_name, lead_source, monetary_amount, owner_id, phone_numbers, prefix, social_links, status, tags, title, updated_at, websites."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Leads
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/leads/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: leads_delete
+  name: Delete lead
+  description: Delete lead
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Leads
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/leads/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: notes_all
+  name: List notes
+  description: List notes
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Notes
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/notes
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: notes_add
+  name: Create note
+  description: Create note
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, company_id, contact_id, content, created_at, created_by, id, lead_id, opportunity_id, owner_id, title, updated_at, updated_by."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Notes
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/notes
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: notes_one
+  name: Get note
+  description: Get note
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Notes
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/notes/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: notes_update
+  name: Update note
+  description: Update note
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, company_id, contact_id, content, created_at, created_by, id, lead_id, opportunity_id, owner_id, title, updated_at, updated_by."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Notes
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/notes/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: notes_delete
+  name: Delete note
+  description: Delete note
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Notes
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/notes/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: opportunities_all
+  name: List opportunities
+  description: List opportunities
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Opportunities
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/opportunities
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: opportunities_add
+  name: Create opportunity
+  description: Create opportunity
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: primary_contact_id, title. Optional: close_date, company_id, company_name, contact_id, contact_ids, created_at, created_by, currency, custom_fields, date_last_contacted, date_lead_created, date_stage_changed, deleted, description, expected_revenue, id, interaction_count, last_activity_at, lead_id, lead_source, loss_reason, loss_reason_id, monetary_amount, owner_id, pipeline_id, pipeline_stage_id, priority, source_id, stage_last_changed_at, status, status_id, tags, type, updated_at, updated_by, win_probability, won_reason, won_reason_id."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Opportunities
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/opportunities
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: opportunities_one
+  name: Get opportunity
+  description: Get opportunity
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Opportunities
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/opportunities/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: opportunities_update
+  name: Update opportunity
+  description: Update opportunity
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: primary_contact_id, title. Optional: close_date, company_id, company_name, contact_id, contact_ids, created_at, created_by, currency, custom_fields, date_last_contacted, date_lead_created, date_stage_changed, deleted, description, expected_revenue, id, interaction_count, last_activity_at, lead_id, lead_source, loss_reason, loss_reason_id, monetary_amount, owner_id, pipeline_id, pipeline_stage_id, priority, source_id, stage_last_changed_at, status, status_id, tags, type, updated_at, updated_by, win_probability, won_reason, won_reason_id."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Opportunities
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/opportunities/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: opportunities_delete
+  name: Delete opportunity
+  description: Delete opportunity
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Opportunities
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/opportunities/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: pipelines_all
+  name: List pipelines
+  description: List pipelines
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Pipelines
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/pipelines
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: pipelines_add
+  name: Create pipeline
+  description: Create pipeline
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: active, archived, created_at, currency, display_order, id, stages, updated_at, win_probability_enabled."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Pipelines
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/pipelines
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: pipelines_one
+  name: Get pipeline
+  description: Get pipeline
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Pipelines
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/pipelines/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: pipelines_update
+  name: Update pipeline
+  description: Update pipeline
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: active, archived, created_at, currency, display_order, id, stages, updated_at, win_probability_enabled."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Pipelines
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/pipelines/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: pipelines_delete
+  name: Delete pipeline
+  description: Delete pipeline
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Pipelines
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/pipelines/{{id}}
+    query:
+      raw: "{{raw}}"
+- key: users_all
+  name: List users
+  description: List users
+  params:
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Users
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/users
+    query:
+      cursor: "{{cursor}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      raw: "{{raw}}"
+  records: /data
+- key: users_add
+  name: Create user
+  description: Create user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: emails. Optional: addresses, company_name, created_at, department, description, division, employee_number, first_name, id, image, language, last_name, parent_id, password, phone_numbers, status, title, updated_at, username."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Users
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /crm/users
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: users_one
+  name: Get user
+  description: Get user
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The 'fields' parameter allows API users to specify the fields they want to
+      include in the API response. If this parameter is not present, the API will return
+      all available fields. If this parameter is present, only the fields specified in
+      the comma-separated string will be included in the response.…
+  folder: CRM API/Users
+  connector: apideck_com_crm
+  kind: http
+  request:
+    method: get
+    path: /crm/users/{{id}}
+    query:
+      fields: "{{fields}}"
+      raw: "{{raw}}"
+- key: users_update
+  name: Update user
+  description: Update user
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: body
+    type: json
+    description: "JSON body. Required: emails. Optional: addresses, company_name, created_at, department, description, division, employee_number, first_name, id, image, language, last_name, parent_id, password, phone_numbers, status, title, updated_at, username."
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Users
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /crm/users/{{id}}
+    query:
+      raw: "{{raw}}"
+    body: "{{body}}"
+- key: users_delete
+  name: Delete user
+  description: Delete user
+  params:
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include raw response. Mostly used for debugging purposes
+  folder: CRM API/Users
+  connector: apideck_com_crm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /crm/users/{{id}}
+    query:
+      raw: "{{raw}}"

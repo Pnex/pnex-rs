@@ -1,0 +1,1660 @@
+key: azure_com_labservices_ml
+name: azure.com:labservices-ML
+version: "0.1.0"
+connectors:
+- name: azure_com_labservices_ml
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: provider_operations_list
+  name: ProviderOperations_List
+  description: Result of the request to list REST API operations
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/ProviderOperations
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.LabServices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: global_users_get_environment
+  name: GlobalUsers_GetEnvironment
+  description: Gets the virtual machine details
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: environment_id
+    type: text
+    description: The resourceId of the environment
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/getEnvironment
+    query:
+      api-version: "{{api_version}}"
+    body:
+      environmentId: "{{environment_id}}"
+- key: global_users_get_operation_batch_status
+  name: GlobalUsers_GetOperationBatchStatus
+  description: Get batch operation status
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: urls
+    type: json
+    description: The operation url of long running operation
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/getOperationBatchStatus
+    query:
+      api-version: "{{api_version}}"
+    body:
+      urls: "{{urls}}"
+- key: global_users_get_operation_status
+  name: GlobalUsers_GetOperationStatus
+  description: Gets the status of long running operation
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: operation_url
+    type: text
+    description: The operation url of long running operation
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/getOperationStatus
+    query:
+      api-version: "{{api_version}}"
+    body:
+      operationUrl: "{{operation_url}}"
+- key: global_users_get_personal_preferences
+  name: GlobalUsers_GetPersonalPreferences
+  description: Get personal preferences for a user
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: addRemove, labAccountResourceId, labResourceId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/getPersonalPreferences
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: global_users_list_environments
+  name: GlobalUsers_ListEnvironments
+  description: List Environments for the user
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: labId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/listEnvironments
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: global_users_list_labs
+  name: GlobalUsers_ListLabs
+  description: List labs for the user.
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/listLabs
+    query:
+      api-version: "{{api_version}}"
+- key: global_users_register
+  name: GlobalUsers_Register
+  description: Register a user to a managed lab
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: registrationCode."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/register
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: global_users_reset_password
+  name: GlobalUsers_ResetPassword
+  description: >-
+    Resets the user password on an environment This operation can take a while to
+    complete
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Required: environmentId. Optional: password, username."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/resetPassword
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: global_users_start_environment
+  name: GlobalUsers_StartEnvironment
+  description: >-
+    Starts an environment by starting all resources inside the environment. This
+    operation can take a while to complete
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: environment_id
+    type: text
+    description: The resourceId of the environment
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/startEnvironment
+    query:
+      api-version: "{{api_version}}"
+    body:
+      environmentId: "{{environment_id}}"
+- key: global_users_stop_environment
+  name: GlobalUsers_StopEnvironment
+  description: >-
+    Stops an environment by stopping all resources inside the environment This
+    operation can take a while to complete
+  params:
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: environment_id
+    type: text
+    description: The resourceId of the environment
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GlobalUsers
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.LabServices/users/{{user_name}}/stopEnvironment
+    query:
+      api-version: "{{api_version}}"
+    body:
+      environmentId: "{{environment_id}}"
+- key: lab_accounts_list_by_subscription
+  name: LabAccounts_ListBySubscription
+  description: List lab accounts in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.LabServices/labaccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_get
+  name: Operations_Get
+  description: Get operation
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: location_name
+    type: text
+    description: The name of the location.
+  - name: operation_name
+    type: text
+    description: The name of the operation.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Operations
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.LabServices/locations/{{location_name}}/operations/{{operation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: lab_accounts_list_by_resource_group
+  name: LabAccounts_ListByResourceGroup
+  description: List lab accounts in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: lab_accounts_get
+  name: LabAccounts_Get
+  description: Get lab account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: lab_accounts_create_or_update
+  name: LabAccounts_CreateOrUpdate
+  description: Create or replace an existing Lab Account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: lab_accounts_update
+  name: LabAccounts_Update
+  description: Modify properties of lab accounts.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: lab_accounts_delete
+  name: LabAccounts_Delete
+  description: Delete lab account. This operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: lab_accounts_create_lab
+  name: LabAccounts_CreateLab
+  description: Create a lab in a lab account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: body
+    type: json
+    description: "JSON body. Required: labCreationParameters, name. Optional: environmentSettingCreationParameters, location, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/createLab
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_images_list
+  name: GalleryImages_List
+  description: List gallery images in a given lab account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GalleryImages
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/galleryimages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gallery_images_get
+  name: GalleryImages_Get
+  description: Get gallery image
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GalleryImages
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/galleryimages/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_images_create_or_update
+  name: GalleryImages_CreateOrUpdate
+  description: Create or replace an existing Gallery Image.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GalleryImages
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/galleryimages/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_images_update
+  name: GalleryImages_Update
+  description: Modify properties of gallery images.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GalleryImages
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/galleryimages/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_images_delete
+  name: GalleryImages_Delete
+  description: Delete gallery image.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/GalleryImages
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/galleryimages/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: lab_accounts_get_regional_availability
+  name: LabAccounts_GetRegionalAvailability
+  description: >-
+    Get regional availability information for each size category configured under a
+    lab account
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/LabAccounts
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/getRegionalAvailability
+    query:
+      api-version: "{{api_version}}"
+- key: labs_list
+  name: Labs_List
+  description: List labs in a given lab account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: labs_get
+  name: Labs_Get
+  description: Get lab
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: labs_create_or_update
+  name: Labs_CreateOrUpdate
+  description: Create or replace an existing Lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_update
+  name: Labs_Update
+  description: Modify properties of labs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: labs_delete
+  name: Labs_Delete
+  description: Delete lab. This operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: labs_add_users
+  name: Labs_AddUsers
+  description: Add users to a lab
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: email_addresses
+    type: json
+    description: List of user emails addresses to add to the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/addUsers
+    query:
+      api-version: "{{api_version}}"
+    body:
+      emailAddresses: "{{email_addresses}}"
+- key: environment_settings_list
+  name: EnvironmentSettings_List
+  description: List environment setting in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: environment_settings_get
+  name: EnvironmentSettings_Get
+  description: Get environment setting
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: environment_settings_create_or_update
+  name: EnvironmentSettings_CreateOrUpdate
+  description: >-
+    Create or replace an existing Environment Setting. This operation can take a
+    while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environment_settings_update
+  name: EnvironmentSettings_Update
+  description: Modify properties of environment setting.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environment_settings_delete
+  name: EnvironmentSettings_Delete
+  description: Delete environment setting. This operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: environment_settings_claim_any
+  name: EnvironmentSettings_ClaimAny
+  description: Claims a random environment for a user in an environment settings
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/claimAny
+    query:
+      api-version: "{{api_version}}"
+- key: environments_list
+  name: Environments_List
+  description: List environments in a given environment setting.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: environments_get
+  name: Environments_Get
+  description: Get environment
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: environments_create_or_update
+  name: Environments_CreateOrUpdate
+  description: Create or replace an existing Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environments_update
+  name: Environments_Update
+  description: Modify properties of environments.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environments_delete
+  name: Environments_Delete
+  description: Delete environment. This operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: environments_claim
+  name: Environments_Claim
+  description: Claims the environment and assigns it to the user
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}/claim
+    query:
+      api-version: "{{api_version}}"
+- key: environments_reset_password
+  name: Environments_ResetPassword
+  description: >-
+    Resets the user password on an environment This operation can take a while to
+    complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: environmentId. Optional: password, username."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}/resetPassword
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environments_start
+  name: Environments_Start
+  description: >-
+    Starts an environment by starting all resources inside the environment. This
+    operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: environments_stop
+  name: Environments_Stop
+  description: >-
+    Stops an environment by stopping all resources inside the environment This
+    operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: environment_name
+    type: text
+    description: The name of the environment.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Environments
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/environments/{{environment_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: environment_settings_publish
+  name: EnvironmentSettings_Publish
+  description: >-
+    Provisions/deprovisions required resources for an environment setting based on
+    current state of the lab/environment setting.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: useExistingImage."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/publish
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: environment_settings_start
+  name: EnvironmentSettings_Start
+  description: >-
+    Starts a template by starting all resources inside the template. This operation
+    can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: environment_settings_stop
+  name: EnvironmentSettings_Stop
+  description: >-
+    Starts a template by starting all resources inside the template. This operation
+    can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: environment_setting_name
+    type: text
+    description: The name of the environment Setting.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/EnvironmentSettings
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/environmentsettings/{{environment_setting_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: labs_register
+  name: Labs_Register
+  description: Register to managed lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Labs
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/register
+    query:
+      api-version: "{{api_version}}"
+- key: users_list
+  name: Users_List
+  description: List users in a given lab.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Users
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/users
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: users_get
+  name: Users_Get
+  description: Get user
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Users
+  connector: azure_com_labservices_ml
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/users/{{user_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: users_create_or_update
+  name: Users_CreateOrUpdate
+  description: Create or replace an existing User.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Users
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/users/{{user_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_update
+  name: Users_Update
+  description: Modify properties of users.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Users
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/users/{{user_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_delete
+  name: Users_Delete
+  description: Delete user. This operation can take a while to complete
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: lab_account_name
+    type: text
+    description: The name of the lab Account.
+  - name: lab_name
+    type: text
+    description: The name of the lab.
+  - name: user_name
+    type: text
+    description: The name of the user.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ManagedLabsClient/Users
+  connector: azure_com_labservices_ml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.LabServices/labaccounts/{{lab_account_name}}/labs/{{lab_name}}/users/{{user_name}}
+    query:
+      api-version: "{{api_version}}"

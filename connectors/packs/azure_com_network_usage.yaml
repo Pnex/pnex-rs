@@ -1,0 +1,38 @@
+key: azure_com_network_usage
+name: azure.com:network-usage
+version: "0.1.0"
+connectors:
+- name: azure_com_network_usage
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: usages_list
+  name: Usages_List
+  description: List network usages for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location where resource usage is queried.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/Usages
+  connector: azure_com_network_usage
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

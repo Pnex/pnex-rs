@@ -1,0 +1,4284 @@
+key: squareup_com
+name: squareup.com
+version: "0.1.0"
+connectors:
+- name: squareup_com
+  kind: rest
+  host: connect.squareup.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_mobile_authorization_code
+  name: CreateMobileAuthorizationCode
+  description: >-
+    Generates code to authorize a mobile application to connect to a Square card
+    reader
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: location_id."
+  folder: Square Connect API/MobileAuthorization
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mobile/authorization-code
+    body: "{{body}}"
+- key: renew_token
+  name: RenewToken
+  description: "`RenewToken` is deprecated. For information about refreshing OAuth access tokens, see [Migrate from Renew to Refresh OAuth Tokens](https://developer.squareup.com/docs/oauth-api/migrate-to-refresh-tokens)."
+  params:
+  - name: client_id
+    type: text
+    description: >-
+      Your application ID, available from the [developer
+      dashboard](https://developer.squareup.com/apps).
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token."
+  folder: Square Connect API/OAuth
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/clients/{{client_id}}/access-token/renew
+    body: "{{body}}"
+- key: revoke_token
+  name: RevokeToken
+  description: Revokes an access token generated with the OAuth flow.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, client_id, merchant_id, revoke_only_access_token."
+  folder: Square Connect API/OAuth
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/revoke
+    body: "{{body}}"
+- key: obtain_token
+  name: ObtainToken
+  description: Returns an OAuth access token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: client_id, client_secret, grant_type. Optional: code, migration_token, redirect_uri, refresh_token, scopes, short_lived."
+  folder: Square Connect API/OAuth
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /oauth2/token
+    body: "{{body}}"
+- key: list_employees
+  name: ListEmployees
+  description: Provides summary information for all of a business's employees.
+  params:
+  - name: order
+    type: text
+    optional: true
+    description: "The order in which employees are listed in the response, based on their created_at field. Default value: ASC"
+  - name: begin_updated_at
+    type: text
+    optional: true
+    description: >-
+      If filtering results by their updated_at field, the beginning of the requested
+      reporting period, in ISO 8601 format
+  - name: end_updated_at
+    type: text
+    optional: true
+    description: >-
+      If filtering results by there updated_at field, the end of the requested
+      reporting period, in ISO 8601 format.
+  - name: begin_created_at
+    type: text
+    optional: true
+    description: >-
+      If filtering results by their created_at field, the beginning of the requested
+      reporting period, in ISO 8601 format.
+  - name: end_created_at
+    type: text
+    optional: true
+    description: >-
+      If filtering results by their created_at field, the end of the requested
+      reporting period, in ISO 8601 format.
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      If provided, the endpoint returns only employee entities with the specified
+      status (ACTIVE or INACTIVE).
+  - name: external_id
+    type: text
+    optional: true
+    description: >-
+      If provided, the endpoint returns only employee entities with the specified
+      external_id.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum integer number of employee entities to return in a single response.
+      Default 100, maximum 200.
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor to retrieve the next set of results for your original query
+      to the endpoint.
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/me/employees
+    query:
+      batch_token: "{{batch_token}}"
+      begin_created_at: "{{begin_created_at}}"
+      begin_updated_at: "{{begin_updated_at}}"
+      end_created_at: "{{end_created_at}}"
+      end_updated_at: "{{end_updated_at}}"
+      external_id: "{{external_id}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+      status: "{{status}}"
+- key: create_employee
+  name: CreateEmployee
+  description: >-
+    Use the CreateEmployee endpoint to add an employee to a Square account.
+    Employees created with the Connect API have an initial status of `INACTIVE`. Inactive
+    employees cannot sign in to Square Point of Sale until they are activated from the
+    Square Dashboard. Employee status cannot be changed with the Connect API.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: first_name, last_name. Optional: authorized_location_ids, created_at, email, external_id, id, role_ids, status, updated_at."
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/me/employees
+    body: "{{body}}"
+- key: retrieve_employee
+  name: RetrieveEmployee
+  description: Provides the details for a single employee.
+  params:
+  - name: employee_id
+    type: text
+    description: The employee's ID.
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/me/employees/{{employee_id}}
+- key: update_employee
+  name: UpdateEmployee
+  params:
+  - name: employee_id
+    type: text
+    description: The ID of the role to modify.
+  - name: body
+    type: json
+    description: "JSON body. Required: first_name, last_name. Optional: authorized_location_ids, created_at, email, external_id, id, role_ids, status, updated_at."
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/me/employees/{{employee_id}}
+    body: "{{body}}"
+- key: list_employee_roles
+  name: ListEmployeeRoles
+  description: Provides summary information for all of a business's employee roles.
+  params:
+  - name: order
+    type: text
+    optional: true
+    description: "The order in which employees are listed in the response, based on their created_at field.Default value: ASC"
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum integer number of employee entities to return in a single response.
+      Default 100, maximum 200.
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor to retrieve the next set of results for your original query
+      to the endpoint.
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/me/roles
+    query:
+      batch_token: "{{batch_token}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+- key: create_employee_role
+  name: CreateEmployeeRole
+  description: Creates an employee role you can then assign to employees.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, permissions. Optional: created_at, id, is_owner, updated_at."
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/me/roles
+    body: "{{body}}"
+- key: retrieve_employee_role
+  name: RetrieveEmployeeRole
+  description: Provides the details for a single employee role.
+  params:
+  - name: role_id
+    type: text
+    description: The role's ID.
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/me/roles/{{role_id}}
+- key: update_employee_role
+  name: UpdateEmployeeRole
+  description: Modifies the details of an employee role.
+  params:
+  - name: role_id
+    type: text
+    description: The ID of the role to modify.
+  - name: body
+    type: json
+    description: "JSON body. Required: name, permissions. Optional: created_at, id, is_owner, updated_at."
+  folder: Square Connect API/V1Employees
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/me/roles/{{role_id}}
+    body: "{{body}}"
+- key: list_orders
+  name: ListOrders
+  description: Provides summary information for a merchant's online store orders.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to list online store orders for.
+  - name: order
+    type: text
+    optional: true
+    description: The order in which payments are listed in the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of payments to return in a single response. This value
+      cannot exceed 200.
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor to retrieve the next set of results for your original query
+      to the endpoint.
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/orders
+    query:
+      batch_token: "{{batch_token}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+- key: retrieve_order
+  name: RetrieveOrder
+  description: >-
+    Provides comprehensive information for a single online store order, including
+    the order's history.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the order's associated location.
+  - name: order_id
+    type: text
+    description: >-
+      The order's Square-issued ID. You obtain this value from Order objects returned
+      by the List Orders endpoint
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/orders/{{order_id}}
+- key: update_order
+  name: UpdateOrder
+  description: "Updates the details of an online store order. Every update you perform on an order corresponds to one of three actions:"
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the order's associated location.
+  - name: order_id
+    type: text
+    description: >-
+      The order's Square-issued ID. You obtain this value from Order objects returned
+      by the List Orders endpoint
+  - name: body
+    type: json
+    description: "JSON body. Required: action. Optional: canceled_note, completed_note, refunded_note, shipped_tracking_number."
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/{{location_id}}/orders/{{order_id}}
+    body: "{{body}}"
+- key: list_payments
+  name: ListPayments
+  description: >-
+    Provides summary information for all payments taken for a given Square account
+    during a date range. Date ranges cannot exceed 1 year in length. See Date ranges
+    for details of inclusive and exclusive dates.
+  params:
+  - name: location_id
+    type: text
+    description: >-
+      The ID of the location to list payments for. If you specify me, this endpoint
+      returns payments aggregated from all of the business's locations.
+  - name: order
+    type: text
+    optional: true
+    description: The order in which payments are listed in the response.
+  - name: begin_time
+    type: text
+    optional: true
+    description: "The beginning of the requested reporting period, in ISO 8601 format. If this value is before January 1, 2013 (2013-01-01T00:00:00Z), this endpoint returns an error. Default value: The current time minus one year."
+  - name: end_time
+    type: text
+    optional: true
+    description: "The end of the requested reporting period, in ISO 8601 format. If this value is more than one year greater than begin_time, this endpoint returns an error. Default value: The current time."
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of payments to return in a single response. This value
+      cannot exceed 200.
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor to retrieve the next set of results for your original query
+      to the endpoint.
+  - name: include_partial
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether or not to include partial payments in the response. Partial
+      payments will have the tenders collected so far, but the itemizations will be
+      empty until the payment is completed.
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/payments
+    query:
+      batch_token: "{{batch_token}}"
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      include_partial: "{{include_partial}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+- key: retrieve_payment
+  name: RetrievePayment
+  description: Provides comprehensive information for a single payment.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the payment's associated location.
+  - name: payment_id
+    type: text
+    description: >-
+      The Square-issued payment ID. payment_id comes from Payment objects returned by
+      the List Payments endpoint, Settlement objects returned by the List Settlements
+      endpoint, or Refund objects returned by the List Refunds endpoint.
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/payments/{{payment_id}}
+- key: list_refunds
+  name: ListRefunds
+  description: >-
+    Provides the details for all refunds initiated by a merchant or any of the
+    merchant's mobile staff during a date range. Date ranges cannot exceed one year in
+    length.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to list refunds for.
+  - name: order
+    type: text
+    optional: true
+    description: The order in which payments are listed in the response.
+  - name: begin_time
+    type: text
+    optional: true
+    description: "The beginning of the requested reporting period, in ISO 8601 format. If this value is before January 1, 2013 (2013-01-01T00:00:00Z), this endpoint returns an error. Default value: The current time minus one year."
+  - name: end_time
+    type: text
+    optional: true
+    description: "The end of the requested reporting period, in ISO 8601 format. If this value is more than one year greater than begin_time, this endpoint returns an error. Default value: The current time."
+  - name: limit
+    type: integer
+    optional: true
+    description: "The approximate number of refunds to return in a single response. Default: 100. Max: 200. Response may contain more results than the prescribed limit when refunds are made simultaneously to multiple tenders in a payment or when refunds are generated in an exchange to account for the value of return…"
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor to retrieve the next set of results for your original query
+      to the endpoint.
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/refunds
+    query:
+      batch_token: "{{batch_token}}"
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+- key: create_refund
+  name: CreateRefund
+  description: >-
+    Issues a refund for a previously processed payment. You must issue a refund
+    within 60 days of the associated payment.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the original payment's associated location.
+  - name: body
+    type: json
+    description: "JSON body. Required: payment_id, reason, type. Optional: refunded_money, request_idempotence_key."
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/{{location_id}}/refunds
+    body: "{{body}}"
+- key: list_settlements
+  name: ListSettlements
+  description: >-
+    Provides summary information for all deposits and withdrawals initiated by
+    Square to a linked bank account during a date range. Date ranges cannot exceed one
+    year in length.
+  params:
+  - name: location_id
+    type: text
+    description: >-
+      The ID of the location to list settlements for. If you specify me, this
+      endpoint returns settlements aggregated from all of the business's locations.
+  - name: order
+    type: text
+    optional: true
+    description: The order in which settlements are listed in the response.
+  - name: begin_time
+    type: text
+    optional: true
+    description: "The beginning of the requested reporting period, in ISO 8601 format. If this value is before January 1, 2013 (2013-01-01T00:00:00Z), this endpoint returns an error. Default value: The current time minus one year."
+  - name: end_time
+    type: text
+    optional: true
+    description: "The end of the requested reporting period, in ISO 8601 format. If this value is more than one year greater than begin_time, this endpoint returns an error. Default value: The current time."
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of settlements to return in a single response. This value
+      cannot exceed 200.
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      Provide this parameter to retrieve only settlements with a particular status
+      (SENT or FAILED).
+  - name: batch_token
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor to retrieve the next set of results for your original query
+      to the endpoint.
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/settlements
+    query:
+      batch_token: "{{batch_token}}"
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      limit: "{{limit}}"
+      order: "{{order}}"
+      status: "{{status}}"
+- key: retrieve_settlement
+  name: RetrieveSettlement
+  description: Provides comprehensive information for a single settlement.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the settlements's associated location.
+  - name: settlement_id
+    type: text
+    description: >-
+      The settlement's Square-issued ID. You obtain this value from Settlement
+      objects returned by the List Settlements endpoint.
+  folder: Square Connect API/V1Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v1/{{location_id}}/settlements/{{settlement_id}}
+  records: /entries
+- key: register_domain
+  name: RegisterDomain
+  description: >-
+    Activates a domain for use with Apple Pay on the Web and Square. A validation
+    is performed on this domain by Apple to ensure that it is properly set up as an
+    Apple Pay enabled domain.
+  params:
+  - name: domain_name
+    type: text
+    description: A domain name as described in RFC-1034 that will be registered with ApplePay.
+  folder: Square Connect API/ApplePay
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apple-pay/domains
+    body:
+      domain_name: "{{domain_name}}"
+- key: list_bank_accounts
+  name: ListBankAccounts
+  description: >-
+    Returns a list of
+    [BankAccount](https://developer.squareup.com/reference/square_2021-08-18/objects/BankAccount) objects linked to a Square account.
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The pagination cursor returned by a previous call to this endpoint. Use it in
+      the next `ListBankAccounts` request to retrieve the next set of results.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Upper limit on the number of bank accounts to return in the response.
+      Currently, 1000 is the largest supported limit. You can specify a limit of up to 1000 bank
+      accounts. This is also the default limit.
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      Location ID. You can specify this optional filter to retrieve only the linked
+      bank accounts belonging to a specific location.
+  folder: Square Connect API/BankAccounts
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bank-accounts
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      location_id: "{{location_id}}"
+- key: get_bank_account_by_v1_id
+  name: GetBankAccountByV1Id
+  description: >-
+    Returns details of a
+    [BankAccount](https://developer.squareup.com/reference/square_2021-08-18/objects/BankAccount) identified by V1 bank account ID.
+  params:
+  - name: v1_bank_account_id
+    type: text
+    description: >-
+      Connect V1 ID of the desired `BankAccount`. For more information, see [Retrieve
+      a bank account by using an ID issued by V1 Bank Accounts
+      API](https://developer.squareup.com/docs/bank-accounts-api#retrieve-a-bank-account-by-using-an-id-issued-by-v1-bank-accounts-api).
+  folder: Square Connect API/BankAccounts
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bank-accounts/by-v1-id/{{v1_bank_account_id}}
+- key: get_bank_account
+  name: GetBankAccount
+  description: >-
+    Returns details of a
+    [BankAccount](https://developer.squareup.com/reference/square_2021-08-18/objects/BankAccount) linked to a Square account.
+  params:
+  - name: bank_account_id
+    type: text
+    description: Square-issued ID of the desired `BankAccount`.
+  folder: Square Connect API/BankAccounts
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bank-accounts/{{bank_account_id}}
+- key: create_booking
+  name: CreateBooking
+  description: Creates a booking.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: booking. Optional: idempotency_key."
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/bookings
+    body: "{{body}}"
+- key: search_availability
+  name: SearchAvailability
+  description: Searches for availabilities for booking.
+  params:
+  - name: query
+    type: json
+    description: Query conditions to search for availabilities of bookings.
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/bookings/availability/search
+    body:
+      query: "{{query}}"
+- key: retrieve_business_booking_profile
+  name: RetrieveBusinessBookingProfile
+  description: Retrieves a seller's booking profile.
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bookings/business-booking-profile
+  records: /errors
+- key: list_team_member_booking_profiles
+  name: ListTeamMemberBookingProfiles
+  description: Lists booking profiles for team members.
+  params:
+  - name: bookable_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether to include only bookable team members in the returned result
+      (`true`) or not (`false`).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: cursor
+    type: text
+    optional: true
+    description: The cursor for paginating through the results.
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      Indicates whether to include only team members enabled at the given location in
+      the returned result.
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bookings/team-member-booking-profiles
+    query:
+      bookable_only: "{{bookable_only}}"
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      location_id: "{{location_id}}"
+- key: retrieve_team_member_booking_profile
+  name: RetrieveTeamMemberBookingProfile
+  description: Retrieves a team member's booking profile.
+  params:
+  - name: team_member_id
+    type: text
+    description: The ID of the team member to retrieve.
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bookings/team-member-booking-profiles/{{team_member_id}}
+- key: retrieve_booking
+  name: RetrieveBooking
+  description: Retrieves a booking.
+  params:
+  - name: booking_id
+    type: text
+    description: >-
+      The ID of the
+      [Booking](https://developer.squareup.com/reference/square_2021-08-18/objects/Booking) object representing the to-be-retrieved booking.
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/bookings/{{booking_id}}
+- key: update_booking
+  name: UpdateBooking
+  description: Updates a booking.
+  params:
+  - name: booking_id
+    type: text
+    description: >-
+      The ID of the
+      [Booking](https://developer.squareup.com/reference/square_2021-08-18/objects/Booking) object representing the to-be-updated booking.
+  - name: body
+    type: json
+    description: "JSON body. Required: booking. Optional: idempotency_key."
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/bookings/{{booking_id}}
+    body: "{{body}}"
+- key: cancel_booking
+  name: CancelBooking
+  description: Cancels an existing booking.
+  params:
+  - name: booking_id
+    type: text
+    description: >-
+      The ID of the
+      [Booking](https://developer.squareup.com/reference/square_2021-08-18/objects/Booking) object representing the to-be-cancelled booking.
+  - name: body
+    type: json
+    description: "JSON body. Optional: booking_version, idempotency_key."
+  folder: Square Connect API/Bookings
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/bookings/{{booking_id}}/cancel
+    body: "{{body}}"
+- key: list_cards
+  name: ListCards
+  description: >-
+    Retrieves a list of cards owned by the account making the request. A max of 25
+    cards will be returned.
+  params:
+  - name: customer_id
+    type: text
+    optional: true
+    description: >-
+      Limit results to cards associated with the customer supplied. By default, all
+      cards owned by the merchant are returned.
+  - name: include_disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Includes disabled cards. By default, all enabled cards owned by the merchant
+      are returned.
+  - name: reference_id
+    type: text
+    optional: true
+    description: Limit results to cards associated with the reference_id supplied.
+  - name: sort_order
+    type: text
+    optional: true
+    description: >-
+      Sorts the returned list by when the card was created with the specified order.
+      This field defaults to ASC.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Cards
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/cards
+    query:
+      customer_id: "{{customer_id}}"
+      include_disabled: "{{include_disabled}}"
+      reference_id: "{{reference_id}}"
+      sort_order: "{{sort_order}}"
+  records: /cards
+  paging:
+    paging: cursor
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_card
+  name: CreateCard
+  description: Adds a card on file to an existing merchant.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: card, idempotency_key, source_id. Optional: verification_token."
+  folder: Square Connect API/Cards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/cards
+    body: "{{body}}"
+- key: retrieve_card
+  name: RetrieveCard
+  description: Retrieves details for a specific Card.
+  params:
+  - name: card_id
+    type: text
+    description: Unique ID for the desired Card.
+  folder: Square Connect API/Cards
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/cards/{{card_id}}
+- key: disable_card
+  name: DisableCard
+  description: >-
+    Disables the card, preventing any further updates or charges. Disabling an
+    already disabled card is allowed but has no effect.
+  params:
+  - name: card_id
+    type: text
+    description: Unique ID for the desired Card.
+  folder: Square Connect API/Cards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/cards/{{card_id}}/disable
+- key: list_cash_drawer_shifts
+  name: ListCashDrawerShifts
+  description: >-
+    Provides the details for all of the cash drawer shifts for a location in a date
+    range.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to query for a list of cash drawer shifts.
+  - name: sort_order
+    type: text
+    optional: true
+    description: "The order in which cash drawer shifts are listed in the response, based on their opened_at field. Default value: ASC"
+  - name: begin_time
+    type: text
+    optional: true
+    description: The inclusive start time of the query on opened_at, in ISO 8601 format.
+  - name: end_time
+    type: text
+    optional: true
+    description: The exclusive end date of the query on opened_at, in ISO 8601 format.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/CashDrawers
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/cash-drawers/shifts
+    query:
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      location_id: "{{location_id}}"
+      sort_order: "{{sort_order}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_cash_drawer_shift
+  name: RetrieveCashDrawerShift
+  description: >-
+    Provides the summary details for a single cash drawer shift. See
+    [ListCashDrawerShiftEvents](https://developer.squareup.com/reference/square_2021-08-18/cash-drawers-api/list-cash-drawer-shift-events) for a list of cash drawer shift events.
+  params:
+  - name: shift_id
+    type: text
+    description: The shift ID.
+  - name: location_id
+    type: text
+    description: The ID of the location to retrieve cash drawer shifts from.
+  folder: Square Connect API/CashDrawers
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/cash-drawers/shifts/{{shift_id}}
+    query:
+      location_id: "{{location_id}}"
+- key: list_cash_drawer_shift_events
+  name: ListCashDrawerShiftEvents
+  description: Provides a paginated list of events for a single cash drawer shift.
+  params:
+  - name: shift_id
+    type: text
+    description: The shift ID.
+  - name: location_id
+    type: text
+    description: The ID of the location to list cash drawer shifts for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/CashDrawers
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/cash-drawers/shifts/{{shift_id}}/events
+    query:
+      location_id: "{{location_id}}"
+  records: /events
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: batch_delete_catalog_objects
+  name: BatchDeleteCatalogObjects
+  description: >-
+    Deletes a set of
+    [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem)s based on the provided list of target IDs and
+    returns a set of successfully deleted IDs in the response. Deletion is a cascading
+    event such that all children of the targeted object are also deleted. For example,
+    deleting a CatalogItem will also delete all of its
+    [CatalogItemVariation](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItemVariation) children.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: object_ids."
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/batch-delete
+    body: "{{body}}"
+- key: batch_retrieve_catalog_objects
+  name: BatchRetrieveCatalogObjects
+  description: "Returns a set of objects based on the provided ID. Each [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) returned in the set includes all of its child information including: all of its [CatalogItemVariation](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItemVariation) objects, references to its [CatalogModifierList](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogModifierList) objects, and the ids…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: object_ids. Optional: catalog_version, include_related_objects."
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/batch-retrieve
+    body: "{{body}}"
+- key: batch_upsert_catalog_objects
+  name: BatchUpsertCatalogObjects
+  description: >-
+    Creates or updates up to 10,000 target objects based on the provided list of
+    objects. The target objects are grouped into batches and each batch is
+    inserted/updated in an all-or-nothing manner. If an object within a batch is malformed in
+    some way, or violates a database constraint, the entire batch containing that item
+    will be disregarded. However, other batches in the same request may still succeed.
+    Each batch may contain up to 1,000 objects, and batches will be processed in
+    order as long as t…
+  params:
+  - name: batches
+    type: json
+    description: >-
+      A batch of CatalogObjects to be inserted/updated atomically. The objects within
+      a batch will be inserted in an all-or-nothing fashion, i.e., if an error occurs
+      attempting to insert or update an object within a batch, the entire batch will be
+      rejected. However, an error in one batch will not affect…
+  - name: idempotency_key
+    type: text
+    description: >-
+      A value you specify that uniquely identifies this request among all your
+      requests. A common way to create a valid idempotency key is to use a Universally unique
+      identifier (UUID).
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/batch-upsert
+    body:
+      batches: "{{batches}}"
+      idempotency_key: "{{idempotency_key}}"
+- key: catalog_info
+  name: CatalogInfo
+  description: >-
+    Retrieves information about the Square Catalog API, such as batch size limits
+    that can be used by the `BatchUpsertCatalogObjects` endpoint.
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/catalog/info
+  records: /errors
+- key: list_catalog
+  name: ListCatalog
+  description: >-
+    Returns a list of
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject)s that includes all objects of a set of
+    desired types (for example, all
+    [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) and
+    [CatalogTax](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogTax) objects) in the catalog.
+    The `types` parameter is specified as a comma-separated list of valid
+    [CatalogObject](https://dev…
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      The pagination cursor returned in the previous response. Leave unset for an
+      initial request. The page size is currently set to be 100. See
+      [Pagination](https://developer.squareup.com/docs/basics/api101/pagination) for more information.
+  - name: types
+    type: text
+    optional: true
+    description: An optional case-insensitive, comma-separated list of object types to retrieve.
+  - name: catalog_version
+    type: integer
+    optional: true
+    description: >-
+      The specific version of the catalog objects to be included in the response.
+      This allows you to retrieve historical versions of objects. The specified version
+      value is matched against the
+      [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject)s' `version` at…
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/catalog/list
+    query:
+      catalog_version: "{{catalog_version}}"
+      cursor: "{{cursor}}"
+      types: "{{types}}"
+- key: upsert_catalog_object
+  name: UpsertCatalogObject
+  description: >-
+    Creates or updates the target
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject).
+  params:
+  - name: idempotency_key
+    type: text
+    description: >-
+      A value you specify that uniquely identifies this request among all your
+      requests. A common way to create a valid idempotency key is to use a Universally unique
+      identifier (UUID).
+  - name: object
+    type: json
+    description: The wrapper object for the Catalog entries of a given object type.
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/object
+    body:
+      idempotency_key: "{{idempotency_key}}"
+      object: "{{object}}"
+- key: retrieve_catalog_object
+  name: RetrieveCatalogObject
+  description: "Returns a single [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) as a [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) based on the provided ID. The returned object includes all of the relevant [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) information including: [CatalogItemVariation](https://developer.squareup.com/reference/square_2021-08-18/objects/Cat…"
+  params:
+  - name: object_id
+    type: text
+    description: The object ID of any type of catalog objects to be retrieved.
+  - name: include_related_objects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "If `true`, the response will include additional objects that are related to the requested object, as follows:"
+  - name: catalog_version
+    type: integer
+    optional: true
+    description: >-
+      Requests objects as of a specific version of the catalog. This allows you to
+      retrieve historical versions of objects. The value to retrieve a specific version
+      of an object can be found in the version field of
+      [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/Catalog…
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/catalog/object/{{object_id}}
+    query:
+      catalog_version: "{{catalog_version}}"
+      include_related_objects: "{{include_related_objects}}"
+- key: delete_catalog_object
+  name: DeleteCatalogObject
+  description: >-
+    Deletes a single
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) based on the provided ID and returns the set
+    of successfully deleted IDs in the response. Deletion is a cascading event such
+    that all children of the targeted object are also deleted. For example, deleting a
+    [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) will also delete all of its [CatalogItemVariation](https://developer.squareup.com/…
+  params:
+  - name: object_id
+    type: text
+    description: >-
+      The ID of the catalog object to be deleted. When an object is deleted, other
+      objects in the graph that depend on that object will be deleted as well (for
+      example, deleting a catalog item will delete its catalog item variations).
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/catalog/object/{{object_id}}
+- key: search_catalog_objects
+  name: SearchCatalogObjects
+  description: >-
+    Searches for
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) of any type by matching supported search
+    attribute values, excluding custom attribute values on items or item variations, against
+    one or more of the specified query expressions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: begin_time, cursor, include_deleted_objects, include_related_objects, limit, object_types, query."
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/search
+    body: "{{body}}"
+- key: search_catalog_items
+  name: SearchCatalogItems
+  description: >-
+    Searches for catalog items or item variations by matching supported search
+    attribute values, including custom attribute values, against one or more of the
+    specified query expressions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: category_ids, cursor, custom_attribute_filters, enabled_location_ids, limit, product_types, sort_order, stock_levels, text_filter."
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/search-catalog-items
+    body: "{{body}}"
+- key: update_item_modifier_lists
+  name: UpdateItemModifierLists
+  description: >-
+    Updates the
+    [CatalogModifierList](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogModifierList) objects that apply to the targeted
+    [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) without having to perform an upsert on the entire item.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: item_ids. Optional: modifier_lists_to_disable, modifier_lists_to_enable."
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/update-item-modifier-lists
+    body: "{{body}}"
+- key: update_item_taxes
+  name: UpdateItemTaxes
+  description: >-
+    Updates the
+    [CatalogTax](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogTax) objects that apply to the targeted
+    [CatalogItem](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogItem) without
+    having to perform an upsert on the entire item.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: item_ids. Optional: taxes_to_disable, taxes_to_enable."
+  folder: Square Connect API/Catalog
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/catalog/update-item-taxes
+    body: "{{body}}"
+- key: list_customers
+  name: ListCustomers
+  description: Lists customer profiles associated with a Square account.
+  params:
+  - name: sort_field
+    type: text
+    optional: true
+    description: Indicates how customers should be sorted.
+  - name: sort_order
+    type: text
+    optional: true
+    description: >-
+      Indicates whether customers should be sorted in ascending (`ASC`) or descending
+      (`DESC`) order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/customers
+    query:
+      sort_field: "{{sort_field}}"
+      sort_order: "{{sort_order}}"
+  records: /customers
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_customer
+  name: CreateCustomer
+  description: Creates a new customer for a business.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, birthday, company_name, email_address, family_name, given_name, idempotency_key, nickname, note, phone_number, reference_id."
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers
+    body: "{{body}}"
+- key: list_customer_groups
+  name: ListCustomerGroups
+  description: Retrieves the list of customer groups of a business.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/CustomerGroups
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/groups
+  records: /groups
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_customer_group
+  name: CreateCustomerGroup
+  description: Creates a new customer group for a business.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: group. Optional: idempotency_key."
+  folder: Square Connect API/CustomerGroups
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers/groups
+    body: "{{body}}"
+- key: retrieve_customer_group
+  name: RetrieveCustomerGroup
+  description: Retrieves a specific customer group as identified by the `group_id` value.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the customer group to retrieve.
+  folder: Square Connect API/CustomerGroups
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/groups/{{group_id}}
+- key: update_customer_group
+  name: UpdateCustomerGroup
+  description: Updates a customer group as identified by the `group_id` value.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the customer group to update.
+  - name: group
+    type: json
+    description: Represents a group of customer profiles.
+  folder: Square Connect API/CustomerGroups
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/customers/groups/{{group_id}}
+    body:
+      group: "{{group}}"
+- key: delete_customer_group
+  name: DeleteCustomerGroup
+  description: Deletes a customer group as identified by the `group_id` value.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the customer group to delete.
+  folder: Square Connect API/CustomerGroups
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customers/groups/{{group_id}}
+- key: search_customers
+  name: SearchCustomers
+  description: >-
+    Searches the customer profiles associated with a Square account using a
+    supported query filter.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers/search
+    body: "{{body}}"
+- key: list_customer_segments
+  name: ListCustomerSegments
+  description: Retrieves the list of customer segments of a business.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/CustomerSegments
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/segments
+  records: /segments
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_customer_segment
+  name: RetrieveCustomerSegment
+  description: Retrieves a specific customer segment as identified by the `segment_id` value.
+  params:
+  - name: segment_id
+    type: text
+    description: The Square-issued ID of the customer segment.
+  folder: Square Connect API/CustomerSegments
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/segments/{{segment_id}}
+- key: retrieve_customer
+  name: RetrieveCustomer
+  description: Returns details for a single customer.
+  params:
+  - name: customer_id
+    type: text
+    description: The ID of the customer to retrieve.
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}
+- key: update_customer
+  name: UpdateCustomer
+  description: >-
+    Updates a customer profile. To change an attribute, specify the new value. To
+    remove an attribute, specify the value as an empty string or empty object.
+  params:
+  - name: customer_id
+    type: text
+    description: The ID of the customer to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, birthday, company_name, email_address, family_name, given_name, nickname, note, phone_number, reference_id, version."
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/customers/{{customer_id}}
+    body: "{{body}}"
+- key: delete_customer
+  name: DeleteCustomer
+  description: >-
+    Deletes a customer profile from a business. This operation also unlinks any
+    associated cards on file.
+  params:
+  - name: customer_id
+    type: text
+    description: The ID of the customer to delete.
+  - name: version
+    type: integer
+    optional: true
+    description: The current version of the customer profile.
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customers/{{customer_id}}
+    query:
+      version: "{{version}}"
+- key: create_customer_card
+  name: CreateCustomerCard
+  description: Adds a card on file to an existing customer.
+  params:
+  - name: customer_id
+    type: text
+    description: The Square ID of the customer profile the card is linked to.
+  - name: body
+    type: json
+    description: "JSON body. Required: card_nonce. Optional: billing_address, cardholder_name, verification_token."
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers/{{customer_id}}/cards
+    body: "{{body}}"
+- key: delete_customer_card
+  name: DeleteCustomerCard
+  description: Removes a card on file from a customer.
+  params:
+  - name: customer_id
+    type: text
+    description: The ID of the customer that the card on file belongs to.
+  - name: card_id
+    type: text
+    description: The ID of the card on file to delete.
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customers/{{customer_id}}/cards/{{card_id}}
+- key: add_group_to_customer
+  name: AddGroupToCustomer
+  description: Adds a group membership to a customer.
+  params:
+  - name: customer_id
+    type: text
+    description: The ID of the customer to add to a group.
+  - name: group_id
+    type: text
+    description: The ID of the customer group to add the customer to.
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/customers/{{customer_id}}/groups/{{group_id}}
+- key: remove_group_from_customer
+  name: RemoveGroupFromCustomer
+  description: Removes a group membership from a customer.
+  params:
+  - name: customer_id
+    type: text
+    description: The ID of the customer to remove from the group.
+  - name: group_id
+    type: text
+    description: The ID of the customer group to remove the customer from.
+  folder: Square Connect API/Customers
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customers/{{customer_id}}/groups/{{group_id}}
+- key: list_device_codes
+  name: ListDeviceCodes
+  description: Lists all DeviceCodes associated with the merchant.
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor returned by a previous call to this endpoint. Provide this
+      to retrieve the next set of results for your original query.
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      If specified, only returns DeviceCodes of the specified location. Returns
+      DeviceCodes of all locations if empty.
+  - name: product_type
+    type: text
+    optional: true
+    description: >-
+      If specified, only returns DeviceCodes targeting the specified product type.
+      Returns DeviceCodes of all product types if empty.
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      If specified, returns DeviceCodes with the specified statuses. Returns
+      DeviceCodes of status `PAIRED` and `UNPAIRED` if empty.
+  folder: Square Connect API/Devices
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/devices/codes
+    query:
+      cursor: "{{cursor}}"
+      location_id: "{{location_id}}"
+      product_type: "{{product_type}}"
+      status: "{{status}}"
+- key: create_device_code
+  name: CreateDeviceCode
+  description: >-
+    Creates a DeviceCode that can be used to login to a Square Terminal device to
+    enter the connected terminal mode.
+  params:
+  - name: device_code
+    type: json
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies this CreateDeviceCode request. Keys can be any
+      valid string but must be unique for every CreateDeviceCode request.
+  folder: Square Connect API/Devices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/devices/codes
+    body:
+      device_code: "{{device_code}}"
+      idempotency_key: "{{idempotency_key}}"
+- key: get_device_code
+  name: GetDeviceCode
+  description: Retrieves DeviceCode with the associated ID.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the device code.
+  folder: Square Connect API/Devices
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/devices/codes/{{id}}
+- key: list_disputes
+  name: ListDisputes
+  description: Returns a list of disputes associated with a particular account.
+  params:
+  - name: states
+    type: text
+    optional: true
+    description: >-
+      The dispute states to filter the result. If not specified, the endpoint returns
+      all open disputes (the dispute status is not `INQUIRY_CLOSED`, `WON`, or `LOST`).
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      The ID of the location for which to return a list of disputes. If not
+      specified, the endpoint returns all open disputes (the dispute status is not
+      `INQUIRY_CLOSED`, `WON`, or `LOST`) associated with all locations.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/disputes
+    query:
+      location_id: "{{location_id}}"
+      states: "{{states}}"
+  records: /disputes
+  paging:
+    paging: cursor
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: retrieve_dispute
+  name: RetrieveDispute
+  description: Returns details about a specific dispute.
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute you want more details about.
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/disputes/{{dispute_id}}
+- key: accept_dispute
+  name: AcceptDispute
+  description: >-
+    Accepts the loss on a dispute. Square returns the disputed amount to the
+    cardholder and updates the dispute state to ACCEPTED.
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute you want to accept.
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/disputes/{{dispute_id}}/accept
+- key: list_dispute_evidence
+  name: ListDisputeEvidence
+  description: Returns a list of evidence associated with a dispute.
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/disputes/{{dispute_id}}/evidence
+  records: /evidence
+  paging:
+    paging: cursor
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_dispute_evidence_text
+  name: CreateDisputeEvidenceText
+  description: Uploads text to use as evidence for a dispute challenge.
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute you want to upload evidence for.
+  - name: body
+    type: json
+    description: "JSON body. Required: evidence_text, idempotency_key. Optional: evidence_type."
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/disputes/{{dispute_id}}/evidence-text
+    body: "{{body}}"
+- key: retrieve_dispute_evidence
+  name: RetrieveDisputeEvidence
+  description: >-
+    Returns the evidence metadata specified by the evidence ID in the request URL
+    path
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute that you want to retrieve evidence from.
+  - name: evidence_id
+    type: text
+    description: The ID of the evidence to retrieve.
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/disputes/{{dispute_id}}/evidence/{{evidence_id}}
+- key: delete_dispute_evidence
+  name: DeleteDisputeEvidence
+  description: Removes specified evidence from a dispute.
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute you want to remove evidence from.
+  - name: evidence_id
+    type: text
+    description: The ID of the evidence you want to remove.
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/disputes/{{dispute_id}}/evidence/{{evidence_id}}
+- key: submit_evidence
+  name: SubmitEvidence
+  description: Submits evidence to the cardholder's bank.
+  params:
+  - name: dispute_id
+    type: text
+    description: The ID of the dispute that you want to submit evidence for.
+  folder: Square Connect API/Disputes
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/disputes/{{dispute_id}}/submit-evidence
+- key: get_v2_employees
+  name: ListEmployees (get_v2_employees)
+  params:
+  - name: location_id
+    type: text
+    optional: true
+  - name: status
+    type: text
+    optional: true
+    description: Specifies the EmployeeStatus to filter the employee by.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Employees
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/employees
+    query:
+      location_id: "{{location_id}}"
+      status: "{{status}}"
+  records: /employees
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_v2_employees_id
+  name: RetrieveEmployee (get_v2_employees_id)
+  params:
+  - name: id
+    type: text
+    description: UUID for the employee that was requested.
+  folder: Square Connect API/Employees
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/employees/{{id}}
+- key: list_gift_cards
+  name: ListGiftCards
+  description: >-
+    Lists all gift cards. You can specify optional filters to retrieve a subset of
+    the gift cards.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: >-
+      If a type is provided, gift cards of this type are returned (see
+      [GiftCardType](https://developer.squareup.com/reference/square_2021-08-18/enums/GiftCardType)).
+      If no type is provided, it returns gift cards of all types.
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      If the state is provided, it returns the gift cards in the specified state (see
+      [GiftCardStatus](https://developer.squareup.com/reference/square_2021-08-18/enums/GiftCardStatus)). Otherwise, it returns the gift cards of all states.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      If a value is provided, it returns only that number of results per page. The
+      maximum number of results allowed per page is 50. The default value is 30.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor returned by a previous call to this endpoint. Provide this
+      cursor to retrieve the next set of results for the original query. If a cursor is
+      not provided, it returns the first page of the results. For more information,
+      see [Pagination](https://developer.squareup.com/docs/docs/wo…
+  - name: customer_id
+    type: text
+    optional: true
+    description: >-
+      If a value is provided, returns only the gift cards linked to the specified
+      customer
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/gift-cards
+    query:
+      cursor: "{{cursor}}"
+      customer_id: "{{customer_id}}"
+      limit: "{{limit}}"
+      state: "{{state}}"
+      type: "{{type}}"
+- key: create_gift_card
+  name: CreateGiftCard
+  description: >-
+    Creates a digital gift card or registers a physical (plastic) gift card. You
+    must activate the gift card before it can be used for payment. For more
+    information, see [Selling gift
+    cards](https://developer.squareup.com/docs/gift-cards/using-gift-cards-api#selling-square-gift-cards).
+  params:
+  - name: gift_card
+    type: json
+    description: Represents a Square gift card.
+  - name: idempotency_key
+    type: text
+    description: A unique string that identifies the `CreateGiftCard` request.
+  - name: location_id
+    type: text
+    description: The location ID where the gift card that will be created should be registered.
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/gift-cards
+    body:
+      gift_card: "{{gift_card}}"
+      idempotency_key: "{{idempotency_key}}"
+      location_id: "{{location_id}}"
+- key: list_gift_card_activities
+  name: ListGiftCardActivities
+  description: >-
+    Lists gift card activities. By default, you get gift card activities for all
+    gift cards in the seller's account. You can optionally specify query parameters to
+    filter the list. For example, you can get a list of gift card activities for a
+    gift card, for all gift cards in a specific region, or for activities within a time
+    window.
+  params:
+  - name: gift_card_id
+    type: text
+    optional: true
+    description: >-
+      If you provide a gift card ID, the endpoint returns activities that belong to
+      the specified gift card. Otherwise, the endpoint returns all gift card activities
+      for the seller.
+  - name: type
+    type: text
+    optional: true
+    description: >-
+      If you provide a type, the endpoint returns gift card activities of this type.
+      Otherwise, the endpoint returns all types of gift card activities.
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      If you provide a location ID, the endpoint returns gift card activities for
+      that location. Otherwise, the endpoint returns gift card activities for all
+      locations.
+  - name: begin_time
+    type: text
+    optional: true
+    description: "The timestamp for the beginning of the reporting period, in RFC 3339 format. Inclusive. Default: The current time minus one year."
+  - name: end_time
+    type: text
+    optional: true
+    description: "The timestamp for the end of the reporting period, in RFC 3339 format. Inclusive. Default: The current time."
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      If you provide a limit value, the endpoint returns the specified number of
+      results (or less) per page. A maximum value is 100. The default value is 50.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor returned by a previous call to this endpoint. Provide this
+      cursor to retrieve the next set of results for the original query. If you do not
+      provide the cursor, the call returns the first page of the results.
+  - name: sort_order
+    type: text
+    optional: true
+    description: >-
+      The order in which the endpoint returns the activities, based on `created_at`.
+      - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default).
+  folder: Square Connect API/GiftCardActivities
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/gift-cards/activities
+    query:
+      begin_time: "{{begin_time}}"
+      cursor: "{{cursor}}"
+      end_time: "{{end_time}}"
+      gift_card_id: "{{gift_card_id}}"
+      limit: "{{limit}}"
+      location_id: "{{location_id}}"
+      sort_order: "{{sort_order}}"
+      type: "{{type}}"
+- key: create_gift_card_activity
+  name: CreateGiftCardActivity
+  description: >-
+    Creates a gift card activity. For more information, see
+    [GiftCardActivity](https://developer.squareup.com/docs/gift-cards/using-gift-cards-api#giftcardactivity)
+    and [Using activated gift
+    cards](https://developer.squareup.com/docs/gift-cards/using-gift-cards-api#using-activated-gift-cards).
+  params:
+  - name: gift_card_activity
+    type: json
+    description: Represents an action performed on a gift card that affects its state or balance.
+  - name: idempotency_key
+    type: text
+    description: A unique string that identifies the `CreateGiftCardActivity` request.
+  folder: Square Connect API/GiftCardActivities
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/gift-cards/activities
+    body:
+      gift_card_activity: "{{gift_card_activity}}"
+      idempotency_key: "{{idempotency_key}}"
+- key: retrieve_gift_card_from_gan
+  name: RetrieveGiftCardFromGAN
+  description: Retrieves a gift card using the gift card account number (GAN).
+  params:
+  - name: gan
+    type: text
+    description: >-
+      The gift card account number (GAN) of the gift card to retrieve. The maximum
+      length of a GAN is 255 digits to account for third-party GANs that have been
+      imported. Square-issued gift cards have 16-digit GANs.
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/gift-cards/from-gan
+    body:
+      gan: "{{gan}}"
+- key: retrieve_gift_card_from_nonce
+  name: RetrieveGiftCardFromNonce
+  description: >-
+    Retrieves a gift card using a nonce (a secure token) that represents the gift
+    card.
+  params:
+  - name: nonce
+    type: text
+    description: The nonce of the gift card to retrieve.
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/gift-cards/from-nonce
+    body:
+      nonce: "{{nonce}}"
+- key: link_customer_to_gift_card
+  name: LinkCustomerToGiftCard
+  description: Links a customer to a gift card
+  params:
+  - name: gift_card_id
+    type: text
+    description: The ID of the gift card to link.
+  - name: customer_id
+    type: text
+    description: The ID of the customer to be linked.
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/gift-cards/{{gift_card_id}}/link-customer
+    body:
+      customer_id: "{{customer_id}}"
+- key: unlink_customer_from_gift_card
+  name: UnlinkCustomerFromGiftCard
+  description: Unlinks a customer from a gift card
+  params:
+  - name: gift_card_id
+    type: text
+  - name: customer_id
+    type: text
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/gift-cards/{{gift_card_id}}/unlink-customer
+    body:
+      customer_id: "{{customer_id}}"
+- key: retrieve_gift_card
+  name: RetrieveGiftCard
+  description: Retrieves a gift card using its ID.
+  params:
+  - name: id
+    type: text
+    description: The ID of the gift card to retrieve.
+  folder: Square Connect API/GiftCards
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/gift-cards/{{id}}
+- key: deprecated_retrieve_inventory_adjustment
+  name: DeprecatedRetrieveInventoryAdjustment
+  description: >-
+    Deprecated version of
+    [RetrieveInventoryAdjustment](https://developer.squareup.com/reference/square_2021-08-18/inventory-api/retrieve-inventory-adjustment)
+    after the endpoint URL is updated to conform to the standard convention.
+  params:
+  - name: adjustment_id
+    type: text
+    description: >-
+      ID of the
+      [InventoryAdjustment](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryAdjustment) to retrieve.
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/adjustment/{{adjustment_id}}
+- key: retrieve_inventory_adjustment
+  name: RetrieveInventoryAdjustment
+  description: >-
+    Returns the
+    [InventoryAdjustment](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryAdjustment) object with the provided
+    `adjustment_id`.
+  params:
+  - name: adjustment_id
+    type: text
+    description: >-
+      ID of the
+      [InventoryAdjustment](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryAdjustment) to retrieve.
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/adjustments/{{adjustment_id}}
+- key: deprecated_batch_change_inventory
+  name: DeprecatedBatchChangeInventory
+  description: >-
+    Deprecated version of
+    [BatchChangeInventory](https://developer.squareup.com/reference/square_2021-08-18/inventory-api/batch-change-inventory) after the endpoint
+    URL is updated to conform to the standard convention.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key. Optional: changes, ignore_unchanged_counts."
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/inventory/batch-change
+    body: "{{body}}"
+- key: deprecated_batch_retrieve_inventory_changes
+  name: DeprecatedBatchRetrieveInventoryChanges
+  description: >-
+    Deprecated version of
+    [BatchRetrieveInventoryChanges](https://developer.squareup.com/reference/square_2021-08-18/inventory-api/batch-retrieve-inventory-changes)
+    after the endpoint URL is updated to conform to the standard convention.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: catalog_object_ids, cursor, location_ids, states, types, updated_after, updated_before."
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/inventory/batch-retrieve-changes
+    body: "{{body}}"
+- key: deprecated_batch_retrieve_inventory_counts
+  name: DeprecatedBatchRetrieveInventoryCounts
+  description: >-
+    Deprecated version of
+    [BatchRetrieveInventoryCounts](https://developer.squareup.com/reference/square_2021-08-18/inventory-api/batch-retrieve-inventory-counts)
+    after the endpoint URL is updated to conform to the standard convention.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: catalog_object_ids, cursor, location_ids, states, updated_after."
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/inventory/batch-retrieve-counts
+    body: "{{body}}"
+- key: batch_change_inventory
+  name: BatchChangeInventory
+  description: Applies adjustments and counts to the provided item quantities.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key. Optional: changes, ignore_unchanged_counts."
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/inventory/changes/batch-create
+    body: "{{body}}"
+- key: batch_retrieve_inventory_changes
+  name: BatchRetrieveInventoryChanges
+  description: >-
+    Returns historical physical counts and adjustments based on the provided filter
+    criteria.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: catalog_object_ids, cursor, location_ids, states, types, updated_after, updated_before."
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/inventory/changes/batch-retrieve
+    body: "{{body}}"
+- key: batch_retrieve_inventory_counts
+  name: BatchRetrieveInventoryCounts
+  description: >-
+    Returns current counts for the provided
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject)s at the requested
+    [Location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location)s.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: catalog_object_ids, cursor, location_ids, states, updated_after."
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/inventory/counts/batch-retrieve
+    body: "{{body}}"
+- key: deprecated_retrieve_inventory_physical_count
+  name: DeprecatedRetrieveInventoryPhysicalCount
+  description: >-
+    Deprecated version of
+    [RetrieveInventoryPhysicalCount](https://developer.squareup.com/reference/square_2021-08-18/inventory-api/retrieve-inventory-physical-count) after the endpoint URL is updated to conform to the standard convention.
+  params:
+  - name: physical_count_id
+    type: text
+    description: >-
+      ID of the
+      [InventoryPhysicalCount](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryPhysicalCount) to retrieve.
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/physical-count/{{physical_count_id}}
+- key: retrieve_inventory_physical_count
+  name: RetrieveInventoryPhysicalCount
+  description: >-
+    Returns the
+    [InventoryPhysicalCount](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryPhysicalCount) object with the provided
+    `physical_count_id`.
+  params:
+  - name: physical_count_id
+    type: text
+    description: >-
+      ID of the
+      [InventoryPhysicalCount](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryPhysicalCount) to retrieve.
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/physical-counts/{{physical_count_id}}
+- key: retrieve_inventory_transfer
+  name: RetrieveInventoryTransfer
+  description: >-
+    Returns the
+    [InventoryTransfer](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryTransfer) object with the provided `transfer_id`.
+  params:
+  - name: transfer_id
+    type: text
+    description: >-
+      ID of the
+      [InventoryTransfer](https://developer.squareup.com/reference/square_2021-08-18/objects/InventoryTransfer) to retrieve.
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/transfers/{{transfer_id}}
+- key: retrieve_inventory_count
+  name: RetrieveInventoryCount
+  description: >-
+    Retrieves the current calculated stock count for a given
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) at a
+    given set of
+    [Location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location)s. Responses are paginated and unsorted. For more
+    sophisticated queries, use a batch endpoint.
+  params:
+  - name: catalog_object_id
+    type: text
+    description: >-
+      ID of the
+      [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) to retrieve.
+  - name: location_ids
+    type: text
+    optional: true
+    description: >-
+      The
+      [Location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location) IDs to look up as a comma-separated list. An empty list queries all
+      locations.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor returned by a previous call to this endpoint. Provide this
+      to retrieve the next set of results for the original query.
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/{{catalog_object_id}}
+    query:
+      cursor: "{{cursor}}"
+      location_ids: "{{location_ids}}"
+- key: retrieve_inventory_changes
+  name: RetrieveInventoryChanges
+  description: >-
+    Returns a set of physical counts and inventory adjustments for the provided
+    [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) at the requested [Location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location)s.
+  params:
+  - name: catalog_object_id
+    type: text
+    description: >-
+      ID of the
+      [CatalogObject](https://developer.squareup.com/reference/square_2021-08-18/objects/CatalogObject) to retrieve.
+  - name: location_ids
+    type: text
+    optional: true
+    description: >-
+      The
+      [Location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location) IDs to look up as a comma-separated list. An empty list queries all
+      locations.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Inventory
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/inventory/{{catalog_object_id}}/changes
+    query:
+      location_ids: "{{location_ids}}"
+  records: /changes
+  paging:
+    paging: cursor
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: list_invoices
+  name: ListInvoices
+  description: >-
+    Returns a list of invoices for a given location. The response is paginated. If
+    truncated, the response includes a `cursor` that you use in a subsequent request
+    to retrieve the next set of invoices.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location for which to list invoices.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/invoices
+    query:
+      location_id: "{{location_id}}"
+  records: /invoices
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_invoice
+  name: CreateInvoice
+  description: >-
+    Creates a draft
+    [invoice](https://developer.squareup.com/reference/square_2021-08-18/objects/Invoice) for an order created using the Orders API.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: invoice. Optional: idempotency_key."
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/invoices
+    body: "{{body}}"
+- key: search_invoices
+  name: SearchInvoices
+  description: >-
+    Searches for invoices from a location specified in the filter. You can
+    optionally specify customers in the filter for whom to retrieve invoices. In the current
+    implementation, you can only specify one location and optionally one customer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: query. Optional: cursor, limit."
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/invoices/search
+    body: "{{body}}"
+- key: get_invoice
+  name: GetInvoice
+  description: Retrieves an invoice by invoice ID.
+  params:
+  - name: invoice_id
+    type: text
+    description: The ID of the invoice to retrieve.
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/invoices/{{invoice_id}}
+- key: update_invoice
+  name: UpdateInvoice
+  description: >-
+    Updates an invoice by modifying fields, clearing fields, or both. For most
+    updates, you can use a sparse `Invoice` object to add fields or change values and use
+    the `fields_to_clear` field to specify fields to clear. However, some
+    restrictions apply. For example, you cannot change the `order_id` or `location_id` field
+    and you must provide the complete `custom_fields` list to update a custom field.
+    Published invoices have additional restrictions.
+  params:
+  - name: invoice_id
+    type: text
+    description: The ID of the invoice to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: invoice. Optional: fields_to_clear, idempotency_key."
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/invoices/{{invoice_id}}
+    body: "{{body}}"
+- key: delete_invoice
+  name: DeleteInvoice
+  description: >-
+    Deletes the specified invoice. When an invoice is deleted, the associated order
+    status changes to CANCELED. You can only delete a draft invoice (you cannot
+    delete a published invoice, including one that is scheduled for processing).
+  params:
+  - name: invoice_id
+    type: text
+    description: The ID of the invoice to delete.
+  - name: version
+    type: integer
+    optional: true
+    description: >-
+      The version of the
+      [invoice](https://developer.squareup.com/reference/square_2021-08-18/objects/Invoice) to delete. If you do not know the version, you can call
+      [GetInvoice](https://developer.squareup.com/reference/square_2021-08-18/invoices-api/get-invoice) or [ListInvoices](https://developer.squa…
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/invoices/{{invoice_id}}
+    query:
+      version: "{{version}}"
+- key: cancel_invoice
+  name: CancelInvoice
+  description: Cancels an invoice. The seller cannot collect payments for the canceled invoice.
+  params:
+  - name: invoice_id
+    type: text
+    description: >-
+      The ID of the
+      [invoice](https://developer.squareup.com/reference/square_2021-08-18/objects/Invoice) to cancel.
+  - name: version
+    type: integer
+    description: >-
+      The version of the
+      [invoice](https://developer.squareup.com/reference/square_2021-08-18/objects/Invoice) to cancel. If you do not know the version, you can call
+      [GetInvoice](https://developer.squareup.com/reference/square_2021-08-18/invoices-api/get-invoice) or [ListInvoices](https://developer.squa…
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/invoices/{{invoice_id}}/cancel
+    body:
+      version: "{{version}}"
+- key: publish_invoice
+  name: PublishInvoice
+  description: Publishes the specified draft invoice.
+  params:
+  - name: invoice_id
+    type: text
+    description: The ID of the invoice to publish.
+  - name: body
+    type: json
+    description: "JSON body. Required: version. Optional: idempotency_key."
+  folder: Square Connect API/Invoices
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/invoices/{{invoice_id}}/publish
+    body: "{{body}}"
+- key: list_break_types
+  name: ListBreakTypes
+  description: Returns a paginated list of `BreakType` instances for a business.
+  params:
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      Filter the returned `BreakType` results to only those that are associated with
+      the specified location.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of `BreakType` results to return per page. The number can
+      range between 1 and 200. The default is 200.
+  - name: cursor
+    type: text
+    optional: true
+    description: A pointer to the next page of `BreakType` results to fetch.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/break-types
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      location_id: "{{location_id}}"
+- key: create_break_type
+  name: CreateBreakType
+  description: Creates a new `BreakType`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: break_type. Optional: idempotency_key."
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/labor/break-types
+    body: "{{body}}"
+- key: get_break_type
+  name: GetBreakType
+  description: Returns a single `BreakType` specified by `id`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `BreakType` being retrieved.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/break-types/{{id}}
+- key: update_break_type
+  name: UpdateBreakType
+  description: Updates an existing `BreakType`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `BreakType` being updated.
+  - name: break_type
+    type: json
+    description: >-
+      A defined break template that sets an expectation for possible `Break`
+      instances on a `Shift`.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/labor/break-types/{{id}}
+    body:
+      break_type: "{{break_type}}"
+- key: delete_break_type
+  name: DeleteBreakType
+  description: Deletes an existing `BreakType`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `BreakType` being deleted.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/labor/break-types/{{id}}
+- key: list_employee_wages
+  name: ListEmployeeWages
+  description: Returns a paginated list of `EmployeeWage` instances for a business.
+  params:
+  - name: employee_id
+    type: text
+    optional: true
+    description: >-
+      Filter the returned wages to only those that are associated with the specified
+      employee.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of `EmployeeWage` results to return per page. The number can
+      range between 1 and 200. The default is 200.
+  - name: cursor
+    type: text
+    optional: true
+    description: A pointer to the next page of `EmployeeWage` results to fetch.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/employee-wages
+    query:
+      cursor: "{{cursor}}"
+      employee_id: "{{employee_id}}"
+      limit: "{{limit}}"
+- key: get_employee_wage
+  name: GetEmployeeWage
+  description: Returns a single `EmployeeWage` specified by `id`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `EmployeeWage` being retrieved.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/employee-wages/{{id}}
+- key: create_shift
+  name: CreateShift
+  description: Creates a new `Shift`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: shift. Optional: idempotency_key."
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/labor/shifts
+    body: "{{body}}"
+- key: search_shifts
+  name: SearchShifts
+  description: "Returns a paginated list of `Shift` records for a business. The list to be returned can be filtered by: - Location IDs. - Employee IDs. - Shift status (`OPEN` and `CLOSED`). - Shift start. - Shift end. - Workday details."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/labor/shifts/search
+    body: "{{body}}"
+- key: get_shift
+  name: GetShift
+  description: Returns a single `Shift` specified by `id`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `Shift` being retrieved.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/shifts/{{id}}
+- key: update_shift
+  name: UpdateShift
+  description: Updates an existing `Shift`.
+  params:
+  - name: id
+    type: text
+    description: The ID of the object being updated.
+  - name: shift
+    type: json
+    description: >-
+      A record of the hourly rate, start, and end times for a single work shift for
+      an employee. This might include a record of the start and end times for breaks
+      taken during the shift.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/labor/shifts/{{id}}
+    body:
+      shift: "{{shift}}"
+- key: delete_shift
+  name: DeleteShift
+  description: Deletes a `Shift`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `Shift` being deleted.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/labor/shifts/{{id}}
+- key: list_team_member_wages
+  name: ListTeamMemberWages
+  description: Returns a paginated list of `TeamMemberWage` instances for a business.
+  params:
+  - name: team_member_id
+    type: text
+    optional: true
+    description: >-
+      Filter the returned wages to only those that are associated with the specified
+      team member.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of `TeamMemberWage` results to return per page. The number
+      can range between 1 and 200. The default is 200.
+  - name: cursor
+    type: text
+    optional: true
+    description: A pointer to the next page of `EmployeeWage` results to fetch.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/team-member-wages
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      team_member_id: "{{team_member_id}}"
+- key: get_team_member_wage
+  name: GetTeamMemberWage
+  description: Returns a single `TeamMemberWage` specified by `id `.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `TeamMemberWage` being retrieved.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/team-member-wages/{{id}}
+- key: list_workweek_configs
+  name: ListWorkweekConfigs
+  description: Returns a list of `WorkweekConfig` instances for a business.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of `WorkweekConfigs` results to return per page.
+  - name: cursor
+    type: text
+    optional: true
+    description: A pointer to the next page of `WorkweekConfig` results to fetch.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/labor/workweek-configs
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+- key: update_workweek_config
+  name: UpdateWorkweekConfig
+  description: Updates a `WorkweekConfig`.
+  params:
+  - name: id
+    type: text
+    description: The UUID for the `WorkweekConfig` object being updated.
+  - name: workweek_config
+    type: json
+    description: >-
+      Sets the day of the week and hour of the day that a business starts a workweek.
+      This is used to calculate overtime pay.
+  folder: Square Connect API/Labor
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/labor/workweek-configs/{{id}}
+    body:
+      workweek_config: "{{workweek_config}}"
+- key: list_locations
+  name: ListLocations
+  description: Provides information of all locations of a business.
+  folder: Square Connect API/Locations
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/locations
+  records: /locations
+- key: create_location
+  name: CreateLocation
+  description: Creates a location.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: location."
+  folder: Square Connect API/Locations
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/locations
+    body: "{{body}}"
+- key: retrieve_location
+  name: RetrieveLocation
+  description: >-
+    Retrieves details of a location. You can specify "main" as the location ID to
+    retrieve details of the main location.
+  params:
+  - name: location_id
+    type: text
+    description: >-
+      The ID of the location to retrieve. If you specify the string "main", then the
+      endpoint returns the main location.
+  folder: Square Connect API/Locations
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/{{location_id}}
+- key: update_location
+  name: UpdateLocation
+  description: Updates a location.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location."
+  folder: Square Connect API/Locations
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/locations/{{location_id}}
+    body: "{{body}}"
+- key: create_checkout
+  name: CreateCheckout
+  description: >-
+    Links a `checkoutId` to a `checkout_page_url` that customers are directed to in
+    order to provide their payment information using a payment processing workflow
+    hosted on connect.squareup.com.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the business location to associate the checkout with.
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key, order. Optional: additional_recipients, ask_for_shipping_address, merchant_support_email, note, pre_populate_buyer_email, pre_populate_shipping_address, redirect_url."
+  folder: Square Connect API/Checkout
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/locations/{{location_id}}/checkouts
+    body: "{{body}}"
+- key: get_v2_locations_location_id_refunds
+  name: ListRefunds (get_v2_locations_location_id_refunds)
+  description: Lists refunds for one of a business's locations.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to list refunds for.
+  - name: begin_time
+    type: text
+    optional: true
+    description: The beginning of the requested reporting period, in RFC 3339 format.
+  - name: end_time
+    type: text
+    optional: true
+    description: The end of the requested reporting period, in RFC 3339 format.
+  - name: sort_order
+    type: text
+    optional: true
+    description: >-
+      The order in which results are listed in the response (`ASC` for oldest first,
+      `DESC` for newest first).
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/{{location_id}}/refunds
+    query:
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      sort_order: "{{sort_order}}"
+  records: /refunds
+  paging:
+    paging: cursor
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: list_transactions
+  name: ListTransactions
+  description: Lists transactions for a particular location.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to list transactions for.
+  - name: begin_time
+    type: text
+    optional: true
+    description: The beginning of the requested reporting period, in RFC 3339 format.
+  - name: end_time
+    type: text
+    optional: true
+    description: The end of the requested reporting period, in RFC 3339 format.
+  - name: sort_order
+    type: text
+    optional: true
+    description: >-
+      The order in which results are listed in the response (`ASC` for oldest first,
+      `DESC` for newest first).
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/{{location_id}}/transactions
+    query:
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      sort_order: "{{sort_order}}"
+  records: /transactions
+  paging:
+    paging: cursor
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: charge
+  name: Charge
+  description: Charges a card represented by a card nonce or a customer's card on file.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the location to associate the created transaction with.
+  - name: body
+    type: json
+    description: "JSON body. Required: amount_money, idempotency_key. Optional: additional_recipients, billing_address, buyer_email_address, card_nonce, customer_card_id, customer_id, delay_capture, note, order_id, reference_id, shipping_address, verification_token."
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/locations/{{location_id}}/transactions
+    body: "{{body}}"
+- key: retrieve_transaction
+  name: RetrieveTransaction
+  description: Retrieves details for a single transaction.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the transaction's associated location.
+  - name: transaction_id
+    type: text
+    description: The ID of the transaction to retrieve.
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/locations/{{location_id}}/transactions/{{transaction_id}}
+- key: capture_transaction
+  name: CaptureTransaction
+  description: >-
+    Captures a transaction that was created with the
+    [Charge](https://developer.squareup.com/reference/square_2021-08-18/transactions-api/charge) endpoint with a
+    `delay_capture` value of `true`.
+  params:
+  - name: location_id
+    type: text
+  - name: transaction_id
+    type: text
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/locations/{{location_id}}/transactions/{{transaction_id}}/capture
+- key: post_v2_locations_location_id_transactions_transaction_id_refund
+  name: CreateRefund (post_v2_locations_location_id_transactions_transaction_id_refund)
+  description: Initiates a refund for a previously charged tender.
+  params:
+  - name: location_id
+    type: text
+    description: The ID of the original transaction's associated location.
+  - name: transaction_id
+    type: text
+    description: The ID of the original transaction that includes the tender to refund.
+  - name: body
+    type: json
+    description: "JSON body. Required: amount_money, idempotency_key, tender_id. Optional: reason."
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/locations/{{location_id}}/transactions/{{transaction_id}}/refund
+    body: "{{body}}"
+- key: void_transaction
+  name: VoidTransaction
+  description: >-
+    Cancels a transaction that was created with the
+    [Charge](https://developer.squareup.com/reference/square_2021-08-18/transactions-api/charge) endpoint with a
+    `delay_capture` value of `true`.
+  params:
+  - name: location_id
+    type: text
+  - name: transaction_id
+    type: text
+  folder: Square Connect API/Transactions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/locations/{{location_id}}/transactions/{{transaction_id}}/void
+- key: create_loyalty_account
+  name: CreateLoyaltyAccount
+  description: >-
+    Creates a loyalty account. To create a loyalty account, you must provide the
+    `program_id` and a `mapping` with the `phone_number` of the buyer.
+  params:
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies this `CreateLoyaltyAccount` request. Keys can
+      be any valid string, but must be unique for every request.
+  - name: loyalty_account
+    type: json
+    description: >-
+      Describes a loyalty account. For more information, see [Manage Loyalty Accounts
+      Using the Loyalty API](https://developer.squareup.com/docs/loyalty-api/overview).
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/accounts
+    body:
+      idempotency_key: "{{idempotency_key}}"
+      loyalty_account: "{{loyalty_account}}"
+- key: search_loyalty_accounts
+  name: SearchLoyaltyAccounts
+  description: Searches for loyalty accounts in a loyalty program.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/accounts/search
+    body: "{{body}}"
+- key: retrieve_loyalty_account
+  name: RetrieveLoyaltyAccount
+  description: Retrieves a loyalty account.
+  params:
+  - name: account_id
+    type: text
+    description: >-
+      The ID of the [loyalty
+      account](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyAccount) to retrieve.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/loyalty/accounts/{{account_id}}
+- key: accumulate_loyalty_points
+  name: AccumulateLoyaltyPoints
+  description: Adds points to a loyalty account.
+  params:
+  - name: account_id
+    type: text
+    description: >-
+      The [loyalty
+      account](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyAccount) ID to which to add the points.
+  - name: accumulate_points
+    type: json
+    description: Provides metadata when the event `type` is `ACCUMULATE_POINTS`.
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies the `AccumulateLoyaltyPoints` request. Keys can
+      be any valid string but must be unique for every request.
+  - name: location_id
+    type: text
+    description: >-
+      The
+      [location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location) where the purchase was made.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/accounts/{{account_id}}/accumulate
+    body:
+      accumulate_points: "{{accumulate_points}}"
+      idempotency_key: "{{idempotency_key}}"
+      location_id: "{{location_id}}"
+- key: adjust_loyalty_points
+  name: AdjustLoyaltyPoints
+  description: Adds points to or subtracts points from a buyer's account.
+  params:
+  - name: account_id
+    type: text
+    description: >-
+      The ID of the [loyalty
+      account](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyAccount) in which to adjust the points.
+  - name: adjust_points
+    type: json
+    description: Provides metadata when the event `type` is `ADJUST_POINTS`.
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies this `AdjustLoyaltyPoints` request. Keys can be
+      any valid string, but must be unique for every request.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/accounts/{{account_id}}/adjust
+    body:
+      adjust_points: "{{adjust_points}}"
+      idempotency_key: "{{idempotency_key}}"
+- key: search_loyalty_events
+  name: SearchLoyaltyEvents
+  description: Searches for loyalty events.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/events/search
+    body: "{{body}}"
+- key: list_loyalty_programs
+  name: ListLoyaltyPrograms
+  description: >-
+    Returns a list of loyalty programs in the seller's account. Loyalty programs
+    define how buyers can earn points and redeem points for rewards. Square sellers can
+    have only one loyalty program, which is created and managed from the Seller
+    Dashboard. For more information, see [Loyalty Program
+    Overview](https://developer.squareup.com/docs/loyalty/overview).
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/loyalty/programs
+  records: /programs
+- key: retrieve_loyalty_program
+  name: RetrieveLoyaltyProgram
+  description: >-
+    Retrieves the loyalty program in a seller's account, specified by the program
+    ID or the keyword `main`.
+  params:
+  - name: program_id
+    type: text
+    description: >-
+      The ID of the loyalty program or the keyword `main`. Either value can be used
+      to retrieve the single loyalty program that belongs to the seller.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/loyalty/programs/{{program_id}}
+- key: calculate_loyalty_points
+  name: CalculateLoyaltyPoints
+  description: Calculates the points a purchase earns.
+  params:
+  - name: program_id
+    type: text
+    description: >-
+      The [loyalty
+      program](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyProgram) ID, which defines the rules for accruing points.
+  - name: body
+    type: json
+    description: "JSON body. Optional: order_id, transaction_amount_money."
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/programs/{{program_id}}/calculate
+    body: "{{body}}"
+- key: create_loyalty_reward
+  name: CreateLoyaltyReward
+  description: "Creates a loyalty reward. In the process, the endpoint does following:"
+  params:
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies this `CreateLoyaltyReward` request. Keys can be
+      any valid string, but must be unique for every request.
+  - name: reward
+    type: json
+    description: >-
+      Represents a contract to redeem loyalty points for a [reward
+      tier](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyProgramRewardTier)
+      discount. Loyalty rewards can be in an ISSUED, REDEEMED, or DELETED state. For
+      more information, see [Redeem loyalty rewards](https://devel…
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/rewards
+    body:
+      idempotency_key: "{{idempotency_key}}"
+      reward: "{{reward}}"
+- key: search_loyalty_rewards
+  name: SearchLoyaltyRewards
+  description: Searches for loyalty rewards in a loyalty account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/rewards/search
+    body: "{{body}}"
+- key: retrieve_loyalty_reward
+  name: RetrieveLoyaltyReward
+  description: Retrieves a loyalty reward.
+  params:
+  - name: reward_id
+    type: text
+    description: >-
+      The ID of the [loyalty
+      reward](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyReward) to retrieve.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/loyalty/rewards/{{reward_id}}
+- key: delete_loyalty_reward
+  name: DeleteLoyaltyReward
+  description: "Deletes a loyalty reward by doing the following:"
+  params:
+  - name: reward_id
+    type: text
+    description: >-
+      The ID of the [loyalty
+      reward](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyReward) to delete.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/loyalty/rewards/{{reward_id}}
+- key: redeem_loyalty_reward
+  name: RedeemLoyaltyReward
+  description: Redeems a loyalty reward.
+  params:
+  - name: reward_id
+    type: text
+    description: >-
+      The ID of the [loyalty
+      reward](https://developer.squareup.com/reference/square_2021-08-18/objects/LoyaltyReward) to redeem.
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies this `RedeemLoyaltyReward` request. Keys can be
+      any valid string, but must be unique for every request.
+  - name: location_id
+    type: text
+    description: >-
+      The ID of the
+      [location](https://developer.squareup.com/reference/square_2021-08-18/objects/Location) where the reward is redeemed.
+  folder: Square Connect API/Loyalty
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/loyalty/rewards/{{reward_id}}/redeem
+    body:
+      idempotency_key: "{{idempotency_key}}"
+      location_id: "{{location_id}}"
+- key: list_merchants
+  name: ListMerchants
+  description: Returns `Merchant` information for a given access token.
+  params:
+  - name: cursor
+    type: integer
+    optional: true
+    description: The cursor generated by the previous response.
+  folder: Square Connect API/Merchants
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/merchants
+    query:
+      cursor: "{{cursor}}"
+- key: retrieve_merchant
+  name: RetrieveMerchant
+  description: Retrieve a `Merchant` object for the given `merchant_id`.
+  params:
+  - name: merchant_id
+    type: text
+    description: >-
+      The ID of the merchant to retrieve. If the string "me" is supplied as the ID,
+      then retrieve the merchant that is currently accessible to this call.
+  folder: Square Connect API/Merchants
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/merchants/{{merchant_id}}
+- key: create_order
+  name: CreateOrder
+  description: >-
+    Creates a new
+    [order](https://developer.squareup.com/reference/square_2021-08-18/objects/Order) that can include information about products for purchase and
+    settings to apply to the purchase.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: idempotency_key, order."
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/orders
+    body: "{{body}}"
+- key: batch_retrieve_orders
+  name: BatchRetrieveOrders
+  description: >-
+    Retrieves a set of
+    [orders](https://developer.squareup.com/reference/square_2021-08-18/objects/Order) by their IDs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: order_ids. Optional: location_id."
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/orders/batch-retrieve
+    body: "{{body}}"
+- key: calculate_order
+  name: CalculateOrder
+  description: Enables applications to preview order pricing without creating an order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: order. Optional: proposed_rewards."
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/orders/calculate
+    body: "{{body}}"
+- key: search_orders
+  name: SearchOrders
+  description: >-
+    Search all orders for one or more locations. Orders include all sales, returns,
+    and exchanges regardless of how or when they entered the Square ecosystem (such
+    as Point of Sale, Invoices, and Connect APIs).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, location_ids, query, return_entries."
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/orders/search
+    body: "{{body}}"
+- key: get_v2_orders_order_id
+  name: RetrieveOrder (get_v2_orders_order_id)
+  description: >-
+    Retrieves an
+    [Order](https://developer.squareup.com/reference/square_2021-08-18/objects/Order) by ID.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order to retrieve.
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/orders/{{order_id}}
+- key: put_v2_orders_order_id
+  name: UpdateOrder (put_v2_orders_order_id)
+  description: >-
+    Updates an open
+    [order](https://developer.squareup.com/reference/square_2021-08-18/objects/Order) by adding, replacing, or deleting fields. Orders with a
+    `COMPLETED` or `CANCELED` state cannot be updated.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields_to_clear, idempotency_key, order."
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/orders/{{order_id}}
+    body: "{{body}}"
+- key: pay_order
+  name: PayOrder
+  description: >-
+    Pay for an
+    [order](https://developer.squareup.com/reference/square_2021-08-18/objects/Order) using one or more approved
+    [payments](https://developer.squareup.com/reference/square_2021-08-18/objects/Payment) or settle an order with a total of
+    `0`.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order being paid.
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key. Optional: order_version, payment_ids."
+  folder: Square Connect API/Orders
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/orders/{{order_id}}/pay
+    body: "{{body}}"
+- key: get_v2_payments
+  name: ListPayments (get_v2_payments)
+  description: Retrieves a list of payments taken by the account making the request.
+  params:
+  - name: begin_time
+    type: text
+    optional: true
+    description: "The timestamp for the beginning of the reporting period, in RFC 3339 format. Inclusive. Default: The current time minus one year."
+  - name: end_time
+    type: text
+    optional: true
+    description: The timestamp for the end of the reporting period, in RFC 3339 format.
+  - name: sort_order
+    type: text
+    optional: true
+    description: "The order in which results are listed: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default)."
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      Limit results to the location supplied. By default, results are returned for
+      the default (main) location associated with the seller.
+  - name: total
+    type: integer
+    optional: true
+    description: The exact amount in the `total_money` for a payment.
+  - name: last_4
+    type: text
+    optional: true
+    description: The last four digits of a payment card.
+  - name: card_brand
+    type: text
+    optional: true
+    description: The brand of the payment card (for example, VISA).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/payments
+    query:
+      begin_time: "{{begin_time}}"
+      card_brand: "{{card_brand}}"
+      end_time: "{{end_time}}"
+      last_4: "{{last_4}}"
+      location_id: "{{location_id}}"
+      sort_order: "{{sort_order}}"
+      total: "{{total}}"
+  records: /payments
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: create_payment
+  name: CreatePayment
+  description: >-
+    Creates a payment using the provided source. You can use this endpoint to
+    charge a card (credit/debit card or Square gift card) or record a payment that the
+    seller received outside of Square (cash payment from a buyer or a payment that an
+    external entity processed on behalf of the seller).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount_money, idempotency_key, source_id. Optional: accept_partial_authorization, app_fee_money, autocomplete, billing_address, buyer_email_address, cash_details, customer_id, delay_duration, external_details, location_id, note, order_id, reference_id, shipping_address, statement_description_identifier, tip_money, verification_token."
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/payments
+    body: "{{body}}"
+- key: cancel_payment_by_idempotency_key
+  name: CancelPaymentByIdempotencyKey
+  description: >-
+    Cancels (voids) a payment identified by the idempotency key that is specified
+    in the request.
+  params:
+  - name: idempotency_key
+    type: text
+    description: The `idempotency_key` identifying the payment to be canceled.
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/payments/cancel
+    body:
+      idempotency_key: "{{idempotency_key}}"
+- key: get_payment
+  name: GetPayment
+  description: Retrieves details for a specific payment.
+  params:
+  - name: payment_id
+    type: text
+    description: A unique ID for the desired payment.
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/payments/{{payment_id}}
+- key: update_payment
+  name: UpdatePayment
+  description: >-
+    Updates a payment with the APPROVED status. You can update the `amount_money`
+    and `tip_money` using this endpoint.
+  params:
+  - name: payment_id
+    type: text
+    description: The ID of the payment to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key. Optional: payment."
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/payments/{{payment_id}}
+    body: "{{body}}"
+- key: cancel_payment
+  name: CancelPayment
+  description: >-
+    Cancels (voids) a payment. You can use this endpoint to cancel a payment with
+    the APPROVED `status`.
+  params:
+  - name: payment_id
+    type: text
+    description: The ID of the payment to cancel.
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/payments/{{payment_id}}/cancel
+- key: complete_payment
+  name: CompletePayment
+  description: >-
+    Completes (captures) a payment. By default, payments are set to complete
+    immediately after they are created.
+  params:
+  - name: payment_id
+    type: text
+    description: The unique ID identifying the payment to be completed.
+  folder: Square Connect API/Payments
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/payments/{{payment_id}}/complete
+- key: list_payment_refunds
+  name: ListPaymentRefunds
+  description: Retrieves a list of refunds for the account making the request.
+  params:
+  - name: begin_time
+    type: text
+    optional: true
+    description: >-
+      The timestamp for the beginning of the requested reporting period, in RFC 3339
+      format.
+  - name: end_time
+    type: text
+    optional: true
+    description: The timestamp for the end of the requested reporting period, in RFC 3339 format.
+  - name: sort_order
+    type: text
+    optional: true
+    description: "The order in which results are listed: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default)."
+  - name: location_id
+    type: text
+    optional: true
+    description: >-
+      Limit results to the location supplied. By default, results are returned for
+      all locations associated with the seller.
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      If provided, only refunds with the given status are returned. For a list of
+      refund status values, see
+      [PaymentRefund](https://developer.squareup.com/reference/square_2021-08-18/objects/PaymentRefund).
+  - name: source_type
+    type: text
+    optional: true
+    description: >-
+      If provided, only refunds with the given source type are returned. - `CARD` -
+      List refunds only for payments where `CARD` was specified as the payment source.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Square Connect API/Refunds
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/refunds
+    query:
+      begin_time: "{{begin_time}}"
+      end_time: "{{end_time}}"
+      location_id: "{{location_id}}"
+      sort_order: "{{sort_order}}"
+      source_type: "{{source_type}}"
+      status: "{{status}}"
+  records: /refunds
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: refund_payment
+  name: RefundPayment
+  description: >-
+    Refunds a payment. You can refund the entire payment amount or a portion of it.
+    You can use this endpoint to refund a card payment or record a refund of a cash
+    or external payment. For more information, see [Refund
+    Payment](https://developer.squareup.com/docs/payments-api/refund-payments).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount_money, idempotency_key, payment_id. Optional: app_fee_money, reason."
+  folder: Square Connect API/Refunds
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/refunds
+    body: "{{body}}"
+- key: get_payment_refund
+  name: GetPaymentRefund
+  description: Retrieves a specific refund using the `refund_id`.
+  params:
+  - name: refund_id
+    type: text
+    description: The unique ID for the desired `PaymentRefund`.
+  folder: Square Connect API/Refunds
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/refunds/{{refund_id}}
+- key: list_sites
+  name: ListSites
+  description: Lists the Square Online sites that belong to a seller.
+  folder: Square Connect API/Sites
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/sites
+  records: /sites
+- key: retrieve_snippet
+  name: RetrieveSnippet
+  description: >-
+    Retrieves your snippet from a Square Online site. A site can contain snippets
+    from multiple snippet applications, but you can retrieve only the snippet that was
+    added by your application.
+  params:
+  - name: site_id
+    type: text
+    description: The ID of the site that contains the snippet.
+  folder: Square Connect API/Snippets
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/sites/{{site_id}}/snippet
+  records: /errors
+- key: upsert_snippet
+  name: UpsertSnippet
+  description: >-
+    Adds a snippet to a Square Online site or updates the existing snippet on the
+    site. The snippet code is appended to the end of the `head` element on every page
+    of the site, except checkout pages. A snippet application can add one snippet to
+    a given site.
+  params:
+  - name: site_id
+    type: text
+    description: The ID of the site where you want to add or update the snippet.
+  - name: snippet
+    type: json
+    description: >-
+      Represents the snippet that is added to a Square Online site. The snippet code
+      is injected into the `head` element of all pages on the site, except for checkout
+      pages.
+  folder: Square Connect API/Snippets
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/sites/{{site_id}}/snippet
+    body:
+      snippet: "{{snippet}}"
+- key: delete_snippet
+  name: DeleteSnippet
+  description: Removes your snippet from a Square Online site.
+  params:
+  - name: site_id
+    type: text
+    description: The ID of the site that contains the snippet.
+  folder: Square Connect API/Snippets
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/sites/{{site_id}}/snippet
+- key: create_subscription
+  name: CreateSubscription
+  description: Creates a subscription for a customer to a subscription plan.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: customer_id, location_id, plan_id. Optional: canceled_date, card_id, idempotency_key, price_override_money, start_date, tax_percentage, timezone."
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/subscriptions
+    body: "{{body}}"
+- key: search_subscriptions
+  name: SearchSubscriptions
+  description: >-
+    Searches for subscriptions. Results are ordered chronologically by subscription
+    creation date. If the request specifies more than one location ID, the endpoint
+    orders the result by location ID, and then by creation date within each location.
+    If no locations are given in the query, all locations are searched.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/subscriptions/search
+    body: "{{body}}"
+- key: retrieve_subscription
+  name: RetrieveSubscription
+  description: Retrieves a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the subscription to retrieve.
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/subscriptions/{{subscription_id}}
+- key: update_subscription
+  name: UpdateSubscription
+  description: >-
+    Updates a subscription. You can set, modify, and clear the `subscription` field
+    values.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID for the subscription to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: subscription."
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/subscriptions/{{subscription_id}}
+    body: "{{body}}"
+- key: cancel_subscription
+  name: CancelSubscription
+  description: >-
+    Sets the `canceled_date` field to the end of the active billing period. After
+    this date, the status changes from ACTIVE to CANCELED.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the subscription to cancel.
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/subscriptions/{{subscription_id}}/cancel
+- key: list_subscription_events
+  name: ListSubscriptionEvents
+  description: >-
+    Lists all events for a specific subscription. In the current implementation,
+    only `START_SUBSCRIPTION` and `STOP_SUBSCRIPTION` (when the subscription was
+    canceled) events are returned.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the subscription to retrieve the events for.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      A pagination cursor returned by a previous call to this endpoint. Provide this
+      to retrieve the next set of results for the original query.
+  - name: limit
+    type: integer
+    optional: true
+    description: The upper limit on the number of subscription events to return in the response.
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/subscriptions/{{subscription_id}}/events
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+- key: resume_subscription
+  name: ResumeSubscription
+  description: Resumes a deactivated subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the subscription to resume.
+  folder: Square Connect API/Subscriptions
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/subscriptions/{{subscription_id}}/resume
+- key: create_team_member
+  name: CreateTeamMember
+  description: "Creates a single `TeamMember` object. The `TeamMember` object is returned on successful creates. You must provide the following values in your request to this endpoint: - `given_name` - `family_name`"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: idempotency_key, team_member."
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/team-members
+    body: "{{body}}"
+- key: bulk_create_team_members
+  name: BulkCreateTeamMembers
+  description: >-
+    Creates multiple `TeamMember` objects. The created `TeamMember` objects are
+    returned on successful creates. This process is non-transactional and processes as
+    much of the request as possible. If one of the creates in the request cannot be
+    successfully processed, the request is not marked as failed, but the body of the
+    response contains explicit error information for the failed create.
+  params:
+  - name: team_members
+    type: json
+    description: >-
+      The data used to create the `TeamMember` objects. Each key is the
+      `idempotency_key` that maps to the `CreateTeamMemberRequest`.
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/team-members/bulk-create
+    body:
+      team_members: "{{team_members}}"
+- key: bulk_update_team_members
+  name: BulkUpdateTeamMembers
+  description: >-
+    Updates multiple `TeamMember` objects. The updated `TeamMember` objects are
+    returned on successful updates. This process is non-transactional and processes as
+    much of the request as possible. If one of the updates in the request cannot be
+    successfully processed, the request is not marked as failed, but the body of the
+    response contains explicit error information for the failed update. Learn about
+    [Troubleshooting the Team
+    API](https://developer.squareup.com/docs/team/troubleshooting#bulk-update…
+  params:
+  - name: team_members
+    type: json
+    description: >-
+      The data used to update the `TeamMember` objects. Each key is the
+      `team_member_id` that maps to the `UpdateTeamMemberRequest`.
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/team-members/bulk-update
+    body:
+      team_members: "{{team_members}}"
+- key: search_team_members
+  name: SearchTeamMembers
+  description: "Returns a paginated list of `TeamMember` objects for a business. The list can be filtered by the following: - location IDs - `status`"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/team-members/search
+    body: "{{body}}"
+- key: retrieve_team_member
+  name: RetrieveTeamMember
+  description: >-
+    Retrieves a `TeamMember` object for the given `TeamMember.id`. Learn about
+    [Troubleshooting the Team
+    API](https://developer.squareup.com/docs/team/troubleshooting#retrieve-a-team-member).
+  params:
+  - name: team_member_id
+    type: text
+    description: The ID of the team member to retrieve.
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/team-members/{{team_member_id}}
+- key: update_team_member
+  name: UpdateTeamMember
+  description: >-
+    Updates a single `TeamMember` object. The `TeamMember` object is returned on
+    successful updates. Learn about [Troubleshooting the Team
+    API](https://developer.squareup.com/docs/team/troubleshooting#update-a-team-member).
+  params:
+  - name: team_member_id
+    type: text
+    description: The ID of the team member to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: team_member."
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/team-members/{{team_member_id}}
+    body: "{{body}}"
+- key: retrieve_wage_setting
+  name: RetrieveWageSetting
+  description: >-
+    Retrieves a `WageSetting` object for a team member specified by
+    `TeamMember.id`. Learn about [Troubleshooting the Team
+    API](https://developer.squareup.com/docs/team/troubleshooting#retrievewagesetting).
+  params:
+  - name: team_member_id
+    type: text
+    description: The ID of the team member for which to retrieve the wage setting.
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/team-members/{{team_member_id}}/wage-setting
+  records: /errors
+- key: update_wage_setting
+  name: UpdateWageSetting
+  description: >-
+    Creates or updates a `WageSetting` object. The object is created if a
+    `WageSetting` with the specified `team_member_id` does not exist. Otherwise, it fully
+    replaces the `WageSetting` object for the team member. The `WageSetting` is returned
+    on a successful update. Learn about [Troubleshooting the Team
+    API](https://developer.squareup.com/docs/team/troubleshooting#create-or-update-a-wage-setting).
+  params:
+  - name: team_member_id
+    type: text
+    description: The ID of the team member for which to update the `WageSetting` object.
+  - name: wage_setting
+    type: json
+    description: An object representing a team member's wage information.
+  folder: Square Connect API/Team
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/team-members/{{team_member_id}}/wage-setting
+    body:
+      wage_setting: "{{wage_setting}}"
+- key: create_terminal_checkout
+  name: CreateTerminalCheckout
+  description: >-
+    Creates a Terminal checkout request and sends it to the specified device to
+    take a payment for the requested amount.
+  params:
+  - name: checkout
+    type: json
+  - name: idempotency_key
+    type: text
+    description: >-
+      A unique string that identifies this `CreateCheckout` request. Keys can be any
+      valid string but must be unique for every `CreateCheckout` request.
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/terminals/checkouts
+    body:
+      checkout: "{{checkout}}"
+      idempotency_key: "{{idempotency_key}}"
+- key: search_terminal_checkouts
+  name: SearchTerminalCheckouts
+  description: >-
+    Retrieves a filtered list of Terminal checkout requests created by the account
+    making the request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/terminals/checkouts/search
+    body: "{{body}}"
+- key: get_terminal_checkout
+  name: GetTerminalCheckout
+  description: Retrieves a Terminal checkout request by `checkout_id`.
+  params:
+  - name: checkout_id
+    type: text
+    description: The unique ID for the desired `TerminalCheckout`.
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/terminals/checkouts/{{checkout_id}}
+- key: cancel_terminal_checkout
+  name: CancelTerminalCheckout
+  description: Cancels a Terminal checkout request if the status of the request permits it.
+  params:
+  - name: checkout_id
+    type: text
+    description: The unique ID for the desired `TerminalCheckout`.
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/terminals/checkouts/{{checkout_id}}/cancel
+- key: create_terminal_refund
+  name: CreateTerminalRefund
+  description: Creates a request to refund an Interac payment completed on a Square Terminal.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: idempotency_key. Optional: refund."
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/terminals/refunds
+    body: "{{body}}"
+- key: search_terminal_refunds
+  name: SearchTerminalRefunds
+  description: >-
+    Retrieves a filtered list of Interac Terminal refund requests created by the
+    seller making the request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: cursor, limit, query."
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/terminals/refunds/search
+    body: "{{body}}"
+- key: get_terminal_refund
+  name: GetTerminalRefund
+  description: Retrieves an Interac Terminal refund object by ID.
+  params:
+  - name: terminal_refund_id
+    type: text
+    description: The unique ID for the desired `TerminalRefund`.
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  request:
+    method: get
+    path: /v2/terminals/refunds/{{terminal_refund_id}}
+- key: cancel_terminal_refund
+  name: CancelTerminalRefund
+  description: >-
+    Cancels an Interac Terminal refund request by refund request ID if the status
+    of the request permits it.
+  params:
+  - name: terminal_refund_id
+    type: text
+    description: The unique ID for the desired `TerminalRefund`.
+  folder: Square Connect API/Terminal
+  connector: squareup_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/terminals/refunds/{{terminal_refund_id}}/cancel

@@ -1,0 +1,62 @@
+key: o2_cz_mobility
+name: o2.cz:mobility
+version: "0.1.0"
+connectors:
+- name: o2_cz_mobility
+  kind: rest
+  host: developer.o2.cz
+  port: 443
+  tls: true
+  rest:
+    base_path: /mobility/sandbox/api
+    auth: none
+queries:
+- key: get_info
+  name: Information about versions of application and data.
+  folder: Mobility API/info
+  connector: o2_cz_mobility
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: transit
+  name: Transit between basic residential units
+  description: >-
+    Get count of objects that were moving between basic residential units or
+    objects that were visiting these basic residential units. Specific object's occurence
+    type in the base residential unit can be requested. If none occurence type is
+    present in the request or both occurence types are zero, the result will be
+    aggregation of all types of occurence for given base residential units. More about base
+    residential units can be found at https://www.czso.cz/csu/rso/zsj_rso (czech).
+  params:
+  - name: from
+    type: text
+    description: source basic residential unit
+  - name: to
+    type: text
+    description: destination basic residential unit
+  - name: uniques
+    type: text
+    description: all or only uniques (0 - all, 1 - uniques)
+  - name: from_type
+    type: text
+    optional: true
+    description: >-
+      occurence type in the source basic residential unit (1 - transit, 2 - visit, 0
+      - both)
+  - name: to_type
+    type: text
+    optional: true
+    description: >-
+      occurence type in the destination basic residential unit (1 - transit, 2 -
+      visit, 0 - both)
+  folder: Mobility API/transit
+  connector: o2_cz_mobility
+  kind: http
+  request:
+    method: get
+    path: /transit/{{from}}/{{to}}
+    query:
+      fromType: "{{from_type}}"
+      toType: "{{to_type}}"
+      uniques: "{{uniques}}"

@@ -1,0 +1,1447 @@
+key: trashnothing_com
+name: trashnothing.com
+version: "0.1.0"
+connectors:
+- name: trashnothing_com
+  kind: rest
+  host: trashnothing.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1.3
+    auth: none
+queries:
+- key: get_conversations
+  name: List conversations
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: "Used to filter messases by category. Must be set to one of the following three categories: inbox, archived, blocked"
+  - name: num_messages
+    type: integer
+    optional: true
+    description: >-
+      The number of recent messages to return with each conversation. Additional
+      messages can be retrieved using get conversation messages endpoint.
+  - name: include_num_unread
+    type: integer
+    optional: true
+    description: >-
+      If set to 1, the num_unread field in the response will be set to the count of
+      the total number of conversations that have unread messages. <br /><br /> This is
+      useful for showing users the total number of unread messages that they have in
+      their inbox. Calculating the count will slow the request dow…
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: size
+    type: integer
+    default: 30
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /conversations
+    query:
+      category: "{{category}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      include_num_unread: "{{include_num_unread}}"
+      num_messages: "{{num_messages}}"
+  records: /conversations
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_conversations
+  name: Search conversations
+  description: Searches all conversations except blocked conversations.
+  params:
+  - name: search
+    type: text
+    description: The search query used to find conversations and messages.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: size
+    type: integer
+    default: 30
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /conversations/search
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      search: "{{search}}"
+  records: /conversations
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_conversation
+  name: Delete conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation to delete.
+  - name: message_id
+    type: text
+    description: The ID of the newest message in the conversation that the client has downloaded.
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversations/{{conversation_id}}
+    query:
+      message_id: "{{message_id}}"
+- key: archive_conversation
+  name: Archive conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation to archive.
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}/archive
+- key: block_conversation
+  name: Block conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation to block.
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}/block
+- key: get_conversation_messages
+  name: List conversation messages
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation to return messages from.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: include_conversation
+    type: integer
+    optional: true
+    description: If set to 1, the conversation will be returned along with the messages.
+  - name: size
+    type: integer
+    default: 30
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /conversations/{{conversation_id}}/messages
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      include_conversation: "{{include_conversation}}"
+  records: /messages
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: unarchive_conversation
+  name: Unarchive conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation to unarchive.
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}/unarchive
+- key: unblock_conversation
+  name: Unblock conversation
+  params:
+  - name: conversation_id
+    type: text
+    description: The ID of the conversation to unblock.
+  folder: trash nothing/messages
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversations/{{conversation_id}}/unblock
+- key: search_groups
+  name: Search groups
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Find groups that have the given text somewhere in their name (case insensitive).
+  - name: latitude
+    type: number
+    optional: true
+    description: Find groups near the given latitude and longitude.
+  - name: longitude
+    type: number
+    optional: true
+    description: Find groups near the given latitude and longitude.
+  - name: distance
+    type: number
+    optional: true
+    description: >-
+      When latitude and longitude are passed, distance can optionally be passed to
+      only return groups within a certain distance (in kilometers) from the point
+      specified by the latitude and longitude. The distance must be > 0 and <= 150 and will
+      default to 100.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Find groups in the given country where country is a 2 letter country code for
+      the country (see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2 ).
+  - name: region
+    type: text
+    optional: true
+    description: "For countries with regions (AU, CA, GB, US), search groups in a specific region as specified by the region abbreviation. The supported regions and their abbreviations are listed below. <br /><br /> NOTE: The region and postal_code parameters cannot be used at the same time and if both are passed th…"
+  - name: postal_code
+    type: text
+    optional: true
+    description: "Find groups in the given postal code. Only a few countries support postal code searches (US, CA, AU, GB). The country parameter must be passed when the postal_code parameter is set. <br /><br /> NOTE: The region and postal_code parameters cannot be used at the same time and if both are passed then…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/groups
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      country: "{{country}}"
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      name: "{{name}}"
+      postal_code: "{{postal_code}}"
+      region: "{{region}}"
+  records: /groups
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_groups_by_ids
+  name: Retrieve multiple groups
+  params:
+  - name: group_ids
+    type: text
+    description: >-
+      The IDs of the groups to retrieve. If more than 20 group IDs are passed, only
+      the first 20 groups will be returned.
+  folder: trash nothing/groups
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /groups/multiple
+    query:
+      group_ids: "{{group_ids}}"
+- key: get_group
+  name: Retrieve a group
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group to retrieve.
+  folder: trash nothing/groups
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}
+- key: submit_answers
+  name: Submit group answers
+  description: "Submits answers to a groups' membership questionnaire. <br /><br /> The request body should be a JSON object mapping each question from the group membership.questionnaire.questions field to an answer (eg. {\"Where do you live?\": \"New York City\"} ). All questions are required so no null or empty string answers are allowed."
+  params:
+  - name: group_id
+    type: text
+    description: The group ID of the group that the user is submitting answers for.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: trash nothing/groups
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/answers
+    body: "{{body}}"
+- key: leave_group
+  name: Leave a group
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group to leave.
+  folder: trash nothing/groups
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/unsubscribe
+- key: get_photos_by_ids
+  name: Retrieve multiple photos
+  params:
+  - name: photo_ids
+    type: text
+    description: >-
+      The IDs of the photos to retrieve. If more than 50 photo IDs are passed, only
+      the first 50 photos will be returned.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  folder: trash nothing/photos
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /photos/multiple
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      photo_ids: "{{photo_ids}}"
+- key: delete_photo
+  name: Delete a photo
+  params:
+  - name: photo_id
+    type: text
+  folder: trash nothing/photos
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /photos/{{photo_id}}
+- key: rotate_photo
+  name: Rotate a photo
+  params:
+  - name: photo_id
+    type: text
+  - name: degrees
+    type: integer
+    description: >-
+      Rotation in degrees - currently only 90, 180 and 270 are supported which
+      correspond to rotate left, rotate upside down and rotate right.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  folder: trash nothing/photos
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /photos/{{photo_id}}/rotate
+    query:
+      degrees: "{{degrees}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+- key: get_posts
+  name: List posts
+  description: "NOTE: When paging through the posts returned by this endpoint, there will be at most 1,000 posts that can be returned (eg. 50 pages worth of posts with the default per_page value of 20). In areas where there are more than 1,000 posts, clients can use more specific query parameters to adjust which posts are returned. NOTE: Passing the latitude, longitude and radius parameters filters all posts by their location and so these parameters will temporarily override the current users' location prefere…"
+  params:
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, taken, wanted, received, admin"
+  - name: sources
+    type: text
+    description: "A comma separated list of the post sources to retrieve posts from. The available sources are: groups, trashnothing, open_archive_groups. The trashnothing source is for public posts that are posted on trash nothing but are not associated with any group. The open_archive_groups source provides a way…"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the posts that are returned. One of: date, active, distance <br /><br /> Date sorting will sort posts from newest to oldest. Active sorting will sort active posts before satisfied, withdrawn and expired posts and then sort by date. Distance sorting will sort the closest posts first."
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of the group IDs to retrieve posts from. This parameter
+      is only used if the 'groups' source is passed in the sources parameter and only
+      groups that the current user is a member of or that are open archives groups will
+      be used (the group IDs of other groups will be silently di…
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of a point around which to return posts.
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of a point around which to return posts.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      The radius in meters of a circle centered at the point defined by the latitude
+      and longitude parameters. When latitude, longitude and radius are passed, only
+      posts within the circle defined by these parameters will be returned.
+  - name: date_min
+    type: timestamp
+    optional: true
+    description: >-
+      Only posts newer than or equal to this UTC date and time will be returned. If
+      unset, defaults to the current date and time minus 90 days.
+  - name: date_max
+    type: timestamp
+    optional: true
+    description: >-
+      Only posts older than this UTC date and time will be returned. If unset,
+      defaults to the current date and time.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts
+    query:
+      date_max: "{{date_max}}"
+      date_min: "{{date_min}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      group_ids: "{{group_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      radius: "{{radius}}"
+      sort_by: "{{sort_by}}"
+      sources: "{{sources}}"
+      types: "{{types}}"
+  records: /posts
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: submit_post
+  name: Submit a post
+  description: Submits a new post.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /posts
+- key: get_all_posts
+  name: List all posts
+  description: >-
+    This endpoint provides an easy way to get a feed of all the publicly published
+    posts on trash nothing. It provides access to all publicly published offer and
+    wanted posts from the last 30 days. The posts are sorted by date (newest first).
+    <br /><br /> There are fewer options for filtering, sorting and searching posts
+    with this endpoint but there is no 1,000 post limit and posts that are crossposted
+    to multiple groups are not merged together in the response. In most cases,
+    crossposted posts are…
+  params:
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, wanted"
+  - name: date_min
+    type: timestamp
+    description: >-
+      Only posts newer than or equal to this UTC date and time will be returned. The
+      UTC date and time used must be within a day or less of date_max. And the date and
+      time must be within the last 30 days. And the date and time must be rounded to
+      the nearest second.
+  - name: date_max
+    type: timestamp
+    description: >-
+      Only posts older than this UTC date and time will be returned. The UTC date and
+      time used must be within a day or less of date_min. And the date and time must
+      be rounded to the nearest second.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts/all
+    query:
+      date_max: "{{date_max}}"
+      date_min: "{{date_min}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      types: "{{types}}"
+  records: /posts
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_all_posts_changes
+  name: List all post changes
+  description: >-
+    This endpoint provides an easy way to get a feed of all the changes that have
+    been made to publicly published posts on trash nothing. Similar to the /posts/all
+    endpoint, only data from the last 30 days is available and the changes are sorted
+    by date (newest first). Every change includes the date of the change, the
+    post_id of the post that was changed and the type of change. <br /><br /> The different
+    types of changes that are returned are listed below. <br /><br /> - deleted<br
+    /> - undeleted<b…
+  params:
+  - name: date_min
+    type: timestamp
+    description: >-
+      Only changes newer than or equal to this UTC date and time will be returned.
+      The UTC date and time used must be within a day or less of date_max. And the date
+      and time must be within the last 30 days. And the date and time must be rounded to
+      the nearest second.
+  - name: date_max
+    type: timestamp
+    description: >-
+      Only changes older than this UTC date and time will be returned. The UTC date
+      and time used must be within a day or less of date_min. And the date and time must
+      be rounded to the nearest second.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts/all/changes
+    query:
+      date_max: "{{date_max}}"
+      date_min: "{{date_min}}"
+  records: /changes
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_posts_by_ids
+  name: Retrieve multiple posts
+  params:
+  - name: post_ids
+    type: text
+    description: >-
+      A comma separated list of the post IDs. If more than 10 post IDs are passed,
+      only the first 10 posts will be returned.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts/multiple
+    query:
+      post_ids: "{{post_ids}}"
+- key: search_posts
+  name: Search posts
+  description: "Searching posts takes the same arguments as listing posts except for the addition of the search and sort_by parameters. NOTE: When paging through the posts returned by this endpoint, there will be at most 1,000 posts that can be returned (eg. 50 pages worth of posts with the default per_page value of 20). In areas where there are more than 1,000 posts, clients can use more specific query parameters to adjust which posts are returned."
+  params:
+  - name: search
+    type: text
+    description: The search query used to find posts.
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, taken, wanted, received, admin"
+  - name: sources
+    type: text
+    description: "A comma separated list of the post sources to retrieve posts from. The available sources are: groups, trashnothing, open_archive_groups. The trashnothing source is for public posts that are posted on trash nothing but are not associated with any group. The open_archive_groups source provides a way…"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the posts that are returned. One of: relevance, date, active, distance <br /><br /> Relevance sorting will sort the posts that best match the search query first. Date sorting will sort posts from newest to oldest. Active sorting will sort active posts before satisfied, withdrawn and exp…"
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of the group IDs to retrieve posts from. This parameter
+      is only used if the 'groups' source is passed in the sources parameter and only
+      groups that the current user is a member of or that are open archives groups will
+      be used (the group IDs of other groups will be silently di…
+  - name: per_page
+    type: integer
+    optional: true
+    description: The number of posts to return per page (must be >= 1 and <= 100).
+  - name: page
+    type: integer
+    optional: true
+    description: The page of posts to return.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of a point around which to return posts.
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of a point around which to return posts.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      The radius in meters of a circle centered at the point defined by the latitude
+      and longitude parameters. When latitude, longitude and radius are passed, only
+      posts within the circle defined by these parameters will be returned.
+  - name: date_min
+    type: timestamp
+    optional: true
+    description: >-
+      Only posts newer than or equal to this UTC date and time will be returned. If
+      unset, defaults to the current date and time minus 90 days.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts/search
+    query:
+      date_min: "{{date_min}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      group_ids: "{{group_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      radius: "{{radius}}"
+      search: "{{search}}"
+      sort_by: "{{sort_by}}"
+      sources: "{{sources}}"
+      types: "{{types}}"
+- key: get_post
+  name: Retrieve a post
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to retrieve.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts/{{post_id}}
+- key: delete_post
+  name: Delete a post
+  description: >-
+    Users can delete posts they have made that have been satisfied or withdrawn or
+    that have expired. Deleting posts isn't intended to be a normal part of the
+    posting process since it makes reposting and viewing old posts harder.
+  params:
+  - name: post_id
+    type: text
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /posts/{{post_id}}
+- key: bookmark_post
+  name: Bookmark a post
+  params:
+  - name: post_id
+    type: text
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{post_id}}/bookmark
+- key: delete_bookmark
+  name: Delete a post bookmark
+  params:
+  - name: post_id
+    type: text
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /posts/{{post_id}}/bookmark
+- key: get_post_and_related_data
+  name: Retrieve post display data
+  description: >-
+    Retrieve a post and other data related to the post that is useful for
+    displaying the post such as data about the user who posted the post and the groups the
+    post was posted on.
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to retrieve.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /posts/{{post_id}}/display
+- key: promise_post
+  name: Promise an offer post
+  description: >-
+    Mark an offer by the current user as promised to someone. This helps people
+    viewing the post know that the items being offered may soon be given away as long as
+    the person who was promised the items picks them up.
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to promise.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{post_id}}/promise
+- key: satisfy_post
+  name: Satisfy a post
+  description: >-
+    Mark an offer or wanted post by the current user as satisfied (eg. an offer has
+    been taken or a wanted has been received).
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to satisfy.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{post_id}}/satisfy
+- key: share_post
+  name: Share a post
+  description: >-
+    Forwards a copy of the post to the current user so that they can forward it to
+    friends.
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to share.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /posts/{{post_id}}/share
+- key: unpromise_post
+  name: Unpromise an offer post
+  description: Mark an offer by the current user as unpromised.
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to unpromise.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{post_id}}/unpromise
+- key: withdraw_post
+  name: Withdraw a post
+  description: Mark an offer or wanted post by the current user as withdrawn.
+  params:
+  - name: post_id
+    type: text
+    description: The ID of the post to withdraw.
+  folder: trash nothing/posts
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /posts/{{post_id}}/withdraw
+- key: get_stories
+  name: List stories
+  params:
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the stories that are returned. One of: date, distance, likes, views <br /><br /> Setting sort_by to date will sort posts from newest to oldest. Setting sort_by to distance will sort posts from nearest to farthest. Setting sort_by to likes will sort posts with the most likes first. Setti…"
+  - name: latitude
+    type: number
+    optional: true
+    description: Find groups near the given latitude and longitude.
+  - name: longitude
+    type: number
+    optional: true
+    description: Find groups near the given latitude and longitude.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/stories
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /stories
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      sort_by: "{{sort_by}}"
+  records: /stories
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_story
+  name: Retrieve a story
+  params:
+  - name: story_id
+    type: text
+    description: The ID of the story to retrieve.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  folder: trash nothing/stories
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /stories/{{story_id}}
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+- key: like_story
+  name: Like a story
+  params:
+  - name: story_id
+    type: text
+    description: The ID of the story to like.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  folder: trash nothing/stories
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /stories/{{story_id}}/like
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+- key: unlike_story
+  name: Unlike a story
+  params:
+  - name: story_id
+    type: text
+    description: The ID of the story to unlike.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  folder: trash nothing/stories
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /stories/{{story_id}}/unlike
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+- key: viewed_story
+  name: Record story viewed
+  description: >-
+    Records every time a user views the full story (and not just a preview or
+    snippet),
+  params:
+  - name: story_id
+    type: text
+    description: The ID of the story viewed.
+  folder: trash nothing/stories
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stories/{{story_id}}/viewed
+- key: get_current_user
+  name: Retrieve current user
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me
+- key: update_current_user
+  name: Update current user
+  description: >-
+    Update the current user. All fields are optional so requests can update just
+    one or multiple user properties at a time.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/me
+- key: get_alerts
+  name: List current users' email alerts
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/alerts
+- key: delete_alert
+  name: Delete an email alert
+  params:
+  - name: alert_id
+    type: text
+    description: The ID of the email alert to delete.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/alerts/{{alert_id}}
+- key: set_email_not_bouncing
+  name: Set users' email address as not bouncing
+  description: >-
+    Resets an email address bouncing state to false. The users' email address may
+    be automatically marked as bouncing again if further emails sent to it are bounced.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/me/email/not-bouncing
+- key: get_current_user_groups
+  name: List current users' groups
+  params:
+  - name: membership
+    type: text
+    optional: true
+    description: "Set the membership parameter to only return certain groups. The options are: <br /><br /> - **subscribed**: Only return groups the user is a member of.<br /> - **pending-questions**: Only return groups where the user needs to respond to a new member questionnaire.<br /> - **pending**: Only return g…"
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/groups
+    query:
+      membership: "{{membership}}"
+- key: get_user_group_notices
+  name: List current users' group notices
+  params:
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of group IDs to return notices for. If unset, notices
+      for all the users groups will be returned.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/notices
+    query:
+      group_ids: "{{group_ids}}"
+- key: get_post_locations
+  name: List current users' post locations
+  description: Only the most recent 3 post locations are returned.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/post-locations
+- key: get_current_user_posts
+  name: List current users' posts
+  description: "NOTE: In order to make it easier to see all a users&#39; posts, the current users&#39; location preferences are not applied when listing or searching posts from a single user. If location based filtering of the posts is needed, the latitude, longitude and radius parameters may be used."
+  params:
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, taken, wanted, received, admin"
+  - name: sources
+    type: text
+    description: "A comma separated list of the post sources to retrieve posts from. The available sources are: groups, trashnothing, open_archive_groups. The trashnothing source is for public posts that are posted on trash nothing but are not associated with any group. The open_archive_groups source provides a way…"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the posts that are returned. One of: date, active, distance <br /><br /> Date sorting will sort posts from newest to oldest. Active sorting will sort active posts before satisfied, withdrawn and expired posts and then sort by date. Distance sorting will sort the closest posts first."
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of the group IDs to retrieve posts from. This parameter
+      is only used if the 'groups' source is passed in the sources parameter and only
+      groups that the current user is a member of or that are open archives groups will
+      be used (the group IDs of other groups will be silently di…
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of a point around which to return posts.
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of a point around which to return posts.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      The radius in meters of a circle centered at the point defined by the latitude
+      and longitude parameters. When latitude, longitude and radius are passed, only
+      posts within the circle defined by these parameters will be returned.
+  - name: date_min
+    type: timestamp
+    optional: true
+    description: Only posts newer than or equal to this UTC date and time will be returned.
+  - name: date_max
+    type: timestamp
+    optional: true
+    description: Only posts older than this UTC date and time will be returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/posts
+    query:
+      date_max: "{{date_max}}"
+      date_min: "{{date_min}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      group_ids: "{{group_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      radius: "{{radius}}"
+      sort_by: "{{sort_by}}"
+      sources: "{{sources}}"
+      types: "{{types}}"
+  records: /posts
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_current_user_posts
+  name: Search current users' posts
+  description: >-
+    Searching posts takes the same arguments as listing posts except for the
+    addition of the search and sort_by parameters.
+  params:
+  - name: search
+    type: text
+    description: The search query used to find posts.
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, taken, wanted, received, admin"
+  - name: sources
+    type: text
+    description: "A comma separated list of the post sources to retrieve posts from. The available sources are: groups, trashnothing, open_archive_groups. The trashnothing source is for public posts that are posted on trash nothing but are not associated with any group. The open_archive_groups source provides a way…"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the posts that are returned. One of: relevance, date, active, distance <br /><br /> Relevance sorting will sort the posts that best match the search query first. Date sorting will sort posts from newest to oldest. Active sorting will sort active posts before satisfied, withdrawn and exp…"
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of the group IDs to retrieve posts from. This parameter
+      is only used if the 'groups' source is passed in the sources parameter and only
+      groups that the current user is a member of or that are open archives groups will
+      be used (the group IDs of other groups will be silently di…
+  - name: per_page
+    type: integer
+    optional: true
+    description: The number of posts to return per page (must be >= 1 and <= 100).
+  - name: page
+    type: integer
+    optional: true
+    description: The page of posts to return.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of a point around which to return posts.
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of a point around which to return posts.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      The radius in meters of a circle centered at the point defined by the latitude
+      and longitude parameters. When latitude, longitude and radius are passed, only
+      posts within the circle defined by these parameters will be returned.
+  - name: date_min
+    type: timestamp
+    optional: true
+    description: Only posts newer than or equal to this UTC date and time will be returned.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/posts/search
+    query:
+      date_min: "{{date_min}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      group_ids: "{{group_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      radius: "{{radius}}"
+      search: "{{search}}"
+      sort_by: "{{sort_by}}"
+      sources: "{{sources}}"
+      types: "{{types}}"
+- key: set_profile_image
+  name: Set a profile image
+  description: >-
+    Profile images must be at least 90 pixels wide and tall. And if the image used
+    is not square it will be automatically cropped to be square.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/profile-image
+- key: get_profile_images
+  name: List current users' profile images
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/me/profile-images
+- key: resend_account_verification_email
+  name: Resend account verification email
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/resend-verification
+- key: send_password_reset_email
+  name: Send password reset email
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/reset-password
+- key: report_user
+  name: Report a user
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/report
+- key: get_user
+  name: Retrieve a user
+  params:
+  - name: user_id
+    type: text
+    description: A user ID.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: get_user_and_related_data
+  name: Retrieve user display info
+  description: >-
+    Retrieve a user and information related to the user (eg. recent posts) that is
+    useful for displaying a more detailed view of the user.
+  params:
+  - name: user_id
+    type: text
+    description: A user ID.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/display
+- key: remove_user_feedback
+  name: Remove feedback on a user
+  description: Allows the current user to remove feedback that they left on a user.
+  params:
+  - name: user_id
+    type: text
+    description: A user ID.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/feedback
+- key: get_user_posts
+  name: List posts by a user
+  description: "NOTE: In order to make it easier to see all a users&#39; posts, the current users&#39; location preferences are not applied when listing or searching posts from a single user. If location based filtering of the posts is needed, the latitude, longitude and radius parameters may be used."
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      The user ID of the user whose posts will be retrieved. Using 'me' as the
+      user_id will return the posts for the current user.
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, taken, wanted, received, admin"
+  - name: sources
+    type: text
+    description: "A comma separated list of the post sources to retrieve posts from. The available sources are: groups, trashnothing, open_archive_groups. The trashnothing source is for public posts that are posted on trash nothing but are not associated with any group. The open_archive_groups source provides a way…"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the posts that are returned. One of: date, active, distance <br /><br /> Date sorting will sort posts from newest to oldest. Active sorting will sort active posts before satisfied, withdrawn and expired posts and then sort by date. Distance sorting will sort the closest posts first."
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of the group IDs to retrieve posts from. This parameter
+      is only used if the 'groups' source is passed in the sources parameter and only
+      groups that the current user is a member of or that are open archives groups will
+      be used (the group IDs of other groups will be silently di…
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of a point around which to return posts.
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of a point around which to return posts.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      The radius in meters of a circle centered at the point defined by the latitude
+      and longitude parameters. When latitude, longitude and radius are passed, only
+      posts within the circle defined by these parameters will be returned.
+  - name: date_min
+    type: timestamp
+    optional: true
+    description: Only posts newer than or equal to this UTC date and time will be returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/posts
+    query:
+      date_min: "{{date_min}}"
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      group_ids: "{{group_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      radius: "{{radius}}"
+      sort_by: "{{sort_by}}"
+      sources: "{{sources}}"
+      types: "{{types}}"
+  records: /posts
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_user_posts
+  name: Search posts by a user
+  description: >-
+    Searching posts takes the same arguments as listing posts except for the
+    addition of the search and sort_by parameters.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      The user ID of the user whose posts will be retrieved. Using 'me' as the
+      user_id will return the posts for the current user.
+  - name: search
+    type: text
+    description: The search query used to find posts.
+  - name: types
+    type: text
+    description: "A comma separated list of the post types to return. The available post types are: offer, taken, wanted, received, admin"
+  - name: sources
+    type: text
+    description: "A comma separated list of the post sources to retrieve posts from. The available sources are: groups, trashnothing, open_archive_groups. The trashnothing source is for public posts that are posted on trash nothing but are not associated with any group. The open_archive_groups source provides a way…"
+  - name: sort_by
+    type: text
+    optional: true
+    description: "How to sort the posts that are returned. One of: relevance, date, active, distance <br /><br /> Relevance sorting will sort the posts that best match the search query first. Date sorting will sort posts from newest to oldest. Active sorting will sort active posts before satisfied, withdrawn and exp…"
+  - name: group_ids
+    type: text
+    optional: true
+    description: >-
+      A comma separated list of the group IDs to retrieve posts from. This parameter
+      is only used if the 'groups' source is passed in the sources parameter and only
+      groups that the current user is a member of or that are open archives groups will
+      be used (the group IDs of other groups will be silently di…
+  - name: per_page
+    type: integer
+    optional: true
+    description: The number of posts to return per page (must be >= 1 and <= 100).
+  - name: page
+    type: integer
+    optional: true
+    description: The page of posts to return.
+  - name: device_pixel_ratio
+    type: number
+    optional: true
+    description: Client device pixel ratio used to determine thumbnail size (default 1.0).
+  - name: latitude
+    type: number
+    optional: true
+    description: The latitude of a point around which to return posts.
+  - name: longitude
+    type: number
+    optional: true
+    description: The longitude of a point around which to return posts.
+  - name: radius
+    type: number
+    optional: true
+    description: >-
+      The radius in meters of a circle centered at the point defined by the latitude
+      and longitude parameters. When latitude, longitude and radius are passed, only
+      posts within the circle defined by these parameters will be returned.
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/posts/search
+    query:
+      device_pixel_ratio: "{{device_pixel_ratio}}"
+      group_ids: "{{group_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      radius: "{{radius}}"
+      search: "{{search}}"
+      sort_by: "{{sort_by}}"
+      sources: "{{sources}}"
+      types: "{{types}}"
+- key: get_profile_image_file
+  name: Retrieve a users' profile image
+  description: >-
+    This is designed to be used as the src attribute of an HTML &lt;img&gt; tag to
+    show the profile image of the given user.
+  params:
+  - name: user_id
+    type: text
+    description: The user ID of the user to return the profile image of.
+  - name: default
+    type: text
+    optional: true
+    description: >-
+      A default image URL to use when the user has no profile image. Or to use one of
+      the Gravatar default images, you can set default to any one of (404, mm,
+      identicon, monsterid, wavatar, retro, blank). <br /><br /> To learn how the Gravatar
+      default images options work, see the Default Image section on…
+  folder: trash nothing/users
+  connector: trashnothing_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/profile-image
+    query:
+      default: "{{default}}"

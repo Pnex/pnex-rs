@@ -1,0 +1,39 @@
+key: clickup
+name: ClickUp
+version: "0.1.0"
+connectors:
+- name: clickup
+  kind: rest
+  host: polls.apiblueprint.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list_all_questions
+  name: List All Questions
+  folder: clickup20
+  connector: clickup
+  kind: http
+  request:
+    method: get
+    path: /questions
+- key: create_a_new_question
+  name: Create a New Question
+  description: >-
+    You may create your own question using this action. It takes a JSON object
+    containing a question and a collection of answers in the form of choices.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: choices, question."
+  folder: clickup20
+  connector: clickup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /questions
+    body: "{{body}}"

@@ -1,0 +1,81 @@
+key: microsoft_com_cognitiveservices_entitysearch
+name: microsoft.com:cognitiveservices-EntitySearch
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_entitysearch
+  kind: rest
+  host: api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bing/v7.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: entities_search
+  name: >-
+    The Entity Search API lets you send a search query to Bing and get back search
+    results that include entities and places. Place results include restau…
+  params:
+  - name: q
+    type: text
+    description: The user's search term.
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. You are strongly encouraged to always
+      specify the market, if known. Specifying the market helps Bing route the request
+      and return an appropriate and optimal response. This parameter and the cc query
+      parameter are mutually exclusive—do not specify both.
+  - name: response_filter
+    type: text
+    optional: true
+    description: >-
+      A comma-delimited list of answers to include in the response. If you do not
+      specify this parameter, the response includes all search answers for which there's
+      relevant data.
+  - name: response_format
+    type: text
+    optional: true
+    description: "The media type to use for the response. The following are the possible case-insensitive values: JSON, JSONLD. The default is JSON. If you specify JSONLD, the response body includes JSON-LD objects that contain the search results."
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "A filter used to filter adult content. Off: Return webpages with adult text, images, or videos. Moderate: Return webpages with adult text, but not adult images or videos. Strict: Do not return webpages with adult text, images, or videos. The default is Moderate. If the request comes from a market t…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  folder: Entity Search Client/EntitySearch
+  connector: microsoft_com_cognitiveservices_entitysearch
+  kind: http
+  request:
+    method: get
+    path: /entities
+    query:
+      ResponseFilter: "{{response_filter}}"
+      ResponseFormat: "{{response_format}}"
+      SafeSearch: "{{safe_search}}"
+      SetLang: "{{set_lang}}"
+      cc: "{{cc}}"
+      mkt: "{{mkt}}"
+      q: "{{q}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /contractualRules

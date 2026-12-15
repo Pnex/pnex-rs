@@ -1,0 +1,22 @@
+key: mastercard_com_bintableresource
+name: mastercard.com:BINTableResource
+version: "0.1.0"
+connectors:
+- name: mastercard_com_bintableresource
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /fraud/mtf/bintable/v1
+    auth: none
+queries:
+- key: get_binlisting
+  name: BIN Table Listing file
+  description: REST service will retrieve and return the BIN Table file to Merchants.
+  folder: MasterCard Bin Table Listing/BIN Table Listing Service
+  connector: mastercard_com_bintableresource
+  kind: http
+  request:
+    method: get
+    path: /binlisting

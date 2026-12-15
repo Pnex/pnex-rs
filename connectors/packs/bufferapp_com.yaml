@@ -1,0 +1,406 @@
+key: bufferapp_com
+name: bufferapp.com
+version: "0.1.0"
+connectors:
+- name: bufferapp_com
+  kind: rest
+  host: api.bufferapp.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /1
+    auth: none
+queries:
+- key: get_info_configuration_media_type_extension
+  name: get_info_configuration_media_type_extension
+  description: >-
+    Returns an object with the current configuration that Buffer is using,
+    including supported services, their icons and the varying limits of character and
+    schedules.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /info/configuration{{media_type_extension}}
+- key: get_links_shares_media_type_extension
+  name: get_links_shares_media_type_extension
+  description: Returns an object with a the numbers of shares a link has had using Buffer.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  - name: url
+    type: text
+    description: URL-encoded URL of the page for which the number of shares is requested.
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /links/shares{{media_type_extension}}
+    query:
+      url: "{{url}}"
+- key: post_profiles_id_schedules_update_media_type_extension
+  name: post_profiles_id_schedules_update_media_type_extension
+  description: "\"Set the posting schedules for the specified social media profile."
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profiles/{{id}}/schedules/update{{media_type_extension}}
+- key: get_profiles_id_schedules_media_type_extension
+  name: get_profiles_id_schedules_media_type_extension
+  description: Returns details of the posting schedules associated with a social media profile.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{id}}/schedules{{media_type_extension}}
+- key: get_profiles_id_updates_pending_media_type_extension
+  name: get_profiles_id_updates_pending_media_type_extension
+  description: "\"Returns an array of updates that are currently in the buffer for an individual social media profile."
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      Specifies the page of status updates to receive. If not specified the first
+      page of results will be returned.
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      Specifies the number of status updates to receive. If provided, must be between
+      1 and 100.
+  - name: since
+    type: date
+    optional: true
+    description: >-
+      Specifies a unix timestamp which only status updates created after this time
+      will be retrieved.
+  - name: utc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If utc is set times will be returned relative to UTC rather than the users
+      associated timezone.
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{id}}/updates/pending{{media_type_extension}}
+    query:
+      count: "{{count}}"
+      page: "{{page}}"
+      since: "{{since}}"
+      utc: "{{utc}}"
+- key: post_profiles_id_updates_reorder_media_type_extension
+  name: post_profiles_id_updates_reorder_media_type_extension
+  description: >-
+    Edit the order at which statuses for the specified social media profile will be
+    sent out of the buffer.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profiles/{{id}}/updates/reorder{{media_type_extension}}
+- key: get_profiles_id_updates_sent_media_type_extension
+  name: get_profiles_id_updates_sent_media_type_extension
+  description: >-
+    Returns an array of updates that have been sent from the buffer for an
+    individual social media profile.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      Specifies the page of status updates to receive. If not specified the first
+      page of results will be returned.
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      Specifies the number of status updates to receive. If provided, must be between
+      1 and 100.
+  - name: since
+    type: date
+    optional: true
+    description: >-
+      Specifies a unix timestamp which only status updates created after this time
+      will be retrieved.
+  - name: utc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If utc is set times will be returned relative to UTC rather than the users
+      associated timezone.
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{id}}/updates/sent{{media_type_extension}}
+    query:
+      count: "{{count}}"
+      page: "{{page}}"
+      since: "{{since}}"
+      utc: "{{utc}}"
+- key: post_profiles_id_updates_shuffle_media_type_extension
+  name: post_profiles_id_updates_shuffle_media_type_extension
+  description: >-
+    Randomize the order at which statuses for the specified social media profile
+    will be sent out of the buffer.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profiles/{{id}}/updates/shuffle{{media_type_extension}}
+- key: get_profiles_id_media_type_extension
+  name: get_profiles_id_media_type_extension
+  description: Returns details of the single specified social media profile.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /profiles/{{id}}{{media_type_extension}}
+- key: get_profiles_media_type_extension
+  name: get_profiles_media_type_extension
+  description: Returns an array of social media profiles connected to a users account.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /profiles{{media_type_extension}}
+- key: post_updates_create_media_type_extension
+  name: post_updates_create_media_type_extension
+  description: Create one or more new status updates.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updates/create{{media_type_extension}}
+- key: post_updates_id_destroy_media_type_extension
+  name: post_updates_id_destroy_media_type_extension
+  description: Permanently delete an existing status update.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updates/{{id}}/destroy{{media_type_extension}}
+- key: get_updates_id_interactions_media_type_extension
+  name: get_updates_id_interactions_media_type_extension
+  description: >-
+    Returns the detailed information on individual interactions with the social
+    media update such as favorites, retweets and likes.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  - name: event
+    type: text
+    description: >-
+      Specifies a type of event to be retrieved, for example "retweet", "like",
+      "comment", "mention" or "reshare". They can also be plural (e.g., "reshares").
+      Plurality has no effect other than visual semantics. See /info/configuration for more
+      information on supported interaction events.
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      Specifies the page of status updates to receive. If not specified the first
+      page of results will be returned.
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      Specifies the number of status updates to receive. If provided, must be between
+      1 and 100.
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /updates/{{id}}/interactions{{media_type_extension}}
+    query:
+      count: "{{count}}"
+      event: "{{event}}"
+      page: "{{page}}"
+- key: post_updates_id_move_to_top_media_type_extension
+  name: post_updates_id_move_to_top_media_type_extension
+  description: >-
+    Move an existing status update to the top of the queue and recalculate times
+    for all updates in the queue. Returns the update with its new posting time.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updates/{{id}}/move_to_top{{media_type_extension}}
+- key: post_updates_id_share_media_type_extension
+  name: post_updates_id_share_media_type_extension
+  description: >-
+    Immediately shares a single pending update and recalculates times for updates
+    remaining in the queue.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updates/{{id}}/share{{media_type_extension}}
+- key: post_updates_id_update_media_type_extension
+  name: post_updates_id_update_media_type_extension
+  description: Edit an existing, individual status update.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updates/{{id}}/update{{media_type_extension}}
+- key: get_updates_id_media_type_extension
+  name: get_updates_id_media_type_extension
+  description: Returns a single social media update.
+  params:
+  - name: id
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /updates/{{id}}{{media_type_extension}}
+- key: get_user_media_type_extension
+  name: get_user_media_type_extension
+  description: Returns a single user.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+  folder: Bufferapp
+  connector: bufferapp_com
+  kind: http
+  request:
+    method: get
+    path: /user{{media_type_extension}}

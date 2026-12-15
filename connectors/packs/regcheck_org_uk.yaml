@@ -1,0 +1,28 @@
+key: regcheck_org_uk
+name: regcheck.org.uk
+version: "0.1.0"
+connectors:
+- name: regcheck_org_uk
+  kind: rest
+  host: regcheck.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /infiniteloopltd/CarRegistration/1.0.0
+    auth: none
+queries:
+- key: check
+  name: Gets details of a UK Vehicle
+  description: Gets details of a UK Vehicle
+  params:
+  - name: search_string
+    type: text
+    description: A registration number
+  folder: Car Registration API
+  connector: regcheck_org_uk
+  kind: http
+  request:
+    method: get
+    path: /Check
+    query:
+      searchString: "{{search_string}}"

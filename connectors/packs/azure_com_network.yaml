@@ -1,0 +1,2940 @@
+key: azure_com_network
+name: azure.com:network
+version: "0.1.0"
+connectors:
+- name: azure_com_network
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: application_gateways_list_all
+  name: ApplicationGateways_ListAll
+  description: >-
+    The List ApplicationGateway operation retrieves all the application gateways in
+    a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/applicationGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuits_list_all
+  name: ExpressRouteCircuits_ListAll
+  description: >-
+    The List ExpressRouteCircuit operation retrieves all the ExpressRouteCircuits
+    in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/expressRouteCircuits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_service_providers_list
+  name: ExpressRouteServiceProviders_List
+  description: >-
+    The List ExpressRouteServiceProvider operation retrieves all the available
+    ExpressRouteServiceProviders.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteServiceProviders
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/expressRouteServiceProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancers_list_all
+  name: LoadBalancers_ListAll
+  description: >-
+    The List loadBalancer operation retrieves all the load balancers in a
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/loadBalancers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: check_dns_name_availability
+  name: CheckDnsNameAvailability
+  description: Checks whether a domain name in the cloudapp.net zone is available for use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location of the domain name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: domain_name_label
+    type: text
+    optional: true
+    description: "The domain name to be verified. It must conform to the following regular expression: ^[a-z][a-z0-9-]{1,61}[a-z0-9]$."
+  folder: NetworkManagementClient
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/CheckDnsNameAvailability
+    query:
+      api-version: "{{api_version}}"
+      domainNameLabel: "{{domain_name_label}}"
+- key: usages_list
+  name: Usages_List
+  description: Lists compute usages for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location upon which resource usage is queried.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Usages
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_list_all
+  name: NetworkInterfaces_ListAll
+  description: >-
+    The List networkInterfaces operation retrieves all the networkInterfaces in a
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_security_groups_list_all
+  name: NetworkSecurityGroups_ListAll
+  description: >-
+    The list NetworkSecurityGroups returns all network security groups in a
+    subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkSecurityGroups
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/networkSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_ipaddresses_list_all
+  name: PublicIPAddresses_ListAll
+  description: >-
+    The List publicIpAddress operation retrieves all the publicIpAddresses in a
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/PublicIPAddresses
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/publicIPAddresses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: route_tables_list_all
+  name: RouteTables_ListAll
+  description: The list RouteTables returns all route tables in a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/RouteTables
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/routeTables
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_networks_list_all
+  name: VirtualNetworks_ListAll
+  description: The list VirtualNetwork returns all Virtual Networks in a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworks
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/virtualNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_gateways_list
+  name: ApplicationGateways_List
+  description: >-
+    The List ApplicationGateway operation retrieves all the application gateways in
+    a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_gateways_get
+  name: ApplicationGateways_Get
+  description: >-
+    The Get ApplicationGateway operation retrieves information about the specified
+    application gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_gateways_create_or_update
+  name: ApplicationGateways_CreateOrUpdate
+  description: The Put ApplicationGateway operation creates/updates a ApplicationGateway
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the ApplicationGateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_gateways_delete
+  name: ApplicationGateways_Delete
+  description: >-
+    The delete ApplicationGateway operation deletes the specified application
+    gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_gateways_start
+  name: ApplicationGateways_Start
+  description: >-
+    The Start ApplicationGateway operation starts application gateway in the
+    specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: application_gateways_stop
+  name: ApplicationGateways_Stop
+  description: >-
+    The STOP ApplicationGateway operation stops application gateway in the
+    specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: application_gateway_name
+    type: text
+    description: The name of the application gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ApplicationGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/applicationGateways/{{application_gateway_name}}/stop
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_list
+  name: VirtualNetworkGatewayConnections_List
+  description: >-
+    The List VirtualNetworkGatewayConnections operation retrieves all the virtual
+    network gateways connections created.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_gateway_connections_get
+  name: VirtualNetworkGatewayConnections_Get
+  description: >-
+    The Get VirtualNetworkGatewayConnection operation retrieves information about
+    the specified virtual network gateway connection through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_create_or_update
+  name: VirtualNetworkGatewayConnections_CreateOrUpdate
+  description: >-
+    The Put VirtualNetworkGatewayConnection operation creates/updates a virtual
+    network gateway connection in the specified resource group through Network resource
+    provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateway_connections_delete
+  name: VirtualNetworkGatewayConnections_Delete
+  description: >-
+    The Delete VirtualNetworkGatewayConnection operation deletes the specified
+    virtual network Gateway connection through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The name of the virtual network gateway connection.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_get_shared_key
+  name: VirtualNetworkGatewayConnections_GetSharedKey
+  description: >-
+    The Get VirtualNetworkGatewayConnectionSharedKey operation retrieves
+    information about the specified virtual network gateway connection shared key through
+    Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The virtual network gateway connection shared key name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/sharedkey
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateway_connections_set_shared_key
+  name: VirtualNetworkGatewayConnections_SetSharedKey
+  description: >-
+    The Put VirtualNetworkGatewayConnectionSharedKey operation sets the virtual
+    network gateway connection shared key for passed virtual network gateway connection
+    in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The virtual network gateway connection name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/sharedkey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateway_connections_reset_shared_key
+  name: VirtualNetworkGatewayConnections_ResetSharedKey
+  description: >-
+    The VirtualNetworkGatewayConnectionResetSharedKey operation resets the virtual
+    network gateway connection shared key for passed virtual network gateway
+    connection in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_connection_name
+    type: text
+    description: The virtual network gateway connection reset shared key Name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyLength."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGatewayConnections
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/connections/{{virtual_network_gateway_connection_name}}/sharedkey/reset
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuits_list
+  name: ExpressRouteCircuits_List
+  description: >-
+    The List ExpressRouteCircuit operation retrieves all the ExpressRouteCircuits
+    in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuits_get
+  name: ExpressRouteCircuits_Get
+  description: >-
+    The Get ExpressRouteCircuit operation retrieves information about the specified
+    ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_create_or_update
+  name: ExpressRouteCircuits_CreateOrUpdate
+  description: The Put ExpressRouteCircuit operation creates/updates a ExpressRouteCircuit
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuits_delete
+  name: ExpressRouteCircuits_Delete
+  description: >-
+    The delete ExpressRouteCircuit operation deletes the specified
+    ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route Circuit.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuits
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_authorizations_list
+  name: ExpressRouteCircuitAuthorizations_List
+  description: >-
+    The List authorization operation retrieves all the authorizations in an
+    ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuit_authorizations_get
+  name: ExpressRouteCircuitAuthorizations_Get
+  description: >-
+    The GET authorization operation retrieves the specified authorization from the
+    specified ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: authorization_name
+    type: text
+    description: The name of the authorization.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations/{{authorization_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_authorizations_create_or_update
+  name: ExpressRouteCircuitAuthorizations_CreateOrUpdate
+  description: >-
+    The Put Authorization operation creates/updates an authorization in the
+    specified ExpressRouteCircuits
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: authorization_name
+    type: text
+    description: The name of the authorization.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations/{{authorization_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuit_authorizations_delete
+  name: ExpressRouteCircuitAuthorizations_Delete
+  description: >-
+    The delete authorization operation deletes the specified authorization from the
+    specified ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: authorization_name
+    type: text
+    description: The name of the authorization.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitAuthorizations
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/authorizations/{{authorization_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_peerings_list
+  name: ExpressRouteCircuitPeerings_List
+  description: The List peering operation retrieves all the peerings in an ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_circuit_peerings_get
+  name: ExpressRouteCircuitPeerings_Get
+  description: >-
+    The GET peering operation retrieves the specified authorization from the
+    ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuit_peerings_create_or_update
+  name: ExpressRouteCircuitPeerings_CreateOrUpdate
+  description: >-
+    The Put Peering operation creates/updates an peering in the specified
+    ExpressRouteCircuits
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_circuit_peerings_delete
+  name: ExpressRouteCircuitPeerings_Delete
+  description: >-
+    The delete peering operation deletes the specified peering from the
+    ExpressRouteCircuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the express route circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitPeerings
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_list_arp_table
+  name: ExpressRouteCircuits_ListArpTable
+  description: >-
+    The ListArpTable from ExpressRouteCircuit operation retrieves the currently
+    advertised arp table associated with the ExpressRouteCircuits in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitArpTable
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/arpTables/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_list_routes_table
+  name: ExpressRouteCircuits_ListRoutesTable
+  description: >-
+    The ListRoutesTable from ExpressRouteCircuit operation retrieves the currently
+    advertised routes table associated with the ExpressRouteCircuits in a resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitRoutesTable
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/routeTables/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_list_routes_table_summary
+  name: ExpressRouteCircuits_ListRoutesTableSummary
+  description: >-
+    The ListRoutesTable from ExpressRouteCircuit operation retrieves the currently
+    advertised routes table associated with the ExpressRouteCircuits in a resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: device_path
+    type: text
+    description: The path of the device.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitRoutesTableSummary
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/routeTablesSummary/{{device_path}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_get_peering_stats
+  name: ExpressRouteCircuits_GetPeeringStats
+  description: >-
+    The List stats ExpressRouteCircuit operation retrieves all the stats from a
+    ExpressRouteCircuits in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: peering_name
+    type: text
+    description: The name of the peering.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitStats
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/peerings/{{peering_name}}/stats
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_circuits_get_stats
+  name: ExpressRouteCircuits_GetStats
+  description: >-
+    The List stats ExpressRouteCircuit operation retrieves all the stats from a
+    ExpressRouteCircuits in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: circuit_name
+    type: text
+    description: The name of the circuit.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/ExpressRouteCircuitStats
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteCircuits/{{circuit_name}}/stats
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancers_list
+  name: LoadBalancers_List
+  description: >-
+    The List loadBalancer operation retrieves all the load balancers in a resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancers_get
+  name: LoadBalancers_Get
+  description: >-
+    The Get LoadBalancer operation retrieves information about the specified
+    LoadBalancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the loadBalancer.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancers_create_or_update
+  name: LoadBalancers_CreateOrUpdate
+  description: The Put LoadBalancer operation creates/updates a LoadBalancer
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the loadBalancer.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: load_balancers_delete
+  name: LoadBalancers_Delete
+  description: The delete LoadBalancer operation deletes the specified load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the loadBalancer.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: local_network_gateways_list
+  name: LocalNetworkGateways_List
+  description: >-
+    The List LocalNetworkGateways operation retrieves all the local network
+    gateways stored.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: local_network_gateways_get
+  name: LocalNetworkGateways_Get
+  description: >-
+    The Get LocalNetworkGateway operation retrieves information about the specified
+    local network gateway through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: local_network_gateways_create_or_update
+  name: LocalNetworkGateways_CreateOrUpdate
+  description: >-
+    The Put LocalNetworkGateway operation creates/updates a local network gateway
+    in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: local_network_gateways_delete
+  name: LocalNetworkGateways_Delete
+  description: >-
+    The Delete LocalNetworkGateway operation deletes the specified local network
+    Gateway through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: local_network_gateway_name
+    type: text
+    description: The name of the local network gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/LocalNetworkGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/localNetworkGateways/{{local_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_list
+  name: NetworkInterfaces_List
+  description: >-
+    The List networkInterfaces operation retrieves all the networkInterfaces in a
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_get
+  name: NetworkInterfaces_Get
+  description: >-
+    The Get network interface operation retrieves information about the specified
+    network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_create_or_update
+  name: NetworkInterfaces_CreateOrUpdate
+  description: The Put NetworkInterface operation creates/updates a networkInterface
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_interfaces_delete
+  name: NetworkInterfaces_Delete
+  description: The delete networkInterface operation deletes the specified networkInterface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_list_effective_network_security_groups
+  name: NetworkInterfaces_ListEffectiveNetworkSecurityGroups
+  description: >-
+    The list effective network security group operation retrieves all the network
+    security groups applied on a networkInterface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/effectiveNetworkSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_get_effective_route_table
+  name: NetworkInterfaces_GetEffectiveRouteTable
+  description: Retrieves all the route tables applied on a networkInterface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/effectiveRouteTable
+    query:
+      api-version: "{{api_version}}"
+- key: network_security_groups_list
+  name: NetworkSecurityGroups_List
+  description: >-
+    The list NetworkSecurityGroups returns all network security groups in a
+    resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkSecurityGroups
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_security_groups_get
+  name: NetworkSecurityGroups_Get
+  description: >-
+    The Get NetworkSecurityGroups operation retrieves information about the
+    specified network security group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkSecurityGroups
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_security_groups_create_or_update
+  name: NetworkSecurityGroups_CreateOrUpdate
+  description: >-
+    The Put NetworkSecurityGroup operation creates/updates a network security group
+    in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkSecurityGroups
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_security_groups_delete
+  name: NetworkSecurityGroups_Delete
+  description: >-
+    The Delete NetworkSecurityGroup operation deletes the specified network
+    security group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkSecurityGroups
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: security_rules_list
+  name: SecurityRules_List
+  description: >-
+    The List network security rule operation retrieves all the security rules in a
+    network security group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/SecurityRules
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}/securityRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: security_rules_get
+  name: SecurityRules_Get
+  description: >-
+    The Get NetworkSecurityRule operation retrieves information about the specified
+    network security rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: security_rule_name
+    type: text
+    description: The name of the security rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/SecurityRules
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}/securityRules/{{security_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: security_rules_create_or_update
+  name: SecurityRules_CreateOrUpdate
+  description: >-
+    The Put network security rule operation creates/updates a security rule in the
+    specified network security group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: security_rule_name
+    type: text
+    description: The name of the security rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/SecurityRules
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}/securityRules/{{security_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: security_rules_delete
+  name: SecurityRules_Delete
+  description: >-
+    The delete network security rule operation deletes the specified network
+    security rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_security_group_name
+    type: text
+    description: The name of the network security group.
+  - name: security_rule_name
+    type: text
+    description: The name of the security rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/SecurityRules
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkSecurityGroups/{{network_security_group_name}}/securityRules/{{security_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: public_ipaddresses_list
+  name: PublicIPAddresses_List
+  description: >-
+    The List publicIpAddress operation retrieves all the publicIpAddresses in a
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/PublicIPAddresses
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPAddresses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_ipaddresses_get
+  name: PublicIPAddresses_Get
+  description: >-
+    The Get publicIpAddress operation retrieves information about the specified
+    pubicIpAddress
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_address_name
+    type: text
+    description: The name of the subnet.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/PublicIPAddresses
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPAddresses/{{public_ip_address_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: public_ipaddresses_create_or_update
+  name: PublicIPAddresses_CreateOrUpdate
+  description: >-
+    The Put PublicIPAddress operation creates/updates a stable/dynamic PublicIP
+    address
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_address_name
+    type: text
+    description: The name of the publicIpAddress.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/PublicIPAddresses
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPAddresses/{{public_ip_address_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: public_ipaddresses_delete
+  name: PublicIPAddresses_Delete
+  description: The delete publicIpAddress operation deletes the specified publicIpAddress.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: public_ip_address_name
+    type: text
+    description: The name of the subnet.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/PublicIPAddresses
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/publicIPAddresses/{{public_ip_address_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: route_tables_list
+  name: RouteTables_List
+  description: The list RouteTables returns all route tables in a resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/RouteTables
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: route_tables_get
+  name: RouteTables_Get
+  description: >-
+    The Get RouteTables operation retrieves information about the specified route
+    table.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/RouteTables
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: route_tables_create_or_update
+  name: RouteTables_CreateOrUpdate
+  description: >-
+    The Put RouteTable operation creates/updates a route table in the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/RouteTables
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: route_tables_delete
+  name: RouteTables_Delete
+  description: The Delete RouteTable operation deletes the specified Route Table
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/RouteTables
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: routes_list
+  name: Routes_List
+  description: >-
+    The List network security rule operation retrieves all the routes in a route
+    table.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Routes
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}/routes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: routes_get
+  name: Routes_Get
+  description: >-
+    The Get route operation retrieves information about the specified route from
+    the route table.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: route_name
+    type: text
+    description: The name of the route.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Routes
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: routes_create_or_update
+  name: Routes_CreateOrUpdate
+  description: The Put route operation creates/updates a route in the specified route table
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: route_name
+    type: text
+    description: The name of the route.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Routes
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: routes_delete
+  name: Routes_Delete
+  description: The delete route operation deletes the specified route from a route table.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: route_table_name
+    type: text
+    description: The name of the route table.
+  - name: route_name
+    type: text
+    description: The name of the route.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Routes
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/routeTables/{{route_table_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_list
+  name: VirtualNetworkGateways_List
+  description: >-
+    The List VirtualNetworkGateways operation retrieves all the virtual network
+    gateways stored.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_gateways_get
+  name: VirtualNetworkGateways_Get
+  description: >-
+    The Get VirtualNetworkGateway operation retrieves information about the
+    specified virtual network gateway through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_create_or_update
+  name: VirtualNetworkGateways_CreateOrUpdate
+  description: >-
+    The Put VirtualNetworkGateway operation creates/updates a virtual network
+    gateway in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_delete
+  name: VirtualNetworkGateways_Delete
+  description: >-
+    The Delete VirtualNetworkGateway operation deletes the specified virtual
+    network Gateway through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_gateways_generatevpnclientpackage
+  name: VirtualNetworkGateways_Generatevpnclientpackage
+  description: >-
+    The Generatevpnclientpackage operation generates Vpn client package for P2S
+    client of the virtual network gateway in the specified resource group through
+    Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ProcessorArchitecture."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/generatevpnclientpackage
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_gateways_reset
+  name: VirtualNetworkGateways_Reset
+  description: >-
+    The Reset VirtualNetworkGateway operation resets the primary of the virtual
+    network gateway in the specified resource group through Network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_gateway_name
+    type: text
+    description: The name of the virtual network gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkGateways
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworkGateways/{{virtual_network_gateway_name}}/reset
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_networks_list
+  name: VirtualNetworks_List
+  description: The list VirtualNetwork returns all Virtual Networks in a resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworks
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_networks_get
+  name: VirtualNetworks_Get
+  description: >-
+    The Get VirtualNetwork operation retrieves information about the specified
+    virtual network.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworks
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_networks_create_or_update
+  name: VirtualNetworks_CreateOrUpdate
+  description: >-
+    The Put VirtualNetwork operation creates/updates a virtual network in the
+    specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworks
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_networks_delete
+  name: VirtualNetworks_Delete
+  description: The Delete VirtualNetwork operation deletes the specified virtual network
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworks
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_networks_check_ipaddress_availability
+  name: VirtualNetworks_CheckIPAddressAvailability
+  description: Checks whether a private Ip address is available for use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: ip_address
+    type: text
+    optional: true
+    description: The private IP address to be verified.
+  folder: NetworkManagementClient
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/CheckIPAddressAvailability
+    query:
+      api-version: "{{api_version}}"
+      ipAddress: "{{ip_address}}"
+  records: /availableIPAddresses
+- key: subnets_list
+  name: Subnets_List
+  description: The List subnets operation retrieves all the subnets in a virtual network.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Subnets
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/subnets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: subnets_get
+  name: Subnets_Get
+  description: The Get subnet operation retrieves information about the specified subnet.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: subnet_name
+    type: text
+    description: The name of the subnet.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Subnets
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/subnets/{{subnet_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: subnets_create_or_update
+  name: Subnets_CreateOrUpdate
+  description: >-
+    The Put Subnet operation creates/updates a subnet in the specified virtual
+    network
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: subnet_name
+    type: text
+    description: The name of the subnet.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Subnets
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/subnets/{{subnet_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: subnets_delete
+  name: Subnets_Delete
+  description: The delete subnet operation deletes the specified subnet.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: subnet_name
+    type: text
+    description: The name of the subnet.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/Subnets
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/subnets/{{subnet_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_peerings_list
+  name: VirtualNetworkPeerings_List
+  description: >-
+    The List virtual network peerings operation retrieves all the peerings in a
+    virtual network.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkPeerings
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/virtualNetworkPeerings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_network_peerings_get
+  name: VirtualNetworkPeerings_Get
+  description: >-
+    The Get virtual network peering operation retrieves information about the
+    specified virtual network peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: virtual_network_peering_name
+    type: text
+    description: The name of the virtual network peering.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkPeerings
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/virtualNetworkPeerings/{{virtual_network_peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_network_peerings_create_or_update
+  name: VirtualNetworkPeerings_CreateOrUpdate
+  description: >-
+    The Put virtual network peering operation creates/updates a peering in the
+    specified virtual network
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: virtual_network_peering_name
+    type: text
+    description: The name of the peering.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkPeerings
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/virtualNetworkPeerings/{{virtual_network_peering_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: virtual_network_peerings_delete
+  name: VirtualNetworkPeerings_Delete
+  description: The delete virtual network peering operation deletes the specified peering.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_network_name
+    type: text
+    description: The name of the virtual network.
+  - name: virtual_network_peering_name
+    type: text
+    description: The name of the virtual network peering.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/VirtualNetworkPeerings
+  connector: azure_com_network
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/virtualNetworks/{{virtual_network_name}}/virtualNetworkPeerings/{{virtual_network_peering_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_list_virtual_machine_scale_set_network_interf
+  name: NetworkInterfaces_ListVirtualMachineScaleSetNetworkInterfaces
+  description: >-
+    The list network interface operation retrieves information about all network
+    interfaces in a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_list_virtual_machine_scale_set_vmnetwork_inte
+  name: NetworkInterfaces_ListVirtualMachineScaleSetVMNetworkInterfaces
+  description: >-
+    The list network interface operation retrieves information about all network
+    interfaces in a virtual machine from a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_get_virtual_machine_scale_set_network_interfa
+  name: NetworkInterfaces_GetVirtualMachineScaleSetNetworkInterface
+  description: >-
+    The Get network interface operation retrieves information about the specified
+    network interface in a virtual machine scale set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: virtual_machine_scale_set_name
+    type: text
+    description: The name of the virtual machine scale set.
+  - name: virtualmachine_index
+    type: text
+    description: The virtual machine index.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.Compute/virtualMachineScaleSets/{{virtual_machine_scale_set_name}}/virtualMachines/{{virtualmachine_index}}/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"

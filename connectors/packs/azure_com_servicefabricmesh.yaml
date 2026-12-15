@@ -1,0 +1,1167 @@
+key: azure_com_servicefabricmesh
+name: azure.com:servicefabricmesh
+version: "0.1.0"
+connectors:
+- name: azure_com_servicefabricmesh
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Lists all of the available operations.
+  description: >-
+    Lists all the available operations provided by Service Fabric SeaBreeze
+    resource provider.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Operations
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ServiceFabricMesh/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_list_by_subscription
+  name: Gets all the application resources in a given subscription.
+  description: >-
+    Gets the information about all application resources in a given resource group.
+    The information include the description and other properties of the application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Applications
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabricMesh/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gateway_list_by_subscription
+  name: Gets all the gateway resources in a given subscription.
+  description: >-
+    Gets the information about all gateway resources in a given resource group. The
+    information include the description and other properties of the gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Gateways
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabricMesh/gateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_list_by_subscription
+  name: Gets all the network resources in a given subscription.
+  description: >-
+    Gets the information about all network resources in a given resource group. The
+    information include the description and other properties of the network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Networks
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabricMesh/networks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: secret_list_by_subscription
+  name: Gets all the secret resources in a given subscription.
+  description: >-
+    Gets the information about all secret resources in a given resource group. The
+    information include the description and other properties of the secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Secrets
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabricMesh/secrets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volume_list_by_subscription
+  name: Gets all the volume resources in a given subscription.
+  description: >-
+    Gets the information about all volume resources in a given resource group. The
+    information include the description and other properties of the volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Volumes
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceFabricMesh/volumes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_list_by_resource_group
+  name: Gets all the application resources in a given resource group.
+  description: >-
+    Gets the information about all application resources in a given resource group.
+    The information include the description and other properties of the Application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Applications
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: application_get
+  name: Gets the application resource with the given name.
+  description: >-
+    Gets the information about the application resource with the given name. The
+    information include the description and other properties of the application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Applications
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_create
+  name: Creates or updates an application resource.
+  description: >-
+    Creates an application resource with the specified name, description and
+    properties. If an application resource with the same name exists, then it is updated
+    with the specified description and properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Applications
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_delete
+  name: Deletes the application resource.
+  description: Deletes the application resource identified by the name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Applications
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_list
+  name: Lists all the service resources.
+  description: >-
+    Gets the information about all services of an application resource. The
+    information include the description and other properties of the Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Services
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_get
+  name: Gets the service resource with the given name.
+  description: >-
+    Gets the information about the service resource with the given name. The
+    information include the description and other properties of the service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: service_resource_name
+    type: text
+    description: The identity of the service.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Services
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}/services/{{service_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_replica_list
+  name: Gets replicas of a given service.
+  description: >-
+    Gets the information about all replicas of a given service of an application.
+    The information includes the runtime properties of the replica instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: service_resource_name
+    type: text
+    description: The identity of the service.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/ServiceReplicas
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}/services/{{service_resource_name}}/replicas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_replica_get
+  name: Gets the given replica of the service of an application.
+  description: >-
+    Gets the information about the service replica with the given name. The
+    information include the description and other properties of the service replica.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: service_resource_name
+    type: text
+    description: The identity of the service.
+  - name: replica_name
+    type: text
+    description: Service Fabric replica name.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/ServiceReplicas
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}/services/{{service_resource_name}}/replicas/{{replica_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: code_package_get_container_logs
+  name: Gets the logs from the container.
+  description: >-
+    Gets the logs for the container of the specified code package of the service
+    replica.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: application_resource_name
+    type: text
+    description: The identity of the application.
+  - name: service_resource_name
+    type: text
+    description: The identity of the service.
+  - name: replica_name
+    type: text
+    description: Service Fabric replica name.
+  - name: code_package_name
+    type: text
+    description: The name of code package of the service.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  - name: tail
+    type: integer
+    optional: true
+    description: Number of lines to show from the end of the logs. Default is 100.
+  folder: SeaBreezeManagementClient/CodePackages
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/applications/{{application_resource_name}}/services/{{service_resource_name}}/replicas/{{replica_name}}/codePackages/{{code_package_name}}/logs
+    query:
+      api-version: "{{api_version}}"
+      tail: "{{tail}}"
+- key: gateway_list_by_resource_group
+  name: Gets all the gateway resources in a given resource group.
+  description: >-
+    Gets the information about all gateway resources in a given resource group. The
+    information include the description and other properties of the Gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Gateways
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/gateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gateway_get
+  name: Gets the gateway resource with the given name.
+  description: >-
+    Gets the information about the gateway resource with the given name. The
+    information include the description and other properties of the gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: gateway_resource_name
+    type: text
+    description: The identity of the gateway.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Gateways
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/gateways/{{gateway_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gateway_create
+  name: Creates or updates a gateway resource.
+  description: >-
+    Creates a gateway resource with the specified name, description and properties.
+    If a gateway resource with the same name exists, then it is updated with the
+    specified description and properties. Use gateway resources to create a gateway for
+    public connectivity for services within your application.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: gateway_resource_name
+    type: text
+    description: The identity of the gateway.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Gateways
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/gateways/{{gateway_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gateway_delete
+  name: Deletes the gateway resource.
+  description: Deletes the gateway resource identified by the name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: gateway_resource_name
+    type: text
+    description: The identity of the gateway.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Gateways
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/gateways/{{gateway_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_list_by_resource_group
+  name: Gets all the network resources in a given resource group.
+  description: >-
+    Gets the information about all network resources in a given resource group. The
+    information include the description and other properties of the Network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Networks
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/networks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_get
+  name: Gets the network resource with the given name.
+  description: >-
+    Gets the information about the network resource with the given name. The
+    information include the description and other properties of the network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: network_resource_name
+    type: text
+    description: The identity of the network.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Networks
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/networks/{{network_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_create
+  name: Creates or updates a network resource.
+  description: >-
+    Creates a network resource with the specified name, description and properties.
+    If a network resource with the same name exists, then it is updated with the
+    specified description and properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: network_resource_name
+    type: text
+    description: The identity of the network.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Networks
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/networks/{{network_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_delete
+  name: Deletes the network resource.
+  description: Deletes the network resource identified by the name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: network_resource_name
+    type: text
+    description: The identity of the network.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Networks
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/networks/{{network_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secret_list_by_resource_group
+  name: Gets all the secret resources in a given resource group.
+  description: >-
+    Gets the information about all secret resources in a given resource group. The
+    information include the description and other properties of the Secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Secrets
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: secret_get
+  name: Gets the secret resource with the given name.
+  description: >-
+    Gets the information about the secret resource with the given name. The
+    information include the description and other properties of the secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Secrets
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secret_create
+  name: Creates or updates a secret resource.
+  description: >-
+    Creates a secret resource with the specified name, description and properties.
+    If a secret resource with the same name exists, then it is updated with the
+    specified description and properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Secrets
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: secret_delete
+  name: Deletes the secret resource.
+  description: Deletes the secret resource identified by the name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Secrets
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secret_value_list
+  name: List names of all values of the specified secret resource.
+  description: >-
+    Gets information about all secret value resources of the specified secret
+    resource. The information includes the names of the secret value resources, but not
+    the actual values.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/SecretValues
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}/values
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: secret_value_get
+  name: Gets the specified secret value resource.
+  description: >-
+    Get the information about the specified named secret value resources. The
+    information does not include the actual value of the secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: secret_value_resource_name
+    type: text
+    description: >-
+      The name of the secret resource value which is typically the version identifier
+      for the value.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/SecretValues
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}/values/{{secret_value_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secret_value_create
+  name: Adds the specified value as a new version of the specified secret resource.
+  description: >-
+    Creates a new value of the specified secret resource. The name of the value is
+    typically the version identifier. Once created the value cannot be changed.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: secret_value_resource_name
+    type: text
+    description: >-
+      The name of the secret resource value which is typically the version identifier
+      for the value.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/SecretValues
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}/values/{{secret_value_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: secret_value_delete
+  name: Deletes the specified value of the named secret resource.
+  description: >-
+    Deletes the secret value resource identified by the name. The name of the
+    resource is typically the version associated with that value. Deletion will fail if
+    the specified value is in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: secret_value_resource_name
+    type: text
+    description: >-
+      The name of the secret resource value which is typically the version identifier
+      for the value.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/SecretValues
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}/values/{{secret_value_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: secret_value_list_value
+  name: Lists the specified value of the secret resource.
+  description: >-
+    Lists the decrypted value of the specified named value of the secret resource.
+    This is a privileged operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: secret_resource_name
+    type: text
+    description: The name of the secret resource.
+  - name: secret_value_resource_name
+    type: text
+    description: >-
+      The name of the secret resource value which is typically the version identifier
+      for the value.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/SecretValues
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/secrets/{{secret_resource_name}}/values/{{secret_value_resource_name}}/list_value
+    query:
+      api-version: "{{api_version}}"
+- key: volume_list_by_resource_group
+  name: Gets all the volume resources in a given resource group.
+  description: >-
+    Gets the information about all volume resources in a given resource group. The
+    information include the description and other properties of the Volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Volumes
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/volumes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volume_get
+  name: Gets the volume resource with the given name.
+  description: >-
+    Gets the information about the volume resource with the given name. The
+    information include the description and other properties of the volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: volume_resource_name
+    type: text
+    description: The identity of the volume.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Volumes
+  connector: azure_com_servicefabricmesh
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/volumes/{{volume_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volume_create
+  name: Creates or updates a volume resource.
+  description: >-
+    Creates a volume resource with the specified name, description and properties.
+    If a volume resource with the same name exists, then it is updated with the
+    specified description and properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: volume_resource_name
+    type: text
+    description: The identity of the volume.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Volumes
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/volumes/{{volume_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: volume_delete
+  name: Deletes the volume resource.
+  description: Deletes the volume resource identified by the name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The customer subscription identifier
+  - name: resource_group_name
+    type: text
+    description: Azure resource group name
+  - name: volume_resource_name
+    type: text
+    description: The identity of the volume.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-09-01-preview
+    description: >-
+      The version of the API. This parameter is required and its value must be
+      `2018-09-01-preview`.
+  folder: SeaBreezeManagementClient/Volumes
+  connector: azure_com_servicefabricmesh
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceFabricMesh/volumes/{{volume_resource_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,1227 @@
+key: bigoven_com
+name: bigoven.com
+version: "0.1.0"
+connectors:
+- name: bigoven_com
+  kind: rest
+  host: api2.bigoven.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-BigOven-API-Key
+queries:
+- key: collection_get_collection
+  name: Gets a recipe collection. A recipe collection is a curated set of recipes.
+  params:
+  - name: id
+    type: integer
+    description: the collection identifier
+  - name: rpp
+    type: integer
+    optional: true
+    description: results per page
+  - name: pg
+    type: integer
+    optional: true
+    description: page number (starting with 1)
+  - name: test
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: session_for_logging
+    type: text
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Collection
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /collection/{{id}}
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+      sessionForLogging: "{{session_for_logging}}"
+      test: "{{test}}"
+  records: /Results
+- key: collection_get_collection_meta
+  name: >-
+    Gets a recipe collection metadata. A recipe collection is a curated set of
+    recipes.
+  params:
+  - name: id
+    type: integer
+    description: the collection identifier
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Collection
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /collection/{{id}}/meta
+  records: /Results
+- key: collection_collections
+  name: >-
+    Get the list of current, seasonal recipe collections. From here, you can use
+    the /collection/{id} endpoint to retrieve the recipes in those collectio…
+  params:
+  - name: test
+    type: text
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Collection
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /collections
+    query:
+      test: "{{test}}"
+- key: grocery_list_get
+  name: Get the user's grocery list. User is determined by Basic Authentication.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /grocerylist
+- key: grocery_list_delete
+  name: >-
+    Delete all the items on a grocery list; faster operation than a sync with
+    deleted items.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /grocerylist
+- key: grocery_list_grocery_list_remove_marked_items
+  name: Clears the checked lines.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grocerylist/clearcheckedlines
+- key: grocery_list_department
+  name: Departmentalize a list of strings -- used for ad-hoc grocery list item addition
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: items."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grocerylist/department
+    body: "{{body}}"
+- key: post_grocerylist_item
+  name: Add a single line item to the grocery list
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: department, name, notes, quantity, unit."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grocerylist/item
+    body: "{{body}}"
+- key: grocery_list_grocery_list_item_guid
+  name: Update a grocery item by GUID
+  params:
+  - name: guid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: department, guid, ischecked, name, notes, quantity, unit."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /grocerylist/item/{{guid}}
+    body: "{{body}}"
+- key: grocery_list_delete_item_by_guid
+  name: /grocerylist/item/{guid} DELETE will delete this item assuming you own it.
+  params:
+  - name: guid
+    type: text
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /grocerylist/item/{{guid}}
+- key: grocery_list_post
+  name: Add a single line item to the grocery list (grocery_list_post)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: text."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grocerylist/line
+    body: "{{body}}"
+- key: grocery_list_add_recipe
+  name: >-
+    Add a Recipe to the grocery list. In the request data, pass in recipeId, scale
+    (scale=1.0 says to keep the recipe the same size as originally posted)…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: markAsPending, recipeId, scale."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grocerylist/recipe
+    body: "{{body}}"
+- key: grocery_list_post_grocery_list_sync
+  name: Synchronize the grocery list. Call this with a POST to /grocerylist/sync
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: list, since."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/GroceryList
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /grocerylist/sync
+    body: "{{body}}"
+- key: images_upload_user_avatar
+  name: "POST: /image/avatar Testing with Postman (validated 11/20/2015): 1) Remove the Content-Type header; add authentication information 2) On the request,…"
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Images
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /image/avatar
+- key: me_index
+  name: Indexes this instance.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: me_put_me
+  name: Puts me.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Accounting, BOAuthToken, LastChangeLogID, Personal, Preferences, Profile."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me
+    body: "{{body}}"
+- key: me_put_me_personal
+  name: Puts me personal.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Email, Location."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/personal
+    body: "{{body}}"
+- key: me_put_me_preferences
+  name: Puts me preferences.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: EatingStyle."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/preferences
+    body: "{{body}}"
+- key: me_get_options
+  name: Gets the options.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /me/preferences/options
+- key: put_me_profile
+  name: Puts me. (put_me_profile)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AboutMe, BackgroundUrl, Counts, FirstName, FullName, HomeUrl, LastName, PhotoUrl, UserID, UserName."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /me/profile
+    body: "{{body}}"
+- key: me_skinny
+  name: Skinnies this instance.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Me
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /me/skinny
+- key: recipe_post
+  name: Add a new recipe
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActiveMinutes, AdTags, AdminBoost, AllCategoriesText, BookmarkImageURL, BookmarkSiteLogo, BookmarkURL, Category, Collection, CollectionID, CreationDate, Cuisine, Description, FavoriteCount, HeroPhotoUrl, ImageSquares, ImageURL, Ingredients, IngredientsTextBlock, Instructions, IsBookmark, IsPrivate, IsRecipeScan, IsSponsored, LastModified, MaxImageSquare, MedalCount, MenuCount, Microcategory, NotesCount, NutritionInfo, Poster, PrimaryIngredient, RecipeID, ReviewCount, StarRating, Subcategory, Title, TotalMinutes, VariantOfRecipeID, VerifiedByClass, VerifiedDateTime, WebURL, YieldNumber, YieldUnit."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe
+    body: "{{body}}"
+- key: recipe_put
+  name: Update a recipe
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActiveMinutes, AdTags, AdminBoost, AllCategoriesText, BookmarkImageURL, BookmarkSiteLogo, BookmarkURL, Category, Collection, CollectionID, CreationDate, Cuisine, Description, FavoriteCount, HeroPhotoUrl, ImageSquares, ImageURL, Ingredients, IngredientsTextBlock, Instructions, IsBookmark, IsPrivate, IsRecipeScan, IsSponsored, LastModified, MaxImageSquare, MedalCount, MenuCount, Microcategory, NotesCount, NutritionInfo, Poster, PrimaryIngredient, RecipeID, ReviewCount, StarRating, Subcategory, Title, TotalMinutes, VariantOfRecipeID, VerifiedByClass, VerifiedDateTime, WebURL, YieldNumber, YieldUnit."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recipe
+    body: "{{body}}"
+- key: recipe_auto_complete
+  name: >-
+    Given a query, return recipe titles starting with query. Query must be at least
+    3 chars in length.
+  params:
+  - name: query
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/autocomplete
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+- key: recipe_auto_complete_all_recipes
+  name: Automatics the complete all recipes.
+  params:
+  - name: query
+    type: text
+    description: The query.
+  - name: limit
+    type: integer
+    description: The limit.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/autocomplete/all
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+- key: recipe_auto_complete_my_recipes
+  name: Automatics the complete my recipes.
+  params:
+  - name: query
+    type: text
+    description: The query.
+  - name: limit
+    type: integer
+    description: The limit.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/autocomplete/mine
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+- key: recipe_categories
+  name: >-
+    Get a list of recipe categories (the ID field can be used for include_cat in
+    search parameters)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/categories
+- key: recipe_get_active_recipe
+  name: Returns last active recipe for the user
+  params:
+  - name: user_name
+    type: text
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/get/active/recipe
+    query:
+      userName: "{{user_name}}"
+- key: recipe_get_step
+  name: Gets recipe single step as text
+  params:
+  - name: user_name
+    type: text
+  - name: recipe_id
+    type: integer
+  - name: step_id
+    type: integer
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/get/saved/step
+    query:
+      recipeId: "{{recipe_id}}"
+      stepId: "{{step_id}}"
+      userName: "{{user_name}}"
+- key: recipe_get_step_number
+  name: Returns stored step number and number of steps in recipe
+  params:
+  - name: user_name
+    type: text
+  - name: recipe_id
+    type: integer
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/get/step/number
+    query:
+      recipeId: "{{recipe_id}}"
+      userName: "{{user_name}}"
+- key: images_get_pending_by_user
+  name: Gets the pending by user.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Images
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/photos/pending
+  records: /Results
+- key: recipe_get_steps
+  name: Stores recipe step number and returns saved step data
+  params:
+  - name: user_name
+    type: text
+  - name: recipe_id
+    type: integer
+  - name: step_id
+    type: integer
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/post/step
+    query:
+      recipeId: "{{recipe_id}}"
+      stepId: "{{step_id}}"
+      userName: "{{user_name}}"
+- key: review_put_reply
+  name: >-
+    Update (PUT) a reply to a given review. Authenticated user must be the original
+    one that posted the reply.
+  params:
+  - name: reply_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comment."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recipe/review/replies/{{reply_id}}
+    body: "{{body}}"
+- key: review_delete_reply
+  name: >-
+    DELETE a reply to a given review. Authenticated user must be the one who
+    originally posted the reply.
+  params:
+  - name: reply_id
+    type: text
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recipe/review/replies/{{reply_id}}
+- key: get_recipe_review_review_id
+  name: >-
+    Get a given review by string-style ID. This will return a payload with
+    FeaturedReply, ReplyCount. Recommended display is to list top-level reviews wi…
+  params:
+  - name: review_id
+    type: text
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/review/{{review_id}}
+- key: review_put
+  name: Update a given top-level review.
+  params:
+  - name: review_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActiveMinutes, Comment, MakeAgain, StarRating, TotalMinutes."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recipe/review/{{review_id}}
+    body: "{{body}}"
+- key: review_get_replies
+  name: Get a paged list of replies for a given review.
+  params:
+  - name: review_id
+    type: text
+  - name: pg
+    type: integer
+    optional: true
+    description: the page (int), starting with 1
+  - name: rpp
+    type: integer
+    optional: true
+    description: results per page (int)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/review/{{review_id}}/replies
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+- key: review_post_reply
+  name: >-
+    POST a reply to a given review. The date will be set by server. Note that
+    replies no longer have star ratings, only top-level reviews do.
+  params:
+  - name: review_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comment."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/review/{{review_id}}/replies
+    body: "{{body}}"
+- key: recipe_scan
+  name: >-
+    POST an image as a new RecipeScan request 1) Fetch the filename -- DONE 2) Copy
+    it to the pics/scan folder - ENSURE NO NAMING COLLISIONS -- DONE 3) C…
+  params:
+  - name: test
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: devicetype
+    type: text
+    optional: true
+  - name: lat
+    type: number
+    optional: true
+  - name: lng
+    type: number
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/scan
+    query:
+      devicetype: "{{devicetype}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      test: "{{test}}"
+- key: recipe_get_recipe_with_steps
+  name: >-
+    Return full Recipe detail with steps. Returns 403 if the recipe is owned by
+    someone else.
+  params:
+  - name: id
+    type: integer
+    description: the Recipe ID to retrieve
+  - name: prefetch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/steps/{{id}}
+    query:
+      prefetch: "{{prefetch}}"
+- key: recipe_get
+  name: Return full Recipe detail. Returns 403 if the recipe is owned by someone else.
+  params:
+  - name: id
+    type: integer
+    description: The Recipe ID to retrieve
+  - name: prefetch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The prefetch.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{id}}
+    query:
+      prefetch: "{{prefetch}}"
+- key: recipe_delete
+  name: Delete a Recipe (you must be authenticated as an owner of the recipe)
+  params:
+  - name: id
+    type: integer
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recipe/{{id}}
+- key: recipe_zap_recipe
+  name: Zaps the recipe.
+  params:
+  - name: id
+    type: integer
+    description: The identifier.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{id}}/zap
+- key: recipe_feedback
+  name: Feedback on a Recipe -- for internal BigOven editors
+  params:
+  - name: recipe_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: feedback."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/{{recipe_id}}/feedback
+    body: "{{body}}"
+- key: images_upload_recipe_image
+  name: "POST: /recipe/{recipeId}/image?lat=42&amp;lng=21&amp;caption=this%20is%20my%20caption Note that caption, lng and lat are all optional, but must go on…"
+  params:
+  - name: recipe_id
+    type: text
+  - name: caption
+    type: text
+    optional: true
+  - name: lat
+    type: number
+    optional: true
+  - name: lng
+    type: number
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Images
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/{{recipe_id}}/image
+    query:
+      caption: "{{caption}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+- key: images_get
+  name: >-
+    Get all the images for a recipe. DEPRECATED. Please use
+    /recipe/{recipeId}/photos.
+  params:
+  - name: recipe_id
+    type: integer
+    description: Recipe ID (required)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Images
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/images
+- key: note_post
+  name: HTTP POST a new note into the system.
+  params:
+  - name: recipe_id
+    type: integer
+    description: recipeId (int)
+  - name: body
+    type: json
+    description: "JSON body. Optional: CreationDate, Date, DateDT, GUID, ID, Notes, People, RecipeID, UserID, Variations."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Note
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/{{recipe_id}}/note
+    body: "{{body}}"
+- key: note_get
+  name: >-
+    Get a given note. Make sure you're passing authentication information in the
+    header for the user who owns the note.
+  params:
+  - name: recipe_id
+    type: integer
+    description: recipe identifier (integer)
+  - name: note_id
+    type: integer
+    description: The note ID (note -- it's not the RecipeID)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Note
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/note/{{note_id}}
+- key: note_put
+  name: HTTP PUT (update) a Recipe note (RecipeNote).
+  params:
+  - name: recipe_id
+    type: integer
+  - name: note_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: CreationDate, Date, DateDT, GUID, ID, Notes, People, RecipeID, UserID, Variations."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Note
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recipe/{{recipe_id}}/note/{{note_id}}
+    body: "{{body}}"
+- key: note_delete
+  name: Delete a review do a DELETE Http request of /note/{ID}
+  params:
+  - name: recipe_id
+    type: integer
+    description: recipeId (int)
+  - name: note_id
+    type: integer
+    description: noteId (int)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Note
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recipe/{{recipe_id}}/note/{{note_id}}
+- key: note_get_notes
+  name: recipe/100/notes
+  params:
+  - name: recipe_id
+    type: integer
+    description: recipeId (int)
+  - name: pg
+    type: integer
+    optional: true
+    description: page (int, starting from 1)
+  - name: rpp
+    type: integer
+    optional: true
+    description: recipeId
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Note
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/notes
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+  records: /Results
+- key: images_get_recipe_photos
+  name: Get all the photos for a recipe
+  params:
+  - name: recipe_id
+    type: integer
+    description: Recipe ID (required)
+  - name: pg
+    type: integer
+    optional: true
+  - name: rpp
+    type: integer
+    optional: true
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Images
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/photos
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+  records: /Results
+- key: recipe_related
+  name: Get recipes related to the given recipeId
+  params:
+  - name: recipe_id
+    type: integer
+    description: The recipe id
+  - name: pg
+    type: integer
+    optional: true
+    description: The page
+  - name: rpp
+    type: integer
+    optional: true
+    description: The results per page
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/related
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+  records: /Results
+- key: get_recipe_recipe_id_review
+  name: >-
+    Get *my* review for the recipe {recipeId}, where "me" is determined by standard
+    authentication headers
+  params:
+  - name: recipe_id
+    type: integer
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/review
+- key: review_post
+  name: >-
+    Add a new review. Only one review can be provided per {userId, recipeId} pair.
+    Otherwise your review will be updated.
+  params:
+  - name: recipe_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActiveMinutes, Comment, MakeAgain, StarRating, TotalMinutes."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recipe/{{recipe_id}}/review
+    body: "{{body}}"
+- key: review_get
+  name: >-
+    Get a given review - DEPRECATED. See recipe/review/{reviewId} for the current
+    usage. Beginning in January 2017, BigOven moded from an integer-based I…
+  params:
+  - name: recipe_id
+    type: integer
+    description: int
+  - name: review_id
+    type: integer
+    description: int
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/review/{{review_id}}
+- key: review_put_legacy
+  name: >-
+    HTTP PUT (update) a recipe review. DEPRECATED. Please see
+    recipe/review/{reviewId} PUT for the new endpoint. We are moving to a string-based primary…
+  params:
+  - name: recipe_id
+    type: integer
+    description: recipeId (int)
+  - name: review_id
+    type: integer
+    description: reviewId (int)
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActiveMinutes, Comment, GUID, MakeAgain, ParentID, StarRating, TotalMinutes."
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recipe/{{recipe_id}}/review/{{review_id}}
+    body: "{{body}}"
+- key: review_delete
+  name: >-
+    DEPRECATED! - Deletes a review by recipeId and reviewId. Please use
+    recipe/review/{reviewId} instead.
+  params:
+  - name: recipe_id
+    type: integer
+  - name: review_id
+    type: integer
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recipe/{{recipe_id}}/review/{{review_id}}
+- key: review_get_reviews
+  name: >-
+    Get paged list of reviews for a recipe. Each review will have at most one
+    FeaturedReply, as well as a ReplyCount.
+  params:
+  - name: recipe_id
+    type: integer
+    description: recipe id (int)
+  - name: pg
+    type: integer
+    optional: true
+    description: the page (int), starting with 1
+  - name: rpp
+    type: integer
+    optional: true
+    description: results per page (int)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Review
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/reviews
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+- key: images_get_scan_images
+  name: >-
+    Gets a list of RecipeScan images for the recipe. There will be at most 3 per
+    recipe.
+  params:
+  - name: recipe_id
+    type: integer
+    description: the recipe identifier (int)
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Images
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipe/{{recipe_id}}/scans
+- key: recipe_recipe_search
+  name: >-
+    Search for recipes. There are many parameters that you can apply. Starting with
+    the most common, use title_kw to search within a title. Use any_kw to…
+  params:
+  - name: any_kw
+    type: text
+    optional: true
+    description: Search anywhere in the recipe for the keyword
+  - name: folder
+    type: text
+    optional: true
+    description: Search in a specific folder name for the authenticated user
+  - name: coll
+    type: integer
+    optional: true
+    description: Limit to a collection ID number
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      optionally set to either "myrecipes", "try", "favorites","added" to filter to
+      just the authenticated user's recipe set
+  - name: title_kw
+    type: text
+    optional: true
+    description: Search just in the recipe title for the keyword
+  - name: user_id
+    type: integer
+    optional: true
+    description: Set the target userid to search their public recipes
+  - name: username
+    type: text
+    optional: true
+    description: Set the target username to search their public recipes
+  - name: token
+    type: text
+    optional: true
+  - name: photos
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if set to true, limit search results to photos only
+  - name: boostmine
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if set to true, boost my own recipes in my folders so they show up high in the
+      list (at the expense of other sort orders)
+  - name: include_cat
+    type: text
+    optional: true
+    description: >-
+      integer of the subcategory you'd like to limit searches to (see the
+      /recipe/categories endpoint for available id numbers). For instance, 58 is "Main Dish &gt;
+      Casseroles".
+  - name: exclude_cat
+    type: text
+    optional: true
+    description: like include_cat, set this to an integer to exclude a specific category
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipes
+    query:
+      any_kw: "{{any_kw}}"
+      boostmine: "{{boostmine}}"
+      coll: "{{coll}}"
+      exclude_cat: "{{exclude_cat}}"
+      filter: "{{filter}}"
+      folder: "{{folder}}"
+      include_cat: "{{include_cat}}"
+      photos: "{{photos}}"
+      title_kw: "{{title_kw}}"
+      token: "{{token}}"
+      userId: "{{user_id}}"
+      username: "{{username}}"
+  records: /Results
+- key: recipe_get_random_recipe
+  name: Get a random, home-page-quality Recipe.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/random
+- key: recipe_raves
+  name: Get the recipe/comment tuples for those recipes with 4 or 5 star ratings
+  params:
+  - name: pg
+    type: integer
+    optional: true
+    description: page, starting with 1
+  - name: rpp
+    type: integer
+    optional: true
+    description: results per page
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/raves
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+- key: recipe_recent_views
+  name: Get a list of recipes that the authenticated user has most recently viewed
+  params:
+  - name: pg
+    type: integer
+    optional: true
+    description: Page number starting with 1
+  - name: rpp
+    type: integer
+    optional: true
+    description: results per page
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/recentviews
+    query:
+      pg: "{{pg}}"
+      rpp: "{{rpp}}"
+- key: recipe_recipe_search_random
+  name: >-
+    Search for recipes. There are many parameters that you can apply. Starting with
+    the most common, use title_kw to search within a title. Use any_kw to…
+    (recipe_recipe_search_random)
+  params:
+  - name: any_kw
+    type: text
+    optional: true
+    description: Search anywhere in the recipe for the keyword
+  - name: folder
+    type: text
+    optional: true
+    description: Search in a specific folder name for the authenticated user
+  - name: coll
+    type: integer
+    optional: true
+    description: Limit to a collection ID number
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      optionally set to either "myrecipes", "try", "favorites","added" to filter to
+      just the authenticated user's recipe set
+  - name: title_kw
+    type: text
+    optional: true
+    description: Search just in the recipe title for the keyword
+  - name: user_id
+    type: integer
+    optional: true
+    description: Set the target userid to search their public recipes
+  - name: username
+    type: text
+    optional: true
+    description: Set the target username to search their public recipes
+  - name: token
+    type: text
+    optional: true
+  - name: photos
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if set to true, limit search results to photos only
+  - name: boostmine
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if set to true, boost my own recipes in my folders so they show up high in the
+      list (at the expense of other sort orders)
+  - name: include_cat
+    type: text
+    optional: true
+    description: >-
+      integer of the subcategory you'd like to limit searches to (see the
+      /recipe/categories endpoint for available id numbers). For instance, 58 is "Main Dish &gt;
+      Casseroles".
+  - name: exclude_cat
+    type: text
+    optional: true
+    description: like include_cat, set this to an integer to exclude a specific category
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/top25random
+    query:
+      any_kw: "{{any_kw}}"
+      boostmine: "{{boostmine}}"
+      coll: "{{coll}}"
+      exclude_cat: "{{exclude_cat}}"
+      filter: "{{filter}}"
+      folder: "{{folder}}"
+      include_cat: "{{include_cat}}"
+      photos: "{{photos}}"
+      title_kw: "{{title_kw}}"
+      token: "{{token}}"
+      userId: "{{user_id}}"
+      username: "{{username}}"
+  records: /Results
+- key: recipe_get_v2
+  name: Same as GET recipe but also includes the recipe videos (if any)
+  params:
+  - name: id
+    type: integer
+    description: The Recipe ID to retrieve
+  - name: prefetch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The prefetch.
+  folder: 1,000,000+ Recipe and Grocery List API (v2)/Recipe
+  connector: bigoven_com
+  kind: http
+  request:
+    method: get
+    path: /recipes/{{id}}
+    query:
+      prefetch: "{{prefetch}}"

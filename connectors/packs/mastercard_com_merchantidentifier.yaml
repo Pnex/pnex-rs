@@ -1,0 +1,36 @@
+key: mastercard_com_merchantidentifier
+name: mastercard.com:MerchantIdentifier
+version: "0.1.0"
+connectors:
+- name: mastercard_com_merchantidentifier
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /merchant-id/v2
+    auth: none
+queries:
+- key: get_merchant_identifiers
+  name: >-
+    Returns merchant descriptor and locator information based on the criteria you
+    provide. Information returned includes merchant DBA name, merchant cate…
+  params:
+  - name: merchant_id
+    type: text
+    optional: true
+    description: "Merchant's name as provided by the issuer found on a cardholder statement. __Important: Please remove all spaces before submitting a API request.__"
+  - name: type
+    type: text
+    optional: true
+    description: "Determines how the search is performed. ExactMatch returns either the one merchant that best fits the description or no results at all. FuzzyMatch returns 0-20 merchants that are similar to the transaction descriptor. If Type is not provided, defaults to ExactMatch. Example: FuzzyMatch"
+  folder: Merchant Identifier API V2/MerchantIds
+  connector: mastercard_com_merchantidentifier
+  kind: http
+  request:
+    method: get
+    path: /merchant-ids
+    query:
+      merchant_id: "{{merchant_id}}"
+      type: "{{type}}"
+  records: /returnedMerchants

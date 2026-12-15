@@ -1,0 +1,680 @@
+key: ticketmaster_com_discovery
+name: ticketmaster.com:discovery
+version: "0.1.0"
+connectors:
+- name: ticketmaster_com_discovery
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: find
+  name: Attraction Search
+  description: >-
+    Find attractions (artists, sports, packages, plays and so on) and filter your
+    search by name, and much more.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: "Sorting order of the search result. Allowable Values : 'name,asc', 'name,desc', 'relevance,asc', 'relevance,desc'"
+  - name: classification_name
+    type: text
+    optional: true
+    description: "Filter attractions by classification name: name of any segment, genre, sub-genre, type, sub-type"
+  - name: classification_id
+    type: text
+    optional: true
+    description: "Filter attractions by classification id: id of any segment, genre, sub-genre, type, sub-type"
+  - name: keyword
+    type: text
+    optional: true
+    description: Keyword to search on
+  - name: id
+    type: text
+    optional: true
+    description: Filter entities by its id
+  - name: source
+    type: choice
+    values:
+    - ticketmaster
+    - universe
+    - frontgate
+    - tmr
+    optional: true
+    description: Filter entities by its source name
+  - name: include_test
+    type: choice
+    values:
+    - "no"
+    - only
+    optional: true
+    description: >-
+      True if you want to have entities flag as test in the response. Only, if you
+      only wanted test entities
+  - name: page
+    type: text
+    optional: true
+    description: Page number
+  - name: size
+    type: text
+    optional: true
+    description: Page size of the response
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: Yes if you want to display licensed content
+  - name: include_spellcheck
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: yes, to include spell check suggestions in the response.
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/attractions
+    query:
+      classificationId: "{{classification_id}}"
+      classificationName: "{{classification_name}}"
+      id: "{{id}}"
+      includeLicensedContent: "{{include_licensed_content}}"
+      includeSpellcheck: "{{include_spellcheck}}"
+      includeTest: "{{include_test}}"
+      keyword: "{{keyword}}"
+      locale: "{{locale}}"
+      page: "{{page}}"
+      size: "{{size}}"
+      sort: "{{sort}}"
+      source: "{{source}}"
+- key: get
+  name: Get Attraction Details
+  description: >-
+    Get details for a specific attraction using the unique identifier for the
+    attraction.
+  params:
+  - name: id
+    type: text
+    description: ID of the attraction
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/attractions/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+- key: get_discovery_v2_classifications
+  name: Classification Search
+  description: >-
+    Find classifications and filter your search by name, and much more.
+    Classifications help define the nature of attractions and events.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sorting order of the search result
+  - name: keyword
+    type: text
+    optional: true
+    description: Keyword to search on
+  - name: id
+    type: text
+    optional: true
+    description: Filter entities by its id
+  - name: source
+    type: choice
+    values:
+    - ticketmaster
+    - universe
+    - frontgate
+    - tmr
+    optional: true
+    description: Filter entities by its source name
+  - name: include_test
+    type: choice
+    values:
+    - "no"
+    - only
+    optional: true
+    description: >-
+      True if you want to have entities flag as test in the response. Only, if you
+      only wanted test entities
+  - name: page
+    type: text
+    optional: true
+    description: Page number
+  - name: size
+    type: text
+    optional: true
+    description: Page size of the response
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: Yes if you want to display licensed content
+  - name: include_spellcheck
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: yes, to include spell check suggestions in the response.
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/classifications
+    query:
+      id: "{{id}}"
+      includeLicensedContent: "{{include_licensed_content}}"
+      includeSpellcheck: "{{include_spellcheck}}"
+      includeTest: "{{include_test}}"
+      keyword: "{{keyword}}"
+      locale: "{{locale}}"
+      page: "{{page}}"
+      size: "{{size}}"
+      sort: "{{sort}}"
+      source: "{{source}}"
+- key: get_genre
+  name: Get Genre Details
+  description: Get details for a specific genre using its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: ID of the genre
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/classifications/genres/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+- key: get_segment
+  name: Get Segment Details
+  description: Get details for a specific segment using its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: ID of the segment
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/classifications/segments/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+- key: get_subgenre
+  name: Get Sub-Genre Details
+  description: Get details for a specific sub-genre using its unique identifier.
+  params:
+  - name: id
+    type: text
+    description: ID of the subgenre
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/classifications/subgenres/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+- key: get_discovery_v2_classifications_id
+  name: Get Classification Details
+  description: >-
+    Get details for a specific segment, genre, or sub-genre using its unique
+    identifier.
+  params:
+  - name: id
+    type: text
+    description: ID of the segment, genre, or sub-genre
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/classifications/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+- key: get_discovery_v2_events
+  name: Event Search
+  description: >-
+    Find events and filter your search by location, date, availability, and much
+    more.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: "Sorting order of the search result. Allowable values : 'name,asc', 'name,desc', 'date,asc', 'date,desc', 'relevance,asc', 'relevance,desc', 'distance,asc', 'name,date,asc', 'name,date,desc', 'date,name,asc', 'date,name,desc','onsaleStartDate,asc', 'id,asc'"
+  - name: start_date_time
+    type: text
+    optional: true
+    description: Filter events with a start date after this date
+  - name: end_date_time
+    type: text
+    optional: true
+    description: Filter events with a start date before this date
+  - name: onsale_start_date_time
+    type: text
+    optional: true
+    description: Filter events with onsale start date after this date
+  - name: onsale_on_start_date
+    type: text
+    optional: true
+    description: Filter events with onsale start date on this date
+  - name: onsale_on_after_start_date
+    type: text
+    optional: true
+    description: Filter events with onsale range within this date
+  - name: onsale_end_date_time
+    type: text
+    optional: true
+    description: Filter events with onsale end date before this date
+  - name: city
+    type: text
+    optional: true
+    description: Filter events by city
+  - name: country_code
+    type: text
+    optional: true
+    description: Filter events by country code
+  - name: state_code
+    type: text
+    optional: true
+    description: Filter events by state code
+  - name: postal_code
+    type: text
+    optional: true
+    description: Filter events by postal code / zipcode
+  - name: venue_id
+    type: text
+    optional: true
+    description: Filter events by venue id
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/events
+    query:
+      city: "{{city}}"
+      countryCode: "{{country_code}}"
+      endDateTime: "{{end_date_time}}"
+      onsaleEndDateTime: "{{onsale_end_date_time}}"
+      onsaleOnAfterStartDate: "{{onsale_on_after_start_date}}"
+      onsaleOnStartDate: "{{onsale_on_start_date}}"
+      onsaleStartDateTime: "{{onsale_start_date_time}}"
+      postalCode: "{{postal_code}}"
+      sort: "{{sort}}"
+      startDateTime: "{{start_date_time}}"
+      stateCode: "{{state_code}}"
+      venueId: "{{venue_id}}"
+- key: get_discovery_v2_events_id
+  name: Get Event Details
+  description: >-
+    Get details for a specific event using the unique identifier for the event.
+    This includes the venue and location, the attraction(s), and the Ticketmaster
+    Website URL for purchasing tickets for the event.
+  params:
+  - name: id
+    type: text
+    description: ID of the event
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/events/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+- key: get_images
+  name: Get Event Images
+  description: Get images for a specific event using the unique identifier for the event.
+  params:
+  - name: id
+    type: text
+    description: ID of the event
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/events/{{id}}/images
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"
+  records: /images
+- key: get_discovery_v2_suggest
+  name: Find Suggest
+  description: Find search suggestions and filter your suggestions by location, source, etc.
+  params:
+  - name: keyword
+    type: text
+    optional: true
+    description: Keyword to search on
+  - name: source
+    type: choice
+    values:
+    - ticketmaster
+    - universe
+    - frontgate
+    - tmr
+    optional: true
+    description: Filter entities by its source name
+  - name: latlong
+    type: text
+    optional: true
+    description: >-
+      Filter events by latitude and longitude, this filter is deprecated and maybe
+      removed in a future release, please use geoPoint instead
+  - name: radius
+    type: text
+    optional: true
+    description: Radius of the area in which we want to search for events.
+  - name: unit
+    type: choice
+    values:
+    - miles
+    - km
+    optional: true
+    description: Unit of the radius
+  - name: size
+    type: text
+    optional: true
+    description: Size of every entity returned in the response
+  - name: include_fuzzy
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: yes, to include fuzzy matches in the search. This has performance impact.
+  - name: client_visibility
+    type: text
+    optional: true
+    description: Filter events to clientName
+  - name: country_code
+    type: text
+    optional: true
+    description: Filter suggestions by country code
+  - name: include_tba
+    type: choice
+    values:
+    - "no"
+    - only
+    optional: true
+    description: True, to include events with date to be announce (TBA)
+  - name: include_tbd
+    type: choice
+    values:
+    - "no"
+    - only
+    optional: true
+    description: True, to include event with a date to be defined (TBD)
+  - name: segment_id
+    type: text
+    optional: true
+    description: Filter suggestions by segment id
+  folder: Discovery API/v2
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/suggest
+    query:
+      clientVisibility: "{{client_visibility}}"
+      countryCode: "{{country_code}}"
+      includeFuzzy: "{{include_fuzzy}}"
+      includeTBA: "{{include_tba}}"
+      includeTBD: "{{include_tbd}}"
+      keyword: "{{keyword}}"
+      latlong: "{{latlong}}"
+      radius: "{{radius}}"
+      segmentId: "{{segment_id}}"
+      size: "{{size}}"
+      source: "{{source}}"
+      unit: "{{unit}}"
+- key: get_discovery_v2_venues
+  name: Venue Search
+  description: Find venues and filter your search by name, and much more.
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: "Sorting order of the search result. Allowable Values: 'name,asc', 'name,desc', 'relevance,asc', 'relevance,desc', 'distance,asc', 'distance,desc'"
+  - name: state_code
+    type: text
+    optional: true
+    description: Filter venues by state / province code
+  - name: country_code
+    type: text
+    optional: true
+    description: Filter venues by country code
+  - name: latlong
+    type: text
+    optional: true
+    description: >-
+      Filter events by latitude and longitude, this filter is deprecated and maybe
+      removed in a future release, please use geoPoint instead
+  - name: radius
+    type: text
+    optional: true
+    description: Radius of the area in which we want to search for events.
+  - name: unit
+    type: choice
+    values:
+    - miles
+    - km
+    optional: true
+    description: Unit of the radius
+  - name: geo_point
+    type: text
+    optional: true
+    description: filter events by geoHash
+  - name: keyword
+    type: text
+    optional: true
+    description: Keyword to search on
+  - name: id
+    type: text
+    optional: true
+    description: Filter entities by its id
+  - name: source
+    type: choice
+    values:
+    - ticketmaster
+    - universe
+    - frontgate
+    - tmr
+    optional: true
+    description: Filter entities by its source name
+  - name: include_test
+    type: choice
+    values:
+    - "no"
+    - only
+    optional: true
+    description: >-
+      True if you want to have entities flag as test in the response. Only, if you
+      only wanted test entities
+  - name: page
+    type: text
+    optional: true
+    description: Page number
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/venues
+    query:
+      countryCode: "{{country_code}}"
+      geoPoint: "{{geo_point}}"
+      id: "{{id}}"
+      includeTest: "{{include_test}}"
+      keyword: "{{keyword}}"
+      latlong: "{{latlong}}"
+      page: "{{page}}"
+      radius: "{{radius}}"
+      sort: "{{sort}}"
+      source: "{{source}}"
+      stateCode: "{{state_code}}"
+      unit: "{{unit}}"
+- key: get_discovery_v2_venues_id
+  name: Get Venue Details
+  description: Get details for a specific venue using the unique identifier for the venue.
+  params:
+  - name: id
+    type: text
+    description: ID of the venue
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      The locale in ISO code format. Multiple comma-separated values can be provided.
+      When omitting the country part of the code (e.g. only 'en' or 'fr') then the
+      first matching locale is used. When using a '*' it matches all locales. '*' can only
+      be used at the end (e.g. 'en-us,en,*')
+  - name: include_licensed_content
+    type: choice
+    values:
+    - "no"
+    optional: true
+    description: True if you want to display licensed content
+  folder: Discovery API
+  connector: ticketmaster_com_discovery
+  kind: http
+  request:
+    method: get
+    path: /discovery/v2/venues/{{id}}
+    query:
+      includeLicensedContent: "{{include_licensed_content}}"
+      locale: "{{locale}}"

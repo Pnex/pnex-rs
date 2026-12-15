@@ -1,0 +1,28 @@
+key: va_gov_confirmation
+name: va.gov:confirmation
+version: "0.1.0"
+connectors:
+- name: va_gov_confirmation
+  kind: rest
+  host: sandbox-api.va.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /services/veteran_confirmation/v0
+    auth: header
+    header_name: apikey
+queries:
+- key: get_veteran_status
+  name: Get confirmation about an individual's Veteran status according to the VA
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: birth_date, first_name, last_name, ssn. Optional: gender, middle_name."
+  folder: Veteran Confirmation/veteran_confirmation_status
+  connector: va_gov_confirmation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /status
+    body: "{{body}}"

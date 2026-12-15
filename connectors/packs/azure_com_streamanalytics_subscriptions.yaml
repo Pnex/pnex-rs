@@ -1,0 +1,38 @@
+key: azure_com_streamanalytics_subscriptions
+name: azure.com:streamanalytics-subscriptions
+version: "0.1.0"
+connectors:
+- name: azure_com_streamanalytics_subscriptions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: subscriptions_list_quotas
+  name: Subscriptions_ListQuotas
+  description: Retrieves the subscription's current quota information in a particular region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      GUID which uniquely identify Microsoft Azure subscription. The subscription ID
+      forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: "The region in which to retrieve the subscription's quota information. You can find out which regions Azure Stream Analytics is supported in here: https://azure.microsoft.com/en-us/regions/"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: StreamAnalyticsManagementClient/Subscriptions
+  connector: azure_com_streamanalytics_subscriptions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.StreamAnalytics/locations/{{location}}/quotas
+    query:
+      api-version: "{{api_version}}"
+  records: /value

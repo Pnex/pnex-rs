@@ -1,0 +1,468 @@
+key: notion
+name: Notion
+version: "0.1.0"
+connectors:
+- name: notion
+  kind: rest
+  host: api.notion.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: retrieve_a_block
+  name: Retrieve a block
+  params:
+  - name: block_id
+    type: text
+    description: Identifier for a Notion block
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/blocks/{{block_id}}
+- key: update_a_block
+  name: Update a block
+  params:
+  - name: block_id
+    type: text
+    description: Identifier for a Notion block
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: archived, type."
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/blocks/{{block_id}}
+    body: "{{body}}"
+- key: delete_a_block
+  name: Delete a block
+  params:
+  - name: block_id
+    type: text
+    description: Identifier for a Notion block
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/blocks/{{block_id}}
+- key: get_block_children
+  name: Retrieve block children
+  params:
+  - name: block_id
+    type: text
+    description: Identifier for a [block](ref:block)
+  - name: start_cursor
+    type: text
+    optional: true
+    description: >-
+      If supplied, this endpoint will return a page of results starting after the
+      cursor provided. If not supplied, this endpoint will return the first page of
+      results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: "The number of items from the full list desired in the response. Maximum: 100"
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/blocks/{{block_id}}/children
+    query:
+      page_size: "{{page_size}}"
+      start_cursor: "{{start_cursor}}"
+- key: patch_block_children
+  name: Append block children
+  params:
+  - name: block_id
+    type: text
+    description: Identifier for a [block](ref:block). Also accepts a [page](ref:page) ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: children. Optional: after."
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/blocks/{{block_id}}/children
+    body: "{{body}}"
+- key: retrieve_a_comment
+  name: Retrieve comments
+  description: >-
+    Retrieves a list of un-resolved [Comment objects](ref:comment-object) from a
+    page or block.
+  params:
+  - name: block_id
+    type: text
+    description: Identifier for a Notion block or page
+  - name: start_cursor
+    type: text
+    optional: true
+    description: >-
+      If supplied, this endpoint will return a page of results starting after the
+      cursor provided. If not supplied, this endpoint will return the first page of
+      results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: "The number of items from the full list desired in the response. Maximum: 100"
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/comments
+    query:
+      block_id: "{{block_id}}"
+      page_size: "{{page_size}}"
+      start_cursor: "{{start_cursor}}"
+- key: create_a_comment
+  name: Create comment
+  description: Creates a comment in a page or existing discussion thread.
+  params:
+  - name: parent
+    type: json
+    description: The page that contains the comment
+  - name: rich_text
+    type: json
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/comments
+    body:
+      parent: "{{parent}}"
+      rich_text: "{{rich_text}}"
+- key: create_a_data_source
+  name: Create a data source
+  description: Create a new data source (database)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent, properties. Optional: title."
+  folder: Notion API/Data sources
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data_sources
+    body: "{{body}}"
+- key: retrieve_a_data_source
+  name: Retrieve a data source
+  description: Retrieve metadata and schema for a data source
+  params:
+  - name: data_source_id
+    type: text
+    description: Identifier for a Notion data source
+  folder: Notion API/Data sources
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/data_sources/{{data_source_id}}
+- key: update_a_data_source
+  name: Update a data source
+  description: Update properties of a data source
+  params:
+  - name: data_source_id
+    type: text
+    description: Identifier for a Notion data source
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, properties, title."
+  folder: Notion API/Data sources
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/data_sources/{{data_source_id}}
+    body: "{{body}}"
+- key: query_data_source
+  name: Query a data source
+  description: Query a data source (database) using filters and sorts
+  params:
+  - name: data_source_id
+    type: text
+    description: Identifier for a Notion data source (database)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: archived, filter, in_trash, page_size, sorts, start_cursor."
+  - name: filter_properties
+    type: text
+    optional: true
+    description: A list of page property value IDs to limit the response
+  folder: Notion API/Data sources
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data_sources/{{data_source_id}}/query
+    query:
+      filter_properties: "{{filter_properties}}"
+    body: "{{body}}"
+- key: list_data_source_templates
+  name: List templates in a data source
+  description: List available templates for a data source
+  params:
+  - name: data_source_id
+    type: text
+    description: Identifier for a Notion data source
+  - name: start_cursor
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+  folder: Notion API/Data sources
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/data_sources/{{data_source_id}}/templates
+    query:
+      page_size: "{{page_size}}"
+      start_cursor: "{{start_cursor}}"
+- key: retrieve_a_database
+  name: Retrieve a database
+  description: >-
+    Retrieves a database object using the ID specified. Returns database metadata
+    including the list of data source IDs contained in the database.
+  params:
+  - name: database_id
+    type: text
+    description: Identifier for a Notion database
+  folder: Notion API/Databases
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/databases/{{database_id}}
+- key: post_page
+  name: Create a page
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: parent, properties. Optional: children, cover, icon."
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/pages
+    body: "{{body}}"
+- key: retrieve_a_page
+  name: Retrieve a page
+  params:
+  - name: page_id
+    type: text
+    description: Identifier for a Notion page
+  - name: filter_properties
+    type: text
+    optional: true
+    description: "A list of page property value IDs associated with the page. Use this param to limit the response to a specific page property value or values. To retrieve multiple properties, specify each page property ID. For example: `?filter_properties=iAk8&filter_properties=b7dh`."
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/pages/{{page_id}}
+    query:
+      filter_properties: "{{filter_properties}}"
+- key: patch_page
+  name: Update page properties
+  params:
+  - name: page_id
+    type: text
+    description: The identifier for the Notion page to be updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: archived, cover, icon, in_trash, properties."
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/pages/{{page_id}}
+    body: "{{body}}"
+- key: retrieve_page_markdown
+  name: Retrieve a page as Markdown
+  description: >-
+    Retrieve the full content of a Notion page rendered as enhanced Markdown.
+    Designed for agentic and developer tools that work natively with Markdown instead of
+    the block JSON returned by Retrieve block children.
+  params:
+  - name: page_id
+    type: uuid
+    description: Identifier for a Notion page (or block) to read or update as markdown.
+  - name: include_transcript
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include meeting note transcripts. When false (default), a
+      placeholder with the meeting note URL is shown instead of the full transcript.
+  folder: Notion API/Pages
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/pages/{{page_id}}/markdown
+    query:
+      include_transcript: "{{include_transcript}}"
+    headers:
+      Notion-Version: "2026-03-11"
+  records: /unknown_block_ids
+- key: update_page_markdown
+  name: Update a page's content as Markdown
+  description: >-
+    Update the content of a Notion page using enhanced Markdown. Prefer
+    `replace_content` to overwrite the whole page or `update_content` for targeted
+    find-and-replace edits.
+  params:
+  - name: page_id
+    type: uuid
+    description: Identifier for a Notion page (or block) to read or update as markdown.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: insert_content, replace_content, replace_content_range, update_content."
+  folder: Notion API/Pages
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/pages/{{page_id}}/markdown
+    headers:
+      Notion-Version: "2026-03-11"
+    body: "{{body}}"
+- key: move_page
+  name: Move a page
+  description: Move a page to a different parent location
+  params:
+  - name: page_id
+    type: uuid
+    description: Identifier for a Notion page
+  - name: parent
+    type: json
+  folder: Notion API/Pages
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/pages/{{page_id}}/move
+    body:
+      parent: "{{parent}}"
+- key: retrieve_a_page_property
+  name: Retrieve a page property item
+  params:
+  - name: page_id
+    type: text
+    description: Identifier for a Notion page
+  - name: property_id
+    type: text
+    description: >-
+      Identifier for a page
+      [property](https://developers.notion.com/reference/page#all-property-values)
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      For paginated properties. The max number of property item objects on a page.
+      The default size is 100
+  - name: start_cursor
+    type: text
+    optional: true
+    description: For paginated properties.
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/pages/{{page_id}}/properties/{{property_id}}
+    query:
+      page_size: "{{page_size}}"
+      start_cursor: "{{start_cursor}}"
+- key: post_search
+  name: Search by title
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: filter, page_size, query, sort, start_cursor."
+  folder: Notion API
+  connector: notion
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/search
+    body: "{{body}}"
+- key: get_users
+  name: List all users
+  params:
+  - name: start_cursor
+    type: text
+    optional: true
+    description: >-
+      If supplied, this endpoint will return a page of results starting after the
+      cursor provided. If not supplied, this endpoint will return the first page of
+      results.
+  - name: page_size
+    type: integer
+    optional: true
+    description: "The number of items from the full list desired in the response. Maximum: 100"
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/users
+    query:
+      page_size: "{{page_size}}"
+      start_cursor: "{{start_cursor}}"
+- key: get_self
+  name: Retrieve your token's bot user
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/users/me
+- key: get_user
+  name: Retrieve a user
+  params:
+  - name: user_id
+    type: uuid
+  folder: Notion API
+  connector: notion
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{user_id}}

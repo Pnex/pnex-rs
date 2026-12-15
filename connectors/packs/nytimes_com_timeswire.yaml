@@ -1,0 +1,99 @@
+key: nytimes_com_timeswire
+name: nytimes.com:timeswire
+version: "0.1.0"
+connectors:
+- name: nytimes_com_timeswire
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/news/v3
+    auth: none
+queries:
+- key: get_content_json
+  name: get_content_json
+  params:
+  - name: url
+    type: text
+    description: The complete URL of a specific news item, URL-encoded or backslash-escaped
+  folder: Times Newswire API
+  connector: nytimes_com_timeswire
+  kind: http
+  request:
+    method: get
+    path: /content.json
+    query:
+      url: "{{url}}"
+  records: /results
+- key: get_content_source_section_json
+  name: get_content_source_section_json
+  params:
+  - name: source
+    type: choice
+    values:
+    - all
+    - nyt
+    - iht
+    description: Limits the set of items by originating source
+  - name: section
+    type: text
+    description: >-
+      Limits the set of items by one or more sections all | One or more section
+      names, separated by semicolons
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Times Newswire API
+  connector: nytimes_com_timeswire
+  kind: http
+  request:
+    method: get
+    path: /content/{{source}}/{{section}}.json
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_content_source_section_time_period_json
+  name: get_content_source_section_time_period_json
+  params:
+  - name: source
+    type: choice
+    values:
+    - all
+    - nyt
+    - iht
+    description: Limits the set of items by originating source
+  - name: section
+    type: text
+    description: >-
+      Limits the set of items by one or more sections all | One or more section
+      names, separated by semicolons
+  - name: time_period
+    type: integer
+    description: Limits the set of items by time published, integer in number of hours
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Times Newswire API
+  connector: nytimes_com_timeswire
+  kind: http
+  request:
+    method: get
+    path: /content/{{source}}/{{section}}/{{time_period}}.json
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

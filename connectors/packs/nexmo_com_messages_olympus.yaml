@@ -1,0 +1,28 @@
+key: nexmo_com_messages_olympus
+name: nexmo.com:messages-olympus
+version: "0.1.0"
+connectors:
+- name: nexmo_com_messages_olympus
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1/messages
+    auth: bearer
+queries:
+- key: send_message
+  name: Send a message to the given channel.
+  description: Send a Message
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Messages API
+  connector: nexmo_com_messages_olympus
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"

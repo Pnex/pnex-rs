@@ -1,0 +1,367 @@
+key: azure_com_hybridcompute_hybridcompute
+name: azure.com:hybridcompute-HybridCompute
+version: "0.1.0"
+connectors:
+- name: azure_com_hybridcompute_hybridcompute
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Gets a list of hybrid compute operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/operations
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.HybridCompute/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: machines_list_by_subscription
+  name: Machines_ListBySubscription
+  description: >-
+    Lists all the hybrid machines in the specified subscription. Use the nextLink
+    property in the response to get the next page of hybrid machines.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.HybridCompute/machines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: machines_list_by_resource_group
+  name: Machines_ListByResourceGroup
+  description: >-
+    Lists all the hybrid machines in the specified resource group. Use the nextLink
+    property in the response to get the next page of hybrid machines.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: machines_get
+  name: Machines_Get
+  description: >-
+    Retrieves information about the model view or the instance view of a hybrid
+    machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the hybrid machine.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machines_create_or_update
+  name: Machines_CreateOrUpdate
+  description: The operation to create or update a hybrid machine resource identity in Azure.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the hybrid machine.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, identity, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machines_update
+  name: Machines_Update
+  description: The operation to update a hybrid machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the hybrid machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machines_delete
+  name: Machines_Delete
+  description: The operation to remove a hybrid machine identity in Azure.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the hybrid machine.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machine_extensions_list
+  name: MachineExtensions_List
+  description: The operation to get all extensions of a non-Azure machine
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the machine containing the extension.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/MachineExtensions
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}/extensions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: machine_extensions_get
+  name: MachineExtensions_Get
+  description: The operation to get the extension.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the machine containing the extension.
+  - name: extension_name
+    type: text
+    description: The name of the machine extension.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/MachineExtensions
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machine_extensions_create_or_update
+  name: MachineExtensions_CreateOrUpdate
+  description: The operation to create or update the extension.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the machine where the extension should be created or updated.
+  - name: extension_name
+    type: text
+    description: The name of the machine extension.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/MachineExtensions
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_extensions_update
+  name: MachineExtensions_Update
+  description: The operation to create or update the extension.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the machine where the extension should be created or updated.
+  - name: extension_name
+    type: text
+    description: The name of the machine extension.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/MachineExtensions
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: machine_extensions_delete
+  name: MachineExtensions_Delete
+  description: The operation to delete the extension.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the machine where the extension should be deleted.
+  - name: extension_name
+    type: text
+    description: The name of the machine extension.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/MachineExtensions
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: machines_reconnect
+  name: Machines_Reconnect
+  description: The operation to reconnect a hybrid machine resource to its identity in Azure.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the hybrid machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: HybridComputeManagementClient/machines
+  connector: azure_com_hybridcompute_hybridcompute
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridCompute/machines/{{name}}/reconnect
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

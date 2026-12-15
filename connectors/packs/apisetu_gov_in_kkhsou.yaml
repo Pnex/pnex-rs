@@ -1,0 +1,30 @@
+key: apisetu_gov_in_kkhsou
+name: apisetu.gov.in:kkhsou
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_kkhsou
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /kkhsou/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: pvcer
+  name: Provisional Certificate
+  description: API to verify Provisional Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Krishna Kanta Handique State Open University (KKHSOU), Assam/APIs
+  connector: apisetu_gov_in_kkhsou
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pvcer/certificate
+    body: "{{body}}"

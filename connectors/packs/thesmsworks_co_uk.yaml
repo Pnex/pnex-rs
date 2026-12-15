@@ -1,0 +1,265 @@
+key: thesmsworks_co_uk
+name: thesmsworks.co.uk
+version: "0.1.0"
+connectors:
+- name: thesmsworks_co_uk
+  kind: rest
+  host: api.thesmsworks.co.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: post_batch_any
+  name: post_batch_any
+  description: >-
+    Sends a collection of unique SMS messages. Batches may contain up to 5000
+    messages at a time.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: The SMS Works API/batch messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch/any
+    body: "{{body}}"
+- key: post_batch_schedule
+  name: post_batch_schedule
+  description: Schedules a batch of SMS messages to be sent at the date time you specify
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, destinations, sender. Optional: deliveryreporturl, schedule, tag, ttl, validity."
+  folder: The SMS Works API/batch messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch/schedule
+    body: "{{body}}"
+- key: post_batch_send
+  name: post_batch_send
+  description: >-
+    Send a single SMS message to multiple recipients. Batches may contain up to
+    5000 messages at a time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, destinations, sender. Optional: deliveryreporturl, schedule, tag, ttl, validity."
+  folder: The SMS Works API/batch messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch/send
+    body: "{{body}}"
+- key: get_batch_batchid
+  name: get_batch_batchid
+  description: Retrieve all messages in a batch with the given batch ID
+  params:
+  - name: batchid
+    type: text
+    description: The ID of the batch you would like returned
+  folder: The SMS Works API/batch messages
+  connector: thesmsworks_co_uk
+  kind: http
+  request:
+    method: get
+    path: /batch/{{batchid}}
+- key: delete_batches_schedule_batchid
+  name: delete_batches_schedule_batchid
+  description: Cancels a scheduled SMS message
+  params:
+  - name: batchid
+    type: text
+    description: The ID of the batch you would like returned
+  folder: The SMS Works API/batch messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /batches/schedule/{{batchid}}
+- key: get_credits_balance
+  name: get_credits_balance
+  description: Returns the number of credits currently available on the account
+  folder: The SMS Works API/credits
+  connector: thesmsworks_co_uk
+  kind: http
+  request:
+    method: get
+    path: /credits/balance
+- key: send_flash_message
+  name: sendFlashMessage
+  description: Sends an SMS flash message, which appears on the recipients lock screen
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, destination, sender. Optional: deliveryreporturl, metadata, responseemail, schedule, tag, ttl, validity."
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message/flash
+    body: "{{body}}"
+- key: post_message_schedule
+  name: post_message_schedule
+  description: Schedules an SMS message to be sent at the date-time you specify
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, destination, sender. Optional: deliveryreporturl, metadata, responseemail, schedule, tag, ttl, validity."
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message/schedule
+    body: "{{body}}"
+- key: post_message_send
+  name: post_message_send
+  description: Send an SMS Message
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: content, destination, sender. Optional: deliveryreporturl, metadata, responseemail, schedule, tag, ttl, validity."
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /message/send
+    body: "{{body}}"
+- key: post_messages
+  name: post_messages
+  description: Retrieve up to 1000 messages matching your search criteria
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: credits, destination, from, keyword, limit, metadata, sender, skip, status, to, unread."
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages
+    body: "{{body}}"
+- key: post_messages_failed
+  name: post_messages_failed
+  description: Get failed messages matching your search criteria
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: credits, destination, from, keyword, limit, metadata, sender, skip, status, to, unread."
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/failed
+    body: "{{body}}"
+- key: post_messages_inbox
+  name: post_messages_inbox
+  description: Get unread uncoming messages matching your search criteria
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: credits, destination, from, keyword, limit, metadata, sender, skip, status, to, unread."
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/inbox
+    body: "{{body}}"
+- key: get_messages_schedule
+  name: get_messages_schedule
+  description: >-
+    Returns a list of messages scheduled from your account, comprising any messages
+    scheduled in the last 3 months and any scheduled to send in the future
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  request:
+    method: get
+    path: /messages/schedule
+- key: delete_messages_schedule_messageid
+  name: delete_messages_schedule_messageid
+  description: Cancels a scheduled SMS message
+  params:
+  - name: messageid
+    type: text
+    description: The ID of the message you would like returned
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /messages/schedule/{{messageid}}
+- key: get_messages_messageid
+  name: get_messages_messageid
+  description: Retrieve a logged message by the message ID
+  params:
+  - name: messageid
+    type: text
+    description: The ID of the message you would like returned
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  request:
+    method: get
+    path: /messages/{{messageid}}
+- key: delete_messages_messageid
+  name: delete_messages_messageid
+  description: Delete the message with the mathcing messageid
+  params:
+  - name: messageid
+    type: text
+    description: The ID of the message you would like returned
+  folder: The SMS Works API/messages
+  connector: thesmsworks_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /messages/{{messageid}}
+- key: get_utils_errors_errorcode
+  name: get_utils_errors_errorcode
+  description: >-
+    Returns a sample error object for the given error code. Useful for designing
+    code to react to errors when they occur for real.
+  params:
+  - name: errorcode
+    type: text
+    description: The code of the error you would like returned
+  folder: The SMS Works API/utils
+  connector: thesmsworks_co_uk
+  kind: http
+  request:
+    method: get
+    path: /utils/errors/{{errorcode}}
+- key: get_utils_test
+  name: get_utils_test
+  description: Returns the customer ID to the caller
+  folder: The SMS Works API/utils
+  connector: thesmsworks_co_uk
+  kind: http
+  request:
+    method: get
+    path: /utils/test

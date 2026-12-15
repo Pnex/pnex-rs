@@ -1,0 +1,6415 @@
+key: linode_com
+name: linode.com
+version: "0.1.0"
+connectors:
+- name: linode_com
+  kind: rest
+  host: api.linode.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v4
+    auth: bearer
+queries:
+- key: get_account
+  name: Account View
+  description: Returns the contact and billing information related to your Account.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: update_account
+  name: Account Update
+  description: Updates contact and billing information related to your Account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active_promotions, active_since, address_1, address_2, balance, balance_uninvoiced, billing_source, capabilities, city, company, country, credit_card, email, euuid, first_name, last_name, phone, state, tax_id, zip."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account
+    body: "{{body}}"
+- key: cancel_account
+  name: Account Cancel
+  description: >-
+    Cancels an active Linode account. This action will cause Linode to attempt to
+    charge the credit card on file for the remaining balance. An error will occur if
+    Linode fails to charge the credit card on file. Restricted users will not be able
+    to cancel an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: comments."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/cancel
+    body: "{{body}}"
+- key: create_credit_card
+  name: Credit Card Add/Edit
+  description: "**DEPRECATED**. Please use Payment Method Add ([POST /account/payment-methods](/docs/api/account/#payment-method-add))."
+  params:
+  - name: card_number
+    type: text
+    description: Your credit card number. No spaces or dashes allowed.
+  - name: cvv
+    type: text
+    description: >-
+      CVV (Card Verification Value) of the credit card, typically found on the back
+      of the card.
+  - name: expiry_month
+    type: integer
+    description: A value from 1-12 representing the expiration month of your credit card.
+  - name: expiry_year
+    type: integer
+    description: A four-digit integer representing the expiration year of your credit card.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/credit-card
+    body:
+      card_number: "{{card_number}}"
+      cvv: "{{cvv}}"
+      expiry_month: "{{expiry_month}}"
+      expiry_year: "{{expiry_year}}"
+- key: get_entity_transfers
+  name: Entity Transfers List
+  description: "**DEPRECATED**. Please use [Service Transfers List](/docs/api/account/#service-transfers-list)."
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/entity-transfers
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_entity_transfer
+  name: Entity Transfer Create
+  description: "**DEPRECATED**. Please use [Service Transfer Create](/docs/api/account/#service-transfer-create)."
+  params:
+  - name: entities
+    type: json
+    description: >-
+      A collection of the entities to include in this transfer request, separated by
+      type.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/entity-transfers
+    body:
+      entities: "{{entities}}"
+- key: get_entity_transfer
+  name: Entity Transfer View
+  description: "**DEPRECATED**. Please use [Service Transfer View](/docs/api/account/#service-transfer-view)."
+  params:
+  - name: token
+    type: uuid
+    description: The UUID of the Entity Transfer.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/entity-transfers/{{token}}
+- key: delete_entity_transfer
+  name: Entity Transfer Cancel
+  description: "**DEPRECATED**. Please use [Service Transfer Cancel](/docs/api/account/#service-transfer-cancel)."
+  params:
+  - name: token
+    type: uuid
+    description: The UUID of the Entity Transfer.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/entity-transfers/{{token}}
+- key: accept_entity_transfer
+  name: Entity Transfer Accept
+  description: "**DEPRECATED**. Please use [Service Transfer Accept](/docs/api/account/#service-transfer-accept)."
+  params:
+  - name: token
+    type: uuid
+    description: The UUID of the Entity Transfer.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/entity-transfers/{{token}}/accept
+- key: get_events
+  name: Events List
+  description: >-
+    Returns a collection of Event objects representing actions taken on your
+    Account from the last 90 days. The Events returned depend on your grants.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/events
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_event
+  name: Event View
+  description: Returns a single Event object.
+  params:
+  - name: event_id
+    type: integer
+    description: The ID of the Event.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/events/{{event_id}}
+- key: event_read
+  name: Event Mark as Read
+  description: Marks a single Event as read.
+  params:
+  - name: event_id
+    type: integer
+    description: The ID of the Event to designate as read.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/events/{{event_id}}/read
+- key: event_seen
+  name: Event Mark as Seen
+  description: Marks all Events up to and including this Event by ID as seen.
+  params:
+  - name: event_id
+    type: integer
+    description: The ID of the Event to designate as seen.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/events/{{event_id}}/seen
+- key: get_invoices
+  name: Invoices List
+  description: Returns a paginated list of Invoices against your Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/invoices
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_invoice
+  name: Invoice View
+  description: Returns a single Invoice object.
+  params:
+  - name: invoice_id
+    type: integer
+    description: The ID of the Invoice.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/invoices/{{invoice_id}}
+- key: get_invoice_items
+  name: Invoice Items List
+  description: Returns a paginated list of Invoice items.
+  params:
+  - name: invoice_id
+    type: integer
+    description: The ID of the Invoice.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/invoices/{{invoice_id}}/items
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_account_logins
+  name: User Logins List All
+  description: >-
+    Returns a collection of successful logins for all users on the account during
+    the last 90 days. This command can only be accessed by the unrestricted users of
+    an account.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/logins
+  records: /data
+- key: get_account_login
+  name: Login View
+  description: >-
+    Returns a Login object that displays information about a successful login. The
+    logins that can be viewed can be for any user on the account, and are not limited
+    to only the logins of the user that is accessing this API endpoint. This command
+    can only be accessed by the unrestricted users of the account.
+  params:
+  - name: login_id
+    type: integer
+    description: The ID of the login object to access.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/logins/{{login_id}}
+- key: get_maintenance
+  name: Maintenance List
+  description: >-
+    Returns a collection of Maintenance objects for any entity a user has
+    permissions to view. Cancelled Maintenance objects are not returned.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/maintenance
+  records: /data
+- key: get_notifications
+  name: Notifications List
+  description: >-
+    Returns a collection of Notification objects representing important, often
+    time-sensitive items related to your Account. You cannot interact directly with
+    Notifications, and a Notification will disappear when the circumstances causing it
+    have been resolved. For example, if you have an important Ticket open, you must
+    respond to the Ticket to dismiss the Notification.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/notifications
+  records: /data
+- key: get_clients
+  name: OAuth Clients List
+  description: >-
+    Returns a paginated list of OAuth Clients registered to your Account. OAuth
+    Clients allow users to log into applications you write or host using their Linode
+    Account, and may allow them to grant some level of access to their Linodes or other
+    entities to your application.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/oauth-clients
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_client
+  name: OAuth Client Create
+  description: >-
+    Creates an OAuth Client, which can be used to allow users (using their Linode
+    account) to log in to your own application, and optionally grant your application
+    some amount of access to their Linodes or other entities.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label, redirect_uri. Optional: id, public, secret, status, thumbnail_url."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/oauth-clients
+    body: "{{body}}"
+- key: get_client
+  name: OAuth Client View
+  description: Returns information about a single OAuth client.
+  params:
+  - name: client_id
+    type: text
+    description: The OAuth Client ID to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/oauth-clients/{{client_id}}
+- key: update_client
+  name: OAuth Client Update
+  description: >-
+    Update information about an OAuth Client on your Account. This can be
+    especially useful to update the `redirect_uri` of your client in the event that the
+    callback url changed in your application.
+  params:
+  - name: client_id
+    type: text
+    description: The OAuth Client ID to look up.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, label, public, redirect_uri, secret, status, thumbnail_url."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/oauth-clients/{{client_id}}
+    body: "{{body}}"
+- key: delete_client
+  name: OAuth Client Delete
+  description: >-
+    Deletes an OAuth Client registered with Linode. The Client ID and Client secret
+    will no longer be accepted by <a target="_top"
+    href="https://login.linode.com">https://login.linode.com</a>, and all tokens issued to this client will be
+    invalidated (meaning that if your application was using a token, it will no longer work).
+  params:
+  - name: client_id
+    type: text
+    description: The OAuth Client ID to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/oauth-clients/{{client_id}}
+- key: reset_client_secret
+  name: OAuth Client Secret Reset
+  description: >-
+    Resets the OAuth Client secret for a client you own, and returns the OAuth
+    Client with the plaintext secret. This secret is not supposed to be publicly known or
+    disclosed anywhere. This can be used to generate a new secret in case the one
+    you have has been leaked, or to get a new secret if you lost the original. The old
+    secret is expired immediately, and logins to your client with the old secret will
+    fail.
+  params:
+  - name: client_id
+    type: text
+    description: The OAuth Client ID to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/oauth-clients/{{client_id}}/reset-secret
+- key: get_payment_methods
+  name: Payment Methods List
+  description: Returns a paginated list of Payment Methods for this Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/payment-methods
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_payment_method
+  name: Payment Method Add
+  description: >-
+    Adds a Payment Method to your Account with the option to set it as the default
+    method.
+  params:
+  - name: data
+    type: json
+    description: >-
+      An object representing the credit card information you have on file with Linode
+      to make Payments against your Account.
+  - name: is_default
+    type: json
+    description: >-
+      Whether this Payment Method is the default method for automatically processing
+      service charges.
+  - name: type
+    type: choice
+    values:
+    - credit_card
+    description: The type of Payment Method.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/payment-methods
+    body:
+      data: "{{data}}"
+      is_default: "{{is_default}}"
+      type: "{{type}}"
+- key: get_payment_method
+  name: Payment Method View
+  description: View the details of the specified Payment Method.
+  params:
+  - name: payment_method_id
+    type: integer
+    description: The ID of the Payment Method to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/payment-methods/{{payment_method_id}}
+- key: delete_payment_method
+  name: Payment Method Delete
+  description: Deactivate the specified Payment Method.
+  params:
+  - name: payment_method_id
+    type: integer
+    description: The ID of the Payment Method to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/payment-methods/{{payment_method_id}}
+- key: make_payment_method_default
+  name: Payment Method Make Default
+  description: >-
+    Make the specified Payment Method the default method for automatically
+    processing payments.
+  params:
+  - name: payment_method_id
+    type: integer
+    description: The ID of the Payment Method to make default.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/payment-methods/{{payment_method_id}}/make-default
+- key: get_payments
+  name: Payments List
+  description: Returns a paginated list of Payments made on this Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/payments
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_payment
+  name: Payment Make
+  description: Makes a Payment to your Account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: usd. Optional: cvv, payment_method_id."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/payments
+    body: "{{body}}"
+- key: create_pay_pal_payment
+  name: PayPal Payment Stage
+  description: "**Note**: This endpoint is disabled and no longer accessible. PayPal can be designated as a Payment Method for automated payments using the Cloud Manager. See [Manage Payment Methods](/docs/products/platform/billing/guides/payment-methods/)."
+  params:
+  - name: cancel_url
+    type: text
+    description: The URL to have PayPal redirect to when Payment is cancelled.
+  - name: redirect_url
+    type: text
+    description: The URL to have PayPal redirect to when Payment is approved.
+  - name: usd
+    type: text
+    description: >-
+      The payment amount in USD. Minimum accepted value of $5 USD. Maximum accepted
+      value of $500 USD or credit card payment limit; whichever value is highest.
+      PayPal's maximum transaction limit is $10,000 USD.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/payments/paypal
+    body:
+      cancel_url: "{{cancel_url}}"
+      redirect_url: "{{redirect_url}}"
+      usd: "{{usd}}"
+- key: execute_pay_pal_payment
+  name: Staged/Approved PayPal Payment Execute
+  description: "**Note**: This endpoint is disabled and no longer accessible. PayPal can be designated as a Payment Method for automated payments using the Cloud Manager. See [Manage Payment Methods](/docs/products/platform/billing/guides/payment-methods/)."
+  params:
+  - name: payer_id
+    type: text
+    description: The PayerID returned by PayPal during the transaction authorization process.
+  - name: payment_id
+    type: text
+    description: >-
+      The PaymentID returned from [POST
+      /account/payments/paypal](/docs/api/account/#paypal-payment-stage) that has been approved with PayPal.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/payments/paypal/execute
+    body:
+      payer_id: "{{payer_id}}"
+      payment_id: "{{payment_id}}"
+- key: get_payment
+  name: Payment View
+  description: Returns information about a specific Payment.
+  params:
+  - name: payment_id
+    type: integer
+    description: The ID of the Payment to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/payments/{{payment_id}}
+- key: create_promo_credit
+  name: Promo Credit Add
+  description: Adds an expiring Promo Credit to your account.
+  params:
+  - name: promo_code
+    type: text
+    description: The Promo Code.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/promo-codes
+    body:
+      promo_code: "{{promo_code}}"
+- key: get_service_transfers
+  name: Service Transfers List
+  description: >-
+    Returns a collection of all created and accepted Service Transfers for this
+    account, regardless of the user that created or accepted the transfer.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/service-transfers
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_service_transfer
+  name: Service Transfer Create
+  description: >-
+    Creates a transfer request for the specified services. A request can contain
+    any of the specified service types and any number of each service type. At this
+    time, only Linodes can be transferred.
+  params:
+  - name: entities
+    type: json
+    description: >-
+      A collection of the services to include in this transfer request, separated by
+      type.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/service-transfers
+    body:
+      entities: "{{entities}}"
+- key: get_service_transfer
+  name: Service Transfer View
+  description: Returns the details of the Service Transfer for the provided token.
+  params:
+  - name: token
+    type: uuid
+    description: The UUID of the Service Transfer.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/service-transfers/{{token}}
+- key: delete_service_transfer
+  name: Service Transfer Cancel
+  description: >-
+    Cancels the Service Transfer for the provided token. Once cancelled, a transfer
+    cannot be accepted or otherwise acted on in any way. If cancelled in error, the
+    transfer must be [created](/docs/api/account/#service-transfer-create) again.
+  params:
+  - name: token
+    type: uuid
+    description: The UUID of the Service Transfer.
+  folder: Linode API/account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/service-transfers/{{token}}
+- key: accept_service_transfer
+  name: Service Transfer Accept
+  description: >-
+    Accept a Service Transfer for the provided token to receive the services
+    included in the transfer to your account. At this time, only Linodes can be transferred.
+  params:
+  - name: token
+    type: uuid
+    description: The UUID of the Service Transfer.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/service-transfers/{{token}}/accept
+- key: get_account_settings
+  name: Account Settings View
+  description: "Returns information related to your Account settings: Managed service subscription, Longview subscription, and network helper."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/settings
+- key: update_account_settings
+  name: Account Settings Update
+  description: Updates your Account settings.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: backups_enabled, longview_subscription, managed, network_helper, object_storage."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/settings
+    body: "{{body}}"
+- key: enable_account_managed
+  name: Linode Managed Enable
+  description: >-
+    Enables Linode Managed for the entire account and sends a welcome email to the
+    account's associated email address. Linode Managed can monitor any service or
+    software stack reachable over TCP or HTTP. See our [Linode Managed
+    guide](/docs/guides/linode-managed/) to learn more.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/settings/managed-enable
+- key: get_transfer
+  name: Network Utilization View
+  description: >-
+    Returns a Transfer object showing your network utilization, in GB, for the
+    current month.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/transfer
+- key: get_users
+  name: Users List
+  description: Returns a paginated list of Users on your Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/users
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_user
+  name: User Create
+  description: >-
+    Creates a User on your Account. Once created, a confirmation message containing
+    password creation and login instructions is sent to the User's email address.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, username. Optional: restricted, ssh_keys, tfa_enabled."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/users
+    body: "{{body}}"
+- key: get_user
+  name: User View
+  description: Returns information about a single User on your Account.
+  params:
+  - name: username
+    type: text
+    description: The username to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/users/{{username}}
+- key: update_user
+  name: User Update
+  description: >-
+    Update information about a User on your Account. This can be used to change the
+    restricted status of a User. When making a User restricted, no grants will be
+    configured by default and you must then set up grants in order for the User to
+    access anything on the Account.
+  params:
+  - name: username
+    type: text
+    description: The username to look up.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, restricted, ssh_keys, tfa_enabled, username."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/users/{{username}}
+    body: "{{body}}"
+- key: delete_user
+  name: User Delete
+  description: >-
+    Deletes a User. The deleted User will be immediately logged out and may no
+    longer log in or perform any actions. All of the User's Grants will be removed.
+  params:
+  - name: username
+    type: text
+    description: The username to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/users/{{username}}
+- key: get_user_grants
+  name: User's Grants View
+  description: >-
+    Returns the full grants structure for the specified account User (other than
+    the account owner, see below for details). This includes all entities on the
+    Account alongside the level of access this User has to each of them.
+  params:
+  - name: username
+    type: text
+    description: The username to look up.
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /account/users/{{username}}/grants
+- key: update_user_grants
+  name: User's Grants Update
+  description: >-
+    Update the grants a User has. This can be used to give a User access to new
+    entities or actions, or take access away. You do not need to include the grant for
+    every entity on the Account in this request; any that are not included will remain
+    unchanged.
+  params:
+  - name: username
+    type: text
+    description: The username to look up.
+  - name: body
+    type: json
+    description: "JSON body. Optional: database, domain, global, image, linode, longview, nodebalancer, stackscript, volume."
+  folder: Linode API/Account
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/users/{{username}}/grants
+    body: "{{body}}"
+- key: get_databases_engines
+  name: Managed Database Engines List
+  description: >-
+    Display all available Managed Database engine types and versions. Engine IDs
+    are used when creating new Managed Databases.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/engines
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_databases_engine
+  name: Managed Database Engine View
+  description: Display information for a single Managed Database engine type and version.
+  params:
+  - name: engine_id
+    type: text
+    description: The ID of the Managed Database engine.
+  - name: page
+    type: integer
+    optional: true
+    description: The page of a collection to return.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/engines/{{engine_id}}
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_databases_instances
+  name: Managed Databases List All
+  description: >-
+    Display all Managed Databases that are accessible by your User, regardless of
+    engine type.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/instances
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_databases_mongo_dbinstances
+  name: Managed MongoDB Databases List
+  description: Display all accessible Managed MongoDB Databases.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mongodb/instances
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_databases_mongo_dbinstance
+  name: Managed MongoDB Database View
+  description: Display information for a single, accessible Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mongodb/instances/{{instance_id}}
+- key: put_databases_mongo_dbinstance
+  name: Managed MongoDB Database Update
+  description: Update a Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_list, label, updates."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /databases/mongodb/instances/{{instance_id}}
+    body: "{{body}}"
+- key: delete_databases_mongo_dbinstance
+  name: Managed MongoDB Database Delete
+  description: Remove a Managed MongoDB Database from your Account.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /databases/mongodb/instances/{{instance_id}}
+- key: get_databases_mongo_dbinstance_backups
+  name: Managed MongoDB Database Backups List
+  description: Display all backups for an accessible Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mongodb/instances/{{instance_id}}/backups
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_databases_mongo_dbinstance_backup
+  name: Managed MongoDB Database Backup Snapshot Create
+  description: Creates a snapshot backup of a Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label. Optional: target."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mongodb/instances/{{instance_id}}/backups
+    body: "{{body}}"
+- key: get_databases_mongo_dbinstance_backup
+  name: Managed MongoDB Database Backup View
+  description: >-
+    Display information for a single backup for an accessible Managed MongoDB
+    Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed MongoDB Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mongodb/instances/{{instance_id}}/backups/{{backup_id}}
+- key: delete_database_mongo_dbinstance_backup
+  name: Managed MongoDB Database Backup Delete
+  description: Delete a single backup for an accessible Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed MongoDB Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /databases/mongodb/instances/{{instance_id}}/backups/{{backup_id}}
+- key: post_databases_mongo_dbinstance_backup_restore
+  name: Managed MongoDB Database Backup Restore
+  description: Restore a backup to a Managed MongoDB Database on your Account.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed MongoDB Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mongodb/instances/{{instance_id}}/backups/{{backup_id}}/restore
+- key: get_databases_mongo_dbinstance_credentials
+  name: Managed MongoDB Database Credentials View
+  description: >-
+    Display the root username and password for an accessible Managed MongoDB
+    Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mongodb/instances/{{instance_id}}/credentials
+- key: post_databases_mongo_dbinstance_credentials_reset
+  name: Managed MongoDB Database Credentials Reset
+  description: Reset the root password for a Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mongodb/instances/{{instance_id}}/credentials/reset
+- key: post_databases_mongo_dbinstance_patch
+  name: Managed MongoDB Database Patch
+  description: >-
+    Apply security patches and updates to the underlying operating system of the
+    Managed MongoDB Database. This function runs during regular maintenance windows,
+    which are configurable with the **Managed MongoDB Database Update** ([PUT
+    /databases/mongodb/instances/{instanceId}](/docs/api/databases/#managed-mongodb-database-update)) command. Requires `read_write` access to the Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mongodb/instances/{{instance_id}}/patch
+- key: get_databases_mongo_dbinstance_ssl
+  name: Managed MongoDB Database SSL Certificate View
+  description: Display the SSL CA certificate for an accessible Managed MongoDB Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MongoDB Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mongodb/instances/{{instance_id}}/ssl
+- key: get_databases_my_sqlinstances
+  name: Managed MySQL Databases List
+  description: Display all accessible Managed MySQL Databases.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mysql/instances
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_databases_my_sqlinstances
+  name: Managed MySQL Database Create
+  description: Provision a Managed MySQL Database.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: engine, label, region, type. Optional: allow_list, cluster_size, encrypted, replication_type, ssl_connection."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mysql/instances
+    body: "{{body}}"
+- key: get_databases_my_sqlinstance
+  name: Managed MySQL Database View
+  description: Display information for a single, accessible Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mysql/instances/{{instance_id}}
+- key: put_databases_my_sqlinstance
+  name: Managed MySQL Database Update
+  description: Update a Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_list, label, updates."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /databases/mysql/instances/{{instance_id}}
+    body: "{{body}}"
+- key: delete_databases_my_sqlinstance
+  name: Managed MySQL Database Delete
+  description: Remove a Managed MySQL Database from your Account.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /databases/mysql/instances/{{instance_id}}
+- key: get_databases_my_sqlinstance_backups
+  name: Managed MySQL Database Backups List
+  description: Display all backups for an accessible Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mysql/instances/{{instance_id}}/backups
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_databases_my_sqlinstance_backup
+  name: Managed MySQL Database Backup Snapshot Create
+  description: Creates a snapshot backup of a Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label. Optional: target."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mysql/instances/{{instance_id}}/backups
+    body: "{{body}}"
+- key: get_databases_my_sqlinstance_backup
+  name: Managed MySQL Database Backup View
+  description: >-
+    Display information for a single backup for an accessible Managed MySQL
+    Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed MySQL Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mysql/instances/{{instance_id}}/backups/{{backup_id}}
+- key: delete_database_my_sqlinstance_backup
+  name: Managed MySQL Database Backup Delete
+  description: Delete a single backup for an accessible Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed MySQL Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /databases/mysql/instances/{{instance_id}}/backups/{{backup_id}}
+- key: post_databases_my_sqlinstance_backup_restore
+  name: Managed MySQL Database Backup Restore
+  description: Restore a backup to a Managed MySQL Database on your Account.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed MySQL Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mysql/instances/{{instance_id}}/backups/{{backup_id}}/restore
+- key: get_databases_my_sqlinstance_credentials
+  name: Managed MySQL Database Credentials View
+  description: Display the root username and password for an accessible Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mysql/instances/{{instance_id}}/credentials
+- key: post_databases_my_sqlinstance_credentials_reset
+  name: Managed MySQL Database Credentials Reset
+  description: Reset the root password for a Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mysql/instances/{{instance_id}}/credentials/reset
+- key: post_databases_my_sqlinstance_patch
+  name: Managed MySQL Database Patch
+  description: >-
+    Apply security patches and updates to the underlying operating system of the
+    Managed MySQL Database. This function runs during regular maintenance windows,
+    which are configurable with the **Managed MySQL Database Update** ([PUT
+    /databases/mysql/instances/{instanceId}](/docs/api/databases/#managed-mysql-database-update))
+    command.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/mysql/instances/{{instance_id}}/patch
+- key: get_databases_my_sqlinstance_ssl
+  name: Managed MySQL Database SSL Certificate View
+  description: Display the SSL CA certificate for an accessible Managed MySQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed MySQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/mysql/instances/{{instance_id}}/ssl
+- key: get_databases_postgre_sqlinstances
+  name: Managed PostgreSQL Databases List
+  description: Display all accessible Managed PostgreSQL Databases.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/postgresql/instances
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_databases_postgre_sqlinstances
+  name: Managed PostgreSQL Database Create
+  description: Provision a Managed PostgreSQL Database.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: engine, label, region, type. Optional: allow_list, cluster_size, encrypted, replication_commit_type, replication_type, ssl_connection."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/postgresql/instances
+    body: "{{body}}"
+- key: get_databases_postgre_sqlinstance
+  name: Managed PostgreSQL Database View
+  description: Display information for a single, accessible Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/postgresql/instances/{{instance_id}}
+- key: put_databases_postgre_sqlinstance
+  name: Managed PostgreSQL Database Update
+  description: Update a Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_list, label, updates."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /databases/postgresql/instances/{{instance_id}}
+    body: "{{body}}"
+- key: delete_databases_postgre_sqlinstance
+  name: Managed PostgreSQL Database Delete
+  description: Remove a Managed PostgreSQL Database from your Account.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /databases/postgresql/instances/{{instance_id}}
+- key: get_databases_postgre_sqlinstance_backups
+  name: Managed PostgreSQL Database Backups List
+  description: Display all backups for an accessible Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/postgresql/instances/{{instance_id}}/backups
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_databases_postgre_sqlinstance_backup
+  name: Managed PostgreSQL Database Backup Snapshot Create
+  description: Creates a snapshot backup of a Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label. Optional: target."
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/postgresql/instances/{{instance_id}}/backups
+    body: "{{body}}"
+- key: get_databases_postgre_sqlinstance_backup
+  name: Managed PostgreSQL Database Backup View
+  description: >-
+    Display information for a single backup for an accessible Managed PostgreSQL
+    Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/postgresql/instances/{{instance_id}}/backups/{{backup_id}}
+- key: delete_database_postgre_sqlinstance_backup
+  name: Managed PostgreSQL Database Backup Delete
+  description: Delete a single backup for an accessible Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /databases/postgresql/instances/{{instance_id}}/backups/{{backup_id}}
+- key: post_databases_postgre_sqlinstance_backup_restore
+  name: Managed PostgreSQL Database Backup Restore
+  description: Restore a backup to a Managed PostgreSQL Database on your Account.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  - name: backup_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database backup.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/postgresql/instances/{{instance_id}}/backups/{{backup_id}}/restore
+- key: get_databases_postgre_sqlinstance_credentials
+  name: Managed PostgreSQL Database Credentials View
+  description: >-
+    Display the root username and password for an accessible Managed PostgreSQL
+    Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/postgresql/instances/{{instance_id}}/credentials
+- key: post_databases_postgre_sqlinstance_credentials_reset
+  name: Managed PostgreSQL Database Credentials Reset
+  description: Reset the root password for a Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/postgresql/instances/{{instance_id}}/credentials/reset
+- key: post_databases_postgre_sqlinstance_patch
+  name: Managed PostgreSQL Database Patch
+  description: >-
+    Apply security patches and updates to the underlying operating system of the
+    Managed PostgreSQL Database. This function runs during regular maintenance windows,
+    which are configurable with the **Managed PostgreSQL Database Update** ([PUT
+    /databases/postgresql/instances/{instanceId}](/docs/api/databases/#managed-postgresql-database-update)) command.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /databases/postgresql/instances/{{instance_id}}/patch
+- key: get_databases_postgre_sqlinstance_ssl
+  name: Managed PostgreSQL Database SSL Certificate View
+  description: Display the SSL CA certificate for an accessible Managed PostgreSQL Database.
+  params:
+  - name: instance_id
+    type: integer
+    description: The ID of the Managed PostgreSQL Database.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/postgresql/instances/{{instance_id}}/ssl
+- key: get_databases_types
+  name: Managed Database Types List
+  description: >-
+    Display all Managed Database node types. The type and number of nodes determine
+    the resources and price of a Managed Database instance.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/types
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_databases_type
+  name: Managed Database Type View
+  description: >-
+    Display the details of a single Managed Database type. The type and number of
+    nodes determine the resources and price of a Managed Database instance.
+  params:
+  - name: type_id
+    type: text
+    description: The ID of the Managed Database type.
+  - name: page
+    type: integer
+    optional: true
+    description: The page of a collection to return.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: Linode API/Databases
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /databases/types/{{type_id}}
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: get_domains
+  name: Domains List
+  description: >-
+    This is a collection of Domains that you have registered in Linode's DNS
+    Manager. Linode is not a registrar, and in order for these to work you must own the
+    domains and point your registrar at Linode's nameservers.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_domain
+  name: Domain Create
+  description: >-
+    Adds a new Domain to Linode's DNS Manager. Linode is not a registrar, and you
+    must own the domain before adding it here. Be sure to point your registrar to
+    Linode's nameservers so that the records hosted here are used.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domain, type. Optional: axfr_ips, description, expire_sec, group, id, master_ips, refresh_sec, retry_sec, soa_email, status, tags, ttl_sec."
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains
+    body: "{{body}}"
+- key: import_domain
+  name: Domain Import
+  description: "Imports a domain zone from a remote nameserver. Your nameserver must allow zone transfers (AXFR) from the following IPs:"
+  params:
+  - name: domain
+    type: text
+    description: The domain to import.
+  - name: remote_nameserver
+    type: text
+    description: The remote nameserver that allows zone transfers (AXFR).
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/import
+    body:
+      domain: "{{domain}}"
+      remote_nameserver: "{{remote_nameserver}}"
+- key: get_domain
+  name: Domain View
+  description: >-
+    This is a single Domain that you have registered in Linode's DNS Manager.
+    Linode is not a registrar, and in order for this Domain record to work you must own
+    the domain and point your registrar at Linode's nameservers.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain to access.
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain_id}}
+- key: update_domain
+  name: Domain Update
+  description: Update information about a Domain in Linode's DNS Manager.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: axfr_ips, description, domain, expire_sec, group, id, master_ips, refresh_sec, retry_sec, soa_email, status, tags, ttl_sec, type."
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{domain_id}}
+    body: "{{body}}"
+- key: delete_domain
+  name: Domain Delete
+  description: >-
+    Deletes a Domain from Linode's DNS Manager. The Domain will be removed from
+    Linode's nameservers shortly after this operation completes. This also deletes all
+    associated Domain Records.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain to access.
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{domain_id}}
+- key: clone_domain
+  name: Domain Clone
+  description: >-
+    Clones a Domain and all associated DNS records from a Domain that is registered
+    in Linode's DNS manager.
+  params:
+  - name: domain_id
+    type: text
+    description: ID of the Domain to clone.
+  - name: domain
+    type: text
+    description: >-
+      The new domain for the clone. Domain labels cannot be longer than 63 characters
+      and must conform to [RFC1035](https://tools.ietf.org/html/rfc1035). Domains must
+      be unique on Linode's platform, including across different Linode accounts;
+      there cannot be two Domains representing the same domain.
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{domain_id}}/clone
+    body:
+      domain: "{{domain}}"
+- key: get_domain_records
+  name: Domain Records List
+  description: >-
+    Returns a paginated list of Records configured on a Domain in Linode's DNS
+    Manager.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain we are accessing Records for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain_id}}/records
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_domain_record
+  name: Domain Record Create
+  description: Adds a new Domain Record to the zonefile this Domain represents.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain we are accessing Records for.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: created, id, name, port, priority, protocol, service, tag, target, ttl_sec, updated, weight."
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{domain_id}}/records
+    body: "{{body}}"
+- key: get_domain_record
+  name: Domain Record View
+  description: View a single Record on this Domain.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain whose Record you are accessing.
+  - name: record_id
+    type: integer
+    description: The ID of the Record you are accessing.
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain_id}}/records/{{record_id}}
+- key: update_domain_record
+  name: Domain Record Update
+  description: Updates a single Record on this Domain.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain whose Record you are accessing.
+  - name: record_id
+    type: integer
+    description: The ID of the Record you are accessing.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, port, priority, protocol, service, tag, target, ttl_sec, weight."
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{domain_id}}/records/{{record_id}}
+    body: "{{body}}"
+- key: delete_domain_record
+  name: Domain Record Delete
+  description: Deletes a Record on this Domain.
+  params:
+  - name: domain_id
+    type: integer
+    description: The ID of the Domain whose Record you are accessing.
+  - name: record_id
+    type: integer
+    description: The ID of the Record you are accessing.
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{domain_id}}/records/{{record_id}}
+- key: get_domain_zone
+  name: Domain Zone File View
+  description: Returns the zone file for the last rendered zone for the specified domain.
+  params:
+  - name: domain_id
+    type: text
+    description: ID of the Domain.
+  folder: Linode API/Domains
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain_id}}/zone-file
+  records: /zone_file
+- key: get_images
+  name: Images List
+  description: Returns a paginated list of Images.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Images
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /images
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_image
+  name: Image Create
+  description: Captures a private gold-master Image from a Linode Disk.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: disk_id. Optional: description, label."
+  folder: Linode API/Images
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images
+    body: "{{body}}"
+- key: post_images_upload
+  name: Image Upload
+  description: Initiates an Image upload.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label, region. Optional: description."
+  folder: Linode API/Images
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /images/upload
+    body: "{{body}}"
+- key: get_image
+  name: Image View
+  description: Get information about a single Image.
+  params:
+  - name: image_id
+    type: text
+    description: ID of the Image to look up.
+  folder: Linode API/Images
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /images/{{image_id}}
+- key: update_image
+  name: Image Update
+  description: Updates a private Image that you have permission to `read_write`.
+  params:
+  - name: image_id
+    type: text
+    description: ID of the Image to look up.
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, created_by, deprecated, description, eol, expiry, id, is_public, label, size, status, type, updated, vendor."
+  folder: Linode API/Images
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /images/{{image_id}}
+    body: "{{body}}"
+- key: delete_image
+  name: Image Delete
+  description: Deletes a private Image you have permission to `read_write`.
+  params:
+  - name: image_id
+    type: text
+    description: ID of the Image to look up.
+  folder: Linode API/Images
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/{{image_id}}
+- key: get_linode_instances
+  name: Linodes List
+  description: Returns a paginated list of Linodes you have permission to view.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_linode_instance
+  name: Linode Create
+  description: >-
+    Creates a Linode Instance on your Account. In order for this request to
+    complete successfully, your User must have the `add_linodes` grant. Creating a new
+    Linode will incur a charge on your Account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: region, type. Optional: authorized_keys, authorized_users, backup_id, backups_enabled, booted, group, image, interfaces, label, private_ip, root_pass, stackscript_data, stackscript_id, swap_size, tags."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances
+    body: "{{body}}"
+- key: get_linode_instance
+  name: Linode View
+  description: Get a specific Linode by ID.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}
+- key: update_linode_instance
+  name: Linode Update
+  description: Updates a Linode that you have permission to `read_write`.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up
+  - name: body
+    type: json
+    description: "JSON body. Optional: alerts, backups, created, group, host_uuid, hypervisor, id, image, ipv4, ipv6, label, region, specs, status, tags, type, updated, watchdog_enabled."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linode/instances/{{linode_id}}
+    body: "{{body}}"
+- key: delete_linode_instance
+  name: Linode Delete
+  description: Deletes a Linode you have permission to `read_write`.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linode/instances/{{linode_id}}
+- key: get_backups
+  name: Backups List
+  description: Returns information about this Linode's available backups.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode the backups belong to.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/backups
+  records: /automatic
+- key: create_snapshot
+  name: Snapshot Create
+  description: Creates a snapshot Backup of a Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode the backups belong to.
+  - name: label
+    type: text
+    description: The label for the new snapshot.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/backups
+    body:
+      label: "{{label}}"
+- key: cancel_backups
+  name: Backups Cancel
+  description: >-
+    Cancels the Backup service on the given Linode. Deletes all of this Linode's
+    existing backups forever.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode to cancel backup service for.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/backups/cancel
+- key: enable_backups
+  name: Backups Enable
+  description: Enables backups for the specified Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode to enable backup service for.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/backups/enable
+- key: get_backup
+  name: Backup View
+  description: Returns information about a Backup.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode the Backup belongs to.
+  - name: backup_id
+    type: integer
+    description: The ID of the Backup to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/backups/{{backup_id}}
+- key: restore_backup
+  name: Backup Restore
+  description: Restores a Linode's Backup to the specified Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode that the Backup belongs to.
+  - name: backup_id
+    type: integer
+    description: The ID of the Backup to restore.
+  - name: body
+    type: json
+    description: "JSON body. Required: linode_id. Optional: overwrite."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/backups/{{backup_id}}/restore
+    body: "{{body}}"
+- key: boot_linode_instance
+  name: Linode Boot
+  description: "Boots a Linode you have permission to modify. If no parameters are given, a Config profile will be chosen for this boot based on the following criteria:"
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode to boot.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_id."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/boot
+    body: "{{body}}"
+- key: clone_linode_instance
+  name: Linode Clone
+  description: >-
+    You can clone your Linode's existing Disks or Configuration profiles to another
+    Linode on your Account. In order for this request to complete successfully, your
+    User must have the `add_linodes` grant. Cloning to a new Linode will incur a
+    charge on your Account.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to clone.
+  - name: body
+    type: json
+    description: "JSON body. Optional: backups_enabled, configs, disks, group, label, linode_id, private_ip, region, type."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/clone
+    body: "{{body}}"
+- key: get_linode_configs
+  name: Configuration Profiles List
+  description: Lists Configuration profiles associated with a Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up Configuration profiles for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/configs
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_linode_config
+  name: Configuration Profile Create
+  description: Adds a new Configuration profile to a Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up Configuration profiles for.
+  - name: body
+    type: json
+    description: "JSON body. Required: devices, label. Optional: comments, helpers, id, interfaces, kernel, memory_limit, root_device, run_level, virt_mode."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/configs
+    body: "{{body}}"
+- key: get_linode_config
+  name: Configuration Profile View
+  description: Returns information about a specific Configuration profile.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode whose Configuration profile to look up.
+  - name: config_id
+    type: integer
+    description: The ID of the Configuration profile to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/configs/{{config_id}}
+- key: update_linode_config
+  name: Configuration Profile Update
+  description: Updates a Configuration profile.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode whose Configuration profile to look up.
+  - name: config_id
+    type: integer
+    description: The ID of the Configuration profile to look up.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comments, devices, helpers, id, interfaces, kernel, label, memory_limit, root_device, run_level, virt_mode."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linode/instances/{{linode_id}}/configs/{{config_id}}
+    body: "{{body}}"
+- key: delete_linode_config
+  name: Configuration Profile Delete
+  description: Deletes the specified Configuration profile from the specified Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode whose Configuration profile to look up.
+  - name: config_id
+    type: integer
+    description: The ID of the Configuration profile to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linode/instances/{{linode_id}}/configs/{{config_id}}
+- key: get_linode_disks
+  name: Disks List
+  description: View Disk information for Disks associated with this Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/disks
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_linode_disk
+  name: Disk Create
+  description: Adds a new Disk to a Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: body
+    type: json
+    description: "JSON body. Required: size. Optional: authorized_keys, authorized_users, filesystem, image, label, root_pass, stackscript_data, stackscript_id."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/disks
+    body: "{{body}}"
+- key: get_linode_disk
+  name: Disk View
+  description: View Disk information for a Disk associated with this Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: disk_id
+    type: integer
+    description: ID of the Disk to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/disks/{{disk_id}}
+- key: update_disk
+  name: Disk Update
+  description: Updates a Disk that you have permission to `read_write`.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: disk_id
+    type: integer
+    description: ID of the Disk to look up.
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, filesystem, id, label, size, status, updated."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linode/instances/{{linode_id}}/disks/{{disk_id}}
+    body: "{{body}}"
+- key: delete_disk
+  name: Disk Delete
+  description: Deletes a Disk you have permission to `read_write`.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: disk_id
+    type: integer
+    description: ID of the Disk to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linode/instances/{{linode_id}}/disks/{{disk_id}}
+- key: clone_linode_disk
+  name: Disk Clone
+  description: >-
+    Copies a disk, byte-for-byte, into a new Disk belonging to the same Linode. The
+    Linode must have enough storage space available to accept a new Disk of the same
+    size as this one or this operation will fail.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: disk_id
+    type: integer
+    description: ID of the Disk to clone.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/disks/{{disk_id}}/clone
+- key: reset_disk_password
+  name: Disk Root Password Reset
+  description: Resets the password of a Disk you have permission to `read_write`.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: disk_id
+    type: integer
+    description: ID of the Disk to look up.
+  - name: password
+    type: text
+    description: >-
+      The new root password for the OS installed on this Disk. The password must meet
+      the complexity strength validation requirements for a strong password.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/disks/{{disk_id}}/password
+    body:
+      password: "{{password}}"
+- key: resize_disk
+  name: Disk Resize
+  description: Resizes a Disk you have permission to `read_write`.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: disk_id
+    type: integer
+    description: ID of the Disk to look up.
+  - name: size
+    type: integer
+    description: The desired size, in MB, of the disk.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/disks/{{disk_id}}/resize
+    body:
+      size: "{{size}}"
+- key: get_linode_firewalls
+  name: Firewalls List
+  description: View Firewall information for Firewalls associated with this Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/firewalls
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_linode_ips
+  name: Networking Information List
+  description: Returns networking information for a single Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/ips
+- key: add_linode_ip
+  name: IPv4 Address Allocate
+  description: >-
+    Allocates a public or private IPv4 address to a Linode. Public IP Addresses,
+    after the one included with each Linode, incur an additional monthly charge. If you
+    need an additional public IP Address you must request one - please [open a
+    support ticket](/docs/api/support/#support-ticket-open). You may not add more than one
+    private IPv4 address to a single Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: public
+    type: json
+    description: Whether to create a public or private IPv4 address.
+  - name: type
+    type: choice
+    values:
+    - ipv4
+    description: >-
+      The type of address you are allocating. Only IPv4 addresses may be allocated
+      through this endpoint.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/ips
+    body:
+      public: "{{public}}"
+      type: "{{type}}"
+- key: get_linode_ip
+  name: IP Address View
+  description: >-
+    View information about the specified IP address associated with the specified
+    Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode to look up.
+  - name: address
+    type: text
+    description: The IP address to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/ips/{{address}}
+- key: update_linode_ip
+  name: IP Address Update
+  description: >-
+    Updates a the reverse DNS (RDNS) for a particular IP Address associated with
+    this Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode to look up.
+  - name: address
+    type: text
+    description: The IP address to look up.
+  - name: rdns
+    type: text
+    description: >-
+      The reverse DNS assigned to this address. For public IPv4 addresses, this will
+      be set to a default value provided by Linode if not explicitly set.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linode/instances/{{linode_id}}/ips/{{address}}
+    body:
+      rdns: "{{rdns}}"
+- key: remove_linode_ip
+  name: IPv4 Address Delete
+  description: >-
+    Deletes a public or private IPv4 address associated with this Linode. This will
+    fail if it is the Linode's last remaining public IPv4 address.
+  params:
+  - name: linode_id
+    type: integer
+    description: The ID of the Linode to look up.
+  - name: address
+    type: text
+    description: The IP address to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linode/instances/{{linode_id}}/ips/{{address}}
+- key: migrate_linode_instance
+  name: DC Migration/Pending Host Migration Initiate
+  description: >-
+    Initiate a pending host migration that has been scheduled by Linode or initiate
+    a cross data center (DC) migration. A list of pending migrations, if any, can be
+    accessed from [GET
+    /account/notifications](/docs/api/account/#notifications-list). When the migration begins, your Linode will be shutdown if not already off. If
+    the migration initiated the shutdown, it will reboot the Linode when completed.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to migrate.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: region, upgrade."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/migrate
+    body: "{{body}}"
+- key: mutate_linode_instance
+  name: Linode Upgrade
+  description: >-
+    Linodes created with now-deprecated Types are entitled to a free upgrade to the
+    next generation. A mutating Linode will be allocated any new resources the
+    upgraded Type provides, and will be subsequently restarted if it was currently
+    running. If any actions are currently running or queued, those actions must be completed
+    first before you can initiate a mutate.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to mutate.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allow_auto_disk_resize."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/mutate
+    body: "{{body}}"
+- key: get_linode_node_balancers
+  name: Linode NodeBalancers View
+  description: >-
+    Returns a list of NodeBalancers that are assigned to this Linode and readable
+    by the requesting User.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/nodebalancers
+  records: /data
+- key: reset_linode_password
+  name: Linode Root Password Reset
+  description: >-
+    Resets the root password for this Linode. * Your Linode must be [shut
+    down](/docs/api/linode-instances/#linode-shut-down) for a password reset to complete. * If
+    your Linode has more than one disk (not counting its swap disk), use the [Reset
+    Disk Root Password](/docs/api/linode-instances/#disk-root-password-reset)
+    endpoint to update a specific disk's root password. * A `password_reset` event is
+    generated when a root password reset is successful.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode for which to reset its root password.
+  - name: root_pass
+    type: text
+    description: >-
+      The root user's password on this Linode. Linode passwords must meet a password
+      strength score requirement that is calculated internally by the API. If the
+      strength requirement is not met, you will receive a Password does not meet strength
+      requirement error.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/password
+    body:
+      root_pass: "{{root_pass}}"
+- key: reboot_linode_instance
+  name: Linode Reboot
+  description: >-
+    Reboots a Linode you have permission to modify. If any actions are currently
+    running or queued, those actions must be completed first before you can initiate a
+    reboot.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the linode to reboot.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_id."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/reboot
+    body: "{{body}}"
+- key: rebuild_linode_instance
+  name: Linode Rebuild
+  description: "Rebuilds a Linode you have the `read_write` permission to modify. A rebuild will first shut down the Linode, delete all disks and configs on the Linode, and then deploy a new `image` to the Linode with the given attributes. Additionally:"
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to rebuild.
+  - name: body
+    type: json
+    description: "JSON body. Required: image, root_pass. Optional: authorized_keys, authorized_users, booted, stackscript_data, stackscript_id."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/rebuild
+    body: "{{body}}"
+- key: rescue_linode_instance
+  name: Linode Boot into Rescue Mode
+  description: >-
+    Rescue Mode is a safe environment for performing many system recovery and disk
+    management tasks. Rescue Mode is based on the Finnix recovery distribution, a
+    self-contained and bootable Linux distribution. You can also use Rescue Mode for
+    tasks other than disaster recovery, such as formatting disks to use different
+    filesystems, copying data between disks, and downloading files from a disk via SSH and
+    SFTP. * Note that "sdh" is reserved and unavailable during rescue.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to rescue.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: devices."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/rescue
+    body: "{{body}}"
+- key: resize_linode_instance
+  name: Linode Resize
+  description: "Resizes a Linode you have the `read_write` permission to a different Type. If any actions are currently running or queued, those actions must be completed first before you can initiate a resize. Additionally, the following criteria must be met in order to resize a Linode:"
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to resize.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: allow_auto_disk_resize."
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/resize
+    body: "{{body}}"
+- key: shutdown_linode_instance
+  name: Linode Shut Down
+  description: >-
+    Shuts down a Linode you have permission to modify. If any actions are currently
+    running or queued, those actions must be completed first before you can initiate
+    a shutdown.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to shutdown.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/instances/{{linode_id}}/shutdown
+- key: get_linode_stats
+  name: Linode Statistics View
+  description: >-
+    Returns CPU, IO, IPv4, and IPv6 statistics for your Linode for the past 24
+    hours.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/stats
+  records: /cpu
+- key: get_linode_stats_by_year_month
+  name: Statistics View (year/month)
+  description: >-
+    Returns statistics for a specific month. The year/month values must be either a
+    date in the past, or the current month. If the current month, statistics will be
+    retrieved for the past 30 days.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: year
+    type: integer
+    description: Numeric value representing the year to look up.
+  - name: month
+    type: integer
+    description: Numeric value representing the month to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/stats/{{year}}/{{month}}
+- key: get_linode_transfer
+  name: Network Transfer View
+  description: Returns a Linode's network transfer pool statistics for the current month.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/transfer
+- key: get_linode_transfer_by_year_month
+  name: Network Transfer View (year/month)
+  description: >-
+    Returns a Linode's network transfer statistics for a specific month. The
+    year/month values must be either a date in the past, or the current month.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: year
+    type: integer
+    description: Numeric value representing the year to look up.
+  - name: month
+    type: integer
+    description: Numeric value representing the month to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/transfer/{{year}}/{{month}}
+- key: get_linode_volumes
+  name: Linode's Volumes List
+  description: View Block Storage Volumes attached to this Linode.
+  params:
+  - name: linode_id
+    type: integer
+    description: ID of the Linode to look up.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/instances/{{linode_id}}/volumes
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_kernels
+  name: Kernels List
+  description: Lists available Kernels.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/kernels
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_kernel
+  name: Kernel View
+  description: Returns information about a single Kernel.
+  params:
+  - name: kernel_id
+    type: text
+    description: ID of the Kernel to look up.
+  folder: Linode API/Linode Instances
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/kernels/{{kernel_id}}
+- key: get_stack_scripts
+  name: StackScripts List
+  description: If the request is not authenticated, only public StackScripts are returned.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/StackScripts
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/stackscripts
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_stack_script
+  name: StackScript Create
+  description: Creates a StackScript in your Account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: images, label, script. Optional: created, deployments_active, deployments_total, description, id, is_public, mine, rev_note, updated, user_defined_fields, user_gravatar_id, username."
+  folder: Linode API/StackScripts
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linode/stackscripts
+    body: "{{body}}"
+- key: get_stack_script
+  name: StackScript View
+  description: >-
+    Returns all of the information about a specified StackScript, including the
+    contents of the script.
+  params:
+  - name: stackscript_id
+    type: text
+    description: The ID of the StackScript to look up.
+  folder: Linode API/StackScripts
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/stackscripts/{{stackscript_id}}
+- key: update_stack_script
+  name: StackScript Update
+  description: Updates a StackScript.
+  params:
+  - name: stackscript_id
+    type: text
+    description: The ID of the StackScript to look up.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: created, deployments_active, deployments_total, description, id, images, is_public, label, mine, rev_note, script, updated, user_defined_fields, user_gravatar_id, username."
+  folder: Linode API/StackScripts
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linode/stackscripts/{{stackscript_id}}
+    body: "{{body}}"
+- key: delete_stack_script
+  name: StackScript Delete
+  description: >-
+    Deletes a private StackScript you have permission to `read_write`. You cannot
+    delete a public StackScript.
+  params:
+  - name: stackscript_id
+    type: text
+    description: The ID of the StackScript to look up.
+  folder: Linode API/StackScripts
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linode/stackscripts/{{stackscript_id}}
+- key: get_linode_types
+  name: Types List
+  description: >-
+    Returns collection of Linode Types, including pricing and specifications for
+    each Type. These are used when
+    [creating](/docs/api/linode-instances/#linode-create) or [resizing](/docs/api/linode-instances/#linode-resize) Linodes.
+  folder: Linode API/Linode Types
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/types
+  records: /data
+- key: get_linode_type
+  name: Type View
+  description: >-
+    Returns information about a specific Linode Type, including pricing and
+    specifications. This is used when [creating](/docs/api/linode-instances/#linode-create)
+    or [resizing](/docs/api/linode-instances/#linode-resize) Linodes.
+  params:
+  - name: type_id
+    type: text
+    description: The ID of the Linode Type to look up.
+  folder: Linode API/Linode Types
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /linode/types/{{type_id}}
+- key: get_lkeclusters
+  name: Kubernetes Clusters List
+  description: Lists current Kubernetes clusters available on your account.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters
+  records: /data
+- key: create_lkecluster
+  name: Kubernetes Cluster Create
+  description: >-
+    Creates a Kubernetes cluster. The Kubernetes cluster will be created
+    asynchronously. You can use the events system to determine when the Kubernetes cluster is
+    ready to use. Please note that it often takes 2-5 minutes before the [Kubernetes
+    API server
+    endpoint](/docs/api/linode-kubernetes-engine-lke/#kubernetes-api-endpoints-list) and the [Kubeconfig
+    file](/docs/api/linode-kubernetes-engine-lke/#kubeconfig-view) for the new cluster are ready.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: k8s_version, label, node_pools, region. Optional: control_plane, tags."
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lke/clusters
+    body: "{{body}}"
+- key: get_lkecluster
+  name: Kubernetes Cluster View
+  description: Get a specific Cluster by ID.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}
+- key: put_lkecluster
+  name: Kubernetes Cluster Update
+  description: Updates a Kubernetes cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: control_plane, k8s_version, label, tags."
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lke/clusters/{{cluster_id}}
+    body: "{{body}}"
+- key: delete_lkecluster
+  name: Kubernetes Cluster Delete
+  description: Deletes a Cluster you have permission to `read_write`.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lke/clusters/{{cluster_id}}
+- key: get_lkecluster_apiendpoints
+  name: Kubernetes API Endpoints List
+  description: >-
+    List the Kubernetes API server endpoints for this cluster. Please note that it
+    often takes 2-5 minutes before the endpoint is ready after first [creating a new
+    cluster](/docs/api/linode-kubernetes-engine-lke/#kubernetes-cluster-create).
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}/api-endpoints
+  records: /data
+- key: get_lkecluster_dashboard
+  name: Kubernetes Cluster Dashboard URL View
+  description: >-
+    Get a [Kubernetes Dashboard](https://github.com/kubernetes/dashboard) access
+    URL for this Cluster, which enables performance of administrative tasks through a
+    web interface.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}/dashboard
+- key: get_lkecluster_kubeconfig
+  name: Kubeconfig View
+  description: >-
+    Get the Kubeconfig file for a Cluster. Please note that it often takes 2-5
+    minutes before the Kubeconfig file is ready after first [creating a new
+    cluster](/docs/api/linode-kubernetes-engine-lke/#kubernetes-cluster-create).
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}/kubeconfig
+- key: delete_lkecluster_kubeconfig
+  name: Kubeconfig Delete
+  description: Delete and regenerate the Kubeconfig file for a Cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lke/clusters/{{cluster_id}}/kubeconfig
+- key: get_lkecluster_node
+  name: Node View
+  description: Returns the values for a specified node object.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster containing the Node.
+  - name: node_id
+    type: text
+    description: ID of the Node to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}/nodes/{{node_id}}
+- key: delete_lkecluster_node
+  name: Node Delete
+  description: Deletes a specific Node from a Node Pool.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster containing the Node.
+  - name: node_id
+    type: text
+    description: ID of the Node to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lke/clusters/{{cluster_id}}/nodes/{{node_id}}
+- key: post_lkecluster_node_recycle
+  name: Node Recycle
+  description: >-
+    Recycles an individual Node in the designated Kubernetes Cluster. The Node will
+    be deleted and replaced with a new Linode, which may take a few minutes.
+    Replacement Nodes are installed with the latest available patch for the Cluster's
+    Kubernetes Version.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster containing the Node.
+  - name: node_id
+    type: text
+    description: ID of the Node to be recycled.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lke/clusters/{{cluster_id}}/nodes/{{node_id}}/recycle
+- key: get_lkecluster_pools
+  name: Node Pools List
+  description: Returns all active Node Pools on a Kubernetes cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}/pools
+  records: /data
+- key: post_lkecluster_pools
+  name: Node Pool Create
+  description: Creates a new Node Pool for the designated Kubernetes cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  - name: body
+    type: json
+    description: "JSON body. Required: count, type. Optional: autoscaler, disks, tags."
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lke/clusters/{{cluster_id}}/pools
+    body: "{{body}}"
+- key: get_lkenode_pool
+  name: Node Pool View
+  description: Get a specific Node Pool by ID.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  - name: pool_id
+    type: integer
+    description: ID of the Pool to look up
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/clusters/{{cluster_id}}/pools/{{pool_id}}
+- key: put_lkenode_pool
+  name: Node Pool Update
+  description: Updates a Node Pool's count and autoscaler configuration.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  - name: pool_id
+    type: integer
+    description: ID of the Pool to look up
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoscaler, count."
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lke/clusters/{{cluster_id}}/pools/{{pool_id}}
+    body: "{{body}}"
+- key: delete_lkenode_pool
+  name: Node Pool Delete
+  description: Delete a specific Node Pool from a Kubernetes cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster to look up.
+  - name: pool_id
+    type: integer
+    description: ID of the Pool to look up
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lke/clusters/{{cluster_id}}/pools/{{pool_id}}
+- key: post_lkecluster_pool_recycle
+  name: Node Pool Recycle
+  description: >-
+    Recycles a Node Pool for the designated Kubernetes Cluster. All Linodes within
+    the Node Pool will be deleted and replaced with new Linodes on a rolling basis,
+    which may take several minutes. Replacement Nodes are installed with the latest
+    available patch for the Cluster's Kubernetes Version.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster this Node Pool is attached to.
+  - name: pool_id
+    type: integer
+    description: ID of the Node Pool to be recycled.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lke/clusters/{{cluster_id}}/pools/{{pool_id}}/recycle
+- key: post_lkecluster_recycle
+  name: Cluster Nodes Recycle
+  description: >-
+    Recycles all nodes in all pools of a designated Kubernetes Cluster. All Linodes
+    within the Cluster will be deleted and replaced with new Linodes on a rolling
+    basis, which may take several minutes. Replacement Nodes are installed with the
+    latest available [patch
+    version](https://github.com/kubernetes/community/blob/master/contributors/design-proposals/release/versioning.md#kubernetes-release-versioning) for the Cluster's current Kubernetes minor release.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the Kubernetes cluster which contains nodes to be recycled.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lke/clusters/{{cluster_id}}/recycle
+- key: post_lkecluster_regenerate
+  name: Kubernetes Cluster Regenerate
+  description: Regenerate the Kubeconfig file and/or the service account token for a Cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the target Kubernetes cluster.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: kubeconfig, servicetoken."
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lke/clusters/{{cluster_id}}/regenerate
+    body: "{{body}}"
+- key: post_lkecservice_token_delete
+  name: Service Token Delete
+  description: Delete and regenerate the service account token for a Cluster.
+  params:
+  - name: cluster_id
+    type: integer
+    description: ID of the target Kubernetes cluster.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lke/clusters/{{cluster_id}}/servicetoken
+- key: get_lkeversions
+  name: Kubernetes Versions List
+  description: List the Kubernetes versions available for deployment to a Kubernetes cluster.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/versions
+  records: /data
+- key: get_lkeversion
+  name: Kubernetes Version View
+  description: View a Kubernetes version available for deployment to a Kubernetes cluster.
+  params:
+  - name: version
+    type: text
+    description: The LKE version to view.
+  folder: Linode API/Linode Kubernetes Engine (LKE)
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /lke/versions/{{version}}
+- key: get_longview_clients
+  name: Longview Clients List
+  description: >-
+    Returns a paginated list of Longview Clients you have access to. Longview
+    Client is used to monitor stats on your Linode with the help of the Longview Client
+    application.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /longview/clients
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_longview_client
+  name: Longview Client Create
+  description: >-
+    Creates a Longview Client. This Client will not begin monitoring the status of
+    your server until you configure the Longview Client application on your Linode
+    using the returning `install_code` and `api_key`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: api_key, apps, created, id, install_code, label, updated."
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /longview/clients
+    body: "{{body}}"
+- key: get_longview_client
+  name: Longview Client View
+  description: Returns a single Longview Client you can access.
+  params:
+  - name: client_id
+    type: integer
+    description: The Longview Client ID to access.
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /longview/clients/{{client_id}}
+- key: update_longview_client
+  name: Longview Client Update
+  description: >-
+    Updates a Longview Client. This cannot update how it monitors your server; use
+    the Longview Client application on your Linode for monitoring configuration.
+  params:
+  - name: client_id
+    type: integer
+    description: The Longview Client ID to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: api_key, apps, created, id, install_code, label, updated."
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /longview/clients/{{client_id}}
+    body: "{{body}}"
+- key: delete_longview_client
+  name: Longview Client Delete
+  description: Deletes a Longview Client from your Account.
+  params:
+  - name: client_id
+    type: integer
+    description: The Longview Client ID to access.
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /longview/clients/{{client_id}}
+- key: get_longview_plan
+  name: Longview Plan View
+  description: >-
+    Get the details of your current Longview plan. This returns a
+    `LongviewSubscription` object for your current Longview Pro plan, or an empty set `{}` if your
+    current plan is Longview Free.
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /longview/plan
+- key: update_longview_plan
+  name: Longview Plan Update
+  description: >-
+    Update your Longview plan to that of the given subcription ID. This returns a
+    `LongviewSubscription` object for the updated Longview Pro plan, or an empty set
+    `{}` if the updated plan is Longview Free.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: longview_subscription."
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /longview/plan
+    body: "{{body}}"
+- key: get_longview_subscriptions
+  name: Longview Subscriptions List
+  description: >-
+    Returns a paginated list of available Longview Subscriptions. This is a public
+    endpoint and requires no authentication.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /longview/subscriptions
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_longview_subscription
+  name: Longview Subscription View
+  description: >-
+    Get the Longview plan details as a single `LongviewSubscription` object for the
+    provided subscription ID. This is a public endpoint and requires no
+    authentication.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Longview Subscription to look up.
+  folder: Linode API/Longview
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /longview/subscriptions/{{subscription_id}}
+- key: get_managed_contacts
+  name: Managed Contacts List
+  description: Returns a paginated list of Managed Contacts on your Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/contacts
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_managed_contact
+  name: Managed Contact Create
+  description: >-
+    Creates a Managed Contact. A Managed Contact is someone Linode special forces
+    can contact in the course of attempting to resolve an issue with a Managed Service.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, group, id, name, phone, updated."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/contacts
+    body: "{{body}}"
+- key: get_managed_contact
+  name: Managed Contact View
+  description: Returns a single Managed Contact.
+  params:
+  - name: contact_id
+    type: integer
+    description: The ID of the contact to access.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/contacts/{{contact_id}}
+- key: update_managed_contact
+  name: Managed Contact Update
+  description: >-
+    Updates information about a Managed Contact. This command can only be accessed
+    by the unrestricted users of an account.
+  params:
+  - name: contact_id
+    type: integer
+    description: The ID of the contact to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, group, id, name, phone, updated."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /managed/contacts/{{contact_id}}
+    body: "{{body}}"
+- key: delete_managed_contact
+  name: Managed Contact Delete
+  description: Deletes a Managed Contact.
+  params:
+  - name: contact_id
+    type: integer
+    description: The ID of the contact to access.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /managed/contacts/{{contact_id}}
+- key: get_managed_credentials
+  name: Managed Credentials List
+  description: Returns a paginated list of Managed Credentials on your Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/credentials
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_managed_credential
+  name: Managed Credential Create
+  description: >-
+    Creates a Managed Credential. A Managed Credential is stored securely to allow
+    Linode special forces to access your Managed Services and resolve issues.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label, password. Optional: id, last_decrypted, username."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/credentials
+    body: "{{body}}"
+- key: view_managed_sshkey
+  name: Managed SSH Key View
+  description: >-
+    Returns the unique SSH public key assigned to your Linode account's Managed
+    service. If you [add this public
+    key](/docs/guides/linode-managed/#adding-the-public-key) to a Linode on your account, Linode special forces will be able to log in
+    to the Linode with this key when attempting to resolve issues.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/credentials/sshkey
+- key: get_managed_credential
+  name: Managed Credential View
+  description: Returns a single Managed Credential.
+  params:
+  - name: credential_id
+    type: integer
+    description: The ID of the Credential to access.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/credentials/{{credential_id}}
+- key: update_managed_credential
+  name: Managed Credential Update
+  description: >-
+    Updates the label of a Managed Credential. This endpoint does not update the
+    username and password for a Managed Credential. To do this, use the Managed
+    Credential Username and Password Update ([POST
+    /managed/credentials/{credentialId}/update](/docs/api/managed/#managed-credential-username-and-password-update)) endpoint
+    instead. This command can only be accessed by the unrestricted users of an
+    account.
+  params:
+  - name: credential_id
+    type: integer
+    description: The ID of the Credential to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, label, last_decrypted."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /managed/credentials/{{credential_id}}
+    body: "{{body}}"
+- key: delete_managed_credential
+  name: Managed Credential Delete
+  description: >-
+    Deletes a Managed Credential. Linode special forces will no longer have access
+    to this Credential when attempting to resolve issues.
+  params:
+  - name: credential_id
+    type: integer
+    description: The ID of the Credential to access.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/credentials/{{credential_id}}/revoke
+- key: update_managed_credential_username_password
+  name: Managed Credential Username and Password Update
+  description: Updates the username and password for a Managed Credential.
+  params:
+  - name: credential_id
+    type: integer
+    description: The ID of the Credential to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: password. Optional: username."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/credentials/{{credential_id}}/update
+    body: "{{body}}"
+- key: get_managed_issues
+  name: Managed Issues List
+  description: >-
+    Returns a paginated list of recent and ongoing issues detected on your Managed
+    Services.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/issues
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_managed_issue
+  name: Managed Issue View
+  description: >-
+    Returns a single Issue that is impacting or did impact one of your Managed
+    Services.
+  params:
+  - name: issue_id
+    type: integer
+    description: The Issue to look up.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/issues/{{issue_id}}
+- key: get_managed_linode_settings
+  name: Managed Linode Settings List
+  description: >-
+    Returns a paginated list of Managed Settings for your Linodes. There will be
+    one entry per Linode on your Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/linode-settings
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_managed_linode_setting
+  name: Linode's Managed Settings View
+  description: Returns a single Linode's Managed settings.
+  params:
+  - name: linode_id
+    type: integer
+    description: The Linode ID whose settings we are accessing.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/linode-settings/{{linode_id}}
+- key: update_managed_linode_setting
+  name: Linode's Managed Settings Update
+  description: >-
+    Updates a single Linode's Managed settings. This command can only be accessed
+    by the unrestricted users of an account.
+  params:
+  - name: linode_id
+    type: integer
+    description: The Linode ID whose settings we are accessing.
+  - name: body
+    type: json
+    description: "JSON body. Optional: group, id, label, ssh."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /managed/linode-settings/{{linode_id}}
+    body: "{{body}}"
+- key: get_managed_services
+  name: Managed Services List
+  description: >-
+    Returns a paginated list of Managed Services on your Account. These are the
+    services Linode Managed is monitoring and will report and attempt to resolve issues
+    with.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/services
+  records: /data
+- key: create_managed_service
+  name: Managed Service Create
+  description: >-
+    Creates a Managed Service. Linode Managed will begin monitoring this service
+    and reporting and attempting to resolve any Issues.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: address, label, service_type, timeout. Optional: body, consultation_group, created, credentials, id, notes, region, status, updated."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/services
+    body: "{{body}}"
+- key: get_managed_service
+  name: Managed Service View
+  description: Returns information about a single Managed Service on your Account.
+  params:
+  - name: service_id
+    type: integer
+    description: The ID of the Managed Service to access.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/services/{{service_id}}
+- key: update_managed_service
+  name: Managed Service Update
+  description: Updates information about a Managed Service.
+  params:
+  - name: service_id
+    type: integer
+    description: The ID of the Managed Service to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, body, consultation_group, created, credentials, id, label, notes, region, service_type, status, timeout, updated."
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /managed/services/{{service_id}}
+    body: "{{body}}"
+- key: delete_managed_service
+  name: Managed Service Delete
+  description: >-
+    Deletes a Managed Service. This service will no longer be monitored by Linode
+    Managed.
+  params:
+  - name: service_id
+    type: integer
+    description: The ID of the Managed Service to access.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /managed/services/{{service_id}}
+- key: disable_managed_service
+  name: Managed Service Disable
+  description: Temporarily disables monitoring of a Managed Service.
+  params:
+  - name: service_id
+    type: integer
+    description: The ID of the Managed Service to disable.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/services/{{service_id}}/disable
+- key: enable_managed_service
+  name: Managed Service Enable
+  description: Enables monitoring of a Managed Service.
+  params:
+  - name: service_id
+    type: integer
+    description: The ID of the Managed Service to enable.
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /managed/services/{{service_id}}/enable
+- key: get_managed_stats
+  name: Managed Stats List
+  description: "Returns a list of Managed Stats on your Account in the form of x and y data points. You can use these data points to plot your own graph visualizations. These stats reflect the last 24 hours of combined usage across all managed Linodes on your account giving you a high-level snapshot of data for the following:"
+  folder: Linode API/Managed
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /managed/stats
+- key: get_firewalls
+  name: Firewalls List (get_firewalls)
+  description: Returns a paginated list of accessible Firewalls.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/firewalls
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_firewalls
+  name: Firewall Create
+  description: Creates a Firewall to filter network traffic.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label, rules. Optional: created, devices, id, status, tags, updated."
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/firewalls
+    body: "{{body}}"
+- key: get_firewall
+  name: Firewall View
+  description: >-
+    Get a specific Firewall resource by its ID. The Firewall's Devices will not be
+    returned in the response. Instead, use the [List Firewall
+    Devices](/docs/api/networking/#firewall-devices-list) endpoint to review them.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/firewalls/{{firewall_id}}
+- key: update_firewall
+  name: Firewall Update
+  description: "Updates information for a Firewall. Some parts of a Firewall's configuration cannot be manipulated by this endpoint:"
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: label, status, tags."
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networking/firewalls/{{firewall_id}}
+    body: "{{body}}"
+- key: delete_firewall
+  name: Firewall Delete
+  description: >-
+    Delete a Firewall resource by its ID. This will remove all of the Firewall's
+    Rules from any Linode services that the Firewall was assigned to.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networking/firewalls/{{firewall_id}}
+- key: get_firewall_devices
+  name: Firewall Devices List
+  description: >-
+    Returns a paginated list of a Firewall's Devices. A Firewall Device assigns a
+    Firewall to a Linode service (referred to as the Device's `entity`). Currently,
+    only Devices with an entity of type `linode` are accepted.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/firewalls/{{firewall_id}}/devices
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_firewall_device
+  name: Firewall Device Create
+  description: >-
+    Creates a Firewall Device, which assigns a Firewall to a service (referred to
+    as the Device's `entity`) and applies the Firewall's Rules to the device.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id, type. Optional: label, url."
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/firewalls/{{firewall_id}}/devices
+    body: "{{body}}"
+- key: get_firewall_device
+  name: Firewall Device View
+  description: >-
+    Returns information for a Firewall Device, which assigns a Firewall to a Linode
+    service (referred to as the Device's `entity`). Currently, only Devices with an
+    entity of type `linode` are accepted.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  - name: device_id
+    type: integer
+    description: ID of the Firewall Device to access.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/firewalls/{{firewall_id}}/devices/{{device_id}}
+- key: delete_firewall_device
+  name: Firewall Device Delete
+  description: >-
+    Removes a Firewall Device, which removes a Firewall from the Linode service it
+    was assigned to by the Device. This will remove all of the Firewall's Rules from
+    the Linode service. If any other Firewalls have been assigned to the Linode
+    service, then those Rules will remain in effect.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  - name: device_id
+    type: integer
+    description: ID of the Firewall Device to access.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networking/firewalls/{{firewall_id}}/devices/{{device_id}}
+- key: get_firewall_rules
+  name: Firewall Rules List
+  description: Returns the inbound and outbound Rules for a Firewall.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/firewalls/{{firewall_id}}/rules
+- key: update_firewall_rules
+  name: Firewall Rules Update
+  description: Updates the inbound and outbound Rules for a Firewall.
+  params:
+  - name: firewall_id
+    type: integer
+    description: ID of the Firewall to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inbound, inbound_policy, outbound, outbound_policy."
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networking/firewalls/{{firewall_id}}/rules
+    body: "{{body}}"
+- key: get_ips
+  name: IP Addresses List
+  description: >-
+    Returns a paginated list of IP Addresses on your Account, excluding private
+    addresses.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/ips
+  records: /data
+- key: allocate_ip
+  name: IP Address Allocate
+  description: >-
+    Allocates a new IPv4 Address on your Account. The Linode must be configured to
+    support additional addresses - please [open a support
+    ticket](/docs/api/support/#support-ticket-open) requesting additional addresses before attempting allocation.
+  params:
+  - name: linode_id
+    type: integer
+    description: >-
+      The ID of a Linode you you have access to that this address will be allocated
+      to.
+  - name: public
+    type: json
+    description: Whether to create a public or private IPv4 address.
+  - name: type
+    type: choice
+    values:
+    - ipv4
+    description: >-
+      The type of address you are requesting. Only IPv4 addresses may be allocated
+      through this endpoint.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/ips
+    body:
+      linode_id: "{{linode_id}}"
+      public: "{{public}}"
+      type: "{{type}}"
+- key: assign_ips
+  name: IP Addresses Assign
+  description: >-
+    Assign multiple IPv4 addresses and/or IPv6 ranges to multiple Linodes in one
+    Region. This allows swapping, shuffling, or otherwise reorganizing IPs to your
+    Linodes.
+  params:
+  - name: assignments
+    type: json
+    description: >-
+      The list of assignments to make. You must have read_write access to all IPs
+      being assigned and all Linodes being assigned to in order for the assignments to
+      succeed.
+  - name: region
+    type: text
+    description: >-
+      The ID of the Region in which these assignments are to take place. All IPs and
+      Linodes must exist in this Region.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/ips/assign
+    body:
+      assignments: "{{assignments}}"
+      region: "{{region}}"
+- key: share_ips
+  name: IP Addresses Share
+  description: Configure shared IPs.
+  params:
+  - name: ips
+    type: json
+    description: >-
+      A list of secondary Linode IPs to share with the primary Linode. * Can include
+      both IPv4 addresses and IPv6 ranges (omit /56 and /64 prefix lengths) * Can
+      include both private and public IPv4 addresses. * You must have access to all of these
+      addresses and they must be in the same Region as the prim…
+  - name: linode_id
+    type: integer
+    description: The ID of the primary Linode that the addresses will be shared with.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/ips/share
+    body:
+      ips: "{{ips}}"
+      linode_id: "{{linode_id}}"
+- key: get_ip
+  name: IP Address View (get_ip)
+  description: Returns information about a single IP Address on your Account.
+  params:
+  - name: address
+    type: text
+    description: The address to operate on.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/ips/{{address}}
+- key: update_ip
+  name: IP Address RDNS Update
+  description: >-
+    Sets RDNS on an IP Address. Forward DNS must already be set up for reverse DNS
+    to be applied. If you set the RDNS to `null` for public IPv4 addresses, it will
+    be reset to the default _ip.linodeusercontent.com_ RDNS value.
+  params:
+  - name: address
+    type: text
+    description: The address to operate on.
+  - name: rdns
+    type: text
+    description: >-
+      The reverse DNS assigned to this address. For public IPv4 addresses, this will
+      be set to a default value provided by Linode if not explicitly set.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /networking/ips/{{address}}
+    body:
+      rdns: "{{rdns}}"
+- key: assign_ipv4s
+  name: Linodes Assign IPv4s
+  description: >-
+    This command is equivalent to **IP Addresses Assign** ([POST
+    /networking/ips/assign](#ip-addresses-assign)).
+  params:
+  - name: assignments
+    type: json
+    description: >-
+      The list of assignments to make. You must have read_write access to all IPs
+      being assigned and all Linodes being assigned to in order for the assignments to
+      succeed.
+  - name: region
+    type: text
+    description: >-
+      The ID of the Region in which these assignments are to take place. All IPs and
+      Linodes must exist in this Region.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/ipv4/assign
+    body:
+      assignments: "{{assignments}}"
+      region: "{{region}}"
+- key: share_ipv4s
+  name: IPv4 Sharing Configure
+  description: >-
+    This command is equivalent to **IP Addresses Share** ([POST
+    /networking/ips/share](#ip-addresses-share)).
+  params:
+  - name: ips
+    type: json
+    description: >-
+      A list of secondary Linode IPs to share with the primary Linode. * Can include
+      both IPv4 addresses and IPv6 ranges (omit /56 and /64 prefix lengths) * Can
+      include both private and public IPv4 addresses. * You must have access to all of these
+      addresses and they must be in the same Region as the prim…
+  - name: linode_id
+    type: integer
+    description: The ID of the primary Linode that the addresses will be shared with.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/ipv4/share
+    body:
+      ips: "{{ips}}"
+      linode_id: "{{linode_id}}"
+- key: get_ipv6_pools
+  name: IPv6 Pools List
+  description: >-
+    Displays the IPv6 pools on your Account. A pool of IPv6 addresses are routed to
+    all of your Linodes in a single [Region](/docs/api/regions/#regions-list). Any
+    Linode on your Account may bring up any address in this pool at any time, with no
+    external configuration required.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/ipv6/pools
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_ipv6_ranges
+  name: IPv6 Ranges List
+  description: Displays the IPv6 ranges on your Account.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/ipv6/ranges
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_ipv6_range
+  name: IPv6 Range Create
+  description: >-
+    Creates an IPv6 Range and assigns it based on the provided Linode or route
+    target IPv6 SLAAC address. See the `ipv6` property when accessing the Linode View
+    ([GET /linode/instances/{linodeId}](/docs/api/linode-instances/#linode-view))
+    endpoint to view a Linode's IPv6 SLAAC address. * Either `linode_id` or `route_target`
+    is required in a request. * `linode_id` and `route_target` are mutually
+    exclusive. Submitting values for both properties in a request results in an error. * Upon
+    a successful re…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: prefix_length. Optional: linode_id, route_target."
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /networking/ipv6/ranges
+    body: "{{body}}"
+- key: get_ipv6_range
+  name: IPv6 Range View
+  description: View IPv6 range information.
+  params:
+  - name: range
+    type: text
+    description: >-
+      The IPv6 range to access. Corresponds to the `range` property of objects
+      returned from the IPv6 Ranges List ([GET
+      /networking/ipv6/ranges](/docs/api/networking/#ipv6-ranges-list)) command.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/ipv6/ranges/{{range}}
+- key: delete_ipv6_range
+  name: IPv6 Range Delete
+  description: >-
+    Removes this IPv6 range from your account and disconnects the range from any
+    assigned Linodes.
+  params:
+  - name: range
+    type: text
+    description: >-
+      The IPv6 range to access. Corresponds to the `range` property of objects
+      returned from the IPv6 Ranges List ([GET
+      /networking/ipv6/ranges](/docs/api/networking/#ipv6-ranges-list)) command.
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /networking/ipv6/ranges/{{range}}
+- key: get_vlans
+  name: VLANs List
+  description: >-
+    Returns a list of all Virtual Local Area Networks (VLANs) on your Account.
+    VLANs provide a mechanism for secure communication between two or more Linodes that
+    are assigned to the same VLAN and are both within the same Layer 2 broadcast
+    domain.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Networking
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /networking/vlans
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_node_balancers
+  name: NodeBalancers List
+  description: Returns a paginated list of NodeBalancers you have access to.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_node_balancer
+  name: NodeBalancer Create
+  description: Creates a NodeBalancer in the requested Region.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: region. Optional: client_conn_throttle, configs, label."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodebalancers
+    body: "{{body}}"
+- key: get_node_balancer
+  name: NodeBalancer View
+  description: Returns a single NodeBalancer you can access.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers/{{node_balancer_id}}
+- key: update_node_balancer
+  name: NodeBalancer Update
+  description: Updates information about a NodeBalancer you can access.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_conn_throttle, created, hostname, id, ipv4, ipv6, label, region, tags, transfer, updated."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /nodebalancers/{{node_balancer_id}}
+    body: "{{body}}"
+- key: delete_node_balancer
+  name: NodeBalancer Delete
+  description: Deletes a NodeBalancer.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodebalancers/{{node_balancer_id}}
+- key: get_node_balancer_configs
+  name: Configs List
+  description: >-
+    Returns a paginated list of NodeBalancer Configs associated with this
+    NodeBalancer. NodeBalancer Configs represent individual ports that this NodeBalancer will
+    accept traffic on, one Config per port.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers/{{node_balancer_id}}/configs
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_node_balancer_config
+  name: Config Create
+  description: >-
+    Creates a NodeBalancer Config, which allows the NodeBalancer to accept traffic
+    on a new port. You will need to add NodeBalancer Nodes to the new Config before
+    it can actually serve requests.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: algorithm, check, check_attempts, check_body, check_interval, check_passive, check_path, check_timeout, cipher_suite, id, nodebalancer_id, nodes_status, port, protocol, proxy_protocol, ssl_cert, ssl_commonname, ssl_fingerprint, ssl_key, stickiness."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodebalancers/{{node_balancer_id}}/configs
+    body: "{{body}}"
+- key: get_node_balancer_config
+  name: Config View
+  description: Returns configuration information for a single port of this NodeBalancer.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the config to access.
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}
+- key: update_node_balancer_config
+  name: Config Update
+  description: Updates the configuration for a single port on a NodeBalancer.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the config to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: algorithm, check, check_attempts, check_body, check_interval, check_passive, check_path, check_timeout, cipher_suite, id, nodebalancer_id, nodes_status, port, protocol, proxy_protocol, ssl_cert, ssl_commonname, ssl_fingerprint, ssl_key, stickiness."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}
+    body: "{{body}}"
+- key: delete_node_balancer_config
+  name: Config Delete
+  description: Deletes the Config for a port of this NodeBalancer.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the config to access.
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}
+- key: get_node_balancer_config_nodes
+  name: Nodes List
+  description: >-
+    Returns a paginated list of NodeBalancer nodes associated with this Config.
+    These are the backends that will be sent traffic for this port.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the NodeBalancer config to access.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}/nodes
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_node_balancer_node
+  name: Node Create
+  description: >-
+    Creates a NodeBalancer Node, a backend that can accept traffic for this
+    NodeBalancer Config. Nodes are routed requests on the configured port based on their
+    status.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the NodeBalancer config to access.
+  - name: body
+    type: json
+    description: "JSON body. Required: address, label. Optional: config_id, id, mode, nodebalancer_id, status, weight."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}/nodes
+    body: "{{body}}"
+- key: get_node_balancer_node
+  name: Node View (get_node_balancer_node)
+  description: >-
+    Returns information about a single Node, a backend for this NodeBalancer's
+    configured port.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the Config to access
+  - name: node_id
+    type: integer
+    description: The ID of the Node to access
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}/nodes/{{node_id}}
+- key: update_node_balancer_node
+  name: Node Update
+  description: >-
+    Updates information about a Node, a backend for this NodeBalancer's configured
+    port.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the Config to access
+  - name: node_id
+    type: integer
+    description: The ID of the Node to access
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, config_id, id, label, mode, nodebalancer_id, status, weight."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}/nodes/{{node_id}}
+    body: "{{body}}"
+- key: delete_node_balancer_config_node
+  name: Node Delete (delete_node_balancer_config_node)
+  description: >-
+    Deletes a Node from this Config. This backend will no longer receive traffic
+    for the configured port of this NodeBalancer.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the Config to access
+  - name: node_id
+    type: integer
+    description: The ID of the Node to access
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}/nodes/{{node_id}}
+- key: rebuild_node_balancer_config
+  name: Config Rebuild
+  description: Rebuilds a NodeBalancer Config and its Nodes that you have permission to modify.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  - name: config_id
+    type: integer
+    description: The ID of the Config to access.
+  - name: body
+    type: json
+    description: "JSON body. Required: nodes. Optional: algorithm, check, check_attempts, check_body, check_interval, check_passive, check_path, check_timeout, cipher_suite, id, nodebalancer_id, nodes_status, port, protocol, proxy_protocol, ssl_cert, ssl_commonname, ssl_fingerprint, ssl_key, stickiness."
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodebalancers/{{node_balancer_id}}/configs/{{config_id}}/rebuild
+    body: "{{body}}"
+- key: get_nodebalancers_node_balancer_id_stats
+  name: NodeBalancer Statistics View
+  description: Returns detailed statistics about the requested NodeBalancer.
+  params:
+  - name: node_balancer_id
+    type: integer
+    description: The ID of the NodeBalancer to access.
+  folder: Linode API/NodeBalancers
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /nodebalancers/{{node_balancer_id}}/stats
+  records: /data/connections
+- key: get_object_storage_buckets
+  name: Object Storage Buckets List
+  description: Returns a paginated list of all Object Storage Buckets that you own.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/buckets
+  records: /data
+- key: create_object_storage_bucket
+  name: Object Storage Bucket Create
+  description: Creates an Object Storage Bucket in the specified cluster.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: cluster, label. Optional: acl, cors_enabled."
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /object-storage/buckets
+    body: "{{body}}"
+- key: get_object_storage_bucketin_cluster
+  name: Object Storage Buckets in Cluster List
+  description: Returns a list of Buckets in this cluster belonging to this Account.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/buckets/{{cluster_id}}
+  records: /data
+- key: get_object_storage_bucket
+  name: Object Storage Bucket View
+  description: Returns a single Object Storage Bucket.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}
+- key: delete_object_storage_bucket
+  name: Object Storage Bucket Remove
+  description: Removes a single bucket.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}
+- key: modify_object_storage_bucket_access
+  name: Object Storage Bucket Access Modify
+  description: >-
+    Allows changing basic Cross-origin Resource Sharing (CORS) and Access Control
+    Level (ACL) settings. Only allows enabling/disabling CORS for all origins, and/or
+    setting canned ACLs.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, cors_enabled."
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/access
+    body: "{{body}}"
+- key: update_object_storage_bucket_access
+  name: Object Storage Bucket Access Update
+  description: >-
+    Allows changing basic Cross-origin Resource Sharing (CORS) and Access Control
+    Level (ACL) settings. Only allows enabling/disabling CORS for all origins, and/or
+    setting canned ACLs.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, cors_enabled."
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/access
+    body: "{{body}}"
+- key: view_object_storage_bucket_acl
+  name: Object Storage Object ACL Config View
+  description: >-
+    View an Object's configured Access Control List (ACL) in this Object Storage
+    bucket. ACLs define who can access your buckets and objects and specify the level
+    of access granted to those users.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: name
+    type: text
+    description: >-
+      The `name` of the object for which to retrieve its Access Control List (ACL).
+      Use the [Object Storage Bucket Contents
+      List](/docs/api/object-storage/#object-storage-bucket-contents-list) endpoint to access all object names in a bucket.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/object-acl
+    query:
+      name: "{{name}}"
+- key: update_object_storage_bucket_acl
+  name: Object Storage Object ACL Config Update
+  description: >-
+    Update an Object's configured Access Control List (ACL) in this Object Storage
+    bucket. ACLs define who can access your buckets and objects and specify the level
+    of access granted to those users.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: acl
+    type: choice
+    values:
+    - private
+    - public-read
+    - authenticated-read
+    - public-read-write
+    - custom
+    description: >-
+      The Access Control Level of the bucket, as a canned ACL string. For more
+      fine-grained control of ACLs, use the S3 API directly.
+  - name: name
+    type: text
+    description: >-
+      The `name` of the object for which to update its Access Control List (ACL). Use
+      the [Object Storage Bucket Contents
+      List](/docs/api/object-storage/#object-storage-bucket-contents-list) endpoint to access all object names in a bucket.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/object-acl
+    body:
+      acl: "{{acl}}"
+      name: "{{name}}"
+- key: get_object_storage_bucket_content
+  name: Object Storage Bucket Contents List
+  description: >-
+    Returns the contents of a bucket. The contents are paginated using a `marker`,
+    which is the name of the last object on the previous page. Objects may be
+    filtered by `prefix` and `delimiter` as well; see Query Parameters for more information.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The "marker" for this request, which can be used to paginate through large
+      buckets. Its value should be the value of the `next_marker` property returned with
+      the last page. Listing bucket contents *does not* support arbitrary page access.
+      See the `next_marker` property in the responses section for…
+  - name: delimiter
+    type: text
+    optional: true
+    description: >-
+      The delimiter for object names; if given, object names will be returned up to
+      the first occurrence of this character. This is most commonly used with the `/`
+      character to allow bucket transversal in a manner similar to a filesystem, however
+      any delimiter may be used. Use in conjunction with `prefix…
+  - name: prefix
+    type: text
+    optional: true
+    description: >-
+      Filters objects returned to only those whose name start with the given prefix.
+      Commonly used in conjunction with `delimiter` to allow transversal of bucket
+      contents in a manner similar to a filesystem.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/object-list
+    query:
+      delimiter: "{{delimiter}}"
+      marker: "{{marker}}"
+      page_size: "{{page_size}}"
+      prefix: "{{prefix}}"
+  records: /data
+- key: create_object_storage_object_url
+  name: Object Storage Object URL Create
+  description: >-
+    Creates a pre-signed URL to access a single Object in a bucket. This can be
+    used to share objects, and also to create/delete objects by using the appropriate
+    HTTP method in your request body's `method` parameter.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: method, name. Optional: content_type, expires_in."
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/object-url
+    body: "{{body}}"
+- key: get_object_storage_ssl
+  name: Object Storage TLS/SSL Cert View
+  description: >-
+    Returns a boolean value indicating if this bucket has a corresponding TLS/SSL
+    certificate that was uploaded by an Account user.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/ssl
+- key: create_object_storage_ssl
+  name: Object Storage TLS/SSL Cert Upload
+  description: >-
+    Upload a TLS/SSL certificate and private key to be served when you visit your
+    Object Storage bucket via HTTPS. Your TLS/SSL certificate and private key are
+    stored encrypted at rest.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  - name: certificate
+    type: text
+    description: Your Base64 encoded and PEM formatted SSL certificate.
+  - name: private_key
+    type: text
+    description: The private key associated with this TLS/SSL certificate.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/ssl
+    body:
+      certificate: "{{certificate}}"
+      private_key: "{{private_key}}"
+- key: delete_object_storage_ssl
+  name: Object Storage TLS/SSL Cert Delete
+  description: >-
+    Deletes this Object Storage bucket's user uploaded TLS/SSL certificate and
+    private key.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the cluster this bucket exists in.
+  - name: bucket
+    type: text
+    description: The bucket name.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /object-storage/buckets/{{cluster_id}}/{{bucket}}/ssl
+- key: cancel_object_storage
+  name: Object Storage Cancel
+  description: Cancel Object Storage on an Account.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /object-storage/cancel
+- key: get_object_storage_clusters
+  name: Clusters List
+  description: >-
+    Returns a paginated list of Object Storage Clusters that are available for use.
+    Users can connect to the clusters with third party clients to create buckets and
+    upload objects.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/clusters
+  records: /data
+- key: get_object_storage_cluster
+  name: Cluster View
+  description: Returns a single Object Storage Cluster.
+  params:
+  - name: cluster_id
+    type: text
+    description: The ID of the Cluster.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/clusters/{{cluster_id}}
+- key: get_object_storage_keys
+  name: Object Storage Keys List
+  description: >-
+    Returns a paginated list of Object Storage Keys for authenticating to the
+    Object Storage S3 API.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/keys
+  records: /data
+- key: create_object_storage_keys
+  name: Object Storage Key Create
+  description: Provisions a new Object Storage Key on your account.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: access_key, bucket_access, id, label, limited, secret_key."
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /object-storage/keys
+    body: "{{body}}"
+- key: get_object_storage_key
+  name: Object Storage Key View
+  description: Returns a single Object Storage Key provisioned for your account.
+  params:
+  - name: key_id
+    type: integer
+    description: The key to look up.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/keys/{{key_id}}
+- key: update_object_storage_key
+  name: Object Storage Key Update
+  description: Updates an Object Storage Key on your account.
+  params:
+  - name: key_id
+    type: integer
+    description: The key to look up.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: label."
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /object-storage/keys/{{key_id}}
+    body: "{{body}}"
+- key: delete_object_storage_key
+  name: Object Storage Key Revoke
+  description: >-
+    Revokes an Object Storage Key. This keypair will no longer be usable by
+    third-party clients.
+  params:
+  - name: key_id
+    type: integer
+    description: The key to look up.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /object-storage/keys/{{key_id}}
+- key: get_object_storage_transfer
+  name: Object Storage Transfer View
+  description: >-
+    The amount of outbound data transfer used by your account's Object Storage
+    buckets. Object Storage adds 1 terabyte of outbound data transfer to your data
+    transfer pool. See the [Object Storage
+    Overview](/docs/products/storage/object-storage/#pricing) guide for details on Object Storage transfer quotas.
+  folder: Linode API/Object Storage
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /object-storage/transfer
+- key: get_profile
+  name: Profile View
+  description: >-
+    Returns information about the current User. This can be used to see who is
+    acting in applications where more than one token is managed. For example, in
+    third-party OAuth applications.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile
+- key: update_profile
+  name: Profile Update
+  description: >-
+    Update information in your Profile. This endpoint requires the
+    "account:read_write" OAuth Scope.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authentication_type, authorized_keys, email, email_notifications, ip_whitelist_enabled, lish_auth_method, referrals, restricted, timezone, two_factor_auth, uid, username, verified_phone_number."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profile
+    body: "{{body}}"
+- key: get_profile_apps
+  name: Authorized Apps List
+  description: >-
+    This is a collection of OAuth apps that you've given access to your Account,
+    and includes the level of access granted.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/apps
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_profile_app
+  name: Authorized App View
+  description: Returns information about a single app you've authorized to access your Account.
+  params:
+  - name: app_id
+    type: integer
+    description: The authorized app ID to manage.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/apps/{{app_id}}
+- key: delete_profile_app
+  name: App Access Revoke
+  description: Expires this app token. This token may no longer be used to access your Account.
+  params:
+  - name: app_id
+    type: integer
+    description: The authorized app ID to manage.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/apps/{{app_id}}
+- key: get_devices
+  name: Trusted Devices List
+  description: >-
+    Returns a paginated list of active TrustedDevices for your User. Browsers with
+    an active Remember Me Session are logged into your account until the session
+    expires or is revoked.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/devices
+  records: /data
+- key: get_trusted_device
+  name: Trusted Device View
+  description: Returns a single active TrustedDevice for your User.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the TrustedDevice
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/devices/{{device_id}}
+- key: revoke_trusted_device
+  name: Trusted Device Revoke
+  description: >-
+    Revoke an active TrustedDevice for your User. Once a TrustedDevice is revoked,
+    this device will have to log in again before accessing your Linode account.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the TrustedDevice
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/devices/{{device_id}}
+- key: get_profile_grants
+  name: Grants List
+  description: >-
+    This returns a GrantsResponse describing what the acting User has been granted
+    access to. For unrestricted users, this will return a 204 and no body because
+    unrestricted users have access to everything without grants. This will not return
+    information about entities you do not have access to. This endpoint is useful when
+    writing third-party OAuth applications to see what options you should present to
+    the acting User.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/grants
+- key: get_profile_logins
+  name: Logins List
+  description: >-
+    Returns a collection of successful account logins from this user during the
+    last 90 days.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/logins
+  records: /data
+- key: get_profile_login
+  name: Login View (get_profile_login)
+  description: >-
+    Returns a login object displaying information about a successful account login
+    from this user.
+  params:
+  - name: login_id
+    type: integer
+    description: The ID of the login object to access.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/logins/{{login_id}}
+- key: post_profile_phone_number
+  name: Phone Number Verification Code Send
+  description: >-
+    Send a one-time verification code via SMS message to the submitted phone
+    number. Providing your phone number helps ensure you can securely access your Account
+    in case other ways to connect are lost. Your phone number is only used to verify
+    your identity by sending an SMS message. Standard carrier messaging fees may apply.
+  params:
+  - name: iso_code
+    type: text
+    description: The two-letter ISO 3166 country code associated with the phone number.
+  - name: phone_number
+    type: text
+    description: A valid phone number.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/phone-number
+    body:
+      iso_code: "{{iso_code}}"
+      phone_number: "{{phone_number}}"
+- key: delete_profile_phone_number
+  name: Phone Number Delete
+  description: Delete the verified phone number for the User making this request.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/phone-number
+- key: post_profile_phone_number_verify
+  name: Phone Number Verify
+  description: >-
+    Verify a phone number by confirming the one-time code received via SMS message
+    after accessing the **Phone Verification Code Send** ([POST
+    /profile/phone-number](/docs/api/profile/#phone-number-verification-code-send)) command.
+  params:
+  - name: otp_code
+    type: text
+    description: >-
+      The one-time code received via SMS message after accessing the **Phone
+      Verification Code Send** ([POST
+      /profile/phone-number](/docs/api/profile/#phone-number-verification-code-send)) command.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/phone-number/verify
+    body:
+      otp_code: "{{otp_code}}"
+- key: get_user_preferences
+  name: User Preferences View
+  description: >-
+    View a list of user preferences tied to the OAuth client that generated the
+    token making the request. The user preferences endpoints allow consumers of the API
+    to store arbitrary JSON data, such as a user's font size preference or preferred
+    display name. User preferences are available for each OAuth client registered to
+    your account, and as such an account can have multiple user preferences.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/preferences
+- key: update_user_preferences
+  name: User Preferences Update
+  description: >-
+    Updates a user's preferences. These preferences are tied to the OAuth client
+    that generated the token making the request. The user preferences endpoints allow
+    consumers of the API to store arbitrary JSON data, such as a user's font size
+    preference or preferred display name. An account may have multiple preferences.
+    Preferences, and the pertaining request body, may contain any arbitrary JSON data that
+    the user would like to store.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profile/preferences
+    body: "{{body}}"
+- key: get_security_questions
+  name: Security Questions List
+  description: >-
+    Returns a collection of security questions and their responses, if any, for
+    your User Profile.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/security-questions
+  records: /security_questions
+- key: post_security_questions
+  name: Security Questions Answer
+  description: Adds security question responses for your User.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: security_questions."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/security-questions
+    body: "{{body}}"
+- key: get_sshkeys
+  name: SSH Keys List
+  description: Returns a collection of SSH Keys you've added to your Profile.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/sshkeys
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_sshkey
+  name: SSH Key Add
+  description: Adds an SSH Key to your Account profile.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: created, id, label, ssh_key."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/sshkeys
+    body: "{{body}}"
+- key: get_sshkey
+  name: SSH Key View
+  description: Returns a single SSH Key object identified by `id` that you have access to view.
+  params:
+  - name: ssh_key_id
+    type: integer
+    description: The ID of the SSHKey
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/sshkeys/{{ssh_key_id}}
+- key: update_sshkey
+  name: SSH Key Update
+  description: Updates an SSH Key that you have permission to `read_write`.
+  params:
+  - name: ssh_key_id
+    type: integer
+    description: The ID of the SSHKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: label."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profile/sshkeys/{{ssh_key_id}}
+    body: "{{body}}"
+- key: delete_sshkey
+  name: SSH Key Delete
+  description: Deletes an SSH Key you have access to.
+  params:
+  - name: ssh_key_id
+    type: integer
+    description: The ID of the SSHKey
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/sshkeys/{{ssh_key_id}}
+- key: tfa_disable
+  name: Two Factor Authentication Disable
+  description: >-
+    Disables Two Factor Authentication for your User. Once successful, login
+    attempts from untrusted computers will only require a password before being successful.
+    This is less secure, and is discouraged.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/tfa-disable
+- key: tfa_enable
+  name: Two Factor Secret Create
+  description: >-
+    Generates a Two Factor secret for your User. To enable TFA for your User, enter
+    the secret obtained from this command with the **Two Factor Authentication
+    Confirm/Enable** ([POST
+    /profile/tfa-enable-confirm](/docs/api/profile/#two-factor-authentication-confirmenable)) command. Once enabled, logins from untrusted
+    computers are required to provide a TFA code before they are successful.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/tfa-enable
+- key: tfa_confirm
+  name: Two Factor Authentication Confirm/Enable
+  description: >-
+    Confirms that you can successfully generate Two Factor codes and enables TFA on
+    your Account. Once this is complete, login attempts from untrusted computers
+    will be required to provide a Two Factor code before they are successful.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: tfa_code."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/tfa-enable-confirm
+    body: "{{body}}"
+- key: get_personal_access_tokens
+  name: Personal Access Tokens List
+  description: >-
+    Returns a paginated list of Personal Access Tokens currently active for your
+    User.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/tokens
+  records: /data
+- key: create_personal_access_token
+  name: Personal Access Token Create
+  description: >-
+    Creates a Personal Access Token for your User. The raw token will be returned
+    in the response, but will never be returned again afterward so be sure to take
+    note of it. You may create a token with _at most_ the scopes of your current token.
+    The created token will be able to access your Account until the given expiry, or
+    until it is revoked.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiry, label, scopes."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/tokens
+    body: "{{body}}"
+- key: get_personal_access_token
+  name: Personal Access Token View
+  description: Returns a single Personal Access Token.
+  params:
+  - name: token_id
+    type: integer
+    description: The ID of the token to access.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /profile/tokens/{{token_id}}
+- key: update_personal_access_token
+  name: Personal Access Token Update
+  description: Updates a Personal Access Token.
+  params:
+  - name: token_id
+    type: integer
+    description: The ID of the token to access.
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, expiry, id, label, scopes, token."
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profile/tokens/{{token_id}}
+    body: "{{body}}"
+- key: delete_personal_access_token
+  name: Personal Access Token Revoke
+  description: >-
+    Revokes a Personal Access Token. The token will be invalidated immediately, and
+    requests using that token will fail with a 401. It is possible to revoke access
+    to the token making the request to revoke a token, but keep in mind that doing so
+    could lose you access to the api and require you to create a new token through
+    some other means.
+  params:
+  - name: token_id
+    type: integer
+    description: The ID of the token to access.
+  folder: Linode API/Profile
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/tokens/{{token_id}}
+- key: get_regions
+  name: Regions List
+  description: >-
+    Lists the Regions available for Linode services. Not all services are
+    guaranteed to be available in all Regions.
+  folder: Linode API/Regions
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /regions
+  records: /data
+- key: get_region
+  name: Region View
+  description: Returns a single Region.
+  params:
+  - name: region_id
+    type: text
+    description: ID of the Region to look up.
+  folder: Linode API/Regions
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /regions/{{region_id}}
+- key: get_tickets
+  name: Support Tickets List
+  description: >-
+    Returns a collection of Support Tickets on your Account. Support Tickets can be
+    both tickets you open with Linode for support, as well as tickets generated by
+    Linode regarding your Account. This collection includes all Support Tickets
+    generated on your Account, with open tickets returned first.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Support
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /support/tickets
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_ticket
+  name: Support Ticket Open
+  description: >-
+    Open a Support Ticket. Only one of the ID attributes (`linode_id`, `domain_id`,
+    etc.) can be set on a single Support Ticket.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, summary. Optional: database_id, domain_id, firewall_id, linode_id, lkecluster_id, longviewclient_id, managed_issue, nodebalancer_id, region, vlan, volume_id."
+  folder: Linode API/Support
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /support/tickets
+    body: "{{body}}"
+- key: get_ticket
+  name: Support Ticket View
+  description: Returns a Support Ticket under your Account.
+  params:
+  - name: ticket_id
+    type: integer
+    description: The ID of the Support Ticket.
+  folder: Linode API/Support
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /support/tickets/{{ticket_id}}
+- key: close_ticket
+  name: Support Ticket Close
+  description: Closes a Support Ticket you have access to modify.
+  params:
+  - name: ticket_id
+    type: integer
+    description: The ID of the Support Ticket.
+  folder: Linode API/Support
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /support/tickets/{{ticket_id}}/close
+- key: get_ticket_replies
+  name: Replies List
+  description: Returns a collection of replies to a Support Ticket on your Account.
+  params:
+  - name: ticket_id
+    type: integer
+    description: The ID of the Support Ticket.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Support
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /support/tickets/{{ticket_id}}/replies
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_ticket_reply
+  name: Reply Create
+  description: Adds a reply to an existing Support Ticket.
+  params:
+  - name: ticket_id
+    type: integer
+    description: The ID of the Support Ticket.
+  - name: description
+    type: text
+    description: The content of your reply.
+  folder: Linode API/Support
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /support/tickets/{{ticket_id}}/replies
+    body:
+      description: "{{description}}"
+- key: get_tags
+  name: Tags List
+  description: >-
+    Tags are User-defined labels attached to objects in your Account, such as
+    Linodes. They are used for specifying and grouping attributes of objects that are
+    relevant to the User.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Tags
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /tags
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_tag
+  name: New Tag Create
+  description: Creates a new Tag and optionally tags requested objects with it immediately.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: label. Optional: domains, linodes, nodebalancers, volumes."
+  folder: Linode API/Tags
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body: "{{body}}"
+- key: get_tagged_objects
+  name: Tagged Objects List
+  description: >-
+    Returns a paginated list of all objects you've tagged with the requested Tag.
+    This is a mixed collection of all object types.
+  params:
+  - name: label
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Tags
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{label}}
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_tag
+  name: Tag Delete
+  description: Remove a Tag from all objects and delete it.
+  params:
+  - name: label
+    type: text
+  folder: Linode API/Tags
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{label}}
+- key: get_volumes
+  name: Volumes List
+  description: Returns a paginated list of Volumes you have permission to view.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /volumes
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_volume
+  name: Volume Create
+  description: >-
+    Creates a Volume on your Account. In order for this to complete successfully,
+    your User must have the `add_volumes` grant. Creating a new Volume will start
+    accruing additional charges on your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: label. Optional: config_id, linode_id, region, size, tags."
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes
+    body: "{{body}}"
+- key: get_volume
+  name: Volume View
+  description: Get information about a single Volume.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to look up.
+  - name: page
+    type: integer
+    optional: true
+    description: The page of a collection to return.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return per page.
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  request:
+    method: get
+    path: /volumes/{{volume_id}}
+    query:
+      page: "{{page}}"
+      page_size: "{{page_size}}"
+- key: update_volume
+  name: Volume Update
+  description: Updates a Volume that you have permission to `read_write`.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to look up.
+  - name: body
+    type: json
+    description: "JSON body. Optional: created, filesystem_path, hardware_type, id, label, linode_id, linode_label, region, size, status, tags, updated."
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /volumes/{{volume_id}}
+    body: "{{body}}"
+- key: delete_volume
+  name: Volume Delete
+  description: Deletes a Volume you have permission to `read_write`.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to look up.
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /volumes/{{volume_id}}
+- key: attach_volume
+  name: Volume Attach
+  description: >-
+    Attaches a Volume on your Account to an existing Linode on your Account. In
+    order for this request to complete successfully, your User must have `read_only` or
+    `read_write` permission to the Volume and `read_write` permission to the Linode.
+    Additionally, the Volume and Linode must be located in the same Region.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to attach.
+  - name: body
+    type: json
+    description: "JSON body. Required: linode_id. Optional: config_id, persist_across_boots."
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{volume_id}}/attach
+    body: "{{body}}"
+- key: clone_volume
+  name: Volume Clone
+  description: >-
+    Creates a Volume on your Account. In order for this request to complete
+    successfully, your User must have the `add_volumes` grant. The new Volume will have the
+    same size and data as the source Volume. Creating a new Volume will incur a
+    charge on your Account. * Only Volumes with a `status` of "active" can be cloned.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to clone.
+  - name: label
+    type: text
+    description: The Volume's label is for display purposes only.
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{volume_id}}/clone
+    body:
+      label: "{{label}}"
+- key: detach_volume
+  name: Volume Detach
+  description: >-
+    Detaches a Volume on your Account from a Linode on your Account. In order for
+    this request to complete successfully, your User must have `read_write` access to
+    the Volume and `read_write` access to the Linode.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to detach.
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{volume_id}}/detach
+- key: resize_volume
+  name: Volume Resize
+  description: >-
+    Resize an existing Volume on your Account. In order for this request to
+    complete successfully, your User must have the `read_write` permissions to the Volume. *
+    Volumes can only be resized up. * Only Volumes with a `status` of "active" can
+    be resized.
+  params:
+  - name: volume_id
+    type: integer
+    description: ID of the Volume to resize.
+  - name: size
+    type: integer
+    description: The Volume's size, in GiB.
+  folder: Linode API/Volumes
+  connector: linode_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /volumes/{{volume_id}}/resize
+    body:
+      size: "{{size}}"

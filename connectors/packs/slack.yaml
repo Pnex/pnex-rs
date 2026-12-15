@@ -1,0 +1,1902 @@
+key: slack
+name: Slack
+version: "0.1.0"
+connectors:
+- name: slack
+  kind: rest
+  host: slack.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: admin_apps_approved_list
+  name: admin_apps_approved_list
+  description: List approved apps for an org or workspace.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.apps:read`"
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return. Must be between 1 - 1000 both inclusive.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page
+  - name: team_id
+    type: text
+    optional: true
+  - name: enterprise_id
+    type: text
+    optional: true
+  folder: Slack Web API/admin.apps.approved
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.apps.approved.list
+    query:
+      cursor: "{{cursor}}"
+      enterprise_id: "{{enterprise_id}}"
+      limit: "{{limit}}"
+      team_id: "{{team_id}}"
+      token: "{{token}}"
+- key: admin_apps_requests_list
+  name: admin_apps_requests_list
+  description: List app requests for a team/workspace.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.apps:read`"
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return. Must be between 1 - 1000 both inclusive.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page
+  - name: team_id
+    type: text
+    optional: true
+  folder: Slack Web API/admin.apps.requests
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.apps.requests.list
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      team_id: "{{team_id}}"
+      token: "{{token}}"
+- key: admin_apps_restricted_list
+  name: admin_apps_restricted_list
+  description: List restricted apps for an org or workspace.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.apps:read`"
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return. Must be between 1 - 1000 both inclusive.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page
+  - name: team_id
+    type: text
+    optional: true
+  - name: enterprise_id
+    type: text
+    optional: true
+  folder: Slack Web API/admin.apps.restricted
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.apps.restricted.list
+    query:
+      cursor: "{{cursor}}"
+      enterprise_id: "{{enterprise_id}}"
+      limit: "{{limit}}"
+      team_id: "{{team_id}}"
+      token: "{{token}}"
+- key: admin_conversations_ekm_list_original_connected_channel_info
+  name: admin_conversations_ekm_listOriginalConnectedChannelInfo
+  description: >-
+    List all disconnected channels—i.e., channels that were once connected to other
+    workspaces and then disconnected—and the corresponding original channel IDs for
+    key revocation with EKM.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.conversations:read`"
+  - name: channel_ids
+    type: text
+    optional: true
+    description: A comma-separated list of channels to filter to.
+  - name: team_ids
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of the workspaces to which the channels you would like
+      returned belong.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return. Must be between 1 - 1000 both inclusive.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page.
+  folder: Slack Web API/admin.conversations.ekm
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.conversations.ekm.listOriginalConnectedChannelInfo
+    query:
+      channel_ids: "{{channel_ids}}"
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      team_ids: "{{team_ids}}"
+      token: "{{token}}"
+- key: admin_conversations_restrict_access_list_groups
+  name: admin_conversations_restrictAccess_listGroups
+  description: List all IDP Groups linked to a channel
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.conversations:read`"
+  - name: channel_id
+    type: text
+  - name: team_id
+    type: text
+    optional: true
+    description: >-
+      The workspace where the channel exists. This argument is required for channels
+      only tied to one workspace, and optional for channels that are shared across an
+      organization.
+  folder: Slack Web API/admin.conversations.restrictAccess
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.conversations.restrictAccess.listGroups
+    query:
+      channel_id: "{{channel_id}}"
+      team_id: "{{team_id}}"
+      token: "{{token}}"
+- key: admin_emoji_list
+  name: admin_emoji_list
+  description: List emoji for an Enterprise Grid organization.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.teams:read`"
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return. Must be between 1 - 1000 both inclusive.
+  folder: Slack Web API/admin.emoji
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.emoji.list
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      token: "{{token}}"
+- key: admin_teams_admins_list
+  name: admin_teams_admins_list
+  description: List all of the admins on a given workspace.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.teams:read`"
+  - name: team_id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page.
+  folder: Slack Web API/admin.teams.admins
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.teams.admins.list
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      team_id: "{{team_id}}"
+      token: "{{token}}"
+- key: admin_teams_owners_list
+  name: admin_teams_owners_list
+  description: List all of the owners on a given workspace.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin.teams:read`"
+  - name: team_id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return. Must be between 1 - 1000 both inclusive.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Set `cursor` to `next_cursor` returned by the previous call to list items in
+      the next page.
+  folder: Slack Web API/admin.teams.owners
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /admin.teams.owners.list
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      team_id: "{{team_id}}"
+      token: "{{token}}"
+- key: api_test
+  name: api_test
+  description: Checks API calling code.
+  params:
+  - name: error
+    type: text
+    optional: true
+    description: Error response to return
+  - name: foo
+    type: text
+    optional: true
+    description: example property to return
+  folder: Slack Web API/api
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /api.test
+    query:
+      error: "{{error}}"
+      foo: "{{foo}}"
+- key: apps_permissions_info
+  name: apps_permissions_info
+  description: Returns list of permissions this app has on a team.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `none`"
+  folder: Slack Web API/apps.permissions
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.permissions.info
+    query:
+      token: "{{token}}"
+- key: apps_permissions_request
+  name: apps_permissions_request
+  description: Allows an app to request additional scopes
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  - name: scopes
+    type: text
+    description: A comma separated list of scopes to request for
+  - name: trigger_id
+    type: text
+    description: Token used to trigger the permissions API
+  folder: Slack Web API/apps.permissions
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.permissions.request
+    query:
+      scopes: "{{scopes}}"
+      token: "{{token}}"
+      trigger_id: "{{trigger_id}}"
+- key: apps_permissions_resources_list
+  name: apps_permissions_resources_list
+  description: Returns list of resource grants this app has on a team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Slack Web API/apps.permissions.resources
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.permissions.resources.list
+    query:
+      token: "{{token}}"
+  records: /resources
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /response_metadata/next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: apps_permissions_scopes_list
+  name: apps_permissions_scopes_list
+  description: Returns list of scopes this app has on a team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  folder: Slack Web API/apps.permissions.scopes
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.permissions.scopes.list
+    query:
+      token: "{{token}}"
+- key: apps_permissions_users_list
+  name: apps_permissions_users_list
+  description: Returns list of user grants and corresponding scopes this app has on a team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Paginate through collections of data by setting the `cursor` parameter to a
+      `next_cursor` attribute returned by a previous request's `response_metadata`.
+      Default value fetches the first "page" of the collection. See
+      [pagination](/docs/pagination) for more detail.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  folder: Slack Web API/apps.permissions.users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.permissions.users.list
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      token: "{{token}}"
+- key: apps_permissions_users_request
+  name: apps_permissions_users_request
+  description: >-
+    Enables an app to trigger a permissions modal to grant an app access to a user
+    access scope.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  - name: scopes
+    type: text
+    description: A comma separated list of user scopes to request for
+  - name: trigger_id
+    type: text
+    description: Token used to trigger the request
+  - name: user
+    type: text
+    description: The user this scope is being requested for
+  folder: Slack Web API/apps.permissions.users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.permissions.users.request
+    query:
+      scopes: "{{scopes}}"
+      token: "{{token}}"
+      trigger_id: "{{trigger_id}}"
+      user: "{{user}}"
+- key: apps_uninstall
+  name: apps_uninstall
+  description: Uninstalls your app from a workspace.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `none`"
+  - name: client_id
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: client_secret
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  folder: Slack Web API/apps
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /apps.uninstall
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"
+      token: "{{token}}"
+- key: auth_revoke
+  name: auth_revoke
+  description: Revokes a token.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  - name: test
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Setting this parameter to `1` triggers a _testing mode_ where the specified
+      token will not actually be revoked.
+  folder: Slack Web API/auth
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /auth.revoke
+    query:
+      test: "{{test}}"
+      token: "{{token}}"
+- key: bots_info
+  name: bots_info
+  description: Gets information about a bot user.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `users:read`"
+  - name: bot
+    type: text
+    optional: true
+    description: Bot user to get info on
+  folder: Slack Web API/bots
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /bots.info
+    query:
+      bot: "{{bot}}"
+      token: "{{token}}"
+- key: chat_get_permalink
+  name: chat_getPermalink
+  description: Retrieve a permalink URL for a specific extant message
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `none`"
+  - name: channel
+    type: text
+    description: The ID of the conversation or channel containing the message
+  - name: message_ts
+    type: text
+    description: A message's `ts` value, uniquely identifying it within a channel
+  folder: Slack Web API/chat
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /chat.getPermalink
+    query:
+      channel: "{{channel}}"
+      message_ts: "{{message_ts}}"
+      token: "{{token}}"
+- key: chat_scheduled_messages_list
+  name: chat_scheduledMessages_list
+  description: Returns a list of scheduled messages.
+  params:
+  - name: channel
+    type: text
+    optional: true
+    description: The channel of the scheduled messages
+  - name: latest
+    type: number
+    optional: true
+    description: A UNIX timestamp of the latest value in the time range
+  - name: oldest
+    type: number
+    optional: true
+    description: A UNIX timestamp of the oldest value in the time range
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Slack Web API/chat.scheduledMessages
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /chat.scheduledMessages.list
+    query:
+      channel: "{{channel}}"
+      latest: "{{latest}}"
+      oldest: "{{oldest}}"
+  records: /scheduled_messages
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /response_metadata/next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: conversations_history
+  name: conversations_history
+  description: Fetches a conversation's history of messages and events.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `conversations:history`"
+  - name: channel
+    type: text
+    optional: true
+    description: Conversation ID to fetch history for.
+  - name: latest
+    type: number
+    optional: true
+    description: End of time range of messages to include in results.
+  - name: oldest
+    type: number
+    optional: true
+    description: Start of time range of messages to include in results.
+  - name: inclusive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include messages with latest or oldest timestamp in results only when either
+      timestamp is specified.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return. Fewer than the requested number of items
+      may be returned, even if the end of the users list hasn't been reached.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Paginate through collections of data by setting the `cursor` parameter to a
+      `next_cursor` attribute returned by a previous request's `response_metadata`.
+      Default value fetches the first "page" of the collection. See
+      [pagination](/docs/pagination) for more detail.
+  folder: Slack Web API/conversations
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /conversations.history
+    query:
+      channel: "{{channel}}"
+      cursor: "{{cursor}}"
+      inclusive: "{{inclusive}}"
+      latest: "{{latest}}"
+      limit: "{{limit}}"
+      oldest: "{{oldest}}"
+      token: "{{token}}"
+- key: conversations_info
+  name: conversations_info
+  description: Retrieve information about a conversation.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `conversations:read`"
+  - name: channel
+    type: text
+    optional: true
+    description: Conversation ID to learn more about
+  - name: include_locale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set this to `true` to receive the locale for this conversation. Defaults to
+      `false`
+  - name: include_num_members
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to `true` to include the member count for the specified conversation.
+      Defaults to `false`
+  folder: Slack Web API/conversations
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /conversations.info
+    query:
+      channel: "{{channel}}"
+      include_locale: "{{include_locale}}"
+      include_num_members: "{{include_num_members}}"
+      token: "{{token}}"
+  records: /channel
+- key: conversations_list
+  name: conversations_list
+  description: Lists all channels in a Slack team.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `conversations:read`"
+  - name: exclude_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to `true` to exclude archived channels from the list
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Mix and match channel types by providing a comma-separated list of any
+      combination of `public_channel`, `private_channel`, `mpim`, `im`
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Slack Web API/conversations
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /conversations.list
+    query:
+      exclude_archived: "{{exclude_archived}}"
+      token: "{{token}}"
+      types: "{{types}}"
+  records: /channels
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /response_metadata/next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: conversations_members
+  name: conversations_members
+  description: Retrieve members of a conversation.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `conversations:read`"
+  - name: channel
+    type: text
+    optional: true
+    description: ID of the conversation to retrieve members for
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Slack Web API/conversations
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /conversations.members
+    query:
+      channel: "{{channel}}"
+      token: "{{token}}"
+  records: /members
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /response_metadata/next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: conversations_replies
+  name: conversations_replies
+  description: Retrieve a thread of messages posted to a conversation
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `conversations:history`"
+  - name: channel
+    type: text
+    optional: true
+    description: Conversation ID to fetch thread from.
+  - name: ts
+    type: number
+    optional: true
+    description: >-
+      Unique identifier of a thread's parent message. `ts` must be the timestamp of
+      an existing message with 0 or more replies. If there are no replies then just the
+      single message referenced by `ts` will return - it is just an ordinary,
+      unthreaded message.
+  - name: latest
+    type: number
+    optional: true
+    description: End of time range of messages to include in results.
+  - name: oldest
+    type: number
+    optional: true
+    description: Start of time range of messages to include in results.
+  - name: inclusive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include messages with latest or oldest timestamp in results only when either
+      timestamp is specified.
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return. Fewer than the requested number of items
+      may be returned, even if the end of the users list hasn't been reached.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Paginate through collections of data by setting the `cursor` parameter to a
+      `next_cursor` attribute returned by a previous request's `response_metadata`.
+      Default value fetches the first "page" of the collection. See
+      [pagination](/docs/pagination) for more detail.
+  folder: Slack Web API/conversations
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /conversations.replies
+    query:
+      channel: "{{channel}}"
+      cursor: "{{cursor}}"
+      inclusive: "{{inclusive}}"
+      latest: "{{latest}}"
+      limit: "{{limit}}"
+      oldest: "{{oldest}}"
+      token: "{{token}}"
+      ts: "{{ts}}"
+  records: /messages
+- key: dnd_info
+  name: dnd_info
+  description: Retrieves a user's current Do Not Disturb status.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `dnd:read`"
+  - name: user
+    type: text
+    optional: true
+    description: User to fetch status for (defaults to current user)
+  folder: Slack Web API/dnd
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /dnd.info
+    query:
+      token: "{{token}}"
+      user: "{{user}}"
+- key: dnd_team_info
+  name: dnd_teamInfo
+  description: Retrieves the Do Not Disturb status for up to 50 users on a team.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `dnd:read`"
+  - name: users
+    type: text
+    optional: true
+    description: Comma-separated list of users to fetch Do Not Disturb status for
+  folder: Slack Web API/dnd
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /dnd.teamInfo
+    query:
+      token: "{{token}}"
+      users: "{{users}}"
+- key: emoji_list
+  name: emoji_list
+  description: Lists custom emoji for a team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `emoji:read`"
+  folder: Slack Web API/emoji
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /emoji.list
+    query:
+      token: "{{token}}"
+- key: files_info
+  name: files_info
+  description: Gets information about a file.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `files:read`"
+  - name: file
+    type: text
+    optional: true
+    description: Specify a file by providing its ID.
+  - name: count
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return. Fewer than the requested number of items
+      may be returned, even if the end of the list hasn't been reached.
+  - name: cursor
+    type: text
+    optional: true
+    description: "Parameter for pagination. File comments are paginated for a single file. Set `cursor` equal to the `next_cursor` attribute returned by the previous request's `response_metadata`. This parameter is optional, but pagination is mandatory: the default value simply fetches the first \"page\" of the collec…"
+  folder: Slack Web API/files
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /files.info
+    query:
+      count: "{{count}}"
+      cursor: "{{cursor}}"
+      file: "{{file}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      token: "{{token}}"
+- key: files_list
+  name: files_list
+  description: List for a team, in a channel, or from a user with applied filters.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `files:read`"
+  - name: user
+    type: text
+    optional: true
+    description: Filter files created by a single user.
+  - name: channel
+    type: text
+    optional: true
+    description: Filter files appearing in a specific channel, indicated by its ID.
+  - name: ts_from
+    type: number
+    optional: true
+    description: Filter files created after this timestamp (inclusive).
+  - name: ts_to
+    type: number
+    optional: true
+    description: Filter files created before this timestamp (inclusive).
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Filter files by type ([see below](#file_types)). You can pass multiple values
+      in the types argument, like `types=spaces,snippets`.The default value is `all`,
+      which does not filter the list.
+  - name: count
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  - name: show_files_hidden_by_limit
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Show truncated file info for files hidden due to being too old, and the team
+      who owns the file being over the file limit.
+  folder: Slack Web API/files
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /files.list
+    query:
+      channel: "{{channel}}"
+      count: "{{count}}"
+      page: "{{page}}"
+      show_files_hidden_by_limit: "{{show_files_hidden_by_limit}}"
+      token: "{{token}}"
+      ts_from: "{{ts_from}}"
+      ts_to: "{{ts_to}}"
+      types: "{{types}}"
+      user: "{{user}}"
+  records: /files
+- key: files_remote_info
+  name: files_remote_info
+  description: Retrieve information about a remote file added to Slack
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `remote_files:read`"
+  - name: file
+    type: text
+    optional: true
+    description: Specify a file by providing its ID.
+  - name: external_id
+    type: text
+    optional: true
+    description: Creator defined GUID for the file.
+  folder: Slack Web API/files.remote
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /files.remote.info
+    query:
+      external_id: "{{external_id}}"
+      file: "{{file}}"
+      token: "{{token}}"
+- key: files_remote_list
+  name: files_remote_list
+  description: Retrieve information about a remote file added to Slack
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `remote_files:read`"
+  - name: channel
+    type: text
+    optional: true
+    description: Filter files appearing in a specific channel, indicated by its ID.
+  - name: ts_from
+    type: number
+    optional: true
+    description: Filter files created after this timestamp (inclusive).
+  - name: ts_to
+    type: number
+    optional: true
+    description: Filter files created before this timestamp (inclusive).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Paginate through collections of data by setting the `cursor` parameter to a
+      `next_cursor` attribute returned by a previous request's `response_metadata`.
+      Default value fetches the first "page" of the collection. See
+      [pagination](/docs/pagination) for more detail.
+  folder: Slack Web API/files.remote
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /files.remote.list
+    query:
+      channel: "{{channel}}"
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      token: "{{token}}"
+      ts_from: "{{ts_from}}"
+      ts_to: "{{ts_to}}"
+- key: files_remote_share
+  name: files_remote_share
+  description: Share a remote file into a channel.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `remote_files:share`"
+  - name: file
+    type: text
+    optional: true
+    description: >-
+      Specify a file registered with Slack by providing its ID. Either this field or
+      `external_id` or both are required.
+  - name: external_id
+    type: text
+    optional: true
+    description: >-
+      The globally unique identifier (GUID) for the file, as set by the app
+      registering the file with Slack. Either this field or `file` or both are required.
+  - name: channels
+    type: text
+    optional: true
+    description: Comma-separated list of channel IDs where the file will be shared.
+  folder: Slack Web API/files.remote
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /files.remote.share
+    query:
+      channels: "{{channels}}"
+      external_id: "{{external_id}}"
+      file: "{{file}}"
+      token: "{{token}}"
+- key: migration_exchange
+  name: migration_exchange
+  description: For Enterprise Grid workspaces, map local user IDs to global user IDs
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `tokens.basic`"
+  - name: users
+    type: text
+    description: A comma-separated list of user ids, up to 400 per request
+  - name: team_id
+    type: text
+    optional: true
+    description: Specify team_id starts with `T` in case of Org Token
+  - name: to_old
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify `true` to convert `W` global user IDs to workspace-specific `U` IDs.
+      Defaults to `false`.
+  folder: Slack Web API/migration
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /migration.exchange
+    query:
+      team_id: "{{team_id}}"
+      to_old: "{{to_old}}"
+      token: "{{token}}"
+      users: "{{users}}"
+  records: /invalid_user_ids
+- key: oauth_access
+  name: oauth_access
+  description: Exchanges a temporary OAuth verifier code for an access token.
+  params:
+  - name: client_id
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: client_secret
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: code
+    type: text
+    optional: true
+    description: The `code` param returned via the OAuth callback.
+  - name: redirect_uri
+    type: text
+    optional: true
+    description: This must match the originally submitted URI (if one was sent).
+  - name: single_channel
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Request the user to add your app only to a single channel. Only valid with a
+      [legacy workspace app](https://api.slack.com/legacy-workspace-apps).
+  folder: Slack Web API/oauth
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /oauth.access
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"
+      code: "{{code}}"
+      redirect_uri: "{{redirect_uri}}"
+      single_channel: "{{single_channel}}"
+- key: oauth_token
+  name: oauth_token
+  description: Exchanges a temporary OAuth verifier code for a workspace token.
+  params:
+  - name: client_id
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: client_secret
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: code
+    type: text
+    optional: true
+    description: The `code` param returned via the OAuth callback.
+  - name: redirect_uri
+    type: text
+    optional: true
+    description: This must match the originally submitted URI (if one was sent).
+  - name: single_channel
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Request the user to add your app only to a single channel.
+  folder: Slack Web API/oauth
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /oauth.token
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"
+      code: "{{code}}"
+      redirect_uri: "{{redirect_uri}}"
+      single_channel: "{{single_channel}}"
+- key: oauth_v2_access
+  name: oauth_v2_access
+  description: Exchanges a temporary OAuth verifier code for an access token.
+  params:
+  - name: code
+    type: text
+    description: The `code` param returned via the OAuth callback.
+  - name: client_id
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: client_secret
+    type: text
+    optional: true
+    description: Issued when you created your application.
+  - name: redirect_uri
+    type: text
+    optional: true
+    description: This must match the originally submitted URI (if one was sent).
+  folder: Slack Web API/oauth.v2
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /oauth.v2.access
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"
+      code: "{{code}}"
+      redirect_uri: "{{redirect_uri}}"
+- key: pins_list
+  name: pins_list
+  description: Lists items pinned to a channel.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `pins:read`"
+  - name: channel
+    type: text
+    description: Channel to get pinned items for.
+  folder: Slack Web API/pins
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /pins.list
+    query:
+      channel: "{{channel}}"
+      token: "{{token}}"
+- key: reactions_get
+  name: reactions_get
+  description: Gets reactions for an item.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `reactions:read`"
+  - name: channel
+    type: text
+    optional: true
+    description: Channel where the message to get reactions for was posted.
+  - name: file
+    type: text
+    optional: true
+    description: File to get reactions for.
+  - name: file_comment
+    type: text
+    optional: true
+    description: File comment to get reactions for.
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true always return the complete reaction list.
+  - name: timestamp
+    type: text
+    optional: true
+    description: Timestamp of the message to get reactions for.
+  folder: Slack Web API/reactions
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /reactions.get
+    query:
+      channel: "{{channel}}"
+      file: "{{file}}"
+      file_comment: "{{file_comment}}"
+      full: "{{full}}"
+      timestamp: "{{timestamp}}"
+      token: "{{token}}"
+- key: reactions_list
+  name: reactions_list
+  description: Lists reactions made by a user.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `reactions:read`"
+  - name: user
+    type: text
+    optional: true
+    description: Show reactions made by this user. Defaults to the authed user.
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true always return the complete reaction list.
+  - name: count
+    type: integer
+    optional: true
+  - name: cursor
+    type: text
+    optional: true
+    description: "Parameter for pagination. Set `cursor` equal to the `next_cursor` attribute returned by the previous request's `response_metadata`. This parameter is optional, but pagination is mandatory: the default value simply fetches the first \"page\" of the collection. See [pagination](/docs/pagination) for mo…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Slack Web API/reactions
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /reactions.list
+    query:
+      count: "{{count}}"
+      cursor: "{{cursor}}"
+      full: "{{full}}"
+      token: "{{token}}"
+      user: "{{user}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reminders_info
+  name: reminders_info
+  description: Gets information about a reminder.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `reminders:read`"
+  - name: reminder
+    type: text
+    optional: true
+    description: The ID of the reminder
+  folder: Slack Web API/reminders
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /reminders.info
+    query:
+      reminder: "{{reminder}}"
+      token: "{{token}}"
+- key: reminders_list
+  name: reminders_list
+  description: Lists all reminders created by or for a given user.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `reminders:read`"
+  folder: Slack Web API/reminders
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /reminders.list
+    query:
+      token: "{{token}}"
+  records: /reminders
+- key: rtm_connect
+  name: rtm_connect
+  description: Starts a Real Time Messaging session.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `rtm:stream`"
+  - name: batch_presence_aware
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Batch presence deliveries via subscription. Enabling changes the shape of
+      `presence_change` events. See [batch presence](/docs/presence-and-status#batching).
+  - name: presence_sub
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only deliver presence events when requested by subscription. See [presence
+      subscriptions](/docs/presence-and-status#subscriptions).
+  folder: Slack Web API/rtm
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /rtm.connect
+    query:
+      batch_presence_aware: "{{batch_presence_aware}}"
+      presence_sub: "{{presence_sub}}"
+      token: "{{token}}"
+- key: search_messages
+  name: search_messages
+  description: Searches for messages matching a query.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `search:read`"
+  - name: query
+    type: text
+    description: Search query.
+  - name: count
+    type: integer
+    optional: true
+    description: Pass the number of results you want per "page". Maximum of `100`.
+  - name: highlight
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Pass a value of `true` to enable query highlight markers (see below).
+  - name: page
+    type: integer
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: Return matches sorted by either `score` or `timestamp`.
+  - name: sort_dir
+    type: text
+    optional: true
+    description: Change sort direction to ascending (`asc`) or descending (`desc`).
+  folder: Slack Web API/search
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /search.messages
+    query:
+      count: "{{count}}"
+      highlight: "{{highlight}}"
+      page: "{{page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      sort_dir: "{{sort_dir}}"
+      token: "{{token}}"
+- key: stars_list
+  name: stars_list
+  description: Lists stars for a user.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `stars:read`"
+  - name: count
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  - name: cursor
+    type: text
+    optional: true
+    description: "Parameter for pagination. Set `cursor` equal to the `next_cursor` attribute returned by the previous request's `response_metadata`. This parameter is optional, but pagination is mandatory: the default value simply fetches the first \"page\" of the collection. See [pagination](/docs/pagination) for mo…"
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return. Fewer than the requested number of items
+      may be returned, even if the end of the list hasn't been reached.
+  folder: Slack Web API/stars
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /stars.list
+    query:
+      count: "{{count}}"
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      token: "{{token}}"
+  records: /items
+- key: team_access_logs
+  name: team_accessLogs
+  description: Gets the access logs for the current team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin`"
+  - name: before
+    type: text
+    optional: true
+    description: End of time range of logs to include in results (inclusive).
+  - name: count
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  folder: Slack Web API/team
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /team.accessLogs
+    query:
+      before: "{{before}}"
+      count: "{{count}}"
+      page: "{{page}}"
+      token: "{{token}}"
+  records: /logins
+- key: team_billable_info
+  name: team_billableInfo
+  description: Gets billable users information for the current team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin`"
+  - name: user
+    type: text
+    optional: true
+    description: A user to retrieve the billable information for. Defaults to all users.
+  folder: Slack Web API/team
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /team.billableInfo
+    query:
+      token: "{{token}}"
+      user: "{{user}}"
+- key: team_info
+  name: team_info
+  description: Gets information about the current team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `team:read`"
+  - name: team
+    type: text
+    optional: true
+    description: >-
+      Team to get info on, if omitted, will return information about the current
+      team. Will only return team that the authenticated token is allowed to see through
+      external shared channels
+  folder: Slack Web API/team
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /team.info
+    query:
+      team: "{{team}}"
+      token: "{{token}}"
+- key: team_integration_logs
+  name: team_integrationLogs
+  description: Gets the integration logs for the current team.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `admin`"
+  - name: app_id
+    type: text
+    optional: true
+    description: Filter logs to this Slack app. Defaults to all logs.
+  - name: change_type
+    type: text
+    optional: true
+    description: Filter logs with this change type. Defaults to all logs.
+  - name: count
+    type: text
+    optional: true
+  - name: page
+    type: text
+    optional: true
+  - name: service_id
+    type: text
+    optional: true
+    description: Filter logs to this service. Defaults to all logs.
+  - name: user
+    type: text
+    optional: true
+    description: Filter logs generated by this user’s actions. Defaults to all logs.
+  folder: Slack Web API/team
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /team.integrationLogs
+    query:
+      app_id: "{{app_id}}"
+      change_type: "{{change_type}}"
+      count: "{{count}}"
+      page: "{{page}}"
+      service_id: "{{service_id}}"
+      token: "{{token}}"
+      user: "{{user}}"
+  records: /logs
+- key: team_profile_get
+  name: team_profile_get
+  description: Retrieve a team's profile.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `users.profile:read`"
+  - name: visibility
+    type: text
+    optional: true
+    description: Filter by visibility.
+  folder: Slack Web API/team.profile
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /team.profile.get
+    query:
+      token: "{{token}}"
+      visibility: "{{visibility}}"
+- key: usergroups_list
+  name: usergroups_list
+  description: List all User Groups for a team
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `usergroups:read`"
+  - name: include_users
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the list of users for each User Group.
+  - name: include_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the number of users in each User Group.
+  - name: include_disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include disabled User Groups.
+  folder: Slack Web API/usergroups
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /usergroups.list
+    query:
+      include_count: "{{include_count}}"
+      include_disabled: "{{include_disabled}}"
+      include_users: "{{include_users}}"
+      token: "{{token}}"
+  records: /usergroups
+- key: usergroups_users_list
+  name: usergroups_users_list
+  description: List all users in a User Group
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `usergroups:read`"
+  - name: usergroup
+    type: text
+    description: The encoded ID of the User Group to update.
+  - name: include_disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Allow results that involve disabled User Groups.
+  folder: Slack Web API/usergroups.users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /usergroups.users.list
+    query:
+      include_disabled: "{{include_disabled}}"
+      token: "{{token}}"
+      usergroup: "{{usergroup}}"
+  records: /users
+- key: users_conversations
+  name: users_conversations
+  description: List conversations the calling user may access.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `conversations:read`"
+  - name: user
+    type: text
+    optional: true
+    description: >-
+      Browse conversations by a specific user ID's membership. Non-public channels
+      are restricted to those where the calling user shares membership.
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Mix and match channel types by providing a comma-separated list of any
+      combination of `public_channel`, `private_channel`, `mpim`, `im`
+  - name: exclude_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to `true` to exclude archived channels from the list
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Slack Web API/users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.conversations
+    query:
+      exclude_archived: "{{exclude_archived}}"
+      token: "{{token}}"
+      types: "{{types}}"
+      user: "{{user}}"
+  records: /channels
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /response_metadata/next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: users_get_presence
+  name: users_getPresence
+  description: Gets user presence information.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `users:read`"
+  - name: user
+    type: text
+    optional: true
+    description: User to get presence info on. Defaults to the authed user.
+  folder: Slack Web API/users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.getPresence
+    query:
+      token: "{{token}}"
+      user: "{{user}}"
+- key: users_identity
+  name: users_identity
+  description: Get a user's identity.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `identity.basic`"
+  folder: Slack Web API/users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.identity
+    query:
+      token: "{{token}}"
+- key: users_info
+  name: users_info
+  description: Gets information about a user.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `users:read`"
+  - name: include_locale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set this to `true` to receive the locale for this user. Defaults to `false`
+  - name: user
+    type: text
+    optional: true
+    description: User to get info on
+  folder: Slack Web API/users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.info
+    query:
+      include_locale: "{{include_locale}}"
+      token: "{{token}}"
+      user: "{{user}}"
+  records: /user
+- key: users_list
+  name: users_list
+  description: Lists all users in a Slack team.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: "Authentication token. Requires scope: `users:read`"
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return. Fewer than the requested number of items
+      may be returned, even if the end of the users list hasn't been reached.
+      Providing no `limit` value will result in Slack attempting to deliver you the entire
+      result set. If the collection is too large you may experience…
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Paginate through collections of data by setting the `cursor` parameter to a
+      `next_cursor` attribute returned by a previous request's `response_metadata`.
+      Default value fetches the first "page" of the collection. See
+      [pagination](/docs/pagination) for more detail.
+  - name: include_locale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set this to `true` to receive the locale for users. Defaults to `false`
+  folder: Slack Web API/users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.list
+    query:
+      cursor: "{{cursor}}"
+      include_locale: "{{include_locale}}"
+      limit: "{{limit}}"
+      token: "{{token}}"
+- key: users_lookup_by_email
+  name: users_lookupByEmail
+  description: Find a user with an email address.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `users:read.email`"
+  - name: email
+    type: text
+    description: An email address belonging to a user in the workspace
+  folder: Slack Web API/users
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.lookupByEmail
+    query:
+      email: "{{email}}"
+      token: "{{token}}"
+  records: /user
+- key: users_profile_get
+  name: users_profile_get
+  description: Retrieves a user's profile information.
+  params:
+  - name: token
+    type: text
+    description: "Authentication token. Requires scope: `users.profile:read`"
+  - name: include_labels
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include labels for each ID in custom profile fields
+  - name: user
+    type: text
+    optional: true
+    description: User to retrieve profile info for
+  folder: Slack Web API/users.profile
+  connector: slack
+  kind: http
+  request:
+    method: get
+    path: /users.profile.get
+    query:
+      include_labels: "{{include_labels}}"
+      token: "{{token}}"
+      user: "{{user}}"

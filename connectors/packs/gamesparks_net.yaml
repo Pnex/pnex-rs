@@ -1,0 +1,1325 @@
+key: gamesparks_net
+name: gamesparks.net
+version: "0.1.0"
+connectors:
+- name: gamesparks_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: accessToken
+queries:
+- key: get_region_options_using_get
+  name: getRegionOptions
+  folder: GameSparks Game Details API/region
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/regions
+  records: /options
+- key: get_analytics_data_using_get
+  name: Returns the results of executed query defined by the parameters passed in
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: stage
+    type: choice
+    values:
+    - LIVE
+    - PREVIEW
+    description: stage
+  - name: data_type
+    type: choice
+    values:
+    - activeDevices
+    - activeLocations
+    - activeUsers
+    - averageBandwidthPerUser
+    - averageDauOverMau
+    - averageJsExecutionTime
+    - averageRequestsPerUser
+    - averageResponseTime
+    - averageResponseTimePerType
+    - scriptLogLevelsCount
+    - sessionAnalytic
+    - storagePerUser
+    - customAnalyticTotal
+    - customAnalyticUser
+    - timedAnalyticTotal
+    - sessionAnalyticTotal
+    - connectedUsers
+    description: dataType
+  - name: precision
+    type: choice
+    values:
+    - HOURLY
+    - DAILY
+    - MONTHLY
+    description: precision
+  - name: start_date
+    type: date
+    description: yyyy-MM-dd
+  - name: end_date
+    type: date
+    description: yyyy-MM-dd
+  - name: keys
+    type: text
+    optional: true
+    description: the keys to select. For example "ReturningUsers", "NewUsers", etc
+  folder: GameSparks Game Details API/analytics
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/analytics
+    query:
+      dataType: "{{data_type}}"
+      endDate: "{{end_date}}"
+      keys: "{{keys}}"
+      precision: "{{precision}}"
+      stage: "{{stage}}"
+      startDate: "{{start_date}}"
+- key: get_data_count_using_get
+  name: Returns the count of executed query
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: stage
+    type: choice
+    values:
+    - LIVE
+    - PREVIEW
+    description: stage
+  - name: query_name
+    type: choice
+    values:
+    - activeUsersNow
+    - dailyActiveUsers
+    - averageDailyActiveUsers
+    - lastMonthlyActiveUsers
+    - monthlyActiveUsers
+    - averageSessionDuration
+    description: queryName
+  folder: GameSparks Game Details API/analytics
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/analytics/count
+    query:
+      queryName: "{{query_name}}"
+      stage: "{{stage}}"
+- key: get_retention_using_get
+  name: Returns the percentage of user retention over the last 30 days
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: stage
+    type: choice
+    values:
+    - LIVE
+    - PREVIEW
+    description: stage
+  folder: GameSparks Game Details API/analytics
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/analytics/rollingRetention
+    query:
+      stage: "{{stage}}"
+- key: get_billing_details
+  name: Retrieves the Billing Details
+  description: Retrieves the Billing Details.
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/billingDetails
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/billingDetails
+- key: put_billing_details
+  name: Updates the Billing Details
+  description: Updates the Billing Details.
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Required: building, city, companyName, country, email1, firstName1, lastName1, postcode, street. Optional: email2, email3, firstName2, firstName3, lastName2, lastName3, state, taxNumber."
+  folder: GameSparks Game Details API/billingDetails
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/admin/billingDetails
+    body: "{{body}}"
+- key: get_game_summary_using_get
+  name: getGameSummary
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: stage
+    type: choice
+    values:
+    - LIVE
+    - PREVIEW
+    description: stage
+  - name: start_date
+    type: date
+    description: yyyy-MM-dd
+  - name: end_date
+    type: date
+    description: yyyy-MM-dd
+  folder: GameSparks Game Details API/notifications
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/notifications/summary
+    query:
+      endDate: "{{end_date}}"
+      stage: "{{stage}}"
+      startDate: "{{start_date}}"
+- key: test_push_amazon_notifications_using_post
+  name: testPushAmazonNotifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/amazon
+    body: "{{body}}"
+- key: test_push_apple_dev_notifications_using_post
+  name: testPushAppleDevNotifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/apple/development
+    body: "{{body}}"
+- key: test_push_apple_prod_notifications_using_post
+  name: testPushAppleProdNotifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/apple/production
+    body: "{{body}}"
+- key: test_push_google_notifications_using_post
+  name: testPushGoogleNotifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/google
+    body: "{{body}}"
+- key: test_windows8_notifications_using_post
+  name: testWindows8Notifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/microsoft/windows8
+    body: "{{body}}"
+- key: test_windows_phone8_notifications_using_post
+  name: testWindowsPhone8Notifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/microsoft/windowsPhone8
+    body: "{{body}}"
+- key: test_viber_integration_notifications_using_post
+  name: testViberIntegrationNotifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/viber/integration
+    body: "{{body}}"
+- key: test_viber_production_notifications_using_post
+  name: testViberProductionNotifications
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customJson, messageId, pushId, subtitle, summary, title."
+  folder: GameSparks Game Details API/pushNotificationTest
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/pushNotifications/test/viber/production
+    body: "{{body}}"
+- key: get_script_differences_using_get
+  name: getScriptDifferences
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id1
+    type: text
+    description: snapshotId1
+  - name: snapshot_id2
+    type: text
+    description: snapshotId2
+  folder: GameSparks Game Details API/scripts
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restv2/game/{{api_key}}/admin/scripts/differences/{{snapshot_id1}}/{{snapshot_id2}}
+- key: export_zip_using_get
+  name: exportZip
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/scripts
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/scripts/export
+- key: get_script_versions_using_get_1
+  name: getScriptVersions
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: page_size
+    type: integer
+    optional: true
+    description: pageSize
+  folder: GameSparks Game Details API/scripts
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/scripts/versions
+    query:
+      pageSize: "{{page_size}}"
+  records: /scriptVersions
+- key: get_script_versions_using_get
+  name: getScriptVersions (get_script_versions_using_get)
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: page
+    type: integer
+    description: page
+  - name: page_size
+    type: integer
+    optional: true
+    description: pageSize
+  folder: GameSparks Game Details API/scripts
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/scripts/versions/{{page}}
+    query:
+      pageSize: "{{page_size}}"
+- key: get_segment_query_filters_using_get
+  name: getSegmentQueryFilters
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/segmentQueryFilters
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/segmentQueryFilters
+  records: /filters
+- key: get_segment_query_filters_config_using_get
+  name: getSegmentQueryFiltersConfig
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/segmentQueryFilters
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/segmentQueryFilters/config
+- key: update_segment_query_filters_config_using_put
+  name: updateSegmentQueryFiltersConfig
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFilters, hiddenFilters."
+  folder: GameSparks Game Details API/segmentQueryFilters
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/admin/segmentQueryFilters/config
+    body: "{{body}}"
+- key: get_segment_query_standard_filters_using_get
+  name: getSegmentQueryStandardFilters
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/segmentQueryFilters
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/segmentQueryFilters/standardFilters
+  records: /filters
+- key: get_snapshots_using_get_1
+  name: getSnapshots
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: page_size
+    type: integer
+    optional: true
+    description: pageSize
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/snapshots
+    query:
+      pageSize: "{{page_size}}"
+- key: create_snapshots_using_post
+  name: createSnapshots
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: description."
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/snapshots
+    body: "{{body}}"
+- key: get_live_snapshot_id_using_get
+  name: getLiveSnapshotId
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/snapshots/liveSnapshotId
+- key: get_snapshots_using_get
+  name: getSnapshots (get_snapshots_using_get)
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: page
+    type: integer
+    description: page
+  - name: page_size
+    type: integer
+    optional: true
+    description: pageSize
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/snapshots/page/{{page}}
+    query:
+      pageSize: "{{page_size}}"
+- key: revert_to_snapshot_using_post
+  name: revertToSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/snapshots/revert/to/{{snapshot_id}}
+- key: get_snapshot_using_get
+  name: getSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/snapshots/{{snapshot_id}}
+- key: delete_snapshot_using_delete_1
+  name: deleteSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/admin/snapshots/{{snapshot_id}}
+- key: copy_snapshot_to_new_game_using_post
+  name: copySnapshotToNewGame
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  - name: include_game_config
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeGameConfig
+  - name: include_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeMetadata
+  - name: include_binaries
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeBinaries
+  - name: include_collaborators
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeCollaborators
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/snapshots/{{snapshot_id}}/copy
+    query:
+      includeBinaries: "{{include_binaries}}"
+      includeCollaborators: "{{include_collaborators}}"
+      includeGameConfig: "{{include_game_config}}"
+      includeMetadata: "{{include_metadata}}"
+- key: copy_snapshot_to_existing_game_using_post_1
+  name: copySnapshotToExistingGame
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  - name: target_api_key
+    type: text
+    description: targetApiKey
+  - name: include_game_config
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeGameConfig
+  - name: include_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeMetadata
+  - name: include_binaries
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeBinaries
+  - name: include_collaborators
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: includeCollaborators
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /restv2/game/{{api_key}}/admin/snapshots/{{snapshot_id}}/copy/to/{{target_api_key}}
+    query:
+      includeBinaries: "{{include_binaries}}"
+      includeCollaborators: "{{include_collaborators}}"
+      includeGameConfig: "{{include_game_config}}"
+      includeMetadata: "{{include_metadata}}"
+- key: publish_snapshot_using_post_1
+  name: publishSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/snapshots/{{snapshot_id}}/publish
+- key: unpublish_snapshot_using_post
+  name: unpublishSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/snapshots
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/snapshots/{{snapshot_id}}/unpublish
+- key: get_test_harness_scenarios_using_get
+  name: getTestHarnessScenarios
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/testHarness
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/testHarness/scenarios
+- key: create_test_harness_scenario_using_post
+  name: createTestHarnessScenario
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: scenarioJson, scenarioName."
+  folder: GameSparks Game Details API/testHarness
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/admin/testHarness/scenarios
+    body: "{{body}}"
+- key: get_test_harness_scenario_using_get
+  name: getTestHarnessScenario
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: scenario_name
+    type: text
+    description: scenarioName
+  folder: GameSparks Game Details API/testHarness
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/admin/testHarness/scenarios/{{scenario_name}}
+- key: update_test_harness_scenario_using_put
+  name: updateTestHarnessScenario
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: scenario_name
+    type: text
+    description: scenarioName
+  - name: body
+    type: json
+    description: "JSON body. Optional: scenarioJson, scenarioName."
+  folder: GameSparks Game Details API/testHarness
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/admin/testHarness/scenarios/{{scenario_name}}
+    body: "{{body}}"
+- key: delete_test_harness_scenario_using_delete
+  name: deleteTestHarnessScenario
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: scenario_name
+    type: text
+    description: scenarioName
+  folder: GameSparks Game Details API/testHarness
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/admin/testHarness/scenarios/{{scenario_name}}
+- key: update_credential_secret_using_post
+  name: Resets the secret of a credential
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: credential_name
+    type: text
+    description: credentialName
+  folder: GameSparks Game Details API/credentials
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/config/~credentials/{{credential_name}}/resetSecret
+- key: get_games_endpoints_using_get
+  name: getGamesEndpoints
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/gamesAdmin
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/endpoints
+- key: get_experiments_using_get
+  name: getExperiments
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/experiments
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/experiments
+- key: create_experiment_using_post
+  name: createExperiment
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, changedFieldsAndInitialValues, complete, config, endDate, id, measurements, measurementsEsQuery, name, percentHash, publishedStages, startDate."
+  folder: GameSparks Game Details API/experiments
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/experiments
+    body: "{{body}}"
+- key: get_experiment_using_get
+  name: getExperiment
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: id
+    type: integer
+    description: id
+  folder: GameSparks Game Details API/experiments
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/experiments/{{id}}
+- key: update_experiment_using_put
+  name: updateExperiment
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: id
+    type: integer
+    description: id
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, changedFieldsAndInitialValues, complete, config, endDate, id, measurements, measurementsEsQuery, name, percentHash, publishedStages, startDate."
+  folder: GameSparks Game Details API/experiments
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/manage/experiments/{{id}}
+    body: "{{body}}"
+- key: delete_experiment_using_delete
+  name: deleteExperiment
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: id
+    type: integer
+    description: id
+  folder: GameSparks Game Details API/experiments
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/manage/experiments/{{id}}
+- key: do_action_experiment_using_post
+  name: doActionExperiment
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: id
+    type: integer
+    description: id
+  - name: action
+    type: choice
+    values:
+    - start
+    - stop
+    - publish
+    - unpublish
+    description: action
+  folder: GameSparks Game Details API/experiments
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/experiments/{{id}}/{{action}}
+- key: list_queries_using_get
+  name: listQueries
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/queries
+- key: create_query_using_post
+  name: createQuery
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: esRules, name, qbRules, shortCode."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/queries
+    body: "{{body}}"
+- key: get_query_using_get
+  name: getQuery
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/queries/{{short_code}}
+- key: update_query_using_put
+  name: updateQuery
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  - name: body
+    type: json
+    description: "JSON body. Optional: esRules, name, qbRules, shortCode."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/manage/queries/{{short_code}}
+    body: "{{body}}"
+- key: delete_query_using_delete
+  name: deleteQuery
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/manage/queries/{{short_code}}
+- key: list_screens_using_get
+  name: listScreens
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/screens
+- key: create_screen_using_post
+  name: createScreen
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: groups, name, shortCode, template."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/screens
+    body: "{{body}}"
+- key: list_executable_screens_using_get
+  name: listExecutableScreens
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/screens/executable
+- key: get_screen_using_get
+  name: getScreen
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/screens/{{short_code}}
+- key: update_screen_using_put
+  name: updateScreen
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  - name: body
+    type: json
+    description: "JSON body. Optional: groups, name, shortCode, template."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/manage/screens/{{short_code}}
+    body: "{{body}}"
+- key: delete_screen_using_delete
+  name: deleteScreen
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/manage/screens/{{short_code}}
+- key: list_snapshots_using_get
+  name: listSnapshots
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/snapshots
+- key: create_snapshot_using_post
+  name: createSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: description."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/snapshots
+    body: "{{body}}"
+- key: delete_snapshot_using_delete
+  name: deleteSnapshot (delete_snapshot_using_delete)
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/manage/snapshots/{{snapshot_id}}
+- key: copy_snapshot_to_existing_game_using_post
+  name: copySnapshotToExistingGame (copy_snapshot_to_existing_game_using_post)
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  - name: target_api_key
+    type: text
+    description: targetApiKey
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /restv2/game/{{api_key}}/manage/snapshots/{{snapshot_id}}/copy/to/{{target_api_key}}
+- key: publish_snapshot_using_post
+  name: publishSnapshot (publish_snapshot_using_post)
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/snapshots/{{snapshot_id}}/publish
+- key: revert_snapshot_using_post
+  name: revertSnapshot
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: snapshot_id
+    type: text
+    description: snapshotId
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/snapshots/{{snapshot_id}}/revert
+- key: list_snippets_using_get
+  name: listSnippets
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/snippets
+- key: create_snippet_using_post
+  name: createSnippet
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: body
+    type: json
+    description: "JSON body. Optional: groups, name, script, scriptData, shortCode, template."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/manage/snippets
+    body: "{{body}}"
+- key: get_snippet_using_get
+  name: getSnippet
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{api_key}}/manage/snippets/{{short_code}}
+- key: update_snippet_using_put
+  name: updateSnippet
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  - name: body
+    type: json
+    description: "JSON body. Optional: groups, name, script, scriptData, shortCode, template."
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restv2/game/{{api_key}}/manage/snippets/{{short_code}}
+    body: "{{body}}"
+- key: delete_snippet_using_delete
+  name: deleteSnippet
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  - name: short_code
+    type: text
+    description: shortCode
+  folder: GameSparks Game Details API/manage
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /restv2/game/{{api_key}}/manage/snippets/{{short_code}}
+- key: restore_deleted_game_using_post
+  name: restoreDeletedGame
+  params:
+  - name: api_key
+    type: text
+    description: apiKey
+  folder: GameSparks Game Details API/gamesAdmin
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{api_key}}/restore
+- key: set_game_region_using_post
+  name: setGameRegion
+  params:
+  - name: game_api_key
+    type: text
+    description: gameApiKey
+  - name: region_code
+    type: text
+    description: regionCode
+  folder: GameSparks Game Details API/region
+  connector: gamesparks_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restv2/game/{{game_api_key}}/region/{{region_code}}
+- key: get_game_region_options_using_get
+  name: getGameRegionOptions
+  params:
+  - name: game_api_key
+    type: text
+    description: gameApiKey
+  folder: GameSparks Game Details API/region
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/game/{{game_api_key}}/regions
+  records: /options
+- key: list_using_get
+  name: list
+  folder: GameSparks Game Details API/gamesAdmin
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/games
+- key: list_deleted_using_get
+  name: listDeleted
+  folder: GameSparks Game Details API/gamesAdmin
+  connector: gamesparks_net
+  kind: http
+  request:
+    method: get
+    path: /restv2/games/deleted

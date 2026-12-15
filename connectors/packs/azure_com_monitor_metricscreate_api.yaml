@@ -1,0 +1,48 @@
+key: azure_com_monitor_metricscreate_api
+name: azure.com:monitor-metricsCreate_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_metricscreate_api
+  kind: rest
+  host: monitoring.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metrics_create
+  name: Metrics_Create
+  description: "**Post the metric values for a resource**."
+  params:
+  - name: subscription_id
+    type: text
+    description: The azure subscription id
+  - name: resource_group_name
+    type: text
+    description: The ARM resource group name
+  - name: resource_provider
+    type: text
+    description: The ARM resource provider name
+  - name: resource_type_name
+    type: text
+    description: The ARM resource type name
+  - name: resource_name
+    type: text
+    description: The ARM resource name
+  - name: data
+    type: json
+  - name: time
+    type: text
+    description: Gets or sets Time property (in ISO 8601 format)
+  folder: Azure Metrics/Metrics
+  connector: azure_com_monitor_metricscreate_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider}}/{{resource_type_name}}/{{resource_name}}/metrics
+    body:
+      data: "{{data}}"
+      time: "{{time}}"

@@ -1,0 +1,43 @@
+key: azure_com_network_checkdnsavailability
+name: azure.com:network-checkDnsAvailability
+version: "0.1.0"
+connectors:
+- name: azure_com_network_checkdnsavailability
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: check_dns_name_availability
+  name: CheckDnsNameAvailability
+  description: >-
+    Checks whether a domain name in the cloudapp.azure.com zone is available for
+    use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: The location of the domain name.
+  - name: domain_name_label
+    type: text
+    description: "The domain name to be verified. It must conform to the following regular expression: ^[a-z][a-z0-9-]{1,61}[a-z0-9]$."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_checkdnsavailability
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/locations/{{location}}/CheckDnsNameAvailability
+    query:
+      api-version: "{{api_version}}"
+      domainNameLabel: "{{domain_name_label}}"

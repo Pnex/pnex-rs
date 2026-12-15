@@ -1,0 +1,810 @@
+key: vtex_local_profile_system
+name: vtex.local:Profile-System
+version: "0.1.0"
+connectors:
+- name: vtex_local_profile_system
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: create_client_profile
+  name: Create client profile
+  description: >-
+    Creates new client profile. > Since your store's profile schema is
+    customizable, the schema and examples presented below may differ from yours. Your integration
+    must be adapted accordingly. > The `id` field returned by this request is the
+    `profileId` used to retrieve information on a specific profile later. > Learn more
+    about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: document, documentType, email, firstName, lastName. Optional: birthDate."
+  - name: ttl
+    type: integer
+    optional: true
+    description: >-
+      This parameter sets the the Time To Live (TTL), in days, of the specific
+      document being created or updated with this request. After this period of time from the
+      moment of the request, the document is deleted. By sending this parameter you
+      override the TTL set for the schema. > Currently, the availa…
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/storage/profile-system/profiles
+    query:
+      ttl: "{{ttl}}"
+    body: "{{body}}"
+- key: create_or_update_profile_schema
+  name: Create or update profile schema
+  description: >-
+    Creates or updates profile schema. > Each account has one profile schema.
+    Updating it with this request will substitute the previous version. > Learn more about
+    the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, properties, required, title, type. Optional: documentTTL, v-indexed, v-unique, version."
+  folder: Profile System/Schemas
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/storage/profile-system/profiles/schema
+    body: "{{body}}"
+- key: get_profile
+  name: Get profile
+  description: >-
+    Retrieves the information of a specific client, by its `profileId`. > Since
+    your store's profile schema is customizable, the schema and examples presented below
+    may differ from yours. Your integration must be adapted accordingly. > For
+    security and privacy reasons, this request returns masked profile data. For unmasked
+    information, see Get unmasked profile. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API
+    endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: update_client_profile
+  name: Updates client profile
+  description: >-
+    Updates one or more fields of an existing client profile. > Since your store's
+    profile schema is customizable, the schema and examples presented below may
+    differ from yours. Your integration must be adapted accordingly. > Learn more about
+    the [Profile System](https://developers.vtex.com/vtex-rest-api/docs/profile-system)
+    and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: birthDate, document, documentType, email, firstName, lastName."
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  - name: ttl
+    type: integer
+    optional: true
+    description: >-
+      This parameter sets the the Time To Live (TTL), in days, of the specific
+      document being created or updated with this request. After this period of time from the
+      moment of the request, the document is deleted. By sending this parameter you
+      override the TTL set for the schema. > Currently, the availa…
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/storage/profile-system/profiles/{{profile_id}}
+    query:
+      alternativeKey: "{{alternative_key}}"
+      ttl: "{{ttl}}"
+    body: "{{body}}"
+- key: delete_client_profile
+  name: Delete client profile
+  description: >-
+    Deletes a client profile by `profileId`. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other
+    API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/storage/profile-system/profiles/{{profile_id}}
+- key: get_client_addresses
+  name: Get client addresses
+  description: >-
+    Retrieves information of all addresses of a given client, by its `profileId`. >
+    For security and privacy reasons, this request returns masked address data. For
+    unmasked information, see Get unmasked client addresses. > Learn more about the
+    [Profile System](https://developers.vtex.com/vtex-rest-api/docs/profile-system)
+    and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}/addresses
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: create_client_address
+  name: Create client address
+  description: >-
+    Creates new address for a given client profile. > The `id` field returned by
+    this request is the `addressId` used to retrieve or update information of a
+    specific address later. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: administrativeAreaLevel1, countryName, locality, localityAreaLevel1, postalCode, route, streetNumber. Optional: countryCode."
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/storage/profile-system/profiles/{{profile_id}}/addresses
+    query:
+      alternativeKey: "{{alternative_key}}"
+    body: "{{body}}"
+- key: get_unmasked_client_addresses
+  name: Get unmasked client addresses
+  description: >-
+    Retrieves unmasked information of all addresses of a given client, by its
+    `profileId`. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}/addresses/unmask
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: get_address
+  name: Get address
+  description: >-
+    Retrieves information of a specific address of a given client, by its
+    respectives `adderssId` and `profileId`. > For security and privacy reasons, this request
+    returns masked address data. For unmasked information, see Get unmasked address.
+    > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: address_id
+    type: text
+    description: >-
+      ID of a client's specific address as returned in the Create client address
+      endpoint's response, in the `id` field.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}/addresses/{{address_id}}
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: update_client_address
+  name: Update client address
+  description: >-
+    Updates one or more fields of an existing address for a given client profile. >
+    Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: address_id
+    type: text
+    description: >-
+      ID of a client's specific address as returned in the Create client address
+      endpoint's response, in the `id` field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: administrativeAreaLevel1, countryCode, countryName, locality, localityAreaLevel1, postalCode, route, streetNumber."
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/storage/profile-system/profiles/{{profile_id}}/addresses/{{address_id}}
+    query:
+      alternativeKey: "{{alternative_key}}"
+    body: "{{body}}"
+- key: delete_address
+  name: Delete address
+  description: >-
+    Deletes a client's address by `profileId` and `addressId`. > Learn more about
+    the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: address_id
+    type: text
+    description: >-
+      ID of a client's specific address as returned in the Create client address
+      endpoint's response, in the `id` field.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/storage/profile-system/profiles/{{profile_id}}/addresses/{{address_id}}
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: get_unmasked_address
+  name: Get unmasked address
+  description: >-
+    Retrieves unmasked information of a specific address of a given client, by its
+    respectives `adderssId` and `profileId`. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API
+    endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: address_id
+    type: text
+    description: >-
+      ID of a client's specific address as returned in the Create client address
+      endpoint's response, in the `id` field.
+  - name: reason
+    type: text
+    description: Reason for requesting unmasked data.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/storage/profile-system/profiles/{{profile_id}}/addresses/{{address_id}}/unmask
+    query:
+      alternativeKey: "{{alternative_key}}"
+      reason: "{{reason}}"
+- key: get_address_by_version
+  name: Get address by version
+  description: >-
+    Retrieves information of a specific version address of a given client. > For
+    security and privacy reasons, this request returns masked address data by version.
+    For unmasked information, see Get unmasked address by version. > Learn more about
+    the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: address_id
+    type: text
+    description: >-
+      ID of a client's specific address as returned in the Create client address
+      endpoint's response, in the `id` field.
+  - name: address_version_id
+    type: text
+    description: >-
+      ID of the version of a given client's address as returned by endpoints that
+      create or update address information in the `version` field.
+  - name: reason
+    type: text
+    description: Reason for requesting unmasked data.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/storage/profile-system/profiles/{{profile_id}}/addresses/{{address_id}}/versions/{{address_version_id}}
+    query:
+      alternativeKey: "{{alternative_key}}"
+      reason: "{{reason}}"
+- key: get_unmasked_address_by_version
+  name: Get unmasked address by version
+  description: >-
+    Retrieves unmasked information of a specific address version of a given client.
+    > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: address_id
+    type: text
+    description: >-
+      ID of a client's specific address as returned in the Create client address
+      endpoint's response, in the `id` field.
+  - name: address_version_id
+    type: text
+    description: >-
+      ID of the version of a given client's address as returned by endpoints that
+      create or update address information in the `version` field.
+  - name: reason
+    type: text
+    description: Reason for requesting unmasked data.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Addresses
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/storage/profile-system/profiles/{{profile_id}}/addresses/{{address_id}}/versions/{{address_version_id}}/unmask
+    query:
+      alternativeKey: "{{alternative_key}}"
+      reason: "{{reason}}"
+- key: get_purchase_information
+  name: Get purchase information
+  description: >-
+    Retrieves purchase information of a given client, by its `profileId`. > For
+    security and privacy reasons, this request returns masked data. For unmasked
+    information, see Get unmasked purchase information. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other
+    API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Purchase information
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}/purchase-info
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: create_purchase_information
+  name: Create purchase information
+  description: >-
+    Creates purchase information for a given client profile. > Learn more about the
+    [Profile System](https://developers.vtex.com/vtex-rest-api/docs/profile-system)
+    and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Purchase information
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/storage/profile-system/profiles/{{profile_id}}/purchase-info
+    query:
+      alternativeKey: "{{alternative_key}}"
+    body: "{{body}}"
+- key: update_purchase_information
+  name: Update purchase information
+  description: >-
+    Updates one or more fields of existing purchase information for a given client
+    profile. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Purchase information
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/storage/profile-system/profiles/{{profile_id}}/purchase-info
+    query:
+      alternativeKey: "{{alternative_key}}"
+    body: "{{body}}"
+- key: delete_purchase_information
+  name: Delete purchase information
+  description: >-
+    Deletes purchase informaiton by `profileId`. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its
+    other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Purchase information
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/storage/profile-system/profiles/{{profile_id}}/purchase-info
+    query:
+      alternativeKey: "{{alternative_key}}"
+- key: get_unmasked_purchase_information
+  name: Get unmasked purchase information
+  description: >-
+    Retrieves unmasked purchase information of a given client, by its `profileId`.
+    > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  folder: Profile System/Purchase information
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}/purchase-info/unmask
+- key: get_unmasked_profile
+  name: Get unmasked profile
+  description: >-
+    Retrieves unmasked information of a specific client, by its `profileId`. >
+    Since your store's profile schema is customizable, the schema and examples presented
+    below may differ from yours. Your integration must be adapted accordingly. >
+    Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: reason
+    type: text
+    description: Reason for requesting unmasked data.
+  - name: alternative_key
+    type: text
+    optional: true
+    description: "The `profileId` path parameter may be substituted by other profile fields in this request. When making this request, send the `alternativeKey` parameter with a value equal to the key of the field you wish to use as `profileId`. > Currently, there are two possible values for this parameter: `email`…"
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/profiles/{{profile_id}}/unmask
+    query:
+      alternativeKey: "{{alternative_key}}"
+      reason: "{{reason}}"
+- key: get_profile_by_version
+  name: Get profile by version
+  description: >-
+    Retrieves the information of a specific version of a client profile. > Since
+    your store's profile schema is customizable, the schema and examples presented
+    below may differ from yours. Your integration must be adapted accordingly. > For
+    security and privacy reasons, this request returns masked profile data. For unmasked
+    information, see Get unmasked profile by version. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its
+    other API endpoi…
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: profile_version_id
+    type: text
+    description: >-
+      ID of the version of the client's profile as returned by endpoints that create
+      or update profile information in the `version` field.
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/storage/profile-system/profiles/{{profile_id}}/versions/{{profile_version_id}}
+- key: get_unmasked_profile_by_version
+  name: Get unmasked profile by version
+  description: >-
+    Retrieves unmasked information of a specific version of a client profile. >
+    Since your store's profile schema is customizable, the schema and examples presented
+    below may differ from yours. Your integration must be adapted accordingly. >
+    Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: profile_id
+    type: text
+    description: >-
+      ID of the client's profile as returned by the Create profile endpoint's
+      response, in the `id` field. It can also be an `alternativeKey` according to your custom
+      profile schema. In this case, this request should also send the `alternativeKey`
+      parameter.
+  - name: profile_version_id
+    type: text
+    description: >-
+      ID of the version of the client's profile as returned by endpoints that create
+      or update profile information in the `version` field.
+  - name: reason
+    type: text
+    description: Reason for requesting unmasked data.
+  folder: Profile System/Profiles
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/storage/profile-system/profiles/{{profile_id}}/versions/{{profile_version_id}}/unmask
+    query:
+      reason: "{{reason}}"
+- key: create_prospect
+  name: Create prospect
+  description: >-
+    Creates new prospect. > The `id` field returned by this request is the
+    `prospectId` used to retrieve information on a specific prospect later. > Learn more
+    about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Profile System/Prospects
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/storage/profile-system/prospects
+    body: "{{body}}"
+- key: get_prospect
+  name: Get prospect
+  description: >-
+    Retrieves the information of a specific prospect, by its `prospectId`. > For
+    security and privacy reasons, this request returns masked prospect data. For
+    unmasked information, see Get unmasked prospect. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other
+    API endpoints.
+  params:
+  - name: prospect_id
+    type: text
+    description: >-
+      ID of the prospect as returned by the Create prospect endpoint's response, in
+      the `id` field.
+  folder: Profile System/Prospects
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/prospects/{{prospect_id}}
+- key: update_prospect
+  name: Update prospect
+  description: >-
+    Updates one or more fields of an existing prospect. > Learn more about the
+    [Profile System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and
+    its other API endpoints.
+  params:
+  - name: prospect_id
+    type: text
+    description: >-
+      ID of the prospect as returned by the Create prospect endpoint's response, in
+      the `id` field.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Profile System/Prospects
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/storage/profile-system/prospects/{{prospect_id}}
+    body: "{{body}}"
+- key: delete_prospect
+  name: Delete prospect
+  description: >-
+    Deletes a prospect by `prospectId`. > Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API
+    endpoints.
+  params:
+  - name: prospect_id
+    type: text
+    description: >-
+      ID of the prospect as returned by the Create prospect endpoint's response, in
+      the `id` field.
+  folder: Profile System/Prospects
+  connector: vtex_local_profile_system
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/storage/profile-system/prospects/{{prospect_id}}
+- key: get_unmasked_prospect
+  name: Get unmasked prospect
+  description: >-
+    Retrieves unmasked information of a specific prospect, by its `prospectId`. >
+    Learn more about the [Profile
+    System](https://developers.vtex.com/vtex-rest-api/docs/profile-system) and its other API endpoints.
+  params:
+  - name: prospect_id
+    type: text
+    description: >-
+      ID of the prospect as returned by the Create prospect endpoint's response, in
+      the `id` field.
+  - name: reason
+    type: text
+    description: Reason for requesting unmasked data.
+  folder: Profile System/Prospects
+  connector: vtex_local_profile_system
+  kind: http
+  request:
+    method: get
+    path: /api/storage/profile-system/prospects/{{prospect_id}}/unmask
+    query:
+      reason: "{{reason}}"

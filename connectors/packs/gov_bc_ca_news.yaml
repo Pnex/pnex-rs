@@ -1,0 +1,486 @@
+key: gov_bc_ca_news
+name: gov.bc.ca:news
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_news
+  kind: rest
+  host: news.api.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: facebook_posts_get_by_uri
+  name: Get a Facebook post based on a Uri
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  - name: uri
+    type: text
+    optional: true
+  folder: BC Gov News API Service 1.0/FacebookPosts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/FacebookPosts/ByUri
+    query:
+      api-version: "{{api_version}}"
+      uri: "{{uri}}"
+- key: home_get
+  name: Returns the top level content for the home page
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Home
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Home
+    query:
+      api-version: "{{api_version}}"
+- key: ministries_get_all
+  name: Get all ministries
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Ministries
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Ministries
+    query:
+      api-version: "{{api_version}}"
+- key: ministries_get_one
+  name: Get the Ministry associated with the ministry key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Ministries
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Ministries/{{key}}
+    query:
+      api-version: "{{api_version}}"
+- key: ministries_get_minister
+  name: Get the Minister associated with the ministry key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Ministries
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Ministries/{{key}}/Minister
+    query:
+      api-version: "{{api_version}}"
+- key: newsletters_get_all
+  name: Get all newsletters
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Newsletters
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Newsletters
+    query:
+      api-version: "{{api_version}}"
+- key: newsletters_get_image
+  name: >-
+    Get the image object reference by of a Newsletter Edition associated with the
+    image guid
+  params:
+  - name: guid
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Newsletters
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Newsletters/Images/{{guid}}
+    query:
+      api-version: "{{api_version}}"
+- key: newsletters_get_one
+  name: Get a specific newsletter
+  params:
+  - name: newsletter_key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Newsletters
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Newsletters/{{newsletter_key}}
+    query:
+      api-version: "{{api_version}}"
+- key: newsletters_get_edition
+  name: Returns a specific edition of a newsletter
+  params:
+  - name: newsletter_key
+    type: text
+  - name: edition_key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Newsletters
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Newsletters/{{newsletter_key}}/Editions/{{edition_key}}
+    query:
+      api-version: "{{api_version}}"
+- key: newsletters_get_article
+  name: Get an article belonging to a Newsletter edition
+  params:
+  - name: newsletter_key
+    type: text
+  - name: edition_key
+    type: text
+  - name: article_key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Newsletters
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/Newsletters/{{newsletter_key}}/Editions/{{edition_key}}/Articles/{{article_key}}
+    query:
+      api-version: "{{api_version}}"
+- key: posts_get
+  name: Get the posts associated with the keys in the list passed in.
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  - name: post_keys
+    type: text
+    optional: true
+  folder: BC Gov News API Service 1.0/Posts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Posts
+    query:
+      api-version: "{{api_version}}"
+      postKeys: "{{post_keys}}"
+- key: posts_get_all_keys
+  name: Get all keys for the specified index (newsroom or category)
+  params:
+  - name: index_kind
+    type: text
+    description: home or one of categories
+  - name: index_key
+    type: text
+    description: >-
+      default or one key of the categories (ministries, sectors, services, tags,
+      themes)
+  - name: api_version
+    type: text
+    description: The requested API version
+  - name: post_kind
+    type: text
+    optional: true
+    description: "One of: releases, stories, factsheets, updates or default (releases+stories+factsheets)"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BC Gov News API Service 1.0/Posts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/Keys/{{index_kind}}/{{index_key}}
+    query:
+      api-version: "{{api_version}}"
+      postKind: "{{post_kind}}"
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: posts_get_key_from_reference
+  name: Get the post key associated with the reference.
+  params:
+  - name: reference
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Posts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/Keys/{{reference}}
+    query:
+      api-version: "{{api_version}}"
+- key: posts_get_latest
+  name: Get the latest posts of postKind for the specified index (default or category)
+  params:
+  - name: index_kind
+    type: text
+    description: home or one of categories
+  - name: index_key
+    type: text
+    description: >-
+      default or one key of the categories (ministries, sectors, services, tags,
+      themes)
+  - name: api_version
+    type: text
+    description: The requested API version
+  - name: post_kind
+    type: text
+    optional: true
+    description: "One of: releases, stories, factsheets, updates or default (releases+stories except top/feature)"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: BC Gov News API Service 1.0/Posts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/Latest/{{index_kind}}/{{index_key}}
+    query:
+      api-version: "{{api_version}}"
+      postKind: "{{post_kind}}"
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: posts_get_latest_media_uri
+  name: Gets the latest Social Media post for the social media type passed in.
+  params:
+  - name: media_type
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Posts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/LatestMediaUri/{{media_type}}
+    query:
+      api-version: "{{api_version}}"
+- key: posts_get_one
+  name: Get the post associated with the key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Posts
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Posts/{{key}}
+    query:
+      api-version: "{{api_version}}"
+- key: resource_links_get_all
+  name: Get all resource links
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/ResourceLinks
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/ResourceLinks
+    query:
+      api-version: "{{api_version}}"
+- key: sectors_get_all
+  name: Get all Sectors
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Sectors
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Sectors
+    query:
+      api-version: "{{api_version}}"
+- key: sectors_get_one
+  name: Get the sector associated with the key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Sectors
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Sectors/{{key}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_get_all
+  name: Get all Services
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Services
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Services
+    query:
+      api-version: "{{api_version}}"
+- key: services_get_one
+  name: Get the service associated with the passed key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Services
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Services/{{key}}
+    query:
+      api-version: "{{api_version}}"
+- key: slides_get_all
+  name: Get all Slides
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Slides
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Slides
+    query:
+      api-version: "{{api_version}}"
+- key: slides_get_one
+  name: Get the slide associated to the id
+  params:
+  - name: id
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Slides
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Slides/{{id}}
+    query:
+      api-version: "{{api_version}}"
+- key: tags_get_all
+  name: Get all Tags
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Tags
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Tags
+    query:
+      api-version: "{{api_version}}"
+- key: tags_get_one
+  name: Get the Tag associated with the key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Tags
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Tags/{{key}}
+    query:
+      api-version: "{{api_version}}"
+- key: themes_get_all
+  name: Get all Themes
+  params:
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Themes
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Themes
+    query:
+      api-version: "{{api_version}}"
+- key: themes_get_one
+  name: Get the Theme associated with the key
+  params:
+  - name: key
+    type: text
+  - name: api_version
+    type: text
+    description: The requested API version
+  folder: BC Gov News API Service 1.0/Themes
+  connector: gov_bc_ca_news
+  kind: http
+  request:
+    method: get
+    path: /api/Themes/{{key}}
+    query:
+      api-version: "{{api_version}}"

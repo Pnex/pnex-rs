@@ -1,0 +1,426 @@
+key: vtex_local_masterdata_api
+name: vtex.local:MasterData-API-
+version: "0.1.0"
+connectors:
+- name: vtex_local_masterdata_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: listdataentities
+  name: List data entities
+  description: "Retrieves the list of existing data entities in the store. ### Response status code 1. Status Code `403`: Access not allowed 2. Status Code `200`: Retrieves data entity list > All headers listed below are required."
+  folder: MasterData API - v1/Data Entities
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities
+- key: getdataentitystructure
+  name: Get data entity structure
+  description: "Returns the data entity structure with its respective fields and data type. ### Response status code 1. Status Code `403`: Access not allowed 2. Status Code `200`: Retrieves data entity structure > All headers listed below are required."
+  params:
+  - name: acronym
+    type: text
+    description: Identifies the kind of data
+  folder: MasterData API - v1/Data Entities
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{acronym}}
+- key: createnewdocument
+  name: Create new document
+  description: Creates documents through a JSON object where the key is the name of the field.
+  params:
+  - name: acronym
+    type: text
+    description: Identifies the kind of data
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/{{acronym}}/documents
+    body: "{{body}}"
+- key: createorupdateentiredocument
+  name: Create or update entire document
+  params:
+  - name: acronym
+    type: text
+    description: Identifies the kind of data
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{acronym}}/documents
+    body: "{{body}}"
+- key: createorupdatepartialdocument
+  name: Create or update partial document
+  params:
+  - name: acronym
+    type: text
+    description: Identifies the kind of data
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/dataentities/{{acronym}}/documents
+    body: "{{body}}"
+- key: getdocument
+  name: Get document
+  description: >-
+    Retrieves a document. Assign the `_fields` parameter in the query string to
+    retrieve the desired fields. If you want to return all the fields use `_fields=_all`.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{acronym}}/documents/{{id}}
+- key: updateentiredocument
+  name: Update entire document
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{acronym}}/documents/{{id}}
+    body: "{{body}}"
+- key: updatepartialdocument
+  name: Update partial document
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/dataentities/{{acronym}}/documents/{{id}}
+    body: "{{body}}"
+- key: deletedocument
+  name: Delete document
+  description: It allows to delete a document.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  folder: MasterData API - v1/Documents
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/{{acronym}}/documents/{{id}}
+- key: validate_documentby_clusters
+  name: Validate Document by Clusters
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Clusters
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/clusters
+    body: "{{body}}"
+- key: putscores
+  name: Put scores
+  description: It allows punctuate in more than one field and more than one key.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MasterData API - v1/Score
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/score
+    body: "{{body}}"
+- key: putscorebyfield
+  name: Put score by field
+  description: It allows to punctuate in a specific field.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: field_name
+    type: text
+    description: Name of the field to score
+  - name: key
+    type: text
+  - name: point
+    type: integer
+  - name: until
+    type: text
+  folder: MasterData API - v1/Score
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/score/{{field_name}}
+    body:
+      key: "{{key}}"
+      point: "{{point}}"
+      until: "{{until}}"
+- key: deletescorebyfield
+  name: Delete score by field
+  description: Allows you to remove a key from a specific field.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: field_name
+    type: text
+    description: Name of the field to remove score from
+  - name: key
+    type: text
+  folder: MasterData API - v1/Score
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/score/{{field_name}}
+    body:
+      key: "{{key}}"
+- key: listversions
+  name: List versions
+  description: Allows to list the versions of a document.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  folder: MasterData API - v1/Versions
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/versions
+- key: getversion
+  name: Get version
+  description: Returns the version of a document.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: version_id
+    type: text
+    description: Id of the version to get
+  folder: MasterData API - v1/Versions
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/versions/{{version_id}}
+- key: putversion
+  name: Put version
+  description: Updates document with version values.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: version_id
+    type: text
+    description: Id of the version to update
+  folder: MasterData API - v1/Versions
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/versions/{{version_id}}
+- key: saveattachment
+  name: Save attachment
+  description: >-
+    This API allows you to save a file in a field of type `File`. When using in
+    javascript, you must add the header `content-type` with value `multipart/form-data;`
+    You can upload more than one file. Just add a new field in the `form-data` with
+    type `File`.
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: field
+    type: text
+    description: Field to attach the file to, as described in admin
+  folder: MasterData API - v1/Attachments
+  connector: vtex_local_masterdata_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/{{acronym}}/documents/{{id}}/{{field}}/attachments
+- key: retrieveattachment
+  name: Retrieve attachment
+  description: "Use this API to retrieve a file. Be sure to include the file extension in the name. Like in this example: ``` /dataentities/CL/documents/123/file/attachments/image.png ```"
+  params:
+  - name: acronym
+    type: text
+    description: Two letter word that identifies the data structure
+  - name: id
+    type: text
+    description: Id of the document
+  - name: field
+    type: text
+    description: Field to attach the file to, as described in admin
+  - name: file_name
+    type: text
+  folder: MasterData API - v1/Attachments
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/dataentities/{{acronym}}/documents/{{id}}/{{field}}/attachments/{{file_name}}
+- key: scrolldocuments
+  name: Scroll documents
+  description: >-
+    Scrolls through documents according to the query parameter filters. > Avoid
+    sending too many requests with wildcards (`*`) in the search parameters or that use
+    the `keyword` parameter. This may lead to this endpoint being temporarily blocked
+    for your account. If this happens you will receive an error with status code
+    `429`. Use all the features of `search` API to perform filters. In the first
+    request, the `X-VTEX-MD-TOKEN` token will be obtained in the header. This token must be
+    passed to the n…
+  params:
+  - name: acronym
+    type: text
+    description: Identifies the kind of data
+  folder: MasterData API - v1/Scroll
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{acronym}}/scroll
+- key: searchdocuments
+  name: Search documents
+  description: >-
+    Search documents by the query parameters described below. > Avoid sending too
+    many requests with wildcards (`*`) in the search parameters or that use the
+    `keyword` parameter. This may lead to this endpoint being temporarily blocked for your
+    account. If this happens you will receive an error with status code `503`.
+  params:
+  - name: acronym
+    type: text
+    description: Identifies the kind of data
+  - name: fields
+    type: text
+    optional: true
+    description: Fields that will be returned by document
+  - name: where
+    type: text
+    optional: true
+    description: Specification of filters. As seen below
+  - name: schema
+    type: text
+    optional: true
+    description: >-
+      Enter with the name of the schema to filter documents by compatibility of the
+      schema.
+  - name: keyword
+    type: text
+    optional: true
+    description: String to search
+  - name: sort
+    type: text
+    optional: true
+    description: Use ASC value to sort ascending or DESC value to sort descending.
+  folder: MasterData API - v1/Search
+  connector: vtex_local_masterdata_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{acronym}}/search
+    query:
+      _fields: "{{fields}}"
+      _keyword: "{{keyword}}"
+      _schema: "{{schema}}"
+      _sort: "{{sort}}"
+      _where: "{{where}}"
+    headers:
+      REST-Range: resources=0-10

@@ -1,0 +1,30 @@
+key: apisetu_gov_in_csc
+name: apisetu.gov.in:csc
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_csc
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /csc/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: skcer
+  name: Skill Certificate
+  description: API to verify Skill Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Common Service Centre (CSC)/APIs
+  connector: apisetu_gov_in_csc
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skcer/certificate
+    body: "{{body}}"

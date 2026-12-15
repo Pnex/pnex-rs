@@ -1,0 +1,43 @@
+key: quick_chart
+name: Quick Chart
+version: "0.1.0"
+connectors:
+- name: quick_chart
+  kind: rest
+  host: quickchart.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_chart
+  name: Generate a chart (POST)
+  description: Generate a chart based on the provided configuration in the request body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: backgroundColor, chart, format, height, width."
+  folder: QuickChart API
+  connector: quick_chart
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chart
+    body: "{{body}}"
+- key: post_qr
+  name: Generate a QR code (POST)
+  description: Generate a QR code based on the provided configuration in the request body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: format, height, margin, text, width."
+  folder: QuickChart API
+  connector: quick_chart
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qr
+    body: "{{body}}"

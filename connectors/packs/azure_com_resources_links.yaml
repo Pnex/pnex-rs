@@ -1,0 +1,136 @@
+key: azure_com_resources_links
+name: azure.com:resources-links
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_links
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.Resources REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLinkClient/Operations
+  connector: azure_com_resources_links
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Resources/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_links_list_at_subscription
+  name: ResourceLinks_ListAtSubscription
+  description: Gets all the linked resources for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLinkClient/ResourceLinks
+  connector: azure_com_resources_links
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/links
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_links_get
+  name: ResourceLinks_Get
+  description: Gets a resource link with the specified ID.
+  params:
+  - name: link_id
+    type: text
+    description: >-
+      The fully qualified Id of the resource link. For example,
+      /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myGroup/Microsoft.Web/sites/mySite/Microsoft.Resources/links/myLink
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLinkClient/ResourceLinks
+  connector: azure_com_resources_links
+  kind: http
+  request:
+    method: get
+    path: /{{link_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: resource_links_create_or_update
+  name: ResourceLinks_CreateOrUpdate
+  description: Creates or updates a resource link between the specified resources.
+  params:
+  - name: link_id
+    type: text
+    description: >-
+      The fully qualified ID of the resource link. Use the format,
+      /subscriptions/{subscription-id}/resourceGroups/{resource-group-name}/{provider-namespace}/{resource-type}/{resource-name}/Microsoft.Resources/links/{link-name}. For example, /subscriptions/00000000-0000-0000-0000-000000000000/resourceGro…
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLinkClient/ResourceLinks
+  connector: azure_com_resources_links
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{link_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resource_links_delete
+  name: ResourceLinks_Delete
+  description: Deletes a resource link with the specified ID.
+  params:
+  - name: link_id
+    type: text
+    description: >-
+      The fully qualified ID of the resource link. Use the format,
+      /subscriptions/{subscription-id}/resourceGroups/{resource-group-name}/{provider-namespace}/{resource-type}/{resource-name}/Microsoft.Resources/links/{link-name}. For example, /subscriptions/00000000-0000-0000-0000-000000000000/resourceGro…
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLinkClient/ResourceLinks
+  connector: azure_com_resources_links
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{link_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: resource_links_list_at_source_scope
+  name: ResourceLinks_ListAtSourceScope
+  description: Gets a list of resource links at and below the specified source scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The fully qualified ID of the scope for getting the resource links. For
+      example, to list resource links at and under a resource group, set the scope to
+      /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/myGroup.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLinkClient/ResourceLinks
+  connector: azure_com_resources_links
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Resources/links
+    query:
+      api-version: "{{api_version}}"
+  records: /value

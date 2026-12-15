@@ -1,0 +1,61 @@
+key: papinet_io
+name: papinet.io
+version: "0.1.0"
+connectors:
+- name: papinet_io
+  kind: rest
+  host: papinet.papinet.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_orders
+  name: List `orders`
+  description: Gets a paginated list of all `orders`.
+  params:
+  - name: order_status
+    type: choice
+    values:
+    - Active
+    - Cancelled
+    - Completed
+    optional: true
+    description: Filter by status
+  - name: offset
+    type: text
+    optional: true
+    description: The number of items to skip before starting to collect the result set.
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      The maximum number of items to return. If the value exceeds the maximum, then
+      the maximum value will be used.
+  folder: papiNet API
+  connector: papinet_io
+  kind: http
+  request:
+    method: get
+    path: /orders
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      orderStatus: "{{order_status}}"
+  records: /orders
+- key: get_orders_order_id
+  name: Get an `order`
+  description: >-
+    Gets the details of a specific `order`, including a paginated list of all its
+    lines.
+  params:
+  - name: order_id
+    type: uuid
+    description: UUID of the `order` to get
+  folder: papiNet API
+  connector: papinet_io
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_id}}

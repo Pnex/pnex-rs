@@ -1,0 +1,167 @@
+key: azure_com_sql_datamasking
+name: azure.com:sql-dataMasking
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_datamasking
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: data_masking_policies_get
+  name: DataMaskingPolicies_Get
+  description: Gets a database data masking policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: data_masking_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the database for which the data masking rule applies.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database Datamasking Policies and Rules/DataMaskingPolicies
+  connector: azure_com_sql_datamasking
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/dataMaskingPolicies/{{data_masking_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_masking_policies_create_or_update
+  name: DataMaskingPolicies_CreateOrUpdate
+  description: Creates or updates a database data masking policy
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: data_masking_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the database for which the data masking rule applies.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database Datamasking Policies and Rules/DataMaskingPolicies
+  connector: azure_com_sql_datamasking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/dataMaskingPolicies/{{data_masking_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_masking_rules_list_by_database
+  name: DataMaskingRules_ListByDatabase
+  description: Gets a list of database data masking rules.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: data_masking_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the database for which the data masking rule applies.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database Datamasking Policies and Rules/DataMaskingRules
+  connector: azure_com_sql_datamasking
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/dataMaskingPolicies/{{data_masking_policy_name}}/rules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_masking_rules_create_or_update
+  name: DataMaskingRules_CreateOrUpdate
+  description: Creates or updates a database data masking rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: data_masking_policy_name
+    type: choice
+    values:
+    - Default
+    description: The name of the database for which the data masking rule applies.
+  - name: data_masking_rule_name
+    type: text
+    description: The name of the data masking rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database Datamasking Policies and Rules/DataMaskingRules
+  connector: azure_com_sql_datamasking
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/dataMaskingPolicies/{{data_masking_policy_name}}/rules/{{data_masking_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

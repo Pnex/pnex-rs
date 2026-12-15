@@ -1,0 +1,781 @@
+key: salesforce
+name: Salesforce
+version: "0.1.0"
+connectors:
+- name: salesforce
+  kind: rest
+  host: salesforce.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_api_usage_plans_v2
+  name: Get API Isage
+  description: >-
+    Returns prediction usage on a monthly basis for the current calendar month and
+    future months. Each apiusage object in the response corresponds to a calendar
+    month in your plan.
+  folder: Einstein Vision and Einstein Language/Check API Usage
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/apiusage
+  records: /data
+- key: list_datasets
+  name: Get All Datasets
+  description: >-
+    Returns a list of datasets and their labels that were created by the current
+    user. The response is sorted by dataset ID.
+  params:
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the dataset from which you want to start paging
+  - name: count
+    type: text
+    optional: true
+    description: >-
+      Number of datsets to return. Maximum valid value is 25. If you specify a number
+      greater than 25, the call returns 25 datasets.
+  - name: global
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, returns all global datasets. Global datasets are public datasets that
+      Salesforce provides.
+  folder: Einstein Vision and Einstein Language/Language Datasets
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/datasets
+    query:
+      count: "{{count}}"
+      global: "{{global}}"
+      offset: "{{offset}}"
+  records: /data
+- key: upload_dataset_async
+  name: Create a Dataset From a File Asynchronously
+  description: >-
+    Creates a dataset, labels, and examples from the specified .csv, .tsv, or .json
+    file. The call returns immediately and continues to upload data in the
+    background.
+  folder: Einstein Vision and Einstein Language/Language Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/datasets/upload
+- key: upload_dataset_sync
+  name: Create a Dataset From a File Synchronously
+  description: >-
+    Creates a dataset, labels, and examples from the specified .csv, .tsv, or .json
+    file. The call returns after the dataset is created and all of the data is
+    uploaded.
+  folder: Einstein Vision and Einstein Language/Language Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/datasets/upload/sync
+- key: get_dataset
+  name: Get a Dataset
+  description: Returns a single dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Language Datasets
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/datasets/{{dataset_id}}
+- key: delete_dataset
+  name: Delete a Dataset
+  description: Deletes the specified dataset and associated labels and examples.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Language Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/language/datasets/{{dataset_id}}
+- key: get_examples
+  name: Get All Examples
+  description: Returns all the examples for the specified dataset,
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the example from which you want to start paging.
+  - name: count
+    type: text
+    optional: true
+    description: Number of examples to return.
+  - name: source
+    type: choice
+    values:
+    - all
+    - feedback
+    - upload
+    optional: true
+    description: return examples that were created in the dataset as feedback
+  folder: Einstein Vision and Einstein Language/Language Examples
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/datasets/{{dataset_id}}/examples
+    query:
+      count: "{{count}}"
+      offset: "{{offset}}"
+      source: "{{source}}"
+  records: /data
+- key: get_trained_models
+  name: Get All Models
+  description: Returns all models for the specified dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the model from which you want to start paging.
+  - name: count
+    type: text
+    optional: true
+    description: Number of models to return.
+  folder: Einstein Vision and Einstein Language/Language Models
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/datasets/{{dataset_id}}/models
+    query:
+      count: "{{count}}"
+      offset: "{{offset}}"
+  records: /data
+- key: update_dataset_async
+  name: Create Examples From a File
+  description: Adds examples from a .csv, .tsv, or .json file to a dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Language Examples
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/language/datasets/{{dataset_id}}/upload
+- key: get
+  name: Get Deletion Status
+  description: >-
+    Returns the status of a language dataset or model deletion. When you delete a
+    dataset or model, the deletion may not occur immediately. Use this call to find
+    out when the deletion is complete.
+  params:
+  - name: id
+    type: text
+    description: Deletion Id
+  folder: Einstein Vision and Einstein Language/Language Datasets
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/deletion/{{id}}
+- key: get_examples_by_label
+  name: Get All Examples for Label
+  description: >-
+    Returns all the examples for the specified label. Returns both uploaded
+    examples and feedback examples.
+  params:
+  - name: label_id
+    type: text
+    optional: true
+    description: Label Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the example from which you want to start paging.
+  - name: count
+    type: text
+    optional: true
+    description: Number of examples to return.
+  folder: Einstein Vision and Einstein Language/Language Examples
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/examples
+    query:
+      count: "{{count}}"
+      labelId: "{{label_id}}"
+      offset: "{{offset}}"
+  records: /data
+- key: provide_feedback
+  name: Create a Feedback Example
+  description: Adds a feedback example to the dataset associated with the specified model.
+  folder: Einstein Vision and Einstein Language/Language Examples
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/feedback
+- key: intent_multipart
+  name: Prediction for Intent
+  description: Returns an intent prediction for the given string.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: document, modelId. Optional: numResults, sampleId."
+  folder: Einstein Vision and Einstein Language/Language Prediction
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/intent
+    body: "{{body}}"
+- key: get_trained_model_metrics
+  name: Get Model Metrics
+  description: Returns the metrics for a model
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  folder: Einstein Vision and Einstein Language/Language Models
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/models/{{model_id}}
+- key: delete_model
+  name: Delete a Model
+  description: Deletes the specified model.
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  folder: Einstein Vision and Einstein Language/Language Models
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/language/models/{{model_id}}
+- key: get_trained_model_learning_curve
+  name: Get Model Learning Curve
+  description: Returns the metrics for each epoch in a model.
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the epoch from which you want to start paging
+  - name: count
+    type: text
+    optional: true
+    description: Number of epoch to return. Maximum valid value is 25.
+  folder: Einstein Vision and Einstein Language/Language Models
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/models/{{model_id}}/lc
+    query:
+      count: "{{count}}"
+      offset: "{{offset}}"
+  records: /data
+- key: retrain
+  name: Retrain a Dataset
+  description: >-
+    Retrains a dataset and updates a model. Use this API call when you want to
+    update a model and keep the model ID instead of creating a new model.
+  folder: Einstein Vision and Einstein Language/Language Training
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/retrain
+- key: sentiment_multipart
+  name: Prediction for Sentiment
+  description: Returns a sentiment prediction for the given string.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: document, modelId. Optional: numResults, sampleId."
+  folder: Einstein Vision and Einstein Language/Language Prediction
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/sentiment
+    body: "{{body}}"
+- key: train
+  name: Train a Dataset
+  description: Trains a dataset and creates a model.
+  folder: Einstein Vision and Einstein Language/Language Training
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/language/train
+- key: get_train_status_and_progress
+  name: Get Training Status
+  description: >-
+    Returns the status of a model's training process. Use the progress field to
+    determine how far the training has progressed. When training completes successfully,
+    the status is SUCCEEDED and the progress is 1.
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  folder: Einstein Vision and Einstein Language/Language Training
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/language/train/{{model_id}}
+- key: generate_token_v2
+  name: Generate an OAuth Token
+  description: >-
+    Returns an OAuth access token or a refresh token. You must pass a valid access
+    token in the header of each API call.
+  folder: Einstein Vision and Einstein Language/Authorization
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/oauth2/token
+- key: revoke_refresh_token_v2
+  name: Delete a Refresh Token
+  params:
+  - name: token
+    type: text
+    description: the token to revoke
+  folder: Einstein Vision and Einstein Language/Authorization
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/oauth2/tokens/{{token}}
+- key: update_dataset_async_1
+  name: Create Feedback Examples From a Zip File
+  description: >-
+    Adds feedback examples to the dataset associated with the specified object
+    detection model.
+  folder: Einstein Vision and Einstein Language/Vision Examples
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/vision/bulkfeedback
+- key: list_datasets_1
+  name: Get All Datasets (list_datasets_1)
+  description: >-
+    Returns a list of datasets and their labels that were created by the current
+    user. The response is sorted by dataset ID.
+  params:
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the dataset from which you want to start paging
+  - name: count
+    type: text
+    optional: true
+    description: >-
+      Number of datsets to return. Maximum valid value is 25. If you specify a number
+      greater than 25, the call returns 25 datasets.
+  - name: global
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, returns all global datasets. Global datasets are public datasets that
+      Salesforce provides.
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/datasets
+    query:
+      count: "{{count}}"
+      global: "{{global}}"
+      offset: "{{offset}}"
+  records: /data
+- key: create_dataset
+  name: Create a Dataset
+  description: Creates a dataset and labels, if they're specified.
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/datasets
+- key: upload_dataset_async_1
+  name: Create a Dataset From a Zip File Asynchronously
+  description: >-
+    Creates a dataset, labels, and examples from the specified .zip file. The call
+    returns immediately and continues to upload the images in the background.
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/datasets/upload
+- key: upload_dataset_sync_1
+  name: Create a Dataset From a Zip File Synchronously
+  description: >-
+    Creates a dataset, labels, and examples from the specified .zip file. The call
+    returns after the dataset is created and all of the images are uploaded.
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/datasets/upload/sync
+- key: get_dataset_1
+  name: Get a Dataset (get_dataset_1)
+  description: Returns a single dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/datasets/{{dataset_id}}
+- key: delete_dataset_1
+  name: Delete a Dataset (delete_dataset_1)
+  description: Deletes the specified dataset and associated labels and examples.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/vision/datasets/{{dataset_id}}
+- key: get_examples_1
+  name: Get All Examples (get_examples_1)
+  description: >-
+    Returns all the examples for the specified dataset. By default, returns
+    examples created by uploading them from a .zip file.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the example from which you want to start paging.
+  - name: count
+    type: text
+    optional: true
+    description: Number of examples to return.
+  - name: source
+    type: choice
+    values:
+    - all
+    - feedback
+    - upload
+    optional: true
+    description: return examples that were created in the dataset as feedback
+  folder: Einstein Vision and Einstein Language/Vision Examples
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/datasets/{{dataset_id}}/examples
+    query:
+      count: "{{count}}"
+      offset: "{{offset}}"
+      source: "{{source}}"
+  records: /data
+- key: add_example
+  name: Create an Example
+  description: Adds an example with the specified label to a dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Vision Examples
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/datasets/{{dataset_id}}/examples
+- key: get_trained_models_1
+  name: Get All Models (get_trained_models_1)
+  description: Returns all models for the specified dataset.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the model from which you want to start paging.
+  - name: count
+    type: text
+    optional: true
+    description: Number of models to return.
+  folder: Einstein Vision and Einstein Language/Vision Models
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/datasets/{{dataset_id}}/models
+    query:
+      count: "{{count}}"
+      offset: "{{offset}}"
+  records: /data
+- key: update_dataset_async_2
+  name: Create Examples From a Zip File
+  description: >-
+    Adds examples from a .zip file to a dataset. You can use this call only with a
+    dataset that was created from a .zip file.
+  params:
+  - name: dataset_id
+    type: text
+    description: Dataset Id
+  folder: Einstein Vision and Einstein Language/Vision Examples
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/vision/datasets/{{dataset_id}}/upload
+- key: get_1
+  name: Get Deletion Status (get_1)
+  description: >-
+    Returns the status of an image dataset or model deletion. When you delete a
+    dataset or model, the deletion may not occur immediately. Use this call to find out
+    when the deletion is complete.
+  params:
+  - name: id
+    type: text
+    description: Deletion Id
+  folder: Einstein Vision and Einstein Language/Vision Datasets
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/deletion/{{id}}
+- key: detect_multipart
+  name: Detection with Image File
+  description: >-
+    Returns labels, probabilities, and bounding box coordinates for items detected
+    in the specified local image file.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: modelId. Optional: sampleBase64Content, sampleId, sampleLocation."
+  folder: Einstein Vision and Einstein Language/Vision Prediction
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/detect
+    body: "{{body}}"
+- key: get_examples_by_label_1
+  name: Get All Examples for Label (get_examples_by_label_1)
+  description: >-
+    Returns all the examples for the specified label. Returns both uploaded
+    examples and feedback examples.
+  params:
+  - name: label_id
+    type: text
+    optional: true
+    description: Label Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the example from which you want to start paging.
+  - name: count
+    type: text
+    optional: true
+    description: Number of examples to return.
+  folder: Einstein Vision and Einstein Language/Vision Examples
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/examples
+    query:
+      count: "{{count}}"
+      labelId: "{{label_id}}"
+      offset: "{{offset}}"
+  records: /data
+- key: provide_feedback_1
+  name: Create a Feedback Example (provide_feedback_1)
+  description: Adds a feedback example to the dataset associated with the specified model.
+  folder: Einstein Vision and Einstein Language/Vision Examples
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/feedback
+- key: get_trained_model_metrics_1
+  name: Get Model Metrics (get_trained_model_metrics_1)
+  description: Returns the metrics for a model
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  folder: Einstein Vision and Einstein Language/Vision Models
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/models/{{model_id}}
+- key: delete_model_1
+  name: Delete a Model (delete_model_1)
+  description: Deletes the specified model.
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  folder: Einstein Vision and Einstein Language/Vision Models
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/vision/models/{{model_id}}
+- key: get_trained_model_learning_curve_1
+  name: Get Model Learning Curve (get_trained_model_learning_curve_1)
+  description: Returns the metrics for each epoch in a model.
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  - name: offset
+    type: text
+    optional: true
+    description: Index of the epoch from which you want to start paging
+  - name: count
+    type: text
+    optional: true
+    description: Number of epoch to return. Maximum valid value is 25.
+  folder: Einstein Vision and Einstein Language/Vision Models
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/models/{{model_id}}/lc
+    query:
+      count: "{{count}}"
+      offset: "{{offset}}"
+  records: /data
+- key: ocr_multipart
+  name: Detect Text
+  description: >-
+    Returns a prediction from an OCR model for the specified image URL or local
+    image file.
+  folder: Einstein Vision and Einstein Language/Vision Prediction
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/ocr
+- key: predict_multipart
+  name: Make Prediction
+  description: Returns a prediction from an image or multi-label model for the specified image.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: modelId. Optional: numResults, sampleBase64Content, sampleId, sampleLocation."
+  folder: Einstein Vision and Einstein Language/Vision Prediction
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/predict
+    body: "{{body}}"
+- key: retrain_1
+  name: Retrain a Dataset (retrain_1)
+  description: >-
+    Retrains a dataset and updates a model. Use this API call when you want to
+    update a model and keep the model ID instead of creating a new model.
+  folder: Einstein Vision and Einstein Language/Vision Training
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/retrain
+- key: train_1
+  name: Train a Dataset (train_1)
+  description: Trains a dataset and creates a model.
+  folder: Einstein Vision and Einstein Language/Vision Training
+  connector: salesforce
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vision/train
+- key: get_train_status_and_progress_1
+  name: Get Training Status (get_train_status_and_progress_1)
+  description: >-
+    Returns the status of a model's training process. Use the progress field to
+    determine how far the training has progressed. When training completes successfully,
+    the status is SUCCEEDED and the progress is 1.
+  params:
+  - name: model_id
+    type: text
+    description: Model Id
+  folder: Einstein Vision and Einstein Language/Vision Training
+  connector: salesforce
+  kind: http
+  request:
+    method: get
+    path: /v2/vision/train/{{model_id}}

@@ -1,0 +1,1203 @@
+key: ote_godaddy_com_domains
+name: ote-godaddy.com:domains
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_domains
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list
+  name: Retrieve a list of Domains for the specified Shopper
+  params:
+  - name: statuses
+    type: text
+    optional: true
+    description: Only include results with `status` value in the specified set
+  - name: status_groups
+    type: text
+    optional: true
+    description: Only include results with `status` value in any of the specified groups
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of domains to return
+  - name: marker
+    type: text
+    optional: true
+    description: Marker Domain to use as the offset in results
+  - name: includes
+    type: text
+    optional: true
+    description: Optional details to be included in the response
+  - name: modified_date
+    type: text
+    optional: true
+    description: Only include results that have been modified since the specified date
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains
+    query:
+      includes: "{{includes}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+      modifiedDate: "{{modified_date}}"
+      statusGroups: "{{status_groups}}"
+      statuses: "{{statuses}}"
+- key: get_agreement
+  name: >-
+    Retrieve the legal agreement(s) required to purchase the specified TLD and
+    add-ons
+  params:
+  - name: tlds
+    type: text
+    description: list of TLDs whose legal agreements are to be retrieved
+  - name: privacy
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether or not privacy has been requested
+  - name: for_transfer
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether or not domain tranfer has been requested
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/agreements
+    query:
+      forTransfer: "{{for_transfer}}"
+      privacy: "{{privacy}}"
+      tlds: "{{tlds}}"
+- key: available
+  name: Determine whether or not the specified domain is available for purchase
+  params:
+  - name: domain
+    type: text
+    description: Domain name whose availability is to be checked
+  - name: check_type
+    type: choice
+    values:
+    - FAST
+    - FULL
+    - fast
+    - full
+    optional: true
+    description: Optimize for time ('FAST') or accuracy ('FULL')
+  - name: for_transfer
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether or not to include domains available for transfer. If set to True,
+      checkType is ignored
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/available
+    query:
+      checkType: "{{check_type}}"
+      domain: "{{domain}}"
+      forTransfer: "{{for_transfer}}"
+- key: available_bulk
+  name: Determine whether or not the specified domains are available for purchase
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: check_type
+    type: choice
+    values:
+    - FAST
+    - FULL
+    - fast
+    - full
+    optional: true
+    description: Optimize for time ('FAST') or accuracy ('FULL')
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/available
+    query:
+      checkType: "{{check_type}}"
+    body: "{{body}}"
+- key: contacts_validate
+  name: >-
+    Validate the request body using the Domain Contact Validation Schema for
+    specified domains.
+  description: >-
+    All contacts specified in request will be validated against all domains
+    specifed in "domains". As an alternative, you can also pass in tlds, with the exception
+    of `uk`, which requires full domain names
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domains. Optional: contactAdmin, contactBilling, contactPresence, contactRegistrant, contactTech, entityType."
+  - name: market_id
+    type: text
+    optional: true
+    description: >-
+      MarketId in which the request is being made, and for which responses should be
+      localized
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/contacts/validate
+    query:
+      marketId: "{{market_id}}"
+    body: "{{body}}"
+- key: purchase
+  name: Purchase and register the specified Domain
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: consent, domain. Optional: contactAdmin, contactBilling, contactRegistrant, contactTech, nameServers, period, privacy, renewAuto."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/purchase
+    body: "{{body}}"
+- key: schema
+  name: >-
+    Retrieve the schema to be submitted when registering a Domain for the specified
+    TLD
+  params:
+  - name: tld
+    type: text
+    description: The Top-Level Domain whose schema should be retrieved
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/purchase/schema/{{tld}}
+- key: validate
+  name: Validate the request body using the Domain Purchase Schema for the specified TLD
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: consent, domain. Optional: contactAdmin, contactBilling, contactRegistrant, contactTech, nameServers, period, privacy, renewAuto."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/purchase/validate
+    body: "{{body}}"
+- key: suggest
+  name: >-
+    Suggest alternate Domain names based on a seed Domain, a set of keywords, or
+    the shopper's purchase history
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      Domain name or set of keywords for which alternative domain names will be
+      suggested
+  - name: country
+    type: choice
+    values:
+    - AC
+    - AD
+    - AE
+    - AF
+    - AG
+    - AI
+    - AL
+    - AM
+    - AO
+    - AQ
+    - AR
+    - AS
+    - AT
+    - AU
+    - AW
+    - AX
+    - AZ
+    - BA
+    - BB
+    - BD
+    - BE
+    - BF
+    - BG
+    - BH
+    - BI
+    - BJ
+    - BM
+    - BN
+    - BO
+    - BQ
+    - BR
+    - BS
+    - BT
+    - BV
+    - BW
+    - BY
+    - BZ
+    - CA
+    - CC
+    - CD
+    - CF
+    - CG
+    - CH
+    - CI
+    - CK
+    - CL
+    - CM
+    - CN
+    - CO
+    - CR
+    - CV
+    - CW
+    - CX
+    - CY
+    - CZ
+    - DE
+    - DJ
+    - DK
+    - DM
+    - DO
+    - DZ
+    - EC
+    - EE
+    - EG
+    - EH
+    - ER
+    - ES
+    - ET
+    - FI
+    - FJ
+    - FK
+    - FM
+    - FO
+    - FR
+    - GA
+    - GB
+    - GD
+    - GE
+    - GF
+    - GG
+    - GH
+    - GI
+    - GL
+    - GM
+    - GN
+    - GP
+    - GQ
+    - GR
+    - GS
+    - GT
+    - GU
+    - GW
+    - GY
+    - HK
+    - HM
+    - HN
+    - HR
+    - HT
+    - HU
+    - ID
+    - IE
+    - IL
+    - IM
+    - IN
+    - IO
+    - IQ
+    - IS
+    - IT
+    - JE
+    - JM
+    - JO
+    - JP
+    - KE
+    - KG
+    - KH
+    - KI
+    - KM
+    - KN
+    - KR
+    - KV
+    - KW
+    - KY
+    - KZ
+    - LA
+    - LB
+    - LC
+    - LI
+    - LK
+    - LR
+    - LS
+    - LT
+    - LU
+    - LV
+    - LY
+    - MA
+    - MC
+    - MD
+    - ME
+    - MG
+    - MH
+    - MK
+    - ML
+    - MM
+    - MN
+    - MO
+    - MP
+    - MQ
+    - MR
+    - MS
+    - MT
+    - MU
+    - MV
+    - MW
+    - MX
+    - MY
+    - MZ
+    - NA
+    - NC
+    - NE
+    - NF
+    - NG
+    - NI
+    - NL
+    - NP
+    - NR
+    - NU
+    - NZ
+    - OM
+    - PA
+    - PE
+    - PF
+    - PG
+    - PH
+    - PK
+    - PL
+    - PM
+    - PN
+    - PR
+    - PS
+    - PT
+    - PW
+    - PY
+    - QA
+    - RE
+    - RO
+    - RS
+    - RU
+    - RW
+    - SA
+    - SB
+    - SC
+    - SE
+    - SG
+    - SH
+    - SI
+    - SJ
+    - SK
+    - SL
+    - SM
+    - SN
+    - SO
+    - SR
+    - ST
+    - SV
+    - SX
+    - SZ
+    - TC
+    - TD
+    - TF
+    - TG
+    - TH
+    - TJ
+    - TK
+    - TL
+    - TM
+    - TN
+    - TO
+    - TP
+    - TR
+    - TT
+    - TV
+    - TW
+    - TZ
+    - UA
+    - UG
+    - UM
+    - US
+    - UY
+    - UZ
+    - VA
+    - VC
+    - VE
+    - VG
+    - VI
+    - VN
+    - VU
+    - WF
+    - WS
+    - YE
+    - YT
+    - ZA
+    - ZM
+    - ZW
+    optional: true
+    description: "Two-letter ISO country code to be used as a hint for target region<br/><br/> NOTE: These are sample values, there are many <a href=\"http://www.iso.org/iso/country_codes.htm\">more</a>"
+  - name: city
+    type: text
+    optional: true
+    description: Name of city to be used as a hint for target region
+  - name: sources
+    type: text
+    optional: true
+    description: >-
+      Sources to be queried<br/><br/><ul> <li><strong>CC_TLD</strong> - Varies the
+      TLD using Country Codes</li> <li><strong>EXTENSION</strong> - Varies the TLD</li>
+      <li><strong>KEYWORD_SPIN</strong> - Identifies keywords and then rotates each
+      one</li> <li><strong>PREMIUM</strong> - Includes variations wi…
+  - name: tlds
+    type: text
+    optional: true
+    description: "Top-level domains to be included in suggestions<br/><br/> NOTE: These are sample values, there are many <a href=\"http://www.godaddy.com/tlds/gtld.aspx#domain_search_form\">more</a>"
+  - name: length_max
+    type: integer
+    optional: true
+    description: Maximum length of second-level domain
+  - name: length_min
+    type: integer
+    optional: true
+    description: Minimum length of second-level domain
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of suggestions to return
+  - name: wait_ms
+    type: integer
+    optional: true
+    description: >-
+      Maximum amount of time, in milliseconds, to wait for responses If elapses,
+      return the results compiled up to that point
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/suggest
+    query:
+      city: "{{city}}"
+      country: "{{country}}"
+      lengthMax: "{{length_max}}"
+      lengthMin: "{{length_min}}"
+      limit: "{{limit}}"
+      query: "{{query}}"
+      sources: "{{sources}}"
+      tlds: "{{tlds}}"
+      waitMs: "{{wait_ms}}"
+- key: tlds
+  name: Retrieves a list of TLDs supported and enabled for sale
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/tlds
+- key: get
+  name: Retrieve details for the specified Domain
+  params:
+  - name: domain
+    type: text
+    description: Domain name whose details are to be retrieved
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/{{domain}}
+- key: update
+  name: Update details for the specified Domain
+  params:
+  - name: domain
+    type: text
+    description: Domain whose details are to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: consent, exposeWhois, locked, nameServers, renewAuto, subaccountId."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/domains/{{domain}}
+    body: "{{body}}"
+- key: cancel
+  name: Cancel a purchased domain
+  params:
+  - name: domain
+    type: text
+    description: Domain to cancel
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/domains/{{domain}}
+- key: update_contacts
+  name: Update domain
+  params:
+  - name: domain
+    type: text
+    description: Domain whose Contacts are to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: contactRegistrant. Optional: contactAdmin, contactBilling, contactTech."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/domains/{{domain}}/contacts
+    body: "{{body}}"
+- key: cancel_privacy
+  name: Submit a privacy cancellation request for the given domain
+  params:
+  - name: domain
+    type: text
+    description: Domain whose privacy is to be cancelled
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/domains/{{domain}}/privacy
+- key: purchase_privacy
+  name: Purchase privacy for a specified domain
+  params:
+  - name: domain
+    type: text
+    description: Domain for which to purchase privacy
+  - name: consent
+    type: json
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/{{domain}}/privacy/purchase
+    body:
+      consent: "{{consent}}"
+- key: record_replace
+  name: Replace all DNS Records for the specified Domain
+  params:
+  - name: domain
+    type: text
+    description: Domain whose DNS Records are to be replaced
+  - name: body
+    type: json
+    description: JSON body.
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/domains/{{domain}}/records
+    body: "{{body}}"
+- key: record_add
+  name: Add the specified DNS Records to the specified Domain
+  params:
+  - name: domain
+    type: text
+    description: Domain whose DNS Records are to be augmented
+  - name: body
+    type: json
+    description: JSON body.
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/domains/{{domain}}/records
+    body: "{{body}}"
+- key: record_replace_type
+  name: Replace all DNS Records for the specified Domain with the specified Type
+  params:
+  - name: domain
+    type: text
+    description: Domain whose DNS Records are to be replaced
+  - name: type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - NS
+    - SOA
+    - SRV
+    - TXT
+    description: DNS Record Type for which DNS Records are to be replaced
+  - name: body
+    type: json
+    description: JSON body.
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/domains/{{domain}}/records/{{type}}
+    body: "{{body}}"
+- key: record_get
+  name: >-
+    Retrieve DNS Records for the specified Domain, optionally with the specified
+    Type and/or Name
+  params:
+  - name: domain
+    type: text
+    description: Domain whose DNS Records are to be retrieved
+  - name: type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - NS
+    - SOA
+    - SRV
+    - TXT
+    description: DNS Record Type for which DNS Records are to be retrieved
+  - name: name
+    type: text
+    description: DNS Record Name for which DNS Records are to be retrieved
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v1/domains/{{domain}}/records/{{type}}/{{name}}
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: record_replace_type_name
+  name: >-
+    Replace all DNS Records for the specified Domain with the specified Type and
+    Name
+  params:
+  - name: domain
+    type: text
+    description: Domain whose DNS Records are to be replaced
+  - name: type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - NS
+    - SOA
+    - SRV
+    - TXT
+    description: DNS Record Type for which DNS Records are to be replaced
+  - name: name
+    type: text
+    description: DNS Record Name for which DNS Records are to be replaced
+  - name: body
+    type: json
+    description: JSON body.
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/domains/{{domain}}/records/{{type}}/{{name}}
+    body: "{{body}}"
+- key: record_delete_type_name
+  name: Delete all DNS Records for the specified Domain with the specified Type and Name
+  params:
+  - name: domain
+    type: text
+    description: Domain whose DNS Records are to be deleted
+  - name: type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CNAME
+    - MX
+    - SRV
+    - TXT
+    description: DNS Record Type for which DNS Records are to be deleted
+  - name: name
+    type: text
+    description: DNS Record Name for which DNS Records are to be deleted
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/domains/{{domain}}/records/{{type}}/{{name}}
+- key: renew
+  name: Renew the specified Domain
+  params:
+  - name: domain
+    type: text
+    description: Domain to renew
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: period."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/{{domain}}/renew
+    body: "{{body}}"
+- key: transfer_in
+  name: Purchase and start or restart transfer process
+  params:
+  - name: domain
+    type: text
+    description: Domain to transfer in
+  - name: body
+    type: json
+    description: "JSON body. Required: authCode, consent. Optional: contactAdmin, contactBilling, contactRegistrant, contactTech, period, privacy, renewAuto."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/{{domain}}/transfer
+    body: "{{body}}"
+- key: verify_email
+  name: Re-send Contact E-mail Verification for specified Domain
+  params:
+  - name: domain
+    type: text
+    description: Domain whose Contact E-mail should be verified.
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/domains/{{domain}}/verifyRegistrantEmail
+- key: domains_forwards_get
+  name: Retrieve the forwarding information for the given fqdn
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: fqdn
+    type: text
+    description: The fully qualified domain name whose forwarding details are to be retrieved.
+  - name: include_subs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optionally include all sub domains if the fqdn specified is a domain and not a
+      sub domain.
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/forwards/{{fqdn}}
+    query:
+      includeSubs: "{{include_subs}}"
+- key: domains_forwards_post
+  name: Create a new forwarding configuration for the given FQDN
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your own customer id."
+  - name: fqdn
+    type: text
+    description: The fully qualified domain name whose forwarding details are to be modified.
+  - name: body
+    type: json
+    description: "JSON body. Required: type, url. Optional: mask."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers/{{customer_id}}/domains/forwards/{{fqdn}}
+    body: "{{body}}"
+- key: domains_forwards_put
+  name: Modify the forwarding information for the given fqdn
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: fqdn
+    type: text
+    description: The fully qualified domain name whose forwarding details are to be modified.
+  - name: body
+    type: json
+    description: "JSON body. Required: type, url. Optional: mask."
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/customers/{{customer_id}}/domains/forwards/{{fqdn}}
+    body: "{{body}}"
+- key: domains_forwards_delete
+  name: Submit a forwarding cancellation request for the given fqdn
+  description: >-
+    <strong>Notes:</strong><ul><li>**shopperId** is **not the same** as
+    **customerId**. **shopperId** is a number of max length 10 digits (*ex:* 1234567890) whereas
+    **customerId** is a UUIDv4 (*ex:* 295e3bc3-b3b9-4d95-aae5-ede41a994d13)</li></ul>
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: fqdn
+    type: text
+    description: The fully qualified domain name whose forwarding details are to be deleted.
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customers/{{customer_id}}/domains/forwards/{{fqdn}}
+- key: get_v2_customers_customer_id_domains_notifications
+  name: Retrieve the next domain notification
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/notifications
+- key: get_v2_customers_customer_id_domains_notifications_opt_in
+  name: Retrieve a list of notification types that are opted in
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/notifications/optIn
+- key: put_v2_customers_customer_id_domains_notifications_opt_in
+  name: Opt in to recieve notifications for the submitted notification types
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: types
+    type: text
+    description: The notification types that should be opted in
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/customers/{{customer_id}}/domains/notifications/optIn
+    query:
+      types: "{{types}}"
+- key: get_v2_customers_customer_id_domains_notifications_schemas_type
+  name: >-
+    Retrieve the schema for the notification data for the specified notification
+    type
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: type
+    type: choice
+    values:
+    - AUTO_RENEWAL
+    - BACKORDER
+    - BACKORDER_PURCHASE
+    - EXPIRY
+    - PREMIUM
+    - PRIVACY_PURCHASE
+    - REDEEM
+    - REGISTER
+    - RENEW
+    - TRADE
+    - TRANSFER
+    description: The notification type whose schema should be retrieved
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/notifications/schemas/{{type}}
+- key: post_v2_customers_customer_id_domains_notifications_notification
+  name: Acknowledge a domain notification
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: notification_id
+    type: text
+    description: The notification ID to acknowledge
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v2/customers/{{customer_id}}/domains/notifications/{{notification_id}}/acknowledge
+- key: get_v2_customers_customer_id_domains_domain
+  name: >-
+    Retrieve details for the specified Domain
+    (get_v2_customers_customer_id_domains_domain)
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: domain
+    type: text
+    description: Domain name whose details are to be retrieved
+  - name: includes
+    type: text
+    optional: true
+    description: Optional details to be included in the response
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/{{domain}}
+    query:
+      includes: "{{includes}}"
+- key: get_v2_customers_customer_id_domains_domain_actions
+  name: Retrieves a list of the most recent actions for the specified domain
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: domain
+    type: text
+    description: Domain whose actions are to be retrieved
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/{{domain}}/actions
+- key: get_v2_customers_customer_id_domains_domain_actions_type
+  name: Retrieves the most recent action for the specified domain
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: domain
+    type: text
+    description: Domain whose action is to be retrieved
+  - name: type
+    type: choice
+    values:
+    - AUTH_CODE_PURCHASE
+    - AUTH_CODE_REGENERATE
+    - AUTO_RENEWAL
+    - BACKORDER_PURCHASE
+    - BACKORDER_DELETE
+    - BACKORDER_UPDATE
+    - DNS_VERIFICATION
+    - DNSSEC_CREATE
+    - DNSSEC_DELETE
+    - DOMAIN_DELETE
+    - DOMAIN_UPDATE
+    - DOMAIN_UPDATE_CONTACTS
+    - DOMAIN_UPDATE_NAME_SERVERS
+    - EXPIRY
+    - ICANN_VERIFICATION
+    - MIGRATE
+    - MIGRATE_IN
+    - PREMIUM
+    - PRIVACY_PURCHASE
+    - PRIVACY_DELETE
+    - REDEEM
+    - REGISTER
+    - RENEW
+    - RENEW_UNDO
+    - TRADE
+    - TRADE_CANCEL
+    - TRADE_PURCHASE
+    - TRADE_PURCHASE_AUTH_TEXT_MESSAGE
+    - TRADE_RESEND_AUTH_EMAIL
+    - TRANSFER
+    - TRANSFER_IN
+    - TRANSFER_IN_CANCEL
+    - TRANSFER_OUT
+    - TRANSFER_OUT_ACCEPT
+    - TRANSFER_OUT_REJECT
+    - TRANSFER_OUT_REQUESTED
+    - TRANSIT
+    description: The type of action to retrieve
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/{{customer_id}}/domains/{{domain}}/actions/{{type}}
+- key: delete_v2_customers_customer_id_domains_domain_actions_type
+  name: Cancel the most recent user action for the specified domain
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: domain
+    type: text
+    description: Domain whose action is to be cancelled
+  - name: type
+    type: choice
+    values:
+    - AUTH_CODE_PURCHASE
+    - AUTH_CODE_REGENERATE
+    - BACKORDER_PURCHASE
+    - BACKORDER_DELETE
+    - BACKORDER_UPDATE
+    - DNSSEC_CREATE
+    - DNSSEC_DELETE
+    - DOMAIN_DELETE
+    - DOMAIN_UPDATE
+    - DOMAIN_UPDATE_CONTACTS
+    - DOMAIN_UPDATE_NAME_SERVERS
+    - MIGRATE
+    - PRIVACY_PURCHASE
+    - PRIVACY_DELETE
+    - REDEEM
+    - REGISTER
+    - RENEW
+    - RENEW_UNDO
+    - TRADE
+    - TRADE_CANCEL
+    - TRADE_PURCHASE
+    - TRADE_PURCHASE_AUTH_TEXT_MESSAGE
+    - TRADE_RESEND_AUTH_EMAIL
+    - TRANSFER
+    - TRANSFER_IN_CANCEL
+    - TRANSFER_OUT_ACCEPT
+    - TRANSFER_OUT_REJECT
+    - TRANSFER_OUT_REQUESTED
+    - TRANSIT
+    description: The type of action to cancel
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customers/{{customer_id}}/domains/{{domain}}/actions/{{type}}
+- key: post_v2_customers_customer_id_domains_domain_redeem
+  name: Purchase a restore for the given domain to bring it out of redemption
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: domain
+    type: text
+    description: Domain to request redeem for
+  - name: consent
+    type: json
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers/{{customer_id}}/domains/{{domain}}/redeem
+    body:
+      consent: "{{consent}}"
+- key: post_v2_customers_customer_id_domains_domain_transfer_out
+  name: Initiate transfer out to another registrar for a .uk domain.
+  params:
+  - name: customer_id
+    type: text
+    description: "The Customer identifier<br/> Note: For API Resellers, performing actions on behalf of your customers, you need to specify the Subaccount you're operating on behalf of; otherwise use your shopper id."
+  - name: domain
+    type: text
+    description: Domain to initiate the transfer out for
+  - name: registrar
+    type: text
+    description: Registrar tag to push transfer to
+  connector: ote_godaddy_com_domains
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customers/{{customer_id}}/domains/{{domain}}/transferOut
+    query:
+      registrar: "{{registrar}}"
+- key: get_v2_domains_maintenances
+  name: Retrieve a list of upcoming system Maintenances
+  params:
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - CANCELLED
+    optional: true
+    description: "Only include results with the selected `status` value. Returns all results if omitted<br/><ul><li><strong style='margin-left: 12px;'>ACTIVE</strong> - The upcoming maintenance is active.</li><li><strong style='margin-left: 12px;'>CANCELLED</strong> - The upcoming maintenance has been cancelled.</li…"
+  - name: modified_at_after
+    type: text
+    optional: true
+    description: Only include results with `modifiedAt` after the supplied date
+  - name: starts_at_after
+    type: text
+    optional: true
+    description: Only include results with `startsAt` after the supplied date
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/domains/maintenances
+    query:
+      limit: "{{limit}}"
+      modifiedAtAfter: "{{modified_at_after}}"
+      startsAtAfter: "{{starts_at_after}}"
+      status: "{{status}}"
+- key: get_v2_domains_maintenances_maintenance_id
+  name: Retrieve the details for an upcoming system Maintenances
+  params:
+  - name: maintenance_id
+    type: text
+    description: The identifier for the system maintenance
+  connector: ote_godaddy_com_domains
+  kind: http
+  request:
+    method: get
+    path: /v2/domains/maintenances/{{maintenance_id}}

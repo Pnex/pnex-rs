@@ -1,0 +1,248 @@
+key: azure_com_authorization_authorization_roleassignmentscalls
+name: azure.com:authorization-authorization-RoleAssignmentsCalls
+version: "0.1.0"
+connectors:
+- name: azure_com_authorization_authorization_roleassignmentscalls
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: role_assignments_list
+  name: RoleAssignments_List
+  description: Gets all role assignments for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/roleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: role_assignments_list_for_resource_group
+  name: RoleAssignments_ListForResourceGroup
+  description: Gets role assignments for a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/roleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: role_assignments_list_for_resource
+  name: RoleAssignments_ListForResource
+  description: Gets role assignments for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource.
+  - name: resource_name
+    type: text
+    description: The name of the resource to get role assignments for.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/roleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: role_assignments_get_by_id
+  name: RoleAssignments_GetById
+  description: Gets a role assignment by ID.
+  params:
+  - name: role_id
+    type: text
+    description: The ID of the role assignment to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  request:
+    method: get
+    path: /{{role_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: role_assignments_create_by_id
+  name: RoleAssignments_CreateById
+  description: Creates a role assignment by ID.
+  params:
+  - name: role_id
+    type: text
+    description: The ID of the role assignment to create.
+  - name: properties
+    type: json
+    description: Role assignment properties.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{role_id}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: role_assignments_delete_by_id
+  name: RoleAssignments_DeleteById
+  description: Deletes a role assignment.
+  params:
+  - name: role_id
+    type: text
+    description: The ID of the role assignment to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{role_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: role_assignments_list_for_scope
+  name: RoleAssignments_ListForScope
+  description: Gets role assignments for a scope.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the role assignments.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Authorization/roleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: role_assignments_get
+  name: RoleAssignments_Get
+  description: Get the specified role assignment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the role assignment.
+  - name: role_assignment_name
+    type: text
+    description: The name of the role assignment to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/roleAssignments/{{role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: role_assignments_create
+  name: RoleAssignments_Create
+  description: Creates a role assignment.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the role assignment to create. The scope can be any REST resource
+      instance. For example, use '/subscriptions/{subscription-id}/' for a
+      subscription, '/subscriptions/{subscription-id}/resourceGroups/{resource-group-name}' for a
+      resource group, and '/subscriptions/{subscription-id}/resou…
+  - name: role_assignment_name
+    type: text
+    description: The name of the role assignment to create. It can be any valid GUID.
+  - name: properties
+    type: json
+    description: Role assignment properties.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/roleAssignments/{{role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: role_assignments_delete
+  name: RoleAssignments_Delete
+  description: Deletes a role assignment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the role assignment to delete.
+  - name: role_assignment_name
+    type: text
+    description: The name of the role assignment to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/RoleAssignments
+  connector: azure_com_authorization_authorization_roleassignmentscalls
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/roleAssignments/{{role_assignment_name}}
+    query:
+      api-version: "{{api_version}}"

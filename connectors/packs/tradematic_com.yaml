@@ -1,0 +1,837 @@
+key: tradematic_com
+name: tradematic.com
+version: "0.1.0"
+connectors:
+- name: tradematic_com
+  kind: rest
+  host: api.tradematic.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: get_autofollow_strategies
+  name: Get autofollow strategies list
+  description: Get autofollow strategies list
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /autofollow/strategies
+- key: post_autofollow_strategies
+  name: Create new autofollow strategy
+  description: Create new autofollow strategy
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: strategy."
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /autofollow/strategies
+    body: "{{body}}"
+- key: get_autofollow_strategies_strategyid
+  name: Get autofollow strategy by ID
+  description: Get autofollow strategy by ID
+  params:
+  - name: strategyid
+    type: integer
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /autofollow/strategies/{{strategyid}}
+- key: put_autofollow_strategies_strategyid
+  name: Update autofollow strategy
+  description: Update autofollow strategy
+  params:
+  - name: strategyid
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: strategy."
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /autofollow/strategies/{{strategyid}}
+    body: "{{body}}"
+- key: put_autofollow_strategies_strategyid_content
+  name: Update rules for strategy that was created with strategy builder
+  description: Update rules for strategy that was created with strategy builder
+  params:
+  - name: strategyid
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: strategy."
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /autofollow/strategies/{{strategyid}}/content
+    body: "{{body}}"
+- key: get_autofollow_strategies_strategyid_positions
+  name: Get positions for strategy
+  description: Get positions for strategy
+  params:
+  - name: strategyid
+    type: integer
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /autofollow/strategies/{{strategyid}}/positions
+- key: get_autofollow_strategies_strategyid_signals
+  name: Get trading signals for strategy
+  description: Get trading signals for strategy
+  params:
+  - name: strategyid
+    type: integer
+  - name: count
+    type: integer
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /autofollow/strategies/{{strategyid}}/signals
+    query:
+      count: "{{count}}"
+- key: post_autofollow_strategies_strategyid_signals
+  name: Send a new signal for autofollow strategy
+  description: Send a new signal for autofollow strategy
+  params:
+  - name: strategyid
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: signal."
+  folder: Tradematic Cloud API/Autofollow API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /autofollow/strategies/{{strategyid}}/signals
+    body: "{{body}}"
+- key: get_builder_rules
+  name: Get strategy builder rules list
+  description: Get strategy builder rules list
+  folder: Tradematic Cloud API/Builder API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /builder/rules
+- key: get_builder_rules_ruleid
+  name: Get strategy builder rules by ID
+  description: Get strategy builder rules by ID
+  params:
+  - name: ruleid
+    type: integer
+  folder: Tradematic Cloud API/Builder API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /builder/rules/{{ruleid}}
+- key: get_client_apikeys
+  name: Get API keys
+  description: Get API keys
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /client/apikeys
+- key: post_client_apikeys
+  name: Create new API key
+  description: Create new API key
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client/apikeys
+- key: delete_client_apikeys_keyid
+  name: Delete API key
+  description: Delete API key
+  params:
+  - name: keyid
+    type: integer
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /client/apikeys/{{keyid}}
+- key: get_client_users
+  name: Get users list
+  description: Get users list
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /client/users
+- key: post_client_users_login
+  name: Logs user into the system
+  description: Logs user into the system
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client/users/login
+- key: post_client_users_register
+  name: Register a new user
+  description: Register a new user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: user."
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client/users/register
+    body: "{{body}}"
+- key: get_client_users_userid
+  name: Get user by ID
+  description: Get user by ID
+  params:
+  - name: userid
+    type: integer
+  folder: Tradematic Cloud API/Client API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /client/users/{{userid}}
+- key: get_cloud_accounts
+  name: Get trading accounts list
+  description: Get trading accounts list
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/accounts
+- key: get_cloud_accounts_accountid
+  name: Get trading account by ID
+  description: Get trading account by ID
+  params:
+  - name: accountid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/accounts/{{accountid}}
+- key: post_cloud_accounts_accountid_closeall
+  name: Close all positions by account
+  description: Close all positions by account
+  params:
+  - name: accountid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloud/accounts/{{accountid}}/closeall
+- key: get_cloud_accounts_accountid_orders
+  name: Get orders list by account
+  description: Get orders list by account
+  params:
+  - name: accountid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/accounts/{{accountid}}/orders
+- key: post_cloud_accounts_accountid_orders
+  name: Place a new order
+  description: Place a new order
+  params:
+  - name: accountid
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: order."
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloud/accounts/{{accountid}}/orders
+    body: "{{body}}"
+- key: delete_cloud_accounts_accountid_orders_orderid
+  name: Cancel an order by ID
+  description: Cancel an order by ID
+  params:
+  - name: accountid
+    type: integer
+  - name: orderid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cloud/accounts/{{accountid}}/orders/{{orderid}}
+- key: get_cloud_accounts_accountid_snapshots
+  name: Get account equity and cash snapshots
+  description: Get account equity and cash snapshots
+  params:
+  - name: accountid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/accounts/{{accountid}}/snapshots
+- key: post_cloud_accounts_accountid_sync
+  name: Syhchronize an account with account active strategies
+  description: Syhchronize an account with account active strategies
+  params:
+  - name: accountid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloud/accounts/{{accountid}}/sync
+- key: get_cloud_accounts_accountid_trades
+  name: Get trades list by account
+  description: Get trades list by account
+  params:
+  - name: accountid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/accounts/{{accountid}}/trades
+- key: get_cloud_commands
+  name: Get commands list
+  description: Get commands list
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/commands
+- key: get_cloud_commands_commandid
+  name: Get command by ID
+  description: Get command by ID
+  params:
+  - name: commandid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/commands/{{commandid}}
+- key: get_cloud_connections
+  name: Get connections list
+  description: Get connections list
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/connections
+- key: post_cloud_connections
+  name: Create a new connection
+  description: Create a new connection
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: connection."
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloud/connections
+    body: "{{body}}"
+- key: get_cloud_connections_connectionid
+  name: Get connection by ID
+  description: Get connection by ID
+  params:
+  - name: connectionid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/connections/{{connectionid}}
+- key: put_cloud_connections_connectionid
+  name: Update existing connection
+  description: Update existing connection
+  params:
+  - name: connectionid
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: connection."
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cloud/connections/{{connectionid}}
+    body: "{{body}}"
+- key: delete_cloud_connections_connectionid
+  name: Delete connection by ID
+  description: Delete connection by ID
+  params:
+  - name: connectionid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cloud/connections/{{connectionid}}
+- key: get_cloud_connectors
+  name: Get available connectors list
+  description: Get available connectors list
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/connectors
+- key: get_cloud_connectors_connectorid
+  name: Get connector by ID
+  description: Get connector by ID
+  params:
+  - name: connectorid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/connectors/{{connectorid}}
+- key: get_cloud_sessions
+  name: Get sessions list
+  description: Get sessions list
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/sessions
+- key: get_cloud_sessions_sessionid
+  name: Get session by ID
+  description: Get session by ID
+  params:
+  - name: sessionid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/sessions/{{sessionid}}
+- key: get_cloud_strategies
+  name: Get list of active (executing) strategies
+  description: Get list of active (executing) strategies
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/strategies
+- key: post_cloud_strategies_start
+  name: Start a strategy execution for account
+  description: Start a strategy execution for account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: data."
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloud/strategies/start
+    body: "{{body}}"
+- key: get_cloud_strategies_strategyid
+  name: Get active (executing) strategy by ID
+  description: Get active (executing) strategy by ID
+  params:
+  - name: strategyid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /cloud/strategies/{{strategyid}}
+- key: post_cloud_strategies_strategyid_stop
+  name: Stop a strategy execution by ID
+  description: Stop a strategy execution by ID
+  params:
+  - name: strategyid
+    type: integer
+  folder: Tradematic Cloud API/Cloud API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloud/strategies/{{strategyid}}/stop
+- key: get_marketdata_markets
+  name: Get markets list
+  description: Get markets list
+  folder: Tradematic Cloud API/MarketData API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /marketdata/markets
+- key: get_marketdata_markets_marketid
+  name: Get market by ID
+  description: Get market by ID
+  params:
+  - name: marketid
+    type: integer
+  folder: Tradematic Cloud API/MarketData API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /marketdata/markets/{{marketid}}
+- key: get_marketdata_symbols
+  name: Get symbols list
+  description: Get symbols list
+  params:
+  - name: marketid
+    type: integer
+  - name: filter
+    type: integer
+  folder: Tradematic Cloud API/MarketData API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /marketdata/symbols
+    query:
+      filter: "{{filter}}"
+      marketid: "{{marketid}}"
+- key: get_marketdata_symbols_symbolid
+  name: Get symbol by ID
+  description: Get symbol by ID
+  params:
+  - name: symbolid
+    type: integer
+  folder: Tradematic Cloud API/MarketData API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /marketdata/symbols/{{symbolid}}
+- key: get_marketdata_symbols_symbolid_histdata
+  name: Get historical data for instrument
+  description: Get historical data for instrument
+  params:
+  - name: symbolid
+    type: integer
+  - name: tf
+    type: integer
+  - name: from
+    type: integer
+  - name: to
+    type: integer
+  folder: Tradematic Cloud API/MarketData API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /marketdata/symbols/{{symbolid}}/histdata
+    query:
+      from: "{{from}}"
+      tf: "{{tf}}"
+      to: "{{to}}"
+  records: /results
+- key: get_news_news
+  name: Get news list
+  description: Get news list
+  folder: Tradematic Cloud API/News API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /news/news
+- key: get_news_news_newsid
+  name: Get news by ID
+  description: Get news by ID
+  params:
+  - name: newsid
+    type: integer
+  folder: Tradematic Cloud API/News API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /news/news/{{newsid}}
+- key: get_ping
+  name: Ping
+  description: Ping
+  folder: Tradematic Cloud API/Status API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /ping
+- key: get_taskmanager_tasks
+  name: Get tasks list
+  description: Get tasks list
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks
+- key: post_taskmanager_tasks
+  name: Create a new task
+  description: Create a new task
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: task."
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /taskmanager/tasks
+    body: "{{body}}"
+- key: get_taskmanager_tasks_taskid
+  name: Get task by ID
+  description: Get task by ID
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}
+- key: get_taskmanager_tasks_taskid_bymonths
+  name: Get backtest data for equity chart, grouped by months
+  description: Get backtest data for equity chart, grouped by months
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/bymonths
+- key: get_taskmanager_tasks_taskid_byquarters
+  name: Get backtest data for equity chart, grouped by quarters
+  description: Get backtest data for equity chart, grouped by quarters
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/byquarters
+- key: get_taskmanager_tasks_taskid_byyears
+  name: Get backtest data for equity chart, grouped by years
+  description: Get backtest data for equity chart, grouped by years
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/byyears
+- key: get_taskmanager_tasks_taskid_contribution
+  name: Get backtest symbol contribution data
+  description: Get backtest symbol contribution data
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/contribution
+- key: get_taskmanager_tasks_taskid_drawdown
+  name: Get data for drawdown chart
+  description: Get data for drawdown chart
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/drawdown
+- key: get_taskmanager_tasks_taskid_equity
+  name: Get data for equity chart
+  description: Get data for equity chart
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/equity
+- key: get_taskmanager_tasks_taskid_equitypct
+  name: Get data for equity chart (%)
+  description: Get data for equity chart (%)
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/equitypct
+- key: get_taskmanager_tasks_taskid_equitypctsm
+  name: Get spared data for equity chart (%)
+  description: Get spared data for equity chart (%)
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/equitypctsm
+- key: get_taskmanager_tasks_taskid_folder
+  name: Get task result folder name
+  description: Get task result folder name
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/folder
+- key: get_taskmanager_tasks_taskid_performance
+  name: Get backtest statistics
+  description: Get backtest statistics
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/performance
+- key: get_taskmanager_tasks_taskid_result
+  name: Get task result
+  description: Get task result
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/result
+- key: get_taskmanager_tasks_taskid_result2
+  name: Get task result (version 2)
+  description: Get task result (version 2)
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/result2
+- key: get_taskmanager_tasks_taskid_status
+  name: Get task status
+  description: Get task status
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/status
+- key: get_taskmanager_tasks_taskid_trades
+  name: Get backtest trades list
+  description: Get backtest trades list
+  params:
+  - name: taskid
+    type: integer
+  folder: Tradematic Cloud API/TaskManager API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /taskmanager/tasks/{{taskid}}/trades
+- key: get_time
+  name: Get current server time
+  description: Get current server time
+  folder: Tradematic Cloud API/Status API
+  connector: tradematic_com
+  kind: http
+  request:
+    method: get
+    path: /time

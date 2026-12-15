@@ -1,0 +1,478 @@
+key: azure_com_trafficmanager
+name: azure.com:trafficmanager
+version: "0.1.0"
+connectors:
+- name: azure_com_trafficmanager
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: profiles_check_traffic_manager_relative_dns_name_availability
+  name: Profiles_CheckTrafficManagerRelativeDnsNameAvailability
+  description: Checks the availability of a Traffic Manager Relative DNS name.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Network/checkTrafficManagerNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: geographic_hierarchies_get_default
+  name: GeographicHierarchies_GetDefault
+  description: >-
+    Gets the default Geographic Hierarchy used by the Geographic traffic routing
+    method.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/GeographicHierarchies
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Network/trafficManagerGeographicHierarchies/default
+    query:
+      api-version: "{{api_version}}"
+- key: traffic_manager_user_metrics_keys_get
+  name: TrafficManagerUserMetricsKeys_Get
+  description: Get the subscription-level key used for Real User Metrics collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/RealUserMetrics
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficManagerUserMetricsKeys/default
+    query:
+      api-version: "{{api_version}}"
+- key: traffic_manager_user_metrics_keys_create_or_update
+  name: TrafficManagerUserMetricsKeys_CreateOrUpdate
+  description: Create or update a subscription-level key used for Real User Metrics collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/RealUserMetrics
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficManagerUserMetricsKeys/default
+    query:
+      api-version: "{{api_version}}"
+- key: traffic_manager_user_metrics_keys_delete
+  name: TrafficManagerUserMetricsKeys_Delete
+  description: Delete a subscription-level key used for Real User Metrics collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/RealUserMetrics
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficManagerUserMetricsKeys/default
+    query:
+      api-version: "{{api_version}}"
+- key: profiles_list_by_subscription
+  name: Profiles_ListBySubscription
+  description: Lists all Traffic Manager profiles within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/trafficmanagerprofiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: profiles_list_by_resource_group
+  name: Profiles_ListByResourceGroup
+  description: Lists all Traffic Manager profiles within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the Traffic Manager profiles to be
+      listed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: profiles_get
+  name: Profiles_Get
+  description: Gets a Traffic Manager profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Traffic Manager profile.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: profiles_create_or_update
+  name: Profiles_CreateOrUpdate
+  description: Create or update a Traffic Manager profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Traffic Manager profile.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: profiles_update
+  name: Profiles_Update
+  description: Update a Traffic Manager profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Traffic Manager profile.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: profiles_delete
+  name: Profiles_Delete
+  description: Deletes a Traffic Manager profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the Traffic Manager profile to be
+      deleted.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Profiles
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: heat_map_get
+  name: HeatMap_Get
+  description: Gets latest heatmap for Traffic Manager profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Traffic Manager endpoint.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: heat_map_type
+    type: choice
+    values:
+    - default
+    description: The type of HeatMap for the Traffic Manager profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: top_left
+    type: text
+    optional: true
+    description: The top left latitude,longitude pair of the rectangular viewport to query for.
+  - name: bot_right
+    type: text
+    optional: true
+    description: >-
+      The bottom right latitude,longitude pair of the rectangular viewport to query
+      for.
+  folder: TrafficManagerManagementClient/HeatMaps
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}/heatMaps/{{heat_map_type}}
+    query:
+      api-version: "{{api_version}}"
+      botRight: "{{bot_right}}"
+      topLeft: "{{top_left}}"
+- key: endpoints_get
+  name: Endpoints_Get
+  description: Gets a Traffic Manager endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Traffic Manager endpoint.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: endpoint_type
+    type: text
+    description: The type of the Traffic Manager endpoint.
+  - name: endpoint_name
+    type: text
+    description: The name of the Traffic Manager endpoint.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Endpoints
+  connector: azure_com_trafficmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}/{{endpoint_type}}/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: endpoints_create_or_update
+  name: Endpoints_CreateOrUpdate
+  description: Create or update a Traffic Manager endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the Traffic Manager endpoint to be
+      created or updated.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: endpoint_type
+    type: text
+    description: The type of the Traffic Manager endpoint to be created or updated.
+  - name: endpoint_name
+    type: text
+    description: The name of the Traffic Manager endpoint to be created or updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Endpoints
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}/{{endpoint_type}}/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_update
+  name: Endpoints_Update
+  description: Update a Traffic Manager endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the Traffic Manager endpoint to be
+      updated.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: endpoint_type
+    type: text
+    description: The type of the Traffic Manager endpoint to be updated.
+  - name: endpoint_name
+    type: text
+    description: The name of the Traffic Manager endpoint to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Endpoints
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}/{{endpoint_type}}/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: endpoints_delete
+  name: Endpoints_Delete
+  description: Deletes a Traffic Manager endpoint.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the Traffic Manager endpoint to be
+      deleted.
+  - name: profile_name
+    type: text
+    description: The name of the Traffic Manager profile.
+  - name: endpoint_type
+    type: text
+    description: The type of the Traffic Manager endpoint to be deleted.
+  - name: endpoint_name
+    type: text
+    description: The name of the Traffic Manager endpoint to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: TrafficManagerManagementClient/Endpoints
+  connector: azure_com_trafficmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/trafficmanagerprofiles/{{profile_name}}/{{endpoint_type}}/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"

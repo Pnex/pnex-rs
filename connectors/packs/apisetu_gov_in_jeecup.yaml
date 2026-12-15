@@ -1,0 +1,30 @@
+key: apisetu_gov_in_jeecup
+name: apisetu.gov.in:jeecup
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_jeecup
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /jeecup/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: adcrd
+  name: Admit Card
+  description: API to verify Admit Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Joint Entrance Examination Council, Uttar Pradesh, Uttar Pr…/APIs
+  connector: apisetu_gov_in_jeecup
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /adcrd/certificate
+    body: "{{body}}"

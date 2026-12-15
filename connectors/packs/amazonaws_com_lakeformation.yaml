@@ -1,0 +1,1001 @@
+key: amazonaws_com_lakeformation
+name: amazonaws.com:lakeformation
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_lakeformation
+  kind: rest
+  host: lakeformation.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: add_lftags_to_resource
+  name: AddLFTagsToResource
+  description: Attaches one or more LF-tags to an existing resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: LFTags, Resource. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AddLFTagsToResource
+    body: "{{body}}"
+- key: assume_decorated_role_with_saml
+  name: AssumeDecoratedRoleWithSAML
+  description: >-
+    <p>Allows a caller to assume an IAM role decorated as the SAML user specified
+    in the SAML assertion included in the request. This decoration allows Lake
+    Formation to enforce access policies against the SAML users and groups. This API
+    operation requires SAML federation setup in the caller’s account as it can only be
+    called with valid SAML assertions. Lake Formation does not scope down the permission
+    of the assumed role. All permissions attached to the role via the SAML federation
+    setup will be i…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PrincipalArn, RoleArn, SAMLAssertion. Optional: DurationSeconds."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AssumeDecoratedRoleWithSAML
+    body: "{{body}}"
+- key: batch_grant_permissions
+  name: BatchGrantPermissions
+  description: Batch operation to grant permissions to the principal.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Entries. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /BatchGrantPermissions
+    body: "{{body}}"
+- key: batch_revoke_permissions
+  name: BatchRevokePermissions
+  description: Batch operation to revoke permissions from the principal.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Entries. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /BatchRevokePermissions
+    body: "{{body}}"
+- key: cancel_transaction
+  name: CancelTransaction
+  description: >-
+    Attempts to cancel the specified transaction. Returns an exception if the
+    transaction was previously committed.
+  params:
+  - name: transaction_id
+    type: text
+    description: The transaction to cancel.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CancelTransaction
+    body:
+      TransactionId: "{{transaction_id}}"
+- key: commit_transaction
+  name: CommitTransaction
+  description: >-
+    Attempts to commit the specified transaction. Returns an exception if the
+    transaction was previously aborted. This API action is idempotent if called multiple
+    times for the same transaction.
+  params:
+  - name: transaction_id
+    type: text
+    description: The transaction to commit.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CommitTransaction
+    body:
+      TransactionId: "{{transaction_id}}"
+- key: create_data_cells_filter
+  name: CreateDataCellsFilter
+  description: >-
+    Creates a data cell filter to allow one to grant access to certain columns on
+    certain rows.
+  params:
+  - name: table_data
+    type: json
+    description: A structure that describes certain columns on certain rows.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateDataCellsFilter
+    body:
+      TableData: "{{table_data}}"
+- key: create_lftag
+  name: CreateLFTag
+  description: Creates an LF-tag with the specified name and values.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TagKey, TagValues. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateLFTag
+    body: "{{body}}"
+- key: delete_data_cells_filter
+  name: DeleteDataCellsFilter
+  description: Deletes a data cell filter.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DatabaseName, Name, TableCatalogId, TableName."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteDataCellsFilter
+    body: "{{body}}"
+- key: delete_lftag
+  name: DeleteLFTag
+  description: >-
+    Deletes the specified LF-tag given a key name. If the input parameter tag key
+    was not found, then the operation will throw an exception. When you delete an
+    LF-tag, the <code>LFTagPolicy</code> attached to the LF-tag becomes invalid. If the
+    deleted LF-tag was still assigned to any resource, the tag policy attach to the
+    deleted LF-tag will no longer be applied to the resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TagKey. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteLFTag
+    body: "{{body}}"
+- key: delete_objects_on_cancel
+  name: DeleteObjectsOnCancel
+  description: >-
+    <p>For a specific governed table, provides a list of Amazon S3 objects that
+    will be written during the current transaction and that can be automatically deleted
+    if the transaction is canceled. Without this call, no Amazon S3 objects are
+    automatically deleted when a transaction cancels. </p> <p> The Glue ETL library
+    function <code>write_dynamic_frame.from_catalog()</code> includes an option to
+    automatically call <code>DeleteObjectsOnCancel</code> before writes. For more
+    information, see <a href=…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DatabaseName, Objects, TableName, TransactionId. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteObjectsOnCancel
+    body: "{{body}}"
+- key: deregister_resource
+  name: DeregisterResource
+  description: >-
+    <p>Deregisters the resource as managed by the Data Catalog.</p> <p>When you
+    deregister a path, Lake Formation removes the path from the inline policy attached
+    to your service-linked role.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource that you want to deregister.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeregisterResource
+    body:
+      ResourceArn: "{{resource_arn}}"
+- key: describe_resource
+  name: DescribeResource
+  description: >-
+    Retrieves the current data access role for the given resource registered in
+    Lake Formation.
+  params:
+  - name: resource_arn
+    type: text
+    description: The resource ARN.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeResource
+    body:
+      ResourceArn: "{{resource_arn}}"
+- key: describe_transaction
+  name: DescribeTransaction
+  description: Returns the details of a single transaction.
+  params:
+  - name: transaction_id
+    type: text
+    description: The transaction for which to return status.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeTransaction
+    body:
+      TransactionId: "{{transaction_id}}"
+- key: extend_transaction
+  name: ExtendTransaction
+  description: >-
+    <p>Indicates to the service that the specified transaction is still active and
+    should not be treated as idle and aborted.</p> <p>Write transactions that remain
+    idle for a long period are automatically aborted unless explicitly extended.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: TransactionId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ExtendTransaction
+    body: "{{body}}"
+- key: get_data_cells_filter
+  name: GetDataCellsFilter
+  description: Returns a data cells filter.
+  params:
+  - name: database_name
+    type: text
+    description: A database in the Glue Data Catalog.
+  - name: name
+    type: text
+    description: The name given by the user to the data filter cell.
+  - name: table_catalog_id
+    type: text
+    description: The ID of the catalog to which the table belongs.
+  - name: table_name
+    type: text
+    description: A table in the database.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetDataCellsFilter
+    body:
+      DatabaseName: "{{database_name}}"
+      Name: "{{name}}"
+      TableCatalogId: "{{table_catalog_id}}"
+      TableName: "{{table_name}}"
+- key: get_data_lake_settings
+  name: GetDataLakeSettings
+  description: >-
+    Retrieves the list of the data lake administrators of a Lake Formation-managed
+    data lake.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetDataLakeSettings
+    body: "{{body}}"
+- key: get_effective_permissions_for_path
+  name: GetEffectivePermissionsForPath
+  description: >-
+    Returns the Lake Formation permissions for a specified table or database
+    resource located at a path in Amazon S3. <code>GetEffectivePermissionsForPath</code>
+    will not return databases and tables if the catalog is encrypted.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ResourceArn. Optional: CatalogId, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetEffectivePermissionsForPath
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_lftag
+  name: GetLFTag
+  description: Returns an LF-tag definition.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TagKey. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetLFTag
+    body: "{{body}}"
+- key: get_query_state
+  name: GetQueryState
+  description: >-
+    Returns the state of a query previously submitted. Clients are expected to poll
+    <code>GetQueryState</code> to monitor the current state of the planning before
+    retrieving the work units. A query state is only visible to the principal that
+    made the initial call to <code>StartQueryPlanning</code>.
+  params:
+  - name: query_id
+    type: text
+    description: The ID of the plan query operation.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetQueryState
+    body:
+      QueryId: "{{query_id}}"
+- key: get_query_statistics
+  name: GetQueryStatistics
+  description: Retrieves statistics on the planning and execution of a query.
+  params:
+  - name: query_id
+    type: text
+    description: The ID of the plan query operation.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetQueryStatistics
+    body:
+      QueryId: "{{query_id}}"
+- key: get_resource_lftags
+  name: GetResourceLFTags
+  description: Returns the LF-tags applied to a resource.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Resource. Optional: CatalogId, ShowAssignedLFTags."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetResourceLFTags
+    body: "{{body}}"
+- key: get_table_objects
+  name: GetTableObjects
+  description: >-
+    Returns the set of Amazon S3 objects that make up the specified governed table.
+    A transaction ID or timestamp can be specified for time-travel queries.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DatabaseName, TableName. Optional: CatalogId, MaxResults, NextToken, PartitionPredicate, QueryAsOfTime, TransactionId."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetTableObjects
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_temporary_glue_partition_credentials
+  name: GetTemporaryGluePartitionCredentials
+  description: >-
+    This API is identical to <code>GetTemporaryTableCredentials</code> except that
+    this is used when the target Data Catalog resource is of type Partition. Lake
+    Formation restricts the permission of the vended credentials with the same scope
+    down policy which restricts access to a single Amazon S3 prefix.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Partition, SupportedPermissionTypes, TableArn. Optional: AuditContext, DurationSeconds, Permissions."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetTemporaryGluePartitionCredentials
+    body: "{{body}}"
+- key: get_temporary_glue_table_credentials
+  name: GetTemporaryGlueTableCredentials
+  description: >-
+    Allows a caller in a secure environment to assume a role with permission to
+    access Amazon S3. In order to vend such credentials, Lake Formation assumes the role
+    associated with a registered location, for example an Amazon S3 bucket, with a
+    scope down policy which restricts the access to a single prefix.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: SupportedPermissionTypes, TableArn. Optional: AuditContext, DurationSeconds, Permissions."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetTemporaryGlueTableCredentials
+    body: "{{body}}"
+- key: get_work_unit_results
+  name: GetWorkUnitResults
+  description: >-
+    Returns the work units resulting from the query. Work units can be executed in
+    any order and in parallel.
+  params:
+  - name: query_id
+    type: text
+    description: The ID of the plan query operation for which to get results.
+  - name: work_unit_id
+    type: integer
+    description: >-
+      The work unit ID for which to get results. Value generated by enumerating
+      <code>WorkUnitIdMin</code> to <code>WorkUnitIdMax</code> (inclusive) from the
+      <code>WorkUnitRange</code> in the output of <code>GetWorkUnits</code>.
+  - name: work_unit_token
+    type: text
+    description: >-
+      A work token used to query the execution service. Token output from
+      <code>GetWorkUnits</code>.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetWorkUnitResults
+    body:
+      QueryId: "{{query_id}}"
+      WorkUnitId: "{{work_unit_id}}"
+      WorkUnitToken: "{{work_unit_token}}"
+- key: get_work_units
+  name: GetWorkUnits
+  description: >-
+    Retrieves the work units generated by the <code>StartQueryPlanning</code>
+    operation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: QueryId. Optional: NextToken, PageSize."
+  - name: page_size
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetWorkUnits
+    query:
+      NextToken: "{{next_token}}"
+      PageSize: "{{page_size}}"
+    body: "{{body}}"
+- key: grant_permissions
+  name: GrantPermissions
+  description: >-
+    <p>Grants permissions to the principal to access metadata in the Data Catalog
+    and data organized in underlying data storage such as Amazon S3.</p> <p>For
+    information about permissions, see <a
+    href="https://docs.aws.amazon.com/lake-formation/latest/dg/security-data-access.html">Security and Access Control to Metadata and
+    Data</a>.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Permissions, Principal, Resource. Optional: CatalogId, PermissionsWithGrantOption."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GrantPermissions
+    body: "{{body}}"
+- key: list_data_cells_filter
+  name: ListDataCellsFilter
+  description: Lists all the data cell filters on a table.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, Table."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListDataCellsFilter
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_lftags
+  name: ListLFTags
+  description: Lists LF-tags that the requester has permission to view.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CatalogId, MaxResults, NextToken, ResourceShareType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListLFTags
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_permissions
+  name: ListPermissions
+  description: >-
+    <p>Returns a list of the principal permissions on the resource, filtered by the
+    permissions of the caller. For example, if you are granted an ALTER permission,
+    you are able to see only the principal permissions for ALTER.</p> <p>This
+    operation returns only those permissions that have been explicitly granted.</p> <p>For
+    information about permissions, see <a
+    href="https://docs-aws.amazon.com/lake-formation/latest/dg/security-data-access.html">Security and Access Control to Metadata
+    and Data</a>.<…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CatalogId, IncludeRelated, MaxResults, NextToken, Principal, Resource, ResourceType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListPermissions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_resources
+  name: ListResources
+  description: Lists the resources registered to be managed by the Data Catalog.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: FilterConditionList, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListResources
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_table_storage_optimizers
+  name: ListTableStorageOptimizers
+  description: >-
+    Returns the configuration of all storage optimizers associated with a specified
+    table.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DatabaseName, TableName. Optional: CatalogId, MaxResults, NextToken, StorageOptimizerType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListTableStorageOptimizers
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_transactions
+  name: ListTransactions
+  description: >-
+    <p>Returns metadata about transactions and their status. To prevent the
+    response from growing indefinitely, only uncommitted transactions and those available
+    for time-travel queries are returned.</p> <p>This operation can help you identify
+    uncommitted transactions or to get information about transactions.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CatalogId, MaxResults, NextToken, StatusFilter."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListTransactions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: put_data_lake_settings
+  name: PutDataLakeSettings
+  description: >-
+    <p>Sets the list of data lake administrators who have admin privileges on all
+    resources managed by Lake Formation. For more information on admin privileges, see
+    <a
+    href="https://docs.aws.amazon.com/lake-formation/latest/dg/lake-formation-permissions.html">Granting Lake Formation Permissions</a>.</p> <p>This API replaces
+    the current list of data lake admins with the new list being passed. To add an
+    admin, fetch the current list and add the new admin to that list and pass that list
+    in this API.</…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DataLakeSettings. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutDataLakeSettings
+    body: "{{body}}"
+- key: register_resource
+  name: RegisterResource
+  description: >-
+    <p>Registers the resource as managed by the Data Catalog.</p> <p>To add or
+    update data, Lake Formation needs read/write access to the chosen Amazon S3 path.
+    Choose a role that you know has permission to do this, or choose the
+    AWSServiceRoleForLakeFormationDataAccess service-linked role. When you register the first Amazon
+    S3 path, the service-linked role and a new inline policy are created on your
+    behalf. Lake Formation adds the first path to the inline policy and attaches it to
+    the service-link…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ResourceArn. Optional: RoleArn, UseServiceLinkedRole, WithFederation."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RegisterResource
+    body: "{{body}}"
+- key: remove_lftags_from_resource
+  name: RemoveLFTagsFromResource
+  description: >-
+    Removes an LF-tag from the resource. Only database, table, or tableWithColumns
+    resource are allowed. To tag columns, use the column inclusion list in
+    <code>tableWithColumns</code> to specify column input.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: LFTags, Resource. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RemoveLFTagsFromResource
+    body: "{{body}}"
+- key: revoke_permissions
+  name: RevokePermissions
+  description: >-
+    Revokes permissions to the principal to access metadata in the Data Catalog and
+    data organized in underlying data storage such as Amazon S3.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Permissions, Principal, Resource. Optional: CatalogId, PermissionsWithGrantOption."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RevokePermissions
+    body: "{{body}}"
+- key: search_databases_by_lftags
+  name: SearchDatabasesByLFTags
+  description: >-
+    This operation allows a search on <code>DATABASE</code> resources by
+    <code>TagCondition</code>. This operation is used by admins who want to grant user
+    permissions on certain <code>TagConditions</code>. Before making a grant, the admin can
+    use <code>SearchDatabasesByTags</code> to find all resources where the given
+    <code>TagConditions</code> are valid to verify whether the returned resources can be
+    shared.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Expression. Optional: CatalogId, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SearchDatabasesByLFTags
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: search_tables_by_lftags
+  name: SearchTablesByLFTags
+  description: >-
+    This operation allows a search on <code>TABLE</code> resources by
+    <code>LFTag</code>s. This will be used by admins who want to grant user permissions on certain
+    LF-tags. Before making a grant, the admin can use
+    <code>SearchTablesByLFTags</code> to find all resources where the given <code>LFTag</code>s are valid to verify
+    whether the returned resources can be shared.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Expression. Optional: CatalogId, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SearchTablesByLFTags
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: start_query_planning
+  name: StartQueryPlanning
+  description: >-
+    <p>Submits a request to process a query statement.</p> <p>This operation
+    generates work units that can be retrieved with the <code>GetWorkUnits</code> operation
+    as soon as the query state is WORKUNITS_AVAILABLE or FINISHED.</p>
+  params:
+  - name: query_planning_context
+    type: json
+    description: A structure containing information about the query plan.
+  - name: query_string
+    type: text
+    description: A PartiQL query statement used as an input to the planner service.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartQueryPlanning
+    body:
+      QueryPlanningContext: "{{query_planning_context}}"
+      QueryString: "{{query_string}}"
+- key: start_transaction
+  name: StartTransaction
+  description: >-
+    Starts a new transaction and returns its transaction ID. Transaction IDs are
+    opaque objects that you can use to identify a transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: TransactionType."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartTransaction
+    body: "{{body}}"
+- key: update_data_cells_filter
+  name: UpdateDataCellsFilter
+  description: Updates a data cell filter.
+  params:
+  - name: table_data
+    type: json
+    description: A structure that describes certain columns on certain rows.
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateDataCellsFilter
+    body:
+      TableData: "{{table_data}}"
+- key: update_lftag
+  name: UpdateLFTag
+  description: >-
+    Updates the list of possible values for the specified LF-tag key. If the LF-tag
+    does not exist, the operation throws an EntityNotFoundException. The values in
+    the delete key values will be deleted from list of possible values. If any value
+    in the delete key values is attached to a resource, then API errors out with a 400
+    Exception - "Update not allowed". Untag the attribute before deleting the LF-tag
+    key's value.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: TagKey. Optional: CatalogId, TagValuesToAdd, TagValuesToDelete."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateLFTag
+    body: "{{body}}"
+- key: update_resource
+  name: UpdateResource
+  description: >-
+    Updates the data access role used for vending access to the given (registered)
+    resource in Lake Formation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ResourceArn, RoleArn. Optional: WithFederation."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateResource
+    body: "{{body}}"
+- key: update_table_objects
+  name: UpdateTableObjects
+  description: >-
+    Updates the manifest of Amazon S3 objects that make up the specified governed
+    table.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DatabaseName, TableName, WriteOperations. Optional: CatalogId, TransactionId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateTableObjects
+    body: "{{body}}"
+- key: update_table_storage_optimizer
+  name: UpdateTableStorageOptimizer
+  description: Updates the configuration of the storage optimizers for a table.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DatabaseName, StorageOptimizerConfig, TableName. Optional: CatalogId."
+  folder: AWS Lake Formation
+  connector: amazonaws_com_lakeformation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateTableStorageOptimizer
+    body: "{{body}}"

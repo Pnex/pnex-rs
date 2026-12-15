@@ -1,0 +1,77 @@
+key: eos_local
+name: eos.local
+version: "0.1.0"
+connectors:
+- name: eos_local
+  kind: rest
+  host: eos.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: connect
+  name: connect
+  description: Initiate a connection to a specified peer.
+  params:
+  - name: endpoint
+    type: text
+    description: the endpoint to connect to expressed as either IP address or URL
+  folder: Net API
+  connector: eos_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /net/connect
+    body:
+      endpoint: "{{endpoint}}"
+- key: connections
+  name: connections
+  description: Returns an array of all peer connection statuses.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Net API
+  connector: eos_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /net/connections
+    body: "{{body}}"
+- key: disconnect
+  name: disconnect
+  description: Initiate disconnection from a specified peer.
+  params:
+  - name: endpoint
+    type: text
+    description: the endpoint to disconnect from, expressed as either IP address or URL
+  folder: Net API
+  connector: eos_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /net/disconnect
+    body:
+      endpoint: "{{endpoint}}"
+- key: status
+  name: status
+  description: Retrieves the connection status for a specified peer.
+  params:
+  - name: endpoint
+    type: text
+    description: the endpoint to get the status for, to expressed as either IP address or URL
+  folder: Net API
+  connector: eos_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /net/status
+    body:
+      endpoint: "{{endpoint}}"

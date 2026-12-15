@@ -1,0 +1,104 @@
+key: azure_com_azsadmin_network
+name: azure.com:azsadmin-Network
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_network
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: on_prem_locations_list
+  name: OnPremLocations_List
+  description: Returns the list of supported locations
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/Network
+  connector: azure_com_azsadmin_network
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Network.Admin/locations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: locations_operation_results_list
+  name: LocationsOperationResults_List
+  description: Returns the list of operation results for a location
+  params:
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/Network
+  connector: azure_com_azsadmin_network
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Network.Admin/locations/{{location}}/operationResults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: locations_operations_list
+  name: LocationsOperations_List
+  description: Returns the list of support REST operations.
+  params:
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/Network
+  connector: azure_com_azsadmin_network
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Network.Admin/locations/{{location}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_list
+  name: Operations_List
+  description: Returns the list of support REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/Network
+  connector: azure_com_azsadmin_network
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Network.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_provider_state_get
+  name: ResourceProviderState_Get
+  description: Get an overview of the state of the network resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/Network
+  connector: azure_com_azsadmin_network
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network.Admin/adminOverview
+    query:
+      api-version: "{{api_version}}"

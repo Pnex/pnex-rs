@@ -1,0 +1,207 @@
+key: azure_com_azurestack_product
+name: azure.com:azurestack-Product
+version: "0.1.0"
+connectors:
+- name: azure_com_azurestack_product
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: products_list
+  name: Products_List
+  description: Returns a list of products.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: AzureStack Azure Bridge Client/Product
+  connector: azure_com_azurestack_product
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/products
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: products_get_products
+  name: Products_GetProducts
+  description: Returns a list of products.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deviceVersion, identitySystem."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: AzureStack Azure Bridge Client/Product
+  connector: azure_com_azurestack_product
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/products/_all/GetProducts
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: products_get
+  name: Products_Get
+  description: Returns the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: product_name
+    type: text
+    description: Name of the product.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: AzureStack Azure Bridge Client/Product
+  connector: azure_com_azurestack_product
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/products/{{product_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: products_get_product
+  name: Products_GetProduct
+  description: Returns the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: product_name
+    type: text
+    description: Name of the product.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deviceVersion, identitySystem."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: AzureStack Azure Bridge Client/Product
+  connector: azure_com_azurestack_product
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/products/{{product_name}}/GetProduct
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: products_list_details
+  name: Products_ListDetails
+  description: Returns the extended properties of a product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: product_name
+    type: text
+    description: Name of the product.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: AzureStack Azure Bridge Client/Product
+  connector: azure_com_azurestack_product
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/products/{{product_name}}/listDetails
+    query:
+      api-version: "{{api_version}}"
+- key: products_upload_log
+  name: Products_UploadLog
+  description: Returns the specified product.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group
+    type: text
+    description: Name of the resource group.
+  - name: registration_name
+    type: text
+    description: Name of the Azure Stack registration.
+  - name: product_name
+    type: text
+    description: Name of the product.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: details, error, operation, status."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: AzureStack Azure Bridge Client/Product
+  connector: azure_com_azurestack_product
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.AzureStack/registrations/{{registration_name}}/products/{{product_name}}/uploadProductLog
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

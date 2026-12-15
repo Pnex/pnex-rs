@@ -1,0 +1,143 @@
+key: sportsdata_io_soccer_v3_projections
+name: sportsdata.io:soccer-v3-projections
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_soccer_v3_projections
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/soccer/projections
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: dfs_slates_by_date
+  name: Dfs Slates By Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2020-02-18</code>"
+  folder: Soccer v3 Projections
+  connector: sportsdata_io_soccer_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByDate/{{date}}
+- key: injured_players_by_competition
+  name: Injured Players By Competition
+  description: >-
+    This endpoint provides all currently injured soccer players by competition,
+    along with injury details.
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competition
+    type: text
+    description: "An indication of a soccer competition/league. This value can be the CompetitionId or the Competition Key. Possible values include: <code>EPL</code>, <code>1</code>, <code>MLS</code>, <code>8</code>, etc."
+  folder: Soccer v3 Projections
+  connector: sportsdata_io_soccer_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuredPlayers/{{competition}}
+- key: projected_player_game_stats_by_competition_wdfs_salaries
+  name: Projected Player Game Stats by Competition (w/ DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competition
+    type: text
+    description: "An indication of a soccer competition/league. This value can be the CompetitionId or the Competition Key. Possible values include: <code>EPL</code>, <code>1</code>, <code>MLS</code>, <code>8</code>, etc."
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-02-27</code>, <code>2017-09-01</code>."
+  folder: Soccer v3 Projections
+  connector: sportsdata_io_soccer_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByCompetition/{{competition}}/{{date}}
+- key: projected_player_game_stats_by_date_wdfs_salaries
+  name: Projected Player Game Stats by Date (w/ DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-02-27</code>, <code>2017-09-01</code>."
+  folder: Soccer v3 Projections
+  connector: sportsdata_io_soccer_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByDate/{{date}}
+- key: projected_player_game_stats_by_player_wdfs_salaries
+  name: Projected Player Game Stats by Player (w/ DFS Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-02-27</code>, <code>2017-09-01</code>."
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>90026231</code>.
+  folder: Soccer v3 Projections
+  connector: sportsdata_io_soccer_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByPlayer/{{date}}/{{playerid}}
+- key: upcoming_dfs_slates_by_competition
+  name: Upcoming Dfs Slates By Competition
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competition_id
+    type: text
+    description: "The Competition Id. <br>Examples: <code>3</code>"
+  folder: Soccer v3 Projections
+  connector: sportsdata_io_soccer_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/UpcomingDfsSlatesByCompetition/{{competition_id}}

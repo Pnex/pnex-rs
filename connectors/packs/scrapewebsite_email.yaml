@@ -1,0 +1,62 @@
+key: scrapewebsite_email
+name: scrapewebsite.email
+version: "0.1.0"
+connectors:
+- name: scrapewebsite_email
+  kind: rest
+  host: scrapewebsite.email
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v1_ping_format
+  name: Returns whether the system is up.
+  description: <p>Returns ‘pong’ if the site is up</p>
+  folder: Scrape Website Email API/ping
+  connector: scrapewebsite_email
+  kind: http
+  request:
+    method: get
+    path: /v1/ping.json
+- key: get_v1_scrape_emails_format
+  name: >-
+    Returns a list of emails scraped by priority (ie. e-mails appear on top level
+    pages are first). Please note that subsequent calls to the same url wil…
+  params:
+  - name: website
+    type: text
+    description: <p>The website (ie. www.soundflair.com)</p>
+  - name: must_include
+    type: text
+    optional: true
+    description: >-
+      <table> <tbody> <tr> <td>Optional. The word(s) that the webpage must include
+      (otherwise it will skip scraping that page). Good if you want to scrape only
+      contact pages. Takes regex (ie. about</td> <td>contact).</td> </tr> </tbody> </table>
+  folder: Scrape Website Email API/scrape_emails
+  connector: scrapewebsite_email
+  kind: http
+  request:
+    method: get
+    path: /v1/scrape_emails.json
+    query:
+      must_include: "{{must_include}}"
+      website: "{{website}}"
+- key: get_v1_scrape_store_links_format
+  name: >-
+    Attempts to grab the google store url or the ios store url for a site, after
+    searching through the site.
+  params:
+  - name: website
+    type: text
+    description: <p>The website (ie. www.soundflair.com)</p>
+  folder: Scrape Website Email API/scrape_store_links
+  connector: scrapewebsite_email
+  kind: http
+  request:
+    method: get
+    path: /v1/scrape_store_links.json
+    query:
+      website: "{{website}}"

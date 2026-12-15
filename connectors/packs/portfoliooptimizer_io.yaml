@@ -1,0 +1,1475 @@
+key: portfoliooptimizer_io
+name: portfoliooptimizer.io
+version: "0.1.0"
+connectors:
+- name: portfoliooptimizer_io
+  kind: rest
+  host: api.portfoliooptimizer.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_assets_analysis_absorption_ratio
+  name: Absorption Ratio
+  description: Compute the absorption ratio associated to a universe of assets.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: assetsCovarianceMatrixEigenvectors."
+  folder: Portfolio Optimizer/Assets Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/analysis/absorption-ratio
+    body: "{{body}}"
+- key: post_assets_analysis_turbulence_index
+  name: Turbulence Index
+  description: Compute the turbulence index associated to a universe of assets.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_average_returns
+    type: json
+    description: >-
+      assetsAverageReturns[i] is the average return of asset i over an historical
+      reference period
+  - name: assets_covariance_matrix
+    type: json
+    description: >-
+      assetsCovarianceMatrix[i][j] is the covariance between the asset i and the
+      asset j over an historical reference period
+  - name: assets_returns
+    type: json
+    description: >-
+      assetsReturns[i] is the return of asset i over a period different from the
+      historical reference period
+  folder: Portfolio Optimizer/Assets Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/analysis/turbulence-index
+    body:
+      assets: "{{assets}}"
+      assetsAverageReturns: "{{assets_average_returns}}"
+      assetsCovarianceMatrix: "{{assets_covariance_matrix}}"
+      assetsReturns: "{{assets_returns}}"
+- key: post_assets_correlation_matrix
+  name: Correlation Matrix
+  description: "Compute the Pearson asset correlation matrix from either: * The asset returns * The asset covariance matrix"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_bounds
+  name: Correlation Matrix Bounds
+  description: >-
+    Compute the lower bounds and the upper bounds of an asset correlation matrix
+    associated to a given group of assets. References * [Kawee Numpacharoen & Kornkanok
+    Bunwong (2013) Boundaries of Correlation Adjustment with Applications to
+    Financial Risk Management, Applied Mathematical Finance, 20:4,
+    403-414](http://dx.doi.org/10.1080/1350486X.2012.723517).
+  params:
+  - name: assets
+    type: integer
+  - name: assets_correlation_matrix
+    type: json
+    description: >-
+      assetsCorrelationMatrix[i][j] is the correlation between the asset i and the
+      asset j
+  - name: assets_group
+    type: json
+    description: assetsGroup[k] is the indexes of the assets belonging to the assets group
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/bounds
+    body:
+      assets: "{{assets}}"
+      assetsCorrelationMatrix: "{{assets_correlation_matrix}}"
+      assetsGroup: "{{assets_group}}"
+- key: post_assets_correlation_matrix_denoised
+  name: Denoised Correlation Matrix
+  description: "Compute a denoised asset correlation matrix, using one of the following methods: * The eigenvalues clipping method, described in the first reference, which is based on random matrix theory References * [Laurent Laloux, Pierre Cizeau, Jean-Philippe Bouchaud, and Marc Potters, Noise Dressing of Financial Correlation Matrices, Phys. Rev. Lett. 83, 1467](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.83.1467)"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCorrelationMatrix, assetsCorrelationMatrixAspectRatio. Optional: denoisingMethod."
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/denoised
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_distance
+  name: Correlation Matrix Distance
+  description: "Compute the distance between an asset correlation matrix and a reference correlation matrix, using one of the following distance metrics: * Euclidean distance (default), which is the distance induced by [the Frobenius norm](https://en.wikipedia.org/wiki/Matrix_norm#Frobenius_norm) * Correlation matrix distance, defined in the first reference, which corresponds to [the cosine distance](https://en.wikipedia.org/wiki/Cosine_similarity) between the two vectorized asset correlation matrices * Bures…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCorrelationMatrix, referenceCorrelationMatrix. Optional: distanceMetric."
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/distance
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_effective_rank
+  name: Correlation Matrix Effective Rank
+  description: Compute the effective rank of an asset correlation matrix.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_correlation_matrix
+    type: json
+    description: >-
+      assetsCorrelationMatrix[i][j] is the correlation between the asset i and the
+      asset j
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/effective-rank
+    body:
+      assets: "{{assets}}"
+      assetsCorrelationMatrix: "{{assets_correlation_matrix}}"
+- key: post_assets_correlation_matrix_informativeness
+  name: Correlation Matrix Informativeness
+  description: "Compute the informativeness of an asset correlation matrix, using one of the following distance metrics: * Euclidean distance (default), which is the distance induced by [the Frobenius norm](https://en.wikipedia.org/wiki/Matrix_norm#Frobenius_norm) * Correlation matrix distance, defined in the second reference, which corresponds to [the cosine distance](https://en.wikipedia.org/wiki/Cosine_similarity) between the two vectorized asset correlation matrices * Bures distance, defined in the third r…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCorrelationMatrix. Optional: distanceMetric."
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/informativeness
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_nearest
+  name: Nearest Correlation Matrix
+  description: >-
+    Compute the _closest_ - in terms of [the Frobenius
+    norm](https://en.wikipedia.org/wiki/Matrix_norm#Frobenius_norm) - asset correlation matrix to an approximate
+    asset correlation matrix, optionally keeping a selected number of correlations
+    fixed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsApproximateCorrelationMatrix. Optional: assetsFixedCorrelations."
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/nearest
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_random
+  name: Random Correlation Matrix
+  description: >-
+    Generate an asset correlation matrix uniformly at random over the space of
+    positive definite correlation matrices.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/random
+    body:
+      assets: "{{assets}}"
+- key: post_assets_correlation_matrix_shrinkage
+  name: Correlation Matrix Shrinkage
+  description: "Compute an asset correlation matrix as a convex linear combination of an asset correlation matrix and a target correlation matrix, the target correlation matrix being either: * An equicorrelation matrix made of 1 * An equicorrelation matrix made of 0 * An equicorrelation matrix made of -1/(n-1), with n the number of assets * A provided correlation matrix References * [Steiner, Andreas, Manipulating Valid Correlation Matrices](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1878165)"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/shrinkage
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_theory_implied
+  name: Theory-Implied Correlation Matrix
+  description: "Compute the theory-implied asset correlation matrix associated with: * A hierarchical classification of a universe of assets * An asset correlation matrix"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCorrelationMatrix. Optional: clusteringMethod."
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/theory-implied
+    body: "{{body}}"
+- key: post_assets_correlation_matrix_validation
+  name: Correlation Matrix Validation
+  description: Validate whether a matrix is an asset correlation matrix.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_correlation_matrix
+    type: json
+    description: >-
+      assetsCorrelationMatrix[i][j] is the correlation between the asset i and the
+      asset j
+  folder: Portfolio Optimizer/Assets Correlation Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/correlation/matrix/validation
+    body:
+      assets: "{{assets}}"
+      assetsCorrelationMatrix: "{{assets_correlation_matrix}}"
+- key: post_assets_covariance_matrix
+  name: Covariance Matrix
+  description: "Compute the covariance matrix of assets from either: * The asset correlation matrix and their volatilities (i.e., standard deviations) * The asset correlation matrix and their variances * The asset returns"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Assets Covariance Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/covariance/matrix
+    body: "{{body}}"
+- key: post_assets_covariance_matrix_effective_rank
+  name: Covariance Matrix Effective Rank
+  description: Compute the effective rank of an asset covariance matrix.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_covariance_matrix
+    type: json
+    description: >-
+      assetsCovarianceMatrix[i][j] is the covariance between the asset i and the
+      asset j
+  folder: Portfolio Optimizer/Assets Covariance Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/covariance/matrix/effective-rank
+    body:
+      assets: "{{assets}}"
+      assetsCovarianceMatrix: "{{assets_covariance_matrix}}"
+- key: post_assets_covariance_matrix_exponentially_weighted
+  name: Exponentially Weighted Covariance Matrix
+  description: Compute an exponentially weighted covariance matrix of assets returns.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets. Optional: decayFactor."
+  folder: Portfolio Optimizer/Assets Covariance Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/covariance/matrix/exponentially-weighted
+    body: "{{body}}"
+- key: post_assets_covariance_matrix_validation
+  name: Covariance Matrix Validation
+  description: Validate whether a matrix is a covariance matrix.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_covariance_matrix
+    type: json
+    description: >-
+      assetsCovarianceMatrix[i][j] is the covariance between the asset i and the
+      asset j
+  folder: Portfolio Optimizer/Assets Covariance Matrix
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/covariance/matrix/validation
+    body:
+      assets: "{{assets}}"
+      assetsCovarianceMatrix: "{{assets_covariance_matrix}}"
+- key: post_assets_kurtosis
+  name: Kurtosis
+  description: Compute the kurtosis of one or several asset(s), from the asset returns.
+  params:
+  - name: assets
+    type: json
+  folder: Portfolio Optimizer/Assets Kurtosis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/kurtosis
+    body:
+      assets: "{{assets}}"
+- key: post_assets_prices_adjusted
+  name: Adjusted Prices
+  description: "Compute the backward-adjusted prices of one or several asset(s) for one or several date(s) from: * Unadjusted prices * Capital distributions, like stock dividends * Splits, like stock splits"
+  params:
+  - name: assets
+    type: json
+  folder: Portfolio Optimizer/Assets Prices
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/prices/adjusted
+    body:
+      assets: "{{assets}}"
+- key: post_assets_prices_adjusted_forward
+  name: Forward-Adjusted Prices
+  description: "Compute the forward-adjusted prices of one or several asset(s) for one or several date(s) from: * Unadjusted prices * Capital distributions, like stock dividends * Splits, like stock splits"
+  params:
+  - name: assets
+    type: json
+  folder: Portfolio Optimizer/Assets Prices
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/prices/adjusted/forward
+    body:
+      assets: "{{assets}}"
+- key: post_assets_returns
+  name: Arithmetic Returns
+  description: >-
+    Compute the arithmetic return(s) of one or several asset(s) for one or several
+    time period(s).
+  params:
+  - name: assets
+    type: json
+  folder: Portfolio Optimizer/Assets Returns
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/returns
+    body:
+      assets: "{{assets}}"
+- key: post_assets_returns_average
+  name: Arithmetic Average Return
+  description: Compute the arithmetic average of the return(s) of one or several asset(s).
+  params:
+  - name: assets
+    type: json
+  folder: Portfolio Optimizer/Assets Returns
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/returns/average
+    body:
+      assets: "{{assets}}"
+- key: post_assets_returns_simulation_bootstrap
+  name: Bootstrap
+  description: >-
+    Simulate the return(s) of one or several asset(s) for one or several time
+    period(s) using a bootstrap method.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets. Optional: bootstrapAverageBlockLength, bootstrapBlockLength, bootstrapMethod, simulations, simulationsLength."
+  folder: Portfolio Optimizer/Assets Returns Simulation
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/returns/simulation/bootstrap
+    body: "{{body}}"
+- key: post_assets_skewness
+  name: Skewness
+  description: Compute the skewness of one or several asset(s), from the asset returns.
+  params:
+  - name: assets
+    type: json
+  folder: Portfolio Optimizer/Assets Skewness
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/skewness
+    body:
+      assets: "{{assets}}"
+- key: post_assets_variance
+  name: Variance
+  description: "Compute the variance of one or several asset(s) from either: * The asset returns * The asset covariance matrix * The asset volatility(ies)"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Assets Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/variance
+    body: "{{body}}"
+- key: post_assets_volatility
+  name: Volatility
+  description: "Compute the volatility (i.e., standard deviation) of one or several asset(s) from either: * The asset returns * The asset covariance matrix * The asset variance(s)"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Assets Volatility
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assets/volatility
+    body: "{{body}}"
+- key: post_factors_residualization
+  name: Residualization
+  description: >-
+    Compute the residuals of a factor against a set of factors, using a
+    returns-based linear regression analysis.
+  params:
+  - name: factors
+    type: json
+  - name: residualized_factor
+    type: integer
+    description: The index of the factor to residualize
+  folder: Portfolio Optimizer/Factors
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /factors/residualization
+    body:
+      factors: "{{factors}}"
+      residualizedFactor: "{{residualized_factor}}"
+- key: post_portfolio_analysis_alpha
+  name: Alpha
+  description: >-
+    Compute the Jensen’s alpha of one or several portfolio(s) in the Capital Asset
+    Pricing Model (CAPM).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/alpha
+    body: "{{body}}"
+- key: post_portfolio_analysis_beta
+  name: Beta
+  description: >-
+    Compute the beta of one or several portfolio(s) in the Capital Asset Pricing
+    Model (CAPM).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/beta
+    body: "{{body}}"
+- key: post_portfolio_analysis_conditional_value_at_risk
+  name: Conditional Value At Risk
+  description: >-
+    Compute the conditional value at risk of one or several portfolio(s) from
+    portfolio values.
+  params:
+  - name: alpha
+    type: number
+    description: The conditional value at risk level
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/conditional-value-at-risk
+    body:
+      alpha: "{{alpha}}"
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_analysis_contributions_return
+  name: Return Contributions
+  description: >-
+    Perform a return contribution analysis of one or several portfolio(s),
+    optionally using groups of assets.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsReturns, portfolios. Optional: assetsGroups."
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/contributions/return
+    body: "{{body}}"
+- key: post_portfolio_analysis_contributions_risk
+  name: Risk Contributions
+  description: >-
+    Perform a risk contribution analysis of one or several portfolio(s), optionally
+    using groups of assets.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, portfolios. Optional: assetsGroups."
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/contributions/risk
+    body: "{{body}}"
+- key: post_portfolio_analysis_correlation_spectrum
+  name: Correlation Spectrum
+  description: Compute the correlation spectrum of one or several portfolio(s).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/correlation-spectrum
+    body: "{{body}}"
+- key: post_portfolio_analysis_diversification_ratio
+  name: Diversification Ratio
+  description: Compute the diversification ratio of one or several portfolio(s).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/diversification-ratio
+    body: "{{body}}"
+- key: post_portfolio_analysis_drawdowns
+  name: Drawdowns
+  description: >-
+    Compute the drawdown function - also called the underwater equity curve -, as
+    well as the worst 10 drawdowns of one or several portfolio(s).
+  params:
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/drawdowns
+    body:
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_analysis_effective_number_of_bets
+  name: Effective Number of Bets
+  description: Compute the effective number of bets of one or several portfolio(s).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, portfolios. Optional: factorsExtractionMethod."
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/effective-number-of-bets
+    body: "{{body}}"
+- key: post_portfolio_analysis_factors_exposures
+  name: Factor Exposures
+  description: >-
+    Compute the exposures of one or several portfolio(s) to a set of factors, using
+    a returns-based linear regression analysis.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: portfolios. Optional: factors."
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/factors/exposures
+    body: "{{body}}"
+- key: post_portfolio_analysis_mean_variance_efficient_frontier
+  name: Mean-Variance Efficient Frontier
+  description: "Compute the discretized mean-variance efficient frontier associated to a list of assets, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraint"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, assetsReturns. Optional: constraints, portfolios."
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/mean-variance/efficient-frontier
+    body: "{{body}}"
+- key: post_portfolio_analysis_mean_variance_minimum_variance_frontier
+  name: Mean-Variance Minimum Variance Frontier
+  description: "Compute the discretized mean-variance minimum variance frontier associated to a list of assets, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraint"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, assetsReturns. Optional: constraints, portfolios."
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/mean-variance/minimum-variance-frontier
+    body: "{{body}}"
+- key: post_portfolio_analysis_return
+  name: Arithmetic Return
+  description: "Compute the arithmetic return of one or several portfolio(s) from either: * Portfolio assets arithmetic returns * Portfolio values"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/return
+    body: "{{body}}"
+- key: post_portfolio_analysis_returns_average
+  name: Arithmetic Average Return (post_portfolio_analysis_returns_average)
+  description: >-
+    Compute the arithmetic average of the arithmetic return(s) of one or several
+    portfolio(s).
+  params:
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/returns/average
+    body:
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_analysis_sharpe_ratio
+  name: Sharpe Ratio
+  description: "Compute the Sharpe ratio of one or several portfolio(s) from either: * Portfolio assets arithmetic returns and assets covariance matrix * Portfolio values"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis Sharpe ratio
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/sharpe-ratio
+    body: "{{body}}"
+- key: post_portfolio_analysis_sharpe_ratio_bias_adjusted
+  name: Bias-Adjusted Sharpe Ratio
+  description: >-
+    Compute the Sharpe ratio of one or several portfolio(s), adjusted for small
+    sample bias.
+  params:
+  - name: portfolios
+    type: json
+  - name: risk_free_rate
+    type: number
+    description: The risk free rate
+  folder: Portfolio Optimizer/Portfolio Analysis Sharpe ratio
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/sharpe-ratio/bias-adjusted
+    body:
+      portfolios: "{{portfolios}}"
+      riskFreeRate: "{{risk_free_rate}}"
+- key: post_portfolio_analysis_sharpe_ratio_confidence_interval
+  name: Sharpe Ratio Confidence Interval
+  description: Build a confidence interval for the Sharpe ratio of one or several portfolio(s).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: portfolios, riskFreeRate. Optional: confidenceIntervalType, confidenceLevel."
+  folder: Portfolio Optimizer/Portfolio Analysis Sharpe ratio
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/sharpe-ratio/confidence-interval
+    body: "{{body}}"
+- key: post_portfolio_analysis_sharpe_ratio_probabilistic
+  name: Probabilistic Sharpe Ratio
+  description: Compute the probabilistic Sharpe ratio of one or several portfolio(s).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis Sharpe ratio
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/sharpe-ratio/probabilistic
+    body: "{{body}}"
+- key: post_portfolio_analysis_sharpe_ratio_probabilistic_minimum_track
+  name: Minimum Track Record Length
+  description: Compute the minimum track record length of one or several portfolio(s).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis Sharpe ratio
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/sharpe-ratio/probabilistic/minimum-track-record-length
+    body: "{{body}}"
+- key: post_portfolio_analysis_tracking_error
+  name: Tracking Error
+  description: Compute the tracking error between a benchmark and one or several portfolio(s).
+  params:
+  - name: benchmark_returns
+    type: json
+    description: >-
+      benchmarkReturns[t] is the return of the benchmark at the time t; the
+      benchmarkReturns array must have the same length as all the portfolioReturns arrays
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/tracking-error
+    body:
+      benchmarkReturns: "{{benchmark_returns}}"
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_analysis_ulcer_index
+  name: Ulcer Index
+  description: Compute the Ulcer Index of one or several portfolio(s).
+  params:
+  - name: portfolios
+    type: json
+  - name: risk_free_rate
+    type: number
+    description: The risk free rate
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/ulcer-index
+    body:
+      portfolios: "{{portfolios}}"
+      riskFreeRate: "{{risk_free_rate}}"
+- key: post_portfolio_analysis_ulcer_performance_index
+  name: Ulcer Performance Index
+  description: Compute the Ulcer Performance Index of one or several portfolio(s).
+  params:
+  - name: portfolios
+    type: json
+  - name: risk_free_rate
+    type: number
+    description: The risk free rate
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/ulcer-performance-index
+    body:
+      portfolios: "{{portfolios}}"
+      riskFreeRate: "{{risk_free_rate}}"
+- key: post_portfolio_analysis_value_at_risk
+  name: Value At Risk
+  description: Compute the value at risk of one or several portfolio(s) from portfolio values.
+  params:
+  - name: alpha
+    type: number
+    description: The value at risk level
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/value-at-risk
+    body:
+      alpha: "{{alpha}}"
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_analysis_volatility
+  name: Volatility (post_portfolio_analysis_volatility)
+  description: "Compute the volatility (i.e., standard deviation) of one or several portfolio(s) from either: * Portfolio assets covariance matrix * Portfolio values"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Portfolio Optimizer/Portfolio Analysis
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/analysis/volatility
+    body: "{{body}}"
+- key: post_portfolio_construction_investable
+  name: Investable Portfolio
+  description: "Compute an investable portfolio as close as possible, in terms of assets weights, to a desired portfolio, taking into account: * The desired assets weights * The desired assets groups weights * The desired maximum assets groups weights * The prices of the assets * The portfolio value * The requirement to purchase some assets by round lots or by odd lots * The possibility to purchase some assets by a fractional quantity of shares * The requirement to purchase a minimum number of shares, or a min…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsPrices, portfolioValue. Optional: assetsGroups, assetsGroupsWeights, assetsMinimumNotionalValues, assetsMinimumPositions, assetsSizeLots, assetsWeights, maximumAssetsGroupsWeights."
+  folder: Portfolio Optimizer/Portfolio Construction
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/construction/investable
+    body: "{{body}}"
+- key: post_portfolio_construction_mimicking
+  name: Mimicking Portfolio
+  description: "Construct a portfolio as close as possible, in terms of returns, to a benchmark, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, benchmarkReturns. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Construction
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/construction/mimicking
+    body: "{{body}}"
+- key: post_portfolio_construction_random
+  name: Random Portfolio
+  description: "Construct one or several random portfolio(s), optionally subject to: * Minimum and maximum weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets. Optional: constraints, portfolios."
+  folder: Portfolio Optimizer/Portfolio Construction
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/construction/random
+    body: "{{body}}"
+- key: post_portfolio_optimization_equal_risk_contributions
+  name: Equal Risk Contributions Portfolio
+  description: "Compute the asset weights of the equal risk contributions portfolio, optionally subject to: * Minimum and maximum weights constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/equal-risk-contributions
+    body: "{{body}}"
+- key: post_portfolio_optimization_equal_sharpe_ratio_contributions
+  name: Equal Sharpe Ratio Contributions Portfolio
+  description: Compute the asset weights of the equal Sharpe Ratio contributions portfolio.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_covariance_matrix
+    type: json
+    description: >-
+      assetsCovarianceMatrix[i][j] is the covariance between the asset i and the
+      asset j
+  - name: assets_returns
+    type: json
+    description: assetsReturns[i] is the arithmetic return of asset i
+  - name: risk_free_rate
+    type: number
+    description: The risk free rate
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/equal-sharpe-ratio-contributions
+    body:
+      assets: "{{assets}}"
+      assetsCovarianceMatrix: "{{assets_covariance_matrix}}"
+      assetsReturns: "{{assets_returns}}"
+      riskFreeRate: "{{risk_free_rate}}"
+- key: post_portfolio_optimization_equal_volatility_weighted
+  name: Equal Volatility Weighted Portfolio
+  description: Compute the asset weights of the equal volatility-weighted portfolio.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_volatilities
+    type: json
+    description: assetsVolatilities[i] is the volatility of the asset i
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/equal-volatility-weighted
+    body:
+      assets: "{{assets}}"
+      assetsVolatilities: "{{assets_volatilities}}"
+- key: post_portfolio_optimization_equal_weighted
+  name: Equal Weighted Portfolio
+  description: Compute the asset weights of the equal-weighted portfolio.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/equal-weighted
+    body:
+      assets: "{{assets}}"
+- key: post_portfolio_optimization_hierarchical_risk_parity
+  name: Hierarchical Risk Parity Portfolio
+  description: "Compute the asset weights of the hierarchical risk parity portfolio, optionally subject to: * Minimum and maximum weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: clusteringMethod, clusteringOrdering, constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/hierarchical-risk-parity
+    body: "{{body}}"
+- key: post_portfolio_optimization_hierarchical_risk_parity_clustering_
+  name: Hierarchical Clustering-Based Risk Parity Portfolio
+  description: "Compute the asset weights of the hierarchical clustering-based risk parity portfolio, optionally subject to: * Minimum and maximum weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: acrossClusterAllocationMethod, clusteringMethod, clusteringOrdering, clusters, constraints, withinClusterAllocationMethod."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/hierarchical-risk-parity/clustering-based
+    body: "{{body}}"
+- key: post_portfolio_optimization_inverse_variance_weighted
+  name: Inverse Variance Weighted Portfolio
+  description: Compute the asset weights of the inverse variance-weighted portfolio.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_variances
+    type: json
+    description: assetsVariances[i] is the variance of the asset i
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/inverse-variance-weighted
+    body:
+      assets: "{{assets}}"
+      assetsVariances: "{{assets_variances}}"
+- key: post_portfolio_optimization_inverse_volatility_weighted
+  name: Inverse Volatility Weighted Portfolio
+  description: Compute the asset weights of the inverse volatility-weighted portfolio.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_volatilities
+    type: json
+    description: assetsVolatilities[i] is the volatility of the asset i
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/inverse-volatility-weighted
+    body:
+      assets: "{{assets}}"
+      assetsVolatilities: "{{assets_volatilities}}"
+- key: post_portfolio_optimization_market_capitalization_weighted
+  name: Market Capitalization Weighted Portfolio
+  description: Compute the asset weights of the market capitalization-weighted portfolio.
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_market_capitalizations
+    type: json
+    description: assetsMarketCapitalizations[i] is the market capitalization of the asset i
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/market-capitalization-weighted
+    body:
+      assets: "{{assets}}"
+      assetsMarketCapitalizations: "{{assets_market_capitalizations}}"
+- key: post_portfolio_optimization_maximum_decorrelation
+  name: Maximum Decorrelation Portfolio
+  description: "Compute the asset weights of the maximum decorrelation portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCorrelationMatrix. Optional: assetsReturns, constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-decorrelation
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_return
+  name: Maximum Return Portfolio
+  description: "Compute the asset weights of the maximum return portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsReturns. Optional: assetsCovarianceMatrix, constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-return
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_return_diversified
+  name: Diversified Maximum Return Portfolio
+  description: "Compute the asset weights of the diversified maximum return portfolio, as defined in the first reference, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsReturns. Optional: assetsCovarianceMatrix, constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-return/diversified
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_return_subset_resampling_bas
+  name: Subset Resampling-Based Maximum Return Portfolio
+  description: "Compute the asset weights of the subset resampling-based maximum return portfolio, following the methodology described in the first and the second references, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsReturns. Optional: assetsCovarianceMatrix, constraints, subsetPortfolios, subsetPortfoliosAggregationMethod, subsetPortfoliosEnumerationMethod, subsetSize."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-return/subset-resampling-based
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_sharpe_ratio
+  name: Maximum Sharpe Ratio Portfolio
+  description: "Compute the asset weights of the maximum Sharpe ratio portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, assetsReturns, riskFreeRate. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-sharpe-ratio
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_sharpe_ratio_diversified
+  name: Diversified Maximum Sharpe Ratio Portfolio
+  description: "Compute the asset weights of the diversified maximum Sharpe ratio portfolio, as defined in the first reference, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, assetsReturns, riskFreeRate. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-sharpe-ratio/diversified
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_sharpe_ratio_subset_resampli
+  name: Subset Resampling-Based Maximum Sharpe Ratio Portfolio
+  description: "Compute the asset weights of the susbet resampling-based maximum Sharpe ratio portfolio, following the methodology described in the first and the second references, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, assetsReturns, riskFreeRate. Optional: constraints, subsetPortfolios, subsetPortfoliosAggregationMethod, subsetPortfoliosEnumerationMethod, subsetSize."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-sharpe-ratio/subset-resampling-based
+    body: "{{body}}"
+- key: post_portfolio_optimization_maximum_ulcer_performance_index
+  name: Maximum Ulcer Performance Index Portfolio
+  description: "Compute the asset weights of the maximum Ulcer Performance Index portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, riskFreeRate. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/maximum-ulcer-performance-index
+    body: "{{body}}"
+- key: post_portfolio_optimization_mean_variance_efficient
+  name: Mean-Variance Efficient Portfolio
+  description: "Compute the asset weights of a mean-variance efficient portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_covariance_matrix
+    type: json
+    description: >-
+      assetsCovarianceMatrix[i][j] is the covariance between the asset i and the
+      asset j
+  - name: assets_returns
+    type: json
+    description: assetsReturns[i] is the arithmetic return of asset i
+  - name: constraints
+    type: json
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/mean-variance-efficient
+    body:
+      assets: "{{assets}}"
+      assetsCovarianceMatrix: "{{assets_covariance_matrix}}"
+      assetsReturns: "{{assets_returns}}"
+      constraints: "{{constraints}}"
+- key: post_portfolio_optimization_mean_variance_efficient_diversified
+  name: Diversified Mean-Variance Efficient Portfolio
+  description: "Compute the asset weights of a diversified mean-variance efficient portfolio, as defined in the first reference, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: assets
+    type: integer
+    description: The number of assets
+  - name: assets_covariance_matrix
+    type: json
+    description: >-
+      assetsCovarianceMatrix[i][j] is the covariance between the asset i and the
+      asset j
+  - name: assets_returns
+    type: json
+    description: assetsReturns[i] is the arithmetic return of asset i
+  - name: constraints
+    type: json
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/mean-variance-efficient/diversified
+    body:
+      assets: "{{assets}}"
+      assetsCovarianceMatrix: "{{assets_covariance_matrix}}"
+      assetsReturns: "{{assets_returns}}"
+      constraints: "{{constraints}}"
+- key: post_portfolio_optimization_mean_variance_efficient_subset_resam
+  name: Subset Resampling-Based Mean-Variance Efficient Portfolio
+  description: "Compute the asset weights of a subset resampling-based mean-variance efficient portfolio, following the methodology described in the first and the second references, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix, assetsReturns, constraints. Optional: subsetPortfolios, subsetPortfoliosAggregationMethod, subsetPortfoliosEnumerationMethod, subsetSize."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/mean-variance-efficient/subset-resampling-based
+    body: "{{body}}"
+- key: post_portfolio_optimization_minimum_correlation
+  name: Minimum Correlation Portfolio
+  description: >-
+    Compute the asset weights of the (heuristic) minimum correlation portfolio,
+    which is a portfolio built using the Minimum Correlation Algorithm discovered by
+    [David Varadi](https://cssanalytics.wordpress.com/).
+  params:
+  - name: assets
+    type: integer
+  - name: assets_correlation_matrix
+    type: json
+    description: >-
+      assetsCorrelationMatrix[i][j] is the correlation between the asset i and the
+      asset j; required if assetsReturns is not provided
+  - name: assets_volatilities
+    type: json
+    description: >-
+      assetsVariances[i] is the volatility of the asset i; required if
+      assetsCorrelationMatrix is provided and assetsVariances is not provided
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/minimum-correlation
+    body:
+      assets: "{{assets}}"
+      assetsCorrelationMatrix: "{{assets_correlation_matrix}}"
+      assetsVolatilities: "{{assets_volatilities}}"
+- key: post_portfolio_optimization_minimum_ulcer_index
+  name: Minimum Ulcer Index Portfolio
+  description: "Compute the asset weights of the minimum Ulcer Index portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/minimum-ulcer-index
+    body: "{{body}}"
+- key: post_portfolio_optimization_minimum_variance
+  name: Minimum Variance Portfolio
+  description: "Compute the asset weights of the minimum variance portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: assetsReturns, constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/minimum-variance
+    body: "{{body}}"
+- key: post_portfolio_optimization_minimum_variance_diversified
+  name: Diversified Minimum Variance Portfolio
+  description: "Compute the asset weights of the diversified minimum variance portfolio, as defined in the first reference, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: assetsReturns, constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/minimum-variance/diversified
+    body: "{{body}}"
+- key: post_portfolio_optimization_minimum_variance_subset_resampling_b
+  name: Subset Resampling-Based Minimum Variance Portfolio
+  description: "Compute the asset weights of the subset resampling-based minimum variance portfolio, following the methodology described in the first and the second references, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: assetsReturns, constraints, subsetPortfolios, subsetPortfoliosAggregationMethod, subsetPortfoliosEnumerationMethod, subsetSize."
+  folder: Portfolio Optimizer/Portfolio Optimization Mean-Variance
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/minimum-variance/subset-resampling-based
+    body: "{{body}}"
+- key: post_portfolio_optimization_most_diversified
+  name: Most Diversified Portfolio
+  description: "Compute the asset weights of the most diversified portfolio, optionally subject to: * Minimum and maximum weights constraints * Maximum group weights constraints * Minimum and maximum portfolio exposure constraints"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets, assetsCovarianceMatrix. Optional: constraints."
+  folder: Portfolio Optimizer/Portfolio Optimization
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/optimization/most-diversified
+    body: "{{body}}"
+- key: post_portfolio_simulation_rebalancing_drift_weight
+  name: Drift-weight Portfolio Rebalancing
+  description: >-
+    Simulate the evolution of one or several portfolio(s) over one or several time
+    period(s), the portfolio(s) being never rebalanced (a.k.a. buy and hold).
+  params:
+  - name: assets
+    type: json
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Simulation
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/simulation/rebalancing/drift-weight
+    body:
+      assets: "{{assets}}"
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_simulation_rebalancing_fixed_weight
+  name: Fixed-weight Portfolio Rebalancing
+  description: >-
+    Simulate the evolution of one or several portfolio(s) over one or several time
+    period(s), the portfolio(s) being rebalanced toward fixed weights at the
+    beginning of each time period.
+  params:
+  - name: assets
+    type: json
+  - name: portfolios
+    type: json
+  folder: Portfolio Optimizer/Portfolio Simulation
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/simulation/rebalancing/fixed-weight
+    body:
+      assets: "{{assets}}"
+      portfolios: "{{portfolios}}"
+- key: post_portfolio_simulation_rebalancing_random_weight
+  name: Random-weight Portfolio Rebalancing
+  description: >-
+    Simulate the evolution of one or several portfolio(s) over one or several time
+    period(s), the portfolio(s) being rebalanced toward random weights at the
+    beginning of each time period.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assets. Optional: portfolios."
+  folder: Portfolio Optimizer/Portfolio Simulation
+  connector: portfoliooptimizer_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /portfolio/simulation/rebalancing/random-weight
+    body: "{{body}}"

@@ -1,0 +1,221 @@
+key: azure_com_monitor_metricalert_api
+name: azure.com:monitor-metricAlert_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_metricalert_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metric_alerts_list_by_subscription
+  name: MetricAlerts_ListBySubscription
+  description: Retrieve alert rule definitions in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlerts
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Insights/metricAlerts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: metric_alerts_list_by_resource_group
+  name: MetricAlerts_ListByResourceGroup
+  description: Retrieve alert rule definitions in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlerts
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: metric_alerts_get
+  name: MetricAlerts_Get
+  description: Retrieve an alert rule definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlerts
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: metric_alerts_create_or_update
+  name: MetricAlerts_CreateOrUpdate
+  description: Create or update an metric alert definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlerts
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: metric_alerts_update
+  name: MetricAlerts_Update
+  description: Update an metric alert definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlerts
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: metric_alerts_delete
+  name: MetricAlerts_Delete
+  description: Delete an alert rule definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlerts
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: metric_alerts_status_list
+  name: MetricAlertsStatus_List
+  description: Retrieve an alert rule status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlertsStatus
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts/{{rule_name}}/status
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: metric_alerts_status_list_by_name
+  name: MetricAlertsStatus_ListByName
+  description: Retrieve an alert rule status.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: rule_name
+    type: text
+    description: The name of the rule.
+  - name: status_name
+    type: text
+    description: The name of the status.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/MetricAlertsStatus
+  connector: azure_com_monitor_metricalert_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/metricAlerts/{{rule_name}}/status/{{status_name}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value

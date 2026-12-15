@@ -1,0 +1,126 @@
+key: jirafe_com
+name: jirafe.com
+version: "0.1.0"
+connectors:
+- name: jirafe_com
+  kind: rest
+  host: event.jirafe.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: post_batch
+  name: Send a batch for the given site
+  params:
+  - name: site_id
+    type: text
+    description: ID site to send the event
+  - name: body
+    type: json
+    description: "JSON body. Optional: cart, category, customer, employee, order, product."
+  folder: Jirafe Events/batch
+  connector: jirafe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{site_id}}/batch
+    body: "{{body}}"
+- key: post_cart
+  name: Send a cart for the given site
+  params:
+  - name: site_id
+    type: text
+    description: ID site to send the event
+  - name: body
+    type: json
+    description: "JSON body. Required: change_date, create_date, currency, customer, id, items, subtotal, total, total_discounts, total_payment_cost, total_shipping, total_tax. Optional: cart_id, cookies, previous_items, visit."
+  folder: Jirafe Events/cart
+  connector: jirafe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{site_id}}/cart
+    body: "{{body}}"
+- key: post_category
+  name: Send a category for the given site
+  params:
+  - name: site_id
+    type: text
+    description: ID site to send the event
+  - name: id
+    type: text
+  - name: name
+    type: text
+  folder: Jirafe Events/category
+  connector: jirafe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{site_id}}/category
+    body:
+      id: "{{id}}"
+      name: "{{name}}"
+- key: post_customer
+  name: Send a customer for the given site
+  params:
+  - name: site_id
+    type: text
+    description: ID site to send the event
+  - name: body
+    type: json
+    description: "JSON body. Required: change_date, create_date, id. Optional: active_flag, company, cookies, department, email, first_name, last_name, marketing_opt_in, name, phone, position."
+  folder: Jirafe Events/customer
+  connector: jirafe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{site_id}}/customer
+    body: "{{body}}"
+- key: post_order_cancelled
+  name: Send a order for the given site
+  params:
+  - name: site_id
+    type: text
+    description: ID site to send the event
+  - name: cancel_date
+    type: timestamp
+  - name: order_number
+    type: text
+  - name: status
+    type: choice
+    values:
+    - cancelled
+  folder: Jirafe Events/order
+  connector: jirafe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{site_id}}/order
+    body:
+      cancel_date: "{{cancel_date}}"
+      order_number: "{{order_number}}"
+      status: "{{status}}"
+- key: post_product
+  name: Send a product for the given site
+  params:
+  - name: site_id
+    type: text
+    description: ID site to send the event
+  - name: body
+    type: json
+    description: "JSON body. Required: change_date, code, create_date, id, is_order, is_sku. Optional: ancestors, attributes, base_product, brand, catalog, categories, images, name, rating, urls, vendors."
+  folder: Jirafe Events/product
+  connector: jirafe_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{site_id}}/product
+    body: "{{body}}"

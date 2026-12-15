@@ -1,0 +1,933 @@
+key: turbinelabs_io
+name: turbinelabs.io
+version: "0.1.0"
+connectors:
+- name: turbinelabs_io
+  kind: rest
+  host: api.turbinelabs.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1.0
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_admin_user_self
+  name: Returns the user object for the account authorized and making this request.
+  description: Request the user object for an authorized requesting account.
+  folder: Turbine Labs API/User Management
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /admin/user/self
+- key: delete_admin_user_self_access_token_access_token_key
+  name: Delete the specified access token.
+  params:
+  - name: access_token_key
+    type: text
+    description: the key of the Access Token that should be deleted
+  - name: checksum
+    type: text
+    description: the current checksum of the user to be modified
+  folder: Turbine Labs API/User Management
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/user/self/access_token/{{access_token_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_admin_user_self_access_tokens
+  name: Lists Access Tokens that are configured for the authenticated user.
+  folder: Turbine Labs API/User Management
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /admin/user/self/access_tokens
+  records: /result
+- key: post_admin_user_self_access_tokens
+  name: Creates a new Access Token and associates it with the authenticated user.
+  params:
+  - name: description
+    type: text
+  folder: Turbine Labs API/User Management
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/user/self/access_tokens
+    body:
+      description: "{{description}}"
+- key: get_changelog_adhoc
+  name: Allows an arbitrary filter to be specified and applied to the org\'s change log.
+  description: >-
+    Perform an adhoc query against the change log for your org. The filter is a
+    JSON encoded FilterSum as defined in this file.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      Encoded FilterSums representing the query you would like to execute. See object
+      definition for details.
+  folder: Turbine Labs API/Audit Log
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /changelog/adhoc
+    query:
+      filter: "{{filter}}"
+  records: /result
+- key: get_changelog_cluster_graph_cluster_key
+  name: get changes related to the indicated cluster
+  description: Gets all changes to a cluster.
+  params:
+  - name: cluster_key
+    type: text
+    description: the cluster key to see an audit log for
+  - name: end
+    type: number
+    optional: true
+    description: >-
+      The end of the window we want to see changes for; measured in microseconds
+      since Unix Epoch.
+  - name: ref_id
+    type: text
+    optional: true
+    description: >-
+      When paginating a Changelog request start on the entry that comes immediately
+      before or after this ID (as determined by the direction argument).
+  - name: direction
+    type: choice
+    values:
+    - before
+    - after
+    optional: true
+    description: >-
+      If set to "before" then changes will be returned that occurred before reference
+      ID. If "after" then changes will be returned that have occurred since the
+      reference ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Turbine Labs API/Audit Log
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /changelog/cluster-graph/{{cluster_key}}
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      ref_id: "{{ref_id}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: max_results
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_changelog_domain_graph_domain_key
+  name: get changes related to the indicated domain
+  description: >-
+    Gets all changes to a domain, the proxies that front the specified domain,
+    routes within that domain, the shared rules of each route, the clusters connected via
+    route or shared rules.
+  params:
+  - name: domain_key
+    type: text
+    description: the domain key to see an audit log for
+  - name: end
+    type: number
+    optional: true
+    description: >-
+      The end of the window we want to see changes for; measured in microseconds
+      since Unix Epoch.
+  - name: ref_id
+    type: text
+    optional: true
+    description: >-
+      When paginating a Changelog request start on the entry that comes immediately
+      before or after this ID (as determined by the direction argument).
+  - name: direction
+    type: choice
+    values:
+    - before
+    - after
+    optional: true
+    description: >-
+      If set to "before" then changes will be returned that occurred before reference
+      ID. If "after" then changes will be returned that have occurred since the
+      reference ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Turbine Labs API/Audit Log
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /changelog/domain-graph/{{domain_key}}
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      ref_id: "{{ref_id}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: max_results
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_changelog_route_graph_route_key
+  name: get changes related to the indicated route
+  description: >-
+    Gets all changes to a route, the domains associated with it, the shared rules
+    it references, and the clusters connected to it.
+  params:
+  - name: route_key
+    type: text
+    description: the route key to see an audit log for
+  - name: end
+    type: number
+    optional: true
+    description: >-
+      The end of the window we want to see changes for; measured in microseconds
+      since Unix Epoch.
+  - name: ref_id
+    type: text
+    optional: true
+    description: >-
+      When paginating a Changelog request start on the entry that comes immediately
+      before or after this ID (as determined by the direction argument).
+  - name: direction
+    type: choice
+    values:
+    - before
+    - after
+    optional: true
+    description: >-
+      If set to "before" then changes will be returned that occurred before reference
+      ID. If "after" then changes will be returned that have occurred since the
+      reference ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Turbine Labs API/Audit Log
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /changelog/route-graph/{{route_key}}
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      ref_id: "{{ref_id}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: max_results
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_changelog_shared_rules_graph_shared_rules_key
+  name: get changes related to the indicated SharedRules
+  description: >-
+    Gets all changes associated with set of Shared Rules; the domains using it and
+    the clusters referenced by it.
+  params:
+  - name: shared_rules_key
+    type: text
+    description: the shared rules key to see an audit log for
+  - name: end
+    type: number
+    optional: true
+    description: >-
+      The end of the window we want to see changes for; measured in microseconds
+      since Unix Epoch.
+  - name: ref_id
+    type: text
+    optional: true
+    description: >-
+      When paginating a Changelog request start on the entry that comes immediately
+      before or after this ID (as determined by the direction argument).
+  - name: direction
+    type: choice
+    values:
+    - before
+    - after
+    optional: true
+    description: >-
+      If set to "before" then changes will be returned that occurred before reference
+      ID. If "after" then changes will be returned that have occurred since the
+      reference ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Turbine Labs API/Audit Log
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /changelog/shared-rules-graph/{{shared_rules_key}}
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      ref_id: "{{ref_id}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: max_results
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_changelog_zone_zone_key
+  name: get changes in a specified zone
+  description: Retrieve all changes in the specified zone.
+  params:
+  - name: zone_key
+    type: text
+    description: the zone key to see an audit log for
+  - name: end
+    type: number
+    optional: true
+    description: >-
+      The end of the window we want to see changes for; measured in microseconds
+      since Unix Epoch.
+  - name: ref_id
+    type: text
+    optional: true
+    description: >-
+      When paginating a Changelog request start on the entry that comes immediately
+      before or after this ID (as determined by the direction argument).
+  - name: direction
+    type: choice
+    values:
+    - before
+    - after
+    optional: true
+    description: >-
+      If set to "before" then changes will be returned that occurred before reference
+      ID. If "after" then changes will be returned that have occurred since the
+      reference ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Turbine Labs API/Audit Log
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /changelog/zone/{{zone_key}}
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      ref_id: "{{ref_id}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: start
+    size_param: max_results
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_cluster
+  name: get clusters
+  description: Get a list of clusters
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of ClusterFilter objects. The filter is taken as a union
+      of intersections. In other words an object that matches every constraint in any
+      ClusterFilter will be included.
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /cluster
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_cluster
+  name: create cluster
+  description: Create a new cluster
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, zone_key. Optional: circuit_breakers, health_checks, instances, outlier_detection, require_tls."
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster
+    body: "{{body}}"
+- key: get_cluster_cluster_key
+  name: get cluster
+  description: Get details for an existing cluster
+  params:
+  - name: cluster_key
+    type: text
+    description: the cluster key
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /cluster/{{cluster_key}}
+- key: put_cluster_cluster_key
+  name: modify cluster
+  description: Modify an existing cluster
+  params:
+  - name: cluster_key
+    type: text
+    description: the cluster key
+  - name: body
+    type: json
+    description: "JSON body. Required: checksum, cluster_key, name, zone_key. Optional: circuit_breakers, health_checks, instances, outlier_detection, require_tls."
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cluster/{{cluster_key}}
+    body: "{{body}}"
+- key: delete_cluster_cluster_key
+  name: delete cluster
+  description: Delete an existing cluster
+  params:
+  - name: cluster_key
+    type: text
+    description: the cluster key
+  - name: checksum
+    type: text
+    description: the current checksum of the cluster to be deleted
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cluster/{{cluster_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: post_cluster_cluster_key_instances
+  name: add instance
+  description: Add a new instance to a cluster
+  params:
+  - name: cluster_key
+    type: text
+    description: the cluster to add the instance to
+  - name: body
+    type: json
+    description: "JSON body. Optional: host, metadata, port."
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cluster/{{cluster_key}}/instances
+    body: "{{body}}"
+- key: delete_cluster_cluster_key_instances_instance_identifier
+  name: remove instance
+  description: Remove an instance from a cluster
+  params:
+  - name: cluster_key
+    type: text
+    description: the cluster to remove an instance from
+  - name: instance_identifier
+    type: text
+    description: the instance to remove, identified as <host>:<port>
+  - name: checksum
+    type: text
+    description: the current checksum of the instance to be deleted
+  folder: Turbine Labs API/Cluster
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cluster/{{cluster_key}}/instances/{{instance_identifier}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_domain
+  name: get domains
+  description: Get a list of domains
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of DomainFilter objects. The filter is taken as a union of
+      intersections. In other words an object that matches every constraint in any
+      DomainFilter will be included.
+  folder: Turbine Labs API/Domain
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /domain
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_domain
+  name: create domain
+  description: Create a new domain
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, port, zone_key. Optional: aliases, checksum, cors_config, domain_key, force_https, gzip_enabled, redirects, ssl_config."
+  folder: Turbine Labs API/Domain
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domain
+    body: "{{body}}"
+- key: get_domain_domain_key
+  name: get domain
+  description: Get details for a single domain
+  params:
+  - name: domain_key
+    type: text
+    description: the domain key
+  folder: Turbine Labs API/Domain
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /domain/{{domain_key}}
+- key: delete_domain_domain_key
+  name: delete domain
+  description: Delete an existing domain
+  params:
+  - name: domain_key
+    type: text
+    description: the domain key
+  - name: checksum
+    type: text
+    description: the current checksum of the domain to be deleted
+  folder: Turbine Labs API/Domain
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domain/{{domain_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_listener
+  name: list listeners
+  description: Get a list of listeners
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of ListenerFilter objects. The filter is taken as a union
+      of intersections. In other words an object that matches every constraint in any
+      ListenerFilter will be included.
+  folder: Turbine Labs API/Listener
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /listener
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_listener
+  name: create listener
+  description: Create a new listener
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, port, protocol. Optional: domain_keys, ip, tracing_config, zone_key."
+  folder: Turbine Labs API/Listener
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listener
+    body: "{{body}}"
+- key: get_listener_listener_key
+  name: get listener
+  description: Get details for a single listener
+  params:
+  - name: listener_key
+    type: text
+    description: the listener key
+  folder: Turbine Labs API/Listener
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /listener/{{listener_key}}
+- key: put_listener_listener_key
+  name: modify listener
+  description: Modify an existing listener
+  params:
+  - name: listener_key
+    type: text
+    description: the listener key
+  - name: body
+    type: json
+    description: "JSON body. Required: checksum, listener_key, name, port, protocol, zone_key. Optional: domain_keys, ip, tracing_config."
+  folder: Turbine Labs API/Listener
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /listener/{{listener_key}}
+    body: "{{body}}"
+- key: delete_listener_listener_key
+  name: delete listener
+  description: Delete existing listener
+  params:
+  - name: listener_key
+    type: text
+    description: the listener key
+  - name: checksum
+    type: text
+    description: the current checksum of the listener to be deleted
+  folder: Turbine Labs API/Listener
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /listener/{{listener_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_proxy
+  name: list proxies
+  description: Get a list of proxies
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of ProxyFilter objects. The filter is taken as a union of
+      intersections. In other words an object that matches every constraint in any
+      ProxyFilter will be included.
+  folder: Turbine Labs API/Proxy
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /proxy
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_proxy
+  name: create proxy
+  description: Create a new proxy
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, zone_key. Optional: domain_keys, listener_keys."
+  folder: Turbine Labs API/Proxy
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /proxy
+    body: "{{body}}"
+- key: get_proxy_proxy_key
+  name: get proxy
+  description: Get details for a single proxy
+  params:
+  - name: proxy_key
+    type: text
+    description: the proxy key
+  folder: Turbine Labs API/Proxy
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /proxy/{{proxy_key}}
+- key: delete_proxy_proxy_key
+  name: delete proxy
+  description: Delete existing proxy
+  params:
+  - name: proxy_key
+    type: text
+    description: the proxy key
+  - name: checksum
+    type: text
+    description: the current checksum of the proxy to be deleted
+  folder: Turbine Labs API/Proxy
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /proxy/{{proxy_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_route
+  name: get routes
+  description: Get a list of routes
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of RouteFilter objects. The filter is taken as a union of
+      intersections. In other words an object that matches every constraint in any
+      RouteFilter will be included.
+  folder: Turbine Labs API/Route
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /route
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_route
+  name: create route
+  description: Create a new route
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: domain_key, path, shared_rules_key, zone_key. Optional: checksum, cohort_seed, response_data, retry_policy, route_key, rules."
+  folder: Turbine Labs API/Route
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /route
+    body: "{{body}}"
+- key: get_route_route_key
+  name: get route
+  description: Get details for an existing route
+  params:
+  - name: route_key
+    type: text
+    description: the route key
+  folder: Turbine Labs API/Route
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /route/{{route_key}}
+- key: put_route_route_key
+  name: modify route
+  description: Modify an existing route
+  params:
+  - name: route_key
+    type: text
+    description: the route key
+  - name: body
+    type: json
+    description: "JSON body. Required: checksum, domain_key, path, route_key, shared_rules_key, zone_key. Optional: cohort_seed, response_data, retry_policy, rules."
+  folder: Turbine Labs API/Route
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /route/{{route_key}}
+    body: "{{body}}"
+- key: delete_route_route_key
+  name: delete route
+  description: Delete an existing route
+  params:
+  - name: route_key
+    type: text
+    description: the route key
+  - name: checksum
+    type: text
+    description: the current checksum of the route to be deleted
+  folder: Turbine Labs API/Route
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /route/{{route_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_shared_rules
+  name: get shared_rules
+  description: Get a list of shared_rules
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of SharedRulesFilter objects. The filter is taken as a
+      union of intersections. In other words an object that matches every constraint in
+      any SharedRulesFilter will be included.
+  folder: Turbine Labs API/Shared Rules
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /shared_rules
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_shared_rules
+  name: create shared_rules
+  description: Create a new shared_rules object
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: default, zone_key. Optional: checksum, cohort_seed, properties, response_data, retry_policy, rules, shared_rules_key."
+  folder: Turbine Labs API/Shared Rules
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shared_rules
+    body: "{{body}}"
+- key: get_shared_rules_shared_rules_key
+  name: get shared_rules object
+  description: Get details for an existing shared_rules object
+  params:
+  - name: shared_rules_key
+    type: text
+    description: the shared_rules key
+  folder: Turbine Labs API/Shared Rules
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /shared_rules/{{shared_rules_key}}
+- key: put_shared_rules_shared_rules_key
+  name: modify shared_rules object
+  description: Modify an existing shared_rules object
+  params:
+  - name: shared_rules_key
+    type: text
+    description: the shared_rules key
+  - name: body
+    type: json
+    description: "JSON body. Required: checksum, default, shared_rules_key, zone_key. Optional: cohort_seed, properties, response_data, retry_policy, rules."
+  folder: Turbine Labs API/Shared Rules
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shared_rules/{{shared_rules_key}}
+    body: "{{body}}"
+- key: delete_shared_rules_shared_rules_key
+  name: delete shared_rules object
+  description: Delete an existing shared_rules object
+  params:
+  - name: shared_rules_key
+    type: text
+    description: the shared_rules key
+  - name: checksum
+    type: text
+    description: the current checksum of the shared_rules to be deleted
+  folder: Turbine Labs API/Route
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shared_rules/{{shared_rules_key}}
+    query:
+      checksum: "{{checksum}}"
+- key: get_zone
+  name: get a list of zones
+  description: Get all zones. possibly with filters
+  params:
+  - name: filters
+    type: text
+    optional: true
+    description: >-
+      A JSON encoded array of ZoneFilter objects. The filter is taken as a union of
+      intersections. In other words an object that matches every constraint in any
+      ZoneFilter will be included.
+  folder: Turbine Labs API/Zone
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /zone
+    query:
+      filters: "{{filters}}"
+  records: /result
+- key: post_zone
+  name: create zone
+  description: Create a new zone.
+  params:
+  - name: name
+    type: text
+  folder: Turbine Labs API/Zone
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /zone
+    body:
+      name: "{{name}}"
+- key: get_zone_zone_key
+  name: get zone
+  description: Get details for a single zone
+  params:
+  - name: zone_key
+    type: text
+    description: the zone key
+  folder: Turbine Labs API/Zone
+  connector: turbinelabs_io
+  kind: http
+  request:
+    method: get
+    path: /zone/{{zone_key}}
+- key: delete_zone_zone_key
+  name: delete zone
+  description: Delete a zone.
+  params:
+  - name: zone_key
+    type: text
+    description: the zone key
+  - name: checksum
+    type: text
+    description: the current checksum of the zone to be deleted
+  folder: Turbine Labs API/Zone
+  connector: turbinelabs_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /zone/{{zone_key}}
+    query:
+      checksum: "{{checksum}}"

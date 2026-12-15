@@ -1,0 +1,82 @@
+key: text2data_org
+name: text2data.org
+version: "0.1.0"
+connectors:
+- name: text2data_org
+  kind: rest
+  host: api.text2data.org
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: analyze_get
+  name: Test api response without api key
+  folder: Text Analytics & Sentiment Analysis API | api.text2data.com/Analyze
+  connector: text2data_org
+  kind: http
+  request:
+    method: get
+    path: /v3/Analyze
+- key: analyze_post
+  name: Sentiment analysis service
+  description: "Sample request: POST /Analyze { \"DocumentText\": \"Excellent location, opposite a very large mall with wide variety of shops, restaurants and more.\", \"PrivateKey\": \"your_api_key\", \"Secret\": \"\" }"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DocumentText, PrivateKey. Optional: DocumentLanguage, IsTwitterContent, RequestIdentifier, Secret, SerializeFormat, UserCategoryModelName."
+  folder: Text Analytics & Sentiment Analysis API | api.text2data.com/Analyze
+  connector: text2data_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/Analyze
+    body: "{{body}}"
+- key: categorize_get
+  name: Test api response without api key (categorize_get)
+  folder: Text Analytics & Sentiment Analysis API | api.text2data.com/Categorize
+  connector: text2data_org
+  kind: http
+  request:
+    method: get
+    path: /v3/Categorize
+- key: categorize_post
+  name: Document categorization service
+  description: "Sample request: POST /Categorize { \"DocumentText\": \"Excellent location, opposite a very large mall with wide variety of shops, restaurants and more.\", \"PrivateKey\": \"your_api_key\", \"UserCategoryModelName\": \"your_model_name\", \"Secret\": \"\" }"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DocumentText, PrivateKey. Optional: DocumentLanguage, IsTwitterContent, RequestIdentifier, Secret, SerializeFormat, UserCategoryModelName."
+  folder: Text Analytics & Sentiment Analysis API | api.text2data.com/Categorize
+  connector: text2data_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/Categorize
+    body: "{{body}}"
+- key: extract_get
+  name: Test api response without api key (extract_get)
+  folder: Text Analytics & Sentiment Analysis API | api.text2data.com/Extract
+  connector: text2data_org
+  kind: http
+  request:
+    method: get
+    path: /v3/Extract
+- key: extract_post
+  name: Document extraction service
+  description: "Sample request: POST /Extract { \"DocumentText\": \"Excellent location, opposite a very large mall with wide variety of shops, restaurants and more.\", \"PrivateKey\": \"your_api_key\", \"UserCategoryModelName\": \"your_model_name\", \"Secret\": \"\" }"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DocumentText, PrivateKey. Optional: DocumentLanguage, IsTwitterContent, RequestIdentifier, Secret, SerializeFormat, UserCategoryModelName."
+  folder: Text Analytics & Sentiment Analysis API | api.text2data.com/Extract
+  connector: text2data_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/Extract
+    body: "{{body}}"

@@ -1,0 +1,1179 @@
+key: amazonaws_com_workdocs
+name: amazonaws.com:workdocs
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_workdocs
+  kind: rest
+  host: workdocs.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: describe_activities
+  name: DescribeActivities
+  description: Describes the user activities in a specified time period.
+  params:
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      The timestamp that determines the starting time of the activities. The response
+      includes the activities performed after the specified timestamp.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      The timestamp that determines the end time of the activities. The response
+      includes the activities performed before the specified timestamp.
+  - name: organization_id
+    type: text
+    optional: true
+    description: >-
+      The ID of the organization. This is a mandatory parameter when using
+      administrative API (SigV4) requests.
+  - name: activity_types
+    type: text
+    optional: true
+    description: >-
+      Specifies which activity types to include in the response. If this field is
+      left empty, all activity types are returned.
+  - name: resource_id
+    type: text
+    optional: true
+    description: The document or folder ID for which to describe activity types.
+  - name: user_id
+    type: text
+    optional: true
+    description: >-
+      The ID of the user who performed the action. The response includes activities
+      pertaining to this user. This is an optional parameter and is only applicable for
+      administrative API (SigV4) requests.
+  - name: include_indirect_activities
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Includes indirect activities. An indirect activity results from a direct
+      activity performed on a parent resource. For example, sharing a parent folder (the
+      direct activity) shares all of the subfolders and documents within the parent folder
+      (the indirect activity).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: marker
+    type: text
+    optional: true
+    description: The marker for the next set of results.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/activities
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      activityTypes: "{{activity_types}}"
+      endTime: "{{end_time}}"
+      includeIndirectActivities: "{{include_indirect_activities}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+      organizationId: "{{organization_id}}"
+      resourceId: "{{resource_id}}"
+      startTime: "{{start_time}}"
+      userId: "{{user_id}}"
+- key: restore_document_versions
+  name: RestoreDocumentVersions
+  description: Recovers a deleted version of an Amazon WorkDocs document.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/documentVersions/restore/{{document_id}}
+- key: initiate_document_version_upload
+  name: InitiateDocumentVersionUpload
+  description: >-
+    <p>Creates a new document object and version object.</p> <p>The client
+    specifies the parent folder ID and name of the document to upload. The ID is optionally
+    specified when creating a new version of an existing document. This is the first
+    step to upload a document. Next, upload the document to the URL returned from the
+    call, and then call <a>UpdateDocumentVersion</a>.</p> <p>To cancel the document
+    upload, call <a>AbortDocumentVersionUpload</a>.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContentCreatedTimestamp, ContentModifiedTimestamp, ContentType, DocumentSizeInBytes, Id, Name, ParentFolderId."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/documents
+    body: "{{body}}"
+- key: get_document
+  name: GetDocument
+  description: Retrieves details of a document.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: include_custom_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set this to <code>TRUE</code> to include custom metadata in the response.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/documents/{{document_id}}
+    query:
+      includeCustomMetadata: "{{include_custom_metadata}}"
+- key: update_document
+  name: UpdateDocument
+  description: >-
+    Updates the specified attributes of a document. The user must have access to
+    both the document and its parent folder, if applicable.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name, ParentFolderId, ResourceState."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/documents/{{document_id}}
+    body: "{{body}}"
+- key: delete_document
+  name: DeleteDocument
+  description: Permanently deletes the specified document and its associated metadata.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/documents/{{document_id}}
+- key: get_document_path
+  name: GetDocumentPath
+  description: >-
+    <p>Retrieves the path information (the hierarchy from the root folder) for the
+    requested document.</p> <p>By default, Amazon WorkDocs returns a maximum of 100
+    levels upwards from the requested document and only includes the IDs of the parent
+    folders in the path. You can limit the maximum number of levels. You can also
+    request the names of the parent folders.</p>
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of levels in the hierarchy to return.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values. Specify <code>NAME</code> to include the
+      names of the parent folders.
+  - name: marker
+    type: text
+    optional: true
+    description: This value is not supported.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/documents/{{document_id}}/path
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+- key: describe_document_versions
+  name: DescribeDocumentVersions
+  description: >-
+    <p>Retrieves the document versions for the specified document.</p> <p>By
+    default, only active versions are returned.</p>
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. (You received this marker from a
+      previous call.)
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of versions to return with this call.
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values. Specify "INITIALIZED" to include incomplete
+      versions.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Specify "SOURCE" to include initialized versions and a URL for the source
+      document.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/documents/{{document_id}}/versions
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      fields: "{{fields}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+- key: get_document_version
+  name: GetDocumentVersion
+  description: Retrieves version metadata for the specified document.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: version_id
+    type: text
+    description: The version ID of the document.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values. Specify "SOURCE" to include a URL for the
+      source document.
+  - name: include_custom_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set this to TRUE to include custom metadata in the response.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/documents/{{document_id}}/versions/{{version_id}}
+    query:
+      fields: "{{fields}}"
+      includeCustomMetadata: "{{include_custom_metadata}}"
+- key: update_document_version
+  name: UpdateDocumentVersion
+  description: >-
+    <p>Changes the status of the document version to ACTIVE. </p> <p>Amazon
+    WorkDocs also sets its document container to ACTIVE. This is the last step in a document
+    upload, after the client uploads the document to an S3-presigned URL returned by
+    <a>InitiateDocumentVersionUpload</a>. </p>
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: version_id
+    type: text
+    description: The version ID of the document.
+  - name: body
+    type: json
+    description: "JSON body. Optional: VersionStatus."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/documents/{{document_id}}/versions/{{version_id}}
+    body: "{{body}}"
+- key: abort_document_version_upload
+  name: AbortDocumentVersionUpload
+  description: >-
+    Aborts the upload of the specified document version that was previously
+    initiated by <a>InitiateDocumentVersionUpload</a>. The client should make this call only
+    when it no longer intends to upload the document version, or fails to do so.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: version_id
+    type: text
+    description: The ID of the version.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/documents/{{document_id}}/versions/{{version_id}}
+- key: create_comment
+  name: CreateComment
+  description: Adds a new comment to the specified document version.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: version_id
+    type: text
+    description: The ID of the document version.
+  - name: body
+    type: json
+    description: "JSON body. Required: Text. Optional: NotifyCollaborators, ParentId, ThreadId, Visibility."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/documents/{{document_id}}/versions/{{version_id}}/comment
+    body: "{{body}}"
+- key: delete_comment
+  name: DeleteComment
+  description: Deletes the specified comment from the document version.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: version_id
+    type: text
+    description: The ID of the document version.
+  - name: comment_id
+    type: text
+    description: The ID of the comment.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/documents/{{document_id}}/versions/{{version_id}}/comment/{{comment_id}}
+- key: describe_comments
+  name: DescribeComments
+  description: List all the comments for the specified document version.
+  params:
+  - name: document_id
+    type: text
+    description: The ID of the document.
+  - name: version_id
+    type: text
+    description: The ID of the document version.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. This marker was received from a
+      previous call.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/documents/{{document_id}}/versions/{{version_id}}/comments
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+- key: create_folder
+  name: CreateFolder
+  description: Creates a folder with the specified name and parent folder.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ParentFolderId. Optional: Name."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/folders
+    body: "{{body}}"
+- key: get_folder
+  name: GetFolder
+  description: Retrieves the metadata of the specified folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: include_custom_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to TRUE to include custom metadata in the response.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/folders/{{folder_id}}
+    query:
+      includeCustomMetadata: "{{include_custom_metadata}}"
+- key: update_folder
+  name: UpdateFolder
+  description: >-
+    Updates the specified attributes of the specified folder. The user must have
+    access to both the folder and its parent folder, if applicable.
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name, ParentFolderId, ResourceState."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/folders/{{folder_id}}
+    body: "{{body}}"
+- key: delete_folder
+  name: DeleteFolder
+  description: Permanently deletes the specified folder and its contents.
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/folders/{{folder_id}}
+- key: describe_folder_contents
+  name: DescribeFolderContents
+  description: >-
+    <p>Describes the contents of the specified folder, including its documents and
+    subfolders.</p> <p>By default, Amazon WorkDocs returns the first 100 active
+    document and folder metadata items. If there are more results, the response includes a
+    marker that you can use to request the next set of results. You can also request
+    initialized documents.</p>
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: sort
+    type: choice
+    values:
+    - DATE
+    - NAME
+    optional: true
+    description: The sorting criteria.
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: The order for the contents of the folder.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return with this call.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. This marker was received from a
+      previous call.
+  - name: type
+    type: choice
+    values:
+    - ALL
+    - DOCUMENT
+    - FOLDER
+    optional: true
+    description: The type of items.
+  - name: include
+    type: text
+    optional: true
+    description: The contents to include. Specify "INITIALIZED" to include initialized documents.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/folders/{{folder_id}}/contents
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+- key: delete_folder_contents
+  name: DeleteFolderContents
+  description: Deletes the contents of the specified folder.
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/folders/{{folder_id}}/contents
+- key: get_folder_path
+  name: GetFolderPath
+  description: >-
+    <p>Retrieves the path information (the hierarchy from the root folder) for the
+    specified folder.</p> <p>By default, Amazon WorkDocs returns a maximum of 100
+    levels upwards from the requested folder and only includes the IDs of the parent
+    folders in the path. You can limit the maximum number of levels. You can also
+    request the parent folder names.</p>
+  params:
+  - name: folder_id
+    type: text
+    description: The ID of the folder.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of levels in the hierarchy to return.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values. Specify "NAME" to include the names of the
+      parent folders.
+  - name: marker
+    type: text
+    optional: true
+    description: This value is not supported.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/folders/{{folder_id}}/path
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+- key: describe_notification_subscriptions
+  name: DescribeNotificationSubscriptions
+  description: Lists the specified notification subscriptions.
+  params:
+  - name: organization_id
+    type: text
+    description: The ID of the organization.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. (You received this marker from a
+      previous call.)
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return with this call.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/organizations/{{organization_id}}/subscriptions
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+- key: create_notification_subscription
+  name: CreateNotificationSubscription
+  description: >-
+    <p>Configure Amazon WorkDocs to use Amazon SNS notifications. The endpoint
+    receives a confirmation message, and must confirm the subscription.</p> <p>For more
+    information, see <a
+    href="https://docs.aws.amazon.com/workdocs/latest/developerguide/manage-notifications.html">Setting up notifications for an IAM user or
+    role</a> in the <i>Amazon WorkDocs Developer Guide</i>.</p>
+  params:
+  - name: organization_id
+    type: text
+    description: The ID of the organization.
+  - name: endpoint
+    type: text
+    description: >-
+      The endpoint to receive the notifications. If the protocol is HTTPS, the
+      endpoint is a URL that begins with <code>https</code>.
+  - name: protocol
+    type: choice
+    values:
+    - HTTPS
+    - SQS
+    description: >-
+      The protocol to use. The supported value is https, which delivers JSON-encoded
+      messages using HTTPS POST.
+  - name: subscription_type
+    type: choice
+    values:
+    - ALL
+    description: The notification type.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/organizations/{{organization_id}}/subscriptions
+    body:
+      Endpoint: "{{endpoint}}"
+      Protocol: "{{protocol}}"
+      SubscriptionType: "{{subscription_type}}"
+- key: delete_notification_subscription
+  name: DeleteNotificationSubscription
+  description: Deletes the specified subscription from the specified organization.
+  params:
+  - name: organization_id
+    type: text
+    description: The ID of the organization.
+  - name: subscription_id
+    type: text
+    description: The ID of the subscription.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/organizations/{{organization_id}}/subscriptions/{{subscription_id}}
+- key: get_resources
+  name: GetResources
+  description: >-
+    Retrieves a collection of resources, including folders and documents. The only
+    <code>CollectionType</code> supported is <code>SHARED_WITH_ME</code>.
+  params:
+  - name: user_id
+    type: text
+    optional: true
+    description: >-
+      The user ID for the resource collection. This is a required field for accessing
+      the API operation using IAM credentials.
+  - name: collection_type
+    type: choice
+    values:
+    - SHARED_WITH_ME
+    optional: true
+    description: The collection type.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of resources to return.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. This marker was received from a
+      previous call.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/resources
+    query:
+      collectionType: "{{collection_type}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+      userId: "{{user_id}}"
+- key: create_custom_metadata
+  name: CreateCustomMetadata
+  description: >-
+    Adds one or more custom properties to the specified resource (a folder,
+    document, or version).
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  - name: custom_metadata
+    type: json
+    description: Custom metadata in the form of name-value pairs.
+  - name: versionid
+    type: text
+    optional: true
+    description: >-
+      The ID of the version, if the custom metadata is being added to a document
+      version.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/resources/{{resource_id}}/customMetadata
+    query:
+      versionid: "{{versionid}}"
+    body:
+      CustomMetadata: "{{custom_metadata}}"
+- key: delete_custom_metadata
+  name: DeleteCustomMetadata
+  description: Deletes custom metadata from the specified resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource, either a document or folder.
+  - name: version_id
+    type: text
+    optional: true
+    description: >-
+      The ID of the version, if the custom metadata is being deleted from a document
+      version.
+  - name: keys
+    type: text
+    optional: true
+    description: List of properties to remove.
+  - name: delete_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag to indicate removal of all custom metadata properties from the specified
+      resource.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/resources/{{resource_id}}/customMetadata
+    query:
+      deleteAll: "{{delete_all}}"
+      keys: "{{keys}}"
+      versionId: "{{version_id}}"
+- key: create_labels
+  name: CreateLabels
+  description: Adds the specified list of labels to the given resource (a document or folder)
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  - name: labels
+    type: json
+    description: List of labels to add to the resource.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/resources/{{resource_id}}/labels
+    body:
+      Labels: "{{labels}}"
+- key: delete_labels
+  name: DeleteLabels
+  description: Deletes the specified list of labels from a resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  - name: labels
+    type: text
+    optional: true
+    description: List of labels to delete from the resource.
+  - name: delete_all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to request removal of all labels from the specified resource.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/resources/{{resource_id}}/labels
+    query:
+      deleteAll: "{{delete_all}}"
+      labels: "{{labels}}"
+- key: describe_resource_permissions
+  name: DescribeResourcePermissions
+  description: Describes the permissions of a specified resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  - name: principal_id
+    type: text
+    optional: true
+    description: The ID of the principal to filter permissions by.
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return with this call.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. (You received this marker from a
+      previous call)
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/resources/{{resource_id}}/permissions
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+      principalId: "{{principal_id}}"
+- key: add_resource_permissions
+  name: AddResourcePermissions
+  description: >-
+    Creates a set of permissions for the specified folder or document. The resource
+    permissions are overwritten if the principals already have different permissions.
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: Principals. Optional: NotificationOptions."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/resources/{{resource_id}}/permissions
+    body: "{{body}}"
+- key: remove_all_resource_permissions
+  name: RemoveAllResourcePermissions
+  description: Removes all the permissions from the specified resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/resources/{{resource_id}}/permissions
+- key: remove_resource_permission
+  name: RemoveResourcePermission
+  description: Removes the permission for the specified principal from the specified resource.
+  params:
+  - name: resource_id
+    type: text
+    description: The ID of the resource.
+  - name: principal_id
+    type: text
+    description: The principal ID of the resource.
+  - name: type
+    type: choice
+    values:
+    - USER
+    - GROUP
+    - INVITE
+    - ANONYMOUS
+    - ORGANIZATION
+    optional: true
+    description: The principal type of the resource.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/resources/{{resource_id}}/permissions/{{principal_id}}
+    query:
+      type: "{{type}}"
+- key: search_resources
+  name: SearchResources
+  description: >-
+    Searches metadata and the content of folders, documents, document versions, and
+    comments.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AdditionalResponseFields, Filters, Limit, Marker, OrderBy, OrganizationId, QueryScopes, QueryText."
+  - name: limit
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/search
+    query:
+      Limit: "{{limit}}"
+      Marker: "{{marker}}"
+    body: "{{body}}"
+- key: describe_users
+  name: DescribeUsers
+  description: >-
+    <p>Describes the specified users. You can describe all users or filter the
+    results (for example, by status or organization).</p> <p>By default, Amazon WorkDocs
+    returns the first 24 active or pending users. If there are more results, the
+    response includes a marker that you can use to request the next set of results.</p>
+  params:
+  - name: organization_id
+    type: text
+    optional: true
+    description: The ID of the organization.
+  - name: user_ids
+    type: text
+    optional: true
+    description: The IDs of the users.
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      <p>A query to filter users by user name. Remember the following about the
+      <code>Userids</code> and <code>Query</code> parameters:</p> <ul> <li> <p>If you don't
+      use either parameter, the API returns a paginated list of all users on the
+      site.</p> </li> <li> <p>If you use both parameters, the API igno…
+  - name: include
+    type: choice
+    values:
+    - ALL
+    - ACTIVE_PENDING
+    optional: true
+    description: The state of the users. Specify "ALL" to include inactive users.
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: The order for the results.
+  - name: sort
+    type: choice
+    values:
+    - USER_NAME
+    - FULL_NAME
+    - STORAGE_LIMIT
+    - USER_STATUS
+    - STORAGE_USED
+    optional: true
+    description: The sorting criteria.
+  - name: marker
+    type: text
+    optional: true
+    description: >-
+      The marker for the next set of results. (You received this marker from a
+      previous call.)
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of items to return.
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of values. Specify "STORAGE_METADATA" to include the
+      user storage quota and utilization information.
+  - name: limit_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: marker_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users
+    query:
+      Limit: "{{limit_2}}"
+      Marker: "{{marker_2}}"
+      fields: "{{fields}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      marker: "{{marker}}"
+      order: "{{order}}"
+      organizationId: "{{organization_id}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      userIds: "{{user_ids}}"
+- key: create_user
+  name: CreateUser
+  description: >-
+    Creates a user in a Simple AD or Microsoft AD directory. The status of a newly
+    created user is "ACTIVE". New users can access Amazon WorkDocs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: GivenName, Password, Surname, Username. Optional: EmailAddress, OrganizationId, StorageRule, TimeZoneId."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users
+    body: "{{body}}"
+- key: update_user
+  name: UpdateUser
+  description: >-
+    Updates the specified attributes of the specified user, and grants or revokes
+    administrative privileges to the Amazon WorkDocs site.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: GivenName, GrantPoweruserPrivileges, Locale, StorageRule, Surname, TimeZoneId, Type."
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v1/users/{{user_id}}
+    body: "{{body}}"
+- key: delete_user
+  name: DeleteUser
+  description: >-
+    <p>Deletes the specified user from a Simple AD or Microsoft AD directory.</p>
+    <important> <p>Deleting a user immediately and permanently deletes all content in
+    that user's folder structure. Site retention policies do NOT apply to this type
+    of deletion.</p> </important>
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/{{user_id}}
+- key: activate_user
+  name: ActivateUser
+  description: Activates the specified user. Only active users can access Amazon WorkDocs.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{user_id}}/activation
+- key: deactivate_user
+  name: DeactivateUser
+  description: >-
+    Deactivates the specified user, which revokes the user's access to Amazon
+    WorkDocs.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the user.
+  folder: Amazon WorkDocs
+  connector: amazonaws_com_workdocs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/{{user_id}}/activation

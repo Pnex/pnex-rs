@@ -1,0 +1,169 @@
+key: phantauth_net
+name: phantauth.net
+version: "0.1.0"
+connectors:
+- name: phantauth_net
+  kind: rest
+  host: phantauth.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_client
+  name: Create a Client Selfie
+  description: >-
+    To create a selfie token from the client data, you need an opaqe string token,
+    which contains the encoded client properties sent in the request. Later, the
+    selfie token can be used as a client ID. In this case, the client data is included in
+    the selfie token, that is, the client properties are taken from the token. By
+    the use of a selfie token, you can use your own client objects in the
+    authentication process.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: client_id. Optional: @id, client_name, client_secret, client_uri, contacts, grant_types, jwks, jwks_uri, logo_email, logo_uri, policy_uri, redirect_uris, response_types, scope, software_id, software_version, token_endpoint_auth_method, tos_uri."
+  folder: PhantAuth/Client
+  connector: phantauth_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client
+    body: "{{body}}"
+- key: get_client_client_id
+  name: Get a Client
+  description: >-
+    Use this endpoint to generate a random client. The client is generated in a
+    deterministic way, on the bases of the client ID given as a path parameter. In the
+    case of identical client IDs, the endpoint will generate the same client object.
+    The properties of the generated client object are randomly generated on the basis
+    of the client ID. In lack of a client ID, all calls generate a different client
+    object to the randomly generated client ID.
+  params:
+  - name: client_id
+    type: text
+    description: A client ID or email.
+  folder: PhantAuth/Client
+  connector: phantauth_net
+  kind: http
+  request:
+    method: get
+    path: /client/{{client_id}}
+- key: get_domain_domainname
+  name: Get a Domain
+  description: >-
+    This endpoint allows you to get the data of a given PhantAuth domain. To use
+    the PhantAuth services, you don't need this endpoint. It is, therefore, mainly used
+    for debug/diagnostic purposes in tenant customization.
+  params:
+  - name: domainname
+    type: text
+    description: The domain ID integrated in the `sub` property.
+  folder: PhantAuth/Domain
+  connector: phantauth_net
+  kind: http
+  request:
+    method: get
+    path: /domain/{{domainname}}
+- key: get_fleet_fleetname
+  name: Get a Fleet
+  description: >-
+    Use this endpoint to generate a random group of clients. The feleet is
+    generated in a deterministic way, on the basis of a fleet name given as a path parameter.
+    In the case of identical fleet names, the endpoint will generate the same fleet
+    object. The properties of the generated fleet object are randomly generated on
+    the basis of the fleet name. In lack of a fleet name, all calls generate a
+    different fleet object to the randomly generated fleet name.
+  params:
+  - name: fleetname
+    type: text
+    description: >-
+      The identifier or email address of the fleet; it is integrated in the `sub`
+      property and is the basis of the other generated properties.
+  folder: PhantAuth/Fleet
+  connector: phantauth_net
+  kind: http
+  request:
+    method: get
+    path: /fleet/{{fleetname}}
+- key: get_team_teamname
+  name: Get a Team
+  description: >-
+    Use this endpoint to generate a random group of users. The team is generated in
+    a deterministic way, on the basis of the team name given as the path parameter.
+    In the case of identical team names, the endpoint will generate the same team
+    object. The properties of the generated team object are randomly generated on the
+    basis of the team name. In lack of a team name, all calls generate a different team
+    object to the randomly generated team name.
+  params:
+  - name: teamname
+    type: text
+    description: >-
+      The identifier or email address of the team; it is integrated in the `sub`
+      property and is the basis of the other generated properties.
+  folder: PhantAuth/Team
+  connector: phantauth_net
+  kind: http
+  request:
+    method: get
+    path: /team/{{teamname}}
+- key: get_tenant_tenantname
+  name: Get a Tenant
+  description: >-
+    This endpoint allows you to get the data of a given PhantAuth tenant. To use
+    the PhantAuth services, you don't need this endpoint. It is, therefore, mainly used
+    for debug/diagnostic purposes in tenant customization.
+  params:
+  - name: tenantname
+    type: text
+    description: The tenant ID integrated in the `sub` property.
+  folder: PhantAuth/Tenant
+  connector: phantauth_net
+  kind: http
+  request:
+    method: get
+    path: /tenant/{{tenantname}}
+- key: post_user
+  name: Create a User Selfie
+  description: >-
+    To create a selfie token from the user data, you need an opaqe string token,
+    which contains the encoded user properties sent in the request. Later, the selfie
+    token can be used as a login name. In this case, the user data is included in the
+    selfie token, that is, the user properties are taken from the token. By the use
+    of a selfie token, you can use your own user objects during the authentication
+    process.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: sub. Optional: @id, address, birthdate, email, email_verified, family_name, gender, given_name, locale, me, middle_name, name, nickname, password, phone_number, phone_number_verified, picture, preferred_username, profile, uid, updated_at, webmail, website, zoneinfo."
+  folder: PhantAuth/User
+  connector: phantauth_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user
+    body: "{{body}}"
+- key: get_user_username
+  name: Get a User
+  description: >-
+    Use this endpoint to generate a random user. The user is generated in a
+    deterministic way, on the bases of the user name given as a path parameter. In the case
+    of identical user names, the endpoint will generate the same user object. The
+    properties of the generated user object are randomly generated on the basis of the
+    user name. In lack of a user name, all calls generate a different user object to
+    the randomly generated user name.
+  params:
+  - name: username
+    type: text
+    description: The username or email used for generation purposes.
+  folder: PhantAuth/User
+  connector: phantauth_net
+  kind: http
+  request:
+    method: get
+    path: /user/{{username}}

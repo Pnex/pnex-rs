@@ -1,0 +1,31 @@
+key: weatherbit_io
+name: weatherbit.io
+version: "0.1.0"
+connectors:
+- name: weatherbit_io
+  kind: rest
+  host: api.weatherbit.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2.0
+    auth: none
+queries:
+- key: get_bulk_files_file
+  name: Download pre-generated bulk datasets
+  description: "Downloads bulk data files - OPTIONS: ( current.csv.gz, forecast_hourly.csv.gz, forecast_daily.csv.gz). Units are Metric (Celcius, m/s, etc)."
+  params:
+  - name: file
+    type: text
+    description: Filename (ie. current.csv.gz)
+  - name: key
+    type: text
+    description: Your registered API key.
+  folder: Weatherbit - Interactive Swagger UI Documentation/Bulk Downloads
+  connector: weatherbit_io
+  kind: http
+  request:
+    method: get
+    path: /bulk/files/{{file}}
+    query:
+      key: "{{key}}"

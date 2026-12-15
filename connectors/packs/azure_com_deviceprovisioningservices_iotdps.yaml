@@ -1,0 +1,422 @@
+key: azure_com_deviceprovisioningservices_iotdps
+name: azure.com:deviceprovisioningservices-iotdps
+version: "0.1.0"
+connectors:
+- name: azure_com_deviceprovisioningservices_iotdps
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.Devices REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/Operations
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Devices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_dps_resource_check_provisioning_service_name_availability
+  name: Check if a provisioning service name is available.
+  description: >-
+    Check if a provisioning service name is available. This will validate if the
+    name is syntactically valid and if the name is usable
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: name
+    type: text
+    description: The name of the Provisioning Service to check.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/POST
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Devices/checkProvisioningServiceNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+- key: iot_dps_resource_list_by_subscription
+  name: Get all the provisioning services in a subscription.
+  description: List all the provisioning services for a given subscription id.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Devices/provisioningServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_dps_resource_list_by_resource_group
+  name: IotDpsResource_ListByResourceGroup
+  description: Get a list of all provisioning services in the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_dps_resource_get
+  name: Get the non-security related metadata of the provisioning service.
+  description: Get the metadata of the provisioning service without SAS keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: provisioning_service_name
+    type: text
+    description: Name of the provisioning service to retrieve.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_dps_resource_create_or_update
+  name: Create or update the metadata of the provisioning service.
+  description: >-
+    Create or update the metadata of the provisioning service. The usual pattern to
+    modify a property is to retrieve the provisioning service metadata and security
+    metadata, and then combine them with the modified values in a new body to update
+    the provisioning service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: provisioning_service_name
+    type: text
+    description: Name of provisioning service to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties, sku. Optional: etag, id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/PUT
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_dps_resource_update
+  name: Update an existing provisioning service's tags.
+  description: >-
+    Update an existing provisioning service's tags. to update other fields use the
+    CreateOrUpdate method
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: provisioning_service_name
+    type: text
+    description: Name of provisioning service to create or update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/PATCH
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_dps_resource_delete
+  name: Delete the Provisioning Service
+  description: Deletes the Provisioning Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: provisioning_service_name
+    type: text
+    description: Name of provisioning service to delete.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/DELETE
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dps_certificate_list
+  name: DpsCertificate_List
+  description: Get all the certificates tied to the provisioning service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of resource group.
+  - name: provisioning_service_name
+    type: text
+    description: Name of provisioning service to retrieve certificates for.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/certificates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dps_certificate_get
+  name: DpsCertificate_Get
+  description: Get the certificate from the provisioning service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: provisioning_service_name
+    type: text
+    description: Name of the provisioning service the certificate is associated with.
+  - name: certificate_name
+    type: text
+    description: Name of the certificate to retrieve.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dps_certificate_create_or_update
+  name: Upload the certificate to the provisioning service.
+  description: Add new certificate or update an existing certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: provisioning_service_name
+    type: text
+    description: The name of the provisioning service.
+  - name: certificate_name
+    type: text
+    description: The name of the certificate create or update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: certificate."
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/PUT
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: iot_dps_resource_list_keys_for_key_name
+  name: Get a shared access policy by name from a provisioning service.
+  description: List primary and secondary keys for a specific key name
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the provisioning service.
+  - name: provisioning_service_name
+    type: text
+    description: Name of the provisioning service.
+  - name: key_name
+    type: text
+    description: Logical key name to get key-values for.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/POST
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/keys/{{key_name}}/listkeys
+    query:
+      api-version: "{{api_version}}"
+- key: iot_dps_resource_list_keys
+  name: Get the security metadata for a provisioning service.
+  description: List the primary and secondary keys for a provisioning service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: resource group name
+  - name: provisioning_service_name
+    type: text
+    description: The provisioning service name to get the shared access keys for.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/POST
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/listkeys
+    query:
+      api-version: "{{api_version}}"
+- key: iot_dps_resource_get_operation_result
+  name: IotDpsResource_GetOperationResult
+  description: >-
+    Gets the status of a long running operation, such as create, update or delete a
+    provisioning service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Resource group identifier.
+  - name: provisioning_service_name
+    type: text
+    description: Name of provisioning service that the operation is running on.
+  - name: operation_id
+    type: text
+    description: >-
+      Operation id corresponding to long running operation. Use this to poll for the
+      status.
+  - name: asyncinfo
+    type: text
+    description: >-
+      Async header used to poll on the status of the operation, obtained while
+      creating the long running operation.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/operationresults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+      asyncinfo: "{{asyncinfo}}"
+- key: iot_dps_resource_list_valid_skus
+  name: Get the list of valid SKUs for a provisioning service.
+  description: Gets the list of valid SKUs and tiers for a provisioning service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of resource group.
+  - name: provisioning_service_name
+    type: text
+    description: Name of provisioning service.
+  - name: api_version
+    type: text
+    description: The version of the API.
+  folder: iotDpsClient/GET
+  connector: azure_com_deviceprovisioningservices_iotdps
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Devices/provisioningServices/{{provisioning_service_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value

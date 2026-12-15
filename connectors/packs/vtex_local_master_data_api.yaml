@@ -1,0 +1,580 @@
+key: vtex_local_master_data_api
+name: vtex.local:Master-Data-API-
+version: "0.1.0"
+connectors:
+- name: vtex_local_master_data_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: create_new_customer_address
+  name: Create new customer address
+  description: >-
+    Creates new customer address. > You can use this request to create customer
+    addresses according to any `AD` schema. Because of this, you are not restricted to
+    using the fields exemplified below in your requests. But you should be aware of
+    the fields allowed or required for the schemas you are using. Learn more about how
+    to use [Master Data v2
+    schemas](https://developers.vtex.com/vtex-rest-api/docs/master-data-schema-lifecycle).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: addressName, addressType, city, complement, country, neighborhood, number, postalCode, receiverName, reference, state, street, userId."
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Addresses
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/Address/documents
+    query:
+      _schema: "{{schema}}"
+    body: "{{body}}"
+- key: update_customer_address
+  name: Update customer address
+  description: >-
+    Partially updates a customer address. > You can use this request to update
+    customer addresses according to any `AD` schema. Because of this, you are not
+    restricted to using the fields exemplified below in your requests. But you should be
+    aware of the fields allowed or required for the schemas you are using. Learn more
+    about how to use [Master Data v2
+    schemas](https://developers.vtex.com/vtex-rest-api/docs/master-data-schema-lifecycle).
+  params:
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: body
+    type: json
+    description: "JSON body. Optional: addressName, addressType, city, complement, country, neighborhood, number, postalCode, receiverName, reference, state, street, userId."
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Addresses
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/dataentities/Address/documents/{{id}}
+    query:
+      _schema: "{{schema}}"
+    body: "{{body}}"
+- key: delete_customer_address
+  name: Delete customer address
+  description: Deletes a customer address.
+  params:
+  - name: id
+    type: text
+    description: ID of the Document.
+  folder: Master Data API - v2/Addresses
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/Address/documents/{{id}}
+- key: create_new_customer_profilev2
+  name: Create new customer profile
+  description: >-
+    Creates new customer profile. > You can use this request to create customer
+    profiles according to any `CL` schema. Because of this, you are not restricted to
+    using the fields exemplified below in your requests. But you should be aware of the
+    fields allowed or required for the schemas you are using. Learn more about how
+    to use [Master Data v2
+    schemas](https://developers.vtex.com/vtex-rest-api/docs/master-data-schema-lifecycle).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: document, documentType, email, firstName, isCorporate, isNewsletterOptIn, lastName, localeDefault, phone."
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Customer profiles
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/Client/documents
+    query:
+      _schema: "{{schema}}"
+    body: "{{body}}"
+- key: update_customer_profile
+  name: Update customer profile
+  description: >-
+    Partially updates a customer profile. > You can use this request to update
+    customer profiles according to any `CL` schema. Because of this, you are not
+    restricted to using the fields exemplified below in your requests. But you should be
+    aware of the fields allowed or required for the schemas you are using. Learn more
+    about how to use [Master Data v2
+    schemas](https://developers.vtex.com/vtex-rest-api/docs/master-data-schema-lifecycle).
+  params:
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: body
+    type: json
+    description: "JSON body. Optional: document, documentType, email, firstName, isCorporate, isNewsletterOptIn, lastName, localeDefault, phone."
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Customer profiles
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/dataentities/Client/documents/{{id}}
+    query:
+      _schema: "{{schema}}"
+    body: "{{body}}"
+- key: delete_customer_profile
+  name: Delete customer profile
+  description: Deletes a customer profile.
+  params:
+  - name: id
+    type: text
+    description: ID of the Document.
+  folder: Master Data API - v2/Customer profiles
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/Client/documents/{{id}}
+- key: createnewdocument
+  name: Create new document
+  description: "This request allows you to create a new document corresponding to a given data entity. For example, you can create a new customer profile or address. > You can use this request to create documents for any given data entity. Because of this, you are not restricted to using the fields exemplified below in your requests. But you should be aware of the fields allowed or required for each document you wish to create. ## Example use cases ### Client profile In order to create a new customer profile,…"
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Documents
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/{{data_entity_name}}/documents
+    query:
+      _schema: "{{schema}}"
+    body: "{{body}}"
+- key: createorupdatepartialdocument
+  name: Create partial document
+  description: "This request allows you to partially update a document corresponding to a given data entity. > You can use this request to create documents for any given data entity. Because of this, you are not restricted to using the fields exemplified below in your requests. But you should be aware of the fields allowed or required for each document you wish to update. ## Example use cases ### Client profile In order to create a customer profile's `phone` and `isNewsletterOptIn` fields, choose the `CL` data…"
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Documents
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/dataentities/{{data_entity_name}}/documents
+    query:
+      _schema: "{{schema}}"
+    body: "{{body}}"
+- key: getdocument
+  name: Get document
+  description: >-
+    Gets document by ID. > Assign the `_fields` parameter in the query string to
+    retrieve the desired fields. If you want to return all the fields use
+    `_fields=_all`.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  folder: Master Data API - v2/Documents
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}
+- key: updateentiredocument
+  name: Update entire document
+  description: "Update an existing document corresponding to a given data entity. For example, you can update a customer profile or address. > You can use this request to update documents in any given data entity. Because of this, you are not restricted to using the fields exemplified below in your requests. But you should be aware of the fields allowed or required for each document you wish to update. ## Example use cases ### Client profile In order to update an existing customer profile, choose the `CL` data…"
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: where
+    type: text
+    optional: true
+    description: Filter specification.
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Documents
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}
+    query:
+      _schema: "{{schema}}"
+      _where: "{{where}}"
+    body: "{{body}}"
+- key: updatepartialdocument
+  name: Update partial document
+  description: "This request allows you to partially update a document corresponding to a given data entity. For example, you can update some fields of a customer profile or address. > You can use this request to update documents for any given data entity. Because of this, you are not restricted to using the fields exemplified below in your requests. But you should be aware of the fields allowed or required for each document you wish to update. ## Example use cases ### Client profile In order to update a custo…"
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: where
+    type: text
+    optional: true
+    description: Filter specification.
+  - name: schema
+    type: text
+    optional: true
+    description: Name of the schema the document to be created needs to be compliant with.
+  folder: Master Data API - v2/Documents
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}
+    query:
+      _schema: "{{schema}}"
+      _where: "{{where}}"
+    body: "{{body}}"
+- key: deletedocument
+  name: Delete document
+  description: It allows to delete a document.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  folder: Master Data API - v2/Documents
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}
+- key: validatedocumentbyclusters
+  name: Validate document by clusters
+  description: >-
+    Check if a document is present in one or more clusters (specific set of field
+    values). > There is a limit of five rules per request.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Master Data API - v2/Clusters
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}/clusters
+    body: "{{body}}"
+- key: listversions
+  name: List versions
+  description: Allows to list the versions of a document.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: load
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, return all the fields in each version of the document
+  - name: fields
+    type: text
+    optional: true
+    description: If `load` is true, the response will return only these specific fields
+  folder: Master Data API - v2/Versions
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}/versions
+    query:
+      fields: "{{fields}}"
+      load: "{{load}}"
+- key: getversion
+  name: Get version
+  description: Returns the version of a document.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: version_id
+    type: text
+    description: ID of the version to update.
+  folder: Master Data API - v2/Versions
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}/versions/{{version_id}}
+- key: putversion
+  name: Put version
+  description: Updates document with version values.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: id
+    type: text
+    description: ID of the Document.
+  - name: version_id
+    type: text
+    description: ID of the version to update
+  folder: Master Data API - v2/Versions
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{data_entity_name}}/documents/{{id}}/versions/{{version_id}}
+- key: getindices
+  name: Get indices
+  description: Returns the list of indices by data entity.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  folder: Master Data API - v2/Indices
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/indices
+- key: putindices
+  name: Put indices
+  description: Create an index.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: fields
+    type: text
+    description: Comma-separted fields of the index
+  - name: multiple
+    type: json
+    description: >-
+      Determines whether the values need to be unique. If false, values must be
+      unique.
+  - name: name
+    type: text
+    description: Name to identify the index
+  folder: Master Data API - v2/Indices
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{data_entity_name}}/indices
+    body:
+      fields: "{{fields}}"
+      multiple: "{{multiple}}"
+      name: "{{name}}"
+- key: getindexbyname
+  name: Get index by name
+  description: Returns an index.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: index_name
+    type: text
+    description: Name of the index.
+  folder: Master Data API - v2/Indices
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/indices/{{index_name}}
+- key: deleteindexbyname
+  name: Delete index by name
+  description: Delete an index.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: index_name
+    type: text
+    description: Name of the index.
+  folder: Master Data API - v2/Indices
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/{{data_entity_name}}/indices/{{index_name}}
+- key: getschemas
+  name: Get schemas
+  description: Return the schemas saved.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  folder: Master Data API - v2/Schemas
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/schemas
+- key: getschemabyname
+  name: Get schema by name
+  description: Returns an existing schema for a given data entity.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: schema_name
+    type: text
+    description: Name of the schema.
+  folder: Master Data API - v2/Schemas
+  connector: vtex_local_master_data_api
+  kind: http
+  request:
+    method: get
+    path: /api/dataentities/{{data_entity_name}}/schemas/{{schema_name}}
+- key: saveschemabyname
+  name: Save schema by name
+  description: >-
+    Creates or edits a data entity schema. Learn more about [Master Data
+    schemas](https://developers.vtex.com/vtex-rest-api/docs/master-data-schema-lifecycle) >
+    Note that if you send a `schemaName` that does not exist for that data entity, this
+    request will create it. This request can also be used to [create or edit Master
+    Data v2
+    triggers](https://developers.vtex.com/vtex-rest-api/docs/setting-up-triggers-in-master-data-v2).
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: schema_name
+    type: text
+    description: Name of the schema.
+  - name: properties
+    type: json
+  folder: Master Data API - v2/Schemas
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/dataentities/{{data_entity_name}}/schemas/{{schema_name}}
+    body:
+      properties: "{{properties}}"
+- key: deleteschemabyname
+  name: Delete schema by name
+  description: Deletes an existing schema for a given data entity.
+  params:
+  - name: data_entity_name
+    type: text
+    description: >-
+      Name of the data entity. Defined by the api. Examples of native data entities
+      you can use are `CL` for client profiles and `AD` for client addresses.
+  - name: schema_name
+    type: text
+    description: Name of the schema.
+  folder: Master Data API - v2/Schemas
+  connector: vtex_local_master_data_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/dataentities/{{data_entity_name}}/schemas/{{schema_name}}

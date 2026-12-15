@@ -1,0 +1,1551 @@
+key: bigredcloud_com
+name: bigredcloud.com
+version: "0.1.0"
+connectors:
+- name: bigredcloud_com
+  kind: rest
+  host: app.bigredcloud.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: accounts_get
+  name: >-
+    Returns a list of company's Accounts. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" and "code" fields.
+  folder: Big Red Cloud API/Accounts
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/accounts
+  records: /Items
+- key: analysis_categories_get
+  name: >-
+    Returns a list of company's Analysis Categories. Supports OData querying
+    protocol. Filtering is allowed by "categoryTypeId" field. Ordering is allowe…
+  folder: Big Red Cloud API/AnalysisCategories
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/analysisCategories
+  records: /Items
+- key: bank_accounts_get
+  name: >-
+    Returns a list of company's Bank Account. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" and "acCode" fields.
+  folder: Big Red Cloud API/BankAccounts
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/bankAccounts
+  records: /Items
+- key: bank_accounts_post
+  name: Creates a new Bank Account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, accountName, accountNumber, address, bankFeedSource, businessIdentifierCodes, categoryId, creditorScheme, details, id, internationalBankAccountNumber, isDefaultBank, lastChq, nominalAcCode, oBalance, sortCode, timestamp."
+  folder: Big Red Cloud API/BankAccounts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/bankAccounts
+    body: "{{body}}"
+- key: bank_accounts_process_batch
+  name: Processes a batch of Bank Accounts.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/BankAccounts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/bankAccounts/batch
+    body: "{{body}}"
+- key: get_v1_bank_accounts_id
+  name: Returns information about a single Bank Account.
+  params:
+  - name: id
+    type: integer
+    description: Id of Bank Account to return.
+  folder: Big Red Cloud API/BankAccounts
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/bankAccounts/{{id}}
+- key: bank_accounts_put
+  name: Updates an existing Bank Account.
+  params:
+  - name: id
+    type: integer
+    description: Id of Bank Account to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, accountName, accountNumber, address, bankFeedSource, businessIdentifierCodes, categoryId, creditorScheme, details, id, internationalBankAccountNumber, isDefaultBank, lastChq, nominalAcCode, oBalance, sortCode, timestamp."
+  folder: Big Red Cloud API/BankAccounts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/bankAccounts/{{id}}
+    body: "{{body}}"
+- key: bank_accounts_delete
+  name: Removes an existing Bank Account.
+  params:
+  - name: id
+    type: integer
+    description: Id of Bank Account to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Bank Account to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/BankAccounts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bankAccounts/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: book_tran_types_get
+  name: >-
+    Returns a list of global Book Transactions' Types. Supports OData querying
+    protocol. Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/BookTranTypes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/bookTranTypes
+  records: /Items
+- key: cash_payments_get
+  name: >-
+    Returns a list of company's Cash Payments. Supports OData querying protocol.
+    Filtering is allowed by "entryDate" field. Ordering is allowed by "id" f…
+  folder: Big Red Cloud API/CashPayments
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/cashPayments
+  records: /Items
+- key: cash_payments_post
+  name: Creates a new Cash Payment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bankAccountCode, bankAccountId, bookTranTypeId, customFields, detailCollection, discount, entryDate, id, ledger, lodgement, note, plaidTransactionId, procDate, supplierId, timestamp, total."
+  folder: Big Red Cloud API/CashPayments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/cashPayments
+    body: "{{body}}"
+- key: cash_payments_process_batch
+  name: Processes a batch of Cash Payments.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/CashPayments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/cashPayments/batch
+    body: "{{body}}"
+- key: get_v1_cash_payments_id
+  name: Returns information about a single Cash Payment.
+  params:
+  - name: id
+    type: integer
+    description: Id of Cash Receipt to return.
+  folder: Big Red Cloud API/CashPayments
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/cashPayments/{{id}}
+- key: cash_payments_put
+  name: Updates an existing Cash Payment.
+  params:
+  - name: id
+    type: integer
+    description: Id of Cash Receipt to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bankAccountCode, bankAccountId, bookTranTypeId, customFields, detailCollection, discount, entryDate, id, ledger, lodgement, note, plaidTransactionId, procDate, supplierId, timestamp, total."
+  folder: Big Red Cloud API/CashPayments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/cashPayments/{{id}}
+    body: "{{body}}"
+- key: cash_payments_delete
+  name: Removes an existing Cash Payment.
+  params:
+  - name: id
+    type: integer
+    description: Id of Cash Receipt to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Cash Receipt to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/CashPayments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/cashPayments/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: cash_receipts_get
+  name: >-
+    Returns a list of company's Cash Receipts. Supports OData querying protocol.
+    Filtering is allowed by "entryDate" field. Ordering is allowed by "id" f…
+  folder: Big Red Cloud API/CashReceipts
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/cashReceipts
+  records: /Items
+- key: cash_receipts_post
+  name: Creates a new Cash Receipt.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bookTranTypeId, customFields, customerId, detailCollection, discount, entryDate, id, ledger, note, plaidTransactionId, procDate, timestamp, total, unallocated, vatEntries, vatTypeId."
+  folder: Big Red Cloud API/CashReceipts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/cashReceipts
+    body: "{{body}}"
+- key: cash_receipts_process_batch
+  name: Processes a batch of Cash Receipts.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/CashReceipts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/cashReceipts/batch
+    body: "{{body}}"
+- key: get_v1_cash_receipts_id
+  name: Returns information about a single Cash Receipt.
+  params:
+  - name: id
+    type: integer
+    description: Id of Cash Receipt to return.
+  folder: Big Red Cloud API/CashReceipts
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/cashReceipts/{{id}}
+- key: cash_receipts_put
+  name: Updates an existing Cash Receipt.
+  params:
+  - name: id
+    type: integer
+    description: Id of Cash Receipt to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bookTranTypeId, customFields, customerId, detailCollection, discount, entryDate, id, ledger, note, plaidTransactionId, procDate, timestamp, total, unallocated, vatEntries, vatTypeId."
+  folder: Big Red Cloud API/CashReceipts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/cashReceipts/{{id}}
+    body: "{{body}}"
+- key: cash_receipts_delete
+  name: Removes an existing Cash Receipt.
+  params:
+  - name: id
+    type: integer
+    description: Id of Cash Receipt to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Cash Receipt to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/CashReceipts
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/cashReceipts/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: category_types_get
+  name: >-
+    Returns a list of company's Category Types. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/CategoryTypes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/categoryTypes
+  records: /Items
+- key: company_settings_get
+  name: >-
+    Returns a list of company settings. Supports OData querying protocol. Filtering
+    is forbidden.
+  folder: Big Red Cloud API/CompanySettings
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/companySettings
+  records: /Items
+- key: company_setup_config_get
+  name: Returns the company configuration settings.
+  folder: Big Red Cloud API/CompanySetupConfig
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/companySetupConfig
+- key: company_setup_config_get_company_options
+  name: Returns the company option setting.
+  folder: Big Red Cloud API/CompanySetupConfig
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/companySetupConfig/getCompanyOptions
+- key: company_setup_config_get_financial_year
+  name: Returns the financial year.
+  folder: Big Red Cloud API/CompanySetupConfig
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/companySetupConfig/getFinancialYear
+- key: customers_get
+  name: >-
+    Returns a list of company's Customers. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" and "code" fields.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/customers
+  records: /Items
+- key: customers_post
+  name: Creates a new Customer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountName, accountNumber, additionalEmails, address, authCode, bank, businessIdentifierCode, code, contact, delivery, eFTReference, email, fax, id, internationalBankAccountNumber, ledgerBalance, mobile, name, openingBalance, openingBalances, ourCode, ownerTypeId, phone, timestamp, vatAnalysisTypeId, vatReg, vatType."
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/customers
+    body: "{{body}}"
+- key: customers_process_batch
+  name: Processes a batch of Customers.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/customers/batch
+    body: "{{body}}"
+- key: get_v1_customers_id
+  name: >-
+    Returns information about a single Customer. You may specify that Customer's
+    ledger balance should be calculated.
+  params:
+  - name: id
+    type: integer
+    description: Id of Customer to return.
+  - name: need_balance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If "true" then Customer's ledger balance will be calculated; otherwise balance
+      will be returned as 0.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/customers/{{id}}
+    query:
+      needBalance: "{{need_balance}}"
+- key: customers_put
+  name: Updates an existing Customer.
+  params:
+  - name: id
+    type: integer
+    description: Id of Customer to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountName, accountNumber, additionalEmails, address, authCode, bank, businessIdentifierCode, code, contact, delivery, eFTReference, email, fax, id, internationalBankAccountNumber, ledgerBalance, mobile, name, openingBalance, openingBalances, ourCode, ownerTypeId, phone, timestamp, vatAnalysisTypeId, vatReg, vatType."
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/customers/{{id}}
+    body: "{{body}}"
+- key: customers_delete
+  name: Removes an existing Customer.
+  params:
+  - name: id
+    type: integer
+    description: Id of Customer to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Customer to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/customers/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: customers_get_account_trans
+  name: Returns a list of Customer's account transactions.
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Customer to return account transaction.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/customers/{{item_id}}/accountTrans
+- key: customers_get_opening_balance
+  name: "Returns a Customer's opening balances, calculated for the next periods: current month, one month old, two months old, three and more months old."
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Customer to return opening balances.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/customers/{{item_id}}/openingBalance
+- key: customers_get_opening_balance_list
+  name: Returns a list of Customer's opening balance transactions.
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Customer to return opening balances transaction.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/customers/{{item_id}}/openingBalanceList
+- key: customers_get_quotes
+  name: Returns a list of Customer's quotes.
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Customer to return quotes.
+  folder: Big Red Cloud API/Customers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/customers/{{item_id}}/quotes
+- key: email_send_email_statement
+  name: >-
+    Sends a Statement email. If "toAddress" is not empty then email will be sent to
+    this address. Otherwise email will be sent to Statement Customer's ad…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: bccAddresses, customerId, fromPeriod, messageBody, minimumBalance, toAddress, toPeriod."
+  folder: Big Red Cloud API/Email
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/email/sendEmailStatement
+    body: "{{body}}"
+- key: email_send_quote
+  name: >-
+    Sends a Quote email. If "toAddress" is not empty then email will be sent to
+    this address. Otherwise email will be sent to Statement Customer's addres…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: bccAddresses, messageBody, quoteId, toAddress."
+  folder: Big Red Cloud API/Email
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/email/sendQuote
+    body: "{{body}}"
+- key: email_send_sales_invoice
+  name: >-
+    Sends a Sales Invoice email. If "toAddress" is not empty then email will be
+    sent to this address. Otherwise email will be sent to Sales Invoice Custo…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: bccAddresses, messageBody, salesInvoiceId, toAddress."
+  folder: Big Red Cloud API/Email
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/email/sendSalesInvoice
+    body: "{{body}}"
+- key: owner_type_groups_get
+  name: >-
+    Returns a list of global Owner Type Groups. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/OwnerTypeGroups
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ownerTypeGroups
+  records: /Items
+- key: owner_types_get
+  name: >-
+    Returns a list of global Owner Types. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/OwnerTypes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ownerTypes
+  records: /Items
+- key: payments_get
+  name: >-
+    Returns a list of company's Payments. Supports OData querying protocol.
+    Filtering is allowed by "entryDate" field. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/Payments
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payments
+  records: /Items
+- key: payments_post
+  name: Creates a new Payment.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bankAccountCode, bankAccountId, bookTranTypeId, customFields, detailCollection, discount, entryDate, id, note, plaidTransactionId, procDate, reference, supplierId, timestamp, total, transferBankCode, transferBankId, unallocated."
+  folder: Big Red Cloud API/Payments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payments
+    body: "{{body}}"
+- key: payments_process_batch
+  name: Processes a batch of Payments.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/Payments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/payments/batch
+    body: "{{body}}"
+- key: get_v1_payments_id
+  name: Returns information about a single Payments.
+  params:
+  - name: id
+    type: integer
+    description: Id of Payment to return.
+  folder: Big Red Cloud API/Payments
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/payments/{{id}}
+- key: payments_put
+  name: Updates an existing Payment.
+  params:
+  - name: id
+    type: integer
+    description: Id of Payment to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bankAccountCode, bankAccountId, bookTranTypeId, customFields, detailCollection, discount, entryDate, id, note, plaidTransactionId, procDate, reference, supplierId, timestamp, total, transferBankCode, transferBankId, unallocated."
+  folder: Big Red Cloud API/Payments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/payments/{{id}}
+    body: "{{body}}"
+- key: payments_delete
+  name: Removes an existing Payment.
+  params:
+  - name: id
+    type: integer
+    description: Id of Payment to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Payment to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/Payments
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/payments/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: product_types_get
+  name: >-
+    Returns a list of global Product Types. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/ProductTypes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/productTypes
+  records: /Items
+- key: products_get
+  name: >-
+    Returns a list of company's Products. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" and "stockCode" fields.
+  folder: Big Red Cloud API/Products
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/products
+  records: /Items
+- key: products_post
+  name: Creates a new Product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: details, grossUnitPrice, hasDefaultVatRate, id, productTypeId, stockCode, timestamp, unitPrice, vatAnalysisTypeId, vatRateId."
+  folder: Big Red Cloud API/Products
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products
+    body: "{{body}}"
+- key: products_process_batch
+  name: Processes a batch of Products.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/Products
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/products/batch
+    body: "{{body}}"
+- key: get_v1_products_id
+  name: Returns information about a single Product.
+  params:
+  - name: id
+    type: integer
+    description: Id of Product to return.
+  folder: Big Red Cloud API/Products
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{id}}
+- key: products_put
+  name: Updates an existing Product.
+  params:
+  - name: id
+    type: integer
+    description: Id of Product to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: details, grossUnitPrice, hasDefaultVatRate, id, productTypeId, stockCode, timestamp, unitPrice, vatAnalysisTypeId, vatRateId."
+  folder: Big Red Cloud API/Products
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/products/{{id}}
+    body: "{{body}}"
+- key: products_delete
+  name: Removes an existing Product.
+  params:
+  - name: id
+    type: integer
+    description: Id of Product to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Product to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/Products
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/products/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: purchases_get
+  name: >-
+    Returns a list of company's Purchases. Supports OData querying protocol.
+    Filtering is allowed by "entryDate" field. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/Purchases
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/purchases
+  records: /Items
+- key: purchases_post
+  name: Creates a new Purchase.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bookTranTypeId, customFields, detailCollection, entryDate, id, isDiscrepancyAccepted, netGoods, netServices, note, postponedAccounting, procDate, reference, supplierId, timestamp, total, totalNet, totalVAT, unallocated, unpaid, vatEntries, vatTypeId."
+  folder: Big Red Cloud API/Purchases
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/purchases
+    body: "{{body}}"
+- key: purchases_process_batch
+  name: Processes a batch of Purchases.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/Purchases
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/purchases/batch
+    body: "{{body}}"
+- key: get_v1_purchases_id
+  name: Returns information about a single Purchases.
+  params:
+  - name: id
+    type: integer
+    description: Id of Purchase to return.
+  folder: Big Red Cloud API/Purchases
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/purchases/{{id}}
+- key: purchases_put
+  name: Updates an existing Purchase.
+  params:
+  - name: id
+    type: integer
+    description: Id of Purchase to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bookTranTypeId, customFields, detailCollection, entryDate, id, isDiscrepancyAccepted, netGoods, netServices, note, postponedAccounting, procDate, reference, supplierId, timestamp, total, totalNet, totalVAT, unallocated, unpaid, vatEntries, vatTypeId."
+  folder: Big Red Cloud API/Purchases
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/purchases/{{id}}
+    body: "{{body}}"
+- key: purchases_delete
+  name: Removes an existing Purchase.
+  params:
+  - name: id
+    type: integer
+    description: Id of Purchase to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Purchase to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/Purchases
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/purchases/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: quote_get
+  name: >-
+    Returns a list of company's Quotes. Filtering is forbidden. Ordering is allowed
+    by "id".
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/quotes
+  records: /Items
+- key: quote_post
+  name: Creates a new Quote.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, closedDate, comments, companyId, customFields, customerOwnerId, customerOwnerName, ddNumber, deliveryList, deliveryTo, entryDate, id, layoutType, note, poNumber, procDate, productTrans, reference, saleInvoiceId, saleRepCode, saleRepId, timeStamp, total, totalNet, totalVat, vatTypeId."
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/quotes
+    body: "{{body}}"
+- key: quote_process_batch
+  name: Processes a batch of Quote.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/quotes/batch
+    body: "{{body}}"
+- key: quote_close
+  name: Close a Quote.
+  params:
+  - name: id
+    type: integer
+    description: Id of Quote to close
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/quotes/close/{{id}}
+- key: quote_post_create_quote_with_generating_reference
+  name: Creates a new Quote with auto generating reference.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, closedDate, comments, companyId, customFields, customerOwnerId, customerOwnerName, ddNumber, deliveryList, deliveryTo, entryDate, id, layoutType, note, poNumber, procDate, productTrans, reference, saleInvoiceId, saleRepCode, saleRepId, timeStamp, total, totalNet, totalVat, vatTypeId."
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/quotes/createQuoteWithGeneratingReference
+    body: "{{body}}"
+- key: quote_post_generate_sale_invoice
+  name: >-
+    Generate a sale invoice from a Quote. When sale invoice is empty, new sale
+    invoice will be generated from Quote.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: quoteId, saleInvoice."
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/quotes/generateSaleInvoice
+    body: "{{body}}"
+- key: quote_reopen
+  name: Reopen a Quote.
+  params:
+  - name: id
+    type: integer
+    description: Id of Quote to reopen
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/quotes/reopen/{{id}}
+- key: get_v1_quotes_id
+  name: Returns information about a single Quote.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sale Rep to return.
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/quotes/{{id}}
+- key: quote_put
+  name: Updates an existing Quote.
+  params:
+  - name: id
+    type: integer
+    description: Id of Quote to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, closedDate, comments, companyId, customFields, customerOwnerId, customerOwnerName, ddNumber, deliveryList, deliveryTo, entryDate, id, layoutType, note, poNumber, procDate, productTrans, reference, saleInvoiceId, saleRepCode, saleRepId, timeStamp, total, totalNet, totalVat, vatTypeId."
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/quotes/{{id}}
+    body: "{{body}}"
+- key: quote_delete
+  name: Removes an existing Quote.
+  params:
+  - name: id
+    type: integer
+    description: Id of Quote to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Quote to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/Quote
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/quotes/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: sales_get
+  name: >-
+    Returns a list of company's Sales Entries, Sales Invoices and Sales Credit
+    Notes. Supports OData querying protocol. Filtering is allowed by "entryDat…
+  folder: Big Red Cloud API/Sales
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/sales
+  records: /Items
+- key: sales_credit_notes_get
+  name: >-
+    Returns a list of company's Sales Credit Notes. Supports OData querying
+    protocol. Filtering is allowed by "entryDate" field. Ordering is allowed by "…
+  folder: Big Red Cloud API/SalesCreditNotes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesCreditNotes
+  records: /Items
+- key: sales_credit_notes_post
+  name: Creates a new Sales Credit Note.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, bookTranTypeId, customFields, customerId, deliveryTo, details, entryDate, id, loType, netGoods, netServices, note, ourReference, procDate, productTrans, quoteId, reference, saleRepCode, saleRepId, timestamp, total, totalNet, totalVAT, unpaid, vatTypeId, yourReference."
+  folder: Big Red Cloud API/SalesCreditNotes
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/salesCreditNotes
+    body: "{{body}}"
+- key: sales_credit_notes_process_batch
+  name: Processes a batch of Sales Credit Notes.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/SalesCreditNotes
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesCreditNotes/batch
+    body: "{{body}}"
+- key: get_v1_sales_credit_notes_id
+  name: Returns information about a single Sales Credit Note.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Credit Note to return.
+  folder: Big Red Cloud API/SalesCreditNotes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesCreditNotes/{{id}}
+- key: sales_credit_notes_put
+  name: Updates an existing Sales Credit Note.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Credit Note to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, bookTranTypeId, customFields, customerId, deliveryTo, details, entryDate, id, loType, netGoods, netServices, note, ourReference, procDate, productTrans, quoteId, reference, saleRepCode, saleRepId, timestamp, total, totalNet, totalVAT, unpaid, vatTypeId, yourReference."
+  folder: Big Red Cloud API/SalesCreditNotes
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesCreditNotes/{{id}}
+    body: "{{body}}"
+- key: sales_credit_notes_delete
+  name: Removes an existing Sales Credit Note.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Credit Note to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Sales Credit Note to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/SalesCreditNotes
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/salesCreditNotes/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: sales_entries_get
+  name: >-
+    Returns a list of company's Sales Entries. Supports OData querying protocol.
+    Filtering is allowed by "entryDate" field. Ordering is allowed by "id" f…
+  folder: Big Red Cloud API/SalesEntries
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesEntries
+  records: /Items
+- key: sales_entries_post
+  name: Creates a new Sales Entry.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bookTranTypeId, customFields, customerId, detailCollection, details, entryDate, id, netGoods, netServices, note, procDate, reference, timestamp, total, totalNet, totalVAT, unpaid, vatEntries, vatTypeId."
+  folder: Big Red Cloud API/SalesEntries
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/salesEntries
+    body: "{{body}}"
+- key: sales_entries_process_batch
+  name: Processes a batch of Sales Entries.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/SalesEntries
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesEntries/batch
+    body: "{{body}}"
+- key: get_v1_sales_entries_id
+  name: Returns information about a single Sales Entry.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Entry to return.
+  folder: Big Red Cloud API/SalesEntries
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesEntries/{{id}}
+- key: sales_entries_put
+  name: Updates an existing Sales Entry.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Entry to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, acEntries, bookTranTypeId, customFields, customerId, detailCollection, details, entryDate, id, netGoods, netServices, note, procDate, reference, timestamp, total, totalNet, totalVAT, unpaid, vatEntries, vatTypeId."
+  folder: Big Red Cloud API/SalesEntries
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesEntries/{{id}}
+    body: "{{body}}"
+- key: sales_entries_delete
+  name: Removes an existing Sales Entry.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Entry to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Sales Entry to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/SalesEntries
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/salesEntries/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: sales_invoices_get
+  name: >-
+    Returns a list of company's Sales Invoices. Supports OData querying protocol.
+    Filtering is allowed by "entryDate" field. Ordering is allowed by "id"…
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesInvoices
+  records: /Items
+- key: sales_invoices_post
+  name: Creates a new Sales Invoice.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, bookTranTypeId, customFields, customerId, deliveryTo, details, entryDate, id, loType, netGoods, netServices, note, ourReference, procDate, productTrans, quoteId, reference, saleRepCode, saleRepId, timestamp, total, totalNet, totalVAT, unpaid, vatTypeId, yourReference."
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/salesInvoices
+    body: "{{body}}"
+- key: sales_invoices_process_batch
+  name: Processes a batch of Sales Invoices.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesInvoices/batch
+    body: "{{body}}"
+- key: sales_invoices_post_create_sale_invoice_with_generating_referenc
+  name: Creates a new Sale Invoice with auto generating reference.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, bookTranTypeId, customFields, customerId, deliveryTo, details, entryDate, id, loType, netGoods, netServices, note, ourReference, procDate, productTrans, quoteId, reference, saleRepCode, saleRepId, timestamp, total, totalNet, totalVAT, unpaid, vatTypeId, yourReference."
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/salesInvoices/createSaleInvoiceWithGeneratingReference
+    body: "{{body}}"
+- key: get_v1_sales_invoices_id
+  name: Returns information about a single Sales Invoice.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Invoice to return.
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesInvoices/{{id}}
+- key: sales_invoices_put
+  name: Updates an existing Sales Invoice.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Invoice to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acCode, bookTranTypeId, customFields, customerId, deliveryTo, details, entryDate, id, loType, netGoods, netServices, note, ourReference, procDate, productTrans, quoteId, reference, saleRepCode, saleRepId, timestamp, total, totalNet, totalVAT, unpaid, vatTypeId, yourReference."
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesInvoices/{{id}}
+    body: "{{body}}"
+- key: sales_invoices_delete
+  name: Removes an existing Sales Invoice.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sales Invoice to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Sales Invoice to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/SalesInvoices
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/salesInvoices/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: sales_rep_get
+  name: >-
+    Returns a list of company's SaleRep. Filtering is forbidden. Ordering is
+    allowed by "id".
+  folder: Big Red Cloud API/SalesRep
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesReps
+  records: /Items
+- key: sales_rep_post
+  name: Creates a new SaleRep.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, companyId, email, id, name, phone, timeStamp."
+  folder: Big Red Cloud API/SalesRep
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/salesReps
+    body: "{{body}}"
+- key: sales_rep_process_batch
+  name: Processes a batch of Sale Rep.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/SalesRep
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesReps/batch
+    body: "{{body}}"
+- key: get_v1_sales_reps_id
+  name: Returns information about a single SaleRep.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sale Rep to return.
+  folder: Big Red Cloud API/SalesRep
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/salesReps/{{id}}
+- key: sales_rep_put
+  name: Updates an existing Sale Rep.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sale Rep to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, companyId, email, id, name, phone, timeStamp."
+  folder: Big Red Cloud API/SalesRep
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/salesReps/{{id}}
+    body: "{{body}}"
+- key: sales_rep_delete
+  name: Removes an existing Sale Rep.
+  params:
+  - name: id
+    type: integer
+    description: Id of Sale Rep to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Sale Rep to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/SalesRep
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/salesReps/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: suppliers_get
+  name: >-
+    Returns a list of company's Suppliers. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" and "code" fields.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/suppliers
+  records: /Items
+- key: suppliers_post
+  name: Creates a new Supplier.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountName, accountNumber, additionalEmails, address, authCode, bank, businessIdentifierCode, code, contact, eFTReference, email, fax, id, internationalBankAccountNumber, ledgerBalance, mobile, name, openingBalance, openingBalances, ourCode, ownerTypeId, phone, postponedAccounting, timestamp, vatAnalysisTypeId, vatReg, vatType."
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/suppliers
+    body: "{{body}}"
+- key: suppliers_process_batch
+  name: Processes a batch of Suppliers.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/suppliers/batch
+    body: "{{body}}"
+- key: get_v1_suppliers_id
+  name: >-
+    Returns information about a single Supplier. You may specify that Supplier's
+    ledger balance should be calculated.
+  params:
+  - name: id
+    type: integer
+    description: Id of Supplier to return.
+  - name: need_balance
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If "true" then Supplier's ledger balance will be calculated; otherwise balance
+      will be returned as 0.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/suppliers/{{id}}
+    query:
+      needBalance: "{{need_balance}}"
+- key: suppliers_put
+  name: Updates an existing Supplier.
+  params:
+  - name: id
+    type: integer
+    description: Id of Supplier to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountName, accountNumber, additionalEmails, address, authCode, bank, businessIdentifierCode, code, contact, eFTReference, email, fax, id, internationalBankAccountNumber, ledgerBalance, mobile, name, openingBalance, openingBalances, ourCode, ownerTypeId, phone, postponedAccounting, timestamp, vatAnalysisTypeId, vatReg, vatType."
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/suppliers/{{id}}
+    body: "{{body}}"
+- key: suppliers_delete
+  name: Removes an existing Supplier.
+  params:
+  - name: id
+    type: integer
+    description: Id of Supplier to remove.
+  - name: timestamp
+    type: text
+    description: Timestamp of Supplier to remove. Should be encoded in Base64.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/suppliers/{{id}}
+    query:
+      timestamp: "{{timestamp}}"
+- key: suppliers_get_account_trans
+  name: Returns a list of Supplier's account transactions.
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Supplier to return account transaction.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/suppliers/{{item_id}}/accountTrans
+- key: suppliers_get_opening_balance
+  name: "Returns a Supplier's opening balances, calculated for the next periods: current month, one month old, two months old, three and more months old."
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Supplier to return opening balances.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/suppliers/{{item_id}}/openingBalance
+- key: suppliers_get_opening_balance_list
+  name: Returns a list of Supplier's opening balance transactions.
+  params:
+  - name: item_id
+    type: integer
+    description: Id of Supplier to return opening balances transaction.
+  folder: Big Red Cloud API/Suppliers
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/suppliers/{{item_id}}/openingBalanceList
+- key: user_defined_fields_get
+  name: >-
+    Returns a list of company's User Defined Fields. Supports OData querying
+    protocol. Filtering is allowed by "categoryTypeId" field. Ordering is allowe…
+  folder: Big Red Cloud API/UserDefinedFields
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/userDefinedFields
+  records: /Items
+- key: vat_analysis_types_get
+  name: >-
+    Returns a list of global Vat Analysis Types. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/VatAnalysisTypes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/vatAnalysisTypes
+  records: /Items
+- key: vat_categories_get
+  name: >-
+    Returns a list of global Vat Categories. Supports OData querying protocol.
+    Filtering is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/VatCategories
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/vatCategories
+  records: /Items
+- key: vat_categories_process_vat_rates
+  name: Process Vat Rates
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Big Red Cloud API/VatCategories
+  connector: bigredcloud_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vatCategories/vatRates
+    body: "{{body}}"
+- key: vat_rates_get
+  name: >-
+    Returns a list of company's Vat Rates. Supports OData querying protocol.
+    Filtering is allowed by "vatCategoryId" field. Ordering is allowed by "id" a…
+  folder: Big Red Cloud API/VatRates
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/vatRates
+  records: /Items
+- key: vat_types_get
+  name: >-
+    Returns a list of global Vat Types. Supports OData querying protocol. Filtering
+    is forbidden. Ordering is allowed by "id" field.
+  folder: Big Red Cloud API/VatTypes
+  connector: bigredcloud_com
+  kind: http
+  request:
+    method: get
+    path: /v1/vatTypes
+  records: /Items

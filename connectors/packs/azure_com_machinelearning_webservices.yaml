@@ -1,0 +1,258 @@
+key: azure_com_machinelearning_webservices
+name: azure.com:machinelearning-webservices
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearning_webservices
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all the available REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.MachineLearning/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: web_services_list_by_subscription_id
+  name: WebServices_ListBySubscriptionId
+  description: Gets the web services in the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearning/webServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: web_services_list_by_resource_group
+  name: WebServices_ListByResourceGroup
+  description: Gets the web services in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: web_services_get
+  name: WebServices_Get
+  description: >-
+    Gets the Web Service Definition as specified by a subscription, resource group,
+    and name. Note that the storage credentials and web service keys are not
+    returned by this call. To get the web service access keys, call List Keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: web_service_name
+    type: text
+    description: The name of the web service.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  - name: region
+    type: text
+    optional: true
+    description: The region for which encrypted credential parameters are valid.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices/{{web_service_name}}
+    query:
+      api-version: "{{api_version}}"
+      region: "{{region}}"
+- key: web_services_create_or_update
+  name: WebServices_CreateOrUpdate
+  description: >-
+    Create or update a web service. This call will overwrite an existing web
+    service. Note that there is no warning or confirmation. This is a nonrecoverable
+    operation. If your intent is to create a new web service, call the Get operation first
+    to verify that it does not exist.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: web_service_name
+    type: text
+    description: The name of the web service.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices/{{web_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: web_services_patch
+  name: WebServices_Patch
+  description: >-
+    Modifies an existing web service resource. The PATCH API call is an
+    asynchronous operation. To determine whether it has completed successfully, you must perform
+    a Get operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: web_service_name
+    type: text
+    description: The name of the web service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices/{{web_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: web_services_remove
+  name: WebServices_Remove
+  description: Deletes the specified web service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: web_service_name
+    type: text
+    description: The name of the web service.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices/{{web_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: web_services_create_regional_properties
+  name: WebServices_CreateRegionalProperties
+  description: >-
+    Creates an encrypted credentials parameter blob for the specified region. To
+    get the web service from a region other than the region in which it has been
+    created, you must first call Create Regional Web Services Properties to create a copy
+    of the encrypted credential parameter blob in that region. You only need to do
+    this before the first time that you get the web service in the new region.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: web_service_name
+    type: text
+    description: The name of the web service.
+  - name: region
+    type: text
+    description: The region for which encrypted credential parameters are created.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices/{{web_service_name}}/CreateRegionalBlob
+    query:
+      api-version: "{{api_version}}"
+      region: "{{region}}"
+- key: web_services_list_keys
+  name: WebServices_ListKeys
+  description: Gets the access keys for the specified web service.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group in which the web service is located.
+  - name: web_service_name
+    type: text
+    description: The name of the web service.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Web Services Management Client/WebServices
+  connector: azure_com_machinelearning_webservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/webServices/{{web_service_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"

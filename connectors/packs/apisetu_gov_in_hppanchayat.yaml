@@ -1,0 +1,30 @@
+key: apisetu_gov_in_hppanchayat
+name: apisetu.gov.in:hppanchayat
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hppanchayat
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hppanchayat/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: fmcer
+  name: Family Membership Certificate
+  description: API to verify Family Membership Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Panchayati Raj Department, Himachal Pradesh, Himachal Prade…/APIs
+  connector: apisetu_gov_in_hppanchayat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fmcer/certificate
+    body: "{{body}}"

@@ -1,0 +1,2078 @@
+key: azure_com_customer_insights
+name: azure.com:customer-insights
+version: "0.1.0"
+connectors:
+- name: azure_com_customer_insights
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Customer Insights REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Operations
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CustomerInsights/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hubs_list
+  name: Hubs_List
+  description: Gets all hubs in the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Hubs
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.CustomerInsights/hubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hubs_list_by_resource_group
+  name: Hubs_ListByResourceGroup
+  description: Gets all the hubs in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Hubs
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hubs_get
+  name: Hubs_Get
+  description: Gets information about the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Hubs
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: hubs_create_or_update
+  name: Hubs_CreateOrUpdate
+  description: Creates a hub, or updates an existing hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the Hub.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Hubs
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: hubs_update
+  name: Hubs_Update
+  description: Updates a Hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the Hub.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Hubs
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: hubs_delete
+  name: Hubs_Delete
+  description: Deletes the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Hubs
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: authorization_policies_list_by_hub
+  name: AuthorizationPolicies_ListByHub
+  description: Gets all the authorization policies in a specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/AuthorizationPolicies
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/authorizationPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: authorization_policies_get
+  name: AuthorizationPolicies_Get
+  description: Gets an authorization policy in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: authorization_policy_name
+    type: text
+    description: The name of the policy.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/AuthorizationPolicies
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/authorizationPolicies/{{authorization_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: authorization_policies_create_or_update
+  name: AuthorizationPolicies_CreateOrUpdate
+  description: Creates an authorization policy or updates an existing authorization policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: authorization_policy_name
+    type: text
+    description: The name of the policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/AuthorizationPolicies
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/authorizationPolicies/{{authorization_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: authorization_policies_regenerate_primary_key
+  name: AuthorizationPolicies_RegeneratePrimaryKey
+  description: Regenerates the primary policy key of the specified authorization policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: authorization_policy_name
+    type: text
+    description: The name of the policy.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/AuthorizationPolicies
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/authorizationPolicies/{{authorization_policy_name}}/regeneratePrimaryKey
+    query:
+      api-version: "{{api_version}}"
+- key: authorization_policies_regenerate_secondary_key
+  name: AuthorizationPolicies_RegenerateSecondaryKey
+  description: Regenerates the secondary policy key of the specified authorization policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: authorization_policy_name
+    type: text
+    description: The name of the policy.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/AuthorizationPolicies
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/authorizationPolicies/{{authorization_policy_name}}/regenerateSecondaryKey
+    query:
+      api-version: "{{api_version}}"
+- key: connectors_list_by_hub
+  name: Connectors_ListByHub
+  description: Gets all the connectors in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Connectors
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: connectors_get
+  name: Connectors_Get
+  description: Gets a connector in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Connectors
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connectors_create_or_update
+  name: Connectors_CreateOrUpdate
+  description: Creates a connector or updates an existing connector in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Connectors
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: connectors_delete
+  name: Connectors_Delete
+  description: Deletes a connector in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Connectors
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connector_mappings_list_by_connector
+  name: ConnectorMappings_ListByConnector
+  description: Gets all the connector mappings in the specified connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/ConnectorMappings
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}/mappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: connector_mappings_get
+  name: ConnectorMappings_Get
+  description: Gets a connector mapping in the connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: mapping_name
+    type: text
+    description: The name of the connector mapping.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/ConnectorMappings
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}/mappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connector_mappings_create_or_update
+  name: ConnectorMappings_CreateOrUpdate
+  description: >-
+    Creates a connector mapping or updates an existing connector mapping in the
+    connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: mapping_name
+    type: text
+    description: The name of the connector mapping.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/ConnectorMappings
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}/mappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: connector_mappings_delete
+  name: ConnectorMappings_Delete
+  description: Deletes a connector mapping in the connector.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: connector_name
+    type: text
+    description: The name of the connector.
+  - name: mapping_name
+    type: text
+    description: The name of the connector mapping.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/ConnectorMappings
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/connectors/{{connector_name}}/mappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: images_get_upload_url_for_data
+  name: Images_GetUploadUrlForData
+  description: Gets data image upload URL.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: body
+    type: json
+    description: "JSON body. Optional: entityType, entityTypeName, relativePath."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Images
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/images/getDataImageUploadUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: images_get_upload_url_for_entity_type
+  name: Images_GetUploadUrlForEntityType
+  description: Gets entity type (profile or interaction) image upload URL.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: body
+    type: json
+    description: "JSON body. Optional: entityType, entityTypeName, relativePath."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Images
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/images/getEntityTypeImageUploadUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: interactions_list_by_hub
+  name: Interactions_ListByHub
+  description: Gets all interactions in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: locale_code
+    type: text
+    optional: true
+    description: Locale of interaction to retrieve, default is en-us.
+  folder: CustomerInsightsManagementClient/Interactions
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/interactions
+    query:
+      api-version: "{{api_version}}"
+      locale-code: "{{locale_code}}"
+  records: /value
+- key: interactions_get
+  name: Interactions_Get
+  description: Gets information about the specified interaction.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: interaction_name
+    type: text
+    description: The name of the interaction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: locale_code
+    type: text
+    optional: true
+    description: Locale of interaction to retrieve, default is en-us.
+  folder: CustomerInsightsManagementClient/Interactions
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/interactions/{{interaction_name}}
+    query:
+      api-version: "{{api_version}}"
+      locale-code: "{{locale_code}}"
+- key: interactions_create_or_update
+  name: Interactions_CreateOrUpdate
+  description: Creates an interaction or updates an existing interaction within a hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: interaction_name
+    type: text
+    description: The name of the interaction.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Interactions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/interactions/{{interaction_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: interactions_suggest_relationship_links
+  name: Interactions_SuggestRelationshipLinks
+  description: Suggests relationships to create relationship links.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: interaction_name
+    type: text
+    description: The name of the interaction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Interactions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/interactions/{{interaction_name}}/suggestRelationshipLinks
+    query:
+      api-version: "{{api_version}}"
+- key: kpi_list_by_hub
+  name: Kpi_ListByHub
+  description: Gets all the KPIs in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Kpi
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/kpi
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: kpi_get
+  name: Kpi_Get
+  description: Gets a KPI in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: kpi_name
+    type: text
+    description: The name of the KPI.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Kpi
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/kpi/{{kpi_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: kpi_create_or_update
+  name: Kpi_CreateOrUpdate
+  description: Creates a KPI or updates an existing KPI in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: kpi_name
+    type: text
+    description: The name of the KPI.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Kpi
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/kpi/{{kpi_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: kpi_delete
+  name: Kpi_Delete
+  description: Deletes a KPI in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: kpi_name
+    type: text
+    description: The name of the KPI.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Kpi
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/kpi/{{kpi_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: kpi_reprocess
+  name: Kpi_Reprocess
+  description: Reprocesses the Kpi values of the specified KPI.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: kpi_name
+    type: text
+    description: The name of the KPI.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Kpi
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/kpi/{{kpi_name}}/reprocess
+    query:
+      api-version: "{{api_version}}"
+- key: links_list_by_hub
+  name: Links_ListByHub
+  description: Gets all the links in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Links
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/links
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: links_get
+  name: Links_Get
+  description: Gets a link in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: link_name
+    type: text
+    description: The name of the link.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Links
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/links/{{link_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: links_create_or_update
+  name: Links_CreateOrUpdate
+  description: Creates a link or updates an existing link in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: link_name
+    type: text
+    description: The name of the link.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Links
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/links/{{link_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: links_delete
+  name: Links_Delete
+  description: Deletes a link in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: link_name
+    type: text
+    description: The name of the link.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Links
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/links/{{link_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: predictions_list_by_hub
+  name: Predictions_ListByHub
+  description: Gets all the predictions in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: predictions_get
+  name: Predictions_Get
+  description: Gets a Prediction in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: prediction_name
+    type: text
+    description: The name of the Prediction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions/{{prediction_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: predictions_create_or_update
+  name: Predictions_CreateOrUpdate
+  description: Creates a Prediction or updates an existing Prediction in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: prediction_name
+    type: text
+    description: The name of the Prediction.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions/{{prediction_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: predictions_delete
+  name: Predictions_Delete
+  description: Deletes a Prediction in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: prediction_name
+    type: text
+    description: The name of the Prediction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions/{{prediction_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: predictions_get_model_status
+  name: Predictions_GetModelStatus
+  description: Gets model status of the prediction.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: prediction_name
+    type: text
+    description: The name of the Prediction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions/{{prediction_name}}/getModelStatus
+    query:
+      api-version: "{{api_version}}"
+- key: predictions_get_training_results
+  name: Predictions_GetTrainingResults
+  description: Gets training results.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: prediction_name
+    type: text
+    description: The name of the Prediction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions/{{prediction_name}}/getTrainingResults
+    query:
+      api-version: "{{api_version}}"
+- key: predictions_model_status
+  name: Predictions_ModelStatus
+  description: Creates or updates the model status of prediction.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: prediction_name
+    type: text
+    description: The name of the Prediction.
+  - name: body
+    type: json
+    description: "JSON body. Required: status. Optional: message, modelVersion, predictionGuidId, predictionName, signalsUsed, tenantId, testSetCount, trainingAccuracy, trainingSetCount, validationSetCount."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Predictions
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/predictions/{{prediction_name}}/modelStatus
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: profiles_list_by_hub
+  name: Profiles_ListByHub
+  description: Gets all profile in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: locale_code
+    type: text
+    optional: true
+    description: Locale of profile to retrieve, default is en-us.
+  folder: CustomerInsightsManagementClient/Profiles
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/profiles
+    query:
+      api-version: "{{api_version}}"
+      locale-code: "{{locale_code}}"
+  records: /value
+- key: profiles_get
+  name: Profiles_Get
+  description: Gets information about the specified profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: profile_name
+    type: text
+    description: The name of the profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: locale_code
+    type: text
+    optional: true
+    description: Locale of profile to retrieve, default is en-us.
+  folder: CustomerInsightsManagementClient/Profiles
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+      locale-code: "{{locale_code}}"
+- key: profiles_create_or_update
+  name: Profiles_CreateOrUpdate
+  description: Creates a profile within a Hub, or updates an existing profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: profile_name
+    type: text
+    description: The name of the profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Profiles
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: profiles_delete
+  name: Profiles_Delete
+  description: Deletes a profile within a hub
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: profile_name
+    type: text
+    description: The name of the profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: locale_code
+    type: text
+    optional: true
+    description: Locale of profile to retrieve, default is en-us.
+  folder: CustomerInsightsManagementClient/Profiles
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/profiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+      locale-code: "{{locale_code}}"
+- key: profiles_get_enriching_kpis
+  name: Profiles_GetEnrichingKpis
+  description: >-
+    Gets the KPIs that enrich the profile Type identified by the supplied name.
+    Enrichment happens through participants of the Interaction on an Interaction KPI and
+    through Relationships for Profile KPIs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: profile_name
+    type: text
+    description: The name of the profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Profiles
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/profiles/{{profile_name}}/getEnrichingKpis
+    query:
+      api-version: "{{api_version}}"
+- key: relationship_links_list_by_hub
+  name: RelationshipLinks_ListByHub
+  description: Gets all relationship links in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RelationshipLinks
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationshipLinks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: relationship_links_get
+  name: RelationshipLinks_Get
+  description: Gets information about the specified relationship Link.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: relationship_link_name
+    type: text
+    description: The name of the relationship link.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RelationshipLinks
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationshipLinks/{{relationship_link_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: relationship_links_create_or_update
+  name: RelationshipLinks_CreateOrUpdate
+  description: >-
+    Creates a relationship link or updates an existing relationship link within a
+    hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: relationship_link_name
+    type: text
+    description: The name of the relationship link.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RelationshipLinks
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationshipLinks/{{relationship_link_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: relationship_links_delete
+  name: RelationshipLinks_Delete
+  description: Deletes a relationship link within a hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: relationship_link_name
+    type: text
+    description: The name of the relationship.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RelationshipLinks
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationshipLinks/{{relationship_link_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: relationships_list_by_hub
+  name: Relationships_ListByHub
+  description: Gets all relationships in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Relationships
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationships
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: relationships_get
+  name: Relationships_Get
+  description: Gets information about the specified relationship.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: relationship_name
+    type: text
+    description: The name of the relationship.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Relationships
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationships/{{relationship_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: relationships_create_or_update
+  name: Relationships_CreateOrUpdate
+  description: Creates a relationship or updates an existing relationship within a hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: relationship_name
+    type: text
+    description: The name of the Relationship.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Relationships
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationships/{{relationship_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: relationships_delete
+  name: Relationships_Delete
+  description: Deletes a relationship within a hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: relationship_name
+    type: text
+    description: The name of the relationship.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Relationships
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/relationships/{{relationship_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: role_assignments_list_by_hub
+  name: RoleAssignments_ListByHub
+  description: Gets all the role assignments for the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RoleAssignments
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/roleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: role_assignments_get
+  name: RoleAssignments_Get
+  description: Gets the role assignment in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: assignment_name
+    type: text
+    description: The name of the role assignment.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RoleAssignments
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/roleAssignments/{{assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: role_assignments_create_or_update
+  name: RoleAssignments_CreateOrUpdate
+  description: Creates or updates a role assignment in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: assignment_name
+    type: text
+    description: The assignment name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RoleAssignments
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/roleAssignments/{{assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: role_assignments_delete
+  name: RoleAssignments_Delete
+  description: Deletes the role assignment in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: assignment_name
+    type: text
+    description: The name of the role assignment.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/RoleAssignments
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/roleAssignments/{{assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: roles_list_by_hub
+  name: Roles_ListByHub
+  description: Gets all the roles for the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Roles
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/roles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: views_list_by_hub
+  name: Views_ListByHub
+  description: Gets all available views for given user in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: user_id
+    type: text
+    description: The user ID. Use * to retrieve hub level views.
+  folder: CustomerInsightsManagementClient/Views
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/views
+    query:
+      api-version: "{{api_version}}"
+      userId: "{{user_id}}"
+  records: /value
+- key: views_get
+  name: Views_Get
+  description: Gets a view in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: view_name
+    type: text
+    description: The name of the view.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: user_id
+    type: text
+    description: The user ID. Use * to retrieve hub level view.
+  folder: CustomerInsightsManagementClient/Views
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+      userId: "{{user_id}}"
+- key: views_create_or_update
+  name: Views_CreateOrUpdate
+  description: Creates a view or updates an existing view in the hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: view_name
+    type: text
+    description: The name of the view.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/Views
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: views_delete
+  name: Views_Delete
+  description: Deletes a view in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: view_name
+    type: text
+    description: The name of the view.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: user_id
+    type: text
+    description: The user ID. Use * to retrieve hub level view.
+  folder: CustomerInsightsManagementClient/Views
+  connector: azure_com_customer_insights
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+      userId: "{{user_id}}"
+- key: widget_types_list_by_hub
+  name: WidgetTypes_ListByHub
+  description: Gets all available widget types in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/WidgetTypes
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/widgetTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: widget_types_get
+  name: WidgetTypes_Get
+  description: Gets a widget type in the specified hub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: hub_name
+    type: text
+    description: The name of the hub.
+  - name: widget_type_name
+    type: text
+    description: The name of the widget type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: CustomerInsightsManagementClient/WidgetTypes
+  connector: azure_com_customer_insights
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CustomerInsights/hubs/{{hub_name}}/widgetTypes/{{widget_type_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,30 @@
+key: onsched_com_utility
+name: onsched.com:utility
+version: "0.1.0"
+connectors:
+- name: onsched_com_utility
+  kind: rest
+  host: sandbox-api.onsched.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://sandbox-identity.onsched.com/connect/token
+queries:
+- key: get_utility_v1_health_heartbeat
+  name: get_utility_v1_health_heartbeat
+  folder: OnSched API Utility/Health
+  connector: onsched_com_utility
+  kind: http
+  request:
+    method: get
+    path: /utility/v1/health/heartbeat
+- key: get_utility_v1_health_threadinfo
+  name: get_utility_v1_health_threadinfo
+  folder: OnSched API Utility/Health
+  connector: onsched_com_utility
+  kind: http
+  request:
+    method: get
+    path: /utility/v1/health/threadinfo

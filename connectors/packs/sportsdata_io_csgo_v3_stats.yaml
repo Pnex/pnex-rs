@@ -1,0 +1,371 @@
+key: sportsdata_io_csgo_v3_stats
+name: sportsdata.io:csgo-v3-stats
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_csgo_v3_stats
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/csgo/stats
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: memberships_active
+  name: Memberships (Active)
+  description: Memberships (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/ActiveMemberships
+- key: areas_countries
+  name: Areas (Countries)
+  description: Areas (Countries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Areas
+- key: box_score
+  name: Box Score
+  description: Box Scores by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: gameid
+    type: text
+    description: "Unique GameId for the desired box scores. Examples: <code>100000091</code>"
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScore/{{gameid}}
+- key: box_scores_by_date
+  name: Box Scores by Date
+  description: Box Scores by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-01-13</code>, <code>2018-06-13</code>."
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/BoxScores/{{date}}
+- key: competition_fixtures_league_details
+  name: Competition Fixtures (League Details)
+  description: Competition Fixtures (League Details)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competitionid
+    type: text
+    description: "A CS:GO competition/league unique CompetitionId. Possible values include: <code>100000009</code>, etc."
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CompetitionDetails/{{competitionid}}
+- key: competitions_leagues
+  name: Competitions (Leagues)
+  description: Competitions (Leagues)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Competitions
+- key: games_by_date
+  name: Games by Date
+  description: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2018-01-13</code>, <code>2018-06-13</code>."
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByDate/{{date}}
+- key: memberships_historical
+  name: Memberships (Historical)
+  description: Memberships (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMemberships
+- key: memberships_by_team_historical
+  name: Memberships by Team (Historical)
+  description: Memberships by Team (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>100000001</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMembershipsByTeam/{{teamid}}
+- key: memberships_by_team_active
+  name: Memberships by Team (Active)
+  description: Memberships by Team (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>100000001</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/MembershipsByTeam/{{teamid}}
+- key: player
+  name: Player
+  description: Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>100000576</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: players
+  name: Players
+  description: Players
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: players_by_team
+  name: Players by Team
+  description: Players by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>100000001</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayersByTeam/{{teamid}}
+- key: schedule
+  name: Schedule
+  description: Schedule
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competitions and Competition Details endpoints. Examples: <code>100000138</code>, <code>1000001412</code>, etc"
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Schedule/{{roundid}}
+- key: season_teams
+  name: Season Teams
+  description: Season Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: seasonid
+    type: text
+    description: "Unique FantasyData Season ID. SeasonIDs can be found in the Competitions and Competition Details endpoints. Examples: <code>100000023</code>, <code>100000024</code>, etc"
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/SeasonTeams/{{seasonid}}
+- key: standings
+  name: Standings
+  description: Schedule
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competitions and Competition Details endpoints. Example: <code>100000138</code>, etc"
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Standings/{{roundid}}
+- key: teams
+  name: Teams
+  description: Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Teams
+- key: venues
+  name: Venues
+  description: Venues
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: CS:GO v3 Stats
+  connector: sportsdata_io_csgo_v3_stats
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Venues

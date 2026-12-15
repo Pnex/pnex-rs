@@ -1,0 +1,138 @@
+key: azure_com_security_workspacesettings
+name: azure.com:security-workspaceSettings
+version: "0.1.0"
+connectors:
+- name: azure_com_security_workspacesettings
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: workspace_settings_list
+  name: WorkspaceSettings_List
+  description: >-
+    Settings about where we should store your security data and logs. If the result
+    is empty, it means that no custom-workspace configuration was set
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security_workspacesettings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspace_settings_get
+  name: WorkspaceSettings_Get
+  description: >-
+    Settings about where we should store your security data and logs. If the result
+    is empty, it means that no custom-workspace configuration was set
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security_workspacesettings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspace_settings_create
+  name: WorkspaceSettings_Create
+  description: creating settings about where we should store your security data and logs
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security_workspacesettings
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_settings_update
+  name: WorkspaceSettings_Update
+  description: Settings about where we should store your security data and logs
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security_workspacesettings
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspace_settings_delete
+  name: WorkspaceSettings_Delete
+  description: >-
+    Deletes the custom workspace settings for this subscription. new VMs will
+    report to the default workspace
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: workspace_setting_name
+    type: text
+    description: Name of the security setting
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Workspace Settings
+  connector: azure_com_security_workspacesettings
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/workspaceSettings/{{workspace_setting_name}}
+    query:
+      api-version: "{{api_version}}"

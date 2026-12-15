@@ -1,0 +1,83 @@
+key: amadeus_com_amadeus_flight_inspiration_search
+name: amadeus.com:amadeus-flight-inspiration-search
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_inspiration_search
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_flight_destinations
+  name: Find the cheapest destinations where you can fly to.
+  params:
+  - name: origin
+    type: text
+    description: IATA code of the city from which the flight will depart
+  - name: departure_date
+    type: text
+    optional: true
+    description: >-
+      The date, or range of dates, on which the flight will depart from the origin.
+      Dates are specified in the [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)
+      YYYY-MM-DD format, e.g. 2017-12-25.
+  - name: one_way
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if this parameter is set to true, only one-way flights are considered. If this
+      parameter is not set or set to false, only round-trip flights are considered
+  - name: duration
+    type: text
+    optional: true
+    description: Exact duration or range of durations of the travel, in days.
+  - name: non_stop
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if this parameter is set to true, only flights going from the origin to the
+      destination with no stop in-between are considered
+  - name: max_price
+    type: integer
+    optional: true
+    description: >-
+      defines the price limit for each offer returned. The value should be a positive
+      number, without decimals
+  - name: view_by
+    type: choice
+    values:
+    - COUNTRY
+    - DATE
+    - DESTINATION
+    - DURATION
+    - WEEK
+    optional: true
+    description: >-
+      view the flight destinations by DATE, DESTINATION, DURATION, WEEK, or COUNTRY.
+      View by DATE (default when oneWay is true) to get the cheapest flight destination
+      for every departure date in the given range. View by DURATION (default when
+      oneWay is false) to get the cheapest flight destination for ev…
+  folder: Flight Inspiration Search/flight-destinations
+  connector: amadeus_com_amadeus_flight_inspiration_search
+  kind: http
+  request:
+    method: get
+    path: /shopping/flight-destinations
+    query:
+      departureDate: "{{departure_date}}"
+      duration: "{{duration}}"
+      maxPrice: "{{max_price}}"
+      nonStop: "{{non_stop}}"
+      oneWay: "{{one_way}}"
+      origin: "{{origin}}"
+      viewBy: "{{view_by}}"
+  records: /data

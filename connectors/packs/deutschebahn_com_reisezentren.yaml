@@ -1,0 +1,77 @@
+key: deutschebahn_com_reisezentren
+name: deutschebahn.com:reisezentren
+version: "0.1.0"
+connectors:
+- name: deutschebahn_com_reisezentren
+  kind: rest
+  host: api.deutschebahn.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /reisezentren/v1
+    auth: none
+queries:
+- key: get_reisezentren
+  name: Get all station infos
+  description: Get all station infos
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: A station name or part of it
+  folder: Reisezentren-API
+  connector: deutschebahn_com_reisezentren
+  kind: http
+  request:
+    method: get
+    path: /reisezentren
+    query:
+      name: "{{name}}"
+- key: get_reisezentren_loc_lat_lon
+  name: Get information about a station near a location
+  description: Get information about a station near a location
+  params:
+  - name: lat
+    type: number
+    description: Latitude
+  - name: lon
+    type: number
+    description: Longitude
+  folder: Reisezentren-API
+  connector: deutschebahn_com_reisezentren
+  kind: http
+  request:
+    method: get
+    path: /reisezentren/loc/{{lat}}/{{lon}}
+- key: get_reisezentren_loc_lat_lon_dist
+  name: Get stations in a given radius
+  description: Get stations in a given radius
+  params:
+  - name: lat
+    type: number
+    description: Latitude
+  - name: lon
+    type: number
+    description: Longitude
+  - name: dist
+    type: number
+    description: Radius
+  folder: Reisezentren-API
+  connector: deutschebahn_com_reisezentren
+  kind: http
+  request:
+    method: get
+    path: /reisezentren/loc/{{lat}}/{{lon}}/{{dist}}
+- key: get_reisezentren_id
+  name: Get information about a specific station
+  description: Get information about a specific station
+  params:
+  - name: id
+    type: text
+    description: Station id
+  folder: Reisezentren-API
+  connector: deutschebahn_com_reisezentren
+  kind: http
+  request:
+    method: get
+    path: /reisezentren/{{id}}

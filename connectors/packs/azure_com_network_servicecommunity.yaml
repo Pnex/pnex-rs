@@ -1,0 +1,35 @@
+key: azure_com_network_servicecommunity
+name: azure.com:network-serviceCommunity
+version: "0.1.0"
+connectors:
+- name: azure_com_network_servicecommunity
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: bgp_service_communities_list
+  name: BgpServiceCommunities_List
+  description: Gets all the available bgp service communities.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/BgpServiceCommunities
+  connector: azure_com_network_servicecommunity
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/bgpServiceCommunities
+    query:
+      api-version: "{{api_version}}"
+  records: /value

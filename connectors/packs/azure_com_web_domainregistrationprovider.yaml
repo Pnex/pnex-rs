@@ -1,0 +1,33 @@
+key: azure_com_web_domainregistrationprovider
+name: azure.com:web-DomainRegistrationProvider
+version: "0.1.0"
+connectors:
+- name: azure_com_web_domainregistrationprovider
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: domain_registration_provider_list_operations
+  name: >-
+    Implements Csm operations Api to exposes the list of available Csm Apis under
+    the resource provider
+  description: >-
+    Implements Csm operations Api to exposes the list of available Csm Apis under
+    the resource provider
+  params:
+  - name: api_version
+    type: text
+    description: API Version
+  folder: DomainRegistrationProvider API Client/DomainRegistrationProvider
+  connector: azure_com_web_domainregistrationprovider
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DomainRegistration/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

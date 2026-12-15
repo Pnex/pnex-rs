@@ -1,0 +1,148 @@
+key: azure_com_applicationinsights_workbooktemplates_api
+name: azure.com:applicationinsights-workbookTemplates_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_workbooktemplates_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: workbook_templates_list_by_resource_group
+  name: WorkbookTemplates_ListByResourceGroup
+  description: Get all Workbook templates defined within a specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooktemplates_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooktemplates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workbook_templates_get
+  name: WorkbookTemplates_Get
+  description: Get a single workbook template by its resourceName.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooktemplates_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooktemplates/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workbook_templates_create_or_update
+  name: WorkbookTemplates_CreateOrUpdate
+  description: Create a new workbook template.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooktemplates_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooktemplates/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workbook_templates_update
+  name: WorkbookTemplates_Update
+  description: Updates a workbook template that has already been added.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooktemplates_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooktemplates/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workbook_templates_delete
+  name: WorkbookTemplates_Delete
+  description: Delete a workbook template.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_workbooktemplates_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroup/{{resource_group_name}}/providers/microsoft.insights/workbooktemplates/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

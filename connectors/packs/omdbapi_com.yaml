@@ -1,0 +1,88 @@
+key: omdbapi_com
+name: omdbapi.com
+version: "0.1.0"
+connectors:
+- name: omdbapi_com
+  kind: rest
+  host: www.omdbapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_omdb_search
+  name: OMDb Search
+  description: >-
+    Find a movie, series or episode from the OMDb by title, IMDb-id or by free-text
+    search
+  params:
+  - name: r
+    type: choice
+    values:
+    - json
+    - xml
+    description: The data type to return.
+  - name: t
+    type: text
+    optional: true
+    description: Movie title to search for. One of t, i or s is required.
+  - name: i
+    type: text
+    optional: true
+    description: A valid IMDb ID (e.g. tt1285016). One of t, i or s is required.
+  - name: s
+    type: text
+    optional: true
+    description: Movie title to search for. One of t, i or s is required.
+  - name: type
+    type: choice
+    values:
+    - movie
+    - series
+    - episode
+    optional: true
+    description: Type of result to return.
+  - name: plot
+    type: choice
+    values:
+    - short
+    - full
+    optional: true
+    description: Return short or full plot.
+  - name: tomatoes
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include Rotten Tomatoes ratings.
+  - name: v
+    type: integer
+    optional: true
+    description: API version (reserved for future use).
+  - name: page
+    type: integer
+    optional: true
+    description: Page number to return.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP callback name.
+  folder: OMDb
+  connector: omdbapi_com
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      callback: "{{callback}}"
+      i: "{{i}}"
+      page: "{{page}}"
+      plot: "{{plot}}"
+      r: "{{r}}"
+      s: "{{s}}"
+      t: "{{t}}"
+      tomatoes: "{{tomatoes}}"
+      type: "{{type}}"
+      v: "{{v}}"

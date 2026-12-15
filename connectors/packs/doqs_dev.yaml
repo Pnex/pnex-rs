@@ -1,0 +1,207 @@
+key: doqs_dev
+name: doqs.dev
+version: "0.1.0"
+connectors:
+- name: doqs_dev
+  kind: rest
+  host: api.doqs.dev
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: x-api-key
+queries:
+- key: list_templates_designer_templates_get
+  name: List Templates
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  request:
+    method: get
+    path: /designer/templates/
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_template_designer_templates_post
+  name: Create Template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: components, css, format, name, orientation, preview_payload, template_html. Optional: footer_html, header_html."
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /designer/templates/
+    body: "{{body}}"
+- key: preview_designer_templates_preview_post
+  name: Preview
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: css, data, template_html. Optional: footer_html, header_html."
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /designer/templates/preview
+    body: "{{body}}"
+- key: list_templates_designer_templates_id_get
+  name: List Templates (list_templates_designer_templates_id_get)
+  params:
+  - name: id
+    type: text
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  request:
+    method: get
+    path: /designer/templates/{{id}}
+- key: update_template_designer_templates_id_put
+  name: Update Template
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: components, css, format, name, orientation, preview_payload, template_html. Optional: footer_html, header_html."
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /designer/templates/{{id}}
+    body: "{{body}}"
+- key: delete_designer_templates_id_delete
+  name: Delete
+  params:
+  - name: id
+    type: text
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /designer/templates/{{id}}
+- key: generate_pdf_designer_templates_id_generate_post
+  name: Generate Pdf
+  params:
+  - name: id
+    type: text
+  - name: data
+    type: json
+  folder: doqs.dev | PDF filling API
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /designer/templates/{{id}}/generate
+    body:
+      data: "{{data}}"
+- key: list
+  name: List
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: doqs.dev | PDF filling API/Templates
+  connector: doqs_dev
+  kind: http
+  request:
+    method: get
+    path: /templates
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get
+  name: Get Template
+  params:
+  - name: id
+    type: text
+  folder: doqs.dev | PDF filling API/Templates
+  connector: doqs_dev
+  kind: http
+  request:
+    method: get
+    path: /templates/{{id}}
+- key: update
+  name: Update
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: fields. Optional: name."
+  folder: doqs.dev | PDF filling API/Templates
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /templates/{{id}}
+    body: "{{body}}"
+- key: delete_templates_id_delete
+  name: Delete (delete_templates_id_delete)
+  params:
+  - name: id
+    type: text
+  folder: doqs.dev | PDF filling API/Templates
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /templates/{{id}}
+- key: get_file_templates_id_file_get
+  name: Get File
+  params:
+  - name: id
+    type: text
+  folder: doqs.dev | PDF filling API/Templates
+  connector: doqs_dev
+  kind: http
+  request:
+    method: get
+    path: /templates/{{id}}/file
+- key: fill
+  name: Fill
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: data."
+  folder: doqs.dev | PDF filling API/Templates
+  connector: doqs_dev
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{id}}/fill
+    body: "{{body}}"

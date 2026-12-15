@@ -1,0 +1,29 @@
+key: azure_com_network_operation
+name: azure.com:network-operation
+version: "0.1.0"
+connectors:
+- name: azure_com_network_operation
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Network Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient
+  connector: azure_com_network_operation
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Network/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

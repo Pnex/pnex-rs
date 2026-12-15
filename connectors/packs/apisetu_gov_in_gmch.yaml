@@ -1,0 +1,30 @@
+key: apisetu_gov_in_gmch
+name: apisetu.gov.in:gmch
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_gmch
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /gmch/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: labrp
+  name: Clinical Laboratory Report
+  description: API to verify Clinical Laboratory Report.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: GMCH, Chandigarh/APIs
+  connector: apisetu_gov_in_gmch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /labrp/certificate
+    body: "{{body}}"

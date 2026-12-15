@@ -1,0 +1,3964 @@
+key: cpy_re
+name: cpy.re
+version: "0.1.0"
+connectors:
+- name: cpy_re
+  kind: rest
+  host: peertube2.cpy.re
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_abuses
+  name: List abuses
+  params:
+  - name: id
+    type: integer
+    optional: true
+    description: only list the report with this id
+  - name: predefined_reason
+    type: text
+    optional: true
+    description: predefined reason the listed reports should contain
+  - name: search
+    type: text
+    optional: true
+    description: plain search that will match with video titles, reporter names and more
+  - name: state
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: The abuse state (Pending = `1`, Rejected = `2`, Accepted = `3`)
+  - name: search_reporter
+    type: text
+    optional: true
+    description: only list reports of a specific reporter
+  - name: search_reportee
+    type: text
+    optional: true
+    description: only list reports of a specific reportee
+  - name: search_video
+    type: text
+    optional: true
+    description: only list reports of a specific video
+  - name: search_video_channel
+    type: text
+    optional: true
+    description: only list reports of a specific video channel
+  - name: video_is
+    type: choice
+    values:
+    - deleted
+    - blacklisted
+    optional: true
+    description: only list deleted or blocklisted videos
+  - name: filter
+    type: choice
+    values:
+    - video
+    - comment
+    - account
+    optional: true
+    description: only list account, comment or video reports
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/abuses
+    query:
+      filter: "{{filter}}"
+      id: "{{id}}"
+      predefinedReason: "{{predefined_reason}}"
+      search: "{{search}}"
+      searchReportee: "{{search_reportee}}"
+      searchReporter: "{{search_reporter}}"
+      searchVideo: "{{search_video}}"
+      searchVideoChannel: "{{search_video_channel}}"
+      state: "{{state}}"
+      videoIs: "{{video_is}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_abuses
+  name: Report an abuse
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: reason. Optional: account, comment, predefinedReasons, video."
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/abuses
+    body: "{{body}}"
+- key: put_api_v1_abuses_abuse_id
+  name: Update an abuse
+  params:
+  - name: abuse_id
+    type: integer
+    description: Abuse id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: moderationComment, state."
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/abuses/{{abuse_id}}
+    body: "{{body}}"
+- key: delete_api_v1_abuses_abuse_id
+  name: Delete an abuse
+  params:
+  - name: abuse_id
+    type: integer
+    description: Abuse id
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/abuses/{{abuse_id}}
+- key: get_api_v1_abuses_abuse_id_messages
+  name: List messages of an abuse
+  params:
+  - name: abuse_id
+    type: integer
+    description: Abuse id
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/abuses/{{abuse_id}}/messages
+  records: /data
+- key: post_api_v1_abuses_abuse_id_messages
+  name: Add message to an abuse
+  params:
+  - name: abuse_id
+    type: integer
+    description: Abuse id
+  - name: message
+    type: text
+    description: Message to send
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/abuses/{{abuse_id}}/messages
+    body:
+      message: "{{message}}"
+- key: delete_api_v1_abuses_abuse_id_messages_abuse_message_id
+  name: Delete an abuse message
+  params:
+  - name: abuse_id
+    type: integer
+    description: Abuse id
+  - name: abuse_message_id
+    type: integer
+    description: Abuse message id
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/abuses/{{abuse_id}}/messages/{{abuse_message_id}}
+- key: get_accounts
+  name: List accounts
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Accounts
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts
+    query:
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_account
+  name: Get an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  folder: PeerTube/Accounts
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}
+- key: get_account_followers
+  name: List followers of an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  - name: sort
+    type: choice
+    values:
+    - createdAt
+    optional: true
+    description: Sort followers by criteria
+  - name: search
+    type: text
+    optional: true
+    description: Plain text search, applied to various parts of the model depending on endpoint
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Accounts
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}/followers
+    query:
+      search: "{{search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_accounts_name_ratings
+  name: List ratings of an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: rating
+    type: choice
+    values:
+    - like
+    - dislike
+    optional: true
+    description: Optionally filter which ratings to retrieve
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Accounts
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}/ratings
+    query:
+      rating: "{{rating}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_accounts_name_video_channel_syncs
+  name: List the synchronizations of video channels of an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}/video-channel-syncs
+    query:
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_accounts_name_video_channels
+  name: List video channels of an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  - name: with_stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      include daily view statistics for the last 30 days and total views (only if
+      authentified as the account user)
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}/video-channels
+    query:
+      sort: "{{sort}}"
+      withStats: "{{with_stats}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_accounts_name_video_playlists
+  name: List playlists of an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: search
+    type: text
+    optional: true
+    description: Plain text search, applied to various parts of the model depending on endpoint
+  - name: playlist_type
+    type: choice
+    values:
+    - "1"
+    - "2"
+    optional: true
+    description: The video playlist type (Regular = `1`, Watch Later = `2`)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}/video-playlists
+    query:
+      playlistType: "{{playlist_type}}"
+      search: "{{search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_account_videos
+  name: List videos of an account
+  params:
+  - name: name
+    type: text
+    description: The username or handle of the account
+  - name: category_one_of
+    type: text
+    optional: true
+    description: category id of the video (see [/videos/categories](#operation/getCategories))
+  - name: is_live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether or not the video is a live
+  - name: tags_one_of
+    type: text
+    optional: true
+    description: tag(s) of the video
+  - name: tags_all_of
+    type: text
+    optional: true
+    description: tag(s) of the video, where all should be present in the video
+  - name: licence_one_of
+    type: text
+    optional: true
+    description: licence id of the video (see [/videos/licences](#operation/getLicences))
+  - name: language_one_of
+    type: text
+    optional: true
+    description: >-
+      language id of the video (see [/videos/languages](#operation/getLanguages)).
+      Use `_unknown` to filter on videos that don't have a video language
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Accounts
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/accounts/{{name}}/videos
+    query:
+      categoryOneOf: "{{category_one_of}}"
+      include: "{{include}}"
+      isLive: "{{is_live}}"
+      isLocal: "{{is_local}}"
+      languageOneOf: "{{language_one_of}}"
+      licenceOneOf: "{{licence_one_of}}"
+      nsfw: "{{nsfw}}"
+      tagsAllOf: "{{tags_all_of}}"
+      tagsOneOf: "{{tags_one_of}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_blocklist_status
+  name: Get block status of accounts/hosts
+  params:
+  - name: accounts
+    type: text
+    optional: true
+    description: Check if these accounts are blocked
+  - name: hosts
+    type: text
+    optional: true
+    description: Check if these hosts are blocked
+  folder: PeerTube/Account Blocks
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/blocklist/status
+    query:
+      accounts: "{{accounts}}"
+      hosts: "{{hosts}}"
+- key: get_config
+  name: Get instance public configuration
+  folder: PeerTube/Config
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config
+- key: get_about
+  name: Get instance "About" information
+  folder: PeerTube/Config
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/about
+- key: get_custom_config
+  name: Get instance runtime configuration
+  folder: PeerTube/Config
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/config/custom
+- key: put_custom_config
+  name: Set instance runtime configuration
+  folder: PeerTube/Config
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/config/custom
+- key: del_custom_config
+  name: Delete instance runtime configuration
+  folder: PeerTube/Config
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/config/custom
+- key: get_api_v1_custom_pages_homepage_instance
+  name: Get instance custom homepage
+  folder: PeerTube/Homepage
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/custom-pages/homepage/instance
+- key: put_api_v1_custom_pages_homepage_instance
+  name: Set instance custom homepage
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: content."
+  folder: PeerTube/Homepage
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/custom-pages/homepage/instance
+    body: "{{body}}"
+- key: post_api_v1_jobs_pause
+  name: Pause job queue
+  folder: PeerTube/Job
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/jobs/pause
+- key: post_api_v1_jobs_resume
+  name: Resume job queue
+  folder: PeerTube/Job
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/jobs/resume
+- key: get_jobs
+  name: List instance jobs
+  params:
+  - name: state
+    type: choice
+    values:
+    - active
+    - completed
+    - failed
+    - waiting
+    - delayed
+    description: The state of the job ('' for for no filter)
+  - name: job_type
+    type: choice
+    values:
+    - activitypub-follow
+    - activitypub-http-broadcast
+    - activitypub-http-fetcher
+    - activitypub-http-unicast
+    - email
+    - video-transcoding
+    - video-file-import
+    - video-import
+    - videos-views-stats
+    - activitypub-refresher
+    - video-redundancy
+    - video-live-ending
+    - video-channel-import
+    optional: true
+    description: job type
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Job
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/jobs/{{state}}
+    query:
+      jobType: "{{job_type}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_metrics_playback
+  name: Create playback metrics
+  description: These metrics are exposed by OpenTelemetry metrics exporter if enabled.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: downloadedBytesHTTP, downloadedBytesP2P, errors, playerMode, resolutionChanges, uploadedBytesP2P, videoId. Optional: fps, resolution."
+  folder: PeerTube/Stats
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/metrics/playback
+    body: "{{body}}"
+- key: get_oauth_client
+  name: Login prerequisite
+  description: >-
+    You need to retrieve a client id and secret before [logging
+    in](#operation/getOAuthToken).
+  folder: PeerTube/Session
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/oauth-clients/local
+- key: get_plugins
+  name: List plugins
+  params:
+  - name: plugin_type
+    type: integer
+    optional: true
+  - name: uninstalled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/plugins
+    query:
+      pluginType: "{{plugin_type}}"
+      sort: "{{sort}}"
+      uninstalled: "{{uninstalled}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_available_plugins
+  name: List available plugins
+  params:
+  - name: search
+    type: text
+    optional: true
+  - name: plugin_type
+    type: integer
+    optional: true
+  - name: current_peer_tube_engine
+    type: text
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/plugins/available
+    query:
+      currentPeerTubeEngine: "{{current_peer_tube_engine}}"
+      pluginType: "{{plugin_type}}"
+      search: "{{search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_plugin
+  name: Install a plugin
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/plugins/install
+    body: "{{body}}"
+- key: uninstall_plugin
+  name: Uninstall a plugin
+  params:
+  - name: npm_name
+    type: text
+    description: name of the plugin/theme in its package.json
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/plugins/uninstall
+    body:
+      npmName: "{{npm_name}}"
+- key: update_plugin
+  name: Update a plugin
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/plugins/update
+    body: "{{body}}"
+- key: get_plugin
+  name: Get a plugin
+  params:
+  - name: npm_name
+    type: text
+    description: name of the plugin/theme on npmjs.com or in its package.json
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/plugins/{{npm_name}}
+- key: get_api_v1_plugins_npm_name_public_settings
+  name: Get a plugin's public settings
+  params:
+  - name: npm_name
+    type: text
+    description: name of the plugin/theme on npmjs.com or in its package.json
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/plugins/{{npm_name}}/public-settings
+- key: get_api_v1_plugins_npm_name_registered_settings
+  name: Get a plugin's registered settings
+  params:
+  - name: npm_name
+    type: text
+    description: name of the plugin/theme on npmjs.com or in its package.json
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/plugins/{{npm_name}}/registered-settings
+- key: put_api_v1_plugins_npm_name_settings
+  name: Set a plugin's settings
+  params:
+  - name: npm_name
+    type: text
+    description: name of the plugin/theme on npmjs.com or in its package.json
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: settings."
+  folder: PeerTube/Plugins
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/plugins/{{npm_name}}/settings
+    body: "{{body}}"
+- key: search_channels
+  name: Search channels
+  params:
+  - name: search
+    type: text
+    description: >-
+      String to search. If the user can make a remote URI search, and the string is
+      an URI then the PeerTube instance will fetch the remote object and add it to its
+      database. Then, you can use the REST API to fetch the complete channel information
+      and interact with it.
+  - name: search_target
+    type: choice
+    values:
+    - local
+    - search-index
+    optional: true
+    description: >-
+      If the administrator enabled search index support, you can override the default
+      search target.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Search
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/search/video-channels
+    query:
+      search: "{{search}}"
+      searchTarget: "{{search_target}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_playlists
+  name: Search playlists
+  params:
+  - name: search
+    type: text
+    description: >-
+      String to search. If the user can make a remote URI search, and the string is
+      an URI then the PeerTube instance will fetch the remote object and add it to its
+      database. Then, you can use the REST API to fetch the complete playlist
+      information and interact with it.
+  - name: search_target
+    type: choice
+    values:
+    - local
+    - search-index
+    optional: true
+    description: >-
+      If the administrator enabled search index support, you can override the default
+      search target.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Search
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/search/video-playlists
+    query:
+      search: "{{search}}"
+      searchTarget: "{{search_target}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_videos
+  name: Search videos
+  params:
+  - name: search
+    type: text
+    description: >-
+      String to search. If the user can make a remote URI search, and the string is
+      an URI then the PeerTube instance will fetch the remote object and add it to its
+      database. Then, you can use the REST API to fetch the complete video information
+      and interact with it.
+  - name: category_one_of
+    type: text
+    optional: true
+    description: category id of the video (see [/videos/categories](#operation/getCategories))
+  - name: is_live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether or not the video is a live
+  - name: tags_one_of
+    type: text
+    optional: true
+    description: tag(s) of the video
+  - name: tags_all_of
+    type: text
+    optional: true
+    description: tag(s) of the video, where all should be present in the video
+  - name: licence_one_of
+    type: text
+    optional: true
+    description: licence id of the video (see [/videos/licences](#operation/getLicences))
+  - name: language_one_of
+    type: text
+    optional: true
+    description: >-
+      language id of the video (see [/videos/languages](#operation/getLanguages)).
+      Use `_unknown` to filter on videos that don't have a video language
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Search
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/search/videos
+    query:
+      categoryOneOf: "{{category_one_of}}"
+      include: "{{include}}"
+      isLive: "{{is_live}}"
+      isLocal: "{{is_local}}"
+      languageOneOf: "{{language_one_of}}"
+      licenceOneOf: "{{licence_one_of}}"
+      nsfw: "{{nsfw}}"
+      search: "{{search}}"
+      tagsAllOf: "{{tags_all_of}}"
+      tagsOneOf: "{{tags_one_of}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_instance_audit_logs
+  name: Get instance audit logs
+  folder: PeerTube/Logs
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/audit-logs
+- key: get_api_v1_server_blocklist_accounts
+  name: List account blocks
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Offset used to paginate results
+  - name: count
+    type: integer
+    optional: true
+    description: Number of items to return
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  folder: PeerTube/Account Blocks
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/blocklist/accounts
+    query:
+      count: "{{count}}"
+      sort: "{{sort}}"
+      start: "{{start}}"
+- key: post_api_v1_server_blocklist_accounts
+  name: Block an account
+  params:
+  - name: account_name
+    type: text
+    description: account to block, in the form `username@domain`
+  folder: PeerTube/Account Blocks
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/blocklist/accounts
+    body:
+      accountName: "{{account_name}}"
+- key: delete_api_v1_server_blocklist_accounts_account_name
+  name: Unblock an account by its handle
+  params:
+  - name: account_name
+    type: text
+    description: account to unblock, in the form `username@domain`
+  folder: PeerTube/Account Blocks
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/server/blocklist/accounts/{{account_name}}
+- key: get_api_v1_server_blocklist_servers
+  name: List server blocks
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Offset used to paginate results
+  - name: count
+    type: integer
+    optional: true
+    description: Number of items to return
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  folder: PeerTube/Server Blocks
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/blocklist/servers
+    query:
+      count: "{{count}}"
+      sort: "{{sort}}"
+      start: "{{start}}"
+- key: post_api_v1_server_blocklist_servers
+  name: Block a server
+  params:
+  - name: host
+    type: text
+    description: server domain to block
+  folder: PeerTube/Server Blocks
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/blocklist/servers
+    body:
+      host: "{{host}}"
+- key: delete_api_v1_server_blocklist_servers_host
+  name: Unblock a server by its domain
+  params:
+  - name: host
+    type: text
+    description: server domain to unblock
+  folder: PeerTube/Server Blocks
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/server/blocklist/servers/{{host}}
+- key: get_api_v1_server_followers
+  name: List instances following the server
+  params:
+  - name: state
+    type: choice
+    values:
+    - pending
+    - accepted
+    optional: true
+  - name: actor_type
+    type: choice
+    values:
+    - Person
+    - Application
+    - Group
+    - Service
+    - Organization
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/followers
+    query:
+      actorType: "{{actor_type}}"
+      sort: "{{sort}}"
+      state: "{{state}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_api_v1_server_followers_name_with_host
+  name: Remove or reject a follower to your server
+  params:
+  - name: name_with_host
+    type: text
+    description: The remote actor handle to remove from your followers
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/server/followers/{{name_with_host}}
+- key: post_api_v1_server_followers_name_with_host_accept
+  name: Accept a pending follower to your server
+  params:
+  - name: name_with_host
+    type: text
+    description: The remote actor handle to remove from your followers
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/followers/{{name_with_host}}/accept
+- key: post_api_v1_server_followers_name_with_host_reject
+  name: Reject a pending follower to your server
+  params:
+  - name: name_with_host
+    type: text
+    description: The remote actor handle to remove from your followers
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/followers/{{name_with_host}}/reject
+- key: get_api_v1_server_following
+  name: List instances followed by the server
+  params:
+  - name: state
+    type: choice
+    values:
+    - pending
+    - accepted
+    optional: true
+  - name: actor_type
+    type: choice
+    values:
+    - Person
+    - Application
+    - Group
+    - Service
+    - Organization
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/following
+    query:
+      actorType: "{{actor_type}}"
+      sort: "{{sort}}"
+      state: "{{state}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_server_following
+  name: Follow a list of actors (PeerTube instance, channel or account)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: handles, hosts."
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/following
+    body: "{{body}}"
+- key: delete_api_v1_server_following_host_or_handle
+  name: Unfollow an actor (PeerTube instance, channel or account)
+  params:
+  - name: host_or_handle
+    type: text
+    description: The hostOrHandle to unfollow
+  folder: PeerTube/Instance Follows
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/server/following/{{host_or_handle}}
+- key: get_instance_logs
+  name: Get instance logs
+  folder: PeerTube/Logs
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/logs
+- key: send_client_log
+  name: Send client log
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: level, message, url. Optional: meta, stackTrace, userAgent."
+  folder: PeerTube/Logs
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/logs/client
+    body: "{{body}}"
+- key: get_mirrored_videos
+  name: List videos being mirrored
+  params:
+  - name: target
+    type: choice
+    values:
+    - my-videos
+    - remote-videos
+    description: direction of the mirror
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort abuses by criteria
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Mirroring
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/redundancy/videos
+    query:
+      sort: "{{sort}}"
+      target: "{{target}}"
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_mirrored_video
+  name: Mirror a video
+  params:
+  - name: video_id
+    type: json
+    description: object id for the video
+  folder: PeerTube/Video Mirroring
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/server/redundancy/videos
+    body:
+      videoId: "{{video_id}}"
+- key: del_mirrored_video
+  name: Delete a mirror done on a video
+  params:
+  - name: redundancy_id
+    type: text
+    description: id of an existing redundancy on a video
+  folder: PeerTube/Video Mirroring
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/server/redundancy/videos/{{redundancy_id}}
+- key: put_api_v1_server_redundancy_host
+  name: Update a server redundancy policy
+  params:
+  - name: host
+    type: text
+    description: server domain to mirror
+  - name: redundancy_allowed
+    type: json
+    description: allow mirroring of the host's local videos
+  folder: PeerTube/Instance Redundancy
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/server/redundancy/{{host}}
+    body:
+      redundancyAllowed: "{{redundancy_allowed}}"
+- key: get_instance_stats
+  name: Get instance stats
+  description: Get instance public statistics. This endpoint is cached.
+  folder: PeerTube/Stats
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/server/stats
+- key: get_users
+  name: List users
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Plain text search that will match with user usernames or emails
+  - name: blocked
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter results down to (un)banned users
+  - name: sort
+    type: choice
+    values:
+    - -id
+    - -username
+    - -createdAt
+    optional: true
+    description: Sort users by criteria
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users
+    query:
+      blocked: "{{blocked}}"
+      search: "{{search}}"
+      sort: "{{sort}}"
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_user
+  name: Create a user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password, role, username, videoQuota, videoQuotaDaily. Optional: adminFlags, channelName."
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users
+    body: "{{body}}"
+- key: resend_email_to_verify_user
+  name: Resend user verification link
+  params:
+  - name: email
+    type: text
+    description: User email
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/ask-send-verify-email
+    body:
+      email: "{{email}}"
+- key: get_user_info
+  name: Get my user information
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me
+- key: put_user_info
+  name: Update my user information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoPlayNextVideo, autoPlayNextVideoPlaylist, autoPlayVideo, currentPassword, displayNSFW, displayName, email, noAccountSetupWarningModal, noInstanceConfigWarningModal, noWelcomeModal, p2pEnabled, password, theme, videoLanguages, videosHistoryEnabled."
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/users/me
+    body: "{{body}}"
+- key: get_my_abuses
+  name: List my abuses
+  params:
+  - name: id
+    type: integer
+    optional: true
+    description: only list the report with this id
+  - name: state
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: The abuse state (Pending = `1`, Rejected = `2`, Accepted = `3`)
+  - name: sort
+    type: choice
+    values:
+    - -id
+    - -createdAt
+    - -state
+    optional: true
+    description: Sort abuses by criteria
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Abuses
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/abuses
+    query:
+      id: "{{id}}"
+      sort: "{{sort}}"
+      state: "{{state}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_api_v1_users_me_avatar
+  name: Delete my avatar
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/me/avatar
+- key: post_api_v1_users_me_avatar_pick
+  name: Update my user avatar
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/me/avatar/pick
+- key: get_api_v1_users_me_history_videos
+  name: List watched videos history
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Plain text search, applied to various parts of the model depending on endpoint
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/My History
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/history/videos
+    query:
+      search: "{{search}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_users_me_history_videos_remove
+  name: Clear video history
+  folder: PeerTube/My History
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/me/history/videos/remove
+- key: delete_api_v1_users_me_history_videos_video_id
+  name: Delete history element
+  params:
+  - name: video_id
+    type: text
+    description: object id for the video
+  folder: PeerTube/My History
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/me/history/videos/{{video_id}}
+- key: put_api_v1_users_me_notification_settings
+  name: Update my notification settings
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: abuseAsModerator, autoInstanceFollowing, blacklistOnMyVideo, commentMention, myVideoImportFinished, myVideoPublished, newCommentOnMyVideo, newFollow, newInstanceFollower, newUserRegistration, newVideoFromSubscription, videoAutoBlacklistAsModerator."
+  folder: PeerTube/My Notifications
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/users/me/notification-settings
+    body: "{{body}}"
+- key: get_api_v1_users_me_notifications
+  name: List my notifications
+  params:
+  - name: unread
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: only list unread notifications
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/My Notifications
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/notifications
+    query:
+      sort: "{{sort}}"
+      unread: "{{unread}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_users_me_notifications_read
+  name: Mark notifications as read by their id
+  params:
+  - name: ids
+    type: json
+    description: ids of the notifications to mark as read
+  folder: PeerTube/My Notifications
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/me/notifications/read
+    body:
+      ids: "{{ids}}"
+- key: post_api_v1_users_me_notifications_read_all
+  name: Mark all my notification as read
+  folder: PeerTube/My Notifications
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/me/notifications/read-all
+- key: get_api_v1_users_me_subscriptions
+  name: Get my user subscriptions
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/My Subscriptions
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/subscriptions
+    query:
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_users_me_subscriptions
+  name: Add subscription to my user
+  params:
+  - name: uri
+    type: text
+    description: uri of the video channels to subscribe to
+  folder: PeerTube/My Subscriptions
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/me/subscriptions
+    body:
+      uri: "{{uri}}"
+- key: get_api_v1_users_me_subscriptions_exist
+  name: Get if subscriptions exist for my user
+  params:
+  - name: uris
+    type: text
+    description: list of uris to check if each is part of the user subscriptions
+  folder: PeerTube/My Subscriptions
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/subscriptions/exist
+    query:
+      uris: "{{uris}}"
+- key: get_api_v1_users_me_subscriptions_videos
+  name: List videos of subscriptions of my user
+  params:
+  - name: category_one_of
+    type: text
+    optional: true
+    description: category id of the video (see [/videos/categories](#operation/getCategories))
+  - name: is_live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether or not the video is a live
+  - name: tags_one_of
+    type: text
+    optional: true
+    description: tag(s) of the video
+  - name: tags_all_of
+    type: text
+    optional: true
+    description: tag(s) of the video, where all should be present in the video
+  - name: licence_one_of
+    type: text
+    optional: true
+    description: licence id of the video (see [/videos/licences](#operation/getLicences))
+  - name: language_one_of
+    type: text
+    optional: true
+    description: >-
+      language id of the video (see [/videos/languages](#operation/getLanguages)).
+      Use `_unknown` to filter on videos that don't have a video language
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: privacy_one_of
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos in this specific privacy/privacies"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/My Subscriptions
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/subscriptions/videos
+    query:
+      categoryOneOf: "{{category_one_of}}"
+      include: "{{include}}"
+      isLive: "{{is_live}}"
+      isLocal: "{{is_local}}"
+      languageOneOf: "{{language_one_of}}"
+      licenceOneOf: "{{licence_one_of}}"
+      nsfw: "{{nsfw}}"
+      privacyOneOf: "{{privacy_one_of}}"
+      tagsAllOf: "{{tags_all_of}}"
+      tagsOneOf: "{{tags_one_of}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_users_me_subscriptions_subscription_handle
+  name: Get subscription of my user
+  params:
+  - name: subscription_handle
+    type: text
+    description: The subscription handle
+  folder: PeerTube/My Subscriptions
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/subscriptions/{{subscription_handle}}
+- key: delete_api_v1_users_me_subscriptions_subscription_handle
+  name: Delete subscription of my user
+  params:
+  - name: subscription_handle
+    type: text
+    description: The subscription handle
+  folder: PeerTube/My Subscriptions
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/me/subscriptions/{{subscription_handle}}
+- key: get_api_v1_users_me_video_playlists_videos_exist
+  name: Check video exists in my playlists
+  params:
+  - name: video_ids
+    type: text
+    description: The video ids to check
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/video-playlists/videos-exist
+    query:
+      videoIds: "{{video_ids}}"
+  records: /videoId
+- key: get_api_v1_users_me_video_quota_used
+  name: Get my user used quota
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/video-quota-used
+- key: get_api_v1_users_me_videos
+  name: Get videos of my user
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/videos
+    query:
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_users_me_videos_imports
+  name: Get video imports of my user
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: target_url
+    type: text
+    optional: true
+    description: Filter on import target URL
+  - name: video_channel_sync_id
+    type: number
+    optional: true
+    description: Filter on imports created by a specific channel synchronization
+  - name: search
+    type: text
+    optional: true
+    description: Search in video names
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Videos
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/videos/imports
+    query:
+      search: "{{search}}"
+      sort: "{{sort}}"
+      targetUrl: "{{target_url}}"
+      videoChannelSyncId: "{{video_channel_sync_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v1_users_me_videos_video_id_rating
+  name: Get rate of my user for a video
+  params:
+  - name: video_id
+    type: text
+    description: The video id
+  folder: PeerTube/My User
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/me/videos/{{video_id}}/rating
+- key: register_user
+  name: Register a user
+  description: Signup has to be enabled and signup approval is not required
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password, username. Optional: channel, displayName."
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/register
+    body: "{{body}}"
+- key: list_registrations
+  name: List registrations
+  params:
+  - name: search
+    type: text
+    optional: true
+  - name: sort
+    type: choice
+    values:
+    - -createdAt
+    - createdAt
+    - state
+    - -state
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/registrations
+    query:
+      search: "{{search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: resend_email_to_verify_registration
+  name: Resend verification link to registration email
+  params:
+  - name: email
+    type: text
+    description: Registration email
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/registrations/ask-send-verify-email
+    body:
+      email: "{{email}}"
+- key: request_registration
+  name: Request registration
+  description: Signup has to be enabled and require approval on the instance
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: email, password, registrationReason, username. Optional: channel, displayName."
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/registrations/request
+    body: "{{body}}"
+- key: delete_registration
+  name: Delete registration
+  description: >-
+    Delete the registration entry. It will not remove the user associated with this
+    registration (if any)
+  params:
+  - name: registration_id
+    type: integer
+    description: Registration ID
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/registrations/{{registration_id}}
+- key: accept_registration
+  name: Accept registration
+  params:
+  - name: registration_id
+    type: integer
+    description: Registration ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: moderationResponse. Optional: preventEmailDelivery."
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/registrations/{{registration_id}}/accept
+    body: "{{body}}"
+- key: reject_registration
+  name: Reject registration
+  params:
+  - name: registration_id
+    type: integer
+    description: Registration ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: moderationResponse. Optional: preventEmailDelivery."
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/registrations/{{registration_id}}/reject
+    body: "{{body}}"
+- key: verify_registration_email
+  name: Verify a registration email
+  description: >-
+    Following a user registration request, the user will receive an email asking to
+    click a link containing a secret.
+  params:
+  - name: registration_id
+    type: integer
+    description: Registration ID
+  - name: verification_string
+    type: text
+  folder: PeerTube/Register
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/registrations/{{registration_id}}/verify-email
+    body:
+      verificationString: "{{verification_string}}"
+- key: revoke_oauth_token
+  name: Logout
+  description: >-
+    Revokes your access token and its associated refresh token, destroying your
+    current session.
+  folder: PeerTube/Session
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/revoke-token
+- key: get_oauth_token
+  name: Login
+  description: >-
+    With your [client id and secret](#operation/getOAuthClient), you can retrieve
+    an access and refresh tokens.
+  folder: PeerTube/Session
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/token
+- key: get_user
+  name: Get a user
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  - name: with_stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: include statistics about the user (only available as a moderator/admin)
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/users/{{id}}
+    query:
+      withStats: "{{with_stats}}"
+- key: put_user
+  name: Update a user
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  - name: body
+    type: json
+    description: "JSON body. Optional: adminFlags, email, emailVerified, password, pluginAuth, role, videoQuota, videoQuotaDaily."
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/users/{{id}}
+    body: "{{body}}"
+- key: del_user
+  name: Delete a user
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/users/{{id}}
+- key: confirm_two_factor_request
+  name: Confirm two factor auth
+  description: Confirm a two factor authentication request
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  - name: otp_token
+    type: text
+    description: OTP token generated by the app
+  - name: request_token
+    type: text
+    description: Token to identify the two factor request
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{id}}/two-factor/confirm-request
+    body:
+      otpToken: "{{otp_token}}"
+      requestToken: "{{request_token}}"
+- key: disable_two_factor
+  name: Disable two factor auth
+  description: Disable two factor authentication of a user
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: currentPassword."
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{id}}/two-factor/disable
+    body: "{{body}}"
+- key: request_two_factor
+  name: Request two factor auth
+  description: Request two factor authentication for a user
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: currentPassword."
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{id}}/two-factor/request
+    body: "{{body}}"
+- key: verify_user
+  name: Verify a user
+  description: >-
+    Following a user registration, the new user will receive an email asking to
+    click a link containing a secret. This endpoint can also be used to verify a new
+    email set in the user account.
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: verificationString. Optional: isPendingEmail."
+  folder: PeerTube/Users
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/users/{{id}}/verify-email
+    body: "{{body}}"
+- key: add_video_channel_sync
+  name: Create a synchronization for a video channel
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: externalChannelUrl, videoChannelId."
+  folder: PeerTube/Channels Sync
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-channel-syncs
+    body: "{{body}}"
+- key: del_video_channel_sync
+  name: Delete a video channel synchronization
+  params:
+  - name: channel_sync_id
+    type: integer
+    description: Channel Sync id
+  folder: PeerTube/Channels Sync
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/video-channel-syncs/{{channel_sync_id}}
+- key: trigger_video_channel_sync
+  name: >-
+    Triggers the channel synchronization job, fetching all the videos from the
+    remote channel
+  params:
+  - name: channel_sync_id
+    type: integer
+    description: Channel Sync id
+  folder: PeerTube/Channels Sync
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-channel-syncs/{{channel_sync_id}}/sync
+- key: get_video_channels
+  name: List video channels
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-channels
+    query:
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_channel
+  name: Create a video channel
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: displayName, name. Optional: description, support."
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-channels
+    body: "{{body}}"
+- key: get_video_channel
+  name: Get a video channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-channels/{{channel_handle}}
+- key: put_video_channel
+  name: Update a video channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bulkVideosSupportUpdate, description, displayName, support."
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/video-channels/{{channel_handle}}
+    body: "{{body}}"
+- key: del_video_channel
+  name: Delete a video channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/video-channels/{{channel_handle}}
+- key: delete_api_v1_video_channels_channel_handle_avatar
+  name: Delete channel avatar
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/video-channels/{{channel_handle}}/avatar
+- key: post_api_v1_video_channels_channel_handle_avatar_pick
+  name: Update channel avatar
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-channels/{{channel_handle}}/avatar/pick
+- key: delete_api_v1_video_channels_channel_handle_banner
+  name: Delete channel banner
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/video-channels/{{channel_handle}}/banner
+- key: post_api_v1_video_channels_channel_handle_banner_pick
+  name: Update channel banner
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-channels/{{channel_handle}}/banner/pick
+- key: get_video_channel_followers
+  name: List followers of a video channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  - name: sort
+    type: choice
+    values:
+    - createdAt
+    optional: true
+    description: Sort followers by criteria
+  - name: search
+    type: text
+    optional: true
+    description: Plain text search, applied to various parts of the model depending on endpoint
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-channels/{{channel_handle}}/followers
+    query:
+      search: "{{search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_video_channels_channel_handle_import_videos
+  name: Import videos in channel
+  description: Import a remote channel/playlist videos into a channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: externalChannelUrl. Optional: videoChannelSyncId."
+  folder: PeerTube/Video Channels
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-channels/{{channel_handle}}/import-videos
+    body: "{{body}}"
+- key: get_api_v1_video_channels_channel_handle_video_playlists
+  name: List playlists of a channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: playlist_type
+    type: choice
+    values:
+    - "1"
+    - "2"
+    optional: true
+    description: The video playlist type (Regular = `1`, Watch Later = `2`)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-channels/{{channel_handle}}/video-playlists
+    query:
+      playlistType: "{{playlist_type}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video_channel_videos
+  name: List videos of a video channel
+  params:
+  - name: channel_handle
+    type: text
+    description: The video channel handle
+  - name: category_one_of
+    type: text
+    optional: true
+    description: category id of the video (see [/videos/categories](#operation/getCategories))
+  - name: is_live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether or not the video is a live
+  - name: tags_one_of
+    type: text
+    optional: true
+    description: tag(s) of the video
+  - name: tags_all_of
+    type: text
+    optional: true
+    description: tag(s) of the video, where all should be present in the video
+  - name: licence_one_of
+    type: text
+    optional: true
+    description: licence id of the video (see [/videos/licences](#operation/getLicences))
+  - name: language_one_of
+    type: text
+    optional: true
+    description: >-
+      language id of the video (see [/videos/languages](#operation/getLanguages)).
+      Use `_unknown` to filter on videos that don't have a video language
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-channels/{{channel_handle}}/videos
+    query:
+      categoryOneOf: "{{category_one_of}}"
+      include: "{{include}}"
+      isLive: "{{is_live}}"
+      isLocal: "{{is_local}}"
+      languageOneOf: "{{language_one_of}}"
+      licenceOneOf: "{{licence_one_of}}"
+      nsfw: "{{nsfw}}"
+      tagsAllOf: "{{tags_all_of}}"
+      tagsOneOf: "{{tags_one_of}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_playlists
+  name: List video playlists
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: playlist_type
+    type: choice
+    values:
+    - "1"
+    - "2"
+    optional: true
+    description: The video playlist type (Regular = `1`, Watch Later = `2`)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-playlists
+    query:
+      playlistType: "{{playlist_type}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_playlist
+  name: Create a video playlist
+  description: If the video playlist is set as public, `videoChannelId` is mandatory.
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-playlists
+- key: get_playlist_privacy_policies
+  name: List available playlist privacy policies
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-playlists/privacies
+- key: get_api_v1_video_playlists_playlist_id
+  name: Get a video playlist
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-playlists/{{playlist_id}}
+- key: put_api_v1_video_playlists_playlist_id
+  name: Update a video playlist
+  description: >-
+    If the video playlist is set as public, the playlist must have a assigned
+    channel.
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/video-playlists/{{playlist_id}}
+- key: delete_api_v1_video_playlists_playlist_id
+  name: Delete a video playlist
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/video-playlists/{{playlist_id}}
+- key: get_video_playlist_videos
+  name: List videos of a playlist
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Videos
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/video-playlists/{{playlist_id}}/videos
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: add_video_playlist_video
+  name: Add a video in a playlist
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: videoId. Optional: startTimestamp, stopTimestamp."
+  folder: PeerTube/Videos
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-playlists/{{playlist_id}}/videos
+    body: "{{body}}"
+- key: reorder_video_playlist
+  name: Reorder a playlist
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: insertAfterPosition, startPosition. Optional: reorderLength."
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/video-playlists/{{playlist_id}}/videos/reorder
+    body: "{{body}}"
+- key: put_video_playlist_video
+  name: Update a playlist element
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  - name: playlist_element_id
+    type: integer
+    description: Playlist element id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: startTimestamp, stopTimestamp."
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/video-playlists/{{playlist_id}}/videos/{{playlist_element_id}}
+    body: "{{body}}"
+- key: del_video_playlist_video
+  name: Delete an element from a playlist
+  params:
+  - name: playlist_id
+    type: integer
+    description: Playlist id
+  - name: playlist_element_id
+    type: integer
+    description: Playlist element id
+  folder: PeerTube/Video Playlists
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/video-playlists/{{playlist_id}}/videos/{{playlist_element_id}}
+- key: get_videos
+  name: List videos
+  params:
+  - name: category_one_of
+    type: text
+    optional: true
+    description: category id of the video (see [/videos/categories](#operation/getCategories))
+  - name: is_live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether or not the video is a live
+  - name: tags_one_of
+    type: text
+    optional: true
+    description: tag(s) of the video
+  - name: tags_all_of
+    type: text
+    optional: true
+    description: tag(s) of the video, where all should be present in the video
+  - name: licence_one_of
+    type: text
+    optional: true
+    description: licence id of the video (see [/videos/licences](#operation/getLicences))
+  - name: language_one_of
+    type: text
+    optional: true
+    description: >-
+      language id of the video (see [/videos/languages](#operation/getLanguages)).
+      Use `_unknown` to filter on videos that don't have a video language
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: privacy_one_of
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos in this specific privacy/privacies"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos
+    query:
+      categoryOneOf: "{{category_one_of}}"
+      include: "{{include}}"
+      isLive: "{{is_live}}"
+      isLocal: "{{is_local}}"
+      languageOneOf: "{{language_one_of}}"
+      licenceOneOf: "{{licence_one_of}}"
+      nsfw: "{{nsfw}}"
+      privacyOneOf: "{{privacy_one_of}}"
+      tagsAllOf: "{{tags_all_of}}"
+      tagsOneOf: "{{tags_one_of}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_video_blocks
+  name: List video blocks
+  params:
+  - name: type
+    type: choice
+    values:
+    - "1"
+    - "2"
+    optional: true
+    description: "list only blocks that match this type: - `1`: manual block - `2`: automatic block that needs review"
+  - name: search
+    type: text
+    optional: true
+    description: plain search that will match with video titles, and more
+  - name: sort
+    type: choice
+    values:
+    - -id
+    - name
+    - -duration
+    - -views
+    - -likes
+    - -dislikes
+    - -uuid
+    - -createdAt
+    optional: true
+    description: Sort blocklists by criteria
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Blocks
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/blacklist
+    query:
+      search: "{{search}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_categories
+  name: List available video categories
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/categories
+- key: import_video
+  name: Import a video
+  description: >-
+    Import a torrent or magnetURI or HTTP resource (if enabled by the instance
+    administrator)
+  folder: PeerTube/Video Imports
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/imports
+- key: delete_api_v1_videos_imports_id
+  name: Delete video import
+  description: Delete ended video import
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  folder: PeerTube/Video Imports
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/imports/{{id}}
+- key: post_api_v1_videos_imports_id_cancel
+  name: Cancel video import
+  description: Cancel a pending video import
+  params:
+  - name: id
+    type: integer
+    description: Entity id
+  folder: PeerTube/Video Imports
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/imports/{{id}}/cancel
+- key: get_languages
+  name: List available video languages
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/languages
+- key: get_licences
+  name: List available video licences
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/licences
+- key: add_live
+  name: Create a live
+  folder: PeerTube/Live Videos
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/live
+- key: get_live_id
+  name: Get information about a live
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Live Videos
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/live/{{id}}
+- key: update_live_id
+  name: Update information about a live
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: latencyMode, permanentLive, saveReplay."
+  folder: PeerTube/Live Videos
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/videos/live/{{id}}
+    body: "{{body}}"
+- key: get_api_v1_videos_live_id_sessions
+  name: List live sessions
+  description: List all sessions created in a particular live
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Live Videos
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/live/{{id}}/sessions
+  records: /data
+- key: get_api_v1_videos_ownership
+  name: List video ownership changes
+  folder: PeerTube/Video Ownership Change
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/ownership
+- key: post_api_v1_videos_ownership_id_accept
+  name: Accept ownership change request
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Ownership Change
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/ownership/{{id}}/accept
+- key: post_api_v1_videos_ownership_id_refuse
+  name: Refuse ownership change request
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Ownership Change
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/ownership/{{id}}/refuse
+- key: get_privacy_policies
+  name: List available video privacy policies
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/privacies
+- key: upload_legacy
+  name: Upload a video
+  description: Uses a single request to upload a video.
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/upload
+- key: upload_resumable_cancel
+  name: Cancel the resumable upload of a video, deleting any data uploaded so far
+  description: >-
+    Uses [a resumable
+    protocol](https://github.com/kukhariev/node-uploadx/blob/master/proto.md) to cancel the upload of a video
+  params:
+  - name: upload_id
+    type: text
+    description: >-
+      Created session id to proceed with. If you didn't send chunks in the last 12
+      hours, it is not valid anymore and the upload session has already been deleted with
+      its data ;-)
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/upload-resumable
+    query:
+      upload_id: "{{upload_id}}"
+- key: get_video
+  name: Get a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}
+- key: put_video
+  name: Update a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/videos/{{id}}
+- key: del_video
+  name: Delete a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/{{id}}
+- key: add_video_block
+  name: Block a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Blocks
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/blacklist
+- key: del_video_block
+  name: Unblock a video by its id
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Blocks
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/{{id}}/blacklist
+- key: get_video_captions
+  name: List captions of a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Captions
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/captions
+  records: /data
+- key: add_video_caption
+  name: Add or replace a video caption
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: caption_language
+    type: text
+    description: The caption language
+  folder: PeerTube/Video Captions
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/videos/{{id}}/captions/{{caption_language}}
+- key: del_video_caption
+  name: Delete a video caption
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: caption_language
+    type: text
+    description: The caption language
+  folder: PeerTube/Video Captions
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/{{id}}/captions/{{caption_language}}
+- key: get_api_v1_videos_id_comment_threads
+  name: List threads of a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: sort
+    type: choice
+    values:
+    - -createdAt
+    - -totalReplies
+    optional: true
+    description: Sort comments by criteria
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: PeerTube/Video Comments
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/comment-threads
+    query:
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_v1_videos_id_comment_threads
+  name: Create a thread
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: text
+    type: json
+  folder: PeerTube/Video Comments
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/comment-threads
+    body:
+      text: "{{text}}"
+- key: get_api_v1_videos_id_comment_threads_thread_id
+  name: Get a thread
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: thread_id
+    type: integer
+    description: The thread id (root comment id)
+  folder: PeerTube/Video Comments
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/comment-threads/{{thread_id}}
+- key: post_api_v1_videos_id_comments_comment_id
+  name: Reply to a thread of a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: comment_id
+    type: integer
+    description: The comment id
+  - name: text
+    type: json
+  folder: PeerTube/Video Comments
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/comments/{{comment_id}}
+    body:
+      text: "{{text}}"
+- key: delete_api_v1_videos_id_comments_comment_id
+  name: Delete a comment or a reply
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: comment_id
+    type: integer
+    description: The comment id
+  folder: PeerTube/Video Comments
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/{{id}}/comments/{{comment_id}}
+- key: get_video_desc
+  name: Get complete video description
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/description
+- key: del_video_hls
+  name: Delete video HLS files
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Files
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/{{id}}/hls
+- key: get_api_v1_videos_id_live_session
+  name: Get live session of a replay
+  description: >-
+    If the video is a replay of a live, you can find the associated live session
+    using this endpoint
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Live Videos
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/live-session
+- key: put_api_v1_videos_id_rate
+  name: Like/dislike a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: rating
+    type: choice
+    values:
+    - like
+    - dislike
+  folder: PeerTube/Video Rates
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/videos/{{id}}/rate
+    body:
+      rating: "{{rating}}"
+- key: get_video_source
+  name: Get video source file metadata
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/source
+- key: get_api_v1_videos_id_stats_overall
+  name: Get overall stats of a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Filter stats by start date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Filter stats by end date
+  folder: PeerTube/Video Stats
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/stats/overall
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+  records: /countries
+- key: get_api_v1_videos_id_stats_retention
+  name: Get retention stats of a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Stats
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/stats/retention
+  records: /data
+- key: get_api_v1_videos_id_stats_timeseries_metric
+  name: Get timeserie stats of a video
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: metric
+    type: choice
+    values:
+    - viewers
+    - aggregateWatchTime
+    description: The metric to get
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Filter stats by start date
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: Filter stats by end date
+  folder: PeerTube/Video Stats
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /api/v1/videos/{{id}}/stats/timeseries/{{metric}}
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+  records: /data
+- key: request_video_token
+  name: Request video token
+  description: >-
+    Request special tokens that expire quickly to use them in some context (like
+    accessing private static files)
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/token
+- key: create_video_transcoding
+  name: Create a transcoding job
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: transcoding_type
+    type: choice
+    values:
+    - hls
+    - webtorrent
+  folder: PeerTube/Video Transcoding
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/transcoding
+    body:
+      transcodingType: "{{transcoding_type}}"
+- key: add_view
+  name: Notify user is watching a video
+  description: >-
+    Call this endpoint regularly (every 5-10 seconds for example) to notify the
+    server the user is watching the video. After a while, PeerTube will increase video's
+    viewers counter. If the user is authenticated, PeerTube will also store the
+    current player time.
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: body
+    type: json
+    description: "JSON body. Required: currentTime. Optional: viewEvent."
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/videos/{{id}}/views
+    body: "{{body}}"
+- key: put_api_v1_videos_id_watching
+  name: Set watching progress of a video
+  description: This endpoint has been deprecated. Use `/videos/{id}/views` instead
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  - name: body
+    type: json
+    description: "JSON body. Required: currentTime. Optional: viewEvent."
+  folder: PeerTube/Video
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/videos/{{id}}/watching
+    body: "{{body}}"
+- key: del_video_web_torrent
+  name: Delete video WebTorrent files
+  params:
+  - name: id
+    type: text
+    description: The object id, uuid or short uuid
+  folder: PeerTube/Video Files
+  connector: cpy_re
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/videos/{{id}}/webtorrent
+- key: get_syndicated_subscription_videos
+  name: List videos of subscriptions tied to a token
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - rss
+    - rss2
+    - atom
+    - atom1
+    - json
+    - json1
+    description: >-
+      format expected (we focus on making `rss` the most featureful ; it serves
+      [Media RSS](https://www.rssboard.org/media-rss))
+  - name: account_id
+    type: text
+    description: limit listing to a specific account
+  - name: token
+    type: text
+    description: private token allowing access
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: privacy_one_of
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos in this specific privacy/privacies"
+  - name: has_hlsfiles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos that have HLS files"
+  - name: has_webtorrent_files
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos that have WebTorrent files"
+  folder: PeerTube/Video Feeds
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /feeds/subscriptions.{{format}}
+    query:
+      accountId: "{{account_id}}"
+      hasHLSFiles: "{{has_hlsfiles}}"
+      hasWebtorrentFiles: "{{has_webtorrent_files}}"
+      include: "{{include}}"
+      isLocal: "{{is_local}}"
+      nsfw: "{{nsfw}}"
+      privacyOneOf: "{{privacy_one_of}}"
+      sort: "{{sort}}"
+      token: "{{token}}"
+- key: get_syndicated_comments
+  name: List comments on videos
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - rss
+    - rss2
+    - atom
+    - atom1
+    - json
+    - json1
+    description: >-
+      format expected (we focus on making `rss` the most featureful ; it serves
+      [Media RSS](https://www.rssboard.org/media-rss))
+  - name: video_id
+    type: text
+    optional: true
+    description: limit listing to a specific video
+  - name: account_id
+    type: text
+    optional: true
+    description: limit listing to a specific account
+  - name: account_name
+    type: text
+    optional: true
+    description: limit listing to a specific account
+  - name: video_channel_id
+    type: text
+    optional: true
+    description: limit listing to a specific video channel
+  - name: video_channel_name
+    type: text
+    optional: true
+    description: limit listing to a specific video channel
+  folder: PeerTube/Video Feeds
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /feeds/video-comments.{{format}}
+    query:
+      accountId: "{{account_id}}"
+      accountName: "{{account_name}}"
+      videoChannelId: "{{video_channel_id}}"
+      videoChannelName: "{{video_channel_name}}"
+      videoId: "{{video_id}}"
+- key: get_syndicated_videos
+  name: List videos (get_syndicated_videos)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - rss
+    - rss2
+    - atom
+    - atom1
+    - json
+    - json1
+    description: >-
+      format expected (we focus on making `rss` the most featureful ; it serves
+      [Media RSS](https://www.rssboard.org/media-rss))
+  - name: account_id
+    type: text
+    optional: true
+    description: limit listing to a specific account
+  - name: account_name
+    type: text
+    optional: true
+    description: limit listing to a specific account
+  - name: video_channel_id
+    type: text
+    optional: true
+    description: limit listing to a specific video channel
+  - name: video_channel_name
+    type: text
+    optional: true
+    description: limit listing to a specific video channel
+  - name: sort
+    type: text
+    optional: true
+    description: Sort column
+  - name: nsfw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include nsfw videos, if any
+  - name: is_local
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only local or remote videos"
+  - name: include
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "4"
+    - "8"
+    optional: true
+    description: "**PeerTube >= 4.0** Include additional videos in results (can be combined using bitwise or operator) - `0` NONE - `1` NOT_PUBLISHED_STATE - `2` BLACKLISTED - `4` BLOCKED_OWNER - `8` FILES"
+  - name: privacy_one_of
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos in this specific privacy/privacies"
+  - name: has_hlsfiles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos that have HLS files"
+  - name: has_webtorrent_files
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "**PeerTube >= 4.0** Display only videos that have WebTorrent files"
+  folder: PeerTube/Video Feeds
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /feeds/videos.{{format}}
+    query:
+      accountId: "{{account_id}}"
+      accountName: "{{account_name}}"
+      hasHLSFiles: "{{has_hlsfiles}}"
+      hasWebtorrentFiles: "{{has_webtorrent_files}}"
+      include: "{{include}}"
+      isLocal: "{{is_local}}"
+      nsfw: "{{nsfw}}"
+      privacyOneOf: "{{privacy_one_of}}"
+      sort: "{{sort}}"
+      videoChannelId: "{{video_channel_id}}"
+      videoChannelName: "{{video_channel_name}}"
+- key: get_static_streaming_playlists_hls_private_filename
+  name: Get private HLS video file
+  params:
+  - name: filename
+    type: text
+    description: Filename
+  - name: video_file_token
+    type: text
+    optional: true
+    description: >-
+      Video file token [generated](#operation/requestVideoToken) by PeerTube so you
+      don't need to provide an OAuth token in the request header.
+  - name: reinject_video_file_token
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Ask the server to reinject videoFileToken in URLs in m3u8 playlist
+  folder: PeerTube/Static Video Files
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /static/streaming-playlists/hls/private/{{filename}}
+    query:
+      reinjectVideoFileToken: "{{reinject_video_file_token}}"
+      videoFileToken: "{{video_file_token}}"
+- key: get_static_streaming_playlists_hls_filename
+  name: Get public HLS video file
+  params:
+  - name: filename
+    type: text
+    description: Filename
+  folder: PeerTube/Static Video Files
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /static/streaming-playlists/hls/{{filename}}
+- key: get_static_webseed_private_filename
+  name: Get private WebTorrent video file
+  params:
+  - name: filename
+    type: text
+    description: Filename
+  - name: video_file_token
+    type: text
+    optional: true
+    description: >-
+      Video file token [generated](#operation/requestVideoToken) by PeerTube so you
+      don't need to provide an OAuth token in the request header.
+  folder: PeerTube/Static Video Files
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /static/webseed/private/{{filename}}
+    query:
+      videoFileToken: "{{video_file_token}}"
+- key: get_static_webseed_filename
+  name: Get public WebTorrent video file
+  params:
+  - name: filename
+    type: text
+    description: Filename
+  folder: PeerTube/Static Video Files
+  connector: cpy_re
+  kind: http
+  request:
+    method: get
+    path: /static/webseed/{{filename}}

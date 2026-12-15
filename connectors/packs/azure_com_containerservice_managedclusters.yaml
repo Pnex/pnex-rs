@@ -1,0 +1,602 @@
+key: azure_com_containerservice_managedclusters
+name: azure.com:containerservice-managedClusters
+version: "0.1.0"
+connectors:
+- name: azure_com_containerservice_managedclusters
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Gets a list of compute operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/managedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ContainerService/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_clusters_list
+  name: Gets a list of managed clusters in the specified subscription.
+  description: >-
+    Gets a list of managed clusters in the specified subscription. The operation
+    returns properties of each managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ContainerService/managedClusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_clusters_list_by_resource_group
+  name: Lists managed clusters in the specified subscription and resource group.
+  description: >-
+    Lists managed clusters in the specified subscription and resource group. The
+    operation returns properties of each managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managed_clusters_get
+  name: Gets a managed cluster.
+  description: >-
+    Gets the details of the managed cluster with a specified resource group and
+    name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_clusters_create_or_update
+  name: Creates or updates a managed cluster.
+  description: >-
+    Creates or updates a managed cluster with the specified configuration for
+    agents and Kubernetes version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, identity, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_clusters_update_tags
+  name: Updates tags on a managed cluster.
+  description: Updates a managed cluster with the specified tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_clusters_delete
+  name: Deletes a managed cluster.
+  description: Deletes the managed cluster with a specified resource group and name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managed_clusters_get_access_profile
+  name: Gets an access profile of a managed cluster.
+  description: >-
+    Gets the accessProfile for the specified role name of the managed cluster with
+    a specified resource group and name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: role_name
+    type: text
+    description: The name of the role for managed cluster accessProfile resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/accessProfiles/{{role_name}}/listCredential
+    query:
+      api-version: "{{api_version}}"
+- key: agent_pools_list
+  name: Gets a list of agent pools in the specified managed cluster.
+  description: >-
+    Gets a list of agent pools in the specified managed cluster. The operation
+    returns properties of each agent pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/AgentPools
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/agentPools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: agent_pools_get
+  name: Gets the agent pool.
+  description: Gets the details of the agent pool by managed cluster and resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: agent_pool_name
+    type: text
+    description: The name of the agent pool.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/AgentPools
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/agentPools/{{agent_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: agent_pools_create_or_update
+  name: Creates or updates an agent pool.
+  description: Creates or updates an agent pool in the specified managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: agent_pool_name
+    type: text
+    description: The name of the agent pool.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/AgentPools
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/agentPools/{{agent_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: agent_pools_delete
+  name: Deletes an agent pool.
+  description: Deletes the agent pool in the specified managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: agent_pool_name
+    type: text
+    description: The name of the agent pool.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/AgentPools
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/agentPools/{{agent_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: agent_pools_get_upgrade_profile
+  name: Gets upgrade profile for an agent pool.
+  description: >-
+    Gets the details of the upgrade profile for an agent pool with a specified
+    resource group and managed cluster name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: agent_pool_name
+    type: text
+    description: The name of the agent pool.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/AgentPools
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/agentPools/{{agent_pool_name}}/upgradeProfiles/default
+    query:
+      api-version: "{{api_version}}"
+- key: agent_pools_get_available_agent_pool_versions
+  name: Gets a list of supported versions for the specified agent pool.
+  description: Gets a list of supported versions for the specified agent pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/AgentPools
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/availableAgentPoolVersions
+    query:
+      api-version: "{{api_version}}"
+- key: managed_clusters_list_cluster_admin_credentials
+  name: Gets cluster admin credential of a managed cluster.
+  description: >-
+    Gets cluster admin credential of the managed cluster with a specified resource
+    group and name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/listClusterAdminCredential
+    query:
+      api-version: "{{api_version}}"
+- key: managed_clusters_list_cluster_user_credentials
+  name: Gets cluster user credential of a managed cluster.
+  description: >-
+    Gets cluster user credential of the managed cluster with a specified resource
+    group and name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/listClusterUserCredential
+    query:
+      api-version: "{{api_version}}"
+- key: managed_clusters_reset_aadprofile
+  name: Reset AAD Profile of a managed cluster.
+  description: Update the AAD Profile for a managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: clientAppID, serverAppID. Optional: serverAppSecret, tenantID."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/resetAADProfile
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_clusters_reset_service_principal_profile
+  name: Reset Service Principal Profile of a managed cluster.
+  description: Update the service principal Profile for a managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: clientId. Optional: secret."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/resetServicePrincipalProfile
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managed_clusters_rotate_cluster_certificates
+  name: Rotate certificates of a managed cluster.
+  description: Rotate certificates of a managed cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/rotateClusterCertificates
+    query:
+      api-version: "{{api_version}}"
+- key: managed_clusters_get_upgrade_profile
+  name: Gets upgrade profile for a managed cluster.
+  description: >-
+    Gets the details of the upgrade profile for a managed cluster with a specified
+    resource group and name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the managed cluster resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: ContainerServiceClient/ManagedClusters
+  connector: azure_com_containerservice_managedclusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerService/managedClusters/{{resource_name}}/upgradeProfiles/default
+    query:
+      api-version: "{{api_version}}"

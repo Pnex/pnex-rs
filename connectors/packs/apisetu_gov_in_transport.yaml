@@ -1,0 +1,94 @@
+key: apisetu_gov_in_transport
+name: apisetu.gov.in:transport
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_transport
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /transport/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: drvlc
+  name: Driving License
+  description: API to verify Driving License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Road Transport and Highways/APIs
+  connector: apisetu_gov_in_transport
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /drvlc/certificate
+    body: "{{body}}"
+- key: fitcer
+  name: Fitness Certificate
+  description: API to verify Fitness Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Road Transport and Highways/APIs
+  connector: apisetu_gov_in_transport
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fitcer/certificate
+    body: "{{body}}"
+- key: rvcer
+  name: Registration of Vehicles
+  description: API to verify Registration of Vehicles.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Road Transport and Highways/APIs
+  connector: apisetu_gov_in_transport
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rvcer/certificate
+    body: "{{body}}"
+- key: vhinsc
+  name: Vehicle Insurance Certificate
+  description: API to verify Vehicle Insurance Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Road Transport and Highways/APIs
+  connector: apisetu_gov_in_transport
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vhinsc/certificate
+    body: "{{body}}"
+- key: vhtax
+  name: Vehicle Tax Receipt
+  description: API to verify Vehicle Tax Receipt.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Road Transport and Highways/APIs
+  connector: apisetu_gov_in_transport
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vhtax/certificate
+    body: "{{body}}"

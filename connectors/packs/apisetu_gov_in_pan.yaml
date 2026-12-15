@@ -1,0 +1,30 @@
+key: apisetu_gov_in_pan
+name: apisetu.gov.in:pan
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_pan
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /pan/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: pancr
+  name: PAN Verification Record
+  description: API to verify PAN Verification Record.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Income Tax Department/APIs
+  connector: apisetu_gov_in_pan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pancr/certificate
+    body: "{{body}}"

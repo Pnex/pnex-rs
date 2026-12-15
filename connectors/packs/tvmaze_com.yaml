@@ -1,0 +1,616 @@
+key: tvmaze_com
+name: tvmaze.com
+version: "0.1.0"
+connectors:
+- name: tvmaze_com
+  kind: rest
+  host: api.tvmaze.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: basic
+queries:
+- key: post_auth_poll
+  name: Poll whether an authentication request was confirmed
+  description: >-
+    Using the token acquired in the `start` endpoint, you can start polling this
+    endpoint once every 10 seconds.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: TVmaze user API/auth
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/poll
+    body: "{{body}}"
+- key: post_auth_start
+  name: Start an authentication request
+  description: >-
+    If you want to access the TVmaze API on behalf of a user without querying them
+    for their password, use this endpoint.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, email_confirmation."
+  folder: TVmaze user API/auth
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/start
+    body: "{{body}}"
+- key: get_auth_validate
+  name: Validate your authentication credentials
+  description: >-
+    If the credentials supplied as HTTP basic are valid, the user's level of
+    premium - if any - is returned.
+  folder: TVmaze user API/auth
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /auth/validate
+- key: post_scrobble_episodes
+  name: Mark episodes as acquired or watched based on their IDs
+  description: This endpoint can be used by all users, even without premium
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: TVmaze user API/scrobbling
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrobble/episodes
+    body: "{{body}}"
+- key: put_scrobble_episodes_episode_id
+  name: Mark an episode as acquired or watched based on its ID
+  description: This endpoint can be used by all users, even without premium
+  params:
+  - name: episode_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: _embedded, episode_id, marked_at, type."
+  folder: TVmaze user API/scrobbling
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scrobble/episodes/{{episode_id}}
+    body: "{{body}}"
+- key: post_scrobble_shows
+  name: Mark episodes within a show as acquired or watched based on their attributes
+  description: >-
+    To specify a show, supply either `tvmaze_id`, `thetvdb_id` or `imdb_id`. To
+    specify an episode, supply either both `season` and `episode`, or `airdate`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: tvmaze_id
+    type: integer
+    optional: true
+    description: The show's TVmaze ID
+  - name: thetvdb_id
+    type: integer
+    optional: true
+    description: The show's TheTVDB ID
+  - name: imdb_id
+    type: integer
+    optional: true
+    description: The show's IMDB ID
+  folder: TVmaze user API/scrobbling
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scrobble/shows
+    query:
+      imdb_id: "{{imdb_id}}"
+      thetvdb_id: "{{thetvdb_id}}"
+      tvmaze_id: "{{tvmaze_id}}"
+    body: "{{body}}"
+- key: get_scrobble_shows_show_id
+  name: List watched and acquired episodes for a show
+  description: This endpoint can be used by all users, even without premium
+  params:
+  - name: show_id
+    type: integer
+    description: ID of the target show
+  - name: embed
+    type: choice
+    values:
+    - episode
+    optional: true
+    description: Embed full episode info
+  folder: TVmaze user API/scrobbling
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /scrobble/shows/{{show_id}}
+    query:
+      embed: "{{embed}}"
+- key: get_user_episodes
+  name: List the marked episodes
+  params:
+  - name: show_id
+    type: integer
+    optional: true
+    description: Only return episodes from this specific show
+  folder: TVmaze user API/marked episodes
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/episodes
+    query:
+      show_id: "{{show_id}}"
+- key: get_user_episodes_episode_id
+  name: Check if an episode is marked
+  params:
+  - name: episode_id
+    type: integer
+  folder: TVmaze user API/marked episodes
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/episodes/{{episode_id}}
+- key: put_user_episodes_episode_id
+  name: Mark an episode
+  description: Set `marked_at` to `NULL` or leave it out to use the current time.
+  params:
+  - name: episode_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: _embedded, episode_id, marked_at, type."
+  folder: TVmaze user API/marked episodes
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/episodes/{{episode_id}}
+    body: "{{body}}"
+- key: delete_user_episodes_episode_id
+  name: Unmark an episode
+  params:
+  - name: episode_id
+    type: integer
+  folder: TVmaze user API/marked episodes
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/episodes/{{episode_id}}
+- key: get_user_follows_networks
+  name: List the followed networks
+  params:
+  - name: embed
+    type: choice
+    values:
+    - network
+    optional: true
+    description: Embed full network info
+  folder: TVmaze user API/followed networks
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/networks
+    query:
+      embed: "{{embed}}"
+- key: get_user_follows_networks_network_id
+  name: Check if a network is followed
+  params:
+  - name: network_id
+    type: integer
+  folder: TVmaze user API/followed networks
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/networks/{{network_id}}
+- key: put_user_follows_networks_network_id
+  name: Follow a network
+  params:
+  - name: network_id
+    type: integer
+  folder: TVmaze user API/followed networks
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/follows/networks/{{network_id}}
+- key: delete_user_follows_networks_network_id
+  name: Unfollow a network
+  params:
+  - name: network_id
+    type: integer
+  folder: TVmaze user API/followed networks
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/follows/networks/{{network_id}}
+- key: get_user_follows_people
+  name: List the followed people
+  params:
+  - name: embed
+    type: choice
+    values:
+    - person
+    optional: true
+    description: Embed full person info
+  folder: TVmaze user API/followed people
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/people
+    query:
+      embed: "{{embed}}"
+- key: get_user_follows_people_person_id
+  name: Check if a person is followed
+  params:
+  - name: person_id
+    type: integer
+  folder: TVmaze user API/followed people
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/people/{{person_id}}
+- key: put_user_follows_people_person_id
+  name: Follow a person
+  params:
+  - name: person_id
+    type: integer
+  folder: TVmaze user API/followed people
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/follows/people/{{person_id}}
+- key: delete_user_follows_people_person_id
+  name: Unfollow a person
+  params:
+  - name: person_id
+    type: integer
+  folder: TVmaze user API/followed people
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/follows/people/{{person_id}}
+- key: get_user_follows_shows
+  name: List the followed shows
+  params:
+  - name: embed
+    type: choice
+    values:
+    - show
+    optional: true
+    description: Embed full show info
+  folder: TVmaze user API/followed shows
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/shows
+    query:
+      embed: "{{embed}}"
+- key: get_user_follows_shows_show_id
+  name: Check if a show is followed
+  params:
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/followed shows
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/shows/{{show_id}}
+- key: put_user_follows_shows_show_id
+  name: Follow a show
+  params:
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/followed shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/follows/shows/{{show_id}}
+- key: delete_user_follows_shows_show_id
+  name: Unfollow a show
+  params:
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/followed shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/follows/shows/{{show_id}}
+- key: get_user_follows_webchannels
+  name: List the followed webchannels
+  params:
+  - name: embed
+    type: choice
+    values:
+    - webchannel
+    optional: true
+    description: Embed full webchannel info
+  folder: TVmaze user API/followed webchannels
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/webchannels
+    query:
+      embed: "{{embed}}"
+- key: get_user_follows_webchannels_webchannel_id
+  name: Check if a webchannel is followed
+  params:
+  - name: webchannel_id
+    type: integer
+  folder: TVmaze user API/followed webchannels
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/follows/webchannels/{{webchannel_id}}
+- key: put_user_follows_webchannels_webchannel_id
+  name: Follow a webchannel
+  params:
+  - name: webchannel_id
+    type: integer
+  folder: TVmaze user API/followed webchannels
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/follows/webchannels/{{webchannel_id}}
+- key: delete_user_follows_webchannels_webchannel_id
+  name: Unfollow a webchannel
+  params:
+  - name: webchannel_id
+    type: integer
+  folder: TVmaze user API/followed webchannels
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/follows/webchannels/{{webchannel_id}}
+- key: get_user_tags
+  name: List all tags
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/tags
+- key: post_user_tags
+  name: Create a new tag
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name."
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/tags
+    body: "{{body}}"
+- key: patch_user_tags_tag_id
+  name: Update a specific tag
+  params:
+  - name: tag_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, name."
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /user/tags/{{tag_id}}
+    body: "{{body}}"
+- key: delete_user_tags_tag_id
+  name: Delete a specific tag
+  params:
+  - name: tag_id
+    type: integer
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/tags/{{tag_id}}
+- key: get_user_tags_tag_id_shows
+  name: List all shows under this tag
+  params:
+  - name: tag_id
+    type: integer
+  - name: embed
+    type: choice
+    values:
+    - show
+    optional: true
+    description: Embed full show info
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/tags/{{tag_id}}/shows
+    query:
+      embed: "{{embed}}"
+- key: put_user_tags_tag_id_shows_show_id
+  name: Tag a show
+  params:
+  - name: tag_id
+    type: integer
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/tags/{{tag_id}}/shows/{{show_id}}
+- key: delete_user_tags_tag_id_shows_show_id
+  name: Untag a show
+  params:
+  - name: tag_id
+    type: integer
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/tagged shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/tags/{{tag_id}}/shows/{{show_id}}
+- key: get_user_votes_episodes
+  name: List the episodes voted for
+  folder: TVmaze user API/voted episodes
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/votes/episodes
+- key: get_user_votes_episodes_episode_id
+  name: Check if an episode is voted for
+  params:
+  - name: episode_id
+    type: integer
+  folder: TVmaze user API/voted episodes
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/votes/episodes/{{episode_id}}
+- key: put_user_votes_episodes_episode_id
+  name: Vote for an episode
+  params:
+  - name: episode_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: episode_id, vote, voted_at."
+  folder: TVmaze user API/voted episodes
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/votes/episodes/{{episode_id}}
+    body: "{{body}}"
+- key: delete_user_votes_episodes_episode_id
+  name: Remove an episode vote
+  params:
+  - name: episode_id
+    type: integer
+  folder: TVmaze user API/voted episodes
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/votes/episodes/{{episode_id}}
+- key: get_user_votes_shows
+  name: List the shows voted for
+  params:
+  - name: embed
+    type: choice
+    values:
+    - show
+    optional: true
+    description: Embed full show info
+  folder: TVmaze user API/voted shows
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/votes/shows
+    query:
+      embed: "{{embed}}"
+- key: get_user_votes_shows_show_id
+  name: Check if a show is voted for
+  params:
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/voted shows
+  connector: tvmaze_com
+  kind: http
+  request:
+    method: get
+    path: /user/votes/shows/{{show_id}}
+- key: put_user_votes_shows_show_id
+  name: Vote for a show
+  description: Set `voted_at` to `NULL` or leave it out to use the current time.
+  params:
+  - name: show_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: show_id, vote, voted_at."
+  folder: TVmaze user API/voted shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/votes/shows/{{show_id}}
+    body: "{{body}}"
+- key: delete_user_votes_shows_show_id
+  name: Remove a show vote
+  params:
+  - name: show_id
+    type: integer
+  folder: TVmaze user API/voted shows
+  connector: tvmaze_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/votes/shows/{{show_id}}

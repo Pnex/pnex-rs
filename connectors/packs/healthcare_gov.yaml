@@ -1,0 +1,171 @@
+key: healthcare_gov
+name: healthcare.gov
+version: "0.1.0"
+connectors:
+- name: healthcare_gov
+  kind: rest
+  host: www.healthcare.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api_articles_media_type_extension
+  name: get_api_articles_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /api/articles{{media_type_extension}}
+- key: get_api_blog_media_type_extension
+  name: get_api_blog_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /api/blog{{media_type_extension}}
+- key: get_api_glossary_media_type_extension
+  name: get_api_glossary_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /api/glossary{{media_type_extension}}
+- key: get_api_questions_media_type_extension
+  name: get_api_questions_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /api/questions{{media_type_extension}}
+- key: get_api_states_media_type_extension
+  name: get_api_states_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /api/states{{media_type_extension}}
+- key: get_api_topics_media_type_extension
+  name: get_api_topics_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /api/topics{{media_type_extension}}
+- key: get_es_question_page_name_media_type_extension
+  name: get_es_question_page_name_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: page_name
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /es/question/{{page_name}}{{media_type_extension}}
+- key: get_es_state_name_media_type_extension
+  name: get_es_state_name_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: state_name
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /es/{{state_name}}{{media_type_extension}}
+- key: get_question_page_name_media_type_extension
+  name: get_question_page_name_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: page_name
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /question/{{page_name}}{{media_type_extension}}
+- key: get_state_name_media_type_extension
+  name: get_state_name_media_type_extension
+  description: Returns pages content.
+  params:
+  - name: state_name
+    type: text
+  - name: media_type_extension
+    type: choice
+    values:
+    - .json
+    description: Omiting the param causes html to be returned.
+  folder: Healthcare
+  connector: healthcare_gov
+  kind: http
+  request:
+    method: get
+    path: /{{state_name}}{{media_type_extension}}

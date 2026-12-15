@@ -1,0 +1,252 @@
+key: lumminary_com
+name: lumminary.com
+version: "0.1.0"
+connectors:
+- name: lumminary_com
+  kind: rest
+  host: api.lumminary.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_client_gene
+  name: Get gene by symbol
+  description: >-
+    Gets A gene by its symbol, which can be found by querying the reference/
+    resource.
+  params:
+  - name: client_id
+    type: text
+    description: The UUID of the client
+  - name: dataset_id
+    type: text
+    description: The UUID of one of the client's dataset
+  - name: gene_symbol
+    type: text
+    description: The symbol of a gene to be fetched
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /clients/{{client_id}}/datasets/{{dataset_id}}/genes/{{gene_symbol}}
+- key: get_client_snp_group
+  name: get_client_snp_group
+  params:
+  - name: client_id
+    type: text
+    description: The UUID of the client
+  - name: dataset_id
+    type: text
+    description: The UUID of one of the client's dataset
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /clients/{{client_id}}/datasets/{{dataset_id}}/snps/
+- key: get_client_snp
+  name: Get SNP information
+  description: Gets SNP information, as provided by the dataset.
+  params:
+  - name: client_id
+    type: text
+    description: The UUID of the client
+  - name: dataset_id
+    type: text
+    description: The UUID of one of the client's dataset
+  - name: snp_id
+    type: text
+    description: The rsId of a SNP to be fetched
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /clients/{{client_id}}/datasets/{{dataset_id}}/snps/{{snp_id}}
+- key: get_product
+  name: Get product details
+  params:
+  - name: product_id
+    type: text
+    description: The UUID of the product
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{product_id}}
+- key: get_authorizations_queue
+  name: get_authorizations_queue
+  params:
+  - name: product_id
+    type: text
+    description: The UUID of the product
+  - name: seq_num_start
+    type: text
+    optional: true
+    description: >-
+      The first sequence number from which to fetch (the sequence number of the last
+      processed authorization)
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{product_id}}/authorizations
+    query:
+      seq_num_start: "{{seq_num_start}}"
+- key: get_product_authorization
+  name: get_product_authorization
+  params:
+  - name: product_id
+    type: text
+    description: The UUID of the product
+  - name: authorization_id
+    type: text
+    description: The UUID of the authorization
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{product_id}}/authorizations/{{authorization_id}}
+- key: post_product_authorization
+  name: Signal that processing is complete, without uploading any result
+  params:
+  - name: product_id
+    type: text
+    description: The UUID of the product
+  - name: authorization_id
+    type: text
+    description: The UUID of the authorization
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{product_id}}/authorizations/{{authorization_id}}
+- key: post_product_authorization_unfulfillable
+  name: >-
+    Catch-all Authorization state, for authorizations that passed all verifications
+    and should reach the partner Product, but cannot be fulfilled for var…
+  params:
+  - name: product_id
+    type: text
+    description: The UUID of the product
+  - name: authorization_id
+    type: text
+    description: The UUID of the authorization
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{product_id}}/authorizations/{{authorization_id}}/unfulfillable
+- key: get_gene
+  name: Generic gene information
+  params:
+  - name: database_name
+    type: text
+    description: "The name of the database to search. E.g: Genbank"
+  - name: accession
+    type: text
+    description: The accession within the selected database
+  - name: dbsnp_build
+    type: integer
+    optional: true
+    description: >-
+      The dbSNP build for which to consider snps belonging to the gene. Defaults to
+      149
+  - name: reference_genome
+    type: text
+    optional: true
+    description: >-
+      The reference genome for which gene annotations will be returned. Defaults to
+      GRCh37p13
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /reference/genes/databases/{{database_name}}/accessions/{{accession}}
+    query:
+      dbsnp_build: "{{dbsnp_build}}"
+      reference_genome: "{{reference_genome}}"
+- key: get_reference_genomes_group
+  name: Reference genome builds
+  description: Lists reference genome builds that are available
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /reference/genomes/
+- key: get_reference_genome
+  name: Reference genome metadata
+  params:
+  - name: genome_build_accession
+    type: text
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /reference/genomes/{{genome_build_accession}}/chromosomes
+- key: get_reference_chromosome
+  name: Sequence for a region of the reference genome
+  description: >-
+    Fetch a closed interval of nucleotides on a given chromosome. Includes start
+    and stop positions
+  params:
+  - name: genome_build_accession
+    type: text
+    description: The accession of the reference genome
+  - name: chromosome_accession
+    type: text
+    description: The accession to the chromosome
+  - name: range_start
+    type: integer
+    description: Location on the chromosome
+  - name: range_stop
+    type: integer
+    description: Location on the chromosome
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /reference/genomes/{{genome_build_accession}}/chromosomes/{{chromosome_accession}}
+    query:
+      range_start: "{{range_start}}"
+      range_stop: "{{range_stop}}"
+- key: get_reference_snp
+  name: Reference SNP data
+  description: Get reference SNP information, from dbSNP
+  params:
+  - name: snp_accession
+    type: text
+    description: The rsId of the SNP
+  - name: dbsnp_version
+    type: integer
+    optional: true
+    description: The dbSNP build. Defaults to 149
+  - name: grch_version
+    type: text
+    optional: true
+    description: The GRCh build on which to place snips. Defaults to GRCh37p13
+  folder: Lumminary API/Lumminary API Spec
+  connector: lumminary_com
+  kind: http
+  request:
+    method: get
+    path: /reference/snps/{{snp_accession}}
+    query:
+      dbsnp_version: "{{dbsnp_version}}"
+      grch_version: "{{grch_version}}"

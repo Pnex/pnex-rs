@@ -1,0 +1,1054 @@
+key: azure_com_batchai_batchai
+name: azure.com:batchai-BatchAI
+version: "0.1.0"
+connectors:
+- name: azure_com_batchai_batchai
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists available operations for the Microsoft.BatchAI provider.
+  params:
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Operations
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.BatchAI/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: usages_list
+  name: Usages_List
+  description: >-
+    Gets the current usage information as well as limits for Batch AI resources for
+    given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: location
+    type: text
+    description: The location for which resource usage is queried.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Usage
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.BatchAI/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list
+  name: Workspaces_List
+  description: Gets a list of Workspaces associated with the given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/Workspace
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.BatchAI/workspaces
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: workspaces_list_by_resource_group
+  name: Workspaces_ListByResourceGroup
+  description: Gets a list of Workspaces within the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/Workspace
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: workspaces_get
+  name: Workspaces_Get
+  description: Gets information about a Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Workspace
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_create
+  name: Workspaces_Create
+  description: Creates a Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: tags."
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Workspace
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_update
+  name: Workspaces_Update
+  description: Updates properties of a Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Workspace
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_delete
+  name: Workspaces_Delete
+  description: Deletes a Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Workspace
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_list_by_workspace
+  name: Clusters_ListByWorkspace
+  description: Gets information about Clusters associated with the given Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/Cluster
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/clusters
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: clusters_get
+  name: Clusters_Get
+  description: Gets information about a Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: cluster_name
+    type: text
+    description: >-
+      The name of the cluster within the specified resource group. Cluster names can
+      only contain a combination of alphanumeric characters along with dash (-) and
+      underscore (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Cluster
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_create
+  name: Clusters_Create
+  description: Creates a Cluster in the given Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: cluster_name
+    type: text
+    description: >-
+      The name of the cluster within the specified resource group. Cluster names can
+      only contain a combination of alphanumeric characters along with dash (-) and
+      underscore (_). The name must be from 1 through 64 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Cluster
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_update
+  name: Clusters_Update
+  description: Updates properties of a Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: cluster_name
+    type: text
+    description: >-
+      The name of the cluster within the specified resource group. Cluster names can
+      only contain a combination of alphanumeric characters along with dash (-) and
+      underscore (_). The name must be from 1 through 64 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Cluster
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_delete
+  name: Clusters_Delete
+  description: Deletes a Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: cluster_name
+    type: text
+    description: >-
+      The name of the cluster within the specified resource group. Cluster names can
+      only contain a combination of alphanumeric characters along with dash (-) and
+      underscore (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Cluster
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_list_remote_login_information
+  name: Clusters_ListRemoteLoginInformation
+  description: Get the IP address, port of all the compute nodes in the Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: cluster_name
+    type: text
+    description: >-
+      The name of the cluster within the specified resource group. Cluster names can
+      only contain a combination of alphanumeric characters along with dash (-) and
+      underscore (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Cluster
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/clusters/{{cluster_name}}/listRemoteLoginInformation
+    query:
+      api-version: "{{api_version}}"
+- key: experiments_list_by_workspace
+  name: Experiments_ListByWorkspace
+  description: Gets a list of Experiments within the specified Workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/Experiment
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: experiments_get
+  name: Experiments_Get
+  description: Gets information about an Experiment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Experiment
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: experiments_create
+  name: Experiments_Create
+  description: Creates an Experiment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Experiment
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: experiments_delete
+  name: Experiments_Delete
+  description: Deletes an Experiment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Experiment
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list_by_experiment
+  name: Jobs_ListByExperiment
+  description: Gets a list of Jobs within the specified Experiment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: jobs_get
+  name: Jobs_Get
+  description: Gets information about a Job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job within the specified resource group. Job names can only
+      contain a combination of alphanumeric characters along with dash (-) and underscore
+      (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_create
+  name: Jobs_Create
+  description: Creates a Job in the given Experiment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job within the specified resource group. Job names can only
+      contain a combination of alphanumeric characters along with dash (-) and underscore
+      (_). The name must be from 1 through 64 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_delete
+  name: Jobs_Delete
+  description: Deletes a Job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job within the specified resource group. Job names can only
+      contain a combination of alphanumeric characters along with dash (-) and underscore
+      (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list_output_files
+  name: Jobs_ListOutputFiles
+  description: >-
+    List all directories and files inside the given directory of the Job's output
+    directory (if the output directory is on Azure File Share or Azure Storage
+    Container).
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job within the specified resource group. Job names can only
+      contain a combination of alphanumeric characters along with dash (-) and underscore
+      (_). The name must be from 1 through 64 characters long.
+  - name: outputdirectoryid
+    type: text
+    description: >-
+      Id of the job output directory. This is the OutputDirectory-->id parameter that
+      is given by the user during Create Job.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: directory
+    type: text
+    optional: true
+    description: The path to the directory.
+  - name: linkexpiryinminutes
+    type: integer
+    optional: true
+    description: The number of minutes after which the download link will expire.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs/{{job_name}}/listOutputFiles
+    query:
+      api-version: "{{api_version}}"
+      directory: "{{directory}}"
+      linkexpiryinminutes: "{{linkexpiryinminutes}}"
+      maxresults: "{{maxresults}}"
+      outputdirectoryid: "{{outputdirectoryid}}"
+- key: jobs_list_remote_login_information
+  name: Jobs_ListRemoteLoginInformation
+  description: >-
+    Gets a list of currently existing nodes which were used for the Job execution.
+    The returned information contains the node ID, its public IP and SSH port.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job within the specified resource group. Job names can only
+      contain a combination of alphanumeric characters along with dash (-) and underscore
+      (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs/{{job_name}}/listRemoteLoginInformation
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_terminate
+  name: Jobs_Terminate
+  description: Terminates a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: experiment_name
+    type: text
+    description: >-
+      The name of the experiment. Experiment names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: job_name
+    type: text
+    description: >-
+      The name of the job within the specified resource group. Job names can only
+      contain a combination of alphanumeric characters along with dash (-) and underscore
+      (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/Job
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/experiments/{{experiment_name}}/jobs/{{job_name}}/terminate
+    query:
+      api-version: "{{api_version}}"
+- key: file_servers_list_by_workspace
+  name: FileServers_ListByWorkspace
+  description: Gets a list of File Servers associated with the specified workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of items to return in the response. A maximum of 1000 files
+      can be returned.
+  folder: BatchAI/FileServer
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/fileServers
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: file_servers_get
+  name: FileServers_Get
+  description: Gets information about a File Server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: file_server_name
+    type: text
+    description: >-
+      The name of the file server within the specified resource group. File server
+      names can only contain a combination of alphanumeric characters along with dash (-)
+      and underscore (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/FileServer
+  connector: azure_com_batchai_batchai
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/fileServers/{{file_server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: file_servers_create
+  name: FileServers_Create
+  description: Creates a File Server in the given workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: file_server_name
+    type: text
+    description: >-
+      The name of the file server within the specified resource group. File server
+      names can only contain a combination of alphanumeric characters along with dash (-)
+      and underscore (_). The name must be from 1 through 64 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/FileServer
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/fileServers/{{file_server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: file_servers_delete
+  name: FileServers_Delete
+  description: Deletes a File Server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscriptionID for the Azure user.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: workspace_name
+    type: text
+    description: >-
+      The name of the workspace. Workspace names can only contain a combination of
+      alphanumeric characters along with dash (-) and underscore (_). The name must be
+      from 1 through 64 characters long.
+  - name: file_server_name
+    type: text
+    description: >-
+      The name of the file server within the specified resource group. File server
+      names can only contain a combination of alphanumeric characters along with dash (-)
+      and underscore (_). The name must be from 1 through 64 characters long.
+  - name: api_version
+    type: text
+    description: Specifies the version of API used for this request.
+  folder: BatchAI/FileServer
+  connector: azure_com_batchai_batchai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BatchAI/workspaces/{{workspace_name}}/fileServers/{{file_server_name}}
+    query:
+      api-version: "{{api_version}}"

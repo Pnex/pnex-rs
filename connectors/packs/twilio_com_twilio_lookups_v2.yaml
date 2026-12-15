@@ -1,0 +1,105 @@
+key: twilio_com_twilio_lookups_v2
+name: twilio.com:twilio_lookups_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_lookups_v2
+  kind: rest
+  host: lookups.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_phone_number
+  name: FetchPhoneNumber
+  params:
+  - name: phone_number
+    type: text
+    description: >-
+      The phone number to lookup in E.164 or national format. Default country code is
+      +1 (North America).
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of fields to return. Possible values are caller_name,
+      sim_swap, call_forwarding, live_activity, line_type_intelligence, identity_match.
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      The [country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) used if
+      the phone number provided is in national format.
+  - name: first_name
+    type: text
+    optional: true
+    description: >-
+      User’s first name. This query parameter is only used (optionally) for
+      identity_match package requests.
+  - name: last_name
+    type: text
+    optional: true
+    description: >-
+      User’s last name. This query parameter is only used (optionally) for
+      identity_match package requests.
+  - name: address_line1
+    type: text
+    optional: true
+    description: >-
+      User’s first address line. This query parameter is only used (optionally) for
+      identity_match package requests.
+  - name: address_line2
+    type: text
+    optional: true
+    description: >-
+      User’s second address line. This query parameter is only used (optionally) for
+      identity_match package requests.
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      User’s city. This query parameter is only used (optionally) for identity_match
+      package requests.
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      User’s country subdivision, such as state, province, or locality. This query
+      parameter is only used (optionally) for identity_match package requests.
+  - name: postal_code
+    type: text
+    optional: true
+    description: >-
+      User’s postal zip code. This query parameter is only used (optionally) for
+      identity_match package requests.
+  - name: address_country_code
+    type: text
+    optional: true
+    description: >-
+      User’s country, up to two characters. This query parameter is only used
+      (optionally) for identity_match package requests.
+  - name: national_id
+    type: text
+    optional: true
+    description: >-
+      User’s national ID, such as SSN or Passport ID. This query parameter is only
+      used (optionally) for identity_match package requests.
+  folder: Twilio - Lookups
+  connector: twilio_com_twilio_lookups_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/PhoneNumbers/{{phone_number}}
+    query:
+      AddressCountryCode: "{{address_country_code}}"
+      AddressLine1: "{{address_line1}}"
+      AddressLine2: "{{address_line2}}"
+      City: "{{city}}"
+      CountryCode: "{{country_code}}"
+      Fields: "{{fields}}"
+      FirstName: "{{first_name}}"
+      LastName: "{{last_name}}"
+      NationalId: "{{national_id}}"
+      PostalCode: "{{postal_code}}"
+      State: "{{state}}"

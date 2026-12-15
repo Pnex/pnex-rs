@@ -1,0 +1,67 @@
+key: carbondoomsday_com
+name: carbondoomsday.com
+version: "0.1.0"
+connectors:
+- name: carbondoomsday_com
+  kind: rest
+  host: api.carbondoomsday.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: basic
+queries:
+- key: co2_list
+  name: co2_list
+  description: CO2 measurements from the Mauna Loa observatory.
+  params:
+  - name: ppm
+    type: number
+    optional: true
+  - name: date
+    type: text
+    optional: true
+  - name: date_range
+    type: text
+    optional: true
+    description: Multiple values may be separated by commas.
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CarbonDoomsDay/co2
+  connector: carbondoomsday_com
+  kind: http
+  request:
+    method: get
+    path: /co2/
+    query:
+      date: "{{date}}"
+      date__range: "{{date_range}}"
+      ordering: "{{ordering}}"
+      ppm: "{{ppm}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: co2_read
+  name: co2_read
+  description: CO2 measurements from the Mauna Loa observatory.
+  params:
+  - name: date
+    type: date
+  folder: CarbonDoomsDay/co2
+  connector: carbondoomsday_com
+  kind: http
+  request:
+    method: get
+    path: /co2/{{date}}/

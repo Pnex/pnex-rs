@@ -1,0 +1,26 @@
+key: moderatecontent_com
+name: moderatecontent.com
+version: "0.1.0"
+connectors:
+- name: moderatecontent_com
+  kind: rest
+  host: api.moderatecontent.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /moderate
+    auth: none
+queries:
+- key: get
+  name: Blocks images with nudity
+  params:
+  - name: url
+    type: text
+  folder: Image Moderation/Inappropriate Content
+  connector: moderatecontent_com
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      url: "{{url}}"

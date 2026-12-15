@@ -1,0 +1,38 @@
+key: ticketmaster_com_commerce
+name: ticketmaster.com:commerce
+version: "0.1.0"
+connectors:
+- name: ticketmaster_com_commerce
+  kind: rest
+  host: www.ticketmaster.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /commerce/v2
+    auth: none
+queries:
+- key: get_event_offers
+  name: Event Offers
+  description: Returns Event Offers.
+  params:
+  - name: event_id
+    type: text
+    description: Event Identifier
+  - name: access_token
+    type: text
+    optional: true
+    description: Query Param Access Token
+  - name: api_key
+    type: text
+    optional: true
+    description: Query Param API Key for external API developer
+  folder: Commerce API
+  connector: ticketmaster_com_commerce
+  kind: http
+  request:
+    method: get
+    path: /commerce/v2/events/{{event_id}}/offers
+    query:
+      access_token: "{{access_token}}"
+      api-key: "{{api_key}}"
+  records: /offers

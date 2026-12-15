@@ -1,0 +1,186 @@
+key: azure_com_azsadmin_containers
+name: azure.com:azsadmin-containers
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_containers
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: containers_migration_status
+  name: Containers_MigrationStatus
+  description: Returns the status of a container migration job.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: operation_id
+    type: text
+    description: Operation Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Containers
+  connector: azure_com_azsadmin_containers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/operationresults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: containers_cancel_migration
+  name: Containers_CancelMigration
+  description: Cancel a container migration job.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: operation_id
+    type: text
+    description: Operation Id.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Containers
+  connector: azure_com_azsadmin_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/operationresults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: containers_list
+  name: Containers_List
+  description: Returns the list of containers which can be migrated in the specified share.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: share_name
+    type: text
+    description: Share name.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  - name: intent
+    type: text
+    description: The container migration intent.
+  - name: max_count
+    type: integer
+    optional: true
+    description: The maximum number of containers.
+  - name: start_index
+    type: integer
+    optional: true
+    description: The starting index the resource provider uses.
+  folder: StorageManagementClient/Containers
+  connector: azure_com_azsadmin_containers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/{{share_name}}/containers
+    query:
+      Intent: "{{intent}}"
+      MaxCount: "{{max_count}}"
+      StartIndex: "{{start_index}}"
+      api-version: "{{api_version}}"
+- key: containers_list_destination_shares
+  name: Containers_ListDestinationShares
+  description: >-
+    Returns a list of destination shares that the system considers as best
+    candidates for migration.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: share_name
+    type: text
+    description: Share name.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Containers
+  connector: azure_com_azsadmin_containers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/{{share_name}}/destinationshares
+    query:
+      api-version: "{{api_version}}"
+- key: containers_migrate
+  name: Containers_Migrate
+  description: >-
+    Starts a container migration job to migrate containers to the specified
+    destination share.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: share_name
+    type: text
+    description: Share name.
+  - name: container_name
+    type: text
+    description: The name of the container to be migrated.
+  - name: destination_share_unc_path
+    type: text
+    description: The UNC path of the destination share for migration.
+  - name: storage_account_name
+    type: text
+    description: The name of the storage account where the container locates.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/Containers
+  connector: azure_com_azsadmin_containers
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/shares/{{share_name}}/migrate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      containerName: "{{container_name}}"
+      destinationShareUncPath: "{{destination_share_unc_path}}"
+      storageAccountName: "{{storage_account_name}}"

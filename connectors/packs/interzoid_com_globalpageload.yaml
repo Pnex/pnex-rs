@@ -1,0 +1,40 @@
+key: interzoid_com_globalpageload
+name: interzoid.com:globalpageload
+version: "0.1.0"
+connectors:
+- name: interzoid_com_globalpageload
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: globalpageload
+  name: >-
+    Gets page load (or an API call) performance from a specified global geography
+    such as Paris, Tokyo, Virginia, Mumbai, Frankfurt, London, Seoul, Calif…
+  description: Gets page load performance from a specified geography
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: origin
+    type: text
+    description: >-
+      Geographic location to perform the measurement from (Paris, Hong Kong, Seoul,
+      Mumbai, Sao Paolo, London, etc. see API home page for full list)
+  - name: url
+    type: text
+    description: specific URL to perform load test time
+  folder: Interzoid Global Page Load Performance API/Page Load Performance Time
+  connector: interzoid_com_globalpageload
+  kind: http
+  request:
+    method: get
+    path: /globalpageload
+    query:
+      license: "{{license}}"
+      origin: "{{origin}}"
+      url: "{{url}}"

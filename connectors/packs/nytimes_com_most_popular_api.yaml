@@ -1,0 +1,199 @@
+key: nytimes_com_most_popular_api
+name: nytimes.com:most_popular_api
+version: "0.1.0"
+connectors:
+- name: nytimes_com_most_popular_api
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/mostpopular/v2
+    auth: none
+queries:
+- key: get_mostemailed_section_time_period_json
+  name: Most Emailed by Section & Time Period
+  params:
+  - name: section
+    type: choice
+    values:
+    - Arts
+    - Automobiles
+    - Blogs
+    - Books
+    - Business Day
+    - Education
+    - Fashion & Style
+    - Food
+    - Health
+    - Job Market
+    - Magazine
+    - membercenter
+    - Movies
+    - Multimedia
+    - N.Y.%20%2F%20Region
+    - NYT Now
+    - Obituaries
+    - Open
+    - Opinion
+    - Public Editor
+    - Real Estate
+    - Science
+    - Sports
+    - Style
+    - Sunday Review
+    - T Magazine
+    - Technology
+    - The Upshot
+    - Theater
+    - Times Insider
+    - Today’s Paper
+    - Travel
+    - U.S.
+    - World
+    - Your Money
+    - all-sections
+    description: >-
+      Limits the results by one or more sections. You can use `all-sections` or one
+      or more section names seperated by semicolons. See `viewed/sections.json` call to
+      get a list of sections.
+  - name: time_period
+    type: choice
+    values:
+    - "1"
+    - "7"
+    - "30"
+    description: >-
+      Number of days `1 | 7 | 30 ` corresponds to a day, a week, or a month of
+      content.
+  folder: Most Popular API
+  connector: nytimes_com_most_popular_api
+  kind: http
+  request:
+    method: get
+    path: /mostemailed/{{section}}/{{time_period}}.json
+  records: /results
+- key: get_mostshared_section_time_period_json
+  name: Most Shared by Section & Time Period
+  params:
+  - name: section
+    type: choice
+    values:
+    - Arts
+    - Automobiles
+    - Blogs
+    - Books
+    - Business Day
+    - Education
+    - Fashion & Style
+    - Food
+    - Health
+    - Job Market
+    - Magazine
+    - membercenter
+    - Movies
+    - Multimedia
+    - N.Y.%20%2F%20Region
+    - NYT Now
+    - Obituaries
+    - Open
+    - Opinion
+    - Public Editor
+    - Real Estate
+    - Science
+    - Sports
+    - Style
+    - Sunday Review
+    - T Magazine
+    - Technology
+    - The Upshot
+    - Theater
+    - Times Insider
+    - Today’s Paper
+    - Travel
+    - U.S.
+    - World
+    - Your Money
+    - all-sections
+    description: >-
+      Limits the results by one or more sections. You can use `all-sections` or one
+      or more section names seperated by semicolons. See `viewed/sections.json` call to
+      get a list of sections.
+  - name: time_period
+    type: choice
+    values:
+    - "1"
+    - "7"
+    - "30"
+    description: >-
+      Number of days `1 | 7 | 30 ` corresponds to a day, a week, or a month of
+      content.
+  folder: Most Popular API
+  connector: nytimes_com_most_popular_api
+  kind: http
+  request:
+    method: get
+    path: /mostshared/{{section}}/{{time_period}}.json
+  records: /results
+- key: get_mostviewed_section_time_period_json
+  name: Most Viewed by Section & Time Period
+  params:
+  - name: section
+    type: choice
+    values:
+    - Arts
+    - Automobiles
+    - Blogs
+    - Books
+    - Business Day
+    - Education
+    - Fashion & Style
+    - Food
+    - Health
+    - Job Market
+    - Magazine
+    - membercenter
+    - Movies
+    - Multimedia
+    - N.Y.%20%2F%20Region
+    - NYT Now
+    - Obituaries
+    - Open
+    - Opinion
+    - Public Editor
+    - Real Estate
+    - Science
+    - Sports
+    - Style
+    - Sunday Review
+    - T Magazine
+    - Technology
+    - The Upshot
+    - Theater
+    - Times Insider
+    - Today’s Paper
+    - Travel
+    - U.S.
+    - World
+    - Your Money
+    - all-sections
+    description: >-
+      Limits the results by one or more sections. You can use `all-sections` or one
+      or more section names seperated by semicolons. See `viewed/sections.json` call to
+      get a list of sections.
+  - name: time_period
+    type: choice
+    values:
+    - "1"
+    - "7"
+    - "30"
+    description: >-
+      Number of days `1 | 7 | 30 ` corresponds to a day, a week, or a month of
+      content.
+  folder: Most Popular API
+  connector: nytimes_com_most_popular_api
+  kind: http
+  request:
+    method: get
+    path: /mostviewed/{{section}}/{{time_period}}.json
+  records: /results

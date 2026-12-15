@@ -1,0 +1,41 @@
+key: azure_com_sql_serveroperations
+name: azure.com:sql-serverOperations
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_serveroperations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: server_operations_list_by_server
+  name: ServerOperations_ListByServer
+  description: Gets a list of operations performed on the server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/ServerOperations
+  connector: azure_com_sql_serveroperations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

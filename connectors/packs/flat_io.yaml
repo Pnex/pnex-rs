@@ -1,0 +1,1968 @@
+key: flat_io
+name: flat.io
+version: "0.1.0"
+connectors:
+- name: flat_io
+  kind: rest
+  host: api.flat.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: list_classes
+  name: List the classes available for the current user
+  params:
+  - name: state
+    type: choice
+    values:
+    - active
+    - inactive
+    - archived
+    optional: true
+    description: Filter the classes by state
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes
+    query:
+      state: "{{state}}"
+- key: create_class
+  name: Create a new class
+  description: >-
+    Classrooms on Flat allow you to create activities with assignments and post
+    content to a specific group.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: section."
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes
+    body: "{{body}}"
+- key: enroll_class
+  name: Join a class
+  description: >-
+    Use this method to join a class using an enrollment code given one of the
+    teacher of this class. This code is also available in the `ClassDetails` returned to
+    the teachers when creating the class or listing / fetching a specific class.
+  params:
+  - name: enrollment_code
+    type: text
+    description: The enrollment code, available to the teacher in `ClassDetails`
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes/enroll/{{enrollment_code}}
+- key: get_class
+  name: Get the details of a single class
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes/{{class}}
+- key: update_class
+  name: Update the class
+  description: Update the meta information of the class
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, section."
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /classes/{{class}}
+    body: "{{body}}"
+- key: activate_class
+  name: Activate the class
+  description: >-
+    Mark the class as `active`. This is mainly used for classes synchronized from
+    Clever that are initially with an `inactive` state and hidden in the UI.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes/{{class}}/activate
+- key: archive_class
+  name: Archive the class
+  description: >-
+    Mark the class as `archived`. When this course is synchronized with another
+    app, like Google Classroom, this state will be automatically be updated.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes/{{class}}/archive
+- key: unarchive_class
+  name: Unarchive the class
+  description: >-
+    Mark the class as `active`. When this course is synchronized with another app,
+    like Google Classroom, this state will be automatically be updated.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /classes/{{class}}/archive
+- key: list_assignments
+  name: Assignments listing
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes/{{class}}/assignments
+- key: create_assignment
+  name: Assignment creation
+  description: Use this method as a teacher to create and post a new assignment to a class.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: assignedStudents, assigneeMode, attachments, cover, coverFile, description, dueDate, googleClassroom, maxPoints, microsoftGraph, nbPlaybackAuthorized, scheduledDate, state, title, toolset, type."
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes/{{class}}/assignments
+    body: "{{body}}"
+- key: archive_assignment
+  name: Archive the assignment
+  description: Archive the assignment
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes/{{class}}/assignments/{{assignment}}/archive
+- key: unarchive_assignment
+  name: Unarchive the assignment.
+  description: Mark the assignment as `active`.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /classes/{{class}}/assignments/{{assignment}}/archive
+- key: copy_assignment
+  name: Copy an assignment
+  description: Copy an assignment to a specified class.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignment, classroom, scheduledDate."
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /classes/{{class}}/assignments/{{assignment}}/copy
+    body: "{{body}}"
+- key: get_submissions
+  name: List the students' submissions
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes/{{class}}/assignments/{{assignment}}/submissions
+- key: create_submission
+  name: Create or edit a submission
+  description: >-
+    Use this method as a student to create, update and submit a submission related
+    to an assignment. Students can only set `attachments` and `submit`. Teachers can
+    use `PUT /classes/{class}/assignments/{assignment}/submissions/{submission}` to
+    update a submission by id.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: body
+    type: json
+    description: "JSON body. Optional: attachments, comments, draftGrade, grade, return, submit."
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /classes/{{class}}/assignments/{{assignment}}/submissions
+    body: "{{body}}"
+- key: get_submission
+  name: Get a student submission
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}
+- key: edit_submission
+  name: Edit a submission
+  description: >-
+    Use this method as a teacher to update the different submission and give
+    feedback. Teachers can only set `return`, `draftGrade` and `grade`
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  - name: body
+    type: json
+    description: "JSON body. Optional: attachments, comments, draftGrade, grade, return, submit."
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}
+    body: "{{body}}"
+- key: delete_submission
+  name: Delete a submission
+  description: >-
+    Use this method as a teacher to delete a submission and allow student to start
+    over the assignment
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}
+- key: get_submission_comments
+  name: List the feedback comments of a submission
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: >-
+      /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}/comments
+- key: post_submission_comment
+  name: Add a feedback comment to a submission
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  - name: comment
+    type: text
+    description: The comment text
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}/comments
+    body:
+      comment: "{{comment}}"
+- key: update_submission_comment
+  name: Update a feedback comment to a submission
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  - name: comment
+    type: text
+    description: Unique identifier of the comment
+  - name: comment_2
+    type: text
+    description: The comment text
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}/comments/{{comment}}
+    body:
+      comment: "{{comment_2}}"
+- key: delete_submission_comment
+  name: Delete a feedback comment to a submission
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  - name: comment
+    type: text
+    description: Unique identifier of the comment
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}/comments/{{comment}}
+- key: get_submission_history
+  name: Get the history of the submission
+  description: >-
+    For teachers only. Returns a detailed history of the submission. This currently
+    includes state and grade histories.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: assignment
+    type: text
+    description: Unique identifier of the assignment
+  - name: submission
+    type: text
+    description: Unique identifier of the submission
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes/{{class}}/assignments/{{assignment}}/submissions/{{submission}}/history
+- key: list_class_student_submissions
+  name: List the submissions for a student
+  description: >-
+    Use this method as a teacher to list all the assignment submissions sent by a
+    student of the class
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: user
+    type: text
+    description: Unique identifier of the user
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /classes/{{class}}/students/{{user}}/submissions
+- key: add_class_user
+  name: Add a user to the class
+  description: >-
+    This method can be used by a teacher of the class to enroll another Flat user
+    into the class.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: user
+    type: text
+    description: Unique identifier of the user
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /classes/{{class}}/users/{{user}}
+- key: delete_class_user
+  name: Remove a user from the class
+  description: >-
+    This method can be used by a teacher to remove a user from the class, or by a
+    student to leave the classroom.
+  params:
+  - name: class
+    type: text
+    description: Unique identifier of the class
+  - name: user
+    type: text
+    description: Unique identifier of the user
+  folder: Flat API/Class
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /classes/{{class}}/users/{{user}}
+- key: list_collections
+  name: List the collections
+  description: >-
+    Use this method to list the user's collections contained in `parent` (by
+    default in the `root` collection). If no sort option is provided, the collections are
+    sorted by `creationDate` `desc`.
+  params:
+  - name: parent
+    type: text
+    optional: true
+    description: List the collection contained in this `parent` collection.
+  - name: sort
+    type: choice
+    values:
+    - creationDate
+    - title
+    optional: true
+    description: Sort
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction
+  - name: limit
+    type: integer
+    optional: true
+    description: This is the maximum number of objects that may be returned
+  - name: next
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the next page of data. The paginated API URLs
+      are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  - name: previous
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the previous page of data. The paginated API
+      URLs are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /collections
+    query:
+      direction: "{{direction}}"
+      limit: "{{limit}}"
+      next: "{{next}}"
+      parent: "{{parent}}"
+      previous: "{{previous}}"
+      sort: "{{sort}}"
+- key: create_collection
+  name: Create a new collection
+  description: This method will create a new collection and add it to your `root` collection.
+  params:
+  - name: privacy
+    type: choice
+    values:
+    - private
+    description: "The collection main privacy mode. - `private`: The collection is private and can be only accessed, modified and administred by specified collaborators users."
+  - name: title
+    type: text
+    description: The title of the collection
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections
+    body:
+      privacy: "{{privacy}}"
+      title: "{{title}}"
+- key: get_collection
+  name: Get collection details
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: edit_collection
+  name: Update a collection's metadata
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: privacy, title."
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection}}
+    body: "{{body}}"
+- key: delete_collection
+  name: Delete the collection
+  description: >-
+    This method will schedule the deletion of the collection. Until deleted, the
+    collection will be available in the `trash`.
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection}}
+- key: list_collection_scores
+  name: List the scores contained in a collection
+  description: >-
+    Use this method to list the scores contained in a collection. If no sort option
+    is provided, the scores are sorted by `modificationDate` `desc`.
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  - name: sort
+    type: choice
+    values:
+    - creationDate
+    - modificationDate
+    - title
+    optional: true
+    description: Sort
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction
+  - name: limit
+    type: integer
+    optional: true
+    description: This is the maximum number of objects that may be returned
+  - name: next
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the next page of data. The paginated API URLs
+      are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  - name: previous
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the previous page of data. The paginated API
+      URLs are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /collections/{{collection}}/scores
+    query:
+      direction: "{{direction}}"
+      limit: "{{limit}}"
+      next: "{{next}}"
+      previous: "{{previous}}"
+      sharingKey: "{{sharing_key}}"
+      sort: "{{sort}}"
+- key: add_score_to_collection
+  name: Add a score to the collection
+  description: >-
+    This operation will add a score to a collection. The default behavior will make
+    the score available across multiple collections. You must have the capability
+    `canAddScores` on the provided `collection` to perform the action.
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /collections/{{collection}}/scores/{{score}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: delete_score_from_collection
+  name: Delete a score from the collection
+  description: >-
+    This method will delete a score from the collection. Unlike [`DELETE
+    /scores/{score}`](#operation/deleteScore), this score will not remove the score from your
+    account, but only from the collection. This can be used to *move* a score from one
+    collection to another, or simply remove a score from one collection when this
+    one is contained in multiple collections.
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collections/{{collection}}/scores/{{score}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: untrash_collection
+  name: Untrash a collection
+  description: >-
+    This method will restore the collection by removing it from the `trash` and add
+    it back to the `root` collection.
+  params:
+  - name: collection
+    type: text
+    description: "Unique identifier of the collection. The following aliases are supported: - `root`: The root collection of the account - `sharedWithMe`: Automatically contains new resources that have been shared individually - `trash`: Automatically contains resources that have been deleted"
+  folder: Flat API/Collection
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collections/{{collection}}/untrash
+- key: get_group_details
+  name: Get group information
+  params:
+  - name: group
+    type: text
+    description: Unique identifier of a Flat group
+  folder: Flat API/Group
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group}}
+- key: get_group_scores
+  name: List group's scores
+  description: Get the list of scores shared with a group.
+  params:
+  - name: group
+    type: text
+    description: Unique identifier of a Flat group
+  - name: parent
+    type: text
+    optional: true
+    description: Filter the score forked from the score id `parent`
+  folder: Flat API/Group
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group}}/scores
+    query:
+      parent: "{{parent}}"
+- key: list_group_users
+  name: List group's users
+  params:
+  - name: group
+    type: text
+    description: Unique identifier of a Flat group
+  - name: source
+    type: choice
+    values:
+    - googleClassroom
+    - microsoftGraph
+    - clever
+    optional: true
+    description: Filter the users by their source
+  folder: Flat API/Group
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group}}/users
+    query:
+      source: "{{source}}"
+- key: get_authenticated_user
+  name: Get current user profile
+  description: Get details about the current authenticated User.
+  params:
+  - name: only_id
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only return the user id
+  folder: Flat API/Account
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /me
+    query:
+      onlyId: "{{only_id}}"
+- key: list_organization_invitations
+  name: List the organization invitations
+  params:
+  - name: role
+    type: choice
+    values:
+    - user
+    - teacher
+    - admin
+    optional: true
+    description: Filter users by role
+  - name: limit
+    type: integer
+    optional: true
+    description: This is the maximum number of objects that may be returned
+  - name: next
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the next page of data. The paginated API URLs
+      are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  - name: previous
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the previous page of data. The paginated API
+      URLs are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /organizations/invitations
+    query:
+      limit: "{{limit}}"
+      next: "{{next}}"
+      previous: "{{previous}}"
+      role: "{{role}}"
+- key: create_organization_invitation
+  name: Create a new invitation to join the organization
+  description: This method creates and sends invitation for teachers and admins.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email, organizationRole."
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/invitations
+    body: "{{body}}"
+- key: remove_organization_invitation
+  name: Remove an organization invitation
+  params:
+  - name: invitation
+    type: text
+    description: Unique identifier of the invitation
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/invitations/{{invitation}}
+- key: list_lti_credentials
+  name: List LTI 1.x credentials
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /organizations/lti/credentials
+- key: create_lti_credentials
+  name: Create a new couple of LTI 1.x credentials
+  description: >-
+    Flat for Education is a Certified LTI Provider. You can use these API methods
+    to automate the creation of LTI credentials. You can read more about our LTI
+    implementation, supported components and LTI Endpoints in our [Developer
+    Documentation](https://flat.io/developers/docs/lti/).
+  params:
+  - name: lms
+    type: choice
+    values:
+    - canvas
+    - moodle
+    - schoology
+    - blackboard
+    - desire2learn
+    - sakai
+    - schoolbox
+    - other
+    description: LMS name
+  - name: name
+    type: text
+    description: Name of the couple of credentials
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/lti/credentials
+    body:
+      lms: "{{lms}}"
+      name: "{{name}}"
+- key: revoke_lti_credentials
+  name: Revoke LTI 1.x credentials
+  params:
+  - name: credentials
+    type: text
+    description: Credentials unique identifier
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/lti/credentials/{{credentials}}
+- key: list_organization_users
+  name: List the organization users
+  params:
+  - name: sort
+    type: text
+    optional: true
+    description: The order to sort the user list
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction
+  - name: next
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the next page of data. The paginated API URLs
+      are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  - name: previous
+    type: text
+    optional: true
+    description: >-
+      An opaque string cursor to fetch the previous page of data. The paginated API
+      URLs are returned in the `Link` header when requesting the API. These URLs will
+      contain a `next` and `previous` cursor based on the available data.
+  - name: role
+    type: text
+    optional: true
+    description: Filter users by role
+  - name: q
+    type: text
+    optional: true
+    description: The query to search
+  - name: group
+    type: text
+    optional: true
+    description: Filter users by group
+  - name: no_active_license
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter users who don't have an active license
+  - name: license_expiration_date
+    type: text
+    optional: true
+    description: Filter users by license expiration date or `active` / `notActive`
+  - name: only_ids
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only user ids
+  - name: limit
+    type: integer
+    optional: true
+    description: This is the maximum number of objects that may be returned
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /organizations/users
+    query:
+      direction: "{{direction}}"
+      group: "{{group}}"
+      licenseExpirationDate: "{{license_expiration_date}}"
+      limit: "{{limit}}"
+      next: "{{next}}"
+      noActiveLicense: "{{no_active_license}}"
+      onlyIds: "{{only_ids}}"
+      previous: "{{previous}}"
+      q: "{{q}}"
+      role: "{{role}}"
+      sort: "{{sort}}"
+- key: create_organization_user
+  name: Create a new user account
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: password, username. Optional: email, firstname, lastname, locale."
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizations/users
+    body: "{{body}}"
+- key: count_orga_users
+  name: Count the organization users using the provided filters
+  params:
+  - name: role
+    type: text
+    optional: true
+    description: Filter users by role
+  - name: q
+    type: text
+    optional: true
+    description: The query to search
+  - name: group
+    type: text
+    optional: true
+    description: Filter users by group
+  - name: no_active_license
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter users who don't have an active license
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /organizations/users/count
+    query:
+      group: "{{group}}"
+      noActiveLicense: "{{no_active_license}}"
+      q: "{{q}}"
+      role: "{{role}}"
+- key: update_organization_user
+  name: Update account information
+  params:
+  - name: user
+    type: text
+    description: Unique identifier of the Flat account
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstname, lastname, organizationRole, password, username."
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizations/users/{{user}}
+    body: "{{body}}"
+- key: remove_organization_user
+  name: Remove an account from Flat
+  description: "This operation removes an account from Flat and its data, including: * The music scores created by this user (documents, history, comments, collaboration information) * Education related data (assignments and classroom information)"
+  params:
+  - name: user
+    type: text
+    description: Unique identifier of the Flat account
+  - name: convert_to_individual
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, the account will be only removed from the organization and converted
+      into an individual account on our public website, https://flat.io. This
+      operation will remove the education-related data from the account. Before realizing this
+      operation, you need to be sure that the user is at least 1…
+  folder: Flat API/Organization
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizations/users/{{user}}
+    query:
+      convertToIndividual: "{{convert_to_individual}}"
+- key: create_score
+  name: Create a new score
+  description: >-
+    Use this API method to **create a new music score in the current User
+    account**. You will need a MusicXML 3 (`vnd.recordare.musicxml` or
+    `vnd.recordare.musicxml+xml`), a MIDI (`audio/midi`), Guitar Pro (GP3, GP4, GP5, GPX, GP), PowerTab,
+    TuxGuitar, or MuseScore file to create the new Flat document.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: privacy. Optional: collection, data, dataEncoding, filename, googleDriveFolder, source, title."
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores
+    body: "{{body}}"
+- key: get_score
+  name: Get a score's metadata
+  description: >-
+    Get the details of a score identified by the `score` parameter in the URL. The
+    currently authenticated user must have at least a read access to the document to
+    use this API call.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: edit_score
+  name: Edit a score's metadata
+  description: >-
+    This API method allows you to change the metadata of a score document (e.g. its
+    `title` or `privacy`), all the properties are optional.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: arranger, composer, creationType, description, license, licenseText, lyricist, privacy, sharingKey, subtitle, tags, title."
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scores/{{score}}
+    body: "{{body}}"
+- key: delete_score
+  name: Delete a score
+  description: >-
+    This method can be used by the owner/admin (`aclAdmin` rights) of a score as
+    well as regular collaborators.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: now
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If `true`, the score deletion will be scheduled to be done ASAP
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scores/{{score}}
+    query:
+      now: "{{now}}"
+- key: get_score_collaborators
+  name: List the collaborators
+  description: >-
+    This API call will list the different collaborators of a score and their rights
+    on the document. The returned list will at least contain the owner of the
+    document.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/collaborators
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: add_score_collaborator
+  name: Add a new collaborator
+  description: >-
+    Share a score with a single user or a group. This API call allows to add,
+    invite and update the collaborators of a resource. - To add an existing Flat user to
+    the resource, specify its unique identifier in the `user` property. - To invite an
+    external user to the resource, specify its email in the `userEmail` property. -
+    To add a Flat group to the resource, specify its unique identifier in the `group`
+    property. - To update an existing collaborator, process the same request with
+    different rights.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: body
+    type: json
+    description: "JSON body. Optional: aclAdmin, aclRead, aclWrite, group, user, userEmail, userToken."
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores/{{score}}/collaborators
+    body: "{{body}}"
+- key: get_score_collaborator
+  name: Get a collaborator
+  description: Get the information about a collaborator (User or Group).
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: collaborator
+    type: text
+    description: >-
+      Unique identifier of a **collaborator permission**, or unique identifier of a
+      **User**, or unique identifier of a **Group**
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/collaborators/{{collaborator}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: remove_score_collaborator
+  name: Delete a collaborator
+  description: Remove the specified collaborator from the score
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: collaborator
+    type: text
+    description: >-
+      Unique identifier of a **collaborator permission**, or unique identifier of a
+      **User**, or unique identifier of a **Group**
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scores/{{score}}/collaborators/{{collaborator}}
+- key: get_score_comments
+  name: List comments
+  description: >-
+    This method lists the different comments added on a music score (documents and
+    inline) sorted by their post dates.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  - name: type
+    type: choice
+    values:
+    - document
+    - inline
+    optional: true
+    description: Filter the comments by type
+  - name: sort
+    type: choice
+    values:
+    - date
+    optional: true
+    description: Sort
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/comments
+    query:
+      direction: "{{direction}}"
+      sharingKey: "{{sharing_key}}"
+      sort: "{{sort}}"
+      type: "{{type}}"
+- key: post_score_comment
+  name: Post a new comment
+  description: Post a document or a contextualized comment on a document.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: body
+    type: json
+    description: "JSON body. Required: comment. Optional: context, mentions, rawComment, replyTo, revision."
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores/{{score}}/comments
+    query:
+      sharingKey: "{{sharing_key}}"
+    body: "{{body}}"
+- key: update_score_comment
+  name: Update an existing comment
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: comment
+    type: text
+    description: Unique identifier of a sheet music comment
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, context, rawComment, revision."
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scores/{{score}}/comments/{{comment}}
+    query:
+      sharingKey: "{{sharing_key}}"
+    body: "{{body}}"
+- key: delete_score_comment
+  name: Delete a comment
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: comment
+    type: text
+    description: Unique identifier of a sheet music comment
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scores/{{score}}/comments/{{comment}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: mark_score_comment_resolved
+  name: Mark the comment as resolved
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: comment
+    type: text
+    description: Unique identifier of a sheet music comment
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scores/{{score}}/comments/{{comment}}/resolved
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: mark_score_comment_unresolved
+  name: Mark the comment as unresolved
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: comment
+    type: text
+    description: Unique identifier of a sheet music comment
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scores/{{score}}/comments/{{comment}}/resolved
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: fork_score
+  name: Fork a score
+  description: >-
+    This API call will make a copy of the last revision of the specified score and
+    create a new score. The copy of the score will have a privacy set to `private`.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: body
+    type: json
+    description: "JSON body. Optional: collection."
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores/{{score}}/fork
+    query:
+      sharingKey: "{{sharing_key}}"
+    body: "{{body}}"
+- key: get_score_revisions
+  name: List the revisions
+  description: >-
+    When creating a score or saving a new version of a score, a revision is created
+    in our storage. This method allows you to list all of them, sorted by last
+    modification.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/revisions
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: create_score_revision
+  name: Create a new revision
+  description: Update a score by uploading a new revision for this one.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: autosave, dataEncoding, description."
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores/{{score}}/revisions
+    body: "{{body}}"
+- key: get_score_revision
+  name: Get a score revision
+  description: >-
+    When creating a score or saving a new version of a score, a revision is created
+    in our storage. This method allows you to get a specific revision metadata.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: revision
+    type: text
+    description: >-
+      Unique identifier of a score revision. You can use `last` to fetch the
+      information related to the last version created.
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/revisions/{{revision}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: get_score_revision_data
+  name: Get a score revision data
+  description: "Retrieve the file corresponding to a score revision (the following formats are available): Flat JSON/Adagio JSON `json`, MusicXML `mxl`/`xml`, MP3 `mp3`, WAV `wav`, MIDI `midi`, a tumbnail of the first page `thumbnail.png` or auto sync points `synchronizationPoints`."
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: revision
+    type: text
+    description: >-
+      Unique identifier of a score revision. You can use `last` to fetch the
+      information related to the last version created.
+  - name: format
+    type: choice
+    values:
+    - json
+    - mxl
+    - xml
+    - mp3
+    - wav
+    - midi
+    - thumbnail.png
+    - synchronizationPoints
+    description: The format of the file you will retrieve
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  - name: parts
+    type: text
+    optional: true
+    description: >-
+      An optional a set of parts uuid to be exported. This parameter must be composed
+      of parts uuids separated by commas. For example
+      "59df645f-bb1c-f1b4-b573-d2afc4491f94,34ef645f-1aef-f3bc-1564-34cca4492b87".
+  - name: only_cached
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only return files already generated and cached in Flat's production cache. If
+      the file is not availabe, a 404 will be returned
+  - name: url
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns a json with the `url` in it instead of redirecting
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/revisions/{{revision}}/{{format}}
+    query:
+      onlyCached: "{{only_cached}}"
+      parts: "{{parts}}"
+      sharingKey: "{{sharing_key}}"
+      url: "{{url}}"
+- key: get_score_submissions
+  name: List submissions related to the score
+  description: >-
+    This API call will list the different assignments submissions where the score
+    is attached. This method can be used by anyone that are part of the organization
+    and have at least read access to the document.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/submissions
+- key: list_score_tracks
+  name: List the audio or video tracks linked to a score
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  - name: assignment
+    type: text
+    optional: true
+    description: An assignment id with which all the tracks returned will be related to
+  - name: list_auto_track
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, and if available, return last automatically synchronized Flat's mp3
+      export as an additional track
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/tracks
+    query:
+      assignment: "{{assignment}}"
+      listAutoTrack: "{{list_auto_track}}"
+      sharingKey: "{{sharing_key}}"
+- key: add_score_track
+  name: Add a new video or audio track to the score
+  description: >-
+    Use this method to add new track to the score. This track can then be played on
+    flat.io or in an embedded score. This API method support medias hosted on
+    SoundCloud, YouTube and Vimeo.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: body
+    type: json
+    description: "JSON body. Optional: default, state, synchronizationPoints, title, url."
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores/{{score}}/tracks
+    body: "{{body}}"
+- key: get_score_track
+  name: Retrieve the details of an audio or video track linked to a score
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: track
+    type: text
+    description: Unique identifier of a score audio track
+  - name: sharing_key
+    type: text
+    optional: true
+    description: >-
+      This sharing key must be specified to access to a score or collection with a
+      `privacy` mode set to `privateLink` and the current user is not a collaborator of
+      the document.
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /scores/{{score}}/tracks/{{track}}
+    query:
+      sharingKey: "{{sharing_key}}"
+- key: update_score_track
+  name: Update an audio or video track linked to a score
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: track
+    type: text
+    description: Unique identifier of a score audio track
+  - name: body
+    type: json
+    description: "JSON body. Optional: default, state, synchronizationPoints, title."
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /scores/{{score}}/tracks/{{track}}
+    body: "{{body}}"
+- key: delete_score_track
+  name: Remove an audio or video track linked to the score
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  - name: track
+    type: text
+    description: Unique identifier of a score audio track
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /scores/{{score}}/tracks/{{track}}
+- key: untrash_score
+  name: Untrash a score
+  description: >-
+    This method will remove the score from the `trash` collection and from the
+    deletion queue, and add it back to the original collections.
+  params:
+  - name: score
+    type: text
+    description: >-
+      Unique identifier of the score document. This can be a Flat Score unique
+      identifier (i.e. `ScoreDetails.id`) or, if the score is also a Google Drive file, the
+      Drive file unique identifier prefixed with `drive-` (e.g. `drive-0B000000000`).
+  folder: Flat API/Score
+  connector: flat_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scores/{{score}}/untrash
+- key: get_user
+  name: Get a public user profile
+  description: Get a public profile of a Flat User.
+  params:
+  - name: user
+    type: text
+    description: >-
+      This route parameter is the unique identifier of the user. You can specify an
+      email instead of an unique identifier. If you are executing this request
+      authenticated, you can use `me` as a value instead of the current User unique identifier
+      to work on the current authenticated user.
+  folder: Flat API/User
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user}}
+- key: ger_user_likes
+  name: List liked scores
+  params:
+  - name: user
+    type: text
+    description: >-
+      Unique identifier of a Flat user. If you authenticated, you can use `me` to
+      refer to the current user.
+  - name: ids
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only the identifiers of the scores
+  folder: Flat API/User
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user}}/likes
+    query:
+      ids: "{{ids}}"
+- key: get_user_scores
+  name: List user's scores
+  description: Get the list of public scores owned by a User.
+  params:
+  - name: user
+    type: text
+    description: >-
+      Unique identifier of a Flat user. If you authenticated, you can use `me` to
+      refer to the current user.
+  - name: parent
+    type: text
+    optional: true
+    description: Filter the score forked from the score id `parent`
+  folder: Flat API/User
+  connector: flat_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user}}/scores
+    query:
+      parent: "{{parent}}"

@@ -1,0 +1,681 @@
+key: googleapis_com_clouddebugger
+name: googleapis.com:clouddebugger
+version: "0.1.0"
+connectors:
+- name: googleapis_com_clouddebugger
+  kind: rest
+  host: clouddebugger.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: clouddebugger_controller_debuggees_register
+  name: clouddebugger.controller.debuggees.register
+  description: >-
+    Registers the debuggee with the controller service. All agents attached to the
+    same application must call this method with exactly the same request content to
+    get back the same stable `debuggee_id`. Agents should call this method again
+    whenever `google.rpc.Code.NOT_FOUND` is returned from any controller method. This
+    protocol allows the controller service to disable debuggees, recover from data loss,
+    or change the `debuggee_id` format. Agents must handle `debuggee_id` value
+    changing upon re-regi…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: debuggee."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Debugger API/controller
+  connector: googleapis_com_clouddebugger
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/controller/debuggees/register
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: clouddebugger_controller_debuggees_breakpoints_list
+  name: clouddebugger.controller.debuggees.breakpoints.list
+  description: >-
+    Returns the list of all active breakpoints for the debuggee. The breakpoint
+    specification (`location`, `condition`, and `expressions` fields) is semantically
+    immutable, although the field values may change. For example, an agent may update
+    the location line number to reflect the actual line where the breakpoint was set,
+    but this doesn't change the breakpoint semantics. This means that an agent does
+    not need to check if a breakpoint has changed when it encounters the same
+    breakpoint on a success…
+  params:
+  - name: debuggee_id
+    type: text
+    description: Required. Identifies the debuggee.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: agent_id
+    type: text
+    optional: true
+    description: Identifies the agent. This is the ID returned in the RegisterDebuggee response.
+  folder: Cloud Debugger API/controller
+  connector: googleapis_com_clouddebugger
+  kind: http
+  request:
+    method: get
+    path: /v2/controller/debuggees/{{debuggee_id}}/breakpoints
+    query:
+      access_token: "{{access_token}}"
+      agentId: "{{agent_id}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /breakpoints
+- key: clouddebugger_controller_debuggees_breakpoints_update
+  name: clouddebugger.controller.debuggees.breakpoints.update
+  description: >-
+    Updates the breakpoint state or mutable fields. The entire Breakpoint message
+    must be sent back to the controller service. Updates to active breakpoint fields
+    are only allowed if the new value does not change the breakpoint specification.
+    Updates to the `location`, `condition` and `expressions` fields should not alter
+    the breakpoint semantics. These may only make changes such as canonicalizing a
+    value or snapping the location to the correct line of code.
+  params:
+  - name: debuggee_id
+    type: text
+    description: Required. Identifies the debuggee being debugged.
+  - name: id
+    type: text
+    description: Breakpoint identifier, unique in the scope of the debuggee.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: breakpoint."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Cloud Debugger API/controller
+  connector: googleapis_com_clouddebugger
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/controller/debuggees/{{debuggee_id}}/breakpoints/{{id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: clouddebugger_debugger_debuggees_list
+  name: clouddebugger.debugger.debuggees.list
+  description: Lists all the debuggees that the user has access to.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: client_version
+    type: text
+    optional: true
+    description: "Required. The client version making the call. Schema: `domain/type/version` (e.g., `google.com/intellij/v1`)."
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to `true`, the result includes all debuggees. Otherwise, the result
+      includes only debuggees that are active.
+  folder: Cloud Debugger API/debugger
+  connector: googleapis_com_clouddebugger
+  kind: http
+  request:
+    method: get
+    path: /v2/debugger/debuggees
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      clientVersion: "{{client_version}}"
+      fields: "{{fields}}"
+      includeInactive: "{{include_inactive}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /debuggees
+- key: clouddebugger_debugger_debuggees_breakpoints_list
+  name: clouddebugger.debugger.debuggees.breakpoints.list
+  description: Lists all breakpoints for the debuggee.
+  params:
+  - name: debuggee_id
+    type: text
+    description: Required. ID of the debuggee whose breakpoints to list.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: action_value
+    type: choice
+    values:
+    - CAPTURE
+    - LOG
+    optional: true
+    description: Only breakpoints with the specified action will pass the filter.
+  folder: Cloud Debugger API/debugger
+  connector: googleapis_com_clouddebugger
+  kind: http
+  request:
+    method: get
+    path: /v2/debugger/debuggees/{{debuggee_id}}/breakpoints
+    query:
+      access_token: "{{access_token}}"
+      action.value: "{{action_value}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /breakpoints
+- key: clouddebugger_debugger_debuggees_breakpoints_set
+  name: clouddebugger.debugger.debuggees.breakpoints.set
+  description: Sets the breakpoint to the debuggee.
+  params:
+  - name: debuggee_id
+    type: text
+    description: Required. ID of the debuggee where the breakpoint is to be set.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, canaryExpireTime, condition, createTime, evaluatedExpressions, expressions, finalTime, id, isFinalState, labels, location, logLevel, logMessageFormat, stackFrames, state, status, userEmail, variableTable."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Debugger API/debugger
+  connector: googleapis_com_clouddebugger
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/debugger/debuggees/{{debuggee_id}}/breakpoints/set
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: clouddebugger_debugger_debuggees_breakpoints_get
+  name: clouddebugger.debugger.debuggees.breakpoints.get
+  description: Gets breakpoint information.
+  params:
+  - name: debuggee_id
+    type: text
+    description: Required. ID of the debuggee whose breakpoint to get.
+  - name: breakpoint_id
+    type: text
+    description: Required. ID of the breakpoint to get.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Debugger API/debugger
+  connector: googleapis_com_clouddebugger
+  kind: http
+  request:
+    method: get
+    path: /v2/debugger/debuggees/{{debuggee_id}}/breakpoints/{{breakpoint_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: clouddebugger_debugger_debuggees_breakpoints_delete
+  name: clouddebugger.debugger.debuggees.breakpoints.delete
+  description: Deletes the breakpoint from the debuggee.
+  params:
+  - name: debuggee_id
+    type: text
+    description: Required. ID of the debuggee whose breakpoint to delete.
+  - name: breakpoint_id
+    type: text
+    description: Required. ID of the breakpoint to delete.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Cloud Debugger API/debugger
+  connector: googleapis_com_clouddebugger
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/debugger/debuggees/{{debuggee_id}}/breakpoints/{{breakpoint_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"

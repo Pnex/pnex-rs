@@ -1,0 +1,467 @@
+key: sportsdata_io_soccer_v3_scores
+name: sportsdata.io:soccer-v3-scores
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_soccer_v3_scores
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/soccer/scores
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: memberships_active
+  name: Memberships (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/ActiveMemberships
+- key: areas_countries
+  name: Areas (Countries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Areas
+- key: canceled_memberships
+  name: Canceled Memberships
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CanceledMemberships
+- key: competition_fixtures_league_details
+  name: Competition Fixtures (League Details)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competition
+    type: text
+    description: "An indication of a soccer competition/league. This value can be the CompetitionId or the Competition Key. Possible values include: <code>EPL</code>, <code>1</code>, <code>MLS</code>, <code>8</code>, etc."
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CompetitionDetails/{{competition}}
+- key: competition_hierarchy_league_hierarchy
+  name: Competition Hierarchy (League Hierarchy)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CompetitionHierarchy
+- key: competitions_leagues
+  name: Competitions (Leagues)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Competitions
+- key: games_by_date
+  name: Games by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-02-27</code>, <code>2017-09-01</code>."
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/GamesByDate/{{date}}
+- key: memberships_historical
+  name: Memberships (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMemberships
+- key: memberships_by_competition_historical
+  name: Memberships by Competition (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competition
+    type: text
+    description: "An indication of a soccer competition/league. This value can be the CompetitionId or the Competition Key. Possible values include: <code>EPL</code>, <code>1</code>, <code>MLS</code>, <code>8</code>, etc."
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMembershipsByCompetition/{{competition}}
+- key: memberships_by_team_historical
+  name: Memberships by Team (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>516</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/HistoricalMembershipsByTeam/{{teamid}}
+- key: memberships_by_competition_active
+  name: Memberships by Competition (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: competition
+    type: text
+    description: "An indication of a soccer competition/league. This value can be the CompetitionId or the Competition Key. Possible values include: <code>EPL</code>, <code>1</code>, <code>MLS</code>, <code>8</code>, etc."
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/MembershipsByCompetition/{{competition}}
+- key: memberships_by_team_active
+  name: Memberships by Team (Active)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>516</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/MembershipsByTeam/{{teamid}}
+- key: player
+  name: Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>90026231</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: players
+  name: Players
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: players_by_team
+  name: Players by Team
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: teamid
+    type: text
+    description: Unique FantasyData Team ID. Example:<code>516</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayersByTeam/{{teamid}}
+- key: memberships_recently_changed
+  name: Memberships (Recently Changed)
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: days
+    type: text
+    description: "The number of days since memberships were updated. For example, if you pass <code>3</code>, you'll receive all memberships that have been updated in the past 3 days. Valid entries are: <code>1</code>, <code>2</code> ... <code>30</code>"
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/RecentlyChangedMemberships/{{days}}
+- key: schedule
+  name: Schedule
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competition Hierarchy (League Hierarchy). Examples: <code>1</code>, <code>2</code>, <code>3</code>, etc"
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Schedule/{{roundid}}
+- key: season_teams
+  name: Season Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: seasonid
+    type: text
+    description: "Unique FantasyData Season ID. SeasonIDs can be found in the Competition Hierarchy (League Hierarchy). Examples: <code>1</code>, <code>2</code>, <code>3</code>, etc"
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/SeasonTeams/{{seasonid}}
+- key: standings
+  name: Standings
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competition Hierarchy (League Hierarchy). Examples: <code>1</code>, <code>2</code>, <code>3</code>, etc"
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Standings/{{roundid}}
+- key: team_game_stats_by_date
+  name: Team Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-02-27</code>, <code>2017-09-01</code>."
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamGameStatsByDate/{{date}}
+- key: team_season_stats
+  name: Team Season Stats
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: roundid
+    type: text
+    description: "Unique FantasyData Round ID. RoundIDs can be found in the Competition Hierarchy (League Hierarchy). Examples: <code>1</code>, <code>2</code>, <code>3</code>, etc"
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/TeamSeasonStats/{{roundid}}
+- key: teams
+  name: Teams
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Teams
+- key: upcoming_schedule_by_player
+  name: Upcoming Schedule By Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>90026231</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/UpcomingScheduleByPlayer/{{playerid}}
+- key: venues
+  name: Venues
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Soccer v3 Scores
+  connector: sportsdata_io_soccer_v3_scores
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Venues

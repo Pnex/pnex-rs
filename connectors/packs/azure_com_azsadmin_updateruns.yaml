@@ -1,0 +1,169 @@
+key: azure_com_azsadmin_updateruns
+name: azure.com:azsadmin-UpdateRuns
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_updateruns
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: update_runs_list_top_level
+  name: UpdateRuns_ListTopLevel
+  description: Get the list of update runs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: update_location
+    type: text
+    description: The name of the update location.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: UpdateAdminClient/UpdateRuns
+  connector: azure_com_azsadmin_updateruns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Update.Admin/updateLocations/{{update_location}}/updateRuns
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: update_runs_get_top_level
+  name: UpdateRuns_GetTopLevel
+  description: Get an instance of update run using the ID.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: update_location
+    type: text
+    description: The name of the update location.
+  - name: run_name
+    type: text
+    description: Update run identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: UpdateAdminClient/UpdateRuns
+  connector: azure_com_azsadmin_updateruns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Update.Admin/updateLocations/{{update_location}}/updateRuns/{{run_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: update_runs_list
+  name: UpdateRuns_List
+  description: Get the list of update runs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: update_location
+    type: text
+    description: The name of the update location.
+  - name: update_name
+    type: text
+    description: Name of the update.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: UpdateAdminClient/UpdateRuns
+  connector: azure_com_azsadmin_updateruns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Update.Admin/updateLocations/{{update_location}}/updates/{{update_name}}/updateRuns
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: update_runs_get
+  name: UpdateRuns_Get
+  description: Get an instance of update run using the ID.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: update_location
+    type: text
+    description: The name of the update location.
+  - name: update_name
+    type: text
+    description: Name of the update.
+  - name: run_name
+    type: text
+    description: Update run identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: UpdateAdminClient/UpdateRuns
+  connector: azure_com_azsadmin_updateruns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Update.Admin/updateLocations/{{update_location}}/updates/{{update_name}}/updateRuns/{{run_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: update_runs_rerun
+  name: UpdateRuns_Rerun
+  description: Resume a failed update.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: update_location
+    type: text
+    description: The name of the update location.
+  - name: update_name
+    type: text
+    description: Name of the update.
+  - name: run_name
+    type: text
+    description: Update run identifier.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: UpdateAdminClient/UpdateRuns
+  connector: azure_com_azsadmin_updateruns
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Update.Admin/updateLocations/{{update_location}}/updates/{{update_name}}/updateRuns/{{run_name}}/rerun
+    query:
+      api-version: "{{api_version}}"

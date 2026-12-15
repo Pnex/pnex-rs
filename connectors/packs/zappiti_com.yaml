@@ -1,0 +1,115 @@
+key: zappiti_com
+name: zappiti.com
+version: "0.1.0"
+connectors:
+- name: zappiti_com
+  kind: rest
+  host: "192.168.1.5"
+  port: 8990
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_check_zappiti_service
+  name: Check if Zappiti Service app status on the player
+  description: ErrorCode.NotInstalled ErrorCode.NotRunning ErrorCode.Running
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey."
+  folder: Zappiti Player API/Zappiti Service
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CheckZappitiService
+    body: "{{body}}"
+- key: post_connection_details
+  name: Get user's login details
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey."
+  folder: Zappiti Player API/General
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ConnectionDetails
+    body: "{{body}}"
+- key: post_install_zappiti_service
+  name: >-
+    Open a popup that allow the user to install Zappiti Service, if not already
+    installed
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey."
+  folder: Zappiti Player API/Zappiti Service
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /InstallZappitiService
+    body: "{{body}}"
+- key: post_is_alive
+  name: Get server status
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey."
+  folder: Zappiti Player API/General
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /IsAlive
+    body: "{{body}}"
+- key: post_last_media
+  name: Get informations about last media playback
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey."
+  folder: Zappiti Player API/Playback
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /LastMedia
+    body: "{{body}}"
+- key: post_start_video
+  name: Start the playback
+  description: Start the playback of the speficied video.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey, AuthKey, Collection, Ip, MediaId, Port."
+  folder: Zappiti Player API/Playback
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartVideo
+    body: "{{body}}"
+- key: post_start_zappiti_service
+  name: Start Zappiti Service if not started yet
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ApiKey."
+  folder: Zappiti Player API/Zappiti Service
+  connector: zappiti_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartZappitiService
+    body: "{{body}}"

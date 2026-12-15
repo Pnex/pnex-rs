@@ -1,0 +1,204 @@
+key: wmata_com_rail_station
+name: wmata.com:rail-station
+version: "0.1.0"
+connectors:
+- name: wmata_com_rail_station
+  kind: rest
+  host: api.wmata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /Rail.svc
+    auth: header
+    header_name: api_key
+queries:
+- key: p_5476364f031f5909e4fe330c
+  name: JSON - Lines
+  description: "<h4 class=\"text-primary\">Description</h4> <p>Returns information about all rail lines.</p> <h4 class=\"text-primary\">Response Elements</h4> <table class=\"table table-condensed table-hover\"> <thead> <tr> <th class=\"col-md-3\">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr> <td>Lines</td> <td> Array containing line information (<a href=\"#Line\">Line</a>). </td> </tr> <tr> <td colspan=\"2\"> <div class=\"text-primary\" style=\"margin-top: 1em\"> <a id=\"Line\" name=\"Line\">Line Elements</a> </di…"
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jLines
+- key: p_5476364f031f5909e4fe330e
+  name: JSON - Path Between Stations
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns a set of ordered stations
+    and distances between two stations on the <em>same line</em>.</p> <p>Note that
+    this method is not suitable on its own as a pathfinding solution between
+    stations.</p> <h4 class="text-primary">Response Elements</h4> <table class="table
+    table-condensed table-hover"> <thead> <tr> <th class="col-md-3">Element</th>
+    <th>Description</th> </tr> </thead> <tbody> <tr> <td>Path</td> <td> Array containing path
+    details (<a href= "…
+  params:
+  - name: from_station_code
+    type: choice
+    values:
+    - N06
+    description: >-
+      Station code for the origin station. Use the Station List method to return a
+      list of all station codes.
+  - name: to_station_code
+    type: choice
+    values:
+    - G05
+    description: >-
+      Station code for the destination station. Use the Station List method to return
+      a list of all station codes.
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jPath
+    query:
+      FromStationCode: "{{from_station_code}}"
+      ToStationCode: "{{to_station_code}}"
+- key: p_5476364f031f5909e4fe3313
+  name: JSON - Station to Station Information
+  description: <h4 class="text-primary">Description</h4>
+  params:
+  - name: from_station_code
+    type: choice
+    values:
+    - E10
+    optional: true
+    description: >-
+      Station code for the origin station. Use the Station List method to return a
+      list of all station codes.
+  - name: to_station_code
+    type: choice
+    values:
+    - J03
+    optional: true
+    description: >-
+      Station code for the destination station. Use the Station List method to return
+      a list of all station codes.
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jSrcStationToDstStationInfo
+    query:
+      FromStationCode: "{{from_station_code}}"
+      ToStationCode: "{{to_station_code}}"
+- key: p_5476364f031f5909e4fe330f
+  name: JSON - Station Entrances
+  description: >-
+    <h4 class="text-primary">Description</h4> <p>Returns a list of nearby station
+    entrances based on latitude, longitude, and radius (meters). Omit search
+    parameters to return all station entrances.</p> <h4 class="text-primary">Response
+    Elements</h4> <table class="table table-condensed table-hover"> <thead> <tr> <th
+    class="col-md-3">Element</th> <th>Description</th> </tr> </thead> <tbody> <tr>
+    <td>Entrances</td> <td> Array containing detailed information about station entrances (<a
+    href="#StationEn…
+  params:
+  - name: lat
+    type: choice
+    values:
+    - "38.8978168"
+    optional: true
+    description: Center point Latitude, required if Longitude and Radius are specified.
+  - name: lon
+    type: choice
+    values:
+    - "-77.0404246"
+    optional: true
+    description: Center point Longitude, required if Latitude and Radius are specified.
+  - name: radius
+    type: choice
+    values:
+    - "500"
+    optional: true
+    description: >-
+      Radius (meters) to include in the search area, required if Latitude and
+      Longitude are specified.
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jStationEntrances
+    query:
+      Lat: "{{lat}}"
+      Lon: "{{lon}}"
+      Radius: "{{radius}}"
+- key: p_5476364f031f5909e4fe3310
+  name: JSON - Station Information
+  description: <h4 class="text-primary">Description</h4>
+  params:
+  - name: station_code
+    type: choice
+    values:
+    - A01
+    description: Station code. Use the Station List method to return a list of all station codes.
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jStationInfo
+    query:
+      StationCode: "{{station_code}}"
+- key: p_5476364f031f5909e4fe330d
+  name: JSON - Parking Information
+  description: <h4 class="text-primary">Description</h4>
+  params:
+  - name: station_code
+    type: choice
+    values:
+    - E08
+    - F06
+    optional: true
+    description: Station code. Use the Station List method to return a list of all station codes.
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jStationParking
+    query:
+      StationCode: "{{station_code}}"
+- key: p_5476364f031f5909e4fe3312
+  name: JSON - Station Timings
+  description: "<h4 class=\"text-primary\">Description</h4> <p>Returns opening and scheduled first/last train times based on a given StationCode. Omit the StationCode to return timing information for all stations.</p> <p>Note that for stations with multiple platforms (e.g.: Metro Center, L'Enfant Plaza, etc.), a distinct call is required for each StationCode to retrieve the full set of train times at such stations.</p> <h4 class=\"text-primary\">Response Elements</h4> <table class=\"table table-condensed table-hove…"
+  params:
+  - name: station_code
+    type: choice
+    values:
+    - E10
+    optional: true
+    description: Station code. Use the Station List method to return a list of all station codes.
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jStationTimes
+    query:
+      StationCode: "{{station_code}}"
+- key: p_5476364f031f5909e4fe3311
+  name: JSON - Station List
+  description: <h4 class="text-primary">Description</h4>
+  params:
+  - name: line_code
+    type: choice
+    values:
+    - RD
+    - YL
+    - GR
+    - BL
+    - OR
+    - SV
+    optional: true
+    description: "Two-letter line code abbreviation:"
+  folder: Rail Station Information
+  connector: wmata_com_rail_station
+  kind: http
+  request:
+    method: get
+    path: /json/jStations
+    query:
+      LineCode: "{{line_code}}"

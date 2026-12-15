@@ -1,0 +1,275 @@
+key: jokes_one
+name: jokes.one
+version: "0.1.0"
+connectors:
+- name: jokes_one
+  kind: rest
+  host: api.jokes.one
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-JokesOne-Api-Secret
+queries:
+- key: get_jod
+  name: get_jod
+  description: >-
+    Gets `Joke of the Day`. Optional `category` param determines the category of
+    returned joke of the day
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: JOD Category
+  folder: Jokes One API/jod
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /jod
+    query:
+      category: "{{category}}"
+- key: get_jod_categories
+  name: get_jod_categories
+  description: Gets a list of `Joke of the Day` Categories.
+  folder: Jokes One API/jod
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /jod/categories
+- key: get_joke
+  name: get_joke
+  description: Gets a `Joke` with a given `id`.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: Joke ID
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /joke
+    query:
+      id: "{{id}}"
+- key: put_joke
+  name: put_joke
+  description: Add a new joke to your private collection.
+  params:
+  - name: title
+    type: text
+    description: Joke Title
+  - name: text
+    type: text
+    description: Joke Text
+  - name: author
+    type: text
+    optional: true
+    description: Joke Author
+  - name: tags
+    type: text
+    optional: true
+    description: Comma Separated tags
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /joke
+    query:
+      author: "{{author}}"
+      tags: "{{tags}}"
+      text: "{{text}}"
+      title: "{{title}}"
+- key: patch_joke
+  name: patch_joke
+  description: Update a joke
+  params:
+  - name: id
+    type: text
+    description: Joke ID
+  - name: title
+    type: text
+    optional: true
+    description: title
+  - name: text
+    type: text
+    optional: true
+    description: text
+  - name: author
+    type: text
+    optional: true
+    description: Joke Author
+  - name: tags
+    type: text
+    optional: true
+    description: Comma Separated tags
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /joke
+    query:
+      author: "{{author}}"
+      id: "{{id}}"
+      tags: "{{tags}}"
+      text: "{{text}}"
+      title: "{{title}}"
+- key: delete_joke
+  name: delete_joke
+  description: >-
+    Delete a joke. The user needs to be the owner of the joke to be able to delete
+    it.
+  params:
+  - name: id
+    type: text
+    description: Joke ID
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /joke
+    query:
+      id: "{{id}}"
+- key: get_joke_categories_search
+  name: get_joke_categories_search
+  description: Gets a list of `Joke` Categories, based on a query term.
+  params:
+  - name: query
+    type: text
+    description: Search Query
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /joke/categories/search
+    query:
+      query: "{{query}}"
+      start: "{{start}}"
+- key: get_joke_list
+  name: get_joke_list
+  description: Get the list of jokes in your private collection.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: Response is paged. This parameter controls where response starts the listing at
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /joke/list
+    query:
+      start: "{{start}}"
+- key: get_joke_random
+  name: get_joke_random
+  description: >-
+    Gets a `Random Joke`. When you are in a hurry this is what you call to get a
+    random famous joke.
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /joke/random
+- key: get_joke_search
+  name: get_joke_search
+  description: >-
+    Search for a `Joke` in Jokes One platform. Optional `category` , `author`,
+    `minlength`, `maxlength` params determines the filters applied while searching for
+    the joke.
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: Joke Category
+  - name: query
+    type: text
+    optional: true
+    description: keyword to search for in the joke
+  - name: minlength
+    type: integer
+    optional: true
+    description: Joke minimum Length
+  - name: maxlength
+    type: integer
+    optional: true
+    description: Joke maximum Length
+  - name: author
+    type: text
+    optional: true
+    description: Joke Author
+  - name: private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should search private collection? Default searches public collection.
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  request:
+    method: get
+    path: /joke/search
+    query:
+      author: "{{author}}"
+      category: "{{category}}"
+      maxlength: "{{maxlength}}"
+      minlength: "{{minlength}}"
+      private: "{{private}}"
+      query: "{{query}}"
+- key: post_joke_tags_add
+  name: post_joke_tags_add
+  description: Add a tag to a given Joke.
+  params:
+  - name: id
+    type: text
+    description: Joke ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /joke/tags/add
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"
+- key: post_joke_tags_remove
+  name: post_joke_tags_remove
+  description: Remove a tag from a given joke.
+  params:
+  - name: id
+    type: text
+    description: Joke ID
+  - name: tags
+    type: text
+    description: Comma Separated tags
+  folder: Jokes One API/joke
+  connector: jokes_one
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /joke/tags/remove
+    query:
+      id: "{{id}}"
+      tags: "{{tags}}"

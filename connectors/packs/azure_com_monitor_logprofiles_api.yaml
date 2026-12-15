@@ -1,0 +1,133 @@
+key: azure_com_monitor_logprofiles_api
+name: azure.com:monitor-logProfiles_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_logprofiles_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: log_profiles_list
+  name: LogProfiles_List
+  description: List the log profiles.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/LogProfiles
+  connector: azure_com_monitor_logprofiles_api
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/microsoft.insights/logprofiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: log_profiles_get
+  name: LogProfiles_Get
+  description: Gets the log profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: log_profile_name
+    type: text
+    description: The name of the log profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/LogProfiles
+  connector: azure_com_monitor_logprofiles_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/logprofiles/{{log_profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: log_profiles_create_or_update
+  name: LogProfiles_CreateOrUpdate
+  description: Create or update a log profile in Azure Monitoring REST API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: log_profile_name
+    type: text
+    description: The name of the log profile.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/LogProfiles
+  connector: azure_com_monitor_logprofiles_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/logprofiles/{{log_profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: log_profiles_update
+  name: LogProfiles_Update
+  description: >-
+    Updates an existing LogProfilesResource. To update other fields use the
+    CreateOrUpdate method.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: log_profile_name
+    type: text
+    description: The name of the log profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient
+  connector: azure_com_monitor_logprofiles_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/logprofiles/{{log_profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: log_profiles_delete
+  name: LogProfiles_Delete
+  description: Deletes the log profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: log_profile_name
+    type: text
+    description: The name of the log profile.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/LogProfiles
+  connector: azure_com_monitor_logprofiles_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/logprofiles/{{log_profile_name}}
+    query:
+      api-version: "{{api_version}}"

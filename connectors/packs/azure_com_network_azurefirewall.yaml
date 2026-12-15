@@ -1,0 +1,178 @@
+key: azure_com_network_azurefirewall
+name: azure.com:network-azureFirewall
+version: "0.1.0"
+connectors:
+- name: azure_com_network_azurefirewall
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: azure_firewalls_list_all
+  name: AzureFirewalls_ListAll
+  description: Gets all the Azure Firewalls in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewalls
+  connector: azure_com_network_azurefirewall
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/azureFirewalls
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: azure_firewalls_list
+  name: AzureFirewalls_List
+  description: Lists all Azure Firewalls in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewalls
+  connector: azure_com_network_azurefirewall
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/azureFirewalls
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: azure_firewalls_get
+  name: AzureFirewalls_Get
+  description: Gets the specified Azure Firewall.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: azure_firewall_name
+    type: text
+    description: The name of the Azure Firewall.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewalls
+  connector: azure_com_network_azurefirewall
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/azureFirewalls/{{azure_firewall_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: azure_firewalls_create_or_update
+  name: AzureFirewalls_CreateOrUpdate
+  description: Creates or updates the specified Azure Firewall.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: azure_firewall_name
+    type: text
+    description: The name of the Azure Firewall.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type, zones."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewalls
+  connector: azure_com_network_azurefirewall
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/azureFirewalls/{{azure_firewall_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: azure_firewalls_update_tags
+  name: AzureFirewalls_UpdateTags
+  description: Updates tags for an Azure Firewall resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: azure_firewall_name
+    type: text
+    description: The name of the Azure Firewall.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type, zones."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewalls
+  connector: azure_com_network_azurefirewall
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/azureFirewalls/{{azure_firewall_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: azure_firewalls_delete
+  name: AzureFirewalls_Delete
+  description: Deletes the specified Azure Firewall.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: azure_firewall_name
+    type: text
+    description: The name of the Azure Firewall.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewalls
+  connector: azure_com_network_azurefirewall
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/azureFirewalls/{{azure_firewall_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,811 @@
+key: azure_com_redis
+name: azure.com:redis
+version: "0.1.0"
+connectors:
+- name: azure_com_redis
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available REST API operations of the Microsoft.Cache provider.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Operations
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Cache/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: redis_check_name_availability
+  name: Redis_CheckNameAvailability
+  description: Checks that the redis cache name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: name
+    type: text
+    description: Resource name.
+  - name: type
+    type: text
+    description: >-
+      Resource type. The only legal value of this property for checking redis cache
+      name availability is 'Microsoft.Cache/redis'.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Cache/CheckNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: redis_list
+  name: Redis_List
+  description: Gets all Redis caches in the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Cache/Redis
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: redis_list_by_resource_group
+  name: Redis_ListByResourceGroup
+  description: Lists all Redis caches in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_rules_list_by_redis_resource
+  name: FirewallRules_ListByRedisResource
+  description: Gets all firewall rules in the specified redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cache_name
+    type: text
+    description: The name of the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{cache_name}}/firewallRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: firewall_rules_get
+  name: FirewallRules_Get
+  description: Gets a single firewall rule in a specified redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cache_name
+    type: text
+    description: The name of the Redis cache.
+  - name: rule_name
+    type: text
+    description: The name of the firewall rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{cache_name}}/firewallRules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: firewall_rules_create_or_update
+  name: FirewallRules_CreateOrUpdate
+  description: Create or update a redis cache firewall rule
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cache_name
+    type: text
+    description: The name of the Redis cache.
+  - name: rule_name
+    type: text
+    description: The name of the firewall rule.
+  - name: properties
+    type: json
+    description: Specifies a range of IP addresses permitted to connect to the cache
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{cache_name}}/firewallRules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: firewall_rules_delete
+  name: FirewallRules_Delete
+  description: Deletes a single firewall rule in a specified redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cache_name
+    type: text
+    description: The name of the Redis cache.
+  - name: rule_name
+    type: text
+    description: The name of the firewall rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{cache_name}}/firewallRules/{{rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: patch_schedules_list_by_redis_resource
+  name: PatchSchedules_ListByRedisResource
+  description: Gets all patch schedules in the specified redis cache (there is only one).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cache_name
+    type: text
+    description: The name of the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{cache_name}}/patchSchedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: redis_get
+  name: Redis_Get
+  description: Gets a Redis cache (resource description).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: redis_create
+  name: Redis_Create
+  description: >-
+    Create or replace (overwrite/recreate, with potential downtime) an existing
+    Redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: tags, zones."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: redis_update
+  name: Redis_Update
+  description: Update an existing Redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: redis_delete
+  name: Redis_Delete
+  description: Deletes a Redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: redis_export_data
+  name: Redis_ExportData
+  description: Export data from the redis cache to blobs in a container.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: body
+    type: json
+    description: "JSON body. Required: container, prefix. Optional: format."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/export
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: redis_force_reboot
+  name: Redis_ForceReboot
+  description: >-
+    Reboot specified Redis node(s). This operation requires write permission to the
+    cache resource. There can be potential data loss.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: body
+    type: json
+    description: "JSON body. Required: rebootType. Optional: shardId."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/forceReboot
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: redis_import_data
+  name: Redis_ImportData
+  description: Import data into Redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: body
+    type: json
+    description: "JSON body. Required: files. Optional: format."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/import
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: linked_server_list
+  name: LinkedServer_List
+  description: >-
+    Gets the list of linked servers associated with this redis cache (requires
+    Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/linkedServers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: linked_server_get
+  name: LinkedServer_Get
+  description: >-
+    Gets the detailed information about a linked server of a redis cache (requires
+    Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the redis cache.
+  - name: linked_server_name
+    type: text
+    description: The name of the linked server.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/linkedServers/{{linked_server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: linked_server_create
+  name: LinkedServer_Create
+  description: Adds a linked server to the Redis cache (requires Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: linked_server_name
+    type: text
+    description: The name of the linked server that is being added to the Redis cache.
+  - name: properties
+    type: json
+    description: Create properties for a linked server
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/linkedServers/{{linked_server_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: linked_server_delete
+  name: LinkedServer_Delete
+  description: Deletes the linked server from a redis cache (requires Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the redis cache.
+  - name: linked_server_name
+    type: text
+    description: The name of the linked server that is being added to the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/linkedServers/{{linked_server_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: redis_list_keys
+  name: Redis_ListKeys
+  description: >-
+    Retrieve a Redis cache's access keys. This operation requires write permission
+    to the cache resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: redis_list_upgrade_notifications
+  name: Redis_ListUpgradeNotifications
+  description: Gets any upgrade notifications for a Redis cache.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: history
+    type: number
+    description: how many minutes in past to look for upgrade notifications
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/listUpgradeNotifications
+    query:
+      api-version: "{{api_version}}"
+      history: "{{history}}"
+  records: /value
+- key: patch_schedules_get
+  name: PatchSchedules_Get
+  description: Gets the patching schedule of a redis cache (requires Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the redis cache.
+  - name: default
+    type: choice
+    values:
+    - default
+    description: Default string modeled as parameter for auto generation to work correctly.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/patchSchedules/{{default}}
+    query:
+      api-version: "{{api_version}}"
+- key: patch_schedules_create_or_update
+  name: PatchSchedules_CreateOrUpdate
+  description: Create or replace the patching schedule for Redis cache (requires Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: default
+    type: choice
+    values:
+    - default
+    description: Default string modeled as parameter for auto generation to work correctly.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/patchSchedules/{{default}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: patch_schedules_delete
+  name: PatchSchedules_Delete
+  description: Deletes the patching schedule of a redis cache (requires Premium SKU).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the redis cache.
+  - name: default
+    type: choice
+    values:
+    - default
+    description: Default string modeled as parameter for auto generation to work correctly.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/patchSchedules/{{default}}
+    query:
+      api-version: "{{api_version}}"
+- key: redis_regenerate_key
+  name: Redis_RegenerateKey
+  description: >-
+    Regenerate Redis cache's access keys. This operation requires write permission
+    to the cache resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: name
+    type: text
+    description: The name of the Redis cache.
+  - name: key_type
+    type: choice
+    values:
+    - Primary
+    - Secondary
+    description: The Redis access key to regenerate.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: RedisManagementClient/Redis
+  connector: azure_com_redis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Cache/Redis/{{name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyType: "{{key_type}}"

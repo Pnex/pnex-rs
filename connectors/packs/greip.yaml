@@ -1,0 +1,189 @@
+key: greip
+name: Greip
+version: "0.1.0"
+connectors:
+- name: greip
+  kind: rest
+  host: gregeoip.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_bulk_lookup
+  name: get_bulk_lookup
+  description: "BulkLookup endpoint: Returns the geolocation data of multiple IP Addresses."
+  params:
+  - name: key
+    type: text
+    description: >-
+      Your API Key. Each user has a unique API Key that can be used to access the API
+      functions. If you don't have an account yet, please create new account first.
+  - name: ips
+    type: text
+    description: The IP Addresses you want to lookup. It's a CSV (Comma Separated Values)
+  - name: params
+    type: text
+    optional: true
+    description: The modules you want to use of the request. It's a CSV (Comma Separated Values)
+  - name: lang
+    type: text
+    optional: true
+    description: Used to inform the API to retrieve the response in your native language.
+  - name: format
+    type: text
+    optional: true
+    description: Sets the format of the API response. JSON is the default format.
+  folder: Greip API
+  connector: greip
+  kind: http
+  request:
+    method: get
+    path: /BulkLookup
+    query:
+      format: "{{format}}"
+      ips: "{{ips}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      params: "{{params}}"
+- key: get_country
+  name: get_country
+  description: "Country endpoint: Returns the information of a specific country by passing the `countrCode`."
+  params:
+  - name: key
+    type: text
+    description: >-
+      Your API Key. Each user has a unique API Key that can be used to access the API
+      functions. If you don't have an account yet, please create new account first.
+  - name: country_code
+    type: text
+    description: The Country Code of the country you want to fetch it's data.
+  - name: params
+    type: text
+    optional: true
+    description: The modules you want to use of the request. It's a CSV (Comma Separated Values)
+  - name: lang
+    type: text
+    optional: true
+    description: Used to inform the API to retrieve the response in your native language.
+  - name: format
+    type: text
+    optional: true
+    description: Sets the format of the API response. JSON is the default format.
+  folder: Greip API
+  connector: greip
+  kind: http
+  request:
+    method: get
+    path: /Country
+    query:
+      CountryCode: "{{country_code}}"
+      format: "{{format}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      params: "{{params}}"
+- key: get_geo_ip
+  name: get_geo_ip
+  description: "GeoIP endpoint: Returns the geolocation data of the visitor."
+  params:
+  - name: key
+    type: text
+    description: >-
+      Your API Key. Each user has a unique API Key that can be used to access the API
+      functions. If you don't have an account yet, please create new account first.
+  - name: params
+    type: text
+    optional: true
+    description: The modules you want to use of the request. It's a CSV (Comma Separated Values)
+  - name: lang
+    type: text
+    optional: true
+    description: Used to inform the API to retrieve the response in your native language.
+  - name: format
+    type: text
+    optional: true
+    description: Sets the format of the API response. JSON is the default format.
+  folder: Greip API
+  connector: greip
+  kind: http
+  request:
+    method: get
+    path: /GeoIP
+    query:
+      format: "{{format}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      params: "{{params}}"
+- key: get_iplookup
+  name: get_iplookup
+  description: "IPLookup endpoint: Returns the geolocation data of a specific IP Address."
+  params:
+  - name: key
+    type: text
+    description: >-
+      Your API Key. Each user has a unique API Key that can be used to access the API
+      functions. If you don't have an account yet, please create new account first.
+  - name: ip
+    type: text
+    description: The IP Address you want to lookup.
+  - name: params
+    type: text
+    optional: true
+    description: The modules you want to use of the request. It's a CSV (Comma Separated Values)
+  - name: lang
+    type: text
+    optional: true
+    description: Used to inform the API to retrieve the response in your native language.
+  - name: format
+    type: text
+    optional: true
+    description: Sets the format of the API response. JSON is the default format.
+  folder: Greip API
+  connector: greip
+  kind: http
+  request:
+    method: get
+    path: /IPLookup
+    query:
+      format: "{{format}}"
+      ip: "{{ip}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      params: "{{params}}"
+- key: get_bad_words
+  name: get_bad_words
+  description: "badWords endpoint: Detects whether user inputs contain profanity or not."
+  params:
+  - name: key
+    type: text
+    description: >-
+      Your API Key. Each user has a unique API Key that can be used to access the API
+      functions. If you don't have an account yet, please create new account first.
+  - name: text
+    type: text
+    description: The text you want to check.
+  - name: list_bad_words
+    type: text
+    optional: true
+    description: Set to `yes` to list the bad-words as an Array.
+  - name: score_only
+    type: text
+    optional: true
+    description: Set to `yes` to return only the score of the text and whether it's safe or not.
+  - name: format
+    type: text
+    optional: true
+    description: Sets the format of the API response. JSON is the default format.
+  folder: Greip API
+  connector: greip
+  kind: http
+  request:
+    method: get
+    path: /badWords
+    query:
+      format: "{{format}}"
+      key: "{{key}}"
+      listBadWords: "{{list_bad_words}}"
+      scoreOnly: "{{score_only}}"
+      text: "{{text}}"

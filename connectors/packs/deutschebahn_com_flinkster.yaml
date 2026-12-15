@@ -1,0 +1,236 @@
+key: deutschebahn_com_flinkster
+name: deutschebahn.com:flinkster
+version: "0.1.0"
+connectors:
+- name: deutschebahn_com_flinkster
+  kind: rest
+  host: api.deutschebahn.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /flinkster-api-ng/v1
+    auth: none
+queries:
+- key: list_areas
+  name: List Areas by Criteria.
+  description: Search for areas (locations of rental objects) by criteria.
+  params:
+  - name: lat
+    type: number
+    optional: true
+  - name: lon
+    type: number
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: expand
+    type: text
+    optional: true
+  - name: type
+    type: text
+    optional: true
+  - name: provider
+    type: text
+    optional: true
+  - name: providernetwork
+    type: text
+    optional: true
+  folder: Flinkster_API_NG/areas
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /areas
+    query:
+      expand: "{{expand}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      offset: "{{offset}}"
+      provider: "{{provider}}"
+      providernetwork: "{{providernetwork}}"
+      radius: "{{radius}}"
+      type: "{{type}}"
+- key: get_area
+  name: Get area by UID.
+  description: Search for a specific area by UID.
+  params:
+  - name: area_uid
+    type: text
+    description: The Area UID
+  - name: expand
+    type: text
+    optional: true
+    description: Expand Provider
+  folder: Flinkster_API_NG/areas
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /areas/{{area_uid}}
+    query:
+      expand: "{{expand}}"
+- key: list_booking_proposals
+  name: Query for available RentalObjects of a specific view
+  description: >-
+    Here you can query all bookable Rental Objects with different Parameters (Time,
+    Location,...)
+  params:
+  - name: lat
+    type: number
+    optional: true
+  - name: lon
+    type: number
+    optional: true
+  - name: radius
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: providernetwork
+    type: text
+    optional: true
+  - name: begin
+    type: text
+    optional: true
+  - name: end
+    type: text
+    optional: true
+  - name: expand
+    type: text
+    optional: true
+  - name: view
+    type: text
+    optional: true
+  folder: Flinkster_API_NG/bookingproposals
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /bookingproposals
+    query:
+      begin: "{{begin}}"
+      end: "{{end}}"
+      expand: "{{expand}}"
+      lat: "{{lat}}"
+      limit: "{{limit}}"
+      lon: "{{lon}}"
+      offset: "{{offset}}"
+      providernetwork: "{{providernetwork}}"
+      radius: "{{radius}}"
+      view: "{{view}}"
+- key: get_index
+  name: Show index.
+  description: Show Service index.
+  folder: Flinkster_API_NG/index
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /index
+  records: /items
+- key: list_categories
+  name: Lists all categories
+  description: Search for categorie.
+  params:
+  - name: providernetwork_uid
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Flinkster_API_NG/categories
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /providernetworks/{{providernetwork_uid}}/categories
+    query:
+      expand: "{{expand}}"
+- key: get_category
+  name: Get a Category by UID
+  description: Search for categorie.
+  params:
+  - name: providernetwork_uid
+    type: text
+    description: Provider Network UID
+  - name: category_uid
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Flinkster_API_NG/categories
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /providernetworks/{{providernetwork_uid}}/categories/{{category_uid}}
+    query:
+      expand: "{{expand}}"
+- key: get_prices
+  name: Get information about the prices.
+  description: >-
+    Prices of a rental object by query params. The params depend on the price
+    determination strategy of the provider network.
+  params:
+  - name: providernetwork_uid
+    type: text
+  folder: Flinkster_API_NG/prices
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /providernetworks/{{providernetwork_uid}}/prices
+- key: get_rental_object
+  name: Get information about the RentalObject.
+  description: Get information about the Rental Object.
+  params:
+  - name: providernetwork_uid
+    type: text
+  - name: rental_object_uid
+    type: text
+  - name: expand
+    type: text
+    optional: true
+  folder: Flinkster_API_NG/rentalobjects
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /providernetworks/{{providernetwork_uid}}/rentalobjects/{{rental_object_uid}}
+    query:
+      expand: "{{expand}}"
+- key: get_provider_network
+  name: Get information about the ProviderNetworkResources.
+  description: Get information about the ProviderNetworkResources.
+  params:
+  - name: uid
+    type: text
+  folder: Flinkster_API_NG/providernetworks
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /providernetworks/{{uid}}
+- key: get_provider
+  name: Get information about the ProviderResourceImpl.
+  description: Get information about the ProviderResourcesCtrl.
+  params:
+  - name: uid
+    type: text
+  folder: Flinkster_API_NG/providers
+  connector: deutschebahn_com_flinkster
+  kind: http
+  request:
+    method: get
+    path: /providers/{{uid}}

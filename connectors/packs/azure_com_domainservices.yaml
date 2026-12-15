@@ -1,0 +1,216 @@
+key: azure_com_domainservices
+name: azure.com:domainservices
+version: "0.1.0"
+connectors:
+- name: azure_com_domainservices
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: domain_service_operations_list
+  name: DomainServiceOperations_List
+  description: Lists all the available Domain Services operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AAD/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domain_services_list
+  name: List Domain Services in Subscription
+  description: >-
+    The List Domain Services in Subscription operation lists all the domain
+    services available under the given subscription (and across all resource groups within
+    that subscription).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.AAD/domainServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domain_services_list_by_resource_group
+  name: List Domain Services in Resource Group
+  description: >-
+    The List Domain Services in Resource Group operation lists all the domain
+    services available under the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AAD/domainServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domain_services_get
+  name: Get Domain Service
+  description: >-
+    The Get Domain Service operation retrieves a json representation of the Domain
+    Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: domain_service_name
+    type: text
+    description: The name of the domain service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AAD/domainServices/{{domain_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: domain_services_create_or_update
+  name: Create or Update Domain Service (PUT Resource)
+  description: >-
+    The Create Domain Service operation creates a new domain service with the
+    specified parameters. If the specific service already exists, then any patchable
+    properties will be updated and any immutable properties will remain unchanged.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: domain_service_name
+    type: text
+    description: The name of the domain service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AAD/domainServices/{{domain_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domain_services_update
+  name: Update Domain Service (PATCH Resource)
+  description: >-
+    The Update Domain Service operation can be used to update the existing
+    deployment. The update call only supports the properties listed in the PATCH body.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: domain_service_name
+    type: text
+    description: The name of the domain service.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AAD/domainServices/{{domain_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: domain_services_delete
+  name: Delete Domain Service (DELETE Resource)
+  description: The Delete Domain Service operation deletes an existing Domain Service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: domain_service_name
+    type: text
+    description: The name of the domain service.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Domain Services Resource Provider/DomainServices
+  connector: azure_com_domainservices
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AAD/domainServices/{{domain_service_name}}
+    query:
+      api-version: "{{api_version}}"

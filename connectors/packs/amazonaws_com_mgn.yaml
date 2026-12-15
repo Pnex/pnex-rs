@@ -1,0 +1,1162 @@
+key: amazonaws_com_mgn
+name: amazonaws.com:mgn
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mgn
+  kind: rest
+  host: mgn.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: archive_application
+  name: ArchiveApplication
+  description: Archive application.
+  params:
+  - name: application_id
+    type: text
+    description: Application ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ArchiveApplication
+    body:
+      applicationID: "{{application_id}}"
+- key: archive_wave
+  name: ArchiveWave
+  description: Archive wave.
+  params:
+  - name: wave_id
+    type: text
+    description: Wave ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ArchiveWave
+    body:
+      waveID: "{{wave_id}}"
+- key: associate_applications
+  name: AssociateApplications
+  description: Associate applications to wave.
+  params:
+  - name: application_ids
+    type: json
+    description: Application IDs list.
+  - name: wave_id
+    type: text
+    description: Wave ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AssociateApplications
+    body:
+      applicationIDs: "{{application_ids}}"
+      waveID: "{{wave_id}}"
+- key: associate_source_servers
+  name: AssociateSourceServers
+  description: Associate source servers to application.
+  params:
+  - name: application_id
+    type: text
+    description: Application ID.
+  - name: source_server_ids
+    type: json
+    description: Source server IDs list.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AssociateSourceServers
+    body:
+      applicationID: "{{application_id}}"
+      sourceServerIDs: "{{source_server_ids}}"
+- key: change_server_life_cycle_state
+  name: ChangeServerLifeCycleState
+  description: "Allows the user to set the SourceServer.LifeCycle.state property for specific Source Server IDs to one of the following: READY_FOR_TEST or READY_FOR_CUTOVER. This command only works if the Source Server is already launchable (dataReplicationInfo.lagDuration is not null.)"
+  params:
+  - name: life_cycle
+    type: json
+    description: The request to change the source server migration lifecycle state.
+  - name: source_server_id
+    type: text
+    description: >-
+      The request to change the source server migration lifecycle state by source
+      server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ChangeServerLifeCycleState
+    body:
+      lifeCycle: "{{life_cycle}}"
+      sourceServerID: "{{source_server_id}}"
+- key: create_application
+  name: CreateApplication
+  description: Create application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, tags."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateApplication
+    body: "{{body}}"
+- key: create_launch_configuration_template
+  name: CreateLaunchConfigurationTemplate
+  description: Creates a new Launch Configuration Template.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: associatePublicIpAddress, bootMode, copyPrivateIp, copyTags, enableMapAutoTagging, largeVolumeConf, launchDisposition, licensing, mapAutoTaggingMpeID, postLaunchActions, smallVolumeConf, smallVolumeMaxSize, tags, targetInstanceTypeRightSizingMethod."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateLaunchConfigurationTemplate
+    body: "{{body}}"
+- key: create_replication_configuration_template
+  name: CreateReplicationConfigurationTemplate
+  description: Creates a new ReplicationConfigurationTemplate.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: associateDefaultSecurityGroup, bandwidthThrottling, createPublicIP, dataPlaneRouting, defaultLargeStagingDiskType, ebsEncryption, replicationServerInstanceType, replicationServersSecurityGroupsIDs, stagingAreaSubnetId, stagingAreaTags, useDedicatedReplicationServer. Optional: ebsEncryptionKeyArn, tags."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateReplicationConfigurationTemplate
+    body: "{{body}}"
+- key: create_wave
+  name: CreateWave
+  description: Create wave.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, tags."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateWave
+    body: "{{body}}"
+- key: delete_application
+  name: DeleteApplication
+  description: Delete application.
+  params:
+  - name: application_id
+    type: text
+    description: Application ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteApplication
+    body:
+      applicationID: "{{application_id}}"
+- key: delete_job
+  name: DeleteJob
+  description: Deletes a single Job by ID.
+  params:
+  - name: job_id
+    type: text
+    description: Request to delete Job from service by Job ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteJob
+    body:
+      jobID: "{{job_id}}"
+- key: delete_launch_configuration_template
+  name: DeleteLaunchConfigurationTemplate
+  description: Deletes a single Launch Configuration Template by ID.
+  params:
+  - name: launch_configuration_template_id
+    type: text
+    description: ID of resource to be deleted.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteLaunchConfigurationTemplate
+    body:
+      launchConfigurationTemplateID: "{{launch_configuration_template_id}}"
+- key: delete_replication_configuration_template
+  name: DeleteReplicationConfigurationTemplate
+  description: Deletes a single Replication Configuration Template by ID
+  params:
+  - name: replication_configuration_template_id
+    type: text
+    description: >-
+      Request to delete Replication Configuration Template from service by
+      Replication Configuration Template ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteReplicationConfigurationTemplate
+    body:
+      replicationConfigurationTemplateID: "{{replication_configuration_template_id}}"
+- key: delete_source_server
+  name: DeleteSourceServer
+  description: Deletes a single source server by ID.
+  params:
+  - name: source_server_id
+    type: text
+    description: Request to delete Source Server from service by Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteSourceServer
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: delete_vcenter_client
+  name: DeleteVcenterClient
+  description: Deletes a given vCenter client by ID.
+  params:
+  - name: vcenter_client_id
+    type: text
+    description: ID of resource to be deleted.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteVcenterClient
+    body:
+      vcenterClientID: "{{vcenter_client_id}}"
+- key: delete_wave
+  name: DeleteWave
+  description: Delete wave.
+  params:
+  - name: wave_id
+    type: text
+    description: Wave ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteWave
+    body:
+      waveID: "{{wave_id}}"
+- key: describe_job_log_items
+  name: DescribeJobLogItems
+  description: Retrieves detailed job log items with paging.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: jobID. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeJobLogItems
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_jobs
+  name: DescribeJobs
+  description: >-
+    Returns a list of Jobs. Use the JobsID and fromDate and toData filters to limit
+    which jobs are returned. The response is sorted by creationDataTime - latest
+    date first. Jobs are normally created by the StartTest, StartCutover, and
+    TerminateTargetInstances APIs. Jobs are also created by DiagnosticLaunch and
+    TerminateDiagnosticInstances, which are APIs available only to *Support* and only used in
+    response to relevant support tickets.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeJobs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_launch_configuration_templates
+  name: DescribeLaunchConfigurationTemplates
+  description: >-
+    Lists all Launch Configuration Templates, filtered by Launch Configuration
+    Template IDs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: launchConfigurationTemplateIDs, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeLaunchConfigurationTemplates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_replication_configuration_templates
+  name: DescribeReplicationConfigurationTemplates
+  description: Lists all ReplicationConfigurationTemplates, filtered by Source Server IDs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, replicationConfigurationTemplateIDs."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeReplicationConfigurationTemplates
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_source_servers
+  name: DescribeSourceServers
+  description: Retrieves all SourceServers or multiple SourceServers by ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeSourceServers
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: describe_vcenter_clients
+  name: DescribeVcenterClients
+  description: Returns a list of the installed vCenter clients.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum results to be returned in DescribeVcenterClients.
+  - name: next_token
+    type: text
+    optional: true
+    description: Next pagination token to be provided for DescribeVcenterClients.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  request:
+    method: get
+    path: /DescribeVcenterClients
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: disassociate_applications
+  name: DisassociateApplications
+  description: Disassociate applications from wave.
+  params:
+  - name: application_ids
+    type: json
+    description: Application IDs list.
+  - name: wave_id
+    type: text
+    description: Wave ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DisassociateApplications
+    body:
+      applicationIDs: "{{application_ids}}"
+      waveID: "{{wave_id}}"
+- key: disassociate_source_servers
+  name: DisassociateSourceServers
+  description: Disassociate source servers from application.
+  params:
+  - name: application_id
+    type: text
+    description: Application ID.
+  - name: source_server_ids
+    type: json
+    description: Source server IDs list.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DisassociateSourceServers
+    body:
+      applicationID: "{{application_id}}"
+      sourceServerIDs: "{{source_server_ids}}"
+- key: disconnect_from_service
+  name: DisconnectFromService
+  description: >-
+    Disconnects specific Source Servers from Application Migration Service. Data
+    replication is stopped immediately. All AWS resources created by Application
+    Migration Service for enabling the replication of these source servers will be
+    terminated / deleted within 90 minutes. Launched Test or Cutover instances will NOT be
+    terminated. If the agent on the source server has not been prevented from
+    communicating with the Application Migration Service service, then it will receive a
+    command to uninstall…
+  params:
+  - name: source_server_id
+    type: text
+    description: Request to disconnect Source Server from service by Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DisconnectFromService
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: finalize_cutover
+  name: FinalizeCutover
+  description: "Finalizes the cutover immediately for specific Source Servers. All AWS resources created by Application Migration Service for enabling the replication of these source servers will be terminated / deleted within 90 minutes. Launched Test or Cutover instances will NOT be terminated. The AWS Replication Agent will receive a command to uninstall itself (within 10 minutes). The following properties of the SourceServer will be changed immediately: dataReplicationInfo.dataReplicationState will be chan…"
+  params:
+  - name: source_server_id
+    type: text
+    description: Request to finalize Cutover by Source Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /FinalizeCutover
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: get_launch_configuration
+  name: GetLaunchConfiguration
+  description: Lists all LaunchConfigurations available, filtered by Source Server IDs.
+  params:
+  - name: source_server_id
+    type: text
+    description: Request to get Launch Configuration information by Source Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetLaunchConfiguration
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: get_replication_configuration
+  name: GetReplicationConfiguration
+  description: Lists all ReplicationConfigurations, filtered by Source Server ID.
+  params:
+  - name: source_server_id
+    type: text
+    description: Request to get Replication Configuration by Source Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetReplicationConfiguration
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: initialize_service
+  name: InitializeService
+  description: Initialize Application Migration Service.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /InitializeService
+- key: list_applications
+  name: ListApplications
+  description: Retrieves all applications or multiple applications by ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListApplications
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_export_errors
+  name: ListExportErrors
+  description: List export errors.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: exportID. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListExportErrors
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_exports
+  name: ListExports
+  description: List exports.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListExports
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_import_errors
+  name: ListImportErrors
+  description: List import errors.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: importID. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImportErrors
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_imports
+  name: ListImports
+  description: List imports.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListImports
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_source_server_actions
+  name: ListSourceServerActions
+  description: List source server post migration custom actions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceServerID. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListSourceServerActions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_template_actions
+  name: ListTemplateActions
+  description: List template post migration custom actions.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: launchConfigurationTemplateID. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListTemplateActions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_waves
+  name: ListWaves
+  description: Retrieves all waves or multiple waves by ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListWaves
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: mark_as_archived
+  name: MarkAsArchived
+  description: >-
+    Archives specific Source Servers by setting the SourceServer.isArchived
+    property to true for specified SourceServers by ID. This command only works for
+    SourceServers with a lifecycle. state which equals DISCONNECTED or CUTOVER.
+  params:
+  - name: source_server_id
+    type: text
+    description: Mark as archived by Source Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /MarkAsArchived
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: put_source_server_action
+  name: PutSourceServerAction
+  description: Put source server post migration custom action.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actionID, actionName, documentIdentifier, order, sourceServerID. Optional: active, category, description, documentVersion, externalParameters, mustSucceedForCutover, parameters, timeoutSeconds."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutSourceServerAction
+    body: "{{body}}"
+- key: put_template_action
+  name: PutTemplateAction
+  description: Put template post migration custom action.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actionID, actionName, documentIdentifier, launchConfigurationTemplateID, order. Optional: active, category, description, documentVersion, externalParameters, mustSucceedForCutover, operatingSystem, parameters, timeoutSeconds."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /PutTemplateAction
+    body: "{{body}}"
+- key: remove_source_server_action
+  name: RemoveSourceServerAction
+  description: Remove source server post migration custom action.
+  params:
+  - name: action_id
+    type: text
+    description: Source server post migration custom action ID to remove.
+  - name: source_server_id
+    type: text
+    description: Source server ID of the post migration custom action to remove.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RemoveSourceServerAction
+    body:
+      actionID: "{{action_id}}"
+      sourceServerID: "{{source_server_id}}"
+- key: remove_template_action
+  name: RemoveTemplateAction
+  description: Remove template post migration custom action.
+  params:
+  - name: action_id
+    type: text
+    description: Template post migration custom action ID to remove.
+  - name: launch_configuration_template_id
+    type: text
+    description: Launch configuration template ID of the post migration custom action to remove.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RemoveTemplateAction
+    body:
+      actionID: "{{action_id}}"
+      launchConfigurationTemplateID: "{{launch_configuration_template_id}}"
+- key: retry_data_replication
+  name: RetryDataReplication
+  description: >-
+    Causes the data replication initiation sequence to begin immediately upon next
+    Handshake for specified SourceServer IDs, regardless of when the previous
+    initiation started. This command will not work if the SourceServer is not stalled or is
+    in a DISCONNECTED or STOPPED state.
+  params:
+  - name: source_server_id
+    type: text
+    description: Retry data replication for Source Server ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /RetryDataReplication
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: start_cutover
+  name: StartCutover
+  description: >-
+    Launches a Cutover Instance for specific Source Servers. This command starts a
+    LAUNCH job whose initiatedBy property is StartCutover and changes the
+    SourceServer.lifeCycle.state property to CUTTING_OVER.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceServerIDs. Optional: tags."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartCutover
+    body: "{{body}}"
+- key: start_export
+  name: StartExport
+  description: Start export.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: s3Bucket, s3Key. Optional: s3BucketOwner."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartExport
+    body: "{{body}}"
+- key: start_import
+  name: StartImport
+  description: Start import.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: s3BucketSource. Optional: clientToken."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartImport
+    body: "{{body}}"
+- key: start_replication
+  name: StartReplication
+  description: Starts replication for SNAPSHOT_SHIPPING agents.
+  params:
+  - name: source_server_id
+    type: text
+    description: ID of source server on which to start replication.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartReplication
+    body:
+      sourceServerID: "{{source_server_id}}"
+- key: start_test
+  name: StartTest
+  description: >-
+    Launches a Test Instance for specific Source Servers. This command starts a
+    LAUNCH job whose initiatedBy property is StartTest and changes the
+    SourceServer.lifeCycle.state property to TESTING.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceServerIDs. Optional: tags."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /StartTest
+    body: "{{body}}"
+- key: terminate_target_instances
+  name: TerminateTargetInstances
+  description: >-
+    Starts a job that terminates specific launched EC2 Test and Cutover instances.
+    This command will not work for any Source Server with a lifecycle.state of
+    TESTING, CUTTING_OVER, or CUTOVER.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceServerIDs. Optional: tags."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TerminateTargetInstances
+    body: "{{body}}"
+- key: unarchive_application
+  name: UnarchiveApplication
+  description: Unarchive application.
+  params:
+  - name: application_id
+    type: text
+    description: Application ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UnarchiveApplication
+    body:
+      applicationID: "{{application_id}}"
+- key: unarchive_wave
+  name: UnarchiveWave
+  description: Unarchive wave.
+  params:
+  - name: wave_id
+    type: text
+    description: Wave ID.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UnarchiveWave
+    body:
+      waveID: "{{wave_id}}"
+- key: update_application
+  name: UpdateApplication
+  description: Update application.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: applicationID. Optional: description, name."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateApplication
+    body: "{{body}}"
+- key: update_launch_configuration
+  name: UpdateLaunchConfiguration
+  description: Updates multiple LaunchConfigurations by Source Server ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceServerID. Optional: bootMode, copyPrivateIp, copyTags, enableMapAutoTagging, launchDisposition, licensing, mapAutoTaggingMpeID, name, postLaunchActions, targetInstanceTypeRightSizingMethod."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateLaunchConfiguration
+    body: "{{body}}"
+- key: update_launch_configuration_template
+  name: UpdateLaunchConfigurationTemplate
+  description: Updates an existing Launch Configuration Template by ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: launchConfigurationTemplateID. Optional: associatePublicIpAddress, bootMode, copyPrivateIp, copyTags, enableMapAutoTagging, largeVolumeConf, launchDisposition, licensing, mapAutoTaggingMpeID, postLaunchActions, smallVolumeConf, smallVolumeMaxSize, targetInstanceTypeRightSizingMethod."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateLaunchConfigurationTemplate
+    body: "{{body}}"
+- key: update_replication_configuration
+  name: UpdateReplicationConfiguration
+  description: Allows you to update multiple ReplicationConfigurations by Source Server ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sourceServerID. Optional: associateDefaultSecurityGroup, bandwidthThrottling, createPublicIP, dataPlaneRouting, defaultLargeStagingDiskType, ebsEncryption, ebsEncryptionKeyArn, name, replicatedDisks, replicationServerInstanceType, replicationServersSecurityGroupsIDs, stagingAreaSubnetId, stagingAreaTags, useDedicatedReplicationServer."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateReplicationConfiguration
+    body: "{{body}}"
+- key: update_replication_configuration_template
+  name: UpdateReplicationConfigurationTemplate
+  description: Updates multiple ReplicationConfigurationTemplates by ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: replicationConfigurationTemplateID. Optional: arn, associateDefaultSecurityGroup, bandwidthThrottling, createPublicIP, dataPlaneRouting, defaultLargeStagingDiskType, ebsEncryption, ebsEncryptionKeyArn, replicationServerInstanceType, replicationServersSecurityGroupsIDs, stagingAreaSubnetId, stagingAreaTags, useDedicatedReplicationServer."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateReplicationConfigurationTemplate
+    body: "{{body}}"
+- key: update_source_server_replication_type
+  name: UpdateSourceServerReplicationType
+  description: >-
+    Allows you to change between the AGENT_BASED replication type and the
+    SNAPSHOT_SHIPPING replication type.
+  params:
+  - name: replication_type
+    type: choice
+    values:
+    - AGENT_BASED
+    - SNAPSHOT_SHIPPING
+    description: Replication type to which to update source server.
+  - name: source_server_id
+    type: text
+    description: ID of source server on which to update replication type.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateSourceServerReplicationType
+    body:
+      replicationType: "{{replication_type}}"
+      sourceServerID: "{{source_server_id}}"
+- key: update_wave
+  name: UpdateWave
+  description: Update wave.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: waveID. Optional: description, name."
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateWave
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: List all tags for your Application Migration Service resources.
+  params:
+  - name: resource_arn
+    type: text
+    description: List tags for resource request by ARN.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds or overwrites only the specified tags for the specified Application
+    Migration Service resource or resources. When you specify an existing tag key, the
+    value is overwritten with the new value. Each resource can have a maximum of 50 tags.
+    Each tag consists of a key and optional value.
+  params:
+  - name: resource_arn
+    type: text
+    description: Tag resource by ARN.
+  - name: tags
+    type: json
+    description: Tag resource by Tags.
+  folder: Application Migration Service
+  connector: amazonaws_com_mgn
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

@@ -1,0 +1,284 @@
+key: brainbi_net
+name: brainbi.net
+version: "0.1.0"
+connectors:
+- name: brainbi_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: beta_scrape_product_copy
+  name: "[BETA] Scrape Product Copy"
+  description: To update a product, please use the listed attributes listed underneath.
+  params:
+  - name: url
+    type: text
+    optional: true
+  folder: brainbi/Products
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/analyze/pricing
+    query:
+      url: "{{url}}"
+- key: customers
+  name: Customers
+  description: This resource lists all cusomters that are currently saved in your account.
+  folder: brainbi/Customers
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/customers
+- key: login_and_get_bearer_token
+  name: Login and get bearer token
+  description: >-
+    Use this endpoint to make the initial call with your email and password (same
+    as on brainbi.net) and get your bearer token in response.
+  params:
+  - name: email
+    type: text
+    optional: true
+    description: The same email you use for our platform.
+  - name: password
+    type: text
+    optional: true
+    description: The password email you use for our platform.
+  folder: brainbi
+  connector: brainbi_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/login
+    query:
+      email: "{{email}}"
+      password: "{{password}}"
+- key: logout
+  name: Logout
+  description: Once you are done, call this endpoint to lock your account!
+  params:
+  - name: email
+    type: text
+    optional: true
+    description: The same email you use for our platform.
+  folder: brainbi
+  connector: brainbi_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/logout
+    query:
+      email: "{{email}}"
+- key: orders
+  name: Orders
+  description: This resource lists all orders that are currently saved in your account.
+  folder: brainbi/Orders
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/orders
+- key: orders1
+  name: Orders (orders1)
+  description: Orders
+  folder: brainbi/Orders
+  connector: brainbi_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/orders/1137
+- key: products
+  name: Products
+  description: This resource lists all products that are currently saved in you account.
+  folder: brainbi/Products
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/products
+- key: products1
+  name: Products (products1)
+  description: Products
+  folder: brainbi/Products
+  connector: brainbi_net
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/products/1137
+- key: register
+  name: Register
+  description: >-
+    Use this endpoint to make the initial call with your email and password (same
+    as on brainbi.net) and get your bearer token in response.
+  params:
+  - name: first_name
+    type: text
+    optional: true
+    description: required
+  - name: last_name
+    type: text
+    optional: true
+    description: required
+  - name: company_name
+    type: text
+    optional: true
+    description: required
+  - name: shop_url
+    type: text
+    optional: true
+    description: required
+  - name: email
+    type: text
+    optional: true
+    description: required
+  - name: store_name
+    type: text
+    optional: true
+    description: required
+  - name: store_url
+    type: text
+    optional: true
+    description: required
+  - name: password
+    type: text
+    optional: true
+    description: required
+  - name: fromuser
+    type: text
+    optional: true
+    description: required (always 1)
+  folder: brainbi
+  connector: brainbi_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/register
+    query:
+      company_name: "{{company_name}}"
+      email: "{{email}}"
+      first_name: "{{first_name}}"
+      fromuser: "{{fromuser}}"
+      last_name: "{{last_name}}"
+      password: "{{password}}"
+      shop_url: "{{shop_url}}"
+      store_name: "{{store_name}}"
+      store_url: "{{store_url}}"
+- key: register_and_create_store_connection_for_woo_commerce
+  name: Register and Create Store Connection for WooCommerce
+  description: >-
+    Use this endpoint to make the initial call with your email and password (same
+    as on brainbi.net) and get your bearer token in response.
+  params:
+  - name: first_name
+    type: text
+    optional: true
+    description: required
+  - name: last_name
+    type: text
+    optional: true
+    description: required
+  - name: company_name
+    type: text
+    optional: true
+    description: required
+  - name: shop_url
+    type: text
+    optional: true
+    description: required
+  - name: email
+    type: text
+    optional: true
+    description: required
+  - name: store_name
+    type: text
+    optional: true
+    description: required
+  - name: store_url
+    type: text
+    optional: true
+    description: required
+  - name: password
+    type: text
+    optional: true
+    description: required
+  - name: fromuser
+    type: text
+    optional: true
+    description: required (always 1)
+  - name: api_url
+    type: text
+    optional: true
+    description: required
+  - name: consumer_key
+    type: text
+    optional: true
+    description: required
+  - name: consumer_secret
+    type: text
+    optional: true
+    description: required
+  folder: brainbi
+  connector: brainbi_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/register_woocommerce
+    query:
+      api_url: "{{api_url}}"
+      company_name: "{{company_name}}"
+      consumer_key: "{{consumer_key}}"
+      consumer_secret: "{{consumer_secret}}"
+      email: "{{email}}"
+      first_name: "{{first_name}}"
+      fromuser: "{{fromuser}}"
+      last_name: "{{last_name}}"
+      password: "{{password}}"
+      shop_url: "{{shop_url}}"
+      store_name: "{{store_name}}"
+      store_url: "{{store_url}}"
+- key: rules
+  name: Rules
+  description: This resource lists all pricing rules that are currently saved in you account.
+  folder: brainbi/Pricing Rules
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/rule
+- key: rule_data
+  name: Rule Data
+  description: This resource lists all data that wa saved for pricing rules.
+  folder: brainbi/Pricing Rules
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/rule/ruleData/1
+- key: rule_data_latest
+  name: Rule Data Latest
+  description: This resource lists only the latest data point that wa saved for a pricing rule.
+  folder: brainbi/Pricing Rules
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/rule/ruleData/1/latest
+- key: seo_latest_rankings
+  name: SEO Latest Rankings
+  description: This resource lists all pricing rules that are currently saved in you account.
+  folder: brainbi/SEO
+  connector: brainbi_net
+  kind: http
+  request:
+    method: get
+    path: /api/seo/ranking/latest

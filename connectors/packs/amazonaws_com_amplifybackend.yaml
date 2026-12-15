@@ -1,0 +1,677 @@
+key: amazonaws_com_amplifybackend
+name: amazonaws.com:amplifybackend
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_amplifybackend
+  kind: rest
+  host: amplifybackend.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_backend
+  name: CreateBackend
+  description: >-
+    This operation creates a backend for an Amplify app. Backends are automatically
+    created at the time of app creation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId, appName, backendEnvironmentName. Optional: resourceConfig, resourceName."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend
+    body: "{{body}}"
+- key: create_backend_api
+  name: CreateBackendAPI
+  description: Creates a new backend API resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_config
+    type: json
+    description: >-
+      The resource config for the data model, configured as a part of the Amplify
+      project.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/api
+    body:
+      backendEnvironmentName: "{{backend_environment_name}}"
+      resourceConfig: "{{resource_config}}"
+      resourceName: "{{resource_name}}"
+- key: update_backend_api
+  name: UpdateBackendAPI
+  description: Updates an existing backend API resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceName. Optional: resourceConfig."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/api/{{backend_environment_name}}
+    body: "{{body}}"
+- key: get_backend_api
+  name: GetBackendAPI
+  description: Gets the details for a backend API.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceName. Optional: resourceConfig."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/api/{{backend_environment_name}}/details
+    body: "{{body}}"
+- key: generate_backend_apimodels
+  name: GenerateBackendAPIModels
+  description: Generates a model schema for an existing backend API resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/api/{{backend_environment_name}}/generateModels
+    body:
+      resourceName: "{{resource_name}}"
+- key: get_backend_apimodels
+  name: GetBackendAPIModels
+  description: Gets a model introspection schema for an existing backend API resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/api/{{backend_environment_name}}/getModels
+    body:
+      resourceName: "{{resource_name}}"
+- key: delete_backend_api
+  name: DeleteBackendAPI
+  description: Deletes an existing backend API resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceName. Optional: resourceConfig."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/api/{{backend_environment_name}}/remove
+    body: "{{body}}"
+- key: create_backend_auth
+  name: CreateBackendAuth
+  description: Creates a new backend authentication resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_config
+    type: json
+    description: >-
+      Defines the resource configuration when creating an auth resource in your
+      Amplify project.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/auth
+    body:
+      backendEnvironmentName: "{{backend_environment_name}}"
+      resourceConfig: "{{resource_config}}"
+      resourceName: "{{resource_name}}"
+- key: update_backend_auth
+  name: UpdateBackendAuth
+  description: Updates an existing backend authentication resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_config
+    type: json
+    description: >-
+      Defines the resource configuration when updating an authentication resource in
+      your Amplify project.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/auth/{{backend_environment_name}}
+    body:
+      resourceConfig: "{{resource_config}}"
+      resourceName: "{{resource_name}}"
+- key: get_backend_auth
+  name: GetBackendAuth
+  description: Gets a backend auth details.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/auth/{{backend_environment_name}}/details
+    body:
+      resourceName: "{{resource_name}}"
+- key: import_backend_auth
+  name: ImportBackendAuth
+  description: Imports an existing backend authentication resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: nativeClientId, userPoolId, webClientId. Optional: identityPoolId."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/auth/{{backend_environment_name}}/import
+    body: "{{body}}"
+- key: delete_backend_auth
+  name: DeleteBackendAuth
+  description: Deletes an existing backend authentication resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_name
+    type: text
+    description: The name of this resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/auth/{{backend_environment_name}}/remove
+    body:
+      resourceName: "{{resource_name}}"
+- key: create_token
+  name: CreateToken
+  description: >-
+    Generates a one-time challenge code to authenticate a user into your Amplify
+    Admin UI.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/challenge
+- key: get_token
+  name: GetToken
+  description: Gets the challenge token based on the given appId and sessionId.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: session_id
+    type: text
+    description: The session ID.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  request:
+    method: get
+    path: /backend/{{app_id}}/challenge/{{session_id}}
+- key: delete_token
+  name: DeleteToken
+  description: Deletes the challenge token based on the given appId and sessionId.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: session_id
+    type: text
+    description: The session ID.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/challenge/{{session_id}}/remove
+- key: create_backend_config
+  name: CreateBackendConfig
+  description: Creates a config object for a backend.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: backendManagerAppId."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/config
+    body: "{{body}}"
+- key: remove_backend_config
+  name: RemoveBackendConfig
+  description: Removes the AWS resources required to access the Amplify Admin UI.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/config/remove
+- key: update_backend_config
+  name: UpdateBackendConfig
+  description: Updates the AWS resources required to access the Amplify Admin UI.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: loginAuthConfig."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/config/update
+    body: "{{body}}"
+- key: get_backend
+  name: GetBackend
+  description: Provides project-level details for your Amplify UI project.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: backendEnvironmentName."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/details
+    body: "{{body}}"
+- key: clone_backend
+  name: CloneBackend
+  description: This operation clones an existing backend.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: target_environment_name
+    type: text
+    description: The name of the destination backend environment to be created.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/environments/{{backend_environment_name}}/clone
+    body:
+      targetEnvironmentName: "{{target_environment_name}}"
+- key: delete_backend
+  name: DeleteBackend
+  description: Removes an existing environment from your Amplify project.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/environments/{{backend_environment_name}}/remove
+- key: list_backend_jobs
+  name: ListBackendJobs
+  description: Lists the jobs for the backend of an Amplify app.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: jobId, maxResults, nextToken, operation, status."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/job/{{backend_environment_name}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_backend_job
+  name: GetBackendJob
+  description: Returns information about a specific job.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: job_id
+    type: text
+    description: The ID for the job.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  request:
+    method: get
+    path: /backend/{{app_id}}/job/{{backend_environment_name}}/{{job_id}}
+- key: update_backend_job
+  name: UpdateBackendJob
+  description: Updates a specific job.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: job_id
+    type: text
+    description: The ID for the job.
+  - name: body
+    type: json
+    description: "JSON body. Optional: operation, status."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/job/{{backend_environment_name}}/{{job_id}}
+    body: "{{body}}"
+- key: remove_all_backends
+  name: RemoveAllBackends
+  description: Removes all backend environments from your Amplify project.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: cleanAmplifyApp."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/remove
+    body: "{{body}}"
+- key: create_backend_storage
+  name: CreateBackendStorage
+  description: Creates a backend storage resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_config
+    type: json
+    description: The resource configuration for creating backend storage.
+  - name: resource_name
+    type: text
+    description: The name of the storage resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/storage
+    body:
+      backendEnvironmentName: "{{backend_environment_name}}"
+      resourceConfig: "{{resource_config}}"
+      resourceName: "{{resource_name}}"
+- key: update_backend_storage
+  name: UpdateBackendStorage
+  description: Updates an existing backend storage resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_config
+    type: json
+    description: The resource configuration for updating backend storage.
+  - name: resource_name
+    type: text
+    description: The name of the storage resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/storage/{{backend_environment_name}}
+    body:
+      resourceConfig: "{{resource_config}}"
+      resourceName: "{{resource_name}}"
+- key: get_backend_storage
+  name: GetBackendStorage
+  description: Gets details for a backend storage resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_name
+    type: text
+    description: The name of the storage resource.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/storage/{{backend_environment_name}}/details
+    body:
+      resourceName: "{{resource_name}}"
+- key: import_backend_storage
+  name: ImportBackendStorage
+  description: Imports an existing backend storage resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: serviceName. Optional: bucketName."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/storage/{{backend_environment_name}}/import
+    body: "{{body}}"
+- key: delete_backend_storage
+  name: DeleteBackendStorage
+  description: Removes the specified backend storage resource.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID.
+  - name: backend_environment_name
+    type: text
+    description: The name of the backend environment.
+  - name: resource_name
+    type: text
+    description: The name of the storage resource.
+  - name: service_name
+    type: choice
+    values:
+    - S3
+    description: The name of the storage service.
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /backend/{{app_id}}/storage/{{backend_environment_name}}/remove
+    body:
+      resourceName: "{{resource_name}}"
+      serviceName: "{{service_name}}"
+- key: list_s3_buckets
+  name: ListS3Buckets
+  description: The list of S3 buckets in your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: nextToken."
+  folder: AmplifyBackend
+  connector: amazonaws_com_amplifybackend
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /s3Buckets
+    body: "{{body}}"

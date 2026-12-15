@@ -1,0 +1,6047 @@
+key: agco_ats_com
+name: agco-ats.com
+version: "0.1.0"
+connectors:
+- name: agco_ats_com
+  kind: rest
+  host: secure.agco-ats.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: aftermarket_services_get_certs
+  name: No Documentation Found.
+  description: No Documentation Found.
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AftermarketServices/Certificates
+- key: aftermarket_services_put_ecu
+  name: Activate or Deactivate an ECU, or Report an ECU as Damaged.
+  description: No Documentation Found.
+  params:
+  - name: serial_number
+    type: text
+    description: The serial number of the ECU.
+  - name: body
+    type: json
+    description: "JSON body. Required: EngineSerialNumber, SerialNumber, State. Optional: ActivationCode, DamagedDescription, ReplacesECUSerialNumber."
+  - name: edtinstance_id
+    type: text
+    description: The EDT Instance Id of the kit calling this method.
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AftermarketServices/ECUs/{{serial_number}}
+    query:
+      EDTInstanceId: "{{edtinstance_id}}"
+    body: "{{body}}"
+- key: aftermarket_services_get_engine_iqacodes
+  name: Get injector codes given engine.
+  description: No Documentation Found.
+  params:
+  - name: serial_number
+    type: text
+    description: The serial number of the engine.
+  - name: edtinstance_id
+    type: text
+    description: The EDT Instance Id of the kit calling this method.
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AftermarketServices/Engines/{{serial_number}}/IQACodes
+    query:
+      EDTInstanceId: "{{edtinstance_id}}"
+- key: aftermarket_services_put_iqacodes
+  name: Report the IQA codes used by an engine
+  description: No Documentation Found.
+  params:
+  - name: serial_number
+    type: text
+    description: The serial number of the Engine
+  - name: body
+    type: json
+    description: JSON body.
+  - name: edtinstance_id
+    type: text
+    description: The EDT Instance Id of the kit calling this method.
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AftermarketServices/Engines/{{serial_number}}/IQACodes
+    query:
+      EDTInstanceId: "{{edtinstance_id}}"
+    body: "{{body}}"
+- key: aftermarket_services_get_production_data
+  name: Get production calibration data for given engine.
+  description: No Documentation Found.
+  params:
+  - name: serial_number
+    type: text
+    description: The serial number of the engine.
+  - name: edtinstance_id
+    type: text
+    description: The EDT Instance Id of the kit calling this method.
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AftermarketServices/Engines/{{serial_number}}/ProductionData
+    query:
+      EDTInstanceId: "{{edtinstance_id}}"
+- key: aftermarket_services_get_connection_status
+  name: Check whether there is connectivity to AGCO Power Web Services
+  description: No Documentation Found.
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AftermarketServices/Hello
+- key: aftermarket_services_get_user_status
+  name: Retrieve the status of an EDT Kit Registration with AGCO Power Web Services
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+  - name: dealer_code
+    type: text
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AftermarketServices/UserStatuses
+    query:
+      dealerCode: "{{dealer_code}}"
+      voucherCode: "{{voucher_code}}"
+- key: aftermarket_services_update_user_status
+  name: Update the status of an EDT Kit Registration with AGCO Power Web Services
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DealerCode, VoucherCode. Optional: State."
+  folder: AGCO API/AftermarketServices
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AftermarketServices/UserStatuses
+    body: "{{body}}"
+- key: authentication_put_manage_tokens
+  name: Manage API tokens.
+  description: No Documentation Found.
+  params:
+  - name: user_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: BearerAction, MACAction."
+  folder: AGCO API/Authentication
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AuthenticatedUsers/{{user_id}}/Tokens
+    body: "{{body}}"
+- key: authentication_default
+  name: Authenticate a user.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: password, username. Optional: BearerAction, MACAction."
+  folder: AGCO API/Authentication
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Authentication
+    body: "{{body}}"
+- key: authentication_is_alive
+  name: Acknowledges the connection to the API
+  description: No Documentation Found.
+  folder: AGCO API/Authentication
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Authentication/IsAlive
+- key: authentication_request_password_reset
+  name: Request a password reset.
+  description: No Documentation Found.
+  params:
+  - name: parameter_name
+    type: text
+    description: The query string parameter name to use for supplying the password reset token
+  - name: url
+    type: text
+    description: The URL to direct the user to reset the password.
+  - name: username
+    type: text
+    description: The username to reset the password for
+  folder: AGCO API/Authentication
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Authentication/RequestPasswordReset
+    body:
+      ParameterName: "{{parameter_name}}"
+      Url: "{{url}}"
+      Username: "{{username}}"
+- key: authentication_reset_pasword
+  name: Reset a password
+  description: No Documentation Found.
+  params:
+  - name: new_password
+    type: text
+    description: The new password
+  - name: token
+    type: text
+    description: The password reset token
+  folder: AGCO API/Authentication
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Authentication/ResetPasword
+    body:
+      NewPassword: "{{new_password}}"
+      Token: "{{token}}"
+- key: authorization_categories_get
+  name: Get authorization categories.
+  description: No Documentation Found.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: >-
+      Optional. Filter by categories visible to the provided user with the provided
+      userID.
+  - name: definition_id
+    type: text
+    optional: true
+    description: Optional. Filter by categories containing a definition with the provided ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCategories
+    query:
+      definitionID: "{{definition_id}}"
+      userID: "{{user_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: authorization_categories_post
+  name: Add an authorization category.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, ID, Name."
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/AuthorizationCategories
+    body: "{{body}}"
+- key: authorization_categories_get_users
+  name: Returns a report of access that users have to Authorization Categories.
+  description: No Documentation Found.
+  params:
+  - name: user_ids
+    type: text
+    optional: true
+    description: Optional. Includes only users with IDs on the provided comma-separated list.
+  - name: category_ids
+    type: text
+    optional: true
+    description: >-
+      Optional. Includes only users with categories with IDs on the provided
+      comma-separated list.
+  - name: include_categories
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, include full Authorization Category detail. Defaults to false.
+  - name: include_users
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, include full User detail. Defaults to false.
+  - name: user_search
+    type: text
+    optional: true
+    description: >-
+      Optional. Includes only users with a Name, Username, or Email containing the
+      provided value.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCategories/Users
+    query:
+      categoryIDs: "{{category_ids}}"
+      includeCategories: "{{include_categories}}"
+      includeUsers: "{{include_users}}"
+      userIDs: "{{user_ids}}"
+      userSearch: "{{user_search}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: authorization_categories_put
+  name: Update an authorization category.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, ID, Name."
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AuthorizationCategories/{{id}}
+    body: "{{body}}"
+- key: authorization_categories_delete
+  name: Remove an authorization category.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authorization category.
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/AuthorizationCategories/{{id}}
+- key: authorization_categories_add_user
+  name: Add a category that a user can see.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  - name: user_id
+    type: integer
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/AuthorizationCategories/{{id}}/Users/{{user_id}}
+- key: authorization_categories_remove_user
+  name: Deletes a category a user could see.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  - name: user_id
+    type: integer
+  folder: AGCO API/AuthorizationCategories
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/AuthorizationCategories/{{id}}/Users/{{user_id}}
+- key: authorization_code_definitions_get_authorization_code_definition
+  name: Get authorization code definitions.
+  description: "Additional searches: validationFields[Name]=true and dataFields[Name]=true. These can be used to search for authorization code definitions that have the specified data or validation fields."
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Optional. If specified, filters definitions by name. Starting and ending
+      wildcards (*) supported.
+  - name: created_by_user_id
+    type: integer
+    optional: true
+    description: >-
+      Optional. If specified, filters definitions to those created by the given User
+      ID.
+  - name: deleted_by_user_id
+    type: integer
+    optional: true
+    description: >-
+      Optional. If specified, filters definitions to those deleted by the given User
+      ID.
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Whether to include deleted definitions. 'False' by default.
+  - name: category_id
+    type: text
+    optional: true
+    description: Optional. If specified, filters definitions with the designated categoryID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCodeDefinitions
+    query:
+      categoryID: "{{category_id}}"
+      createdByUserID: "{{created_by_user_id}}"
+      deletedByUserID: "{{deleted_by_user_id}}"
+      includeDeleted: "{{include_deleted}}"
+      name: "{{name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: authorization_code_definitions_post_authorization_code_definitio
+  name: Add an authorization code definition.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: AuthorizationID, CreatedByUserID, CreatedDate, DataFields, DeletedByUserID, DeletedDate, Description, DurationAccuracy, DurationAmount, DurationUnits, HashLength, ID, IsDeleted, RandomLength, ValidationFields."
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/AuthorizationCodeDefinitions
+    body: "{{body}}"
+- key: authorization_code_definitions_add_category_to_definition
+  name: Add a category to an authorizationCodeDefintion.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  - name: category_id
+    type: text
+    description: A category ID, as a GUID.
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/AuthorizationCodeDefinitions/{{id}}/Categories/{{category_id}}
+- key: authorization_code_definitions_remove_category_from_definition
+  name: Deletes the category from the authorization code definition.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  - name: category_id
+    type: text
+    description: A category ID, as a GUID.
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/AuthorizationCodeDefinitions/{{id}}/Categories/{{category_id}}
+- key: get_api_v2_authorization_code_definitions_id
+  name: Get an authorization code definition by its ID
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authorization code definition.
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCodeDefinitions/{{id}}
+- key: authorization_code_definitions_put_authorization_code_definition
+  name: Update an authorization code definition
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authorization code definition.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: AuthorizationID, CreatedByUserID, CreatedDate, DataFields, DeletedByUserID, DeletedDate, Description, DurationAccuracy, DurationAmount, DurationUnits, HashLength, ID, IsDeleted, RandomLength, ValidationFields."
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AuthorizationCodeDefinitions/{{id}}
+    body: "{{body}}"
+- key: authorization_code_definitions_delete_authorization_code_definit
+  name: Disable an authorization code definition
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the authorization code definition.
+  folder: AGCO API/AuthorizationCodeDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/AuthorizationCodeDefinitions/{{id}}
+- key: authorization_codes_get_authorization_codes
+  name: Get authorization codes.
+  description: "Additional searches: validationParameters[Name]=Value and dataParameters[Name]=Value. These can be used to search for authorization codes that have been generated using specified values for data or validation parameters."
+  params:
+  - name: code
+    type: text
+    optional: true
+    description: >-
+      Optional. If provided, searches for entities with the provided authorization
+      code.
+  - name: definition_id
+    type: text
+    optional: true
+    description: Optional. If specified, filters codes by definition id.
+  - name: created_by_user_id
+    type: integer
+    optional: true
+    description: Optional. If specified, filters codes to those created by the given User ID.
+  - name: deleted_by_user_id
+    type: integer
+    optional: true
+    description: Optional. If specified, filters codes to those deleted by the given User ID.
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Whether to include deleted codes. 'False' by default.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCodes
+    query:
+      code: "{{code}}"
+      createdByUserID: "{{created_by_user_id}}"
+      definitionID: "{{definition_id}}"
+      deletedByUserID: "{{deleted_by_user_id}}"
+      includeDeleted: "{{include_deleted}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: authorization_codes_post_authorization_code
+  name: Generates an authorization code using the provided definition and parameters.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Code, CreatedByUserID, CreatedDate, DataParameters, DefinitionID, DeletedByUserID, DeletedDate, EffectiveDate, ID, IsDeleted, ValidationParameters."
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/AuthorizationCodes
+    body: "{{body}}"
+- key: authorization_codes_get_authorization_code
+  name: Get an authorization code by its ID.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The id of the authorization code.
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCodes/{{id}}
+- key: authorization_codes_put_authorization_code
+  name: Update an authorization code.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The id of the authorization code.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Code, CreatedByUserID, CreatedDate, DataParameters, DefinitionID, DeletedByUserID, DeletedDate, EffectiveDate, ID, IsDeleted, ValidationParameters."
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/AuthorizationCodes/{{id}}
+    body: "{{body}}"
+- key: authorization_codes_delete_authorization_code
+  name: Hide an authorization code.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The id of the authorization code.
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/AuthorizationCodes/{{id}}
+- key: authorization_codes_get_contact_information
+  name: Get contact information for an authorization code.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The id of the authorization code.
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCodes/{{id}}/ContactInformation
+- key: authorization_codes_validate_authorization_code
+  name: No Documentation Found. (authorization_codes_validate_authorization_code)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  folder: AGCO API/AuthorizationCodes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationCodes/{{id}}/Validate
+- key: authorization_contact_information_get
+  name: Get contact information for authorization codes.
+  description: No Documentation Found.
+  params:
+  - name: authorization_code
+    type: text
+    optional: true
+    description: Optional. Search by authorization code.
+  - name: after_date
+    type: timestamp
+    optional: true
+    description: >-
+      Optional. Include only data for authorization codes created after a provided
+      date.
+  - name: before_date
+    type: timestamp
+    optional: true
+    description: >-
+      Optional. Include only data for authorization codes created before a provided
+      date.
+  - name: dealer_code
+    type: text
+    optional: true
+    description: Optional. Search by dealer code.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/AuthorizationContactInformation
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/AuthorizationContactInformation
+    query:
+      afterDate: "{{after_date}}"
+      authorizationCode: "{{authorization_code}}"
+      beforeDate: "{{before_date}}"
+      dealerCode: "{{dealer_code}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: authorization_contact_information_post
+  name: Add contact information for authorization code.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AuthorizationCodeID, Contact, DealerCode, Dealership, Phone. Optional: Code, CreatedBy, CreatedDate, DefinitionName, Email, ID, Notes."
+  folder: AGCO API/AuthorizationContactInformation
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/AuthorizationContactInformation
+    body: "{{body}}"
+- key: brands_brands
+  name: Gets a list of Brands.
+  description: No Documentation Found.
+  folder: AGCO API/Brands
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Brands
+- key: bundles_get_bundles
+  name: Get the list of bundles.
+  description: No Documentation Found.
+  params:
+  - name: update_group_id
+    type: text
+    optional: true
+    description: Optional. Filter by UpdateGroup ID.
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Filter by active status.
+  - name: bundle_number
+    type: integer
+    optional: true
+    description: Optional. If provided, filters by BundleNumber.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Bundles
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Bundles
+    query:
+      Active: "{{active}}"
+      BundleNumber: "{{bundle_number}}"
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: bundles_post_bundle
+  name: Add a Bundle to the Update System.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: BundleNumber, Description, UpdateGroupID. Optional: Active, BundleID."
+  folder: AGCO API/Bundles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Bundles
+    body: "{{body}}"
+- key: bundles_get_bundle
+  name: Get a specific Bundle by ID.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Bundle ID
+  folder: AGCO API/Bundles
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Bundles/{{id}}
+- key: bundles_put_bundle
+  name: Modify a Bundle in the Update System.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the Bundle
+  - name: body
+    type: json
+    description: "JSON body. Required: BundleNumber, Description, UpdateGroupID. Optional: Active, BundleID."
+  folder: AGCO API/Bundles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Bundles/{{id}}
+    body: "{{body}}"
+- key: bundles_delete_bundle
+  name: Delete a Bundle.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Bundle ID to Delete
+  folder: AGCO API/Bundles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Bundles/{{id}}
+- key: clients_get
+  name: Get a List of Clients in the Update System.
+  description: No Documentation Found.
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: Optional. Filter clients by Tag. Wildcards are supported (*).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Clients
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Clients
+    query:
+      Tag: "{{tag}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_system_get_cached_files
+  name: Get a list of Cached Files installed on the client Machine.
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: The ClientID of the Client
+  - name: expired
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Only Expired Files (true|false)
+  folder: AGCO API/UpdateSystem
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Clients/{{client_id}}/CachedFiles
+    query:
+      Expired: "{{expired}}"
+- key: package_reports_default
+  name: Get the package reports for a client.
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: The Client ID
+  folder: AGCO API/PackageReports
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Clients/{{client_id}}/PackageReports
+- key: put_api_v2_clients_client_id_package_reports
+  name: Submit a package report
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: The Client ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: Categories, PackageDescription, PackageID."
+  folder: AGCO API/PackageReports
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Clients/{{client_id}}/PackageReports
+    body: "{{body}}"
+- key: package_reports_batch
+  name: Submit a batch of package reports
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: The Client ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/PackageReports
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Clients/{{client_id}}/PackageReports/Batch
+    body: "{{body}}"
+- key: get_api_v2_clients_id
+  name: Get a Client in the Update System.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Client ID
+  folder: AGCO API/Clients
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Clients/{{id}}
+- key: clients_put
+  name: Update a Client.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Client ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: ClientID, LastCheckin, Tag."
+  folder: AGCO API/Clients
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Clients/{{id}}
+    body: "{{body}}"
+- key: clients_get_available_subscriptions
+  name: Get a Client's Available Update Group Subscriptions
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Client ID
+  - name: update_group_id
+    type: text
+    optional: true
+    description: Optional. Filter by Update Group.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Clients
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Clients/{{id}}/AvailableUpdateGroupSubscriptions
+    query:
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: clients_get_subscriptions
+  name: Get a Client's Current Update Group Subscriptions
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Client ID
+  - name: update_group_id
+    type: text
+    optional: true
+    description: Optional. Filter by Update Group.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Clients
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Clients/{{id}}/UpdateGroupSubscriptions
+    query:
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: content_definitions_put_content_definition_attributes
+  name: No Documentation Found. (content_definitions_put_content_definition_attributes)
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentDefinitionAttributes/Batch
+    body: "{{body}}"
+- key: content_definitions_put_content_definition_attribute_async
+  name: Update an Attribute for a ContentDefinition
+  description: No Documentation Found.
+  params:
+  - name: content_definition_attribute_id
+    type: integer
+    description: The ID of the Attribute to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ContentDefinitionID, ID, Value."
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentDefinitionAttributes/{{content_definition_attribute_id}}
+    body: "{{body}}"
+- key: content_definitions_delete_content_definition_attribute
+  name: Remove an Attribute from a ContentDefinition
+  description: No Documentation Found.
+  params:
+  - name: content_definition_attribute_id
+    type: integer
+    description: The ID of the Attribute to remove.
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/ContentDefinitionAttributes/{{content_definition_attribute_id}}
+- key: content_definitions_get_content_definitions
+  name: Get ContentDefinitions
+  description: >-
+    Gets a collection of ContentDefinitions. When successful, the response is a
+    PagedResponse of ContentDefinitions. If unsuccessful, an appropriate ApiError is
+    returned.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: Optional. Filter by UserID.
+  - name: include_attributes
+    type: text
+    optional: true
+    description: >-
+      Names of Attributes to include when retrieving this definition. This should be
+      a comma-separated list. If not provided, Attributes are not included. If '*', all
+      Attributes are included.
+  - name: name
+    type: text
+    optional: true
+    description: Optional. Filter by Name. Supports beginning and ending wildcard (*).
+  - name: type_id
+    type: integer
+    optional: true
+    description: Optional. Filter by TypeID.
+  - name: package_type_id
+    type: text
+    optional: true
+    description: Optional. Filter by PackageTypeID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentDefinitions
+    query:
+      includeAttributes: "{{include_attributes}}"
+      name: "{{name}}"
+      packageTypeID: "{{package_type_id}}"
+      typeID: "{{type_id}}"
+      userID: "{{user_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: content_definitions_post_content_definition
+  name: Create a ContentDefinition
+  description: >-
+    Creates a ContentDefinition. The body of the POST is the ContentDefinition to
+    create. The ContentDefinitionID will be assigned on creation of the Job. When
+    successful, the response is the JobID. If unsuccessful, an appropriate ApiError is
+    returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description. Optional: Attributes, ContentDefinitionID, Name, PackageTypeID, TypeID."
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentDefinitions
+    body: "{{body}}"
+- key: content_definitions_get_content_definition
+  name: Get a ContentDefinition by ID
+  description: >-
+    Gets a ContentDefinition by ID. When successful, the response is the requested
+    ContentDefinition. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: content_definition_id
+    type: integer
+    description: The ID of the ContentDefinition to get.
+  - name: include_attributes
+    type: text
+    optional: true
+    description: >-
+      Names of Attributes to include when retrieving this definition. This should be
+      a comma-separated list. If not provided, Attributes are not included. If '*', all
+      Attributes are included.
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentDefinitions/{{content_definition_id}}
+    query:
+      includeAttributes: "{{include_attributes}}"
+- key: content_definitions_put_content_definition
+  name: Update a ContentDefinition
+  description: >-
+    Updates a ContentDefinition. The body of the PUT is the updated
+    ContentDefinition. When successful, the response is empty. If unsuccessful, an appropriate
+    ApiError is returned.
+  params:
+  - name: content_definition_id
+    type: integer
+    description: The ID of the ContentDefinition to update
+  - name: body
+    type: json
+    description: "JSON body. Required: Description. Optional: Attributes, ContentDefinitionID, Name, PackageTypeID, TypeID."
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentDefinitions/{{content_definition_id}}
+    body: "{{body}}"
+- key: content_definitions_delete_content_definition
+  name: Delete a ContentDefinition
+  description: >-
+    Deletes an ContentDefinition. When successful, the response is empty. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: content_definition_id
+    type: integer
+    description: The ID of the ContentDefinition to delete
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/ContentDefinitions/{{content_definition_id}}
+- key: content_definitions_get_content_definition_attributes
+  name: Get Attributes for a ContentDefinition
+  description: No Documentation Found.
+  params:
+  - name: content_definition_id
+    type: integer
+    description: The ID of the ContentDefinition.
+  - name: name
+    type: text
+    optional: true
+    description: Optional. Filter the attributes by Name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentDefinitions/{{content_definition_id}}/Attributes
+    query:
+      name: "{{name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: content_definitions_post_content_definition_attribute
+  name: Add an Attribute to a ContentDefinition
+  description: No Documentation Found.
+  params:
+  - name: content_definition_id
+    type: integer
+    description: The ID of the ContentDefinition
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ContentDefinitionID, ID, Value."
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentDefinitions/{{content_definition_id}}/Attributes
+    body: "{{body}}"
+- key: content_definitions_post_content_definition_attributes
+  name: No Documentation Found. (content_definitions_post_content_definition_attributes)
+  description: No Documentation Found.
+  params:
+  - name: content_definition_id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/ContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentDefinitions/{{content_definition_id}}/Attributes/Batch
+    body: "{{body}}"
+- key: content_release_get_content_release_version
+  name: Get ContentReleaseVersion
+  description: >-
+    Gets a collection of ContentReleaseVersion. When successful, the response is a
+    PagedResponse of ContentReleaseVersion. If unsuccessful, an appropriate ApiError
+    is returned.
+  params:
+  - name: deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Filter by deleted.
+  - name: release_id
+    type: integer
+    optional: true
+    description: Optional. Filter by releaseID.
+  - name: user_id
+    type: integer
+    optional: true
+    description: Optional. Filter by UserID.
+  - name: content_definition_id
+    type: integer
+    optional: true
+    description: Optional. Filter by ContentDefinitionID.
+  - name: version
+    type: integer
+    optional: true
+    description: Optional. Filter by Version.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/ContentRelease
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentReleases
+    query:
+      contentDefinitionID: "{{content_definition_id}}"
+      deleted: "{{deleted}}"
+      releaseID: "{{release_id}}"
+      userId: "{{user_id}}"
+      version: "{{version}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: content_release_post_content_release
+  name: Create a ContentReleaseVersion
+  description: >-
+    Creates a ContentReleaseVersion. The body of the POST is the
+    ContentReleaseVersion to create. The ContentReleaseId will be assigned on creation of the Job. When
+    successful, the response is the contentReleaseId. If unsuccessful, an
+    appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContentDefinitionID, ContentReleaseID, Deleted, PublisherUserID, ReleaseID, TestReportUrl, UpdatedDate, Version."
+  folder: AGCO API/ContentRelease
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentReleases
+    body: "{{body}}"
+- key: get_api_v2_content_releases_content_release_id
+  name: Get a Content Release Version by ID
+  description: >-
+    Gets a ContentReleaseVersion by ID. When successful, the response is the
+    requested ContentReleaseVersion. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: content_release_id
+    type: integer
+    description: The ID of the ContentReleaseVersion to get.
+  folder: AGCO API/ContentRelease
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentReleases/{{content_release_id}}
+- key: content_release_put_content_definition
+  name: Update a ContentReleaseVersion
+  description: >-
+    Updates a ContentReleaseVersion. The body of the PUT is the updated
+    ContentReleaseVersion. When successful, the response is empty. If unsuccessful, an
+    appropriate ApiError is returned.
+  params:
+  - name: content_release_id
+    type: integer
+    description: The ID of the ContentReleaseVersion to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContentDefinitionID, ContentReleaseID, Deleted, PublisherUserID, ReleaseID, TestReportUrl, UpdatedDate, Version."
+  folder: AGCO API/ContentRelease
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentReleases/{{content_release_id}}
+    body: "{{body}}"
+- key: content_release_delete_content_release_versionn
+  name: Delete a ContentReleaseVersion
+  description: >-
+    Deletes an ContentReleaseVersion. When successful, the response is empty. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: content_release_id
+    type: integer
+    description: The ID of the ContentReleaseVersion to delete
+  folder: AGCO API/ContentRelease
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/ContentReleases/{{content_release_id}}
+- key: content_submissions_put_content_submission_attributes
+  name: No Documentation Found. (content_submissions_put_content_submission_attributes)
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentSubmissionAttributes/Batch
+    body: "{{body}}"
+- key: content_submissions_put_content_submission_attribute_async
+  name: Update an Attribute for a ContentSubmission
+  description: No Documentation Found.
+  params:
+  - name: content_submission_attribute_id
+    type: integer
+    description: The ID of the Attribute to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ContentSubmissionID, ID, Value."
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentSubmissionAttributes/{{content_submission_attribute_id}}
+    body: "{{body}}"
+- key: content_submissions_delete_content_submission_attribute
+  name: Remove an Attribute from a ContentSubmission
+  description: No Documentation Found.
+  params:
+  - name: content_submission_attribute_id
+    type: integer
+    description: The ID of the Attribute to remove.
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/ContentSubmissionAttributes/{{content_submission_attribute_id}}
+- key: content_submission_types_get_content_submission_types
+  name: Returns available Content Submission Types.
+  description: No Documentation Found.
+  params:
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: AGCO API/ContentSubmissionTypes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentSubmissionTypes
+    query:
+      enabled: "{{enabled}}"
+- key: content_submission_types_post_content_submission_type
+  name: Add a Content Submission Type
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, Name. Optional: AttributeTemplate, BuildDefinitionID, CategoryTemplate, Enabled, ID, InventoryPackageID, JobID, ReleaseNotesDescription."
+  folder: AGCO API/ContentSubmissionTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentSubmissionTypes
+    body: "{{body}}"
+- key: content_submission_types_get_content_submission_type
+  name: Retrieves a Content Submission Type by its ID.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the Content Submission Type
+  folder: AGCO API/ContentSubmissionTypes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentSubmissionTypes/{{id}}
+- key: content_submission_types_put_content_submission_type
+  name: Update a Content Submission Type
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the Content Submission Type
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, Name. Optional: AttributeTemplate, BuildDefinitionID, CategoryTemplate, Enabled, ID, InventoryPackageID, JobID, ReleaseNotesDescription."
+  folder: AGCO API/ContentSubmissionTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentSubmissionTypes/{{id}}
+    body: "{{body}}"
+- key: content_submission_types_delete_content_submission_type
+  name: Remove a Content Submission Type
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The ID of the Content Submission Type
+  folder: AGCO API/ContentSubmissionTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/ContentSubmissionTypes/{{id}}
+- key: content_submissions_get_content_submissions
+  name: Get ContentSubmissions
+  description: "Gets a collection of ContentSubmissions. When successful, the response is a PagedResponse of ContentSubmissions. Additional searches: attributes[Name]=Value. This can be used to search for submissions that have the specified values for attributes. Beginning and ending wildcard (*) supported for value. If unsuccessful, an appropriate ApiError is returned."
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: Optional. Filter by UserID.
+  - name: content_definition_id
+    type: integer
+    optional: true
+    description: Optional. Filter by ContentDefinitionID
+  - name: include_attributes
+    type: text
+    optional: true
+    description: >-
+      Names of Attributes to include when retrieving this submission. This should be
+      a comma-separated list. If not provided, Attributes are not included. If '*', all
+      Attributes are included.
+  - name: release_id
+    type: integer
+    optional: true
+    description: >-
+      Optional. Filter the submissions by whether they are part of the Release with
+      the specified Release ID.
+  - name: type_id
+    type: integer
+    optional: true
+    description: Optional. Filter submissions by their ContentDefinition's Type ID.
+  - name: version
+    type: integer
+    optional: true
+    description: Optional. Filter submissions by their Version.
+  - name: include_definition
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. If true, includes the ContentDefinition for each submission.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentSubmissions
+    query:
+      contentDefinitionID: "{{content_definition_id}}"
+      includeAttributes: "{{include_attributes}}"
+      includeDefinition: "{{include_definition}}"
+      releaseID: "{{release_id}}"
+      typeID: "{{type_id}}"
+      userID: "{{user_id}}"
+      version: "{{version}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: content_submissions_post_content_submission
+  name: Create a ContentSubmission
+  description: >-
+    Creates a ContentSubmission. The body of the POST is the ContentSubmission to
+    create. The ContentSubmissionID will be assigned on creation of the Job. When
+    successful, the response is the ContentSubmissionID. If unsuccessful, an appropriate
+    ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Attributes, BuildID, ContentDefinitionID, ContentSubmissionID, Definition, JobRunID, PackageID, ReleaseNotes, Repository, Revision, SubmissionDate, UserID, Version."
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentSubmissions
+    body: "{{body}}"
+- key: content_submissions_get_content_submission
+  name: Get a ContentSubmission by ID
+  description: >-
+    Gets a ContentSubmission by ID. When successful, the response is the requested
+    ContentSubmission. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: content_submission_id
+    type: integer
+    description: The ID of the ContentSubmission to get.
+  - name: include_attributes
+    type: text
+    optional: true
+    description: >-
+      Names of Attributes to include when retrieving this submission. This should be
+      a comma-separated list.
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}
+    query:
+      includeAttributes: "{{include_attributes}}"
+- key: content_submissions_put_content_submission
+  name: Update a ContentSubmission
+  description: >-
+    Updates a ContentSubmission. The body of the PUT is the updated
+    ContentSubmission. When successful, the response is empty. If unsuccessful, an appropriate
+    ApiError is returned.
+  params:
+  - name: content_submission_id
+    type: integer
+    description: The ID of the ContentSubmission to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: Attributes, BuildID, ContentDefinitionID, ContentSubmissionID, Definition, JobRunID, PackageID, ReleaseNotes, Repository, Revision, SubmissionDate, UserID, Version."
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}
+    body: "{{body}}"
+- key: content_submissions_delete_content_submission
+  name: Delete a ContentSubmission
+  description: >-
+    Deletes an ContentSubmission. When successful, the response is empty. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: content_submission_id
+    type: integer
+    description: The ID of the ContentSubmission to delete
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}
+- key: content_submissions_get_content_submission_attributes
+  name: Get Attributes for a ContentSubmission
+  description: No Documentation Found.
+  params:
+  - name: content_submission_id
+    type: integer
+    description: The ID of the ContentSubmission.
+  - name: name
+    type: text
+    optional: true
+    description: Optional. Filter the attributes by Name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}/Attributes
+    query:
+      name: "{{name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: content_submissions_post_content_submission_attribute
+  name: Add an Attribute to a ContentSubmission
+  description: No Documentation Found.
+  params:
+  - name: content_submission_id
+    type: integer
+    description: The ID of the ContentSubmission
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ContentSubmissionID, ID, Value."
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}/Attributes
+    body: "{{body}}"
+- key: content_submissions_post_content_submission_attributes
+  name: No Documentation Found. (content_submissions_post_content_submission_attributes)
+  description: No Documentation Found.
+  params:
+  - name: content_submission_id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}/Attributes/Batch
+    body: "{{body}}"
+- key: content_submissions_get_content_submission_status
+  name: Get the status of a ContentSubmission
+  description: No Documentation Found.
+  params:
+  - name: content_submission_id
+    type: integer
+    description: The ID of the ContentSubmission to get.
+  - name: include_activity_run_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: True to include all status details if JobRun. Defaults to false
+  folder: AGCO API/ContentSubmissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/ContentSubmissions/{{content_submission_id}}/Status
+    query:
+      includeActivityRunDetails: "{{include_activity_run_details}}"
+- key: dealer_by_country_get_countries
+  name: Get a total count of dealers per country
+  description: No Documentation Found.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/DealerByCountry
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/DealerByCountry
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: dealers_get_dealers
+  name: Get a list of dealers.
+  description: No Documentation Found.
+  params:
+  - name: brand
+    type: text
+    optional: true
+    description: The brand to filter by.
+  - name: shipping_country
+    type: text
+    optional: true
+    description: The country to filter by.
+  - name: dealer_name
+    type: text
+    optional: true
+    description: The partial Dealer Name to filter by. Wildcard supported (*).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Dealers
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Dealers
+    query:
+      Brand: "{{brand}}"
+      DealerName: "{{dealer_name}}"
+      ShippingCountry: "{{shipping_country}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: dealers_get_dealerby_dealer_code
+  name: Lookup a dealer using a dealer code.
+  description: No Documentation Found.
+  params:
+  - name: dealer_code
+    type: text
+    description: The Dealer Code to Search for
+  folder: AGCO API/Dealers
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Dealers/{{dealer_code}}
+- key: files_get_files
+  name: Get a paged response of file metadata.
+  description: No Documentation Found.
+  params:
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates whether to include files marked as removed.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Files
+    query:
+      includeDeleted: "{{include_deleted}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: files_post_file
+  name: >-
+    Create the metadata for a file before uploading. The State of the File should
+    be 'Created'.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CRC, ContentType, Description, IsPublic, Name, Path, State. Optional: Id, Size."
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Files
+    body: "{{body}}"
+- key: files_get_file
+  name: Gets a file's metadata.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Files/{{id}}
+- key: files_put_file
+  name: Update the metadata for a file. Size may not be modified by the client.
+  description: >-
+    Update the metadata for a file. Size may not be modified by the client. Set
+    status to 'Available' to publish a file. The file must be uploaded. Set status to
+    'Created' to reset a file's contents and re-upload. A file may only be 'Removed' by
+    the DELETE method.
+  params:
+  - name: id
+    type: text
+    description: The file's id
+  - name: body
+    type: json
+    description: "JSON body. Required: CRC, ContentType, Description, IsPublic, Name, Path, State. Optional: Id, Size."
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Files/{{id}}
+    body: "{{body}}"
+- key: files_delete_file
+  name: >-
+    Mark a file as 'Removed'. Disables download of the file and hides metadata from
+    GET all method
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The file's id.
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Files/{{id}}
+- key: files_get_file_contents
+  name: >-
+    Download the contents of a file. The current State of the File should be
+    'Available'.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The file's metadata.
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Files/{{id}}/FileContents
+- key: files_put_file_contents
+  name: >-
+    Upload the contents of a file. The current State of the File should be
+    'Created'.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The file's metadata.
+  folder: AGCO API/Files
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Files/{{id}}/FileContents
+- key: global_image_categories_get_files
+  name: Get a paged response of file metadata. (global_image_categories_get_files)
+  description: No Documentation Found.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/GlobalImageCategories
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/GlobalImageCategories
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: global_image_categories_post_file
+  name: Create the metadata for a file before uploading. The State should be 'Created'.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: Id."
+  folder: AGCO API/GlobalImageCategories
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/GlobalImageCategories
+    body: "{{body}}"
+- key: global_image_categories_get_file
+  name: Gets a file's metadata. (global_image_categories_get_file)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The file's id.
+  folder: AGCO API/GlobalImageCategories
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/GlobalImageCategories/{{id}}
+- key: global_images_get_global_images
+  name: Get a paged response of GlobalImage.
+  description: No Documentation Found.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      Optional. Searches for matching global images with the matching Category Name,
+      Publisher or Description
+  - name: category_id
+    type: text
+    optional: true
+  - name: publisher
+    type: text
+    optional: true
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates whether to include GlobalImages marked as removed.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/GlobalImages
+    query:
+      categoryId: "{{category_id}}"
+      includeDeleted: "{{include_deleted}}"
+      publisher: "{{publisher}}"
+      search: "{{search}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: global_images_post_global_image
+  name: >-
+    Create the metadata for a GlobalImage before uploading. The State should be
+    'Created'.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CRC, Description, Height, Name, State, ThumbnailCRC, Width. Optional: Categories, Date, Id, Publisher, Size, ThumbnailSize."
+  - name: override_publisher_or_date
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to set the publisher and date to the provided values.
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/GlobalImages
+    query:
+      overridePublisherOrDate: "{{override_publisher_or_date}}"
+    body: "{{body}}"
+- key: global_images_get_global_image
+  name: Gets a GlobalImage's metadata.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The GlobalImage's id.
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/GlobalImages/{{id}}
+- key: global_images_put_global_image
+  name: Update the metadata for an image.
+  description: >-
+    Update the metadata for an image. Size may not be modified by the client. Set
+    status to 'Available' to publish an image. Both the image and thumbnail must be
+    uploaded. Set status to 'Created' to reset an image's contents and re-upload. A
+    file may only be 'Removed' by the DELETE method.
+  params:
+  - name: id
+    type: text
+    description: The GlobalImage's id.
+  - name: body
+    type: json
+    description: "JSON body. Required: CRC, Description, Height, Name, State, ThumbnailCRC, Width. Optional: Categories, Date, Id, Publisher, Size, ThumbnailSize."
+  - name: override_publisher_or_date
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to set the publisher and date to the provided values.
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/GlobalImages/{{id}}
+    query:
+      overridePublisherOrDate: "{{override_publisher_or_date}}"
+    body: "{{body}}"
+- key: global_images_delete_file
+  name: >-
+    Mark a file as 'Removed'. Disables download of the image and hides metadata
+    from GET all method
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The GlobalImage's id.
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/GlobalImages/{{id}}
+- key: global_images_get_global_image_contents
+  name: >-
+    Download the contents of a GlobalImage. The current State of the GlobalImage
+    should be 'Available'.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The global image metadata id.
+  - name: is_full_image
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicated whether to download the full image or the thumbnail. Defaults to
+      'true'.
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/GlobalImages/{{id}}/ImageContents
+    query:
+      isFullImage: "{{is_full_image}}"
+- key: global_images_put_global_image_contents
+  name: >-
+    Upload the contents of a GlobalImage. The current State of the File for the
+    GlobalImage should be 'Created'.
+  description: >-
+    Both the image and thumbnail must be uploaded. Set isFullImage = 'True' for
+    Full Image, isFullImage = 'False' for Thumbnail
+  params:
+  - name: id
+    type: text
+    description: The global image metadata id.
+  - name: is_full_image
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicated whether this is the full image or the thumbnail. Defaults to 'true'.
+  folder: AGCO API/GlobalImages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/GlobalImages/{{id}}/ImageContents
+    query:
+      isFullImage: "{{is_full_image}}"
+- key: languages_get_languages
+  name: >-
+    Get a list of the languages for which translations are supported. Returns a
+    PagedResponse of Language objects.
+  description: No Documentation Found.
+  params:
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether to include languages marked as deleted. Defaults to false
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Languages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Languages
+    query:
+      includeDeleted: "{{include_deleted}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: languages_create_language
+  name: >-
+    Add a Language to support for translations. Accepts a Language object. Returns
+    the Id of the created object.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, LocaleId. Optional: IsDeleted."
+  folder: AGCO API/Languages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Languages
+    body: "{{body}}"
+- key: languages_get_language
+  name: Get a language by its id. Returns a Language object
+  description: No Documentation Found.
+  params:
+  - name: locale_id
+    type: integer
+  folder: AGCO API/Languages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Languages/{{locale_id}}
+- key: languages_update_language
+  name: Update a language’s description. Accepts a Language object.
+  description: No Documentation Found.
+  params:
+  - name: locale_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, LocaleId. Optional: IsDeleted."
+  folder: AGCO API/Languages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Languages/{{locale_id}}
+    body: "{{body}}"
+- key: languages_delete_language
+  name: >-
+    Remove a Language from those supported for translations. Marks language as
+    deleted.
+  description: No Documentation Found.
+  params:
+  - name: locale_id
+    type: integer
+  folder: AGCO API/Languages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Languages/{{locale_id}}
+- key: license_activations_post
+  name: Create a license activation.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DealerCode, PostalCode, SystemInfo, VoucherCode. Optional: LicenseActivationType."
+  folder: AGCO API/LicenseActivations
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/LicenseActivations
+    body: "{{body}}"
+- key: license_activations_post_register_edtlite
+  name: Register an EDT Lite with the Server
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ExpirationDate, InstanceID, VoucherCode. Optional: DealerCode."
+  folder: AGCO API/LicenseActivations
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/LicenseActivations/RegisterEDTLite
+    body: "{{body}}"
+- key: license_activations_put
+  name: Update a license activiation.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the license.
+  - name: body
+    type: json
+    description: "JSON body. Required: LicenseVersion. Optional: SystemInfo."
+  folder: AGCO API/LicenseActivations
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/LicenseActivations/{{id}}
+    body: "{{body}}"
+- key: license_activations_put_confirm
+  name: Confirm that the client has applied the updated license.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the license
+  - name: license_version
+    type: text
+    description: The license version to confirm
+  folder: AGCO API/LicenseActivations
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/LicenseActivations/{{id}}/Confirm
+    body:
+      LicenseVersion: "{{license_version}}"
+- key: licenses_get
+  name: Gets a list of licenses with the specified criteria.
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+    optional: true
+    description: Optional. Filter by VoucherCode
+  - name: dealer_code
+    type: text
+    optional: true
+    description: Optional. Filter by DealerCode
+  - name: status
+    type: choice
+    values:
+    - Active
+    - Inactive
+    - All
+    optional: true
+    description: Optional. Filter by Status. By default only active licenses will be returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Licenses
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Licenses
+    query:
+      DealerCode: "{{dealer_code}}"
+      Status: "{{status}}"
+      VoucherCode: "{{voucher_code}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v2_licenses_id
+  name: Get a license.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the license to get.
+  folder: AGCO API/Licenses
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Licenses/{{id}}
+- key: logs_get_logs
+  name: Get the API System logs, most recent first.
+  description: No Documentation Found.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Logs
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Logs
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: logs_post_log
+  name: Add a Log entry
+  description: No Documentation Found.
+  params:
+  - name: message
+    type: text
+    description: Message to enter into the log
+  folder: AGCO API/Logs
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Logs
+    query:
+      Message: "{{message}}"
+- key: logs_get_log
+  name: Get a log by ID
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Log ID
+  folder: AGCO API/Logs
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Logs/{{id}}
+- key: notifications_post_mail
+  name: Sends an email message.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: IsBodyHtml, MessageBody, Subject, To_Addresses. Optional: CC_Addresses."
+  folder: AGCO API/Notifications
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Notifications
+    body: "{{body}}"
+- key: package_types_get
+  name: Get all of the Package Types.
+  description: No Documentation Found.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: Optional. The user ID to sort packageTypes by the user's access
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/PackageTypes
+    query:
+      userID: "{{user_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: package_types_post
+  name: Add a Package Type.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description. Optional: Attribute, Category, Icon, InventoryFrequency, InventoryPackage, LocalizedDescription, LocalizedName, MaxDeltaPackages, PackageTypeID."
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/PackageTypes
+    body: "{{body}}"
+- key: get_api_v2_package_types_id
+  name: Get a specific Package Type.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Package Type ID
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/PackageTypes/{{id}}
+- key: package_types_put
+  name: Modify a Package Type.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Package Type
+  - name: body
+    type: json
+    description: "JSON body. Required: Description. Optional: Attribute, Category, Icon, InventoryFrequency, InventoryPackage, LocalizedDescription, LocalizedName, MaxDeltaPackages, PackageTypeID."
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/PackageTypes/{{id}}
+    body: "{{body}}"
+- key: package_types_delete
+  name: Delete a Package Type.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Package Type ID
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/PackageTypes/{{id}}
+- key: package_types_add_package_type_user
+  name: Add a package type that a user can see.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Package Type
+  - name: user_id
+    type: integer
+    description: The userID to link to the package type
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/PackageTypes/{{id}}/Users/{{user_id}}
+- key: package_types_remove_package_type_user
+  name: Deletes a package type a user could see.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Package Type
+  - name: user_id
+    type: integer
+    description: The userID to link to the package type
+  folder: AGCO API/PackageTypes
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/PackageTypes/{{id}}/Users/{{user_id}}
+- key: package_typeto_bundles_get
+  name: Get all of the Package Type to Bundle Relationships.
+  description: No Documentation Found.
+  params:
+  - name: bundle_id
+    type: text
+    optional: true
+    description: Optional. Filter by BundleID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/PackageTypetoBundles
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/PackageTypetoBundles
+    query:
+      BundleID: "{{bundle_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: package_typeto_bundles_post
+  name: Add a new Package Type ID to Bundle Relationship.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: BundleID, PackageTypeID, PackageVersion, Priority. Optional: SubscriptionType."
+  folder: AGCO API/PackageTypetoBundles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/PackageTypetoBundles
+    body: "{{body}}"
+- key: package_typeto_bundles_put
+  name: Update a Package Type ID to Bundle Relationship.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: BundleID, PackageTypeID, PackageVersion, Priority. Optional: SubscriptionType."
+  folder: AGCO API/PackageTypetoBundles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/PackageTypetoBundles
+    body: "{{body}}"
+- key: package_typeto_bundles_delete
+  name: Delete a Package Type to Bundle Relationship.
+  description: No Documentation Found.
+  params:
+  - name: bundle_id
+    type: text
+    description: The BundleID
+  - name: package_type_id
+    type: text
+    description: The PackageTypeID
+  folder: AGCO API/PackageTypetoBundles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/PackageTypetoBundles
+    query:
+      BundleID: "{{bundle_id}}"
+      PackageTypeID: "{{package_type_id}}"
+- key: packages_get_packages
+  name: List Packages.
+  description: No Documentation Found.
+  params:
+  - name: package_type_id
+    type: text
+    optional: true
+    description: Optional. If provided, filters by PackageTypeID.
+  - name: version
+    type: integer
+    optional: true
+    description: Optional. If provided, filters by Version.
+  - name: released
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. If provided, filters by Released.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Packages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Packages
+    query:
+      PackageTypeID: "{{package_type_id}}"
+      Released: "{{released}}"
+      Version: "{{version}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: packages_post_package
+  name: Add a Package to the Update System.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CRC, Description, PackageTypeID, ReleaseDate, Url, Version. Optional: Autorun, LocalizedName, Notes, PackageID, PreviousVersion, Released, RemoveOnSuccess, Size, Switches."
+  folder: AGCO API/Packages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Packages
+    body: "{{body}}"
+- key: packages_get_package
+  name: Find a Package.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Package ID to Search for
+  folder: AGCO API/Packages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Packages/{{id}}
+- key: packages_put_package
+  name: Modify a Packge to the Update System.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The unique ID of the Package
+  - name: body
+    type: json
+    description: "JSON body. Required: CRC, Description, PackageTypeID, ReleaseDate, Url, Version. Optional: Autorun, LocalizedName, Notes, PackageID, PreviousVersion, Released, RemoveOnSuccess, Size, Switches."
+  folder: AGCO API/Packages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Packages/{{id}}
+    body: "{{body}}"
+- key: packages_delete_package
+  name: Delete a Package.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Package ID to Delete
+  folder: AGCO API/Packages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Packages/{{id}}
+- key: permissions_get_permissions
+  name: List Permissions
+  description: No Documentation Found.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by permission name. Supports ending wildcard (*). Optional.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Permissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Permissions
+    query:
+      name: "{{name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: permissions_post_permission
+  name: Adds a Permission
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DataRequired, Name. Optional: DataDescription, Description, Id."
+  folder: AGCO API/Permissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Permissions
+    body: "{{body}}"
+- key: permissions_get_permission
+  name: Gets a Permission
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: Id of Permission
+  folder: AGCO API/Permissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Permissions/{{id}}
+- key: permissions_put_permission
+  name: Updates a Permission
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: Id of Permission
+  - name: body
+    type: json
+    description: "JSON body. Required: DataRequired, Name. Optional: DataDescription, Description, Id."
+  folder: AGCO API/Permissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Permissions/{{id}}
+    body: "{{body}}"
+- key: permissions_delete_permission
+  name: Deletes a Permission
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: Id of Permission
+  folder: AGCO API/Permissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Permissions/{{id}}
+- key: priority_packages_get_priority_packages
+  name: Get a list of Priority Packages by Client.
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    optional: true
+    description: Optional. Filter priority packages by ClientID.
+  - name: status
+    type: choice
+    values:
+    - Active
+    - Completed
+    - All
+    optional: true
+    description: >-
+      Optional. Filter returned packages by status. By default only active packages
+      will be returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/PriorityPackages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/PriorityPackages
+    query:
+      ClientID: "{{client_id}}"
+      Status: "{{status}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: priority_packages_post_priority_packages
+  name: Add a Priority Package for a Client.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientID, PackageID. Optional: Autorun, CRC, Description, Notes, PackageTypeID, PreviousVersion, PriorityPackageID, ReleaseDate, Released, RemoveOnSuccess, Size, Switches, TimeStamp, Url, Version."
+  folder: AGCO API/PriorityPackages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/PriorityPackages
+    body: "{{body}}"
+- key: priority_packages_get_priority_package
+  name: Get a Priority Packages for a Client.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Priority Package ID
+  folder: AGCO API/PriorityPackages
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/PriorityPackages/{{id}}
+- key: priority_packages_delete_priority_packages
+  name: Delete a Priority Package for a Client.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Priority Package ID
+  folder: AGCO API/PriorityPackages
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/PriorityPackages/{{id}}
+- key: release_get_releases
+  name: Get Release
+  description: >-
+    Gets a collection of Release. When successful, the response is a PagedResponse
+    of Release. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Filter by visible.
+  - name: bundle_id
+    type: text
+    optional: true
+    description: Optional. Filter by BundleID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Release
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Releases
+    query:
+      bundleID: "{{bundle_id}}"
+      visible: "{{visible}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: release_post_release
+  name: Create a Release
+  description: >-
+    Creates a Release. The body of the POST is the Release to create. The ReleaseId
+    will be assigned on creation of the Job. When successful, the response is the
+    Release Id. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: BuildDate, BundleIDs, ReleaseDate, ReleaseID, ReleaseNumber, Visible."
+  folder: AGCO API/Release
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Releases
+    body: "{{body}}"
+- key: release_get_release
+  name: Get a Release by ID
+  description: >-
+    Gets a Release by ID. When successful, the response is the requested Release.
+    If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: release_id
+    type: integer
+    description: The ID of the Release to get.
+  folder: AGCO API/Release
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Releases/{{release_id}}
+- key: release_post_release_bundle
+  name: Associates the release with a bundle.
+  description: No Documentation Found.
+  params:
+  - name: release_id
+    type: integer
+    description: The release identifier.
+  - name: bundle_id
+    type: text
+    description: The bundle identifier.
+  folder: AGCO API/Release
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Releases/{{release_id}}/Bundle/{{bundle_id}}
+- key: release_delete_release_bundle
+  name: Deletes the association between a release and a bundle.
+  description: No Documentation Found.
+  params:
+  - name: release_id
+    type: integer
+    description: The release identifier.
+  - name: bundle_id
+    type: text
+    description: The bundle identifier.
+  folder: AGCO API/Release
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Releases/{{release_id}}/Bundle/{{bundle_id}}
+- key: release_put_content_definition
+  name: Update a Release
+  description: >-
+    Updates a Release. The body of the PUT is the updated Release. When successful,
+    the response is empty. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: release_id
+    type: integer
+    description: The ID of the Release to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: BuildDate, BundleIDs, ReleaseDate, ReleaseID, ReleaseNumber, Visible."
+  folder: AGCO API/Release
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Releases/{{release_id}}
+    body: "{{body}}"
+- key: reporting_bundle_status_summary
+  name: Get a summary of all Packages in a Bundle
+  description: No Documentation Found.
+  params:
+  - name: bundle_id
+    type: text
+    description: The BundleID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/BundleStatusSummary
+    query:
+      BundleID: "{{bundle_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_bundles_in_update_group
+  name: Get a list of bundles for UpdateGroup.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The UpdateGroupID
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Include Inactive Bundles (true|false)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/BundlesInUpdateGroup
+    query:
+      ID: "{{id}}"
+      IncludeInactive: "{{include_inactive}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_client_info
+  name: Get Client Information
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: The Client ID
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/ClientInfo
+    query:
+      ClientID: "{{client_id}}"
+  records: /Package
+- key: reporting_current_packages_in_update_group
+  name: Get the current packages for an update group.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The UpdateGroupID
+  - name: subscription_type_filter
+    type: choice
+    values:
+    - RequiredOnly
+    - Default
+    - All
+    optional: true
+    description: >-
+      Optional. The subscription type filter to use. By default the Default packages
+      (Required and IncludeByDefault) will be returned.
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/CurrentPackagesInUpdateGroup
+    query:
+      ID: "{{id}}"
+      SubscriptionTypeFilter: "{{subscription_type_filter}}"
+- key: reporting_get_client
+  name: Get a Client in the Update System. (reporting_get_client)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The Client ID
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/GetClient
+    query:
+      ID: "{{id}}"
+- key: reporting_get_subscriptions
+  name: Get a list of current Client Subscriptions.
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    optional: true
+    description: Optional. Filter by Client ID
+  - name: update_group_id
+    type: text
+    optional: true
+    description: Optional. Filter by Update Group ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/GetSubscriptions
+    query:
+      ClientID: "{{client_id}}"
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_package_status_summary
+  name: Get a summary report for a Specific Package
+  description: No Documentation Found.
+  params:
+  - name: package_id
+    type: text
+    description: The Package ID
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/PackageStatusSummary
+    query:
+      PackageID: "{{package_id}}"
+  records: /PackageStatusItems
+- key: reporting_registered_clients
+  name: Get a list of subscribed clients
+  description: No Documentation Found.
+  params:
+  - name: update_group_id
+    type: text
+    optional: true
+    description: "Optional but required when including any or all of following parameters: ReportValue, ReportResult, ReportResultIsValid. The Update Group ID. If not provided, all clients will be returned."
+  - name: client_id
+    type: text
+    optional: true
+    description: Optional. Filter where ClientID matches a value. Wildcards are supported (*).
+  - name: tag
+    type: text
+    optional: true
+    description: Optional. Filter where Tag matches a value. Wildcards are supported (*).
+  - name: report_result
+    type: text
+    optional: true
+    description: >-
+      Optional and UpdateGroupID must be included. Filter where ReportResult matches
+      a value. Wildcards are supported (*).
+  - name: report_result_is_valid
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional and UpdateGroupID must be included. When 'true' filters results where
+      ReportResult equals ReportResultExpected. When 'false' filters results where
+      ValueToValidate does not equal ReportResults.
+  - name: report_value
+    type: text
+    optional: true
+    description: >-
+      Optional and UpdateGroupID must be included. Filter where ReportValue matches a
+      value. Wildcards are supported (*).
+  - name: last_check_in_before
+    type: timestamp
+    optional: true
+    description: Optional. Filter where LastCheckIn occured before the provided date.
+  - name: last_check_in_after
+    type: timestamp
+    optional: true
+    description: Optional. Filter where LastCheckIn occured after the provided date.
+  - name: order_by
+    type: text
+    optional: true
+    description: "Optional. Specify the order in which results should be returned. Use this format: [FieldName] [ASC|ASCENDING|DESC|DESCENDING],... If sort direction is not provided for a field, it will be sorted ascending."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/RegisteredClients
+    query:
+      ClientID: "{{client_id}}"
+      LastCheckInAfter: "{{last_check_in_after}}"
+      LastCheckInBefore: "{{last_check_in_before}}"
+      OrderBy: "{{order_by}}"
+      ReportResult: "{{report_result}}"
+      ReportResultIsValid: "{{report_result_is_valid}}"
+      ReportValue: "{{report_value}}"
+      Tag: "{{tag}}"
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_update_groups
+  name: >-
+    Get a list of Update Groups. Update Groups are used by the client to register
+    for a specific type of update.
+  description: No Documentation Found.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/UpdateGroups
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_update_metrics
+  name: Get data for pie charts in UpdateMetrics.
+  description: No Documentation Found.
+  params:
+  - name: update_group_id
+    type: text
+    description: The UpdateType in which clients must be for the report to include them.
+  - name: bundle_number
+    type: integer
+    optional: true
+    description: Optional. Tells us which chart to show based upon filter.
+  folder: AGCO API/Reporting
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Reporting/UpdateMetrics
+    query:
+      UpdateGroupID: "{{update_group_id}}"
+      bundleNumber: "{{bundle_number}}"
+- key: roles_get_roles
+  name: List Roles
+  description: No Documentation Found.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Optional. Finds a role with the given name.
+  - name: permission_id
+    type: integer
+    optional: true
+  - name: permission_name
+    type: text
+    optional: true
+    description: Optional. Filters roles by whether they contain the provided permission.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Roles
+    query:
+      name: "{{name}}"
+      permissionID: "{{permission_id}}"
+      permissionName: "{{permission_name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: roles_post_role
+  name: Adds a User Role
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, Name. Optional: Id."
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Roles
+    body: "{{body}}"
+- key: roles_get_role
+  name: Gets a User Role
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The role's id
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Roles/{{id}}
+- key: roles_put_role
+  name: Updates a User Role
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The role's id
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, Name. Optional: Id."
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Roles/{{id}}
+    body: "{{body}}"
+- key: roles_delete_role
+  name: Deletes a User Role
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The role's id
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Roles/{{id}}
+- key: roles_get_role_permissions
+  name: Get the Permissions for a Role
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The id of the Role
+  - name: name
+    type: text
+    optional: true
+    description: Filter by permission name. Optional.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Roles/{{id}}/Permissions
+    query:
+      name: "{{name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: roles_put_role_permissions
+  name: Manage the Permissions for a Role
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The id of the Role
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/Roles
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Roles/{{id}}/Permissions
+    body: "{{body}}"
+- key: user_permissions_get_users
+  name: Get all user's in a role
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The Role's ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Roles/{{id}}/Users
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_api_v2_roles_id_users
+  name: Update a Role's users
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The Role's ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Roles/{{id}}/Users
+    body: "{{body}}"
+- key: string_definitions_get_definitions
+  name: Get a paged response of Global String Definitions.
+  description: No Documentation Found.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Optional. The page limit. The default page limit is 10. Ignored if 'stringIds'
+      is provided.
+  - name: modified_after_timestamp
+    type: text
+    optional: true
+    description: >-
+      Optional. Return only the StringDefinition objects that have a Timestamp value
+      greater than that provided. This will be an encoded byte array.
+  - name: include_translations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Indicates whether to include the StringTranslations for the
+      StringDefinition. Defaults to false.
+  - name: string_text
+    type: text
+    optional: true
+    description: >-
+      Optional. The text for which to search in the StringDefinition object’s
+      translations. Only StringDefinition objects for matching StringTranslation objects are
+      returned. Does not filter if no value is provided. Supports beginning and/or
+      ending wildcards. includeTranslations must be true.
+  - name: description_text
+    type: text
+    optional: true
+    description: >-
+      Optional. The text for which to search in the StringDefinition description
+      field. Only matching objects are returned. Does not filter if no value is provided.
+      Supports beginning and/or ending wildcards.
+  - name: use_full_text
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. This flag is used to determin whether to use the FullText Search or
+      not.
+  - name: include_deleted_languages
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Indicates whether to include languages marked as deleted.
+      includeTranslations must be true. Defaults to false.
+  - name: language_ids
+    type: text
+    optional: true
+    description: >-
+      Optional. A comma-delimited list of language ids. Only StringTranslation
+      objects with a matching language id will be returned. Optional. By default all locales
+      are returned. includeTranslations must be true. The StringDefinition is still
+      returned even if the filtered translations list is empty.
+  - name: string_ids
+    type: text
+    optional: true
+    description: >-
+      Optional. A comma-delimited list of string ids. Up to 40 string IDs may be
+      provided. May not be used with 'modifiedAfterTimestamp', 'stringText',
+      'descriptionText', or 'useFullText'.
+  - name: matching_translations_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. If false, all translations for returned String Definitions are
+      included. Must be used with 'stringText' provided and 'includeTranslations' = true.
+  folder: AGCO API/StringDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/StringDefinitions
+    query:
+      descriptionText: "{{description_text}}"
+      includeDeletedLanguages: "{{include_deleted_languages}}"
+      includeTranslations: "{{include_translations}}"
+      languageIds: "{{language_ids}}"
+      limit: "{{limit}}"
+      matchingTranslationsOnly: "{{matching_translations_only}}"
+      modifiedAfterTimestamp: "{{modified_after_timestamp}}"
+      stringIds: "{{string_ids}}"
+      stringText: "{{string_text}}"
+      useFullText: "{{use_full_text}}"
+  records: /Entities
+- key: string_definitions_post_definition
+  name: >-
+    Create StringDefinition object. The originating translation must be provided.
+    Accepts an array of StringDefinition objects. Returns nothing.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/StringDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/StringDefinitions/Batch
+    body: "{{body}}"
+- key: string_definitions_update_definitions
+  name: >-
+    Update StringDefinition objects. Accepts an array of StringDefinition objects.
+    This endpoint will add StringDefinitionChange objects to the database.…
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/StringDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/StringDefinitions/Batch
+    body: "{{body}}"
+- key: string_definitions_get_definition
+  name: >-
+    Get a paged response of Global String Definitions.
+    (string_definitions_get_definition)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+  - name: include_translations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Indicates whether to include the StringTranslations for the
+      StringDefinition. Defaults to false.
+  - name: include_deleted_languages
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional. Indicates whether to include languages marked as deleted.
+      includeTranslations must be true. Defaults to false.
+  - name: language_ids
+    type: text
+    optional: true
+    description: >-
+      Optional. A comma-delimited list of language ids. Only StringTranslation
+      objects with a matching language id will be returned. Optional. By default all locales
+      are returned. includeTranslations must be true. The StringDefinition is still
+      returned even if the filtered translations list is empty.
+  folder: AGCO API/StringDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/StringDefinitions/{{id}}
+    query:
+      includeDeletedLanguages: "{{include_deleted_languages}}"
+      includeTranslations: "{{include_translations}}"
+      languageIds: "{{language_ids}}"
+- key: string_translations_get_translations
+  name: Get a paged response of Global String Translations.
+  description: No Documentation Found.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Optional. The page limit. The default page limit is 10.
+  - name: modified_after_timestamp
+    type: text
+    optional: true
+    description: >-
+      Optional. Return only the StringDefinition objects that have a Timestamp value
+      greater than that provided. This will be an encoded byte array.
+  folder: AGCO API/StringTranslations
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/StringTranslations
+    query:
+      limit: "{{limit}}"
+      modifiedAfterTimestamp: "{{modified_after_timestamp}}"
+  records: /Entities
+- key: string_translations_update_translations
+  name: Update corrections to string translations
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/StringTranslations
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/StringTranslations/Batch
+    body: "{{body}}"
+- key: string_translations_get_translation
+  name: Get a single translation based upon stringId and languageId
+  description: No Documentation Found.
+  params:
+  - name: string_id
+    type: text
+  - name: language_id
+    type: integer
+  folder: AGCO API/StringTranslations
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/StringTranslations/{{string_id}}/{{language_id}}
+- key: string_translations_update_translation
+  name: Update a string value or a state for a string translation.
+  description: No Documentation Found.
+  params:
+  - name: string_id
+    type: text
+  - name: language_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: StringValue. Optional: AuthorId, LanguageId, State, StringId, Timestamp."
+  folder: AGCO API/StringTranslations
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/StringTranslations/{{string_id}}/{{language_id}}
+    body: "{{body}}"
+- key: translation_keys_get
+  name: Get a paged response of TranslationKeys.
+  params:
+  - name: key_names
+    type: text
+    optional: true
+    description: Can filter by keyNames, a comma deliminated list.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/TranslationKeys
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationKeys
+    query:
+      keyNames: "{{key_names}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translation_keys_create_translation_key
+  name: Create a translationKey object.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: KeyName, StringID. Optional: ID."
+  folder: AGCO API/TranslationKeys
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/TranslationKeys
+    body: "{{body}}"
+- key: translation_keys_get_translation_key
+  name: Get TranslationKey by ID
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  folder: AGCO API/TranslationKeys
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationKeys/{{id}}
+- key: translation_keys_update_translation_key
+  name: Update the StringID of the translationKey object.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: KeyName, StringID. Optional: ID."
+  folder: AGCO API/TranslationKeys
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationKeys/{{id}}
+    body: "{{body}}"
+- key: translation_requests_get_translation_requests
+  name: >-
+    Get all TranslationRequest objects. Returns a PagedResponse of
+    TranslationRequest objects with their language ids and string ids.
+  description: No Documentation Found.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/TranslationRequests
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationRequests
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translation_requests_create_translation_request
+  name: >-
+    Create a translation request. Accepts a TranslationRequest object. Returns the
+    Id of the created object. The state of the TranslationRequest must be…
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CCEmailAddresses, ChargeToAccount, Deadline, LocaleIds, Notes, State. Optional: ApprovalUserId, Id, QuestionsUserId, SubmittedBy, TranslatorEmail, TranslatorName."
+  folder: AGCO API/TranslationRequests
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/TranslationRequests
+    body: "{{body}}"
+- key: translation_requests_get_translation_request
+  name: >-
+    Get a TranslationRequest object by id. Returns TranslationRequest object with
+    its language ids and string ids.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  folder: AGCO API/TranslationRequests
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationRequests/{{id}}
+- key: translation_requests_update_translation_request
+  name: Update a TranslationRequest object by id. Accepts a TranslationRequest object.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: CCEmailAddresses, ChargeToAccount, Deadline, LocaleIds, Notes, State. Optional: ApprovalUserId, Id, QuestionsUserId, SubmittedBy, TranslatorEmail, TranslatorName."
+  - name: do_resend_request
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: AGCO API/TranslationRequests
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationRequests/{{id}}
+    query:
+      doResendRequest: "{{do_resend_request}}"
+    body: "{{body}}"
+- key: translation_requests_update_translation_request_strings
+  name: >-
+    No Documentation Found.
+    (translation_requests_update_translation_request_strings)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/TranslationRequests
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationRequests/{{id}}/Strings
+    body: "{{body}}"
+- key: translation_sets_update_translation_set_attributes
+  name: No Documentation Found. (translation_sets_update_translation_set_attributes)
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationSetAttributes/Batch
+    body: "{{body}}"
+- key: translation_sets_update_translation_set_attribute
+  name: Update a TranslationSetAttribute object
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ID, TranslationSetID, Value."
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationSetAttributes/{{id}}
+    body: "{{body}}"
+- key: translation_sets_delete_translation_set_attribute
+  name: Delete a set of TranslationSetAttribute object
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/TranslationSetAttributes/{{id}}
+- key: translation_sets_get_translation_sets
+  name: >-
+    Get a PagedResponse of TranslationSet objects. Related TranslationSetStrings
+    are NOT returned
+  description: No Documentation Found.
+  params:
+  - name: translation_request_id
+    type: integer
+    optional: true
+  - name: state
+    type: choice
+    values:
+    - OutForProcessing
+    - Processing
+    - PendingApproval
+    - OutForTranslation
+    - Cancelled
+    - Completed
+    optional: true
+  - name: string_id
+    type: text
+    optional: true
+  - name: language_id
+    type: integer
+    optional: true
+  - name: include_attributes
+    type: text
+    optional: true
+    description: >-
+      Names of Attributes to include when retrieving this submission. This should be
+      a comma-separated list. If not provided, Attributes are not included. If '*', all
+      Attributes are included.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationSets
+    query:
+      includeAttributes: "{{include_attributes}}"
+      languageId: "{{language_id}}"
+      state: "{{state}}"
+      stringId: "{{string_id}}"
+      translationRequestID: "{{translation_request_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translation_sets_get_translation_set
+  name: >-
+    Get a TranslationSet object by its id. Related TranslationSetStrings are NOT
+    returned.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: include_attributes
+    type: text
+    optional: true
+    description: >-
+      Names of Attributes to include when retrieving this Translation set. This
+      should be a comma-separated list. If not provided, Attributes are not included. If
+      '*', all Attributes are included.
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationSets/{{id}}
+    query:
+      includeAttributes: "{{include_attributes}}"
+- key: translation_sets_update_translation_set
+  name: >-
+    Update a Translation Set. Accepts a TranslationSet object. Only the state
+    property may be updated.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: FileIDs, State. Optional: Attributes, Id, InDate, Notes, OutDate, TranslationRequestID."
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationSets/{{id}}
+    body: "{{body}}"
+- key: translation_sets_get_translation_set_attributes
+  name: Get a PagedResponse of TranslationSetAttribute objects
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: name
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationSets/{{id}}/Attributes
+    query:
+      name: "{{name}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translation_sets_post_translation_set_attribute
+  name: Create a TranslationSetAttribute object
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: ID, TranslationSetID, Value."
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/TranslationSets/{{id}}/Attributes
+    body: "{{body}}"
+- key: translation_sets_post_translation_set_attributes
+  name: No Documentation Found. (translation_sets_post_translation_set_attributes)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/TranslationSets/{{id}}/Attributes/Batch
+    body: "{{body}}"
+- key: translation_sets_get_source_strings
+  name: Gets the information needed to translate a string in a translation set
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationSets/{{id}}/SourceStrings
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translation_sets_get_statistics
+  name: >-
+    Gets the statistics for translation sets such as the language ids and count of
+    string definitions.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationSets/{{id}}/Statistics
+  records: /LanguageIDs
+- key: translation_sets_get_translation_set_strings
+  name: Get a PagedResponse of TranslationSetString objects
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/TranslationSets/{{id}}/Strings
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: translation_sets_update_translation_set_strings
+  name: No Documentation Found. (translation_sets_update_translation_set_strings)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/TranslationSets
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/TranslationSets/{{id}}/Strings
+    body: "{{body}}"
+- key: update_group_client_relationships_get_subscriptions
+  name: >-
+    Get a list of current Client Subscriptions.
+    (update_group_client_relationships_get_subscriptions)
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    optional: true
+    description: Optional. Filter by Client ID
+  - name: update_group_id
+    type: text
+    optional: true
+    description: Optional. Filter by Update Group ID
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Filter by Active
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UpdateGroupClientRelationships
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroupClientRelationships
+    query:
+      Active: "{{active}}"
+      ClientID: "{{client_id}}"
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_group_client_relationships_post_subscription
+  name: Add a subscription
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientID, UpdateGroupID. Optional: Active, LastCheckin, RelationshipID."
+  folder: AGCO API/UpdateGroupClientRelationships
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/UpdateGroupClientRelationships
+    body: "{{body}}"
+- key: update_group_client_relationships_put_subscription_by_client_idu
+  name: DEPRECATED. Set client subscription status for an update group.
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: The Client ID. This can be a client ID that has not been registered yet.
+  - name: update_group_id
+    type: text
+    description: The Update Group ID
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Subscribe the client to the Update Group.
+  folder: AGCO API/UpdateGroupClientRelationships
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/UpdateGroupClientRelationships
+    query:
+      Active: "{{active}}"
+      ClientID: "{{client_id}}"
+      UpdateGroupID: "{{update_group_id}}"
+- key: update_group_client_relationships_get_subscription
+  name: Get a subscription by RelationshipID
+  description: No Documentation Found.
+  params:
+  - name: relationship_id
+    type: text
+    description: The RelationshipID.
+  folder: AGCO API/UpdateGroupClientRelationships
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroupClientRelationships/{{relationship_id}}
+- key: update_group_client_relationships_put_subscription
+  name: Updates a Subscription
+  description: No Documentation Found.
+  params:
+  - name: relationship_id
+    type: text
+    description: The relationship id of the UpdateGroupClientRelationship
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientID, UpdateGroupID. Optional: Active, LastCheckin, RelationshipID."
+  folder: AGCO API/UpdateGroupClientRelationships
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/UpdateGroupClientRelationships/{{relationship_id}}
+    body: "{{body}}"
+- key: update_group_subscriptions_get_update_group_subscriptions
+  name: Get Update Group Subscriptions
+  description: No Documentation Found.
+  params:
+  - name: update_group_id
+    type: text
+    optional: true
+    description: Optional. Filter by Update Group ID.
+  - name: package_type_id
+    type: text
+    optional: true
+    description: Optional. Filter by Package Type ID.
+  - name: client_id
+    type: text
+    optional: true
+    description: Optional. Filter by Client ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroupSubscriptions
+    query:
+      ClientID: "{{client_id}}"
+      PackageTypeID: "{{package_type_id}}"
+      UpdateGroupID: "{{update_group_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_group_subscriptions_post_update_group_subscription
+  name: Add an Update Group Subscription
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientID, Include, PackageTypeID, UpdateGroupID. Optional: UpdateGroupSubscriptionID."
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/UpdateGroupSubscriptions
+    body: "{{body}}"
+- key: update_group_subscriptions_post_update_group_subscriptions
+  name: >-
+    No Documentation Found.
+    (update_group_subscriptions_post_update_group_subscriptions)
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/UpdateGroupSubscriptions/Batch
+    body: "{{body}}"
+- key: update_group_subscriptions_put_update_group_subscriptions
+  name: >-
+    No Documentation Found.
+    (update_group_subscriptions_put_update_group_subscriptions)
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/UpdateGroupSubscriptions/Batch
+    body: "{{body}}"
+- key: update_group_subscriptions_get_update_group_subscription
+  name: Get an Update Group Subscription
+  description: No Documentation Found.
+  params:
+  - name: update_group_subscription_id
+    type: integer
+    description: The Update Group Subscription ID
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroupSubscriptions/{{update_group_subscription_id}}
+- key: update_group_subscriptions_put_update_group_subscription
+  name: Update an Update Group Subscription
+  description: No Documentation Found.
+  params:
+  - name: update_group_subscription_id
+    type: integer
+    description: The Update Group Subscription ID
+  - name: body
+    type: json
+    description: "JSON body. Required: ClientID, Include, PackageTypeID, UpdateGroupID. Optional: UpdateGroupSubscriptionID."
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/UpdateGroupSubscriptions/{{update_group_subscription_id}}
+    body: "{{body}}"
+- key: update_group_subscriptions_delete_update_group_subscription
+  name: Delete an Update Group Subscription
+  description: No Documentation Found.
+  params:
+  - name: update_group_subscription_id
+    type: integer
+    description: The Update Group Subscription ID to delete
+  folder: AGCO API/UpdateGroupSubscriptions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/UpdateGroupSubscriptions/{{update_group_subscription_id}}
+- key: update_groups_get
+  name: >-
+    Get a list of Update Groups. Update Groups are used by the client to register
+    for a specific type of update. (update_groups_get)
+  description: No Documentation Found.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: Optional. The user ID to sort update groups by the user's access
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroups
+    query:
+      userID: "{{user_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_groups_post
+  name: >-
+    Add a new Update Group. The report field is a string that has a dot based
+    request for a specific piece of submitted data.
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, Priority, UpdateType. Optional: ID, InventoryFrequency, InventoryPackage, LocalizedDescription, LocalizedName, ReportField, ValidatingField, ValueToValidate, Version."
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/UpdateGroups
+    body: "{{body}}"
+- key: get_api_v2_update_groups_id
+  name: Get a specific Update Group by ID.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Update Group
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroups/{{id}}
+- key: update_groups_put
+  name: Modify an Update Group.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: ID of the Update Group
+  - name: body
+    type: json
+    description: "JSON body. Required: Description, Priority, UpdateType. Optional: ID, InventoryFrequency, InventoryPackage, LocalizedDescription, LocalizedName, ReportField, ValidatingField, ValueToValidate, Version."
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/UpdateGroups/{{id}}
+    body: "{{body}}"
+- key: update_groups_delete
+  name: Delete an Update Group.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Update Group to Delete
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/UpdateGroups/{{id}}
+- key: update_groups_get_update_group_bundles
+  name: Get a list of bundles for UpdateGroup. (update_groups_get_update_group_bundles)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The UpdateGroupID
+  - name: include_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Include Inactive Bundles (true|false)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateGroups/{{id}}/Bundles
+    query:
+      IncludeInactive: "{{include_inactive}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_groups_add_update_group_user
+  name: Add an updateGroup that a user can see.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the update group
+  - name: user_id
+    type: integer
+    description: The userID to link to the update group
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/UpdateGroups/{{id}}/Users/{{user_id}}
+- key: update_groups_remove_update_group_user
+  name: Deletes an update group a user could see.
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: text
+    description: The ID of the update group
+  - name: user_id
+    type: integer
+    description: The userID to link to the update group
+  folder: AGCO API/UpdateGroups
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/UpdateGroups/{{id}}/Users/{{user_id}}
+- key: update_system_get_checkin
+  name: Checks the Client ID into the Update System.
+  description: No Documentation Found.
+  params:
+  - name: client_id
+    type: text
+    description: >-
+      The Client ID to check-in. If this is a new client ID it will be added to
+      Clients.
+  - name: preview
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Get Pkgs w\o updating Datetimes(true|false)
+  - name: run_all_inventories
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force return inventories. Defaults to false.
+  folder: AGCO API/UpdateSystem
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UpdateSystem
+    query:
+      ClientID: "{{client_id}}"
+      Preview: "{{preview}}"
+      RunAllInventories: "{{run_all_inventories}}"
+- key: user_content_definitions_get_user_content_definitions
+  name: Get UserContentDefinitions
+  description: >-
+    Gets a collection of UserContentDefinitions. When successful, the response is a
+    PagedResponse of UserContentDefinitions. If unsuccessful, an appropriate
+    ApiError is returned.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: Optional. Filter by UserID.
+  - name: content_definition_id
+    type: integer
+    optional: true
+    description: Optional. Filter by ContentDefinitionID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UserContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UserContentDefinitions
+    query:
+      contentDefinitionID: "{{content_definition_id}}"
+      userID: "{{user_id}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: user_content_definitions_post_user_content_definition
+  name: Create a UserContentDefinition
+  description: >-
+    Creates a UserContentDefinition. The body of the POST is the
+    UserContentDefinition to create. The UserContentDefinitionID will be assigned on creation of the
+    Job. When successful, the response is the UserContentDefinitionID. If unsuccessful,
+    an appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContentDefinitionID, UserContentDefinitionID, UserID."
+  folder: AGCO API/UserContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/UserContentDefinitions
+    body: "{{body}}"
+- key: user_content_definitions_get_user_content_definition
+  name: Get a UserContentDefinition by ID
+  description: >-
+    Gets a UserContentDefinition by ID. When successful, the response is the
+    requested UserContentDefinition. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: user_content_definition_id
+    type: integer
+    description: The ID of the UserContentDefinition to get.
+  folder: AGCO API/UserContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/UserContentDefinitions/{{user_content_definition_id}}
+- key: user_content_definitions_delete_user_content_definition
+  name: Delete a UserContentDefinition
+  description: >-
+    Deletes an UserContentDefinition. When successful, the response is empty. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: user_content_definition_id
+    type: integer
+    description: The ID of the UserContentDefinition to delete
+  folder: AGCO API/UserContentDefinitions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/UserContentDefinitions/{{user_content_definition_id}}
+- key: users_get
+  name: Get users
+  description: No Documentation Found.
+  params:
+  - name: username
+    type: text
+    optional: true
+    description: Optional. Search by username. Supports beginning and ending wildcards (*).
+  - name: email
+    type: text
+    optional: true
+    description: Optional. Search by email. Supports beginning and ending wildcards (*).
+  - name: name
+    type: text
+    optional: true
+    description: Optional. Search by name. Supports beginning and ending wildcards (*).
+  - name: has_role
+    type: text
+    optional: true
+    description: Optional. Return only users having the provided role name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users
+    query:
+      email: "{{email}}"
+      hasRole: "{{has_role}}"
+      name: "{{name}}"
+      username: "{{username}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: users_post
+  name: Create a user
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ChangePassword, Email, Name, Password, UserID, Username."
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Users
+    body: "{{body}}"
+- key: users_get_current_user
+  name: Gets the current user
+  description: No Documentation Found.
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users/Current
+- key: users_put_current_user
+  name: Update a user
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ChangePassword, Email, Name, Password, UserID, Username."
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Users/Current
+    body: "{{body}}"
+- key: get_api_v2_users_current_permissions
+  name: Get a user's permissions
+  description: No Documentation Found.
+  params:
+  - name: permission
+    type: text
+    optional: true
+    description: Filter by permission name. Supports ending wildcard (*). Optional.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users/Current/Permissions
+    query:
+      Permission: "{{permission}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: user_permissions_get_current_user_roles
+  name: Gets the current user's roles
+  description: No Documentation Found.
+  params:
+  - name: role
+    type: text
+    optional: true
+    description: Filter by role name. Supports ending wildcard (*). Optional.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users/Current/Roles
+    query:
+      Role: "{{role}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_v2_users_id
+  name: Get a specific user
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The user ID
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users/{{id}}
+- key: users_put
+  name: Update a user (users_put)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The user id
+  - name: body
+    type: json
+    description: "JSON body. Optional: ChangePassword, Email, Name, Password, UserID, Username."
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Users/{{id}}
+    body: "{{body}}"
+- key: users_delete
+  name: Delete a user
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The user id
+  folder: AGCO API/Users
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Users/{{id}}
+- key: user_permissions_get_permissions
+  name: Get a user's permissions (user_permissions_get_permissions)
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The User's ID
+  - name: permission
+    type: text
+    optional: true
+    description: Filter by permission name. Supports ending wildcard (*). Optional.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users/{{id}}/Permissions
+    query:
+      Permission: "{{permission}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: user_permissions_get_roles
+  name: Get a user's roles
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The User's ID
+  - name: role
+    type: text
+    optional: true
+    description: Filter by role name. Supports ending wildcard (*). Optional.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Users/{{id}}/Roles
+    query:
+      Role: "{{role}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: user_permissions_put
+  name: Update a user's roles
+  description: No Documentation Found.
+  params:
+  - name: id
+    type: integer
+    description: The User's ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: AGCO API/UserPermissions
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Users/{{id}}/Roles
+    body: "{{body}}"
+- key: voucher_history_get_voucher_history
+  name: Gets voucher history data
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+    optional: true
+    description: Optional. Filter history data by Voucher Code.
+  - name: changed_before
+    type: timestamp
+    optional: true
+    description: Optional. Filter history data where changes occured before provided date.
+  - name: changed_after
+    type: timestamp
+    optional: true
+    description: Optional. Filter history data where changes occured after provided date.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/VoucherHistory
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/VoucherHistory
+    query:
+      ChangedAfter: "{{changed_after}}"
+      ChangedBefore: "{{changed_before}}"
+      VoucherCode: "{{voucher_code}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: vouchers_get
+  name: Gets a list of vouchers
+  description: No Documentation Found.
+  params:
+  - name: type
+    type: choice
+    values:
+    - Commercial
+    - Internal
+    - Temporary
+    - RightToRepair
+    optional: true
+    description: Optional. Filter vouchers by Type
+  - name: dealer_code
+    type: text
+    optional: true
+    description: Optional. Filter vouchers by DealerCode
+  - name: license_to
+    type: text
+    optional: true
+    description: Optional. Filter vouchers by LicenseTo. Wildcard supported (*).
+  - name: purpose
+    type: text
+    optional: true
+    description: Optional. Filter vouchers by Purpose. Wildcard supported (*).
+  - name: order_number
+    type: text
+    optional: true
+    description: Optional. Filter vouchers by OrderNumber
+  - name: email
+    type: text
+    optional: true
+    description: Optional. Filter vouchers by Email. Wildcard supported (*).
+  - name: modified_by
+    type: text
+    optional: true
+    description: Optional. Filter vouchers by ModifiedBy
+  - name: created_after
+    type: timestamp
+    optional: true
+    description: Optional. Filter vouchers by CreatedDate
+  - name: created_before
+    type: timestamp
+    optional: true
+    description: Optional. Filter vouchers by CreatedDate
+  - name: punched_after
+    type: timestamp
+    optional: true
+    description: Optional. Filter vouchers by PunchedDate
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Vouchers
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Vouchers
+    query:
+      CreatedAfter: "{{created_after}}"
+      CreatedBefore: "{{created_before}}"
+      DealerCode: "{{dealer_code}}"
+      Email: "{{email}}"
+      LicenseTo: "{{license_to}}"
+      ModifiedBy: "{{modified_by}}"
+      OrderNumber: "{{order_number}}"
+      PunchedAfter: "{{punched_after}}"
+      Purpose: "{{purpose}}"
+      Type: "{{type}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: vouchers_post
+  name: Create a voucher
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: CreatedDate, DealerCode, Deleted, Email, ExpirationDate, LicenseTo, ModifiedBy, OrderNumber, Punched, PunchedDate, Purpose, Type, VoucherCode."
+  folder: AGCO API/Vouchers
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/Vouchers
+    body: "{{body}}"
+- key: get_api_v2_vouchers_voucher_code
+  name: Get a voucher
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+    description: The voucher code of the voucher to get.
+  - name: deleted
+    type: choice
+    values:
+    - NotDeleted
+    - Deleted
+    - All
+    optional: true
+    description: >-
+      Optional. Filter vouchers by Deleted state. By default only vouchers that are
+      not deleted are returned.
+  folder: AGCO API/Vouchers
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Vouchers/{{voucher_code}}
+    query:
+      Deleted: "{{deleted}}"
+- key: vouchers_put
+  name: Update a voucher
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+    description: The voucher code of the voucher to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: CreatedDate, DealerCode, Deleted, Email, ExpirationDate, LicenseTo, ModifiedBy, OrderNumber, Punched, PunchedDate, Purpose, Type, VoucherCode."
+  folder: AGCO API/Vouchers
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/Vouchers/{{voucher_code}}
+    body: "{{body}}"
+- key: vouchers_delete
+  name: Delete a voucher
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+    description: The voucher code of the voucher to delete.
+  folder: AGCO API/Vouchers
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/Vouchers/{{voucher_code}}
+- key: vouchers_get_voucher_history
+  name: Get a voucher's history.
+  description: No Documentation Found.
+  params:
+  - name: voucher_code
+    type: text
+    description: The voucher code to get history for.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Vouchers
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/Vouchers/{{voucher_code}}/VoucherHistory
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: activities_get_activities
+  name: Get Activities
+  description: >-
+    Gets a collection of Activities. When successful, the response is a
+    PagedResponse of Activities. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: is_include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does it include deleted activity, or not
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Activities
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/activities
+    query:
+      isIncludeDeleted: "{{is_include_deleted}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: activities_post_activity
+  name: Create an Activity
+  description: >-
+    Creates an Activity. The body of the POST is the Activity to create. The
+    ActivityID will be assigned on creation of the Activity. When successful, the response
+    is the ActivityID. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActivityID, Deleted, Name, Parameters, Steps."
+  folder: AGCO API/Activities
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/activities
+    body: "{{body}}"
+- key: activities_get_activity
+  name: Get an Activity by ID
+  description: >-
+    Gets an Activity by ID. When successful, the response is the requested
+    Activity. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: activity_id
+    type: integer
+    description: The ID of the Activity to get.
+  - name: is_include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does it include deleted activity, or not
+  folder: AGCO API/Activities
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/activities/{{activity_id}}
+    query:
+      isIncludeDeleted: "{{is_include_deleted}}"
+- key: activities_put_activity
+  name: Update an Activity
+  description: >-
+    Updates an Activity. The body of the PUT is the updated Activity. When
+    successful, the response is empty. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: activity_id
+    type: integer
+    description: The id of the activity to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActivityID, Deleted, Name, Parameters, Steps."
+  folder: AGCO API/Activities
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/activities/{{activity_id}}
+    body: "{{body}}"
+- key: activities_delete_activity
+  name: Mark the delete flag for the Activity
+  description: >-
+    Deletes an Activity. When successful, the response is empty. If unsuccessful,
+    an appropriate ApiError is returned.
+  params:
+  - name: activity_id
+    type: integer
+    description: The id of the activity to delete
+  folder: AGCO API/Activities
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/activities/{{activity_id}}
+- key: activity_runs_get_activity_runs
+  name: Get ActivityRuns
+  description: >-
+    Gets a collection of ActivityRuns. When successful, the response is a
+    PagedResponse of ActivityRuns. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: status
+    type: choice
+    values:
+    - Ready
+    - InProgress
+    - Succeeded
+    - Cancelled
+    - Failed
+    optional: true
+    description: >-
+      Optional. Filter activity runs by status. Value should be a comma separated
+      list of status to include. If not specified, the default status filter is
+      “InProgress”.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/ActivityRuns
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/activityRuns
+    query:
+      status: "{{status}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: activity_runs_get_activity_run
+  name: Get an ActivityRun by ID
+  description: >-
+    Gets an ActivityRun by ID. When successful, the response is the requested
+    ActivityRun. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: activity_run_id
+    type: integer
+    description: The ID of the ActivityRun to get.
+  folder: AGCO API/ActivityRuns
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/activityRuns/{{activity_run_id}}
+- key: activity_runs_put_activity_run
+  name: Update an ActivityRun
+  description: >-
+    Updates the ActivityRunStatus of an ActivityRun. The body of the PUT is the
+    updated ActivityRunStatus. When successful, the response is empty. If unsuccessful,
+    an appropriate ApiError is returned.
+  params:
+  - name: activity_run_id
+    type: integer
+    description: The ID of the ActivityRun to update ActivityRunStatus for.
+  - name: body
+    type: json
+    description: "JSON body. Required: Status. Optional: ActivityRunID, EndDate, JobActivityID, JobRunID, Parameters, StartDate, Steps."
+  folder: AGCO API/ActivityRuns
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/activityRuns/{{activity_run_id}}
+    body: "{{body}}"
+- key: activity_runs_get_activity_run_status
+  name: Get the ActivityRunStatus of an ActivityRun
+  description: >-
+    Gets the ActivityRunStatus of an ActivityRun. When successful, the response is
+    the requested ActivityRunStatus. If unsuccessful, an appropriate ApiError is
+    returned.
+  params:
+  - name: activity_run_id
+    type: integer
+    description: The ID of the ActivityRun to get ActivityRunStatus for.
+  folder: AGCO API/ActivityRuns
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/activityRuns/{{activity_run_id}}/status
+- key: activity_runs_put_activity_run_status
+  name: Update the ActivityRunStatus of an ActivityRun
+  description: >-
+    Updates the ActivityRunStatus of an ActivityRun. The body of the PUT is the
+    updated ActivityRunStatus. When successful, the response is empty. If unsuccessful,
+    an appropriate ApiError is returned.
+  params:
+  - name: activity_run_id
+    type: integer
+    description: The ID of the ActivityRun to update ActivityRunStatus for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: CurrentStep, Status, StepProgress, StepStatus."
+  folder: AGCO API/ActivityRuns
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/activityRuns/{{activity_run_id}}/status
+    body: "{{body}}"
+- key: agents_get_agents
+  name: Get Agents
+  description: >-
+    Gets a collection of Agents. When successful, the response is a PagedResponse
+    of Agents. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agents
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: agents_post_agent
+  name: Create an Agent
+  description: >-
+    Creates an Agent. The body of the POST is the Agent to create. The AgentID will
+    be assigned on creation of the Agent. When successful, the response is the
+    AgentID. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: KeepAliveInterval, MachineName, Status, UserID. Optional: AgentID, StepConfigurations."
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/agents
+    body: "{{body}}"
+- key: agents_get_current_agent_async
+  name: Get Agent associated with the current user
+  description: >-
+    Gets the Agent associated with the current user. When successful, the response
+    is the requested Agent. If unsuccessful, an appropriate ApiError is returned.
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agents/Current
+  records: /StepConfigurations
+- key: agents_get_current_agent_activity_run
+  name: Get the ActivityRun of Agent associated with the current user
+  description: >-
+    Gets the activity run assigned to an agent. When successful, the response is
+    the ActivityRun assigned to the Agent. If unsuccessful, an appropriate ApiError is
+    returned.
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agents/Current/ActivityRun
+- key: agents_get_agent_async
+  name: Get Agent
+  description: >-
+    Gets an Agent by ID. When successful, the response is the requested Agent. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: agent_id
+    type: integer
+    description: The id of the Agent to get.
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agents/{{agent_id}}
+- key: agents_put_agent
+  name: Update an Agent
+  description: >-
+    Updates an Agent. The body of the PUT is the updated Agent. When successful,
+    the response is empty. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: agent_id
+    type: integer
+    description: The id of the Agent to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: KeepAliveInterval, MachineName, Status, UserID. Optional: AgentID, StepConfigurations."
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/agents/{{agent_id}}
+    body: "{{body}}"
+- key: agents_delete_agent
+  name: Delete an Agent
+  description: >-
+    Deletes an Agent. When successful, the response is empty. If unsuccessful, an
+    appropriate ApiError is returned.
+  params:
+  - name: agent_id
+    type: integer
+    description: The id of the Agent to delete.
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/agents/{{agent_id}}
+- key: agents_get_agent_activity_run
+  name: Get an Agent's ActivityRun
+  description: >-
+    Gets the activity run assigned to an agent. When successful, the response is
+    the ActivityRun assigned to the Agent. If unsuccessful, an appropriate ApiError is
+    returned.
+  params:
+  - name: agent_id
+    type: integer
+    description: The id of the Agent to get.
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/agents/{{agent_id}}/ActivityRun
+- key: agents_put_agent_activity_run
+  name: Update the ActivityRun assigned to the Agent.
+  description: No Documentation Found.
+  params:
+  - name: agent_id
+    type: integer
+    description: The id of the Agent to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: Status. Optional: ActivityRunID, EndDate, JobActivityID, JobRunID, Parameters, StartDate, Steps."
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/agents/{{agent_id}}/ActivityRun
+    body: "{{body}}"
+- key: agents_put_agent_status
+  name: Update an Agent (agents_put_agent_status)
+  description: >-
+    Updates the status of an Agent.The body of the PUT is the updated Agent status.
+    When successful, the response is empty.If unsuccessful, an appropriate ApiError
+    is returned.
+  params:
+  - name: agent_id
+    type: integer
+    description: The id of the Agent to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: Online. Optional: LastStatusUpdate."
+  folder: AGCO API/Agents
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/agents/{{agent_id}}/Status
+    body: "{{body}}"
+- key: job_runs_get_job_runs
+  name: Get JobRuns
+  description: >-
+    Gets a collection of JobRuns. When successful, the response is a PagedResponse
+    of JobRuns. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: include_activity_run_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Indicates whether to include ActivityRun details. Defaults to false.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/JobRuns
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/jobRuns
+    query:
+      includeActivityRunDetails: "{{include_activity_run_details}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: job_runs_post_job_run
+  name: Create a JobRun
+  description: >-
+    Creates a JobRun. The body of the POST is the JobRun to create. The JobRunID
+    will be assigned on creation of the JobRun. When successful, the response is the
+    JobRunID. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActivityRuns, EndDate, JobID, JobRunID, Parameters, StartDate, Status."
+  folder: AGCO API/JobRuns
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/jobRuns
+    body: "{{body}}"
+- key: job_runs_get_job_run
+  name: Get a JobRun by ID
+  description: >-
+    Gets a JobRun by ID. When successful, the response is the requested JobRun. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: job_run_id
+    type: integer
+    description: The ID of the JobRun to get.
+  - name: include_activity_run_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional. Indicates whether to include ActivityRun details. Defaults to false.
+  folder: AGCO API/JobRuns
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/jobRuns/{{job_run_id}}
+    query:
+      includeActivityRunDetails: "{{include_activity_run_details}}"
+- key: job_runs_put_job_run
+  name: Update a JobRun
+  description: >-
+    /// Updates a JobRun. The body of the PUT is the updated JobRun. When
+    successful, the response is empty. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: job_run_id
+    type: integer
+    description: The id of the JobRun to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActivityRuns, EndDate, JobID, JobRunID, Parameters, StartDate, Status."
+  folder: AGCO API/JobRuns
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/jobRuns/{{job_run_id}}
+    body: "{{body}}"
+- key: job_runs_delete_job_run
+  name: Delete a JobRun
+  description: >-
+    Deletes a JobRun. When successful, the response is empty. If unsuccessful, an
+    appropriate ApiError is returned.
+  params:
+  - name: job_run_id
+    type: integer
+    description: The id of the JobRun to delete
+  folder: AGCO API/JobRuns
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/jobRuns/{{job_run_id}}
+- key: jobs_get_jobs
+  name: Get Jobs
+  description: >-
+    Gets a collection of Jobs. When successful, the response is a PagedResponse of
+    Jobs. If unsuccessful, an appropriate ApiError is returned. ///
+  params:
+  - name: is_include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does it include deleted job, or not
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Jobs
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/jobs
+    query:
+      isIncludeDeleted: "{{is_include_deleted}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: jobs_post_job
+  name: Create a Job
+  description: >-
+    Creates a Job. The body of the POST is the Job to create. The JobID will be
+    assigned on creation of the Job. When successful, the response is the JobID. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Activities, Deleted, JobID, Name, Parameters."
+  folder: AGCO API/Jobs
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/jobs
+    body: "{{body}}"
+- key: jobs_get_job
+  name: Get a Job by ID
+  description: >-
+    Gets a Job by ID. When successful, the response is the requested Job. If
+    unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: job_id
+    type: integer
+    description: The ID of the Job to get.
+  - name: is_include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does it include deleted job, or not
+  folder: AGCO API/Jobs
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/jobs/{{job_id}}
+    query:
+      isIncludeDeleted: "{{is_include_deleted}}"
+- key: jobs_put_job
+  name: Update a Job
+  description: >-
+    Updates a Job. The body of the PUT is the updated Job. When successful, the
+    response is empty. If unsuccessful, an appropriate ApiError is returned.
+  params:
+  - name: job_id
+    type: integer
+    description: The id of the job to update
+  - name: body
+    type: json
+    description: "JSON body. Optional: Activities, Deleted, JobID, Name, Parameters."
+  folder: AGCO API/Jobs
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/jobs/{{job_id}}
+    body: "{{body}}"
+- key: jobs_delete_job
+  name: Mark the delete flag for the Job
+  description: >-
+    Deletes a Job. When successful, the response is empty. If unsuccessful, an
+    appropriate ApiError is returned.
+  params:
+  - name: job_id
+    type: integer
+    description: The id of the job to delete
+  folder: AGCO API/Jobs
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/jobs/{{job_id}}
+- key: steps_get_steps
+  name: Get Steps
+  description: >-
+    Gets a collection of Steps. When successful, the response is a PagedResponse of
+    Steps. If unsuccessful, an appropriate ApiError is returned. Steps.Read
+    permission is required.
+  params:
+  - name: include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does it include deleted step, or not
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AGCO API/Steps
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/steps
+    query:
+      includeDeleted: "{{include_deleted}}"
+  records: /Entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: steps_post_step
+  name: Create a Step
+  description: No Documentation Found.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ConfigRequired, ImplementationID, Name. Optional: Deleted, Description, Parameters, StepID."
+  folder: AGCO API/Steps
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/steps
+    body: "{{body}}"
+- key: steps_get_step
+  name: Get a Step by ID
+  description: >-
+    Gets a Step by ID. When successful, the response is the requested Step. If
+    unsuccessful, an appropriate ApiError is returned. Steps.Read permission is required.
+  params:
+  - name: step_id
+    type: integer
+    description: The ID of the Step to get.
+  - name: is_include_deleted
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does it include deleted step, or not
+  folder: AGCO API/Steps
+  connector: agco_ats_com
+  kind: http
+  request:
+    method: get
+    path: /api/v2/steps/{{step_id}}
+    query:
+      isIncludeDeleted: "{{is_include_deleted}}"
+- key: steps_put_step
+  name: Update a Step
+  description: No Documentation Found.
+  params:
+  - name: step_id
+    type: integer
+    description: The step ID of the step to update
+  - name: body
+    type: json
+    description: "JSON body. Required: ConfigRequired, ImplementationID, Name. Optional: Deleted, Description, Parameters, StepID."
+  folder: AGCO API/Steps
+  connector: agco_ats_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/steps/{{step_id}}
+    body: "{{body}}"

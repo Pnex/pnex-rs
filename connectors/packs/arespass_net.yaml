@@ -1,0 +1,61 @@
+key: arespass_net
+name: arespass.net
+version: "0.1.0"
+connectors:
+- name: arespass_net
+  kind: rest
+  host: arespass.net
+  port: 80
+  tls: false
+  rest:
+    base_path: /v1.0
+    auth: none
+queries:
+- key: get_about
+  name: >-
+    Metadata about this API&#58; version number, release date and available
+    languages.
+  params:
+  - name: output_format
+    type: text
+    optional: true
+    description: "**The format of the returned metadata.**"
+  folder: Arespass
+  connector: arespass_net
+  kind: http
+  request:
+    method: get
+    path: /about
+    query:
+      outputFormat: "{{output_format}}"
+- key: get_ec
+  name: >-
+    The entropy calculator - alias ec -, analyzes a password and calculates its
+    entropy.
+  params:
+  - name: password
+    type: text
+    description: "**The password to be analyzed.**"
+  - name: output_format
+    type: text
+    optional: true
+    description: "**The format of the returned analysis.**"
+  - name: penalty
+    type: number
+    optional: true
+    description: "**The penalty applied to each character that is part of a word, number sequence, alphabet sequence, etc.**"
+  - name: req_id
+    type: text
+    optional: true
+    description: "**An identifier for this request.**"
+  folder: Arespass
+  connector: arespass_net
+  kind: http
+  request:
+    method: get
+    path: /ec
+    query:
+      outputFormat: "{{output_format}}"
+      password: "{{password}}"
+      penalty: "{{penalty}}"
+      reqId: "{{req_id}}"

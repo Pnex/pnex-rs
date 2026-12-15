@@ -1,0 +1,35 @@
+key: mastercard_com_maws
+name: mastercard.com:MAWS
+version: "0.1.0"
+connectors:
+- name: mastercard_com_maws
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /maws
+    auth: none
+queries:
+- key: abu_post
+  name: Access methods for merchants to ABU program.
+  description: >-
+    <ul> <li><p><b>Pull model:</b></p> <br> <p>To receive information for a given
+    PAN, the customer sends a request and will receive a response with the most up to
+    date information.</p> <p>In this page, customers can execute samples of requests
+    to explore the pattern of the API responses. However, once the customer decides
+    to start using the SDK, it is necessary to be fully onboarded to ABU API Pull
+    model.</p> </li> <br> <li><p><b>Push model:</b></p> <br> <p>Customers can choose to
+    automatically re…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, method, params. Optional: jsonrpc."
+  folder: MasterCard ABU API/ABU
+  connector: mastercard_com_maws
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/maws
+    body: "{{body}}"

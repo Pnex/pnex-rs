@@ -1,0 +1,156 @@
+key: visiblethread_com
+name: visiblethread.com
+version: "0.1.0"
+connectors:
+- name: visiblethread_com
+  kind: rest
+  host: api.visiblethread.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: apiKey
+queries:
+- key: get_dictionaries
+  name: Get your list of dictionaries
+  description: Get your list of dictionaries
+  folder: VisibleThread API/Documents
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /dictionaries
+- key: get_documents
+  name: Get your list of documents
+  description: Get your list of documents
+  folder: VisibleThread API/Documents
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /documents
+- key: get_doc_by_id
+  name: Get data from a previously submitted document
+  description: Get data from a previously submitted document identified by ***docId***
+  params:
+  - name: doc_id
+    type: integer
+    description: Id of document to fetch
+  folder: VisibleThread API/Documents
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /documents/{{doc_id}}
+- key: get_searches
+  name: Get your list of searches
+  description: Get your list of searches
+  folder: VisibleThread API/Documents
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /searches
+- key: run_search
+  name: Run a search
+  description: Run a search on document **docId** using dictionary **dictId**
+  params:
+  - name: dict_id
+    type: integer
+  - name: doc_id
+    type: integer
+  folder: VisibleThread API/Documents
+  connector: visiblethread_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /searches
+    body:
+      dictId: "{{dict_id}}"
+      docId: "{{doc_id}}"
+- key: get_search_results
+  name: Gets search results for a particular document/dictionary
+  description: >-
+    Get detailed results for a scan/url (readability, long sentence and passive
+    language instances), identified by **scanId** & **urlId**
+  params:
+  - name: doc_id
+    type: integer
+    description: Id of document
+  - name: dictionary_id
+    type: integer
+    description: Id of dictionary
+  - name: matching_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Only returning paragraphs containing a match
+  folder: VisibleThread API/Documents
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /searches/{{doc_id}}/{{dictionary_id}}
+    query:
+      matchingOnly: "{{matching_only}}"
+- key: get_webscans
+  name: Get your list of scans
+  description: Get your list of scans
+  folder: VisibleThread API/Webscans
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /webscans
+- key: run_scan
+  name: Run a new scan
+  description: >-
+    The scan runs in the background but returns immediately with a JSON response
+    containing an "id" that represents your scan. You can use this id in other requests
+    to retrieve your scan result.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: title, webUrls. Optional: scanSettings."
+  folder: VisibleThread API/Webscans
+  connector: visiblethread_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webscans
+    body: "{{body}}"
+- key: get_scan_by_id
+  name: Get data from a previously run scan
+  description: Get data from a previously run scan, identified by **scanId**
+  params:
+  - name: scan_id
+    type: integer
+    description: Id of scan to fetch
+  folder: VisibleThread API/Webscans
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /webscans/{{scan_id}}
+- key: get_scan_url_by_id
+  name: Gets data for a particular scan/webUrl
+  description: >-
+    Get detailed results for a scan/url (readability, long sentence and passive
+    language instances), identified by **scanId** & **urlId**
+  params:
+  - name: scan_id
+    type: integer
+    description: Id of scan
+  - name: url_id
+    type: integer
+    description: Id of url to fetch
+  folder: VisibleThread API/Webscans
+  connector: visiblethread_com
+  kind: http
+  request:
+    method: get
+    path: /webscans/{{scan_id}}/webUrls/{{url_id}}

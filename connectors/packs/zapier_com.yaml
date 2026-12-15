@@ -1,0 +1,64 @@
+key: zapier_com
+name: zapier.com
+version: "0.1.0"
+connectors:
+- name: zapier_com
+  kind: rest
+  host: nla.zapier.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: check
+  name: Check
+  description: Test that the API and auth are working.
+  folder: Zapier Natural Language Actions (NLA) API - Beta
+  connector: zapier_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/check/
+- key: get_configuration_link
+  name: Get Configuration Link
+  description: >-
+    If the user wants to execute actions that are not exposed, they can go here to
+    configure and expose more.
+  folder: Zapier Natural Language Actions (NLA) API - Beta
+  connector: zapier_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/configuration-link/
+- key: list_exposed_actions
+  name: List Exposed Actions
+  description: List all the currently exposed actions for the given account.
+  folder: Zapier Natural Language Actions (NLA) API - Beta
+  connector: zapier_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/exposed/
+  records: /results
+- key: execute_app_action_endpoint
+  name: Execute App Action Endpoint
+  description: >-
+    Give us a plain english description of exact action you want to do. There
+    should be dynamically generated documentation for this endpoint for each action that
+    is exposed.
+  params:
+  - name: exposed_app_action_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: instructions. Optional: preview_only."
+  folder: Zapier Natural Language Actions (NLA) API - Beta
+  connector: zapier_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/exposed/{{exposed_app_action_id}}/execute/
+    body: "{{body}}"

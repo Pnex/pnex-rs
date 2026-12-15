@@ -1,0 +1,193 @@
+key: azure_com_alertsmanagement_smartdetectoralertrulesapi
+name: azure.com:alertsmanagement-SmartDetectorAlertRulesApi
+version: "0.1.0"
+connectors:
+- name: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: smart_detector_alert_rules_list
+  name: SmartDetectorAlertRules_List
+  description: List all the existing Smart Detector alert rules within the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: expand_detector
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if Smart Detector should be expanded.
+  folder: Azure Alerts Management Service Resource Provider/SmartDetectorAlertRules
+  connector: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.alertsManagement/smartDetectorAlertRules
+    query:
+      api-version: "{{api_version}}"
+      expandDetector: "{{expand_detector}}"
+  records: /value
+- key: smart_detector_alert_rules_list_by_resource_group
+  name: SmartDetectorAlertRules_ListByResourceGroup
+  description: >-
+    List all the existing Smart Detector alert rules within the subscription and
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: expand_detector
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if Smart Detector should be expanded.
+  folder: Azure Alerts Management Service Resource Provider/SmartDetectorAlertRules
+  connector: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.alertsManagement/smartDetectorAlertRules
+    query:
+      api-version: "{{api_version}}"
+      expandDetector: "{{expand_detector}}"
+  records: /value
+- key: smart_detector_alert_rules_get
+  name: SmartDetectorAlertRules_Get
+  description: Get a specific Smart Detector alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: alert_rule_name
+    type: text
+    description: The name of the alert rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: expand_detector
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if Smart Detector should be expanded.
+  folder: Azure Alerts Management Service Resource Provider/SmartDetectorAlertRules
+  connector: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.alertsManagement/smartDetectorAlertRules/{{alert_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+      expandDetector: "{{expand_detector}}"
+- key: smart_detector_alert_rules_create_or_update
+  name: SmartDetectorAlertRules_CreateOrUpdate
+  description: Create or update a Smart Detector alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: alert_rule_name
+    type: text
+    description: The name of the alert rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Alerts Management Service Resource Provider/SmartDetectorAlertRules
+  connector: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.alertsManagement/smartDetectorAlertRules/{{alert_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: smart_detector_alert_rules_patch
+  name: SmartDetectorAlertRules_Patch
+  description: Patch a specific Smart Detector alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: alert_rule_name
+    type: text
+    description: The name of the alert rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Alerts Management Service Resource Provider/SmartDetectorAlertRules
+  connector: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.alertsManagement/smartDetectorAlertRules/{{alert_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: smart_detector_alert_rules_delete
+  name: SmartDetectorAlertRules_Delete
+  description: Delete an existing Smart Detector alert rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: alert_rule_name
+    type: text
+    description: The name of the alert rule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Alerts Management Service Resource Provider/SmartDetectorAlertRules
+  connector: azure_com_alertsmanagement_smartdetectoralertrulesapi
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.alertsManagement/smartDetectorAlertRules/{{alert_rule_name}}
+    query:
+      api-version: "{{api_version}}"

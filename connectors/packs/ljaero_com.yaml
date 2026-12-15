@@ -1,0 +1,456 @@
+key: ljaero_com
+name: ljaero.com
+version: "0.1.0"
+connectors:
+- name: ljaero_com
+  kind: rest
+  host: dflight-api.ljaero.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: aerodromes_by_distance_us_v1_aerodromes_distance_query_post
+  name: Retrieve aerodromes within given distance of location.
+  description: "Retrieve aerodromes within given distance of a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000)"
+  params:
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/Aerodromes
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/aerodromes/distance-query
+    body:
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: aerodromes_by_poly_us_v1_aerodromes_polygon_query_post
+  name: Retrieve aerodromes located within given area.
+  description: "Retrieve aerodromes located within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2."
+  params:
+  - name: poly
+    type: json
+  folder: DFlight API/Aerodromes
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/aerodromes/polygon-query
+    body:
+      poly: "{{poly}}"
+- key: aerodromes_by_route_us_v1_aerodromes_route_query_post
+  name: Retrieve aerodromes found along a route.
+  description: "Retrieve aerodromes found along a route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km."
+  params:
+  - name: route
+    type: json
+  folder: DFlight API/Aerodromes
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/aerodromes/route-query
+    body:
+      route: "{{route}}"
+- key: asp_by_distance_us_v1_airspace_distance_query_post
+  name: >-
+    Retrieve all requested types of airspace located within given distance of
+    location.
+  description: "Retrieve selected types of airspace existing within given distance from a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000) * asptypes: list of one or more airspace types you wish to retrieve. Allowed values are 'CAS', 'SUA', 'MAA', and 'MTR'."
+  params:
+  - name: asptypes
+    type: json
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/Airspace
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/airspace/distance-query
+    body:
+      asptypes: "{{asptypes}}"
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: asp_by_poly_us_v1_airspace_polygon_query_post
+  name: Retrieve all requested types of airspace located within given GeoJSON Polygon.
+  description: "Retrieve selected types of airspace located within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2. * asptypes: list of one or more airspace types you wish to retrieve. Allowed values are 'CAS', 'SUA', 'MAA', and 'MTR'."
+  params:
+  - name: asptypes
+    type: json
+  - name: poly
+    type: json
+  folder: DFlight API/Airspace
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/airspace/polygon-query
+    body:
+      asptypes: "{{asptypes}}"
+      poly: "{{poly}}"
+- key: asp_by_route_us_v1_airspace_route_query_post
+  name: Retrieve all requested types of airspace traversed by route.
+  description: "Retrieve selected types of airspace traversed by route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km. * asptypes: list of one or more airspace types you wish to retrieve. Allowed values are 'CAS', 'SUA', 'MAA', and 'MTR'."
+  params:
+  - name: asptypes
+    type: json
+  - name: route
+    type: json
+  folder: DFlight API/Airspace
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/airspace/route-query
+    body:
+      asptypes: "{{asptypes}}"
+      route: "{{route}}"
+- key: obstacles_by_distance_us_v1_obstacles_distance_query_post
+  name: Retrieve obstacles within given distance of location.
+  description: "Retrieve obstacles within given distance of a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000)"
+  params:
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/Surface Obstacles
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/obstacles/distance-query
+    body:
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: obstacles_by_poly_us_v1_obstacles_polygon_query_post
+  name: Retrieve obstacles located within given area.
+  description: "Retrieve obstacles located within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2."
+  params:
+  - name: poly
+    type: json
+  folder: DFlight API/Surface Obstacles
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/obstacles/polygon-query
+    body:
+      poly: "{{poly}}"
+- key: obstacles_by_route_us_v1_obstacles_route_query_post
+  name: Retrieve obstacles found along a route.
+  description: "Retrieve obstacles found along a route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km."
+  params:
+  - name: route
+    type: json
+  folder: DFlight API/Surface Obstacles
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/obstacles/route-query
+    body:
+      route: "{{route}}"
+- key: tfr_by_distance_us_v1_restrictions_distance_query_post
+  name: Retrieve flight restrictions applicable within given distance of location.
+  description: "Retrieve Flight Restrictions applicable within given distance of a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000)"
+  params:
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/Flight Restrictions
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/restrictions/distance-query
+    body:
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: tfr_by_poly_us_v1_restrictions_polygon_query_post
+  name: Retrieve flight restrictions applicable within given area.
+  description: "Retrieve Flight Restrictions located within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2."
+  params:
+  - name: poly
+    type: json
+  folder: DFlight API/Flight Restrictions
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/restrictions/polygon-query
+    body:
+      poly: "{{poly}}"
+- key: tfr_by_route_us_v1_restrictions_route_query_post
+  name: Retrieve flight restrictions applicable along route.
+  description: "Retrieve Flight Restrictions applicable along your route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km."
+  params:
+  - name: route
+    type: json
+  folder: DFlight API/Flight Restrictions
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/restrictions/route-query
+    body:
+      route: "{{route}}"
+- key: ssa_by_distance_us_v1_ssa_distance_query_post
+  name: Retrieve all special security areas located within given distance of location.
+  description: "Retrieve special security areas existing within given distance from a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000)"
+  params:
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/Special Security Areas
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/ssa/distance-query
+    body:
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: ssa_by_poly_us_v1_ssa_polygon_query_post
+  name: Retrieve all special security areas located within given GeoJSON Polygon.
+  description: "Retrieve all special security areas located within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2."
+  params:
+  - name: poly
+    type: json
+  folder: DFlight API/Special Security Areas
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/ssa/polygon-query
+    body:
+      poly: "{{poly}}"
+- key: ssa_by_route_us_v1_ssa_route_query_post
+  name: Retrieve all special security areas traversed by route.
+  description: "Retrieve all special security areas intersected by route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km."
+  params:
+  - name: route
+    type: json
+  folder: DFlight API/Special Security Areas
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/ssa/route-query
+    body:
+      route: "{{route}}"
+- key: uoa_by_distance_us_v1_uoa_distance_query_post
+  name: Retrieve UAS Operating Areas (UOAs) found within given distance of location.
+  description: "Retrieve UAS Operating Areas (UOAs) found within given distance of a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000)"
+  params:
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/UAS Operating Areas
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/uoa/distance-query
+    body:
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: uoa_by_poly_us_v1_uoa_polygon_query_post
+  name: Retrieve UAS Operating Areas (UOAs) found within given area.
+  description: "Retrieve UAS Operating Areas (UOAs) found within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2."
+  params:
+  - name: poly
+    type: json
+  folder: DFlight API/UAS Operating Areas
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/uoa/polygon-query
+    body:
+      poly: "{{poly}}"
+- key: uoa_by_route_us_v1_uoa_route_query_post
+  name: Retrieve UAS Operating Areas (UOAs) found along route.
+  description: "Retrieve UAS Operating Areas (UOAs) found along your route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km."
+  params:
+  - name: route
+    type: json
+  folder: DFlight API/UAS Operating Areas
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/uoa/route-query
+    body:
+      route: "{{route}}"
+- key: ven_by_distance_us_v1_venues_distance_query_post
+  name: Retrieve all restricted public venues located within given distance of location.
+  description: "Retrieve venues existing within given distance from a point. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000)"
+  params:
+  - name: distance
+    type: json
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  folder: DFlight API/Restricted Public Venues
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/venues/distance-query
+    body:
+      distance: "{{distance}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+- key: ven_by_poly_us_v1_venues_polygon_query_post
+  name: Retrieve all restricted public venues located within given GeoJSON Polygon.
+  description: "Retrieve all restricted public venues located within given area. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2."
+  params:
+  - name: poly
+    type: json
+  folder: DFlight API/Restricted Public Venues
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/venues/polygon-query
+    body:
+      poly: "{{poly}}"
+- key: ven_by_route_us_v1_venues_route_query_post
+  name: Retrieve all restricted public venues traversed by route.
+  description: "Retrieve all restricted public venues intersected by route. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km."
+  params:
+  - name: route
+    type: json
+  folder: DFlight API/Restricted Public Venues
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/venues/route-query
+    body:
+      route: "{{route}}"
+- key: wx_by_distance_us_v1_wx_forecast_distance_query_post
+  name: >-
+    Retrieve forecast values within given distance of location for all requested
+    weather elements and time periods.
+  description: "Retrieve forecast values for selected weather elements and time period. Request body parameters are: * latitude: WGS84 latitude coordinate of your selected point, in decimal degrees * longitude: WGS84 longitude coordinate of your selected point, in decimal degrees * distance: distance in meters (max allowed value is 25000) * wxtypes: list of one or more weather forecast elements you wish to retrieve. Allowed values are \"CIG\", \"DEWPT\", \"SKY\", \"TEMP\", \"VIS\", \"WINDDIR\", \"WINDGUST\", \"WINDSPEED\". *…"
+  params:
+  - name: distance
+    type: json
+  - name: hours
+    type: integer
+  - name: latitude
+    type: json
+  - name: longitude
+    type: json
+  - name: wxtypes
+    type: json
+  folder: DFlight API/Weather
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/wx-forecast/distance-query
+    body:
+      distance: "{{distance}}"
+      hours: "{{hours}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      wxtypes: "{{wxtypes}}"
+- key: wx_by_poly_us_v1_wx_forecast_polygon_query_post
+  name: >-
+    Retrieve forecast values within given GeoJSON polygon for all requested weather
+    elements and time periods.
+  description: "Retrieve forecast values located within given area for requested weather elements and time period. Request body parameters are: * poly: [GeoJSON Polygon](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the area. Max allowed area is 1000 km^2. * wxtypes: list of one or more weather forecast elements you wish to retrieve. Allowed values are \"CIG\", \"DEWPT\", \"SKY\", \"TEMP\", \"VIS\", \"WINDDIR\", \"WINDGUST\", \"WINDSPEED\". * hours: number of hourly forecasts to return (1-24). For current h…"
+  params:
+  - name: hours
+    type: integer
+  - name: poly
+    type: json
+  - name: wxtypes
+    type: json
+  folder: DFlight API/Weather
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/wx-forecast/polygon-query
+    body:
+      hours: "{{hours}}"
+      poly: "{{poly}}"
+      wxtypes: "{{wxtypes}}"
+- key: wx_by_route_us_v1_wx_forecast_route_query_post
+  name: >-
+    Retrieve forecast values along a route for all requested weather elements and
+    time periods.
+  description: "Retrieve forecast values along route for requested weather elements and time period. Request body parameters are: * route: [GeoJSON Linestring](https://www.rfc-editor.org/rfc/rfc7946.html#appendix-A) defining the route. Max allowed length is 50 km. * wxtypes: list of one or more weather forecast elements you wish to retrieve. Allowed values are \"CIG\", \"DEWPT\", \"SKY\", \"TEMP\", \"VIS\", \"WINDDIR\", \"WINDGUST\", \"WINDSPEED\". * hours: number of hourly forecasts to return (1-24). For current hour only yo…"
+  params:
+  - name: hours
+    type: integer
+  - name: route
+    type: json
+  - name: wxtypes
+    type: json
+  folder: DFlight API/Weather
+  connector: ljaero_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /us/v1/wx-forecast/route-query
+    body:
+      hours: "{{hours}}"
+      route: "{{route}}"
+      wxtypes: "{{wxtypes}}"

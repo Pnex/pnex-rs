@@ -1,0 +1,29 @@
+key: azure_com_azsadmin_deployment
+name: azure.com:azsadmin-Deployment
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_deployment
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Returns the list of supported REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: DeploymentAdminClient/Deployment
+  connector: azure_com_azsadmin_deployment
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Deployment.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

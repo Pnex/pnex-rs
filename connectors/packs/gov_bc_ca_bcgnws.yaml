@@ -1,0 +1,1079 @@
+key: gov_bc_ca_bcgnws
+name: gov.bc.ca:bcgnws
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_bcgnws
+  kind: rest
+  host: apps.gov.bc.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: /pub/bcgnws
+    auth: none
+queries:
+- key: get_feature_categories
+  name: Get all feature categories
+  description: "Gets a list of all feature categories used by the BC Geographical Names Information System (BCGNIS). Note: there are three levels of classification in the BCGNIS feature taxonomy: classes, categories and types. A type is a subset of a category, and a category is a subset of a class."
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the output.
+  folder: BC Geographical Names Web Service - REST API/feature taxonomy
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /featureCategories
+    query:
+      outputFormat: "{{output_format}}"
+- key: get_feature_classes
+  name: Get all feature classes
+  description: "Gets a list of all feature classes used by the BC Geographical Names Information System (BCGNIS). Note: there are three levels of classification in the BCGNIS feature taxonomy: classes, categories and types. A type is a subset of a category, and a category is a subset of a class."
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the output.
+  folder: BC Geographical Names Web Service - REST API/feature taxonomy
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /featureClasses
+    query:
+      outputFormat: "{{output_format}}"
+- key: get_feature_types
+  name: Get all feature types
+  description: "Gets a list of all feature types used by the BC Geographical Names Information System (BCGNIS). Note: there are three levels of classification in the BCGNIS feature taxonomy: classes, categories and types. A type is a subset of a category, and a category is a subset of a class."
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the output.
+  folder: BC Geographical Names Web Service - REST API/feature taxonomy
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /featureTypes
+    query:
+      outputFormat: "{{output_format}}"
+- key: get_features_feature_id
+  name: Get a feature by its featureId
+  description: Get information about the geographical feature with the specified featureId.
+  params:
+  - name: feature_id
+    type: integer
+    description: The unique identifier for a feature
+  folder: BC Geographical Names Web Service - REST API/feature
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /features/{{feature_id}}
+- key: get_name_authorities
+  name: Get all name authorities
+  description: >-
+    Gets a list of all name authorities responsible for naming decisions of the
+    geographical names in the BC Geographical Names Information System (BCGNIS)
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The format of the output.
+  folder: BC Geographical Names Web Service - REST API/name authority
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /nameAuthorities
+    query:
+      outputFormat: "{{output_format}}"
+- key: get_names_changes
+  name: Search for names with metadata changes in a given period
+  description: >-
+    Search for information about geographical names which have changed most
+    recently within a specified time window. Changes may include status cupdates and
+    metadata corrections.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: from_date
+    type: integer
+    description: >-
+      Defines the earliest date (YYYY-MM-DD format) of the change time window for the
+      search
+  - name: to_date
+    type: integer
+    description: >-
+      Defines the latest date (YYYY-MM-DD format) of the change time window for the
+      search
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/changes
+    query:
+      embed: "{{embed}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      fromDate: "{{from_date}}"
+      itemsPerPage: "{{items_per_page}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+      toDate: "{{to_date}}"
+- key: get_names_decisions_recent
+  name: Search for names affected by recent naming decision
+  description: >-
+    Search for information about geographical names affected by naming 'decisions'
+    made by the BC Geographical Names Office (naming authority) within the last X
+    days.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: days
+    type: integer
+    description: >-
+      The number of days used to define the time window of naming decisions to
+      search. The number is interpreted as searching for 'names affected by decisions within
+      the last X days'.
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/decisions/recent
+    query:
+      days: "{{days}}"
+      embed: "{{embed}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+- key: get_names_decisions_year
+  name: Search for names affected by naming decisions in a given year
+  description: >-
+    Search for information about geographical names affected by naming 'decisions'
+    made by the BC Geographical Names Office (naming authority) in a given year.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: year
+    type: integer
+    description: The year in which to search for names affected by naming decisions'.
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/decisions/year
+    query:
+      embed: "{{embed}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+      year: "{{year}}"
+- key: get_names_inside
+  name: Search in a geographic area
+  description: >-
+    Search for information about geographical names that correspond to features
+    within a geographic bounding box. Various options and filter parameters are
+    available to refine the search.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: bbox
+    type: text
+    description: >-
+      A geographic bounding box defining the search area. Must be specified as a
+      string of the form 'minLongitude,minLatitude,maxLongitude,maxLatitude' (WGS84). e.g.
+      -119,49,-118,50
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/inside
+    query:
+      bbox: "{{bbox}}"
+      embed: "{{embed}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+- key: get_names_near
+  name: Search near to a geographic point
+  description: >-
+    Search for information about geographical names that correspond to features
+    within a geographic area defined by a centre point and a radius. Various options and
+    filter parameters are available to refine the search.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: feature_point
+    type: text
+    description: >-
+      A geographic coordinate specifying the centre point of the search area. Must be
+      specified as a string of the form 'longitude,latitude' (WGS84). e.g. -120,51
+  - name: distance
+    type: text
+    description: A radius (in kilometres) around the centre point.
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/near
+    query:
+      distance: "{{distance}}"
+      embed: "{{embed}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featurePoint: "{{feature_point}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+- key: get_names_not_official_search
+  name: Search by name, limit to unofficial names only
+  description: >-
+    Search for information about unofficial geographical names by the text of the
+    name itself. Various options and filter parameters are available to refine the
+    search.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: name
+    type: text
+    description: >-
+      A filter to search based on the the text of the name itself. Use the asterisk
+      (*) as a wildcard character. For example 'vancouv*'
+  - name: exact_spelling
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      If the 'name' parameter is specified, 'exactSpelling' specifies whether to
+      include only names that exactly match the search text (exactSpelling=1), or whether
+      to also include names with similar spellings (exactSpelling=0)
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - relevance
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/notOfficial/search
+    query:
+      embed: "{{embed}}"
+      exactSpelling: "{{exact_spelling}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      name: "{{name}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+- key: get_names_official_search
+  name: Search by name, limit to official names only
+  description: >-
+    Search for information about official geographical names by the text of the
+    name itself. Various options and filter parameters are available to refine the
+    search.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: name
+    type: text
+    description: >-
+      A filter to search based on the the text of the name itself. Use the asterisk
+      (*) as a wildcard character. For example 'vancouv*'
+  - name: exact_spelling
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      If the 'name' parameter is specified, 'exactSpelling' specifies whether to
+      include only names that exactly match the search text (exactSpelling=1), or whether
+      to also include names with similar spellings (exactSpelling=0)
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - relevance
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/official/search
+    query:
+      embed: "{{embed}}"
+      exactSpelling: "{{exact_spelling}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      name: "{{name}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+- key: get_names_search
+  name: Search by name
+  description: >-
+    Search for information about geographical names by the text of the name itself.
+    The response will include both official and unofficial names. Various options
+    and filter parameters are available to refine the search.
+  params:
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    description: The format of the output.
+  - name: name
+    type: text
+    description: >-
+      A filter to search based on the the text of the name itself. Use the asterisk
+      (*) as a wildcard character. For example 'vancouv*'
+  - name: exact_spelling
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      If the 'name' parameter is specified, 'exactSpelling' specifies whether to
+      include only names that exactly match the search text (exactSpelling=1), or whether
+      to also include names with similar spellings (exactSpelling=0)
+  - name: feature_class
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'class' The value of this parameter should be a 'featureClassCode' value returned by
+      the /featureClasses resource, or an asterisk (*) to request that all feature
+      classes be included.
+  - name: feature_category
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'category' The value of this parameter should be a 'featureCategoryCode' value
+      returned by the /featureCategories resource, or an asterisk (*) to request that all
+      feature categories be included.
+  - name: feature_type
+    type: text
+    optional: true
+    description: >-
+      A filter to limit the search to names associated with features of a certain
+      'type' The value of this parameter should be a 'featureTypeCode' value returned by
+      the /featureTypes resource, or an asterisk (*) to request that all feature types
+      be included
+  - name: sort_by
+    type: choice
+    values:
+    - relevance
+    - name
+    - featureType
+    - decisionDate
+    optional: true
+    description: >-
+      The distance to move the accessPoint away from the curb and towards the inside
+      of the parcel (in metres). Ignored if locationDescriptor not set to accessPoint.
+  - name: output_srs
+    type: choice
+    values:
+    - "4326"
+    - "4269"
+    - "3005"
+    - "3857"
+    - "26907"
+    - "26908"
+    - "26909"
+    - "26910"
+    - "26911"
+    optional: true
+    description: >-
+      The EPSG code of the spatial reference system (SRS) to use for output
+      geometries.
+  - name: embed
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: >-
+      A flag to indicate whether to embed the corresponding 'feature' into each
+      matching name
+  - name: output_style
+    type: choice
+    values:
+    - summary
+    - detail
+    optional: true
+    description: >-
+      A flag indicating whether to include with each matching name a succinct list of
+      attributes (summary), or a comprehensive list of attributes (detail)
+  - name: items_per_page
+    type: integer
+    optional: true
+    description: The number of search results to return (1-200)
+  - name: start_index
+    type: integer
+    optional: true
+    description: The index of the first record to be returned (>= 1)
+  folder: BC Geographical Names Web Service - REST API/search
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/search
+    query:
+      embed: "{{embed}}"
+      exactSpelling: "{{exact_spelling}}"
+      featureCategory: "{{feature_category}}"
+      featureClass: "{{feature_class}}"
+      featureType: "{{feature_type}}"
+      itemsPerPage: "{{items_per_page}}"
+      name: "{{name}}"
+      outputFormat: "{{output_format}}"
+      outputSRS: "{{output_srs}}"
+      outputStyle: "{{output_style}}"
+      sortBy: "{{sort_by}}"
+      startIndex: "{{start_index}}"
+- key: get_names_name_id_output_format
+  name: Get a name by its nameId
+  description: Get information about the geographical name with the specified nameId.
+  params:
+  - name: name_id
+    type: integer
+    description: The unique identifier for a name
+  - name: output_format
+    type: choice
+    values:
+    - json
+    - xml
+    - kml
+    - csv
+    - html
+    description: The format of the output.
+  folder: BC Geographical Names Web Service - REST API/name
+  connector: gov_bc_ca_bcgnws
+  kind: http
+  request:
+    method: get
+    path: /names/{{name_id}}.{{output_format}}

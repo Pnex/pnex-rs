@@ -1,0 +1,30 @@
+key: amadeus_com_amadeus_branded_fares_upsell
+name: amadeus.com:amadeus-branded-fares-upsell
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_branded_fares_upsell
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: upsell_air_offers
+  name: Return a list of upsell Flight Offers based on given Flight Offers
+  params:
+  - name: data
+    type: json
+    description: input parameter to upsell flight offers element
+  folder: Branded Fares Upsell/Shopping
+  connector: amadeus_com_amadeus_branded_fares_upsell
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shopping/flight-offers/upselling
+    headers:
+      X-HTTP-Method-Override: GET
+    body:
+      data: "{{data}}"

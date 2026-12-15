@@ -1,0 +1,131 @@
+key: gsa_gov
+name: gsa.gov
+version: "0.1.0"
+connectors:
+- name: gsa_gov
+  kind: rest
+  host: discovery.gsa.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list_contracts_get
+  name: This endpoint returns contract history from FPDS for a specific vendor
+  description: >-
+    <p>This endpoint returns contract history from FPDS for a specific vendor. The
+    vendor's DUNS number is a required parameter. You can also filter contracts by
+    their NAICS code to find contracts relevant to a particular category.</p>
+  params:
+  - name: duns
+    type: text
+    description: A 9-digit DUNS number that uniquely identifies a vendor (required).
+  - name: naics
+    type: text
+    optional: true
+    description: a six digit NAICS code used to filter by contracts with a certain NAICS
+  - name: sort
+    type: text
+    optional: true
+    description: a field to sort on. Choices are date, status, agency, and amount
+  - name: direction
+    type: text
+    optional: true
+    description: The sort direction of the results. Choices are asc or desc.
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      the page to start on. Results are paginated in increments of 100. Begins at
+      page=1.
+  folder: Discovery Market Research/contracts
+  connector: gsa_gov
+  kind: http
+  request:
+    method: get
+    path: /api/contracts/
+    query:
+      direction: "{{direction}}"
+      duns: "{{duns}}"
+      naics: "{{naics}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+- key: metadata_get
+  name: >-
+    This endpoint returns metadata for the most recent data loads of SAM and FPDS
+    data
+  description: >-
+    <p>This endpoint returns metadata for the most recent data loads of SAM and
+    FPDS data. It takes no parameters.</p>
+  folder: Discovery Market Research/metadata
+  connector: gsa_gov
+  kind: http
+  request:
+    method: get
+    path: /api/metadata/
+- key: list_naics_get
+  name: >-
+    This endpoint lists all of the NAICS codes that are relevant to the OASIS
+    family of vehicles
+  description: >-
+    <p>This endpoint lists all of the NAICS codes that are relevant to the OASIS
+    family of vehicles. It takes no parameters.</p>
+  folder: Discovery Market Research/naics
+  connector: gsa_gov
+  kind: http
+  request:
+    method: get
+    path: /api/naics/
+- key: get_vendor_get
+  name: This endpoint returns a single vendor by their 9 digit DUNS number
+  description: >-
+    <p>This endpoint returns a single vendor by their 9 digit DUNS number. DUNS
+    numbers can be looked up in the <a href="https://www.sam.gov">System for Award
+    Management</a> by vendor name.</p>
+  params:
+  - name: duns
+    type: text
+    description: a nine digit DUNS number that uniquely identifies the vendor (required)
+  folder: Discovery Market Research/vendor
+  connector: gsa_gov
+  kind: http
+  request:
+    method: get
+    path: /api/vendor/{{duns}}
+- key: list_vendors_get
+  name: This endpoint returns a list of vendors filtered by a NAICS code
+  description: >-
+    <p>This endpoint returns a list of vendors filtered by a NAICS code. The NAICS
+    code maps to an OASIS pool and is used to retrieve vendors in that pool only.</p>
+    <p>OASIS pools are groupings of NAICS codes that have the same small business
+    size standard. Because contracts solicited to OASIS vendors can only be issued to
+    one pool, much of the data is presented as part of a pool grouping. Using the
+    NAICS code is a shortcut, so that you don't have to explicitly map the NAICS code to
+    a pool in OASIS…
+  params:
+  - name: naics
+    type: text
+    description: a six digit NAICS code (required)
+  - name: setasides
+    type: text
+    optional: true
+    description: >-
+      a comma delimited list of two character setaside codes to filter by. Ex.
+      setasides=A6,A5 will filter by 8a and veteran owned business.
+  - name: vehicle
+    type: text
+    optional: true
+    description: >-
+      Choices are either oasis or oasissb. Will filter vendors by their presence in
+      either the OASIS unrestricted vehicle or the OASIS Small Business vehicle.
+  folder: Discovery Market Research/vendors
+  connector: gsa_gov
+  kind: http
+  request:
+    method: get
+    path: /api/vendors/
+    query:
+      naics: "{{naics}}"
+      setasides: "{{setasides}}"
+      vehicle: "{{vehicle}}"

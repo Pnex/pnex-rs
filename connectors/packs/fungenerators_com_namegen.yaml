@@ -1,0 +1,70 @@
+key: fungenerators_com_namegen
+name: fungenerators.com:namegen
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_namegen
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_name_categories
+  name: get_name_categories
+  description: Get available name generation categories.
+  params:
+  - name: start
+    type: integer
+    optional: true
+    description: start
+  - name: limit
+    type: integer
+    optional: true
+    description: limit
+  folder: Name Generation API/Names
+  connector: fungenerators_com_namegen
+  kind: http
+  request:
+    method: get
+    path: /name/categories
+    query:
+      limit: "{{limit}}"
+      start: "{{start}}"
+- key: get_name_generate
+  name: get_name_generate
+  description: Generated names in the given category
+  params:
+  - name: category
+    type: text
+    description: Category to generator names from
+  - name: suggest
+    type: text
+    optional: true
+    description: Suggestion string if supported by this category generator.
+  - name: start
+    type: integer
+    optional: true
+    description: start. Controls pagination. Relevant only if suggestion is supported
+  - name: limit
+    type: integer
+    optional: true
+    description: limit. Controls pagination limit. Relevant only if suggestion is supported
+  - name: variation
+    type: text
+    optional: true
+    description: Variation if supported ( male/female/any )
+  folder: Name Generation API/Names
+  connector: fungenerators_com_namegen
+  kind: http
+  request:
+    method: get
+    path: /name/generate
+    query:
+      category: "{{category}}"
+      limit: "{{limit}}"
+      start: "{{start}}"
+      suggest: "{{suggest}}"
+      variation: "{{variation}}"

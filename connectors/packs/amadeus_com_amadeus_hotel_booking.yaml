@@ -1,0 +1,27 @@
+key: amadeus_com_amadeus_hotel_booking
+name: amadeus.com:amadeus-hotel-booking
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_hotel_booking
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: create_booking
+  name: Create Orders associated to the Hotel Offers
+  params:
+  - name: data
+    type: json
+  folder: Hotel Booking/Booking
+  connector: amadeus_com_amadeus_hotel_booking
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /booking/hotel-bookings
+    body:
+      data: "{{data}}"

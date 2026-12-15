@@ -1,0 +1,459 @@
+key: amazonaws_com_honeycode
+name: amazonaws.com:honeycode
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_honeycode
+  kind: rest
+  host: honeycode.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_screen_data
+  name: GetScreenData
+  description: >-
+    The GetScreenData API allows retrieval of data from a screen in a Honeycode
+    app. The API allows setting local variables in the screen to filter, sort or
+    otherwise affect what will be displayed on the screen.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId, screenId, workbookId. Optional: maxResults, nextToken, variables."
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /screendata
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: The ListTagsForResource API allows you to return a resource's tags.
+  params:
+  - name: resource_arn
+    type: text
+    description: The resource's Amazon Resource Name (ARN).
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    The TagResource API allows you to add tags to an ARN-able resource. Resource
+    includes workbook, table, screen and screen-automation.
+  params:
+  - name: resource_arn
+    type: text
+    description: The resource's Amazon Resource Name (ARN).
+  - name: tags
+    type: json
+    description: A string to string map representing tags
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"
+- key: invoke_screen_automation
+  name: InvokeScreenAutomation
+  description: >-
+    The InvokeScreenAutomation API allows invoking an action defined in a screen in
+    a Honeycode app. The API allows setting local variables, which can then be used
+    in the automation being invoked. This allows automating the Honeycode app
+    interactions to write, update or delete data in the workbook.
+  params:
+  - name: workbook_id
+    type: text
+    description: The ID of the workbook that contains the screen automation.
+  - name: app_id
+    type: text
+    description: The ID of the app that contains the screen automation.
+  - name: screen_id
+    type: text
+    description: The ID of the screen that contains the screen automation.
+  - name: automation_id
+    type: text
+    description: The ID of the automation action to be performed.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientRequestToken, rowId, variables."
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /workbooks/{{workbook_id}}/apps/{{app_id}}/screens/{{screen_id}}/automations/{{automation_id}}
+    body: "{{body}}"
+- key: list_tables
+  name: ListTables
+  description: >-
+    The ListTables API allows you to retrieve a list of all the tables in a
+    workbook.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook whose tables are being retrieved.</p> <p> If a
+      workbook with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of tables to return in each page of the results.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p> This parameter is optional. If a nextToken is not specified, the API
+      returns the first page of data. </p> <p> Pagination tokens expire after 1 hour. If you
+      use a token that was returned more than an hour back, the API will throw
+      ValidationException. </p>
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  request:
+    method: get
+    path: /workbooks/{{workbook_id}}/tables
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_table_columns
+  name: ListTableColumns
+  description: >-
+    The ListTableColumns API allows you to retrieve a list of all the columns in a
+    table in a workbook.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook that contains the table whose columns are being
+      retrieved.</p> <p> If a workbook with the specified id could not be found, this API
+      throws ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table whose columns are being retrieved.</p> <p> If a table
+      with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p> This parameter is optional. If a nextToken is not specified, the API
+      returns the first page of data. </p> <p> Pagination tokens expire after 1 hour. If you
+      use a token that was returned more than an hour back, the API will throw
+      ValidationException. </p>
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  request:
+    method: get
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/columns
+    query:
+      nextToken: "{{next_token}}"
+- key: start_table_data_import_job
+  name: StartTableDataImportJob
+  description: >-
+    The StartTableDataImportJob API allows you to start an import job on a table.
+    This API will only return the id of the job that was started. To find out the
+    status of the import request, you need to call the DescribeTableDataImportJob API.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook where the rows are being imported.</p> <p> If a
+      workbook with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table where the rows are being imported.</p> <p> If a table
+      with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: client_request_token
+    type: text
+    description: >-
+      <p> The request token for performing the update action. Request tokens help to
+      identify duplicate requests. If a call times out or fails due to a transient
+      error like a failed network connection, you can retry the call with the same request
+      token. The service ensures that if the first call using th…
+  - name: data_format
+    type: choice
+    values:
+    - DELIMITED_TEXT
+    description: >-
+      The format of the data that is being imported. Currently the only option
+      supported is "DELIMITED_TEXT".
+  - name: data_source
+    type: json
+    description: >-
+      An object that has details about the source of the data that was submitted for
+      import.
+  - name: import_options
+    type: json
+    description: >-
+      An object that contains the options specified by the sumitter of the import
+      request.
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/import
+    body:
+      clientRequestToken: "{{client_request_token}}"
+      dataFormat: "{{data_format}}"
+      dataSource: "{{data_source}}"
+      importOptions: "{{import_options}}"
+- key: describe_table_data_import_job
+  name: DescribeTableDataImportJob
+  description: >-
+    The DescribeTableDataImportJob API allows you to retrieve the status and
+    details of a table data import job.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook into which data was imported.</p> <p> If a workbook
+      with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table into which data was imported.</p> <p> If a table with
+      the specified id could not be found, this API throws ResourceNotFoundException. </p>
+  - name: job_id
+    type: text
+    description: >-
+      <p>The ID of the job that was returned by the StartTableDataImportJob
+      request.</p> <p> If a job with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  request:
+    method: get
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/import/{{job_id}}
+- key: batch_create_table_rows
+  name: BatchCreateTableRows
+  description: >-
+    <p> The BatchCreateTableRows API allows you to create one or more rows at the
+    end of a table in a workbook. The API allows you to specify the values to set in
+    some or all of the columns in the new rows. </p> <p> If a column is not explicitly
+    set in a specific row, then the column level formula specified in the table will
+    be applied to the new row. If there is no column level formula but the last row
+    of the table has a formula, then that formula will be copied down to the new row.
+    If there is no…
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook where the new rows are being added.</p> <p> If a
+      workbook with the specified ID could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table where the new rows are being added.</p> <p> If a table
+      with the specified ID could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: body
+    type: json
+    description: "JSON body. Required: rowsToCreate. Optional: clientRequestToken."
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/rows/batchcreate
+    body: "{{body}}"
+- key: batch_delete_table_rows
+  name: BatchDeleteTableRows
+  description: >-
+    The BatchDeleteTableRows API allows you to delete one or more rows from a table
+    in a workbook. You need to specify the ids of the rows that you want to delete
+    from the table.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook where the rows are being deleted.</p> <p> If a
+      workbook with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table where the rows are being deleted.</p> <p> If a table
+      with the specified id could not be found, this API throws ResourceNotFoundException.
+      </p>
+  - name: body
+    type: json
+    description: "JSON body. Required: rowIds. Optional: clientRequestToken."
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/rows/batchdelete
+    body: "{{body}}"
+- key: batch_update_table_rows
+  name: BatchUpdateTableRows
+  description: >-
+    <p> The BatchUpdateTableRows API allows you to update one or more rows in a
+    table in a workbook. </p> <p> You can specify the values to set in some or all of
+    the columns in the table for the specified rows. If a column is not explicitly
+    specified in a particular row, then that column will not be updated for that row. To
+    clear out the data in a specific cell, you need to set the value as an empty
+    string (""). </p>
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook where the rows are being updated.</p> <p> If a
+      workbook with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table where the rows are being updated.</p> <p> If a table
+      with the specified id could not be found, this API throws ResourceNotFoundException.
+      </p>
+  - name: body
+    type: json
+    description: "JSON body. Required: rowsToUpdate. Optional: clientRequestToken."
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/rows/batchupdate
+    body: "{{body}}"
+- key: batch_upsert_table_rows
+  name: BatchUpsertTableRows
+  description: >-
+    <p> The BatchUpsertTableRows API allows you to upsert one or more rows in a
+    table. The upsert operation takes a filter expression as input and evaluates it to
+    find matching rows on the destination table. If matching rows are found, it will
+    update the cells in the matching rows to new values specified in the request. If
+    no matching rows are found, a new row is added at the end of the table and the
+    cells in that row are set to the new values specified in the request. </p> <p> You
+    can specify the…
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook where the rows are being upserted.</p> <p> If a
+      workbook with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table where the rows are being upserted.</p> <p> If a table
+      with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: body
+    type: json
+    description: "JSON body. Required: rowsToUpsert. Optional: clientRequestToken."
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/rows/batchupsert
+    body: "{{body}}"
+- key: list_table_rows
+  name: ListTableRows
+  description: >-
+    The ListTableRows API allows you to retrieve a list of all the rows in a table
+    in a workbook.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook that contains the table whose rows are being
+      retrieved.</p> <p> If a workbook with the specified id could not be found, this API
+      throws ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table whose rows are being retrieved.</p> <p> If a table with
+      the specified id could not be found, this API throws ResourceNotFoundException.
+      </p>
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, rowIds."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/rows/list
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: query_table_rows
+  name: QueryTableRows
+  description: >-
+    The QueryTableRows API allows you to use a filter formula to query for specific
+    rows in a table.
+  params:
+  - name: workbook_id
+    type: text
+    description: >-
+      <p>The ID of the workbook whose table rows are being queried.</p> <p> If a
+      workbook with the specified id could not be found, this API throws
+      ResourceNotFoundException. </p>
+  - name: table_id
+    type: text
+    description: >-
+      <p>The ID of the table whose rows are being queried.</p> <p> If a table with
+      the specified id could not be found, this API throws ResourceNotFoundException. </p>
+  - name: body
+    type: json
+    description: "JSON body. Required: filterFormula. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Honeycode
+  connector: amazonaws_com_honeycode
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /workbooks/{{workbook_id}}/tables/{{table_id}}/rows/query
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"

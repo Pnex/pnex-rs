@@ -1,0 +1,57 @@
+key: amadeus_com_amadeus_trip_purpose_prediction
+name: amadeus.com:amadeus-trip-purpose-prediction
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_trip_purpose_prediction
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_trip_purpose_prediction
+  name: Returns the forecast purpose of a trip
+  params:
+  - name: origin_location_code
+    type: text
+    description: >-
+      city/airport [IATA
+      code](http://www.iata.org/publications/Pages/code-search.aspx) from which the traveler will depart, e.g. BOS for Boston
+  - name: destination_location_code
+    type: text
+    description: >-
+      city/airport [IATA
+      code](http://www.iata.org/publications/Pages/code-search.aspx) to which the traveler is going, e.g. PAR for Paris
+  - name: departure_date
+    type: text
+    description: >-
+      the date on which the traveler will depart from the origin to go to the
+      destination. Dates are specified in the [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) YYYY-MM-DD format, e.g. 2017-12-25
+  - name: return_date
+    type: text
+    description: >-
+      the date on which the traveler will depart from the destination to return to
+      the origin. Dates are specified in the [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) YYYY-MM-DD format, e.g. 2018-02-28
+  - name: search_date
+    type: text
+    optional: true
+    description: >-
+      the date on which the traveler is performing the search. If this parameter is
+      not specified, current date will be used. Dates are specified in the [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) YYYY-MM-DD format, e.g. 2018-02-28
+  folder: Trip Purpose Prediction/trip-purpose-prediction
+  connector: amadeus_com_amadeus_trip_purpose_prediction
+  kind: http
+  request:
+    method: get
+    path: /travel/predictions/trip-purpose
+    query:
+      departureDate: "{{departure_date}}"
+      destinationLocationCode: "{{destination_location_code}}"
+      originLocationCode: "{{origin_location_code}}"
+      returnDate: "{{return_date}}"
+      searchDate: "{{search_date}}"

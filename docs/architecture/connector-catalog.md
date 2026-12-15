@@ -279,7 +279,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 |---|---|
 | Inventaire des services | Fait |
 | Import d'une spécification (`pnex_core::openapi_import`) | Écrit et compilé. Ses tests unitaires sont écrits, **jamais lancés** |
-| Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 648 services sur 1857, un pack par spécification lue (2 253 packs, 66 Mo). Les packs restent hors de git (§7.2) |
+| Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 648 services sur 1857, un pack par spécification lue (2 253 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 67987 opérations converties sur 84965 (80.0 %). Sur ces requêtes, 3358 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | **Pas fait.** Aucun pack généré n'a joué un appel |
 | Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. PNeX ne les a pas appelées |
@@ -307,7 +307,7 @@ Spécifications non lues : 9 sur 2 484 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 
 ### 7.2 Suite
 
-1. Choisir où vivent les packs générés. Ils restent hors de git : 66 Mo, et le texte des éditeurs. `scripts/connectors.py fetch` puis `generate` les recrée.
+1. Vérifier la licence du texte de chaque spécification avant un push. Les packs copient les noms et descriptions des éditeurs. `scripts/connectors.py fetch` puis `generate` recrée les packs.
 2. Choisir comment une org reçoit un pack généré. Le serveur recopie tous les packs livrés à chaque liste (`packs::shipped`), donc des milliers de packs ne peuvent pas y entrer tels quels. Proposition : l'org importe un service depuis l'inventaire.
 3. Lancer les tests unitaires de l'import.
 4. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).

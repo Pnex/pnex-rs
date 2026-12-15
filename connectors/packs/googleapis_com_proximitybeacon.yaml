@@ -1,0 +1,1527 @@
+key: googleapis_com_proximitybeacon
+name: googleapis.com:proximitybeacon
+version: "0.1.0"
+connectors:
+- name: googleapis_com_proximitybeacon
+  kind: rest
+  host: proximitybeacon.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: proximitybeacon_beaconinfo_getforobserved
+  name: proximitybeacon.beaconinfo.getforobserved
+  description: >-
+    Given one or more beacon observations, returns any beacon information and
+    attachments accessible to your application. Authorize by using the [API
+    key](https://developers.google.com/beacons/proximity/get-started#request_a_browser_api_key) for
+    the application.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: namespacedTypes, observations."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Proximity Beacon API/beaconinfo
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/beaconinfo:getforobserved
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: proximitybeacon_beacons_list
+  name: proximitybeacon.beacons.list
+  description: >-
+    Searches the beacon registry for beacons that match the given search criteria.
+    Only those beacons that the client has permission to list will be returned.
+    Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **viewer**, **Is owner** or **Can edit**
+    permissions in the Google Developers Console project.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/beacons
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /beacons
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: proximitybeacon_beacons_register
+  name: proximitybeacon.beacons.register
+  description: >-
+    Registers a previously unregistered beacon given its `advertisedId`. These IDs
+    are unique within the system. An ID can be registered only once. Authenticate
+    using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **Is owner** or **Can edit** permissions in the
+    Google Developers Console project.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: advertisedId, beaconName, description, ephemeralIdRegistration, expectedStability, indoorLevel, latLng, placeId, properties, provisioningKey, status."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the project the beacon will be registered to. If the project
+      id is not specified then the project making the request is used. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/beacons:register
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: proximitybeacon_get_eidparams
+  name: proximitybeacon.getEidparams
+  description: >-
+    Gets the Proximity Beacon API's current public key and associated parameters
+    used to initiate the Diffie-Hellman key exchange required to register a beacon that
+    broadcasts the Eddystone-EID format. This key changes periodically; clients may
+    cache it and re-use the same public key to provision and register multiple
+    beacons. However, clients should be prepared to refresh this key when they encounter an
+    error registering an Eddystone-EID beacon.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Proximity Beacon API/v1beta1
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/eidparams
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_namespaces_list
+  name: proximitybeacon.namespaces.list
+  description: >-
+    Lists all attachment namespaces owned by your Google Developers Console
+    project. Attachment data associated with a beacon must include a namespaced type, and
+    the namespace must be owned by your project. Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in
+    user with **viewer**, **Is owner** or **Can edit** permissions in the Google
+    Developers Console project.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: The project id to list namespaces under. Optional.
+  folder: Proximity Beacon API/namespaces
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/namespaces
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /namespaces
+- key: proximitybeacon_beacons_attachments_delete
+  name: proximitybeacon.beacons.attachments.delete
+  description: >-
+    Deletes the specified attachment for the given beacon. Each attachment has a
+    unique attachment name (`attachmentName`) which is returned when you fetch the
+    attachment data via this API. You specify this with the delete request to control
+    which attachment is removed. This operation cannot be undone. Authenticate using an
+    [OAuth access token](https://developers.google.com/identity/protocols/OAuth2)
+    from a signed-in user with **Is owner** or **Can edit** permissions in the Google
+    Developers Consol…
+  params:
+  - name: attachment_name
+    type: text
+    description: "The attachment name (`attachmentName`) of the attachment to remove. For example: `beacons/3!893737abc9/attachments/c5e937-af0-494-959-ec49d12738`. For Eddystone-EID beacons, the beacon ID portion (`3!893737abc9`) may be the beacon's current EID, or its \"stable\" Eddystone-UID. Required."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the attachment to delete. If not provided, the project that
+      is making the request is used. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1beta1/{{attachment_name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_beacons_get
+  name: proximitybeacon.beacons.get
+  description: "Returns detailed information about the specified beacon. Authenticate using an [OAuth access token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **viewer**, **Is owner** or **Can edit** permissions in the Google Developers Console project. Requests may supply an Eddystone-EID beacon name in the form: `beacons/4!beaconId` where the `beaconId` is the base16 ephemeral ID broadcast by the beacon. The returned `Beacon` object will contain the beacon's stable Ed…"
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Resource name of this beacon. A beacon name has the format "beacons/N!beaconId"
+      where the beaconId is the base16 ID broadcast by the beacon and N is a code for
+      the beacon's type. Possible values are `3` for Eddystone-UID, `4` for
+      Eddystone-EID, `1` for iBeacon, or `5` for AltBeacon. For Eddystone-E…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the beacon to request. If the project id is not specified
+      then the project making the request is used. The project id must match the project
+      that owns the beacon. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{beacon_name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_beacons_update
+  name: proximitybeacon.beacons.update
+  description: >-
+    Updates the information about the specified beacon. **Any field that you do not
+    populate in the submitted beacon will be permanently erased**, so you should
+    follow the "read, modify, write" pattern to avoid inadvertently destroying data.
+    Changes to the beacon status via this method will be silently ignored. To update
+    beacon status, use the separate methods on this API for activation, deactivation,
+    and decommissioning. Authenticate using an [OAuth access
+    token](https://developers.google.com/iden…
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Resource name of this beacon. A beacon name has the format "beacons/N!beaconId"
+      where the beaconId is the base16 ID broadcast by the beacon and N is a code for
+      the beacon's type. Possible values are `3` for Eddystone, `1` for iBeacon, or `5`
+      for AltBeacon. This field must be left empty when registe…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: advertisedId, beaconName, description, ephemeralIdRegistration, expectedStability, indoorLevel, latLng, placeId, properties, provisioningKey, status."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1beta1/{{beacon_name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: proximitybeacon_beacons_delete
+  name: proximitybeacon.beacons.delete
+  description: >-
+    Deletes the specified beacon including all diagnostics data for the beacon as
+    well as any attachments on the beacon (including those belonging to other
+    projects). This operation cannot be undone. Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with
+    **Is owner** or **Can edit** permissions in the Google Developers Console
+    project.
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Beacon that should be deleted. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon and N is a code for
+      the beacon's type. Possible values are `3` for Eddystone-UID, `4` for
+      Eddystone-EID, `1` for iBeacon, or `5` for AltBeacon. For Eddystone-…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the beacon to delete. If not provided, the project that is
+      making the request is used. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1beta1/{{beacon_name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_beacons_attachments_list
+  name: proximitybeacon.beacons.attachments.list
+  description: >-
+    Returns the attachments for the specified beacon that match the specified
+    namespaced-type pattern. To control which namespaced types are returned, you add the
+    `namespacedType` query parameter to the request. You must either use `*/*`, to
+    return all attachments, or the namespace must be one of the ones returned from the
+    `namespaces` endpoint. Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **viewer**,
+    **Is owner** or…
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Beacon whose attachments should be fetched. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon and N
+      is a code for the beacon's type. Possible values are `3` for Eddystone-UID, `4`
+      for Eddystone-EID, `1` for iBeacon, or `5` for AltBeacon. F…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: namespaced_type
+    type: text
+    optional: true
+    description: >-
+      Specifies the namespace and type of attachment to include in response in
+      namespace/type format. Accepts `*/*` to specify "all types in all namespaces".
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{beacon_name}}/attachments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      namespacedType: "{{namespaced_type}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /attachments
+- key: proximitybeacon_beacons_attachments_create
+  name: proximitybeacon.beacons.attachments.create
+  description: "Associates the given data with the specified beacon. Attachment data must contain two parts: - A namespaced type. - The actual attachment data itself. The namespaced type consists of two parts, the namespace and the type. The namespace must be one of the values returned by the `namespaces` endpoint, while the type can be a string of any characters except for the forward slash (`/`) up to 100 characters in length. Attachment data can be up to 1024 bytes long. Authenticate using an [OAuth access…"
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Beacon on which the attachment should be created. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon
+      and N is a code for the beacon's type. Possible values are `3` for Eddystone-UID,
+      `4` for Eddystone-EID, `1` for iBeacon, or `5` for AltBea…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attachmentName, creationTimeMs, data, maxDistanceMeters, namespacedType."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{beacon_name}}/attachments
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: proximitybeacon_beacons_attachments_batch_delete
+  name: proximitybeacon.beacons.attachments.batchDelete
+  description: >-
+    Deletes multiple attachments on a given beacon. This operation is permanent and
+    cannot be undone. You can optionally specify `namespacedType` to choose which
+    attachments should be deleted. If you do not specify `namespacedType`, all your
+    attachments on the given beacon will be deleted. You also may explicitly specify
+    `*/*` to delete all. Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **Is owner** or
+    **Can edit** per…
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      The beacon whose attachments should be deleted. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon
+      and N is a code for the beacon's type. Possible values are `3` for Eddystone-UID,
+      `4` for Eddystone-EID, `1` for iBeacon, or `5` for AltBeaco…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: namespaced_type
+    type: text
+    optional: true
+    description: >-
+      Specifies the namespace and type of attachments to delete in `namespace/type`
+      format. Accepts `*/*` to specify "all types in all namespaces". Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{beacon_name}}/attachments:batchDelete
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      namespacedType: "{{namespaced_type}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_beacons_diagnostics_list
+  name: proximitybeacon.beacons.diagnostics.list
+  description: >-
+    List the diagnostics for a single beacon. You can also list diagnostics for all
+    the beacons owned by your Google Developers Console project by using the beacon
+    name `beacons/-`. Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **viewer**, **Is
+    owner** or **Can edit** permissions in the Google Developers Console project.
+  params:
+  - name: beacon_name
+    type: text
+    description: Beacon that the diagnostics are for.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{beacon_name}}/diagnostics
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /diagnostics
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: proximitybeacon_beacons_activate
+  name: proximitybeacon.beacons.activate
+  description: >-
+    Activates a beacon. A beacon that is active will return information and
+    attachment data when queried via `beaconinfo.getforobserved`. Calling this method on an
+    already active beacon will do nothing (but will return a successful response
+    code). Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **Is owner** or **Can edit**
+    permissions in the Google Developers Console project.
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Beacon that should be activated. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon and N is a code
+      for the beacon's type. Possible values are `3` for Eddystone-UID, `4` for
+      Eddystone-EID, `1` for iBeacon, or `5` for AltBeacon. For Eddyston…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the beacon to activate. If the project id is not specified
+      then the project making the request is used. The project id must match the project
+      that owns the beacon. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{beacon_name}}:activate
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_beacons_deactivate
+  name: proximitybeacon.beacons.deactivate
+  description: >-
+    Deactivates a beacon. Once deactivated, the API will not return information nor
+    attachment data for the beacon when queried via `beaconinfo.getforobserved`.
+    Calling this method on an already inactive beacon will do nothing (but will return a
+    successful response code). Authenticate using an [OAuth access
+    token](https://developers.google.com/identity/protocols/OAuth2) from a signed-in user with **Is
+    owner** or **Can edit** permissions in the Google Developers Console project.
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Beacon that should be deactivated. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon and N is a code
+      for the beacon's type. Possible values are `3` for Eddystone-UID, `4` for
+      Eddystone-EID, `1` for iBeacon, or `5` for AltBeacon. For Eddyst…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the beacon to deactivate. If the project id is not specified
+      then the project making the request is used. The project id must match the
+      project that owns the beacon. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{beacon_name}}:deactivate
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_beacons_decommission
+  name: proximitybeacon.beacons.decommission
+  description: >-
+    Decommissions the specified beacon in the service. This beacon will no longer
+    be returned from `beaconinfo.getforobserved`. This operation is permanent -- you
+    will not be able to re-register a beacon with this ID again. Authenticate using an
+    [OAuth access token](https://developers.google.com/identity/protocols/OAuth2)
+    from a signed-in user with **Is owner** or **Can edit** permissions in the Google
+    Developers Console project.
+  params:
+  - name: beacon_name
+    type: text
+    description: >-
+      Beacon that should be decommissioned. A beacon name has the format
+      "beacons/N!beaconId" where the beaconId is the base16 ID broadcast by the beacon and N is a
+      code for the beacon's type. Possible values are `3` for Eddystone-UID, `4` for
+      Eddystone-EID, `1` for iBeacon, or `5` for AltBeacon. For Edd…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      The project id of the beacon to decommission. If the project id is not
+      specified then the project making the request is used. The project id must match the
+      project that owns the beacon. Optional.
+  folder: Proximity Beacon API/beacons
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{beacon_name}}:decommission
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: proximitybeacon_namespaces_update
+  name: proximitybeacon.namespaces.update
+  description: >-
+    Updates the information about the specified namespace. Only the namespace
+    visibility can be updated.
+  params:
+  - name: namespace_name
+    type: text
+    description: "Resource name of this namespace. Namespaces names have the format: namespaces/namespace."
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: namespaceName, servingVisibility."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Proximity Beacon API/namespaces
+  connector: googleapis_com_proximitybeacon
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1beta1/{{namespace_name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"

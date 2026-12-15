@@ -1,0 +1,895 @@
+key: azure_com_notificationhubs
+name: azure.com:notificationhubs
+version: "0.1.0"
+connectors:
+- name: azure_com_notificationhubs
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available NotificationHubs REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Operations
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.NotificationHubs/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_check_availability
+  name: Namespaces_CheckAvailability
+  description: >-
+    Checks the availability of the given service namespace across all Azure
+    subscriptions. This is useful because the domain name is created based on the service
+    namespace name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: id, isAvailiable, location, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.NotificationHubs/checkNamespaceAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_list_all
+  name: Namespaces_ListAll
+  description: >-
+    Lists all the available namespaces within the subscription irrespective of the
+    resourceGroups.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.NotificationHubs/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_list
+  name: Namespaces_List
+  description: Lists the available namespaces within a resourceGroup.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group. If resourceGroupName value is null the method
+      lists all the namespaces within subscription
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get
+  name: Namespaces_Get
+  description: Returns the description for the specified namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update
+  name: Namespaces_CreateOrUpdate
+  description: >-
+    Creates/Updates a service namespace. Once created, this namespace's resource
+    manifest is immutable. This operation is idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_patch
+  name: Namespaces_Patch
+  description: Patches the existing namespace
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: sku, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete
+  name: Namespaces_Delete
+  description: >-
+    Deletes an existing namespace. This operation also removes all associated
+    notificationHubs under the namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_list_authorization_rules
+  name: Namespaces_ListAuthorizationRules
+  description: Gets the authorization rules for a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/AuthorizationRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get_authorization_rule
+  name: Namespaces_GetAuthorizationRule
+  description: Gets an authorization rule for a namespace by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: authorization_rule_name
+    type: text
+    description: Authorization rule name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/AuthorizationRules/{{authorization_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_authorization_rule
+  name: Namespaces_CreateOrUpdateAuthorizationRule
+  description: Creates an authorization rule for a namespace
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: authorization_rule_name
+    type: text
+    description: Authorization Rule Name.
+  - name: properties
+    type: json
+    description: SharedAccessAuthorizationRule properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/AuthorizationRules/{{authorization_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: namespaces_delete_authorization_rule
+  name: Namespaces_DeleteAuthorizationRule
+  description: Deletes a namespace authorization rule
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: authorization_rule_name
+    type: text
+    description: Authorization Rule Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/AuthorizationRules/{{authorization_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_list_keys
+  name: Namespaces_ListKeys
+  description: Gets the Primary and Secondary ConnectionStrings to the namespace
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: authorization_rule_name
+    type: text
+    description: The connection string of the namespace for the specified authorizationRule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/AuthorizationRules/{{authorization_rule_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_regenerate_keys
+  name: Namespaces_RegenerateKeys
+  description: Regenerates the Primary/Secondary Keys to the Namespace Authorization Rule
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: authorization_rule_name
+    type: text
+    description: The connection string of the namespace for the specified authorizationRule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: policyKey."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/Namespaces
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/AuthorizationRules/{{authorization_rule_name}}/regenerateKeys
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_hubs_check_notification_hub_availability
+  name: NotificationHubs_CheckNotificationHubAvailability
+  description: Checks the availability of the given notificationHub in a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: id, isAvailiable, location, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/checkNotificationHubAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_hubs_list
+  name: NotificationHubs_List
+  description: Lists the notification hubs associated with a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: notification_hubs_get
+  name: NotificationHubs_Get
+  description: Lists the notification hubs associated with a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_hubs_create_or_update
+  name: NotificationHubs_CreateOrUpdate
+  description: Creates/Update a NotificationHub in a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_hubs_patch
+  name: NotificationHubs_Patch
+  description: Patch a NotificationHub in a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_hubs_delete
+  name: NotificationHubs_Delete
+  description: Deletes a notification hub associated with a namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_hubs_list_authorization_rules
+  name: NotificationHubs_ListAuthorizationRules
+  description: Gets the authorization rules for a NotificationHub.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/AuthorizationRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: notification_hubs_get_authorization_rule
+  name: NotificationHubs_GetAuthorizationRule
+  description: Gets an authorization rule for a NotificationHub by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: authorization_rule_name
+    type: text
+    description: authorization rule name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/AuthorizationRules/{{authorization_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_hubs_create_or_update_authorization_rule
+  name: NotificationHubs_CreateOrUpdateAuthorizationRule
+  description: Creates/Updates an authorization rule for a NotificationHub
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: authorization_rule_name
+    type: text
+    description: Authorization Rule Name.
+  - name: properties
+    type: json
+    description: SharedAccessAuthorizationRule properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/AuthorizationRules/{{authorization_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: notification_hubs_delete_authorization_rule
+  name: NotificationHubs_DeleteAuthorizationRule
+  description: Deletes a notificationHub authorization rule
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: authorization_rule_name
+    type: text
+    description: Authorization Rule Name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/AuthorizationRules/{{authorization_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_hubs_list_keys
+  name: NotificationHubs_ListKeys
+  description: Gets the Primary and Secondary ConnectionStrings to the NotificationHub
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: authorization_rule_name
+    type: text
+    description: >-
+      The connection string of the NotificationHub for the specified
+      authorizationRule.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/AuthorizationRules/{{authorization_rule_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: notification_hubs_regenerate_keys
+  name: NotificationHubs_RegenerateKeys
+  description: Regenerates the Primary/Secondary Keys to the NotificationHub Authorization Rule
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: authorization_rule_name
+    type: text
+    description: >-
+      The connection string of the NotificationHub for the specified
+      authorizationRule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: policyKey."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/AuthorizationRules/{{authorization_rule_name}}/regenerateKeys
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_hubs_debug_send
+  name: NotificationHubs_DebugSend
+  description: test send a push notification
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/debugsend
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_hubs_get_pns_credentials
+  name: NotificationHubs_GetPnsCredentials
+  description: Lists the PNS Credentials associated with a notification hub .
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: notification_hub_name
+    type: text
+    description: The notification hub name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: NotificationHubsManagementClient/NotificationHubs
+  connector: azure_com_notificationhubs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.NotificationHubs/namespaces/{{namespace_name}}/notificationHubs/{{notification_hub_name}}/pnsCredentials
+    query:
+      api-version: "{{api_version}}"

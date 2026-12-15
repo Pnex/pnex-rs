@@ -1,0 +1,592 @@
+key: nfusionsolutions_biz
+name: nfusionsolutions.biz
+version: "0.1.0"
+connectors:
+- name: nfusionsolutions_biz
+  kind: rest
+  host: api.nfusionsolutions.biz
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: currencies_history_get
+  name: Get historical prices for requested currency pairs
+  description: >-
+    Historical OHLC data for the specified period and interval size The combination
+    of the interval parameter and start and end dates can result in results being
+    truncated to conform to result size limits. See comments on interval parameter for
+    details on valid interval values.
+  params:
+  - name: pairs
+    type: text
+    description: "comma separated list of currency pairs. For example: USD/CAD,USD/EUR,USD/AUD"
+  - name: start
+    type: timestamp
+    description: start date of time period. format is <i>yyyy-mm-dd</i>
+  - name: end
+    type: timestamp
+    optional: true
+    description: end date of time period. format is <i>yyyy-mm-dd</i>. Default is current date.
+  - name: interval
+    type: text
+    optional: true
+    description: "aggregation interval. Composed of an optional integer value (which defaults to 1 when not specified), followed by a type string which must be one of the following values: y=year, m=month, w=week, d=day, h=hour, mi=minute For example, a yearly interval can be specified as \"y\" and 6 month interval as…"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Currencies
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Currencies/history
+    query:
+      end: "{{end}}"
+      format: "{{format}}"
+      interval: "{{interval}}"
+      pairs: "{{pairs}}"
+      start: "{{start}}"
+- key: currencies_supported_currencies_history_get
+  name: Get list of currency pairs supported by the history endpoint
+  description: "Only the currency pairs in the direction noted can be used with the history endpoint. For example: USD/CAD is not the same as CAD/USD"
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Currencies
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Currencies/history/supported
+    query:
+      format: "{{format}}"
+- key: currencies_rate_get
+  name: Get latest mid rate for requested currency pairs
+  description: Current Mid Rate
+  params:
+  - name: pairs
+    type: text
+    description: "comma separated list of currency pairs. For example: USD/CAD,USD/EUR,USD/AUD"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Currencies
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Currencies/rate
+    query:
+      format: "{{format}}"
+      pairs: "{{pairs}}"
+- key: currencies_supported_currencies_rate_get
+  name: Get list of currencies supported by the rate endpoint
+  description: "Any of the currencies in this list can be paired with any other currency in this list when supplied to the Rate endpoint. For example: USD/CAD,CAD/USD,USD/EUR,EUR/CAD"
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Currencies
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Currencies/rate/supported
+    query:
+      format: "{{format}}"
+- key: currencies_summary_get
+  name: Get latest Summary for requested currency pairs
+  description: Current and daily summary information combined into a single quote
+  params:
+  - name: pairs
+    type: text
+    description: "comma separated list of currency pairs. For example: USD/CAD,USD/EUR,USD/AUD"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Currencies
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Currencies/summary
+    query:
+      format: "{{format}}"
+      pairs: "{{pairs}}"
+- key: currencies_supported_currencies_summary_get
+  name: Get list of currency pairs supported by the Summary endpoint
+  description: "Only the currency pairs in the direction noted can be used with the Summary endpoint. For example: USD/CAD is not the same as CAD/USD"
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Currencies
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Currencies/summary/supported
+    query:
+      format: "{{format}}"
+- key: metals_benchmark_history_get
+  name: Get historical benchmark prices for requested metals
+  description: >-
+    Historical OHLC data for the specified period and interval size The combination
+    of the interval parameter and start and end dates can result in results being
+    truncated to conform to result size limits. See comments on interval parameter for
+    details on valid interval values. The historicalfx flag is used to determine
+    whether to apply today's fx rates to a historical period, or to apply the historical
+    rates from that same time frame.
+  params:
+  - name: metals
+    type: text
+    description: comma separated list of metals
+  - name: start
+    type: timestamp
+    description: start date of time period. format is <i>yyyy-mm-dd</i>
+  - name: end
+    type: timestamp
+    optional: true
+    description: end date of time period. format is <i>yyyy-mm-dd</i>. Default is current date.
+  - name: interval
+    type: text
+    optional: true
+    description: "aggregation interval. Composed of an optional integer value (which defaults to 1 when not specified), followed by a type string which must be one of the following values: y=year, m=month, w=week, d=day, h=hour, mi=minute For example, a yearly interval can be specified as \"y\" and 6 month interval as…"
+  - name: historicalfx
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if true use historical currency rates otherwise current currency rates.
+      Defaults to true.
+  - name: currency
+    type: text
+    optional: true
+    description: comma separated list of conversion currencies, defaults to USD
+  - name: unitofmeasure
+    type: choice
+    values:
+    - mg
+    - g
+    - kg
+    - gr
+    - oz
+    - toz
+    - ct
+    - dwt
+    optional: true
+    description: "unit of meaure, defaults to troy ounces. allowed values are: mg=milligram g=gram kg=kilogram gr=grain oz=ounce toz=troy ounce ct=carat dwt=pennyweight"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/benchmark/history
+    query:
+      currency: "{{currency}}"
+      end: "{{end}}"
+      format: "{{format}}"
+      historicalfx: "{{historicalfx}}"
+      interval: "{{interval}}"
+      metals: "{{metals}}"
+      start: "{{start}}"
+      unitofmeasure: "{{unitofmeasure}}"
+- key: metals_benchmark_summary_get
+  name: Get latest Benchmark prices for requested metals
+  description: Benchmark price information
+  params:
+  - name: metals
+    type: text
+    description: comma separated list of metals
+  - name: currency
+    type: text
+    optional: true
+    description: comma separated list of conversion currencies, defaults to USD
+  - name: unitofmeasure
+    type: choice
+    values:
+    - mg
+    - g
+    - kg
+    - gr
+    - oz
+    - toz
+    - ct
+    - dwt
+    optional: true
+    description: "unit of meaure, defaults to troy ounces. allowed values are: mg=milligram g=gram kg=kilogram gr=grain oz=ounce toz=troy ounce ct=carat dwt=pennyweight"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/benchmark/summary
+    query:
+      currency: "{{currency}}"
+      format: "{{format}}"
+      metals: "{{metals}}"
+      unitofmeasure: "{{unitofmeasure}}"
+- key: metals_benchmark_supported_metals_get
+  name: Get list of symbols supported by the benchmark endpoints
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/benchmark/supported
+    query:
+      format: "{{format}}"
+- key: metals_spot_history_get
+  name: Get historical Spot prices for requested metals
+  description: >-
+    Historical OHLC data for the specified period and interval size The combination
+    of the interval parameter and start and end dates can result in results being
+    truncated to conform to result size limits. See comments on interval parameter for
+    details on valid interval values. The historicalfx flag is used to determine
+    whether to apply today's fx rates to a historical period, or to apply the historical
+    rates from that same time frame.
+  params:
+  - name: metals
+    type: text
+    description: comma separated list of metals
+  - name: start
+    type: timestamp
+    description: start date of time period. format is <i>yyyy-mm-dd</i>
+  - name: end
+    type: timestamp
+    optional: true
+    description: end date of time period. format is <i>yyyy-mm-dd</i>. Default is current date.
+  - name: interval
+    type: text
+    optional: true
+    description: "aggregation interval. Composed of an optional integer value (which defaults to 1 when not specified), followed by a type string which must be one of the following values: y=year, m=month, w=week, d=day, h=hour, mi=minute For example, a yearly interval can be specified as \"y\" and 6 month interval as…"
+  - name: historicalfx
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if true use historical currency rates otherwise current currency rates.
+      Defaults to true.
+  - name: currency
+    type: text
+    optional: true
+    description: comma separated list of conversion currencies, defaults to USD
+  - name: unitofmeasure
+    type: choice
+    values:
+    - mg
+    - g
+    - kg
+    - gr
+    - oz
+    - toz
+    - ct
+    - dwt
+    optional: true
+    description: "unit of meaure, defaults to troy ounces. allowed values are: mg=milligram g=gram kg=kilogram gr=grain oz=ounce toz=troy ounce ct=carat dwt=pennyweight"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/history
+    query:
+      currency: "{{currency}}"
+      end: "{{end}}"
+      format: "{{format}}"
+      historicalfx: "{{historicalfx}}"
+      interval: "{{interval}}"
+      metals: "{{metals}}"
+      start: "{{start}}"
+      unitofmeasure: "{{unitofmeasure}}"
+- key: metals_spot_historical_performance_get
+  name: Get Historical Performance for requested metals
+  description: Historical Performance information
+  params:
+  - name: metals
+    type: text
+    description: comma separated list of metals
+  - name: currency
+    type: text
+    optional: true
+    description: comma separated list of conversion currencies, defaults to USD
+  - name: unitofmeasure
+    type: choice
+    values:
+    - mg
+    - g
+    - kg
+    - gr
+    - oz
+    - toz
+    - ct
+    - dwt
+    optional: true
+    description: "unit of meaure, defaults to troy ounces. allowed values are: mg=milligram g=gram kg=kilogram gr=grain oz=ounce toz=troy ounce ct=carat dwt=pennyweight"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/performance
+    query:
+      currency: "{{currency}}"
+      format: "{{format}}"
+      metals: "{{metals}}"
+      unitofmeasure: "{{unitofmeasure}}"
+- key: metals_spot_annual_historical_performance_get
+  name: Get Historical Annual Performance for requested metals
+  description: Annual Historical Performance information
+  params:
+  - name: metals
+    type: text
+    description: comma separated list of metals
+  - name: currency
+    type: text
+    optional: true
+    description: comma separated list of conversion currencies, defaults to USD
+  - name: unitofmeasure
+    type: choice
+    values:
+    - mg
+    - g
+    - kg
+    - gr
+    - oz
+    - toz
+    - ct
+    - dwt
+    optional: true
+    description: "unit of meaure, defaults to troy ounces. allowed values are: mg=milligram g=gram kg=kilogram gr=grain oz=ounce toz=troy ounce ct=carat dwt=pennyweight"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  - name: years
+    type: integer
+    optional: true
+    description: Number of years of history to return. Defaults to 10.
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/performance/annual
+    query:
+      currency: "{{currency}}"
+      format: "{{format}}"
+      metals: "{{metals}}"
+      unitofmeasure: "{{unitofmeasure}}"
+      years: "{{years}}"
+- key: metals_spot_ratio_history_get
+  name: Get historical Spot Ratio prices for requested metals
+  description: >-
+    Historical data for the specified period and interval size The combination of
+    the interval parameter and start and end dates can result in results being
+    truncated to conform to result size limits. See comments on interval parameter for
+    details on valid interval values.
+  params:
+  - name: pairs
+    type: text
+    description: comma separated list of metals
+  - name: start
+    type: timestamp
+    description: start date of time period. format is <i>yyyy-mm-dd</i>
+  - name: end
+    type: timestamp
+    optional: true
+    description: end date of time period. format is <i>yyyy-mm-dd</i>. Default is current date.
+  - name: interval
+    type: text
+    optional: true
+    description: "aggregation interval. Composed of an optional integer value (which defaults to 1 when not specified), followed by a type string which must be one of the following values: y=year, m=month, w=week, d=day, h=hour, mi=minute For example, a yearly interval can be specified as \"y\" and 6 month interval as…"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/ratio/history
+    query:
+      end: "{{end}}"
+      format: "{{format}}"
+      interval: "{{interval}}"
+      pairs: "{{pairs}}"
+      start: "{{start}}"
+- key: metals_spot_ratio_summary_get
+  name: Get latest Spot Summary for requested metal ratios
+  description: Ratios between prices of two metals
+  params:
+  - name: pairs
+    type: text
+    description: "comma separated list of metal pairs. For example: gold/silver,gold/platinum,silver/palladium"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/ratio/summary
+    query:
+      format: "{{format}}"
+      pairs: "{{pairs}}"
+- key: metals_spot_summary_get
+  name: Get latest Spot Summary for requested metals
+  description: Current and daily summary information combined into a single quote
+  params:
+  - name: metals
+    type: text
+    description: comma separated list of metals
+  - name: currency
+    type: text
+    optional: true
+    description: comma separated list of conversion currencies, defaults to USD
+  - name: unitofmeasure
+    type: choice
+    values:
+    - mg
+    - g
+    - kg
+    - gr
+    - oz
+    - toz
+    - ct
+    - dwt
+    optional: true
+    description: "unit of meaure, defaults to troy ounces. allowed values are: mg=milligram g=gram kg=kilogram gr=grain oz=ounce toz=troy ounce ct=carat dwt=pennyweight"
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/summary
+    query:
+      currency: "{{currency}}"
+      format: "{{format}}"
+      metals: "{{metals}}"
+      unitofmeasure: "{{unitofmeasure}}"
+- key: metals_spot_supported_metals_get
+  name: Get list of symbols supported by the spot endpoints
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/spot/supported
+    query:
+      format: "{{format}}"
+- key: metals_supported_currencies_metals_get
+  name: Get list of currencies supported by metals endpoints for currency conversion
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: to override content negotiation specify a value of json or xml
+  folder: nFusion Solutions Market Data API/Metals
+  connector: nfusionsolutions_biz
+  kind: http
+  request:
+    method: get
+    path: /api/v1/Metals/supported/currency
+    query:
+      format: "{{format}}"

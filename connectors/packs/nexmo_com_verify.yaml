@@ -1,0 +1,74 @@
+key: nexmo_com_verify
+name: nexmo.com:verify
+version: "0.1.0"
+connectors:
+- name: nexmo_com_verify
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /verify
+    auth: none
+queries:
+- key: network_unblock
+  name: Request a network unblock
+  description: >-
+    Request to unblock a network that has been blocked due to potential fraud
+    detection <div class="Vlt-callout Vlt-callout--critical"> <div
+    class="Vlt-callout__content"> <h4>Network Unblock is switched off by default.</h4> Please contact Sales
+    to enable the Network Unblock API for your account. </div> </div>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: network, unblock_duration."
+  folder: Verify API/Fraud Management
+  connector: nexmo_com_verify
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /network-unblock
+    body: "{{body}}"
+- key: verify_search
+  name: Verify Search
+  description: "Use Verify search to check the status of past or current verification requests:"
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: The response format.
+  - name: api_key
+    type: text
+    description: >-
+      You can find your API key in your [account
+      dashboard](https://dashboard.nexmo.com)
+  - name: api_secret
+    type: text
+    description: >-
+      You can find your API secret in your [account
+      dashboard](https://dashboard.nexmo.com)
+  - name: request_id
+    type: text
+    description: >-
+      The `request_id` you received in the Verify Request Response. Required if
+      `request_ids` not provided.
+  - name: request_ids
+    type: text
+    optional: true
+    description: >-
+      More than one `request_id`. Each `request_id` is a new parameter in the Verify
+      Search request. Required if `request_id` not provided.
+  folder: Verify API
+  connector: nexmo_com_verify
+  kind: http
+  request:
+    method: get
+    path: /search/{{format}}
+    query:
+      api_key: "{{api_key}}"
+      api_secret: "{{api_secret}}"
+      request_id: "{{request_id}}"
+      request_ids: "{{request_ids}}"

@@ -1,0 +1,182 @@
+key: azure_com_databricks
+name: azure.com:databricks
+version: "0.1.0"
+connectors:
+- name: azure_com_databricks
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available RP operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Operations
+  connector: azure_com_databricks
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Databricks/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list_by_subscription
+  name: Workspaces_ListBySubscription
+  description: Gets all the workspaces within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Workspaces
+  connector: azure_com_databricks
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Databricks/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list_by_resource_group
+  name: Workspaces_ListByResourceGroup
+  description: Gets all the workspaces within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Workspaces
+  connector: azure_com_databricks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Databricks/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_get
+  name: Workspaces_Get
+  description: Gets the workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Workspaces
+  connector: azure_com_databricks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Databricks/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_create_or_update
+  name: Workspaces_CreateOrUpdate
+  description: Creates a new workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Workspaces
+  connector: azure_com_databricks
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Databricks/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_update
+  name: Workspaces_Update
+  description: Updates a workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Workspaces
+  connector: azure_com_databricks
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Databricks/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_delete
+  name: Workspaces_Delete
+  description: Deletes the workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: DatabricksClient/Workspaces
+  connector: azure_com_databricks
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Databricks/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"

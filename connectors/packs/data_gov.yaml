@@ -1,0 +1,168 @@
+key: data_gov
+name: data.gov
+version: "0.1.0"
+connectors:
+- name: data_gov
+  kind: rest
+  host: api.data.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /regulations/v3
+    auth: none
+queries:
+- key: docket
+  name: Returns Docket information
+  params:
+  - name: response_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: Format
+  - name: docket_id
+    type: text
+    description: Docket ID
+  folder: Regulations.gov/dockets
+  connector: data_gov
+  kind: http
+  request:
+    method: get
+    path: /docket.{{response_format}}
+    query:
+      docketId: "{{docket_id}}"
+- key: document
+  name: Returns Document information
+  params:
+  - name: response_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: Format
+  - name: document_id
+    type: text
+    optional: true
+    description: FDMS Document ID
+  - name: federal_register_number
+    type: text
+    optional: true
+    description: Federal Register Document Number
+  folder: Regulations.gov/documents
+  connector: data_gov
+  kind: http
+  request:
+    method: get
+    path: /document.{{response_format}}
+    query:
+      documentId: "{{document_id}}"
+      federalRegisterNumber: "{{federal_register_number}}"
+- key: documents
+  name: Search for Documents
+  description: >-
+    This API allows users to build a query based on any of the parameters below. If
+    you have trouble building queries, you may wish to try them through the <a
+    href="http://www.regulations.gov/#!advancedSearch">Advanced Search</a> page on the
+    Regulations.gov website.
+  params:
+  - name: response_format
+    type: choice
+    values:
+    - json
+    - xml
+    description: Format
+  - name: counts_only
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: "Counts Only: <ul><li>1 (will return only the document count for a search query)</li><li>0 (will return documents as well)</li></ul>"
+  - name: encoded
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: "Encoded: <ul><li>1 (will accept Regulations.gov style encoded parameters)</li><li>0 (will not accept such encoded parameters)</li></ul>"
+  - name: s
+    type: text
+    optional: true
+    description: Keyword(s)
+  - name: dct
+    type: choice
+    values:
+    - PR
+    - FR
+    - O
+    - SR
+    - PS
+    optional: true
+    description: "Document Type: <ul><li>N: Notice</li><li>PR: Proposed Rule</li><li>FR: Rule</li><li>O: Other</li><li>SR: Supporting & Related Material</li><li>PS: Public Submission</li></ul>"
+  - name: dktid
+    type: text
+    optional: true
+    description: Valid Docket ID (ex. SEC-2012-0044)
+  - name: dkt
+    type: choice
+    values:
+    - R
+    optional: true
+    description: "Docket Type: <ul><li>R: Rulemaking</li><li>N: Nonrulemaking</li></ul><p>A Docket Type is either Rulemaking or Nonrulemaking. A Rulemaking docket includes the type of regulation that establishes a rule. While a Non-Rulemaking docket does not include a rule.</p>"
+  - name: cp
+    type: choice
+    values:
+    - O
+    - C
+    optional: true
+    description: "Comment Period: <ul><li>O: Open</li><li>C: Closed</li></ul>"
+  - name: a
+    type: text
+    optional: true
+    description: "Federal Agency: List of accepted Federal Agency values. This field allows multiple values. Ex. a=FMCSA%252BEPA%252BFDA"
+  - name: rpp
+    type: choice
+    values:
+    - "10"
+    - "25"
+    - "100"
+    - "500"
+    - "1000"
+    optional: true
+    description: Results Per Page 10, 25, 100, 500, 1,000. Results per page may not exceed 1,000.
+  - name: po
+    type: integer
+    optional: true
+    description: >-
+      Enter the page offset (always starts with 0). This is used in conjunction with
+      results per page to provide large data sets. For example, if a search produces 82
+      results and the result per page is set to 25, this will generate 4 pages. 3
+      pages will have 25 results and the last page will have 7 resul…
+  - name: cs
+    type: choice
+    values:
+    - "0"
+    - "3"
+    - "15"
+    - "30"
+    - "90"
+    optional: true
+    description: "Comment Period Closing Soon: <ul><li>0 (closing today)</li><li>3 (closing within 3 days)</li><li>15 (closing within 15 days)</li><li>30 (closing within 30 days)</li><li>90 (closing within 90 days)</li></ul>"
+  folder: Regulations.gov/documents
+  connector: data_gov
+  kind: http
+  request:
+    method: get
+    path: /documents.{{response_format}}
+    query:
+      a: "{{a}}"
+      countsOnly: "{{counts_only}}"
+      cp: "{{cp}}"
+      cs: "{{cs}}"
+      dct: "{{dct}}"
+      dkt: "{{dkt}}"
+      dktid: "{{dktid}}"
+      encoded: "{{encoded}}"
+      po: "{{po}}"
+      rpp: "{{rpp}}"
+      s: "{{s}}"

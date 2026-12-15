@@ -1,0 +1,447 @@
+key: amazonaws_com_codeguruprofiler
+name: amazonaws.com:codeguruprofiler
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_codeguruprofiler
+  kind: rest
+  host: codeguru-profiler.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_findings_report_account_summary
+  name: GetFindingsReportAccountSummary
+  description: >-
+    Returns a list of <a
+    href="https://docs.aws.amazon.com/codeguru/latest/profiler-api/API_FindingsReportSummary.html"> <code>FindingsReportSummary</code> </a>
+    objects that contain analysis results for all profiling groups in your AWS account.
+  params:
+  - name: daily_reports_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A <code>Boolean</code> value indicating whether to only return reports from
+      daily profiles. If set to <code>True</code>, only analysis data from daily profiles
+      is returned. If set to <code>False</code>, analysis data is returned from smaller
+      time windows (for example, one hour).
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results returned by <code>
+      GetFindingsReportAccountSummary</code> in paginated output. When this parameter is used,
+      <code>GetFindingsReportAccountSummary</code> only returns <code>maxResults</code> results in a single
+      page along with a <code>nextToken</code> response element.…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The <code>nextToken</code> value returned from a previous paginated
+      <code>GetFindingsReportAccountSummary</code> request where <code>maxResults</code> was
+      used and the results exceeded the value of that parameter. Pagination continues
+      from the end of the previous results that returned the <code>…
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /internal/findingsReports
+    query:
+      dailyReportsOnly: "{{daily_reports_only}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: submit_feedback
+  name: SubmitFeedback
+  description: >-
+    Sends feedback to CodeGuru Profiler about whether the anomaly detected by the
+    analysis is useful or not.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group that is associated with the analysis data.
+  - name: anomaly_instance_id
+    type: text
+    description: >-
+      The universally unique identifier (UUID) of the <a
+      href="https://docs.aws.amazon.com/codeguru/latest/profiler-api/API_AnomalyInstance.html">
+      <code>AnomalyInstance</code> </a> object that is included in the analysis data.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: comment."
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /internal/profilingGroups/{{profiling_group_name}}/anomalies/{{anomaly_instance_id}}/feedback
+    body: "{{body}}"
+- key: list_profiling_groups
+  name: ListProfilingGroups
+  description: >-
+    Returns a list of profiling groups. The profiling groups are returned as <a
+    href="https://docs.aws.amazon.com/codeguru/latest/profiler-api/API_ProfilingGroupDescription.html"> <code>ProfilingGroupDescription</code> </a> objects.
+  params:
+  - name: include_description
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A <code>Boolean</code> value indicating whether to include a description. If
+      <code>true</code>, then a list of <a
+      href="https://docs.aws.amazon.com/codeguru/latest/profiler-api/API_ProfilingGroupDescription.html">
+      <code>ProfilingGroupDescription</code> </a> objects that contain detailed information…
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of profiling groups results returned by
+      <code>ListProfilingGroups</code> in paginated output. When this parameter is used,
+      <code>ListProfilingGroups</code> only returns <code>maxResults</code> results in a single page
+      along with a <code>nextToken</code> response element. The rema…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The <code>nextToken</code> value returned from a previous paginated
+      <code>ListProfilingGroups</code> request where <code>maxResults</code> was used and the
+      results exceeded the value of that parameter. Pagination continues from the end of
+      the previous results that returned the <code>nextToken</c…
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /profilingGroups
+    query:
+      includeDescription: "{{include_description}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_profiling_group
+  name: DescribeProfilingGroup
+  description: >-
+    Returns a <a
+    href="https://docs.aws.amazon.com/codeguru/latest/profiler-api/API_ProfilingGroupDescription.html"> <code>ProfilingGroupDescription</code> </a>
+    object that contains information about the requested profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group to get information about.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /profilingGroups/{{profiling_group_name}}
+- key: update_profiling_group
+  name: UpdateProfilingGroup
+  description: Updates a profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group to update.
+  - name: agent_orchestration_config
+    type: json
+    description: >-
+      Specifies whether profiling is enabled or disabled for a profiling group. It is
+      used by <a
+      href="https://docs.aws.amazon.com/codeguru/latest/profiler-api/API_ConfigureAgent.html"> <code>ConfigureAgent</code> </a> to enable or disable
+      profiling for a profiling group.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profilingGroups/{{profiling_group_name}}
+    body:
+      agentOrchestrationConfig: "{{agent_orchestration_config}}"
+- key: delete_profiling_group
+  name: DeleteProfilingGroup
+  description: Deletes a profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group to delete.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profilingGroups/{{profiling_group_name}}
+- key: configure_agent
+  name: ConfigureAgent
+  description: >-
+    Used by profiler agents to report their current state and to receive remote
+    configuration updates. For example, <code>ConfigureAgent</code> can be used to tell
+    an agent whether to profile or not and for how long to return profiling data.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: >-
+      The name of the profiling group for which the configured agent is collecting
+      profiling data.
+  - name: body
+    type: json
+    description: "JSON body. Optional: fleetInstanceId, metadata."
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profilingGroups/{{profiling_group_name}}/configureAgent
+    body: "{{body}}"
+- key: batch_get_frame_metric_data
+  name: BatchGetFrameMetricData
+  description: >-
+    Returns the time series of values for a requested list of frame metrics from a
+    time period.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: >-
+      The name of the profiling group associated with the the frame metrics used to
+      return the time series values.
+  - name: body
+    type: json
+    description: "JSON body. Optional: frameMetrics."
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      The end time of the time period for the returned time series values. This is
+      specified using the ISO 8601 format. For example, 2020-06-01T13:15:02.001Z
+      represents 1 millisecond past June 1, 2020 1:15:02 PM UTC.
+  - name: period
+    type: text
+    optional: true
+    description: >-
+      The duration of the frame metrics used to return the time series values.
+      Specify using the ISO 8601 format. The maximum period duration is one day
+      (<code>PT24H</code> or <code>P1D</code>).
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      The start time of the time period for the frame metrics used to return the time
+      series values. This is specified using the ISO 8601 format. For example,
+      2020-06-01T13:15:02.001Z represents 1 millisecond past June 1, 2020 1:15:02 PM UTC.
+  - name: target_resolution
+    type: choice
+    values:
+    - PT5M
+    - PT1H
+    - P1D
+    optional: true
+    description: >-
+      <p>The requested resolution of time steps for the returned time series of
+      values. If the requested target resolution is not available due to data not being
+      retained we provide a best effort result by falling back to the most granular
+      available resolution after the target resolution. There are 3 val…
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profilingGroups/{{profiling_group_name}}/frames/-/metrics
+    query:
+      endTime: "{{end_time}}"
+      period: "{{period}}"
+      startTime: "{{start_time}}"
+      targetResolution: "{{target_resolution}}"
+    body: "{{body}}"
+- key: get_notification_configuration
+  name: GetNotificationConfiguration
+  description: Get the current configuration for anomaly notifications for a profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: >-
+      The name of the profiling group we want to get the notification configuration
+      for.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /profilingGroups/{{profiling_group_name}}/notificationConfiguration
+- key: add_notification_channels
+  name: AddNotificationChannels
+  description: Add up to 2 anomaly notifications channels for a profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group that we are setting up notifications for.
+  - name: channels
+    type: json
+    description: One or 2 channels to report to when anomalies are detected.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profilingGroups/{{profiling_group_name}}/notificationConfiguration
+    body:
+      channels: "{{channels}}"
+- key: remove_notification_channel
+  name: RemoveNotificationChannel
+  description: Remove one anomaly notifications channel for a profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: >-
+      The name of the profiling group we want to change notification configuration
+      for.
+  - name: channel_id
+    type: text
+    description: The id of the channel that we want to stop receiving notifications.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /profilingGroups/{{profiling_group_name}}/notificationConfiguration/{{channel_id}}
+- key: get_policy
+  name: GetPolicy
+  description: Returns the JSON-formatted resource-based policy on a profiling group.
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /profilingGroups/{{profiling_group_name}}/policy
+- key: put_permission
+  name: PutPermission
+  description: >-
+    <p> Adds permissions to a profiling group's resource-based policy that are
+    provided using an action group. If a profiling group doesn't have a resource-based
+    policy, one is created for it using the permissions in the action group and the
+    roles and users in the <code>principals</code> parameter. </p> <pre><code> &lt;p&gt;
+    The one supported action group that can be added is
+    &lt;code&gt;agentPermission&lt;/code&gt; which grants &lt;code&gt;ConfigureAgent&lt;/code&gt; and
+    &lt;code&gt;PostAgent&lt;/…
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group to grant access to.
+  - name: action_group
+    type: choice
+    values:
+    - agentPermissions
+    description: >-
+      Specifies an action group that contains permissions to add to a profiling group
+      resource. One action group is supported, <code>agentPermissions</code>, which
+      grants permission to perform actions required by the profiling agent,
+      <code>ConfigureAgent</code> and <code>PostAgentProfile</code> permissio…
+  - name: body
+    type: json
+    description: "JSON body. Required: principals. Optional: revisionId."
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /profilingGroups/{{profiling_group_name}}/policy/{{action_group}}
+    body: "{{body}}"
+- key: get_profile
+  name: GetProfile
+  description: "<p> Gets the aggregated profile of a profiling group for a specified time range. Amazon CodeGuru Profiler collects posted agent profiles for a profiling group into aggregated profiles. </p> <pre><code> &lt;note&gt; &lt;p&gt; Because aggregated profiles expire over time &lt;code&gt;GetProfile&lt;/code&gt; is not idempotent. &lt;/p&gt; &lt;/note&gt; &lt;p&gt; Specify the time range for the requested aggregated profile using 1 or 2 of the following parameters: &lt;code&gt;startTime&lt;/code&gt;, &…"
+  params:
+  - name: profiling_group_name
+    type: text
+    description: The name of the profiling group to get.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      <p> The end time of the requested profile. Specify using the ISO 8601 format.
+      For example, 2020-06-01T13:15:02.001Z represents 1 millisecond past June 1, 2020
+      1:15:02 PM UTC. </p> <p> If you specify <code>endTime</code>, then you must also
+      specify <code>period</code> or <code>startTime</code>, but…
+  - name: max_depth
+    type: integer
+    optional: true
+    description: >-
+      The maximum depth of the stacks in the code that is represented in the
+      aggregated profile. For example, if CodeGuru Profiler finds a method <code>A</code>,
+      which calls method <code>B</code>, which calls method <code>C</code>, which calls
+      method <code>D</code>, then the depth is 4. If the <code>maxD…
+  - name: period
+    type: text
+    optional: true
+    description: >-
+      <p> Used with <code>startTime</code> or <code>endTime</code> to specify the
+      time range for the returned aggregated profile. Specify using the ISO 8601 format.
+      For example, <code>P1DT1H1M1S</code>. </p> <pre><code> &lt;p&gt; To get the latest
+      aggregated profile, specify only &lt;code&gt;period&lt;/c…
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      <p>The start time of the profile to get. Specify using the ISO 8601 format. For
+      example, 2020-06-01T13:15:02.001Z represents 1 millisecond past June 1, 2020
+      1:15:02 PM UTC.</p> <pre><code> &lt;p&gt; If you specify
+      &lt;code&gt;startTime&lt;/code&gt;, then you must also specify &lt;code&gt;period&lt;…
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /profilingGroups/{{profiling_group_name}}/profile
+    query:
+      endTime: "{{end_time}}"
+      maxDepth: "{{max_depth}}"
+      period: "{{period}}"
+      startTime: "{{start_time}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of the tags that are assigned to a specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource that contains the tags to return.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Use to assign one or more tags to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource that the tags are added to.
+  - name: tags
+    type: json
+    description: The list of tags that are added to the specified resource.
+  folder: Amazon CodeGuru Profiler
+  connector: amazonaws_com_codeguruprofiler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

@@ -1,0 +1,243 @@
+key: mastercard_com_masterpassqr
+name: mastercard.com:masterpassqr
+version: "0.1.0"
+connectors:
+- name: mastercard_com_masterpassqr
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: create_funding_reversal
+  name: "Funding Reversals must be submitted within 30 minutes of the funding transfer request, and should only be submitted for the following conditions: Fun…"
+  description: "Funding Reversals must be submitted within 30 minutes of the funding transfer request, and should only be submitted for the following conditions: Funding Transaction must be reversed if payment transaction cannot complete successfully, i.e. the payment transaction is rejected or declined. Upon a successful reversal of a funding transaction, the refund must be credited to the sending consumer’s Funding Account."
+  params:
+  - name: partner_id
+    type: text
+    description: Path Param - Provider assigned partner id. Details - string, 32
+  - name: transfer_id
+    type: text
+    description: Valid transfer id
+  - name: transaction_id
+    type: text
+    description: Valid transaction id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: funding_reversal."
+  folder: Send Person to Merchant/Funding Reversal
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /send/v1/partners/{{partner_id}}/transfers/{{transfer_id}}/transactions/{{transaction_id}}/reversals
+    body: "{{body}}"
+- key: send_notification_payment_retry
+  name: >-
+    Client can simulate a Mastercard Merchant Presented QR Payment notification to
+    the registered URL endpoint.
+  description: >-
+    Client can simulate a Mastercard Merchant Presented QR Payment notification to
+    the registered URL endpoint.
+  params:
+  - name: partner_id
+    type: text
+    description: Path Param - Provider assigned partner id. Details - string, 32
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: notification_request."
+  folder: Send Person to Merchant/Test Payment Notification
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send/v1/partners/{{partner_id}}/events/generate/payment
+    body: "{{body}}"
+- key: send_notification_refund_retry
+  name: >-
+    Client can simulate a Mastercard Merchant Presented QR Refund notification to
+    the registered URL endpoint.
+  description: >-
+    Client can simulate a Mastercard Merchant Presented QR Refund notification to
+    the registered URL endpoint.
+  params:
+  - name: partner_id
+    type: text
+    description: Path Param - Provider assigned partner id. Details - string, 32
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: notification_request."
+  folder: Send Person to Merchant/Test Refund Notification
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send/v1/partners/{{partner_id}}/events/generate/refund
+    body: "{{body}}"
+- key: create_transfer_notification_registration
+  name: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to register a PAN and service provider to receive notifications on an i…
+  description: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to register a PAN and service provider to receive notifications on an inbound
+    Merchant Refund or Merchant Payment Transaction.
+  params:
+  - name: partner_id
+    type: text
+    description: "Path Param - Provider assigned partner id. Type: Alphanumeric Special Length: 40"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountregistration."
+  folder: Send Person to Merchant/Transfer Notification Registration
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send/v1/partners/{{partner_id}}/notification-registries
+    body: "{{body}}"
+- key: notification_registration_apiread_by
+  name: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to retrieve the service provider's information for a registered PAN for…
+  description: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to retrieve the service provider's information for a registered PAN for
+    notifications.
+  params:
+  - name: partner_id
+    type: text
+    description: "Path Param - Provider assigned partner id. Type: Alphanumeric Special Length: 40"
+  - name: account_reg_ref
+    type: text
+    description: "Path Param - System generated unique account registration identifier. Type: Alphanumberic Special Length: 40"
+  folder: Send Person to Merchant/Transfer Notification Registration
+  connector: mastercard_com_masterpassqr
+  kind: http
+  request:
+    method: get
+    path: /send/v1/partners/{{partner_id}}/notification-registries/{{account_reg_ref}}
+- key: notification_registration_apiupdate
+  name: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to update the notitification service provider for a registered PAN.
+  description: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to update the notitification service provider for a registered PAN.
+  params:
+  - name: partner_id
+    type: text
+    description: "Path Param - Provider assigned partner id. Type: Alphanumeric Special Length: 40"
+  - name: account_reg_ref
+    type: text
+    description: "Path Param - System generated unique account registration identifier. Type: Alphanumeric Special Length: 40"
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accountregistration."
+  folder: Send Person to Merchant/Transfer Notification Registration
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /send/v1/partners/{{partner_id}}/notification-registries/{{account_reg_ref}}
+    body: "{{body}}"
+- key: delete_transfer_notification_registration
+  name: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to delete a registered PAN for notifications.
+  description: >-
+    This service allows Mastercard Merchant QR originating and receiving partners
+    to delete a registered PAN for notifications.
+  params:
+  - name: partner_id
+    type: text
+    description: "Path Param - Provider assigned partner id. Type: Alphanumeric Special Length: 40"
+  - name: account_reg_ref
+    type: text
+    description: "Path Param - System generated unique account registration identifier. Type: Alphanumeric Special Length: 40"
+  folder: Send Person to Merchant/Transfer Notification Registration
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /send/v1/partners/{{partner_id}}/notification-registries/{{account_reg_ref}}
+- key: create_funding
+  name: >-
+    The Funding Transaction enables the 'pull' of money from the sender's card to
+    the Transaction Originator who is providing the Person to Merchant serv…
+  description: >-
+    The Funding Transaction enables the 'pull' of money from the sender's card to
+    the Transaction Originator who is providing the Person to Merchant service. The
+    amount that is debited from the Funding Account (sending consumer's account) will
+    be the amount 'pushed' to the recipient via a payment transfer request. Funds can
+    be transferred from Mastercard® or Maestro® debit card accounts. To initiate the
+    funding transaction, users can provide the sending consumer's Primary Account
+    Number (PAN) or a…
+  params:
+  - name: partner_id
+    type: text
+    description: Path Param - Provider assigned partner id. Details - string, 32
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: funding_transfer."
+  folder: Send Person to Merchant/Funding
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send/v1/partners/{{partner_id}}/transfers/funding
+    body: "{{body}}"
+- key: create_digital_accnt_ref_num
+  name: Used to create a digital account reference number from Incontrol
+  description: Used to create a digital account reference number from Incontrol
+  params:
+  - name: partner_id
+    type: text
+    description: Path Param - Provider assigned partner id.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: digital_account."
+  folder: Send Person to Merchant/Digital Account Reference Number
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send/v1/{{partner_id}}/digital-account
+    body: "{{body}}"
+- key: retrieve_digital_accnt_ref_num_list
+  name: Used to retreive a digital account reference list from Incontrol
+  description: Used to retreive a digital account reference list from Incontrol
+  params:
+  - name: partner_id
+    type: text
+    description: Path Param - Provider assigned partner id. Details - string, 32
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: digital_account."
+  folder: Send Person to Merchant/Digital Account Reference Number Retrieval
+  connector: mastercard_com_masterpassqr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send/v1/{{partner_id}}/digital-account/search
+    body: "{{body}}"

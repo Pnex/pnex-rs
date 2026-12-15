@@ -1,0 +1,138 @@
+key: surrey_ca_open511
+name: surrey.ca:open511
+version: "0.1.0"
+connectors:
+- name: surrey_ca_open511
+  kind: rest
+  host: data.surrey.ca
+  port: 80
+  tls: false
+  rest:
+    base_path: /open511
+    auth: none
+queries:
+- key: get_areas
+  name: get_areas
+  description: Provides the geographical boundaries for all the jurisdictions.
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: The format of the response
+  folder: City of Surrey Open511 API/jurisdictions
+  connector: surrey_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /areas
+    query:
+      format: "{{format}}"
+- key: get_events
+  name: get_events
+  description: >-
+    Provides real time traffic obstruction events. The event resource provides
+    information about road events (constructions, special events, etc.).
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: The format of the response
+  - name: status
+    type: text
+    optional: true
+    description: Limits the response to events having a given status.
+  - name: severity
+    type: text
+    optional: true
+    description: "Limits the response to events tagged with one of the listed severity values. The possible values are: [MINOR, MODERATE,MAJOR]. Multiple values may be listed, and should be separated by a comma. The default is to return events of any severity."
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events reported by a given jurisdiction. The value given
+      must be specified as the ID of a jurisdiction returned by the /jurisdiction
+      resource. The default is to return events from all jurisdictions.
+  - name: event_type
+    type: text
+    optional: true
+    description: "Limits the response to events tagged with one of the listed event types. The possible values include: [CONSTRUCTION, INCIDENT, SPECIAL_EVENT, WEATHER_CONDITION]. Multiple values may be listed, and should be separated by a comma. The default is to return events of all types."
+  - name: created
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events based on the date and time that the event was
+      created (first recorded). The date/time must be specified in ISO 8601 format, and
+      may be prefixed by one of the following operators [<, <=, >, >=] to indicate
+      'before', 'before or equal to', 'after' or 'after or equal to' r…
+  - name: updated
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events based on the date and time that the event was
+      last updated. The date/time must be specified in ISO 8601 format, and may be
+      prefixed by one of the following operators [<, <=, >, >=] to indicate 'before', 'before
+      or equal to', 'after' or 'after or equal to' respectively.…
+  - name: road_name
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events on a given road as specified by the road name. An
+      example of a valid road name is 'Highway 1'. The default is to return events on
+      all roads.
+  - name: area_id
+    type: text
+    optional: true
+    description: "Limits the response to events within one of the specified areas. An area must be specified as the ID of an item returned by the /areas resource. For example: an area_id of 'drivebc.ca/1' limits events to those within the Lower Mainland District. The default is to return events in all areas."
+  - name: bbox
+    type: text
+    optional: true
+    description: "Limits the response to events that fall within the specified geographical bounding box. The bbox format must be '[min longitude],[min latitude],[max longitude],[max latitude]' with WGS84 coordinates. For example: -123.45,48.99,-122.45,49.49. The default is to return events in all geographical locat…"
+  folder: City of Surrey Open511 API/obstructions
+  connector: surrey_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      area_id: "{{area_id}}"
+      bbox: "{{bbox}}"
+      created: "{{created}}"
+      event_type: "{{event_type}}"
+      format: "{{format}}"
+      jurisdiction: "{{jurisdiction}}"
+      road_name: "{{road_name}}"
+      severity: "{{severity}}"
+      status: "{{status}}"
+      updated: "{{updated}}"
+- key: get_jurisdiction
+  name: get_jurisdiction
+  description: Lists the jurisdictions publishing data through this Open511 API implementation.
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: The format of the response
+  folder: City of Surrey Open511 API/jurisdictions
+  connector: surrey_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /jurisdiction
+    query:
+      format: "{{format}}"
+- key: get_jurisdictiongeography
+  name: get_jurisdictiongeography
+  description: Provides the geographical boundaries for all the jurisdictions.
+  params:
+  - name: format
+    type: text
+    optional: true
+    description: The format of the response
+  folder: City of Surrey Open511 API/jurisdictions
+  connector: surrey_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /jurisdictiongeography
+    query:
+      format: "{{format}}"

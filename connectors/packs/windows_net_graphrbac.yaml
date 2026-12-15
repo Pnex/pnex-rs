@@ -1,0 +1,1349 @@
+key: windows_net_graphrbac
+name: windows.net:graphrbac
+version: "0.1.0"
+connectors:
+- name: windows_net_graphrbac
+  kind: rest
+  host: graph.windows.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: applications_list
+  name: Applications_List
+  description: Lists applications by filter parameters.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Application
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: applications_create
+  name: Applications_Create
+  description: Create a new application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: displayName. Optional: allowGuestsSignIn, allowPassthroughUsers, appLogoUrl, appPermissions, appRoles, availableToOtherTenants, errorUrl, groupMembershipClaims, homepage, identifierUris, informationalUrls, isDeviceOnlyAuthSupported, keyCredentials, knownClientApplications, logoutUrl, oauth2AllowImplicitFlow, oauth2AllowUrlPathMatching, oauth2Permissions, oauth2RequirePostResponse, optionalClaims, orgRestrictions, passwordCredentials, preAuthorizedApplications, publicClient, publisherDomain, replyUrls, requiredResourceAccess, samlMetadataUrl, signInAudience, wwwHomepage."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Application
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/applications
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_get
+  name: Applications_Get
+  description: Get an application by object ID.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Application
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/applications/{{application_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_patch
+  name: Applications_Patch
+  description: Update an existing application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: allowGuestsSignIn, allowPassthroughUsers, appLogoUrl, appPermissions, appRoles, availableToOtherTenants, displayName, errorUrl, groupMembershipClaims, homepage, identifierUris, informationalUrls, isDeviceOnlyAuthSupported, keyCredentials, knownClientApplications, logoutUrl, oauth2AllowImplicitFlow, oauth2AllowUrlPathMatching, oauth2Permissions, oauth2RequirePostResponse, optionalClaims, orgRestrictions, passwordCredentials, preAuthorizedApplications, publicClient, publisherDomain, replyUrls, requiredResourceAccess, samlMetadataUrl, signInAudience, wwwHomepage."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Application
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/applications/{{application_object_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: applications_delete
+  name: Applications_Delete
+  description: Delete an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Application
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/applications/{{application_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_add_owner
+  name: Applications_AddOwner
+  description: Add an owner to an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: The object ID of the application to which to add the owner.
+  - name: url
+    type: text
+    description: >-
+      A owner object URL, such as
+      "https://graph.windows.net/0b1f9851-1bf0-433f-aec3-cb9272f093dc/directoryObjects/f260bbc4-c254-447b-94cf-293b5ec434dd", where
+      "0b1f9851-1bf0-433f-aec3-cb9272f093dc" is the tenantId and
+      "f260bbc4-c254-447b-94cf-293b5ec434dd" is the objectId of the owner (user, application…
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationOwners
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/applications/{{application_object_id}}/$links/owners
+    query:
+      api-version: "{{api_version}}"
+    body:
+      url: "{{url}}"
+- key: applications_remove_owner
+  name: Applications_RemoveOwner
+  description: Remove a member from owners.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: The object ID of the application from which to remove the owner.
+  - name: owner_object_id
+    type: text
+    description: Owner object id
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationOwners
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{tenant_id}}/applications/{{application_object_id}}/$links/owners/{{owner_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: applications_list_key_credentials
+  name: Applications_ListKeyCredentials
+  description: Get the keyCredentials associated with an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationKeyCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/applications/{{application_object_id}}/keyCredentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: applications_update_key_credentials
+  name: Applications_UpdateKeyCredentials
+  description: Update the keyCredentials associated with an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: value
+    type: json
+    description: A collection of KeyCredentials.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationKeyCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/applications/{{application_object_id}}/keyCredentials
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: applications_list_owners
+  name: Directory objects that are owners of the application.
+  description: The owners are a set of non-admin users who are allowed to modify this object.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: The object ID of the application for which to get owners.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationOwners
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/applications/{{application_object_id}}/owners
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: applications_list_password_credentials
+  name: Applications_ListPasswordCredentials
+  description: Get the passwordCredentials associated with an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationPasswordCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/applications/{{application_object_id}}/passwordCredentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: applications_update_password_credentials
+  name: Applications_UpdatePasswordCredentials
+  description: Update passwordCredentials associated with an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: value
+    type: json
+    description: A collection of PasswordCredentials.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ApplicationPasswordCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/applications/{{application_object_id}}/passwordCredentials
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: deleted_applications_list
+  name: DeletedApplications_List
+  description: Gets a list of deleted applications in the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/deletedApplications
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/deletedApplications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deleted_applications_hard_delete
+  name: DeletedApplications_HardDelete
+  description: Hard-delete an application.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_object_id
+    type: text
+    description: Application object ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Application
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/deletedApplications/{{application_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deleted_applications_restore
+  name: DeletedApplications_Restore
+  description: Restores the deleted application in the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: Application object ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/deletedApplications
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/deletedApplications/{{object_id}}/restore
+    query:
+      api-version: "{{api_version}}"
+- key: domains_list
+  name: Domains_List
+  description: Gets a list of domains for the current tenant.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Domain
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/domains
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: domains_get
+  name: Domains_Get
+  description: Gets a specific domain in the current tenant.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: domain_name
+    type: text
+    description: name of the domain.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Domain
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/domains/{{domain_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: objects_get_objects_by_object_ids
+  name: Objects_GetObjectsByObjectIds
+  description: >-
+    Gets the directory objects specified in a list of object IDs. You can also
+    specify which resource collections (users, groups, etc.) should be searched by
+    specifying the optional types parameter.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: includeDirectoryObjectReferences, objectIds, types."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Objects
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/getObjectsByObjectIds
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: groups_list
+  name: Groups_List
+  description: Gets list of groups for the current tenant.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/groups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: groups_create
+  name: Groups_Create
+  description: Create a group in the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: display_name
+    type: text
+    description: Group display name
+  - name: mail_enabled
+    type: json
+    description: >-
+      Whether the group is mail-enabled. Must be false. This is because only pure
+      security groups can be created using the Graph API.
+  - name: mail_nickname
+    type: text
+    description: Mail nickname
+  - name: security_enabled
+    type: json
+    description: >-
+      Whether the group is a security group. Must be true. This is because only pure
+      security groups can be created using the Graph API.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/groups
+    query:
+      api-version: "{{api_version}}"
+    body:
+      displayName: "{{display_name}}"
+      mailEnabled: "{{mail_enabled}}"
+      mailNickname: "{{mail_nickname}}"
+      securityEnabled: "{{security_enabled}}"
+- key: groups_add_member
+  name: Groups_AddMember
+  description: Add a member to a group.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: group_object_id
+    type: text
+    description: The object ID of the group to which to add the member.
+  - name: url
+    type: text
+    description: >-
+      A member object URL, such as
+      "https://graph.windows.net/0b1f9851-1bf0-433f-aec3-cb9272f093dc/directoryObjects/f260bbc4-c254-447b-94cf-293b5ec434dd", where
+      "0b1f9851-1bf0-433f-aec3-cb9272f093dc" is the tenantId and
+      "f260bbc4-c254-447b-94cf-293b5ec434dd" is the objectId of the member (user, applicati…
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/groups/{{group_object_id}}/$links/members
+    query:
+      api-version: "{{api_version}}"
+    body:
+      url: "{{url}}"
+- key: groups_remove_member
+  name: Groups_RemoveMember
+  description: Remove a member from a group.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: group_object_id
+    type: text
+    description: The object ID of the group from which to remove the member.
+  - name: member_object_id
+    type: text
+    description: Member object id
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/groups/{{group_object_id}}/$links/members/{{member_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: groups_get
+  name: Groups_Get
+  description: Gets group information from the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the user for which to get group information.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/groups/{{object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: groups_delete
+  name: Groups_Delete
+  description: Delete a group from the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the group to delete.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/groups/{{object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: groups_add_owner
+  name: Groups_AddOwner
+  description: Add an owner to a group.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the application to which to add the owner.
+  - name: url
+    type: text
+    description: >-
+      A owner object URL, such as
+      "https://graph.windows.net/0b1f9851-1bf0-433f-aec3-cb9272f093dc/directoryObjects/f260bbc4-c254-447b-94cf-293b5ec434dd", where
+      "0b1f9851-1bf0-433f-aec3-cb9272f093dc" is the tenantId and
+      "f260bbc4-c254-447b-94cf-293b5ec434dd" is the objectId of the owner (user, application…
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/GroupsOwners
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/groups/{{object_id}}/$links/owners
+    query:
+      api-version: "{{api_version}}"
+    body:
+      url: "{{url}}"
+- key: groups_remove_owner
+  name: Groups_RemoveOwner
+  description: Remove a member from owners.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the group from which to remove the owner.
+  - name: owner_object_id
+    type: text
+    description: Owner object id
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/GroupsOwners
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/groups/{{object_id}}/$links/owners/{{owner_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: groups_get_member_groups
+  name: Groups_GetMemberGroups
+  description: >-
+    Gets a collection of object IDs of groups of which the specified group is a
+    member.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the group for which to get group membership.
+  - name: security_enabled_only
+    type: json
+    description: >-
+      If true, only membership in security-enabled groups should be checked.
+      Otherwise, membership in all groups should be checked.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/groups/{{object_id}}/getMemberGroups
+    query:
+      api-version: "{{api_version}}"
+    body:
+      securityEnabledOnly: "{{security_enabled_only}}"
+- key: groups_get_group_members
+  name: Groups_GetGroupMembers
+  description: Gets the members of a group.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the group whose members should be retrieved.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/groups/{{object_id}}/members
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: groups_list_owners
+  name: Directory objects that are owners of the group.
+  description: The owners are a set of non-admin users who are allowed to modify this object.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the group for which to get owners.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/GroupOwners
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/groups/{{object_id}}/owners
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: groups_is_member_of
+  name: Groups_IsMemberOf
+  description: >-
+    Checks whether the specified user, group, contact, or service principal is a
+    direct or transitive member of the specified group.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: group_id
+    type: text
+    description: The object ID of the group to check.
+  - name: member_id
+    type: text
+    description: >-
+      The object ID of the contact, group, user, or service principal to check for
+      membership in the specified group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/Group
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/isMemberOf
+    query:
+      api-version: "{{api_version}}"
+    body:
+      groupId: "{{group_id}}"
+      memberId: "{{member_id}}"
+- key: signed_in_user_get
+  name: SignedInUser_Get
+  description: Gets the details for the currently logged-in user.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/SignedInUser
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/me
+    query:
+      api-version: "{{api_version}}"
+- key: signed_in_user_list_owned_objects
+  name: SignedInUser_ListOwnedObjects
+  description: Get the list of directory objects that are owned by the user.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/SignedInUser
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/me/ownedObjects
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: oauth2_permission_grant_list
+  name: OAuth2PermissionGrant_List
+  description: Queries OAuth2 permissions grants for the relevant SP ObjectId of an app.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/OAuth2PermissionGrant_List
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/oauth2PermissionGrants
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: oauth2_permission_grant_create
+  name: OAuth2PermissionGrant_Create
+  description: Grants OAuth2 permissions for the relevant resource Ids of an app.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, consentType, expiryTime, objectId, odata.type, principalId, resourceId, scope, startTime."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/OAuth2PermissionGrant_Create
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/oauth2PermissionGrants
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: oauth2_permission_grant_delete
+  name: OAuth2PermissionGrant_Delete
+  description: Delete a OAuth2 permission grant for the relevant resource Ids of an app.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of a permission grant.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/OAuth2PermissionGrant_delete
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/oauth2PermissionGrants/{{object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_principals_list
+  name: ServicePrincipals_List
+  description: Gets a list of service principals from the current tenant.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipal
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_principals_create
+  name: ServicePrincipals_Create
+  description: Creates a service principal in the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: appId. Optional: accountEnabled, appRoleAssignmentRequired, keyCredentials, passwordCredentials, servicePrincipalType, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipal
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/servicePrincipals
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_principals_get
+  name: ServicePrincipals_Get
+  description: >-
+    Gets service principal information from the directory. Query by objectId or
+    pass a filter to query by appId
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal to get.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipal
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_principals_update
+  name: ServicePrincipals_Update
+  description: Updates a service principal in the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal to delete.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountEnabled, appRoleAssignmentRequired, keyCredentials, passwordCredentials, servicePrincipalType, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipal
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_principals_delete
+  name: ServicePrincipals_Delete
+  description: Deletes a service principal from the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal to delete.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipal
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_principals_add_owner
+  name: ServicePrincipals_AddOwner
+  description: Add an owner to a service principal.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal to which to add the owner.
+  - name: url
+    type: text
+    description: >-
+      A owner object URL, such as
+      "https://graph.windows.net/0b1f9851-1bf0-433f-aec3-cb9272f093dc/directoryObjects/f260bbc4-c254-447b-94cf-293b5ec434dd", where
+      "0b1f9851-1bf0-433f-aec3-cb9272f093dc" is the tenantId and
+      "f260bbc4-c254-447b-94cf-293b5ec434dd" is the objectId of the owner (user, application…
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalOwners
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/$links/owners
+    query:
+      api-version: "{{api_version}}"
+    body:
+      url: "{{url}}"
+- key: service_principals_remove_owner
+  name: ServicePrincipals_RemoveOwner
+  description: Remove a member from owners.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal from which to remove the owner.
+  - name: owner_object_id
+    type: text
+    description: Owner object id
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalOwners
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/$links/owners/{{owner_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_principals_list_app_role_assigned_to
+  name: >-
+    Principals (users, groups, and service principals) that are assigned to this
+    service principal.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal for which to get owners.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalAppRoleAssignedTo
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/appRoleAssignedTo
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_principals_list_app_role_assignments
+  name: Applications that the service principal is assigned to.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal for which to get owners.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalAppRoleAssignments
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/appRoleAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_principals_list_key_credentials
+  name: ServicePrincipals_ListKeyCredentials
+  description: Get the keyCredentials associated with the specified service principal.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal for which to get keyCredentials.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalKeyCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/keyCredentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_principals_update_key_credentials
+  name: ServicePrincipals_UpdateKeyCredentials
+  description: Update the keyCredentials associated with a service principal.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID for which to get service principal information.
+  - name: value
+    type: json
+    description: A collection of KeyCredentials.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalKeyCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/keyCredentials
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: service_principals_list_owners
+  name: Directory objects that are owners of this service principal.
+  description: The owners are a set of non-admin users who are allowed to modify this object.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal for which to get owners.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalOwners
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/owners
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_principals_list_password_credentials
+  name: ServicePrincipals_ListPasswordCredentials
+  description: Gets the passwordCredentials associated with a service principal.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalPasswordCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/passwordCredentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_principals_update_password_credentials
+  name: ServicePrincipals_UpdatePasswordCredentials
+  description: Updates the passwordCredentials associated with a service principal.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the service principal.
+  - name: value
+    type: json
+    description: A collection of PasswordCredentials.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalPasswordCredentials
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/servicePrincipals/{{object_id}}/passwordCredentials
+    query:
+      api-version: "{{api_version}}"
+    body:
+      value: "{{value}}"
+- key: applications_get_service_principals_id_by_app_id
+  name: Applications_GetServicePrincipalsIdByAppId
+  description: Gets an object id for a given application id from the current tenant.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: application_id
+    type: text
+    description: The application ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/ServicePrincipalsByAppId
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/servicePrincipalsByAppId/{{application_id}}/objectId
+    query:
+      api-version: "{{api_version}}"
+- key: users_list
+  name: Users_List
+  description: Gets list of users for the current tenant.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/User
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/users
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: users_create
+  name: Users_Create
+  description: Create a new user.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: accountEnabled, displayName, mailNickname, passwordProfile, userPrincipalName. Optional: givenName, immutableId, mail, surname, usageLocation, userType."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/User
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/users
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_get_member_groups
+  name: Users_GetMemberGroups
+  description: >-
+    Gets a collection that contains the object IDs of the groups of which the user
+    is a member.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: object_id
+    type: text
+    description: The object ID of the user for which to get group membership.
+  - name: security_enabled_only
+    type: json
+    description: >-
+      If true, only membership in security-enabled groups should be checked.
+      Otherwise, membership in all groups should be checked.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/User
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant_id}}/users/{{object_id}}/getMemberGroups
+    query:
+      api-version: "{{api_version}}"
+    body:
+      securityEnabledOnly: "{{security_enabled_only}}"
+- key: users_get
+  name: Users_Get
+  description: Gets user information from the directory.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: upn_or_object_id
+    type: text
+    description: The object ID or principal name of the user for which to get information.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/User
+  connector: windows_net_graphrbac
+  kind: http
+  request:
+    method: get
+    path: /{{tenant_id}}/users/{{upn_or_object_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: users_update
+  name: Users_Update
+  description: Updates a user.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: upn_or_object_id
+    type: text
+    description: The object ID or principal name of the user to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountEnabled, displayName, givenName, immutableId, mail, mailNickname, passwordProfile, surname, usageLocation, userPrincipalName, userType."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/User
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{tenant_id}}/users/{{upn_or_object_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: users_delete
+  name: Users_Delete
+  description: Delete a user.
+  params:
+  - name: tenant_id
+    type: text
+    description: The tenant ID.
+  - name: upn_or_object_id
+    type: text
+    description: The object ID or principal name of the user to delete.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: GraphRbacManagementClient/User
+  connector: windows_net_graphrbac
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{tenant_id}}/users/{{upn_or_object_id}}
+    query:
+      api-version: "{{api_version}}"

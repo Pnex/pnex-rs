@@ -1,0 +1,1143 @@
+key: azure_com_datalake_analytics_catalog
+name: azure.com:datalake-analytics-catalog
+version: "0.1.0"
+connectors:
+- name: azure_com_datalake_analytics_catalog
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: catalog_list_acls
+  name: Catalog_ListAcls
+  description: >-
+    Retrieves the list of access control list (ACL) entries for the Data Lake
+    Analytics catalog.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/acl
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_databases
+  name: Catalog_ListDatabases
+  description: Retrieves the list of databases from the Data Lake Analytics catalog.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_database
+  name: Catalog_GetDatabase
+  description: Retrieves the specified database from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_acls_by_database
+  name: Catalog_ListAclsByDatabase
+  description: >-
+    Retrieves the list of access control list (ACL) entries for the database from
+    the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/acl
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_assemblies
+  name: Catalog_ListAssemblies
+  description: Retrieves the list of assemblies from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the assembly.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/assemblies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_assembly
+  name: Catalog_GetAssembly
+  description: Retrieves the specified assembly from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the assembly.
+  - name: assembly_name
+    type: text
+    description: The name of the assembly.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/assemblies/{{assembly_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_credentials
+  name: Catalog_ListCredentials
+  description: Retrieves the list of credentials from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the schema.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/credentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_credential
+  name: Catalog_GetCredential
+  description: Retrieves the specified credential from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the schema.
+  - name: credential_name
+    type: text
+    description: The name of the credential.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_delete_credential
+  name: Catalog_DeleteCredential
+  description: Deletes the specified credential in the specified database
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the credential.
+  - name: credential_name
+    type: text
+    description: The name of the credential to delete
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: cascade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if the delete should be a cascading delete (which deletes all
+      resources dependent on the credential as well as the credential) or not. If false will
+      fail if there are any resources relying on the credential.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /catalog/usql/databases/{{database_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+      cascade: "{{cascade}}"
+    body: "{{body}}"
+- key: catalog_create_credential
+  name: Catalog_CreateCredential
+  description: >-
+    Creates the specified credential for use with external data sources in the
+    specified database.
+  params:
+  - name: database_name
+    type: text
+    description: "The name of the database in which to create the credential. Note: This is NOT an external database name, but the name of an existing U-SQL database that should contain the new credential object."
+  - name: credential_name
+    type: text
+    description: The name of the credential.
+  - name: password
+    type: text
+    description: the password for the credential and user with access to the data source.
+  - name: uri
+    type: text
+    description: >-
+      the URI identifier for the data source this credential can connect to in the
+      format <hostname>:<port>
+  - name: user_id
+    type: text
+    description: >-
+      the object identifier for the user associated with this credential with access
+      to the data source.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /catalog/usql/databases/{{database_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      password: "{{password}}"
+      uri: "{{uri}}"
+      userId: "{{user_id}}"
+- key: catalog_update_credential
+  name: Catalog_UpdateCredential
+  description: >-
+    Modifies the specified credential for use with external data sources in the
+    specified database
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the credential.
+  - name: credential_name
+    type: text
+    description: The name of the credential.
+  - name: body
+    type: json
+    description: "JSON body. Optional: newPassword, password, uri, userId."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /catalog/usql/databases/{{database_name}}/credentials/{{credential_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: catalog_list_external_data_sources
+  name: Catalog_ListExternalDataSources
+  description: >-
+    Retrieves the list of external data sources from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the external data sources.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/externaldatasources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_external_data_source
+  name: Catalog_GetExternalDataSource
+  description: >-
+    Retrieves the specified external data source from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the external data source.
+  - name: external_data_source_name
+    type: text
+    description: The name of the external data source.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/externaldatasources/{{external_data_source_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_schemas
+  name: Catalog_ListSchemas
+  description: Retrieves the list of schemas from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the schema.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_schema
+  name: Catalog_GetSchema
+  description: Retrieves the specified schema from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the schema.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_packages
+  name: Catalog_ListPackages
+  description: Retrieves the list of packages from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the packages.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the packages.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/packages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_package
+  name: Catalog_GetPackage
+  description: Retrieves the specified package from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the package.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the package.
+  - name: package_name
+    type: text
+    description: The name of the package.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/packages/{{package_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_procedures
+  name: Catalog_ListProcedures
+  description: Retrieves the list of procedures from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the procedures.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the procedures.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/procedures
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_procedure
+  name: Catalog_GetProcedure
+  description: Retrieves the specified procedure from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the procedure.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the procedure.
+  - name: procedure_name
+    type: text
+    description: The name of the procedure.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/procedures/{{procedure_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_table_statistics_by_database_and_schema
+  name: Catalog_ListTableStatisticsByDatabaseAndSchema
+  description: >-
+    Retrieves the list of all table statistics within the specified schema from the
+    Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the statistics.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the statistics.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/statistics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_tables
+  name: Catalog_ListTables
+  description: Retrieves the list of tables from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the tables.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the tables.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: basic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      The basic switch indicates what level of information to return when listing
+      tables. When basic is true, only database_name, schema_name, table_name and version
+      are returned for each table, otherwise all table metadata is returned. By
+      default, it is false. Optional.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables
+    query:
+      api-version: "{{api_version}}"
+      basic: "{{basic}}"
+  records: /value
+- key: catalog_get_table
+  name: Catalog_GetTable
+  description: Retrieves the specified table from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_table_partitions
+  name: Catalog_ListTablePartitions
+  description: Retrieves the list of table partitions from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the partitions.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the partitions.
+  - name: table_name
+    type: text
+    description: The name of the table containing the partitions.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/partitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_table_partition
+  name: Catalog_GetTablePartition
+  description: Retrieves the specified table partition from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the partition.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the partition.
+  - name: table_name
+    type: text
+    description: The name of the table containing the partition.
+  - name: partition_name
+    type: text
+    description: The name of the table partition.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/partitions/{{partition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_preview_table_partition
+  name: Catalog_PreviewTablePartition
+  description: Retrieves a preview set of rows in given partition.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the partition.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the partition.
+  - name: table_name
+    type: text
+    description: The name of the table containing the partition.
+  - name: partition_name
+    type: text
+    description: The name of the table partition.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: max_rows
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of preview rows to be retrieved.Rows returned may be less
+      than or equal to this number depending on row sizes and number of rows in the
+      partition.
+  - name: max_columns
+    type: integer
+    optional: true
+    description: The maximum number of columns to be retrieved.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/partitions/{{partition_name}}/previewrows
+    query:
+      api-version: "{{api_version}}"
+      maxColumns: "{{max_columns}}"
+      maxRows: "{{max_rows}}"
+  records: /rows
+- key: catalog_preview_table
+  name: Catalog_PreviewTable
+  description: Retrieves a preview set of rows in given table.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: max_rows
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of preview rows to be retrieved. Rows returned may be less
+      than or equal to this number depending on row sizes and number of rows in the
+      table.
+  - name: max_columns
+    type: integer
+    optional: true
+    description: The maximum number of columns to be retrieved.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/previewrows
+    query:
+      api-version: "{{api_version}}"
+      maxColumns: "{{max_columns}}"
+      maxRows: "{{max_rows}}"
+  records: /rows
+- key: catalog_list_table_statistics
+  name: Catalog_ListTableStatistics
+  description: Retrieves the list of table statistics from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the statistics.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the statistics.
+  - name: table_name
+    type: text
+    description: The name of the table containing the statistics.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/statistics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_table_statistic
+  name: Catalog_GetTableStatistic
+  description: Retrieves the specified table statistics from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the statistics.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the statistics.
+  - name: table_name
+    type: text
+    description: The name of the table containing the statistics.
+  - name: statistics_name
+    type: text
+    description: The name of the table statistics.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/statistics/{{statistics_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_table_fragments
+  name: Catalog_ListTableFragments
+  description: Retrieves the list of table fragments from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table fragments.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table fragments.
+  - name: table_name
+    type: text
+    description: The name of the table containing the table fragments.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/tablefragments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_table_types
+  name: Catalog_ListTableTypes
+  description: Retrieves the list of table types from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table types.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table types.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tabletypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_table_type
+  name: Catalog_GetTableType
+  description: Retrieves the specified table type from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table type.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table type.
+  - name: table_type_name
+    type: text
+    description: The name of the table type to retrieve.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tabletypes/{{table_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_table_valued_functions
+  name: Catalog_ListTableValuedFunctions
+  description: >-
+    Retrieves the list of table valued functions from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table valued functions.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table valued functions.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tablevaluedfunctions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_table_valued_function
+  name: Catalog_GetTableValuedFunction
+  description: >-
+    Retrieves the specified table valued function from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table valued function.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the table valued function.
+  - name: table_valued_function_name
+    type: text
+    description: The name of the tableValuedFunction.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/tablevaluedfunctions/{{table_valued_function_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_types
+  name: Catalog_ListTypes
+  description: >-
+    Retrieves the list of types within the specified database and schema from the
+    Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the types.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the types.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/types
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_views
+  name: Catalog_ListViews
+  description: Retrieves the list of views from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the views.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the views.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/views
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_get_view
+  name: Catalog_GetView
+  description: Retrieves the specified view from the Data Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the view.
+  - name: schema_name
+    type: text
+    description: The name of the schema containing the view.
+  - name: view_name
+    type: text
+    description: The name of the view.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /catalog/usql/databases/{{database_name}}/schemas/{{schema_name}}/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_delete_all_secrets
+  name: Catalog_DeleteAllSecrets
+  description: >-
+    Deletes all secrets in the specified database. This is deprecated and will be
+    removed in the next release. In the future, please only drop individual
+    credentials using DeleteCredential
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the secret.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /catalog/usql/databases/{{database_name}}/secrets
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_get_secret
+  name: Catalog_GetSecret
+  description: >-
+    Gets the specified secret in the specified database. This is deprecated and
+    will be removed in the next release. Please use GetCredential instead.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the secret.
+  - name: secret_name
+    type: text
+    description: The name of the secret to get
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/secrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_create_secret
+  name: Catalog_CreateSecret
+  description: >-
+    Creates the specified secret for use with external data sources in the
+    specified database. This is deprecated and will be removed in the next release. Please
+    use CreateCredential instead.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database in which to create the secret.
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: body
+    type: json
+    description: "JSON body. Required: password. Optional: uri."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /catalog/usql/databases/{{database_name}}/secrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: catalog_update_secret
+  name: Catalog_UpdateSecret
+  description: >-
+    Modifies the specified secret for use with external data sources in the
+    specified database. This is deprecated and will be removed in the next release. Please
+    use UpdateCredential instead.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the secret.
+  - name: secret_name
+    type: text
+    description: The name of the secret.
+  - name: body
+    type: json
+    description: "JSON body. Required: password. Optional: uri."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /catalog/usql/databases/{{database_name}}/secrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: catalog_delete_secret
+  name: Catalog_DeleteSecret
+  description: >-
+    Deletes the specified secret in the specified database. This is deprecated and
+    will be removed in the next release. Please use DeleteCredential instead.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the secret.
+  - name: secret_name
+    type: text
+    description: The name of the secret to delete
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /catalog/usql/databases/{{database_name}}/secrets/{{secret_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: catalog_list_table_statistics_by_database
+  name: Catalog_ListTableStatisticsByDatabase
+  description: >-
+    Retrieves the list of all statistics in a database from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table statistics.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/statistics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_tables_by_database
+  name: Catalog_ListTablesByDatabase
+  description: >-
+    Retrieves the list of all tables in a database from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the tables.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: basic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      The basic switch indicates what level of information to return when listing
+      tables. When basic is true, only database_name, schema_name, table_name and version
+      are returned for each table, otherwise all table metadata is returned. By
+      default, it is false
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/tables
+    query:
+      api-version: "{{api_version}}"
+      basic: "{{basic}}"
+  records: /value
+- key: catalog_list_table_valued_functions_by_database
+  name: Catalog_ListTableValuedFunctionsByDatabase
+  description: >-
+    Retrieves the list of all table valued functions in a database from the Data
+    Lake Analytics catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the table valued functions.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/tablevaluedfunctions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: catalog_list_views_by_database
+  name: Catalog_ListViewsByDatabase
+  description: >-
+    Retrieves the list of all views in a database from the Data Lake Analytics
+    catalog.
+  params:
+  - name: database_name
+    type: text
+    description: The name of the database containing the views.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: DataLakeAnalyticsCatalogManagementClient/Catalog
+  connector: azure_com_datalake_analytics_catalog
+  kind: http
+  request:
+    method: get
+    path: /catalog/usql/databases/{{database_name}}/views
+    query:
+      api-version: "{{api_version}}"
+  records: /value
